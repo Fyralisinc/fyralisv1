@@ -61,9 +61,7 @@ def test_role_catalog_is_closed_and_has_no_nominal_think_role() -> None:
 
     think_bearing = {spec.role for spec in ROLE_SPECS.values() if spec.think_bearing}
     assert think_bearing == {RuntimeRole.ASSIMILATION, RuntimeRole.RECONCILIATION}
-    assert {
-        spec.role for spec in ROLE_SPECS.values() if spec.runtime_available
-    } == {
+    assert {spec.role for spec in ROLE_SPECS.values() if spec.runtime_available} == {
         RuntimeRole.WEBHOOK_API,
         RuntimeRole.POLL_BACKFILL,
         RuntimeRole.RAW_NORMALIZER,

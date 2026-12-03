@@ -1,0 +1,23 @@
+[
+  {
+    "question_id": "capability-review:31d0eac3ac516f3c412cfe5c5b6d14ca:seed:1:cb1fd6790ff1",
+    "investigation_id": "inv_61a1ba8ae5c0bce44f6fd956bfd533ed",
+    "question": "You said R-41 in the receiving binder records 15.5 metric tonnes. Where exactly can we find that note?",
+    "resolution_need": "Locate and inspect original receiving note R-41 for B-017 to verify its recorded quantity and exact unit, then obtain the reconciliation and separate approval and payment records or explicit status confirmations; identify the person rendered 'Nor' only if their role bears on that disposition.",
+    "human_question": {
+      "question": "You said R-41 in the receiving binder records 15.5 metric tonnes. Where exactly can we find that note?",
+      "condition": "Locate and inspect original receiving note R-41 for B-017 to verify its recorded quantity and exact unit, then obtain the reconciliation and separate approval and payment records or explicit status confirmations; identify the person rendered 'Nor' only if their role bears on that disposition.",
+      "recipient_object_id": "obj_64cb334e651df7cb31aea76170a72867",
+      "routing_reason": "Maya reports firsthand that she checked R-41 in the receiving binder and can point to it; asking for its exact location advances inspection without asking her to supply a copy she said she cannot provide.",
+      "routing_observations": [
+        {
+          "entry_version_id": "olstev_db6d621df8a61baed273b3b6dc85444c",
+          "quote": "Maya later says she checked receiving note R-41 in the receiving binder, corrects that earlier '16' figure, and reports that R-41 records 15.5 metric tonnes for B-017. She can point to R-41 but cannot supply the original, so its entry remains her firsthand report rather than an inspected document."
+        }
+      ]
+    },
+    "state": "open",
+    "revision": 1,
+    "next_eligible_at": "2026-11-12T14:34:23.787018+05:45"
+  }
+]

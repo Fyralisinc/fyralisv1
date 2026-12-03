@@ -13,6 +13,7 @@ from typing import Any
 import psycopg
 
 from fyralis.answering import QuestionAnsweringService
+from fyralis.app.database_access import bind_tenant_session
 from fyralis.app.media_reading import CliMediaReader
 from fyralis.app.whatsapp_gateway import (
     WHATSAPP_ACK_TOPIC_V1,
@@ -32,7 +33,8 @@ from fyralis.app.whatsapp_questions import (
     WhatsAppQuestionStoreV1,
     WhatsAppQuestionWorkerV1,
 )
-from fyralis.connectors.runtime import (
+from fyralis.connectors import (
+    Boto3AwsSdkV1,
     KafkaConfirmedPublisher,
     KafkaManualConsumer,
     KafkaRuntimeConfig,
@@ -63,8 +65,17 @@ def _positive(name: str, default: int) -> int:
     return value
 
 
-def _connect_factory(url: str) -> Callable[[], Any]:
-    return lambda: psycopg.connect(url)
+def whatsapp_tenant_connection_factory(url: str, tenant_id: str) -> Callable[[], Any]:
+    def connect() -> Any:
+        connection = psycopg.connect(url)
+        try:
+            bind_tenant_session(connection, tenant_id)
+        except BaseException:
+            connection.close()
+            raise
+        return connection
+
+    return connect
 
 
 def compose_environment_whatsapp_gateway_core_v1() -> tuple[
@@ -97,7 +108,8 @@ def compose_environment_whatsapp_gateway_core_v1() -> tuple[
         sasl_password=password,
     )
     store = WhatsAppGatewayStoreV1(
-        _connect_factory(_required("FYRALIS_DATABASE_URL")), tenant_id=tenant_id
+        whatsapp_tenant_connection_factory(_required("FYRALIS_DATABASE_URL"), tenant_id),
+        tenant_id=tenant_id,
     )
     return (
         WhatsAppGatewayCoreV1(
@@ -137,7 +149,7 @@ def compose_environment_whatsapp_question_gateway_v1(
     )
     questions = ProductQuestionCoordinator(answering)
     question_store = WhatsAppQuestionStoreV1(
-        _connect_factory(_required("FYRALIS_DATABASE_URL")),
+        whatsapp_tenant_connection_factory(_required("FYRALIS_DATABASE_URL"), tenant_id),
         tenant_id=tenant_id,
         installation_id=_required("FYRALIS_WHATSAPP_INSTALLATION_ID"),
         installation_generation=_positive("FYRALIS_WHATSAPP_INSTALLATION_GENERATION", 1),
@@ -169,9 +181,6 @@ def attach_environment_whatsapp_media_v1(
 
     if os.environ.get("FYRALIS_WHATSAPP_MEDIA_ENABLED", "false") != "true":
         return None
-    import boto3  # type: ignore[import-untyped]
-    from botocore.config import Config  # type: ignore[import-untyped]
-
     tenant_id = _required("FYRALIS_TENANT_ID")
     installation_id = _required("FYRALIS_WHATSAPP_INSTALLATION_ID")
     generation = _positive("FYRALIS_WHATSAPP_INSTALLATION_GENERATION", 1)
@@ -203,11 +212,12 @@ def attach_environment_whatsapp_media_v1(
     endpoint = os.environ.get("FYRALIS_WHATSAPP_S3_ENDPOINT") or None
     region = os.environ.get("FYRALIS_WHATSAPP_S3_REGION", "us-east-1")
     force_path = os.environ.get("FYRALIS_WHATSAPP_S3_FORCE_PATH_STYLE", "true") == "true"
-    client = boto3.client(
+    aws = Boto3AwsSdkV1()
+    client = aws.client(
         "s3",
         endpoint_url=endpoint,
         region_name=region,
-        config=Config(s3={"addressing_style": "path" if force_path else "auto"}),
+        config=aws.configuration(s3={"addressing_style": "path" if force_path else "auto"}),
     )
     raw_objects = S3RawObjectStore(
         S3RawObjectStoreConfig(
@@ -223,7 +233,7 @@ def attach_environment_whatsapp_media_v1(
         client=client,
     )
     store = WhatsAppMediaJobStoreV1(
-        _connect_factory(database_url),
+        whatsapp_tenant_connection_factory(database_url, tenant_id),
         tenant_id=tenant_id,
         installation_id=installation_id,
         generation=generation,
@@ -246,7 +256,7 @@ def attach_environment_whatsapp_media_v1(
                 directory=Path(_required("FYRALIS_WHATSAPP_MEDIA_SPEECH_MODEL_PATH"))
             ),
         ),
-        EvidenceLedger(_connect_factory(database_url)),
+        EvidenceLedger(whatsapp_tenant_connection_factory(database_url, tenant_id)),
         publisher,
         principal,
         lambda: datetime.now(UTC),

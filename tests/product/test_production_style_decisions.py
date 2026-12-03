@@ -25,7 +25,10 @@ def test_synthetic_decisions_native_api_commit_replay_scope_and_readonly(
     p = principal(tenant)
     runtime = compose_runtime(connection_factory, NoSemanticCalls(), clock=FrozenClock(instant))
     company = register_object(
-        runtime.objects, tenant, "Synthetic Demo Co", "production-style-company",
+        runtime.objects,
+        tenant,
+        "Synthetic Demo Co",
+        "production-style-company",
         kind=ObjectKind.ORGANIZATION,
     )
     actor = register_object(
@@ -34,12 +37,16 @@ def test_synthetic_decisions_native_api_commit_replay_scope_and_readonly(
     seed = SimpleNamespace(actor=actor, company=company)
     runtime.goal_declarations._authorizer = lambda who, owner: (
         GoalDeclarationGrant(actor_object_id=actor.object_id)
-        if who == p and owner == actor.object_id else None
+        if who == p and owner == actor.object_id
+        else None
     )
     sources, goals = {}, {}
     for key in ("release", "supplier", "unrelated"):
         original = commit_evidence(
-            runtime.evidence, tenant, source="synthetic-production-style", item=key,
+            runtime.evidence,
+            tenant,
+            source="synthetic-production-style",
+            item=key,
             content=(
                 f"SYNTHETIC DEMO ORIGINAL — {key}. Preparer may record the bounded "
                 "local review/evidence choice for this demo. No external send, actual release, "
@@ -50,10 +57,12 @@ def test_synthetic_decisions_native_api_commit_replay_scope_and_readonly(
                     if key == "supplier"
                     else " R3 code still has an R2 test report; the designated "
                     "local reviewer must be replied as 'Reviewer: Preparer'."
-                    if key == "release" else ""
+                    if key == "release"
+                    else ""
                 )
             ),
-            author="synthetic:scenario-author", source_created_at=instant,
+            author="synthetic:scenario-author",
+            source_created_at=instant,
         )
         sources[key] = str(original.evidence_id)
         declared = runtime.goal_declarations.create(
@@ -67,8 +76,10 @@ def test_synthetic_decisions_native_api_commit_replay_scope_and_readonly(
         )
         goals[key] = declared.goal.goal_id
     context = {
-        "goal_ids": goals, "source_ids": sources,
-        "owner_ids": [str(actor.object_id)], "people": {actor.canonical_name: str(actor.object_id)},
+        "goal_ids": goals,
+        "source_ids": sources,
+        "owner_ids": [str(actor.object_id)],
+        "people": {actor.canonical_name: str(actor.object_id)},
     }
 
     def counts():
@@ -76,8 +87,11 @@ def test_synthetic_decisions_native_api_commit_replay_scope_and_readonly(
             return {
                 table: connection.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
                 for table in (
-                    "semantic_runs.authority_binding_versions", "semantic_runs.decision_versions",
-                    "semantic_runs.goal_versions", "evidence.items", "tool_execution.work",
+                    "semantic_runs.authority_binding_versions",
+                    "semantic_runs.decision_versions",
+                    "semantic_runs.goal_versions",
+                    "evidence.items",
+                    "tool_execution.work",
                 )
             }
 
@@ -98,9 +112,11 @@ def test_synthetic_decisions_native_api_commit_replay_scope_and_readonly(
     assert after_seed["semantic_runs.goal_versions"] == before["semantic_runs.goal_versions"]
     assert after_seed["tool_execution.work"] == 0
     product = ProductGoalApiHttpApp(
-        runtime, bearer_secret=SecretStr(TOKEN),
+        runtime,
+        bearer_secret=SecretStr(TOKEN),
         policy=GoalHostPolicy(
-            principal=p, actor_object_id=actor.object_id,
+            principal=p,
+            actor_object_id=actor.object_id,
             product_goal_owner_object_ids=frozenset({actor.object_id}),
         ),
     )
@@ -120,44 +136,55 @@ def test_synthetic_decisions_native_api_commit_replay_scope_and_readonly(
 
     denied_p = p.model_copy(update={"principal_id": PrincipalId("not-the-demo-operator")})
     denied_product = ProductGoalApiHttpApp(
-        runtime, bearer_secret=SecretStr(TOKEN),
+        runtime,
+        bearer_secret=SecretStr(TOKEN),
         policy=GoalHostPolicy(principal=denied_p, actor_object_id=actor.object_id),
     )
     command = {
-        "command_id": "human-local-review-choice", "expected_version": detail["version"],
+        "command_id": "human-local-review-choice",
+        "expected_version": detail["version"],
         "chosen_option_id": "local-evidence-review",
     }
     assert invoke(denied_product, path="/waiting-on-you") == (200, {"items": []})
     assert invoke(denied_product, path=release_path)[0] == 403
-    assert invoke(
-        denied_product, path=release_path + "/commit", method="POST", body=command
-    )[0] == 403
+    assert (
+        invoke(denied_product, path=release_path + "/commit", method="POST", body=command)[0] == 403
+    )
     assert counts() == after_seed
     with pytest.raises(AuthorityBindingDenied):
         runtime.authority_binding_service.write(
             p,
             AuthorityBindingWriteRequest(
-                command_id="outside-demo-decision-scope", expected_version=0,
+                command_id="outside-demo-decision-scope",
+                expected_version=0,
                 binding=AuthorityBinding(
-                    binding_id="outside-demo-scope", subject_object_id=actor.object_id,
-                    scope="decision", target_goal_ids=(goals["unrelated"],),
+                    binding_id="outside-demo-scope",
+                    subject_object_id=actor.object_id,
+                    scope="decision",
+                    target_goal_ids=(goals["unrelated"],),
                     rationale="This deliberately exceeds the fixture's exact two-goal scope.",
                     basis_evidence_ids=(sources["unrelated"],),
                 ),
             ),
         )
     assert counts() == after_seed
-    assert invoke(
-        product, path=release_path + "/commit", method="POST",
-        body={**command, "command_id": "stale-human-choice", "expected_version": 99},
-    )[0] == 409
+    assert (
+        invoke(
+            product,
+            path=release_path + "/commit",
+            method="POST",
+            body={**command, "command_id": "stale-human-choice", "expected_version": 99},
+        )[0]
+        == 409
+    )
     assert counts() == after_seed
     status, committed = invoke(product, path=release_path + "/commit", method="POST", body=command)
     assert status == 200 and committed["status"] == "committed" and committed["version"] == 2
     assert committed["committed_by"] == str(actor.object_id)
     after_choice = counts()
     assert invoke(product, path=release_path + "/commit", method="POST", body=command) == (
-        status, committed
+        status,
+        committed,
     )
     assert counts() == after_choice
     assert len(invoke(product, path="/waiting-on-you")[1]["items"]) == 1
@@ -176,13 +203,23 @@ def test_synthetic_decisions_native_api_commit_replay_scope_and_readonly(
     assert reopened["decisions"]["release"]["chosen_option_id"] == "local-evidence-review"
     assert counts() == after_choice
     readonly_path = tmp_path / "readonly-after-choice"
-    assert install_production_style_decisions(
-        runtime, p, seed, context, readonly_path, read_only=True
-    ) == reopened
+    assert (
+        install_production_style_decisions(runtime, p, seed, context, readonly_path, read_only=True)
+        == reopened
+    )
     assert not readonly_path.exists() and counts() == after_choice
-    (tmp_path / "native-decision-proof.json").write_text(json.dumps({
-        "meaning": "Native synthetic choice/API/replay proof; zero model/company contacts",
-        "metadata": reopened, "committed": committed, "source_id": sources["release"],
-        "before": before, "after_seed": after_seed, "after_choice": after_choice,
-        "source_content": source["content"],
-    }, indent=2))
+    (tmp_path / "native-decision-proof.json").write_text(
+        json.dumps(
+            {
+                "meaning": "Native synthetic choice/API/replay proof; zero model/company contacts",
+                "metadata": reopened,
+                "committed": committed,
+                "source_id": sources["release"],
+                "before": before,
+                "after_seed": after_seed,
+                "after_choice": after_choice,
+                "source_content": source["content"],
+            },
+            indent=2,
+        )
+    )

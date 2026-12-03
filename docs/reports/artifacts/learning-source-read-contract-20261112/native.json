@@ -1,0 +1,145 @@
+{
+  "passed": true,
+  "actor": "native",
+  "provider_free": true,
+  "source_records_read": 8,
+  "complete_pages": true,
+  "malformed_arguments_corrected": true,
+  "shorthand_errors_corrected": true,
+  "alias_reuse_errors_corrected": true,
+  "outcome": {
+    "capability_writes": [
+      {
+        "capability_id": "capability:d7be5e4458bc324711d169b8ef488dcf5d17977e",
+        "version": 1
+      }
+    ],
+    "tenant_id": "tenant-a",
+    "seed_id": "scientific-frontier-1:seed:1:dd9b9f5a306b",
+    "disposition": "learned_belief",
+    "provider_calls": 0,
+    "search_count": 2,
+    "admission_receipt": {
+      "shadow_learning_version": "shadow-learning-v5",
+      "candidate_id": "scientific-frontier-1:seed:1:dd9b9f5a306b:write:candidate",
+      "context_digest": "e65e4f204f14c32f9dbcafe50818bdf3d6cf8e842c1a5f62a233ab22edaeafd8",
+      "proposal_digest": "0bef35a93cd6457b876e64d752b8f6bcf0711a102e12b1ae3de93bef9cd2c713",
+      "disposition": "candidate",
+      "rejection_reasons": [],
+      "natural_owner_id": "obj_fd563306740497bbc6dd24647a553016",
+      "assessed_grounding_case_count": 2,
+      "basis_trajectory_ids": [
+        "case:obj_97dd5b9ada41184c4b6d5793e85b7cf3",
+        "case:obj_e319b647bc255a12a2839993ba2f8efa"
+      ],
+      "basis_entry_version_ids": [
+        "learning-runtime-entry-1-v1",
+        "learning-runtime-entry-3-v1"
+      ],
+      "reviewed_counterexample_trajectory_ids": [
+        "case:obj_58bc9d4a94975f55fd1243ef341a0e02",
+        "case:obj_97dd5b9ada41184c4b6d5793e85b7cf3",
+        "case:obj_e319b647bc255a12a2839993ba2f8efa",
+        "case:obj_fd563306740497bbc6dd24647a553016"
+      ],
+      "found_counterexample_trajectory_ids": [],
+      "reviewed_falsification_test_trajectory_ids": [
+        "case:obj_e319b647bc255a12a2839993ba2f8efa"
+      ],
+      "would_write": false,
+      "receipt_digest": "38cafce7fab1a729216d9230cfba7386599505dbae69faa525055289a470a432"
+    },
+    "state_write": {
+      "tenant_id": "tenant-a",
+      "learning_invocation_id": "scientific-frontier-1:seed:1:dd9b9f5a306b:write",
+      "admission_receipt_digest": "38cafce7fab1a729216d9230cfba7386599505dbae69faa525055289a470a432",
+      "object_state_receipt": {
+        "updates": [
+          {
+            "object_id": "obj_fd563306740497bbc6dd24647a553016",
+            "state_version": 4,
+            "effect_digest": "23bf5bd3244d9236776473a8b8b2f54f74b3f81ff18d855744c293d3a599cf50"
+          }
+        ],
+        "supports": []
+      },
+      "completed_at": "2026-08-09T12:00:00Z",
+      "replayed": false
+    },
+    "investigation_ids": [],
+    "reason": "Working explanation (provisional):\nRetain source-qualified rollback ownership; deployment success and causation remain unverified.\n\nPublication assessment:\nTwo independent episodes support a narrow noncausal association.",
+    "completed_at": "2026-08-09T12:00:00Z",
+    "replayed": true
+  },
+  "source_feedback_counts": {
+    "ambiguous_source_reference": 5,
+    "source_unavailable_in_snapshot": 4,
+    "invalid_source_reference": 1
+  },
+  "feedback_samples": [
+    {
+      "status": "rejected",
+      "acknowledged": false,
+      "code": "ambiguous_source_reference",
+      "field": "source_reads",
+      "reason": "ambiguous_source_reference: this reference does not select one authorized source. Use an exact locator from delivered source metadata.",
+      "instruction": "For discovery, put business labels in questions and omit source_reads. Use a returned exact source_locator for a corrected read; do not invent an address or repeat the unchanged reference. If no available source settles it, retain the evidence gap; a failed read does not establish absence."
+    },
+    {
+      "status": "rejected",
+      "acknowledged": false,
+      "code": "ambiguous_source_reference",
+      "field": "source_locator",
+      "reason": "ambiguous_source_reference: this reference does not select one authorized source. Use an exact locator from delivered source metadata.",
+      "instruction": "For discovery, put business labels in questions and omit source_reads. Use a returned exact source_locator for a corrected read; do not invent an address or repeat the unchanged reference. If no available source settles it, retain the evidence gap; a failed read does not establish absence."
+    },
+    {
+      "status": "rejected",
+      "acknowledged": false,
+      "code": "source_unavailable_in_snapshot",
+      "field": "source_reads",
+      "reason": "source_unavailable_in_snapshot: the requested source is unavailable in this authorized snapshot. Use an exact locator from delivered source metadata, search for another available source, or retain the evidence gap in your qualified result.",
+      "instruction": "For discovery, put business labels in questions and omit source_reads. Use a returned exact source_locator for a corrected read; do not invent an address or repeat the unchanged reference. If no available source settles it, retain the evidence gap; a failed read does not establish absence."
+    },
+    {
+      "status": "rejected",
+      "acknowledged": false,
+      "code": "source_unavailable_in_snapshot",
+      "field": "source_locator",
+      "reason": "source_unavailable_in_snapshot: the requested source is unavailable in this authorized snapshot. Use an exact locator from delivered source metadata, search for another available source, or retain the evidence gap in your qualified result.",
+      "instruction": "For discovery, put business labels in questions and omit source_reads. Use a returned exact source_locator for a corrected read; do not invent an address or repeat the unchanged reference. If no available source settles it, retain the evidence gap; a failed read does not establish absence."
+    },
+    {
+      "status": "rejected",
+      "acknowledged": false,
+      "code": "ambiguous_source_reference",
+      "field": "questions",
+      "reason": "ambiguous_source_reference: this reference does not select one authorized source. Use an exact locator from delivered source metadata.",
+      "instruction": "For discovery, put business labels in questions and omit source_reads. Use a returned exact source_locator for a corrected read; do not invent an address or repeat the unchanged reference. If no available source settles it, retain the evidence gap; a failed read does not establish absence."
+    },
+    {
+      "status": "rejected",
+      "acknowledged": false,
+      "code": "source_unavailable_in_snapshot",
+      "field": "questions",
+      "reason": "source_unavailable_in_snapshot: the requested source is unavailable in this authorized snapshot. Use an exact locator from delivered source metadata, search for another available source, or retain the evidence gap in your qualified result.",
+      "instruction": "For discovery, put business labels in questions and omit source_reads. Use a returned exact source_locator for a corrected read; do not invent an address or repeat the unchanged reference. If no available source settles it, retain the evidence gap; a failed read does not establish absence."
+    },
+    {
+      "status": "rejected",
+      "acknowledged": false,
+      "code": "invalid_source_reference",
+      "field": "questions",
+      "reason": "invalid_source_reference: use a supported exact source address.",
+      "instruction": "For discovery, put business labels in questions and omit source_reads. Use a returned exact source_locator for a corrected read; do not invent an address or repeat the unchanged reference. If no available source settles it, retain the evidence gap; a failed read does not establish absence."
+    }
+  ],
+  "accepted_status": "accepted",
+  "fresh_process_replay": {
+    "passed": true,
+    "fresh_process": true,
+    "models_blocked": true
+  },
+  "fresh_process_state_write_matches": true,
+  "private_receipt_sha256": "069b31dc1619c9bb599f0908f555eb5745e58ce5d12e2cbe2b0076939f2fac60"
+}

@@ -14,17 +14,31 @@ def broader_state_requested(question: str) -> bool:
     raw = _raw_question(question)
     if re.match(r"\s*(?:please\s+)?(?:don't|dont|do not|avoid|stop)\b", raw, re.I):
         return False
-    return bool(re.search(r"\b(?:search|look|check|review|consider|investigate)\b", raw, re.I)
-                and re.search(r"\b(?:more|broader|broadly|wider|widely|again|other|all)\b",
-                              raw, re.I))
+    return bool(
+        re.search(r"\b(?:search|look|check|review|consider|investigate)\b", raw, re.I)
+        and re.search(r"\b(?:more|broader|broadly|wider|widely|again|other|all)\b", raw, re.I)
+    )
 
 
 def state_retrieval_question(question: str) -> str:
-    """For a research follow-up, retain user scope without anchoring on an old answer."""
-    if not broader_state_requested(question):
+    """Retain a follow-up's user referents without searching old assistant claims."""
+    raw = _raw_question(question)
+    refers_back = bool(
+        re.search(
+            r"\b(?:those|these|them|above|earlier|previous|that|this|it)\b",
+            raw,
+            re.I,
+        )
+        or re.fullmatch(r"\s*why[?!.\s]*", raw, re.I)
+    )
+    if (not broader_state_requested(question) and not refers_back) or (
+        "\nSelected pursuit (orientation, not independent Evidence):\n" in question
+    ):
         return question
     prior_questions = re.findall(r"(?m)^Question: (.+)$", question)
-    return "\n".join((*prior_questions, _raw_question(question)))
+    if not prior_questions:
+        return question
+    return "\n".join((raw, prior_questions[-1]))
 
 
 def recent_company_question(question: str) -> bool:
@@ -37,25 +51,61 @@ def recent_company_question(question: str) -> bool:
     raw = _raw_question(raw)
     return bool(
         re.search(r"\b(?:recent|recently|latest|lately|new|now|this week|last week)\b", raw, re.I)
-        and ((re.search(r"\b(?:company|business|organization|organisation|company-wide)\b",
-                        raw, re.I)
-              and re.search(r"\b(?:happened|highlights|developments|updates|news|events|overview)\b"
-                            r"|\b(?:most important|most significant|biggest|matters most)\b",
-                            raw, re.I))
-             or re.search(r"\bwhat(?:'s| is| has)?\s+(?:happened|changed|new)\b", raw, re.I))
+        and (
+            (
+                re.search(
+                    r"\b(?:company|business|organization|organisation|company-wide)\b", raw, re.I
+                )
+                and re.search(
+                    r"\b(?:happened|highlights|developments|updates|news|events|overview)\b"
+                    r"|\b(?:most important|most significant|biggest|matters most)\b",
+                    raw,
+                    re.I,
+                )
+            )
+            or re.search(r"\bwhat(?:'s| is| has)?\s+(?:happened|changed|new)\b", raw, re.I)
+        )
     )
 
 
 def source_references(question: str) -> tuple[str, ...]:
     """The existing exact-source reader accepts up to three user references."""
-    references = tuple(dict.fromkeys(
-        match.group(0).rstrip(".,;") if "://" in match.group(0) else match.group(0).upper()
-        for match in re.finditer(
-            r'[a-z][a-z0-9+.-]*://[^\s<>"\])]+|(?<![\w-])[A-Z][A-Z0-9]+-\d+(?![\w-])',
-            _raw_question(question), re.I,
+    references = tuple(
+        dict.fromkeys(
+            match.group(0).rstrip(".,;") if "://" in match.group(0) else match.group(0).upper()
+            for match in re.finditer(
+                r'[a-z][a-z0-9+.-]*://[^\s<>"\])]+|(?<![\w-])[A-Z][A-Z0-9]+-\d+(?![\w-])',
+                _raw_question(question),
+                re.I,
+            )
         )
-    ))
+    )
     return references if len(references) <= 3 else ()
+
+
+def explicit_source_read(question: str) -> bool:
+    """Preserve strict original reads; an incidental identifier is only a lookup hint."""
+    raw = _raw_question(question).strip()
+    reference = r"[a-z][a-z0-9+.-]*://[^\s<>]+|[A-Z][A-Z0-9]+-\d+"
+    return (
+        requires_originals(raw)
+        or bool(
+            re.match(
+                rf"for\s+<?(?:{reference})>?(?:[,.:\s]|$)",
+                raw,
+                re.I,
+            )
+        )
+        or bool(
+            re.fullmatch(
+                rf"(?:please\s+)?(?:read|open|fetch|show)\s+<?(?:{reference})>?"
+                r"(?:\s+about\s+.+)?\s*",
+                raw,
+                re.I,
+            )
+        )
+        or bool(re.fullmatch(r"[a-z][a-z0-9+.-]*://[^\s<>]+", raw, re.I))
+    )
 
 
 def first_person_question(question: str) -> bool:
@@ -64,12 +114,15 @@ def first_person_question(question: str) -> bool:
 
 
 def comparison_question(question: str) -> bool:
-    raw = _raw_question(question)
-    return bool(re.search(
-        r"\b(?:compare|comparison|comparing|differ|different|difference|differences)\b"
-        r"|\b(?:what|how)\b[^.?!]*\bchanged\b|\bchanges\s+between\b",
-        raw, re.I,
-    ))
+    raw = _raw_question(state_retrieval_question(question))
+    return bool(
+        re.search(
+            r"\b(?:compare|comparison|comparing|differ|different|difference|differences)\b"
+            r"|\b(?:what|how)\b[^.?!]*\bchanged\b|\bchanges\s+between\b",
+            raw,
+            re.I,
+        )
+    )
 
 
 def explicit_month_days(text: str) -> frozenset[tuple[int, int]]:
@@ -96,10 +149,13 @@ def explicit_month_days(text: str) -> frozenset[tuple[int, int]]:
 
 
 def quotation_requested(question: str) -> bool:
-    return bool(re.search(
-        r"\b(?:quote|quotation|verbatim|exact wording|exact words|word[ -]for[ -]word)\b",
-        _raw_question(question), re.I
-    ))
+    return bool(
+        re.search(
+            r"\b(?:quote|quotation|verbatim|exact wording|exact words|word[ -]for[ -]word)\b",
+            _raw_question(question),
+            re.I,
+        )
+    )
 
 
 def exact_quotation(text: str, passages: tuple[str, ...]) -> bool:
@@ -107,9 +163,7 @@ def exact_quotation(text: str, passages: tuple[str, ...]) -> bool:
 
     def normalize(value: str) -> str:
         value = unicodedata.normalize("NFKC", value)
-        return " ".join(
-            value.translate(str.maketrans("\u2019\u2018“”", "''\"\"")).split()
-        )
+        return " ".join(value.translate(str.maketrans("\u2019\u2018“”", "''\"\"")).split())
 
     return any(normalize(text) in normalize(passage) for passage in passages)
 
@@ -173,9 +227,11 @@ def requires_originals(question: str) -> bool:
         question,
     ):
         return True
-    if (words & {"source", "sources", "evidence", "citation", "citations"}
-            and words & {"claim", "claims", "answer", "answers"}
-            and words & {"support", "supports", "supported", "reflect", "reflects"}):
+    if (
+        words & {"source", "sources", "evidence", "citation", "citations"}
+        and words & {"claim", "claims", "answer", "answers"}
+        and words & {"support", "supports", "supported", "reflect", "reflects"}
+    ):
         return True
     # An audit can be the company's work, rather than an instruction to inspect
     # original sources. Require explicit source-audit intent instead of matching

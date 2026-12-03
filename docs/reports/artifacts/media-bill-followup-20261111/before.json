@@ -1,0 +1,27 @@
+{
+  "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+  "subject_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+  "subject_name": "CementCo",
+  "context": {
+    "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_object_id": null,
+    "since": null,
+    "offset": 0
+  },
+  "entries": [
+    {
+      "entry_version_id": "controlled-initial-record:1",
+      "statement": "CementCo: Maya handles supplier-bill checks against delivery records. Quarry Materials bill B-017 is waiting for a check before approval. The written status does not explain what needs checking, who can settle it, or what evidence would release this hold.",
+      "formation": "observed",
+      "updated_at": "2026-11-12T12:02:29.301848+05:45",
+      "effective_at": null,
+      "evidence_ids": [
+        "ev_953cad63726d0291b7b08796dece4234"
+      ]
+    }
+  ],
+  "practices": [],
+  "inquiries": [],
+  "next_offset": null,
+  "coverage": "Current visible entries and up to 20 related inquiries / 8 descriptive practices. The period filters when understanding was updated, not when an event happened. Closed historical entries and undiscovered sources are not an exhaustive change log. Reported practice is not approved procedure or execution permission."
+}

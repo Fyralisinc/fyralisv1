@@ -1,0 +1,12 @@
+[
+  "web/scripts/preview-goal-landscape.mjs",
+  "web/src/prototypes/goal-landscape/AdditionEditor.tsx",
+  "web/src/prototypes/goal-landscape/additions.test.jsx",
+  "web/src/prototypes/goal-landscape/additions.ts",
+  "web/src/prototypes/goal-landscape/content.json",
+  "web/src/prototypes/goal-landscape/main.tsx",
+  "web/src/prototypes/goal-landscape/prototype.css",
+  "web/src/prototypes/goal-landscape/prototype.test.jsx",
+  "web/src/prototypes/goal-landscape/prototype.tsx",
+  "web/src/prototypes/goal-landscape/snapshot.ts"
+]

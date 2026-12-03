@@ -1,0 +1,98 @@
+{
+  "tenant_id": "synthetic-media-reading",
+  "source_instance_id": "synthetic-media",
+  "document_key": "media/plant-voice.wav",
+  "revision_key": "interpretation:10ad8225cf4456bdad69f827f90b1312d21e4a2cd27e3498501c48f227b04f36",
+  "predecessor_revision_key": null,
+  "revision_order": 1,
+  "title": "plant-voice.wav",
+  "source_locator": "fyralis://synthetic-media/plant-voice.wav",
+  "mime_type": "audio/wav",
+  "source_created_at": null,
+  "source_updated_at": null,
+  "author_locator": null,
+  "access": {
+    "tenant_id": "synthetic-media-reading",
+    "required_compartments": []
+  },
+  "entitlement": {
+    "capability": "fine_grained",
+    "tenant_visible": false,
+    "allowed_principal_ids": [
+      "synthetic-reader"
+    ],
+    "allowed_group_ids": [],
+    "source_acl_version": null,
+    "observed_at": "2026-11-11T23:24:32.353774Z"
+  },
+  "is_deleted": false,
+  "is_complete": true,
+  "raw_content_digest": "48263b01ea525bca8fc09ca310517b8857a79eaf6c5bf029af5c76d1069f27b7",
+  "blocks": [
+    {
+      "kind": "heading",
+      "text": "Machine-derived media: whole",
+      "native_block_id": "media:unit:1:heading",
+      "parent_native_block_id": null,
+      "heading_level": 1,
+      "source_locator": "fyralis://synthetic-media/plant-voice.wav",
+      "attributes": []
+    },
+    {
+      "kind": "callout",
+      "text": "Machine-derived reading of original media. Fallible source interpretation, not verified truth or independent corroboration. Uploader identity does not identify a speaker or performer. Work context does not establish incident scope.\nSource unit: whole ; coverage: limited.\nLimitations: Local machine transcript in detected language en; names, numbers, speaker identity and timing are unverified. Uploader/work context does not establish speaker or incident scope.; 0 segments marked unclear; confidence does not guarantee accuracy.",
+      "native_block_id": "media:unit:1:coverage",
+      "parent_native_block_id": null,
+      "heading_level": null,
+      "source_locator": "fyralis://synthetic-media/plant-voice.wav",
+      "attributes": []
+    },
+    {
+      "kind": "paragraph",
+      "text": "Derived text:\nI work on packing line too. Yesterday, a batch stopped, but I don't know which line. Quantity complete does not mean ready. After a grade change, Nor checks the label against the order. I don't know if this is approved procedure.",
+      "native_block_id": "media:unit:1:fragment:1",
+      "parent_native_block_id": null,
+      "heading_level": null,
+      "source_locator": "fyralis://synthetic-media/plant-voice.wav",
+      "attributes": []
+    }
+  ],
+  "attributes": [
+    [
+      "media_occurrence_digest",
+      "387357779da8b2e6cf0ad3b4806713e1f75133bb0cba3c94de2b753fd3f0d83f"
+    ],
+    [
+      "media_original_digest",
+      "48263b01ea525bca8fc09ca310517b8857a79eaf6c5bf029af5c76d1069f27b7"
+    ],
+    [
+      "media_source_revision",
+      "48263b01ea525bca8fc09ca310517b8857a79eaf6c5bf029af5c76d1069f27b7"
+    ],
+    [
+      "media_interpretation_digest",
+      "10ad8225cf4456bdad69f827f90b1312d21e4a2cd27e3498501c48f227b04f36"
+    ],
+    [
+      "media_profile_digest",
+      "4347867ad6f611232ef4a882a66713d776564dc3e5aabe8307be765f5b51c66d"
+    ],
+    [
+      "media_processor",
+      "local-faster-whisper-v1"
+    ],
+    [
+      "media_provenance",
+      "machine-derived; not human-authored text or independent witness"
+    ],
+    [
+      "media_original_locator",
+      "fyralis://synthetic-media/plant-voice.wav"
+    ],
+    [
+      "media_uploader_locator",
+      "synthetic-uploader:unknown-speaker"
+    ]
+  ]
+}

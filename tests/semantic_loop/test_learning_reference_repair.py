@@ -6,6 +6,7 @@ import pytest
 
 from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.providers.codex_transport import CodexCliProtocolError
+from fyralis.semantic_loop import learning_compat
 from fyralis.semantic_loop.errors import SemanticRunConflict
 from fyralis.semantic_loop.learning import LearningRunIndeterminate
 from fyralis.semantic_loop.learning_reference_repair import (
@@ -145,13 +146,13 @@ def test_automatic_repair_counts_calls_separately_from_search_and_writes_once(
     loop, frontier_request, seed = _runtime(
         connection_factory, instant, evidence_ledger, object_registry, tenant, model
     )
-    frontier = loop.run_frontier_once(frontier_request)
+    frontier = learning_compat.run_frontier_once(loop, frontier_request)
     seed = seed.model_copy(update={"seed_id": frontier.seed_ids[0]})
-    result = loop.run_next_seed(seed)
+    result = learning_compat.run_next_seed(loop, seed)
     assert result.disposition == "learned_belief"
     assert result.provider_calls == 2 + search
     assert result.search_count == int(search)
-    replay = restart(loop).run_next_seed(seed)
+    replay = learning_compat.run_next_seed(restart(loop), seed)
     assert replay.replayed and len(model.hypothesis_requests) == 2 + search
     with connection_factory() as c:
         assert c.execute(
@@ -186,7 +187,7 @@ def test_restart_resumes_journal_without_repeating_completed_calls_or_writes(
     loop, frontier_request, seed = _runtime(
         connection_factory, instant, evidence_ledger, object_registry, tenant, model
     )
-    frontier = loop.run_frontier_once(frontier_request)
+    frontier = learning_compat.run_frontier_once(loop, frontier_request)
     seed = seed.model_copy(update={"seed_id": frontier.seed_ids[0]})
     method = {
         "pending": "_resume_hypothesis_repair",
@@ -199,13 +200,13 @@ def test_restart_resumes_journal_without_repeating_completed_calls_or_writes(
 
     monkeypatch.setattr(loop, method, crash)
     with pytest.raises(Crash):
-        loop.run_next_seed(seed)
+        learning_compat.run_next_seed(loop, seed)
     assert len(model.hypothesis_requests) == (1 if boundary == "pending" else 2)
     fresh = restart(loop)
-    result = fresh.run_next_seed(seed)
+    result = learning_compat.run_next_seed(fresh, seed)
     assert result.disposition == "learned_belief"
     assert result.provider_calls == 2
-    assert fresh.run_next_seed(seed).replayed
+    assert learning_compat.run_next_seed(fresh, seed).replayed
     assert len(model.hypothesis_requests) == 2
     with connection_factory() as c:
         assert c.execute(
@@ -222,12 +223,12 @@ def test_bad_repair_is_terminal_without_a_second_repair_or_state_write(
     loop, frontier_request, seed = _runtime(
         connection_factory, instant, evidence_ledger, object_registry, tenant, model
     )
-    frontier = loop.run_frontier_once(frontier_request)
+    frontier = learning_compat.run_frontier_once(loop, frontier_request)
     seed = seed.model_copy(update={"seed_id": frontier.seed_ids[0]})
     with pytest.raises(ValueError):
-        loop.run_next_seed(seed)
+        learning_compat.run_next_seed(loop, seed)
     with pytest.raises(SemanticRunConflict, match="previously failed"):
-        restart(loop).run_next_seed(seed)
+        learning_compat.run_next_seed(restart(loop), seed)
     assert len(model.hypothesis_requests) == 2
     with connection_factory() as c:
         assert c.execute(
@@ -254,12 +255,12 @@ def test_inflight_repair_does_not_silently_repeat_an_unacknowledged_call(
     loop, frontier_request, seed = _runtime(
         connection_factory, instant, evidence_ledger, object_registry, tenant, model
     )
-    frontier = loop.run_frontier_once(frontier_request)
+    frontier = learning_compat.run_frontier_once(loop, frontier_request)
     seed = seed.model_copy(update={"seed_id": frontier.seed_ids[0]})
     with pytest.raises(Crash):
-        loop.run_next_seed(seed)
+        learning_compat.run_next_seed(loop, seed)
     with pytest.raises(LearningRunIndeterminate):
-        restart(loop).run_next_seed(seed)
+        learning_compat.run_next_seed(restart(loop), seed)
     assert len(model.hypothesis_requests) == 2
 
 
@@ -321,10 +322,10 @@ def test_one_repair_allowance_is_shared_across_the_seed_search_rounds(
     loop, frontier_request, seed = _runtime(
         connection_factory, instant, evidence_ledger, object_registry, tenant, model
     )
-    frontier = loop.run_frontier_once(frontier_request)
+    frontier = learning_compat.run_frontier_once(loop, frontier_request)
     seed = seed.model_copy(update={"seed_id": frontier.seed_ids[0]})
     with pytest.raises(CodexCliProtocolError):
-        loop.run_next_seed(seed)
+        learning_compat.run_next_seed(loop, seed)
     assert len(model.hypothesis_requests) == 3
     assert sum(q.repair is not None for q in model.hypothesis_requests) == 1
     with connection_factory() as c:

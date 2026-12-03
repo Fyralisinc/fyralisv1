@@ -26,7 +26,9 @@ def native_effect(
     output: LearningHypothesisOutput, context: LearningHypothesisRequest
 ) -> dict[str, object]:
     effect: dict[str, object] = {"decision": output.decision, "reason": output.reason}
-    if context.capability_review_required:
+    # Current native finalization binds an acknowledged publication receipt itself.
+    # The model supplies retained/not_supported only when no write already settled it.
+    if context.capability_review_required and not context.capability_writes:
         effect["capability_review"] = (
             output.capability_review or capability_review(context)
         ).model_dump(mode="json")
@@ -39,6 +41,7 @@ def native_effect(
         assert output.proposal is not None
         proposal = output.proposal.model_dump(mode="json", include={"text", "capability"})
         if context.target_entry_version_id is None:
+            assessment.pop("claim_change")
             proposal["dimension"] = output.proposal.dimension
         else:
             assessment.pop("owner_object_id")

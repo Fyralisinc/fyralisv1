@@ -20,6 +20,7 @@ from fyralis.execution.workflow_authoring import (
     WorkflowApplicabilityReason,
     WorkflowCheckCoverage,
     WorkflowChecks,
+    WorkflowCompilation,
     WorkflowContext,
     WorkflowDraft,
     WorkflowLimits,
@@ -32,6 +33,7 @@ from fyralis.execution.workflow_authoring import (
     canonical_workflow_descriptions,
     compile_workflow,
     project_workflow_review,
+    validate_workflow_reuse,
     validate_workflow_selection,
 )
 from fyralis.tools import ToolDescription, ToolRef
@@ -180,6 +182,11 @@ def compile_candidate(value):
     return compile_workflow(
         value, tools=TOOLS, profiles=(PROFILE,), draft_evidence_id="native-evidence-1"
     )
+
+
+def reuse_candidate(value):
+    feedback = validate_workflow_reuse(value)
+    return WorkflowCompilation(None, feedback) if feedback else compile_candidate(value)
 
 
 def test_five_parts_compile_to_existing_recipe_without_canonical_capability():
@@ -361,37 +368,38 @@ def test_check_rule_requires_its_exact_covered_check_not_an_unrelated_positive_p
         ),
     ),
 )
-def test_pretrial_feedback_preserves_canonical_description_bounds(part, update, path, code):
+def test_future_use_feedback_preserves_canonical_description_bounds(part, update, path, code):
     original = draft()
     value = draft(**{part: getattr(original, part).model_copy(update=update)})
-    result = compile_candidate(value)
+    assert compile_candidate(value).ok
+    result = reuse_candidate(value)
     assert not result.ok
     assert any(item.path == path and item.code == code for item in result.feedback)
     # The employee/provider can explicitly narrow the proposal and run the same compiler.
-    assert compile_candidate(original).ok
+    assert reuse_candidate(original).ok
 
 
-def test_pretrial_step_action_and_input_descriptions_fit_canonical_publication():
+def test_future_use_step_action_and_input_descriptions_fit_canonical_publication():
     original = draft()
     first, second = original.method.steps
     step = first.model_copy(
         update={"action": "x" * 2001, "inputs": tuple(f"Input {i}" for i in range(13))}
     )
     value = draft(method=original.method.model_copy(update={"steps": (step, second)}))
-    feedback = compile_candidate(value).feedback
+    feedback = reuse_candidate(value).feedback
     assert any(item.path == "method.steps[0].action" for item in feedback)
     assert any(item.path == "method.steps[0].inputs" for item in feedback)
-    assert compile_candidate(original).ok
+    assert reuse_candidate(original).ok
 
 
-def test_pretrial_preserves_64_slots_and_bounds_grouped_canonical_transfer_descriptions():
+def test_future_use_preserves_64_slots_and_bounds_grouped_canonical_transfer_descriptions():
     original = draft()
     slots = (
         *original.preparation.slots,
         *(PreparationSlot(key=f"input-{i}", type="string", required=False) for i in range(63)),
     )
     many_inputs = draft(preparation=original.preparation.model_copy(update={"slots": slots}))
-    result = compile_candidate(many_inputs)
+    result = reuse_candidate(many_inputs)
     assert result.ok and len(result.compiled.recipe.template.slots) == 64
     inputs = canonical_workflow_descriptions(many_inputs).inputs
     assert len(inputs) <= 12 and all(len(value) <= 2000 for value in inputs)
@@ -411,12 +419,12 @@ def test_pretrial_preserves_64_slots_and_bounds_grouped_canonical_transfer_descr
     assert any(
         item.path == "preparation.handoffs.reconcile->verify"
         and item.code == "canonical_text_bound"
-        for item in compile_candidate(too_long).feedback
+        for item in reuse_candidate(too_long).feedback
     )
-    assert compile_candidate(original).ok
+    assert reuse_candidate(original).ok
 
 
-def test_pretrial_reports_input_descriptions_only_when_packed_canonical_bounds_are_exceeded():
+def test_future_use_reports_input_descriptions_only_when_packed_canonical_bounds_are_exceeded():
     original = draft()
     slots = (
         *original.preparation.slots,
@@ -433,9 +441,9 @@ def test_pretrial_reports_input_descriptions_only_when_packed_canonical_bounds_a
     candidate = draft(preparation=original.preparation.model_copy(update={"slots": slots}))
     assert any(
         item.path == "preparation.slots" and item.code == "canonical_description_bound"
-        for item in compile_candidate(candidate).feedback
+        for item in reuse_candidate(candidate).feedback
     )
-    assert compile_candidate(original).ok
+    assert reuse_candidate(original).ok
 
 
 def test_canonical_descriptions_pack_full_rules_and_limits_without_truncation():
@@ -464,3 +472,159 @@ def test_canonical_descriptions_pack_full_rules_and_limits_without_truncation():
     )
     assert "Escalate: Ask the owner." in "\n".join(description.exclusions)
     assert "Rule: Use accepted quantities." in "\n".join(description.conditions)
+
+
+def test_requester_decision_compiles_to_bound_guard_and_is_visible_in_review():
+    from fyralis.execution.decisions import DecisionRequirementTemplate
+
+    base = draft()
+    approval = WorkflowRule(
+        key="approval",
+        description="Accept the current reconciled result.",
+        enforcement="human_decision",
+        target="verify",
+        explanation="The requester decides on this exact result.",
+        decision=DecisionRequirementTemplate(
+            key="approval",
+            question="Accept this reconciled report?",
+            basis_steps=("reconcile",),
+            guarded_steps=("verify",),
+        ),
+    )
+    candidate = WorkflowDraft.model_validate(
+        {
+            **base.model_dump(),
+            "digest": "",
+            "method": {**base.method.model_dump(), "rules": (*base.method.rules, approval)},
+        }
+    )
+    result = compile_candidate(candidate)
+    assert result.ok, result.feedback
+    recipe = result.compiled.recipe
+    decision = recipe.template.decision_requirements[0]
+    assert decision.basis_steps == (recipe.step_bindings[0].key,)
+    assert decision.guarded_steps == (recipe.step_bindings[1].key,)
+    assert "Accept this reconciled report?" in result.compiled.review.boundary
+    missing = approval.model_copy(update={"decision": None})
+    denied = compile_candidate(
+        WorkflowDraft.model_validate(
+            {
+                **base.model_dump(),
+                "digest": "",
+                "method": {**base.method.model_dump(), "rules": (*base.method.rules, missing)},
+            }
+        )
+    )
+    assert not denied.ok and any(f.code == "human_decision_required" for f in denied.feedback)
+
+
+def test_one_off_case_does_not_require_future_method_description_bounds():
+    original = draft()
+    case = draft(
+        outcome=original.outcome.model_copy(
+            update={"description": "A useful current case. " + "x" * 2100}
+        )
+    )
+    result = compile_candidate(case)
+    assert result.ok, result.feedback
+    assert result.compiled.recipe.selection is None
+    assert result.compiled.draft.outcome.description == case.outcome.description
+
+
+def test_installed_exact_readback_is_required_and_survives_compilation():
+    from fyralis.execution.preparation_contracts import BoundStep, ExactWriteReadback, ReadbackField
+    from fyralis.execution.workflow_authoring import WorkflowComponent
+
+    relation = ExactWriteReadback(
+        write_tool=RECONCILE,
+        fields=(
+            ReadbackField(
+                source="result", source_pointer="/identity", readback_pointer="/identity"
+            ),
+            ReadbackField(
+                source="arguments", source_pointer="/received_column", readback_pointer="/column"
+            ),
+        ),
+    )
+    stricter = PROFILE.model_copy(update={"profile_id": "exact-effect", "exact_write": relation})
+    writer, reader = TOOLS
+    output = json.loads(writer.output_schema_json)
+    output["properties"]["identity"] = {"type": "string"}
+    written = writer.model_copy(update={"output_schema_json": json.dumps(output)})
+    output = json.loads(reader.output_schema_json)
+    output["properties"].update(identity={"type": "string"}, column={"type": "string"})
+    read = reader.model_copy(update={"output_schema_json": json.dumps(output)})
+    original = draft()
+
+    def compile_pair(candidate, tool=read):
+        return compile_workflow(
+            candidate,
+            tools=(written, tool),
+            profiles=(PROFILE, stricter),
+            draft_evidence_id="exact-shape",
+        )
+
+    weak = compile_pair(original)
+    assert weak.compiled is None and "exact_readback_required" in {f.code for f in weak.feedback}
+    wire = original.model_dump(mode="json")
+    wire["digest"] = ""
+    wire["checks"]["coverage"][0]["profile_id"] = stricter.profile_id
+    proposal = WorkflowDraft.model_validate_json(json.dumps(wire))
+    accepted = compile_pair(proposal)
+    assert accepted.compiled is not None, accepted.feedback
+    assert accepted.compiled.recipe.template.checks[0].exact_write == relation
+
+    child = accepted.compiled.recipe
+    component = WorkflowComponent(
+        method=CapabilityBindingRef(capability_id="child", capability_version=1, binding_version=1),
+        name="Recorded reconciliation",
+        outcome="Verify the saved reconciliation.",
+        source_refs=("employee-message-1",),
+        steps=tuple(
+            BoundStep(
+                capability_id="child",
+                capability_version=1,
+                local_step_key=step.local_step_key,
+                key=step.key,
+                tools=step.tools,
+            )
+            for step in child.step_bindings
+        ),
+        preparation=child.template,
+    )
+    composed = proposal.model_dump(mode="json")
+    composed["digest"] = ""
+    composed["method"]["steps"] = [
+        {
+            "key": "reuse",
+            "action": "Reuse the verified child.",
+            "component": component.method.model_dump(mode="json"),
+        },
+    ]
+    composed["method"]["rules"][0]["target"] = (
+        "reuse::" + component.steps[0].key + ":/received_column"
+    )
+    composed["preparation"]["slot_arguments"][0]["target_step"] = "reuse::" + component.steps[0].key
+
+    def compose_candidate():
+        return compile_workflow(
+            WorkflowDraft.model_validate_json(json.dumps(composed)),
+            tools=(written, read),
+            profiles=(PROFILE, stricter),
+            draft_evidence_id="combined",
+            components=(component,),
+        )
+
+    combined = compose_candidate()
+    assert combined.ok, combined.feedback
+    assert combined.compiled.recipe.template.checks[0].exact_write == relation
+    composed["checks"]["coverage"][0]["profile_id"] = PROFILE.profile_id
+    weakened = compose_candidate()
+    assert weakened.compiled is None and weakened.feedback[0].code == "invalid_component"
+
+    foreign = compile_pair(proposal, read.model_copy(update={"connection_id": "other"}))
+    assert foreign.compiled is None and "same scoped account" in foreign.feedback[0].message
+
+    wire["method"]["steps"][1]["depends_on"] = []
+    early = compile_pair(WorkflowDraft.model_validate_json(json.dumps(wire)))
+    assert early.compiled is None and "must depend on its write step" in early.feedback[0].message

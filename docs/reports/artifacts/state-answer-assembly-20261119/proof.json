@@ -1,0 +1,399 @@
+{
+  "branch": "codex/multimodal-ingestion-20261111",
+  "base_revision": "1160d2b8e3a7c4b2505df0afa460384f307d51d1",
+  "implemented": true,
+  "current_product": "product-ask-v36-state-answers",
+  "native_policy": "native-subject-state-v12-focused-state-answers",
+  "limits": {
+    "calls": 12,
+    "calls_per_case": 4,
+    "wall_seconds": 1200,
+    "input_tokens": 2000000,
+    "input_bytes": 20000000
+  },
+  "profile": {
+    "model": "gpt-6-sol",
+    "reasoning_effort": "medium",
+    "timeout_seconds": 180,
+    "learning_goal_timeout_seconds": 180
+  },
+  "usage": {
+    "physical_calls": 6,
+    "prompt_bytes": 358244,
+    "response_schema_bytes": 8620,
+    "mcp_response_bytes": 286951,
+    "output_bytes": 1941,
+    "reported_turns": 6,
+    "input_tokens": 1003516,
+    "cached_input_tokens": 798464,
+    "output_tokens": 8717,
+    "reasoning_output_tokens": 3707,
+    "reserved_input_tokens": 0,
+    "reported_input_calls": 6,
+    "in_flight_calls": 0,
+    "unknown_input_calls": 0
+  },
+  "elapsed_seconds": 252.42199558300126,
+  "reviewer_contacts": 0,
+  "employee_contacts": 0,
+  "human_requests": 0,
+  "new_investigations": 0,
+  "allowance_closed": true,
+  "required_pre_dispatch_checks": {
+    "qualified_findings": 69,
+    "learning_audit": 395,
+    "source_bound_native_study": true
+  },
+  "final_native_checks": {
+    "qualified_findings_with_direct_producer_mypy": 69,
+    "all_three_native_fixture_loops": true,
+    "all_three_saved_model_ask_responses_recompiled_exactly": true
+  },
+  "known_baseline_node": {
+    "node": "tests/semantic_loop/test_runtime_loop.py::test_object_state_synthesis_uses_authorized_bootstrap_and_search_evidence",
+    "status": "preexisting stale catalog-version expectation",
+    "expected_in_HEAD": "signal-types-v15",
+    "current_unchanged_catalog": "signal-types-v16",
+    "other_changed_version_nodes_passed": 4,
+    "runtime_or_fixture_behavior_modified_for_this_failure": false
+  },
+  "source_files": 2937,
+  "source_manifest_sha256": "4a26e7a1ab7d9a948390a9373281aca0f5dd34db1c7ba1e092ff499d2a877192",
+  "pre_dispatch_source_manifest_sha256": "85da916e4f23d1f6ffd543dc7a9120bc36538fee21bac58bf9550fd4b0b2ec30",
+  "post_live_type_only_source_delta": [
+    "scripts/consolidation_guarantees.json",
+    "src/fyralis/providers/wire_references.py",
+    "tests/providers/test_state_answer_assembly.py"
+  ],
+  "post_live_type_delta_review": "preservation-review.json",
+  "case_results": [
+    {
+      "case": "alpen",
+      "initial_state_rows": 10,
+      "final_state_rows": 12,
+      "new_or_revised_answers": 2,
+      "new_questions": [
+        "What did July 2026 Core sync participants identify as the constraint on syncing main with the Testnet 3 release branch?",
+        "How did Core sync participants describe pinning Alpen-controlled cross-repository dependencies in July 2026?"
+      ],
+      "all_new_answers_delivered": true,
+      "selected_state_ids": [
+        "frozen-2-v1",
+        "frozen-5-v1",
+        "frozen-6-v1",
+        "frozen-3-v1",
+        "frozen-0-v1"
+      ],
+      "selected_new_state_ids": [],
+      "state_text_preserved_verbatim": true,
+      "final_parser_matches_live_answer": true,
+      "word_count": 1375,
+      "paragraphs": 6,
+      "native_learning_and_answer_cold_replay": true,
+      "cold_receipt_sha256": "91ccfed76221353d8661d52fc8c8e45ef743419429e9d767311d44e032864f75",
+      "answer_sha256": "2d79245ce9b6d31ecddb90cd330b58b5eb395b65eb620be98320e8abf47fd384",
+      "before_state_sha256": "d7c4a90dc8231cfd963541479eb8064196df9a16af8b4b392fb28dcad7a3602b",
+      "after_state_sha256": "4d32493d49fc7ca333b41625c81057399c8fbe6b9910ebc19a0ad4c096992e95"
+    },
+    {
+      "case": "cement",
+      "initial_state_rows": 0,
+      "final_state_rows": 5,
+      "new_or_revised_answers": 5,
+      "new_questions": [
+        "What monitor was selected for the C2 blend, and what is its installation status?",
+        "What conditions did the lab manager state for external shipment of grade C2 lots?",
+        "What is the status of the wider quality policy?",
+        "What is the reported release status of Lot C204?",
+        "What is the reported status of purchase order PO71?"
+      ],
+      "all_new_answers_delivered": true,
+      "selected_state_ids": [
+        "olstev_d2ebe5bc4d08cacdd7241a2b02db523d",
+        "olstev_57ad3571b17c930b80d3ddafc83aeaa8",
+        "olstev_228ea959ca45d3ad00c24b91359c35fc",
+        "olstev_72f3fa5fca68a19b99f0b0d583f11e83"
+      ],
+      "selected_new_state_ids": [
+        "olstev_228ea959ca45d3ad00c24b91359c35fc",
+        "olstev_57ad3571b17c930b80d3ddafc83aeaa8",
+        "olstev_72f3fa5fca68a19b99f0b0d583f11e83",
+        "olstev_d2ebe5bc4d08cacdd7241a2b02db523d"
+      ],
+      "state_text_preserved_verbatim": true,
+      "final_parser_matches_live_answer": true,
+      "word_count": 100,
+      "paragraphs": 4,
+      "native_learning_and_answer_cold_replay": true,
+      "cold_receipt_sha256": "91ccfed76221353d8661d52fc8c8e45ef743419429e9d767311d44e032864f75",
+      "answer_sha256": "e9f5ac8bd1a77e95517d1e0d12f80a5e874f5f2cbad249e4755362b654ee4dea",
+      "before_state_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "after_state_sha256": "65ed18942335bb4447a2aa2e1d47702a573479e7aa30f09ddadc141a60466f2a"
+    },
+    {
+      "case": "digital",
+      "initial_state_rows": 0,
+      "final_state_rows": 6,
+      "new_or_revised_answers": 6,
+      "new_questions": [
+        "What partner endpoint was chosen for the Harbor Platform rollout?",
+        "What conditions govern routing Harbor Platform partners through the compatibility adapter?",
+        "What is Harbor Platform's rollback window and what is required to close it?",
+        "What is the publication status of the Harbor Platform support guide?",
+        "What is the status of Harbor Platform's platform-wide API policy?",
+        "What pilot cutover progress has been reported for Harbor Platform?"
+      ],
+      "all_new_answers_delivered": true,
+      "selected_state_ids": [
+        "olstev_155572cab848471edd9d3d4722a82e02",
+        "olstev_c2ebb0cd420f89ce52941cee23a1cd6f",
+        "olstev_316c471c9628a088d93c8ceabad0651e",
+        "olstev_715d10f5c48f628461b83287b4072ad7",
+        "olstev_75f196164f8897befd74f2f6de7233a5",
+        "olstev_a1cfdc9d6ba305f0bccb31308359432f"
+      ],
+      "selected_new_state_ids": [
+        "olstev_155572cab848471edd9d3d4722a82e02",
+        "olstev_316c471c9628a088d93c8ceabad0651e",
+        "olstev_715d10f5c48f628461b83287b4072ad7",
+        "olstev_75f196164f8897befd74f2f6de7233a5",
+        "olstev_a1cfdc9d6ba305f0bccb31308359432f",
+        "olstev_c2ebb0cd420f89ce52941cee23a1cd6f"
+      ],
+      "state_text_preserved_verbatim": true,
+      "final_parser_matches_live_answer": true,
+      "word_count": 159,
+      "paragraphs": 6,
+      "native_learning_and_answer_cold_replay": true,
+      "cold_receipt_sha256": "91ccfed76221353d8661d52fc8c8e45ef743419429e9d767311d44e032864f75",
+      "answer_sha256": "b48abac05af5eacf7974d5fce5b2eb706ce9c08fbd49b798f1d76339a8c64719",
+      "before_state_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "after_state_sha256": "af6be745fd4c99e3ec4fe8e5a6aceb6b31df1a3aa392a1dde85c3279719609cb"
+    }
+  ],
+  "semantic_material_retention_all_cases": true,
+  "focused_alpen_selection_qualified": false,
+  "alpen_answer_readability_qualified": false,
+  "production_operation_qualified": false,
+  "database_retirements": [
+    {
+      "database": "fyralis_human_live_f59cc0c3098f",
+      "oid": 672497868,
+      "label": "Fresh digital existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_f023c94c601e",
+      "oid": 672492851,
+      "label": "Fresh cement existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_4aca04a544e3",
+      "oid": 672477684,
+      "label": "Fresh alpen existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_31d88de06207",
+      "oid": 673222939,
+      "label": "Fresh digital existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_4e691ae60bf7",
+      "oid": 673217943,
+      "label": "Fresh cement existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_5fe9e47f2b99",
+      "oid": 673212795,
+      "label": "Fresh alpen existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_98052623fa0e",
+      "oid": 673413344,
+      "label": "Fresh digital existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_1bcd7cc8cd74",
+      "oid": 673408348,
+      "label": "Fresh cement existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_8746eff2f52f",
+      "oid": 673403224,
+      "label": "Fresh alpen existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_5e397e207aff",
+      "oid": 673238146,
+      "label": "Fresh digital existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_572a37c31d22",
+      "oid": 673233150,
+      "label": "Fresh cement existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_964753835b20",
+      "oid": 673228026,
+      "label": "Fresh alpen existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_b6c33f7b2710",
+      "oid": 673038327,
+      "label": "Fresh digital existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_c177b043faa6",
+      "oid": 673033331,
+      "label": "Fresh cement existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_d474053ac73c",
+      "oid": 673028196,
+      "label": "Fresh alpen existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_f8a8d97c4f53",
+      "oid": 672967712,
+      "label": "Fresh digital existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_39311c960d32",
+      "oid": 672962698,
+      "label": "Fresh cement existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_a2797b342c2a",
+      "oid": 672952480,
+      "label": "Fresh alpen existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_5d098073f106",
+      "oid": 672649160,
+      "label": "Fresh digital existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_36a6b64e61f2",
+      "oid": 672643530,
+      "label": "Fresh cement existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_cf92aa3f3336",
+      "oid": 672608313,
+      "label": "Fresh alpen existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_736278abfea1",
+      "oid": 672806957,
+      "label": "Fresh digital existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_e43b1bb7f4c0",
+      "oid": 672801949,
+      "label": "Fresh cement existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_3efd8d55cb4b",
+      "oid": 672793853,
+      "label": "Fresh alpen existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_29c1d0231aeb",
+      "oid": 672862187,
+      "label": "Fresh digital existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_f0a7c0074125",
+      "oid": 672857181,
+      "label": "Fresh cement existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_fc419445ba9e",
+      "oid": 672837025,
+      "label": "Fresh alpen existing-record/State learning and Ask fixture",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    }
+  ],
+  "retained_owned_databases": [],
+  "free_bytes": 95835770880,
+  "raw_study": "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/state-answer-assembly-20261119"
+}

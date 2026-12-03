@@ -1,0 +1,23 @@
+{
+  "databases": [
+    {
+      "database": "fyralis_human_live_1701ee80dcd5",
+      "oid": 657013895,
+      "label": "archived-real-Alpen-inquiry",
+      "source": "fresh empty database; selected archived real Alpen records; no source database copy",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_d9ad75bd6e29",
+      "oid": 657019007,
+      "label": "archived-real-Alpen-inquiry",
+      "source": "fresh empty database; selected archived real Alpen records; no source database copy",
+      "retired": true,
+      "clients_before_drop": []
+    }
+  ],
+  "all_owned_absent": true,
+  "retained_owned": [],
+  "free_bytes": 17732706304
+}

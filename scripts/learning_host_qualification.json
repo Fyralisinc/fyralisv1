@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "operation_id": "alpen-after1280-fee-genesis-saved-question",
+  "scope": "retained_alpen_complete_operation",
+  "boundary": "application_admission_through_durable_worker_return",
+  "expected_workload_sha256": "92162c1f50be46bf7582632d34ff355d73f5f1b8f675f9978f4fee76d1f1348d",
+  "expected_outcome_sha256": "422665ffb9f57bdc250be82e8d9908c6b33e3dbb2ec4802a2257cf98b3ef3d71",
+  "max_host_seconds": 45.0,
+  "max_unattributed_host_seconds": 0.1,
+  "target_status": "engineering qualification target; not a production SLO",
+  "required_stages": [
+    "admission_setup",
+    "preparation_delivery",
+    "reads_search",
+    "publication",
+    "submission_save",
+    "handoff_finalization"
+  ],
+  "required_checks": [
+    "result_and_support_parity",
+    "fresh_authorization_withdrawal_restore",
+    "bounded_correction_completion",
+    "fault_recovery",
+    "provider_forbidden_cold_replay",
+    "native_repeated_work_bounds"
+  ]
+}

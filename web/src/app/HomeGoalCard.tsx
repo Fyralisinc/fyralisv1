@@ -1,26 +1,27 @@
-import type { HomeAgendaEntry } from "./homeAttention";
+import { useId } from "react";
+import { ForwardIcon } from "./GoalVisuals";
+import type { HomeAgendaEntry, GoalAttentionTarget } from "./homeAttention";
 import type { GapRead } from "../model";
 import { goalTitle } from "./goalPresentation";
-import { useGoalReplyReader } from "./GoalDrafts";
 import { replyRequestKey } from "./goalReplies";
 
 export function HomeGoalCard({
   entry,
-  onOpenDecision,
   assessmentBeforeDecision = false,
+  canRecordDecision = true,
   overviewGap,
   onOpenGoal,
-  onFollowUp,
+  onOpenDecision,
 }: {
   entry: HomeAgendaEntry;
-  onOpenDecision: (id: string) => void;
   assessmentBeforeDecision?: boolean;
+  canRecordDecision?: boolean;
   overviewGap?: GapRead;
-  onOpenGoal: (id: string) => void;
-  onFollowUp: (conditionId: string, interventionIndex?: number) => void;
+  onOpenGoal: (id: string, target?: GoalAttentionTarget) => void;
+  onOpenDecision?: (id: string) => void;
 }) {
+  const descriptionId = useId();
   const item = entry.action;
-  const replies = useGoalReplyReader();
   const gap =
     item?.gap ??
     (overviewGap?.freshness === "current" &&
@@ -28,104 +29,129 @@ export function HomeGoalCard({
       ? overviewGap
       : undefined);
   const title = goalTitle(entry.goal, gap);
+  const firstRequest = entry.requests[0];
+  const decisionAction = canRecordDecision
+    ? "Review decision"
+    : "View decision";
   const interventions = (item?.checks ?? []).flatMap((check) =>
     item!.interventions.filter((i) => i.conditionId === check.condition_id),
   );
-  const firstRequest = entry.requests[0];
-  const firstIntervention = firstRequest ? undefined : interventions[0];
-  const remainingInterventions = firstRequest
-    ? interventions
-    : interventions.slice(1);
-  const otherRequests = entry.requests.slice(1);
-  const showNext = item?.next && !assessmentBeforeDecision;
-  const otherCount =
-    otherRequests.length +
-    remainingInterventions.length +
-    Number(Boolean(firstRequest && showNext));
-  const reviewRequest = (request: HomeAgendaEntry["requests"][number]) => (
-    <button
-      className="home-request-action"
-      key={request.item_id}
-      aria-label={`Review decision: ${request.title}`}
-      onClick={() => onOpenDecision(request.item_id)}
-    >
-      <span>{request.title}</span>
-      <span aria-hidden="true">→</span>
-    </button>
-  );
-  const reviewIntervention = (intervention: (typeof interventions)[number]) => {
-    const saved = replies(
-      entry.goal,
-      gap,
-      replyRequestKey(intervention.conditionId, intervention.interventionIndex),
-    ).complete;
-    const label = saved
-      ? "Review saved reply"
-      : intervention.kind === "confirm"
-        ? "Review confirmation"
-        : "Review details";
-    return (
-      <button
-        className="home-request-action"
-        key={`${intervention.conditionId}:${intervention.interventionIndex}`}
-        aria-label={`${label}: ${intervention.action}`}
-        onClick={() =>
-          onFollowUp(intervention.conditionId, intervention.interventionIndex)
+  const firstIntervention = interventions[0];
+  const next = item?.next && !assessmentBeforeDecision ? item.next : undefined;
+  const requestCount = entry.requests.length + interventions.length;
+  const reason =
+    firstRequest?.title ??
+    firstIntervention?.action ??
+    next?.text ??
+    item?.checks[0]?.summary ??
+    "See the current goal";
+  const effect = firstRequest
+    ? firstRequest.why
+    : firstIntervention
+      ? firstIntervention.intended_effect
+      : next?.reason;
+  const target: GoalAttentionTarget | undefined = firstRequest
+    ? { kind: "decision", id: firstRequest.item_id }
+    : item?.gap.assessment_id && firstIntervention
+      ? {
+          kind: "condition",
+          id: firstIntervention.conditionId,
+          requestKey: replyRequestKey(
+            firstIntervention.conditionId,
+            firstIntervention.interventionIndex,
+          ),
+          goalVersionId: entry.goal.version_id,
+          assessmentId: item.gap.assessment_id,
         }
-      >
-        <span>{saved ? "Review saved reply" : intervention.action}</span>
-        <span aria-hidden="true">→</span>
-      </button>
-    );
-  };
+      : item?.gap.assessment_id && next
+        ? {
+            kind: "next",
+            goalVersionId: entry.goal.version_id,
+            assessmentId: item.gap.assessment_id,
+          }
+        : item?.gap.assessment_id && item.checks[0]
+          ? {
+              kind: "condition",
+              id: item.checks[0].condition_id,
+              goalVersionId: entry.goal.version_id,
+              assessmentId: item.gap.assessment_id,
+            }
+          : undefined;
   return (
-    <article className="home-action-card" aria-label={title}>
-      <div className="home-primary-step">
-        <h2>
-          {firstRequest ? (
-            reviewRequest(firstRequest)
-          ) : firstIntervention ? (
-            reviewIntervention(firstIntervention)
-          ) : (
-            <button
-              className="home-request-action"
-              onClick={() => onOpenGoal(entry.goal.goal_id)}
-            >
-              <span>{showNext ? item!.next!.text : "Review this goal"}</span>
-              <span aria-hidden="true">→</span>
-            </button>
-          )}
-        </h2>
-        <button
-          className="home-request-goal"
-          aria-label={`Open ${title}`}
-          onClick={() => onOpenGoal(entry.goal.goal_id)}
-        >
-          {title}
-        </button>
+    <article
+      className="home-action-card home-attention-goal"
+      aria-label={title}
+      data-decision={Boolean(firstRequest && onOpenDecision)}
+    >
+      <button
+        className="home-goal-entry"
+        data-home-goal-entry
+        aria-label={`Open goal: ${title}`}
+        aria-describedby={[
+          descriptionId,
+          effect && effect !== reason ? `${descriptionId}-effect` : undefined,
+          requestCount > 1 ? `${descriptionId}-count` : undefined,
+          entry.goal.standing !== "declared"
+            ? `${descriptionId}-standing`
+            : undefined,
+        ]
+          .filter(Boolean)
+          .join(" ")}
+        onClick={() => onOpenGoal(entry.goal.goal_id, target)}
+      >
+        <span className="home-goal-open">
+          Open goal <ForwardIcon />
+        </span>
+        <span className="home-goal-entry-copy">
+          <strong>{title}</strong>
+        </span>
+      </button>
+      <div className="home-goal-description">
+        <span className="home-attention-reason" id={descriptionId}>
+          {reason}
+        </span>
+        {effect && effect !== reason && (
+          <span
+            className="home-attention-effect"
+            id={`${descriptionId}-effect`}
+          >
+            {effect}
+          </span>
+        )}
+        {requestCount > 1 && (
+          <small id={`${descriptionId}-count`}>{requestCount} requests</small>
+        )}
+        {firstRequest && !canRecordDecision && (
+          <small id={`${descriptionId}-access`}>
+            Recording a choice is unavailable here.
+          </small>
+        )}
         {entry.goal.standing !== "declared" && (
-          <small>Inferred goal · not an adopted commitment</small>
+          <small id={`${descriptionId}-standing`}>Proposed goal</small>
         )}
       </div>
-      {otherCount > 0 && (
-        <details className="home-related-items">
-          <summary>
-            {firstRequest && showNext ? "More for this goal" : "Other requests"}{" "}
-            · {otherCount}
-          </summary>
-          {otherRequests.map(reviewRequest)}
-          {remainingInterventions.map(reviewIntervention)}
-          {firstRequest && showNext && (
-            <button
-              className="home-request-action"
-              aria-label={`Review next move: ${item!.next!.text}`}
-              onClick={() => onOpenGoal(entry.goal.goal_id)}
-            >
-              <span>{item!.next!.text}</span>
-              <span aria-hidden="true">→</span>
-            </button>
-          )}
-        </details>
+      {firstRequest && onOpenDecision && (
+        <button
+          type="button"
+          className="home-primary home-decision-action"
+          aria-label={`${decisionAction}: ${firstRequest.title}`}
+          aria-describedby={
+            [
+              effect && effect !== reason
+                ? `${descriptionId}-effect`
+                : undefined,
+              canRecordDecision ? undefined : `${descriptionId}-access`,
+            ]
+              .filter(Boolean)
+              .join(" ") || undefined
+          }
+          onClick={(event) => {
+            event.currentTarget.focus({ preventScroll: true });
+            onOpenDecision(firstRequest.item_id);
+          }}
+        >
+          {decisionAction} <ForwardIcon />
+        </button>
       )}
     </article>
   );

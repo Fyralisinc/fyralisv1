@@ -6,8 +6,6 @@ import os
 import urllib.request
 from pathlib import Path
 
-from qualify_media_reading import require_proof
-
 from fyralis.providers.local_speech import (
     MODEL_FILES,
     MODEL_ID,
@@ -15,6 +13,7 @@ from fyralis.providers.local_speech import (
     model_directory,
     verify_model,
 )
+from scripts.qualify_media_reading import require_proof
 
 
 def prepare(proof: Path, *, download: bool) -> Path:

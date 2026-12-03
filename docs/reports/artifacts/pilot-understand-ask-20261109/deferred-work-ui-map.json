@@ -1,0 +1,35 @@
+{
+  "source": "web/src/app/ProductPurpose.test.tsx",
+  "originalRoot": "/Users/rachinkalakheti/Documents/ChatGPT/fyralisv1/web/src/app/ProductPurpose.test.tsx",
+  "reason": "Human explicitly deferred Work integration; newer Work UI and these incoming-only cases remain in the preserved original. Published baseline Work files stay exact in this candidate.",
+  "cases": [
+    {
+      "title": "preserves a prepared handoff for an accept-only actor and requires restored request access before creation",
+      "sha256": "a545d3b4021ba76ca145cd03e2fe19f9cc14d96478729a683a5185e5720284df"
+    },
+    {
+      "title": "keeps private writing visible and focused while background access is checked",
+      "sha256": "0a528aaa7172b3e50de3e8464ac48f12911024ac3662dc8f85c71680bad081e5"
+    },
+    {
+      "title": "prepares work from the exact goal and protects an existing request draft on a second handoff",
+      "sha256": "5b0b3b4447fe31b75e5bc2ac2d30d8e7e9d15766d3364918066f392b6d26c665"
+    },
+    {
+      "title": "names provider agreements Delivery requests and keeps them available without Work execution",
+      "sha256": "109506ccb5437a39bc96253e3f6b6bc9e401b301458a35957c1d5151afa491ec"
+    },
+    {
+      "title": "protects private Work-request writing from refresh and sign-out while keeping it usable",
+      "sha256": "b037651d9f44588481bb246fdc4be177c1afdf714296884280242d418f38b7c2"
+    },
+    {
+      "title": "keeps request writing when a provider switch is corrected, then allows explicit discard",
+      "sha256": "50a37d15fb9021064eecbff0339acd2fce1f500da135aa8c97660a0c7279c51d"
+    },
+    {
+      "title": "fences request editing while saving and clears protection only after successful native acknowledgement",
+      "sha256": "b814006fce1d1bd36f71da521a19f73c094488ab526eb236c87ddad0aa71ea03"
+    }
+  ]
+}

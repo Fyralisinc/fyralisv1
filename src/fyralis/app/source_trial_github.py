@@ -51,6 +51,30 @@ class _TrialGroundingEvidenceReader:
     ) -> Evidence | None:
         return self._ledger.get_for_grounding(tenant_id, evidence_id, principal)
 
+    def get_many(
+        self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
+    ) -> tuple[Evidence, ...]:
+        return tuple(
+            item
+            for evidence_id in dict.fromkeys(evidence_ids)
+            if (item := self.get(tenant_id, evidence_id, principal)) is not None
+        )
+
+    def visible_ids(
+        self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
+    ) -> frozenset[EvidenceId]:
+        return frozenset(
+            item.evidence_id for item in self.get_many(tenant_id, evidence_ids, principal)
+        )
+
+    def source_locators(
+        self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
+    ) -> dict[EvidenceId, str]:
+        return {
+            item.evidence_id: item.candidate.source_locator
+            for item in self.get_many(tenant_id, evidence_ids, principal)
+        }
+
     def through_sequence(
         self, tenant_id: TenantId, maximum_sequence: int, principal: PrincipalContext
     ) -> tuple[Evidence, ...]:

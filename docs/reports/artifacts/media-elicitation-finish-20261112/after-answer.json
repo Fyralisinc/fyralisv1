@@ -1,0 +1,196 @@
+{
+  "company": {
+    "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_name": "CementCo",
+    "context": {
+      "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+      "subject_object_id": null,
+      "since": null,
+      "offset": 0
+    },
+    "entries": [],
+    "practices": [],
+    "inquiries": [],
+    "next_offset": null,
+    "coverage": "Current visible entries and up to 20 related inquiries / 8 descriptive practices. The period filters when understanding was updated, not when an event happened. Closed historical entries and undiscovered sources are not an exhaustive change log. Reported practice is not approved procedure or execution permission."
+  },
+  "subjects": [
+    {
+      "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+      "subject_object_id": "obj_64cb334e651df7cb31aea76170a72867",
+      "subject_name": "Maya",
+      "context": {
+        "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+        "subject_object_id": "obj_64cb334e651df7cb31aea76170a72867",
+        "since": null,
+        "offset": 0
+      },
+      "entries": [
+        {
+          "entry_version_id": "olstev_c207052185c3648a92d568a91b9d47b8",
+          "statement": "Maya reports that she handles supplier-bill checks against delivery records at CementCo and identifies her voice note as explaining the pending check for bill B-017. She says the photo and PDF show the same bill, not independent corroboration, and asks that what she heard be kept separate from what the documents show.",
+          "formation": "observed",
+          "updated_at": "2026-11-12T13:05:19.632731+05:45",
+          "effective_at": "2026-11-12T13:02:15.431196+05:45",
+          "evidence_ids": [
+            "ev_d5e86fb4a4d1936f001dcba0791bcedb"
+          ]
+        }
+      ],
+      "practices": [
+        {
+          "capability_id": "capability:44d2bcb32ca70919392ec821e00c72ca3901b9cc",
+          "version": 2,
+          "name": "Supplier bill check against delivery records",
+          "outcome": "Identify a reported bill-versus-delivery discrepancy for further checking against the receiving note.",
+          "conditions": [
+            "When billed and delivered quantities may differ, the receiving note is the relevant comparison record, according to the fallible voice-note reading."
+          ],
+          "exclusions": [
+            "Does not establish bill approval, payment, or an approved company procedure."
+          ],
+          "unknowns": [
+            "For B-017, the original R-41 entry and completed reconciliation remain unverified despite Maya's report of inspecting it.",
+            "Identity of the person rendered 'Nor', that person's role and approval authority, and separate approval and payment dispositions remain unconfirmed."
+          ],
+          "steps": [
+            {
+              "key": "check",
+              "action": "Check supplier bills against delivery records, including inspection of a receiving note when checking a reported discrepancy.",
+              "role": "Maya, as she reports her responsibility and R-41 inspection.",
+              "inputs": [
+                "Supplier bill",
+                "Delivery record or receiving note"
+              ],
+              "outputs": [
+                "Potential mismatch for review"
+              ],
+              "component": null,
+              "support": [
+                {
+                  "entry_version_id": "olstev_c207052185c3648a92d568a91b9d47b8"
+                },
+                {
+                  "entry_version_id": "olstev_db6d621df8a61baed273b3b6dc85444c"
+                }
+              ]
+            },
+            {
+              "key": "compare",
+              "action": "Compare the receiving note with a bill when quantities differ, as described in the fallible voice-note reading.",
+              "role": "Person rendered 'Nor'; identity unconfirmed.",
+              "inputs": [
+                "Receiving note",
+                "Supplier bill with potential quantity difference"
+              ],
+              "outputs": [
+                "Comparison result, if performed"
+              ],
+              "component": null,
+              "support": [
+                {
+                  "entry_version_id": "olstev_db6d621df8a61baed273b3b6dc85444c"
+                }
+              ]
+            }
+          ],
+          "handoffs": [],
+          "episodes": [
+            {
+              "key": "bill_b017_pending",
+              "summary": "Maya identifies B-017 as a pending check. The fallible voice reading reports a possible delivered-versus-billed difference and says the receiving note had not been checked; it renders '16 tons' and 'Nor', both consequentially unconfirmed. The bill image is a single source shown twice and reads 17 tonnes; separate approval and payment are not established.",
+              "step_status": {
+                "check": "blocked",
+                "compare": "unknown"
+              },
+              "support": [
+                {
+                  "entry_version_id": "olstev_79c45c5030057aa9730c161c7b89cfc8"
+                },
+                {
+                  "entry_version_id": "olstev_c207052185c3648a92d568a91b9d47b8"
+                },
+                {
+                  "entry_version_id": "olstev_d4c1172e2888207fc42d5b62a835974e"
+                }
+              ]
+            },
+            {
+              "key": "bill_b017_r41_followup",
+              "summary": "After the voice note, Maya reports checking R-41 in the receiving binder. She corrects her earlier '16' estimate and reports that R-41 records 15.5 metric tonnes for B-017. The bill machine reading shows 17 tonnes; she says the discrepancy remains unsettled and B-017 on hold. The original R-41 was not supplied. Comparison by the person rendered 'Nor', approval and payment remain unconfirmed.",
+              "step_status": {
+                "check": "reported_done",
+                "compare": "unknown"
+              },
+              "support": [
+                {
+                  "entry_version_id": "olstev_79c45c5030057aa9730c161c7b89cfc8"
+                },
+                {
+                  "entry_version_id": "olstev_db6d621df8a61baed273b3b6dc85444c"
+                }
+              ]
+            }
+          ],
+          "needs_review": false
+        }
+      ],
+      "inquiries": [],
+      "next_offset": null,
+      "coverage": "Current visible entries and up to 20 related inquiries / 8 descriptive practices. The period filters when understanding was updated, not when an event happened. Closed historical entries and undiscovered sources are not an exhaustive change log. Reported practice is not approved procedure or execution permission."
+    },
+    {
+      "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+      "subject_object_id": "obj_9a1af81dec90e9647dcfdb23d2592690",
+      "subject_name": "Bill B-017",
+      "context": {
+        "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+        "subject_object_id": "obj_9a1af81dec90e9647dcfdb23d2592690",
+        "since": null,
+        "offset": 0
+      },
+      "entries": [
+        {
+          "entry_version_id": "olstev_db6d621df8a61baed273b3b6dc85444c",
+          "statement": "Maya identifies her voice note as the pending check for B-017. Its fallible machine reading said the bill was on hold because delivered quantity may differ from billed quantity and rendered the speaker as having heard '16 tons' before checking the receiving note. Maya later says she checked receiving note R-41 in the receiving binder, corrects that earlier '16' figure, and reports that R-41 records 15.5 metric tonnes for B-017. She can point to R-41 but cannot supply the original, so its entry remains her firsthand report rather than an inspected document. The bill's machine reading shows 17 tonnes; the quantity difference remains unsettled and Maya says B-017 remains on hold. The voice reading also says a person rendered 'Nor' compares the receiving note with a bill when quantities differ; that name and approval authority remain unconfirmed. The speaker did not know whether the bill had been paid. Approval and payment dispositions remain unconfirmed.",
+          "formation": "observed",
+          "updated_at": "2026-11-12T14:32:17.746323+05:45",
+          "effective_at": "2026-11-12T14:30:59.394166+05:45",
+          "evidence_ids": [
+            "ev_a724722928928e886169b9d878061858",
+            "ev_58a835cb1d043858188041b1ebd187dd",
+            "ev_67cce2cfb937a42ef3c61b129ab77a69",
+            "ev_d5e86fb4a4d1936f001dcba0791bcedb"
+          ]
+        },
+        {
+          "entry_version_id": "olstev_79c45c5030057aa9730c161c7b89cfc8",
+          "statement": "A machine reading of the same bill in Maya's photo and PDF shows Bill B-017 dated 2026-11-08 from Quarry Materials, with limestone quantity 17 tonnes, rate USD 40 and amount USD 680, freight 1 trip at USD 90, and total USD 770. It shows a delivery-date alteration from 12 Nov to 14 Nov, without a year or identified editor; the rate's per-unit basis is unstated. It says to receive approval separately and does not state payment status. These are document readings, not proof of receipt, approval or payment.",
+          "formation": "observed",
+          "updated_at": "2026-11-12T13:05:19.632731+05:45",
+          "effective_at": "2026-11-12T13:02:15.431196+05:45",
+          "evidence_ids": [
+            "ev_67cce2cfb937a42ef3c61b129ab77a69",
+            "ev_0bded65afb6f1ca96e55064c84913f07",
+            "ev_67e1c538ccdddbc61c1cdc5b6d82146d",
+            "ev_f8978617709a194b13e6fc302ad3127c",
+            "ev_d5e86fb4a4d1936f001dcba0791bcedb"
+          ]
+        }
+      ],
+      "practices": [],
+      "inquiries": [
+        {
+          "investigation_id": "inv_61a1ba8ae5c0bce44f6fd956bfd533ed",
+          "status": "open",
+          "question": "What quantity and exact unit did the receiving note record for bill B-017, and what are the bill's approval and payment dispositions?",
+          "working_state": "Working explanation (provisional):\nMaya reports responsibility for checking supplier bills against delivery records and identifies B-017 as the pending bill. The photo and PDF are two renderings of one bill, not independent corroboration. The bill machine reading shows 17 tonnes, requests separate approval and does not state payment. The voice machine reading earlier rendered '16 tons' and 'Nor' with no flagged unclear segment, but names, numbers and units remained fallible. Maya's later firsthand response says she checked R-41 in the receiving binder after the voice note; she reports it records 15.5 metric tonnes for B-017, expressly corrects her earlier 16 figure, and says the discrepancy remains unsettled and the bill on hold. The R-41 original is not supplied. Her action supports an episode of receiving-note inspection within the reported bill-checking work; it does not prove the conditional comparison by the person rendered 'Nor', a completed reconciliation, approval, or payment. The reported practice is not a documented or approved procedure. A focused search returned the same voice reading, bill reading and Maya reports, but no original R-41 or separate approval/payment record; retrieval was truncated, so absence is limited to returned records. Next evidence should be R-41 itself, then reconciliation and separate disposition records. Asking Maya again for the original she says she cannot supply would repeat the failed request; a binder custodian or record locator is the better next evidence step. A narrow follow-up could ask who can retrieve the binder note, but no human question is essential if routing is unsupported. Existing bill-check capability has two inline steps; the receiving-note read has no independent supported output or authority boundary beyond this check, so no sub-capability is warranted.\n\nPublication assessment:\nThe firsthand reply materially advances the existing B-017 inquiry: Maya reports inspecting R-41 and expressly corrects the earlier heard 16 figure to a reported 15.5 metric tonnes. This is stronger than the fallible voice reading but remains an attributed account of an uninspected document. The 17 tonnes bill reading and her report of an unsettled hold support continued reconciliation; neither establishes the original R-41 entry or separate approval and payment dispositions. Focused source Search returned the same media readings and reports, not the original note or separate disposition record, and was truncated. The inquiry still matters to B-017's held bill. The next distinguishing evidence is the original note and disposition records, with Maya able to give a binder locator. The person rendered 'Nor' remains unverified and is not assumed to approve.\n\nRead coverage (bounded):\nThe effect relies on complete issued State clauses and the returned focused source search, which was truncated; it does not assert corpus-wide absence of R-41 or separate disposition records.",
+          "next_needed": "Locate and inspect original receiving note R-41 for B-017 to verify its recorded quantity and exact unit, then obtain the reconciliation and separate approval and payment records or explicit status confirmations; identify the person rendered 'Nor' only if their role bears on that disposition."
+        }
+      ],
+      "next_offset": null,
+      "coverage": "Current visible entries and up to 20 related inquiries / 8 descriptive practices. The period filters when understanding was updated, not when an event happened. Closed historical entries and undiscovered sources are not an exhaustive change log. Reported practice is not approved procedure or execution permission."
+    }
+  ]
+}

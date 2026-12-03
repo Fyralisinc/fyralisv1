@@ -33,13 +33,18 @@ def test_all_active_goal_producers_receive_the_same_selection_rule():
         _prompt(turn),
         _belief_reconciliation_prompt(request),
         _atomic_joint_prompt(
-            request, [], goal_lookup_enabled=True,
-            investigation_lookup_enabled=False, repair_feedback=None,
+            request,
+            [],
+            goal_lookup_enabled=True,
+            investigation_lookup_enabled=False,
+            repair_feedback=None,
         ),
         PARTICIPATION_GUIDANCE,
         _atomic_joint_target_prompt({"targets": [{"kind": "goal_append"}]}),
         _atomic_joint_repair_prompt(
-            request, {}, {"code": "canonical_admission_rejected"},
+            request,
+            {},
+            {"code": "canonical_admission_rejected"},
             payload={"editable_rows": {"goal_rows": [{"index": 0}]}},
         ),
     )
@@ -65,8 +70,11 @@ def test_original_sources_are_preserved_and_review_labels_are_not_model_input():
         turn = source_turn(case)
         request = reconciliation_request(turn)
         prompt = _atomic_joint_prompt(
-            request, [], goal_lookup_enabled=False,
-            investigation_lookup_enabled=False, repair_feedback=None,
+            request,
+            [],
+            goal_lookup_enabled=False,
+            investigation_lookup_enabled=False,
+            repair_feedback=None,
         )
         assert case["expected"]["reason"] not in prompt
         assert case["company_reassessment"] not in prompt
@@ -75,12 +83,17 @@ def test_original_sources_are_preserved_and_review_labels_are_not_model_input():
             for field in ("recorded_at", "source_created_at", "source_updated_at"):
                 expected = datetime.fromisoformat(original[field]) if original[field] else None
                 assert getattr(record, field) == expected
-            for field in ("source_item_key", "source_locator", "revision_key",
-                          "predecessor_revision_key"):
+            for field in (
+                "source_item_key",
+                "source_locator",
+                "revision_key",
+                "predecessor_revision_key",
+            ):
                 assert getattr(record, field) == original[field]
         assert request.company_timeline_cutoff == max(
             datetime.fromisoformat(s["recorded_at"])
-            for s in corpus["sources"] if s["evidence_id"] in case["evidence_ids"]
+            for s in corpus["sources"]
+            if s["evidence_id"] in case["evidence_ids"]
         )
         assert all(s.source_type == "isolated-source-replay" for s in request.sources)
 
@@ -90,7 +103,7 @@ def test_core_review_checks_false_positives_with_source_time_and_authority():
 
     request = reconciliation_request(source_turn(cases()[4]))
     packet = review.packet(request, {"response": {"goal_updates": []}})
-    assert packet["contract"] == "core-goal-participation-v9-participant-correction"
+    assert packet["contract"] == review.VERSION
     assert packet["company_timeline_cutoff"] == request.company_timeline_cutoff.isoformat()
     for original, delivered in zip(request.evidence, packet["evidence"], strict=True):
         assert delivered["source_handle"] == original.source_handle.token
@@ -103,7 +116,7 @@ def test_core_review_checks_false_positives_with_source_time_and_authority():
     assert "both proposed and omitted pursuits" in review.GUIDANCE
     assert "reported completed work" in review.GUIDANCE
     assert "discarding its useful progress State or other valid Goals" in review.GUIDANCE
-    assert "unwarranted Goal proposal must be withdrawn" in _atomic_joint_target_prompt(
+    assert "Withdraw an unwarranted selected goal_row" in _atomic_joint_target_prompt(
         {"targets": [{"kind": "goal_row"}]}
     )
 
@@ -117,36 +130,48 @@ def test_source_decisions_preserve_state_without_requiring_a_goal_per_source(cas
     statement = " ".join(case["expected"]["must_preserve"])
     goals = []
     if case["expected"]["decision"] == "goal_add":
-        goals.append({
-            "operation": "add", "owner": owner,
-            "desired_state": "Pursue Alpen's next funding round."
-            if case["name"] == "background_funding"
-            else "Establish the bundler security decision and controls before funding signers.",
-            "standing": "inferred", "grounded_objects": [owner], "contextual_objects": [],
-            "basis_evidence": basis, "reason": case["expected"]["reason"],
-        })
-    proposal = expand({
-        "identity_batch": None,
-        "response": {
-            "kind": "finalize",
-            "objects": [{
-                "object": owner,
-                "beliefs": [{
-                    "decision": "current",
-                    "stable_question": "What is the source-supported scope and status?",
-                    "current_answer": statement,
-                    "admission_path": "direct_durable",
-                    "consequence": "Preserves work and constraints separately from Goal selection.",
-                    "basis_evidence_handles": basis,
-                    "contextual_objects": [],
-                }],
-                "remove": [],
-            }],
-            "goal_updates": goals,
-            "open_investigations": [],
-            "investigation_decisions": [],
-        },
-    })
+        goals.append(
+            {
+                "operation": "add",
+                "owner": owner,
+                "desired_state": "Pursue Alpen's next funding round."
+                if case["name"] == "background_funding"
+                else "Establish the bundler security decision and controls before funding signers.",
+                "standing": "inferred",
+                "grounded_objects": [owner],
+                "contextual_objects": [],
+                "basis_evidence": basis,
+                "reason": case["expected"]["reason"],
+            }
+        )
+    proposal = expand(
+        {
+            "identity_batch": None,
+            "response": {
+                "kind": "finalize",
+                "objects": [
+                    {
+                        "object": owner,
+                        "beliefs": [
+                            {
+                                "decision": "current",
+                                "stable_question": "What is the source-supported scope and status?",
+                                "current_answer": statement,
+                                "admission_path": "direct_durable",
+                                "consequence": "Preserves work and constraints separately from Goal selection.",
+                                "basis_evidence_handles": basis,
+                                "contextual_objects": [],
+                            }
+                        ],
+                        "remove": [],
+                    }
+                ],
+                "goal_updates": goals,
+                "open_investigations": [],
+                "investigation_decisions": [],
+            },
+        }
+    )
     parsed = _parse_belief_reconciliation_response(
         request, json.dumps({"response": proposal["response"]}).encode()
     )
@@ -167,23 +192,32 @@ def test_invalidation_wire_mistake_receives_feedback_and_corrects_in_native_stag
     request = reconciliation_request(source_turn(cases()[-1]))
     # This is a wire correction test, not a judgment that the legitimate audit Goal
     # should be invalidated. No company record is changed by this staged proposal.
-    proposal = expand({
-        "identity_batch": None,
-        "response": {
-            "kind": "finalize", "objects": [], "open_investigations": [],
-            "investigation_decisions": [],
-            "goal_updates": [{
-                "operation": "close", "goal": request.goals[0].handle.token,
-                "standing": request.goals[0].standing, "close_reason": "invalidated",
-                "basis_evidence": [request.trigger_evidence_handles[0].token],
-                "reason": "Controlled lifecycle correction; original scope and support retained.",
-            }],
-        },
-    })
+    proposal = expand(
+        {
+            "identity_batch": None,
+            "response": {
+                "kind": "finalize",
+                "objects": [],
+                "open_investigations": [],
+                "investigation_decisions": [],
+                "goal_updates": [
+                    {
+                        "operation": "close",
+                        "goal": request.goals[0].handle.token,
+                        "standing": request.goals[0].standing,
+                        "close_reason": "invalidated",
+                        "basis_evidence": [request.trigger_evidence_handles[0].token],
+                        "reason": "Controlled lifecycle correction; original scope and support retained.",
+                    }
+                ],
+            },
+        }
+    )
     bad = copy.deepcopy(proposal)
     bad["response"]["goal_updates"][0]["grounded_objects"] = [
         request.object_catalog[0].object.token
     ]
+
     def validate(payload, current):
         parsed = _parse_belief_reconciliation_response(
             current, json.dumps({"response": payload["response"]}).encode()

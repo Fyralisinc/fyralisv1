@@ -144,9 +144,7 @@ def decode_document_projection_v1(
             if "analysis_revision_digest" in value
             else FirefliesMeetingDocumentV1
         )
-        return document_type.model_validate_json(
-            envelope.payload.projection_json, strict=True
-        )
+        return document_type.model_validate_json(envelope.payload.projection_json, strict=True)
     elif contract == "gmail.message.document.v1":
         from fyralis.connectors.gmail_documents import GmailMessageDocumentV1
 

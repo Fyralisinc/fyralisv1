@@ -1,6 +1,7 @@
 import { request } from "./client";
 import type { ArtifactRef } from "./work";
 import type { WorkFrame } from "../model";
+import type { PreparationFeedback } from "../app/PreparationFields";
 
 type ToolRef = { tool_id: string; version: number };
 export type CapabilityBindingRef = {
@@ -111,6 +112,7 @@ export type WorkflowProjection = {
   selection_only?: boolean;
   can_promote: boolean;
   pending_control?: boolean;
+  preparation_feedback?: PreparationFeedback | null;
   sources: WorkflowSource[];
 };
 export type WorkflowOperation =

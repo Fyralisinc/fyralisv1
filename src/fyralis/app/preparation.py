@@ -4,16 +4,17 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import TYPE_CHECKING, Any, Protocol
 
 from psycopg import Connection
-from pydantic import JsonValue
+from pydantic import JsonValue, TypeAdapter
 
 from fyralis.app.capability_execution import CapabilityExecutionService
 from fyralis.execution import (
     CapabilityBindingRef,
+    GoalPreparationContext,
     GroundedReference,
     GroundedWorkAdmission,
     NativeSlotResolver,
@@ -27,11 +28,13 @@ from fyralis.execution import (
     WorkRequest,
 )
 from fyralis.foundation import AccessLabel, PrincipalContext
-from fyralis.semantic_loop import CapabilityReference
+from fyralis.semantic_loop import CapabilityReference, GoalNextQuestion
+from fyralis.semantic_loop.goal_next import GoalNextRecommendation
 
 if TYPE_CHECKING:
     from fyralis.app.capability_request_work import CapabilityRequestWorkService
     from fyralis.app.goal_next import GoalNextService
+    from fyralis.app.goal_work import GoalWorkService
 
 
 @dataclass(frozen=True)
@@ -43,6 +46,10 @@ class PreparationOrigin:
 
 
 class WorkflowTrialReader(Protocol):
+    def selected_inputs(
+        self, principal: PrincipalContext, command: PreparationCommand, *, current: bool = True
+    ) -> tuple[WorkInput, ...]: ...
+
     def constrain_authority(
         self,
         principal: PrincipalContext,
@@ -75,9 +82,12 @@ class CompanyWorkPreparation:
         references: NativeSlotResolver,
         reference_authorized: Callable[[PrincipalContext, GroundedReference], bool],
         gap_recipe: PreparationRecipe | None = None,
+        new_work_limits: tuple[int, int] | None = None,
     ):
         self.execution, self.host_authority = execution, authority
         self.gap_recipe = gap_recipe
+        self.new_work_limits = new_work_limits
+        self.goal_completion: GoalWorkService | None = None
         self.workflow_authoring: WorkflowTrialReader | None = None
         self.origins: dict[
             str, Callable[[PrincipalContext, PreparationCommand], PreparationOrigin]
@@ -86,6 +96,7 @@ class CompanyWorkPreparation:
         self.admission = GroundedWorkAdmission(connect)
         self.builder = ParameterizedWorkPreparer(
             self.admission,
+            new_work_limits=self.new_work_limits,
             recipe=self.recipe,
             authority=self.authority,
             resolve_reference=references,
@@ -152,12 +163,44 @@ class CompanyWorkPreparation:
         if allowed is None:
             return None
         origin = self._origin(principal, command, current=current)
+        if (
+            isinstance(command.context, GoalPreparationContext)
+            and command.context.goal_step is not None
+        ):
+            if self.goal_completion is None:
+                raise PermissionError("Goal pursuit is not installed")
+            state = self.goal_completion.pursuits.read(
+                principal, command.context.goal_step.pursuit_id
+            )
+            # Fresh host scope can shrink this native admission, never enlarge its frozen grant.
+            allowed = replace(
+                allowed,
+                tools=tuple(tool for tool in allowed.tools if tool in state.grant.tools),
+                resource_ids=allowed.resource_ids & state.grant.resources,
+                deadline=min(allowed.deadline, state.allowance.deadline),
+            )
+            # The origin has already validated this exact native Next and its custody.
+            # Apply the same purpose limit during issuance and historical reauthorization.
+            action: GoalNextRecommendation = TypeAdapter(GoalNextRecommendation).validate_json(
+                next(
+                    item.content_json
+                    for item in origin.inputs
+                    if item.key == "goal-next-context:" + command.context.goal_step.next_run_id
+                )
+            )
+            if isinstance(action, GoalNextQuestion) and action.purpose == "factual":
+                reads = {
+                    tool.tool
+                    for tool in self.execution.tools.discover(principal)
+                    if tool.effect == "read"
+                }
+                allowed = replace(
+                    allowed, tools=tuple(tool for tool in allowed.tools if tool in reads)
+                )
         if self.workflow_authoring is not None:
             allowed = self.workflow_authoring.constrain_authority(principal, command, allowed)
         if origin.deadline is None or allowed.deadline <= origin.deadline:
             return allowed
-        from dataclasses import replace
-
         return replace(allowed, deadline=origin.deadline)
 
     def select_command(
@@ -167,6 +210,11 @@ class CompanyWorkPreparation:
         if recovered is not None:
             return recovered
         origin = self._origin(principal, command)
+        if (
+            isinstance(command.context, GoalPreparationContext)
+            and command.context.goal_step is not None
+        ):
+            return command
         if command.context.kind == "workflow_trial":
             if command.selection is not None or origin.selection is not None:
                 raise PermissionError("A draft trial cannot impersonate a saved capability binding")
@@ -221,6 +269,21 @@ class CompanyWorkPreparation:
         *,
         current: bool = True,
     ) -> PreparationRecipe | PreparationFeedback:
+        if (
+            isinstance(command.context, GoalPreparationContext)
+            and command.context.goal_step is not None
+        ):
+            if self.goal_completion is None:
+                raise PermissionError("Goal pursuit is not installed")
+            step_recipe = self.goal_completion.pursuit_recipe(principal, command, current=current)
+            if step_recipe is not None:
+                return step_recipe
+        if command.context.kind == "goal_completion":
+            if self.goal_completion is None:
+                return PreparationFeedback(
+                    status="unavailable", message="Goal execution is not installed."
+                )
+            return self.goal_completion.recipe(principal, command, current=current)
         origin = self._origin(principal, command, current=current)
         if command.context.kind == "workflow_trial":
             if self.workflow_authoring is None:
@@ -292,6 +355,8 @@ class CompanyWorkPreparation:
                 status="unavailable", message="This binding has no validated preparation template."
             )
         inputs = self.execution.preparation_inputs(principal, binding, current=current)
+        if self.workflow_authoring is not None and command.context.kind == "ask":
+            inputs += self.workflow_authoring.selected_inputs(principal, command, current=current)
         return PreparationRecipe(
             binding.preparation,
             selected,
@@ -322,7 +387,14 @@ class CompanyWorkPreparation:
             self.labels(p, r) if r.preparation_version == 1 else previous_labels(p, r)
         )
         work.authorize_input = lambda p, i: (
-            self.workflow_authoring is not None and self.workflow_authoring.authorize_input(p, i)
+            self.goal_completion.authorize_original_input(p, i)
+            if i.key.startswith("goal-original:") and self.goal_completion is not None
+            else self.goal_completion.authorize_step_input(p, i)
+            if i.key.startswith("goal-next-context:") and self.goal_completion is not None
+            else self.goal_completion.authorize_input(p, i)
+            if i.key.startswith("goal-completion:") and self.goal_completion is not None
+            else self.workflow_authoring is not None
+            and self.workflow_authoring.authorize_input(p, i)
             if i.key.startswith("workflow-authoring:")
             else self.builder.authorize_input(p, i)
             if i.key.startswith("preparation:")
@@ -333,7 +405,14 @@ class CompanyWorkPreparation:
             else previous_input(p, i)
         )
         work.input_is_current = lambda p, i: (
-            self.workflow_authoring is not None and self.workflow_authoring.input_is_current(p, i)
+            self.goal_completion.authorize_original_input(p, i, current=True)
+            if i.key.startswith("goal-original:") and self.goal_completion is not None
+            else self.goal_completion.authorize_step_input(p, i, current=True)
+            if i.key.startswith("goal-next-context:") and self.goal_completion is not None
+            else self.goal_completion.input_is_current(p, i)
+            if i.key.startswith("goal-completion:") and self.goal_completion is not None
+            else self.workflow_authoring is not None
+            and self.workflow_authoring.input_is_current(p, i)
             if i.key.startswith("workflow-authoring:")
             else self.builder.input_is_current(p, i)
             if i.key.startswith("preparation:")

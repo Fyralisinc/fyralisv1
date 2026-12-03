@@ -1,0 +1,3086 @@
+{
+  "admission_events": [
+    {
+      "eligible_at": "2026-11-25T10:06:22.950690+00:00",
+      "lane": "live",
+      "lease_admitted_at": "2026-11-25T10:06:23.805812+00:00",
+      "lease_fencing_token": 1,
+      "operational_eligible_at": "2026-11-25T10:06:23.749413+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:24.175527+00:00",
+      "resource_id": "parties:live",
+      "resource_kind": "parties",
+      "scheduling_seconds": 0.426114,
+      "stages": [
+        {
+          "monotonic": 16316.782586252,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16317.175264955,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16317.233490661,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16317.708727618,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16317.739672922,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 1.224837,
+      "worker_finished_monotonic": 16317.792610996,
+      "worker_started_monotonic": 16316.726685439
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:22.950690+00:00",
+      "lane": "live",
+      "lease_admitted_at": "2026-11-25T10:06:23.804150+00:00",
+      "lease_fencing_token": 1,
+      "operational_eligible_at": "2026-11-25T10:06:23.749413+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:24.168861+00:00",
+      "resource_id": "products:live",
+      "resource_kind": "products",
+      "scheduling_seconds": 0.419448,
+      "stages": [
+        {
+          "monotonic": 16316.780926381,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16317.17063882,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16317.238528955,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16318.83829711,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16318.865913154,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 1.218171,
+      "worker_finished_monotonic": 16318.91558147,
+      "worker_started_monotonic": 16316.727975657
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:22.950690+00:00",
+      "lane": "live",
+      "lease_admitted_at": "2026-11-25T10:06:24.842387+00:00",
+      "lease_fencing_token": 1,
+      "operational_eligible_at": "2026-11-25T10:06:23.749413+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:24.946194+00:00",
+      "resource_id": "invoices:live",
+      "resource_kind": "invoices",
+      "scheduling_seconds": 1.196781,
+      "stages": [
+        {
+          "monotonic": 16317.81914858,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16317.930319245,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16317.955190697,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16318.854146863,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16318.878886103,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 1.995504,
+      "worker_finished_monotonic": 16318.932153201,
+      "worker_started_monotonic": 16317.792870589
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:22.950690+00:00",
+      "lane": "live",
+      "lease_admitted_at": "2026-11-25T10:06:23.798606+00:00",
+      "lease_fencing_token": 1,
+      "operational_eligible_at": "2026-11-25T10:06:23.749413+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:24.147881+00:00",
+      "resource_id": "parties:live",
+      "resource_kind": "parties",
+      "scheduling_seconds": 0.398468,
+      "stages": [
+        {
+          "monotonic": 16316.775383192,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16317.172539021,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16317.243210998,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16318.954149424,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16318.977879076,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 1.197191,
+      "worker_finished_monotonic": 16319.130746099,
+      "worker_started_monotonic": 16316.729473323
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:22.950690+00:00",
+      "lane": "live",
+      "lease_admitted_at": "2026-11-25T10:06:23.796724+00:00",
+      "lease_fencing_token": 1,
+      "operational_eligible_at": "2026-11-25T10:06:23.749413+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:24.173082+00:00",
+      "resource_id": "products:live",
+      "resource_kind": "products",
+      "scheduling_seconds": 0.423669,
+      "stages": [
+        {
+          "monotonic": 16316.773518857,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16317.173820769,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16317.230944721,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16319.031964328,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16319.064657214,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 1.222392,
+      "worker_finished_monotonic": 16319.227056915,
+      "worker_started_monotonic": 16316.731231038
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:22.950690+00:00",
+      "lane": "live",
+      "lease_admitted_at": "2026-11-25T10:06:25.964579+00:00",
+      "lease_fencing_token": 1,
+      "operational_eligible_at": "2026-11-25T10:06:23.749413+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:26.179824+00:00",
+      "resource_id": "inventory_movements:live",
+      "resource_kind": "inventory_movements",
+      "scheduling_seconds": 2.430411,
+      "stages": [
+        {
+          "monotonic": 16318.941353522,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16319.165056501,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16319.247804201,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16319.348180677,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16319.373781143,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 3.229134,
+      "worker_finished_monotonic": 16319.526496444,
+      "worker_started_monotonic": 16318.91578812
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:22.950690+00:00",
+      "lane": "backfill",
+      "lease_admitted_at": "2026-11-25T10:06:25.983436+00:00",
+      "lease_fencing_token": 1,
+      "operational_eligible_at": "2026-11-25T10:06:23.749413+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:26.257190+00:00",
+      "resource_id": "parties:backfill",
+      "resource_kind": "parties",
+      "scheduling_seconds": 2.507777,
+      "stages": [
+        {
+          "monotonic": 16318.960200245,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16319.24353282,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16319.334685893,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16319.37641695,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16319.448510117,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 3.3065,
+      "worker_finished_monotonic": 16319.54862593,
+      "worker_started_monotonic": 16318.932419698
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:22.950690+00:00",
+      "lane": "live",
+      "lease_admitted_at": "2026-11-25T10:06:26.183443+00:00",
+      "lease_fencing_token": 1,
+      "operational_eligible_at": "2026-11-25T10:06:23.749413+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:26.445737+00:00",
+      "resource_id": "invoices:live",
+      "resource_kind": "invoices",
+      "scheduling_seconds": 2.696324,
+      "stages": [
+        {
+          "monotonic": 16319.160219461,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16319.432646737,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16319.45754523,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16319.556520685,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16319.625822389,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 3.495047,
+      "worker_finished_monotonic": 16319.727609204,
+      "worker_started_monotonic": 16319.131593803
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:22.950690+00:00",
+      "lane": "live",
+      "lease_admitted_at": "2026-11-25T10:06:26.275590+00:00",
+      "lease_fencing_token": 1,
+      "operational_eligible_at": "2026-11-25T10:06:23.749413+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:26.486088+00:00",
+      "resource_id": "inventory_movements:live",
+      "resource_kind": "inventory_movements",
+      "scheduling_seconds": 2.736675,
+      "stages": [
+        {
+          "monotonic": 16319.252350397,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16319.524402727,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16319.557754171,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16319.64536119,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16319.725340726,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 3.535398,
+      "worker_finished_monotonic": 16319.835964883,
+      "worker_started_monotonic": 16319.22742084
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:24.193922+00:00",
+      "lane": "live",
+      "lease_admitted_at": "2026-11-25T10:06:26.575450+00:00",
+      "lease_fencing_token": 2,
+      "operational_eligible_at": "2026-11-25T10:06:24.193922+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:26.783525+00:00",
+      "resource_id": "products:live",
+      "resource_kind": "products",
+      "scheduling_seconds": 2.589603,
+      "stages": [
+        {
+          "monotonic": 16319.5522226,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16319.821900691,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16319.850056648,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16319.951429111,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16320.028939653,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 2.589603,
+      "worker_finished_monotonic": 16320.142231732,
+      "worker_started_monotonic": 16319.527585458
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:24.198542+00:00",
+      "lane": "live",
+      "lease_admitted_at": "2026-11-25T10:06:26.597387+00:00",
+      "lease_fencing_token": 2,
+      "operational_eligible_at": "2026-11-25T10:06:24.198542+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:26.866637+00:00",
+      "resource_id": "parties:live",
+      "resource_kind": "parties",
+      "scheduling_seconds": 2.668095,
+      "stages": [
+        {
+          "monotonic": 16319.574142588,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16319.851796895,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16319.943159897,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16319.995197281,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16320.049273,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 2.668095,
+      "worker_finished_monotonic": 16320.158815683,
+      "worker_started_monotonic": 16319.548824025
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:22.950690+00:00",
+      "lane": "backfill",
+      "lease_admitted_at": "2026-11-25T10:06:26.778744+00:00",
+      "lease_fencing_token": 1,
+      "operational_eligible_at": "2026-11-25T10:06:23.749413+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:27.062136+00:00",
+      "resource_id": "parties:backfill",
+      "resource_kind": "parties",
+      "scheduling_seconds": 3.312723,
+      "stages": [
+        {
+          "monotonic": 16319.755498544,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16320.051286895,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16320.133683634,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16320.181280603,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16320.247772006,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 4.111446,
+      "worker_finished_monotonic": 16320.376098038,
+      "worker_started_monotonic": 16319.727879252
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:24.195815+00:00",
+      "lane": "live",
+      "lease_admitted_at": "2026-11-25T10:06:26.882870+00:00",
+      "lease_fencing_token": 2,
+      "operational_eligible_at": "2026-11-25T10:06:24.195815+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:27.172639+00:00",
+      "resource_id": "parties:live",
+      "resource_kind": "parties",
+      "scheduling_seconds": 2.976824,
+      "stages": [
+        {
+          "monotonic": 16319.859649275,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16320.160489326,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16320.235642706,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16320.351406411,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16320.429214543,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 2.976824,
+      "worker_finished_monotonic": 16320.545054446,
+      "worker_started_monotonic": 16319.836167011
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:26.188328+00:00",
+      "lane": "live",
+      "lease_admitted_at": "2026-11-25T10:06:27.266690+00:00",
+      "lease_fencing_token": 2,
+      "operational_eligible_at": "2026-11-25T10:06:26.188328+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:27.548690+00:00",
+      "resource_id": "inventory_movements:live",
+      "resource_kind": "inventory_movements",
+      "scheduling_seconds": 1.360362,
+      "stages": [
+        {
+          "monotonic": 16320.243483465,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16320.534119375,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16320.566784402,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16320.669690173,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16320.752038401,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 1.360362,
+      "worker_finished_monotonic": 16320.865288149,
+      "worker_started_monotonic": 16320.159248267
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:24.953594+00:00",
+      "lane": "live",
+      "lease_admitted_at": "2026-11-25T10:06:27.251358+00:00",
+      "lease_fencing_token": 2,
+      "operational_eligible_at": "2026-11-25T10:06:24.953594+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:27.549691+00:00",
+      "resource_id": "invoices:live",
+      "resource_kind": "invoices",
+      "scheduling_seconds": 2.596097,
+      "stages": [
+        {
+          "monotonic": 16320.228120333,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16320.539388207,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16320.624288524,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16320.677070421,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16320.765313526,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 2.596097,
+      "worker_finished_monotonic": 16320.933997607,
+      "worker_started_monotonic": 16320.142599525
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:24.197096+00:00",
+      "lane": "live",
+      "lease_admitted_at": "2026-11-25T10:06:27.476809+00:00",
+      "lease_fencing_token": 2,
+      "operational_eligible_at": "2026-11-25T10:06:24.197096+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:27.779056+00:00",
+      "resource_id": "products:live",
+      "resource_kind": "products",
+      "scheduling_seconds": 3.58196,
+      "stages": [
+        {
+          "monotonic": 16320.453575505,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16320.76817482,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16320.85098317,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16320.954919498,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16321.03520859,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 3.58196,
+      "worker_finished_monotonic": 16321.202102912,
+      "worker_started_monotonic": 16320.376909642
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:26.455922+00:00",
+      "lane": "live",
+      "lease_admitted_at": "2026-11-25T10:06:27.649862+00:00",
+      "lease_fencing_token": 2,
+      "operational_eligible_at": "2026-11-25T10:06:26.455922+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:27.951308+00:00",
+      "resource_id": "invoices:live",
+      "resource_kind": "invoices",
+      "scheduling_seconds": 1.495386,
+      "stages": [
+        {
+          "monotonic": 16320.626627671,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16320.945367347,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16320.977069096,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16321.126343761,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16321.180693953,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 1.495386,
+      "worker_finished_monotonic": 16321.331502722,
+      "worker_started_monotonic": 16320.545326861
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:22.950690+00:00",
+      "lane": "backfill",
+      "lease_admitted_at": "2026-11-25T10:06:27.974706+00:00",
+      "lease_fencing_token": 1,
+      "operational_eligible_at": "2026-11-25T10:06:23.749413+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:28.274085+00:00",
+      "resource_id": "products:backfill",
+      "resource_kind": "products",
+      "scheduling_seconds": 4.524672,
+      "stages": [
+        {
+          "monotonic": 16320.95147287,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16321.261198663,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16321.347140175,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16321.454485598,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16321.526159967,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 5.323395,
+      "worker_finished_monotonic": 16321.657435664,
+      "worker_started_monotonic": 16320.866483794
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:26.845174+00:00",
+      "lane": "live",
+      "lease_admitted_at": "2026-11-25T10:06:27.991253+00:00",
+      "lease_fencing_token": 3,
+      "operational_eligible_at": "2026-11-25T10:06:26.845174+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:28.350803+00:00",
+      "resource_id": "products:live",
+      "resource_kind": "products",
+      "scheduling_seconds": 1.505629,
+      "stages": [
+        {
+          "monotonic": 16320.968056748,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16321.339872569,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16321.42726309,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16321.48981584,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16321.556062099,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 1.505629,
+      "worker_finished_monotonic": 16321.730859474,
+      "worker_started_monotonic": 16320.9343096
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:26.547675+00:00",
+      "lane": "live",
+      "lease_admitted_at": "2026-11-25T10:06:28.281072+00:00",
+      "lease_fencing_token": 2,
+      "operational_eligible_at": "2026-11-25T10:06:26.547675+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:28.653476+00:00",
+      "resource_id": "inventory_movements:live",
+      "resource_kind": "inventory_movements",
+      "scheduling_seconds": 2.105801,
+      "stages": [
+        {
+          "monotonic": 16321.25783385,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16321.64393484,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16321.737537437,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16321.797645834,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16321.858990631,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 2.105801,
+      "worker_finished_monotonic": 16322.041111454,
+      "worker_started_monotonic": 16321.203276
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:22.950690+00:00",
+      "lane": "backfill",
+      "lease_admitted_at": "2026-11-25T10:06:28.452994+00:00",
+      "lease_fencing_token": 1,
+      "operational_eligible_at": "2026-11-25T10:06:23.749413+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:28.772410+00:00",
+      "resource_id": "products:backfill",
+      "resource_kind": "products",
+      "scheduling_seconds": 5.022997,
+      "stages": [
+        {
+          "monotonic": 16321.429761646,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16321.773395412,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16321.85030065,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16321.963460092,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16322.044589602,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 5.82172,
+      "worker_finished_monotonic": 16322.158808933,
+      "worker_started_monotonic": 16321.331785367
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:26.875069+00:00",
+      "lane": "live",
+      "lease_admitted_at": "2026-11-25T10:06:28.774181+00:00",
+      "lease_fencing_token": 3,
+      "operational_eligible_at": "2026-11-25T10:06:26.875069+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:29.076813+00:00",
+      "resource_id": "parties:live",
+      "resource_kind": "parties",
+      "scheduling_seconds": 2.201744,
+      "stages": [
+        {
+          "monotonic": 16321.750952552,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16322.063532649,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16322.146923965,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16322.257318975,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16322.332311727,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 2.201744,
+      "worker_finished_monotonic": 16322.452862157,
+      "worker_started_monotonic": 16321.657875507
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:27.557392+00:00",
+      "lane": "live",
+      "lease_admitted_at": "2026-11-25T10:06:28.800049+00:00",
+      "lease_fencing_token": 3,
+      "operational_eligible_at": "2026-11-25T10:06:27.557392+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:29.146136+00:00",
+      "resource_id": "inventory_movements:live",
+      "resource_kind": "inventory_movements",
+      "scheduling_seconds": 1.588744,
+      "stages": [
+        {
+          "monotonic": 16321.776820179,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16322.134551395,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16322.225218314,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16322.279171776,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16322.347321396,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 1.588744,
+      "worker_finished_monotonic": 16322.463829285,
+      "worker_started_monotonic": 16321.733256635
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:27.183764+00:00",
+      "lane": "live",
+      "lease_admitted_at": "2026-11-25T10:06:29.096806+00:00",
+      "lease_fencing_token": 3,
+      "operational_eligible_at": "2026-11-25T10:06:27.183764+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:29.383443+00:00",
+      "resource_id": "parties:live",
+      "resource_kind": "parties",
+      "scheduling_seconds": 2.199679,
+      "stages": [
+        {
+          "monotonic": 16322.07357762,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16322.369513345,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16322.449509394,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16322.555567966,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16322.633907694,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 2.199679,
+      "worker_finished_monotonic": 16322.74617013,
+      "worker_started_monotonic": 16322.041394574
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:27.791451+00:00",
+      "lane": "live",
+      "lease_admitted_at": "2026-11-25T10:06:29.269955+00:00",
+      "lease_fencing_token": 3,
+      "operational_eligible_at": "2026-11-25T10:06:27.791451+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:29.570379+00:00",
+      "resource_id": "products:live",
+      "resource_kind": "products",
+      "scheduling_seconds": 1.778928,
+      "stages": [
+        {
+          "monotonic": 16322.246728413,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16322.56122163,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16322.63870591,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16322.684368846,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16322.748058733,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 1.778928,
+      "worker_finished_monotonic": 16322.864066141,
+      "worker_started_monotonic": 16322.159252382
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:27.562664+00:00",
+      "lane": "live",
+      "lease_admitted_at": "2026-11-25T10:06:29.573994+00:00",
+      "lease_fencing_token": 3,
+      "operational_eligible_at": "2026-11-25T10:06:27.562664+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:29.847743+00:00",
+      "resource_id": "invoices:live",
+      "resource_kind": "invoices",
+      "scheduling_seconds": 2.285079,
+      "stages": [
+        {
+          "monotonic": 16322.5507645,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16322.838444818,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16322.861846266,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16322.966517891,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16323.033954945,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 2.285079,
+      "worker_finished_monotonic": 16323.147696525,
+      "worker_started_monotonic": 16322.453167183
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:22.950690+00:00",
+      "lane": "backfill",
+      "lease_admitted_at": "2026-11-25T10:06:29.580910+00:00",
+      "lease_fencing_token": 1,
+      "operational_eligible_at": "2026-11-25T10:06:23.749413+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:29.851137+00:00",
+      "resource_id": "invoices:backfill",
+      "resource_kind": "invoices",
+      "scheduling_seconds": 6.101724,
+      "stages": [
+        {
+          "monotonic": 16322.557676803,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16322.842203352,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16322.923870574,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16322.973979949,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16323.046834584,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 6.900447,
+      "worker_finished_monotonic": 16323.155232087,
+      "worker_started_monotonic": 16322.464199599
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:27.968644+00:00",
+      "lane": "live",
+      "lease_admitted_at": "2026-11-25T10:06:29.855527+00:00",
+      "lease_fencing_token": 3,
+      "operational_eligible_at": "2026-11-25T10:06:27.968644+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:30.072049+00:00",
+      "resource_id": "invoices:live",
+      "resource_kind": "invoices",
+      "scheduling_seconds": 2.103405,
+      "stages": [
+        {
+          "monotonic": 16322.832291891,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16323.059514379,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16323.14349343,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16323.24917257,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16323.330277739,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 2.103405,
+      "worker_finished_monotonic": 16323.459549288,
+      "worker_started_monotonic": 16322.746784721
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:28.667212+00:00",
+      "lane": "live",
+      "lease_admitted_at": "2026-11-25T10:06:29.970559+00:00",
+      "lease_fencing_token": 3,
+      "operational_eligible_at": "2026-11-25T10:06:28.667212+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:30.254371+00:00",
+      "resource_id": "inventory_movements:live",
+      "resource_kind": "inventory_movements",
+      "scheduling_seconds": 1.587159,
+      "stages": [
+        {
+          "monotonic": 16322.947324556,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16323.245155121,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16323.326225386,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16323.383758545,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16323.464406461,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 1.587159,
+      "worker_finished_monotonic": 16323.643515439,
+      "worker_started_monotonic": 16322.864401343
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:28.363148+00:00",
+      "lane": "live",
+      "lease_admitted_at": "2026-11-25T10:06:30.263304+00:00",
+      "lease_fencing_token": 4,
+      "operational_eligible_at": "2026-11-25T10:06:28.363148+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:30.564341+00:00",
+      "resource_id": "products:live",
+      "resource_kind": "products",
+      "scheduling_seconds": 2.201193,
+      "stages": [
+        {
+          "monotonic": 16323.240063783,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16323.556027772,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16323.635659735,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16323.723997557,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16323.775281915,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 2.201193,
+      "worker_finished_monotonic": 16323.948883018,
+      "worker_started_monotonic": 16323.14811507
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:29.086805+00:00",
+      "lane": "live",
+      "lease_admitted_at": "2026-11-25T10:06:30.270113+00:00",
+      "lease_fencing_token": 4,
+      "operational_eligible_at": "2026-11-25T10:06:29.086805+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:30.577844+00:00",
+      "resource_id": "parties:live",
+      "resource_kind": "parties",
+      "scheduling_seconds": 1.491039,
+      "stages": [
+        {
+          "monotonic": 16323.246874381,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16323.570936178,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16323.655488821,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16323.773385996,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16323.848965725,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 1.491039,
+      "worker_finished_monotonic": 16324.032602893,
+      "worker_started_monotonic": 16323.155657328
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:22.950690+00:00",
+      "lane": "backfill",
+      "lease_admitted_at": "2026-11-25T10:06:30.575097+00:00",
+      "lease_fencing_token": 1,
+      "operational_eligible_at": "2026-11-25T10:06:23.749413+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:30.880853+00:00",
+      "resource_id": "invoices:backfill",
+      "resource_kind": "invoices",
+      "scheduling_seconds": 7.13144,
+      "stages": [
+        {
+          "monotonic": 16323.551867784,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16323.867813444,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16323.957522303,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16324.072158688,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16324.151534817,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 7.930163,
+      "worker_finished_monotonic": 16324.332384554,
+      "worker_started_monotonic": 16323.459873852
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:29.392789+00:00",
+      "lane": "live",
+      "lease_admitted_at": "2026-11-25T10:06:30.756446+00:00",
+      "lease_fencing_token": 4,
+      "operational_eligible_at": "2026-11-25T10:06:29.392789+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:31.071893+00:00",
+      "resource_id": "parties:live",
+      "resource_kind": "parties",
+      "scheduling_seconds": 1.679104,
+      "stages": [
+        {
+          "monotonic": 16323.733219813,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16324.063529632,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16324.143970558,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16324.271178001,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16324.334172727,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 1.679104,
+      "worker_finished_monotonic": 16324.465313492,
+      "worker_started_monotonic": 16323.64392894
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:29.157830+00:00",
+      "lane": "live",
+      "lease_admitted_at": "2026-11-25T10:06:31.073182+00:00",
+      "lease_fencing_token": 4,
+      "operational_eligible_at": "2026-11-25T10:06:29.157830+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:31.387045+00:00",
+      "resource_id": "inventory_movements:live",
+      "resource_kind": "inventory_movements",
+      "scheduling_seconds": 2.229215,
+      "stages": [
+        {
+          "monotonic": 16324.049949444,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16324.422966858,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16324.459881135,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16324.5776133,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16324.645940629,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 2.229215,
+      "worker_finished_monotonic": 16324.83085845,
+      "worker_started_monotonic": 16323.949671668
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:29.861718+00:00",
+      "lane": "live",
+      "lease_admitted_at": "2026-11-25T10:06:31.097760+00:00",
+      "lease_fencing_token": 4,
+      "operational_eligible_at": "2026-11-25T10:06:29.861718+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:31.454482+00:00",
+      "resource_id": "invoices:live",
+      "resource_kind": "invoices",
+      "scheduling_seconds": 1.592764,
+      "stages": [
+        {
+          "monotonic": 16324.074535375,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16324.44409859,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16324.534493998,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16324.601439044,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16324.659932505,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 1.592764,
+      "worker_finished_monotonic": 16324.854669833,
+      "worker_started_monotonic": 16324.032980489
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:29.584496+00:00",
+      "lane": "live",
+      "lease_admitted_at": "2026-11-25T10:06:31.458940+00:00",
+      "lease_fencing_token": 4,
+      "operational_eligible_at": "2026-11-25T10:06:29.584496+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:31.766861+00:00",
+      "resource_id": "products:live",
+      "resource_kind": "products",
+      "scheduling_seconds": 2.182365,
+      "stages": [
+        {
+          "monotonic": 16324.435712272,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16324.755083361,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16324.834871433,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16324.923879587,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16324.959581659,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 2.182365,
+      "worker_finished_monotonic": 16325.141072341,
+      "worker_started_monotonic": 16324.332753993
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:30.082789+00:00",
+      "lane": "live",
+      "lease_admitted_at": "2026-11-25T10:06:31.581074+00:00",
+      "lease_fencing_token": 4,
+      "operational_eligible_at": "2026-11-25T10:06:30.082789+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:31.951149+00:00",
+      "resource_id": "invoices:live",
+      "resource_kind": "invoices",
+      "scheduling_seconds": 1.86836,
+      "stages": [
+        {
+          "monotonic": 16324.557845744,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16324.941799506,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16325.041851258,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16325.122359621,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16325.176929313,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 1.86836,
+      "worker_finished_monotonic": 16325.352135887,
+      "worker_started_monotonic": 16324.465653582
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:26.266810+00:00",
+      "lane": "backfill",
+      "lease_admitted_at": "2026-11-25T10:06:31.971261+00:00",
+      "lease_fencing_token": 2,
+      "operational_eligible_at": "2026-11-25T10:06:26.266810+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:32.365289+00:00",
+      "resource_id": "parties:backfill",
+      "resource_kind": "parties",
+      "scheduling_seconds": 6.098479,
+      "stages": [
+        {
+          "monotonic": 16324.948048991,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16325.355925141,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16325.43595766,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16325.524023731,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16325.560763182,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 6.098479,
+      "worker_finished_monotonic": 16325.738018638,
+      "worker_started_monotonic": 16324.855223714
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:22.950690+00:00",
+      "lane": "backfill",
+      "lease_admitted_at": "2026-11-25T10:06:31.952449+00:00",
+      "lease_fencing_token": 1,
+      "operational_eligible_at": "2026-11-25T10:06:23.749413+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:32.351733+00:00",
+      "resource_id": "inventory_movements:backfill",
+      "resource_kind": "inventory_movements",
+      "scheduling_seconds": 8.60232,
+      "stages": [
+        {
+          "monotonic": 16324.92921712,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16325.343849045,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16325.425350701,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16325.526766186,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16325.568791234,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 9.401043,
+      "worker_finished_monotonic": 16325.755999799,
+      "worker_started_monotonic": 16324.831442683
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:30.268435+00:00",
+      "lane": "live",
+      "lease_admitted_at": "2026-11-25T10:06:32.262035+00:00",
+      "lease_fencing_token": 4,
+      "operational_eligible_at": "2026-11-25T10:06:30.268435+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:32.581882+00:00",
+      "resource_id": "inventory_movements:live",
+      "resource_kind": "inventory_movements",
+      "scheduling_seconds": 2.313447,
+      "stages": [
+        {
+          "monotonic": 16325.238814396,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16325.573154675,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16325.661898774,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16325.776124092,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16325.853025531,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 2.313447,
+      "worker_finished_monotonic": 16326.0862201,
+      "worker_started_monotonic": 16325.142276765
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:22.950690+00:00",
+      "lane": "backfill",
+      "lease_admitted_at": "2026-11-25T10:06:32.461070+00:00",
+      "lease_fencing_token": 1,
+      "operational_eligible_at": "2026-11-25T10:06:23.749413+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:32.770431+00:00",
+      "resource_id": "inventory_movements:backfill",
+      "resource_kind": "inventory_movements",
+      "scheduling_seconds": 9.021018,
+      "stages": [
+        {
+          "monotonic": 16325.437844074,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16325.765447795,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16325.843176999,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16325.955751583,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16326.062530442,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 9.819741,
+      "worker_finished_monotonic": 16326.144222732,
+      "worker_started_monotonic": 16325.352610575
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:28.284475+00:00",
+      "lane": "backfill",
+      "lease_admitted_at": "2026-11-25T10:06:32.797303+00:00",
+      "lease_fencing_token": 2,
+      "operational_eligible_at": "2026-11-25T10:06:28.284475+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:33.160862+00:00",
+      "resource_id": "products:backfill",
+      "resource_kind": "products",
+      "scheduling_seconds": 4.876387,
+      "stages": [
+        {
+          "monotonic": 16325.774077792,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16326.147081706,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16326.233795018,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16326.28519159,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16326.357665018,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 4.876387,
+      "worker_finished_monotonic": 16326.530037706,
+      "worker_started_monotonic": 16325.738283918
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:29.865478+00:00",
+      "lane": "backfill",
+      "lease_admitted_at": "2026-11-25T10:06:32.856558+00:00",
+      "lease_fencing_token": 2,
+      "operational_eligible_at": "2026-11-25T10:06:29.865478+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:33.184766+00:00",
+      "resource_id": "invoices:backfill",
+      "resource_kind": "invoices",
+      "scheduling_seconds": 3.319288,
+      "stages": [
+        {
+          "monotonic": 16325.833329714,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16326.223946803,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16326.256097374,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16326.364453841,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16326.452620389,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 3.319288,
+      "worker_finished_monotonic": 16326.564709106,
+      "worker_started_monotonic": 16325.756322044
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:27.074561+00:00",
+      "lane": "backfill",
+      "lease_admitted_at": "2026-11-25T10:06:33.157895+00:00",
+      "lease_fencing_token": 2,
+      "operational_eligible_at": "2026-11-25T10:06:27.074561+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:33.461471+00:00",
+      "resource_id": "parties:backfill",
+      "resource_kind": "parties",
+      "scheduling_seconds": 6.38691,
+      "stages": [
+        {
+          "monotonic": 16326.134667313,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16326.45078992,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16326.532449089,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16326.62203351,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16326.651960452,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 6.38691,
+      "worker_finished_monotonic": 16326.755772151,
+      "worker_started_monotonic": 16326.086904079
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:28.796669+00:00",
+      "lane": "backfill",
+      "lease_admitted_at": "2026-11-25T10:06:33.255212+00:00",
+      "lease_fencing_token": 2,
+      "operational_eligible_at": "2026-11-25T10:06:28.796669+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:33.561821+00:00",
+      "resource_id": "products:backfill",
+      "resource_kind": "products",
+      "scheduling_seconds": 4.765152,
+      "stages": [
+        {
+          "monotonic": 16326.231980665,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16326.546715157,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16326.625716798,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16326.669446995,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16326.746071671,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 4.765152,
+      "worker_finished_monotonic": 16326.857538062,
+      "worker_started_monotonic": 16326.144824379
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:32.379205+00:00",
+      "lane": "backfill",
+      "lease_admitted_at": "2026-11-25T10:06:33.666711+00:00",
+      "lease_fencing_token": 3,
+      "operational_eligible_at": "2026-11-25T10:06:32.379205+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:33.879220+00:00",
+      "resource_id": "parties:backfill",
+      "resource_kind": "parties",
+      "scheduling_seconds": 1.500015,
+      "stages": [
+        {
+          "monotonic": 16326.643474143,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16326.864979095,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16326.942954191,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16327.02436879,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16327.055366916,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 1.500015,
+      "worker_finished_monotonic": 16327.156091486,
+      "worker_started_monotonic": 16326.564966415
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:32.367124+00:00",
+      "lane": "backfill",
+      "lease_admitted_at": "2026-11-25T10:06:33.582702+00:00",
+      "lease_fencing_token": 2,
+      "operational_eligible_at": "2026-11-25T10:06:32.367124+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:33.861259+00:00",
+      "resource_id": "inventory_movements:backfill",
+      "resource_kind": "inventory_movements",
+      "scheduling_seconds": 1.494135,
+      "stages": [
+        {
+          "monotonic": 16326.559463363,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16326.846796781,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16326.924904761,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16326.967483621,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16327.04582838,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 1.494135,
+      "worker_finished_monotonic": 16327.158632489,
+      "worker_started_monotonic": 16326.530422762
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:30.891088+00:00",
+      "lane": "backfill",
+      "lease_admitted_at": "2026-11-25T10:06:33.866220+00:00",
+      "lease_fencing_token": 2,
+      "operational_eligible_at": "2026-11-25T10:06:30.891088+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:34.072985+00:00",
+      "resource_id": "invoices:backfill",
+      "resource_kind": "invoices",
+      "scheduling_seconds": 3.181897,
+      "stages": [
+        {
+          "monotonic": 16326.842980656,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16327.057240485,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16327.133670697,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16327.17813469,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16327.242110156,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 3.181897,
+      "worker_finished_monotonic": 16327.370654995,
+      "worker_started_monotonic": 16326.757264934
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:32.788723+00:00",
+      "lane": "backfill",
+      "lease_admitted_at": "2026-11-25T10:06:33.952955+00:00",
+      "lease_fencing_token": 2,
+      "operational_eligible_at": "2026-11-25T10:06:32.788723+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:34.172780+00:00",
+      "resource_id": "inventory_movements:backfill",
+      "resource_kind": "inventory_movements",
+      "scheduling_seconds": 1.384057,
+      "stages": [
+        {
+          "monotonic": 16326.929718219,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16327.163532714,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16327.231690403,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16327.272817933,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16327.374688376,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 1.384057,
+      "worker_finished_monotonic": 16327.472203271,
+      "worker_started_monotonic": 16326.857827796
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:33.247228+00:00",
+      "lane": "backfill",
+      "lease_admitted_at": "2026-11-25T10:06:34.253668+00:00",
+      "lease_fencing_token": 3,
+      "operational_eligible_at": "2026-11-25T10:06:33.247228+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:34.491868+00:00",
+      "resource_id": "invoices:backfill",
+      "resource_kind": "invoices",
+      "scheduling_seconds": 1.24464,
+      "stages": [
+        {
+          "monotonic": 16327.230443416,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16327.524373156,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16327.551572072,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16327.654479856,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16327.678598812,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 1.24464,
+      "worker_finished_monotonic": 16327.827605917,
+      "worker_started_monotonic": 16327.15970282
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:33.170356+00:00",
+      "lane": "backfill",
+      "lease_admitted_at": "2026-11-25T10:06:34.251656+00:00",
+      "lease_fencing_token": 3,
+      "operational_eligible_at": "2026-11-25T10:06:33.170356+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:34.548618+00:00",
+      "resource_id": "products:backfill",
+      "resource_kind": "products",
+      "scheduling_seconds": 1.378262,
+      "stages": [
+        {
+          "monotonic": 16327.228413738,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16327.535995966,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16327.567290471,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16327.660315011,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16327.728317551,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 1.378262,
+      "worker_finished_monotonic": 16327.848930912,
+      "worker_started_monotonic": 16327.158213956
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:33.474066+00:00",
+      "lane": "backfill",
+      "lease_admitted_at": "2026-11-25T10:06:34.457146+00:00",
+      "lease_fencing_token": 3,
+      "operational_eligible_at": "2026-11-25T10:06:33.474066+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:34.691982+00:00",
+      "resource_id": "parties:backfill",
+      "resource_kind": "parties",
+      "scheduling_seconds": 1.217916,
+      "stages": [
+        {
+          "monotonic": 16327.433911587,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16327.681173995,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16327.748635767,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16327.856979138,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16327.927434338,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 1.217916,
+      "worker_finished_monotonic": 16328.04139581,
+      "worker_started_monotonic": 16327.37136576
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:33.569991+00:00",
+      "lane": "backfill",
+      "lease_admitted_at": "2026-11-25T10:06:34.572951+00:00",
+      "lease_fencing_token": 3,
+      "operational_eligible_at": "2026-11-25T10:06:33.569991+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:34.786908+00:00",
+      "resource_id": "products:backfill",
+      "resource_kind": "products",
+      "scheduling_seconds": 1.216917,
+      "stages": [
+        {
+          "monotonic": 16327.549719006,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16327.771386762,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16327.850601148,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16327.92193119,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16327.946383407,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 1.216917,
+      "worker_finished_monotonic": 16328.055556657,
+      "worker_started_monotonic": 16327.472475896
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:33.870071+00:00",
+      "lane": "backfill",
+      "lease_admitted_at": "2026-11-25T10:06:34.876938+00:00",
+      "lease_fencing_token": 3,
+      "operational_eligible_at": "2026-11-25T10:06:33.870071+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:35.163393+00:00",
+      "resource_id": "inventory_movements:backfill",
+      "resource_kind": "inventory_movements",
+      "scheduling_seconds": 1.293322,
+      "stages": [
+        {
+          "monotonic": 16327.853705351,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16328.152215426,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16328.231480027,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16328.322023843,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16328.368684463,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 1.293322,
+      "worker_finished_monotonic": 16328.536462797,
+      "worker_started_monotonic": 16327.827975355
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:33.888255+00:00",
+      "lane": "backfill",
+      "lease_admitted_at": "2026-11-25T10:06:34.953327+00:00",
+      "lease_fencing_token": 4,
+      "operational_eligible_at": "2026-11-25T10:06:33.888255+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:35.245642+00:00",
+      "resource_id": "parties:backfill",
+      "resource_kind": "parties",
+      "scheduling_seconds": 1.357387,
+      "stages": [
+        {
+          "monotonic": 16327.930096478,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16328.233385864,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16328.262673142,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16328.371718533,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16328.448861719,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 1.357387,
+      "worker_finished_monotonic": 16328.582571873,
+      "worker_started_monotonic": 16327.849149654
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:34.080514+00:00",
+      "lane": "backfill",
+      "lease_admitted_at": "2026-11-25T10:06:35.091564+00:00",
+      "lease_fencing_token": 3,
+      "operational_eligible_at": "2026-11-25T10:06:34.080514+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:35.384184+00:00",
+      "resource_id": "invoices:backfill",
+      "resource_kind": "invoices",
+      "scheduling_seconds": 1.30367,
+      "stages": [
+        {
+          "monotonic": 16328.068331703,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16328.421987819,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16328.454164214,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16328.567852868,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16328.635283397,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 1.30367,
+      "worker_finished_monotonic": 16328.762328999,
+      "worker_started_monotonic": 16328.041716751
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:34.186809+00:00",
+      "lane": "backfill",
+      "lease_admitted_at": "2026-11-25T10:06:35.162540+00:00",
+      "lease_fencing_token": 3,
+      "operational_eligible_at": "2026-11-25T10:06:34.186809+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:35.463052+00:00",
+      "resource_id": "inventory_movements:backfill",
+      "resource_kind": "inventory_movements",
+      "scheduling_seconds": 1.276243,
+      "stages": [
+        {
+          "monotonic": 16328.139300932,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16328.455914428,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16328.54293958,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16328.623922597,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16328.657766386,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 1.276243,
+      "worker_finished_monotonic": 16328.838761183,
+      "worker_started_monotonic": 16328.055982474
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:34.547645+00:00",
+      "lane": "backfill",
+      "lease_admitted_at": "2026-11-25T10:06:35.608331+00:00",
+      "lease_fencing_token": 4,
+      "operational_eligible_at": "2026-11-25T10:06:34.547645+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:35.966347+00:00",
+      "resource_id": "invoices:backfill",
+      "resource_kind": "invoices",
+      "scheduling_seconds": 1.418702,
+      "stages": [
+        {
+          "monotonic": 16328.585099555,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16328.956053967,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16329.047717398,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16329.1543981,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16329.231812011,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 1.418702,
+      "worker_finished_monotonic": 16329.352020286,
+      "worker_started_monotonic": 16328.536991783
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:34.559316+00:00",
+      "lane": "backfill",
+      "lease_admitted_at": "2026-11-25T10:06:35.673598+00:00",
+      "lease_fencing_token": 4,
+      "operational_eligible_at": "2026-11-25T10:06:34.559316+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:36.049387+00:00",
+      "resource_id": "products:backfill",
+      "resource_kind": "products",
+      "scheduling_seconds": 1.490071,
+      "stages": [
+        {
+          "monotonic": 16328.65037199,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16329.038943097,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16329.127388223,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16329.183767955,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16329.256889368,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 1.490071,
+      "worker_finished_monotonic": 16329.428604361,
+      "worker_started_monotonic": 16328.58415513
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:34.704450+00:00",
+      "lane": "backfill",
+      "lease_admitted_at": "2026-11-25T10:06:35.881257+00:00",
+      "lease_fencing_token": 4,
+      "operational_eligible_at": "2026-11-25T10:06:34.704450+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:36.202244+00:00",
+      "resource_id": "parties:backfill",
+      "resource_kind": "parties",
+      "scheduling_seconds": 1.497794,
+      "stages": [
+        {
+          "monotonic": 16328.858049805,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16329.189243949,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16329.258017438,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16329.370045779,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16329.433280075,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 1.497794,
+      "worker_finished_monotonic": 16329.53799557,
+      "worker_started_monotonic": 16328.76282051
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:34.794662+00:00",
+      "lane": "backfill",
+      "lease_admitted_at": "2026-11-25T10:06:35.954783+00:00",
+      "lease_fencing_token": 4,
+      "operational_eligible_at": "2026-11-25T10:06:34.794662+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:36.259648+00:00",
+      "resource_id": "products:backfill",
+      "resource_kind": "products",
+      "scheduling_seconds": 1.464986,
+      "stages": [
+        {
+          "monotonic": 16328.931549935,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16329.247870743,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16329.332401977,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16329.423826663,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16329.450057745,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 1.464986,
+      "worker_finished_monotonic": 16329.545123876,
+      "worker_started_monotonic": 16328.839082708
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:35.175490+00:00",
+      "lane": "backfill",
+      "lease_admitted_at": "2026-11-25T10:06:36.454572+00:00",
+      "lease_fencing_token": 4,
+      "operational_eligible_at": "2026-11-25T10:06:35.175490+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:36.676413+00:00",
+      "resource_id": "inventory_movements:backfill",
+      "resource_kind": "inventory_movements",
+      "scheduling_seconds": 1.500923,
+      "stages": [
+        {
+          "monotonic": 16329.431334893,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16329.660982137,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16329.732291386,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16329.785188692,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16329.853124936,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 1.500923,
+      "worker_finished_monotonic": 16329.961138973,
+      "worker_started_monotonic": 16329.355431244
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:35.479189+00:00",
+      "lane": "backfill",
+      "lease_admitted_at": "2026-11-25T10:06:36.596046+00:00",
+      "lease_fencing_token": 4,
+      "operational_eligible_at": "2026-11-25T10:06:35.479189+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:36.850381+00:00",
+      "resource_id": "inventory_movements:backfill",
+      "resource_kind": "inventory_movements",
+      "scheduling_seconds": 1.371192,
+      "stages": [
+        {
+          "monotonic": 16329.572813081,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16329.837104334,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16329.865977295,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16329.954225069,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16329.981911336,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 1.371192,
+      "worker_finished_monotonic": 16330.050932903,
+      "worker_started_monotonic": 16329.545379215
+    },
+    {
+      "eligible_at": "2026-11-25T10:06:35.445263+00:00",
+      "lane": "backfill",
+      "lease_admitted_at": "2026-11-25T10:06:36.589488+00:00",
+      "lease_fencing_token": 4,
+      "operational_eligible_at": "2026-11-25T10:06:35.445263+00:00",
+      "provider_admitted_at": "2026-11-25T10:06:36.851405+00:00",
+      "resource_id": "invoices:backfill",
+      "resource_kind": "invoices",
+      "scheduling_seconds": 1.406142,
+      "stages": [
+        {
+          "monotonic": 16329.56625615,
+          "stage": "leased"
+        },
+        {
+          "monotonic": 16329.843926391,
+          "stage": "response"
+        },
+        {
+          "monotonic": 16329.874314903,
+          "stage": "prepared"
+        },
+        {
+          "monotonic": 16329.964487319,
+          "stage": "custody_confirmed"
+        },
+        {
+          "monotonic": 16329.99117154,
+          "stage": "receipt_persisted"
+        }
+      ],
+      "total_native_eligible_age_seconds": 1.406142,
+      "worker_finished_monotonic": 16330.053683518,
+      "worker_started_monotonic": 16329.538264849
+    }
+  ],
+  "capture_seconds": 13.327907644999868,
+  "conditions": 0,
+  "diagnostic_only": true,
+  "maximum_active_pages": 4,
+  "maximum_active_per_installation": 2,
+  "maximum_live_scheduling_seconds": 3.58196,
+  "raw_captures": 64,
+  "raw_custody_io_observations": [
+    {
+      "finished_monotonic": 16317.304162656,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/8d5bfadd3a3d36bdedbc9c3b90bfad34aa5609f3002ef57ab82ec4b8e7608d45",
+      "started_monotonic": 16317.277674359
+    },
+    {
+      "finished_monotonic": 16317.323443629,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/8a55daf4939f63da5fe8997e1d4906765473bcb659969655b94392fc94ac4006",
+      "started_monotonic": 16317.287256297
+    },
+    {
+      "finished_monotonic": 16317.325642728,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/b8f727390c2d5d48d8811adee1e8bd82e1a29988c5cd0f25cf5262b8b4411014",
+      "started_monotonic": 16317.291813067
+    },
+    {
+      "finished_monotonic": 16317.360291434,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/f573a3747616444ace7f1e4849208e2278cae58b656bd35d537b788c5c035c55",
+      "started_monotonic": 16317.335447691
+    },
+    {
+      "finished_monotonic": 16317.705438864,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "8d5bfadd3a3d36bdedbc9c3b90bfad34aa5609f3002ef57ab82ec4b8e7608d45",
+      "started_monotonic": 16317.304381226
+    },
+    {
+      "finished_monotonic": 16317.981774192,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/2fd996487016cae485afef1d474f943fe80a8c0461166342f3d60698e651f3aa",
+      "started_monotonic": 16317.970847623
+    },
+    {
+      "finished_monotonic": 16318.834658027,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "f573a3747616444ace7f1e4849208e2278cae58b656bd35d537b788c5c035c55",
+      "started_monotonic": 16317.360491332
+    },
+    {
+      "finished_monotonic": 16318.851248978,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "2fd996487016cae485afef1d474f943fe80a8c0461166342f3d60698e651f3aa",
+      "started_monotonic": 16317.981903068
+    },
+    {
+      "finished_monotonic": 16318.95120759,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "8a55daf4939f63da5fe8997e1d4906765473bcb659969655b94392fc94ac4006",
+      "started_monotonic": 16317.323624875
+    },
+    {
+      "finished_monotonic": 16319.028655922,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "b8f727390c2d5d48d8811adee1e8bd82e1a29988c5cd0f25cf5262b8b4411014",
+      "started_monotonic": 16317.325842086
+    },
+    {
+      "finished_monotonic": 16319.336137505,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/148113c6dbf83cae3155d89ad98d8472cfdb95da26003514ad92de6e34396a20",
+      "started_monotonic": 16319.324301028
+    },
+    {
+      "finished_monotonic": 16319.345267591,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "148113c6dbf83cae3155d89ad98d8472cfdb95da26003514ad92de6e34396a20",
+      "started_monotonic": 16319.33625526
+    },
+    {
+      "finished_monotonic": 16319.364508265,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/2ed3b179c2eb33a4db0d31342bfde6a10bec5af3666d475635216cee986f0fa9",
+      "started_monotonic": 16319.352646613
+    },
+    {
+      "finished_monotonic": 16319.372654774,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "2ed3b179c2eb33a4db0d31342bfde6a10bec5af3666d475635216cee986f0fa9",
+      "started_monotonic": 16319.364647069
+    },
+    {
+      "finished_monotonic": 16319.541620067,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/5ca5239d9bc9e677f47079ee9c32af85e21f2d95b5f0cd89ac105524ca9dff23",
+      "started_monotonic": 16319.531996313
+    },
+    {
+      "finished_monotonic": 16319.55045569,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "5ca5239d9bc9e677f47079ee9c32af85e21f2d95b5f0cd89ac105524ca9dff23",
+      "started_monotonic": 16319.541714844
+    },
+    {
+      "finished_monotonic": 16319.634389491,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/a842f04fb6e877560ae80537073be62a795af6c2d91590a9200565f9d8c7f9c1",
+      "started_monotonic": 16319.623612953
+    },
+    {
+      "finished_monotonic": 16319.642571554,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "a842f04fb6e877560ae80537073be62a795af6c2d91590a9200565f9d8c7f9c1",
+      "started_monotonic": 16319.634528047
+    },
+    {
+      "finished_monotonic": 16319.93968963,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/8915adcd00fd7b49319b3a7b45538ae31f11ad187761879d247bdafe69d1a693",
+      "started_monotonic": 16319.926438133
+    },
+    {
+      "finished_monotonic": 16319.948566534,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "8915adcd00fd7b49319b3a7b45538ae31f11ad187761879d247bdafe69d1a693",
+      "started_monotonic": 16319.939838464
+    },
+    {
+      "finished_monotonic": 16319.983761638,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/6ae838a9a6538409ce3920374356b865bb38624b0c06e0c6a36a0505a9cc3307",
+      "started_monotonic": 16319.971172451
+    },
+    {
+      "finished_monotonic": 16319.991688982,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "6ae838a9a6538409ce3920374356b865bb38624b0c06e0c6a36a0505a9cc3307",
+      "started_monotonic": 16319.983923723
+    },
+    {
+      "finished_monotonic": 16320.169342225,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/18d25746c8bc7af341532408b1758c4ef3fe59f1d1e79826f736e75580e4f79a",
+      "started_monotonic": 16320.156309882
+    },
+    {
+      "finished_monotonic": 16320.178284524,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "18d25746c8bc7af341532408b1758c4ef3fe59f1d1e79826f736e75580e4f79a",
+      "started_monotonic": 16320.169434908
+    },
+    {
+      "finished_monotonic": 16320.33764515,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/6796846033707fb007c9783bf6f00ad83017652a292fccfee72d17e24ce805dd",
+      "started_monotonic": 16320.322221374
+    },
+    {
+      "finished_monotonic": 16320.347204861,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "6796846033707fb007c9783bf6f00ad83017652a292fccfee72d17e24ce805dd",
+      "started_monotonic": 16320.337791803
+    },
+    {
+      "finished_monotonic": 16320.657785867,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/6f6eaa3a4a6c54d52751b485bf53d5749f025b387a39ed860cc388362bf16d40",
+      "started_monotonic": 16320.641900779
+    },
+    {
+      "finished_monotonic": 16320.664276238,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/856270ca26f728b36246981891d69b651f9ade3ef6d89c218c2692e87fac5a3a",
+      "started_monotonic": 16320.65050224
+    },
+    {
+      "finished_monotonic": 16320.666519884,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "6f6eaa3a4a6c54d52751b485bf53d5749f025b387a39ed860cc388362bf16d40",
+      "started_monotonic": 16320.657940626
+    },
+    {
+      "finished_monotonic": 16320.674137496,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "856270ca26f728b36246981891d69b651f9ade3ef6d89c218c2692e87fac5a3a",
+      "started_monotonic": 16320.66442831
+    },
+    {
+      "finished_monotonic": 16320.941045817,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/9a0f015a1c30053e2697237fc1d97d061997d0b35dfd229b9fb42894284e13f4",
+      "started_monotonic": 16320.925208635
+    },
+    {
+      "finished_monotonic": 16320.950530134,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "9a0f015a1c30053e2697237fc1d97d061997d0b35dfd229b9fb42894284e13f4",
+      "started_monotonic": 16320.941224038
+    },
+    {
+      "finished_monotonic": 16321.063549112,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/1adf5ff1745fac118afa239e866352d4391e023627ff8155afd2be234fed09ab",
+      "started_monotonic": 16321.048532925
+    },
+    {
+      "finished_monotonic": 16321.073463315,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "1adf5ff1745fac118afa239e866352d4391e023627ff8155afd2be234fed09ab",
+      "started_monotonic": 16321.063714012
+    },
+    {
+      "finished_monotonic": 16321.442088036,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/c7ceb3411460fe4d12273bd3e7d78dbd1c326dd4e4d7db1bce87f7023ccf39a0",
+      "started_monotonic": 16321.423947946
+    },
+    {
+      "finished_monotonic": 16321.451522912,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "c7ceb3411460fe4d12273bd3e7d78dbd1c326dd4e4d7db1bce87f7023ccf39a0",
+      "started_monotonic": 16321.442282526
+    },
+    {
+      "finished_monotonic": 16321.477687282,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/cb86d33dfec44d44f9642377cae9a2b0bc4efb58d318a6e84afccbcfd851d740",
+      "started_monotonic": 16321.461835018
+    },
+    {
+      "finished_monotonic": 16321.486521077,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "cb86d33dfec44d44f9642377cae9a2b0bc4efb58d318a6e84afccbcfd851d740",
+      "started_monotonic": 16321.477859817
+    },
+    {
+      "finished_monotonic": 16321.78554445,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/5a085b35de4e250f0fe8d39bca39d7eeb839f1b60645b55c55699fe52ff8c9ae",
+      "started_monotonic": 16321.767958901
+    },
+    {
+      "finished_monotonic": 16321.794531104,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "5a085b35de4e250f0fe8d39bca39d7eeb839f1b60645b55c55699fe52ff8c9ae",
+      "started_monotonic": 16321.785711792
+    },
+    {
+      "finished_monotonic": 16321.95171806,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/d17150e911305949deda459dd38be080ad119c6d17da904b197d8f6115a3d57b",
+      "started_monotonic": 16321.93665398
+    },
+    {
+      "finished_monotonic": 16321.960569558,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "d17150e911305949deda459dd38be080ad119c6d17da904b197d8f6115a3d57b",
+      "started_monotonic": 16321.951879398
+    },
+    {
+      "finished_monotonic": 16322.243542018,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/0949765cd1da532c459b8739181a77a776b1d73ed0d26a7e60918f45c0ac3c48",
+      "started_monotonic": 16322.229127688
+    },
+    {
+      "finished_monotonic": 16322.254138694,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "0949765cd1da532c459b8739181a77a776b1d73ed0d26a7e60918f45c0ac3c48",
+      "started_monotonic": 16322.243694667
+    },
+    {
+      "finished_monotonic": 16322.266197819,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/1ea55c9c7dfd110ae311964eef48cdfde607d5f136940797765ba57e9da0ef04",
+      "started_monotonic": 16322.251163252
+    },
+    {
+      "finished_monotonic": 16322.276312678,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "1ea55c9c7dfd110ae311964eef48cdfde607d5f136940797765ba57e9da0ef04",
+      "started_monotonic": 16322.2663512
+    },
+    {
+      "finished_monotonic": 16322.543734072,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/364e7dd8fedf37cfd96e7c76f9a066ae0a93202b87af805c110e85881ba7b210",
+      "started_monotonic": 16322.525904817
+    },
+    {
+      "finished_monotonic": 16322.552290076,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "364e7dd8fedf37cfd96e7c76f9a066ae0a93202b87af805c110e85881ba7b210",
+      "started_monotonic": 16322.543891167
+    },
+    {
+      "finished_monotonic": 16322.673777787,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/b71ad0c9f6c5be82cad129abd637640b0137ec332f18ae9186ce6ac20ed8f9e3",
+      "started_monotonic": 16322.660286339
+    },
+    {
+      "finished_monotonic": 16322.681690509,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "b71ad0c9f6c5be82cad129abd637640b0137ec332f18ae9186ce6ac20ed8f9e3",
+      "started_monotonic": 16322.673936145
+    },
+    {
+      "finished_monotonic": 16322.953089996,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/25080683569fc31807019941b493c6941dd6eed82ceb31bf1d0e94265a10eb16",
+      "started_monotonic": 16322.940293298
+    },
+    {
+      "finished_monotonic": 16322.962299709,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/548b50b37acb0e09dd2ec011a07fae684084e4ed8474e0a8ca596f1d56f9b4a9",
+      "started_monotonic": 16322.950443005
+    },
+    {
+      "finished_monotonic": 16322.96277203,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "25080683569fc31807019941b493c6941dd6eed82ceb31bf1d0e94265a10eb16",
+      "started_monotonic": 16322.953191375
+    },
+    {
+      "finished_monotonic": 16322.971263789,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "548b50b37acb0e09dd2ec011a07fae684084e4ed8474e0a8ca596f1d56f9b4a9",
+      "started_monotonic": 16322.962450707
+    },
+    {
+      "finished_monotonic": 16323.236979939,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/bc3626a295c4ac849ed8fac1f0527e719d3c85f18b2f4885844459cd32cc5d7a",
+      "started_monotonic": 16323.223821506
+    },
+    {
+      "finished_monotonic": 16323.246258624,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "bc3626a295c4ac849ed8fac1f0527e719d3c85f18b2f4885844459cd32cc5d7a",
+      "started_monotonic": 16323.237108216
+    },
+    {
+      "finished_monotonic": 16323.370373399,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/80d7f347c672bd663b4b1eb2107457029491c6f02f848107189c196a60024f6e",
+      "started_monotonic": 16323.351911175
+    },
+    {
+      "finished_monotonic": 16323.380164077,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "80d7f347c672bd663b4b1eb2107457029491c6f02f848107189c196a60024f6e",
+      "started_monotonic": 16323.370541706
+    },
+    {
+      "finished_monotonic": 16323.678569633,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/6f78eaa7a206e339b1df4ae613749fcc412e77d67d2f755416b53cce5e35943f",
+      "started_monotonic": 16323.66260913
+    },
+    {
+      "finished_monotonic": 16323.687471746,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "6f78eaa7a206e339b1df4ae613749fcc412e77d67d2f755416b53cce5e35943f",
+      "started_monotonic": 16323.678727779
+    },
+    {
+      "finished_monotonic": 16323.760399174,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/f95e16a0a1025eeb00ecccfda0b444e0a06ccf3b33e93e3bd705579908ff9019",
+      "started_monotonic": 16323.740477322
+    },
+    {
+      "finished_monotonic": 16323.770246503,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "f95e16a0a1025eeb00ecccfda0b444e0a06ccf3b33e93e3bd705579908ff9019",
+      "started_monotonic": 16323.760582493
+    },
+    {
+      "finished_monotonic": 16324.057280617,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/f098e2485a5f520c51dfcb0067791b029986afb26bec4ed06b559d912d1c2c6a",
+      "started_monotonic": 16324.041515368
+    },
+    {
+      "finished_monotonic": 16324.069078552,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "f098e2485a5f520c51dfcb0067791b029986afb26bec4ed06b559d912d1c2c6a",
+      "started_monotonic": 16324.057416148
+    },
+    {
+      "finished_monotonic": 16324.255744587,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/b9e5b35cf27786ec2f95639c445f4687d96cb5325fed8aab3e5910f818446b0b",
+      "started_monotonic": 16324.23250076
+    },
+    {
+      "finished_monotonic": 16324.267062614,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "b9e5b35cf27786ec2f95639c445f4687d96cb5325fed8aab3e5910f818446b0b",
+      "started_monotonic": 16324.255891006
+    },
+    {
+      "finished_monotonic": 16324.56062185,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/7f93ae904e264367e6e61a715d12b3fcf3f0fabda05a0a6e0621f9bf13f517ed",
+      "started_monotonic": 16324.542516848
+    },
+    {
+      "finished_monotonic": 16324.574555529,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "7f93ae904e264367e6e61a715d12b3fcf3f0fabda05a0a6e0621f9bf13f517ed",
+      "started_monotonic": 16324.560820517
+    },
+    {
+      "finished_monotonic": 16324.589270183,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/f9333f8fb998763c0361ad95661b6910dfb34a37743ef574f3f8a18f05df15e8",
+      "started_monotonic": 16324.568800491
+    },
+    {
+      "finished_monotonic": 16324.598229851,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "f9333f8fb998763c0361ad95661b6910dfb34a37743ef574f3f8a18f05df15e8",
+      "started_monotonic": 16324.589410817
+    },
+    {
+      "finished_monotonic": 16324.874416947,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/1a0fac0e250c633c145efedbe05346c8fa78526f16c35fd6cba133200d71b9bb",
+      "started_monotonic": 16324.861496003
+    },
+    {
+      "finished_monotonic": 16324.883438399,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "1a0fac0e250c633c145efedbe05346c8fa78526f16c35fd6cba133200d71b9bb",
+      "started_monotonic": 16324.874576628
+    },
+    {
+      "finished_monotonic": 16325.10291455,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/3c507abbddb495b0bbb20dc2b825d1260c04693b54993f42a9be9656ed2054ea",
+      "started_monotonic": 16325.086519659
+    },
+    {
+      "finished_monotonic": 16325.111723086,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "3c507abbddb495b0bbb20dc2b825d1260c04693b54993f42a9be9656ed2054ea",
+      "started_monotonic": 16325.103123072
+    },
+    {
+      "finished_monotonic": 16325.473849397,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/e7a719a9d714509ecda29b500fd63ec440a54b922846b32e0e767ae7c2a50d4b",
+      "started_monotonic": 16325.453216833
+    },
+    {
+      "finished_monotonic": 16325.485490041,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/81a830860e54c77e0c8cac058c5dec97013a29962417ee3c03e8ba71f5c5bce4",
+      "started_monotonic": 16325.469266107
+    },
+    {
+      "finished_monotonic": 16325.485907369,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "e7a719a9d714509ecda29b500fd63ec440a54b922846b32e0e767ae7c2a50d4b",
+      "started_monotonic": 16325.474058673
+    },
+    {
+      "finished_monotonic": 16325.494584907,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "81a830860e54c77e0c8cac058c5dec97013a29962417ee3c03e8ba71f5c5bce4",
+      "started_monotonic": 16325.485669632
+    },
+    {
+      "finished_monotonic": 16325.764138991,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/aafaaff9b134151f13bcece4a6fc03aca2442e7edf40f207a99dd64a700ef23d",
+      "started_monotonic": 16325.748085925
+    },
+    {
+      "finished_monotonic": 16325.772995634,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "aafaaff9b134151f13bcece4a6fc03aca2442e7edf40f207a99dd64a700ef23d",
+      "started_monotonic": 16325.764330912
+    },
+    {
+      "finished_monotonic": 16325.94352185,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/aa40e2a3a72128ebc179ae51fc87f512717e9daa2da8f3e19e2a40cdb6e117c8",
+      "started_monotonic": 16325.927265083
+    },
+    {
+      "finished_monotonic": 16325.952417413,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "aa40e2a3a72128ebc179ae51fc87f512717e9daa2da8f3e19e2a40cdb6e117c8",
+      "started_monotonic": 16325.943684479
+    },
+    {
+      "finished_monotonic": 16326.273653594,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/755beba4044a54f1cbe05656d2d01b685c31b57e34a2c3cb4e0e1c409324427f",
+      "started_monotonic": 16326.259531188
+    },
+    {
+      "finished_monotonic": 16326.282294803,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "755beba4044a54f1cbe05656d2d01b685c31b57e34a2c3cb4e0e1c409324427f",
+      "started_monotonic": 16326.273813297
+    },
+    {
+      "finished_monotonic": 16326.35287162,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/1db5331bddc35b5db58693dedb49ac72d6a425e5824e978a10bd21ccef8a35ad",
+      "started_monotonic": 16326.338784388
+    },
+    {
+      "finished_monotonic": 16326.361596412,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "1db5331bddc35b5db58693dedb49ac72d6a425e5824e978a10bd21ccef8a35ad",
+      "started_monotonic": 16326.353073573
+    },
+    {
+      "finished_monotonic": 16326.570173858,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/7ef6d27d0c24676dc672c1a54e115daa0446a1893cf1786092f03d94352660dd",
+      "started_monotonic": 16326.556458974
+    },
+    {
+      "finished_monotonic": 16326.578385112,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "7ef6d27d0c24676dc672c1a54e115daa0446a1893cf1786092f03d94352660dd",
+      "started_monotonic": 16326.57029005
+    },
+    {
+      "finished_monotonic": 16326.657930653,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/93e99ec42094a8ac33fa50468b8f41734ede1a67905a57caa5e0b0bb90f0b8c4",
+      "started_monotonic": 16326.646421451
+    },
+    {
+      "finished_monotonic": 16326.666624774,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "93e99ec42094a8ac33fa50468b8f41734ede1a67905a57caa5e0b0bb90f0b8c4",
+      "started_monotonic": 16326.658075455
+    },
+    {
+      "finished_monotonic": 16326.956334549,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/b102d286dc3c51cda63c8b4012e6cf21593071c1806c7ae0c4e06a0f7b04835f",
+      "started_monotonic": 16326.944381909
+    },
+    {
+      "finished_monotonic": 16326.964928433,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "b102d286dc3c51cda63c8b4012e6cf21593071c1806c7ae0c4e06a0f7b04835f",
+      "started_monotonic": 16326.95647453
+    },
+    {
+      "finished_monotonic": 16326.978814684,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/1a9ed8109a517d5a4ace368b8e2aece4b48c2f184c478be9194aa86dd595329a",
+      "started_monotonic": 16326.968331634
+    },
+    {
+      "finished_monotonic": 16326.986955213,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "1a9ed8109a517d5a4ace368b8e2aece4b48c2f184c478be9194aa86dd595329a",
+      "started_monotonic": 16326.978939069
+    },
+    {
+      "finished_monotonic": 16327.168289381,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/f2e2446ee98932ffdc8e7e2957792f2c221eb13f4f63803c3bfc0a8785506d90",
+      "started_monotonic": 16327.154381331
+    },
+    {
+      "finished_monotonic": 16327.175593584,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "f2e2446ee98932ffdc8e7e2957792f2c221eb13f4f63803c3bfc0a8785506d90",
+      "started_monotonic": 16327.168413821
+    },
+    {
+      "finished_monotonic": 16327.262335583,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/a6a78ccf41114d71b48b86cbaf8668a64fc7fcc0e6288d434b9e666b602650fa",
+      "started_monotonic": 16327.253691052
+    },
+    {
+      "finished_monotonic": 16327.270325679,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "a6a78ccf41114d71b48b86cbaf8668a64fc7fcc0e6288d434b9e666b602650fa",
+      "started_monotonic": 16327.262440195
+    },
+    {
+      "finished_monotonic": 16327.643686144,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/90f7acec3294d121109e7bad0fbdab311be22d2ba8cb90f73fc3e0141f1bc1eb",
+      "started_monotonic": 16327.627618664
+    },
+    {
+      "finished_monotonic": 16327.649022002,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/89cc530448f75a9ad702b21ec37fc222a2e6cf6061fed5df38fe02057790554f",
+      "started_monotonic": 16327.63630614
+    },
+    {
+      "finished_monotonic": 16327.65182146,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "90f7acec3294d121109e7bad0fbdab311be22d2ba8cb90f73fc3e0141f1bc1eb",
+      "started_monotonic": 16327.643828555
+    },
+    {
+      "finished_monotonic": 16327.657749178,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "89cc530448f75a9ad702b21ec37fc222a2e6cf6061fed5df38fe02057790554f",
+      "started_monotonic": 16327.649146113
+    },
+    {
+      "finished_monotonic": 16327.845894564,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/1fbcc6bb1169e5d9c7955a870d74787f4036ac5864ec6a9c7346f094468d875e",
+      "started_monotonic": 16327.83297686
+    },
+    {
+      "finished_monotonic": 16327.854398663,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "1fbcc6bb1169e5d9c7955a870d74787f4036ac5864ec6a9c7346f094468d875e",
+      "started_monotonic": 16327.846137393
+    },
+    {
+      "finished_monotonic": 16327.880208049,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/42fc692727ce7e37960228f79aaa31f639f558df899a9981615c003ad01fb9e0",
+      "started_monotonic": 16327.868952254
+    },
+    {
+      "finished_monotonic": 16327.888393968,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "42fc692727ce7e37960228f79aaa31f639f558df899a9981615c003ad01fb9e0",
+      "started_monotonic": 16327.880358646
+    },
+    {
+      "finished_monotonic": 16328.268161258,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/40f621df81d7a341c8108e2783799873c4754edbfa7340151269282226c3f974",
+      "started_monotonic": 16328.255472872
+    },
+    {
+      "finished_monotonic": 16328.27625416,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "40f621df81d7a341c8108e2783799873c4754edbfa7340151269282226c3f974",
+      "started_monotonic": 16328.268318773
+    },
+    {
+      "finished_monotonic": 16328.356230599,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/8cbf12b1416288d96a66b7a0d5b54347f99cf1c52f757aebd8596b01d6c1918f",
+      "started_monotonic": 16328.340153349
+    },
+    {
+      "finished_monotonic": 16328.367200245,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "8cbf12b1416288d96a66b7a0d5b54347f99cf1c52f757aebd8596b01d6c1918f",
+      "started_monotonic": 16328.356403014
+    },
+    {
+      "finished_monotonic": 16328.554529329,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/300ce7832013b30d27bd352a1c6d93faaf263da0583a0d413ac8d4242d0fb2e6",
+      "started_monotonic": 16328.528788831
+    },
+    {
+      "finished_monotonic": 16328.56393951,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "300ce7832013b30d27bd352a1c6d93faaf263da0583a0d413ac8d4242d0fb2e6",
+      "started_monotonic": 16328.554712929
+    },
+    {
+      "finished_monotonic": 16328.591558785,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/89562a743c7f0235ee6f095cc4b966142d23b75ba6bc4fada180b6f09e7fbbc5",
+      "started_monotonic": 16328.575854249
+    },
+    {
+      "finished_monotonic": 16328.60128702,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "89562a743c7f0235ee6f095cc4b966142d23b75ba6bc4fada180b6f09e7fbbc5",
+      "started_monotonic": 16328.591722858
+    },
+    {
+      "finished_monotonic": 16329.140761822,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/00e0ebe02dfaf326a94e081978d3b0c68bc9dae5c15b185881fa4abd820686d7",
+      "started_monotonic": 16329.123261047
+    },
+    {
+      "finished_monotonic": 16329.15126365,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "00e0ebe02dfaf326a94e081978d3b0c68bc9dae5c15b185881fa4abd820686d7",
+      "started_monotonic": 16329.140897682
+    },
+    {
+      "finished_monotonic": 16329.171935431,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/44a6640f4f120bee2be7ba2c7cb6171f7482f259eb35ca95bad96ed6575013bf",
+      "started_monotonic": 16329.156941194
+    },
+    {
+      "finished_monotonic": 16329.18083434,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "44a6640f4f120bee2be7ba2c7cb6171f7482f259eb35ca95bad96ed6575013bf",
+      "started_monotonic": 16329.172173597
+    },
+    {
+      "finished_monotonic": 16329.358139412,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/cfeced663c40180705eab6d3f07ac2fbfe269697c27468949b0f793c52f60936",
+      "started_monotonic": 16329.341974622
+    },
+    {
+      "finished_monotonic": 16329.367226496,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "cfeced663c40180705eab6d3f07ac2fbfe269697c27468949b0f793c52f60936",
+      "started_monotonic": 16329.358362032
+    },
+    {
+      "finished_monotonic": 16329.375315523,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/2ce0613848393c3fdc977cc2f124cdcd61b43832605a37aaf3b0c4a745969f32",
+      "started_monotonic": 16329.360791668
+    },
+    {
+      "finished_monotonic": 16329.383858841,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "2ce0613848393c3fdc977cc2f124cdcd61b43832605a37aaf3b0c4a745969f32",
+      "started_monotonic": 16329.375470735
+    },
+    {
+      "finished_monotonic": 16329.773494858,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/dcc1d13aa8f043525003525c422e497f3b4f4cc78748f796128a2aa3b49d1736",
+      "started_monotonic": 16329.757801274
+    },
+    {
+      "finished_monotonic": 16329.782427123,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "dcc1d13aa8f043525003525c422e497f3b4f4cc78748f796128a2aa3b49d1736",
+      "started_monotonic": 16329.773680259
+    },
+    {
+      "finished_monotonic": 16329.943278295,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/7fa3d04abdda862d936b7dc175f9683962433bda5dafb92c380879f92a8c250c",
+      "started_monotonic": 16329.927055036
+    },
+    {
+      "finished_monotonic": 16329.951390096,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "7fa3d04abdda862d936b7dc175f9683962433bda5dafb92c380879f92a8c250c",
+      "started_monotonic": 16329.943440536
+    },
+    {
+      "finished_monotonic": 16329.953418944,
+      "kind": "native_object_put_head",
+      "object_key": "raw/v3/bd93e8a37a11f7f301e31d6da6b440b842609796c638128c8b4a4cbe26b81025",
+      "started_monotonic": 16329.939327714
+    },
+    {
+      "finished_monotonic": 16329.961665846,
+      "kind": "native_confirmed_raw_publication",
+      "message_key": "bd93e8a37a11f7f301e31d6da6b440b842609796c638128c8b4a4cbe26b81025",
+      "started_monotonic": 16329.953571483
+    }
+  ],
+  "schema_version": "erp-capture-diagnostic-v1"
+}

@@ -6,7 +6,7 @@ from datetime import timedelta
 from typing import Annotated, Any, cast
 
 from psycopg import Connection
-from pydantic import Field, model_validator
+from pydantic import Field, TypeAdapter, model_validator
 
 from fyralis.evidence import (
     EvidenceCandidate,
@@ -45,6 +45,7 @@ from fyralis.semantic_loop import (
     GoalDisposition,
     GoalOperation,
     GoalStoreConflict,
+    GoalSuccessCriterion,
     GoalUpdateCall,
     GoalVersion,
     IssuedEvidence,
@@ -69,6 +70,9 @@ class CreateGoalRequest(Contract):
     owner_object_id: ObjectId
     desired_state: Annotated[str, Field(min_length=1, max_length=4000)]
     grounded_object_ids: Annotated[tuple[ObjectId, ...], Field(max_length=8)] = ()
+    success_criteria: tuple[GoalSuccessCriterion, ...] = Field(
+        default=(), max_length=8, exclude_if=lambda values: not values
+    )
 
     @model_validator(mode="after")
     def meaningful(self) -> "CreateGoalRequest":
@@ -85,6 +89,9 @@ class ReviseGoalRequest(Contract):
     expected_version_id: Annotated[str, Field(min_length=1)]
     desired_state: Annotated[str, Field(min_length=1, max_length=4000)]
     grounded_object_ids: Annotated[tuple[ObjectId, ...], Field(max_length=8)] | None = None
+    success_criteria: (
+        Annotated[tuple[GoalSuccessCriterion, ...], Field(min_length=1, max_length=8)] | None
+    ) = None
 
     @model_validator(mode="after")
     def meaningful(self) -> "ReviseGoalRequest":
@@ -248,6 +255,7 @@ class GoalDeclarationService:
                     command_id=request.command_id,
                     owner_object_id=previous.owner_object_id,
                     desired_state=request.desired_state,
+                    success_criteria=request.success_criteria or previous.success_criteria,
                     grounded_object_ids=(
                         request.grounded_object_ids
                         if request.grounded_object_ids is not None
@@ -336,6 +344,13 @@ class GoalDeclarationService:
         content = (
             request.desired_state + "\n\nDeclared owner Object: " + str(request.owner_object_id)
         )
+        if request.success_criteria:
+            content += (
+                "\n\nDeclared success criteria:\n"
+                + TypeAdapter(tuple[GoalSuccessCriterion, ...])
+                .dump_json(request.success_criteria)
+                .decode()
+            )
         if revision_request is not None:
             content += "\nExplicit revision of Goal: " + revision_request.goal_id
             content += "\nPrevious Goal version: " + revision_request.expected_version_id
@@ -468,6 +483,10 @@ class GoalDeclarationService:
                 reason="Explicit authenticated revision of desired outcome.",
                 access_scope_digest=context.snapshot.access_scope_digest,
             )
+        if request.success_criteria:
+            operation = GoalOperation.model_validate(
+                operation.model_dump() | {"success_criteria": request.success_criteria}
+            )
         frozen_goals = store.load(tenant, principal, context.snapshot, goal_ids=(goal_id,))
         run_request = SemanticRunRequest(
             tenant_id=tenant,
@@ -501,6 +520,7 @@ class GoalDeclarationService:
                 principal,
                 (operation,),
                 expected_publication_sequence=frozen_goals.publication_sequence,
+                explicit_criteria=True,
             )
             journal.mark_terminal(
                 run_request,

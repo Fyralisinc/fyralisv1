@@ -1,0 +1,8 @@
+make[1]: Entering directory '/home/prajwal-adhikari/Desktop/work/fyralisv1'
+python3 scripts/check_active_paths.py
+Active paths: 35 provider entries, 44 MCP registrations and 42 composition roots classified and checked
+python3 scripts/check_consolidation_preservation.py
+Current Makefile pytest targets and focused implementation/assertion mappings exist.
+This static check does not execute those tests or prove semantic/performance parity.
+make[1]: Leaving directory '/home/prajwal-adhikari/Desktop/work/fyralisv1'
+

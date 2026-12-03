@@ -1,0 +1,7 @@
+{
+  "requirement": "Packaged team processing must preserve the installed-release proof mode of the existing human gate.",
+  "executed_command": "PYTHONPATH=.:src .venv/bin/python -m pytest tests/capabilities/test_media_delivery.py::test_media_report_uses_real_team_composition_and_preserves_human_attribution[True] -q --tb=short",
+  "observed_before_patch": "Real team composition discarded gate.installed; the media stage raised PermissionError stale or foreign source proof against a valid installed-only manifest, before any perception.",
+  "correction": "Compose forwards the existing installed mode to the same HumanInquiryDispatchGate in the media worker. The successful native team report now uses an installed-only source proof plus the capability grant subtype. No new runtime policy or spending authority.",
+  "proof": "native-proof.json media_loop"
+}

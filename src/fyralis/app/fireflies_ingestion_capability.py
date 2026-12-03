@@ -15,21 +15,17 @@ from fyralis.app.fireflies_documents import (
     FirefliesMeetingProjectionService,
 )
 from fyralis.app.raw_normalizer import RawNormalizerRegistrationV1
-from fyralis.connectors.document_projection import (
+from fyralis.connectors import (
     DocumentRawNormalizerV1,
-    decode_document_projection_v1,
-)
-from fyralis.connectors.fireflies.replay import replay_fireflies_documents_v1
-from fyralis.connectors.fireflies.types import FirefliesInstallationConfigV1
-from fyralis.connectors.fireflies_documents import (
+    FirefliesInstallationConfigV1,
     FirefliesMeetingAnalysisDocumentV1,
     FirefliesMeetingDocumentV1,
-)
-from fyralis.connectors.runtime import (
     RawCaptureMessage,
     RawCaptureMessageV2,
     RawCaptureMessageV3,
     RawDeliveryV1,
+    decode_document_projection_v1,
+    replay_fireflies_documents_v1,
 )
 from fyralis.evidence import EvidenceLedger
 from fyralis.evidence.postgres import ConnectionFactory

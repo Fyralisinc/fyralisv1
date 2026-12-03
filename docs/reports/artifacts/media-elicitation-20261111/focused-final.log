@@ -1,0 +1,16 @@
+......F........................                                          [100%]
+=================================== FAILURES ===================================
+______ test_raw_media_to_actual_question_text_reply_cited_answer_and_cold ______
+tests/support/test_media_live_episode.py:246: in test_raw_media_to_actual_question_text_reply_cited_answer_and_cold
+    assert result["completed"], result.get("failure")
+E   AssertionError: {'message': 'question run ended as failed_terminal', 'type': 'QuestionNotAnswered'}
+E   assert False
+----------------------------- Captured stdout call -----------------------------
+save-raw-media-report
+read-intake-discover-media
+employee-answers-actual-question
+save-employee-answer
+intake-review-elicited-answer
+cited-colleague-answer
+=========================== short test summary info ============================
+FAILED tests/support/test_media_live_episode.py::test_raw_media_to_actual_question_text_reply_cited_answer_and_cold

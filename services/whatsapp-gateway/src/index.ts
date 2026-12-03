@@ -1,3 +1,4 @@
+import { isNativeVoiceNote } from "./contracts.js";
 import type { Readable } from "node:stream";
 
 import makeWASocket, {
@@ -13,11 +14,11 @@ import makeWASocket, {
 import { Kafka, logLevel, type Consumer, type Producer } from "kafkajs";
 import pino from "pino";
 
-import { isAdmittedDirectMessage, resolvedPhoneSender } from "./admission.js";
+import { isAdmittedDirectMessage, resolvedPhoneSender, selfChatSender } from "./admission.js";
 import { bindDurableCredentialUpdates, DurableAuthState } from "./auth-state.js";
 import { loadConfig, type GatewayConfig } from "./config.js";
 import { deliverControl } from "./control-delivery.js";
-import { classifyDisconnect, reconnectDelayMs, type DisconnectDecision } from "./disconnect-policy.js";
+import { classifyDisconnect, disconnectDetail, reconnectDelayMs, type DisconnectDecision } from "./disconnect-policy.js";
 import "./kafka-codecs.js";
 import {
   ACK_TOPIC,
@@ -143,6 +144,9 @@ class WhatsAppGateway {
 
   async start(): Promise<void> {
     this.#auth = await DurableAuthState.open(this.config, this.#custody);
+    this.#leaseTimer = setInterval(() => void this.#renewLease(),
+      Math.max(1_000, Math.floor(this.config.leaseSeconds * 1_000 / 3)));
+    this.#leaseTimer.unref();
     this.#sentProviderIds = await this.#custody.sentProviderIds();
     const ambiguous = await this.#custody.recoverAmbiguousAcknowledgements();
     if (ambiguous) logger.error({ ambiguous_count: ambiguous }, "outbound sends require reconciliation");
@@ -180,9 +184,6 @@ class WhatsAppGateway {
       void this.#drainAcknowledgements();
     }, 1_000);
     this.#workTimer.unref();
-    this.#leaseTimer = setInterval(() => void this.#renewLease(),
-      Math.max(1_000, Math.floor(this.config.leaseSeconds * 1_000 / 3)));
-    this.#leaseTimer.unref();
     await this.#drainInbound();
     await this.#drainAcknowledgements();
     logger.info({ inbound_topic: INBOUND_TOPIC, control_topic: ACK_TOPIC },
@@ -247,6 +248,8 @@ class WhatsAppGateway {
         if (this.#socket === socket) this.#socket = null;
         const status = (update.lastDisconnect?.error as { output?: { statusCode?: number } })
           ?.output?.statusCode;
+        logger.warn({ status, detail: disconnectDetail(update.lastDisconnect?.error) },
+          "WhatsApp disconnect observed");
         const decision = classifyDisconnect(status);
         if (decision.kind === "terminal") {
           void this.#handleTerminalDisconnect(decision, status);
@@ -256,6 +259,7 @@ class WhatsAppGateway {
       }
     });
     socket.ev.on("messages.upsert", ({ messages, type }) => {
+      logger.info({ event_type: type, message_count: messages.length }, "WhatsApp message batch observed");
       if (type !== "notify") return;
       for (const message of messages) {
         this.#inboundTail = this.#inboundTail.then(() => this.#accept(message, socket))
@@ -321,10 +325,17 @@ class WhatsAppGateway {
     const content = normalizeMessageContent(message.message);
     if (!content || !classify(content as unknown as Record<string, unknown>)) return null;
     const chatJid = jidNormalizedUser(message.key.remoteJid);
-    const senderJid = resolvedPhoneSender(message.key)
-      ?? jidNormalizedUser(message.key.participant ?? message.key.remoteJid);
     const pairedJid = socket.user?.id ? jidNormalizedUser(socket.user.id) : null;
     if (!pairedJid) throw new Error("paired WhatsApp identity is unavailable");
+    const senderJid = this.config.mode === "self-chat"
+      ? selfChatSender(message.key, pairedJid, socket.user?.lid)
+      : resolvedPhoneSender(message.key)
+        ?? jidNormalizedUser(message.key.participant ?? message.key.remoteJid);
+    if (!senderJid) {
+      logger.warn({ mode: this.config.mode, from_me: message.key.fromMe === true,
+        paired_lid_available: Boolean(socket.user?.lid) }, "WhatsApp self-chat route not authorized");
+      return null;
+    }
     const received = numberValue(message.messageTimestamp);
     return {
       schema_version: "whatsapp-gateway-inbound-v1",
@@ -348,7 +359,12 @@ class WhatsAppGateway {
 
   async #accept(message: WAMessage, socket: WASocket): Promise<void> {
     const inbound = this.#baseInbound(message, socket);
-    if (!inbound) return;
+    if (!inbound) {
+      logger.info({ mode: this.config.mode, from_me: message.key.fromMe === true,
+        has_content: Boolean(message.message), has_provider_id: Boolean(message.key.id),
+        admitted_direct: this.#admitted(message) }, "WhatsApp message filtered before custody");
+      return;
+    }
     await this.#custody.acceptInbound(Buffer.from(JSON.stringify(message, BufferJSON.replacer), "utf8"), inbound);
     logger.info({ event_id: inbound.event_id }, "inbound message durably accepted");
     void this.#drainInbound();
@@ -366,6 +382,7 @@ class WhatsAppGateway {
     const classified = classify(content as unknown as Record<string, unknown>);
     if (!classified) throw new Error("durable inbound content is unsupported");
     inbound.message_kind = classified.kind;
+    if (isNativeVoiceNote(classified.type, classified.node)) inbound.voice_note = true;
     if (classified.text) inbound.text = classified.text;
     const caption = textValue(classified.node?.caption);
     if (caption) inbound.caption = caption;

@@ -56,6 +56,15 @@ class _GroundingEvidenceReader:
     ) -> Evidence | None:
         return self._ledger.get_for_grounding(tenant_id, evidence_id, principal)
 
+    def source_locators(
+        self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
+    ) -> dict[EvidenceId, str]:
+        return {
+            item.evidence_id: item.candidate.source_locator
+            for evidence_id in dict.fromkeys(evidence_ids)
+            if (item := self.get(tenant_id, evidence_id, principal)) is not None
+        }
+
     def through_sequence(
         self, tenant_id: TenantId, maximum_sequence: int, principal: PrincipalContext
     ) -> tuple[Evidence, ...]:
@@ -258,6 +267,8 @@ class ExactGroundingWorker:
                     self._provision_telegram_message(lease)
                 elif lease.source_grounding_policy_version == "discord-channel-v1":
                     self._provision_discord_message(lease)
+                elif lease.source_grounding_policy_version == "sap-b1-resource-v1":
+                    self._provision_sap_b1_resource(lease)
                 elif lease.source_grounding_policy_version == "github-repository-v1":
                     self._provision_github_actor(lease)
             except Exception as error:
@@ -288,6 +299,31 @@ class ExactGroundingWorker:
             quarantined=counts["QUARANTINED"],
             retryable_failure=counts["RETRYABLE_FAILURE"],
         )
+
+    def _provision_sap_b1_resource(self, lease: GroundingWorkLease) -> None:
+        from fyralis.app.sap_b1_grounding import (
+            assert_current_sap_b1_grounding_v1,
+            sap_b1_primary_registration_v1,
+        )
+
+        try:
+            request = sap_b1_primary_registration_v1(lease)
+        except ValueError as error:
+            raise GroundingContractError(str(error)) from error
+        reference = request.source_reference
+        assert reference is not None
+        with self._connect() as connection, connection.transaction(), connection.cursor() as cursor:
+            assert_current_sap_b1_grounding_v1(cursor, lease)
+            self._objects.register(
+                request,
+                _stable_id(
+                    "sap-b1-register-resource-v1",
+                    lease.tenant_id,
+                    lease.source_instance_id,
+                    reference.namespace,
+                    reference.value,
+                ),
+            )
 
     def _provision_github_actor(self, lease: GroundingWorkLease) -> None:
         if lease.author_locator is None:
@@ -509,6 +545,7 @@ class ExactGroundingWorker:
             lease.primary_object_claim, strict=True
         )
         expected_claim_contracts = {
+            "sap-b1-resource-v1": {("sap_b1.resource.identity.v1", "other")},
             "jira-project-v1": {("jira.project.id", "project")},
             "github-repository-v1": {("github.repository.id", "repository")},
             "slack-channel-v1": {("slack.channel.id", "other")},
@@ -782,6 +819,14 @@ class ExactGroundingWorker:
             ).fetchone()
             if held is None:
                 raise GroundingWorkerError("grounding lease is no longer held")
+            if (
+                lease.source_grounding_policy_version == "sap-b1-resource-v1"
+                and decision == "GROUNDING_COMPLETE_PENDING_AUTHORIZATION"
+            ):
+                from fyralis.app.sap_b1_grounding import assert_current_sap_b1_grounding_v1
+
+                with connection.cursor() as cursor:
+                    assert_current_sap_b1_grounding_v1(cursor, lease)
             for item in references:
                 connection.execute(
                     """

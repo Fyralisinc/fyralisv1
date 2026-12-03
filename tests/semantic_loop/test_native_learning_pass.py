@@ -2,9 +2,11 @@ from unittest.mock import patch
 
 import pytest
 
+from fyralis.semantic_loop import learning_compat
 from fyralis.semantic_loop.errors import SemanticRunConflict
 from fyralis.semantic_loop.learning import LearningRunIndeterminate
 from tests.goals.test_unified_goal_reasoning import postgres_database_url as postgres_database_url
+from tests.support.learning_authored_replay import current_authored_arguments
 from tests.support.semantic_loop_native_learning_effect import native_effect
 from tests.support.semantic_loop_native_learning_pass import PassModel
 from tests.support.semantic_loop_scientific_learning import ScientificModel, _runtime
@@ -46,12 +48,21 @@ def test_whole_pass_discovers_prepares_and_publishes_in_one_session(
     assert replay.replayed and len(replay.outcomes) == 2
 
 
-@pytest.mark.parametrize("stop", [None, "tail"])
+@pytest.mark.parametrize("stop", [None, "tail", "ack_tail"])
 def test_empty_pass_and_accepted_tail_failure(pass_runtime, stop):
     loop, frontier, request, model = pass_runtime(stop=stop, empty=True)
-    result = loop.run_pass_with_tools(frontier, request)
+    if stop == "tail":
+        with pytest.raises(RuntimeError, match="lost provider tail"):
+            loop.run_pass_with_tools(frontier, request)
+        # Completed native work is durable, but it does not erase a genuine
+        # execution error. Replay reads that result without another provider.
+        with patch.object(model, "run_learning_pass_with_tools", None):
+            result = loop.run_pass_with_tools(frontier, request)
+    else:
+        result = loop.run_pass_with_tools(frontier, request)
     assert not result.outcomes and model.sessions == 1
-    assert loop.run_pass_with_tools(frontier, request).replayed
+    with patch.object(model, "run_learning_pass_with_tools", None):
+        assert loop.run_pass_with_tools(frontier, request).replayed
 
 
 def test_partial_pass_preserves_sibling_and_does_not_relaunch(pass_runtime):
@@ -63,7 +74,7 @@ def test_partial_pass_preserves_sibling_and_does_not_relaunch(pass_runtime):
     assert model.sessions == 1
     assert model.prepared[0].outcome().disposition == "learned_belief"
     with pytest.raises(SemanticRunConflict, match="native frontier"):
-        loop.run_frontier_once(frontier)
+        learning_compat.run_frontier_once(loop, frontier)
 
 
 def test_pass_recovers_acknowledged_second_question(pass_runtime):
@@ -78,7 +89,12 @@ def test_pass_recovers_acknowledged_second_question(pass_runtime):
         if calls == 2:
             raise RuntimeError("lost second acknowledgement")
 
-    with patch.object(loop, "_acknowledge_batched_hypothesis_outputs", side_effect=lost_ack):
+    with (
+        patch.object(loop, "_acknowledge_batched_hypothesis_outputs", side_effect=lost_ack),
+        pytest.raises(RuntimeError, match="lost second acknowledgement"),
+    ):
+        loop.run_pass_with_tools(frontier, request)
+    with patch.object(model, "run_learning_pass_with_tools", None):
         result = loop.run_pass_with_tools(frontier, request)
     assert len(result.outcomes) == 2
     assert model.sessions == 1
@@ -88,7 +104,7 @@ def test_pass_recovers_acknowledged_second_question(pass_runtime):
 @pytest.mark.parametrize(
     "reject_second", [False, "reference", "reference_corrected", "format", "capacity", "deadline"]
 )
-def test_actual_mcp_whole_pass_uses_one_session(
+def test_actual_mcp_question_contacts_preserve_whole_pass(
     pass_runtime, connection_factory, reject_second, object_registry, evidence_ledger
 ):
     import asyncio
@@ -111,17 +127,23 @@ def test_actual_mcp_whole_pass_uses_one_session(
     completed_native_drivers = []
     discovery = None
     tool_results = []
+    prepared_questions = {}
 
     def runner(command, prompt, workspace, timeout, environment, abort=None):
         nonlocal sessions
         sessions += 1
+        from fyralis.providers.learning_wire import learning_effect_instructions
         from fyralis.semantic_loop.prompts import INQUIRY_SELECTION_GUIDANCE
 
-        assert INQUIRY_SELECTION_GUIDANCE in prompt
+        full_policy = learning_effect_instructions()
+        if sessions == 1:
+            assert INQUIRY_SELECTION_GUIDANCE in prompt
         assert "CONTINUOUS LEARNING PASS" in prompt
-        assert "A new empirical claim needs at least two" not in prompt
+        assert "INVESTIGATION FIRST" in prompt
+        assert prompt.count(full_policy) == 1
+        assert prompt.count("A new empirical claim needs at least two") == 1
         assert "SUBMISSION SCHEMA" not in prompt
-        assert "publication assessment follows after Search" in prompt
+        assert "Publication assessment follows after material\ninspection or Search" in prompt
         assert "compare materially different mechanisms" in prompt
         assert "strongest unexamined alternative" in prompt
         assert "Test the original strongest competing explanation" in prompt
@@ -171,21 +193,65 @@ def test_actual_mcp_whole_pass_uses_one_session(
                 schemas = {
                     tool.name: tool.output_schema for tool in (await session.list_tools()).tools
                 }
+
+                def schema_branches(schema, root):
+                    if "$ref" in schema:
+                        assert schema["$ref"].startswith("#/$defs/")
+                        schema = root["$defs"][schema["$ref"].rsplit("/", 1)[-1]]
+                    yield schema
+                    for branch in schema.get("anyOf", []):
+                        yield from schema_branches(branch, root)
+
+                for name, field in (
+                    ("prepare_learning_question", "index"),
+                    ("search_state_history", "index"),
+                    ("read_learning_material", "entries"),
+                ):
+                    variants = list(schema_branches(schemas[name], schemas[name]))
+                    assert any(
+                        branch.get("properties", {}).get("status", {}).get("const")
+                        == "material_page"
+                        for branch in variants
+                    )
+                    schemas[name] = next(
+                        branch for branch in variants if field in branch.get("properties", {})
+                    )
                 for name in ("prepare_learning_question", "search_state_history"):
                     assert "index" in schemas[name]["properties"]
                     assert "result" not in schemas[name]["properties"]
                 assert "entries" in schemas["read_learning_material"]["properties"]
-                selected = await session.call_tool(
-                    "select_learning_questions",
-                    {
-                        "result": handles.issue(
-                            model.discover_learning(discovery).model_dump(mode="json")
+                if sessions == 1:
+                    selected = await session.call_tool(
+                        "select_learning_questions",
+                        current_authored_arguments(
+                            "select_learning_questions",
+                            {
+                                "result": handles.issue(
+                                    model.discover_learning(discovery).model_dump(mode="json")
+                                ),
+                            },
                         ),
-                    },
-                )
-                assert not selected.is_error, selected
-                assert selected.content[0].text == "Learning result is in structuredContent."
-                seed_ids = selected.structured_content["seed_ids"]
+                    )
+                    assert not selected.is_error, selected
+                    assert selected.content[0].text == "Learning result is in structuredContent."
+                    seed_ids = selected.structured_content["seed_ids"]
+                    assert len(seed_ids) == 2
+                else:
+                    from types import SimpleNamespace
+
+                    seed_ids = json.JSONDecoder().raw_decode(
+                        prompt.split("Prepare and continue only these unfinished seed IDs: ", 1)[1]
+                    )[0]
+                    prepared = await session.call_tool(
+                        "prepare_learning_question", {"seed_id": seed_ids[0], "view": "restore"}
+                    )
+                    assert not prepared.is_error, prepared
+                    assert prepared.content[0].text == "Learning result is in structuredContent."
+                    selected = SimpleNamespace(
+                        structured_content={
+                            "prepared_question": prepared.structured_content,
+                        }
+                    )
                 initial_material = selected.structured_content["prepared_question"]
                 mistaken_lookup = await session.call_tool(
                     "lookup_investigations",
@@ -199,7 +265,7 @@ def test_actual_mcp_whole_pass_uses_one_session(
                     },
                 )
                 assert mistaken_lookup.structured_content["status"] == "rejected"
-                assert set(mistaken_lookup.structured_content["eligible_focus_object_ids"]) == {
+                assert set(mistaken_lookup.structured_content["example_focus_object_ids"]) == {
                     o["object_id"] for o in initial_material["owners"]
                 }
                 inquiry_lookup = await session.call_tool(
@@ -230,7 +296,9 @@ def test_actual_mcp_whole_pass_uses_one_session(
                     )
                     expected_index = {e["entry_version_id"]: e for e in expected.pop("index")}
                     expected.pop("index_update")
-                    expected["source_searches_update"] = "append"
+                    expected["source_searches_update"] = (
+                        "replace" if delivered["index_update"] == "replace" else "append"
+                    )
                     sources = source_catalog.setdefault(delivered["seed_id"], [])
                     sources.extend(delivered["source_searches"])
                     assert sources == expected.pop("source_searches")
@@ -241,7 +309,16 @@ def test_actual_mcp_whole_pass_uses_one_session(
                     else:
                         assert "goal_context" not in delivered
                     assert goal_orientation == expected.pop("goal_context", None)
-                    assert delivered["index_update"] == "merge"
+                    assert delivered["index_update"] in {"merge", "replace"}
+                    if delivered["index_update"] == "replace":
+                        catalog.clear()
+                    else:
+                        assert delivered["index_update"] == "merge"
+                    # Resumed questions can include complete selected records inline;
+                    # their index metadata is deliberately not resent in the delta.
+                    for entry in delivered.get("selected_entries", []):
+                        identifier = entry["entry_version_id"]
+                        catalog[identifier] = expected_index[identifier]
                     assert delivered["eligible_entry_version_ids"] == list(expected_index)
                     assert delivered["index"] == [
                         e for key, e in expected_index.items() if catalog.get(key) != e
@@ -252,23 +329,22 @@ def test_actual_mcp_whole_pass_uses_one_session(
                     } == expected_index
                     assert {key: delivered[key] for key in expected} == expected
 
-                assert len(seed_ids) == 2
-                for index, seed_id in enumerate(seed_ids):
-                    if index == 0:
-                        prepared_context = selected.structured_content["prepared_question"]
-                        assert prepared_context["seed_id"] == seed_id
-                    else:
-                        prepared = await session.call_tool(
-                            "prepare_learning_question", {"seed_id": seed_id}
-                        )
-                        assert not prepared.is_error, prepared
-                        assert prepared.content[0].text == (
-                            "Learning result is in structuredContent."
-                        )
-                        prepared_context = prepared.structured_content
+                assert len(seed_ids) == (2 if sessions == 1 else 1)
+                for index, seed_id in enumerate(seed_ids[:1], start=sessions - 1):
+                    prepared_context = selected.structured_content["prepared_question"]
+                    assert prepared_context["seed_id"] == seed_id
+                    assert "submission_schema" in prepared_context
+                    assert full_policy not in prepared_context["publication_instructions"]
+                    assert (
+                        "A new empirical claim needs at least two"
+                        not in prepared_context["publication_instructions"]
+                    )
                     if index == 1 and reject_second == "deadline":
                         return "deadline"
-                    _, initial_context = loop._load_learning_conversation(request, seed_id)
+                    canonical_seed_id = tuple(prepared_questions)[index]
+                    _, initial_context = loop._load_learning_conversation(
+                        request, canonical_seed_id
+                    )
                     verify_delivery(prepared_context, initial_context)
                     if reject_second is False:
                         entry = initial_context.trajectories[0].entries[0]
@@ -330,7 +406,7 @@ def test_actual_mcp_whole_pass_uses_one_session(
                         },
                     )
                     assert not found.is_error, found
-                    _, context = loop._load_learning_conversation(request, seed_id)
+                    _, context = loop._load_learning_conversation(request, canonical_seed_id)
                     assert context.search_rounds[-1].rationale == (
                         "Ownership may differ from checksum readiness."
                     )
@@ -353,20 +429,11 @@ def test_actual_mcp_whole_pass_uses_one_session(
                     )
                     assert not checkpoint.is_error
                     assert "explanation" not in checkpoint.structured_content
-                    if index == 0:
-                        assert "submission_schema" in checkpoint.structured_content
-                        assert (
-                            INQUIRY_SELECTION_GUIDANCE
-                            in (checkpoint.structured_content["publication_instructions"])
-                        )
-                        assert (
-                            "A new empirical claim needs at least two"
-                            in (checkpoint.structured_content["publication_instructions"])
-                        )
-                    else:
-                        assert "publication_instructions" not in checkpoint.structured_content
-                        assert "submission_schema" not in checkpoint.structured_content
-                    _, checkpoint_context = loop._load_learning_conversation(request, seed_id)
+                    assert "publication_instructions" not in checkpoint.structured_content
+                    assert "submission_schema" not in checkpoint.structured_content
+                    _, checkpoint_context = loop._load_learning_conversation(
+                        request, canonical_seed_id
+                    )
                     assert checkpoint_context.working_explanation == (
                         "Full provisional explanation with source qualifications."
                     )
@@ -436,21 +503,30 @@ def test_actual_mcp_whole_pass_uses_one_session(
                     result = await session.call_tool("submit_learning_result", submission)
                     if corrected_reference is not None:
                         feedback = result.structured_content
-                        assert feedback["status"] == "rejected", result
+                        assert feedback["status"] == "rejected", {
+                            key: feedback.get(key)
+                            for key in ("status", "code", "pending_reads", "instruction")
+                        }
                         assert feedback["remaining_repairs"] == 1
-                        assert feedback["repair"]["rejected_effect"] == wire
-                        assert feedback["repair"]["issues"][0]["path"] == (
-                            "/observations/0/entry_version_id"
-                        )
-                        assert (
-                            corrected_reference
-                            in (feedback["repair"]["issues"][0]["issued_references"])
-                        )
+                        assert "rejected_effect" not in feedback["repair"]
                         assert "rejected_response_json" not in feedback["repair"]
-                        wire["observations"][0]["entry_version_id"] = corrected_reference
-                        result = await session.call_tool(
-                            "submit_learning_result", {"seed_id": seed_id, "result": wire}
+                        assert (
+                            feedback["submission_schema"]["title"] == "learning-reference-patch-v1"
                         )
+                        issue = feedback["repair"]["issues"][0]
+                        assert (
+                            issue["path"] == "/assessment/cases/0/observations/0/entry_version_id"
+                        )
+                        assert corrected_reference in issue["issued_references"]
+                        submission = {
+                            "seed_id": seed_id,
+                            "result": {
+                                "replacements": [
+                                    {"path": issue["path"], "replacement": corrected_reference}
+                                ],
+                            },
+                        }
+                        result = await session.call_tool("submit_learning_result", submission)
                     if index == 1 and reject_second == "reference":
                         assert result.structured_content["remaining_repairs"] == 1
                         # A second invalid quote settles rejection rather than reopening repair.
@@ -476,12 +552,28 @@ def test_actual_mcp_whole_pass_uses_one_session(
                         assert result.structured_content["status"] == expected_status, result
                         if expected_status == "publication_pending":
                             assert result.structured_content["code"] == "inquiry_capacity_pending"
-                            _, combined = loop._load_learning_conversation(request, seed_id)
+                            _, combined = loop._load_learning_conversation(
+                                request, canonical_seed_id
+                            )
                             assert combined.working_explanation == submission["explanation"]
                         assert "outcome" not in result.structured_content
                         assert result.structured_content["seed_id"] == seed_id
                         assert result.content[0].text == "Learning result is in structuredContent."
                         duplicate = await session.call_tool("submit_learning_result", submission)
+                        # Canonical acknowledgments replay exactly; clocks are fresh per call.
+                        before = result.structured_content["session_time_budget"]
+                        after = duplicate.structured_content["session_time_budget"]
+                        assert after["limit_seconds"] == before["limit_seconds"]
+                        assert after["elapsed_seconds"] >= before["elapsed_seconds"]
+                        assert after["remaining_seconds"] <= before["remaining_seconds"]
+                        duplicate = duplicate.model_copy(
+                            update={
+                                "structured_content": {
+                                    **duplicate.structured_content,
+                                    "session_time_budget": before,
+                                }
+                            }
+                        )
                         assert duplicate.structured_content == result.structured_content
 
         if asyncio.run(invoke()) == "deadline":
@@ -498,21 +590,39 @@ def test_actual_mcp_whole_pass_uses_one_session(
         CodexCliConfig(), tool_runner=runner, mcp_tool_result_sink=tool_results.append
     )
 
-    def drive(req, select, prepare):
+    def drive(req, select, prepare, *, resume_seed_ids=None):
         nonlocal discovery
         discovery = req
-        return provider.run_learning_pass_with_tools(req, select, prepare)
+
+        def prepare_selected(canonical_seed_id):
+            question = prepare(canonical_seed_id)
+            prepared_questions[canonical_seed_id] = question
+            return question
+
+        return provider.run_learning_pass_with_tools(
+            req, select, prepare_selected, resume_seed_ids=resume_seed_ids
+        )
 
     with patch.object(model, "run_learning_pass_with_tools", side_effect=drive):
         result = loop.run_pass_with_tools(frontier, request)
         assert result.provider_sessions == sessions == 1
+        assert result.status == "budget_paused" and len(result.outcomes) == 1
+        first_outcome = result.outcomes[0]
+        result = loop.run_pass_with_tools(frontier, request, resume_budget_paused=True)
+        assert result.provider_sessions == sessions == 2
+        assert result.outcomes[0].model_dump(exclude={"replayed"}) == first_outcome.model_dump(
+            exclude={"replayed"}
+        )
+        if reject_second != "capacity":
+            assert result.outcomes[0].replayed
         if reject_second == "deadline":
             assert result.status == "budget_paused" and len(result.outcomes) == 1
             accepted = result.outcomes[0]
             with connection_factory() as connection:
                 checkpoint = connection.execute(
                     "SELECT budget_checkpoint FROM semantic_runs.learning_passes "
-                    "WHERE learning_run_id=%s", (str(frontier.learning_run_id),)
+                    "WHERE learning_run_id=%s",
+                    (str(frontier.learning_run_id),),
                 ).fetchone()[0]
             assert checkpoint["reason"] == "time_budget"
             assert checkpoint["pending_tool"]["tool"] == "provider_deadline"
@@ -520,7 +630,7 @@ def test_actual_mcp_whole_pass_uses_one_session(
                 request.principal, request.learning_scope, (frontier.learning_run_id,)
             )
             assert loop.run_pass_with_tools(frontier, request).status == "budget_paused"
-            assert sessions == 1
+            assert sessions == 2
 
             def resume(req, select, prepare, *, resume_seed_ids):
                 assert resume_seed_ids == result.paused_seed_ids
@@ -535,7 +645,7 @@ def test_actual_mcp_whole_pass_uses_one_session(
                 completed = loop.run_pass_with_tools(frontier, request, resume_budget_paused=True)
             assert completed.status == "completed"
             assert completed.outcomes[0] == accepted.model_copy(update={"replayed": True})
-            assert len(completed.outcomes) == 2 and completed.provider_sessions == 2
+            assert len(completed.outcomes) == 2 and completed.provider_sessions == 3
             return
         assert len(result.outcomes) == 2
         assert result.outcomes[1].disposition == (
@@ -559,8 +669,8 @@ def test_actual_mcp_whole_pass_uses_one_session(
                 (result.outcomes[1].seed_id,),
             ).fetchone()
         assert row == ("completed", "learning_submission_rejected", True)
-    assert sessions == 1
-    assert completed_native_drivers == [True]
+    assert sessions == 2
+    assert completed_native_drivers == [True, True]
     results = [item for item in tool_results if item.get("event") == "learning_tool_result"]
     assert sum(item.get("tool") == "prepare_learning_question" for item in results) == 1
     checkpoints = [
@@ -745,11 +855,10 @@ def test_explanation_checkpoint_survives_search_and_publication(
             question.explain(explanation)
             question.search(("rollback ownership",))
             assert question.current().working_explanation == explanation
-            with pytest.raises(ValueError, match="explanation"):
-                question.submit(output)
-            question.explain(explanation)
             current = question.current()
-            assert current.explanation_search_count == len(current.search_rounds)
+            # A Search is not a semantic verdict. Retain the draft, then judge
+            # the final result against all material currently prepared.
+            assert current.explanation_search_count is None
             question.submit(self.test_learning_hypothesis(current))
             with pytest.raises(SemanticRunConflict, match="acknowledged"):
                 question.explain("Changed after acceptance")
@@ -785,3 +894,91 @@ def test_deadline_before_acknowledged_research_remains_indeterminate(pass_runtim
     assert loop.recovery_blockers(
         request.principal, request.learning_scope, (frontier.learning_run_id,)
     )
+
+
+@pytest.mark.parametrize("targeted", [False, True])
+@pytest.mark.parametrize("rated", [False, True])
+def test_native_effect_fixture_preserves_optional_rating_through_mcp(targeted, rated):
+    """The fixture producer must obey the actual tool contract before domain admission."""
+    import asyncio
+
+    import httpx2
+    from jsonschema import Draft202012Validator
+    from mcp.client.session import ClientSession
+    from mcp.client.streamable_http import streamable_http_client
+
+    from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
+    from fyralis.providers.learning_wire import decode_learning_effect, learning_effect_schema
+    from fyralis.semantic_loop import CapabilityAssessment
+    from fyralis.semantic_loop.scientific_learning import validate_learning_assessment_references
+    from tests.providers.test_learning_effect_wire import _admit, _context, _learned_effect
+
+    context = _context(target=targeted)
+    authored, issues = decode_learning_effect(
+        {"result": _learned_effect(change="retained" if targeted else "new")}, context
+    )
+    assert authored is not None and not issues and authored.proposal is not None
+    rating = CapabilityAssessment(strength="moderate", confidence="low") if rated else None
+    authored = authored.model_copy(
+        update={"proposal": authored.proposal.model_copy(update={"capability": rating})}
+    )
+    effect = native_effect(authored, context)
+    assert effect["proposal"].get("capability") == (
+        rating.model_dump(mode="json") if rating is not None else None
+    )
+    calls = []
+
+    def submit(payload):
+        decoded, errors = decode_learning_effect({"result": payload["result"]}, context)
+        assert decoded is not None and not errors
+        validate_learning_assessment_references(context, decoded)
+        assert not _admit(decoded, context).rejection_reasons
+        assert decoded.proposal.capability == rating
+        assert decoded.proposal.target_entry_version_id == ("learned" if targeted else None)
+        calls.append(decoded)
+        return {"status": "accepted"}
+
+    with CodexSearchMcpServer(
+        None,
+        learning_pass_tools={
+            "submit_learning_result": submit,
+            "learning_submission_schema": lambda _: learning_effect_schema(context=context),
+        },
+    ) as server:
+
+        async def drive():
+            async with (
+                httpx2.AsyncClient(headers={"Authorization": f"Bearer {server.token}"}) as client,
+                streamable_http_client(server.url, http_client=client) as streams,
+                ClientSession(*streams) as session,
+            ):
+                await session.initialize()
+                malformed = {**effect, "proposal": dict(effect["proposal"])}
+                malformed["proposal"]["capability"] = {
+                    "strength": "invented-rating",
+                    "confidence": "low",
+                }
+                schema = next(
+                    tool.input_schema
+                    for tool in (await session.list_tools()).tools
+                    if tool.name == "submit_learning_result"
+                )
+                # list_tools is the transport shell. The prepared question owns
+                # the inner contract also used by actual call-time validation.
+                schema["properties"]["result"] = learning_effect_schema(context=context)
+                # The current contract permits no rating. An explicit rating still
+                # must be valid; canonical decoding preserves either exact meaning.
+                assert list(
+                    Draft202012Validator(schema).iter_errors(
+                        {"seed_id": "seed", "result": malformed}
+                    )
+                )
+                assert not calls
+                accepted = await session.call_tool(
+                    "submit_learning_result", {"seed_id": "seed", "result": effect}
+                )
+                assert not accepted.is_error
+                assert accepted.structured_content == {"status": "accepted"}
+
+        asyncio.run(drive())
+    assert len(calls) == 1

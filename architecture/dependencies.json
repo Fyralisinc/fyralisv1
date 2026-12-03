@@ -14,10 +14,26 @@
     "product"
   ],
   "adapters": {
-    "ingestion": ["foundation", "evidence"],
-    "connectors": ["foundation", "evidence", "ingestion", "tools"],
-    "providers": ["foundation", "objects", "semantic_loop", "execution"],
-    "code_index": ["foundation"],
+    "ingestion": [
+      "foundation",
+      "evidence"
+    ],
+    "connectors": [
+      "foundation",
+      "evidence",
+      "ingestion",
+      "tools"
+    ],
+    "providers": [
+      "foundation",
+      "objects",
+      "semantic_loop",
+      "execution",
+      "tools"
+    ],
+    "code_index": [
+      "foundation"
+    ],
     "evaluation": [
       "foundation",
       "evidence",
@@ -40,16 +56,25 @@
     "lib.shared",
     "lib.observability",
     "fyralis_evaluation",
-    "fyralis.evaluation"
+    "fyralis.evaluation",
+    "fyralis.providers.ask_responses"
   ],
-  "external_import_owners": {
-    "boto3": ["connectors/runtime/aws_sdk.py", "connectors/runtime/s3.py"],
-    "botocore": ["connectors/runtime/aws_sdk.py", "connectors/runtime/s3.py"],
-    "cocoindex": ["code_index/cocoindex_adapter.py"],
-    "confluent_kafka": ["connectors/runtime/kafka.py"]
-  },
   "scoped_forbidden_imports": {
-    "connectors/jira": ["fyralis.evidence"],
+    "connectors/jira": [
+      "fyralis.evidence"
+    ],
+    "connectors/slack": [
+      "fyralis.evidence",
+      "fyralis.objects",
+      "fyralis.workflows",
+      "fyralis.app"
+    ],
+    "connectors/notion": [
+      "fyralis.evidence",
+      "fyralis.objects",
+      "fyralis.workflows",
+      "fyralis.app"
+    ],
     "connectors/github": [
       "fyralis.evidence",
       "fyralis.objects",
@@ -64,18 +89,6 @@
       "fyralis.objects",
       "fyralis.retrieval",
       "fyralis.semantic_loop",
-      "fyralis.workflows",
-      "fyralis.app"
-    ],
-    "connectors/slack": [
-      "fyralis.evidence",
-      "fyralis.objects",
-      "fyralis.workflows",
-      "fyralis.app"
-    ],
-    "connectors/notion": [
-      "fyralis.evidence",
-      "fyralis.objects",
       "fyralis.workflows",
       "fyralis.app"
     ],
@@ -130,5 +143,21 @@
       "fyralis.connectors.slack"
     ]
   },
-  "public_import_rule": "Cross-component imports must target fyralis.<component>, never an internal module."
+  "public_import_rule": "Cross-component imports must target fyralis.<component>, never an internal module.",
+  "external_import_owners": {
+    "boto3": [
+      "connectors/runtime/aws_sdk.py",
+      "connectors/runtime/s3.py"
+    ],
+    "botocore": [
+      "connectors/runtime/aws_sdk.py",
+      "connectors/runtime/s3.py"
+    ],
+    "cocoindex": [
+      "code_index/cocoindex_adapter.py"
+    ],
+    "confluent_kafka": [
+      "connectors/runtime/kafka.py"
+    ]
+  }
 }

@@ -1,6 +1,8 @@
+import { ProductIcon } from "./ProductIcon";
 import { useState } from "react";
 import { WorkflowReview } from "./WorkflowReview";
 import { WorkReceipt } from "./WorkReceipt";
+import { GoalPursuitReceipt } from "./GoalPursuitReceipt";
 import { api } from "../api/client";
 import type { AskResponse, GapRead, GoalSummary } from "../model";
 import { useUI } from "../state/ui";
@@ -17,6 +19,7 @@ export function ConversationReceipt({
   gap,
   onOpenEvidence,
   onRefresh,
+  onOpenWork,
   showNavigation = true,
   showActions = true,
   workflowResumeRequest,
@@ -27,6 +30,7 @@ export function ConversationReceipt({
   gap?: GapRead;
   onOpenEvidence: (id: string) => void;
   onRefresh: () => void;
+  onOpenWork?: (id: string) => void;
   showNavigation?: boolean;
   showActions?: boolean;
   workflowResumeRequest?: number;
@@ -48,6 +52,7 @@ export function ConversationReceipt({
   const canNext = useOperation("next_resolve");
   const ui = useUI();
   const current = recovered ?? answer;
+  const pursuit = current.goal_pursuit ?? current.message_receipt?.goal_pursuit;
   const report = current.message_receipt?.report;
   const action = showActions ? current.proposed_action : undefined;
   const actionMessage = showActions
@@ -74,6 +79,7 @@ export function ConversationReceipt({
     }
   };
   if (
+    !pursuit &&
     !current.message_receipt?.workflow &&
     !current.work &&
     !current.message_receipt?.work &&
@@ -86,6 +92,16 @@ export function ConversationReceipt({
     return null;
   return (
     <div className="conversation-receipt">
+      {pursuit && (
+        <GoalPursuitReceipt
+          initial={pursuit}
+          outcome={
+            goal?.goal_id === pursuit.goal_id ? goal.desired_state : undefined
+          }
+          onRefresh={onRefresh}
+          onOpenWork={onOpenWork}
+        />
+      )}
       {current.message_receipt?.workflow && (
         <WorkflowReview
           initial={current.message_receipt.workflow}
@@ -96,9 +112,23 @@ export function ConversationReceipt({
         />
       )}
       {(current.work ?? current.message_receipt?.work) && (
-        <WorkReceipt
-          initial={(current.work ?? current.message_receipt?.work)!}
-        />
+        <>
+          {onOpenWork && (
+            <button
+              onClick={() =>
+                onOpenWork(
+                  (current.work ?? current.message_receipt?.work)!.request
+                    .command_id,
+                )
+              }
+            >
+              View work
+            </button>
+          )}
+          <WorkReceipt
+            initial={(current.work ?? current.message_receipt?.work)!}
+          />
+        </>
       )}
       {current.message_receipt?.work_proposal && (
         <section aria-label="Prepared work">
@@ -116,7 +146,8 @@ export function ConversationReceipt({
                   className="source-open"
                   onClick={() => onOpenEvidence(report.evidence_id!)}
                 >
-                  Read your saved report ↗
+                  Read your saved report{" "}
+                  <ProductIcon name="external" size={16} />
                 </button>
               )}
             </p>
@@ -154,7 +185,7 @@ export function ConversationReceipt({
       {actionMessage && <p>{actionMessage}</p>}
       {showNavigation && navigation && (
         <button onClick={() => ui.selectGoal(navigation.goal_id)}>
-          Open this goal →
+          Open this goal <ProductIcon name="forward" size={16} />
         </button>
       )}
       {action && (

@@ -1,0 +1,9 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_failed_episode_keeps_owned_database_for_missing_proof __________
+tests/support/test_media_live_episode.py:138: in test_failed_episode_keeps_owned_database_for_missing_proof
+    assert result["retained_databases"] == owned[0].owned
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'retained_databases'
+=========================== short test summary info ============================
+FAILED tests/support/test_media_live_episode.py::test_failed_episode_keeps_owned_database_for_missing_proof

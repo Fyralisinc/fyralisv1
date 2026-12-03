@@ -1,4 +1,9 @@
-import type { GapRead, GoalSummary } from "../model";
+import type {
+  CurrentInquiry,
+  GapRead,
+  GoalNextRecommendation,
+  GoalSummary,
+} from "../model";
 
 export function recordExcerpt(text: string, limit: number) {
   if (text.length <= limit) return text;
@@ -45,7 +50,8 @@ export function goalAssessmentUpdate(goal: GoalSummary, gap?: GapRead) {
 // Keep headings as excerpts. The complete outcome remains available in the record.
 export function goalTitle(goal: GoalSummary, gap?: GapRead): string {
   if (
-    gap?.goal_version_id === goal.version_id &&
+    gap &&
+    gap.goal_version_id === goal.version_id &&
     gap.assessment_id &&
     gap.brief
   )
@@ -71,4 +77,46 @@ export function briefDate(value: string): string {
     day: "numeric",
     year: "numeric",
   }).format(new Date(value));
+}
+
+// The admission is as-assessed history; an attached canonical view owns current need.
+export function currentSupportingQuestions(gap?: GapRead) {
+  const questions =
+    gap?.inquiry_admission?.status === "admitted"
+      ? gap.inquiry_admission.questions
+      : [];
+  return questions.flatMap((question) => {
+    const current = question.current;
+    if (!current) return [question]; // Unlinked historical/preview payload.
+    if (current.status !== "open" || !current.question) return [];
+    return [
+      {
+        ...question,
+        question: current.question,
+        resolution_need: current.next_needed ?? "",
+      },
+    ];
+  });
+}
+
+export function nextDraft(
+  next?: GoalNextRecommendation | null,
+  current?: CurrentInquiry | null,
+): string {
+  if (!next || (current && current.status !== "open")) return "";
+  const title =
+    next.type === "question"
+      ? (current?.question ?? next.question)
+      : next.type === "action"
+        ? next.statement
+        : next.desired_state;
+  const need =
+    next.type === "question"
+      ? current
+        ? current.next_needed
+        : next.resolution_need
+      : next.type === "action"
+        ? next.intended_effect
+        : undefined;
+  return [title, next.rationale, need].filter(Boolean).join("\n\n");
 }

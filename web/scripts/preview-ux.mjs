@@ -10,11 +10,13 @@ await build({
   absWorkingDir: root,
   entryPoints: ["src/preview/main.tsx"],
   bundle: true,
+  loader: { ".woff2": "dataurl" },
   outfile: resolve(out, "main.js"),
   format: "esm",
   jsx: "automatic",
   define: {
     "import.meta.env.DEV": "false",
+    "import.meta.env.VITE_FYRALIS_RELEASE_ID": "undefined",
     "process.env.NODE_ENV": '"production"',
   },
 });

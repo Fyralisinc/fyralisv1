@@ -1,0 +1,13 @@
+{
+  "path": "src/fyralis/answering/product_requests.py",
+  "baseline": "8467cca9",
+  "method": "mypy --shadow-file against exact baseline; then current module",
+  "baseline_and_current_same_errors": [
+    "178 Optional GroundedAnswer assignment",
+    "302 optional row index",
+    "303 optional row index",
+    "334 optional row index",
+    "336 optional row index"
+  ],
+  "changed_boundary": "Only saved contextual-account historical authorization predicate changes; native continuation/history/access tests pass. Unrelated baseline typing errors not repaired."
+}

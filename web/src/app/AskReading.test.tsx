@@ -1,3 +1,5 @@
+import { findAskSurface } from "../test/askSurface";
+import type { ComponentProps } from "react";
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import {
   act,
@@ -14,7 +16,41 @@ import { useUI } from "../state/ui";
 import { createPreviewApi } from "../preview/api";
 import { questionWithContext, selectedPassage } from "./readingContext";
 
+const legacyConversationFixture = vi.hoisted(() => ({
+  enabled: false,
+  seeded: false,
+}));
+vi.mock("./GoalConversation", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./GoalConversation")>();
+  const { useGoalDraft } = await import("./GoalDrafts");
+  const { useLayoutEffect } = await import("react");
+  return {
+    ...actual,
+    GoalConversation: (
+      props: ComponentProps<typeof actual.GoalConversation>,
+    ) => {
+      const [, setDraft] = useGoalDraft(
+        `goal-reading:${props.goal.goal_id}:${props.goal.version_id}:draft`,
+        "",
+      );
+      useLayoutEffect(() => {
+        if (
+          legacyConversationFixture.enabled &&
+          !legacyConversationFixture.seeded &&
+          props.goal.goal_id === "atlas"
+        ) {
+          legacyConversationFixture.seeded = true;
+          setDraft("Recovered Goal draft.");
+        }
+      }, []);
+      return <actual.GoalConversation {...props} />;
+    },
+  };
+});
 beforeEach(() => {
+  HTMLElement.prototype.scrollIntoView = vi.fn();
+  legacyConversationFixture.enabled = false;
+  legacyConversationFixture.seeded = false;
   window.history.replaceState({}, "", "/");
   sessionStorage.clear();
   useUI.setState({
@@ -70,6 +106,19 @@ function setup(manyLinkedGoals = false) {
   return { user: userEvent.setup(), preview, fetch, client };
 }
 
+function setupLegacyReading() {
+  legacyConversationFixture.enabled = true;
+  return setup();
+}
+async function openGoalReading(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(
+    await screen.findByRole("button", { name: /Ask Fyralis about/ }),
+  );
+  const input = screen.getByRole("textbox", { name: "Ask Fyralis" });
+  if ((input as HTMLTextAreaElement).value === "Recovered Goal draft.")
+    await user.clear(input);
+  return input;
+}
 describe("continue reading with Ask", () => {
   it("keeps hundreds of linked goals out of the default news card and reveals them in bounded groups", async () => {
     const { user } = setup(true);
@@ -114,26 +163,27 @@ describe("continue reading with Ask", () => {
     );
   });
   it("reveals the saved explanation without a modal or model call, and keeps follow-ups inline", async () => {
-    const { user, fetch } = setup();
+    const { user, fetch } = setupLegacyReading();
     const position = await screen.findByRole("region", {
-      name: "Where things stand",
+      name: "How we know",
     });
-    const summary = position.querySelector("[data-ask-passage]")!.textContent!;
-    const explain = within(position).getByRole("button", {
-      name: /Read assessment detail|Ask a follow-up/,
-    });
-    await user.click(explain);
-    const conversation = within(position).getByRole("region", {
-      name: "Conversation about this goal",
-    });
-    expect(conversation).toBeVisible();
-    expect(screen.queryByRole("dialog", { name: "Ask Fyralis" })).toBeNull();
+    const summary = screen
+      .getByRole("region", { name: "Where things stand" })
+      .querySelector("[data-ask-passage]")!.textContent!;
+    await openGoalReading(user);
+    const conversation = within(position).getByLabelText(
+      "Conversation about this goal",
+    );
+    expect(conversation).not.toBeVisible();
+    expect(screen.getAllByRole("region", { name: "Ask Fyralis" })).toHaveLength(
+      1,
+    );
     expect(
       fetch.mock.calls.filter(([url]) => String(url) === "/api/ask"),
     ).toHaveLength(0);
     expect(within(conversation).queryByText(/More context/)).toBeNull();
-    const input = within(conversation).getByRole("textbox", {
-      name: "Follow up about this goal",
+    const input = screen.getByRole("textbox", {
+      name: "Ask Fyralis",
     });
     expect(input).toHaveFocus();
     await user.type(input, "Why is this still open?{Enter}");
@@ -156,6 +206,14 @@ describe("continue reading with Ask", () => {
     );
     expect(body.question).toContain("not independent evidence");
     expect(screen.queryByRole("main", { name: "Ask result" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Read reply" }));
+    await waitFor(() =>
+      expect(
+        within(conversation).getByRole("article", {
+          name: "Why is this still open?",
+        }),
+      ).toHaveFocus(),
+    );
     await user.type(input, "Explain that more simply{Enter}");
     await waitFor(() =>
       expect(within(conversation).queryByRole("status")).toBeNull(),
@@ -167,16 +225,8 @@ describe("continue reading with Ask", () => {
       "Why is this still open?",
     );
     await user.type(input, "Keep this question");
-    await user.click(
-      within(position).getByRole("button", {
-        name: /Show less|Close conversation/,
-      }),
-    );
-    await user.click(
-      within(position).getByRole("button", {
-        name: /Read assessment detail|Ask a follow-up/,
-      }),
-    );
+    await user.click(screen.getByRole("button", { name: "Close Ask Fyralis" }));
+    await openGoalReading(user);
     expect(input).toHaveValue("Keep this question");
     expect(within(conversation).getAllByRole("article")).toHaveLength(2);
     expect(
@@ -184,22 +234,20 @@ describe("continue reading with Ask", () => {
         name: "Share an update or correction",
       }),
     ).toBeNull();
-    expect(screen.queryByRole("dialog", { name: "Ask Fyralis" })).toBeNull();
+    expect(screen.getAllByRole("region", { name: "Ask Fyralis" })).toHaveLength(
+      1,
+    );
   });
 
   it("keeps an in-flight reply and the next draft when collapsing or visiting another Goal", async () => {
-    const { user, fetch } = setup();
+    const { user, fetch } = setupLegacyReading();
     const position = await screen.findByRole("region", {
-      name: "Where things stand",
+      name: "How we know",
     });
-    await user.click(
-      within(position).getByRole("button", {
-        name: /Read assessment detail|Ask a follow-up/,
-      }),
+    await openGoalReading(user);
+    let conversation = within(position).getByLabelText(
+      "Conversation about this goal",
     );
-    let conversation = within(position).getByRole("region", {
-      name: "Conversation about this goal",
-    });
     const original = fetch.getMockImplementation()!;
     let complete!: (response: Response) => void;
     fetch.mockImplementation((url, init) =>
@@ -210,23 +258,19 @@ describe("continue reading with Ask", () => {
         : original(url, init),
     );
     await user.type(
-      within(conversation).getByRole("textbox", {
-        name: "Follow up about this goal",
+      screen.getByRole("textbox", {
+        name: "Ask Fyralis",
       }),
       "What does this mean?{Enter}",
     );
     await within(conversation).findByRole("status");
     await user.type(
-      within(conversation).getByRole("textbox", {
-        name: "Follow up about this goal",
+      screen.getByRole("textbox", {
+        name: "Ask Fyralis",
       }),
       "Keep my next thought",
     );
-    await user.click(
-      within(position).getByRole("button", {
-        name: /Show less|Close conversation/,
-      }),
-    );
+    await user.click(screen.getByRole("button", { name: "Close Ask Fyralis" }));
     await act(async () => {
       useUI.getState().selectGoal("growth");
     });
@@ -234,23 +278,25 @@ describe("continue reading with Ask", () => {
       useUI.getState().selectGoal("atlas");
     });
     const returned = await screen.findByRole("region", {
-      name: "Where things stand",
+      name: "How we know",
     });
-    await user.click(
-      within(returned).getByRole("button", {
-        name: /Read assessment detail|Ask a follow-up/,
-      }),
-    );
+    await openGoalReading(user);
     conversation = within(returned).getByRole("region", {
       name: "Conversation about this goal",
+      hidden: true,
     });
     expect(
-      within(conversation).getByRole("textbox", {
-        name: "Follow up about this goal",
+      screen.getByRole("textbox", {
+        name: "Ask Fyralis",
       }),
     ).toHaveValue("Keep my next thought");
     expect(
-      fetch.mock.calls.filter(([url]) => String(url).startsWith("/api/ask/")),
+      fetch.mock.calls.filter(
+        ([url, init]) =>
+          String(url).startsWith("/api/ask/") &&
+          !String(url).startsWith("/api/ask/history") &&
+          !(String(url) === "/api/ask/follow-up-drafts" && !init?.method),
+      ),
     ).toHaveLength(0);
     await act(async () => {
       complete(
@@ -294,25 +340,21 @@ describe("continue reading with Ask", () => {
       within(source).getByRole("button", { name: "Close source" }),
     );
     expect(
-      within(conversation).getByRole("textbox", {
-        name: "Follow up about this goal",
+      screen.getByRole("textbox", {
+        name: "Ask Fyralis",
       }),
     ).toHaveValue("Keep my next thought");
   });
 
   it("recovers an interrupted inline answer using its native request instead of issuing another", async () => {
-    const { user, fetch } = setup();
+    const { user, fetch } = setupLegacyReading();
     const position = await screen.findByRole("region", {
-      name: "Where things stand",
+      name: "How we know",
     });
-    await user.click(
-      within(position).getByRole("button", {
-        name: /Read assessment detail|Ask a follow-up/,
-      }),
+    await openGoalReading(user);
+    const conversation = within(position).getByLabelText(
+      "Conversation about this goal",
     );
-    const conversation = within(position).getByRole("region", {
-      name: "Conversation about this goal",
-    });
     const original = fetch.getMockImplementation()!;
     let requestId = "";
     fetch.mockImplementation(async (url, init) => {
@@ -339,8 +381,8 @@ describe("continue reading with Ask", () => {
       return original(url, init);
     });
     await user.type(
-      within(conversation).getByRole("textbox", {
-        name: "Follow up about this goal",
+      screen.getByRole("textbox", {
+        name: "Ask Fyralis",
       }),
       "What remains?{Enter}",
     );
@@ -369,9 +411,13 @@ describe("continue reading with Ask", () => {
     HTMLElement.prototype.scrollIntoView = scroll;
     vi.stubGlobal(
       "matchMedia",
-      vi.fn(() => ({ matches: false })),
+      vi.fn(() => ({
+        matches: false,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
     );
-    const { user, client } = setup();
+    const { user, client } = setupLegacyReading();
     const position = await screen.findByRole("region", {
       name: "Where things stand",
     });
@@ -385,31 +431,33 @@ describe("continue reading with Ask", () => {
     selection.removeAllRanges();
     selection.addRange(range);
     fireEvent(document, new Event("selectionchange"));
-    await screen.findByRole("button", { name: /Ask about selection/ });
+    expect(
+      screen.queryByRole("button", { name: /Ask about selection/ }),
+    ).toBeNull();
     await act(async () => {
       await client.invalidateQueries({ queryKey: ["focus"] });
     });
-    await user.click(
-      await screen.findByRole("button", { name: /Ask about selection/ }),
-    );
-    const conversation = within(position).getByRole("region", {
-      name: "Conversation about this goal",
-    });
-    expect(within(conversation).getByText("About this passage")).toBeVisible();
+    await openGoalReading(user);
+    const conversation = within(
+      screen.getByRole("region", { name: "How we know" }),
+    ).getByLabelText("Conversation about this goal");
+    expect(screen.getByText("About this passage")).toBeVisible();
     expect(
-      within(conversation).getByRole("textbox", {
-        name: "Follow up about this goal",
+      screen.getByRole("textbox", {
+        name: "Ask Fyralis",
       }),
     ).toHaveValue("");
-    expect(screen.queryByRole("dialog", { name: "Ask Fyralis" })).toBeNull();
+    expect(screen.getAllByRole("region", { name: "Ask Fyralis" })).toHaveLength(
+      1,
+    );
     await waitFor(() => {
       expect(scroll).toHaveBeenCalledWith({
         block: "nearest",
         behavior: "smooth",
       });
       expect(
-        within(conversation).getByRole("textbox", {
-          name: "Follow up about this goal",
+        screen.getByRole("textbox", {
+          name: "Ask Fyralis",
         }),
       ).toHaveFocus();
     });
@@ -419,9 +467,9 @@ describe("continue reading with Ask", () => {
   });
 
   it("handles a mixed correction inline, retains failed receipt across collapse and retries the same native turn", async () => {
-    const { user, preview, fetch } = setup();
+    const { user, preview, fetch } = setupLegacyReading();
     const position = await screen.findByRole("region", {
-      name: "Where things stand",
+      name: "How we know",
     });
     const original = fetch.getMockImplementation()!;
     const message = "Correction: the review is still pending. What remains?";
@@ -475,17 +523,13 @@ describe("continue reading with Ask", () => {
       }
       return original(input, init);
     });
-    await user.click(
-      within(position).getByRole("button", {
-        name: /Read assessment detail|Ask a follow-up/,
-      }),
+    await openGoalReading(user);
+    let conversation = within(position).getByLabelText(
+      "Conversation about this goal",
     );
-    let conversation = within(position).getByRole("region", {
-      name: "Conversation about this goal",
-    });
     await user.type(
-      within(conversation).getByRole("textbox", {
-        name: "Follow up about this goal",
+      screen.getByRole("textbox", {
+        name: "Ask Fyralis",
       }),
       message + "{Enter}",
     );
@@ -495,19 +539,11 @@ describe("continue reading with Ask", () => {
     await within(conversation).findByRole("button", {
       name: "Retry saving this update",
     });
-    await user.click(
-      within(position).getByRole("button", {
-        name: /Show less|Close conversation/,
-      }),
+    await user.click(screen.getByRole("button", { name: "Close Ask Fyralis" }));
+    await openGoalReading(user);
+    conversation = within(position).getByLabelText(
+      "Conversation about this goal",
     );
-    await user.click(
-      within(position).getByRole("button", {
-        name: /Read assessment detail|Ask a follow-up/,
-      }),
-    );
-    conversation = within(position).getByRole("region", {
-      name: "Conversation about this goal",
-    });
     preview.failNextReport();
     await user.click(
       within(conversation).getByRole("button", {
@@ -570,11 +606,10 @@ describe("continue reading with Ask", () => {
     await user.click(
       within(item).getByRole("button", { name: /Ask about this/ }),
     );
-    const dialog = await screen.findByRole("dialog", { name: "Ask Fyralis" });
-    await user.click(
-      within(dialog).getByText("Read selected context", { exact: true }),
-    );
-    expect(dialog.querySelector("blockquote")).toBeVisible();
+    const dialog = await findAskSurface();
+    await within(dialog).findByRole("textbox");
+    await user.click(dialog.querySelector(".conversation-selection summary")!);
+    expect(dialog.querySelector(".conversation-selection p")).toBeVisible();
     expect(
       within(dialog).getByRole("textbox", { name: "Ask Fyralis" }),
     ).toBeVisible();
@@ -608,21 +643,20 @@ describe("continue reading with Ask", () => {
 it("keeps a long original message available without making it the answer-page headline", async () => {
   const { user, fetch } = setup();
   await screen.findByRole("region", { name: "Where things stand" });
-  await user.click(screen.getByRole("button", { name: /Ask about this goal/ }));
+  await user.click(screen.getByRole("button", { name: /Ask Fyralis about/ }));
   const message =
     "From the newest company records you can read, what is the most consequential recent development? Explain why it matters, distinguish reported progress from unresolved readiness, and state the source dates so I do not confuse old records with today.";
   await user.type(
     screen.getByRole("textbox", { name: "Ask Fyralis" }),
     message + "{Enter}",
   );
-  const answer = await screen.findByRole("main", { name: "Ask result" });
-  expect(
-    within(answer).getByRole("heading", { level: 1, name: "Ask Fyralis" }),
-  ).toBeVisible();
-  const original = within(answer).getByText(message, { selector: "p" });
-  expect(original).not.toBeVisible();
-  await user.click(within(answer).getByText("Your message", { exact: true }));
+  const answer = await findAskSurface();
+  const original = await within(answer).findByText(message, {
+    selector: ".conversation-question",
+  });
   expect(original).toBeVisible();
+  expect(original.tagName).toBe("P");
+  expect(within(answer).queryByRole("heading", { name: message })).toBeNull();
   expect(original.textContent).toBe(message);
   expect(
     fetch.mock.calls.filter(

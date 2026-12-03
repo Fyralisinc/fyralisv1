@@ -1,5 +1,18 @@
+import { getAskReturn } from "../test/askSurface";
+import {
+  findAskSurface,
+  getAskSurface,
+  queryAskSurface,
+} from "../test/askSurface";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { BrowserRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -14,6 +27,8 @@ import {
 import { fixtureEvidence } from "../data/executiveFixture";
 import { useUI } from "../state/ui";
 import { App } from "./App";
+import { activateBrowserSession } from "../api/client";
+import type { ProductSession } from "../model";
 
 // State/error workflows use an ungrouped catalog; hierarchy is exercised in GoalHome.test.
 const fixtureCompany = {
@@ -26,36 +41,6 @@ type Route = (
   method: string,
   init?: RequestInit,
 ) => Promise<Response> | Response;
-
-class EventSourceStub {
-  static instances: EventSourceStub[] = [];
-  readonly listeners = new Map<string, EventListener[]>();
-  closed = false;
-
-  constructor(
-    readonly url: string,
-    readonly options?: EventSourceInit,
-  ) {
-    EventSourceStub.instances.push(this);
-  }
-
-  addEventListener(type: string, listener: EventListener) {
-    this.listeners.set(type, [...(this.listeners.get(type) ?? []), listener]);
-  }
-
-  emit(type: string, publicationSequence = 0) {
-    for (const listener of this.listeners.get(type) ?? [])
-      listener(
-        new MessageEvent(type, {
-          data: JSON.stringify({ publication_sequence: publicationSequence }),
-        }),
-      );
-  }
-
-  close() {
-    this.closed = true;
-  }
-}
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {
@@ -90,6 +75,8 @@ function defaultRoute(path: string, method: string, _init?: RequestInit) {
       goal_owner_options: [{ object_id: "company", name: "Company" }],
     });
   if (path === "/api/company/cards") return json(200, fixtureCompany);
+  if (path === "/api/goals" && method === "GET")
+    return json(200, fixtureCompany.goal_index);
   if (path === "/api/waiting-on-you")
     return json(200, { items: fixtureWaiting });
   if (path === "/api/scenarios") return json(200, fixtureScenarios);
@@ -114,7 +101,6 @@ function installApi(route: Route = defaultRoute) {
     );
   });
   vi.stubGlobal("fetch", fetch);
-  vi.stubGlobal("EventSource", EventSourceStub);
   return fetch;
 }
 
@@ -169,11 +155,13 @@ describe("Fyralis product state handling", () => {
       renderApp();
       await user.click(
         await screen.findByRole("button", {
-          name: "Open Atlas is live for enterprise customers",
+          name: /^Open (?:goal: )?Atlas is live for enterprise customers$/,
         }),
       );
-      await user.click(await screen.findByText(/Assessment details/));
-      const opener = screen.getByRole("button", { name: "Source 1 ↗" });
+      await user.click(screen.getByText("How we know", { exact: true }));
+      const opener = within(
+        screen.getByRole("region", { name: "Full saved assessment" }),
+      ).getByRole("button", { name: "Atlas launch review ↗" });
       await user.click(opener);
       const dialog = await screen.findByRole("dialog", {
         name: "Original source",
@@ -243,12 +231,12 @@ describe("Fyralis product state handling", () => {
     renderApp();
     await user.click(
       await screen.findByRole("button", {
-        name: "Open Atlas is live for enterprise customers",
+        name: /^Open (?:goal: )?Atlas is live for enterprise customers$/,
       }),
     );
-    await user.click(screen.getByText("Goal record & sources"));
+    await user.click(screen.getByText("Goal options"));
     await user.click(
-      screen.getByRole("button", { name: "Authority for this goal" }),
+      screen.getByRole("button", { name: "Review delegated permissions" }),
     );
     await user.click(await screen.findByRole("button", { name: "Revoke" }));
     expect(screen.getByText("Revoke this delegated authority?")).toBeVisible();
@@ -264,9 +252,25 @@ describe("Fyralis product state handling", () => {
   it("keeps a unified contribution receipt through assessment invalidation and later recovery", async () => {
     const focus = fixtureFocus("atlas");
     let submitted: Record<string, unknown> | undefined;
+    let saved: Record<string, unknown> | undefined;
+    let draftRevision = 0;
     let refreshState = "pending" as "pending" | "running" | "failed";
     let completed = false;
     installApi((path, method, init) => {
+      if (path === "/api/ask/threads")
+        return json(200, { threads: [], next_cursor: null });
+      if (path === "/api/ask/threads/draft")
+        return json(200, { draft_revision: ++draftRevision });
+      if (path.startsWith("/api/ask/threads/") && submitted && saved)
+        return json(200, {
+          thread_id: submitted.thread_id,
+          goal_id: "atlas",
+          title: "The team has a dated update.",
+          updated_at: "2026-11-10T00:00:00Z",
+          draft: "",
+          draft_revision: draftRevision,
+          messages: [saved],
+        });
       if (path.endsWith("/focus"))
         return json(200, {
           ...focus,
@@ -285,7 +289,7 @@ describe("Fyralis product state handling", () => {
         });
       if (path === "/api/ask" && method === "POST") {
         submitted = JSON.parse(String(init?.body));
-        return json(200, {
+        saved = {
           conversation_id: "unified-report",
           query: submitted!.question,
           mode: "quick_answer",
@@ -300,7 +304,8 @@ describe("Fyralis product state handling", () => {
               evidence_id: "original-update",
             },
           },
-        });
+        };
+        return json(200, saved);
       }
       return defaultRoute(path, method, init);
     });
@@ -311,46 +316,73 @@ describe("Fyralis product state handling", () => {
       selectedGoalId: "atlas",
       inspectorOpen: true,
     });
-    renderApp();
+    const { client } = renderApp();
     const user = userEvent.setup();
     await user.click(
       await screen.findByRole("button", {
-        name: /Read assessment detail|Ask a follow-up/,
+        name: /Ask Fyralis about/,
       }),
     );
-    await user.type(
-      screen.getByRole("textbox", { name: "Follow up about this goal" }),
-      "The team has a dated update.{Enter}",
-    );
-    await screen.findByRole("button", { name: "Read your saved report ↗" });
+    fireEvent.change(screen.getByRole("textbox", { name: "Ask Fyralis" }), {
+      target: { value: "The team has a dated update." },
+    });
+    await user.click(screen.getByRole("button", { name: "Send to Fyralis" }));
+    await screen.findByRole("button", { name: "Read your saved report" });
     expect(submitted).toMatchObject({
       message_text: "The team has a dated update.",
       goal_version_id: focus.goal.version_id,
       mode: "auto",
     });
+    await user.click(getAskReturn(/^← /));
     expect(
-      screen.queryByText("The earlier interpretation must be checked."),
+      within(
+        screen.getByRole("region", { name: "Where things stand" }),
+      ).queryByText("The earlier interpretation must be checked."),
     ).not.toBeInTheDocument();
     await screen.findByText(/A new assessment is queued/);
-    for (const [stage, message, sequence] of [
-      ["running", "The assessment is being updated", 1],
-      ["failed", "The latest assessment could not finish", 2],
-      ["pending", "A new assessment is queued", 3],
+    for (const [stage, message] of [
+      ["running", "The assessment is being updated"],
+      ["failed", "The latest assessment could not finish"],
+      ["pending", "A new assessment is queued"],
     ] as const) {
       refreshState = stage;
-      act(() => EventSourceStub.instances.at(-1)!.emit("invalidate", sequence));
+      await act(async () => {
+        await client.invalidateQueries({ queryKey: ["focus", "atlas"] });
+      });
       await screen.findByText(new RegExp(message));
       expect(
-        screen.getByRole("button", { name: "Read your saved report ↗" }),
+        screen.getByRole("button", { name: /Return to conversation/ }),
       ).toBeVisible();
+      await user.click(
+        screen.getByRole("button", { name: /Return to conversation/ }),
+      );
+      expect(
+        await screen.findByRole("button", { name: "Read your saved report" }),
+      ).toBeVisible();
+      await user.click(getAskReturn(/^← /));
     }
     completed = true;
-    act(() => EventSourceStub.instances.at(-1)!.emit("invalidate", 4));
+    await act(async () => {
+      await client.invalidateQueries({ queryKey: ["focus", "atlas"] });
+    });
+    await waitFor(() =>
+      expect(
+        screen.queryByText(/A new assessment is queued/),
+      ).not.toBeInTheDocument(),
+    );
     expect(
-      await screen.findByText("The earlier interpretation must be checked."),
+      screen.getByRole("region", { name: "Where things stand" }),
+    ).toHaveTextContent(focus.gap.brief?.position ?? focus.gap.text ?? "");
+    fireEvent.click(
+      screen.getByRole("button", { name: /Return to conversation/ }),
+    );
+    expect(
+      await within(await findAskSurface()).findByText(
+        "The earlier interpretation must be checked.",
+      ),
     ).toBeVisible();
     expect(
-      screen.getByRole("button", { name: "Read your saved report ↗" }),
+      screen.getByRole("button", { name: "Read your saved report" }),
     ).toBeVisible();
   });
 
@@ -368,7 +400,7 @@ describe("Fyralis product state handling", () => {
     const user = userEvent.setup();
     await user.click(
       await screen.findByRole("button", {
-        name: "Open Atlas is live for enterprise customers",
+        name: /^Open (?:goal: )?Atlas is live for enterprise customers$/,
       }),
     );
     await screen.findByText("The saved assessment couldn’t be loaded");
@@ -429,8 +461,10 @@ describe("Fyralis product state handling", () => {
     ).toBe(false);
     await userEvent
       .setup()
-      .click(screen.getByRole("button", { name: "Company updates" }));
-    await screen.findAllByRole("button", { name: "Open goal →" });
+      .click(
+        (await screen.findAllByRole("button", { name: "Company updates" }))[0],
+      );
+    await screen.findAllByRole("button", { name: "Open goal" });
     expect(
       fetch.mock.calls.some(([path]) =>
         String(path).startsWith("/api/company/cards"),
@@ -469,19 +503,19 @@ describe("Fyralis product state handling", () => {
       });
     });
     const { client, unmount } = renderApp();
-    await screen.findByRole("heading", {
-      name: "Your part",
+    await screen.findByRole("region", {
+      name: "Path to completion",
     });
     await userEvent
       .setup()
       .click(screen.getByRole("button", { name: "Back to company goals" }));
     const recent = await screen.findByRole("button", {
-      name: "Atlas is live for enterprise customers →",
+      name: "Atlas is live for enterprise customers",
     });
     await userEvent.setup().click(recent);
     expect(
-      await screen.findByRole("heading", {
-        name: "Your part",
+      await screen.findByRole("region", {
+        name: "Path to completion",
       }),
     ).toBeVisible();
     unmount();
@@ -498,11 +532,11 @@ describe("Fyralis product state handling", () => {
     );
     await user.click(
       await screen.findByRole("button", {
-        name: "Open Atlas is live for enterprise customers",
+        name: /^Open (?:goal: )?Atlas is live for enterprise customers$/,
       }),
     );
     await screen.findByRole("region", { name: "Where things stand" });
-    await user.click(screen.getByText("Goal record & sources"));
+    await user.click(screen.getByText("How we know"));
     const focusCalls = fetch.mock.calls
       .map(([path]) => String(path))
       .filter((path) => path.includes("/focus"));
@@ -515,7 +549,68 @@ describe("Fyralis product state handling", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("keeps missing personal priorities explicit and reads company context on request", async () => {
+  it("opens the latest saved company advice from an empty personal Home without creating an assignment or a new answer", async () => {
+    useUI.setState({ section: "home" });
+    const company = {
+      thread_id: "saved-company",
+      goal_id: null,
+      title: "Where should we focus?",
+      updated_at: "2026-11-08T12:00:00Z",
+    };
+    const focused = {
+      ...company,
+      thread_id: "goal-only",
+      goal_id: "atlas",
+      updated_at: "2026-11-09T12:00:00Z",
+    };
+    const answer = {
+      conversation_id: "saved-company-answer",
+      thread_id: company.thread_id,
+      goal_id: null,
+      query: company.title,
+      status: "completed",
+      mode: "quick_answer",
+      answer: "Confirm the next plant maintenance window.",
+    };
+    const fetch = installApi((path, method, init) => {
+      if (path === "/api/ask/threads")
+        return json(200, { threads: [focused, company], next_cursor: null });
+      if (path === "/api/ask/threads/saved-company")
+        return json(200, {
+          ...company,
+          draft: "",
+          draft_revision: 0,
+          messages: [answer],
+        });
+      return defaultRoute(path, method, init);
+    });
+
+    renderApp();
+    const advice = await screen.findByRole("button", {
+      name: "Read saved company advice",
+    });
+    expect(screen.getByText(company.title)).toBeVisible();
+    expect(screen.getByText(/Company-wide · Saved/)).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "Browse company updates" }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("group", { name: "Saved company assessments" }),
+    ).toBeNull();
+    await userEvent.setup().click(advice);
+    const chat = await findAskSurface();
+    expect(await within(chat).findByText(answer.answer)).toBeVisible();
+    expect(
+      fetch.mock.calls.some(([url]) =>
+        String(url).includes("/ask/threads/goal-only"),
+      ),
+    ).toBe(false);
+    expect(fetch.mock.calls.some(([, init]) => init?.method === "POST")).toBe(
+      false,
+    );
+  });
+
+  it("puts priorities help in a tooltip and opens Goals and Company updates from Home", async () => {
     useUI.setState({ section: "home" });
     const fetch = installApi((path, method, init) =>
       path === "/api/company/personal-goals"
@@ -529,11 +624,11 @@ describe("Fyralis product state handling", () => {
     renderApp();
     expect(
       await screen.findByRole("heading", {
-        name: "Needs your input",
+        name: /Your priorities|Start with a goal/,
       }),
     ).toBeVisible();
     expect(
-      screen.getByText("What would you like to move forward?"),
+      await screen.findByText(/Your personal priorities aren’t available yet/),
     ).toBeVisible();
     expect(
       fetch.mock.calls.some(([path]) =>
@@ -541,22 +636,47 @@ describe("Fyralis product state handling", () => {
       ),
     ).toBe(false);
     const user = userEvent.setup();
-    await user.click(screen.getByText("About your requests", { exact: true }));
+    const help = screen.getByRole("button", {
+      name: "How personal priorities work",
+    });
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+    await user.hover(help);
+    expect(screen.getByRole("tooltip")).toHaveTextContent(
+      /Fyralis uses recorded ownership, involvement and requests/,
+    );
+    await user.unhover(help);
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+    act(() => help.focus());
+    expect(screen.getByRole("tooltip")).toBeVisible();
+    await user.keyboard("{Escape}");
+    expect(help).toHaveFocus();
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
     expect(
-      screen.getByText(
-        /Your personal goal connections haven’t been established yet/,
-      ),
-    ).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Company goals" }));
+      screen.queryByText("Browse saved company context"),
+    ).not.toBeInTheDocument();
+    await user.click(
+      screen.getByRole("button", { name: "Browse company updates" }),
+    );
+    const updates = await screen.findByRole("main", {
+      name: "Company updates",
+    });
+    expect(updates).toBeVisible();
+    await user.click(
+      within(updates).getByRole("button", {
+        name: "Close notifications workspace",
+      }),
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Browse company goals" }),
+    );
     expect(
       await screen.findByRole("button", {
-        name: "Open Atlas is live for enterprise customers",
+        name: /^Open (?:goal: )?Atlas is live for enterprise customers$/,
       }),
     ).toBeVisible();
     expect(useUI.getState().section).toBe("goals");
   });
   beforeEach(() => {
-    EventSourceStub.instances = [];
     window.history.replaceState({}, "", "/");
     useUI.setState({
       section: "goals",
@@ -622,14 +742,11 @@ describe("Fyralis product state handling", () => {
       ),
     ).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Home" }));
-    await user.click(
-      screen.getByRole("button", { name: "Decisions, 0 requests" }),
-    );
+    expect(screen.queryByRole("button", { name: "Decisions" })).toBeNull();
     expect(
-      within(
-        screen.getByRole("region", { name: "Decisions requested from you" }),
-      ).getByText("No decisions are recorded as waiting on you."),
+      screen.getByRole("button", { name: "Browse company goals" }),
     ).toBeVisible();
+    expect(screen.queryByRole("region", { name: "Needs you" })).toBeNull();
   });
 
   it("distinguishes session-service failure from a bad access secret and retries", async () => {
@@ -673,27 +790,30 @@ describe("Fyralis product state handling", () => {
       const user = userEvent.setup();
       renderApp();
       await screen.findByRole("button", {
-        name: "Open Atlas is live for enterprise customers",
+        name: /^Open (?:goal: )?Atlas is live for enterprise customers$/,
       });
       await user.type(screen.getByLabelText("Search Goals"), "Atlas");
       await waitFor(() => expect(release).toBeDefined());
       expect(
         screen.getByRole("button", {
-          name: "Open Atlas is live for enterprise customers",
+          name: /^Open (?:goal: )?Atlas is live for enterprise customers$/,
         }),
       ).toBeVisible();
-      expect(screen.getByText(/Checking for updates/)).toBeVisible();
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "Searching company goals…",
+      );
+      expect(screen.getByLabelText("Search Goals")).toHaveValue("Atlas");
       await act(async () => release!(json(status, { error: "unavailable" })));
       await screen.findByText(/Your Goals could not be loaded/);
       expect(
         screen.queryByRole("button", {
-          name: "Open Atlas is live for enterprise customers",
+          name: /^Open (?:goal: )?Atlas is live for enterprise customers$/,
         }),
       ).not.toBeInTheDocument();
       await user.click(screen.getByRole("button", { name: "Retry" }));
       expect(
         await screen.findByRole("button", {
-          name: "Open Atlas is live for enterprise customers",
+          name: /^Open (?:goal: )?Atlas is live for enterprise customers$/,
         }),
       ).toBeVisible();
       expect(screen.getByLabelText("Search Goals")).toHaveValue("Atlas");
@@ -712,36 +832,46 @@ describe("Fyralis product state handling", () => {
     await user.click(await screen.findByRole("button", { name: "Retry" }));
     expect(
       await screen.findByRole("button", {
-        name: "Open Atlas is live for enterprise customers",
+        name: /^Open (?:goal: )?Atlas is live for enterprise customers$/,
       }),
     ).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Home" }));
-    await user.click(
-      screen.getByRole("button", { name: "Decisions, 1 request" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Decisions" }));
     expect(
-      screen.getByRole("region", { name: "Decisions requested from you" }),
+      screen.getByRole("region", { name: "Decisions to review" }),
     ).toBeVisible();
   });
 
   it("refreshes server projections when the authenticated event stream invalidates them", async () => {
     let companyCalls = 0;
     let waitingCalls = 0;
-    installApi((path, method, init) => {
+    let release!: (response: Response) => void;
+    const events = new Promise<Response>((resolve) => {
+      release = resolve;
+    });
+    const fetch = installApi((path, method, init) => {
       if (path === "/api/company/cards") companyCalls += 1;
       if (path === "/api/waiting-on-you") waitingCalls += 1;
+      if (path === "/api/events") return events;
       return defaultRoute(path, method, init);
     });
     renderApp();
-
-    await screen.findByRole("heading", { name: "Company goals" });
-    await waitFor(() => expect(EventSourceStub.instances).toHaveLength(1));
-    expect(EventSourceStub.instances[0].url).toBe("/api/events");
-    expect(EventSourceStub.instances[0].options).toEqual({
-      withCredentials: true,
+    await screen.findByRole("article", {
+      name: "Atlas is live for enterprise customers",
     });
-    EventSourceStub.instances[0].emit("invalidate", 10);
-    EventSourceStub.instances[0].emit("invalidate", 11);
+    await waitFor(() => expect(waitingCalls).toBeGreaterThanOrEqual(1));
+    const eventRead = fetch.mock.calls.find(
+      ([path]) => String(path) === "/api/events",
+    );
+    expect(eventRead?.[1]?.credentials).toBe("same-origin");
+    await act(async () =>
+      release(
+        new Response(
+          'event: invalidate\ndata: {"publication_sequence":10}\n\nevent: invalidate\ndata: {"publication_sequence":11}\n\n',
+          { headers: { "Content-Type": "text/event-stream" } },
+        ),
+      ),
+    );
 
     await waitFor(() => {
       expect(companyCalls).toBeGreaterThanOrEqual(2);
@@ -761,13 +891,13 @@ describe("Fyralis product state handling", () => {
     renderApp();
     await user.click(
       await screen.findByRole("button", {
-        name: /Open Atlas is live for enterprise customers/i,
+        name: /Open (?:goal: )?Atlas is live for enterprise customers/i,
       }),
     );
     expect(
       await screen.findByText(/The saved assessment couldn’t be loaded/),
     ).toBeVisible();
-    await user.click(screen.getByText("Goal record & sources"));
+    await user.click(screen.getByText("How we know"));
     expect(
       screen.getByText("Action outcomes could not be read."),
     ).toBeVisible();
@@ -812,13 +942,15 @@ describe("Fyralis product state handling", () => {
     renderApp();
 
     expect(
-      await screen.findByRole("button", { name: "Open Healthy Goal" }),
+      await screen.findByRole("button", {
+        name: /^Open (?:goal: )?Healthy Goal$/,
+      }),
     ).toBeVisible();
     expect(
-      screen.getByRole("button", { name: "Open Achieved Goal" }),
+      screen.getByRole("button", { name: /^Open (?:goal: )?Achieved Goal$/ }),
     ).toBeVisible();
     expect(
-      screen.getByRole("button", { name: "Open Unknown Goal" }),
+      screen.getByRole("button", { name: /^Open (?:goal: )?Unknown Goal$/ }),
     ).toBeVisible();
   });
 
@@ -876,7 +1008,7 @@ describe("Fyralis product state handling", () => {
     renderApp();
     await user.click(
       await screen.findByRole("button", {
-        name: /Open Atlas is live for enterprise customers/i,
+        name: /Open (?:goal: )?Atlas is live for enterprise customers/i,
       }),
     );
 
@@ -910,7 +1042,7 @@ describe("Fyralis product state handling", () => {
 
     expect(
       await screen.findByText(
-        "Fyralis couldn’t finish this reply. Your writing is still here; you can try sending it again.",
+        "The reply could not be completed. Your writing is preserved.",
       ),
     ).toBeVisible();
     expect(input).toHaveValue("What changed?");
@@ -933,14 +1065,14 @@ describe("Fyralis product state handling", () => {
     const atlas = await screen.findByRole("article", {
       name: "Atlas is live for enterprise customers",
     });
-    await user.click(within(atlas).getByText("More for this goal"));
+    await user.click(within(atlas).getByText("Preview"));
     await user.click(
       await screen.findByRole("button", {
         name: /Your decision · Choose Atlas certification route/,
       }),
     );
     await user.click(
-      await screen.findByRole("button", { name: "Decision source 1 ↗" }),
+      await screen.findByRole("button", { name: "Decision source 1" }),
     );
     const drawer = screen.getByRole("dialog", { name: "Original source" });
     await waitFor(() =>
@@ -953,9 +1085,9 @@ describe("Fyralis product state handling", () => {
         queryKey: ["evidence", "atlas-legal-review"],
       });
     });
-    expect(
-      await within(drawer).findByText("This source could not be loaded."),
-    ).toBeVisible();
+    expect(await within(drawer).findByRole("alert")).toHaveTextContent(
+      "This source could not be loaded.",
+    );
     expect(
       within(drawer).queryByText(fixtureEvidence["atlas-legal-review"].content),
     ).not.toBeInTheDocument();
@@ -977,12 +1109,15 @@ describe("Fyralis product state handling", () => {
       name: "Decision workspace",
     });
     await waitFor(() => expect(decisionPanel).toHaveFocus());
+    expect(within(decisionPanel).getByRole("alert")).toHaveTextContent(
+      "This decision could not be loaded.",
+    );
     decisionFails = false;
     await user.click(
       within(decisionPanel).getByRole("button", { name: "Try again" }),
     );
     await within(decisionPanel).findByRole("button", {
-      name: "Decision source 1 ↗",
+      name: "Decision source 1",
     });
     await waitFor(() => expect(decisionPanel).toHaveFocus());
   });
@@ -1015,7 +1150,7 @@ describe("Fyralis product state handling", () => {
     const atlas = await screen.findByRole("article", {
       name: "Atlas is live for enterprise customers",
     });
-    await user.click(within(atlas).getByText("More for this goal"));
+    await user.click(within(atlas).getByText("Preview"));
     await user.click(
       await screen.findByRole("button", {
         name: /Your decision · Choose Atlas certification route/,
@@ -1085,7 +1220,7 @@ describe("Fyralis product state handling", () => {
     const { client } = renderApp();
     await user.click(
       await screen.findByRole("button", {
-        name: "Open Atlas is live for enterprise customers",
+        name: /^Open (?:goal: )?Atlas is live for enterprise customers$/,
       }),
     );
     await user.click(screen.getByText("Goal options"));
@@ -1122,19 +1257,21 @@ describe("Fyralis product state handling", () => {
     renderApp();
     await user.click(
       await screen.findByRole("button", {
-        name: /Open Atlas is live for enterprise customers/i,
+        name: /Open (?:goal: )?Atlas is live for enterprise customers/i,
       }),
     );
-    await user.click(await screen.findByText("Goal record & sources"));
+    expect(
+      await screen.findByText("Saved approaches couldn’t be loaded."),
+    ).toBeVisible();
     await user.click(
-      screen.getByRole("button", { name: "Routes for this goal" }),
+      screen.getByRole("button", { name: "Retry saved approaches" }),
     );
     expect(
-      await screen.findByText("Route scenarios are temporarily unavailable."),
-    ).toBeVisible();
-    await user.click(screen.getByLabelText("Close scenarios workspace"));
+      await screen.findByRole("button", { name: "Retry saved approaches" }),
+    ).toBeEnabled();
+    await user.click(screen.getByText("Goal options"));
     await user.click(
-      screen.getByRole("button", { name: "Authority for this goal" }),
+      screen.getByRole("button", { name: "Review delegated permissions" }),
     );
     expect(
       await screen.findByText(
@@ -1142,12 +1279,45 @@ describe("Fyralis product state handling", () => {
       ),
     ).toBeVisible();
     await user.click(screen.getByLabelText("Close delegations workspace"));
-    await user.click(screen.getByRole("button", { name: /Company updates/ }));
+    await user.click(
+      (await screen.findAllByRole("button", { name: /Company updates/ }))[0],
+    );
     await user.click(
       await screen.findByRole("button", { name: "Mark latest read" }),
     );
     expect(
       await screen.findByText("The read status could not be saved. Try again."),
+    ).toBeVisible();
+  });
+
+  it("withdraws a late read from an earlier login without resetting the authenticated workspace", async () => {
+    let deliverEarlierRead!: (reply: Response) => void;
+    let sessionReads = 0;
+    let earlier = true;
+    installApi((path, method, init) => {
+      if (path === "/api/session") sessionReads++;
+      if (path === "/api/waiting-on-you" && earlier) {
+        return new Promise((resolve) => {
+          deliverEarlierRead = resolve;
+        });
+      }
+      return defaultRoute(path, method, init);
+    });
+    const { client } = renderApp();
+    await waitFor(() => expect(deliverEarlierRead).toBeTypeOf("function"));
+    const current = client.getQueryData<ProductSession>(["session"])!;
+    const before = sessionReads;
+    earlier = false;
+    await act(async () => {
+      activateBrowserSession(current);
+      deliverEarlierRead(json(200, { items: [] }));
+    });
+    expect(sessionReads).toBe(before);
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "Company goals" }));
+    expect(
+      await screen.findByRole("main", { name: "Your company goals" }),
     ).toBeVisible();
   });
 
@@ -1211,12 +1381,8 @@ describe("Fyralis product state handling", () => {
     await screen.findByRole("heading", { name: "Company goals" });
 
     await user.keyboard("{Meta>}k{/Meta}");
-    expect(screen.getByRole("dialog", { name: "Ask Fyralis" })).toBeVisible();
+    expect(getAskSurface()).toBeVisible();
     await user.keyboard("{Escape}");
-    await waitFor(() =>
-      expect(
-        screen.queryByRole("dialog", { name: "Ask Fyralis" }),
-      ).not.toBeInTheDocument(),
-    );
+    await waitFor(() => expect(queryAskSurface()).not.toBeInTheDocument());
   });
 });

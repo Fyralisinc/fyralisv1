@@ -26,7 +26,7 @@ from fyralis.connectors.http import SourceRuntimeCredentialV1
 from fyralis.connectors.notion import (
     NotionClientV1,
     NotionInstallationConfigV1,
-    normalize_notion_capture_v1,
+    normalize_notion_capture_v2,
     notion_configuration_digest_v1,
 )
 from fyralis.connectors.runtime import (
@@ -246,7 +246,7 @@ def _capture_normalize(
         if spool_manifest_path.exists():
             spool_manifest = spool.verified_manifest()
         else:
-            notion_summary = normalize_notion_capture_v1(custody, notion_configuration, spool)
+            notion_summary = normalize_notion_capture_v2(custody, notion_configuration, spool)
             spool_manifest = spool.seal(
                 skips=notion_summary.skip_reasons,
                 truncations=notion_summary.truncation_reasons,

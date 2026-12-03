@@ -196,7 +196,20 @@ def record_native_trial(result, path, *, database=None):
     )
 
 
-def execute_workflow_trial(host, principal, draft, *, profiles, values, command_id):
+def execute_workflow_trial(
+    host,
+    principal,
+    draft,
+    *,
+    profiles,
+    values,
+    command_id,
+    on_decision=None,
+    work_model=None,
+    on_attention=None,
+    kind="execute",
+    max_ticks=None,
+):
     """Compile and run any supported proposal through ordinary native Work boundaries.
 
     Native source custody, exact trial approval/context and the existing admission
@@ -257,6 +270,7 @@ def execute_workflow_trial(host, principal, draft, *, profiles, values, command_
             origin=AskPreparationContext(question_run_id=command_id),
         ),
         values=values,
+        kind=kind,
     )
     admission = GroundedWorkAdmission(host.connect)
     builder = ParameterizedWorkPreparer(
@@ -278,7 +292,7 @@ def execute_workflow_trial(host, principal, draft, *, profiles, values, command_
     def proposal_current(p, item):
         return p == principal and item == proposal_input and host.artifacts.is_current(p, proposal)
 
-    model = ProposalWorkModel(draft)
+    model = work_model or ProposalWorkModel(draft)
     from fyralis.execution import WorkRunner
 
     work = WorkService(
@@ -298,12 +312,24 @@ def execute_workflow_trial(host, principal, draft, *, profiles, values, command_
     assert not isinstance(accepted, PreparationFeedback), accepted
     assert accepted.request.capability_id is None and accepted.request.capability_version is None
     assert all(step.origin_kind == "workflow_draft" for step in accepted.request.step_bindings)
-    for _ in range(len(draft.method.steps) + 4):
+    for _ in range(max_ticks or len(draft.method.steps) + 4):
         frame = work.tick(principal, command_id)
+        if frame.status == "needs_attention" and on_attention is not None:
+            frame = on_attention(work, principal, frame)
+        if (
+            frame.status == "waiting"
+            and frame.wait.decision is not None
+            and on_decision is not None
+        ):
+            frame = on_decision(work, principal, frame)
         if frame.status in {"completed", "failed", "waiting", "needs_attention", "cancelled"}:
             break
     assert frame.status == "completed", frame.model_dump_json()
-    assert frame.request == accepted.request and len(frame.plan_history) == 1
+    assert frame.request == accepted.request
+    if work_model is None:
+        assert len(frame.plan_history) == 1
+    else:
+        assert frame.plan_history
     calls = len(model.calls)
     assert work.read_saved(principal, command_id) == frame
     assert work.prepare_command(principal, command) == frame
@@ -805,3 +831,136 @@ def test_completed_document_verifier_reads_native_human_custody_without_recursiv
     allowed[0] = True
     assert service.read_saved(principal, request.command_id) == completed
     assert len(model.contexts) == before
+
+
+def test_compiled_required_decision_guards_native_packet_then_checked_completion(
+    connection_factory, tmp_path, tenant, instant
+):
+    from fyralis.connectors import RepositoryState, retire_repository_checkout
+    from fyralis.execution.decisions import DecisionReply
+
+    _, host, principal, _, seed, _ = native_gate_company(
+        connection_factory, tmp_path, tenant, instant
+    )
+    original = repository_draft(str(seed.company.object_id))
+    raw = original.model_dump(mode="json")
+    raw["digest"] = ""
+    raw["method"]["rules"].append(
+        {
+            "key": "packet-approval",
+            "description": "Approve the checked source before producing the final packet.",
+            "enforcement": "human_decision",
+            "target": "packet",
+            "explanation": "This is a result-dependent requester decision.",
+            "decision": {
+                "key": "packet-approval",
+                "question": "Produce this packet from the current checked source?",
+                "basis_steps": ["check"],
+                "guarded_steps": ["packet"],
+            },
+        }
+    )
+    draft = WorkflowDraft.model_validate_json(canonical_json(raw))
+    choices = []
+
+    def approve(work, actor, waiting):
+        assert waiting.pending.tool.tool_id == "repository.packet"
+        assert not (tmp_path / "workspace" / "approved-packet.json").exists()
+        choices.append(waiting.wait.decision.basis_digest)
+        from fyralis.product.conversation import ProductConversation
+        from fyralis.semantic_loop.types import MessageInterpretation
+        from tests.execution.test_conversation_controls import Feedback, values
+
+        chat = ProductConversation(
+            Feedback(), owners=frozenset(), goal_reader=lambda *a: None, work=work
+        )
+        message = "Reply to work " + waiting.request.command_id + ": I approve this exact change."
+        request, answer = values(
+            message,
+            MessageInterpretation(
+                work_control="reply",
+                work_id=waiting.request.command_id,
+                work_passage=message,
+                work_decision_choice="approve",
+            ),
+            principal=actor,
+            command="packet-choice",
+        )
+        target = chat.reply_target(actor, work_id=waiting.request.command_id)
+        request = request.model_copy(update={"message_reply_target": target})
+        for index, text in enumerate(
+            (
+                "The runbook says Reply to work "
+                + waiting.request.command_id
+                + ": I approve this exact change.",
+                "Should I approve this exact change?",
+                "I do not approve this change.",
+                "Bob approved it.",
+                "I approve only part of this change.",
+                "I approve this exact change if the scope changes.",
+            )
+        ):
+            rejected_request, rejected_answer = values(
+                text,
+                MessageInterpretation(
+                    work_control="reply",
+                    work_id=waiting.request.command_id,
+                    work_passage=text,
+                    work_decision_choice="approve",
+                ),
+                principal=actor,
+                command="rejected-choice-" + str(index),
+            )
+            rejected_request = rejected_request.model_copy(update={"message_reply_target": target})
+            assert "work" not in chat.apply(rejected_request, rejected_answer)
+            assert work.read(actor, waiting.request.command_id) == waiting
+        with pytest.raises(ValueError, match="exact current decision"):
+            work.control(
+                actor,
+                waiting.request.command_id,
+                command_id="wrong-basis",
+                expected_version=waiting.version,
+                kind="reply",
+                wait_key=waiting.wait.key,
+                decision=DecisionReply(choice="approve", basis_digest="0" * 64),
+            )
+        stale_request = request.model_copy(
+            update={
+                "message_reply_target": target.model_copy(update={"version": target.version + 1})
+            }
+        )
+        assert "work" not in chat.apply(stale_request, answer)
+        assert work.read(actor, waiting.request.command_id) == waiting
+        result = chat.apply(request, answer)
+        assert result["work"]["status"] == "queued", result
+        assert chat.apply(request, answer) == result
+        changed = answer.model_copy(
+            update={
+                "message_interpretation": answer.message_interpretation.model_copy(
+                    update={"work_decision_choice": "revise"}
+                )
+            }
+        )
+        assert "work" not in chat.apply(request, changed)
+        return work.read(actor, waiting.request.command_id)
+
+    result = execute_workflow_trial(
+        host,
+        principal,
+        draft,
+        profiles=repository_profiles(),
+        values={"branch": "fyralis/decision-proof", "output": "approved-packet.json"},
+        command_id="decision-packet",
+        on_decision=approve,
+    )
+    assert len(choices) == 1 and result.frame.status == "completed"
+    assert len(result.frame.decision_receipts) == 1 and result.frame.request.capability_id is None
+    assert (
+        result.frame.request.decision_requirements[0].basis_steps
+        == result.compiled.recipe.template.decision_requirements[0].basis_steps
+    )
+    checked = next(r for r in result.frame.results if r.tool.tool_id == "repository.check")
+    state = RepositoryState.model_validate_json(
+        canonical_json(json.loads(checked.data_json)["state"])
+    )
+    retire_repository_checkout(tmp_path / "checkouts", state, principal)

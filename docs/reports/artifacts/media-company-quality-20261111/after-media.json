@@ -1,0 +1,135 @@
+{
+  "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+  "subject_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+  "subject_name": "CementCo",
+  "context": {
+    "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_object_id": null,
+    "since": null,
+    "offset": 0
+  },
+  "entries": [
+    {
+      "entry_version_id": "olstev_ffe1e1fe3819a5012f5a1058077ceee2",
+      "statement": "A fallible recording transcription reports that a batch stopped 'yesterday' but the speaker did not know which line. The speaker, business event date, run and relationship to Maya's handover or the initial output sheet are unverified.",
+      "formation": "observed",
+      "updated_at": "2026-11-12T10:52:09.287474+05:45",
+      "effective_at": "2026-11-12T10:50:50.683963+05:45",
+      "evidence_ids": [
+        "ev_7b3dadd5c392eb2f23069ac14046accd",
+        "ev_8001c7ef3d83d32cb6fad1fea33a159f"
+      ]
+    },
+    {
+      "entry_version_id": "olstev_c6f308f829de9edc9df6efa75dd31883",
+      "statement": "A fallible recording transcription says that after a grade change, a person rendered as 'Nor' checks the label against the order. The speaker and name have not been verified, the run is unidentified, and the speaker says they do not know whether this is an approved procedure. This is an attributed practice account, not a verified or approved procedure.",
+      "formation": "observed",
+      "updated_at": "2026-11-12T10:52:09.287474+05:45",
+      "effective_at": null,
+      "evidence_ids": [
+        "ev_7b3dadd5c392eb2f23069ac14046accd"
+      ]
+    },
+    {
+      "entry_version_id": "olstev_6b324a09d9a9019102dd595dfa807f93",
+      "statement": "CementCo's initial written account says Maya prepares the packing handover and an output sheet marks batch quantity complete; it does not identify the incident line, the sheet's run or its connection to Maya's handover, or the remaining readiness checks and their scope. Maya says the supplied originals explain her handover work, while her work context does not identify every incident mentioned. A fallible audio reading says quantity completion does not mean readiness; its speaker and episode are unverified, so it does not establish a particular handover's completion or readiness.",
+      "formation": "observed",
+      "updated_at": "2026-11-12T10:52:09.287474+05:45",
+      "effective_at": "2026-11-12T10:50:50.683963+05:45",
+      "evidence_ids": [
+        "ev_7b3dadd5c392eb2f23069ac14046accd",
+        "ev_8001c7ef3d83d32cb6fad1fea33a159f",
+        "ev_953cad63726d0291b7b08796dece4234"
+      ]
+    }
+  ],
+  "practices": [
+    {
+      "capability_id": "capability:56c928207672f16f67e1993a47b27ddfe5b6e7b9",
+      "version": 2,
+      "name": "Prepare a packing handover",
+      "outcome": "Packing handover preparation by Maya; the completed handover and any release decision remain unverified.",
+      "conditions": [],
+      "exclusions": [
+        "The output sheet's quantity-complete mark does not establish packing readiness, approval, or handover acceptance."
+      ],
+      "unknowns": [
+        "Which run or episode is involved",
+        "What materials or checks Maya uses in preparation",
+        "Whether the handover was completed or issued",
+        "What readiness checks remain and who owns them"
+      ],
+      "steps": [
+        {
+          "key": "prepare",
+          "action": "Prepare the packing handover",
+          "role": "Maya",
+          "inputs": [],
+          "outputs": [],
+          "component": null,
+          "support": [
+            {
+              "entry_version_id": "controlled-initial-record:1"
+            }
+          ]
+        }
+      ],
+      "handoffs": [],
+      "episodes": [],
+      "needs_review": false
+    },
+    {
+      "capability_id": "capability:f4b3ad8f13313f60013130a7106f01d13a5d23b8",
+      "version": 1,
+      "name": "Check a packing label against the order after a grade change",
+      "outcome": "A label-to-order check following a grade change, as described in an attributed recording account.",
+      "conditions": [
+        "The reported check follows a grade change."
+      ],
+      "exclusions": [
+        "No link to Maya's handover or the written output sheet is established.",
+        "This is not established as a documented or approved procedure."
+      ],
+      "unknowns": [
+        "Recording speaker and exact checker name",
+        "Run and line of the reported practice",
+        "Whether or when a check was performed",
+        "Procedure documentation and approval status"
+      ],
+      "steps": [
+        {
+          "key": "compare_label",
+          "action": "Compare the label against the order after a grade change",
+          "role": "Person rendered as 'Nor' in a fallible transcript",
+          "inputs": [
+            "Packing label",
+            "Order"
+          ],
+          "outputs": [
+            "Check result"
+          ],
+          "component": null,
+          "support": [
+            {
+              "entry_version_id": "olstev_c6f308f829de9edc9df6efa75dd31883"
+            }
+          ]
+        }
+      ],
+      "handoffs": [],
+      "episodes": [],
+      "needs_review": false
+    }
+  ],
+  "inquiries": [
+    {
+      "investigation_id": "inv_8bd051ccc3d721d6f3dbe2153a686203",
+      "status": "open",
+      "question": "What does Maya's reported packing handover at CementCo include, and which readiness checks, if any, remain after the output sheet marks batch quantity complete?",
+      "working_state": "Working explanation (provisional):\nThe controlled written account says Maya prepares a packing handover and an output sheet marks batch quantity complete. It does not identify a shared run, a completed handover, or the remaining readiness checks. Maya confirms the supplied originals explain her handover work and a supplier bill, but explicitly says her context does not identify every incident. The audio is a fallible machine transcript with unknown speaker, timing, and episode. Its statement that quantity complete does not mean ready is a useful warning but cannot establish readiness or non-readiness for the written sheet's run. Its stopped batch could concern the same run or a different one; it does not identify the line. Its 'Nor' label-against-order check after a grade change is an attributed practice account, with name and speaker unverified and approval unknown. No procedure or approval record was found in the bounded source search. The controlled text, recording, and Maya's reply do not supply an identity bridge, so these accounts stay separate. A run-identified output sheet and handover/readiness record, plus confirmation of the recording's speaker and grade-change run if relevant, would distinguish their relationship and reveal the check boundary. Existing capability C1 captures the partial handover preparation; it merits refreshed support from S5. The grade-change label check is useful separate sub-work but is not shown as a child or prerequisite of the handover. No dated performance episode is established. The bill's duplicated image and PDF do not bear on readiness. Search was result-budget truncated, so absence of a procedure or linked record from the bounded result is not evidence none exists.\n\nPublication assessment:\nThe written handover and quantity mark are supported as separate observations, while Maya's reply explicitly leaves incident identity open. The stopped-batch report and label-check practice could describe the same episode or different work; neither account identifies a common run, and no procedure record was returned. The source search confirmed the full audio reading but remained result-budget bounded. The unresolved episode link matters because it determines what the quantity mark says about this handover and which checks remain. The separate partial work maps preserve what is actually reported without treating an employee report as approved procedure.\n\nRead coverage (bounded):\nThe issued State and exact original recording were inspected; ranked search was truncated, so other run, handover, procedure, or approval records may exist. No absent record is inferred.",
+      "next_needed": "Identify the run or packing episode of the written output sheet and whether it concerns Maya's handover; then inspect that episode's handover or readiness record for the remaining checks, their scope, and who owns them. Keep the audio's stopped batch and grade-change check separate unless a run or firsthand account links them, and verify any claimed procedure or approval against its record."
+    }
+  ],
+  "next_offset": null,
+  "coverage": "Current visible entries and up to 20 related inquiries / 8 descriptive practices. The period filters when understanding was updated, not when an event happened. Closed historical entries and undiscovered sources are not an exhaustive change log. Reported practice is not approved procedure or execution permission."
+}

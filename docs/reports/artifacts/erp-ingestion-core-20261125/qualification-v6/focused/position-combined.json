@@ -1,0 +1,28 @@
+{
+  "positions": [
+    {
+      "combined": {
+        "connections": 1,
+        "selects": 2
+      },
+      "lane": "live",
+      "old_pair": {
+        "connections": 2,
+        "selects": 4
+      }
+    },
+    {
+      "combined": {
+        "connections": 1,
+        "selects": 2
+      },
+      "lane": "backfill",
+      "old_pair": {
+        "connections": 2,
+        "selects": 4
+      }
+    }
+  ],
+  "schema_version": "erp-native-leased-position-combined-v1",
+  "status": "passed"
+}

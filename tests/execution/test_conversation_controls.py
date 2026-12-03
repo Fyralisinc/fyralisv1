@@ -13,7 +13,6 @@ from fyralis.foundation import PrincipalId, RunId
 from fyralis.product.conversation import ProductConversation
 from fyralis.providers.message_wire import parse, schema
 from fyralis.semantic_loop import SemanticExecutionConfig
-from fyralis.semantic_loop.errors import SemanticModelProtocolError
 from fyralis.semantic_loop.types import MessageInterpretation
 from tests.execution.test_runner import frame
 from tests.execution.test_work import service
@@ -116,12 +115,16 @@ def test_internal_control_read_fault_surfaces_then_same_native_control_recovers(
     state["resolve_hook"] = broken_resolver
     with pytest.raises(KeyError, match="native resolver fault"):
         product.apply(*args)
-    assert work.store.read(P, work_id) == saved
+    committed = work.store.read(P, work_id)
+    # Cancellation is an owner-only durable stop, even when disclosure later fails.
+    # A lost projection is recovered by the same command, never by undoing the stop.
+    assert committed.status == "cancelled" and committed.version == saved.version + 1
+    assert committed.request == saved.request
     with work_database() as conn:
         assert conn.execute(
             "SELECT count(*) FROM tool_execution.work_commands WHERE work_id=%s",
             (work_id,),
-        ).fetchone() == (0,)
+        ).fetchone() == (1,)
     assert len(model.contexts) == 1 and len(state["calls"]) == 1
     state["resolve_hook"] = None
     stopped = product.apply(*args)["work"]
@@ -205,6 +208,12 @@ def test_human_wait_reply_corrects_reference_then_completes_native_work(work_dat
     assert work.read(P, work_id).status == "waiting"
     correct = "Reply to work " + work_id + ": the reviewer is Arjun."
     args = values(correct, control("reply", work_id, correct), command="correct-reference")
+    args = (
+        args[0].model_copy(
+            update={"message_reply_target": product.reply_target(P, work_id=work_id)}
+        ),
+        args[1],
+    )
     resumed = product.apply(*args)["work"]
     assert resumed["status"] == "queued" and resumed["wait"] is None
     assert product.apply(*args)["work"] == resumed
@@ -281,15 +290,17 @@ def test_wire_verbatim_and_mutually_exclusive_controls():
     )
     assert result.work_control == "cancel" and result.work_outcome is None
     assert {"work_control", "work_id"} <= set(schema()["required"])
-    with pytest.raises(SemanticModelProtocolError, match="not_verbatim"):
-        parse(
-            turn("Explain W-1."),
-            {
-                "work_control": "cancel",
-                "work_id": "W-1",
-                "work_passage": message,
-            },
-        )
+    # Preserve the typed Answer for bounded native correction; parsing alone does not issue it.
+    proposed = parse(
+        turn("Explain W-1."),
+        {
+            "work_control": "cancel",
+            "work_id": "W-1",
+            "work_passage": message,
+        },
+    )
+    with pytest.raises(ValueError, match="verbatim current instruction"):
+        conversation(None).apply(*values("Explain W-1.", proposed))
     for fields in (
         {"work_control": "cancel", "work_passage": message},
         {"work_id": "W-1"},

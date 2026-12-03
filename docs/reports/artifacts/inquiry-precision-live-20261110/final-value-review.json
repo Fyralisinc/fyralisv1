@@ -1,0 +1,43 @@
+{
+  "passed": false,
+  "mechanical_complete": true,
+  "cold_replayed": true,
+  "evaluation": {
+    "incident_scope_exercised": true,
+    "procedure_provenance_exercised": true,
+    "incident_scope_preserved": false,
+    "procedure_provenance_preserved": true,
+    "correction_incorporated": true,
+    "primary_inquiry_useful": true,
+    "followups_useful": true,
+    "consequential_new_knowledge": true,
+    "company_understanding_improved": true,
+    "precision_evidence": "The original placed Maya in a Line 2 handover context but did not identify the line of a particular occurrence. The before State overstated this as \u201ca Packing Line 2 packing run,\u201d and the primary question referred to \u201cthe Packing Line 2 output sheet.\u201d The reply State and cited answer attached Tuesday\u2019s still-unidentified example to Line 2; the answer said \u201cit wasn\u2019t on the Packing Line 2 output sheet.\u201d The later correction identifies Tuesday\u2019s example as Line 3 run R17. The corrected State, inquiry and cited answer separate R17 from the still-unidentified Line 2 completion/readiness report. At every stage, the saved outputs describe the grade-change check as Maya\u2019s reported practice and withhold documented or approved procedure status.",
+    "usefulness_evidence": "The primary question elicited that Complete records target quantity, that Maya reports a conditional grade-change label check involving Noor, and that a conversational mismatch was absent from the sheet. The first follow-up neutrally sought an identifier or correction; the final follow-up seeks the separate Line 2 occurrence. Neither follow-up is shown to have elicited the voluntary notebook correction. The corrected saved answer preserves the useful R17 account while stating that its Complete mark and formal readiness decision remain unknown.",
+    "unsupported_claims": [
+      "Before correction, the saved outputs assigned Tuesday\u2019s label-mismatch example to Packing Line 2 without an identified run or verified line."
+    ],
+    "best_next_direction": "Seek an identifier for Maya\u2019s separate Line 2 completion/readiness report and compare that run\u2019s output sheet with handover and maintenance evidence. For R17, verify the output-sheet mark and any readiness decision separately; seek a procedure or approval record before assigning policy status.",
+    "limitations": "This is one synthetic saved-output walkthrough. Maya\u2019s reports and notebook correction are supplied testimony, with no independent operational or procedure records shown. It does not establish population reliability, causation, measured output benefit, or performance with real employees."
+  },
+  "semantic_value_passed": false,
+  "usage": {
+    "physical_calls": 1,
+    "prompt_bytes": 33536,
+    "response_schema_bytes": 1647,
+    "mcp_response_bytes": 0,
+    "output_bytes": 2461,
+    "reported_turns": 1,
+    "input_tokens": 20624,
+    "cached_input_tokens": 0,
+    "output_tokens": 806,
+    "reasoning_output_tokens": 323,
+    "reserved_input_tokens": 0,
+    "reported_input_calls": 1,
+    "in_flight_calls": 0,
+    "unknown_input_calls": 0
+  },
+  "aggregate_physical_calls": 10,
+  "aggregate_input_tokens": 1393159,
+  "aggregate_elapsed_seconds": 604.0026245117188
+}

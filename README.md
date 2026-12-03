@@ -9,17 +9,6 @@ Start with the [current context](docs/learnings/current.md) and
 [company-source workflow](docs/runbooks/company-sources-local-v1.md). The
 [Rook workspace](demo/rook/README.md) presents connected company understanding and cited questions.
 
-The governed ingestion runtime is source-neutral at its durable boundary: connectors acquire and
-custody provider bytes, `fyralis.ingestion` validates normalized envelopes and trusted authority,
-and the shared Evidence coordinator remains the only canonical writer. MCP capabilities are
-admitted per source and exact tool-profile proof; provider-free qualifications remain shadow-only
-and do not retire native paths. See the
-[MCP history/near-live investigation guide](docs/plans/fyralis-v1-mcp-history-near-live-runtime-investigation.md)
-for the implemented boundary and its live-production gaps. Controlled Slack/Notion and Jira trial
-procedures remain documented in
-[company-slack-notion-handoff-v1.md](docs/runbooks/company-slack-notion-handoff-v1.md) and
-[jira-cloud-trial-handoff-v1.md](docs/runbooks/jira-cloud-trial-handoff-v1.md).
-
 ```sh
 uv sync --frozen --all-groups
 PYTHONPATH=.:src uv run python scripts/run_current.py inspect

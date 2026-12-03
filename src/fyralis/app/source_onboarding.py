@@ -7,11 +7,14 @@ from pathlib import Path
 
 from fyralis.connectors import (
     EnvironmentSecretReferenceV1,
+    JiraAuthModeV1,
     JiraCloudDiscoveryResultV1,
     JiraCloudTrialInstallationConfigV1,
+    ManagedNotionInstallationConfigV2,
     NotionDiscoveryResultV1,
     NotionInstallationConfigV1,
     NotionTrialLimitsV1,
+    NotionTrustedDataSourceV1,
     NotionTrustedPageV1,
     SlackDiscoveryResultV1,
     SlackInstallationConfigV1,
@@ -20,9 +23,6 @@ from fyralis.connectors import (
     SourceHttpLimitsV1,
     canonical_notion_object_id,
 )
-from fyralis.connectors.jira import JiraAuthModeV1
-from fyralis.connectors.notion.managed_types import ManagedNotionInstallationConfigV2
-from fyralis.connectors.notion.types import NotionTrustedDataSourceV1
 from fyralis.foundation import AccessLabel, Contract, SourceInstanceId, TenantId
 
 

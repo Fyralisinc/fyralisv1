@@ -127,3 +127,12 @@ test("final reply length boundary counts Unicode characters without truncation",
     reply_text: "🙂".repeat(8193),
   }))), /invalid reply_text/);
 });
+
+import { isNativeVoiceNote } from "./contracts.js";
+test("only explicit native push-to-talk audio becomes a spoken question", () => {
+  assert.equal(isNativeVoiceNote("audioMessage", { ptt: true }), true);
+  for (const node of [{}, { ptt: false }, { ptt: "true" }, null]) {
+    assert.equal(isNativeVoiceNote("audioMessage", node), false);
+  }
+  assert.equal(isNativeVoiceNote("documentMessage", { ptt: true }), false);
+});

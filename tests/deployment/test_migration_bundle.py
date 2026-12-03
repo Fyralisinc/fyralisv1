@@ -1,6 +1,7 @@
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tomllib
@@ -16,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def _build_wheel(destination: Path) -> Path:
-    uv = Path(sys.executable).with_name("uv")
+    uv = shutil.which("uv") or str(Path(sys.executable).with_name("uv"))
     environment = os.environ.copy()
     environment["SOURCE_DATE_EPOCH"] = "1700000000"
     subprocess.run(
@@ -51,7 +52,7 @@ def test_source_migration_bundle_matches_the_immutable_hash_lock() -> None:
         if line
     }
 
-    assert bundle.migration_count == 252
+    assert bundle.migration_count == 277
     assert bundle.origin == "explicit"
     assert locked == bundle.file_digests
     assert set(locked) == {"manifest.json", *bundle.migration_paths}
@@ -158,7 +159,7 @@ def test_wheel_build_is_reproducible_and_carries_exact_migration_bytes(tmp_path:
 def test_fresh_wheel_runs_outside_the_checkout(tmp_path: Path) -> None:
     wheel = _build_wheel(tmp_path / "wheel")
     environment = tmp_path / "environment"
-    venv.EnvBuilder(with_pip=True).create(environment)
+    venv.EnvBuilder(with_pip=True, symlinks=True).create(environment)
     python = environment / "bin" / "python"
     pip = environment / "bin" / "pip"
     executable = environment / "bin" / "fyralis"
@@ -188,7 +189,7 @@ def test_fresh_wheel_runs_outside_the_checkout(tmp_path: Path) -> None:
         capture_output=True,
         text=True,
     )
-    assert '"migration_count":249' in inspection.stdout
+    assert '"migration_count":277' in inspection.stdout
     assert '"origin":"package"' in inspection.stdout
 
     release = subprocess.run(
@@ -200,7 +201,7 @@ def test_fresh_wheel_runs_outside_the_checkout(tmp_path: Path) -> None:
         text=True,
     )
     assert '"version":"0.1.0"' in release.stdout
-    assert '"migration_count":249' in release.stdout
+    assert '"migration_count":277' in release.stdout
 
     imported = subprocess.run(
         [str(python), "-c", "import fyralis; print(fyralis.__version__)"],

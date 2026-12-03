@@ -1,3 +1,4 @@
+import { findAskSurface } from "../test/askSurface";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   act,
@@ -71,8 +72,11 @@ function write(text: string) {
 async function send(user: ReturnType<typeof userEvent.setup>, text: string) {
   write(text);
   await user.click(screen.getByRole("button", { name: "Send to Fyralis" }));
-  const result = await screen.findByRole("main", { name: "Ask result" });
-  await within(result).findByRole("heading", { name: text });
+  const result = await findAskSurface();
+  await within(result).findByText(text, { selector: ".conversation-question" });
+  await waitFor(() =>
+    expect(result.querySelector(".conversation-answer")).not.toBeNull(),
+  );
   return result;
 }
 const posts = (fetch: ReturnType<typeof vi.fn>) =>
@@ -86,21 +90,32 @@ it("returns a goal conversation's exact draft and scope after a Home detour, the
   const { user, fetch } = setup();
   await user.click(
     await screen.findByRole("button", {
-      name: "Open Launch Atlas for enterprise customers",
+      name: /^Open (?:goal: )?Launch Atlas for enterprise customers$/,
     }),
   );
-  await user.click(screen.getByRole("button", { name: /Ask about this goal/ }));
-  const result = await send(user, "What needs me on this goal?");
+  await user.click(screen.getByRole("button", { name: /Ask Fyralis about/ }));
+  let result = await send(user, "What needs me on this goal?");
+  expect(
+    within(result).queryByRole("button", {
+      name: /^Open (?:goal: )?Launch Atlas for enterprise customers$/,
+    }),
+  ).toBeNull();
   write("And who is waiting for me — 東京 / مرحبا?");
   await user.click(screen.getByRole("button", { name: "Home" }));
-  await user.click(screen.getByRole("button", { name: /Return to answer/ }));
+  await user.click(
+    screen.getByRole("button", { name: /Return to conversation/ }),
+  );
+  result = await findAskSurface();
+  await within(result).findByRole("textbox");
   expect(input()).toHaveValue("And who is waiting for me — 東京 / مرحبا?");
-  expect(within(result).getByText(/Follow-up ·.*Launch Atlas/)).toBeVisible();
-  await user.click(screen.getByRole("button", { name: /Ask a follow-up/ }));
+  expect(
+    within(result).getByRole("button", { name: /^← Launch Atlas/ }),
+  ).toBeVisible();
+  fireEvent.keyDown(document, { key: "k", metaKey: true });
   expect(input()).toHaveFocus();
   await user.click(screen.getByRole("button", { name: "Send to Fyralis" }));
-  await within(result).findByRole("heading", {
-    name: "And who is waiting for me — 東京 / مرحبا?",
+  await within(result).findByText("And who is waiting for me — 東京 / مرحبا?", {
+    selector: ".conversation-question",
   });
   expect(posts(fetch)).toHaveLength(2);
   expect(posts(fetch)[1]).toMatchObject({
@@ -108,9 +123,8 @@ it("returns a goal conversation's exact draft and scope after a Home detour, the
     message_text: "And who is waiting for me — 東京 / مرحبا?",
   });
   expect(posts(fetch)[1].goal_version_id).toBe(posts(fetch)[0].goal_version_id);
-  expect(posts(fetch)[1].message_context).toContain(
-    "What needs me on this goal?",
-  );
+  expect(posts(fetch)[1].thread_id).toBe(posts(fetch)[0].thread_id);
+  expect(posts(fetch)[1].parent_request_id).toBeTruthy();
 });
 
 it("keeps a company conversation broad and its draft intact after inspecting the inferred goal", async () => {
@@ -118,35 +132,40 @@ it("keeps a company conversation broad and its draft intact after inspecting the
   await user.click(
     await screen.findByRole("button", { name: /Ask about your company/ }),
   );
-  const result = await send(user, "What needs my attention on Atlas?");
+  let result = await send(user, "What needs my attention on Atlas?");
   write("How does this compare across the company?");
   await user.click(
     within(result).getByRole("button", {
-      name: "Launch Atlas for enterprise customers →",
+      name: /^Open (?:goal: )?Launch Atlas for enterprise customers$/,
     }),
   );
-  await user.click(screen.getByRole("button", { name: /Return to answer/ }));
+  await user.click(
+    screen.getByRole("button", { name: /Return to conversation/ }),
+  );
+  result = await findAskSurface();
+  await within(result).findByRole("textbox");
   expect(input()).toHaveValue("How does this compare across the company?");
-  expect(within(result).getByText(/Follow-up ·.*your company/)).toBeVisible();
+  expect(
+    within(result).getByRole("button", { name: "← Your company" }),
+  ).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Send to Fyralis" }));
-  await within(result).findByRole("heading", {
-    name: "How does this compare across the company?",
+  await within(result).findByText("How does this compare across the company?", {
+    selector: ".conversation-question",
   });
   expect(posts(fetch)[1].goal_id).toBeUndefined();
   expect(posts(fetch)[1].goal_version_id).toBeUndefined();
-  expect(posts(fetch)[1].message_context).toContain(
-    "What needs my attention on Atlas?",
-  );
+  expect(posts(fetch)[1].thread_id).toBe(posts(fetch)[0].thread_id);
+  expect(posts(fetch)[1].parent_request_id).toBeTruthy();
 });
 
 it("keeps older messages readable without borrowing them into a new question's follow-up", async () => {
   const { user, fetch } = setup();
   await user.click(
     await screen.findByRole("button", {
-      name: "Open Launch Atlas for enterprise customers",
+      name: /^Open (?:goal: )?Launch Atlas for enterprise customers$/,
     }),
   );
-  await user.click(screen.getByRole("button", { name: /Ask about this goal/ }));
+  await user.click(screen.getByRole("button", { name: /Ask Fyralis about/ }));
   await send(user, "Atlas route question — previous thread");
   await user.click(screen.getByRole("button", { name: "Home" }));
   await user.click(
@@ -155,20 +174,33 @@ it("keeps older messages readable without borrowing them into a new question's f
   expect(
     screen.queryByText("Your reply is ready when you are."),
   ).not.toBeInTheDocument();
-  const result = await send(user, "What does hiring need from me?");
+  let result = await send(user, "What does hiring need from me?");
   expect(posts(fetch)[1].message_context).toBeUndefined();
   await send(user, "Who should I follow up with?");
-  expect(posts(fetch)[2].message_context).toContain(
-    "What does hiring need from me?",
-  );
-  expect(posts(fetch)[2].message_context).not.toContain(
-    "Atlas route question — previous thread",
-  );
+  expect(posts(fetch)[2].thread_id).toBe(posts(fetch)[1].thread_id);
+  expect(posts(fetch)[2].thread_id).not.toBe(posts(fetch)[0].thread_id);
+  expect(posts(fetch)[2].parent_request_id).toBeTruthy();
+  expect(
+    within(result).queryByText("Atlas route question — previous thread", {
+      selector: ".conversation-question",
+    }),
+  ).toBeNull();
+  await user.click(screen.getByRole("button", { name: "Company goals" }));
   await user.click(
-    within(result).getByText(/Earlier (?:in this conversation|messages)/),
+    await screen.findByRole("button", {
+      name: /^Open (?:goal: )?Launch Atlas for enterprise customers$/,
+    }),
+  );
+  await user.click(screen.getByRole("button", { name: "Conversations" }));
+  await user.click(
+    await screen.findByRole("button", {
+      name: /Atlas route question — previous thread/,
+    }),
   );
   expect(
-    within(result).getByText("Atlas route question — previous thread"),
+    await screen.findByText("Atlas route question — previous thread", {
+      selector: ".conversation-question",
+    }),
   ).toBeVisible();
   expect(posts(fetch)).toHaveLength(3);
 });
@@ -192,7 +224,7 @@ it("restores an earlier method's original goal scope after Dismiss and an unrela
     status: "completed",
     mode: "quick_answer",
     query: "Prepare Atlas review",
-    goal_id: null,
+    goal_id: "atlas",
     answer: "",
     message_receipt: { workflow },
   };
@@ -202,30 +234,40 @@ it("restores an earlier method's original goal scope after Dismiss and an unrela
       headers: { "Content-Type": "application/json" },
     });
   let first = true;
+  let methodThread = "";
   const { user, fetch } = setup((path, init) => {
+    if (methodThread && String(path) === "/api/ask/threads/" + methodThread)
+      return json({
+        thread_id: methodThread,
+        goal_id: "atlas",
+        title: saved.query,
+        updated_at: "2026-11-10T00:00:00Z",
+        draft: "",
+        draft_revision: 0,
+        messages: [saved],
+      });
     if (String(path).startsWith("/api/workflows/authoring/"))
       return json({ workflow });
     if (String(path) === "/api/ask/journey-method-answer") return json(saved);
     if (String(path) === "/api/ask" && init?.method === "POST" && first) {
       first = false;
+      methodThread = JSON.parse(String(init.body)).thread_id;
       return json(saved);
     }
   });
   await user.click(
     await screen.findByRole("button", {
-      name: "Open Launch Atlas for enterprise customers",
+      name: /^Open (?:goal: )?Launch Atlas for enterprise customers$/,
     }),
   );
-  await user.click(screen.getByRole("button", { name: /Ask about this goal/ }));
+  await user.click(screen.getByRole("button", { name: /Ask Fyralis about/ }));
   await send(user, "Prepare Atlas review");
   fireEvent.change(
     await screen.findByRole("textbox", { name: "Your answer" }),
     { target: { value: "Use the Friday cutoff — 東京." } },
   );
   await user.click(screen.getByRole("button", { name: "Home" }));
-  await user.click(
-    screen.getByRole("button", { name: "Dismiss saved answer" }),
-  );
+
   await user.click(
     screen.getByRole("button", { name: /Ask about your company/ }),
   );
@@ -239,18 +281,17 @@ it("restores an earlier method's original goal scope after Dismiss and an unrela
       screen.getByDisplayValue("Use the Friday cutoff — 東京."),
     ).toHaveFocus(),
   );
-  expect(screen.getByText(/Follow-up ·.*Launch Atlas/)).toBeVisible();
+  expect(screen.getByRole("button", { name: /^← Launch Atlas/ })).toBeVisible();
   await send(user, "Who is waiting on this review?");
   expect(posts(fetch)[2].goal_id).toBe("atlas");
-  expect(posts(fetch)[2].message_context).toContain("Prepare Atlas review");
-  expect(posts(fetch)[2].message_context).not.toContain(
-    "What does hiring need from me?",
-  );
+  expect(posts(fetch)[2].thread_id).toBe(posts(fetch)[0].thread_id);
+  expect(posts(fetch)[2].thread_id).not.toBe(posts(fetch)[1].thread_id);
+  expect(posts(fetch)[2].parent_request_id).toBe("journey-method-answer");
   expect(
     fetch.mock.calls.filter(
-      ([path]) => String(path) === "/api/ask/journey-method-answer",
+      ([path]) => String(path) === "/api/ask/threads/" + methodThread,
     ),
-  ).toHaveLength(1);
+  ).not.toHaveLength(0);
 });
 
 it("shows the choice once in its goal while retaining the receipt's copy action and Home return", async () => {
@@ -262,6 +303,11 @@ it("shows the choice once in its goal while retaining the receipt's copy action 
           headers: { "Content-Type": "application/json" },
         })
       : undefined,
+  );
+  await user.click(
+    await screen.findByRole("button", {
+      name: /^Open (?:goal: )?Launch Atlas for enterprise customers$/,
+    }),
   );
   await user.click(
     await screen.findByRole("button", {
@@ -277,12 +323,9 @@ it("shows the choice once in its goal while retaining the receipt's copy action 
   const receipt = await screen.findByRole("status", {
     name: "Decision recorded",
   });
-  await within(receipt).findByRole("heading", {
-    name: "Choose Atlas’s certification route",
-  });
-  await user.click(
-    within(receipt).getByRole("button", { name: "View related goal" }),
-  );
+  expect(
+    within(receipt).queryByRole("button", { name: "View related goal" }),
+  ).toBeNull();
   const goal = await screen.findByRole("main", { name: "Goal detail" });
   await within(goal).findByRole("heading", {
     name: "Your decision is recorded",
@@ -366,18 +409,21 @@ it("announces a newly deferred inline reply in another composer without stealing
   await user.click(
     screen.getByRole("button", { name: /Ask about your company/ }),
   );
-  const dialog = screen.getByRole("dialog", { name: "Ask Fyralis" });
+  const dialog = await findAskSurface();
+  await within(dialog).findByRole("textbox");
   write("My new topic must stay intact.");
   within(dialog).getByRole("textbox").focus();
   await act(async () => resolve(await preview.fetch(...pending)));
-  await within(dialog).findByRole("button", { name: "Read reply" });
+  await waitFor(() =>
+    expect(dialog.querySelectorAll(".conversation-answer")).toHaveLength(2),
+  );
   expect(within(dialog).getByRole("textbox")).toHaveValue(
     "My new topic must stay intact.",
   );
   expect(within(dialog).getByRole("textbox")).toHaveFocus();
-  await user.click(within(dialog).getByRole("button", { name: "Read reply" }));
-  await screen.findByRole("heading", {
-    name: "Keep both Atlas requests in view.",
+
+  await screen.findByText("Keep both Atlas requests in view.", {
+    selector: ".conversation-question",
   });
   expect(input()).toHaveValue("My new topic must stay intact.");
   expect(posts(fetch)).toHaveLength(2);

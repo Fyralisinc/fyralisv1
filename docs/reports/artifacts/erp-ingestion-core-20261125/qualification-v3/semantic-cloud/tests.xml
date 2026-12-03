@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="27.421" timestamp="2026-11-25T17:01:13.912425+05:45" hostname="Anton"><testcase classname="tests.e2e.test_erp_synthetic_equivalence" name="test_cloud_semantic_profile" time="27.226"><failure message="ValueError: authority version is stale">tests/e2e/test_erp_synthetic_equivalence.py:304: in test_cloud_semantic_profile
+    profile_proof(
+tests/e2e/test_erp_synthetic_equivalence.py:182: in profile_proof
+    proof = complete_native_workload(
+tests/support/erp_capacity.py:243: in complete_native_workload
+    outcome = await_result(pipeline.canonical_worker.process_one)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/support/erp_synthetic.py:206: in await_result
+    value = operation()
+            ^^^^^^^^^^^
+src/fyralis/app/evidence_coordinator.py:414: in process_one
+    registration.authority_observer(envelope, authority)
+src/fyralis/app/erp_synthetic_ingestion_capability.py:82: in observe
+    observe_erp_synthetic_authority_v1(authority_connect, envelope, authority)
+src/fyralis/app/erp_synthetic_authority.py:176: in observe_erp_synthetic_authority_v1
+    owner.record_item_snapshot(
+src/fyralis/app/authorization.py:294: in record_item_snapshot
+    lifecycle_changed = self._record_head(
+src/fyralis/app/authorization.py:824: in _record_head
+    raise ValueError("authority version is stale")
+E   ValueError: authority version is stale</failure></testcase></testsuite></testsuites>

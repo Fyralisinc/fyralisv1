@@ -10,6 +10,7 @@ from mcp.client.streamable_http import streamable_http_client
 
 from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
 from fyralis.providers.state_review_session import StateReviewSession
+from tests.support.draft_edit_choices import assess_fixture_support
 from tests.support.providers_state_change_review import case
 
 
@@ -38,20 +39,16 @@ def test_review_receipts_retain_decisions_without_changing_responses_or_metadata
                 submitted.append(copy.deepcopy(arguments))
                 return result.structured_content
 
-            staged = await call("stage_state_changes", {"submission": payload})
+            await call("stage_state_changes", {"submission": payload})
             rejected = await call(
                 "amend_state_changes",
-                {"amendment": {"digest": "wrong-draft"}},
+                {"amendment": {"updates": [{"target": "wrong-draft", "fields": {}}]}},
             )
-            assert rejected["status"] == "rejected"
+            assert not rejected["settled"]
+            assert rejected["error"]["code"] == "draft_selection_invalid"
             settled = await call(
                 "amend_state_changes",
-                {
-                    "amendment": {
-                        "digest": staged["draft_digest"],
-                        "replacements": [],
-                    }
-                },
+                {"amendment": {"updates": []}},
             )
             assert settled["settled"]
             transcripts.append(exchanges)
@@ -73,7 +70,8 @@ def test_review_receipts_retain_decisions_without_changing_responses_or_metadata
     assert schemas[0] == schemas[1] == schemas[2]
     assert len(receipts) == 3
     assert [row["arguments"] for row in receipts] == submitted[3:6]
-    assert receipts[1]["result"]["status"] == "rejected"
+    assert not receipts[1]["result"]["settled"]
+    assert receipts[1]["result"]["error"]["code"] == "draft_selection_invalid"
     assert receipts[2]["result"]["settled"]
     assert "Diagnostic marker" not in json.dumps(metadata)
 
@@ -92,9 +90,12 @@ def test_review_receipt_preserves_arguments_before_callback_mutation():
             ClientSession(*streams) as client,
         ):
             await client.initialize()
-            await client.call_tool(
-                "stage_state_changes",
-                {"submission": {"nested": {"reason": "submitted explanation"}}},
+            await assess_fixture_support(
+                client,
+                await client.call_tool(
+                    "stage_state_changes",
+                    {"submission": {"nested": {"reason": "submitted explanation"}}},
+                ),
             )
 
     with CodexSearchMcpServer(
@@ -138,39 +139,55 @@ def test_unissued_unchanged_owner_is_rejected_before_it_can_lock_the_draft():
         ):
             await client.initialize()
             rejected = (
-                await client.call_tool("stage_state_changes", {"submission": malformed})
+                await assess_fixture_support(
+                    client, await client.call_tool("stage_state_changes", {"submission": malformed})
+                )
             ).structured_content
             assert not rejected["settled"]
             assert "unissued Object handle" in str(rejected["admission_errors"])
+            owner = next(
+                target["target"]
+                for target in rejected["edit_targets"]
+                if target["kind"] == "fields"
+                and target.get("owner") == "other-mistyped"
+                and "beliefs" in target["fields"]
+            )
+            owners = next(
+                target["target"]
+                for target in rejected["edit_targets"]
+                if target["kind"] == "collection" and target["label"] == "objects"
+            )
             corrected = (
-                await client.call_tool(
-                    "amend_state_changes",
-                    {
-                        "amendment": {
-                            "repair_digest": rejected["repair_digest"],
-                            "replacements": [
-                                {
-                                    "path": ["response", "objects", 0, "object"],
-                                    "value": "other",
-                                }
-                            ],
-                        }
-                    },
+                await assess_fixture_support(
+                    client,
+                    await client.call_tool(
+                        "amend_state_changes",
+                        {
+                            "amendment": {
+                                "removals": [owner],
+                                "additions": [
+                                    {
+                                        "target": owners,
+                                        "value": payload["response"]["objects"][0],
+                                    }
+                                ],
+                            }
+                        },
+                    ),
                 )
             ).structured_content
             assert "draft_digest" in corrected
             settled = (
-                await client.call_tool(
-                    "amend_state_changes",
-                    {
-                        "amendment": {
-                            "digest": corrected["draft_digest"],
-                        }
-                    },
+                await assess_fixture_support(
+                    client,
+                    await client.call_tool(
+                        "amend_state_changes",
+                        {"amendment": {"updates": []}},
+                    ),
                 )
             ).structured_content
             assert settled["settled"]
-            final = {"result": {"reviewed_draft": settled["draft_digest"]}}
+            final = {"result": {"done": True}}
             assert session.finalize(final) == payload
 
     with CodexSearchMcpServer(lambda _: None, state_review_tools=session.tools) as server:
@@ -260,13 +277,30 @@ def test_response_capabilities_rechecked_before_amendment_and_settlement():
         "reason": "No new uncertainty.",
         "covered_investigation": None,
     }
+    direct = StateReviewSession(lambda: current)
+    direct_staged = direct.stage(copy.deepcopy(payload))
     session = StateReviewSession(lambda: current)
     staged = session.stage(payload)
     current = request
     with pytest.raises(ValueError, match=r"unexpected=.*investigation_assessment"):
-        session.amend({"digest": staged["draft_digest"]})
-    with pytest.raises(ValueError, match=r"unexpected=.*investigation_assessment"):
+        direct.finalize({"result": {"reviewed_draft": direct_staged["draft_digest"]}})
+    rejected = session.amend({"digest": staged["draft_digest"]})
+    assert not rejected["settled"]
+    assert "unexpected=['investigation_assessment']" in str(rejected["admission_errors"])
+    with pytest.raises(ValueError, match="rejected State proposal is pending"):
         session.finalize({"result": {"reviewed_draft": staged["draft_digest"]}})
+    corrected = session.amend(
+        {
+            "repair_digest": rejected["repair_digest"],
+            "replacements": [{"path": ["response", "investigation_assessment"], "remove": True}],
+        }
+    )
+    assert corrected["settled"]
+    completed = session.finalize({"result": {"reviewed_draft": corrected["draft_digest"]}})
+    assert "investigation_assessment" not in completed["response"]
+    expected = copy.deepcopy(payload)
+    del expected["response"]["investigation_assessment"]
+    assert completed == expected
 
 
 def test_lookup_only_investigation_reference_is_correctable_before_freeze():

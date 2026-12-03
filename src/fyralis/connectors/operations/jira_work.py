@@ -8,6 +8,7 @@ from typing import Any, cast
 from pydantic import Field
 
 from fyralis.connectors.operations.company import OperationalHttpClient, ProviderRecord
+from fyralis.connectors.operations.read_feedback import with_source_read_feedback
 from fyralis.foundation import AccessLabel, Contract
 from fyralis.tools import (
     ToolBinding,
@@ -17,6 +18,7 @@ from fyralis.tools import (
     ToolResource,
     canonical_json,
 )
+from fyralis.tools.reconciliation import confirmed_readback
 
 
 class ProjectInput(Contract):
@@ -31,6 +33,10 @@ class IssueSearch(ProjectInput):
 class IssueCreate(ProjectInput):
     issue_type_id: str = Field(pattern=r"^[0-9]{1,30}$")
     summary: str = Field(min_length=1, max_length=255)
+    # Preserve existing title-only v1 journal identities, including reconciliation.
+    description: str | None = Field(
+        default=None, min_length=1, max_length=20000, exclude_if=lambda value: value is None
+    )
 
 
 class IssueLink(Contract):
@@ -74,7 +80,7 @@ def jira_work_bindings(
     def issue(native_id: str) -> dict[str, Any]:
         payload = client.get(
             "/rest/api/3/issue/" + native_id,
-            query={"fields": "project,issuetype,summary,issuelinks"},
+            query={"fields": "project,issuetype,summary,description,issuelinks"},
         ).payload
         if payload.get("id") != native_id or not isinstance(payload.get("fields"), dict):
             raise ValueError("Jira native issue identity/fields mismatch")
@@ -87,7 +93,7 @@ def jira_work_bindings(
         # No caller-supplied JQL expression can escape the host-issued project predicate.
         query: dict[str, str | int] = {
             "jql": f"project = {project} AND text ~ {json.dumps(args.text)}",
-            "fields": "summary,status,project,updated",
+            "fields": "summary,description,status,project,updated",
             "maxResults": 100,
         }
         if args.cursor is not None:
@@ -129,6 +135,7 @@ def jira_work_bindings(
             fields.get("project", {}).get("id") != args.resource_id.split(":")[1]
             or fields.get("issuetype", {}).get("id") != args.issue_type_id
             or fields.get("summary") != args.summary
+            or (args.description is not None and fields.get("description") != description(args))
         ):
             raise ValueError("Created issue fields did not match independent readback")
         return ProviderRecord(
@@ -137,6 +144,15 @@ def jira_work_bindings(
             content_json=canonical_json(payload),
             complete=True,
         )
+
+    def description(args: IssueCreate) -> dict[str, Any]:
+        return {
+            "type": "doc",
+            "version": 1,
+            "content": [
+                {"type": "paragraph", "content": [{"type": "text", "text": args.description}]}
+            ],
+        }
 
     def create(context: ToolContext, value: Contract) -> ProviderRecord:
         args = cast(IssueCreate, value)
@@ -150,6 +166,7 @@ def jira_work_bindings(
                     "project": {"id": args.resource_id.split(":")[1]},
                     "issuetype": {"id": args.issue_type_id},
                     "summary": args.summary,
+                    **({"description": description(args)} if args.description is not None else {}),
                 }
             },
         ).payload
@@ -224,7 +241,7 @@ def jira_work_bindings(
             IssueSearch,
             ProviderRecord,
             resolve,
-            search,
+            with_source_read_feedback(search),
         ),
         ToolBinding(
             ToolRef(tool_id="jira.issue.create", version=1),
@@ -235,7 +252,7 @@ def jira_work_bindings(
             ProviderRecord,
             lambda c, a: resolve(c, a, write=True),
             create,
-            confirm_create,
+            confirmed_readback(confirm_create),
         ),
         ToolBinding(
             ToolRef(tool_id="jira.issue.link", version=1),
@@ -246,6 +263,6 @@ def jira_work_bindings(
             ProviderRecord,
             lambda c, a: resolve(c, a, write=True),
             link,
-            confirm_link,
+            confirmed_readback(confirm_link),
         ),
     )

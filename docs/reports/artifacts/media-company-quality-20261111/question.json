@@ -1,0 +1,18 @@
+{
+  "question_id": "capability-review:f59e1519e996e653511acf36bb75ff0a:seed:1:9a6d6af04eff",
+  "investigation_id": "inv_8bd051ccc3d721d6f3dbe2153a686203",
+  "question": "The written account says you prepare a packing handover and an output sheet marks batch quantity complete, but it does not identify the incident line. Which run or packing episode, if any, was that sheet referring to in relation to your handover? If these were separate occurrences, please say so.",
+  "resolution_need": "Identify which run or packing episode, if any, the output sheet's batch quantity-complete mark concerns in relation to Maya's packing handover; then inspect that episode's handover or readiness record for the remaining checks and their scope.",
+  "human_question": {
+    "question": "The written account says you prepare a packing handover and an output sheet marks batch quantity complete, but it does not identify the incident line. Which run or packing episode, if any, was that sheet referring to in relation to your handover? If these were separate occurrences, please say so.",
+    "condition": "Identify which run or packing episode, if any, the output sheet's batch quantity-complete mark concerns in relation to Maya's packing handover; then inspect that episode's handover or readiness record for the remaining checks and their scope.",
+    "recipient_object_id": "obj_64cb334e651df7cb31aea76170a72867",
+    "routing_reason": "The issued observation explicitly assigns packing handover preparation to Maya, making her a grounded person to clarify occurrence identity; it does not prove she owns the remaining checks.",
+    "routing_observations": [
+      {
+        "entry_version_id": "controlled-initial-record:1",
+        "quote": "Maya prepares the packing handover."
+      }
+    ]
+  }
+}

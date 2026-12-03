@@ -40,6 +40,12 @@ def installed_company(
     reopen=None,
     profiles=None,
     wrap_model=None,
+    knowledge_scopes=None,
+    workflow_authoring_model=None,
+    workflow_authoring_policy=None,
+    goal_completion_scope=None,
+    pursuit_gate=None,
+    pursuit_provider_free=False,
 ):
     p, clock = principal(tenant), FrozenClock(instant)
     workspace, repo, checkouts = (
@@ -123,6 +129,12 @@ def installed_company(
         model=model,
         workspaces={"company-files": (workspace, AccessLabel(tenant_id=tenant))},
         profiles=profiles,
+        knowledge_scopes=knowledge_scopes,
+        workflow_authoring_model=workflow_authoring_model,
+        workflow_authoring_policy=workflow_authoring_policy,
+        goal_completion_scope=goal_completion_scope,
+        pursuit_gate=pursuit_gate,
+        pursuit_provider_free=pursuit_provider_free,
         authority=authority,
         references=NativeSlotResolver(candidates=candidates, current=authorized),
         reference_authorized=authorized,
@@ -156,7 +168,8 @@ def installed_company(
     else:
         seeded = reopen
     box["seed"] = seeded
-    model.install(seeded, abilities)
+    if callable(getattr(model, "install", None)):
+        model.install(seeded, abilities)
 
     def upload(identity, raw, media, revision=None):
         args = ArtifactUpload(

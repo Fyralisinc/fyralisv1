@@ -1,4 +1,5 @@
 .venv/
+.work-dependencies/
 __pycache__/
 .pytest_cache/
 .hypothesis/
@@ -9,10 +10,6 @@ htmlcov/
 dist/
 node_modules/
 *.egg-info/
-.fyralis-trial/
-.fyralis-local/
-fyralis-company-trial/
-credentials.gpg
 .demo-runs/
 deploy/local/ingestion/.env
 .fyralis-whatsapp/
@@ -21,3 +18,20 @@ deploy/local/ingestion/.env
 
 # Desktop metadata is not source.
 .DS_Store
+
+# Native-source private operator state
+.fyralis-trial/
+.fyralis-local/
+fyralis-company-trial/
+credentials.gpg
+
+# Reproducible native qualification builds.
+/artifacts/alpen-alerting-native-20261116/go-cache/
+/artifacts/alpen-alerting-native-20261116/go-path/
+/artifacts/alpen-alerting-native-20261116/grafana-runtime/
+/artifacts/alpen-alerting-native-20261116/toolchain/
+/artifacts/alpen-alerting-native-20261116/erpc
+/artifacts/alpen-alerting-native-20261116/erpc-source-baseline
+/artifacts/alpen-alerting-native-20261116/erpc-source-corrected
+/artifacts/alpen-alerting-native-20261116/loki
+/artifacts/**/native-replay/*-build/erpc

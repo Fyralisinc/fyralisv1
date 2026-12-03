@@ -15,6 +15,10 @@ const built = await build({
     loader: "ts",
   },
   bundle: true,
+  define: {
+    "import.meta.env.DEV": "false",
+    "import.meta.env.VITE_FYRALIS_RELEASE_ID": "undefined",
+  },
   format: "esm",
   write: false,
 });

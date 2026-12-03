@@ -1,0 +1,29 @@
+{
+  "checked_owned": [
+    {
+      "database": "fyralis_human_live_eb31d1a8314c",
+      "oid": 651261618,
+      "label": "fresh synthetic media episode; no company DB copy",
+      "source": "fresh empty synthetic database",
+      "catalog": null
+    },
+    {
+      "database": "fyralis_human_live_e8bc31d47bd6",
+      "oid": 650150324,
+      "label": "fresh synthetic media episode; no company DB copy",
+      "source": "fresh empty synthetic database",
+      "catalog": null
+    },
+    {
+      "database": "fyralis_human_live_e6765f4e264f",
+      "oid": 649271341,
+      "label": "fresh synthetic media episode; no company DB copy",
+      "source": "fresh empty synthetic database",
+      "catalog": null
+    }
+  ],
+  "all_absent": true,
+  "free_bytes": 19596091392,
+  "retained_owned_copies": [],
+  "notes": "All three saved owned-control/live episode databases retired. Focused failed-run retention controls retire their copies only in explicit test teardown. No company databases were copied or retired."
+}

@@ -6,6 +6,7 @@ import pytest
 from fyralis.execution import PostgresWorkStore, WorkConflict, WorkRunner, WorkService
 from fyralis.foundation import FrozenClock
 from fyralis.tools import PostgresActionExecutor
+from fyralis.tools.reconciliation import confirmed_readback
 from tests.execution.test_runner import Script, frame
 from tests.tools.test_actions import action_database as action_database
 from tests.tools.test_actions import dispatcher
@@ -142,6 +143,41 @@ def test_invalid_live_decision_shape_corrects_through_native_work_without_reset(
     assert completed.tool_calls == 1 and len(state["calls"]) == 1
 
 
+def test_repeated_command_stops_and_same_work_resumes_from_saved_result(work_database):
+    from fyralis.execution import WorkDecision
+
+    invoke = WorkDecision(
+        kind="invoke",
+        invocation=request('{"resource_id":"F-1","count":2}', command="read-once"),
+    )
+    svc, tool_state, model = service(
+        work_database,
+        [invoke, invoke, invoke, WorkDecision(kind="complete", evidence_commands=("read-once",))],
+    )
+    req = frame(command_id="repeated-command-recovery").request
+    svc.submit(P, req)
+    first = svc.tick(P, req.command_id)
+    assert first.tool_calls == 1 and len(first.results) == 1
+    feedback = svc.tick(P, req.command_id)
+    assert feedback.status == "running" and first.results[0].command_id in feedback.messages[-1]
+    stopped = svc.tick(P, req.command_id)
+    assert stopped.status == "needs_attention" and stopped.phase == "idle"
+    assert stopped.tool_calls == 1 and stopped.results == first.results
+    assert svc.tick(P, req.command_id) == stopped and len(model.contexts) == 3
+    svc.control_response(
+        P,
+        req.command_id,
+        kind="resume",
+        command_id="resume-after-repeated-command",
+        expected_version=stopped.version,
+    )
+    complete = svc.tick(P, req.command_id)
+    assert complete.status == "completed" and complete.completion_commands == (
+        first.results[0].command_id,
+    )
+    assert len(tool_state["calls"]) == 1 and complete.model_calls == 4
+
+
 def test_work_scope_filters_discovery_and_corrects_out_of_scope_write(work_database):
     from fyralis.execution import WorkDecision
 
@@ -234,7 +270,9 @@ def test_uncertain_write_restart_reconciles_same_command_without_repost(work_dat
         state["calls"].append(ctx.command_id)
         raise TimeoutError("lost")
 
-    binding = replace(binding, invoke=lost, reconcile=lambda c, a: remote.get(c.command_id))
+    binding = replace(
+        binding, invoke=lost, reconcile=confirmed_readback(lambda c, a: remote.get(c.command_id))
+    )
     d = dispatcher(state, binding, PostgresActionExecutor(work_database))
     model = Script(
         [
@@ -257,6 +295,80 @@ def test_uncertain_write_restart_reconciles_same_command_without_repost(work_dat
     recovered = svc.tick(P, req.command_id)
     assert recovered.results[0].status == "completed" and recovered.tool_calls == 1
     assert svc.tick(P, req.command_id).status == "completed" and len(state["calls"]) == 1
+
+
+def test_write_response_after_lease_expiry_keeps_one_effect_and_current_work_receipt(work_database):
+    from dataclasses import replace
+    from threading import Event
+
+    from fyralis.execution import WorkDecision
+    from fyralis.execution.runner import operation_id
+    from fyralis.product.work import ProductWorkHttpApp
+    from tests.execution.test_work_authority import http
+    from tests.tools.test_dispatch import Output
+
+    _, remote, binding = setup("write")
+    accepted, release_response = Event(), Event()
+    effects = {}
+    clock = FrozenClock(NOW)
+
+    def invoke(context, _):
+        context.check_dispatch()
+        remote["calls"].append(context.command_id)
+        effects[context.command_id] = Output(text="F-1:2")
+        accepted.set()
+        assert release_response.wait(10), "The replacement worker did not reach reconciliation"
+        return effects[context.command_id]
+
+    binding = replace(
+        binding,
+        invoke=invoke,
+        reconcile=confirmed_readback(lambda context, _: effects.get(context.command_id)),
+    )
+    executor = PostgresActionExecutor(work_database)
+    req = frame(command_id="late-write-callback", max_model_calls=2, max_tool_calls=1).request
+    action = request('{"resource_id":"F-1","count":2}', command="write-once")
+    intent = operation_id(req.command_id, action.command_id)
+
+    def worker(decisions):
+        return WorkService(
+            PostgresWorkStore(work_database),
+            WorkRunner(dispatcher(remote, binding, executor), Script(decisions), clock=clock),
+            authorize=lambda *_: True,
+        )
+
+    older = worker([WorkDecision(kind="invoke", invocation=action)])
+    newer = worker([WorkDecision(kind="complete", evidence_commands=(action.command_id,))])
+    original = "/work/" + req.command_id
+    app = ProductWorkHttpApp(newer, authenticate=lambda _: P)
+    assert http(app, "POST", "/work", req.model_dump(mode="json"))[0] == 202
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        late = pool.submit(older.tick, P, req.command_id)
+        try:
+            assert accepted.wait(5), "The first worker never reached the provider"
+            assert executor.dispatch_state(P, intent) == "submitted"
+            clock._instant += older.lease_duration + timedelta(seconds=1)
+            uncertain = newer.tick(P, req.command_id)
+            assert uncertain.status == "needs_attention" and uncertain.pending.command_id == intent
+            newer.control(
+                P,
+                req.command_id,
+                command_id="resume-original",
+                expected_version=uncertain.version,
+                kind="resume",
+            )
+            reconciled = newer.tick(P, req.command_id)
+            assert reconciled.results[-1].command_id == intent
+            assert executor.dispatch_state(P, intent) == "confirmed"
+            finished = newer.tick(P, req.command_id)
+            assert finished.status == "completed"
+        finally:
+            release_response.set()
+        assert late.result(timeout=5) == finished
+    status, response = http(app, "GET", original)
+    assert status == 200 and response["work"]["completion_commands"] == [intent]
+    assert response["work"]["model_calls"] == 2 and response["work"]["tool_calls"] == 1
+    assert remote["calls"] == [intent]
 
 
 def test_same_local_command_in_two_works_has_distinct_action_identity(work_database):

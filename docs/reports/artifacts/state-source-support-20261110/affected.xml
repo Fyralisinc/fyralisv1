@@ -1,0 +1,538 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="12" skipped="0" tests="50" time="59.290" timestamp="2026-11-10T17:18:51.636547-08:00" hostname="Rachins-MacBook-Pro-2.local"><testcase classname="tests.app.test_assimilation_first_attempt" name="test_lookup_choice_first_submission_publishes_state_goal_and_replays" time="1.341"><failure message="AssertionError('CallToolResult(meta=None, content=[TextContent(type=\'text\', text=\'stage_state_changes_invalid_arguments: see structure...ation was executed; retain previously delivered context and valid draft work.&quot;}, is_error=True, result_type=\'complete\')\nassert not True\n +  where True = CallToolResult(meta=None, content=[TextContent(type=\'text\', text=\'stage_state_changes_invalid_arguments: see structure...ation was executed; retain previously delivered context and valid draft work.&quot;}, is_error=True, result_type=\'complete\').is_error') [single exception in ExceptionGroup]">+ Exception Group Traceback (most recent call last):
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_assimilation_first_attempt.py", line 103, in test_lookup_choice_first_submission_publishes_state_goal_and_replays
+  |     result = SharedIdentityBatchRunner(app, model, CONFIG).run(viewer, ids)
+  |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/app/shared_identity_batch.py", line 1247, in run
+  |     return self._run_atomic_native(
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/app/shared_identity_batch.py", line 1867, in _run_atomic_native
+  |     proposal = propose(
+  |                ^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_assimilation_first_attempt.py", line 46, in propose_atomic_joint_batch
+  |     return super().propose_atomic_joint_batch(
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 1028, in propose_atomic_joint_batch
+  |     raw = self._run_structured_stage(
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 2566, in _run_structured_stage
+  |     completed = (runner or self._runner)(
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 624, in run
+  |     completed = self._tool_runner(
+  |                 ^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_assimilation_first_attempt.py", line 96, in transport
+  |     asyncio.run(author())
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 195, in run
+  |     return runner.run(main)
+  |            ^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 118, in run
+  |     return self._loop.run_until_complete(task)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+  |     return future.result()
+  |            ^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_assimilation_first_attempt.py", line 60, in author
+  |     async with client(command, environment) as sdk:
+  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 45, in client
+  |     streamable_http_client(json.loads(config[prefix + ".url"]), http_client=http) as streams,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 736, in streamable_http_client
+  |     anyio.create_task_group() as tg,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 753, in streamable_http_client
+    |     yield read_stream, write_stream
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 46, in client
+    |     ClientSession(*streams, read_timeout_seconds=tool_timeout) as sdk,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 49, in client
+      |     yield sdk
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_assimilation_first_attempt.py", line 90, in author
+      |     assert not staged_result.is_error, staged_result
+      | AssertionError: CallToolResult(meta=None, content=[TextContent(type='text', text='stage_state_changes_invalid_arguments: see structure...ation was executed; retain previously delivered context and valid draft work."}, is_error=True, result_type='complete')
+      | assert not True
+      |  +  where True = CallToolResult(meta=None, content=[TextContent(type='text', text='stage_state_changes_invalid_arguments: see structure...ation was executed; retain previously delivered context and valid draft work."}, is_error=True, result_type='complete').is_error
+      +------------------------------------</failure></testcase><testcase classname="tests.app.test_author_only_assimilation" name="test_native_author_only_publication_and_cold_replay[ordinary]" time="1.676" /><testcase classname="tests.app.test_author_only_assimilation" name="test_native_author_only_publication_and_cold_replay[mechanical_correction]" time="2.030" /><testcase classname="tests.app.test_author_only_assimilation" name="test_native_author_only_publication_and_cold_replay[before_publication_fault]" time="1.898" /><testcase classname="tests.app.test_author_only_assimilation" name="test_native_author_only_publication_and_cold_replay[after_publication_fault]" time="1.613" /><testcase classname="tests.app.test_author_only_assimilation" name="test_historical_reviewed_completion_replays_without_any_provider[False-None]" time="1.545" /><testcase classname="tests.app.test_author_only_assimilation" name="test_historical_reviewed_completion_replays_without_any_provider[True-native-subject-state-v2-author-only]" time="1.722" /><testcase classname="tests.app.test_author_only_assimilation" name="test_historical_reviewed_completion_replays_without_any_provider[True-native-subject-state-v3-scoped-goal-context]" time="1.575" /><testcase classname="tests.app.test_author_only_assimilation" name="test_historical_reviewed_pending_requires_reassessment[False-None]" time="1.424" /><testcase classname="tests.app.test_author_only_assimilation" name="test_historical_reviewed_pending_requires_reassessment[True-native-subject-state-v2-author-only]" time="1.437" /><testcase classname="tests.app.test_author_only_assimilation" name="test_historical_reviewed_pending_requires_reassessment[True-native-subject-state-v3-scoped-goal-context]" time="1.489" /><testcase classname="tests.app.test_catalog_state_lookup_flow" name="test_catalog_owner_lookup_preserves_account_under_protected_overflow_and_cold_replays[author-ordinary]" time="2.232"><properties><property name="catalog_setup_work" value="[{'questions': 8, 'preparations': 0}, {'questions': 8, 'preparations': 0}, {'questions': 6, 'preparations': 0}]" /><property name="catalog_original_phase_preparations" value="1" /><property name="catalog_setup_preparations" value="0" /></properties><failure message="AssertionError: assert [{'preparatio...uestions': 6}] == [{'preparatio...uestions': 6}]&#10;  &#10;  At index 0 diff: {'questions': 8, 'preparations': 0} != {'questions': 8, 'preparations': 1}&#10;  Use -v to get more diff">tests/app/test_catalog_state_lookup_flow.py:509: in test_catalog_owner_lookup_preserves_account_under_protected_overflow_and_cold_replays
+    assert setup_work == [
+E   AssertionError: assert [{'preparatio...uestions': 6}] == [{'preparatio...uestions': 6}]
+E
+E     At index 0 diff: {'questions': 8, 'preparations': 0} != {'questions': 8, 'preparations': 1}
+E     Use -v to get more diff</failure></testcase><testcase classname="tests.app.test_catalog_state_lookup_flow" name="test_catalog_owner_lookup_preserves_account_under_protected_overflow_and_cold_replays[author-publication-rollback]" time="2.572"><properties><property name="catalog_setup_work" value="[{'questions': 8, 'preparations': 0}, {'questions': 8, 'preparations': 0}, {'questions': 6, 'preparations': 0}]" /><property name="catalog_original_phase_preparations" value="1" /><property name="catalog_setup_preparations" value="0" /></properties><failure message="AssertionError: assert [{'preparatio...uestions': 6}] == [{'preparatio...uestions': 6}]&#10;  &#10;  At index 0 diff: {'questions': 8, 'preparations': 0} != {'questions': 8, 'preparations': 1}&#10;  Use -v to get more diff">tests/app/test_catalog_state_lookup_flow.py:509: in test_catalog_owner_lookup_preserves_account_under_protected_overflow_and_cold_replays
+    assert setup_work == [
+E   AssertionError: assert [{'preparatio...uestions': 6}] == [{'preparatio...uestions': 6}]
+E
+E     At index 0 diff: {'questions': 8, 'preparations': 0} != {'questions': 8, 'preparations': 1}
+E     Use -v to get more diff</failure></testcase><testcase classname="tests.app.test_catalog_state_lookup_flow" name="test_catalog_owner_lookup_preserves_account_under_protected_overflow_and_cold_replays[correction-ordinary]" time="2.307"><properties><property name="catalog_setup_work" value="[{'questions': 8, 'preparations': 0}, {'questions': 8, 'preparations': 0}, {'questions': 6, 'preparations': 0}]" /><property name="catalog_original_phase_preparations" value="2" /><property name="catalog_setup_preparations" value="0" /></properties><failure message="AssertionError: assert [{'preparatio...uestions': 6}] == [{'preparatio...uestions': 6}]&#10;  &#10;  At index 0 diff: {'questions': 8, 'preparations': 0} != {'questions': 8, 'preparations': 1}&#10;  Use -v to get more diff">tests/app/test_catalog_state_lookup_flow.py:509: in test_catalog_owner_lookup_preserves_account_under_protected_overflow_and_cold_replays
+    assert setup_work == [
+E   AssertionError: assert [{'preparatio...uestions': 6}] == [{'preparatio...uestions': 6}]
+E
+E     At index 0 diff: {'questions': 8, 'preparations': 0} != {'questions': 8, 'preparations': 1}
+E     Use -v to get more diff</failure></testcase><testcase classname="tests.app.test_catalog_state_lookup_flow" name="test_catalog_owner_lookup_preserves_account_under_protected_overflow_and_cold_replays[correction-publication-rollback]" time="2.510"><properties><property name="catalog_setup_work" value="[{'questions': 8, 'preparations': 0}, {'questions': 8, 'preparations': 0}, {'questions': 6, 'preparations': 0}]" /><property name="catalog_original_phase_preparations" value="2" /><property name="catalog_setup_preparations" value="0" /></properties><failure message="AssertionError: assert [{'preparatio...uestions': 6}] == [{'preparatio...uestions': 6}]&#10;  &#10;  At index 0 diff: {'questions': 8, 'preparations': 0} != {'questions': 8, 'preparations': 1}&#10;  Use -v to get more diff">tests/app/test_catalog_state_lookup_flow.py:509: in test_catalog_owner_lookup_preserves_account_under_protected_overflow_and_cold_replays
+    assert setup_work == [
+E   AssertionError: assert [{'preparatio...uestions': 6}] == [{'preparatio...uestions': 6}]
+E
+E     At index 0 diff: {'questions': 8, 'preparations': 0} != {'questions': 8, 'preparations': 1}
+E     Use -v to get more diff</failure></testcase><testcase classname="tests.app.test_current_command" name="test_current_runner_receipt_fault_keeps_primary_error_and_finishes_charge[KeyboardInterrupt]" time="0.004" /><testcase classname="tests.app.test_current_command" name="test_current_runner_receipt_fault_keeps_primary_error_and_finishes_charge[RuntimeError]" time="0.003" /><testcase classname="tests.app.test_current_command" name="test_current_runner_receipt_fault_keeps_primary_error_and_finishes_charge[None]" time="0.002" /><testcase classname="tests.app.test_current_command" name="test_inspect_exposes_resolved_selection_without_database_or_provider[False]" time="0.001" /><testcase classname="tests.app.test_current_command" name="test_inspect_exposes_resolved_selection_without_database_or_provider[True]" time="0.001" /><testcase classname="tests.app.test_current_command" name="test_command_uses_shared_identity_service_and_replays[False-False]" time="1.737" /><testcase classname="tests.app.test_current_command" name="test_command_uses_shared_identity_service_and_replays[False-True]" time="1.846" /><testcase classname="tests.app.test_current_command" name="test_command_uses_shared_identity_service_and_replays[True-False]" time="1.794" /><testcase classname="tests.app.test_current_command" name="test_command_uses_shared_identity_service_and_replays[True-True]" time="1.845" /><testcase classname="tests.app.test_current_command" name="test_goal_selection_rejects_non_assimilation_actions[learn]" time="0.001" /><testcase classname="tests.app.test_current_command" name="test_goal_selection_rejects_non_assimilation_actions[learning-status]" time="0.001" /><testcase classname="tests.app.test_current_command" name="test_goal_selection_rejects_non_assimilation_actions[resume-learning]" time="0.001" /><testcase classname="tests.app.test_current_command" name="test_current_atomic_cli_wire_publishes_identity_state_goal_and_replays[None]" time="1.226"><failure message="KeyError('settled') [single exception in ExceptionGroup]">+ Exception Group Traceback (most recent call last):
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_current_command.py", line 338, in test_current_atomic_cli_wire_publishes_identity_state_goal_and_replays
+  |     assert run_current.main([*arguments, "--receipts", str(receipts)]) == 0
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/scripts/run_current.py", line 609, in main
+  |     ).run(
+  |       ^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/app/shared_identity_batch.py", line 1247, in run
+  |     return self._run_atomic_native(
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/app/shared_identity_batch.py", line 1867, in _run_atomic_native
+  |     proposal = propose(
+  |                ^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 1028, in propose_atomic_joint_batch
+  |     raw = self._run_structured_stage(
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 2566, in _run_structured_stage
+  |     completed = (runner or self._runner)(
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 624, in run
+  |     completed = self._tool_runner(
+  |                 ^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/scripts/run_current.py", line 333, in run_process
+  |     return _run_process(
+  |            ^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_current_command.py", line 301, in transport
+  |     result = asyncio.run(stage())
+  |              ^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 195, in run
+  |     return runner.run(main)
+  |            ^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 118, in run
+  |     return self._loop.run_until_complete(task)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+  |     return future.result()
+  |            ^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_current_command.py", line 237, in stage
+  |     async with client(command, kwargs["child_environment"]) as sdk:
+  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 45, in client
+  |     streamable_http_client(json.loads(config[prefix + ".url"]), http_client=http) as streams,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 736, in streamable_http_client
+  |     anyio.create_task_group() as tg,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 753, in streamable_http_client
+    |     yield read_stream, write_stream
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 46, in client
+    |     ClientSession(*streams, read_timeout_seconds=tool_timeout) as sdk,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 49, in client
+      |     yield sdk
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_current_command.py", line 288, in stage
+      |     assert packet["settled"], packet
+      |            ~~~~~~^^^^^^^^^^^
+      | KeyError: 'settled'
+      +------------------------------------</failure></testcase><testcase classname="tests.app.test_current_command" name="test_current_atomic_cli_wire_publishes_identity_state_goal_and_replays[locator]" time="1.117"><failure message="KeyError('code') [single exception in ExceptionGroup]">+ Exception Group Traceback (most recent call last):
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_current_command.py", line 338, in test_current_atomic_cli_wire_publishes_identity_state_goal_and_replays
+  |     assert run_current.main([*arguments, "--receipts", str(receipts)]) == 0
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/scripts/run_current.py", line 609, in main
+  |     ).run(
+  |       ^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/app/shared_identity_batch.py", line 1247, in run
+  |     return self._run_atomic_native(
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/app/shared_identity_batch.py", line 1867, in _run_atomic_native
+  |     proposal = propose(
+  |                ^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 1028, in propose_atomic_joint_batch
+  |     raw = self._run_structured_stage(
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 2566, in _run_structured_stage
+  |     completed = (runner or self._runner)(
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 624, in run
+  |     completed = self._tool_runner(
+  |                 ^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/scripts/run_current.py", line 333, in run_process
+  |     return _run_process(
+  |            ^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_current_command.py", line 301, in transport
+  |     result = asyncio.run(stage())
+  |              ^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 195, in run
+  |     return runner.run(main)
+  |            ^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 118, in run
+  |     return self._loop.run_until_complete(task)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+  |     return future.result()
+  |            ^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_current_command.py", line 237, in stage
+  |     async with client(command, kwargs["child_environment"]) as sdk:
+  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 45, in client
+  |     streamable_http_client(json.loads(config[prefix + ".url"]), http_client=http) as streams,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 736, in streamable_http_client
+  |     anyio.create_task_group() as tg,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 753, in streamable_http_client
+    |     yield read_stream, write_stream
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 46, in client
+    |     ClientSession(*streams, read_timeout_seconds=tool_timeout) as sdk,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 49, in client
+      |     yield sdk
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_current_command.py", line 250, in stage
+      |     assert packet["code"] == "unissued_reference", packet
+      |            ~~~~~~^^^^^^^^
+      | KeyError: 'code'
+      +------------------------------------</failure></testcase><testcase classname="tests.app.test_current_command" name="test_current_atomic_cli_wire_publishes_identity_state_goal_and_replays[state_owner]" time="1.571"><failure message="KeyError('code') [single exception in ExceptionGroup]">+ Exception Group Traceback (most recent call last):
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_current_command.py", line 338, in test_current_atomic_cli_wire_publishes_identity_state_goal_and_replays
+  |     assert run_current.main([*arguments, "--receipts", str(receipts)]) == 0
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/scripts/run_current.py", line 609, in main
+  |     ).run(
+  |       ^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/app/shared_identity_batch.py", line 1247, in run
+  |     return self._run_atomic_native(
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/app/shared_identity_batch.py", line 1867, in _run_atomic_native
+  |     proposal = propose(
+  |                ^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 1028, in propose_atomic_joint_batch
+  |     raw = self._run_structured_stage(
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 2566, in _run_structured_stage
+  |     completed = (runner or self._runner)(
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 624, in run
+  |     completed = self._tool_runner(
+  |                 ^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/scripts/run_current.py", line 333, in run_process
+  |     return _run_process(
+  |            ^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_current_command.py", line 301, in transport
+  |     result = asyncio.run(stage())
+  |              ^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 195, in run
+  |     return runner.run(main)
+  |            ^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 118, in run
+  |     return self._loop.run_until_complete(task)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+  |     return future.result()
+  |            ^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_current_command.py", line 237, in stage
+  |     async with client(command, kwargs["child_environment"]) as sdk:
+  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 45, in client
+  |     streamable_http_client(json.loads(config[prefix + ".url"]), http_client=http) as streams,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 736, in streamable_http_client
+  |     anyio.create_task_group() as tg,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 753, in streamable_http_client
+    |     yield read_stream, write_stream
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 46, in client
+    |     ClientSession(*streams, read_timeout_seconds=tool_timeout) as sdk,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 49, in client
+      |     yield sdk
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_current_command.py", line 250, in stage
+      |     assert packet["code"] == "unissued_reference", packet
+      |            ~~~~~~^^^^^^^^
+      | KeyError: 'code'
+      +------------------------------------</failure></testcase><testcase classname="tests.app.test_current_command" name="test_current_atomic_cli_wire_publishes_identity_state_goal_and_replays[goal_owner]" time="1.047"><failure message="KeyError('code') [single exception in ExceptionGroup]">+ Exception Group Traceback (most recent call last):
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_current_command.py", line 338, in test_current_atomic_cli_wire_publishes_identity_state_goal_and_replays
+  |     assert run_current.main([*arguments, "--receipts", str(receipts)]) == 0
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/scripts/run_current.py", line 609, in main
+  |     ).run(
+  |       ^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/app/shared_identity_batch.py", line 1247, in run
+  |     return self._run_atomic_native(
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/app/shared_identity_batch.py", line 1867, in _run_atomic_native
+  |     proposal = propose(
+  |                ^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 1028, in propose_atomic_joint_batch
+  |     raw = self._run_structured_stage(
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 2566, in _run_structured_stage
+  |     completed = (runner or self._runner)(
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 624, in run
+  |     completed = self._tool_runner(
+  |                 ^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/scripts/run_current.py", line 333, in run_process
+  |     return _run_process(
+  |            ^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_current_command.py", line 301, in transport
+  |     result = asyncio.run(stage())
+  |              ^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 195, in run
+  |     return runner.run(main)
+  |            ^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 118, in run
+  |     return self._loop.run_until_complete(task)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+  |     return future.result()
+  |            ^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_current_command.py", line 237, in stage
+  |     async with client(command, kwargs["child_environment"]) as sdk:
+  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 45, in client
+  |     streamable_http_client(json.loads(config[prefix + ".url"]), http_client=http) as streams,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 736, in streamable_http_client
+  |     anyio.create_task_group() as tg,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 753, in streamable_http_client
+    |     yield read_stream, write_stream
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 46, in client
+    |     ClientSession(*streams, read_timeout_seconds=tool_timeout) as sdk,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 49, in client
+      |     yield sdk
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_current_command.py", line 250, in stage
+      |     assert packet["code"] == "unissued_reference", packet
+      |            ~~~~~~^^^^^^^^
+      | KeyError: 'code'
+      +------------------------------------</failure></testcase><testcase classname="tests.app.test_current_command" name="test_current_atomic_cli_wire_publishes_identity_state_goal_and_replays[registry]" time="1.071"><failure message="KeyError('settled') [single exception in ExceptionGroup]">+ Exception Group Traceback (most recent call last):
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_current_command.py", line 327, in test_current_atomic_cli_wire_publishes_identity_state_goal_and_replays
+  |     run_current.main([*arguments, "--receipts", str(receipts)])
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/scripts/run_current.py", line 609, in main
+  |     ).run(
+  |       ^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/app/shared_identity_batch.py", line 1247, in run
+  |     return self._run_atomic_native(
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/app/shared_identity_batch.py", line 1867, in _run_atomic_native
+  |     proposal = propose(
+  |                ^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 1028, in propose_atomic_joint_batch
+  |     raw = self._run_structured_stage(
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 2566, in _run_structured_stage
+  |     completed = (runner or self._runner)(
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 624, in run
+  |     completed = self._tool_runner(
+  |                 ^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/scripts/run_current.py", line 333, in run_process
+  |     return _run_process(
+  |            ^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_current_command.py", line 301, in transport
+  |     result = asyncio.run(stage())
+  |              ^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 195, in run
+  |     return runner.run(main)
+  |            ^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 118, in run
+  |     return self._loop.run_until_complete(task)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+  |     return future.result()
+  |            ^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_current_command.py", line 237, in stage
+  |     async with client(command, kwargs["child_environment"]) as sdk:
+  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 45, in client
+  |     streamable_http_client(json.loads(config[prefix + ".url"]), http_client=http) as streams,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 736, in streamable_http_client
+  |     anyio.create_task_group() as tg,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 753, in streamable_http_client
+    |     yield read_stream, write_stream
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 46, in client
+    |     ClientSession(*streams, read_timeout_seconds=tool_timeout) as sdk,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 49, in client
+      |     yield sdk
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_current_command.py", line 288, in stage
+      |     assert packet["settled"], packet
+      |            ~~~~~~^^^^^^^^^^^
+      | KeyError: 'settled'
+      +------------------------------------</failure></testcase><testcase classname="tests.app.test_current_command" name="test_gap_worker_command_requires_explicit_owner_scope" time="0.001" /><testcase classname="tests.app.test_current_command" name="test_operator_reserves_durably_before_transport_and_preserves_failure" time="1.359" /><testcase classname="tests.app.test_current_command" name="test_learning_watch_uses_bounded_cycles_and_stops_at_required_attention[budget_paused]" time="0.711" /><testcase classname="tests.app.test_current_command" name="test_learning_watch_uses_bounded_cycles_and_stops_at_required_attention[publication_pending]" time="0.595"><failure message="AssertionError: Paused work must stop watch">tests/app/test_current_command.py:408: in test_learning_watch_uses_bounded_cycles_and_stops_at_required_attention
+    assert run_current.main([
+scripts/run_current.py:809: in main
+    time.sleep(5)
+tests/app/test_current_command.py:405: in &lt;lambda&gt;
+    lambda _: (_ for _ in ()).throw(AssertionError("Paused work must stop watch")),
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/app/test_current_command.py:405: in &lt;genexpr&gt;
+    lambda _: (_ for _ in ()).throw(AssertionError("Paused work must stop watch")),
+E   AssertionError: Paused work must stop watch</failure></testcase><testcase classname="tests.app.test_current_command" name="test_recurring_goal_worker_keeps_receipts_and_stops_on_attention" time="0.639" /><testcase classname="tests.app.test_current_command" name="test_gap_worker_idle_command_is_bounded_and_makes_no_provider_call" time="0.626" /><testcase classname="tests.app.test_current_command" name="test_goal_host_requires_secret_and_attributed_write_scope" time="0.005" /><testcase classname="tests.app.test_current_command" name="test_goal_host_command_binds_loopback_with_private_server_owned_grants[False]" time="0.006" /><testcase classname="tests.app.test_current_command" name="test_goal_host_command_binds_loopback_with_private_server_owned_grants[True]" time="0.004" /><testcase classname="tests.app.test_current_command" name="test_inspect_preserves_explicit_campaign_bounds_without_dependencies" time="0.001" /><testcase classname="tests.app.test_current_command" name="test_exact_route_cli_rejects_incomplete_or_duplicate_membership_before_contact[extra0]" time="0.002" /><testcase classname="tests.app.test_current_command" name="test_exact_route_cli_rejects_incomplete_or_duplicate_membership_before_contact[extra1]" time="0.003" /><testcase classname="tests.app.test_exact_state_question_recovery" name="test_native_exact_question_repairs_same_entry_and_cold_publication_preserves_siblings" time="1.853"><failure message="AssertionError('CallToolResult(meta=None, content=[TextContent(type=\'text\', text=\'amend_state_changes_invalid_arguments: see structure...ation was executed; retain previously delivered context and valid draft work.&quot;}, is_error=True, result_type=\'complete\')\nassert (not True)\n +  where True = CallToolResult(meta=None, content=[TextContent(type=\'text\', text=\'amend_state_changes_invalid_arguments: see structure...ation was executed; retain previously delivered context and valid draft work.&quot;}, is_error=True, result_type=\'complete\').is_error') [single exception in ExceptionGroup]">+ Exception Group Traceback (most recent call last):
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_exact_state_question_recovery.py", line 331, in test_native_exact_question_repairs_same_entry_and_cold_publication_preserves_siblings
+  |     SharedIdentityBatchRunner(app, Model(), CONFIG, fault=interrupted).run(viewer, ids)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/app/shared_identity_batch.py", line 1247, in run
+  |     return self._run_atomic_native(
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/app/shared_identity_batch.py", line 1867, in _run_atomic_native
+  |     proposal = propose(
+  |                ^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 1028, in propose_atomic_joint_batch
+  |     raw = self._run_structured_stage(
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 2566, in _run_structured_stage
+  |     completed = (runner or self._runner)(
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 624, in run
+  |     completed = self._tool_runner(
+  |                 ^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_exact_state_question_recovery.py", line 322, in transport
+  |     result = asyncio.run(drive())
+  |              ^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 195, in run
+  |     return runner.run(main)
+  |            ^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 118, in run
+  |     return self._loop.run_until_complete(task)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+  |     return future.result()
+  |            ^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_exact_state_question_recovery.py", line 183, in drive
+  |     async with client(command, environment) as sdk:
+  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 45, in client
+  |     streamable_http_client(json.loads(config[prefix + ".url"]), http_client=http) as streams,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 736, in streamable_http_client
+  |     anyio.create_task_group() as tg,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 753, in streamable_http_client
+    |     yield read_stream, write_stream
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 46, in client
+    |     ClientSession(*streams, read_timeout_seconds=tool_timeout) as sdk,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 49, in client
+      |     yield sdk
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/app/test_exact_state_question_recovery.py", line 291, in drive
+      |     assert not bad.is_error and not bad.structured_content["settled"], bad
+      | AssertionError: CallToolResult(meta=None, content=[TextContent(type='text', text='amend_state_changes_invalid_arguments: see structure...ation was executed; retain previously delivered context and valid draft work."}, is_error=True, result_type='complete')
+      | assert (not True)
+      |  +  where True = CallToolResult(meta=None, content=[TextContent(type='text', text='amend_state_changes_invalid_arguments: see structure...ation was executed; retain previously delivered context and valid draft work."}, is_error=True, result_type='complete').is_error
+      +------------------------------------</failure></testcase><testcase classname="tests.app.test_goal_read_citation_flow" name="test_original_read_is_citable_through_native_writers_correction_and_cold_recovery[author]" time="1.881" /><testcase classname="tests.app.test_goal_read_citation_flow" name="test_original_read_is_citable_through_native_writers_correction_and_cold_recovery[rollback]" time="2.101" /><testcase classname="tests.app.test_goal_read_citation_flow" name="test_original_read_is_citable_through_native_writers_correction_and_cold_recovery[recover_read]" time="2.519" /><testcase classname="tests.app.test_goal_read_citation_flow" name="test_original_read_is_citable_through_native_writers_correction_and_cold_recovery[recover_draft]" time="2.523" /><testcase classname="tests.app.test_goal_read_citation_flow" name="test_original_read_is_citable_through_native_writers_correction_and_cold_recovery[revoked]" time="1.617" /><testcase time="0.565" /></testsuite></testsuites>

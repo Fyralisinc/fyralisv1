@@ -23,10 +23,11 @@ class OutcomeModel:
     def __init__(self):
         self.requests = []
         self.uncited = False
+        self.search_initially = True
 
     def deliberate(self, request):
         self.requests.append(request)
-        if not request.search_results:
+        if not request.search_results and self.search_initially:
             return SemanticTurnResponse(
                 calls=(
                     SearchCall(

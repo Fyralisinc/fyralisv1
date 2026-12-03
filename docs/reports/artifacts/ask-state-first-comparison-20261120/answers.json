@@ -1,0 +1,1480 @@
+[
+  {
+    "case": "alpen",
+    "arm": "baseline",
+    "status": "completed",
+    "words": 302,
+    "initial_raw_records": 10,
+    "prompt_bytes": 74483,
+    "draft": {
+      "tool": "answer",
+      "segments": [
+        {
+          "factual": true,
+          "claim": "In the available records through September 15, 2026, release work was moving toward bringing a testnet proof hotfix and other fixes into a controlled release. The hotfix had been applied on testnet, but no mainnet rollout or final release-branch choice is established.",
+          "conditions": [
+            "Engineering recommended rolling out the fixes after testing, and a participant proposed moving the hotfix to main before choosing a new release branch or continuing with 0.3.0."
+          ],
+          "uncertainty": [
+            "The proposal does not establish approval of the draft rollout process or completion of that rollout."
+          ],
+          "basis": [
+            "frozen-8-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The September proof incident had a reported recovery: the implementer said all failed proofs were generated and the resulting update was posted.",
+          "conditions": [
+            "The recovery plan called for reviewing a dry run, controlling node scale during resets, and monitoring for renewed failures."
+          ],
+          "uncertainty": [
+            "The records do not confirm which reset path was used or that the recovery hotfix was merged into the release."
+          ],
+          "basis": [
+            "frozen-6-v1",
+            "frozen-10-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "Release selection remained consequential because the 0.3.0 branch contained changes beyond the code deployed on testnet, while keeping it fully synchronized with main could introduce verification-key changes or database migrations.",
+          "conditions": [
+            "Infrastructure advised building the September hotfix from the deployed testnet commit to avoid unrelated changes. Earlier discussions favored selective backports and debated when a breaking change should get a new branch; they did not establish a general policy."
+          ],
+          "uncertainty": [],
+          "basis": [
+            "frozen-11-v1",
+            "frozen-12-v1",
+            "frozen-9-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The QA handoff was still taking shape: a v0.3.1 tag was offered for node and CLI testing, and QA asked for a stable, engineering-tested release candidate to accept before distribution.",
+          "conditions": [],
+          "uncertainty": [
+            "The records do not confirm QA acceptance or updated public CLI instructions."
+          ],
+          "basis": [
+            "frozen-7-v1",
+            "frozen-5-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The most useful further evidence would be the chosen release branch and merged code, a deployment record showing which fixes reached mainnet, and QA acceptance of the exact tagged build.",
+          "conditions": [],
+          "uncertainty": [
+            "These records establish reported progress and proposals through mid-September, rather than a verified current production status."
+          ],
+          "basis": [
+            "frozen-8-v1",
+            "frozen-10-v1",
+            "frozen-7-v1",
+            "frozen-5-v1"
+          ]
+        }
+      ],
+      "coverage_statement": "The available State covers the main release discussions and reported September recovery through September 15, 2026. Source reconciliation is incomplete, and no later branch decision, mainnet deployment, or QA acceptance is established here."
+    },
+    "final_segments": [
+      {
+        "text": "In the available records through September 15, 2026, release work was moving toward bringing a testnet proof hotfix and other fixes into a controlled release. The hotfix had been applied on testnet, but no mainnet rollout or final release-branch choice is established. Engineering recommended rolling out the fixes after testing, and a participant proposed moving the hotfix to main before choosing a new release branch or continuing with 0.3.0. The proposal does not establish approval of the draft rollout process or completion of that rollout.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_8dc4ebda28df6b3faff2965e"
+            },
+            "evidence_id": "ev_57258832071cc747e6db7a0372e2c518",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BDYJ8EUSC/1788781120.808639"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_4695f05dd045b93bef1b6b2a"
+            },
+            "evidence_id": "ev_58095029186c5b8157d49148944e2cf5",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BDYJ8EUSC/1789469256.781479"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_cc84f39f2da0eff617297db0"
+            },
+            "evidence_id": "ev_5f8a7778af4876693cbd53142f79af3a",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BDYJ8EUSC/1789390715.694529"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_084f0aa58557e914dc84863f"
+            },
+            "evidence_id": "ev_ffb0ea024a3745353160cff0b45f78b1",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BDYJ8EUSC/1789132960.539089"
+          }
+        ]
+      },
+      {
+        "text": "The September proof incident had a reported recovery: the implementer said all failed proofs were generated and the resulting update was posted. The recovery plan called for reviewing a dry run, controlling node scale during resets, and monitoring for renewed failures. The records do not confirm which reset path was used or that the recovery hotfix was merged into the release.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_89e99dad1950bc4d62949a34"
+            },
+            "evidence_id": "ev_0f57ba377685f65ce4279c14517b31df",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788499380.184739"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_6920e490595960ea8ca6923b"
+            },
+            "evidence_id": "ev_321c963f639a7c4d27fb2341117d32c3",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788519212.661239"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_e3540f48c79acf2e2f0be0f3"
+            },
+            "evidence_id": "ev_4817d1d70e9b8acf3384cf2eb90f9055",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788499175.167769"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_c3f9fe18f3cb318d6025fd1e"
+            },
+            "evidence_id": "ev_687f32ac79f2141c33852788991bc01d",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788497958.871609"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_fb890baea4a2253fdb207142"
+            },
+            "evidence_id": "ev_76ef5b3b09a83b297a34a38ff282c942",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788500553.935699"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_4f19e8ec521f7cb99556b0f0"
+            },
+            "evidence_id": "ev_5301881012c9e83f85765f3f1e841f39",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788500739.856599"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_cf08d17443a0bd08076bad14"
+            },
+            "evidence_id": "ev_61e7c73be16084f3b8436ab42af00528",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788497988.594659"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_56103846a4548de87e539161"
+            },
+            "evidence_id": "ev_7560cf69d1f1c468f21e0fa37e656274",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788501882.054829"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_d1e26f6754efd0953f1f49f4"
+            },
+            "evidence_id": "ev_ab4d741b292cfb5e16172c8ec4410faf",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788499440.941319"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_2ff3b3dbc03705f2a2517fd9"
+            },
+            "evidence_id": "ev_f1fc06c2124c4bd452db9da221b77e02",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788510987.587129"
+          }
+        ]
+      },
+      {
+        "text": "Release selection remained consequential because the 0.3.0 branch contained changes beyond the code deployed on testnet, while keeping it fully synchronized with main could introduce verification-key changes or database migrations. Infrastructure advised building the September hotfix from the deployed testnet commit to avoid unrelated changes. Earlier discussions favored selective backports and debated when a breaking change should get a new branch; they did not establish a general policy.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_c0d5056630760f325c2da960"
+            },
+            "evidence_id": "ev_2d6e9453ecbace3ee57c384bef08782d",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788501865.923299"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_24061a7c9fcbaa63ef4d1fe9"
+            },
+            "evidence_id": "ev_34ea9fcc74de7b822f3bb93c2fecf616",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788502043.418999"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_aba79fba7192e1841a250440"
+            },
+            "evidence_id": "ev_cb6bed4532ace3c426f87d3fa5db4ace",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788504494.613709"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_2b3035a072d5cc677768d1ec"
+            },
+            "evidence_id": "ev_1d569d0294149ba43d29f81489b22a0d",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "https://app.fireflies.ai/view/01KWB2HEM6ATB0NX8PSFFECTV5"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_54d471d7bf56c7e8c611a245"
+            },
+            "evidence_id": "ev_04da0a873d9a3e8a53e98e27f83642bf",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C08G7PL1RBK/1785782355.527679"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_399f3e120c9335c5e5687b1b"
+            },
+            "evidence_id": "ev_1b63a25f001ea51ea6c958c958f84b55",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C060N6GHHAL/1783431224.274479"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_a518aab55948e8c9967d3761"
+            },
+            "evidence_id": "ev_337729adf3e527e3088443cb2c3d8e25",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BBAR5DUA0/1785775286.609619"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_8726e0844944d72422371e24"
+            },
+            "evidence_id": "ev_959c7d1e0dba640d2e775d951fd556c5",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BBAR5DUA0/1785776530.511959"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_6f060d797dd082d259f67f51"
+            },
+            "evidence_id": "ev_9aec7969d6a0e60b6c2a977df43c8b4d",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0AUP27EFQD/1784819236.010859"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_228788e71bd6c564b9c5bb4d"
+            },
+            "evidence_id": "ev_cd914daf2d06d0ddee63c491cf1be85b",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C060N6GHHAL/1783428630.583719"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_cd89416ed75719861bbfbfff"
+            },
+            "evidence_id": "ev_d5a409b72334c0d151fde75143fa9fb2",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C060N6GHHAL/1783434292.510929"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_99939c337322282ccb04aba7"
+            },
+            "evidence_id": "ev_e2204cb39644363547ae5d263c9b64b4",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C060N6GHHAL/1783512815.016419"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_dc7665d76ff4c1441e1a3aef"
+            },
+            "evidence_id": "ev_f8017406d2955afae00115ad16c2dc91",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "https://app.fireflies.ai/view/01KWXE8S7H4EH06B2CA02BK0A9"
+          }
+        ]
+      },
+      {
+        "text": "The QA handoff was still taking shape: a v0.3.1 tag was offered for node and CLI testing, and QA asked for a stable, engineering-tested release candidate to accept before distribution. The records do not confirm QA acceptance or updated public CLI instructions.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_a9746874bc9733d9266dccc3"
+            },
+            "evidence_id": "ev_5584dc3bbd6e48077b504bcc30e67f4d",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BMV4SDBE0/1787582379.459239"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_1355754032ed4fbe74f1daec"
+            },
+            "evidence_id": "ev_a4b272a69b738d251ce0c6329579ebac",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C08FG394ZHR/1786036728.930549"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_16583a0dcd814bbe8c46f9cf"
+            },
+            "evidence_id": "ev_d6518b97200debd897eb0c4ffc2f700a",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C08FG394ZHR/1786083956.955249"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_5ba61c67c007344559ab2b55"
+            },
+            "evidence_id": "ev_5bc3f9742865d14765a2025dfe39217d",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C08FG394ZHR/1786085892.995759"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_ee25439faf2101387a47ca76"
+            },
+            "evidence_id": "ev_bf58eb95b1440ce943e814d5f9d01086",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C08FG394ZHR/1787582472.231969"
+          }
+        ]
+      },
+      {
+        "text": "The most useful further evidence would be the chosen release branch and merged code, a deployment record showing which fixes reached mainnet, and QA acceptance of the exact tagged build. These records establish reported progress and proposals through mid-September, rather than a verified current production status.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_8dc4ebda28df6b3faff2965e"
+            },
+            "evidence_id": "ev_57258832071cc747e6db7a0372e2c518",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BDYJ8EUSC/1788781120.808639"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_4695f05dd045b93bef1b6b2a"
+            },
+            "evidence_id": "ev_58095029186c5b8157d49148944e2cf5",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BDYJ8EUSC/1789469256.781479"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_cc84f39f2da0eff617297db0"
+            },
+            "evidence_id": "ev_5f8a7778af4876693cbd53142f79af3a",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BDYJ8EUSC/1789390715.694529"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_084f0aa58557e914dc84863f"
+            },
+            "evidence_id": "ev_ffb0ea024a3745353160cff0b45f78b1",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BDYJ8EUSC/1789132960.539089"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_6920e490595960ea8ca6923b"
+            },
+            "evidence_id": "ev_321c963f639a7c4d27fb2341117d32c3",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788519212.661239"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_4f19e8ec521f7cb99556b0f0"
+            },
+            "evidence_id": "ev_5301881012c9e83f85765f3f1e841f39",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788500739.856599"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_cf08d17443a0bd08076bad14"
+            },
+            "evidence_id": "ev_61e7c73be16084f3b8436ab42af00528",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788497988.594659"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_56103846a4548de87e539161"
+            },
+            "evidence_id": "ev_7560cf69d1f1c468f21e0fa37e656274",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788501882.054829"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_d1e26f6754efd0953f1f49f4"
+            },
+            "evidence_id": "ev_ab4d741b292cfb5e16172c8ec4410faf",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788499440.941319"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_2ff3b3dbc03705f2a2517fd9"
+            },
+            "evidence_id": "ev_f1fc06c2124c4bd452db9da221b77e02",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788510987.587129"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_a9746874bc9733d9266dccc3"
+            },
+            "evidence_id": "ev_5584dc3bbd6e48077b504bcc30e67f4d",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BMV4SDBE0/1787582379.459239"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_1355754032ed4fbe74f1daec"
+            },
+            "evidence_id": "ev_a4b272a69b738d251ce0c6329579ebac",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C08FG394ZHR/1786036728.930549"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_16583a0dcd814bbe8c46f9cf"
+            },
+            "evidence_id": "ev_d6518b97200debd897eb0c4ffc2f700a",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C08FG394ZHR/1786083956.955249"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_5ba61c67c007344559ab2b55"
+            },
+            "evidence_id": "ev_5bc3f9742865d14765a2025dfe39217d",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C08FG394ZHR/1786085892.995759"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_ee25439faf2101387a47ca76"
+            },
+            "evidence_id": "ev_bf58eb95b1440ce943e814d5f9d01086",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C08FG394ZHR/1787582472.231969"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "case": "alpen",
+    "arm": "state",
+    "status": "failed",
+    "words": 338,
+    "initial_raw_records": 0,
+    "prompt_bytes": 34528,
+    "draft": {
+      "tool": "answer",
+      "segments": [
+        {
+          "factual": true,
+          "claim": "In the records through September 15, release work was moving toward bringing a testnet proof fix into the main code and deciding how to package the next release. The team had not yet settled whether new features belonged on a new release branch or the existing 0.3.0 branch.",
+          "conditions": [
+            "The fix was reported live on testnet, while other client and prover fixes were still being tested and a staging deployment was planned."
+          ],
+          "uncertainty": [
+            "The records do not confirm the branch decision, adoption of the proposed rollout process, or a mainnet rollout."
+          ],
+          "basis": [
+            "frozen-8-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The September proof incident had a reported recovery: all 52 failed proof tasks were cleared, proofs were generated, and an SAU was posted. The related fix had approval, but its release merge was still reported open at incident close.",
+          "conditions": [
+            "A separate limiter for alpen-client-ee was planned after its storage change."
+          ],
+          "uncertainty": [
+            "The exact recovery path and completion of that later limiter are unverified."
+          ],
+          "basis": [
+            "frozen-6-v1",
+            "frozen-10-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "Release planning remained constrained by code changes that could break compatibility with deployed systems, so engineers discussed selective backports and branches tied to concrete deployments. QA requested a fixed, tested release handoff; a v0.3.1 tag was offered for testing.",
+          "conditions": [
+            "The September hotfix branch was based on the deployed testnet commit to avoid unrelated changes already present on releases/0.3.0."
+          ],
+          "uncertainty": [
+            "The records do not establish an adopted general branch policy, QA acceptance of v0.3.1, or updated public CLI guides."
+          ],
+          "basis": [
+            "frozen-9-v1",
+            "frozen-12-v1",
+            "frozen-11-v1",
+            "frozen-7-v1",
+            "frozen-5-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "For the separate Testnet Alpha bridge rollout, the June deployment lead reported all five operators onboarded and estimated the rollout about 90% complete.",
+          "conditions": [
+            "Stake setup was still waiting on a fee-rate configuration fix."
+          ],
+          "uncertainty": [
+            "A later participant suspected configuration drift; the records do not verify stake completion or go-live."
+          ],
+          "basis": [
+            "frozen-2-v1"
+          ]
+        },
+        {
+          "factual": false,
+          "claim": "The most useful further evidence would be the chosen release branch and merged tag, staging and QA acceptance results, and confirmation of any mainnet deployment. For the bridge, a stake-setup and go-live result would settle its remaining status.",
+          "conditions": [],
+          "uncertainty": [
+            "The supplied release records stop in September, and reconciliation of some visible evidence remains incomplete; they do not establish the position as of today."
+          ],
+          "basis": [
+            "frozen-8-v1",
+            "frozen-7-v1",
+            "frozen-2-v1"
+          ]
+        }
+      ],
+      "coverage_statement": "The answer covers reported release direction, incident recovery, branch and QA constraints, and the separate bridge rollout. Current branch choice, acceptance, deployment and bridge go-live remain unverified in the supplied records; evidence reconciliation is incomplete."
+    },
+    "final_segments": []
+  },
+  {
+    "case": "aster",
+    "arm": "baseline",
+    "status": "completed",
+    "words": 149,
+    "initial_raw_records": 4,
+    "prompt_bytes": 26911,
+    "draft": {
+      "tool": "answer",
+      "segments": [
+        {
+          "factual": true,
+          "claim": "Aster Steel reports that H9 customer dispatch requires a customer-approved drawing revision and a material certificate matching the heat identifier.",
+          "conditions": [
+            "Without drawing approval, the lot is restricted to internal inspection; the record does not authorize customer dispatch."
+          ],
+          "uncertainty": [],
+          "basis": [
+            "frozen-0-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The H9 review selected a separate material certificate for each heat over a pooled certificate.",
+          "conditions": [],
+          "uncertainty": [
+            "The wider documentation policy remained unsettled. Label printer LP6 was selected, but its installation was not confirmed."
+          ],
+          "basis": [
+            "frozen-1-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "For the dispatch-planning queue, Aster Steel reports two recovery routes: bulk replay after patch R17 and a completed reconciliation preview, or replay of at most three records at a time.",
+          "conditions": [
+            "This concerns planning records, not a physical furnace restart."
+          ],
+          "uncertainty": [],
+          "basis": [
+            "frozen-2-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "Aster Steel reported dispatching one H9 pilot heat containing seven coils.",
+          "conditions": [
+            "An earlier test of 120 synthetic labels was internal and does not represent customer shipments."
+          ],
+          "uncertainty": [
+            "The records give no total for all H9 shipments or independent verification of customer acceptance."
+          ],
+          "basis": [
+            "frozen-3-v1"
+          ]
+        }
+      ],
+      "coverage_statement": "This reflects the supplied November 11\u201314, 2026 records. Evidence reconciliation is incomplete, so the account should not be treated as a current company-wide status."
+    },
+    "final_segments": [
+      {
+        "text": "Aster Steel reports that H9 customer dispatch requires a customer-approved drawing revision and a material certificate matching the heat identifier. Without drawing approval, the lot is restricted to internal inspection; the record does not authorize customer dispatch.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_2cf1cabe34ab7e2323cabc04"
+            },
+            "evidence_id": "ev_e1ff021b569d5259777f8085d83a0ff0",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fixture://aster/0"
+          }
+        ]
+      },
+      {
+        "text": "The H9 review selected a separate material certificate for each heat over a pooled certificate. The wider documentation policy remained unsettled. Label printer LP6 was selected, but its installation was not confirmed.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_8a9770e64e3b0bcea9b519c7"
+            },
+            "evidence_id": "ev_6a55a124f9d6993e9b3b1d6373866f15",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fixture://aster/1"
+          }
+        ]
+      },
+      {
+        "text": "For the dispatch-planning queue, Aster Steel reports two recovery routes: bulk replay after patch R17 and a completed reconciliation preview, or replay of at most three records at a time. This concerns planning records, not a physical furnace restart.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_78489a39ec15ee39073452e3"
+            },
+            "evidence_id": "ev_0190c82390b0371732fc0bad09eb4f3a",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fixture://aster/2"
+          }
+        ]
+      },
+      {
+        "text": "Aster Steel reported dispatching one H9 pilot heat containing seven coils. An earlier test of 120 synthetic labels was internal and does not represent customer shipments. The records give no total for all H9 shipments or independent verification of customer acceptance.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_3fcaab81a1ac66536c61564d"
+            },
+            "evidence_id": "ev_75bcf0dc7db476dc5d42ccaf4fa8f6a7",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fixture://aster/3"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "case": "aster",
+    "arm": "state",
+    "status": "completed",
+    "words": 141,
+    "initial_raw_records": 0,
+    "prompt_bytes": 19751,
+    "draft": {
+      "tool": "answer",
+      "segments": [
+        {
+          "factual": true,
+          "claim": "Aster Steel reports that one H9 pilot heat containing seven coils was dispatched.",
+          "conditions": [
+            "An earlier test of 120 synthetic labels was internal and does not count as customer shipments."
+          ],
+          "uncertainty": [
+            "The records do not give a total for all H9 shipments or independently verify customer acceptance."
+          ],
+          "basis": [
+            "frozen-3-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "H9 customer dispatch requires a customer-approved drawing revision and a material certificate matching the heat identifier.",
+          "conditions": [
+            "Without drawing approval, the lot is limited to internal inspection."
+          ],
+          "uncertainty": [],
+          "basis": [
+            "frozen-0-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The H9 review selected a separate material certificate for each heat rather than a pooled certificate.",
+          "conditions": [
+            "The wider documentation policy remains unsettled."
+          ],
+          "uncertainty": [
+            "Label printer LP6 was selected, but its installation was not confirmed."
+          ],
+          "basis": [
+            "frozen-1-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "Bulk recovery of the H9 dispatch-planning queue requires patch R17 and a completed reconciliation preview.",
+          "conditions": [
+            "Replaying at most three queue records at a time is the alternative. This recovery concerns planning records, not a physical furnace restart."
+          ],
+          "uncertainty": [],
+          "basis": [
+            "frozen-2-v1"
+          ]
+        }
+      ],
+      "coverage_statement": "The supplied State covers the requested subjects, but reconciliation of some visible evidence is incomplete. The reported pilot dispatch has no independent acceptance verification."
+    },
+    "final_segments": [
+      {
+        "text": "Aster Steel reports that one H9 pilot heat containing seven coils was dispatched. An earlier test of 120 synthetic labels was internal and does not count as customer shipments. The records do not give a total for all H9 shipments or independently verify customer acceptance.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_6c06d2f906905eeabd867f3d"
+            },
+            "evidence_id": "ev_75bcf0dc7db476dc5d42ccaf4fa8f6a7",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fixture://aster/3"
+          }
+        ]
+      },
+      {
+        "text": "H9 customer dispatch requires a customer-approved drawing revision and a material certificate matching the heat identifier. Without drawing approval, the lot is limited to internal inspection.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_62a8c097946a86e90f348412"
+            },
+            "evidence_id": "ev_e1ff021b569d5259777f8085d83a0ff0",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fixture://aster/0"
+          }
+        ]
+      },
+      {
+        "text": "The H9 review selected a separate material certificate for each heat rather than a pooled certificate. The wider documentation policy remains unsettled. Label printer LP6 was selected, but its installation was not confirmed.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_49727e4e511e0f5be28f7c1d"
+            },
+            "evidence_id": "ev_6a55a124f9d6993e9b3b1d6373866f15",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fixture://aster/1"
+          }
+        ]
+      },
+      {
+        "text": "Bulk recovery of the H9 dispatch-planning queue requires patch R17 and a completed reconciliation preview. Replaying at most three queue records at a time is the alternative. This recovery concerns planning records, not a physical furnace restart.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_bab79389faffcaff4c78d3cb"
+            },
+            "evidence_id": "ev_0190c82390b0371732fc0bad09eb4f3a",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fixture://aster/2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "case": "nacre",
+    "arm": "baseline",
+    "status": "completed",
+    "words": 146,
+    "initial_raw_records": 4,
+    "prompt_bytes": 27170,
+    "draft": {
+      "tool": "answer",
+      "segments": [
+        {
+          "factual": true,
+          "claim": "In the November 11\u201314 records, D8 cutover requires both a matching checksum and acknowledgement from the destination owner.",
+          "conditions": [
+            "Without acknowledgement, the artifact stays in the staging archive. A checksum mismatch requires quarantine."
+          ],
+          "uncertainty": [],
+          "basis": [
+            "frozen-1-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "Nacre Labs selected a separate artifact manifest for each customer instead of one shared manifest.",
+          "conditions": [],
+          "uncertainty": [
+            "The broader release framework remained undecided; that did not reopen the manifest decision."
+          ],
+          "basis": [
+            "frozen-0-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "A D8 recovery simulation reportedly restored four documents.",
+          "conditions": [
+            "Bulk replay requires the deduplication fix and an approved replay preview. Replaying documents one at a time is the alternative."
+          ],
+          "uncertainty": [
+            "The simulation does not establish recovery from a live incident or deployment of the prepared script."
+          ],
+          "basis": [
+            "frozen-2-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The operator playbook was reported published, and two pilot customers reported successful exports.",
+          "conditions": [
+            "Customer rollout approval is required for cutover, but not for publishing the playbook."
+          ],
+          "uncertainty": [
+            "The records do not establish approval for general rollout or a total of all customers migrated."
+          ],
+          "basis": [
+            "frozen-3-v1"
+          ]
+        }
+      ],
+      "coverage_statement": "This covers the supplied November 11\u201314 State. Reconciliation of the visible records is incomplete, so this is not a claim about later company progress."
+    },
+    "final_segments": [
+      {
+        "text": "In the November 11\u201314 records, D8 cutover requires both a matching checksum and acknowledgement from the destination owner. Without acknowledgement, the artifact stays in the staging archive. A checksum mismatch requires quarantine.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_8eccb4860f199fee9eb973f5"
+            },
+            "evidence_id": "ev_23ae65e6d9bdf3dffdf6dd20b43cf9e2",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fixture://nacre/1"
+          }
+        ]
+      },
+      {
+        "text": "Nacre Labs selected a separate artifact manifest for each customer instead of one shared manifest. The broader release framework remained undecided; that did not reopen the manifest decision.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_755eeceb297682b7f9fbd31e"
+            },
+            "evidence_id": "ev_561b3c278c881a02e40766054e528274",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fixture://nacre/0"
+          }
+        ]
+      },
+      {
+        "text": "A D8 recovery simulation reportedly restored four documents. Bulk replay requires the deduplication fix and an approved replay preview. Replaying documents one at a time is the alternative. The simulation does not establish recovery from a live incident or deployment of the prepared script.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_34664f25d939866e7469a462"
+            },
+            "evidence_id": "ev_08dcca365b48a7c334474ef5a8465405",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fixture://nacre/2"
+          }
+        ]
+      },
+      {
+        "text": "The operator playbook was reported published, and two pilot customers reported successful exports. Customer rollout approval is required for cutover, but not for publishing the playbook. The records do not establish approval for general rollout or a total of all customers migrated.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_0373ae8a02212e953cb0cfa6"
+            },
+            "evidence_id": "ev_fe63bfc8042aeab308ee6f7cb859fd30",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fixture://nacre/3"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "case": "nacre",
+    "arm": "state",
+    "status": "completed",
+    "words": 130,
+    "initial_raw_records": 0,
+    "prompt_bytes": 19695,
+    "draft": {
+      "tool": "answer",
+      "segments": [
+        {
+          "factual": true,
+          "claim": "Nacre Labs chose per-customer D8 artifact manifests. Cutover requires a matching checksum and acknowledgement from the destination owner.",
+          "conditions": [
+            "Without acknowledgement, the artifact stays in staging. A checksum mismatch requires quarantine rather than an ordinary retry."
+          ],
+          "uncertainty": [
+            "The broader release framework remained undecided."
+          ],
+          "basis": [
+            "frozen-0-v1",
+            "frozen-1-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "A D8 simulation reportedly restored four documents.",
+          "conditions": [
+            "Bulk replay requires a deduplication fix and an approved preview of what would be replayed. Replaying one document at a time is the alternative."
+          ],
+          "uncertainty": [
+            "The exercise did not establish live incident recovery or deployment of the prepared script."
+          ],
+          "basis": [
+            "frozen-2-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The D8 operator playbook was reported published, and two pilot customers reported successful exports.",
+          "conditions": [
+            "Customer rollout approval is required for cutover, but was not required to publish the playbook."
+          ],
+          "uncertainty": [
+            "The records do not establish general rollout approval or a total for all customer migrations."
+          ],
+          "basis": [
+            "frozen-3-v1"
+          ]
+        }
+      ],
+      "coverage_statement": "The supplied State covers the artifact decision, cutover rules, recovery exercise and pilot rollout. Reconciliation coverage is incomplete, so later or conflicting evidence may be missing."
+    },
+    "final_segments": [
+      {
+        "text": "Nacre Labs chose per-customer D8 artifact manifests. Cutover requires a matching checksum and acknowledgement from the destination owner. Without acknowledgement, the artifact stays in staging. A checksum mismatch requires quarantine rather than an ordinary retry. The broader release framework remained undecided.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_dff773ba720c27cc63b56fe0"
+            },
+            "evidence_id": "ev_561b3c278c881a02e40766054e528274",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fixture://nacre/0"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_8f201fd32931384d3932f36d"
+            },
+            "evidence_id": "ev_23ae65e6d9bdf3dffdf6dd20b43cf9e2",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fixture://nacre/1"
+          }
+        ]
+      },
+      {
+        "text": "A D8 simulation reportedly restored four documents. Bulk replay requires a deduplication fix and an approved preview of what would be replayed. Replaying one document at a time is the alternative. The exercise did not establish live incident recovery or deployment of the prepared script.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_53e1d6e395092d7b54686912"
+            },
+            "evidence_id": "ev_08dcca365b48a7c334474ef5a8465405",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fixture://nacre/2"
+          }
+        ]
+      },
+      {
+        "text": "The D8 operator playbook was reported published, and two pilot customers reported successful exports. Customer rollout approval is required for cutover, but was not required to publish the playbook. The records do not establish general rollout approval or a total for all customer migrations.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_053bc5253f325127307d675b"
+            },
+            "evidence_id": "ev_fe63bfc8042aeab308ee6f7cb859fd30",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fixture://nacre/3"
+          }
+        ]
+      }
+    ]
+  }
+]

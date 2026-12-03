@@ -288,7 +288,7 @@ class AuthoredWork:
         frame = context.frame
         if not frame.plan_history or frame.plan_needs_revision:
             return w.plan(
-                len(frame.plan_history) + 1,
+                frame.plan_history[-1].version + 1 if frame.plan_history else 1,
                 "Inspect current evidence, correct mistakes and verify the original outcome",
             )
         version = frame.plan_history[-1].version

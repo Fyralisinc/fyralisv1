@@ -124,9 +124,7 @@ class GitHubPullOverlayCompositionReceiptV1(Contract):
             raise ValueError("GitHub overlay Tree-sitter completeness does not match failures")
         if self.embedding_complete and not self.embedding_enabled:
             raise ValueError("complete GitHub overlay embeddings require an enabled generation")
-        if not self.embedding_enabled and (
-            self.embedded_chunks or self.reused_chunk_embeddings
-        ):
+        if not self.embedding_enabled and (self.embedded_chunks or self.reused_chunk_embeddings):
             raise ValueError("disabled GitHub overlay embeddings cannot report vector coverage")
         if self.embedding_enabled and (
             not self.embedding_complete

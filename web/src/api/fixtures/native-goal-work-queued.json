@@ -1,0 +1,268 @@
+{
+  "work": {
+    "request": {
+      "command_id": "f163f2c6-dce5-46d9-9a78-4d5ffa91ff4c",
+      "admission_id": "admission:44547f9c557e436db65fd7e33ae49d41",
+      "instruction_digest": "cdafc1f636a63adaa868cc9c2d27c06b5162a75006203279cdee0b29a95deb75",
+      "preparation_version": 1,
+      "step_bindings": [
+        {
+          "capability_id": "capability:39bbbe6bbc17b8f4068f7c77e2a81572c2753f34",
+          "capability_version": 1,
+          "local_step_key": "orders",
+          "key": "step:73e9e7b609009bc297a30677c5c52908",
+          "tools": [
+            {
+              "tool_id": "artifact.head",
+              "version": 1
+            }
+          ]
+        },
+        {
+          "capability_id": "capability:39bbbe6bbc17b8f4068f7c77e2a81572c2753f34",
+          "capability_version": 1,
+          "local_step_key": "receipts",
+          "key": "step:ac9e60f75f1467b5fc7a4425385c0d96",
+          "tools": [
+            {
+              "tool_id": "artifact.head",
+              "version": 1
+            }
+          ]
+        },
+        {
+          "capability_id": "capability:39bbbe6bbc17b8f4068f7c77e2a81572c2753f34",
+          "capability_version": 1,
+          "local_step_key": "reconcile",
+          "key": "step:e7170f390b278c036b921645f25fc621",
+          "tools": [
+            {
+              "tool_id": "table.reconcile",
+              "version": 1
+            }
+          ]
+        },
+        {
+          "capability_id": "capability:39bbbe6bbc17b8f4068f7c77e2a81572c2753f34",
+          "capability_version": 1,
+          "local_step_key": "verify",
+          "key": "step:b2fc3c0fca123af89c8128cc0eefd60a",
+          "tools": [
+            {
+              "tool_id": "table.verify_reconciliation",
+              "version": 1
+            }
+          ]
+        }
+      ],
+      "handoffs": [
+        {
+          "source_step": "step:73e9e7b609009bc297a30677c5c52908",
+          "target_step": "step:e7170f390b278c036b921645f25fc621",
+          "source_tool": {
+            "tool_id": "artifact.head",
+            "version": 1
+          },
+          "target_tool": {
+            "tool_id": "table.reconcile",
+            "version": 1
+          },
+          "output_pointer": "/artifacts/0",
+          "argument_pointer": "/orders"
+        },
+        {
+          "source_step": "step:ac9e60f75f1467b5fc7a4425385c0d96",
+          "target_step": "step:e7170f390b278c036b921645f25fc621",
+          "source_tool": {
+            "tool_id": "artifact.head",
+            "version": 1
+          },
+          "target_tool": {
+            "tool_id": "table.reconcile",
+            "version": 1
+          },
+          "output_pointer": "/artifacts/0",
+          "argument_pointer": "/receipts"
+        },
+        {
+          "source_step": "step:73e9e7b609009bc297a30677c5c52908",
+          "target_step": "step:b2fc3c0fca123af89c8128cc0eefd60a",
+          "source_tool": {
+            "tool_id": "artifact.head",
+            "version": 1
+          },
+          "target_tool": {
+            "tool_id": "table.verify_reconciliation",
+            "version": 1
+          },
+          "output_pointer": "/artifacts/0",
+          "argument_pointer": "/request/orders"
+        },
+        {
+          "source_step": "step:ac9e60f75f1467b5fc7a4425385c0d96",
+          "target_step": "step:b2fc3c0fca123af89c8128cc0eefd60a",
+          "source_tool": {
+            "tool_id": "artifact.head",
+            "version": 1
+          },
+          "target_tool": {
+            "tool_id": "table.verify_reconciliation",
+            "version": 1
+          },
+          "output_pointer": "/artifacts/0",
+          "argument_pointer": "/request/receipts"
+        },
+        {
+          "source_step": "step:e7170f390b278c036b921645f25fc621",
+          "target_step": "step:b2fc3c0fca123af89c8128cc0eefd60a",
+          "source_tool": {
+            "tool_id": "table.reconcile",
+            "version": 1
+          },
+          "target_tool": {
+            "tool_id": "table.verify_reconciliation",
+            "version": 1
+          },
+          "output_pointer": "/artifacts/0",
+          "argument_pointer": "/report"
+        }
+      ],
+      "argument_constraints": [
+        {
+          "step_key": "step:73e9e7b609009bc297a30677c5c52908",
+          "tool": {
+            "tool_id": "artifact.head",
+            "version": 1
+          },
+          "pointer": "/resource_id",
+          "equals_json": "\"company-files\""
+        },
+        {
+          "step_key": "step:ac9e60f75f1467b5fc7a4425385c0d96",
+          "tool": {
+            "tool_id": "artifact.head",
+            "version": 1
+          },
+          "pointer": "/resource_id",
+          "equals_json": "\"company-files\""
+        },
+        {
+          "step_key": "step:e7170f390b278c036b921645f25fc621",
+          "tool": {
+            "tool_id": "table.reconcile",
+            "version": 1
+          },
+          "pointer": "/overdue_only",
+          "equals_json": "true"
+        },
+        {
+          "step_key": "step:b2fc3c0fca123af89c8128cc0eefd60a",
+          "tool": {
+            "tool_id": "table.verify_reconciliation",
+            "version": 1
+          },
+          "pointer": "/request/overdue_only",
+          "equals_json": "true"
+        }
+      ],
+      "resource_ids": ["company-files"],
+      "outcome": "Verify supplier exceptions from current orders and receipts",
+      "checks": [
+        {
+          "key": "reconciliation",
+          "description": "Exact source reconciliation is verified",
+          "tool": {
+            "tool_id": "table.verify_reconciliation",
+            "version": 1
+          },
+          "resource_ids": ["company-files"],
+          "depends_on_resource_ids": ["company-files"],
+          "pointer": "/valid",
+          "equals_json": "true"
+        }
+      ],
+      "tools": [
+        {
+          "tool_id": "artifact.head",
+          "version": 1
+        },
+        {
+          "tool_id": "table.reconcile",
+          "version": 1
+        },
+        {
+          "tool_id": "table.verify_reconciliation",
+          "version": 1
+        }
+      ],
+      "max_model_calls": 16,
+      "max_tool_calls": 12,
+      "deadline": "2026-10-31T09:47:37.612335Z",
+      "maintenance": null,
+      "goal_next_run_id": "goal-next:ca52a3f05946e406fc6807c551a1c232",
+      "goal_id": "goal:bb42eaed6c8c40143034df4b95f9d0e5",
+      "goal_version": "goalv_570b65b4776022deb1e701004668be7a",
+      "execution_binding_version": 1,
+      "capability_id": "capability:39bbbe6bbc17b8f4068f7c77e2a81572c2753f34",
+      "capability_version": 1
+    },
+    "status": "queued",
+    "version": 1,
+    "model_calls": 0,
+    "tool_calls": 0,
+    "phase": "idle",
+    "pending": null,
+    "results": [],
+    "invocations": [],
+    "labels": [
+      {
+        "tenant_id": "tenant-a",
+        "required_compartments": []
+      }
+    ],
+    "inputs": [
+      {
+        "key": "goal",
+        "kind": "goal",
+        "reference": "goal:bb42eaed6c8c40143034df4b95f9d0e5",
+        "version": "goalv_570b65b4776022deb1e701004668be7a",
+        "content_json": "{\"goal_id\":\"goal:bb42eaed6c8c40143034df4b95f9d0e5\",\"operation\":\"add\",\"ordinal\":1,\"expected_version\":0,\"owner_object_id\":\"obj_0245f116354932e6269f6223c49124e9\",\"desired_state\":\"Verify supplier exceptions from current orders and receipts\",\"standing\":\"declared\",\"status\":\"active\",\"close_reason\":null,\"grounded_object_ids\":[\"obj_0245f116354932e6269f6223c49124e9\"],\"operation_evidence_ids\":[\"ev_d08af499f90c7c373dffd59ec766ac52\"],\"supporting_evidence_ids\":[\"ev_d08af499f90c7c373dffd59ec766ac52\"],\"inherit_prior_support\":false,\"effective_at\":null,\"reason\":\"Explicit authenticated human declaration.\",\"access_scope_digest\":\"035b30c0ae7353b076dcbff79904300811fc6100fc487c8489fe7e7fa1753975\",\"tenant_id\":\"tenant-a\",\"semantic_run_id\":\"goal-declaration:c9c24fdcb46cb0a7b654292c9f740ebd\",\"version\":1,\"version_id\":\"goalv_570b65b4776022deb1e701004668be7a\",\"predecessor_version_id\":null,\"publication_sequence\":1,\"created_at\":\"2026-10-31T07:47:37.612335Z\",\"effect_digest\":\"dd3c3722137f73c3f22cf551694ccafef72a6fc19e835f97426b0d14d958e9dd\"}",
+        "access": {
+          "tenant_id": "tenant-a",
+          "required_compartments": []
+        }
+      },
+      {
+        "key": "procedure",
+        "kind": "capability",
+        "reference": "capability:39bbbe6bbc17b8f4068f7c77e2a81572c2753f34",
+        "version": "1",
+        "content_json": "{\"binding\": {\"capability\": {\"capability_id\": \"capability:39bbbe6bbc17b8f4068f7c77e2a81572c2753f34\", \"version\": 1}, \"demonstration_bases\": [{\"correction_digest\": \"ad545fc2844d55e8b1bc6645388e278d1f5eff1096850539ea6f7854af0807ce\", \"correction_evidence_ids\": [], \"root_evidence_id\": \"ev_ee4bd78d4b32fb6937cd8ec5c32f2fe9\"}], \"demonstrations\": [\"ev_ee4bd78d4b32fb6937cd8ec5c32f2fe9\"], \"format_version\": 1, \"preparation\": {\"checks\": [{\"dependencies\": [{\"field\": \"native_id\", \"role\": \"input\", \"slot\": \"workspace\"}], \"description\": \"Exact source reconciliation is verified\", \"expected\": {\"kind\": \"literal\", \"value\": true}, \"key\": \"reconciliation\", \"pointer\": \"/valid\", \"resources\": [{\"field\": \"native_id\", \"role\": \"input\", \"slot\": \"workspace\"}], \"tool\": {\"tool_id\": \"table.verify_reconciliation\", \"version\": 1}}], \"handoffs\": [{\"argument_pointer\": \"/orders\", \"output_pointer\": \"/artifacts/0\", \"source_step\": \"step:73e9e7b609009bc297a30677c5c52908\", \"source_tool\": {\"tool_id\": \"artifact.head\", \"version\": 1}, \"target_step\": \"step:e7170f390b278c036b921645f25fc621\", \"target_tool\": {\"tool_id\": \"table.reconcile\", \"version\": 1}}, {\"argument_pointer\": \"/receipts\", \"output_pointer\": \"/artifacts/0\", \"source_step\": \"step:ac9e60f75f1467b5fc7a4425385c0d96\", \"source_tool\": {\"tool_id\": \"artifact.head\", \"version\": 1}, \"target_step\": \"step:e7170f390b278c036b921645f25fc621\", \"target_tool\": {\"tool_id\": \"table.reconcile\", \"version\": 1}}, {\"argument_pointer\": \"/request/orders\", \"output_pointer\": \"/artifacts/0\", \"source_step\": \"step:73e9e7b609009bc297a30677c5c52908\", \"source_tool\": {\"tool_id\": \"artifact.head\", \"version\": 1}, \"target_step\": \"step:b2fc3c0fca123af89c8128cc0eefd60a\", \"target_tool\": {\"tool_id\": \"table.verify_reconciliation\", \"version\": 1}}, {\"argument_pointer\": \"/request/receipts\", \"output_pointer\": \"/artifacts/0\", \"source_step\": \"step:ac9e60f75f1467b5fc7a4425385c0d96\", \"source_tool\": {\"tool_id\": \"artifact.head\", \"version\": 1}, \"target_step\": \"step:b2fc3c0fca123af89c8128cc0eefd60a\", \"target_tool\": {\"tool_id\": \"table.verify_reconciliation\", \"version\": 1}}, {\"argument_pointer\": \"/report\", \"output_pointer\": \"/artifacts/0\", \"source_step\": \"step:e7170f390b278c036b921645f25fc621\", \"source_tool\": {\"tool_id\": \"table.reconcile\", \"version\": 1}, \"target_step\": \"step:b2fc3c0fca123af89c8128cc0eefd60a\", \"target_tool\": {\"tool_id\": \"table.verify_reconciliation\", \"version\": 1}}], \"maintenance\": null, \"resources\": [{\"field\": \"native_id\", \"role\": \"input\", \"slot\": \"workspace\"}], \"slot_arguments\": [{\"argument_pointer\": \"/resource_id\", \"source\": {\"field\": \"native_id\", \"kind\": \"slot\", \"slot\": \"workspace\"}, \"target_step\": \"step:73e9e7b609009bc297a30677c5c52908\", \"target_tool\": {\"tool_id\": \"artifact.head\", \"version\": 1}}, {\"argument_pointer\": \"/resource_id\", \"source\": {\"field\": \"native_id\", \"kind\": \"slot\", \"slot\": \"workspace\"}, \"target_step\": \"step:ac9e60f75f1467b5fc7a4425385c0d96\", \"target_tool\": {\"tool_id\": \"artifact.head\", \"version\": 1}}, {\"argument_pointer\": \"/overdue_only\", \"source\": {\"kind\": \"literal\", \"value\": true}, \"target_step\": \"step:e7170f390b278c036b921645f25fc621\", \"target_tool\": {\"tool_id\": \"table.reconcile\", \"version\": 1}}, {\"argument_pointer\": \"/request/overdue_only\", \"source\": {\"kind\": \"literal\", \"value\": true}, \"target_step\": \"step:b2fc3c0fca123af89c8128cc0eefd60a\", \"target_tool\": {\"tool_id\": \"table.verify_reconciliation\", \"version\": 1}}], \"slots\": [{\"key\": \"workspace\", \"many\": false, \"max_items\": 64, \"max_length\": 4000, \"maximum\": null, \"minimum\": null, \"reference_kind\": \"workspace\", \"required\": true, \"type\": \"reference\"}]}, \"step_tools\": [{\"step_key\": \"orders\", \"tool\": {\"tool_id\": \"artifact.head\", \"version\": 1}}, {\"step_key\": \"receipts\", \"tool\": {\"tool_id\": \"artifact.head\", \"version\": 1}}, {\"step_key\": \"reconcile\", \"tool\": {\"tool_id\": \"table.reconcile\", \"version\": 1}}, {\"step_key\": \"verify\", \"tool\": {\"tool_id\": \"table.verify_reconciliation\", \"version\": 1}}], \"version\": 1}, \"capability\": {\"assessment\": {\"basis\": \"reported_practice\", \"limits\": [\"No independent company performance or live-model quality proof.\"], \"observations\": [{\"entry_version_id\": \"goal-work-fixture:supplier:1\", \"quote\": \"SYNTHETIC Cedar Procurement: Fixture operator reports this procedure. Read purchase-orders.csv and goods-receipts.csv. Join exact order/line identities, sum accepted receipts in the same unit, preserve unknown due dates, and independently verify the XLSX exceptions report.\"}], \"scope\": \"Authored local fixture procedure with no physical provider.\"}, \"capability_id\": \"capability:39bbbe6bbc17b8f4068f7c77e2a81572c2753f34\", \"definition\": {\"conditions\": [\"Use exact current artifacts and explicit human decisions.\"], \"exclusions\": [\"No external provider calls or independent performance claim.\"], \"handoffs\": [], \"inputs\": [], \"name\": \"Reconcile supplier exceptions\", \"outcome\": \"Produce and verify current supplier exceptions\", \"outputs\": [], \"steps\": [{\"action\": \"Read current purchase orders\", \"component\": null, \"inputs\": [], \"key\": \"orders\", \"outputs\": [], \"role\": \"Company preparer\", \"support\": [{\"entry_version_id\": \"goal-work-fixture:supplier:1\", \"quote\": \"SYNTHETIC Cedar Procurement: Fixture operator reports this procedure. Read purchase-orders.csv and goods-receipts.csv. Join exact order/line identities, sum accepted receipts in the same unit, preserve unknown due dates, and independently verify the XLSX exceptions report.\"}]}, {\"action\": \"Read current goods receipts\", \"component\": null, \"inputs\": [], \"key\": \"receipts\", \"outputs\": [], \"role\": \"Company preparer\", \"support\": [{\"entry_version_id\": \"goal-work-fixture:supplier:1\", \"quote\": \"SYNTHETIC Cedar Procurement: Fixture operator reports this procedure. Read purchase-orders.csv and goods-receipts.csv. Join exact order/line identities, sum accepted receipts in the same unit, preserve unknown due dates, and independently verify the XLSX exceptions report.\"}]}, {\"action\": \"Reconcile exact ordered and accepted quantities\", \"component\": null, \"inputs\": [], \"key\": \"reconcile\", \"outputs\": [], \"role\": \"Company preparer\", \"support\": [{\"entry_version_id\": \"goal-work-fixture:supplier:1\", \"quote\": \"SYNTHETIC Cedar Procurement: Fixture operator reports this procedure. Read purchase-orders.csv and goods-receipts.csv. Join exact order/line identities, sum accepted receipts in the same unit, preserve unknown due dates, and independently verify the XLSX exceptions report.\"}]}, {\"action\": \"Independently verify arithmetic, coverage and overdue classification\", \"component\": null, \"inputs\": [], \"key\": \"verify\", \"outputs\": [], \"role\": \"Company preparer\", \"support\": [{\"entry_version_id\": \"goal-work-fixture:supplier:1\", \"quote\": \"SYNTHETIC Cedar Procurement: Fixture operator reports this procedure. Read purchase-orders.csv and goods-receipts.csv. Join exact order/line identities, sum accepted receipts in the same unit, preserve unknown due dates, and independently verify the XLSX exceptions report.\"}]}], \"unknowns\": []}, \"definition_version\": 1, \"episodes\": [], \"provider_object_id\": \"obj_0245f116354932e6269f6223c49124e9\", \"status\": \"active\", \"version\": 1}}",
+        "access": {
+          "tenant_id": "tenant-a",
+          "required_compartments": []
+        }
+      },
+      {
+        "key": "preparation:workspace",
+        "kind": "evidence",
+        "reference": "ev_a74b97ed22babc5e677f77c59ad5bb61",
+        "version": "04505a4776d5c031c4201a576282e3ebd8238f18dd7fec7a6ab000296ebee6ee",
+        "content_json": "{\"grounded_reference\":{\"access\":{\"required_compartments\":[],\"tenant_id\":\"tenant-a\"},\"canonical_id\":\"obj_0245f116354932e6269f6223c49124e9\",\"connection_id\":\"fyralis-local-company-work-v1\",\"key\":\"workspace\",\"native_id\":\"company-files\",\"native_kind\":\"workspace\",\"revision\":null,\"source_reference\":\"ev_a74b97ed22babc5e677f77c59ad5bb61\",\"source_version\":\"04505a4776d5c031c4201a576282e3ebd8238f18dd7fec7a6ab000296ebee6ee\"}}",
+        "access": {
+          "tenant_id": "tenant-a",
+          "required_compartments": []
+        }
+      }
+    ],
+    "wait": null,
+    "messages": [],
+    "completion_commands": [],
+    "invalidated_commands": [],
+    "outcome": null,
+    "repairs": 0,
+    "plan_history": [],
+    "plan_needs_revision": false,
+    "active_step_key": null
+  }
+}

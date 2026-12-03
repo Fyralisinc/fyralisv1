@@ -348,6 +348,7 @@ name = "fyralis"
 source = { editable = "." }
 dependencies = [
     { name = "httpx2" },
+    { name = "jsonschema" },
     { name = "mcp" },
     { name = "openpyxl" },
     { name = "packaging" },
@@ -358,6 +359,7 @@ dependencies = [
     { name = "python-dateutil" },
     { name = "python-docx" },
     { name = "pyyaml" },
+    { name = "referencing" },
     { name = "reportlab" },
     { name = "tree-sitter" },
     { name = "tree-sitter-go" },
@@ -409,6 +411,7 @@ requires-dist = [
     { name = "confluent-kafka", marker = "extra == 'ingestion-runtime'", specifier = "==2.14.2" },
     { name = "faster-whisper", marker = "extra == 'media-ingestion'", specifier = "==1.2.1" },
     { name = "httpx2", specifier = ">=2.12,<3" },
+    { name = "jsonschema", specifier = ">=4.26,<5" },
     { name = "mcp", specifier = ">=2.1,<3" },
     { name = "numpy", marker = "extra == 'code-embeddings'", specifier = "==2.5.3" },
     { name = "onnxruntime", marker = "extra == 'code-embeddings'", specifier = "==1.22.1" },
@@ -423,6 +426,7 @@ requires-dist = [
     { name = "python-dateutil", specifier = "==2.9.0.post0" },
     { name = "python-docx", specifier = "==1.2.0" },
     { name = "pyyaml", specifier = "==6.0.3" },
+    { name = "referencing", specifier = ">=0.37,<1" },
     { name = "reportlab", specifier = "==4.4.5" },
     { name = "tokenizers", marker = "extra == 'code-embeddings'", specifier = "==0.22.0" },
     { name = "tree-sitter", specifier = "==0.25.2" },

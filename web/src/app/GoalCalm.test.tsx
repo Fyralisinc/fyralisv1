@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, within, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import { renderProduct as render } from "../test/render";
@@ -7,7 +7,6 @@ import { GoalHome } from "./GoalHome";
 import { GoalBrief } from "./GoalBrief";
 
 vi.mock("./GoalWorkLaunch", () => ({ GoalWorkLaunch: () => null }));
-vi.mock("./GoalConversation", () => ({ GoalConversation: () => null }));
 
 beforeEach(() => {
   window.history.replaceState({}, "", "/?view=company");
@@ -36,18 +35,16 @@ it("starts as a directory and reveals each goal's secondary actions deliberately
     name: "Atlas is live for enterprise customers",
   });
   expect(within(atlas).getAllByRole("button")).toHaveLength(1);
-  expect(
-    screen.queryByRole("button", { name: "Grouped" }),
-  ).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Grouped" })).toBeVisible();
   expect(screen.queryByText("Display")).not.toBeInTheDocument();
-  await user.click(within(atlas).getByText("More for this goal"));
+  await user.click(within(atlas).getByText("Preview"));
   await user.click(
     within(atlas).getByRole("button", { name: /Your decision/ }),
   );
   expect(onOpenDecision).toHaveBeenCalledWith(fixtureWaiting[0].item_id);
   await user.click(
     within(atlas).getByRole("button", {
-      name: "Open Atlas is live for enterprise customers",
+      name: /^Open (?:goal: )?Atlas is live for enterprise customers$/,
     }),
   );
   expect(onOpenGoal).toHaveBeenCalledWith("atlas");
@@ -90,16 +87,23 @@ it("keeps the known position readable and reveals check evidence through the exi
     />,
   );
   const user = userEvent.setup();
-  expect(screen.getByText("Route chosen")).not.toBeVisible();
-  expect(screen.queryByText("A route must be recorded.")).not.toBeVisible();
-  expect(screen.getByText("The release needs a route choice.")).toBeVisible();
-  await user.click(screen.getByRole("button", { name: "Review blocker →" }));
+  const route = screen.getByRole("article", { name: "Route chosen" });
+  expect(within(route).getByText("Route chosen")).toBeVisible();
   expect(screen.getByText("A route must be recorded.")).toBeVisible();
-  expect(
-    screen.getByRole("region", { name: "Path to completion" }),
-  ).toHaveFocus();
-  await user.click(screen.getByRole("button", { name: "Source ↗" }));
-  expect(onOpenEvidence).toHaveBeenCalledWith("route-source");
+  await user.click(screen.getByText("How we know", { exact: true }));
+  expect(screen.getByText("The release needs a route choice.")).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "1 blocked" }));
+  expect(screen.getByText("A route must be recorded.")).toBeVisible();
+  await waitFor(() =>
+    expect(
+      within(route).getByText("Route chosen").closest("summary"),
+    ).toHaveFocus(),
+  );
+  await user.click(screen.getByRole("button", { name: "Source" }));
+  expect(onOpenEvidence).toHaveBeenCalledWith(
+    "route-source",
+    expect.objectContaining({ claim: "A route must be recorded." }),
+  );
 });
 
 it("presents a decision as one named request while preserving why and exact decision identity", async () => {
@@ -119,7 +123,7 @@ it("presents a decision as one named request while preserving why and exact deci
     />,
   );
   const user = userEvent.setup();
-  const requests = screen.getByRole("region", { name: "Your next move" });
+  const requests = screen.getByRole("region", { name: "Path to completion" });
   expect(within(requests).queryByText(decision.why)).not.toBeVisible();
   await user.click(within(requests).getByText("Why this needs you"));
   expect(within(requests).getByText(decision.why)).toBeVisible();

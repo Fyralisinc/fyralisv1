@@ -46,7 +46,7 @@ function start() {
   );
   return { user: userEvent.setup(), preview };
 }
-it("starts with three compact requests and keeps the complete list and direct review reachable", async () => {
+it("starts with three compact Goals and keeps the complete list and exact review reachable", async () => {
   const { user } = start();
   const home = await screen.findByRole("main", { name: "Your relevant goals" });
   await within(home).findByText("Choose Atlas’s certification route");
@@ -58,6 +58,11 @@ it("starts with three compact requests and keeps the complete list and direct re
   expect(home.querySelectorAll(".home-action-card")).toHaveLength(5);
   await user.click(
     within(home).getByRole("button", {
+      name: /^Open (?:goal: )?Get new customers to value in seven days$/,
+    }),
+  );
+  await user.click(
+    await screen.findByRole("button", {
       name: "Review confirmation: Confirm Birch’s first-value date with Maya, or tell her it is still unknown.",
     }),
   );

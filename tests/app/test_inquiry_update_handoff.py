@@ -168,8 +168,10 @@ def test_missed_inquiry_selection_publishes_state_goal_progress_and_replays(
     assert model.calls == calls == (2 if corrupt else 1)
 
 
+@pytest.mark.parametrize("update_inquiry", [True, False])
+@pytest.mark.parametrize("interrupted", [False, True])
 def test_identity_activated_inquiry_is_delivered_before_update_and_replay(
-    connection_factory, tenant
+    connection_factory, tenant, update_inquiry, interrupted
 ):
     app, ids, viewer, inquiry = scenario(connection_factory, tenant, automatic=True)
 
@@ -181,10 +183,16 @@ def test_identity_activated_inquiry_is_delivered_before_update_and_replay(
                 assert feedback["code"] == "new_context_requires_review"
                 assert not feedback["new_state"] and not feedback["new_goals"]
                 assert "continue_investigation" in feedback["allowed_tools"]
+                if interrupted and not getattr(self, "interrupted", False):
+                    self.interrupted = True
+                    raise RuntimeError("stop after receiving inquiry feedback")
                 result = copy.deepcopy(self.proposal)
                 handle = feedback["new_investigations"][0]["handle"]["token"]
                 token = result["response"]["objects"][0]["beliefs"][0]["basis_evidence_handles"][0]
-                result["response"]["investigation_decisions"] = [update_row(handle, token)]
+                # Comparing full feedback may legitimately leave this inquiry unchanged.
+                result["response"]["investigation_decisions"] = (
+                    [update_row(handle, token)] if update_inquiry else []
+                )
                 return result
             assert not request.activated_investigations
             result = super().propose_atomic_joint_batch(
@@ -207,13 +215,25 @@ def test_identity_activated_inquiry_is_delivered_before_update_and_replay(
 
     model = IdentityActivationModel()
     runner = SharedIdentityBatchRunner(app, model, CONFIG)
+    if interrupted:
+        with pytest.raises(RuntimeError, match="receiving inquiry feedback"):
+            runner.run(viewer, ids)
+        runner = SharedIdentityBatchRunner(app, model, CONFIG)
     assert runner.run(viewer, ids).acknowledged
-    assert model.calls == 2
-    assert runner.run(viewer, ids).replayed and model.calls == 2
+    expected_calls = 3 if interrupted else 2
+    assert model.calls == expected_calls
+    assert runner.run(viewer, ids).replayed and model.calls == expected_calls
     with connection_factory() as connection:
         assert connection.execute(
             "SELECT progress_count FROM semantic_runs.investigations WHERE investigation_id=%s",
             (inquiry,),
+        ).fetchone() == (int(update_inquiry),)
+
+        assert connection.execute(
+            "SELECT count(*) FROM semantic_runs.object_local_state_entry_versions"
+        ).fetchone() == (1,)
+        assert connection.execute(
+            "SELECT count(*) FROM semantic_runs.goal_versions"
         ).fetchone() == (1,)
 
 

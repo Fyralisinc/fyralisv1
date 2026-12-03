@@ -1,0 +1,75 @@
+F
+=================================== FAILURES ===================================
+_ test_native_wrong_owner_correction_keeps_sibling_after_remove_append_and_cold_replay _
+  + Exception Group Traceback (most recent call last):
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_native_owner_correction.py", line 131, in test_native_wrong_owner_correction_keeps_sibling_after_remove_append_and_cold_replay
+  |     corrected = invoke()
+  |                 ^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_native_owner_correction.py", line 121, in invoke
+  |     return CodexCliProvider(CodexCliConfig(), tool_runner=runner).review_atomic_joint_proposal(
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 1339, in review_atomic_joint_proposal
+  |     raw = self._run_structured_stage(
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 2566, in _run_structured_stage
+  |     completed = (runner or self._runner)(
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 624, in run
+  |     completed = self._tool_runner(
+  |                 ^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_native_owner_correction.py", line 117, in runner
+  |     json.dumps(asyncio.run(interact()))
+  |                ^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 195, in run
+  |     return runner.run(main)
+  |            ^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 118, in run
+  |     return self._loop.run_until_complete(task)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+  |     return future.result()
+  |            ^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_native_owner_correction.py", line 73, in interact
+  |     async with client(command, environment) as sdk:
+  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 45, in client
+  |     streamable_http_client(json.loads(config[prefix + ".url"]), http_client=http) as streams,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 736, in streamable_http_client
+  |     anyio.create_task_group() as tg,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 753, in streamable_http_client
+    |     yield read_stream, write_stream
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 46, in client
+    |     ClientSession(*streams, read_timeout_seconds=tool_timeout) as sdk,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 49, in client
+      |     yield sdk
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_native_owner_correction.py", line 113, in interact
+      |     assert receipt.structured_content.get("settled"), receipt.structured_content
+      | AssertionError: {'acknowledged': False, 'error': 'amend_state_changes_invalid_arguments', 'input_schema': {'properties': {'amendment':...l's input_schema and retry. No operation was executed; retain previously delivered context and valid draft work.", ...}
+      | assert None
+      |  +  where None = <built-in method get of dict object at 0x113495640>('settled')
+      |  +    where <built-in method get of dict object at 0x113495640> = {'acknowledged': False, 'error': 'amend_state_changes_invalid_arguments', 'input_schema': {'properties': {'amendment':...l's input_schema and retry. No operation was executed; retain previously delivered context and valid draft work.", ...}.get
+      |  +      where {'acknowledged': False, 'error': 'amend_state_changes_invalid_arguments', 'input_schema': {'properties': {'amendment':...l's input_schema and retry. No operation was executed; retain previously delivered context and valid draft work.", ...} = CallToolResult(meta=None, content=[TextContent(type='text', text='amend_state_changes_invalid_arguments: see structure...ation was executed; retain previously delivered context and valid draft work."}, is_error=True, result_type='complete').structured_content
+      +------------------------------------
+=========================== short test summary info ============================
+FAILED tests/providers/test_native_owner_correction.py::test_native_wrong_owner_correction_keeps_sibling_after_remove_append_and_cold_replay
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!

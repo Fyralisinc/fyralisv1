@@ -1,0 +1,70 @@
+{
+  "all_states": [
+    {
+      "elapsed_seconds": 0.20607088099859538,
+      "idempotent_state": "WaitTransport",
+      "producer_id_assigned": false,
+      "transaction_state": "Init"
+    },
+    {
+      "elapsed_seconds": 0.20615508799892268,
+      "idempotent_state": "WaitPID",
+      "producer_id_assigned": false,
+      "transaction_state": "Init"
+    },
+    {
+      "elapsed_seconds": 0.3034499819987104,
+      "idempotent_state": "RequestPID",
+      "producer_id_assigned": false,
+      "transaction_state": "Init"
+    },
+    {
+      "elapsed_seconds": 0.8049700480005413,
+      "idempotent_state": "Assigned",
+      "producer_id_assigned": true,
+      "transaction_state": "Init"
+    }
+  ],
+  "client_version": "2",
+  "diagnostic_only": true,
+  "first_publication_seconds": 2.023007851003058,
+  "librdkafka_version": "2.14.2",
+  "messages_before_measured_publication": 0,
+  "metadata_ready_seconds": 0.20486195400008,
+  "native_poll_wait_seconds": 0.5990340629978164,
+  "observational_statistics_interval_ms": 100,
+  "prepublication_states": [
+    {
+      "elapsed_seconds": 0.20607088099859538,
+      "idempotent_state": "WaitTransport",
+      "producer_id_assigned": false,
+      "transaction_state": "Init"
+    },
+    {
+      "elapsed_seconds": 0.20615508799892268,
+      "idempotent_state": "WaitPID",
+      "producer_id_assigned": false,
+      "transaction_state": "Init"
+    },
+    {
+      "elapsed_seconds": 0.3034499819987104,
+      "idempotent_state": "RequestPID",
+      "producer_id_assigned": false,
+      "transaction_state": "Init"
+    },
+    {
+      "elapsed_seconds": 0.8049700480005413,
+      "idempotent_state": "Assigned",
+      "producer_id_assigned": true,
+      "transaction_state": "Init"
+    }
+  ],
+  "receipt": {
+    "message_digest": "e77e1856b31abcfa48884bc110b83ffb20266f26d14186b87c3f549b48a644c3",
+    "message_key": "aef55ff1c7cf885a2587dd1293bbe588d6ead93caea9f646e11fc01cda03f970",
+    "offset": 0,
+    "partition": 0,
+    "stream_name": "fyralis.v1.raw.erp_synthetic"
+  },
+  "schema_version": "erp-native-pid-observation-v1"
+}

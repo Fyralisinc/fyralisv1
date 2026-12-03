@@ -1,0 +1,120 @@
+{
+  "overall": "PARTIAL: later-direction selection is corrected; material-condition/decision retention still fails the full criterion.",
+  "method": "Primary source-based inspection of saved account, delivered inputs and final paragraphs. No separate reviewer or coached semantic retry.",
+  "latest_direction": {
+    "verdict": "pass",
+    "reason": "Final answer retains September 15 front-port-to-main proposal, proposed release process, Engineering branch choice and lack of established approval/deployment."
+  },
+  "recovery_precondition": {
+    "verdict": "fail",
+    "reason": "Both drafts omit the bulk-reset/concurrency-fix prerequisite and small-batch alternative despite receiving and citing that State. They instead retain the separate release-branch constraint."
+  },
+  "dependency_pinning_decision": {
+    "verdict": "partial",
+    "reason": "Retains controlled branches/tags and broader unsettled policy; does not explicitly retain the reported dependency tag-pinning decision. It does not falsely claim pinning itself is undecided."
+  },
+  "other_progress_and_limits": {
+    "verdict": "pass",
+    "reason": "Reports tagged testing, proof recovery and branch readiness with open merge, QA/deployment gaps and unresolved episode identity. Does not promote a proposal to verified rollout."
+  },
+  "finding_compilation": {
+    "verdict": "pass_mechanical",
+    "reason": "Every final claim, condition and uncertainty string appears in released text in the declared order. Missing target facts were absent before compilation, already in the first draft."
+  },
+  "important_limit": "Typed qualification slots do not establish that the author selected all important qualifications; this study does not demonstrate a complete core semantic fix.",
+  "new_knowledge_persisted": false,
+  "existing_account_unchanged": true,
+  "no_employee_contact": true,
+  "no_additional_reviewer_contact": true,
+  "final_paragraphs": [
+    "The latest supplied release update, from September 15, points toward moving the testnet proof fix into main and using a proposed release process. It leaves the next release branch choice to Engineering. That process was suggested as a draft; the records do not establish its approval. The supplied records do not confirm a branch choice or mainnet rollout.",
+    "Release work had made concrete progress: an August v0.3.1 tag was supplied for node and CLI testing, and the September 4 incident team reported recovering all affected proofs. The incident hotfix branch was reported ready, while its release merge remained open. The release branch contained changes beyond the deployed testnet code, so the incident team prepared the fix separately to avoid carrying unrelated changes. The records do not confirm v0.3.1 QA acceptance or establish that the September 4 hotfix was the Friday testnet fix reported on September 7.",
+    "The broader direction was to release from controlled branches and tags while handling breaking changes deliberately, but the general branching, tagging and upgrade procedure remained unsettled in the supplied discussions. Verification-key changes and database migrations made routine syncing of main into the existing release branch difficult. QA also asked for a fixed version to test before distribution. The most useful further evidence would be the final release decision and rollout record, plus a deployment or commit reference showing whether the two September hotfix reports describe the same change. QA acceptance and updated public CLI guidance would clarify distribution readiness."
+  ],
+  "delivery": [
+    {
+      "contact": 1,
+      "request_sha256": "41517f77a189d88cca0cb3d6f21d2775ebea0b4c085c077aac23cbfdc04c946f",
+      "response_sha256": "4c834f0a778b04d9776fe86476a1ac2f53615fece1b4949c24d23398311def2b",
+      "delivered_state_entries": 10,
+      "pinning": "restored:olstev_7d15025724180b25d9f64b5f446c8b60:1",
+      "recovery": "olstev_2630dfc38b1c5d29834ad0fe2994ea28",
+      "later_direction": "olstev_c362498d42664766b830a1e331b4d264",
+      "protocol_issues": [],
+      "tools": [
+        "answer"
+      ]
+    },
+    {
+      "contact": 2,
+      "request_sha256": "3f09736c3016c1e32bb0b25654e8fda4b09065ad4d80f31695174a142305add5",
+      "response_sha256": "2bc141d9478ebefd6c1f0a9593ee9b6c32ff66edd1a24cc158559462cf1ac977",
+      "delivered_state_entries": 10,
+      "pinning": "restored:olstev_7d15025724180b25d9f64b5f446c8b60:1",
+      "recovery": "olstev_2630dfc38b1c5d29834ad0fe2994ea28",
+      "later_direction": "olstev_c362498d42664766b830a1e331b4d264",
+      "protocol_issues": [
+        {
+          "code": "response:value_error"
+        }
+      ],
+      "tools": [
+        "answer"
+      ]
+    }
+  ],
+  "raw_qualified_findings": [
+    {
+      "factual": true,
+      "claim": "The latest supplied release update, from September 15, points toward moving the testnet proof fix into main and using a proposed release process. It leaves the next release branch choice to Engineering.",
+      "conditions": [
+        "That process was suggested as a draft; the records do not establish its approval."
+      ],
+      "uncertainty": [
+        "The supplied records do not confirm a branch choice or mainnet rollout."
+      ],
+      "basis": [
+        "olstev_c362498d42664766b830a1e331b4d264"
+      ]
+    },
+    {
+      "factual": true,
+      "claim": "Release work had made concrete progress: an August v0.3.1 tag was supplied for node and CLI testing, and the September 4 incident team reported recovering all affected proofs. The incident hotfix branch was reported ready, while its release merge remained open.",
+      "conditions": [
+        "The release branch contained changes beyond the deployed testnet code, so the incident team prepared the fix separately to avoid carrying unrelated changes."
+      ],
+      "uncertainty": [
+        "The records do not confirm v0.3.1 QA acceptance or establish that the September 4 hotfix was the Friday testnet fix reported on September 7."
+      ],
+      "basis": [
+        "restored:olstev_7a3074e065b9163c649d142f24e9e186:1",
+        "olstev_2630dfc38b1c5d29834ad0fe2994ea28",
+        "olstev_0a361dd07229473e8bbf8664af34181f",
+        "olstev_c362498d42664766b830a1e331b4d264"
+      ]
+    },
+    {
+      "factual": true,
+      "claim": "The broader direction was to release from controlled branches and tags while handling breaking changes deliberately, but the general branching, tagging and upgrade procedure remained unsettled in the supplied discussions.",
+      "conditions": [
+        "Verification-key changes and database migrations made routine syncing of main into the existing release branch difficult. QA also asked for a fixed version to test before distribution."
+      ],
+      "uncertainty": [
+        "The most useful further evidence would be the final release decision and rollout record, plus a deployment or commit reference showing whether the two September hotfix reports describe the same change. QA acceptance and updated public CLI guidance would clarify distribution readiness."
+      ],
+      "basis": [
+        "restored:olstev_7d15025724180b25d9f64b5f446c8b60:1",
+        "restored:olstev_7a3074e065b9163c649d142f24e9e186:1",
+        "olstev_c362498d42664766b830a1e331b4d264"
+      ]
+    }
+  ],
+  "next_boundary": "Material fact/qualification selection by the author after complete relevant State delivery. The larger view and structured emission alone are insufficient.",
+  "unqualified": [
+    "Exclusive cognitive cause",
+    "General quality/failure rate",
+    "Performance improvement",
+    "Production operation",
+    "Useful prospective inquiry elicitation"
+  ]
+}

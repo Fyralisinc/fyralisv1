@@ -1,0 +1,36 @@
+{
+  "completed": true,
+  "phases": [
+    "native-reconsider-saved-report",
+    "generate-actual-inquiry",
+    "employee-answers-actual-question",
+    "intake-and-review-employee-answer",
+    "cited-colleague-answer",
+    "model-disabled-cold-recovery"
+  ],
+  "question_id": "capability-review:fc660048f8f3729ac785b58efbc130c0:seed:1:8ec3b26fce55",
+  "cold_recovery": {
+    "models_blocked": true,
+    "current_saved_answer_reauthorized": true,
+    "originals_verified": true
+  },
+  "elapsed_seconds": 344.0837327078916,
+  "usage": {
+    "physical_calls": 5,
+    "prompt_bytes": 251406,
+    "response_schema_bytes": 2490,
+    "mcp_response_bytes": 652779,
+    "output_bytes": 2590,
+    "reported_turns": 5,
+    "input_tokens": 1153858,
+    "cached_input_tokens": 971392,
+    "output_tokens": 10413,
+    "reasoning_output_tokens": 2174,
+    "reserved_input_tokens": 0,
+    "reported_input_calls": 5,
+    "in_flight_calls": 0,
+    "unknown_input_calls": 0
+  },
+  "allowance_closed": true,
+  "parent_fingerprint_unchanged": true
+}

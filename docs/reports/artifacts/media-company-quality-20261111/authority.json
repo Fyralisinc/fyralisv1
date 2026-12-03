@@ -1,0 +1,61 @@
+{
+  "explicit_user_authority": "go for it; use synthetic",
+  "profile": {
+    "limits": {
+      "calls": 8,
+      "wall_seconds": 1200,
+      "input_tokens": 1000000,
+      "input_bytes": 20000000,
+      "audio_seconds": 60,
+      "images": 1,
+      "pdf_pages": 2
+    },
+    "fixtures": [
+      {
+        "name": "plant-voice.wav",
+        "sha256": "48263b01ea525bca8fc09ca310517b8857a79eaf6c5bf029af5c76d1069f27b7",
+        "inspection": {
+          "kind": "audio",
+          "mime_type": "audio/wav",
+          "extension": "wav",
+          "content_digest": "48263b01ea525bca8fc09ca310517b8857a79eaf6c5bf029af5c76d1069f27b7",
+          "content_length": 465282,
+          "unit_count": 1,
+          "audio_seconds": 14.53868750000001
+        }
+      },
+      {
+        "name": "bill-photo.png",
+        "sha256": "9fa49f4bd3420a6d55c40fb5c826e2f9290e0b03a7d85c166d01970dba729f65",
+        "inspection": {
+          "kind": "image",
+          "mime_type": "image/png",
+          "extension": "png",
+          "content_digest": "9fa49f4bd3420a6d55c40fb5c826e2f9290e0b03a7d85c166d01970dba729f65",
+          "content_length": 183595,
+          "unit_count": 1,
+          "audio_seconds": null
+        }
+      },
+      {
+        "name": "mixed-bill.pdf",
+        "sha256": "1eab5f0213592f5cea6eac456310d685bb8f6b5599fc41e492ba37d40fc3df10",
+        "inspection": {
+          "kind": "pdf",
+          "mime_type": "application/pdf",
+          "extension": "pdf",
+          "content_digest": "1eab5f0213592f5cea6eac456310d685bb8f6b5599fc41e492ba37d40fc3df10",
+          "content_length": 57475,
+          "unit_count": 2,
+          "audio_seconds": null
+        }
+      }
+    ],
+    "runner_sha256": "75da6ba7a4c709770eb4e7dffb71a88660442f5881c75d6f88e5efed2c25e9ed",
+    "correction_sha256": "e01305602090fbf6d0de0cab3d681d17a1cf7a4fe45a7377258129323d41a36b"
+  },
+  "scope": "One new synthetic episode; no prior allowance or company pause touched; no automatic continuation",
+  "native_proof": ".fyralis-local/media-company-qualification-20261111/native-proof.json",
+  "audit_proof": ".fyralis-local/media-company-qualification-20261111/learning-audit.json",
+  "preflight": ".fyralis-local/media-company-qualification-20261111/runner-preflight.json"
+}

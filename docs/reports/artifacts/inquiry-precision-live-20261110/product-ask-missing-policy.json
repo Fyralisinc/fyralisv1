@@ -1,0 +1,7 @@
+{
+  "scope": "Actual product Ask emitted prompt before live dispatch",
+  "precision_policy_occurrences": 0,
+  "expected": 1,
+  "model_contacts": 0,
+  "passed": false
+}

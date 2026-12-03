@@ -1,9 +1,0 @@
-{
-  "database": "fyralis_anchor_persist_44e42fa5a2",
-  "paid_provider_calls": 0,
-  "scripted_runner_calls": 1,
-  "status": "failed",
-  "error_type": "AssertionError",
-  "original_databases_unchanged": true,
-  "seconds": 7.366164040984586
-}

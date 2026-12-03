@@ -63,9 +63,7 @@ def _event(
         raise HiBobRejected("HiBob webhook timestamp invalid") from error
     data = _object(event["data"])
     allowed = (
-        {"employeeId", "fieldUpdates"}
-        if event["type"] == "employee.updated"
-        else {"employeeId"}
+        {"employeeId", "fieldUpdates"} if event["type"] == "employee.updated" else {"employeeId"}
     )
     if "employeeId" not in data or not set(data) <= allowed:
         raise HiBobRejected("HiBob webhook data unsupported")

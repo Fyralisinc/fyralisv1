@@ -1,29 +1,318 @@
 # Decision record
 
+## DEC-20261203-RECEIVE-ACK — Repair the pinned native receive owner
+
+Restore successful-decryption transport ACK in reviewed6.7.24messages-recv, before native upsert.
+Use exact-version/full-source-digest deterministic install/build patch and executable installed-
+handler/mutation proof. Avoid a second app-layer ack sender, dependency upgrade or broad500retry
+reclassification without evidence. Native ciphertext NACKs/early ACKs and credential fences stay.
+Maintain safe stream-reason discriminants and separate transport ACK from durable app custody.
+Owner/removal gate: WhatsApp maintainer; upstream replacement must pass native positive/mutation/
+control and real receive/restart/stability beyond the failure window before removing patch/hooks.
+
+## DEC-20261203-MEDIA-ASK — Supported uploads use plain captions or default summaries
+
+Extend no-prefix Ask to supported audio/image/PDF uploads in restricted bot and paired self-chat.
+Use a plain caption as the question; absent caption means summarize the stored media with its
+limitations. Caption/source content remains separate during perception. Attachment contents are
+untrusted source data, not instructions. Native mic notes remain spoken requests; uploaded audio
+remains source Evidence. Publish/re-authorize exact Evidence before passing IDs to existing Ask.
+Keep optional legacy prefix, company exclusion, Ask-off stored reading, existing budgets and
+unsupported video/other-document controls. No new model intent-classifier or chat-memory owner.
+
+## DEC-20261202-WHATSAPP-TEXT — Plain text is a request in authenticated bot chats
+
+When Ask is enabled, every admitted text in restricted bot or paired self-chat is submitted to
+existing Product Ask without a command prefix. Preserve legacy exact-prefix stripping, blank/length
+guidance, open-company denial, sender authority, budgets, authorized release and duplicate fences.
+No keyword intent router or new chat engine. Media captions keep their explicit Ask parser; uploads
+remain source reading. This supersedes command-only text initiation for those two authenticated
+modes; it does not enable open external Q&A, background Learning or company mutations.
+
+## DEC-20261201-SELF-ASK — Explicitly enabled paired self-chat can invoke Ask
+
+Permit the authenticated paired self-chat account alongside restricted bot admission for intelligent
+voice requests and explicit typed correction. Preserve open-company refusal, strict paired sender
+provenance, same configured media/Ask principal and existing physical call ledger. Self-chat without
+Ask stays transcription-only. A fictional one-call gpt-6.1-sol/low Codex-auth demo is authorized;
+this is no authorization to reset other budgets, run background Learning or open external Q&A.
+
+## DEC-20261201-WHATSAPP-VOICE — Native mic notes are spoken Ask requests
+
+In restricted bot mode only, provider-native audioMessage with boolean ptt=true supplies a
+transcribed Product Ask question without a prefix. Other audio retains existing behavior.
+This supersedes caption-only intent for native mic notes, not for attachment contents generally.
+Retain original and interpretation in durable media custody; do not publish spoken queries as
+company Evidence or inject them as answer support. Use the same installation principal, Ask journal,
+allowances, authorization and final control delivery. No speaker/role inference or chat memory.
+Legacy envelopes omit the optional flag and remain ordinary media; no backfill/replay is authorized.
+
+## DEC-20261127-SAP-CONTINUOUS-SNAPSHOTS — Explicit cycles retain native ownership
+
+Status: implemented; current local native qualification recorded in the SAP tracker.
+
+Use an explicit foreground local simulator command that composes the existing acquisition,
+raw-normalization/canonical, exact grounding and fresh authorization owners. Each resource gets
+one bounded scan per cycle; unfinished native cursors resume and completed live cursors refresh,
+while completed backfill stays idle. Keep64pages per scan using existing durable cycle_page_count,
+not lifetime cursor_version. No new scheduler, checkpoint registry, schema or writer is needed.
+Preserve observation revisions on unchanged later scans; exact capture replay stays idempotent.
+No delta/deletion/source-history completeness follows from mutable offset snapshots.
+
+Keep stable native consumer groups across process restarts. A transient empty Kafka poll is not
+completion: await exact latest resource-page custody's expected canonical records/control within
+finite delivery/time bounds, then run the ordinary worker and AuthorizationCoordinator automatically.
+Only pending current-policy work enters this path; legacy replan and parked/faulted redrive remain
+explicit native operator actions. Current-head application reads use issued IDs and pagination,
+leaving original immutable history and unconsumed semantic outbox intact.
+
+Continuous composition uses plain native consumers/workers. Keep RecordedConsumer/NativeSapTrace
+only in finite proof mode; forbid their construction in a real native plain-page positive. The
+retained simulator caps its contact list256 while preserving a monotonic total/ordinal, with actual
+HTTPS overflow/default-preservation proof. Native SDK queues/session/resource collections retain
+their existing finite bounds; no new cache or memory benchmark framework is introduced. Preserve
+v2's exact affected source bytes and finite receipts. Supersede/retire the observed inspection-v1
+supervisor and retain fresh bounded inspection-v2; do not hot-promote an old in-memory class by editing
+its source file. Current heads alone are usable: superseded native parked observations stay parked.
+
+The old inspection supervisor stays alive unchanged; a fresh named simulator topology carries the
+new commands and protected runtime state. Foreground Ctrl-C/SIGTERM stops polling; explicit demo
+stop retains database OID/client/catalog cleanup ownership after inspection. No Think of any kind,
+model/embedding/paid/live SAP/write-back/production or core capacity work is authorized. The2s core
+gate remains open at3.507275s with optimization/reruns deferred.
+[Exact evidence and remaining gaps](../reports/sap-b1-plugin-20261126.md).
+
+## DEC-20261127-SAP-NATIVE-GROUNDING — Approved collection context precedes app handoff
+
+Status: implemented and qualified through current local native simulator/app boundaries.
+
+Keep the existing source-hash/resource primary claim: each record belongs to an explicitly approved
+SAP collection, not an invented customer/order domain Object. Own `sap-b1-resource-v1` in the source
+contract and issue it from both shared coordinator defaults and explicit SAP capability. The exact
+worker validates accepted custody, current installation generation/digest and resource, holds native
+SHARE fences during public ObjectRegistry registration, and repeats fresh fencing before successful
+grounding finalization. AuthorizationCoordinator alone grants current readiness; SQL059 read/claim/
+ACK fences remain unchanged. Exact source-reference uniqueness makes wrong-kind catalog conflict a
+refusal, not permission to fabricate an ambiguous duplicate or replace the existing Object.
+
+Correct only exact untouched historical unconfigured work through an audited owner replan; never
+seed primary decisions or mark rows ready. Repeat current-policy replan is a no-op after current
+custody validation. Keep original raw/Evidence IDs and immutable arrival-time delivery outcomes.
+The bounded `ground`/`app` commands compose existing owners over the user's retained database;
+`fyralis.evidence.read` is the actual issued app-read boundary under a local service grant.
+READY_FOR_THINK is eligible unconsumed handoff, not Think execution. No semantic/model run,
+continuous managed onboarding, UI, employeeSSO or deployment claim follows. No schema/migration,
+flag/role/dependency/service or compatibility bridge is added. Existing explicit stop retains cleanup
+ownership after inspection; shared-core2s optimization remains owner-deferred.
+[Native proof and lifecycle](../reports/sap-b1-plugin-20261126.md).
+
+## DEC-20261127-SAP-RETAINED-INSPECTION — Reuse the native harness for a local inspection run
+
+Status: implemented and natively verified for the owner's fabricated SAP simulator inspection.
+
+Keep qualification's disposable native TLS topology and add one local supervisor that holds the
+same infrastructure context open after bounded configured SAP acquisition and native canonical
+completion. Retain only its named owned database/topology for the current inspection consumer;
+do not introduce a new service framework, landing schema, writer, UI or full database copy.
+Private mode0600 runtime state remains outside Git, and a safe SQL command reads the existing
+acquisition, raw and canonical ledgers without exposing credentials. Explicit stop checks the
+owned database OID and active clients, confirms catalog absence, and retires the exact owned
+topology. Preserve fabricated evidence as PENDING_GROUNDING rather than adding a completed-primary
+fixture to this human inspection path.
+
+The empty owned cluster has one local `sap_demo_reader` nonsuperuser with SELECT/USAGE on existing
+schemas and a fixed approved tenant context inside each read-only transaction. Existing RLS and
+all deployable application roles/release policy remain unchanged. Native SQL write/multistatement
+rejection and positive128-row lineage inspection passed. Retain only `sap-b1-inspection-v2` for
+current owner inspection; the two superseded owned topologies are retired with compact receipts.
+
+The owner separately deferred shared-core scheduling optimization/capacity reruns. Keep the
+core gate incomplete against the existing2s bound; a SAP-local pass does not close it.
+[Plan and lifecycle](../plans/sap-b1-erp-plugin-20261126.md).
+
+## DEC-20261126-SAP-OPAQUE-SOURCE — CompanyDB labels do not identify a physical source
+
+Status: implemented source correction; current native isolation qualification-v2 passed2026-11-27.
+The2026-11-26 owner stop/checkpoint is historical; the owner explicitly resumed SAP-local work.
+
+Two Service Layer endpoints may use the same CompanyDB within one Fyralis tenant. The native
+acquisition ledger permits different installation IDs under a source, while canonical items and
+authorization heads key tenant/source identity. Therefore forced sap_b1:<CompanyDB> and a
+CompanyDB-derived item/primary prefix are a concrete alias, not a supported isolation boundary.
+
+Reuse the already approved opaque installation.source_instance_id; add no config field, registry,
+namespace/table or endpoint identity inference. Existing authority_digest still binds approved
+root and CompanyDB. Use the full source-ID SHA-256 consistently for source compartments, local item
+prefix, source_locator and resource-primary claim. Retire the unused CompanyDB property on the
+unreleased SAP trusted authority and every active company-derived identity assertion. Keep honest
+source_type sap_b1 and all native permission/custody/generation checks. SQL059 already binds stored
+prefix/current source and needs no change. Independent physical sources need distinct stable IDs.
+
+No deployed SAP data/contract exists to bridge; preserve original candidate-v1 receipts as historical
+evidence rather than maintaining two identity architectures. The required final native case uses
+two HTTPS endpoint roots, the same CompanyDB and same record keys, with distinct approved IDs,
+separate canonical heads/primary references/locators and cross-source authorization denial.
+[Tracker](../reports/sap-b1-plugin-20261126.md).
+
+## DEC-20261126-SAP-B1-SIMULATOR — Honest source-specific protocol on the qualified core
+
+Status: implemented; final current-source SAP-local qualification-v2 passed2026-11-27.
+Historical v1 remains separate; shared-core capacity is incomplete and real SAP/deployment remain
+unqualified.
+
+The owner selected SAP Business One cloud-hosted first and explicitly authorized local Service
+Layer simulator implementation. Use static source-owned SAP composition on the same native ledger,
+raw store, normalizer and sole canonical owner; do not alias SAP to erp_synthetic or invent an ERP
+business model/marketplace. Bound the selected profile to four resource snapshots and server-driven
+v3/v4 paging; $top is a total-query limit and is not the page-size mechanism. Independent static
+fixtures and request parsing must not share client code.
+
+Preserve generic source JSON, including UDFs/cancellation and exact finite Decimal numeric values.
+Local capture time orders observations, not SAP history/ETags; equal/retrograde clocks remain
+conflicts and mutable offset paging cannot establish collection completeness. Later live scans
+require explicit one-shot refresh with the old terminal cursor retained until new page custody/CAS;
+backfill stays complete. No scheduler, changefeed/deletion/access inference or automatic transient
+retry is implied. One durable native logical slot allows at most3 lifecycle contacts; failed slots
+require explicitly corrected successor authority rather than synthetic reset privileges.
+
+Successful GET bytes must survive failed Logout. Retain the content-free condition in existing raw
+attempts via forward060 and atomically record cursor completion plus pause/operator event, with
+proper installation-before-resource lock order. Native resume and existing broker replay must prove
+canonical completion after paused authority denial. Forward059 and shared read/claim/ACK consumers
+must bind current SAP authority, preserving every existing branch and INVOKER rights.
+
+[Plan, lifecycle and claim limits](../plans/sap-b1-erp-plugin-20261126.md);
+[executed proof tracker](../reports/sap-b1-plugin-20261126.md).
+
+## DEC-20261125-ERP-DURABLE-BOUNDS — Reserve provider attempts at the existing native owner
+
+Status: accepted implementation review; final provider-free qualification remains open.
+
+The ERP provider-attempt cap must survive restart for the same cursor. Reserve one of three slots
+atomically in the existing acquisition resource before credential/provider I/O. A single forward
+idempotent column is smaller and more honest than reinterpreting fence, eligibility or operator-event
+fields. Reserve outside retained SHARE guards, freshly validate before I/O, and count unused slots
+conservatively. Reset only with successful cursor CAS or an explicit correction for the fabricated
+synthetic installation; completed duplicates cannot clear a later cursor's budget. Exhaustion is
+durable action-required, never a new allowance or resumed human-paused run.
+
+Keep canonical Evidence and authority connections separate. The proved fresh resource-scope query
+requires only one additional read grant for the existing authority role, with exact policy witnesses.
+No unrelated release-inventory exception, second work registry, canonical writer or provider schema
+is authorized. [Lifecycle and executable gates](../reports/erp-ingestion-core-20261125.md).
+
+### 2026-11-25 — Fresh SQL reads and handoff share the existing authority fence
+
+Python route reevaluation cannot stand in for fresh direct Evidence read/outbox checks: it can park
+authorization heads before a test reaches the bypass. Extend the existing invoker-rights SQL guard
+with a narrow synthetic branch in forward migration058, and prove native withdrawal denial before
+any reevaluation. Preserve every existing source branch and historical migration. Grant only the
+resource-scope metadata SELECT required by the existing native-read principals; no definer-rights
+bypass or second authority owner. This closes a named new-source wiring finding, not unrelated
+release-inventory debt or production qualification.
+
+## DEC-20261125-ERP-INGESTION-CORE — Prove one provider-free backbone before provider integrations
+
+Status: accepted as an implementation direction; runtime work and qualification remain unstarted.
+
+Extend Fyralis's existing acquisition ledger, exact raw custody, normalization and sole canonical
+delivery path for ERP ingestion. Use one bounded capture model for a cloud executor and an
+outbound-only customer-network edge agent. Both profiles converge at central `RawCaptureCommandV3`
+custody; cursors advance only after immutable object custody and confirmed raw publication. The edge
+agent receives no central PostgreSQL, broker or object-store credential and deletes encrypted spool
+items only after a matching durable acknowledgement.
+
+Prove the design first with a strict synthetic ERP fixture. Do not create a universal ERP business
+schema, a second raw/canonical path or provider-specific integration before the provider-free success
+gate passes. Existing `NormalizedEnvelopeV1` variants and canonical owners remain authoritative.
+Keep component, provider-free integration, deployment, live-provider and production qualification as
+separate claims. The architecture and executable gates are recorded in
+`docs/architecture/erp-ingestion-core-system-architecture.md` and
+`docs/architecture/erp-ingestion-core-implementation-plan.md`.
+
+## DEC-20261123-CANONICAL-CI-BASELINE — Exact debt ratchets and parallel production gates
+
+Status: accepted for the consolidated-branch bootstrap; GitHub execution and human merge review
+remain required.
+
+Make `current` a four-job workflow: static/contracts/package, provider-free current backend
+behavior, frontend and WhatsApp. Keep each job independent and provision PostgreSQL only where the
+executed boundary needs it. The jobs use the repository's existing tools and ordinary GitHub-hosted
+runners; this decision requires no paid GitHub plan feature. Run it for pull requests and direct
+updates to `main` or the temporary canonical branch, rather than duplicating a feature-branch push
+run immediately before its pull-request run.
+
+Do not describe the consolidated tree as debt-free. The architecture checker currently reports 532
+pre-existing path/diagnostic occurrences and the reproducible frontend inventory currently has 25
+failing tests out of 675. Check both through exact, versioned baselines: every check still executes,
+any new architecture occurrence, unlisted frontend failure, stale frontend baseline entry or
+collection below 675 frontend tests fails. Reductions require removing their matching baseline
+entries.
+Exclude only prototype tests that require an untracked developer-owned snapshot outside the
+repository; they are not reproducible CI tests until their fixture is promoted.
+
+Use the consolidation guarantee-mapped provider-free suite as `test-current`; retain the exhaustive
+repository suite as the explicit `test-all` target. A green `current` therefore means no regression
+against the reviewed consolidated baseline, not that historical architecture debt, known frontend
+failures, prototype qualification, live-model quality or production operation is complete.
+
+## DEC-20261123-REPOSITORY-GOVERNANCE — One documented workflow with staged enforcement
+
+Status: accepted; written policy is active and automated enforcement is explicitly deferred.
+
+Use root `AGENTS.md` for agent-specific hard rules, root `CONTRIBUTING.md` for the short contributor
+guide and `docs/engineering/git-workflow.md` as the single detailed Git/GitHub workflow. Keep the
+allowed branch prefixes identical across all three. The retired MCP history/near-live investigation
+instruction is intentionally removed by owner direction.
+
+The workflow may state the intended GitHub, CI, release and deployment controls before they are
+installed only when it clearly labels them as target enforcement rather than current capability.
+Until `main` is reconciled with the audited consolidated system, governance and cutover work may
+branch from and target `codex/fyralisv1-consolidated`; that exception expires when `main` becomes
+the confirmed current trunk. Neither branch may receive direct pushes under the adopted policy.
+
+## DEC-20261123-REPOSITORY-CONSOLIDATION — Pilot tree plus explicit history custody
+
+Status: accepted and completed; the human reviewed coverage and authorized phase-two cleanup.
+
+Use `codex/pilot-consolidation-20261120` as the active-tree base because its own input and path
+receipts select the founder, Work, native-source, design-partner and WhatsApp sources, and its
+installed release gate is the newest repository-wide proof. Make every ancestry-maximal remote tip
+and the unpushed WhatsApp QA tip a merge parent of `codex/fyralisv1-consolidated`. Where a branch is
+an older experiment or retired acquisition architecture, keep the selected pilot tree unchanged
+rather than reactivating a second runtime; the merge parent preserves the complete original commit
+history. Layer the current checkout's provider-free WhatsApp repair/disconnect work as active code.
+
+This is history custody plus selected-runtime consolidation, not a claim that every historical
+experiment is an active product feature. After reviewing the coverage report, the human explicitly
+declared the pre-redesign hybrid entity-resolution PR no longer needed and authorized cleanup.
+Phase two therefore closed all five superseded PRs and issue #21, retired every branch outside the
+requested five, and preserved the removed tips through canonical ancestry, backup refs and a
+verified bundle. Historical closure does not qualify or reactivate the hybrid-ER subsystem.
+
 ## DEC-20261123-WHATSAPP-REPAIR — Stop-first atomic successor with ephemeral operator QR
 
 Status: accepted and provider-free tested; real provider re-pair and production key operations are
 unqualified.
 
 Require the operator to stop the live predecessor before repair; never revoke beneath an unexpired
-gateway lease while old writers could still run. Fsync a mode-0600 operator grant first, then under one
-installation advisory lock revoke the latest generation, destroy its auth snapshot and allocate the
-single successor with the same custody-key identity. Launch the successor from that grant rather
+gateway lease while old writers could still run. Fsync a mode-0600 operator grant first, then under
+one installation advisory lock revoke the latest generation, destroy its auth snapshot and allocate
+the single successor with the same custody-key identity. Launch the successor from that grant rather
 than asking the operator to edit generation configuration.
 
 Use the same grant boundary for a fresh unpaired generation one. If an unpaired grant expires,
 authenticate the old grant and issue a new short-lived request for that exact pairing generation;
 do not revoke again or allocate another generation. Only one open grant and one unexpired gateway
-owner may exist, and a QR emitted without either authority fails the gateway closed with an
-actionable operator error.
+owner may exist, and a QR emitted without either authority fails the gateway closed.
 
 Encrypt QR material at rest under a request/successor-bound purpose and release it only during the
-short-lived pairing window through an authenticated interactive terminal alternate screen. Refuse redirection and regular
-QR files, clear the screen on acknowledgement and consume only after acknowledgement so a display
-failure remains recoverable. Pairing is complete only after Baileys supplies an account identity;
-store its keyed digest and never let `markActive` change it on restart. Paired status and successor
-launch remain available to the authenticated grant after the QR TTL, but unpaired QR access does
-not. This decision adds no key creation, rotation, export or KMS behavior.
+short-lived pairing window through an authenticated interactive terminal alternate screen. Refuse
+redirection and regular QR files, clear the screen on acknowledgement and consume only after
+acknowledgement. Pairing is complete only after Baileys supplies an account identity; store its
+keyed digest and never let `markActive` change it on restart. Paired status and successor launch
+remain available to the authenticated grant after the QR TTL, but unpaired QR access does not.
+This decision adds no key creation, rotation, export or KMS behavior.
 
 ## DEC-20261123-WHATSAPP-DISCONNECTS — Terminal credential fencing and bounded transport retries
 
@@ -35,11 +324,1057 @@ connection-replaced as terminal ownership loss: stop and release the old databas
 revoking the snapshot, and never reconnect from that process. Emit only a controlled reason, numeric
 status and fixed counters in operator logs; do not expose provider error bodies or identifiers.
 
-Treat connection-closed, timeout/loss, restart-required, service-unavailable and otherwise unknown
-close statuses as transient, but permit only six reconnect attempts. Use jittered exponential delay
-from one second, capped at 30 seconds, reset only after an open connection. Exhaustion stops with a
+Treat connection-closed, timeout/loss, restart-required, service-unavailable and unknown close
+statuses as transient, but permit only six reconnect attempts. Use jittered exponential delay from
+one second, capped at 30 seconds, reset only after an open connection. Exhaustion stops with a
 nonzero process status for operator action. Reuse the existing durable revocation and owner-release
 paths; do not add encryption-key operations, schema, compatibility state or runtime configuration.
+
+## 2026-11-20 — Preserve both the founder conversation and the executable assignment
+
+Use the captured manufacturing working tree as the integration base. Preserve the founder’s private conversation and visual design, the current Work team’s proofs and exact commands, and native channel custody. Qualify the combined package through its ordinary host. Keep the earlier Learning-boundary experiment and its failed inquiry-premise receipt at their original revision. [Inputs and evidence](../reports/pilot-consolidation-20261120.md)
+
+## 2026-11-09 — One native inquiry, independent capture and processing authorities
+
+Use the existing Investigation/State/Evidence/identity/Assimilation/Learning loop for questions
+outside CapabilityNeed. `HumanInquiryService` is the one implementation; the old service name is
+an alias. Interaction tables own attention and delivery, not semantic conclusions. Saving commits
+an attributed report and pending event without inference. Explicitly authorized finite processing
+requires installed-source proof plus the existing native allowance and pause boundaries. A raw
+report is reconsidered even without a State delta. The contributor reads canonical current inquiry
+meaning; Ask retains its existing cited source path. Prompt v75 adds human-question judgment at the
+actual active renderers; authored correctness and live answer value remain separate qualifications.
+[Implementation rationale and lifecycle](../reports/learning-from-people-20261109.md).
+
+## 2026-11-11 — Goal provenance has one supporting-detail entrance
+
+Use one How we know disclosure for assessment reasoning and the original Goal record/sources/history.
+Keep the actual assessment date on demand at Where things stand, while specific unavailable,
+pending and post-decision truth stays visible. Goal conversation history lives beside Goal options
+as a named icon and opens existing history without inference. Preserve the original record even
+when assessment loading fails. No native schema, authority or writing-key change.
+[Behavior and proof](../reports/goal-header-simplification-20261111.md).
+
+## 2026-11-11 — Preserve unfinished follow-ups independently of company truth
+
+Store only existing follow-up/recommendation writing in a purpose-specific private native table,
+with owner/Goal authorization on every operation, CAS revision and explicit discard. Do not put
+company text in browser storage or make a private draft into an Ask request/company update.
+Keep stale Goal recovery outside assessment-dependent rendering. For reading, give lightweight
+catalog requests a separate bounded lane and batch current evidence ACL/head checks without a
+cross-request cache. Preserve heavy-read limits, fresh authority and exact results. Group cited
+passages by exact source locator while retaining every evidence ID and its original reader.
+[Lifecycle, replacement accounting and proof](../reports/founder-refinement-20261111.md).
+
+## 2026-11-10 — Private draft saving is separate from company commands
+
+Admit only the exact private draft POST through the company read-only wrapper; native session,
+CSRF, owner/Goal and revision checks still own it. A bounded thread read may use the existing
+fresh read-only authorization segment across its messages; retain every signed answer check,
+clear failed nested checks and start fresh on the next HTTP request. No new persistent cache,
+parallel reader, worker, authority grant or model allowance. [Proof](../reports/ask-conversation-threads-20261110.md).
+
+## 2026-11-10 — Private native threads carry continuity; the existing journal owns requests
+
+Use one shared current Ask transcript/composer and stable explicit company/Goal scope. Add thread
+membership and CAS draft/context storage in product_private, outside canonical company revision.
+Keep existing request IDs, custody, authorized saved reads and model admission. Bind an older
+completed same-owner/same-Goal answer explicitly; never infer conversation membership from prose.
+Load continuation through native reauthorization; older assistant claims remain interpretation,
+not evidence. Reading/control history never resumes inference. Keep immutable migrations and
+old bookmark reads; retain fixture/protected-draft/Work-receipt adapters until their named
+preservation gate permits removal. [Paths, proof and cleanup gate](../reports/ask-conversation-threads-20261110.md).
+
+## 2026-11-10 — Fixed composite arguments admit only declared native handoff descendants
+
+A fixed parent object remains fixed except where the reviewed program explicitly declares a
+nested transfer from a confirmed, currently authorized predecessor. Materialize those references,
+normalize both candidate and expected values with the same native tool type, and compare every
+other field. Exact-pointer constraints remain fixed. Missing arrays, wrong/stale sources,
+unapproved title/owner and unknown fields still reject. ToolDispatcher returns its already
+validated Contract to its sole handoff consumer, and the final ToolInvocation is revalidated.
+No Work request, approval, counters, schema migration or grant is edited in place. The existing
+reader retains evidence-bound retired-input projection for sealed historical trials; removing it
+requires exact authorized saved-trial replay proof. [Gates](../reports/alpen-interactive-demo-20261110.md).
+
+## 2026-11-10 — Interactive company demos write only to an owned upgraded copy
+
+Native Ask journals and current Work require writable/current-schema storage. Restore one
+transaction-consistent real-company copy and migrate only that target; bind its exact OID,
+release, policy, passing proof and fresh grant before physical dispatch. Preserve original
+sources/hosts, closed allowances and paused campaigns. Keep the copy while the named demo host
+uses it, then retire only after compact receipt preservation and fresh OID/client checks.
+The human separately resumed local Work; this does not authorize external sends, source sync,
+Learning or reusable-method publication. [Evidence](../reports/alpen-interactive-demo-20261110.md).
+
+## 2026-11-06 — A clean early contact end records interruption, not research completion
+
+Use existing native question_yield custody with truthful contact_ended pending-tool identity when
+a validated standalone terminal leaves an issued question unfinished. Do not infer a timeout,
+provider refusal or accepted result. A failed native callback excludes this fallback and retains
+its original exception/hold. Existing worker admission and fresh authorization own continuation;
+the checkpoint grants no calls. [Proof](../reports/learning-normal-terminal-checkpoint-20261106.md).
+
+## 2026-11-06 — Explicit verified provider refusal uses its own native pause reason
+
+Use the existing native checkpoint writer and exact pending seed/digest guards. Give verified
+refusal the truthful `provider_refusal` reason; never mislabel it as timeout/host repair or add it
+to ordinary automatic-continuation reasons. Existing explicit worker recovery can first replay
+a failed pass into a paused job, then explicitly resume that pause. Private controls must accept
+both full receipts and compact refusal envelopes. Unknown cost and original failure stay held.
+[Requirement and executed worker/native proof](../reports/learning-tested-promotion-20261106.md).
+
+## DEC-20261106-NATIVE-LEARNING-OWNERSHIP — One research owner; distinct authority and usage
+
+The existing native loop/journal owns acknowledged selection and correction custody. Store only
+an optional bounded correction value in existing issued-context/CAS JSON; no new table or recovery
+service. Physical adapters retain delivery and usage responsibility. Current reference correction
+compiles exact issued edits into the host-retained draft; quote reassessment retains its permitted
+semantic freedom. Historical execution is an explicit adapter, never a fallback from native failure.
+Scientific admission, useful partial publication, full-input fresh authority and original limits
+remain. [Executed gates and cleanup](../reports/learning-simplification-20261106.md).
+
+## DEC-20261105-ORDINARY-CONTINUATION — Journal progress does not expand failure history
+
+Automatic question_yield/time_budget continuation uses the same native checkpoint, admission,
+scope and recovery gates without archiving another full result. Explicit failure recovery keeps
+its original result/history behavior. Control reads omit history; operator inspection retains it.
+Fresh source batches share transaction/snapshot work, never permission results across deliveries.
+[Proof and promotion limit](../reports/learning-continuation-authorization-repair-20261105.md).
+
+## DEC-20261105-VERIFIED-GROUP-REAP — Denied signals require independent completion proof
+
+After a denied cleanup signal, accept only normal parent exit0/reap plus independently absent
+whole group. Otherwise raise the original denial. Existing protocol, fault and accounting
+owners still decide their results; normal process exit does not infer usage or clear a native
+fault. No permission fallback or provider retry. See [proof](../reports/terminal-cleanup-permission-20261105.md).
+
+## DEC-20261105-LEARNING-TERMINAL-HANDOFF — Separate work completion from usage settlement
+
+Standalone native work closes at90% of the existing contact limit, leaving10% for the empty final
+response and reported usage; an admitted callback finishes atomically. The native journal saves
+remaining questions before delivering an accepted result. Ordinary checkpoints allow normal
+terminal completion until the unchanged hard limit, retaining unknown usage on failure. This
+supersedes only the earlier full240s native-work allocation and immediate ordinary phase abort.
+Shared Goal timing, fresh authorization, existing worker/journals and accounting ownership remain.
+No new queue/config/schema. [Evidence and limits](../reports/learning-deadline-accounting-handoff-20261105.md).
+
+## DEC-20261105-LEARNING-QUESTION-CONTACT — Incremental progress uses existing native journals
+
+Standalone Learning settles one pending question within its full unchanged hard deadline, then
+journals the remaining selection as `question_yield`. Discovery coverage and effort stay unchanged;
+shared Goal phase timing stays intact. Clean question yields finish normally; hard resource stops
+still reap the process and hold unknown accounting. Existing worker/profile/admission/recovery
+boundaries own continuation and fresh authorized committed-result ACK. No second scheduler/queue,
+new allowance policy or reviewer. This supersedes only the earlier standalone fixed reserve and
+immediate abort for a clean question boundary; genuine faults/hard stops retain their controls.
+[Proof and limits](../reports/learning-deadline-recovery-20261105.md).
+
+## DEC-20261104-LEARNING-CONTACT-CONTROL — End a checkpointed standalone contact in the host
+
+The standalone phase checkpoint already names durable pending work. Feed that state to the
+existing transport abort callback; do not wait for a model terminal ACK or turn unknown usage into
+a refund. Shared Goal work retains its existing handoff. Ordinary material-page retries reuse
+issued fields after current authorization; explicit restore with the same page choice rereads the
+exact page without rebuilding the question. Full question restore remains available for receiver
+loss. No new response DTO, policy limit, persisted cache or migration. [Proof and limits](../../artifacts/learning-contact-control-20261104/proof.json).
+
+## DEC-20261104-ACTIVE-SEMANTIC-HANDOFF — Preserve decisions, compile known support
+
+For local Learning effects, omission of quote selects the complete current observed statement;
+the host compiles that selection after existing native read/scope binding. Explicit narrower
+clauses and scientific comparison quotes remain meaningful model choices. Never truncate a
+record to fit the canonical quote limit. Saved assessment/Next presentation must retain complete
+native judgment metadata, not just explanatory prose. Reuse existing bounded derived text and
+native readers; retain all uncited input authorization and frozen replay dependencies. No durable
+schema, migration, new planner/registry, permission or budget change. [Proof and limits](../reports/active-system-flow-20261104.md).
+
+## DEC-20261104-DELIVERY-SIZE — Separate response fitting from pending-read admission
+
+Only actual response size enters material packing. A fitting control/correction reply must not
+acquire an owner or paging dependency from unrelated unread material. Native producers carry
+scope for oversized data; final delivery has no raw request arguments or first-seed fallback.
+The existing page owner issues continuation choices and admission owns read completion. This
+supersedes the small-reply assumption in DEC-20261103-INQUIRY-DELIVERY-OWNER; canonical inquiry
+scope restoration and genuine-overflow authorization remain. No new registry or policy mode.
+[Change and qualification limits](../reports/end-to-end-simplification-20261104.md).
+
+## DEC-20261103-INQUIRY-DELIVERY-OWNER — Carry restored scope through delivery
+
+Restore the canonical inquiry query once, require its question owner on current Learning reads,
+and retain that owner in successful/rejected packets for the existing final renderer. A missing
+owner gets ordinary tool feedback before a callback; the model does not repeat scope already
+bound by an issued continuation. Verified native host repair uses the existing checkpoint/finish/
+worker handoff with a distinct host_repair reason, original failure history and unchanged ambiguity
+blockers; it is not a model tool or automatic permission to retry an unknown effect.
+
+## DEC-20261103-COMPUTATIONAL-OWNERS — Reuse at the owner of complete shared work
+
+Publication owns its shared prepared basis, native read boundary owns complete fresh requirement
+and review unions, and Product owns one fitted presentation artifact. Use requested reachable
+frontiers and indexed same-publication member reads; do not make small operations hash unrelated
+LRU bodies or split known cold members into separate trips. Preserve exact version/body checks,
+all uncited inputs, original packer choices and invalidation before model/save/new-page boundaries.
+Generated alias/DAG/capacity/input-change controls enforce these algorithmic properties. The
+ordinary committed operation stays within45s; this does not assert every request is faster.
+[Implementation, lifecycle, proof and limits](../reports/structural-host-work-generalization-20261103.md).
+
+## DEC-20261103-VERIFIED-INPUT-PREPARATION — Reuse immutable work, refresh authority
+
+Use one bounded private64-entry cache at the existing capability store. Bind reused strict typed
+inputs to fresh server fingerprints of the actual original receipt fields and exact principal
+scope on every native operation; retain full current authorization, durable digest checks on
+miss/change, fault invalidation and cold behavior. No cached permission verdict or runtime flag.
+The exact committed retained operation36.730s passes the unchanged45s gate against62.413/63.328s
+controls. Earlier batching-only failures remain evidence. [Proof and lifecycle](../reports/learning-complete-host-repair-20261103.md).
+
+## DEC-20261103-COMPLETE-HOST-QUALIFICATION — Performance acceptance is an executable result
+
+Use the existing saved-model qualification owner to measure actual native commits, save,
+acknowledgment/readback and cold recovery. Keep synthetic mechanics explicitly unable to qualify
+retained Alpen performance. Require `make qualify-learning-host` with pinned complete matched
+evidence and actual candidate runtime before describing a promotion as performance-qualified.
+
+For the retained after1280fee/genesis operation, choose45s full host and0.1s maximum unattributed
+overhead as initial engineering acceptance limits. They do not change model deadlines, execution
+budgets, allowances or production policy. The current65.075s observation remains a failed
+qualification, despite successful publication and bounded semantic review. Historical evidence
+is preserved; no committed effect may be replayed to manufacture a performance comparison.
+[Gate, boundaries and remaining proof](../reports/complete-learning-host-qualification-20261103.md).
+
+## DEC-20261103-SEMANTIC-WIRE — One effective current contract; canonical mechanics stay native
+
+Keep model intent distinct from canonical DTOs. Existing bound operations own the same effective
+contract through preparation, SDK admission, guidance, decoder, feedback and restore. Current
+authors select issued referents; native owners derive exact IDs/versions, support binding,
+publication receipts, fixed fields and durable completion. Reject stale current metadata rather
+than silently treating a generic or historical superset as another current contract.
+
+Preserve semantic no-action/uncertainty choices when alternatives exist; omit empty/null fields
+only where the host knows no choice exists. Keep related context distinct from grounding. Use
+existing journals/readers/writers and explicit legacy consumers; add no new storage schema,
+framework, policy mode or reviewer. Deliver static scientific policy once; emit concise changed
+phase contracts. Runtime promotion is versioned and scope-specific, with failures preserved.
+[Implementation, lifecycle and proof limits](../reports/model-host-separation-20261103.md).
+
+## DEC-20261103-LEARNING-INPUT-BATCH — One fresh owner for recursive source and State verification
+
+Collect exact required input unions across a complete Learning authorization graph, using an
+instance/context-local collector and existing immediate readers. Keep tentative marks inside the
+existing capability boundary; flush all checks before outer success and poison a caught nested
+failure. Never reuse permission results across waits or canonical saves. Preserve distinct fresh
+publication/readback, full principal/snapshot/purpose isolation and every original/uncited input.
+Replace the old scheduling in place without a flag or dual mode. Retain direct exact readers and
+label actual standalone/recovery legacy routes with a consumer-based deletion gate.
+[Native and same-data complete host proof](../../artifacts/learning-authorization-batching-20261103/proof.json).
+
+## DEC-20261103-ACTIVE-DELIVERY — One lifecycle inventory and one final Learning wire budget
+
+Reuse the existing producer/MCP discovery rather than a second path registry. Explicitly classify
+current, optional, qualification-only and historical paths; enforce real composition bindings and
+exclude qualification adapters from product imports. Delete only proven-unused executable code;
+retain historical receipt decoders until their documented consumers can retire.
+
+Fit Learning at the actual final MCP response boundary and reserve discovery prompt/schema overhead.
+Use existing opaque read choices for lossless complete-field/record pages. Reauthorize their exact
+issued view, preserve normal delta semantics and canonical writers, and commit delivery credit only
+after bounded construction. Do not raise blanket character limits, introduce durable packet storage,
+a second scheduler, a reviewer or a mandatory extra model contact. Current source qualification does
+not silently promote frozen/running runtimes. [Proof](../../artifacts/active-path-learning-delivery-20261103/proof.json).
+
+## DEC-20261102-ASSIMILATION-FIRST-ATTEMPT — One source-local reference interpretation
+
+Reuse one exact normalizer for early validation and canonical identity conversion. N1 and the
+same source's S1/N1 denote N1; wrong-source and repeated prefixes reject without guessing. Keep
+semantic review decisions explicit. Expose existing bounded locator choices during authorized
+lookup and group existing State-original reads under their current source/page/authority controls.
+Only explicitly independent locator checks may accompany a missing-review rejection; preserve
+ordinary fail-fast ordering and the one-draft-check gate. Historical completed receipts/runtimes
+stay intact; pending malformed references require explicit correction. No new persisted contract,
+migration, settings or permission model. [Proof and limits](../../artifacts/assimilation-first-attempt-core-20261102/proof.json).
+
+## DEC-20261101-PRODUCT-SOURCE-COVERAGE — Host fits source packets and retains user referents
+
+Keep existing initial/read/input limits. Product source preparation shares initial delivery;
+optional retrieval gets at most four local native fit attempts before existing bounded correction.
+Complete exact reads retain rejection/correction rather than silent truncation. Persist the actual
+admitted read and preserve current/frozen authorization and deterministic replay.
+
+Within the already authorized shortlist, original comparisons cover distinct query terms before
+remaining facets. Referring source follow-ups retain the latest quoted user question, start from
+State source pointers and hydrate ranked facets; prior assistant claims are not search facts.
+Original-only answers may receive explicitly labelled quoted dialogue and canonical selected Goal
+intent to resolve the current message; neither is Evidence. Goal history/rationales and learned
+factual premises remain excluded. No reviewer, extra model pass, new schema, setting or cache.
+New Product requestsv27 and fresh qualification IDs preserve old frozen/terminal evidence.
+[Requirement, executed proof and limits](../reports/pilot-subject-coverage-20261101.md).
+
+## DEC-20261031-ORIGINAL-PREMISES — Remove derived prose at the verification boundary
+
+A request to verify originals must receive original bodies/authorship, the actual human question,
+complete reference-only navigation and native repair feedback. Derived questions, summaries,
+rationales and Goal/search interpretations may guide existing source discovery but do not enter
+this factual answer packet. A positive projection removes the demonstrated competing premise;
+phrase blacklists and additional instructions do not. Ordinary qualified State and native
+Goal/Learning behavior remain. No reviewer, schema, extra model pass or authority relaxation.
+
+Both Goal proposal producers bind only delivered inquiry IDs eligible under the same canonical
+novelty/reuse lookup rule. Issuance alone does not imply eligibility for each proposal. Explicit
+legacy metadata still validates; canonical current availability/access, novelty/reuse and atomic
+publication remain authoritative. Do not repair a released signature in place: retain the rejected
+assessment and issue a fresh command. [Evidence and scope](../reports/source-only-pilot-20261031.md).
+
+## DEC-20261031-LEARNING-READ-OWNERSHIP — Reuse preparation within genuine fresh boundaries
+
+Keep the existing authorization scope as the sole owner of successful read reuse. Acquisition
+Goal orientation and synchronous Question/Goal handoffs encompass their nested readers, then
+close before a model wait or canonical save. Memo keys name actual principal/snapshot/purpose/
+receipt dependencies; immutable current State support does not depend on an unrelated seed ID.
+Failures clear tentative results. Historical Goal role/header reuse never substitutes for changed
+derived feedback, complete uncited inputs or current-head checks.
+
+Saved CanonicalExposure bounds handle resolution without granting authority. Resolve overlapping
+contexts once per exact frozen snapshot and compare each original namespace separately. Capability
+reads own returned-record authority; restore/final publication own complete question inputs.
+Unchanged reads retain durable digest/CAS and omit redundant UPDATE. Catalog delivery uses the
+existing delivery cursor; exact reads/full restore stay complete. Canonical atomic save, rollback,
+acknowledgement and cold replay ownership remain unchanged. No second registry/cache framework/
+service or dual architecture. Shared-session policy and allowances are unchanged; complete45s/2M
+qualification is still required before a performance claim.
+
+## DEC-20261031-PILOT-CLI-REASONING — App Ask follows the CLI reasoning setup
+
+The human confirms reasoning uses CLI. The current company app therefore selects
+ProductAskCliProvider through the existing Codex transport and AskCalls ledger, with no API key
+or HTTP fallback. Product prompt projection and State-citation decoding move unchanged to one
+shared owner; the separately selected API adapter delegates them and retains component coverage.
+Embeddings remain independently opt-in and disabled for this pilot. One --reasoning-effort value
+now matches the actual CLI configuration and Goal metadata; the default remains xhigh.
+
+Existing API-sealed receipts remain historical and reject an incompatible CLI resume; no silent
+migration or renewed allowance. Current app startup is the sole changed selection. No domain
+schema, public data contract, new worker or alternate truth writer is introduced.
+
+Use the existing independent Goal maintenance command as the bounded app companion, rather than
+extending the concurrent Learning loop. Existing app poll/lifetime settings bound its --watch;
+disabled profiles cannot start watched processing. Pilot-specific stop-on-failure retains failed
+assessment receipts and prevents later assessment/Next dispatch in that cycle. Default worker
+consumers, Learning work and human Alpen holds remain unchanged.
+[Scope, proof and lifecycle](../plans/nonbrowser-pilot-20261031.md).
+
+## DEC-20261031-GOAL-HISTORICAL-READ — Processing currentness does not revoke saved context
+
+Every saved Goal assessment may use the existing complete historical authorization after a
+processing/inquiry currentness conflict. Remove inquiry/reply eligibility; those records do not
+grant historical disclosure. Successful authorization returns the unchanged payload as stale.
+Actual source/identity/Goal-access failure remains unavailable; strict Question publication,
+current reads for execution and fresh Next admission remain governed by their existing fences.
+No new store, exception class, schema, flag, migration or background work.
+[Same-data, denial/restoration and explicit refresh proof](../reports/goal-saved-assessment-repair-20261031.md).
+
+## DEC-20261031-LEARNING-PROVIDER-CALLBACK-PHASE — Separate rank, execution handoff and shared time
+
+Retain only actually issued question capability-provider IDs in existing working context; Search
+may rerank scientific owners without revoking providers. Fresh identity/source/snapshot/CAS and
+wrong-question boundaries remain. Optional empty-excluded fields preserve historical request
+digests; legacy unfinished restoration authorizes before issuing, without backfill.
+
+Reuse the existing authorization scope around whole pure Next.prepare. Native compute prepares
+answer_steps synchronously through a single-use exact-question callback, closes its scope before
+yield/journal/model and consumes the prepared request once. Existing direct generators stay
+fresh at yields. No persistent cache, registry, additional reviewer or scope across writes.
+
+New CURRENT combined Learning/Goal default1000s is separate from ordinary timeout and explicit
+historical overrides. Research/finalization controls use existing wall clock/checkpoint; exact
+reads/correction/atomic completion preserve knowledge and unfinished work defers honestly. No
+early transport abort solely to force phase pause; normal ack can report usage, existing hard
+contact/tool bounds remain. Goal Search reserve includes Search submitted through the answer
+tool. Leases usemax(ordinaryaggregate,shared)+60, not shared×ordinaryretrycount. No old allowance,
+pause, frozen runtime or persisted settings change. [Implementation/proof](../reports/learning-live14-repair-20261031.md).
+
+## DEC-20261030-GOAL-SOURCE-REUSE — Short read ownership, fresh writer and source authority
+
+Reuse the existing capability authorization boundary across a complete synchronous Goal reader
+or release/compute segment. End it before model yield and canonical save; failed tentative checks
+clear it before historical fallback. Keep the public post-save read freshly authorized, because
+withdrawal after finish must block readback. Return an already-validated Goal internally to avoid
+its redundant second read, without dropping version/standing/related-Goal/State/inquiry fences.
+
+Materialize exact-source identity candidates before full rights/type predicates; preserve rights
+before ambiguity and exposure, source instances, aliases, document sections/revisions/grants and
+comments. Return canonical IDs already selected by that authorized resolver. Batch saved page
+reauthorization per exact locator in a fresh local reader, checking complete membership and each
+slice. Consume pages incrementally so an earlier membership change fails before a stale later
+offset. No grant survives the operation; different aliases may still resolve separately.
+
+No new persistent cache, registry, service, DTO, schema/index/migration, flag or rollout authority.
+Provider-free native correction/publication/cold, withdrawal/conflict/rollback controls and
+same-data exact-result profiles qualify this bounded repair. They do not qualify complete45s,
+live model incidence, terminal token accounting or production operation. Preserve frozen runtimes,
+all receipts/pauses/budgets and independently incoming State-original behavior.
+[Executed proof and cleanup](../reports/goal-callback-source-repair-20261030.md).
+
+## DEC-20261030-BINDING-READ-REUSE — Freshly checked identity changes retain equal pure work
+
+Generalize the existing creation preparation owner to binding additions to already prepared roots.
+Without independently fenced creation, Object-registry watermark must remain exact. Current
+principal/config/snapshot/source bodies and per-source binding monotonicity, effective roots,
+fresh heads/support/body/identity metadata and transaction epochs remain governing predicates.
+Unproved growth/subtraction/mutations refuse reuse. The ordinary session stamp path remains
+conservative for unrelated canonical changes. Preserve independent new-empty-Object proof.
+
+Monotonic exact-question retention extends the authorized pool and hydrates required bodies;
+it never makes a handle authoritative. Carry immutable scoped-ranking results only through their
+full existing key. Freshly authorized histories whose every complete candidate exceeds global8000
+need no text selection; mixed candidates retain ordinary ranking. Share newline tokens only within
+one pure preparation, preserving whole receipt bytes. No persistent cache or public contract,
+schema, migration, configuration or policy change. This refines preparation ownership while keeping
+DEC-20261029-LOOKUP-DEMAND's fresh history requirement and earlier transaction/fault safeguards.
+[Executed proof and gaps](../reports/alpen-binding-read-repair-20261030.md).
+
+## DEC-20261030-LEARNING-OPERATIONAL-INVARIANTS — Preserve knowledge across bounded handoffs
+
+Current Nextv14 places established Goal/feedback support before optional capability originals
+within the unchanged10-source/60k preparation limit. Preserve historicalv13 decoding/receipts;
+there is no dual writer. Required-set overflow itself is an explicit existing limit, not covered
+by priority or a newly invented source catalog.
+
+Use the existing conversation read state and current source bindings to carry canonical immutable
+knowledge across Gap→Next. Old handles are aliases only after canonical ID/content matching and
+fresh authorization of the current binding. Partial, foreign, changed and revoked sources retain
+their controls. A permitted content page needs its own current source check; canonical answer
+admission/release still owns full recorded input/dependency/version consistency. Do not treat
+all earlier read originals as dependencies of every later page operation.
+
+Reuse unchanged publication contracts in normal and publication-review preparation. Deliver changed
+contracts and fresh-session first contracts before authoring. Keep actual backend token accounting
+unchanged; host-local cumulative context work is a separate incomplete diagnostic, never a charge,
+token estimator, hard ceiling or reason to increase allowances. No framework/service/registry,
+schema migration, reviewer or persistent authority cache. [Proof and limits](../reports/learning-invariant-hardening-20261030.md).
+
+## DEC-20261030-NATIVE-QUESTION-HARDENING — Bounded working views and delivery commit
+
+Current trusted Goal writer contracts (Gapv14/Nextv13) use existing State ranking/packing after
+acquisition, with32-entry/8k-statement working selection and the existing100k native result limit.
+The candidate pool and canonical dependencies remain complete. Product Ask retains its separate
+200k policy. Source-request wording governs reading semantics, not packet-size protection. Keep
+old Gapv13/Nextv12 turn reconstruction until retained pending/frozen consumers can be explicitly
+completed/reassessed; new writers never emit those old versions.
+
+The existing native renderer fits the actual full response and transition delta, including schema,
+source cards/checklists and refresh instructions, then adopts delivery state. A failed build
+retains the previous usable context. Reuse fitted unchanged representations; restore lost context
+explicitly. Preserve raw canonical/catalog inputs, required source reads and semantic source labels
+while omitting redundant metadata. No cache service, dependency registry or reviewer.
+
+Grounded current Gap fields can provide their own factual cited presentation using the existing
+Goal Outcome pattern, retaining additional prose. Current host provenance, source/Person eligibility
+and read/admission guards own that compilation. Old guidance/receipts stay exact. Do not silently
+attach citations to unrelated prose, drop an intervention, infer execution authority or relax source
+rights. Scientific instructionsv70 scope null depth to Learning; bounded Goal exhaustion is zero.
+
+Retain strict current/historical JSON through typed field readers at the affected tuple fields;
+alias/wrapper alternatives were rejected because negative controls failed. No global strict
+relaxation or schema migration. Capture diagnostics before lease/retirement rejection, keep fences
+and no-client/OID checks, and do not treat later success as an explanation of historical failures.
+See [implementation and proof](../reports/learning-native-hardening-20261030.md).
+
+## DEC-20261030-LEARNING-PUBLICATION-HANDOFF — Receipt truth, persistent scope and bounded shared admission
+
+A `published` capability review reports only the exact host-committed writes; it is not a new
+assertion that their support is current. `retained` still requires fresh active support. Expose
+existing predecessor/successor relationships to authors and retain the canonical stale-support
+guard. Do not hide or automatically clear a changed-support finding.
+
+Once a question explicitly accepts bounded coverage, omission on its next submission inherits that
+scope through its existing context journal. Explicit selected-scope coverage overrides it and
+still waits for complete pages. Legacy omission with no declaration remains strict. Keep both
+individual and batch codecs aligned; protocolv50 remains, instructions advancev69.
+
+New shared Learning/Goal admission selects one research question using existing durable claims;
+remaining work stays pending and older claimed/frozen selections remain exact. The existing total
+allowance is unchanged. New research Search stops after the first phase, while necessary reads,
+correction and publication remain possible. Goal work still requires sealed acknowledged research;
+unfinished work never becomes a fabricated completed input. A completed Goal session is not reused
+on a later worker pass.
+
+Goal native reads fit the complete existing-budget packet using selected facets and the existing
+source-lead fitter, then deliver deltas. A repeated read is not a full restoration. Explicit
+`read_goal_reasoning(refresh=true)` restores a bounded full snapshot without new authority.
+Original sources and source checks remain. No service, reviewer, registry, cache framework or new
+database schema. [Executed proof and remaining limits](../reports/learning-publication-handoff-core-20261030.md).
+
+## DEC-20261030-LEARNING-COVERAGE-AND-QUALIFICATION — Authored scope and proof before retirement
+
+Read progress alone cannot determine a claim's required breadth. Existing result/publication
+contracts accept optional read_coverage with mode bounded or selected_scopes and nonempty limits.
+Omission preserves strict selected-scope completion and exact old saved JSON/digests. Bounded
+intent permits publication from complete delivered records, keeps cursors and visible limits,
+and never exempts acquired inputs from fresh authority/CAS/admission. The model judges meaning;
+there is no new semantic classifier, coverage registry, reviewer or service. Explicit full-scope
+claims still wait for all selected pages. Current instructionsv68 retain stored protocolv50.
+
+A fresh capability record may renew an authoritative publication basis without changing its
+reusable definition version. Use retained review for a no-edit judgment; do not add a model repair
+solely to forbid a same-definition renewal. Coverage intent/limits remain visible in current
+record versions and exact canonical normalization. Old omitted fields remain absent.
+
+The current qualification entrypoint is provider-free saved-request execution with frozen-import
+and output preflight, canonical meaning/knowledge checks and fresh-process replay. Complete tiny
+custody plus successful publication/cold proof precede exact-OID/no-client retirement. Failed
+proof preserves its copy, not another paid inference. Keep old helpers/frozen/failed receipts as
+history. Bind every named finding to executable proof in the existing consolidation manifest.
+No automated paid continuation is authorized. See [audit closure and executed proof](../reports/learning-audit-closeout-20261030.md).
+
+## DEC-20261029-LEARNING-CORRECTION-DELIVERY — Preserve exact contracts and operation ownership
+
+Capability authoring receives the existing enforced schema in prepared material, rather than
+depending exclusively on tool metadata. The strict SDK guard carries privacy-safe nested
+coordinates and that same schema into the existing bounded correction callbacks. It never
+echoes rejected values or manufactures a successful replacement payload.
+
+Keep the existing shared three-error allowance. Capability-format exhaustion stops capability
+attempts; it does not reject an independently valid scientific result. Invalid scientific input
+at exhaustion remains terminal. Canonical admission, support, full-input source rights, versions,
+atomic writes/acknowledgements and cold recovery keep their existing owners. No second store,
+reviewer or retry service. Stored protocol remains v50; changed instructions use prompt-v67.
+
+The existing observed-input polling check also stops local work when backend-reported tokens
+exceed the allowance. Preserve actual usage and unknown-usage holds. This does not provide a
+hard in-flight token ceiling when backend inference is observable only at contact completion.
+The small qualification uses its own finite, fully accounted allowance; old allowances stay
+closed and unchanged. [Requirement, affected paths and proof](../reports/learning-model-contract-core-20261029.md).
+
+## DEC-20261029-LEARNING-MINIMAL-CONTRACT — Separate acquisition, acknowledgement and publication
+
+Resolved source identity crosses existing Search/read/progress boundaries while raw locators and
+historical digests remain evidence. Working accounts are drafts; tool activity does not establish
+semantic invalidity or understanding. Applicable rules precede authoring and combined operations
+save the account before effect validation. Trusted output/serialization faults belong to the host
+abort boundary, while malformed model input remains bounded correctable feedback.
+
+Observed Learning inputs assemble/authenticate existing acknowledgements and do not retry writes.
+Canonical completed-purpose inputs remain strict. Explicit recovery owns publication retry. A
+validated durable research acknowledgement releases only its exact intake claim while preserving
+the pending Inquiry obligation; unrelated frozen research may continue with pending questions
+visible from existing native journals. Quotas, actual budget/indeterminate pauses, fresh uncited
+rights, read-only dependencies, version CAS, atomic effects/receipts and lost-ack recovery remain.
+
+Descriptive capabilities may select issued State support without retyping quotes; supplied legacy
+quotes remain checked and scientific observation admission stays strict. Operation-specific native
+edits bind metadata from the exact issued capability version into the existing canonical writer.
+Old flat canonical input/quoted records/count metadata remain supported by their existing decoder
+and store; no temporary flag or second store is introduced. Immutable old receipts are not migrated.
+Forward reading new records by old binaries is not promised. Stored protocol stays v50; changed
+instructions are prompt-v66 with runtime provenance. No migration is needed solely for a label.
+
+Selected-scope completeness policy is unchanged; bounded partial-scan publication remains an
+unimplemented separate protocol requirement. Scripted native proofs do not establish semantic
+truth, autonomous zero-repair incidence or production reliability.
+[Implementation, executed proof and compatibility limits](../reports/learning-minimal-contract-implementation-20261029.md).
+
+## DEC-20261029-LEARNING-UNIQUE-WORK — Share preparation inside existing native boundaries
+
+Learning batches independent State questions through the existing search_many operation, retaining
+each question's bounds and eligibility. Bulk trajectory history resolves each distinct version's
+support once and source chronology once per union. History pages fetch bounded keyset chunks;
+invisible candidates do not end a visible continuation. Material delivery retains pure projections
+inside its existing conversation object; every question still derives its own eligible membership.
+
+Full uncited input closure is checked once inside a fresh short authorization boundary. Authority
+does not survive a model turn, write or failed nested boundary. Capability publication invalidates
+prior read authority before admission and again after mutation; grouped postcommit readback is a
+new operation. Goal feedback shares closure only during that read-only invocation. Receipt-only
+completion does not prepare completed questions again; input sealing and cold completed replay
+reload and freshly authorize their full dependencies.
+
+The worker freezes the existing snapshot and checks its trigger through EvidenceLedger instead of
+constructing discarded bootstrap context. Native preparation passes its validated Goal context
+into the existing preparation body. Journal updates serialize/hash once and advance in-memory
+context only after transaction commit. Wire formats, digests, current source rights, read-only
+dependencies, canonical admission, atomic effects/receipts and historical recovery remain.
+
+No schema, migration, service, reviewer, registry, feature flag or persistent cache is added. The
+remaining canonical trajectory query supplies formation-effect metadata, learning sequence and
+optional history absent from Search snapshots; do not replace it using head-level metadata. Its
+duplicate selected-body payload remains unmeasured, not proven free or worth a carrier refactor.
+The scoped native gate passes36 checks and52 preservation guarantees; real-data projection and
+history parity are separate narrow proof, not whole-pass latency or fresh-model qualification.
+
+## DEC-20261029-LOOKUP-DEMAND — Share identity work; derive history demand from actual ownership
+
+One identity-reader invocation may share raw candidate/source/support metadata across independent
+requests, but source-specific support eligibility, limits, exclusions, ordering and checked-name
+coverage remain separate. Public single reads use the same core. Repeated source items execute in
+sequential waves so each continuation sees earlier candidates. Session receipts and State-read
+recipes share one transaction; failure restores database and session memory. No cross-operation
+authority cache, registry or new service is introduced.
+
+A direct current-State lookup does not itself request historical State. Owner-specific source
+bindings, current/previous originals, relevant Propositions and focused inquiries define historical
+demand. Configured company fallback retains batch-wide demand. The existing State reader owns one
+fresh history selection after a binding change; creation must not select the same history again.
+Current authority, support, versions, read-only comparisons, admission and atomic publication remain.
+Native, source-specific withdrawal/restoration and positive new-binding/replay proofs guard this
+decision. Complete live host work46.496s leaves the45s requirement unmet.
+
+## DEC-20261029-ACQUISITION-HANDOFF — Keep acquired records distinct from read commitments
+
+The existing prepared identity context carries each fresh Search result/exposure into semantic
+preparation in the same transaction. Exact request, snapshot, members and replay payload must
+match. Recovery separately reauthorizes the recorded membership. Existing prepared hydration
+retains complete originals only for emitted Search results; selecting raw records never marks
+them read. The source-read ledger alone records actual acquisition. Reuse requires the same fresh
+canonical/access revision, principal and snapshot; overlapping raw records must agree.
+
+Named Object lookup adds the existing direct State-read recipe, rather than rebuilding the source
+bootstrap. Its explicit issued-trigger/owner pair permits a host-selected State seed outside the
+base Object namespace. Native lookup owns reference issuance; the State reader owns fresh Object
+existence/visibility and metadata; Goal scope includes those direct owners. This confers no source
+grounding or write authority. Admission, current support, required read-only State/Goal comparisons
+and locked canonical writer checks remain independent obligations.
+
+The existing session recovery JSON now saves these State-read selections separately from source
+bootstrap roots. Older unfinished receipts lacking that field retain their historical single cold
+bootstrap reconstruction; new saves include the explicit recipe. Owner: assimilation integration.
+Removal gate: no active unfinished receipt requiring that legacy reconstruction, with native cold
+recovery proved before removal. Frozen/human-paused originals are never backfilled to reach it.
+
+Authored review compares relevant content and canonical versions, not logical IDs alone. Extra
+navigation or unrelated discovered context does not automatically invalidate a proposal. One
+canonical admission retains its plan for the existing atomic save of effects, receipts and route
+acknowledgements. Full qualification remains gated by compact native proof and measured budget;
+neither small fixtures nor successful saved choices establish fresh-model production reliability.
+
+## DEC-20261028-SELECTIVE-STATE-CORE — Separate completeness, authority and reasoning material
+
+User authority: implement the issues evidenced since the last Alpen run, reuse existing machinery,
+parallelize and prove correction/publication/replay plus complete non-LLM work below 45 seconds.
+Existing paused Alpen, company APIs, frozen runtimes/data and model budgets remain unchanged.
+
+Write scope never proves body completeness. Full membership and compact authorized dimension/
+statement conflict keys preserve untouched State; selected/touched predecessors carry full support,
+lifecycle and capability data. Missing completeness on historical receipts defaults conservatively.
+Support ancestry carries only lineage/support metadata. Current publication authority and all
+membership/duplicate/grounding checks remain; no second writer or reviewer is introduced.
+
+Assimilation recalls one deduplicated compact current-State corpus through exact existing routing
+pathways, authorizes candidates without a prior ranking cap, then uses the existing per-source final
+router. Only selected/touched entries receive full body/quality enrichment, and rank/cost/authority
+fields must equal the earlier projection. Transient candidate projections never become delivered
+or durably journaled full facts. This supersedes the assimilation-only intermediate SQL top-1,024/
+per-question packing preservation in DEC-20261026-INCREMENTAL-LEXICAL; public question Search keeps
+its supported policy and explicit bounded-recall omissions. Search owner nomination does not make
+every owner entry mandatory; actual correction/governing inputs and issued handles stay protected.
+
+Raw text tokens do not depend on the currently exposed identity catalog. Pair-local lexical credit
+suppression applies only to exact identity surface overlap already supplying that pair's structural
+pathway; labels do not become new source bindings. This replaces DEC-20260903-262's global removal
+mechanism while preserving its independent-vote requirement. Pure feature reuse depends on actual
+text/support/identity inputs, not candidate tuple order or presentation-only timestamps.
+
+Reuse existing snapshot freezing and exact source nomination before constructing the first full
+native bootstrap packet. Save no session until the ordinary authorized bootstrap succeeds. Native
+belief deltas use existing belief keys and changed fields; full initial/new-owner rows and historical
+receipts remain supported. Current author, correction, recovery and reference consumers change
+together. No database schema, migration, background worker, model allowance or feature flag is added.
+
+Implementation and assertion retirement maps are recorded under
+`artifacts/assimilation-selective-core-20261028` and the scoped native-fixture mapping in
+`artifacts/assimilation-dependency-boundaries-20261028`. Mechanical and scale/live qualification
+remain separate; a failed or unexecuted complete 45-second gate is not a completed requirement.
+
+## DEC-20261028-ASSIMILATION-WORKSPACE — Incremental derivation under current database revisions
+
+Keep the existing batch session/prepared identity context as the sole assimilation workspace.
+Prepare immutable Evidence/State text in deterministic database projections. Reuse pure graph,
+history and routing derivations only under exact inputs and fresh canonical/access checks; source
+acquisition is a delta, not a reason to rebuild every existing view. Preserve exact current model
+tools, references, factual coverage, bounded correction, one atomic writer and durable replay.
+
+Replace company-row tuple fingerprints with catalog/trigger-coverage checks and visible,
+transaction-local mutation markers. A shared tenant counter was rejected during integration
+because its lock can invert existing canonical writer row-lock order. Each transaction instead
+owns its marker; positive local revision increments roll back/commit with their source mutations.
+Protected committed markers and visible sums catch late commits below newer transaction IDs,
+same-count edits, old-history changes, changed query domains and current access withdrawal.
+This is a compact marker aggregation, not a perpetual constant-time or history-free algorithm.
+No sequence/MAX/clock-only shortcut establishes visibility. Missing tracking fails explicitly.
+
+State discovery uses exact sparse recall and the existing final ranking/limits. Flat joins and a
+single partitioned ranking replace correlated rescans of materialized candidates. Stored vectors
+are retrieval projections: recursive support traversal operates on reference identities, retaining
+UNION/cycle controls, then hydrates the deduplicated records. Immutable projections never grant
+read or write authority. Publication refreshes governing inputs before committing accepted changes.
+
+Migrations101/102 are append-only;101 retains the rejected counter stage and102 replaces it before
+current use. Original paused databases/frozen runtimes are not migrated or promoted by this work.
+No background service, model reviewer, new allowance, public tool or compatibility mode is added.
+See the [implementation plan](../plans/assimilation-workspace-20261028.md); measured full-operation
+performance and factual/replay proof must be reported separately from these design choices.
+
+## DEC-20261028-ASSIMILATION-SINGLE-ADMISSION — Separate draft identity from current admission
+
+An unpublished draft names proposed changes, not every observation read while making them.
+Use existing cheap reference/source checks and one candidate; native done:true lets the host own
+bookkeeping. Keep current rights and actual identity/State/Goal/inquiry admission in the existing
+atomic publication transaction. Remove full writer rehearsals and their rollback/restoration mode
+rather than adding an approval or stabilization layer. Genuine canonical rejection uses the
+existing bounded correcting author with unchanged budgets. Staging is not semantic approval.
+
+This supersedes the whole-context draft-invalidation assumption retained by September21 mechanical
+validation and September28 v152 stabilization. Explicit stale tokens and changed proposals still
+reject; unrelated reads preserve the proposal. Current source withdrawal/canonical changes still
+deny or require fresh preparation/admission. Current v35/v4 preserves old completed replay and
+refuses pending old semantics. Historical evidence/codecs are preserved, not rewritten.
+
+Reuse raw State on actual governing effects: delivery accounting alone does not invalidate it,
+and fresh created IDs are checked independently of other matches in that proposal. Scope native
+reference candidates before unchanged current visibility predicates. No persistent cache,
+synthetic authority, second writer, model reviewer or schema is introduced.
+[Executed proof and remaining limits](../reports/assimilation-single-admission-20261028.md).
+
+## DEC-20261028-AUTHOR-BOOKKEEPING — Keep canonical references and draft selection in the host
+
+The model selects meaning, support, identity and ownership through issued short choices. Reuse the
+existing append-only mapper across the atomic author/corrector wire; canonical custody and current
+authority remain unchanged. Unknown choices cannot reach rehearsal or mint choices from rejected
+input. The existing singleton session supplies omitted amendment tokens and finishes on done:true;
+explicit stale versions and pending/absent candidates retain rejection. This extends reviewer-only
+restoration without restoring a model reviewer. Bind the author independently in consolidation.
+No persisted map, second writer or semantic guessing; no live-quality/performance claim.
+
+## DEC-20261027-REFERENCE-READ-HANDOFF — Bind meaning to current choices and preserve explicit bounded reads
+
+Bind current Goal/source identity and selected-row consistency before read, quotation and basis
+semantics. Unknown is not empty. Use one shared participation binder before native navigation and
+inside shared feedback; known Goal-basis sources may be readable before their body is delivered.
+Preserve quote provenance and the model's separate responsibility for semantic role/pursuit scope.
+
+For native independent review, reuse the restored October1 Goal-only R# map. Issue/decode only
+structured reference fields at the MCP boundary; source prose stays exact. Dynamic current context
+can append choices. Current binding/authority remains decisive after decoding; accepted results
+and durable receipts stay canonical. The map is not persisted and does not revive every historical
+short-reference actor. Existing canonical host callback clients remain supported deliberately.
+
+An exact lookup expresses read intent, beyond eligibility for a general relevance ranking.
+Derive source/owner pairs from existing durable lookup/selectors, use one combined existing32/8k
+selective router envelope, then protect only those selected handles with existing retained State.
+A narrow execution-lifetime cache keys exact authorized candidates/signals/metadata; it is not an
+authority cache. Explicit coverage/count/orientation makes success or omission visible. Current
+write scopes, complete-prompt guard and writer admission remain unchanged.
+
+Native correction receives the same guarded existing lookup; it gains no Search or broader writes.
+Legacy orientation is readable/labelled without a new conversion/writer policy. No database schema,
+new read ledger, engine, queue, scheduler, limit increase or company API. Seven optional schema
+property additions and current producer/consumer proofs are reviewed in
+[the implementation](../reports/reference-state-handoff-20261028.md).
+Original32 preservation rows plus compact-reference and two handoff obligations remain executable.
+
+## DEC-20261027-OPERATION-LIFECYCLE — Retain operation meaning across its real phases
+
+Use each existing operation owner for stateful correction; schema middleware routes outer and
+nested Learning errors to that owner exactly once. Read/explanation prerequisites are progress,
+with existing total tool accounting, while actual malformed effects retain bounded correction.
+Only known prewrite capability errors are correctable. Unknown potentially committed callback
+faults use the existing host-abort/no-repeat boundary.
+
+Preserve acknowledged research and the pre-ack repair journal. The observed two-seed writer race
+was proven before adding one nullable publication_review field to the existing attempts table.
+Explicit worker/native resume asks only for a current inquiry reuse/novelty decision through the
+existing review validator/writer; normal recovery remains zero-model. Current authority, capacity,
+receipt idempotency and finite invocation accounting remain authoritative. No queue, second
+research engine, pause change or automatic model retry is introduced.
+
+Keep generic wire support complete rather than dropping contextual links/lifecycle. Retain issued
+aliases in the existing participation projection as navigation, not identity proof; source-grounded
+historical roles remain material and uncertain mappings stay explicit. Use owner facades and one
+required Objects-owned transaction fence for Tools, preserving lock order and exact historical
+replay. Current public exports are explicit and old receipt compatibility remains owned by the
+existing codec/runner.
+
+Bind successful correction/publication/cold-replay witnesses in the existing consolidation gate;
+retain all27 older guarantees and collect every independent static/functional group with a failing
+aggregate when any group is red. See the implementation report; fresh-model/production readiness
+requires its own executed evidence, not this architectural decision.
+
+## DEC-20261027-NOTION-RECOVERY — Correct normalization without fabricating a source edit
+
+Preserve the original immutable source occurrence and its citations. Give corrected offline
+normalization an explicit v2 local occurrence/append identity under the same native Notion page,
+source timestamps and raw custody. Use the existing section normalizer and scoped document outbox;
+do not rewrite source evidence, replace sectioning, or create a hyperlink store. Native URL and
+explicit backlink discovery reuse the existing authorized candidate/read path. Specific named-title
+navigation participates even when a document body already matches.
+
+The user's subsequent request doubles current Search budgets and the dependent product packet
+ceiling, while smaller explicit caps, frozen runs, spend ledgers and structural section limits
+remain governed. See docs/reports/notion-section-recovery-20261027.md for the exact policy table,
+producer/consumer inventory, proof and known qualification limits.
+
+## DEC-20261027-NATIVE-STAGING — Bind successful validation to the exact restored read
+
+Use the existing governed prepared handoff through native staging. Settle already-issued,
+freshly authorized existing roots and capture the current read before tentative identity writes;
+preserve the author's earlier seen handles for new-context review. Audit-only identity work may
+reuse this read only if fresh post-identity authorization returns an exactly equal request.
+Actual binding/Object/canonical changes still require preparation. Never cache tentative State
+across rollback or restore an older baseline over a newer authorized pre-write read.
+
+Internal successful validation may bind to its fresh restored request. The outer State stage can
+omit duplicate canonical preview only when the next current request is equal and the payload
+decodes to the exact same candidate. Both native author and native corrector repeat source-role
+prerequisites. Generic or stale callbacks retain ordinary revalidation. Keep existing canonical
+writers, durable recovery, admission, independent review and authority unchanged.
+
+Share contextual identities/names once within the existing lexical batch, packing each question's
+own eligible subset. Keep one full Goal catalog in the author packet, adding visible source-basis
+and unlinked-person comparison pointers through the existing participation context. Such candidates
+do not imply roles or delivered originals; source interpretation and review remain necessary.
+No persistent cache, new schema, public contract/version, flag, parallel runtime or auto-backfill.
+Require native whole-flow work bounds and source-shaped positive/negative role tests in the
+existing consolidation gate. See [proof and lifecycle](../reports/staging-participants-core-repair-20261027.md).
+
+## DEC-20261026-INCREMENTAL-LEXICAL — Reuse compatible additions and share lexical preparation
+
+Advance the existing prepared handoff only after fresh bootstrap authorization and the existing
+canonical row/definition stamp. Preserve request, transaction, snapshot, identity, inquiry/Goal
+receipts, effective State roots, retained issuance and input ordering. Exact requests retain the
+original turn. Compatible appended Search/document material processes only its delta; a changed
+governing recipe or effective root set falls back to ordinary preparation. Do not reuse tentative
+post-identity State across rollback. This replaces the earlier decision's blanket statement that
+all changed recipes must rebuild; its transaction/authority safeguards remain.
+
+Use one batched lexical core in the existing Object State store. Ordinary Search uses that same
+core with one question; embedding discovery keeps its existing operation corpus. Prepare visible
+identity/name projections, latest heads, memberships and lexical vectors once. PostgreSQL ranks
+small entry/head references independently per question using the original order and limits; hydrate
+selected head metadata/support once, then preserve per-question focus, budgets and attribution.
+No shared relevance union, new persistent cache, table, migration, flag or timeout policy.
+
+The preservation gate must pin both computational laws, exact parity, work counts, revocation/
+restoration and the actual native Alpen consumer. Static fingerprints do not substitute for their
+execution or real-data complete-operation proof. Provider-free scripted judgments remain distinct
+from fresh-model behavior and production operation. Original/frozen Alpen, allowances and human
+pauses remain immutable. See [the scoped lifecycle plan](../plans/incremental-lexical-repair-20261026.md).
+
+## DEC-20261026-INCOMING-GUARANTEES — Preserve behavior through the existing computational core
+
+Use an ephemeral exact-request/transaction prepared handoff for native compile, preflight and
+fresh-journal publication. Reuse the admitted plan only for identical calls. Recovery reconstructs
+stored journal contexts. The existing database scope provides rollback-invalidated epochs and a
+conservative canonical row-version/definition stamp; it grants no new read or write authority.
+Unchanged session reads/Goal-only pages may reuse State; other changed recipes rebuild. No new
+persistent cache, schema, service, feature flag or incremental-delta architecture is warranted.
+
+Discover owner IDs with complete current support/identity checks, then fully hydrate selected and
+protected owners. Keep the partial reader as a supported contract. Materialize lexical active
+memberships before joining versions, preserving every existing query predicate. Guard exact
+results and physical work rather than relying on timing thresholds.
+
+Bind the focused incoming inventory to current implementations and substantive test assertions;
+check gate targets before ordinary CI/current/assimilation execution. Both AGENTS require explicit
+preservation/retirement inventories and scale proof when computational paths change. This is not
+a guarantee against all future bugs or authority to resume Alpen, reopen budgets, call models or
+promote the candidate runtime. See the repair report.
+
+2026-10-26 qualification update: the subsequent historical receipt/source audit establishes that
+exact-request reuse does not preserve the earlier compatible Search/document no-rebuild performance
+guarantee. The existing implementation/authority policy is unchanged, but its adequacy as a
+performance replacement is not established. The old algorithm had positive exact-parity and live
+evidence; treating all incremental advancement as unwarranted was too broad. Any adapted solution
+still needs current identity/inquiry/source/rollback parity and complete-operation proof. This
+diagnostic note adopts no new runtime design and authorizes no continuation. See
+[the recurrence investigation](../reports/latency-recurrence-investigation-20261026.md).
+
+
+## DEC-20261025-COMPOSED-CONTEXT — Separate observation, publication and judgment authority
+
+Extend the existing Learning input reference with purpose-specific observed_context; retain the
+historical omitted completed_research default and strict completed-only human-question issuance.
+Seal the full acknowledged input/output and uncited source closure, excluding later host publication
+bookkeeping from that privacy digest. Propagate it into both Gap and Next. Defer only unacknowledged
+budget-paused shared work; an attempted failed combined interaction cannot select a fresh fallback.
+
+Participation v12 uses one source-lineage/Goal-basis view for author and reviewer. Review may acquire
+authorized context through existing Search; source-only acquisition can revalidate a retained
+candidate, while newly exposed State/Goals/inquiries require explicit author review against the
+saved authored baseline. Seal acquisition after acknowledgment and check the accepted input digest
+before returning. Historical v11/pre-binding pending sessions stop before claims; completed saved
+receipts remain authorized reads. Exact quotes establish grounding, not semantic entailment.
+
+Use documented_program for described but unproven work, preserving supported conditions and
+unproven operation in reusable unknowns/exclusions. Do not require invented conditional prerequisites.
+Metering retains exact per-invocation settlement, conservative unknown holds and explicit native
+transport selection. Keep in-process adapter admission separate from an operational durable
+reservation and from unavailable in-flight backend token control. No new store, migration,
+allowance, frozen-runtime promotion or company API authority is introduced.
+See the [audit, lifecycle and proof](../reports/system-contract-audit-20261025.md).
+
+## DEC-20261025-LIVE-LINKED-REASSESSMENT — Preserve old attempts during explicit qualification
+
+Use the existing named source-reassessment operation to create linked routes over the same
+immutable Evidence in the independently owned copy. Preserve old batch/session metadata and all
+completed history; do not delete copied failed attempts to manufacture a fresh first attempt.
+Freeze current dirty runtime bytes once, use new finite allowances, retain all charged and unknown
+usage, and preserve negative results instead of changing the frozen proof runtime.
+
+After repeated identical shared pending-input failures, stop only the owned model process to
+avoid futile work. Record this intervention and the existing subsequent Goal-only fallback;
+do not call it natural shared completion. Preserve compact source/model/journal/quality receipts,
+then retire the owned full copy after exact-OID/zero-client checks. The human-held original,
+old ledgers, selected v8 runtime and pauses remain outside the write boundary. This is an
+operational qualification decision; no application authority or state contract is changed.
+See [the bounded result](../reports/interaction-hardening-live-20261025.md).
+
+## DEC-20261025-FIRST-PASS-CONTRACTS — Derive legal work before asking for meaning
+
+Share configured inquiry policy through the existing composition and both Scientific Learning
+writers; issue actual remaining capacity independently of activation/read selection. Reuse does
+not consume a new slot. Preserve partial meaning/pending publication at capacity rather than
+raising limits or asserting resolution. Use the constrained-output schema subset: a mixed new/
+reuse count is explicit context/description plus canonical enforcement, not unsupported keywords.
+
+Derive MCP required/optional argument keys from registered SDK contracts. SDK validation returns
+safe field paths plus that contract; unexpected host faults remain faults. Work's private decision
+union exposes applicable current choices and host-compiles plan versions, original completion
+keys and declared handoff pointers. Its actual tool argument schema/bytes and canonical receipts
+remain unchanged. Name the already installed JSON Schema validator as an explicit dependency.
+
+Require full original reads for every typed factual grounding reference and supplied human Goal
+feedback. A retrieval candidate alone is not a mandatory full-read obligation; relevant contrary
+evidence remains a semantic requirement. Stateless research/assessment stages share one allow-list
+for schema and decoding; native tools may complete both stages in their existing conversation.
+
+Participation v11 preserves nonblocking historical/conditional observations in existing receipts.
+Only warranted in-scope expressible gaps select a correction. Bind the version to new batch specs;
+pre-binding unfinished work stops before claims, while authorized completed receipts replay.
+Keep that exact historical lookup until retained pending sessions are resolved or explicitly handed
+off. Source qualification neither promotes frozen v8 nor reopens its allowance or human holds.
+
+The acceptance gate is first-pass required meaning plus safety/correction/replay through actual
+selected paths. An inventory is an alarm, not semantic proof; independent review and genuine
+uncertainty remain. See the [proof and limitations](../reports/interaction-hardening-20261025.md).
+
+## DEC-20261025-LIVE-NATIVE-INTERACTION — Show the existing wire and recover only revalidated drafts
+
+Live qualification sends wrong staging envelopes despite typed SDK metadata; code-mode rendering
+is not logged, so hidden-schema causation is not established. Render the exact autogenerated tool
+schema in author/corrector prompts instead of inventing a second format. A later live author reaches
+settlement at its deadline but has no terminal receipt. Expose the existing saved checkpoint, read
+it first and require explicit current canonical revalidation before finalizing its digest. Preserve
+the substantive candidate; never treat a saved digest alone as authorization or accepted effects.
+
+Freeze new owned proof runtimes for each source-only prompt change; keep v1/v2 and failed contact
+charges intact. V3's inherited whole-diff metadata is stale, so bind exact runtime identity using
+its manifest and per-file hashes without editing historical manifests. A cumulative six-contact
+intake ceiling survives runtime changes. An unfinishable next stage stops before paid dispatch.
+
+Canonical scientific pass completion, capabilities, final shared-contact acknowledgment and full
+maintenance completion are distinct states. A fresh successful review clears only the copied scope
+pointer; do not misreport live scientific success as evidence of independence from a still-failing
+advisory review. Leave the observed 100-versus-1,000 inquiry policy mismatch explicit during the
+immutable qualification; no raised cap, cleanup or original-data mutation conceals it. See the
+[live result and limitations](../reports/native-recovery-live-20261025.md).
+
+The final maintenance command exits zero and respects physical-contact counts, but reports
+14,623,831 input tokens against a configured 2,000,000. Preserve actual usage; do not equate
+before-contact admission with a hard in-conversation limit or claim all budgets passed. No policy
+is changed during qualification, and no next call is dispatched to compensate. The unresolved
+token contract is recorded separately from successful publication and contact-count compliance.
+
+## DEC-20261025-NATIVE-CORRECTION — Validate inside one native author, keep semantic review separate
+
+Reuse StateReviewSession and the existing native identity/State/Goal writers for atomic author
+and substantive correction staging. Execute a short rollback-only canonical preview before the
+author exits, deliver useful feedback and require an explicit amendment/finalized draft. No
+transaction spans reasoning, no identity is committed early, and the independent review remains
+bound to the exact candidate. A registry change stops before spending review; canonical publication
+still enforces its own fence. Correction staging must preserve every unselected sibling.
+
+Participation feedback names issued Goals and permits a bounded append set rather than one row
+for several missing Goals. Preserve lifecycle reason/survivor/version; invalidated extraction is
+different from a valid completed pursuit. Resolve only exact source text or its provable single
+initial-case variant, returning original delivered wording. Goal/identity reviews reserve two
+control operations within their existing finite 16, and failed reviews retain bounded authorized
+material/diagnostics without resetting the held command.
+
+Count physical stages honestly: clean Goal-enabled author/review needs at least two contacts;
+one substantive revision/re-review needs at least four. Preflight a requested guarantee without
+raising limits or moving charges. Advisory Goal-review failure retains its own hold while
+independently eligible Learning reaches its existing worker; shared authority/budget and
+indeterminate combined-execution stops remain enforced.
+
+Version new native staging/review contracts. Preserve historical codecs and receipts; retire the
+read-only qualification script's obsolete direct live producer. Native provider/application
+maintainer owns codec removal after retained-dependency inventory and deployed saved-command
+replay proves it safe. This source repair does not promote or resume frozen Alpen v8 or change its
+data, pauses or budgets. See the [implementation and proof](../reports/native-recovery-core-20261025.md).
+
+## DEC-20261025-IDENTITY-CUTOVER — Integrate at the stopped run, retain spent contracts
+
+The human explicitly authorizes integration into the main prepared Alpen campaign. Its
+supervisor is already stopped at an exhausted1240 allowance and a maintenance protocol
+failure. Apply only the qualified three identity migrations to the existing target and
+freeze a new v8 from the consolidated committed source; preserve v7, drafts, all original
+accounting and pauses. No historical business records are consolidated during deployment.
+
+Select v8 for new work through the run's current-runtime.json. Do not silently reinterpret
+the saved v7 context as the new identity policy, rerun the old supervisor, transfer later
+group contacts to1240 or create a fresh invocation to reset spent allowance. Schema/runtime
+qualification is complete; continued inference remains an explicit saved-contract/budget
+gate. The old manifest cannot serve the upgraded schema and remains evidence only. No new
+execution engine or automatic continuation policy is introduced. See the
+[cutover proof](../reports/alpen-identity-batch-integration-20261025.md).
+
+## DEC-20261025-IDENTITY — Native facts and current families, immutable origins
+
+Keep one Object registry. Trusted typed native observations independently renew exact facts;
+semantic identity support stays conjunctive. Frozen fact existence and current authorization
+are separate checks. Preserve raw names/receipts; current consumers project authorized labels.
+Binding validates current native object/label proof against trigger compartments and document
+authority. New contexts enforce native-key reuse and explicit source-backed `distinct_from`
+for same-label namesakes. Old contexts retain their wire/digests. No unique-name/fuzzy merge.
+
+Merges change lookup, not ownership. One family helper discovers authorized origin State,
+Goals and inquiries, preserving exact IDs/support/history and exposing representatives.
+Existing v2 origin lineages may revise/close; new ones belong to the representative. A later
+correction cannot disappear an earlier identity at an Evidence cutoff. Unsupported operational
+dependencies block merging, and real writers share the registry fence to close races.
+
+Root owns receipt-selected old-directory replay until all producers use native intake and a
+deployed saved-receipt gate permits removal. Exact-key Alpen corrections are qualified only
+on the disposable full copy; thirteen name/account candidates remain unmerged. No automatic
+consolidation worker, runtime swap or live-model accuracy claim follows. See the
+[proof and lifecycle](../reports/alpen-identity-core-20261025.md).
+
+## DEC-20261024-ALPEN-UPGRADE — Convert storage offline before native resumption
+
+The human chooses upgrading the advanced dedicated-customer dataset with 1,239 complete batches
+rather than replaying it from the compatible 1,008-batch preview. Decode the frozen source's
+checksummed execution payloads, State/Goal references, vectors and watch dictionaries into a
+fresh current tenant schema. Keep the source, its pause and accounting immutable. Scope and
+principal lookup digests change explicitly; business text, canonical IDs and immutable versions
+are retained. There is no permanent dedicated-customer runtime reader.
+
+The human subsequently requests storage optimization after the flat import expands historical
+State context to 5,633 MB. Stop that uncommitted import and store native journal snapshots using
+tenant-scoped immutable entry/list blocks, adapting the advanced runtime's content-addressed
+approach. Self-contained shared blocks avoid importing source-only canonical-effect storage IDs
+or its separate persistence architecture. Keep exact summary bytes, omissions, order, scope and a whole-snapshot checksum;
+never resolve a saved snapshot against current heads. New writes pack in the journal transaction.
+The native flat-history reader is a bounded migration path: the storage migration operator owns
+its removal after every deployed database has all non-null contexts converted with exact logical
+verification. It is not a second company model or source runtime. Historical migrations remain.
+Offline import hashes decoded logical rows, not storage envelopes; the native DTO/API is unchanged.
+
+An unfinished source session can cross execution contracts only when it has no accepted or
+rejected proposal, final result or draft. Archive its complete original attempt/session, retain
+its spent contact and exact evidence membership, then create an explicit native attempt under
+the consolidated contract. A completed batch never receives a new model call. Existing native
+intake, five-batch Learning and Goal maintenance retain independent publication/authority and
+failure boundaries; a finite supervisor connects their existing commands. See the
+[qualification and resumption plan](../plans/alpen-integrated-production-resume-20261024.md).
 
 ## DEC-20261120-WHATSAPP-MEDIA — Attachment-triggered processing and stored-source replies
 
@@ -121,7 +1456,6 @@ Do not invent equivalent app-registration APIs elsewhere: audited portal/manual 
 Jira publisher-policy exception are recorded in the provider automation report. No employee IAM,
 new provider connector architecture or ingestion/runtime policy expansion is authorized.
 
-
 ## DEC-20261118-SLACK-PREFILL — Prefill supported configuration without broader app management
 
 Use Slack's documented manifest_json creation link, generated from the same manifest as the
@@ -132,7 +1466,6 @@ authorization, which is outside the current minimum-credential flow. Do not call
 credential return. Make create→transfer→authorize explicit in the UI and preserve native custody.
 The shared sidebar is progress navigation, not a way to invoke future lifecycle actions. Keep
 styles offline under current CSP, with source-owned forms and callbacks unchanged.
-
 
 ## DEC-20261118-FRESH-LAB — Isolate first-time setup without resetting connected sources
 
@@ -145,8 +1478,6 @@ local-origin webhook deferral. No new runtime compatibility flag or queue contra
 Keep every source's approved canary limits. Empty app/token slots require human UI authorization;
 existing reviewed activation remains the only automatic acquisition gate. Lab-only cleanup belongs
 to the local qualification maintainer after human UI testing; preserve old resources and receipts.
-
-
 
 ## DEC-20261118-SYNC-PROGRESS — Display durable acquisition metadata, preserve activation
 
@@ -312,7 +1643,6 @@ failed receipts/session/key and exclude unrelated history/access/Gateway WIP fro
 A successful diagnostic correction does not establish the cause of the prior opaque live failure
 or qualify finalized acquisition. The human must not be asked for another Telegram code/app reset.
 
-
 ## DEC-20261117-TELEGRAM-INVENTORY — Separate discovery notifications from scoped ingestion
 
 The preserved real login progressed to `dialog_page/BUFFER_LIMIT` under the v36 startup fix.
@@ -335,7 +1665,6 @@ authentication delivery, finalized retention and handoff isolation before deploy
 the client and CLI; no migration, app credentials, session reset, publication owner or provider
 allowance changes. Historical images and failed receipts remain evidence. Live chat discovery and
 selected canonical/pre-Think delivery remain distinct gates.
-
 
 ## DEC-20261117-TELEGRAM-AUTH-CORRECTION — Explicitly cancel an unverified QR login
 
@@ -523,7 +1852,6 @@ new store/schema/wire or blanket retry is introduced. Real new-offset Kafka appe
 modeled explicitly; in-memory message-key deduplication does not prove crash/replay idempotence.
 Native correction, no-ACK negatives and canonical/current-read replay pass; live rollout is separate.
 
-
 ## DEC-20261116-DRIVE-CURRENT-EPOCH — Reattest permission without rewriting content
 
 A fresh Drive permission/content capture can restore an identical provider revision after verified
@@ -540,7 +1868,6 @@ Current root/document pointer reads must join the pointer generation to the nati
 A legitimate predecessor pointer means no successor observation yet; decode and corruption checks
 still apply to a matching-current receipt. Retain predecessor rows as evidence rather than deleting
 them to make a reviewed reconnect appear successful.
-
 
 ## DEC-20261116-NOTION-ROW-COMPLETION — Publish complete positive rows independently
 
@@ -562,7 +1889,6 @@ that exact resource/lane/cursor version. Missing, reset, incomplete, changed-ver
 state invalidate the cache; restart reproves once. Cheap lifecycle completion callbacks still run
 so same-generation pause/resume cannot remain stranded. v23 adds only this two-file overlay to
 v22. Do not interpret eligibility intervals as measured delivery latency.
-
 
 ## DEC-20261116-EVIDENCE-APPROVED-STATE — Read-only issuer metadata at canonical admission
 
@@ -1257,242 +2583,938 @@ administrator-reviewed expansion to additional Directory users/groups remain sep
 company-wide Drive coverage can be claimed. No schema, migration, credential format, canonical
 writer or historical artifact changes in this boundary.
 
-## DEC-20261107-DISCORD-BYOC-DISCOVERY — Derive provider identity; ask only for the customer token
+## 2026-11-20 — Read current progress from the original assignment
 
-- Status: accepted; provider-free onboarding proof passes, live bot pending
+Home, Ask, the expanded Goal and Work use the authorized assignment lineage.
+The current run, an open approval and eligibility to resume verification are
+projected from saved native records. The per-run Goal route still serves
+historical records. An action preview does not grant permission to dispatch.
+Plan order and raw provider messages are separate from evidence used in a
+decision. Closure links label readbacks from the native verification record.
 
-For strict-BYOC Discord, the customer owns the Discord application and bot token. Fyralis stores the
-token only in the customer deployment and must derive application ID, bot user ID and installed
-server inventory from Discord rather than asking the customer to transcribe them or accepting
-deployment placeholders as authority. The operator selects one discovered server and explicit
-channels; verified identity is persisted before reviewed scope, and restart re-verifies both.
+## 2026-11-20 — Issue a bounded verification restart from Work
 
-This is distinct from a future Fyralis-managed Discord application, which would require a centrally
-operated shared bot/Gateway trust boundary. Do not distribute one Fyralis-owned global bot token to
-customer BYOC deployments. This decision changes onboarding only; native REST/Gateway acquisition,
-schemas, migrations, canonical writers and the existing live/deployment qualification gate remain
-unchanged.
+A workspace can authorize one saved verification read and one final Goal
+assessment after a settled capacity stop. Work projects eligibility from
+the native saved basis. A browser command pins the visible version, then
+retires the old Work and issues its successor in one transaction.
+[Recovery control and replay](../reports/work-product-verification-20261120.md).
 
-## DEC-20261107-GITHUB-DURABLE-RESTART — Preserve resource bounds and semantic revision identity across restart
+## 2026-11-20 — Resume an issued exact check under a one-read grant
 
-- Status: accepted; focused PostgreSQL and live local GitHub proof pass
+An explicitly scoped restart inherits the saved Work basis and records the
+exact verifier, its predecessor version and committed approval. It admits
+one current read and uses the existing closure fence. Historical approval
+validation takes its membership from the signed basis and consumed frame.
+[Decision and executed proof](../reports/work-exact-verification-recovery-20261120.md).
 
-For the same enabled GitHub installation generation, reconstruct activation from durable acquisition
-resources and their original bounded windows. Register only missing resources; never recompute an
-existing backfill window from a later process-start clock. A changed scope or bound requires a new
-reviewed installation generation rather than mutating the existing resource in place.
+## 2026-11-20 — Keep provider-scan progress outside reply custody
 
-An exact GitHub provider revision keeps one Evidence command identity across authorized installation
-rotation. If it is recaptured under a newer generation, preserve the original grounding-work row and
-its generation while attaching the new raw lineage. Installation generation remains an authority and
-custody fence, but is not new semantic content for an identical provider revision. This changes no
-schema, migration, canonical writer or current-access rule and preserves historical receipts and
-quarantines.
+Bounded registration and replay share a durable scan order on existing inbox rows.
+The timestamp records scheduling progress. An eligible reply still requires fresh
+authority and the exact live expectation. [Runtime and upgrade evidence](../reports/work-wait-recovery-20261120.md).
 
-## DEC-20261107-TIMESTAMPED-ORDERED-SOURCE-DOWNSTREAM — Order revisions inside one stable authority partition
+## 2026-11-20 — Bind outcome conditions and native result occurrences
 
-- Status: accepted; provider-free canonical proof passes
+The versioned Goal owns declared conditions and independent proof rules.
+The adopted Work binding owns the producer occurrence and exact query.
+The execution journal owns effect and readback custody. Work assesses the
+current adapter receipt and exposes blocked conditions under the original
+assignment. Already-adopted unbound receipts retain their previous decoder
+until their runs drain or migrate. [Decision and proof](../reports/work-resilience-20261120.md).
 
-All new Telegram and Fireflies raw captures use the V3 contract with an immutable, timezone-aware
-``captured_at`` fixed when the durable capture command is first prepared. Route one installation
-generation to one stable raw partition and use that partition's delivery offset as revision order.
-Do not interpret offsets across partitions as a global source clock, and do not substitute a
-normalizer worker's wall clock for provider custody time.
+## 2026-11-20 — Keep required Next outputs in the admitted intervention
 
-Do not dual-write V2 and V3. Preserve V1/V2 deserialization and Fireflies replay only for historical
-evidence already in custody; active Telegram and Fireflies producers write V3 exclusively. Keep
-source semantics at the canonical boundary: Telegram uses the existing chat lifecycle projector,
-while Fireflies reuses its meeting and meeting-analysis document projectors. Non-document discovery
-and webhook records remain controls. This decision changes contracts and composition only; it adds
-no schema or migration and does not claim long-running deployment operation.
+The exact Next output contract must survive its consumer. Check declared
+fields against the current tool offer, then validate that the chosen
+one-off or saved method contains each native producer. The Goal step
+pins those result requirements and Work retains the matching eligible
+result receipts before completion. Exact verification still governs
+approval-bound writes and dependencies still govern prerequisites.
+Historical step custody decodes with no new required-results field.
+[Handoff map and native proof](../reports/goal-to-work-handoff-coverage-20261120.md).
 
-## DEC-20261107-NOTION-OAUTH-BINDING — Learn workspace authority after consent
+## 2026-11-20 — An open Outcome does not direct pursuit scheduling
 
-- Status: accepted; provider-free proof passes, live route pending
+Outcome publishes its existing attribution record. Next decides whether
+the pursuit has a supported action after business reassessment. A checked
+action can lead to more Work while its broader benefit remains open.
+The existing Next and native dependency waits retain responsibility for
+genuine blockers. Historical observation waits keep their wake behavior,
+and assessment-only admissions still wait for independent evidence.
+[Requirement and proof](../plans/goal-outcome-execution-continuation-20261120.md).
 
-Do not ask an operator to supply a Notion workspace ID before OAuth. Accept the workspace only from
-the provider token response after consuming signed one-use state, then use that identity for the
-exact credential-custody installation and durable source lifecycle. Permit automatic restart
-recovery only when exactly one Notion installation matches the source prefix; multiple matches
-must fail closed until the deployment explicitly selects one.
+## 2026-11-20 — Let the native runtime carry the authorized handoff
 
-Store each Notion access/refresh pair atomically in one versioned secret payload. Expose only the
-access member to existing native clients and preserve the refresh member for the authorized token
-rotation owner. This modifies OAuth onboarding and custody only; it does not change selected page
-scope, native acquisition, canonical Evidence, schemas, migrations or Think behavior.
+Retain current decision pages together within the existing byte limit. Route
+proven stale pre-dispatch outcomes through the same pursuit's bounded native
+replan, under its existing grant and allowance. For a writer with an installed
+exact verification rule, require a scoped independent readback of the
+approved values and confirmed effect identity. Persist the winning receipt per
+check in the existing Work frame and use it at the Goal and Work-view
+boundaries. Previously stored rules retain their original meaning.
 
-## DEC-20261107-SOURCE-ONBOARDING-DEPLOYMENT — Isolate one complete native Sources control plane
+## 2026-11-19 — Use a compact cited response for execution reassessment
 
-- Status: accepted; provider-free implementation and Helm contract pass
+After a pursuit has original Work observations, assessment reads the
+bounded admitted packet and releases a verdict, current conditions, a
+brief position and relevant issued inquiry answers. Next owns requests
+for additional observations. The v15 wire renders the existing typed
+answer without generating duplicate narrative or planning new advisory
+inquiries on that same turn. Legacy frozen and advisory requests retain
+their wire. A stopped publication's scoped stale-source feedback
+survives native Replan and arrives in Next before another approval.
 
-Deploy one optional, HTTPS-only, single-replica onboarding control plane that mounts only explicitly
-configured source-owned adapters while showing the complete 15-source catalog. Use exact-name
-Secret PATCH RBAC, read-only projected credential mounts, persistent lifecycle/device state and an
-optional pinned native-runtime volume. A missing adapter or runtime is rendered unavailable; no
-generic form may manufacture an executable path.
+## 2026-11-19 — Carry live-input validation through the Goal Work handoff
 
-Google Workspace uses one verified DWD authority but keeps Gmail, Calendar and Drive selection,
-canary, activation and recovery state separate. Activation means the exact enabled installation
-artifact was written. Native worker startup and uptake remain outside the web request and require
-separate deployment evidence. Preserve source-local pages only where their live/deployed removal
-gate is still open; do not keep a second acquisition owner.
+A native Work result imported into a later intervention remains bound to its
+exact original tool, invocation and authorized resource. An approved write
+may revalidate that input under the current Work or owning Goal grant, using
+the existing tool allowance and action guard. This verification does not
+add provider operations to the model's menu. If the reading changes, the
+draft stays undispatched. The existing Work or Goal replan path must prepare
+the correction for fresh approval. The canonical closure fence separately
+checks unresolved conditions and recognized contradictory measurements.
 
-This decision supersedes the earlier deployment-open and Gmail-only implementation status. It does
-not claim a live provider, a target-cluster rollout, multi-user company identity, canonical Evidence
-or Think behavior.
+## 2026-11-19 — Keep an exact consumed approval in the intervention's lineage
 
-## DEC-20261106-SOURCE-ONBOARDING-CONTROL-PLANE — One hub, source-owned authorization
+The currentness check treats the transaction for a journal-proven exact
+approval as the intervention's own change after a blocked delivery too. Effect
+validity and decision provenance are separate. A rejected or invalidated
+operation cannot authorize another action. The next effect needs its own exact
+approval under current authority. Unrelated Goal and source changes still
+require reassessment.
 
-Use one authenticated Sources hub and one generation-fenced operator lifecycle for all native
-connectors. Do not force providers into one authorization protocol. OAuth/app installation,
-machine credentials, device authorization and Google Workspace domain-wide delegation remain
-distinct setup modes behind the same visible sequence: prerequisites, authority verification,
-explicit resource selection, disabled bounded canary, review and explicit activation.
+## 2026-11-19 — Let a lost Jira response recover only from its exact effect
 
-The hub orchestrates source-owned adapters; it does not exchange provider credentials, discover
-resources, write Evidence or start ingestion by itself. Unbound sources remain visible with honest
-prerequisites but no action. Existing source-local pages are removed only after their unified
-adapter proves equivalent authority, scope, canary and activation behavior. Add no temporary
-database or universal OAuth broker before the deployed control-plane store and company admin
-identity boundary are selected.
+One bounded readback attempt after a dropped or timed-out Jira comment response
+can settle only the exact body owned by its injected effect token. The proof
+uses the existing comment identity and action acknowledgment. An absent or
+ambiguous lookup preserves uncertainty for the existing operator path. HTTP
+write retries and the effect journal keep their existing bounds.
 
-## DEC-20261106-NATIVE-SOURCE-OWNERSHIP — Native acquisition; preserve MCP only by product role
+## 2026-11-19 — Separate authorization of an exact action from live evidence
 
-Every source acquires through its provider-native API, webhook, event stream, export or supported
-client. Do not retain source MCP as fallback, dual reader or second writer. The common source-MCP
-runtime, adoption matrix and onboarding routes are retired after both source lanes pass and merge.
+Keep exact consent and historical observations in the existing journals. An
+installed live observation identifies its record by installed tool and typed
+arguments. Before a new Work write, use the current grants and a saved budget
+reservation to read the same records. If one has changed, invalidate its current
+use and dependent typed results. A new effect must carry a new proposal and any
+required approval. Recovery of a previously sent effect still uses the effect
+journal and authorized readback. Maintained Work refreshes condition and evidence
+together through its observer.
 
-MCP is not banned by protocol name. The private model Search/code-context server and approved
-operation-tool bridge solve different, still-current product roles and remain. Historical source-MCP
-migrations and qualification artifacts remain immutable evidence. New bounded source cores may emit
-typed non-canonical controls, but shared topic activation and canonical Evidence mapping require a
-separate access/semantic review; provider-free parsing alone cannot authorize that promotion.
+A registered provider-job wait owns its exact step and receipt. The worker can
+run independent steps and pauses the assignment when they are done. A provider
+read can report a typed earliest retry time for its installed operation. Persist
+that bound and enforce it on serial reads, parallel reads, and native polls.
 
-## DEC-20261105-MCP-LIVE-QUALIFICATION — Correct provider contracts before live ownership evidence
+## 2026-11-19 — Install Alpen provider reads through the current Work module
 
-Use source-specific guarded qualification runners for Google Drive, Gmail, Google Calendar,
-Fireflies and Grafana. Discovery must seal the exact provider catalog/profile before content reads;
-capture must bind trusted principal, source authority, bounded scope and exact raw custody; replay
-must work with credentials and provider access removed. Mock-era contracts disproved by published
-provider interfaces are removed rather than retained behind compatibility paths.
+Bind each provider request to one reviewed operation, current account and
+installed resource. Expose only the projected fields and distinguish a pending
+Fireflies summary from a complete result. Use the existing bounded HTTP client
+or an account-scoped AWS SDK client. Keep the published Jira effect on the
+existing decision and verification path. The expansion adds no shared runner,
+approval, or schema changes.
 
-Qualification is deliberately non-owning: it cannot write canonical Evidence, invoke models,
-enable Think, retire native acquisition or activate production. A later same-account, same-scope,
-same-window comparison records capability-level verdicts. Only a separate owner-reviewed cutover
-may update ownership and native cleanup gates. Telegram remains on the official TDLib native path.
+## 2026-11-19 — Narrow Todoist batch tools at the connector boundary
 
-## DEC-20261102-FOUNDER-ATTENTION — Recorded personal need before supporting assessment
+Register the account-scoped Todoist task adapter through the existing MCP
+module interface. Pin both provider schemas and convert the provider's scoped
+project listing and batch update into an exact task read, description edit, and
+verification. The edit issues a one-item batch with the description field.
+Accept an acknowledgment only for that task. Compare the full saved text
+through a distinct read. This integration uses the existing policy,
+authorization, approval, and effect journal.
 
-For overloaded founders/executives, a Goal leads with their explicit recorded request and its
-existing review action. Preserve independent requests, reasons, source context and truthful
-assessment freshness; optional exploration remains after the position. Presentation adds no
-priority inference or execution authority. Choosing an option reveals/focuses its consequence
-review; a separate explicit confirmation still performs the existing versioned commit. Ordinary
-Goal/Ask content stays below navigation, while true dialogs retain higher layers. Reuse current
-draft custody and the existing More-menu recovery rather than adding a new place to save work.
-See [executed proof and limits](../reports/premium-founder-ui-20261102.md).
+## 2026-11-19 — Use existing authority and journals for MCP installs and new execution shapes
 
-## DEC-20261029-COMPONENT-COMPOSITION — State-specific presentation over existing custody
+Derive the new MCP tool and resource references from the pinned operation and
+account identity. Dispatch requires the current installed connection and grant.
+Plain MCP schemas supply the validated contracts for structured reads. Host
+configuration supplies effect classification, resource binding, and any
+verification and recovery rules. Existing tool references retain their
+recorded account bindings and receipt decoding.
 
-Compose current situation, exact human need, related Work/result and supporting evidence according
-to state and task. Group only exact repeated action wording within one Goal; retain every native
-condition/request/Decision and recorded relationship. Label State feed entries as records unless
-their existing source supplies a stronger meaning. Reuse native Work/artifact/authoring contracts;
-presentation never grants authority, changes budgets or treats a historical assessment as current.
+Compile authored prerequisites into Work. Use the existing journal to record
+each parallel read and its outcome. Restrict a parallel group to independent
+reads. A deferred route binds a start receipt to one status read on the same
+account, record, and provider job. The native worker polls and wakes Work
+under the original deadline, scope, and allowance. Consequential dispatch
+continues through the existing exact approval and effect journal. These
+changes use the existing database and preserve historical receipts.
 
-Extend the existing actor/session-private in-memory draft custody instead of adding browser
-persistence or a conversation/workflow store. Explicit recovery targets exact conversation and
-workflow identity, carries a fresh one-shot reveal intent, and waits for the native read. Polling
-does not issue that intent. The actual offscreen recovery failure and its successful app correction
-are preserved in [the qualification report](../reports/founder-component-composition-20261029.md).
+## 2026-11-19 — Give each pursuit assessment exact execution ownership
 
-## DEC-20261029-WORK-ORIENTATION — Current operational identity and explicit historical context
+The Goal version, reader, and generation define the shared advisory view. A
+pursuit's admission and phase command define its assessment execution. Use a
+reserved command namespace for the latter and keep exact-command replay.
+The advisory worker can coalesce compatible advisory requests. A pursuit
+uses the shared view's publication fence and its own frozen request, journal,
+and allowance. Valid scoped releases from older command IDs remain readable
+and reauthorized. Their frozen ownership determines replay eligibility.
+Preserve historical receipts and use the existing database schema.
 
-Use existing native Work IDs/origins for continuity independently from whether the current Goal
-assessment/Next can be reused. Goal filtering happens before bounded Work pagination; every returned
-job retains the exact current native reader. Browser navigation holds only an opaque selection.
-Contextual Ask reauthorizes that Work before inference and saved reply exposure; typed native
-selection can resolve an explicit current instruction but never authorizes quotes/hypotheticals
-or a model's unrelated target. No duplicate execution store or browser-supplied authority is added.
-Saved Ask recovery restores its composer only from the native stored selected-context marker;
-attached created Work does not imply selection. The saved answer remains question-time prose,
-labelled separately from current operational progress.
+## 2026-11-19 — End assessment search when it delivers no new originals
 
-Historical orientation uses the existing explicit Gap history boundary. It rechecks the complete
-saved input/source closure under today's access, marks rows historical/stale, and never supplies
-current Goal actions. Ordinary Gap/Next current coverage stays strict. Results use current native
-artifact roles and declared checks; raw nested references are not deliverables or proof. See
-[implementation and bounded qualification](../reports/founder-six-priorities-20261029.md).
+An active Goal assessment can search published memory for missing evidence.
+Continue within its existing budget only after the preceding search delivers
+original Evidence to the model in the compact question context. An empty
+delivery, including a truncated result with coverage metadata, moves the
+assessment to finalization. Keep the limitation in the receipt and report any
+unverified operational observation for Next to pursue. The same policy governs
+correction tools, so a repair cannot reopen the exhausted search route.
 
-## DEC-20261028-RICH-DEMO — Explicit authored scenario over native services
+Freeze this policy in active Gap v14. Existing frozen versions retain their
+request policy. A standalone question still has its ordinary search contract.
+Use the existing Search journal and result projection without new state or a
+migration.
 
-Use a fresh small synthetic `company` scenario for the requested detailed workspace; preserve the
-default `teaching` scenario and all earlier human testing state. Semantic assessment/priority/
-decision choices remain labelled authored examples while native custody, authority, tool execution,
-files and original-source readers remain real. No production API substitute, schema, feature flag
-or second workflow store is added. Reopen only the saved scenario and preserve human revisions.
+## 2026-11-19 — Use the frozen assessment and executable offer as separate inputs
 
-After all source-producing setup actions, a separate fresh-only six-Goal assessment stage creates
-new receipts; historical Next/Work origins stay immutable. Saved startup never auto-repairs an
-assessment or resumes a pause. This is fixture staging, not changed freshness policy. Finite
-owned retirement and exact consumer/OID/client checks govern temporary resources. See
-[lifecycle and executed proof](../reports/production-style-demo-20261028.md).
+Keep business assessment and executable feasibility separate. Compare incoming
+evidence with the assessment generation Next actually consumed. When that
+evidence remains current and a route becomes available, compare the new offer
+with the frozen Next request and select again from that assessment. Both
+transitions use the original assignment's version check and allowance.
 
-## DEC-20261026-WORKFLOW-TEACHING — Reviewed proposals over native meaning and execution
+Build Next, one-off authoring, and compilation from the verification profiles
+supported by their scoped tool set, including companion checks. Send scope as
+tool and resource facts. A case value belongs to a declared draft input. Keep
+the new offer fields optional for historical Next receipts. Older offers without
+a check inventory supply no basis for inferring that an already-available check
+was newly installed. Preserve historical workflows and reads under their own
+authority. No migration or parallel execution path is required.
 
-Implemented the authorized five-part plan on the existing dirty branch, after pure/native and
-bounded actual-model G0. Keep drafts in one operational CAS journal; use the existing native
-capability/Learning store for reusable meaning and the existing Work engine for every trial and
-subsequent case. Human instructions, generated proposals, demonstrated action and standing company
-policy remain distinct. Exact future-use consent and independent labelled qualification precede
-activation. Learning meaning, executable binding and activation have separate recoverable receipts.
+## 2026-11-19 — Verify a Jira comment against its confirmed ID and exact text
 
-Semantic selection persists before native case preparation; missing inputs retain that exact
-method and original allowance. Teaching policy constrains actual admission, not just the prompt.
-An authorized second employee gets an exact operator-local binding under their own grants and full
-source disclosure. No copied teacher WorkRequest, grant, implicit schedule or second company catalog.
-Private discovery omissions do not block unrelated permitted work; direct denial is preserved.
+Keep pagination and exact comparison in the installed Jira comments reader,
+under the existing issue-level read grant. An exact read takes the comment ID
+and expected text together, checks the provider issue identity, then reads the
+saved record by ID. It issues `verified=true` only after comparing the saved
+body. Page reads retain their prior output and carry no exact verdict.
+[Jira comment API](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-comments/#api-rest-api-3-issue-issueidorkey-comment-id-get).
 
-The default teaching entry is “Describe the work.” Advanced capture/import remains an attributed
-source adapter with its upload/retry/currentness/session assertions. The new qualification host
-does not have a private `learn` mutation; historical fixture helpers remain explicitly controlled
-evidence. Existing WorkTemplate/Request/Goal/Alpen compatibility has separate cleanup gates.
-See [implementation, proof levels and lifecycle](../reports/conversational-workflow-teaching-20261026.md).
+The confirmed Jira write and reconciliation results expose the exact text as
+a typed output alongside the native ID. An independently authorized Work
+step can bind those outputs to the verifier. Earlier results still decode
+with the field absent. The approval, action journal, tool effect and grant
+scope remain on the existing contracts. The trial installs the exact-match
+profile in the simulated workspace.
 
-## DEC-20261026-QUESTION-RECEIPT-V3 — Canonical new signatures, strict historical signatures
+## 2026-11-18 — Publish native resume evidence during Goal reassessment
 
-The actual teaching/reuse browser exposed JSONB reordering of nested Work values. New Question
-receipts use version 3 and a canonical JSON digest. Readers preserve the original v1/v2 digest
-algorithm, missing-version default, full principal/snapshot/source checks and strict modern
-coverage. No historical row or signature is rewritten. Existing unknown-version rejection moves
-to version 4; prior assertions are retained in their identified replacements.
+Use the authorized reply attached to Work to locate the consumed expectation,
+delivered inbox record and exact queued version. Publish the derived audit once
+as immutable execution evidence and keep it with the Goal's observation history.
+Its scope follows the admitted lineage and current source access. A separate
+outcome observation is still required for canonical closure.
 
-When a completed historical reply cannot be authenticated, its independently current-authorized
-Work/workflow can still be read through the native operational reader. Return no old reply prose,
-citations or other effect projections. A denied or internally faulty operational read remains a
-failure. This is a supported historical read boundary, not a temporary dual-write path or a reason
-to rerun the model. Native JSONB mutation/restoration, API denial/restoration and actual app reload
-are separate verification levels; see the report for their exact receipts.
+## 2026-11-18 — Keep publication ownership separate from Work approval
 
-## DEC-20261026-WORKFLOW-TEACHING-PLAN — Five-part authoring over one native method/executor
+Each action retains its own command, authority and receipt. A registered write tool can
+derive a scoped publication identity from typed arguments and supply independent readback.
+The action journal atomically claims an occurrence within its tenant, installed account and
+tool. A separately authorized matching action gets its own receipt after current provider
+readback. Changed exact arguments under the same occurrence are refused. A different
+publication ID can use the same text.
 
-Planning decision; implementation remains explicitly held. Describe reusable work through
-Outcome, Context, Method, Checks and Limits, with a concise derived employee review and separate
-case plan/execution. Keep canonical method meaning in capabilities and exact wiring in bindings.
-A new draft is a proposal, not reported company competence; its reviewed trial must use the same
-admission/runner with an explicit draft step identity rather than a fabricated capability.
+New write reservations persist an opaque token before dispatch. Jira sends it as a comment
+property and uses that property and the exact approved body to find a saved comment when the
+response was lost. Jira supports this metadata on its comment request. [Jira comment API](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-comments/)
 
-Gate persistence on a small executable compiler and separately authorized semantic-value proof.
-Then use one operational authoring journal for multi-turn review and recovery, not a second
-workflow/knowledge catalog. Native current authority and trusted verification semantics govern
-trial and activation; descriptive text, an employee's free-form approval or generated checks
-cannot broaden permissions. Preserve meaningful distinctions between one-case instructions,
-scoped reusable practice, binding activation, observed output and measured benefit.
+The additive 014 migration covers the action journal. Existing command keys, Work routes,
+approval contracts and saved receipts remain valid. Older actions can still use their
+recorded provider ID. The existing comment tool allows intentional repeats, and scoped work
+can opt into the new Jira named publication tool when it has a stable publication ID.
 
-The standalone recording form is superseded as the default UX only after conversational capture,
-correction, actor isolation, restart and app replacement gates pass. Keep historical source APIs,
-failed evidence and old saved-work readers. See the
-[planned contracts and cleanup owners](../plans/conversational-workflow-teaching-20261026.md).
+## 2026-11-18 — Keep Goal closure evidence, recovery purpose, and capacity explicit
+
+The Goal assessment and canonical closure share one classification of issued evidence.
+Approval authorizes a specific action. Closure of the business outcome requires a cited
+observation beyond the intent, approval, or execution record. Retain exact approvals
+in history and protect the outcome gate even when a model has already issued a verdict.
+
+An explicitly authorized assessment-only restart records that purpose, admits no tools,
+and waits for a usable observation when the saved evidence is insufficient. The original
+assignment follows its successor. Older records keep their existing execution purpose by
+default. The flag is optional in the existing JSON record and needs no table migration.
+
+Version the evidence handoff with the pursuit control state. Keep deadline denials typed
+through the transport and semantic release. The Work surface can then explain the stop
+and offer the existing reassessment action when a Goal needs independent evidence.
+
+## 2026-11-18 — Check the proposed target before adopting Goal Work
+
+Disclose authorized, current native resource types alongside each tool's exact scope.
+Check a one-off proposal's resolved verifier resources before accepting Next and issuing
+Work. Feed a mismatch to the existing bounded proposal correction on the same assignment.
+Issuance and dispatch retain their own current grant checks. The write result remains the
+source of exact record IDs and revisions for an independent readback. New authoring
+references are optional request hints. No Goal, Work, approval, or evidence storage
+contract changes.
+
+An external reply read for a Goal step reserves the same command in Work and in the
+parent's finite allowance in one transaction. Before dispatch, check that the original
+Work still owns the wait and the pursuit allows the read. This keeps pauses and exhausted
+allowances effective across background polls. Standalone Work keeps its existing budget.
+
+## 2026-11-17 — Send current Work context with a bounded source index
+
+The durable Work agreement, current plan and authorization stay authoritative. Inline
+source, result, argument and schema bodies receive separate budgets inside the existing
+context cap. Keep Goal and Next ahead of historical input bodies and preserve the saved
+ordering of selected inputs. References identify exact saved records and give navigation
+hints for inspection. Inspection continues to check the existing record revision and
+current authority. Store recent read coordinates and replay up to two previous pages
+only from the currently accessible record set at the requested revision. Existing records
+and wire payloads without the optional hints decode
+through the same contract.
+
+## 2026-11-17 — Start the Alpen browser test from the Goal
+
+The browser sandbox creates the Goal and publishes the saved incident baseline before Ask.
+User admission starts the assignment. The fault at the first simulated alert destination
+keeps the write receipt distinct from acceptance, and later retests use the native replay
+result. A separate local reviewer holds exact approval. The browser test controller is scripted,
+and the company's saved source and historical provider receipts stay outside write scope.
+
+## 2026-11-17 — Read the versioned approval as its own authorized record
+
+When achieved Work has a verified observation and its final Work frame is inaccessible, its
+detail may expose the exact reference of a uniquely consumed approval. The reference has to
+match the current, authorized committed Decision and recorded version. The interface labels the
+content as the approved brief and presents the independent observation separately. File access
+and downloads continue to use the native artifact reader.
+
+## 2026-11-17 — Show the lead completed result on the Work landing page
+
+Work presents assignment states as user-facing groups. The first visible completed assignment
+uses the authorized detail reader for its result preview. Other completed rows open their
+results directly. This keeps the preview read bounded to one assignment while preserving the
+same result and verification route for each row.
+
+## 2026-11-17 — Use canonical closure evidence in the completed Goal view
+
+An achieved Goal leads with the observed result from matching authorized Work when available.
+Goal Focus exposes the reason, date and evidence from the visible close operation. A metadata
+revision can preserve the recorded close details through contiguous authorized history.
+Earlier action outcomes and decisions remain readable under disclosure.
+
+## 2026-11-17 — Admit exact Work approvals on a Work-only host
+
+The Work-enabled preview forwards commits for native Work Decision IDs to the authenticated
+Decision service. That service checks the actor, current authority, reviewed version and
+choice. A Work-enabled profile exposes only the approval controls granted by its policy.
+The read-only team launcher and the restriction on ordinary company Decision writes remain.
+
+## 2026-11-17 — Lead with the next actor, exact consequence, and released result
+
+An assignment keeps its admitted identity across Ask, Work, and the Goal. After acceptance the
+entry receipt says what will happen next. The review card leads with the consequence available
+from the exact payload and sends the version explicitly selected by the reviewer. If a newer
+version arrives during confirmation, the user reviews it and chooses again. Work displays the
+first complete paragraph from an authorized pinned Markdown file, with the full available
+preview, download, and independent check available separately. Source reads still enforce the
+current native file scope, including expiry.
+
+## 2026-11-19 — Put Remaining prerequisites and checks on the closed row
+
+Combine saved plan dependencies with admitted prerequisite and handoff
+bindings. Associate checks with their exact step requirements, using unique
+tool ownership for older records. Completion language distinguishes explicit
+checks from the outputs needed by a later step. Expand a row to read its
+admitted inputs and exact check predicates. A future input stays unresolved
+until Work has prepared it.
+
+## 2026-11-19 — Show each step's result and next recorded use at rest
+
+Use the same tool and approval relationships for the closed row and its
+inspector. Name provider follow-ups only for the same recorded job or
+thread, and distinguish plan order from values actually passed. Current
+uses the reverse link to its saved inputs, approval evidence, or originating
+wait. If the record supplies no later use, show that gap explicitly.
+
+## 2026-11-19 — Link results to their recorded use
+
+Distinguish values passed to a later tool from inputs included in its exact
+approval. Use issued input references and matching Work, command, tool
+version, arguments and receipt data for these links. Compare the earlier
+blocked draft and later saved draft only when both captured approvals and
+the superseded and refreshed readings match. Keep evidence and approval reads
+on the existing authorized surfaces and open related tool rows in the
+assignment's step panel.
+
+## 2026-11-19 — Put receipt facts inside a selected step
+
+The selected row shows facts from its matched invocation and recognized
+versioned tool output. It keeps the full receipt available and opens saved
+output directly when a readable summary is unavailable. A pending step names
+its saved bound tools and the checks defined for them. Reuse the authorized
+exact Decision read for the selected write and require a complete binding
+match. Use a short heading for long assignment scope and preserve the full
+original text on the page.
+
+## 2026-11-19 — Inspect tool steps alongside Current
+
+Lead with the current activity or verified outcome. Select a recorded tool row
+to open one evidence panel while preserving the assignment path. On narrow
+screens the panel follows the status. Remember the selection by Work and
+command in the tab, and only open it when the current authorized assignment
+still contains that receipt. Use the existing source and Decision readers.
+Saved preparation and future-step disclosures keep their own scope.
+
+## 2026-11-19 — Show the evidence and exact approval behind the saved write
+
+Use the native Work message as a lookup reference. Show approval only after
+reading a committed exact decision that matches the saved Work, invocation,
+tool version and arguments. Identify policy evidence from the saved receipt
+and distinguish it from evidence cited in the approval.
+
+## 2026-11-19 — Keep the tool trace readable at rest
+
+Each completed operation leads with its action and result. Show its exact tool
+and short numbered dependency links on the same line when space permits. Group
+source links, bound inputs, and raw receipts behind one per-step disclosure.
+Show explicit dispositions when an attempt was rejected, uncertain or
+superseded, or when its check needs attention.
+
+## 2026-11-19 — Follow Work receipts from Completed into Current
+
+Use each saved Work tool result as a row, in receipt order. Annotate the plan
+step only when the saved versions agree. Distinguish a planned prerequisite
+from an output passed through a typed reference. Keep rejected, uncertain
+and superseded calls readable so the user can follow attempts and understand
+which results are available for the current operation. When the goal is
+achieved, show its separately verified result after the tool sequence.
+
+## 2026-11-19 — Explain completed Work in the context of its starting point
+
+After closure, keep the verified result first and use Completed to explain the
+measured starting point, the actions, and how they were checked. Keep the
+starting assessment separate from the list of actions and authorize its
+source reads through the existing reader. The user's specific request remains
+available after the result and Completed.
+
+## 2026-11-19 — Present execution and approvals in Current
+
+Current answers what the assignment is doing now. During execution, use the
+native pending operation and its plan step binding. During an approval, show
+whose decision is needed and the exact consequence. Completed summarizes
+observed results, and Remaining names planned actions and their saved checks.
+
+## 2026-11-19 — Show Work progress before the user opens a step
+
+Completed and Remaining show their rows by default. A completed row draws its
+result from the authorized receipt or exact proposal. A future row uses the
+saved action and dependencies. A direction shown in the revised step stays
+with that step. The active approval remains the primary action, and each row
+keeps an inline disclosure for verification and further inspection.
+
+## 2026-11-19 — Keep inspection inside the Work plan
+
+Each saved step opens inline so the current action remains in context. Use the
+native step key to attach eligible operation receipts and the saved dependency
+keys to explain what must happen first. A prepared proposal and a revised plan
+have their own details. The pending decision and the published Goal assessment
+retain their distinct roles in approval and verification.
+
+## 2026-11-17 — Put the current action at the center of the Work plan
+
+Work supports returning after an interruption. The original request provides orientation, an
+expandable completed section explains recorded progress, and an expandable remaining section
+shows the latest saved plan. The current action and blocker lead the user to the one next move.
+A successful tool call can support a recorded operation. Goal closure and its published
+assessment establish the finished result. Approval handoffs open the exact pending Decision
+only when it appears in the current operator's authorized queue.
+
+## 2026-11-17 — Keep a stable Work bookmark across native restarts
+
+The first native pursuit identifies the assignment in Work and expanded Goal. Reads resolve to
+the latest authorized run of that exact Goal version, with earlier runs available as history.
+Commands and pending drafts remain scoped to the native run that owns them. Existing successor
+links resolve to the same assignment. [Implementation and proof](../reports/work-recovery-link-20261117.md)
+
+## 2026-11-17 — Use the admitted pursuit as the Goal assignment identity
+
+The Work bookmark points to the existing pursuit before a child job can be read. Ask and Goal
+link to that same bookmark. The authorized detail read derives child history from exact
+admitted relationships and shows the published assessment with its original sources. Standalone
+Work remains addressable by its issued ID. A saved Ask bookmark stays available while an explicit
+Work selection controls what opens on return. [Implementation and acceptance](../reports/work-assignment-redesign-20261117.md)
+
+## 2026-11-17 — Keep executable choice vocabulary aligned with the admitted Work agreement
+
+Constrain provider plan IDs/dependencies, completion keys and next version from the complete
+mandatory request/current plan. Native validation stays authoritative; unbound Work can still
+create its own plan keys. Give exact expected values on rejection. Reuse the existing canonical
+JSON-pointer consumer across completion, inspection and handoffs. Keep financial certainty
+separate from successful delivery: a complete terminal receipt can settle charges while its
+failed delivery continues to block dispatch. Replay verifies owned stored frames without
+requiring retired attempts to have succeeded. Add only the demonstrated local read-only patch
+proposal capability; actual source writes retain their exact approval guard.
+[Current execution and boundaries](../reports/goal-work-system-audit-20261117.md).
+
+## 2026-11-17 — Separate bounded retrieval pages from the funded Goal input pool
+
+Preserve the prior maximum combined semantic allowance500k (100k bootstrap +four100k
+Searches), while permitting that explicitly admitted allowance to fund initial mandatory
+delivery. Keep optional initial retrieval and each Search page≤100k; validate the aggregate
+config≤500k. This supersedes the100k initial-packet ceiling, without changing defaults,
+frozen requests, per-Search limits or provider spending authority. The Alpen case requires
+an explicit300k packet admission; it does not silently enlarge an old60k frozen request.
+[Exact reproduced boundary and native proof](../reports/alpen-goal-capacity-and-model-20261116.md).
+
+## 2026-11-16 — Mandatory Goal originals share the existing Search character allowance
+
+Use actual typed evidence/metadata size to fund mandatory original delivery from optional Search.
+Keep the admitted combined allowance, Search-round count, typed limits, authority and caller's
+frozen Question unchanged. Store the effective allocation in the semantic journal. Fail before
+provider contact when the complete mandatory packet exceeds this envelope; do not omit effects,
+approvals or original text. This replaces a hard reservation-slice ceiling without raising model
+limits or adding a new configuration/compatibility path. Phase-specific Search reduction
+transfers retired-round allocation into the original packet; it does not shrink the admitted
+combined envelope. Caller Questions remain frozen and effective semantic splits remain journaled.
+[Executed boundaries and native Goal closure](../reports/alpen-goal-capacity-and-model-20261116.md).
+
+## 2026-11-16 — Trial host admission accepts battery power
+
+The user explicitly removed the AC-power prerequisite. Delete the battery probe/AC predicate;
+retain the process-owned awake helper, exact registered PID, liveness, durable typed denials and
+separate source/authority/budget/deadline checks. This supersedes only the AC clause of the earlier
+host-ownership decision. Add no battery threshold, compatibility flag, schema or company policy.
+Fresh source-bound admission requires battery-start/power-change success and retained assertion/
+helper failures. Historical AC-only run snapshots remain immutable; new qualified entries use
+the updated helper. [Executed proof](../reports/goal-work-multicase-completion-20261116.md).
+
+## 2026-11-16 — Own trial-host assertions in the actual executor
+
+The long-lived paid trial process owns a context-managed caffeinate helper bound to its PID.
+Admission/contact requires that specific helper to be alive and registered plus AC power; another
+process's assertion is insufficient. Keep the first structured host-failure receipt through cleanup
+and use existing PursuitDispatchDenied/pursuit_stopped propagation. Preserve closed entries; wire
+the corrected resource lifetime only in a versioned entry. No Goal planning, native business
+executor, schema, migration or global exception-contract change.
+[Root cause and executed proof](../reports/goal-next-search-replay-20261116.md).
+
+The scoped synthetic admission consumer requires both host source/tests and fresh host lifecycle
+controls alongside admission controls. Exact unchanged native business proof may be reused; the
+full-regression/company-host consumer is unchanged. The same-Goal bounded successor now passes
+with the real model. [Continuation evidence](../reports/goal-work-fixed-host-continuation-20261116.md).
+
+## 2026-11-16 — Separate synthetic scenario admission from comprehensive regression
+
+Use a distinct, explicitly synthetic unsuccessful-attempt proof consumer for the current bounded
+trial. Reuse completed native lifecycle evidence only when every original source hash, successful
+receipt and required branch matches; fresh controls qualify the two added admission files. The
+scoped profile does not satisfy the full-regression consumer. Existing company-host defaults and
+historical trial profiles remain unchanged. The same native business driver executes both routes.
+Check source proof and separate exact spending authority before entry and every phase/contact.
+No broad regression run, model permission, allowance refill or held-case resume follows from proof.
+[Implementation and acceptance](../reports/goal-work-trial-admission-20261116.md).
+
+## 2026-11-16 — Align inherited limits at the actual consuming boundary
+
+Keep explicit bounded assessment input (32 sources) and Next basis (8), deriving Goal Work's
+maximum original set as 39 after excluding at least one intent source. Share these constants
+across producers and typed consumers; preserve archives and return explicit capacity rather than
+silently omit mandatory evidence. Descriptive discovery limits do not restrict native execution
+authority. Filter/authorize native current offers before applying their own declared bounds.
+
+Fit actual serialized Work context with dynamic allowance metadata. Renew only a matching live
+ownership token at dispatch, including threaded closures, without changing spending authority or
+deadlines. No schema, engine or compatibility path is introduced. Focused repair evidence remains
+distinct from the full source-bound model-dispatch gate and grants no paid authority.
+[Changes and acceptance](../reports/goal-work-limit-contracts-20261116.md).
+
+## 2026-11-16 — Keep native history durable and mandatory inputs stable and bounded
+
+Archive every completed noninvalidated Work result and its native approval, independently of the
+model's completion-evidence selection. Preserve those IDs across later Work and child observations.
+Mandatory assessment inputs retain writes/approvals, unknown effects, the latest Work's reads and
+earlier reads cited by that Work's frozen starting assessment. Older uncited reads remain archived
+and available through existing prior-context retrieval. Anchor selection to the immutable Work
+original's starting assessment, never the newly published assessment: publication must not change
+its own input set. Reauthorize every original; no grant or history rewrite is implied.
+
+Gap, Next and Outcome share the existing original-packet allocation, reserving Search capacity for
+known mandatory originals without increasing total capacity. Only derived Gap prose is explicitly
+abbreviated at Next's existing typed limit; structured conditions and complete originals remain.
+No history table, schema, migration, runtime flag or second execution engine is added.
+[Failure evidence and acceptance](../reports/goal-work-system-completion-20261116.md).
+
+## 2026-11-16 — Separate saved custody, applicability and committed own effects
+
+Use explicit saved/current answering operations and one native publication-aware Gap authorizer.
+Saved receipts always recheck complete original access and integrity. Current action/closure
+requires native Goal/view, canonical mandatory-source identities/roles, current source heads and
+bounded authorized changes. Only deterministic exact admitted own settlements can satisfy an
+otherwise changed inquiry receipt. Final publication validation shares the existing inquiry writer
+fence; closure reuses the existing scoped publisher fence/change query. No new store, schema,
+engine, compatibility flag or blanket historical waiver.
+
+Factual replies use saved assessment custody plus current target/actor checks at their write fence;
+they do not need the old verdict to remain fresh. History keeps original question issuance while
+current lists use canonical open identities. Explicit acknowledgement recovery reuses confirmed
+Gap/Next request IDs under current authority; it neither resets allowance nor resumes a pause.
+[Implementation and evidence](../reports/goal-work-publication-consumption-20261116.md).
+
+## 2026-11-13 — Separate Goal achievement, intervention completion and causal credit
+
+Observe confirmed native effects, then assess the business Goal before waiting for attribution.
+A current achieved assessment can close the Goal while an existing causal episode remains open;
+never manufacture a causal conclusion to permit closure. An undetermined assessment can derive
+an information Next. If the Goal remains unmet, evaluate the intervention's Outcome; waiting
+spends nothing until relevant evidence/due time. Settled Outcome feedback requires a fresh Gap
+before Next because its ordinary journal changes invalidate the prior assessment. Preserve
+exact completed assessment/Outcome identities on response-loss replay, current authority and
+the native closure fence. No new causal observer, truth store or background service.
+
+Use one execution-host component catalogue for ordinary and Goal authoring, with exact bindings
+and reauthorizable component inputs retained after step expansion. Reissue a rejected typed draft
+for bounded correction, keep the old receipt immutable, and expose all independent native findings
+together. Known settled binding rejection permits one correction; unknown contacts and human
+questions do not. Future native/paid trials use one proven driver and one held working checkpoint;
+passing proof never grants spending or continuation authority.
+[Fixed scope and gates](../plans/goal-work-seven-gaps-20261113.md).
+
+## 2026-11-12 — Keep admitted Goal terms distinct from Work's completion protocol
+
+Always supply the exact admitted Goal version's original operation/supporting Evidence before derived
+criteria or Work reports, including admission whose current-Gap criteria cite other originals. The
+current Goal assessment evaluates that outcome; native `goal.verify` subsequently checks the issued
+assessment and remains mandatory evidence at Work completion. A Work-authored plan/report cannot
+add acceptance terms or demand a prior final assessment to produce the current one. Independent
+business verification and approval requirements remain. No new schema, grant or completion bypass.
+[Actual failure and native proof](../reports/goal-work-core-qualification-20261112.md).
+
+## 2026-11-12 — Deliver pinned Work originals before optional Goal assessment leads
+
+Keep source authorization and bounded delivery separate. Goal Work orders original provider replies,
+consumed approvals and newest distinct result payloads before remaining context. Native Goal refresh
+freezes this order in optional `QuestionRequest.priority_evidence_ids`, validated as unique members
+of its context closure for a selected Goal Gap. Hydration keeps the same count/character limits and
+omission reporting; all original dependencies remain reauthorized on release/replay. Other Question
+origins and old receipts omit the field. No new truth store, grant, model judgment, migration or
+unbounded context is introduced. [Reproduction and proof](../reports/goal-work-core-qualification-20261112.md).
+
+## DEC-20261111-WORK-WAT-PROOF — Bound actual code-repair qualification to the installed sandbox
+
+For the requested synthetic patch/test/handover trial, use one small integer WAT program and the
+existing no-import, fuel-bounded Wasmtime runtime. Register only a task-specific typed test binding;
+keep trusted cases outside the model-editable checkout. Three contacts remain in the largest Work
+lane, so fixed native planning/apply/test/completion surrounds actual model patch/handover authoring,
+with one contact available for bounded correction. Do not widen or transfer lanes, add a host shell,
+or call static checks behavioral tests. This choice qualifies the named synthetic WAT repair only;
+normal repository.check and general Python/project test execution are not promoted by this proof.
+[Executed evidence and boundary](../reports/work-model-authored-patch-20261111.md).
+
+## DEC-20261111-WORK-RECOVERY — Acknowledge committed controls; inspect owned records within Work
+
+Control receipts record the durable fact `committed` for initial delivery and replay, avoiding a
+race-dependent assertion about which concurrent request applied the command. Full detail projection
+requires current native source/result access; a minimal owner-authorized acknowledgement preserves
+safe stopping and lost-response recovery without disclosing revoked data.
+
+Work context inspection is a bounded decision of the existing runner over the same Work's records
+and currently permitted schemas. It cannot choose another Work, expand tool/resource authority or
+become a business completion check. It consumes the existing tool-call bound and is journaled with
+Work. This supplies original-record paging without modifying an old admission's permitted company
+tools. Company search remains a separate qualified read binding through the common dispatcher.
+The independent decision view, inspection requests and revision-pinned results are typed; original
+frames/receipts remain unchanged apart from optional inspection state on new transitions.
+[Contract and acceptance gate](../plans/work-system-completion-20261111.md).
+
+## DEC-20261109-GOAL-RETURN — Start with remaining work; distinguish cancel from answered return
+
+Preserve explicit check selection; otherwise choose personal input, blocked, then first remaining
+check before completed work. This is reading selection, not a priority/dependency or completion claim.
+Closing unsent source Ask retraces its exact source before the underlying protected action; Back
+from a submitted answer retains that protected-action destination. Keep same-Goal/view/evidence,
+current access, draft/choice and explicit confirmation guards. Current authorized directory matches
+take precedence over another query's placeholder progress, with progress still explicitly loading.
+No schema, persistence, execution authority or model allowance change.
+[Executed tradeoffs and proof](../reports/founder-real-work-acceptance-20261109.md).
+
+## DEC-20261109-FOUNDER-CONTINUITY — Attention is routed responsibility; recovery retains exact intent
+
+Home composes the current principal's human Work waits with explicit delivery recipient/requester
+input, alongside Goal attention. Shared readability does not imply responsibility; incomplete reads
+must disclose their limit. Use current native read contracts, preserve independent Goal/delivery
+authority, and navigate to exact existing targets. Accepted Work acknowledgements invalidate Home
+attention, including acknowledgements that arrive after a Home return. Distinguish Fyralis work
+from Delivery requests without changing their identities or admission.
+
+Private Work/Request writing belongs in the existing identity-owned in-memory recovery provider.
+Same-person recovery restores exact text and pending command/mode without dispatch; another person
+never receives it. A denied read withdraws cached private content and command controls, but does not
+erase writing. An explicit retry needs current exact read/actor authority while preserving native
+same-ID replay after the original answer is accepted and its question disappears. Failed logout
+fences old transport immediately, retaining recovery until success and revalidating identical full
+context before events resume. No new persistence, permission grant or runtime policy follows.
+[Requirement, positive recovery/control evidence and limits](../reports/founder-journey-repair-20261109.md).
+
+## DEC-20261107-UNHINTED-TRIAL — Score selection, binding and completion separately
+
+Unhinted requests supply task intent and resource scope, never a saved-method name/ID or preset
+binding. Keep requests/source/criteria frozen through live evaluation. Record correct selection
+even when native case binding blocks execution; do not rewrite values or report a green batch.
+An explicit resource-only clarification may qualify assisted continuation, preserving the same
+instruction, selected method and authority. It does not qualify unassisted input binding.
+Concurrent source drift stops spending. A new isolated source/build must pass G0 before remaining
+dispatch, carrying exact known charges/time through existing accounting without reopening ledgers,
+borrowing lanes or increasing the original allowance. This is evaluation custody, not a runtime
+policy change. [Actual three-task result and boundaries](../reports/unseen-app-qualification-20261107.md).
+
+## DEC-20261107-APP-WORK-ADMISSION — Preserve scope without inventing captured originals
+
+Operational resources include workspaces, people, projects and issues. Artifact discovery indexes
+registered workspaces only; selection, preparation and native admission retain the full resource
+scope and existing grants. A missing incidental incident reference in an ordinary work request may
+continue to semantic interpretation with its original authorized context, without claiming a source
+read. Explicit original requests, `For <reference>` selection and ambiguous/unauthorized handles
+retain strict controls. No fake source aliases, schema, grant expansion or second executor.
+Bind app qualification to current React sources/assets as well as native source; use genuine app
+actions for submission, clarification and recovery. Named methods/scopes in this finite trial do
+not qualify unguided discovery. [Failure, success and boundaries](../reports/slack-jira-app-qualification-20261107.md).
+
+## DEC-20261107-JIRA-DESCRIPTION-CUSTODY — Extend the payload without changing old intents
+
+Jira create v1 may carry a bounded description using the existing ADF shape, confirmed by exact
+native GET readback. An absent description must be omitted from typed serialization, preserving
+the original title-only action fingerprint through confirmed replay and uncertain reconciliation.
+Do not rewrite old journals or add a dual reader. Description mismatches remain uncertain, never
+permission to repost. Existing installed-resource grants remain; new issue IDs do not create grants.
+The simulator qualification reuses the existing Work engine and model gateway with an injected
+source-gate reader; defaults, old closed allowances and original pauses remain.
+[Regression, native continuation and finite real-model proof](../reports/slack-jira-work-qualification-20261107.md).
+
+## DEC-20261107-PROPOSAL-CUSTODY — Version proposal Evidence by complete immutable basis
+
+Case-only correction can preserve a draft digest while adding attributed supporting sources. Use
+an immutable source item/locator basis of draft, exact source closure and access compartments, and
+an append command derived from the complete EvidenceCandidate payload. Preserve generic Evidence
+conflicts, old references and exact-stage replay. The digest-only producer is superseded for new
+proposals; no migration, dual-write or compatibility path. G0 must preserve the draft exactly while
+varying case custody, then complete normal admission/publication/reuse. Additional known paid debits
+reduce the original remaining grant; they cannot reset it or broaden its exact unknown exception.
+[Native collision, regression and bounded continuation](../reports/unfamiliar-work-completion-20261106.md).
+
+## DEC-20261107-EXACT-UNKNOWN-EXCEPTION — Retain one historical unknown without resetting limits
+
+The human explicitly authorized the remaining 72 contacts while retaining the timed-out contact's
+unknown usage. Bind this exception to the closed run06 ledger's exact hash and contact 4, together
+with all already spent run05/run06 contacts and elapsed campaign time. G0 v5 and every later effect/
+provider guard recheck both ledger and authorization hashes. Mismatched/changed/unclosed receipts,
+company egress, future unknown usage and original lane/tool/time limits still stop dispatch. The
+exception does not mark old usage known or reopen a closed allowance. No broader policy is waived.
+[Exact authorization](../reports/artifacts/unfamiliar-company-work-20261106/run08/unknown-usage-authorization.json).
+
+## DEC-20261107-RECEIPT-LIFETIME — Settle a charged stream before closing its ledger
+
+The owned runner's 120-second clamp truncates a progressing correction response; immediate proxy
+closure loses terminal usage. The owned experiment uses a 300-second per-call ceiling within the
+unchanged aggregate campaign deadline. A disconnected consumer stops receiving output while the
+gateway drains that already charged upstream, without retry, to its original deadline. Close stops
+new reservations and waits for settlement before the closed marker. Old unknown usage remains
+unknown and blocks further dispatch until an explicit human exception; no retrospective estimate
+or implicit allowance reset. Production provider defaults and native authority remain unchanged.
+[Regression, startup, hold and cleanup evidence](../reports/unfamiliar-work-completion-20261106.md).
+
+## DEC-20261107-NATIVE-WORK-IDENTITY — Bind declared work identity at issuance
+
+The real unfamiliar-work draft compiles but admission asks for its required `work_id` slot. The
+employee cannot know a future issued trial identifier. No existing active template declares that
+key as a business input. Reserve scalar string `work_id` for `PreparationCommand.command_id` in
+native preparation, rejecting conflicting proposed or locked values. Persist the ordinary exact
+argument constraint, and describe the field as native in canonical publication/selection. This
+adds no schema field, executor, permission or identity supplied by the model. Undeclared legacy
+arguments keep their existing contracts. G0 must prove native trial/admission, conflict rejection,
+publication and fresh reuse with distinct issued IDs. Closed paid receipts are immutable; later
+attempts subtract actual settled contacts and elapsed campaign time from the same original ceiling.
+[Requirement and executed evidence](../reports/unfamiliar-work-completion-20261106.md).
+
+## DEC-20261106-ASK-REPAIR — Retain the full typed work interpretation until native release
+
+A coherent provider interpretation is a proposal, not execution authority. Let the existing native
+Question finalizer enforce exact work-passage custody so it can retain the complete rejected Answer
+in semantic repair. Do not lose outcome/kind/values in a generic protocol retry, or silently fill them
+in from an invalid replacement. Native coherence and product instruction/authorization guards remain.
+Report and workflow-control passage guards remain at their current provider boundary.
+
+Issue the actual current user message to both adapters and request complete Answer replacements for
+work-passage repair, distinguishing required fields inside that call from frozen sibling operations.
+A subsequent malformed replacement retains the original scoped call under existing bounded limits.
+G0 v2 requires native recovery through both adapters and saved replay; historical v1 gates cannot
+satisfy the new dispatch contract. This supersedes only the early provider work-passage rejection,
+not the final custody check or existing authority. No new runtime schema or compatibility flag.
+[Native proof and actual campaign limit](../reports/ask-correction-repair-20261106.md).
+
+## DEC-20261106-CLI-STARTUP — Deny opaque startup traffic without disabling the metered model route
+
+Keep all opaque tunnels refused before DNS/connection. A refusal for the exact selected model host
+is an audited startup observation, not an authority grant or fatal company-egress signal. Other
+hosts remain fatal. Disable analytics and telemetry exporters per owned CLI process; do not widen
+egress for an analytics subdomain or mutate global settings. Model requests still require the fixed
+Responses path, exact model, source/setup gate and pre-contact reservation.
+
+G0 must use the same installed plain/MCP runner and actual gateway as live work, substituting only
+a strictly loopback upstream stream. It must complete a declared response and retain company refusal
+before contact. The previous capture handler is removed from the active path; its failed receipts
+remain. The user-authorized fresh allowance lives under run03; the earlier allowance is never reopened.
+[Executable proof and actual live limit](../reports/cli-gateway-transport-repair-20261106.md).
+
+## DEC-20261106-COMPONENT-AUTHORING — Preserve exact recorded children through publication
+
+Disclose current authorized capability/binding references and their original executable contracts
+in authoring requests. A proposed step chooses local tools or one exact issued component. Expand
+component leaves for native compilation/trials while preserving literals, typed slot mapping,
+internal handoffs and completion predicates. Publication retains canonical child references and
+pins their exact execution bindings; fresh reads reauthorize those pins. A saved method's current
+request keeps its authenticated instruction/source custody through preparation, including use-only
+employees. A model value cannot substitute for that custody.
+
+The additive fields omit empty/absent values, preserving existing serialized local-only contracts;
+historical bindings are not rewritten or silently upgraded. No migration, second executor,
+background worker, feature flag or company connector is added. Existing authority, finite admissions,
+review, correction and native publication remain. G0 controls are excluded from live decisions and
+from the fresh real-model database. The finite experiment reserves each upstream model HTTP request
+before contact, independently of CLI invocations, and freezes actual live setup as well as source.
+[Implementation, lifecycle accounting and qualification evidence](../reports/capability-reference-repair-20261106.md).
+
+## DEC-20261103-FOUNDER-RELIEF — Consequence, contribution and continuity
+
+Use existing facts to make a contribution consequential: one saved effect on Home, the recorded
+parent/personal purpose near a Goal’s overview, and exact personal actions before informational
+checks. Keep independent native decisions at Goal scope until an actual condition binding exists.
+Source search, contextual Ask and private draft recovery preserve their precise origin; distinct
+sources clear prior query/title/claim state. Preparing work is private context, reviewing terms is
+separate from creating a request, and native request-role reads precede an executable create form.
+Background checks disable creation without hiding existing private fields or moving the cursor;
+explicitly denied roles cannot submit, and the native command remains the authorization boundary.
+Current completion outputs lead Work; input-only, intermediate and invalidated records stay in
+history. Existing source/authority/version and explicit commitment boundaries remain.
+
+For measured read latency, use the native authorized index before saved assessment hydration, with
+one quiet loading identity and no provisional progress claim. Exclude unrelated personal-read
+candidates by their actual issued Person handle; retain contributors and reauthorize every retained
+Goal. No authority cache, new endpoint/schema, feature flag, provider call or concurrency-policy
+change. [Proof and capability limits](../reports/founder-findings-implementation-20261103.md).
+
+## DEC-20261103-GOAL-PAGE — Separate contribution, reading and transient feedback
+
+Only a native personal request receives a review action; a factual check uses its label/status/
+disclosure, with ordinary unassigned checks visually flat. Exact-ID source deduplication is local
+to a reading context and must keep every unique source after a reply. Related Goals retain real
+relationships in an aligned list. Presentation titles reuse the same admitted overview during
+loading; scope IDs and failed-read/version boundaries remain canonical. Pin success stays by its
+control with an accessible asynchronous announcement; errors stay visible. An assessment timestamp
+requires an assessment, independently of original source dates. No new persistence or authority.
+[Native proof and remaining performance gate](../reports/expanded-goal-review-20261103.md).
+
+## DEC-20261103-SELECTIVE-HELP — Contextual reveal preserves one-click help
+
+The founder explicitly prefers cursor-based visibility for repeated F controls. Fine-pointer hover
+reveals only the exact context’s helper; keyboard focus and tooltip hover keep it operable. Coarse
+and non-hover devices keep compact visible controls. Preserve the original one-click contextual Ask,
+44px target, reserved layout, accessible name and native scope; remove the resting tinted badge.
+This supersedes the temporary disclosure-placement proposal before production edits. The single Ask
+dock and all request/draft behavior remain. [Native proof](../reports/goal-selective-help-20261103.md).
+
+## DEC-20261103-GOAL-NEEDED — Exact request before supporting check context
+
+Promote a recorded personal action within its native completion check; pair factual blocked status
+with Needs you only for this current viewer/request. A request-scoped saved reply reads Reply saved,
+never completion. Checks preceding a recorded choice cannot acquire the current marker. Keep separate
+request keys even when wording is shared. Goal-wide decisions retain their own scope and review;
+prose never creates a check binding. Show existing no-request/all-checks-met reassurance before checks,
+and reserve prominent review controls for actual personal requests. Reasons and sources stay behind
+inline disclosure. No inferred urgency, new assignment, persistence or authority.
+[Visual and native proof](../reports/goal-needed-clarity-20261103.md).
+
+## DEC-20261103-GOAL-POSITION — The situation leads; instrumentation supports it
+
+The default Goal position opens with its recorded explanation, rather than a generic visible heading
+and a competing status/count/date row. Preserve the accessible Where things stand region/heading,
+all literal narrative and check identities. Combine navigable checks with native totals and optional
+provenance beneath reading. Current classification is available in provenance; earlier, unassessed
+and after-decision qualification remains explicit before interpreting the story. Contextual Explain
+continues through the sole sticky Ask, with unchanged read-only intent and private custody.
+No generated summary, inferred priority, percentage, schema or server behavior is introduced.
+[Native visual and interaction proof](../reports/goal-position-highlight-20261103.md).
+
+## DEC-20261103-FOUNDER-CONTINUITY — Preserve the task across reading detours
+
+Source Ask temporarily suspends its originating request, decision or investigation; Back restores
+that exact valid review and private writing, without submitting a choice. Native Goal/version/
+assessment checks continue to retire obsolete review targets. Explicit main navigation leaves the
+old decision behind. Keyboard position belongs to the most specific resumed task; delayed background
+focus must not override it. An interrupted issued Ask receipt retains its original explicit scope
+and conversation root; an output Goal does not establish selected context. Unknown bookmarked
+context remains neutral unless the native request establishes it. Pin options obtain their saved
+preference through the existing authorized read, with no default false state offered as known.
+No new durable store, server contract, policy or compatibility flag. The sole sticky Goal Ask remains
+the accepted entry; Explain controls provide contextual depth through it.
+[Proof and remaining qualification](../reports/founder-deep-audit-20261103.md).
+
+## DEC-20261103-GOAL-EXPLAIN — Exact context, one read-only Ask
+
+Use native completion-state counts as navigation, with no effort/probability estimate. Explain more
+beside a section or item starts one explicit quick_answer using native Goal/version/assessment and
+quoted context; it never submits a draft or dispatches a company action. Preserve every independent
+request and existing private custody. Native sources, result, follow-up and exact-item return remain
+the same Ask journey. An interrupted global receipt retains explicit recovery before another Explain;
+completed temporary ownership clears. Context follows the visible state, including saved choices
+and independent requests, and selected-item references precede bounded overview prose. No new store,
+server contract or persistence. [Executed proof and limits](../reports/goal-effortless-20261103.md).
+
+## DEC-20261103-HOME-GOALS — One Goal navigation path from Home
+
+Supersedes Home's separate navigation/Review controls in Orientation before contribution. Home
+lists Goals needing attention; All and Decisions share the same rows. Open the exact native Goal
+request/check, then review or reply there. Goal-wide decisions retain native IDs; checks bind Goal
+version, assessment and condition/request key. Consume explicit arrival once so polling cannot
+move the founder or steal writing focus. Keep changed/read-failure recovery and Home filter/list/
+focus return. An explicit Goal link groups a request; no prose creates a link or priority. Requests
+without available Goal context remain in Other requests. Personal confirmations reuse the scoped
+GoalFollowUp rather than the generic unscoped inline Goal form, keeping drafts and receipt keys.
+Supported personal guidance is read-only optional Goal context with matching native assessment.
+[Executed proof and limits](../reports/home-goal-navigation-20261103.md).
+
+## DEC-20261103-GOAL-COHESION — Co-locate checks and requests; one conversational entry
+
+Supersedes the split check/help composition in Orientation before contribution. An overloaded
+founder should not join two lists to understand one blocker. Attach personal input only through its
+native condition ID; keep independent Goal-wide decisions visibly at Goal scope. Exact repeated
+wording may share a heading, never an independent reply identity. Keep the sole sticky Ask, current
+Goal cue and existing full Ask renderer. Retain older Goal conversation custody only for actual
+private drafts/history/pending receipts, presented through that same dock; explicit source-context
+handoffs and recovery keep their original native meaning. No migration, new store or feature flag.
+A distant recovered reply needs a visible reveal/retry route; typing must not trigger scrolling.
+[Proof and limits](../reports/goal-cohesion-20261103.md).
+
+## DEC-20261103-ASK-DOCK — One conversational edge and a composed founder workspace
+
+Supersedes DEC-20261103-ASK-ENTRY after explicit founder rejection. A bottom dock grows in place;
+new Ask and the answer follow-up share its spatial anchor, while the header stays navigation.
+Reserve layout space rather than covering controls. Compact Goal obligations/context so the actual
+situation remains visible while asking. Keyboard entry is immediate; pointer reveal is short and
+interruptible. Preserve exact scope-owned writing and source/decision/utility protections. Adopt
+shared self-hosted typography/alignment as the current visual direction, not an invented usability
+fact or a claim of founder aesthetic acceptance. [Proof/limits](../reports/design-rethink-20261103.md).
+
+## DEC-20261103-ASK-ENTRY — Expand the header and preserve subject custody
+
+Superseded by DEC-20261103-ASK-DOCK after explicit founder rejection of the visual result.
+
+Asking is a continuation of the founder's work. Global Ask expands in the current header without
+page dimming or focus trapping. Keep contextual source entry and the existing inline answer follow-up.
+Navigation folds the entry and retains each subject's private writing; an expanded field never
+silently adopts the newly clicked Goal/Work. A bottom bar adds persistent competition with reading,
+action footers and phone input, so the learned top entry stays. Consequential/source/utility dialogs
+retain their modal protection. No new draft store, action authority or compatibility flag.
+[Proof and limits](../reports/ask-entry-20261103.md).
 
 ## DEC-20261024-MODULAR — Extend one native company work engine
 
@@ -10275,802 +12297,6 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   existing trusted admission gate. Focused tests, migration replay, Ruff, strict mypy, contract
   snapshot and diff checks pass. No broad suite, provider call, preflight or live run occurred.
 
-## DEC-20260902-245 — Separate normalized wire, Evidence payload and trusted command identities
-
-- Status: Phase 0 engineering design approved; PR 0B and bounded pure-contract PR 0C are locally
-  implemented. PR 1A is locally artifact-qualified under its recorded authorizations; external
-  signing and every later runtime gate remain pending.
-- Phase 0 engineering-design approval: Sarthak Sharma, requesting project/change owner,
-  2026-09-03; approved all nine section 12.1 recommendations. This closes engineering design only
-  and grants no production deployment, company-data, credential, Jira, or Think authority.
-- Architectural approval and PR 0B authorization: Sarthak Sharma, Fyralis project/change owner,
-  2026-09-02.
-- PR 0C implementation authorization: Sarthak Sharma, Fyralis project/change owner, 2026-09-03;
-  limited to trusted append-command derivation/verification and the sanitized pure Jira-shaped
-  adapter contract. It does not select Jira or authorize provider access, runtime ingestion,
-  production data, Think activation, or a later phase.
-- Context: the ingestion-readiness plan requires a versioned `NormalizedEnvelope`, deterministic
-  Evidence and a stable command. Treating one serialization or digest as all three would make raw
-  delivery volatility change canonical Evidence or let event-supplied tenant/source fields select
-  an append command.
-- Decision: `fyralis.ingestion` owns deterministic envelope wire bytes/digest for custody and
-  compatibility. `fyralis.evidence` remains sole owner of stable `EvidenceCandidate` canonical
-  bytes/digest. After reloading active installation authority, ingestion derives an append command
-  from trusted tenant/source plus validated item/revision identity and verifies the envelope's
-  non-authoritative command assertion. Raw lineage, processing telemetry, content, access and
-  installation generation do not enter the append command basis. Stale generation is rejected
-  before derivation; a true reinstall or capability change receives a new source instance.
-- Collision rule: future coordinator receipts retain the exact typed command basis, its digest, and
-  the candidate digest. The digest cannot detect a collision in its own hash function, so equal
-  command IDs are compared by exact basis fields first. Another basis is `COMMAND_ID_COLLISION`;
-  the same basis with changed candidate is a command/payload conflict. Neither can append another
-  Evidence or route. A separate append-only delivery-lineage receipt lets different raw/wire
-  deliveries converge on that one canonical command outcome without making wire volatility a
-  conflict.
-- Compatibility: v1 has no prior V1 envelope. The decision specifies strict v1 codecs/fixtures;
-  before v2 emission, dual-read v2/v1 and retain v1 writer mode for rolling deployment. Never
-  mutate v1 in place.
-- PR 0B wire specification: the public model is a closed union of four complete envelope variants
-  discriminated by the top-level `record_kind`. Writers emit sorted, compact, NFC UTF-8 JSON with
-  UTC-microsecond timestamps and explicit nullable keys. Readers reject unknown versions, fields,
-  duplicate keys and invalid types, while accepting structurally valid equivalent JSON spelling and
-  ordering that reserializes to the one canonical form; the custody digest always covers the exact
-  delivered bytes. `command_domain` and `command_id_assertion` remain nonblank producer assertions
-  in this codec—the trusted derivation, domain check and assertion verification belong to PR 0C.
-- PR 0C implementation: the five-field `EvidenceAppendCommandBasisV1` has its own deterministic
-  bytes and `evappend_v1_` SHA-256 namespace. Tenant/source identifiers must match trusted authority
-  exactly and remain opaque; source item/revision text receives the existing NFC identity
-  treatment. Inactive or mismatched authority cannot derive a command. Unicode producer assertions
-  produce typed mismatches rather than exceptions. Assertion verification requires trusted
-  authority and the candidate and re-derives the command before comparison; forged derived
-  commands/fingerprints are rejected. The pure fingerprint comparator retains exact bases solely as
-  Phase 2 design proof and claims no durable receipt.
-- Lifecycle: PR 0B exposes existing Evidence canonical bytes without changing their definition.
-  PR 0C adds only pure command/adapter contracts and tests. Neither adds a migration, transport,
-  worker, compatibility writer, runtime consumer, or persistence path.
-
-## DEC-20260902-246 — Represent the required primary Project as a typed source-grounded claim
-
-- Status: Phase 0 engineering design approved; PR 0B and bounded pure-contract PR 0C are locally
-  implemented. PR 1A is locally artifact-qualified under its recorded authorizations; external
-  signing and every later runtime gate remain pending.
-- Phase 0 engineering-design approval: Sarthak Sharma, requesting project/change owner,
-  2026-09-03; approved all nine section 12.1 recommendations. This closes engineering design only
-  and grants no production deployment, company-data, credential, Jira, or Think authority.
-- Architectural approval and PR 0B authorization: Sarthak Sharma, Fyralis project/change owner,
-  2026-09-02.
-- PR 0C implementation authorization: Sarthak Sharma, Fyralis project/change owner, 2026-09-03;
-  limited to trusted append-command derivation/verification and the sanitized pure Jira-shaped
-  adapter contract. It does not select Jira or authorize provider access, runtime ingestion,
-  production data, Think activation, or a later phase.
-- Context: the owning Jira Project is trusted installation-scoped metadata even when its name is
-  absent from `fields.description`. Existing `EvidenceObjectBinding` requires a real text mention
-  and span, so using it would fabricate provenance.
-- Decision: a Jira snapshot carries a typed `source_grounded_primary_object` claim with relationship
-  `issue_belongs_to_project`, Object kind `project`, namespace `jira.project.id`, and immutable
-  native ID. It carries no V1 Object ID, display name, span, resolution or wire-controlled
-  requiredness. Trusted source-grounding policy determines requiredness; the installation allowlist
-  validates the reference.
-- Persistence: later Object migrations add append-only source-claim decisions plus current
-  selection, sharing the existing grounding/binding watermark. Resolution uses only the preloaded
-  exact `ObjectSourceReference`; miss/conflict parks identity and ingestion never creates an Object.
-  Literal bindings stay separate. Canonical exposure and issued Evidence retain the relationship as
-  a separate typed field rather than hiding it in literal bound IDs.
-- Readiness: exact resolution may advance Phase 3–4 work only to
-  `GROUNDING_COMPLETE_PENDING_AUTHORIZATION`. Phase 5 is the sole proposed writer of
-  `READY_FOR_THINK`, and only when the required claim and pinned Object Registry, installation,
-  current head, authorization, lifecycle, and principal versions remain current. Claim, pre-model
-  and final-admission checks all apply. Issue moves/corrections preserve old claim history and drive
-  reconciliation/affected-State cleanup.
-- Integrity: the adapter mirrors the verified native claim fields into reserved stable candidate
-  attributes so a same-revision project change conflicts. Resolution consumes the typed claim, not
-  those attributes.
-- PR 0C implementation: every NFC-normalized source attribute key beginning `source_primary_` is
-  rejected, then the adapter appends exactly the five trusted claim commitments. Source attributes
-  also cannot set `native_signal_type`; only trusted policy may supply the existing catalog key or
-  explicit omission. The adapter persists or resolves neither representation.
-
-## DEC-20260902-247 — Preserve immutable Evidence and deny current use through an authorization overlay
-
-- Status: Phase 0 engineering design approved; PR 0B and bounded pure-contract PR 0C are locally
-  implemented. PR 1A is locally artifact-qualified under its recorded authorizations; external
-  signing and every later runtime gate remain pending.
-- Phase 0 engineering-design approval: Sarthak Sharma, requesting project/change owner,
-  2026-09-03; approved all nine section 12.1 recommendations. This closes engineering design only
-  and grants no production deployment, company-data, credential, Jira, or Think authority.
-- Architectural approval and PR 0B authorization: Sarthak Sharma, Fyralis project/change owner,
-  2026-09-02.
-- PR 0C implementation authorization: Sarthak Sharma, Fyralis project/change owner, 2026-09-03;
-  limited to trusted append-command derivation/verification and the sanitized pure Jira-shaped
-  adapter contract. It does not implement this decision's future overlay or select Jira, and it
-  authorizes no provider access, runtime ingestion, production data, Think activation, or later
-  phase.
-- Context: ordinary Evidence has immutable arrival `AccessLabel` but lacks the document path's
-  mutable entitlement overlay. Rewriting Evidence on permission revocation, deletion, project
-  removal or issue movement would destroy audit history; leaving its original label effective would
-  expose data after authority narrows.
-- Decision: a future Evidence-owned, append-only authorization/lifecycle overlay records
-  installation, project and item transitions plus current heads and watermarks. Current visibility
-  requires arrival access, active installation/generation, active/in-scope item, and authorization
-  to both the current and revision-captured project. Unknown, equal-order conflict or unsupported
-  policy denies. Older grants cannot reopen newer revocation; widening needs explicit authorization
-  and resync.
-- Enforcement: every read, Retrieval/hydration, Object context, route claim, prompt, State/Memory
-  exposure, citation and final admission applies the overlay. Revocation supersedes readiness and
-  discards an in-flight model result before mutation. Immutable Evidence and provenance remain for
-  authorized audit. Semantic cleanup is durable follow-up consistency work and never the security
-  boundary.
-- Custody independence: an already-issued `EVIDENCE_STORED_PENDING_GROUNDING` normalized-delivery
-  receipt remains valid after revocation. The access/control input writes its own overlay,
-  readiness/route invalidation, and recoverable cleanup receipt; its acknowledgement does not wait
-  for grounding, cleanup, or Think.
-- Lifecycle operations: authoritative delete/retract marks an item inactive without a fabricated
-  tombstone candidate; ambiguous absence/403/404 cannot assert deletion. An authorized move is a
-  newer revision with a new primary claim. Move outside scope and project removal deny immediately,
-  fence work and require explicit reauthorization/resync.
-- PR 0B wire specification: a snapshot access assertion carries one concrete asserted tenant and
-  asserted compartment set; it is structurally consistent with the envelope assertion but grants
-  no authority. Unknown/restricted/private/revoked source state is represented by a control record
-  or quarantine rather than silently becoming an empty tenant-visible set. A `moved` lifecycle
-  record is a no-candidate fence with an asserted destination; authorized in-scope moved content is
-  represented only by a newer snapshot and remains subject to later trusted verification.
-
-## DEC-20260902-248 — Add an ingestion adapter boundary and require Phase 1 before runtime intake
-
-- Status: Phase 0 engineering design approved; PR 0B and bounded pure-contract PR 0C are locally
-  implemented. PR 1A is locally artifact-qualified under its recorded authorizations; external
-  signing and every later runtime gate remain pending.
-- Phase 0 engineering-design approval: Sarthak Sharma, requesting project/change owner,
-  2026-09-03; approved all nine section 12.1 recommendations. This closes engineering design only
-  and grants no production deployment, company-data, credential, Jira, or Think authority.
-- Architectural approval and PR 0B authorization: Sarthak Sharma, Fyralis project/change owner,
-  2026-09-02.
-- PR 0C implementation authorization: Sarthak Sharma, Fyralis project/change owner, 2026-09-03;
-  limited to trusted append-command derivation/verification and the sanitized pure Jira-shaped
-  adapter contract. It does not select Jira or authorize provider access, runtime ingestion,
-  production data, Think activation, or a later phase.
-- Architecture: `ingestion` initially imports public `foundation` and `evidence`; its Phase 3 claim
-  resolver may add public `objects` only in that owning PR. `connectors` may import public
-  `foundation`, `evidence` and `ingestion`; production `connectors.jira` is more narrowly limited to
-  `foundation` and `ingestion`. Ingestion never imports connectors, and core components never import
-  adapters. App remains the only concrete composition root.
-- Enforcement: runtime-source checks reject exact donor prefixes `fyraliscore`, `services`,
-  `lib.shared` and `lib.observability`; a Jira-specific check rejects direct Evidence imports.
-  Release checks reject donor dependencies, wheel/image packages, chart references and SBOM
-  components. Historical documentation may continue to cite donor evidence.
-- Phase 0 closure choices: Phase 1's donor file/dependency port set is empty. Any later copy needs a
-  named per-file provenance, license, ownership, and port decision before copying. Company-specific
-  operational targets move to the pre-PR-2A gate after a real company/source is selected; Phase 1
-  supplies configurable mechanisms and test defaults without claiming company SLOs.
-- Sequence: after the authorized pure-contract PR 0B and a separately authorized adapter PR 0C,
-  Phase 1 builds and proves one locked artifact, packaged migrations, role commands, chart
-  isolation, credentials, kill switches, mixed-version rollout, backup/restore and rollback. No
-  runtime Jira, Kafka, S3, custody, normalized consumer or coordinator composition begins before
-  the Phase 1 exit gate.
-- PR 0C implementation: `ingestion` now contains only the trusted command contract and a pure
-  Jira-shaped adapter/protocol with typed rejections and sanitized fixtures. The approved dependency
-  graph is unchanged; no connector package, provider call, transport, persistence, migration,
-  worker, configuration, new dependency, or composition root was added.
-- Resolved after Phase 0: DEC-20260903-253 records the requesting owner's explicit choice to define
-  the current assimilation/reconciliation workers as the Think-bearing roles. A nominal chart-only
-  Think process remains prohibited, and the later authorization/activation gates remain unchanged.
-
-## DEC-20260902-249 — Keep Jira proposed and scope the batching exclusion to donor ingestion
-
-- Status: Phase 0 engineering design approved; PR 0B and bounded pure-contract PR 0C are locally
-  implemented. PR 1A is locally artifact-qualified under its recorded authorizations; external
-  signing and every later runtime gate remain pending.
-- Phase 0 engineering-design approval: Sarthak Sharma, requesting project/change owner,
-  2026-09-03; approved all nine section 12.1 recommendations. This closes engineering design only
-  and grants no production deployment, company-data, credential, Jira, or Think authority.
-- Architectural approval and PR 0B authorization: Sarthak Sharma, Fyralis project/change owner,
-  2026-09-02.
-- PR 0C implementation authorization: Sarthak Sharma, Fyralis project/change owner, 2026-09-03;
-  limited to trusted append-command derivation/verification and the sanitized pure Jira-shaped
-  adapter contract. It does not select Jira or authorize provider access, runtime ingestion,
-  production data, Think activation, or a later phase.
-- Jira: issue-description snapshots over a read-only allowlisted poll/backfill are the proposed first
-  matrix row because V1 already governs `issue_tracker.issue.fields.description`. No pilot company,
-  site, project, history, authentication mode, tenant-visible access, revision, move/delete signal,
-  inventory completeness or freshness assumption is approved implicitly. The row remains disabled
-  until the named owners sign it.
-- Native-signal policy: the approved initial runtime choice is explicit omission. The adapter can
-  represent either omission or the existing `issue_tracker.issue.fields.description` key, and its
-  sanitized keyed fixture remains contract-capability proof only. No later adapter may emit a key
-  until Jira/source and model-behavior review establishes the catalog key and semantic ceiling;
-  source data can never choose the attribute.
-- Donor boundary: exclude donor Observation/source-evidence code, ingestion episode/batch flow,
-  legacy Think triggers and semantic/domain dependencies. The pinned donor's generic REST Jira path
-  is not qualified production code; historical Jira source is differential reference only after
-  provenance approval.
-- Phase 1 ports no donor files or dependencies. Any future donor code needs a specific per-file
-  provenance and port decision first; the reference concepts in the plan are not an allowlist.
-- V1 preservation: existing downstream fixed-count assimilation/Think batching, schemas, recovery
-  and tests remain unchanged. A shared Evidence claim-eligibility predicate filters unready or
-  revoked `source_ingestion_v1` routes before singular or batch formation; existing route policies
-  retain their current behavior and no replacement batching subsystem is added.
-- Proof boundary: Phase 0 is contract/decision evidence only. It proves no provider fidelity,
-  deployment, access safety, runtime delivery, model quality or production readiness.
-
-## DEC-20260902-250-INGESTION — Separate normalized-delivery custody from semantic readiness
-
-- Status: Phase 0 engineering design approved; PR 0B and bounded pure-contract PR 0C are locally
-  implemented. PR 1A is locally artifact-qualified under its recorded authorizations; external
-  signing and every later runtime gate remain pending.
-- Phase 0 engineering-design approval: Sarthak Sharma, requesting project/change owner,
-  2026-09-03; approved all nine section 12.1 recommendations. This closes engineering design only
-  and grants no production deployment, company-data, credential, Jira, or Think authority.
-- Architectural approval and PR 0B authorization: Sarthak Sharma, Fyralis project/change owner,
-  2026-09-02.
-- PR 0C implementation authorization: Sarthak Sharma, Fyralis project/change owner, 2026-09-03;
-  limited to trusted append-command derivation/verification and the sanitized pure Jira-shaped
-  adapter contract. It does not implement this decision's future custody/readiness persistence or
-  select Jira, and it authorizes no provider access, runtime ingestion, production data, Think
-  activation, or later phase.
-- Context: requiring normalized Kafka custody to remain open until Object grounding, mutable access
-  readiness, or Think would couple canonical ingestion to later semantic availability and could
-  block a partition. A ledger `DUPLICATE` alone is also insufficient because an earlier process may
-  have committed Evidence and crashed before creating recoverable readiness work.
-- Custody decision: for an accepted initial head or head advance with a semantic route,
-  Phase 2 records `EVIDENCE_STORED_PENDING_GROUNDING`. It permits normalized Kafka acknowledgement
-  only after canonical Evidence and append receipt, the exact normalized-input/raw-lineage receipt,
-  the expected unclaimable route, and one uniquely keyed, mutually digest-consistent recoverable
-  readiness work item are durable. That work stores or retention-guarantees every required input not
-  carried by Evidence, including the typed primary claim and trusted authority/policy pins.
-- Claimability prerequisite: each Phase 2 Jira route carries a permanent coordinator-owned
-  `source_ingestion_v1` readiness policy that no envelope/adapter can choose or omit. Its minimum
-  singular, exact-recovery, and batch claim predicate must land before the first such route. Missing
-  or current readiness other than `READY_FOR_THINK` denies for that policy. Phase 2 has no READY
-  writer, so scale/configuration mistakes cannot make its pending routes claimable; Phase 3 later
-  completes the transition and concurrency proof. Existing synthetic/document route policies and
-  downstream batching retain their current behavior; this scope distinction is not temporary.
-- Authority boundary: pending access readiness is not storage authority. Trusted tenant, source,
-  installation, generation, and allowed source scope are still reloaded before append. Missing or
-  mismatched storage authority produces a recoverable quarantine, never Evidence under
-  event-supplied identity.
-- Readiness decision: the immutable delivery receipt and append-only current readiness are
-  separate axes. Later work advances `PENDING_GROUNDING -> GROUNDING_IN_PROGRESS ->
-  GROUNDING_COMPLETE_PENDING_AUTHORIZATION`. Phase 3 and Phase 4 remain fail-closed. Only the Phase
-  5 authorization/security evaluator may promote current work to `READY_FOR_THINK`; otherwise the
-  current generation ends `IDENTITY_PARKED`, `ACCESS_PARKED`, or `QUARANTINED`. Missing readiness
-  denies, and no Jira route is claimable before the joint Phase 5 gate.
-- Duplicate/resume rule: redelivery revalidates trusted authority, rebuilds the candidate and typed
-  claim, recomputes the trusted command and digests, and reloads the original Evidence, route, and
-  work. It may idempotently complete only a missing mutually matching work/delivery receipt, append
-  new delivery lineage, and acknowledge while readiness remains pending. Later workers resume the
-  same work. Any basis, digest, Evidence, route, claim, or authority mismatch is a conflict
-  quarantine with no second Evidence, route, or work.
-- Access/lifecycle rule: revocation, narrowing, deletion, move-out, or project removal after the
-  content ACK never invalidates that custody receipt. Its own control receipt immediately updates
-  the fail-closed overlay, supersedes readiness, suppresses route/batch eligibility, and records
-  recoverable cleanup. Cleanup and Think remain asynchronous.
-- Lifecycle: PR 0B and PR 0C implement only their listed contract/test boundaries. The delivery
-  receipt/readiness work and claim gate remain reserved for later owning PRs. Preserve Evidence,
-  append receipts, literal bindings, downstream V1 Think batching, historical migrations, and
-  donor evidence. No runtime custody implementation, migration, configuration, worker, or route
-  wiring is implemented or authorized by the PR 0C boundary.
-
-## DEC-20260903-251 — Build PR 1A as one pinned, inspectable, fail-closed release candidate
-
-- Status: PR 1A release-artifact foundation implemented; its original Trixie candidate failed local
-  artifact-security qualification and its base pin is superseded by DEC-20260903-252. No external
-  signing, deployment, or production claim is made.
-- Authorization: Sarthak Sharma, requesting project/change owner, 2026-09-03. The authorization is
-  limited to PR 1A implementation, tests, self-review, documentation, validation, and one local
-  commit. It grants no registry authentication/push, real signature, deployment, production data,
-  credentials, Jira activation, runtime ingestion, worker-role implementation, or Think activation.
-  This describes the PR 1A-specific grant; separate standing local autonomy remains conditional on
-  each later boundary's documented prerequisites. The original non-green scan blocked PR 1B until
-  the separately authorized DEC-20260903-252 remediation passed its local artifact-security gate.
-- Version/runtime decision: `src/fyralis/__init__.py` is the sole `0.1.0` authority. Build metadata
-  reads it through Hatchling; `uv.lock` is frozen to Python 3.12. The one target is `linux/amd64`,
-  non-root UID/GID 65532, repository name `ghcr.io/fyralisinc/fyralis`, and official
-  `python:3.12.14-slim-trixie` platform image pinned to
-  `sha256:2fe5997d249a808b8eeea52c58a1dbffbba28754dc11699ef5c029f2d818ce79`.
-- Build/artifact decision: verify exact uv 0.12.9 and Hatchling 1.32.0, build one deterministic
-  wheel from the frozen lock, and install those exact bytes plus hashed locked requirements through
-  a generated wheel-only Docker context. Length-framed source-tree bytes, wheel digest, image
-  digest, lock digest, migration digest, SBOM, scan receipt, and pending signature state form one
-  strict release manifest. Concurrent source/input changes fail the build.
-- Command/migration decision: the image exposes only `fyralis version`, `fyralis release inspect`,
-  `fyralis migrations inspect`, and `fyralis migrations apply`. It packages all 46 historical SQL
-  migrations byte for byte and preserves `scripts/migrate.py` as a compatibility wrapper. The
-  release proof creates `vector` as a disposable administrator and applies twice as a separate
-  migrator. This deliberately uses the pinned PostgreSQL 16 + pgvector image because
-  `retrieval/001_embeddings.sql` requires `vector`; vanilla PostgreSQL 16 is not capability-complete.
-- Supply-chain decision: pinned Syft emits CycloneDX 1.6 JSON; pinned Grype requires a valid database
-  no older than 24 hours and blocks fixed or unfixed High/Critical findings with no approved
-  exception; pinned Cosign configuration permits only a digest reference and the repository's tag
-  workflow under GitHub OIDC. PR 1A manifests can record only `pending_external_oidc`; setting a
-  structural `verified` status is rejected until a later authorized cryptographic verifier exists.
-- Qualification truth: under the same valid 2026-09-03 Grype database, both maintained official
-  Python 3.12.14 Debian slim variants fail. Trixie reports 30 High/Critical matches (23 High, 7
-  Critical; 24 unique CVEs), versus Bookworm's 39 (29 High, 10 Critical). Trixie is the lower-count
-  immutable baseline, not a qualified artifact. The build passes wheel/image, non-root, exact
-  migration replay, database-capability, and SBOM stages, then fails closed and emits no valid
-  manifest. A clean release/security gate requires a different compliant constraint or explicit
-  owner-labelled, expiring, evidence-backed exceptions.
-- Lifecycle: add only release/build/migration contracts, tools, tests, and documentation; supersede
-  duplicate static version declarations, checkout-only migration loading, and the open-ended
-  `>=3.12` interpreter metadata/lock resolution with the approved Python 3.12-only target. Preserve
-  every SQL byte, existing migration caller, ingestion contract, Evidence semantic, runtime
-  composition path, downstream Think batch, and historical artifact. Retire/delete nothing and add
-  no donor file or dependency.
-
-## DEC-20260903-252 — Remediate the PR 1A runtime without vulnerability exceptions
-
-- Status: implemented and locally artifact-qualified; external signature, deployment, production,
-  Jira, runtime ingestion, and Think gates remain pending.
-- Authorization: Sarthak Sharma, requesting project/change owner, 2026-09-03. In response to the
-  reported Trixie failure, the owner authorized a separate PR 1A security-remediation boundary to
-  broaden the official Debian-slim constraint and evaluate/pin a security-focused public Python
-  3.12 runtime rather than create CVE exceptions. This grants no security sign-off for a deployment
-  and no credentials, registry write, signature, production data, Jira, ingestion runtime, or Think
-  authority.
-- Context: the original exact Trixie candidate failed the unchanged fresh-Grype policy on 30
-  High/Critical matches. Exact official Alpine 3.23 and 3.24 alternatives installed the locked
-  application successfully and reduced that result to three High CPython findings, but remained
-  non-green. At evaluation on 2026-09-03, versioned Chainguard Python 3.12 required account access
-  and the initially evaluated Google Distroless images did not provide Python 3.12. An interim
-  Azure Linux `base/python` runtime passed after offline removal of three unused packaging RPMs, but
-  retained a shell and package manager. Final review then found the matching public Azure Linux
-  distroless Python 3.12.14 image, providing the smaller policy-compliant credential-free runtime
-  without a policy exception or scanner bypass.
-- Runtime decision: retain Python 3.12.14, `linux/amd64`, UID/GID 65532, the frozen lock, wheel
-  semantics, command surface, migrations, every existing non-base tool pin, and the vulnerability
-  and signing policies. Use Azure Linux
-  `base/python:3.12.14-1-azl3.0.20260825-amd64` at immutable digest
-  `sha256:e78d836b08c26a523812686ca426c019a190d1d5c764aadf9e9fafffde5c72e9` only as the builder. Copy
-  the isolated `/opt/fyralis` environment installed exclusively from the hashed lock and wheel into
-  `distroless/python:3.12.14-1-nonroot-azl3.0.20260825-amd64` at immutable digest
-  `sha256:62e947ec7edfe308b97cebfab4e89e413c66a63ffcb3c021cb25ff3b70332639` for the final runtime.
-  The final stage has no shell or package manager, no installed pip, setuptools, or wheel package or
-  executable, and no build command.
-- Proof decision: the builder now parses its existing `fyralis release inspect` invocation and
-  rejects an actual Python, target Python, platform, repository, or command-surface mismatch. The
-  release policy v2 pins both base inputs; the manifest records the final base and the clean
-  source-tree digest covering that policy and Dockerfile. The Docker contract requires the exact
-  builder/runtime split, rejects every final-stage `RUN`, and rejects the enumerated `apk add`,
-  `apt-get`, and `tdnf install` package-manager forms. The migration readiness probe executes
-  `SELECT 1` over loopback TCP against the named disposable database rather than trusting
-  server/socket-only readiness. Because the pinned scanner must download current public database
-  metadata, the builder makes at most two additional attempts only while Grype emits no report.
-  Any emitted output is parsed and judged exactly once; invalid/stale reports, tool failures after a
-  report, and vulnerability findings remain immediate fail-closed results.
-- Qualification: from one clean source revision, the deterministic wheel installs, the non-root
-  image runs every approved command, and all 46 migrations apply twice under the dedicated migrator
-  against pinned PostgreSQL 16 + pgvector. Pinned Syft emits CycloneDX 1.6 containing Fyralis 0.1.0.
-  Pinned Grype 0.118.0, using a valid database built `2026-09-03T06:30:55Z`, reports zero matches and
-  therefore zero High/Critical findings. The strict local manifest remains
-  `pending_external_oidc`; this is component/release-artifact proof, not a signed or deployable
-  release. That zero-match proof first completed on a clean pre-final revision. Two attempts to
-  rebind it to amended revision `0e9a4af77e70b254270cbb5659888cfd2a05cf2c` reached the final SBOM
-  but emitted no Grype JSON because one timed out on Anchore DNS and the next could not reach its
-  resolved IPv6 endpoints; neither produced a report or manifest. Those failures remain evidence
-  and are not substituted for the final retry-bearing revision's own clean report and manifest.
-- Lifecycle: supersede only the blocked Trixie base pin, its unqualified candidate, the interim
-  general-purpose Azure Linux final-stage candidate, server/socket-only migration readiness probing,
-  and the shell-based final-stage smoke block. Post-build container command and runtime-inspection
-  checks replace that smoke block. The bounded no-report-only scanner retry replaces the
-  single-attempt external database fetch without changing report or vulnerability policy. Retire
-  final-image shell, OS-package-manager, and installed
-  packaging-tool/executable availability by replacing the general-purpose base; delete no source or
-  package from the selected distroless final design. The builder stage is discarded and the final
-  image begins with the vendor's distroless package set. Replace the unqualified single-base local
-  release-policy v1 with v2 before first qualified publication; no signed/published artifact or
-  supported N-1 policy consumer exists. Preserve manifest v1, the recorded
-  Trixie/Alpine/general-purpose-base evidence, Python/version/lock/wheel semantics, every SQL byte
-  and historical migration, CLI, signing and vulnerability policy, all
-  Evidence/ingestion/Object/workflow/Think behavior, donor exclusion, and later phase gates. Add no
-  Python/application dependency, compatibility path, feature flag, provider, connector, transport,
-  persistence or database schema, worker, or runtime composition. The pinned Azure Linux builder
-  and distroless runtime are the explicit external base supply dependencies replacing the Trixie
-  image.
-  PR 1B health probes must use exec-form Fyralis/Python commands, and operator diagnostics must use
-  external or ephemeral tooling rather than assuming an in-container shell or OS package manager.
-
-## DEC-20260903-253 — Treat assimilation and reconciliation as the existing Think-bearing roles
-
-- Status: accepted for the PR 1B structural deployment contract; no Think activation or runnable
-  production composition is authorized.
-- Approval: Sarthak Sharma, requesting project/change owner, 2026-09-03. The owner explicitly chose
-  to document assimilation and reconciliation as the existing Think-bearing roles. This approval
-  resolves the Phase 1 role-model question only; it grants no model/provider selection, credential,
-  external service, company data, production deployment, Jira, route claim, or Think activation.
-- Evidence: the current application composition injects the same `SemanticLoop` into
-  `AssimilationWorker` and `ReconciliationWorker`; those workers call the model-bearing semantic
-  path directly. Creating a nominal standalone Think Deployment without a real dispatch boundary
-  would misdescribe the executable architecture and add an unused identity and scaling surface.
-- Decision: the closed deployment catalog contains `assimilation` and `reconciliation` as its only
-  Think-bearing roles. They alone may declare the model credential class and are fenced by the
-  global Think switch. There is no `think` command, Deployment, ServiceAccount, Secret reference,
-  or consumer group. PR 1B leaves reconciliation's current route and Object-reconciliation
-  responsibilities unchanged; any future topology split requires its own authorized decision and
-  proof.
-- PR 1B behavior: all role replica counts default to zero, and autoscaling, source intake, route
-  release, migration, and Think default off. Every role's readiness and run commands fail closed
-  because PR 1B defines only the
-  process contract, not runnable ingestion or semantic composition. The chart and settings read no
-  production credential and make no provider, transport, database, Object, access, or model call.
-- Lifecycle: the decision supersedes only the proposed nominal standalone Think role in the Phase 0
-  map. It preserves the existing assimilation/reconciliation workers, `compose_runtime`, semantic
-  loop, provider interface, fixed-count downstream Think batching, migrations, persistence, and
-  model behavior unchanged. Phase 2 owners replace the relevant non-semantic role placeholders only
-  with their own runtime gates; assimilation/reconciliation production composition remains blocked
-  until Phase 5 authorization/security proof and explicit Think authority. TODO-20260903-071 owns
-  that cleanup. PR 1C and the Phase 1 deployment/recovery exit remain independently required.
-
-## DEC-20260903-254 — Fence migration attempts and specify local recovery/access evidence
-
-- Status: accepted for local/provider-free engineering only; external production qualification
-  remains non-green.
-- Approval: Sarthak Sharma, requesting project/change owner, 2026-09-03, accepted commit
-  `fc2e675fcaa79aa3b3b303d3c64700126dfc899e` and its recorded tests and limitations as the local
-  Phase 1 engineering gate. Acting in that role, he approved the release/platform, database,
-  runtime/operations, and platform-security defaults for disposable local/provider-free
-  development. This is not approval by any unnamed external owner and grants no publication/OIDC,
-  cloud deployment, production security/recovery, real credential/data, registry push, Jira-live,
-  route-release, or Think authority.
-- Migration decision: require the exact installed migration-set digest plus a fresh 32-lowercase-hex
-  attempt ID before deployed database I/O. Take the transaction advisory lock before ledger DDL and
-  reject unknown identities, changed checksums, duplicates, and per-component non-prefix history.
-  Keep the normal release free of migration resources; extract a stable ServiceAccount plus
-  attempt-specific Job/Pod/NetworkPolicy only from an all-workloads-off render. The Job has a
-  600-second deadline, no retry, TTL, or Helm hook, and only one in-cluster namespace/pod-label
-  TCP/5432 egress shape. Cleanup/retry is explicit and a retry always receives a new attempt ID.
-- Access decision: specify one strict policy for nine existing schemas, 72 objects, two Evidence
-  functions, and six pre-created `LOGIN NOINHERIT` roles. The policy creates no role, credential,
-  schema, or object. It revokes PUBLIC and mapped-role
-  database/schema/relation/function/column ACLs, and rejects unexpected inventory/ownership, unsafe
-  role attributes, memberships, unlisted grantees (including remaining column ACLs), custom default
-  privileges in governed scope, and unapproved application schemas. Future ingestion roles remain
-  CONNECT-only; backup is read-only;
-  assimilation/reconciliation receive bounded existing-schema process privileges. Those broad
-  grants are database-wide and do not establish RLS, tenant isolation, access-overlay correctness,
-  or runnable-process compatibility.
-- Artifact/compatibility decision: preserve release manifest v1 as the exact PR 1B/current manifest
-  shape. Advance only runtime inspection to v2, directly validating/reporting migration,
-  release-policy, and access-policy digests; wheel/source-tree digests transitively bind the policy
-  bytes. PR 1B wheels without the policy remain readable. With no reviewed schema delta, accept only
-  byte-identical migration inventories and report `exact_no_schema_delta`; any future expansion
-  requires a separate reviewed compatibility record.
-- Recovery decision: provide library-only local primitives for PostgreSQL 16 + pgvector 0.8.6
-  exported-snapshot custom backup, strict exact-inventory/archive-TOC validation, fresh-target
-  single-transaction restore, exact database-state comparison, and an unsigned canonical
-  exclusively created mode-0600 observation receipt. The receipt derives TOC/tool identity from the
-  captured archive and deliberately contains no synthetic `passed` assertions or unrelated
-  migration-attempt identity. The module exposes no arbitrary production-target entry point or CLI;
-  its library primitives accept caller-supplied connection settings for the disposable proof.
-- Rollback decision: roll back the whole application/chart artifact while retaining forward schema
-  history. Never edit/delete ledger rows or use down migrations; a future schema delta must prove
-  explicit N-1 compatibility before this rule can admit it.
-- External approvals still pending: an authorized external release/platform owner must approve and execute exact-candidate
-  N/N-1 rollout/rollback and migration lifecycle; a named database/security owner must approve role
-  names, grants, administrator invocation/receipt, and later RLS; a named runtime/operations owner
-  must approve recovery custody/PITR/RPO/RTO and execute the runbook; a named platform/security owner
-  must prove cluster admission, DNS/CNI/IAM/Secret/topology behavior; and an authorized
-  publication/OIDC owner must produce and verify the exact signature. Until all applicable Phase 1
-  evidence exists, all roles remain unavailable and PR 2A-live or deployed ingestion is prohibited.
-- Lifecycle: add the access-policy/recovery modules, attempt fixture, runbook, and focused tests;
-  modify migration CLI/ledger verification, Helm attempt resources, release inspection/build checks,
-  deployment validation, and records. Supersede DB-URL-only deployed invocation, stable completed
-  Job reuse, permissive ledger replay, and runtime release inspection v1 before any supported
-  consumer. Retire or delete no production path or historical evidence. Preserve manifest v1, all 46 SQL bytes,
-  repository-only `scripts/migrate.py`, core dependency direction, Evidence/Object/workflow/Think
-  semantics, fixed-count downstream Think batching, disabled roles, donor exclusion, and every
-  later gate.
-
-## DEC-20260903-255 — Split Jira acquisition into provider-free and live qualification
-
-- Status: accepted for PR 2A-local implementation; PR 2A-live and every production gate remain
-  pending.
-- Approval: Sarthak Sharma, requesting project/change owner, 2026-09-03. The owner authorized public
-  image pulls, a disposable local cluster, synthetic credentials, sanitized/synthetic data, and one
-  local PR 2A-local commit. Every cluster, database, credential, volume, namespace, and test resource
-  must be disposable. No real Jira contact, cloud deployment, registry push, real signing identity,
-  production credential/data, or external write is authorized.
-- Decision: PR 2A-local implements only a disabled-by-default, read-only Jira acquisition library.
-  Its installation contract carries an external secret reference but no secret value; executable
-  qualification accepts only a literal loopback endpoint. The client builds only allowlisted,
-  bounded GET search requests, uses bounded pagination/backfill/retry/timeout/response-size limits,
-  respects a bounded numeric `Retry-After`, rejects redirects and environment proxies, treats
-  malformed responses fail-closed, and classifies `403`/`404` as access-or-existence-unknown rather
-  than deletion.
-- Cursor decision: generation-fenced ownership and checkpoint behavior is proved with process-local
-  state and an exact page-digest synthetic capture acknowledgement. This demonstrates ordering,
-  stale-generation denial, lease exclusion, crash-before-commit resume, and idempotent local commit.
-  It is explicitly not durable S3/Kafka custody and cannot authorize a live provider cursor advance.
-  PR 2B must replace this local acknowledgment with the approved durable raw-custody receipt before
-  provider runtime or real cursor advancement.
-- Live split: PR 2A-live later requires one consenting company's site, immutable project scope,
-  approved authentication/permissions, revision/move/delete behavior, rate-limit behavior, history
-  scope, inventory completeness, and freshness, plus the unchanged external deployment gate. Facts
-  proved only by the mock remain named live-qualification requirements, not compatibility claims.
-- Lifecycle: add `fyralis.connectors.jira` acquisition types/errors/client/poller/process-local state,
-  sanitized immutable fixtures, deterministic loopback mock tests, and governing records. Modify no
-  deployed role, chart, command, dependency, database schema, Evidence/Object/access/workflow/model
-  runtime, or existing connector. Supersede only the plan's unsplit PR 2A ordering and its claim that
-  no safe provider-free acquisition work could precede external gates. Preserve PR 0C's pure adapter,
-  all canonicalization/command semantics, donor exclusion, disabled roles, downstream Think batching,
-  and every production gate.
-
-## DEC-20260904-256 — Prove raw-custody ordering before selecting infrastructure products
-
-- Status: accepted for PR 2B-local under the requesting owner's standing local/provider-free split;
-  durable runtime custody remains pending.
-- Authority: Sarthak Sharma, requesting project/change owner, authorized subsequent safe
-  local/provider-free boundaries on 2026-09-03; this decision was recorded on 2026-09-04. It grants
-  no infrastructure product selection, external access/write, production credential/data,
-  deployment, durable-custody, route-release, or Think authority.
-- Decision: bind one trusted capture ID to tenant, source instance, installation, and generation;
-  derive one opaque immutable object key and broker message key from that basis. Store exact raw
-  bytes conditionally, publish only their object reference/digest through a versioned message, and
-  accept a cursor commit only after both independently returned receipts validate. Same identity and
-  bytes replay idempotently; changed bytes under the same identity conflict.
-- Local limit: memory object/broker implementations and broker positions prove only component
-  ordering, crash points, receipt integrity, and idempotency. They are not S3, Kafka, persistence,
-  production custody, or provider compatibility. PR 2B-runtime owns product/library/topology,
-  credentials, persistent leases/cursors, and recovery qualification.
-- Lifecycle: add `connectors.runtime` contracts/core/fakes and custody tests; extend only the
-  provider-free Jira state with a raw-receipt commit. Preserve its synthetic acknowledgment as
-  PR 2A test support, but prohibit it from runtime composition under TODO-20260903-073. Change no
-  dependency, deployment, migration, Evidence, normalization, Object, access, route, or Think path.
-
-## DEC-20260904-257 — Prove raw normalization delivery before selecting broker products
-
-- Status: accepted for PR 2C-local under the requesting owner's standing local/provider-free split;
-  durable runtime delivery remains pending.
-- Authority: Sarthak Sharma, requesting project/change owner, authorized subsequent safe
-  local/provider-free boundaries on 2026-09-03; this decision was recorded on 2026-09-04. It grants
-  no Kafka/S3 product selection, external access/write, production credential/data, deployment,
-  Evidence write, route release, or Think authority.
-- Decision: decode only the strict canonical raw-capture message, re-read and digest-check the
-  referenced object, then produce deterministic normalized-envelope or typed control bytes. Commit
-  a raw offset only after every output has a matching broker confirmation; malformed/corrupt input
-  commits only after a metadata-only DLQ confirmation. Replay uses stable output identities and a
-  broker position cannot acquire a different completed outcome.
-- Jira mapping: one nonblank sanitized ADF description becomes one ticket snapshot. Native issue ID
-  is the item key; the UTC-normalized Jira `updated` instant is the full-snapshot revision key and
-  exact integer-microsecond order; native project ID becomes the typed primary Project claim; access
-  comes only from trusted installation policy. Empty description emits `empty_description` control,
-  never blank Evidence or deletion. Equal revision identity with changed content retains one command
-  identity so the later coordinator can fail closed on candidate conflict.
-- Local limit: memory object, normalized/control/DLQ broker, and offset implementations prove only
-  deterministic mapping, receipt ordering, retry, and crash points. PR 2C-runtime owns actual broker
-  products, persistent offsets, topic policy, redrive operation, credentials, and recovery proof.
-  Jira ADF/provider shapes beyond the sanitized strict subset remain PR 2A-live qualification facts.
-- Lifecycle: add the Jira normalizer, provider-neutral delivery contracts/core/fakes, immutable
-  expected fixture, focused tests, and records. Extend trusted command derivation only with the same
-  five-field producer-assertion entry point; the EvidenceCandidate derivation delegates to it and
-  retains identical semantics. Modify no dependency, deployment, migration, database, Evidence,
-  Object, access, readiness, route, workflow, or Think path. Retire nothing; preserve raw custody,
-  PR 0C adaptation, donor exclusion, disabled roles, downstream Think batching, and all live gates.
-
-## DEC-20260904-258 — Keep normalized custody durable and route readiness fail-closed
-
-- Status: accepted for PR 2D-local under the requesting owner's standing local/provider-free split;
-  normalized-consumer runtime composition and every external gate remain pending.
-- Authority: Sarthak Sharma, requesting project/change owner, authorized subsequent safe
-  local/provider-free boundaries on 2026-09-03. This decision grants no Kafka/S3/Jira live access,
-  production data/credentials, deployment, Object resolution, authorization release, or Think.
-- Decision: after strict decode, version pin, trusted Jira adaptation, local command derivation, and
-  canonical Evidence append, persist exact command basis, candidate digest, Evidence/route identity,
-  normalized broker coordinates and raw lineage. A routed append is acknowledgement-eligible only
-  after one immutable delivery receipt and one uniquely keyed recoverable
-  `PENDING_GROUNDING` work item agree. Historical/revision-conflict appends are durable
-  `NO_ROUTE_COMPLETE`; malformed, stale, conflicting, or alternate-command deliveries are durable
-  quarantine outcomes.
-- Claim fence: the coordinator alone attaches `source_ingestion_v1`. The Evidence package owns a
-  missing-row-deny route-decision projection, so Evidence has no reverse import/dependency on
-  ingestion. Singular and exact-ID claim paths require an explicit `READY_FOR_THINK` decision;
-  PR 2D-local creates no such decision or writer. Existing NULL-policy routes retain their behavior.
-- Resume and isolation: exact redelivery reconstructs and compares all immutable authority,
-  command, candidate, route, claim and lineage fields, while reading mutable grounding/readiness
-  separately. A different tenant cannot reuse one normalized broker position. Coordinator database
-  rights are explicit per table and exclude readiness promotion; production RLS remains Phase 5.
-- Local/runtime split: PR 2D-local uses only sanitized bytes and disposable PostgreSQL and returns
-  an acknowledgement-eligible result. PR 2D-runtime must select and qualify Kafka-compatible
-  consumption, durable offset commit, pools/RLS, deployed composition, and cross-process recovery.
-  No broker offset is advanced by this local library.
-- Lifecycle: add two forward-only migrations, coordinator/outcome contracts, the Evidence route
-  fence and focused PostgreSQL tests; update migration/release inventory and coordinator grants.
-  Preserve all prior migrations, existing Evidence digest/revision semantics, NULL-policy routes,
-  fixed-count downstream batching, donor exclusion, disabled roles and historical proof artifacts.
-  Delete or retire nothing.
-
-## DEC-20260906-259 — Preflight exact mandatory context before trial Think
-
-- Status: accepted for the provider-free Slack/Notion scale boundary; company data, paid continuation
-  and production activation remain separately gated.
-- Authority: Sarthak Sharma, requesting project/change owner, authorized the provider-free large
-  Slack/Notion rehearsal and the smallest fixes needed for a smooth company trial on 2026-09-06.
-- Decision: the active trial preflight calculates the same mandatory character components as
-  Retrieval—Evidence content and locator, each distinct source descriptor, and each distinct bound
-  Object with aliases. It records that content-free cost per fixed batch and rejects before writing
-  a receipt or claiming work when any batch exceeds the configured bootstrap limit. Batch size is
-  selected before canonical import and remains the existing fixed-count downstream Think setting;
-  this change adds no adaptive runtime batching or Evidence summarization.
-- Contract decision: preserve `trial-think-preflight-v1` as historical evidence, but execute only
-  the new `trial-think-preflight-v2`. V2 adds mandatory-context cost and both scripted/live trial
-  controllers reject V1. Never rewrite historical V1 receipts in place.
-- Lifecycle: add V2 plan contracts and focused overflow/compatibility tests; modify only the trial
-  planner, runbook, expedited plan and learning records. Supersede V1 for execution, retire/delete
-  no receipt or runtime path, and preserve canonical Evidence, Object bindings, Retrieval budgeting,
-  Semantic prompts, State behavior, fixed-count batching and every production gate unchanged.
-
-## DEC-20260906-260 — Ground trial actors by source identity and entities by an explicit catalog
-
-- Status: accepted for the temporary Slack/Notion trial lane only; it is not the production Phase 3
-  grounding or Phase 5 authorization design.
-- Authority: Sarthak Sharma, requesting project/change owner, selected the recommended bounded
-  actor/entity grounding upgrade on 2026-09-06 before the company-data trial.
-- Decision: register one Person Object per tenant, source instance and provider actor ID, without
-  claiming cross-source identity. Bind each author-bearing Evidence to that exact source reference
-  in addition to its required container. An optional strict catalog may give actor Objects readable
-  labels and seed typed Objects/aliases. Only deterministic longest, non-overlapping, unambiguous
-  exact mentions bind; collisions abstain. Do not use fuzzy matching, unrestricted NER, model calls,
-  guessed email identity or automatic merges.
-- Receipt and readiness: new imports emit `trial-canonical-import-v2`, commit the catalog digest and
-  separately count required container, actor and curated-entity bindings. Think preflight requires
-  one trusted container binding per Evidence, aggregates all resolved Object IDs and budgets their
-  names/aliases. Historical V1 receipts stay readable; their databases are not compatible with the
-  new Evidence source header and must not be reused.
-- Lifecycle: add trial catalog/example/tests and V2 receipt; modify only trial adapters, importer,
-  preflight, CLI, runbook and records. Supersede V1 for new trial imports while preserving its parser
-  and historical artifacts. Preserve migrations, canonical Object/State semantics, provider reads,
-  access behavior, fixed-count batching and every production gate. The requesting project/change
-  owner retains cleanup responsibility under TODO-20260906-076.
-
-## DEC-20260906-261 — Discover private Slack scope through consenting user authority
-
-- Status: accepted for the temporary company-trial onboarding lane only; this is not production
-  Slack authorization or approval to process any company's data.
-- Authority: Sarthak Sharma, requesting project/change owner, selected a customer-owned internal
-  Slack app, requested DM coverage, and authorized a temporary HTTPS callback tunnel on 2026-09-06.
-  Actual company consent, each Slack user's authorization, provider credentials and model-data
-  egress remain external live gates.
-- Decision: use a human user OAuth token for private-channel, DM and group-DM discovery rather than
-  pretending a bot or workspace administrator can see every conversation. Discovery records the
-  exact workspace and authorizing user, returns only provider-visible resources, requires explicit
-  selection, and generates a disabled configuration containing an environment secret reference but
-  no token. A bot token is rejected whenever private-conversation discovery is requested.
-- Notion and output boundary: discover only pages returned by Notion's shared-content search;
-  canonicalize UUID spellings before selection. Inventory/configuration files are immutable on
-  collision and mode 0600 under a mode-0700 directory. OAuth exchange and token storage remain
-  TRIAL-6B; private-message acquisition/normalization remains TRIAL-6C.
-- Lifecycle: add provider discovery contracts/clients, bounded JSON POST, configuration builders,
-  public contract snapshots and focused tests. Preserve existing capture, Evidence, Object,
-  batching, State and Think behavior. Add no migration, runtime dependency, provider write, donor
-  import, OAuth callback, deployment role or production-readiness claim. Remove the temporary
-  onboarding lane under TODO-20260906-076 after the governed production path replaces it.
-
-## DEC-20260906-262 — Keep trial OAuth local, user-scoped and fail-closed
-
-- Status: accepted for the temporary provider-free onboarding implementation only; real company
-  authorization, tunnel execution and production identity/security remain separately gated.
-- Authority: Sarthak Sharma, requesting project/change owner, authorized the customer-owned internal
-  Slack app, DM inclusion and temporary HTTPS callback-tunnel implementation on 2026-09-06.
-- Decision: the V1-owned onboarding server binds only to literal loopback and relies on a separately
-  operated approved HTTPS tunnel. Slack requests only the exact human-user scopes needed for public,
-  private, DM and group-DM reads; its generated customer-owned manifest has no bot, event or Socket
-  Mode capability. Notion uses its OAuth page picker. Provider-bound OAuth state expires in ten
-  minutes and is consumed exactly once before a non-retried code exchange. An optional expected
-  workspace assertion rejects a wrong tenant before token storage.
-- Historical Secret/UI boundary: client secrets are environment references; the original provider
-  tokens were written to a mode-0600 plaintext disposable file below a mode-0700 directory. DEC-20260906-266
-  supersedes that storage with an encrypted vault while preserving that all returned contracts and
-  diagnostics are token-free. A one-time operator bootstrap establishes a Secure, HttpOnly,
-  SameSite=Strict session; resource selection requires that session and the exact public origin.
-  Provider text is escaped. Selection emits existing disabled installation contracts and cannot
-  name an undiscovered resource. This boundary supports one consenting Slack user only and cannot
-  see unrelated employees' DMs.
-- Lifecycle: add OAuth/service/HTTP modules, two token-free operator scripts, one safe example,
-  focused mock tests and runbook/plan/learning records. Modify deterministic private-config output
-  to sort unordered allowlists. Supersede or retire nothing; preserve capture, normalization,
-  Evidence/Object import, fixed-count Think, migrations, deployed roles and production gates.
-  TRIAL-6C must prove selected private-conversation capture; TODO-20260906-076 owns removal.
-
-## DEC-20260906-263 — Persist only selected private Slack conversation metadata
-
-- Status: accepted for the temporary provider-free Slack/Notion trial lane only; live company
-  access and production authorization remain separately gated.
-- Authority: Sarthak Sharma, requesting project/change owner, authorized continued local/provider-
-  free implementation after selecting the customer-owned Slack user-OAuth path and DM inclusion on
-  2026-09-06.
-- Decision: a Slack installation records the exact set of selected conversation kinds. Public-only
-  configurations preserve the pre-TRIAL-6C digest and paginated public inventory behavior. Any
-  private-channel, DM or group-DM configuration requires human-user authority and captures metadata
-  through one bounded `conversations.info` read per selected ID. It must not persist the broad
-  private inventory used temporarily by the operator's discovery UI. Provider-returned kinds must
-  fit the configured set before history is read.
-- Normalization: private/DM/MPIM records reuse the established `slack.channel.id` container
-  namespace for compatibility, while adding `slack_conversation_kind` and deterministic DM/group-DM
-  display labels. Existing source-scoped actor grounding applies unchanged. Thread parents repeated
-  by `conversations.replies` remain explicit normalized skips, and semantic duplicate detection
-  remains independent of raw-page lineage.
-- Lifecycle: add one backward-compatible configuration field and focused sanitized/private tests;
-  modify Slack selected metadata acquisition, normalization, onboarding output, public snapshots,
-  the opt-in spammer gate and records. Supersede or retire nothing. Preserve public-only digest and
-  Evidence behavior, local raw/spool custody, V2 import/grounding, fixed-count Think, migrations,
-  deployed roles and all live/production gates. Multi-user DM aggregation remains unimplemented.
-
-## DEC-20260906-264 — Parallelize only independent trial acquisition resources
-
-- Status: accepted for the temporary provider-free Slack/Notion trial lane only; live provider
-  throughput and production operation remain separately gated.
-- Authority: Sarthak Sharma, requesting project/change owner, authorized continuing the expedited
-  ingestion work and selected bounded acquisition concurrency on 2026-09-06.
-- Decision: add an explicit one-to-16 acquisition-worker limit that defaults to one. Slack may
-  acquire different selected conversation histories and different reply threads concurrently, and
-  Notion may acquire different selected root trees concurrently while claiming each overlapping
-  block resource once. Pagination/checkpoint progression inside one resource remains sequential.
-  Every worker shares atomic total request and provider-content bounds, honors existing retry and
-  `Retry-After` behavior, and contributes stable resource identities to canonical sealing.
-- Compatibility and operation: omit the worker field from configuration authority only at the
-  historical default of one. A non-default worker count changes the authority digest and therefore
-  requires a fresh capture root. Recommend four—not the maximum—for the disposable scale trial;
-  lower it when provider rate-limit evidence requires. Concurrency is not a quota bypass and makes
-  no production throughput claim.
-- Lifecycle: add two strict limit fields and focused barrier/compatibility tests; modify shared HTTP
-  attempt accounting and the two temporary acquisition loops. Supersede, retire or delete nothing.
-  Preserve raw custody ordering, normalization, canonical Evidence/Object semantics, fixed-count
-  downstream batching, deployed-role defaults and every live/production gate. Distributed leases,
-  Kafka/S3 runtime and continuous ingestion remain outside this boundary.
-
-## DEC-20260906-265 — Pace concurrent source requests through one shared monotonic schedule
-
-- Status: accepted for the temporary provider-free Slack/Notion trial lane; real provider behavior
-  and production quota coordination remain separately gated.
-- Authority: Sarthak Sharma, requesting project/change owner, authorized the Notion seeding and
-  pacing preparation on 2026-09-06.
-- Decision: `SourceHttpLimitsV1` may specify a zero-to-60-second minimum interval in milliseconds.
-  One source client serializes request-start reservations across all acquisition workers and retry
-  attempts using a monotonic clock. The request budget is reserved before pacing, `Retry-After`
-  remains authoritative, and credentials/body bytes never enter diagnostics.
-- Compatibility and operation: zero is the historical default and is omitted from Slack/Notion
-  authority digests. Any nonzero value changes capture authority and requires fresh custody. Use
-  350 ms with two workers for the real Notion rehearsal; treat observed `429` or latency evidence as
-  reason to slow down, never to bypass provider limits.
-- Lifecycle: add one strict shared HTTP field and focused concurrent pacing tests; modify provider
-  configuration digests, public snapshots, the expedited plan and runbook. Supersede, retire or
-  delete nothing. Preserve pagination, custody, normalization, canonical import, batching and Think.
-
-## DEC-20260906-266 — Handoff direct tokens through an encrypted vault and remove trial-only live volume caps
-
-- Status: accepted for the controlled Slack/Notion company-trial handoff only; it is not production
-  credential management, source authorization, deployment or Think activation.
-- Authority: Sarthak Sharma, requesting project/change owner, authorized a complete tester handoff,
-  selected direct token entry instead of requiring the onboarding UI, and directed that artificial
-  trial-only model batch/call limits be removed on 2026-09-06. Company consent, actual provider/model
-  credentials and permission to process a specific company's data remain external inputs.
-- Credential decision: the primary handoff accepts one Slack human-user `xoxp` token and one Notion
-  internal-connection token only through hidden terminal prompts. GPG symmetric AES-256 encryption
-  stores them in one mode-0600 vault below protected local storage; the vault passphrase is never
-  written by Fyralis. Discovery, configuration and capture resolve the vault automatically. Plaintext
-  disposable OAuth token JSON is retired, and the primary handoff no longer requires manual
-  token-to-environment copying. The lower-level environment resolver remains only for compatibility
-  with existing local tests/tools until TODO-20260906-076 retires the trial lane. The loopback OAuth
-  UI remains optional, writes the same encrypted vault and is not required by the handoff.
-- Scope decision: provider-visible inventories are protected and token-free; only reviewed IDs can
-  generate disabled source configurations, and a separate acknowledged step activates immutable
-  copies. Slack uses a user-scoped, no-bot/no-write app for the consenting user's public/private/DM
-  visibility. Notion uses a read-only internal connection with explicit content access. A composed
-  allowlisted Slack-export command provides the already-designed large-history fallback.
-- Think decision: new preflights carry no default stage-batch ceiling. New live executions emit a V2
-  receipt, process every pending frozen fixed-count batch when no optional operator partial count is
-  supplied, and derive their physical-call maximum from the existing Semantic per-batch behavior.
-  Data egress and the frozen preflight's exact full-plan ceiling must both be acknowledged; that
-  acknowledgement remains stable across partial/resumed executions while each receipt records its
-  smaller run-specific maximum. Historical one-batch V1 receipts remain parseable; no existing
-  model prompt, State rule or fixed-count batching changes.
-- Lifecycle: add credential/handoff commands, one static Slack manifest, a concise company runbook,
-  encrypted-vault/direct-selection/export/full-drain tests and V2 receipt. Modify trial composition,
-  positive Slack history validation, safe large-corpus examples and records. Handoff generation uses
-  the contracts' existing 10,000,000-item safety ceilings rather than lower trial sample defaults;
-  exhaustion fails closed and does not silently truncate. Preserve all migrations and canonical
-  Evidence/Object/State behavior, production route fences and production gates. TODO-20260906-076
-  continues to own replacement by hosted OAuth, a managed secret store and the governed Phase 2–5
-  runtime.
 ## DEC-20260901-245 — Freeze one bounded 1,000-signal Scientific Learning scale lane
 
 - Status: runner and focused checks implemented; the first immutable provider-free execution failed
@@ -11787,6172 +13013,6 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   Investigations; the visual checkpoint was published. This qualifies the doubled contract and
   complete demo Investigation path, not learned-belief persistence, deployment or production.
 
-## DEC-20260906-275 — Scope native in-session Search to one provider-owned MCP session
-
-- Status: accepted
-- Context: terminal `SearchCall` ends one Codex process and starts another after Retrieval, losing
-  one continuous reasoning session. Search results can also introduce opaque handles after the
-  provider's response schema has already been fixed.
-- Decision: State-only v51/v34 uses one provider-owned loopback Streamable HTTP MCP server per Codex
-  invocation. It exposes only `search_memory`, authenticates with a child-environment bearer token,
-  remains alive for that invocation, serializes calls and closes with the child process. The MCP
-  gateway receives only a bounded question callback; trusted runtime code retains tenant,
-  principal, snapshot, ACL, anchors, limits, exposure and persistence authority.
-- Dynamic handles: v34 validates Search-expandable Evidence/Object handles structurally; trusted
-  post-Search admission remains the authoritative issued-membership check. Non-expandable handles
-  retain exact request-relative enums. v33 is unchanged.
-- Replay: migration 026 adds nullable versioned, content-free canonical references, a compact tool
-  result digest and elapsed time to new inline Search receipts. Recovery hydrates those exact
-  references under the original authority and snapshot and fails closed on missing or changed
-  data; it does not rerun ranking/Search. Historical rows remain null and use legacy recovery.
-- Consequences: provider sessions and Search calls are separate accounting units. Corrections and
-  retries create a fresh process, server, port and token. The Search-round budget limits successful
-  executions, not server lifetime. No shared server or generic tool registry is introduced.
-- Observability: an optional sink receives bounded lifecycle/call summaries. Exact structured tool
-  results require a separate explicit local-debug sink and are disabled by default because they may
-  contain Evidence. Neither sink receives the bearer token, authorization header, child environment,
-  credentials, raw SQL, private reasoning or unrestricted provider output; access logging remains
-  disabled.
-- Evidence: focused direct MCP client tests, fake Codex process tests, PostgreSQL runtime/replay and
-  two-hop regressions, v51/v34 prompt/schema tests, public-contract snapshot, architecture, Ruff and
-  strict source mypy pass. Preliminary run `preliminary-20260906T113540Z` passed five provider
-  sessions with Search counts 0/1/2/1/1, new second-hop context, one stable cross-loop State
-  revision, call-free replay, clean server shutdowns and no credential leak. This remains
-  preliminary uncommitted evidence, not production or scale qualification.
-
-## DEC-20260907-276 — Add Jira Cloud through the sealed trial lane before resuming production hardening
-
-- Status: accepted for local/provider-free JIRA-T0–T5 implementation one boundary at a time;
-  credentials, company data, model egress, live Think, deployment and production remain gated.
-- Authority: Sarthak Sharma, requesting project/change owner, approved starting implementation from
-  the expedited Jira plan on 2026-09-07 after reviewing its recommended defaults.
-- Decision: target Jira Cloud REST API v3. For the controlled trial, accept an Atlassian account
-  email plus API token through the existing encrypted hidden-input vault, discover visible Projects
-  and require exact-ID selection before activation. Production/distributable onboarding remains a
-  separately qualified Fyralis-owned OAuth integration.
-- Content and identity: capture issue snapshots and visible unrestricted comments as separate
-  Evidence units. Use immutable Jira Project IDs, issue IDs and account IDs for source-scoped
-  Project, issue and Person Objects; mutable keys, names and summaries are presentation. Do not
-  merge actors across Slack, Notion and Jira. Attachments, worklogs, changelog, agile/product-
-  specific and arbitrary custom fields remain explicitly deferred and counted where observable.
-- Contract: preserve immutable Slack/Notion V1 observations and add strict Jira V2 trial observation
-  plus V3 import-receipt contracts. Every Jira Evidence item must bind its exact Project and issue;
-  actors bind where present. Restricted comments are excluded because the trial's tenant-wide
-  access label cannot represent their narrower visibility. Ambiguous `403`/`404` never means
-  deletion.
-- Execution: reuse sealed content-addressed trial custody, deterministic replay, canonical Evidence
-  import, exact grounding and Think preflight. A provider-free full drain is the local gate; any
-  credentialed capture or live-model batch requires the separate JIRA-T6 facts and acknowledgments.
-  This trial path does not satisfy production Kafka/S3, access-overlay, readiness or activation
-  gates.
-- Lifecycle: add versioned Jira trial contracts, fixtures and composition incrementally in
-  JIRA-T0–T5. Supersede Jira issue-description-only trial usefulness and two-source-only handoff
-  documentation only when the relevant executable gates pass. Preserve production Jira PR 0B–2D,
-  Slack/Notion behavior, downstream batching, migrations and historical proof. TODO-20260906-076
-  owns retirement of the temporary trial machinery after a governed production-path parity canary;
-  TODO-20260907-079 owns resuming the paused production-hardening sequence.
-- JIRA-T1 implementation: the live installation accepts only an unambiguous HTTPS
-  `*.atlassian.net` origin while the discovery client permits a separate literal-loopback origin
-  solely for provider-free HTTP proof. Basic authentication reuses the bounded source HTTP client
-  through a closed two-value scheme selector. Discovery verifies `/myself`, binds the account email
-  by digest without writing it to inventory output, paginates visible Projects, rejects duplicate or
-  inconsistent pages, and writes only disabled exact-ID selections. Explicit activation and a
-  content-free doctor add no issue capture, Evidence, database, Object or Think path.
-- JIRA-T2 implementation: keep Jira observations in a closed V2 contract and separate V2 spool so
-  immutable Slack/Notion V1 bytes and digest semantics do not change. Bind acquisition bounds into
-  the custody authority digest, authenticate the configured account on every run, reuse already
-  durable identity bytes when a resumable capture sees harmless identity-response volatility, and
-  verify sealed custody before returning a replay summary. Issue/comment requests are read-only,
-  exact-Project scoped, globally request-budgeted, paced by the shared HTTP boundary and bounded to
-  at most 32 comment workers. Exact page overlap converges; conflicting overlap, repeated cursors,
-  malformed shapes, authority changes and tampering fail closed. Restricted comments and any record
-  containing unsupported ADF meaning are excluded with explicit counts; no partial content becomes
-  an observation. The boundary stops at a sealed local spool and adds no canonical write or route.
-- JIRA-T3 implementation: adapt verified V2 issue and comment observations into one canonical
-  Evidence item each, derive append commands from the sealed installation authority, and ground
-  every Evidence item to exact source-scoped Project and issue Objects plus each present account-ID
-  actor. Object canonical names use immutable native IDs so a mutable issue key or display-name
-  change cannot turn deterministic replay into a command conflict; source display values remain in
-  Evidence content. The content-free V3 receipt audits route and binding categories. This boundary
-  adds no migration, fuzzy/cross-source merge, access overlay, operator command, Think call or live
-  provider claim.
-- JIRA-T4 implementation: accept the Jira V3 import receipt without creating another Think receipt
-  version, but scope its query to the receipt's exact source instance and require independently
-  resolved `trial-jira-project-source-reference-v1` and
-  `trial-jira-issue-source-reference-v1` decisions for every candidate route. Project, issue and
-  actor Objects flow through the existing mandatory bootstrap context. Reject trial Think batch
-  size one at typed-control validation to avoid the scalar compatibility path before any claim;
-  keep existing downstream/production batching unchanged. Expose capture/normalize/import/
-  preflight/scripted commands through the protected Jira handoff script; require a fresh explicit
-  company-read acknowledgment at capture before client construction; and retain live Jira,
-  external model use and every production readiness gate as separate later boundaries.
-- JIRA-T5 implementation: generate one deterministic multi-Project Jira-shaped corpus at execution
-  time rather than checking in thousands of fixtures. Append canonical Evidence serially in stable
-  native-item/revision order so concurrency cannot change tenant Evidence sequence or current-head
-  semantics; use the configured bounded thread count only for independent exact-Object bindings. A
-  strict content-free receipt records counts, request amplification, bytes, traced memory, stage
-  timings and the full preflight call ceiling;
-  it is valid only after restart, credential-free replay, reverse-order replay, one provider-free
-  Think batch and the revision predecessor fence execute. This is local scale evidence, not live
-  Jira or production throughput qualification.
-  Long ADF made one exact mandatory batch 26,464 characters, so this assay explicitly selects the
-  existing contract's 100,000-character maximum instead of weakening or silently bypassing
-  preflight. Ordinary trial defaults remain unchanged; a real run must review its own frozen
-  mandatory-context and paid-call ceilings.
-- JIRA-T6 live-provider correction: Sarthak Sharma, requesting project/change owner, authorized on
-  2026-09-08 a read-only local capture of only Project IDs `10002` (`OPS`) and `10003` (`ATL`) from
-  the disposable `sarthaaksharma.atlassian.net` sandbox, with no model egress or live Think. The
-  sealed capture contained 20 issues and 61 unrestricted comments. Jira supplied `author: null`
-  for all 60 CSV-imported comments and a normal account author for the one manually written
-  comment. Preserve a null-author comment as Evidence with exact Project/issue grounding and no
-  Person/actor binding; never invent an account. This backward-compatible Jira V2 trial-reader
-  correction changes no existing authored-comment bytes and is made before any live canonical
-  import or production qualification.
-- JIRA-T6 canary result: after the correction, the retained capture resumed without another content
-  download, sealed 81 observations with zero skips/truncations, imported all 81 Evidence and 183
-  exact bindings, and froze nine batches with a 45-physical-call/675,000-input-token full ceiling.
-  Execute exactly one provider-free batch: it published 10 routes, left 71 pending, made zero
-  external calls and wrote zero State. Preserve the remaining batches and prohibit model egress
-  until separately authorized. This qualifies the small owner sandbox only; the generated bulk
-  load and production gates remain open.
-- JIRA-T6 scale result: the authorized owner-sandbox bulk snapshot sealed and imported 11,301
-  Evidence with 23,623 exact bindings and no normalization skip/truncation. Preserve the 20,000
-  bootstrap default, but allow the operator to select the already-typed 256–100,000 bound before
-  preflight; record the choice in the frozen controls. This corpus explicitly used 25,000 after a
-  fail-closed 24,943-character result. One provider-free batch passed with zero external calls and
-  zero State effects. Do not infer approval for the frozen 5,655-call paid ceiling.
-
-## DEC-20260916-277 — Implement GitHub as separate work-Evidence and derived-code lanes
-
-- Status: accepted as the architectural direction and GH-A implementation basis. This does not
-  authorize live GitHub access, credentials, model-layer changes, code-to-State admission,
-  production transport, deployment or activation.
-- Authority: the user, acting as project/change owner, reviewed the proposed GitHub ingestion and
-  code-graph plan and directed implementation to start on 2026-09-16.
-- Work lane: use a read-only GitHub App authority, exact installation generation and repository-ID
-  allowlist. Normalize repository, issue, pull-request, comment, review, selected commit, release,
-  deployment and selected terminal-CI semantics through the existing `NormalizedEnvelopeV1` and
-  sole trusted Evidence writer. Add `ObjectKind.REPOSITORY`; retain exact source-scoped GitHub actor
-  references without name/email-based cross-source merges. Existing Think batching and fail-closed
-  readiness remain unchanged.
-- Code lane: keep exact-commit files, chunks, symbols and relationships in an access-checked,
-  rebuildable PostgreSQL projection, separate from canonical Evidence, Objects and State. Start
-  with default-branch file inventory and Level 0-1 structural extraction. Tree-sitter supplies
-  syntax structure; a SCIP indexer is qualified one language/toolchain at a time later. Embedding
-  and analyzer candidates remain retrieval hints, never authoritative graph facts.
-- Initial defaults: use explicitly selected repository IDs; begin live qualification, when later
-  authorized, with open work plus twelve months of closed/merged history; request only reviewed
-  read capabilities; use one company-model service principal initially; index the current default
-  branch only; select languages from the actual approved sandbox; compare a small V1-owned
-  Tree-sitter path with CocoIndex before selecting an incremental engine; and keep code retrieval
-  answer-only until a separately approved model contract exists.
-- Lifecycle: implement GH-A first with contracts, sanitized immutable fixtures and dependency
-  guards only. Later local boundaries may add the disabled provider-free client, deterministic work
-  adapter, sealed direct handoff and derived graph one boundary at a time. Access loss hides current
-  projections immediately; historical Evidence follows retention and derived graph data is
-  asynchronously purgeable. The temporary direct handoff must be retired after equivalent S3/Kafka
-  parity, recovery, security and operator gates pass. No live organization, repositories, language
-  grammar set, credential, externally visible webhook endpoint or model egress is selected here.
-- GH-C implementation: the shared typed primary-Object claim is a correlated union of the existing
-  Jira Project shape and exact GitHub Repository relationships. Trusted GitHub adaptation reloads
-  Repository allowlist/access and installation generation. The sealed direct-local handoff remains
-  temporary under TODO-20260916-081. This implements the accepted direction without granting new
-  live-provider, Object, model or production authority.
-- GH-D implementation: add the accepted `ObjectKind.REPOSITORY` through a forward migration and
-  generalize the custody work's captured primary-reference column through a second forward
-  migration. The local GitHub grounder may promote guarded routes only from exact Repository/actor
-  source references and freshly supplied installation/access authority. The provider-free Think
-  preflight and controller bind and recheck that authority; this is a local proof, not a durable
-  production access overlay, live-provider approval, model-egress approval or Think activation.
-- GH-E implementation: select Python as the first provider-free language and use pinned
-  `tree-sitter==0.25.2` plus `tree-sitter-python==0.25.0` in a small V1-owned structural pipeline.
-  Do not adopt CocoIndex in this boundary because its persistent incremental/control-plane layer
-  overlaps Fyralis-owned generation, PostgreSQL, lineage, recovery, access and promotion semantics;
-  reconsider it only against measured maintenance value. Store Level-0/1 output as a rebuildable
-  exact-commit PostgreSQL projection, require current installation/Repository authority for every
-  build and query, and keep it outside Evidence, Objects, State and model inputs. This authorizes no
-  live GitHub access, SCIP, embeddings, model integration, production transport or activation.
-
-## DEC-20260916-278 — Split the code-embedding gate at provider/model authority
-
-- Status: accepted for GH-F0 evaluation only; learned-model selection, persistence and runtime use
-  remain unapproved.
-- Authority: the user directed work to continue on 2026-09-16 after GH-E and the assistant
-  recommended an evaluation-only provider-free value gate before adding embeddings.
-- Decision: freeze a sanitized structural-chunk corpus and compare equal-budget text/structural,
-  local vector-candidate and fused lanes. The local candidate uses a digest-pinned 512-dimensional
-  alias/feature hash with no new dependency or provider call. Treat a win as evidence for the lane,
-  not evidence for a production model. Preserve misses and emit an immutable supply-chain receipt.
-- Consequences: GH-F0 may add evaluation code, fixtures, tests and a receipt only. It adds no code
-  embedding table, migration, generation activation, query path, background work, data egress,
-  model input, State authority or production setting. Full GH-F requires a concrete approved model
-  or provider and representative quality/security/operations qualification.
-- Evidence: `artifacts/evaluation/github-code-embedding-ablation-v1/provider-free.json` and focused
-  deterministic replay tests.
-
-## DEC-20260916-279 — Qualify Jina V2 code ONNX as a local candidate without activating it
-
-- Status: accepted for GH-F1 evaluation only; persistence, application dependencies and runtime
-  activation remain unapproved.
-- Authority: on 2026-09-16 the user, acting as project/change owner, directed work to continue
-  after the assistant proposed the local, no-data-egress model qualification.
-- Decision: evaluate `jinaai/jina-embeddings-v2-base-code` at exact revision
-  `516f4baf13dec4ddddda8631e019b5737c8bc250` through its official quantized ONNX artifact. Verify
-  every model/tokenizer/configuration file by SHA-256, use the model-card-prescribed attention-mask
-  mean pooling plus L2 normalization, execute CPU inference in a disposable dependency environment
-  and retain the unchanged GH-F0 fixture and equal top-one budget. Never execute remote model code.
-- Reason: the candidate is code-oriented, Apache-2.0 according to its pinned model card, small
-  enough for local qualification and published with an official ONNX artifact. The newer Jina
-  0.5B code model's non-commercial license is unsuitable as a default product candidate, while a
-  general MiniLM model is not code-specific.
-- Consequences: the candidate preserved 3/3 controls and improved learned-fused semantic top-one
-  recall from 0/3 to 1/3 with exact replay. This modest result permits further representative
-  evaluation only. It adds no application dependency, model artifact, embedding schema, index
-  write, query wiring, model input, State authority, production setting or activation. Full GH-F
-  remains governed by TODO-20260916-082.
-- Evidence:
-  `artifacts/evaluation/github-learned-code-embedding-ablation-v1/local-onnx-candidate.json`.
-
-## DEC-20260916-280 — Use a frozen 32-case Recall@3 gate before embedding persistence
-
-- Status: accepted for GH-F2 evaluation only; application dependency, artifact distribution,
-  persistence and runtime activation remain unapproved.
-- Authority: on 2026-09-16 the user, acting as project/change owner, approved the assistant's
-  recommended representative benchmark and pass threshold.
-- Decision: freeze 32 sanitized single-concept Python files, eight lexical/exact controls and 24
-  semantic paraphrase cases before inference. At an equal Recall@3 budget, require learned fusion
-  to retain the stronger reference control recall and improve semantic recall by at least 0.15
-  absolute over the stronger of text/structural and GH-F0 handcrafted-vector references. Bind the
-  fixture, model, configuration and runtime by digest and retain failures without retuning.
-- Result: every lane retained 8/8 controls. Semantic recall was 19/24 for text, 17/24 for the
-  handcrafted candidate and 24/24 for learned vector and learned fusion. The 0.2083 learned-fusion
-  gain passed the fixed threshold with exact reversed replay.
-- Consequences: Jina V2 ONNX is qualified as the Python local candidate for the next engineering
-  decision. The result does not authorize adding ONNX dependencies or model artifacts to the
-  application, persistence, search wiring, code-to-State/model input, deployment or activation.
-  Synthetic isolated functions do not establish large-monorepo or multi-language quality.
-- Evidence: `artifacts/evaluation/github-code-embedding-representative-v1/local-onnx.json`.
-
-## DEC-20260916-281 — Persist pinned code embeddings as disabled rebuildable retrieval data
-
-- Status: accepted for GH-F3 local/provider-free implementation only; deployment and production
-  activation remain unapproved.
-- Authority: on 2026-09-16 the user, acting as project/change owner, directed work to continue
-  after approving the proposed posture: optional dependencies, no model binary in Git, a locally
-  injected SHA-256-verified artifact, no runtime download, disabled-by-default composition and
-  provider-free persistence/reuse/access/recovery proof.
-- Decision: add exact optional ONNX runtime dependencies but no default/runtime composition; accept
-  only the GH-F2-pinned 768-dimensional Jina V2 model identity and verified local files. Bind the
-  model identity to each immutable code-index generation. Store tenant/model/input cache entries
-  separately from exact-generation chunk/vector membership, embed cache misses in batches of at
-  most eight, and promote vectors atomically with their code graph. Require current exact
-  tenant/source/installation-generation/Repository authority before query embedding and repeat the
-  authority predicates in the final vector query.
-- Consequences: local callers can build, reuse and query derived code vectors without changing
-  canonical Evidence, Objects, State, Think or the existing general retrieval embeddings. The
-  model remains absent from Git and all default application/deployment composition. Model
-  publication/injection, production resource qualification, large-monorepo and multi-language
-  quality, live GitHub, code-to-model use and activation remain later explicit gates.
-- Evidence: `tests/code_index/test_embedding_contracts.py`,
-  `tests/code_index/test_postgres_runtime.py` and migration
-  `migrations/retrieval/004_code_embeddings.sql`.
-
-## DEC-20260916-282 — Import only lint-clean SCIP Python artifacts into the derived graph
-
-- Status: accepted for the GH-G local clean-index core only; representative-repository use,
-  application composition, deployment and production activation remain unapproved.
-- Authority: on 2026-09-16 the user, acting as project/change owner, directed implementation to
-  continue after the GH-F3 boundary.
-- Decision: select `scip-python==0.6.6` plus Sourcegraph SCIP CLI `v0.5.1` for the first exact
-  language/toolchain matrix. Keep both external to application dependencies and bind their exact
-  artifact hashes into one generation-identity digest. Accept only strict occurrence data from an
-  independently lint-clean artifact. Map exact definitions to existing Tree-sitter nodes; persist
-  exact global references as resolved current-generation targets or explicit unresolved SCIP
-  locators, never guesses. Keep references rebuildable and atomically generation-scoped, with
-  tenant/source/installation/Repository access checks on definition and reference navigation.
-- Reason: Tree-sitter owns stable local structure while SCIP adds language-aware cross-file
-  navigation. Treating external relationships or a process exit code as authority would admit
-  malformed graph facts; the selected CLI can emit lint errors with status zero. An explicit clean
-  lint assertion makes validation a custody precondition.
-- Consequences: the immutable sanitized fixture and PostgreSQL path qualify the strict importer,
-  persistence, exact navigation and recovery mechanics. The pinned indexer's representative
-  repository output failed lint and used more than 1 GiB peak RSS, so it is not accepted for
-  runtime or production. SCIP remains disabled and caller-supplied; structural-only and embedding
-  generations are unchanged. TODO-20260916-083 owns representative validity and resource proof.
-- Evidence: `tests/code_index/fixtures/scip_python_v1/`,
-  `tests/code_index/test_scip_import.py`, `tests/code_index/test_postgres_runtime.py` and migration
-  `migrations/retrieval/005_code_references.sql`.
-
-## DEC-20260916-283 — Separate declared dependencies from approved Repository mappings
-
-- Status: accepted for the GH-H local/provider-free core only; catalog operations, live GitHub,
-  application composition and production activation remain unapproved.
-- Authority: on 2026-09-16 the user, acting as project/change owner, directed implementation to
-  continue after the GH-G boundary.
-- Decision: structurally parse only `pyproject.toml`, `package.json` and GitHub Actions workflows
-  in the first boundary. Emit exact package/action declarations with `manifest_declared` authority.
-  Emit a Repository edge only when trusted caller configuration supplies an exact canonical
-  locator, provider Repository ID and approval reference. Bind the complete sorted mapping set into
-  the generation's dependency-resolver policy digest. Require current matching authority and
-  visible current generations for both repositories when navigating the mapping.
-- Reason: a package or action name is useful exact declaration evidence but does not prove which
-  GitHub Repository or company System owns it. Keeping catalog approval separate preserves that
-  distinction and makes mapping changes create a new immutable generation.
-- Consequences: cross-repository navigation is deterministic, provenance-carrying and immediately
-  hidden after either Repository loses access. Unmapped declarations remain useful external
-  locators and never become guessed Repository edges. Exact `packaging==26.3` and `PyYAML==6.0.3`
-  become direct runtime dependencies and part of policy identity; no schema migration or
-  canonical-data path changes.
-- Evidence: `tests/code_index/test_manifests.py`, the immutable
-  `tests/code_index/fixtures/manifest_dependencies_v1/` corpus, and multi-Repository PostgreSQL
-  tests in `tests/code_index/test_postgres_runtime.py`.
-
-## DEC-20260916-284 — Split GitHub live qualification at the credential/provider boundary
-
-- Status: accepted for GH-I-local only; GH-I-live and production use remain unapproved.
-- Authority: on 2026-09-16 the user, acting as project/change owner, directed work to continue
-  after GH-H under the standing rule to complete a safe provider-free subphase before requesting
-  external facts.
-- Decision: qualify GitHub App JWT signing, installation-token exchange and the fixed GitHub Cloud
-  acquisition origin entirely through injected transport before selecting a live target. Request
-  only the exact Repository-ID allowlist and read-only capabilities already present in trusted
-  installation authority. Accept a token only when GitHub reports the identical selected
-  Repository and permission scope and the authority remains unchanged across exchange.
-- Reason: merely asking for a narrow token does not prove that the returned credential has that
-  scope. Response verification and installation-generation fencing keep the credential boundary
-  fail-closed while allowing deterministic authentication behavior to be tested without a company,
-  private key or provider call.
-- Consequences: `PyJWT[crypto]==2.13.0` becomes a direct hash-locked runtime dependency; the
-  existing loopback-only acquisition configuration remains unchanged and a separate exact-origin
-  Cloud configuration is added. No secret value, live target, live request, runtime activation,
-  Evidence/model change or production claim is authorized. GH-I-live still requires explicit
-  target consent and externally resolved App credentials.
-
-## DEC-20260916-285 — Keep the first GitHub live gate read-only and artifact-only
-
-- Status: accepted and executed for the named bounded qualification only; production and remaining
-  GH-I-live lifecycle gates remain unapproved.
-- Authority: on 2026-09-16 Sarthak Sharma, acting as project/change owner, authorized read-only
-  access to only private Repository `Fyralisinc/fyralisv1` (`1353755231`) through GitHub App
-  installation `162190117`, with bounded local artifacts. The authorization explicitly excluded
-  GitHub writes, other Repositories, model egress, Think, deployment and production.
-- Decision: mint an exact selected-Repository/read-only installation token from the externally held
-  mode-0600 key; verify discovery, default-branch tree coverage and rate snapshots; capture only the
-  approved work-item window; then stop after protected raw custody and normalized envelopes. Emit a
-  content-free receipt and never compose Evidence persistence, code indexing, models or Think.
-- Consequences: the first run establishes real Cloud authentication, exact scope, discovery, tree
-  completeness and basic capture/normalization compatibility. Its tiny work-item corpus cannot
-  prove pagination, stale-open coverage, revisions, deletion, permission revocation/narrowing or
-  generation rollover. Those remain TODO-20260916-085, and this decision is not production approval.
-
-## DEC-20260916-286 — Build initial history from selected work, then fetch its complete threads
-
-- Status: accepted and implemented provider-free; corrected live execution remains unapproved.
-- Authority: on 2026-09-16 the project/change owner directed work to continue after the first live
-  receipt exposed the accepted history-policy gap. This authorizes the safe local/provider-free
-  correction under the standing external-gate split, not another provider request.
-- Decision: query all open issues/PRs without a cutoff and closed/merged work with the approved
-  updated-time cutoff. Freeze that selected work-number set, fail closed above its fan-out bound,
-  and fetch complete issue-comment threads plus inline comments/submitted reviews for selected PRs.
-  Give open/closed work and each parent thread distinct custody identities. Use a trusted `as_of`
-  for deterministic cutoff enforcement, reject returned state/cutoff or custody-parent mismatches,
-  enforce one request budget across the complete fan-out, and preserve the lower-level global
-  polling primitive.
-- Reason: global work/comment `since` endpoints include recent activity but cannot prove that an old
-  still-open item's full conversation was captured. Fetching complete threads only after bounded
-  work selection satisfies the accepted policy without reading all historical closed conversations.
-- Consequences: future runner receipts can truthfully describe exact initial-history semantics.
-  The first live receipt remains unchanged and the corrected path is only provider-free qualified;
-  live pagination, mutation, revocation and generation behavior remain TODO-20260916-085.
-
-## DEC-20260916-287 — Add Rust and Go as a separately identified Level-1 capability
-
-- Status: accepted and implemented for the local/provider-free GH-J1 boundary only; public Alpen
-  qualification, precise cross-file intelligence, models and production activation remain separate.
-- Authority: on 2026-09-16 the project/change owner selected public Alpen Labs repositories as the
-  representative next qualification target, identified Rust and Go as the immediate languages and
-  directed implementation and quality analysis to continue.
-- Decision: pin the official Rust and Go Tree-sitter grammar packages and extend the owned Level-1
-  extractor with syntax-proven declarations, structural chunks and parent/sibling relationships.
-  Preserve the existing Python-only profile exactly and introduce a distinct Python/Rust/Go profile
-  whose selection, grammar bundle, chunking and analyzer identities bind the complete language set.
-- Reason: language syntax support is feasible once per language and is useful without pretending it
-  supplies cross-file semantics. A distinct capability profile prevents a historical Python
-  generation or cached analysis from silently changing meaning after dependency expansion.
-- Consequences: Rust and Go exact-commit trees can use the same guarded rebuildable projection and
-  retrieval contracts. Tree-sitter output remains Level 1: cross-file definitions/references,
-  calls, trait/interface implementations and impact paths require separately qualified SCIP or
-  language-native indexers. Public-repository execution and its graph-quality claim require a
-  separate receipt and do not authorize model egress, Think or production deployment.
-
-## DEC-20260916-288 — Qualify public code by exact archive without borrowing App authority
-
-- Status: accepted and executed for the named GH-J2 public Repository reads only; private access,
-  authenticated scale, models and production activation remain separate.
-- Authority: on 2026-09-16 the project/change owner selected public Alpen Labs repositories for
-  representative Rust/Go testing and directed implementation, execution and graph-quality analysis.
-- Decision: create a distinct unauthenticated public qualification lane instead of bypassing or
-  weakening the selected-Repository GitHub App client. Require exact Repository ID/name/commit
-  verification, fixed official GitHub origins, no redirects or credentials, bounded safe archive
-  extraction, disposable raw source and content-free external receipts.
-- Reason: public source does not require an App installation, but visibility alone does not provide
-  an authority record or make unbounded archive handling safe. A separate exact lane preserves the
-  private connector's fail-closed scope while producing representative parser evidence quickly.
-- Consequences: GH-J2 proves deterministic Level-1 syntax behavior on exact public commits. It does
-  not qualify private repositories, GitHub rate behavior, durable production graph builds, code
-  model retrieval or cross-file semantics. The Go fork proves parser/toolchain corpus compatibility,
-  not that the code is an authoritative first-party Alpen decision record.
-
-## DEC-20260916-289 — Gate semantic indexers on frozen questions and independent lint
-
-- Status: accepted and implemented for the GH-J3A evaluation boundary only; no Rust/Go SCIP graph
-  import or runtime activation is approved.
-- Authority: on 2026-09-16 the project/change owner directed the Rust/Go graph work to continue
-  after the exact public Level-1 qualification.
-- Decision: freeze representative semantic questions before evaluating an indexer. Score exact
-  definition symbol and source-location answers for cross-file references, call-site navigation and
-  implementation relationships. A matrix is admissible only when every required question passes
-  and an independently pinned SCIP CLI reports a clean artifact. Keep evaluation separate from
-  graph import and do not infer call or impact completeness from reference occurrences.
-- Reason: rust-analyzer and scip-go both produced useful exact navigation, while differing on
-  implementation output and lint validity. Edge or occurrence totals would hide those material
-  capability gaps.
-- Consequences: neither evaluated matrix is admitted as a complete Level-2 source. A later boundary
-  may qualify lint-clean definition/reference and call-site navigation as an explicitly partial
-  capability on representative exact commits, but implementation, dynamic call and impact claims
-  remain closed until independently proved.
-
-## DEC-20260916-290 — Reject the representative whole-repository Rust/Go SCIP artifacts
-
-- Status: accepted and executed for the GH-J3B evaluation boundary only; no semantic graph import
-  or runtime activation is approved.
-- Authority: on 2026-09-16 the project/change owner directed the exact public Alpen graph work to
-  continue after approving the frozen semantic-indexer evaluation direction.
-- Decision: reject both representative whole-repository SCIP artifacts because independent current
-  SCIP lint is non-clean, despite each answering four of five pre-frozen navigation questions.
-  Retain the qualified Tree-sitter Level-1 graph and do not filter lint failures, synthesize missing
-  definitions or selectively import apparently useful occurrences. Evaluate language-server point
-  queries separately before defining any partial semantic authority.
-- Reason: selected correct answers do not make an internally inconsistent repository index a safe
-  graph projection. The Rust tool also performs compile-time dependency work implicitly, so a
-  disabled analysis setting is not an execution boundary; accepted evaluations require OS-level
-  isolation.
-- Consequences: Rust/Go cross-file semantic navigation remains unavailable to runtime retrieval.
-  Point-query evaluation may proceed provider-free against exact public commits, but implementation,
-  precise calls, dynamic dispatch, impact, persistence, model use and production activation remain
-  separately gated.
-
-## DEC-20260916-291 — Prefer qualified point navigation over invalid whole-index extraction
-
-- Status: accepted for the GH-J3C evaluation direction only; no graph import, runtime service or
-  production activation is approved.
-- Authority: on 2026-09-16 the project/change owner directed local GitHub graph work to continue
-  after the exact public semantic-index assessment.
-- Decision: treat commit-bound language-server point queries as the next candidate for partial exact
-  navigation instead of filtering or importing the rejected whole-repository SCIP artifacts. Keep
-  the normalized transcript explicitly non-authoritative. Require one exact answer per frozen
-  question and deterministic replay before considering a language-specific runtime boundary.
-- Reason: Go point queries answered 5/5 frozen questions and removed the SCIP token ambiguity,
-  while Rust remained 4/5 under the unchanged target. Point queries therefore improve useful
-  navigation without repairing an invalid artifact, but do not establish complete graph coverage.
-- Consequences: the qualified graph remains Level 1. A Go-only persistent-session prototype may be
-  evaluated next with isolation and resource gates. Rust alternate targets, references,
-  implementations, calls, dynamic dispatch, impact, persistence, model use and activation remain
-  separately gated.
-
-## DEC-20260916-292 — Qualify persistent gopls only as Go exact-definition navigation
-
-- Status: accepted for the GH-J3D local evaluation result only; graph import, deployed runtime and
-  production activation remain unapproved.
-- Authority: on 2026-09-16 the project/change owner directed the provider-free GitHub graph work to
-  continue after GH-J3C identified the persistent Go session as the next gate.
-- Decision: accept the measured persistent `gopls v0.16.2` matrix as a candidate for Go
-  exact-definition navigation under its exact tool/Repository/commit/policy cache identity. Give
-  any later service a distinct partial authority. Do not convert point answers into stored complete
-  reference, call, implementation or impact edges.
-- Reason: two isolated sessions passed frozen readiness, warm latency, memory, bounded concurrency
-  and deterministic transcript gates. Cold RSS still approached 1.7 GiB, so operational lifecycle
-  and admission controls are load-bearing rather than optional optimization.
-- Consequences: GH-J4 may implement a disabled, access-checked, supervised Go definition service.
-  It must remain generation-bound and resource-bounded. Rust, broader relationship classes,
-  persistence, model retrieval, private data, deployment and production use remain separately
-  gated.
-
-## DEC-20260916-293 — Keep Go point navigation ephemeral and generation-bound
-
-- Status: accepted and implemented for the disabled GH-J4 local service core only; no analyzer
-  adapter, graph import, application composition or production activation is approved.
-- Authority: on 2026-09-16 the project/change owner directed continued implementation after the
-  persistent Go session qualification and reiterated that exact graph work should be assessed
-  before broader activation.
-- Decision: represent a successful Go definition lookup as an ephemeral exact point location with
-  distinct `language_server_exact_definition` authority. Bind the session cache to the complete
-  tenant/source/installation-generation code-index identity as well as the exact analyzer,
-  Repository, commit and policy. Recheck current allowlisted authority before provider-free session
-  work, after admission waits or restart, and before returning. Never persist the answer as a
-  definition, reference, call, implementation or impact edge.
-- Reason: the qualified language server proved exact definition navigation, not complete graph
-  coverage. A separate point result preserves that useful capability without laundering partial
-  answers into the durable Level-2 graph or sharing state across authority generations.
-- Consequences: the current core can be tested without launching a tool and is unreachable from
-  deployed behavior. A later boundary must supply and qualify a sandboxed process/workspace adapter.
-  Private Repository access, broad Go support, Rust, persistence, retrieval/model use and Think
-  remain independently gated.
-
-## DEC-20260916-294 — Isolate gopls and bind its real UTF-16 process policy
-
-- Status: accepted and implemented for GH-J5 local exact-public-commit qualification only; no
-  deployed runtime, private Repository or production activation is approved.
-- Authority: on 2026-09-16 the project/change owner directed continued implementation after GH-J4
-  and had already authorized exact public Alpen Repository graph qualification without model or
-  Think use.
-- Decision: run the qualified analyzer only in a networkless, capability-free Bubblewrap namespace
-  over a verified disposable read-only workspace snapshot, pinned analyzer and pinned Go toolchain.
-  Use the LSP default UTF-16 code-unit coordinates because `gopls v0.16.2` does not advertise another
-  encoding. Bind that coordinate system, workspace/toolchain identities, sandbox shape and resource
-  limits into a new service-configuration digest. Keep source authority in the GH-J4 service rather
-  than duplicating it in the transport adapter.
-- Reason: the first real adapter launch rejected the prior UTF-8 assertion. The historical questions
-  were ASCII-only, so they proved locations but not coordinate negotiation. An analyzer also reads
-  untrusted source and may invoke toolchain processes, making OS isolation and exact artifact
-  identity part of correctness rather than deployment polish.
-- Consequences: the earlier uncomposed UTF-8-labelled contract and cache identity are superseded
-  before activation; historical receipts remain evidence and are not rewritten. The adapter is
-  usable only for the pinned public tree and still has no deployed caller. Production requires
-  TOCTOU-safe immutable artifact custody, hard cgroup CPU/memory/PID controls, telemetry and a
-  governed per-Repository admission contract.
-
-## DEC-20260916-295 — Separate immutable analyzer snapshots from revocable source authority
-
-- Status: accepted and implemented for the disabled GH-J6-local contract/adapter boundary only;
-  no admission persistence, private Repository use, deployed runtime or production activation is
-  approved.
-- Authority: on 2026-09-16 the project/change owner directed continued implementation after GH-J5;
-  that direction authorizes the next local boundary, not provider access, models or Think.
-- Decision: replace the active single-gnark service restriction with a strict injected snapshot
-  admission. Bind each immutable snapshot to the complete code-index generation, Repository ID and
-  canonical name, commit, workspace-tree algorithm and digest, custody receipt, pinned analyzer
-  policy and UTF-16 semantics. Derive session identity from the complete snapshot. Keep admission
-  revocability separate from content identity and keep tenant/source/install-generation permission
-  in `CodeIndexAuthorityV1`; re-read both around every wait, restart and disclosure.
-- Reason: content-addressed cache correctness and present permission answer different questions. A
-  Repository snapshot should retain one stable identity, while access can be revoked or narrowed
-  immediately without changing history. Combining them would either make content identity mutable
-  or permit stale authority to survive in a cache key.
-- Consequences: the same pinned Go analyzer can serve distinct explicitly admitted Repository
-  snapshots without hardcoded repository constants, and snapshot replacement/revocation fails
-  closed. The injected contract is not self-authenticating. Production still needs a governed
-  admission writer backed by verified custody, immutable artifact mounts, hard resource controls,
-  telemetry and bounded multi-workspace operations. Point answers remain ephemeral and cannot be
-  promoted to graph edges, model context or Think input.
-
-## DEC-20260916-296 — Publish local analyzer artifacts atomically but keep admission mutable
-
-- Status: accepted and implemented for the disabled GH-J7-local provider-free issuer only; no
-  durable admission store, private Repository use, deployed runtime or production storage claim is
-  approved.
-- Authority: on 2026-09-16 the project/change owner directed continued implementation after the
-  GH-J6 local snapshot-admission boundary.
-- Decision: require a strict content-free custody receipt and the exact upstream receipt bytes
-  before issuing an analyzer snapshot. Re-derive the generation, upstream-receipt and workspace
-  digests; copy into a private content-addressed directory; verify source and copy; flush canonical
-  metadata and read-only modes; and publish by atomic rename. Require and repeatedly verify current
-  tenant/source/installation/Repository authority around the work and publication. Store only
-  immutable custody/snapshot metadata with the artifact. Return active admission in memory instead
-  of embedding mutable authorization state in the artifact.
-- Reason: analyzer input must be reproducibly connected to verified custody, while revocation must
-  remain independently changeable. Partial copies must never become visible as valid snapshots,
-  and exact retries must neither duplicate nor overwrite content.
-- Consequences: local callers now have one verified path from upstream custody to GH-J6 admission,
-  and substitution, interrupted copying or tampered replay fails closed. Mode 0400/0500 under a
-  caller-owned directory is defense in depth, not production immutability against the same user.
-  Production still needs immutable/versioned storage, a durable governed admission writer,
-  revocation persistence, hard resource controls, telemetry and multi-workspace operations.
-
-## DEC-20260916-297 — Bound local Go analyzer residency to one exact workspace
-
-- Status: accepted and implemented for the disabled GH-J8-local supervisor only; no deployed
-  worker, production capacity claim or runtime activation is approved.
-- Authority: on 2026-09-16 the project/change owner directed continued local implementation after
-  GH-J7 and no external provider, model or Think authority was required for this provider-free
-  boundary.
-- Decision: retain at most one exact admitted Go workspace session. Reuse one service for the same
-  snapshot so its two-query semaphore remains global; evict only an idle prior snapshot; fail fast
-  when another snapshot owns an active lease; and reap idle sessions after five monotonic minutes.
-  Re-read current source authority and exact admission before reuse and disclosure. On revocation,
-  admission replacement or supervisor shutdown, reject new work immediately and close the session
-  when existing leases drain.
-- Reason: the qualified cold analyzer previously approached 1.7 GiB RSS. Starting multiple cold
-  workspaces or creating a new semaphore per request would defeat the measured safety boundary.
-  A queue, fairness policy and configurable pool are not evidenced needs for the first uncomposed
-  local lifecycle core.
-- Consequences: same-snapshot requests receive warm reuse with a single concurrency limit, while
-  cross-snapshot pressure is explicit and bounded. The fixed local policy is not a production
-  scheduler or hard resource control. Deployed use still requires cgroups, telemetry, durable
-  admission/revocation, immutable artifact delivery and measured worker capacity.
-
-## DEC-20260916-298 — Compose GitHub work and code only at Repository scope
-
-- Status: accepted and implemented for the disabled GH-J9-local composition boundary only; no
-  deployed composition, work-to-code edge, model use or production activation is approved.
-- Authority: on 2026-09-16 the project/change owner directed implementation toward the useful
-  end-to-end GitHub integration path after clarifying that additional analyzer operations work was
-  not the immediate priority.
-- Decision: run the existing canonical GitHub work importer and Level-1 code-index builder under
-  one exact tenant/source/installation-generation/Repository boundary and publish a content-free
-  combined receipt only after both succeed. Give the combined result
-  `repository_scope_only` authority. Do not infer PR-to-file, issue-to-commit, review-to-symbol or
-  call/impact relationships from Repository co-membership.
-- Reason: Evidence and the code graph already existed but could be invoked with independently
-  mismatched authority. Aligning them makes the local integration executable, while a synthetic
-  cross-edge would be more damaging than leaving an unavailable relationship explicit.
-- Consequences: a caller can now produce aligned work Evidence and an exact-identity structural
-  code generation in one replayable local operation. The two stores are not one transaction; a
-  partial failure publishes no combined receipt and retry relies on each existing idempotent side.
-  Exact generic workspace custody, GitHub PR files/commits, cross-domain retrieval, deployed
-  composition, model/Think use and production qualification remain separate gates.
-
-## DEC-20260916-299 — Keep provider PR facts separate from raw payload and link authority
-
-- Status: accepted and implemented for the provider-free GH-J10-local inspection boundary only; no
-  durable custody, graph import, live provider call, model use or production activation is approved.
-- Authority: on 2026-09-16 the project/change owner directed continued implementation after the
-  GH-J9 local Repository composition boundary; no external or production authority was required.
-- Decision: inspect one allowlisted target Repository and pull number through the existing bounded
-  read-only client. Normalize only provider-grounded base/head commits and changed-file facts into a
-  strict deterministic contract. Preserve exact raw bytes and their digests separately. Treat a
-  fork head as recorded metadata, never as acquisition/indexing authority, and give the contract no
-  Evidence, graph-edge or Think semantics by itself.
-- Reason: raw pull responses contain volatile URLs and patch fragments that should not change the
-  identity of the underlying PR-to-commit/file fact. Repository co-membership was too weak, but a
-  provider file manifest still proves only a file relationship—not a symbol, call or causal edge.
-- Consequences: a later custody/import boundary can replay stable exact facts without laundering raw
-  volatility into graph identity. That boundary must detect same-revision/different-content conflict,
-  preserve current access fencing and independently authorize any fork Repository before indexing it.
-
-## DEC-20260916-300 — Project PR files by exact commit side from custody-backed facts
-
-- Status: accepted and implemented for the provider-free GH-J11-local boundary only; no durable
-  graph import, deployed query, model/Think use or production storage claim is approved.
-- Authority: on 2026-09-16 the project/change owner directed continued implementation after the
-  GH-J10 provider-free inspection boundary; no external provider or production authority was used.
-- Decision: seal one PR detail/files response chain with the existing trial custody ordering and
-  replay normalization from those exact bytes. Reconstruct one content-free custody receipt from the
-  sealed manifest. Join it to an exact GH-J9 code-generation commit only at query time after current
-  GitHub authority, code authority and principal access checks. Project paths according to whether
-  the generation is the PR base or authorized same-Repository head; reject fork heads and unmatched
-  commits.
-- Reason: persisting a generic PR-to-path edge loses which version of a renamed, added or removed file
-  exists at a queried commit. A query-time side projection preserves provider semantics and avoids a
-  second mutable relationship store while still making the first narrow work-to-code fact usable.
-- Consequences: callers can retrieve exact PR-changed-file locators for an aligned generation, but
-  not code nodes or content. Production still requires immutable/versioned custody, durable governed
-  composition/admission and a proven file-in-generation join before code retrieval or model use.
-
-## DEC-20260917-301 — Prove PR file locators through exact-generation inventory before retrieval
-
-- Status: accepted and implemented for the disabled GH-J12-local query boundary only; no deployed
-  route, model/Think use, persistent relationship or production activation is approved.
-- Authority: on 2026-09-17 the project/change owner directed continued implementation after the
-  GH-J11 local file-link query; no provider, production, model or Think authority was required.
-- Decision: resolve every GH-J11 path against the named Repository, exact current generation and
-  exact commit before returning code. Preserve excluded files as explicit inventory results. For
-  selected files, return only deterministic bounded chunks with independent available counts and an
-  exact truncation flag. Recheck GitHub authority, code authority and principal access before and
-  after the code-store read; reject missing paths, identity substitution and authority drift.
-- Reason: a provider-grounded changed-file locator does not prove that the corresponding exact-
-  commit file was selected into the code index. Returning code before that join could mix commits or
-  hide incomplete indexing, while persisting a second relationship is unnecessary for this query.
-- Consequences: an uncomposed caller can retrieve bounded exact-generation code for PR files without
-  inventing a symbol, review, call or causal edge. The result remains rebuildable retrieval data,
-  not canonical Evidence or model context. Production immutable custody, governed composition,
-  deployment, model use and Think activation remain separate gates.
-
-## DEC-20260917-302 — Admit the exact custody-to-generation join as a revocable unit
-
-- Status: accepted and implemented for the disabled GH-J13-local boundary only; no production
-  authorization service, deployed route, model/Think use or activation is approved.
-- Authority: on 2026-09-17 the project/change owner directed continued provider-free implementation
-  after GH-J12; no provider, production, model or Think authority was required.
-- Decision: derive one content-free admission identity from the exact GH-J11 custody receipt and
-  GH-J9 composition receipt. Persist a single-host active/revoked decision under caller-owned mode-
-  0700 storage with mode-0600 canonical records, atomic fsync publication, file locking and
-  optimistic decision-generation fencing. Require the same active decision before and after every
-  GH-J12 retrieval.
-- Reason: current source/principal checks answer who may read now, while an admission decision
-  separately answers whether this particular custody-to-generation join is approved for retrieval.
-  Conflating those authorities would make revocation or replacement ambiguous.
-- Consequences: local callers can explicitly admit and revoke one exact relationship without
-  changing canonical Evidence or the code graph. The mutable local file is crash-durable but cannot
-  defeat privileged rollback or provide multi-host transactions; production requires an immutable
-  audit history and transactional authorization authority before deployment.
-
-## DEC-20260917-303 — Compose pull-code retrieval as disabled local artifact replay
-
-- Status: accepted and implemented for the GH-J14-local application boundary only; no deployed
-  route, external listener, production authorization, model/Think use or activation is approved.
-- Authority: on 2026-09-17 the project/change owner directed continued provider-free implementation
-  after GH-J13; no provider, production, model or Think authority was required.
-- Decision: keep the application service disabled by default. Enabled local composition requires
-  explicit absolute custody, admission and composition paths plus Repository/pull identities; it
-  verifies caller-owned private modes, canonical composition bytes, sealed custody replay and an
-  existing exact admission decision before constructing the service. Startup and health make no
-  current-authority, provider or code read. Queries retain the complete GH-J13/GH-J12 checks.
-- Reason: the previously proven functions could only be assembled manually, which made it easy for
-  a local caller to omit an artifact or bypass the intended admitted entry point. Startup should
-  validate static local prerequisites without turning a health probe into provider work.
-- Consequences: a local application can expose one coherent disabled/admitted/revoked/unavailable
-  state and execute only the governed query path. This is not deployed wiring or production health;
-  rollback-resistant authorization, authenticated caller boundaries and operational release
-  qualification remain required.
-
-## DEC-20260917-304 — Keep local pull-code preflight artifact-only and content-free
-
-- Status: accepted and implemented for the GH-J15-local diagnostic boundary only; no deployed
-  health endpoint, provider qualification, production readiness or activation is approved.
-- Authority: on 2026-09-17 the project/change owner directed continued provider-free implementation
-  after GH-J14; no provider, production, model or Think authority was required.
-- Decision: load strict canonical private runtime and acquisition-authority artifacts, compose the
-  existing GH-J14 service with deliberately unavailable live/code dependencies, and emit only its
-  bounded health contract. Provide an explicit `--require-admitted` automation gate while keeping
-  ordinary inspection able to distinguish disabled and revoked state. Sanitize every artifact or
-  validation failure to one constant diagnostic.
-- Reason: operators need to prove that the local sealed-custody/composition/admission chain can be
-  assembled without accidentally turning a startup check into a credential, provider, code or
-  model read. Reusing GH-J14 avoids a second interpretation of artifact validity.
-- Consequences: local automation can fail closed before attempting retrieval, but this diagnostic
-  says nothing about current provider authorization, code-store health, authenticated callers or
-  production operation. It creates no artifact, listener, deployed route, model input or Think use.
-
-## DEC-20260917-305 — Preserve pull-code admission as a complete append-only decision sequence
-
-- Status: accepted and implemented for the uncomposed GH-J16-local PostgreSQL boundary only; no
-  deployed writer, production authorization or runtime activation is approved.
-- Authority: on 2026-09-17 the project/change owner directed continued provider-free implementation
-  after GH-J15; disposable local PostgreSQL and synthetic data were already authorized.
-- Decision: store canonical decision bytes plus a digest as append-only rows keyed by tenant,
-  deterministic admission ID and decision generation. Serialize writers with a transaction-scoped
-  exact-identity lock, retain optimistic expected-generation fencing, and validate the entire
-  contiguous history on every read. Keep the existing file store and composition unchanged until
-  a later authenticated-writer/composition gate explicitly replaces them.
-- Reason: a mutable current row cannot prove revocation history, while composing a new backend
-  before its transaction and integrity semantics are proven would create competing architectures.
-  Decision histories are short enough that complete validation is safer than trusting a head row.
-- Consequences: the database repository preserves application-visible admit/revoke history and
-  detects stale concurrency, gaps, substitution and mutation. It does not identify who authorized
-  a decision, defeat privileged database tampering, provide an external audit sink, or qualify
-  deployed roles/recovery. Those remain required before this can replace the local path.
-
-## DEC-20260917-306 — Inventory disabled code tables without granting a runtime principal
-
-- Status: accepted and implemented for the GH-J17-local release-policy boundary only; no code-index
-  workload, pull-code composition or production activation is approved.
-- Authority: on 2026-09-17 the project/change owner directed continued local/provider-free work
-  after GH-J16; disposable local PostgreSQL and synthetic data were already authorized.
-- Decision: inventory all ten current code-index tables, retain backup read and migrator ownership,
-  and grant no application principal access while the feature is uncomposed. Replace assimilation
-  and reconciliation's schema-wide Retrieval access with exact grants on only the three legacy
-  embedding tables they already consume. Extend recovery's approved schemas and TOC grammar only
-  for the already-present ingestion schema and PostgreSQL trigger entries.
-- Reason: inventing a deployed code-index role before a workload exists would violate the disabled
-  boundary, while leaving a schema-wide grant would silently authorize every future Retrieval
-  table. Exact inventory plus denial closes both failure modes.
-- Consequences: database policy and backup/restore now cover the complete current schema, existing
-  embedding behavior remains available, and application roles cannot disclose code. A dedicated
-  authenticated code-index role remains a later composition requirement, not latent permission.
-
-## DEC-20260917-307 — Bind admission transitions to an exact trusted authority snapshot
-
-- Status: accepted and implemented for the uncomposed GH-J18-local PostgreSQL boundary only; no
-  caller authentication, deployed writer, pull-code route, model/Think use or activation is
-  approved.
-- Authority: on 2026-09-17 the project/change owner directed continued local/provider-free work
-  after GH-J17; disposable local PostgreSQL and synthetic data were already authorized.
-- Decision: derive each admission command from its exact admission ID, trusted actor, complete
-  authority-snapshot digest and generation, expected decision generation, admit/revoke action and
-  one bounded reason. Check active tenant/source/installation/Repository/action authority before
-  the transaction and the identical snapshot again under the exact-admission lock. Persist the
-  canonical command, authority snapshot and resulting decision together in append-only history.
-  Keep this as a separate governed store and leave all existing composition unchanged.
-- Reason: actor and generation alone cannot detect a malformed authority service that changes scope
-  without advancing its generation, while caller-provided audit text can leak data or create an
-  unbounded policy vocabulary. A complete authority digest plus bounded reasons makes the exact
-  decision provenance deterministic and independently verifiable.
-- Consequences: local PostgreSQL can now prove who, under exactly which supplied authority, caused
-  each transition and can reject drift, substitution, collisions, stale writers and legacy
-  ungoverned history. The authority reader is trusted input, not an authentication mechanism;
-  database administrators can still rewrite storage, and no runtime principal can call this store.
-
-## DEC-20260917-308 — Select governed PostgreSQL only in a separate disabled composition
-
-- Status: accepted and implemented for the provider-free GH-J19-local boundary only; no deployed
-  workload, caller authentication, release credential, model/Think use or activation is approved.
-- Authority: on 2026-09-17 the project/change owner directed continued local/provider-free work
-  after GH-J18; disposable PostgreSQL and synthetic credentials/data were already authorized.
-- Decision: add one explicit configuration whose only backend value is `postgres_governed_v1` and
-  whose database connections are injected rather than stored in artifacts. Match the exact caller
-  tenant/principal assertion to current decision authority before invoking the GH-J18 writer. Adapt
-  governed records to the existing decision-reader seam so GH-J13 query checks remain unchanged.
-  Preserve the file-backed composition as local historical/provider-free compatibility, not as a
-  fallback. Do not add release roles until a deployed workload and credential lifecycle exist.
-- Reason: silently switching GH-J14 would invalidate its artifact-only preflight, while allowing a
-  runtime fallback would create ambiguous authorization. Adding an unused production role would be
-  latent deployed authority rather than evidence of a local composition.
-- Consequences: local callers can exercise the complete governed decision-to-query/revocation path
-  with distinct injected reader/writer credentials. Authentication, DSN/secret delivery, a named
-  release role, immutable audit, production custody and deployment remain explicit later gates.
-
-## DEC-20260917-309 — Derive admission identity from verified OIDC issuer, subject and organization
-
-- Status: accepted and implemented for the provider-free GH-J20-local boundary only; no live
-  identity provider, listener, deployed writer, release credential or activation is approved.
-- Authority: on 2026-09-17 the project/change owner chose the recommended OIDC/JWT authenticated
-  flow and authorized continued provider-free implementation. No external identity or security
-  owner approval is claimed.
-- Decision: verify bounded RS256 JWTs against an injected strict JWKS, fixed HTTPS issuer, fixed
-  audience and trusted clock. Map only a verified, explicitly allowlisted `org_id` to one internal
-  tenant and derive the stable internal principal from a domain-separated digest of issuer and
-  `sub`. Ignore mutable profile claims for authority. Pass that principal to the existing GH-J19
-  service, preserving its exact match to current GH-J18 authority. Keep configuration disabled and
-  omit provider discovery, network transport, sessions and deployment.
-- Reason: a signed token proves an issuer's subject but a caller-supplied tenant claim alone does
-  not establish Fyralis tenant authority. Exact organization mapping prevents cross-tenant claim
-  substitution, while issuer-plus-subject identity survives profile changes without persisting
-  external names or email addresses.
-- Consequences: synthetic tokens now prove authentication-to-governed-write and fail closed for
-  signature, algorithm, key, claim, time and tenant-mapping failures. Selecting and qualifying the
-  live provider, claim vocabulary, discovery/JWKS lifecycle, ingress/session boundary, service
-  accounts, deployed credentials/roles, immutable audit and production custody remain later gates.
-
-## DEC-20260917-310 — Refresh unknown OIDC keys once without serving stale keys
-
-- Status: accepted and implemented for the provider-free GH-J21-local boundary only; no production
-  HTTP transport, live identity provider, listener, deployed workload or activation is approved.
-- Authority: on 2026-09-17 the project/change owner directed continuation after GH-J20 under the
-  standing local/provider-free rule. No external identity or security owner approval is claimed.
-- Decision: resolve exact same-origin HTTPS discovery and JWKS responses through an injected bounded
-  transport. Cache normalized RS256 signing keys for a fixed local lifetime. Permit one globally
-  rate-limited refresh when a token names an unknown `kid`, serialize all refreshes, reject expired
-  cache during outage, and rate-limit failed refreshes. Treat the token key ID only as untrusted
-  routing input, require the key source and verifier issuer to match exactly, and require GH-J20 to
-  verify the complete token afterward.
-- Reason: refusing unknown keys until ordinary cache expiry breaks legitimate IdP rotation, while
-  fetching for every attacker-selected key creates a provider-amplification path. Serving stale
-  keys during an outage weakens revocation and rotation semantics. One serialized bounded refresh
-  plus fail-closed expiry addresses all three without a background worker or persistent cache.
-- Consequences: provider-free tests prove deterministic caching, concurrency, rotation, outage,
-  rollback and malformed-response behavior. DNS, TLS, proxy, redirect and streaming-body
-  enforcement are not claimed until a concrete HTTPS adapter is separately qualified.
-
-## DEC-20260917-311 — Keep OIDC metadata transport credential-free and outside ambient proxies
-
-- Status: accepted and implemented for the provider-free GH-J22-local boundary only; no live
-  identity provider, listener, deployed workload or activation is approved.
-- Authority: on 2026-09-17 the project/change owner directed continuation with the recommended
-  provider-free flow after GH-J21. No external identity, network or security approval is claimed.
-- Decision: use one separate disabled stdlib HTTPS adapter for GH-J21 discovery and JWKS GETs. It
-  requires verified hostnames/certificates and TLS 1.2+, ignores environment proxies, follows no
-  redirects, sends no credentials/cookies, and enforces mandatory timeout and byte bounds before
-  returning the exact final URL, status, content type and body. Injected test trust must retain the
-  same verification posture. Collapse all failures to one content-free exception.
-- Reason: reusing a source connector client would couple identity metadata to provider credentials,
-  retries and wider response limits. Ambient proxies and redirects introduce authority not present
-  in the trusted issuer configuration, while unbounded reads can turn login attempts into a local
-  resource-exhaustion path.
-- Consequences: a disposable local TLS server now proves the concrete network behavior and its
-  integration with GH-J21. System DNS still resolves the exact configured hostname; private-address
-  denial, DNS-rebinding controls, selected-provider compatibility and deployment egress remain live
-  environment gates. No endpoint or runtime composes this adapter.
-
-## DEC-20260917-312 — Admit decisions through one bearer-only content-free HTTP contract
-
-- Status: accepted and implemented for the provider-free GH-J23-local boundary only; no listener,
-  live identity provider, session, service account, deployed workload or activation is approved.
-- Authority: on 2026-09-17 the project/change owner directed continuation with the recommended
-  provider-free flow after GH-J22. No external identity, ingress or security approval is claimed.
-- Decision: define one disabled pure HTTP handler for an exact versioned admission identity and
-  GH-J18 command. Require one bounded Bearer header and strict bounded JSON, preserve GH-J20 as the
-  only caller-identity derivation, and return no decision content on success. Reject duplicate or
-  ambient request authority and map authentication, authorization, conflict and availability to
-  fixed non-cacheable content-free responses. Add no listener or deployment wiring.
-- Reason: passing a `PrincipalContext` from a future network adapter would move authentication
-  outside the reviewed chain, while returning governed records would disclose unnecessary tenant,
-  Repository and authority data. A pure handler proves the request/security contract without
-  prematurely choosing a framework, ingress or identity-provider session model.
-- Consequences: synthetic bearer input now reaches the complete governed PostgreSQL append through
-  one bounded request seam. TLS termination, client-IP trust, request-rate limits, browser/session
-  or service-account semantics, CSRF/CORS policy, provider claims and deployment remain one later
-  external composition gate rather than implied behavior.
-
-## DEC-20260917-313 — Route multi-company tokens only to exact preconfigured issuers
-
-- Status: accepted and implemented for the provider-free GH-J24-local boundary only; no identity
-  broker/provider, login flow, persistent tenant registry, listener, workload or activation is
-  approved.
-- Authority: on 2026-09-17 the project/change owner confirmed Fyralis has no current IdP and must
-  support multiple companies with different identity systems, then directed continuation with the
-  recommended approach. No external identity or security approval is claimed.
-- Decision: add one disabled federation registry containing exact enabled GH-J20 configurations
-  and an exactly matching service set. Use the token's bounded duplicate-free `iss` only to select
-  an already-constructed exact issuer service; never derive a URL, tenant, audience or fallback
-  from it. Require the selected service to perform unchanged complete token verification. Retain
-  `org_id` as the only current organization contract rather than making claim names configurable.
-- Reason: a single fixed issuer cannot serve a multi-company SaaS, but treating an unsigned issuer
-  or provider-shaped tenant claim as authority creates SSRF and cross-tenant substitution. Generic
-  configurable claim names would hide provider semantics that have not been qualified.
-- Consequences: multiple exact issuers and tenants can share one request boundary without trusting
-  a tenant/provider header or weakening verification. A future identity broker must normalize a
-  stable `org_id`, or each direct provider needs an explicit reviewed organization profile.
-  Provider onboarding, registry persistence/revocation, login/session behavior and deployment
-  remain external gates.
-
-## DEC-20260917-314 — Retire the speculative shared-control-plane authorization stack
-
-- Status: accepted and implemented as a cleanup of GH-J13–J16 and GH-J18–J24; the historical decisions
-  and reports remain evidence, but their runtime, tests, migrations and release wiring are retired.
-- Authority: on 2026-09-17 the project/change owner clarified that production Fyralis is BYOC,
-  directed that architecture be evaluated before adding security subsystems, and made completion of
-  the actual-company GitHub ingestion, graph and Think test the sole current priority.
-- Decision: return the executable GitHub path to GH-J12. Preserve its existing source-currentness,
-  Repository authority and principal-access checks. Remove the separate pull-code admission stores,
-  governed PostgreSQL writer/composition and OIDC verification/discovery/network/request/federation
-  stack. Preserve GH-J17's exact code-index inventory, narrowed Retrieval grants and recovery
-  corrections because the graph tables remain. Do not replace the retired chain with another
-  identity platform.
-  Treat each customer deployment as one locally configured organization unless a later approved
-  deployment design provides contrary evidence.
-- Reason: the retired chain assumed a shared multi-company SaaS control plane. The actual product
-  places the data plane and administration inside each customer's environment. The chain was
-  disabled, uncomposed and did not improve GitHub acquisition, graph quality, retrieval or Think;
-  retaining it would leave thousands of lines of unowned code and two authorization architectures.
-- Consequences: the repository keeps the narrower checks already required to avoid stale or
-  unauthorized retrieval, while the company test can focus on observable GitHub behavior. A future
-  BYOC production boundary may add customer-IAM integration, audit persistence or content-free
-  fleet telemetry only from a concrete deployment requirement and with an explicit cleanup plan.
-
-## DEC-20260917-315 — Use an exact clean checkout for the company-test code snapshot
-
-- Status: accepted and implemented for GH-K1 company testing only; it is not production custody.
-- Authority: on 2026-09-17 the project/change owner made completion of actual-company GitHub
-  ingestion, graph and Think testing the current priority while deferring production hardening.
-- Decision: reuse the existing read-only GitHub App qualification for work acquisition and require
-  the tester to supply an external clean Git checkout at the exact complete default-branch commit
-  named by that qualification. Reject a different checkout root or HEAD and any modified or
-  untracked file before import or graph construction. Do not add a second blob/archive downloader.
-- Reason: the tester already has approved Repository access, while a new App-token archive custody
-  path would add redirect, secret, large-object and snapshot-lifecycle behavior unrelated to proving
-  the model flow. Git commit identity plus a clean tree gives the current graph builder exact bytes
-  with the smallest test-only seam.
-- Consequences: one command can compose work Evidence and the Level-1 graph, followed by existing
-  Think preflight and scripted/live lanes. The checkout owner must delete the local clone and trial
-  database under the company's test policy. Production must replace this seam with immutable,
-  versioned custody acquired and reconciled under installation authority.
-
-## DEC-20260917-316 — Admit code only as exact contextual input to GitHub Think
-
-- Status: accepted and implemented for the GH-K2 controlled company-test boundary; live model
-  quality, production operation and code-only State authority are not approved.
-- Authority: on 2026-09-17 the project/change owner directed completion of the GitHub flow after
-  reviewing the Evidence-versus-code retrieval boundary and explicitly excluded later production
-  work.
-- Decision: expose one optional private `search_code` tool beside the existing in-session Memory
-  Search only for the GitHub company lane. Permit at most two calls per provider session and let the
-  model express one to four bounded implementation questions per call,
-  while trusted code chooses readable registered Repositories and exact commits/generations.
-  Return actual source excerpts with path/line/digest provenance and bounded exact structural
-  neighbors. Treat all code as untrusted noncanonical context. It may guide interpretation but may
-  not independently authorize a State mutation; existing issued Evidence remains required.
-- Reason: indexing without model retrieval provides no Think value, while making every code chunk
-  Evidence would trigger excessive churn, cost and incorrect durable company facts. Reusing the
-  private in-session tool boundary supplies context only when requested and leaves canonical
-  admission unchanged.
-- Consequences: the controlled one-Repository operator can now run work Evidence and graph-aware
-  Think against the same exact commit. The coordinator already keeps multiple registered
-  Repository snapshots separate, but the operator, PR branch comparison, live quality ablation and
-  precise Rust/Go cross-file/call coverage remain separately measured boundaries. No production
-  transport, webhook, deployment or code-to-State route is added.
-
-## DEC-20260917-317 — Separate GitHub authored reports from provider-owned facts
-
-- Status: accepted and implemented for the GH-K4 local/sanitized company-test boundary; live
-  provider compatibility and production activation remain unapproved.
-- Authority: on 2026-09-17 the project/change owner approved the recommended model-layer direction:
-  GitHub issue/pull-request lifecycle and submitted review disposition may be governing facts;
-  issue/PR bodies, comments and review text remain attributed reports; code remains noncanonical
-  context and cannot independently establish State.
-- Decision: assign catalog-governed attributed-report signal types to the existing issue, issue
-  comment, pull request, submitted-review and inline-review Evidence. For each issue and pull
-  request, normalize a separate provider-lifecycle Evidence projection; for each submitted review,
-  normalize a separate provider-disposition projection. Only those narrow machine projections have
-  a governing-fact ceiling. The trusted GitHub adapter derives every signal type from the validated
-  relationship and exact source-item shape; source attributes cannot supply or override it.
-- Reason: one epistemic ceiling applies to an entire Evidence item. Giving a mixed issue or review
-  record governing authority would allow human prose to be promoted as a machine fact, while
-  marking everything attributed would discard the useful authority of GitHub's own lifecycle and
-  submitted-disposition fields.
-- Consequences: five sanitized provider objects now produce eight deterministic Evidence candidates.
-  Existing authored source-item keys are preserved, while provider facts receive explicit suffixes
-  and no author attribution. Because adding a trusted signal type changes canonical Evidence bytes,
-  pre-GH-K4 disposable trial databases must be rebuilt rather than dual-read or silently rewritten;
-  historical receipts remain evidence. No schema, migration, runtime dependency, production
-  transport, code-as-Evidence path or admission weakening is introduced.
-
-## DEC-20260917-318 — Separate optional code use from a required-context evaluation gate
-
-- Status: accepted and implemented for GH-K5 sanitized evaluation only; default and production code
-  Search remain optional and unactivated.
-- Authority: on 2026-09-17 the project/change owner directed completion of the GitHub flow and an
-  explicit comparison report after approving the code-as-context model boundary.
-- Decision: bump the State-only Search prompt to v52 and tell code-enabled sessions to search when
-  material GitHub Evidence leaves an implementation claim unresolved. Add a mutually exclusive
-  `--require-code-context` evaluation switch that fails the provider session if it finalizes without
-  at least one `search_code` call. Keep the default optional; keep the Evidence-only control without
-  the tool. Also identify the split GitHub normalized contract as `github-work-v2` and admit only
-  that version in the current company importer.
-- Reason: two equal sanitized comparisons showed that tool availability and ordinary guidance did
-  not cause tool use. A comparison with no code receipt measures only model variance. The explicit
-  evaluation gate proves the complete retrieval path and its effect while making the intervention
-  visible instead of pretending it is natural model behavior.
-- Consequences: the retained candidate produced one exact-commit search, seven cited excerpts and
-  one clean finalization while State remained Evidence-grounded. The result is conditional and
-  preliminary; it does not prove default tool-selection quality or general model uplift. Historical
-  V1 qualifications/receipts remain evidence, but current V2 trials require fresh disposable
-  databases. No code becomes Evidence, no admission rule is relaxed, and no production activation
-  is added.
-
-## DEC-20260917-319 — Compose qualified GitHub Repositories once per installation
-
-- Status: accepted and implemented for the GH-K6 provider-free company-test boundary; live company
-  data, model egress and production operation remain unapproved.
-- Authority: the project/change owner directed completion of the GitHub company-test flow and had
-  already established that Fyralis must support companies with several projects and Repositories.
-- Decision: accept repeated paired qualification/checkout inputs only when every qualification has
-  the same tenant, source instance, connector installation and generation. Verify pairs before
-  canonical Repository-ID ordering, import the combined work corpus once, build one exact code
-  generation per Repository and use one aggregate content-free composition receipt for retrieval.
-- Reason: independently importing each Repository under one source would create conflicting global
-  audits and fragmented Think plans. One installation-scoped import preserves the existing source
-  authority while exact per-Repository graph identities preserve code provenance.
-- Consequences: preflight and Think can cover several qualified Repositories and code Search can
-  select among the currently readable exact snapshots. No cross-Repository relationship is inferred;
-  default branches remain the durable graph scope and PR base/head custody remains the branch-
-  specific comparison path. Existing one-Repository commands and receipts remain supported.
-
-## DEC-20260917-320 — Share code-context budget across questions and favor implementation paths
-
-- Status: accepted and implemented for GH-K7 after the owner-authorized V1 rehearsal exposed the
-  defect; live model use remains separately gated.
-- Authority: the project/change owner authorized the recommended V1 Repository test, whose local
-  retrieval proof supplied the concrete failure and correction evidence.
-- Decision: cap each returned excerpt at 6,000 characters, interleave candidate selection across
-  questions, bound lexical expansion to two specific terms plus one adjacent pair, include
-  normalized paths in lexical matching and rank source/scripts ahead of tests/benchmarks.
-- Reason: the first real graph probe returned two large weak files for question one and exhausted
-  the shared 30,000-character budget before question two. That result would waste model tokens and
-  conceal missing coverage.
-- Consequences: both questions now receive coverage and a PR-derived entity-resolution question
-  selects the implementation module first. Total limits, current authority checks, exact snapshot
-  provenance and code-as-context-only semantics are unchanged. This is lexical Level-1 improvement,
-  not semantic-ranking or production-latency qualification.
-
-## DEC-20260917-321 — Prefer distinct code spans and retain the implementation subject
-
-- Status: accepted and implemented for the GH-K9 provider-free correction; PR-head context and any
-  further private model use remain separate gates.
-- Authority: after the project/change owner directed the recommended continuation, the completed
-  private V1 batch supplied the concrete overlapping-span miss and authorized no additional model
-  egress.
-- Decision: do not return a candidate whose line range intersects an already-selected excerpt from
-  the same Repository, generation and path. Keep disjoint same-file spans eligible. Generate no
-  more than three lexical queries from the first meaningful subject, one longest remaining term
-  and the first adjacent pair; ignore GitHub/Fyralis and generic connective words whose scope is
-  already fixed by trusted authority.
-- Reason: three nested spans from one file consumed 60% of the live context budget, and length-only
-  term choice discarded `Codex` in favor of generic longer words. Exact provider-free replay also
-  showed that the remaining MCP miss is absent/zero-chunk source coverage, not a reason to add more
-  lexical queries.
-- Consequences: entity-resolution retrieval selects its implementation module first, overlapping
-  spans no longer consume repeated context, and the query-count/character ceilings are unchanged.
-  MCP implementation coverage remains honestly incomplete until an exact PR-head graph is composed;
-  open-PR code is not inferred to exist on the default branch.
-
-## DEC-20260917-322 — Index default branches fully and open PRs as Evidence-selected overlays
-
-- Status: accepted by the project/change owner and implemented only through the inactive GH-K10
-  provider-free selection core; persistence and model-tool activation remain later gates.
-- Authority: after reviewing the cost of indexing every branch, the project/change owner directed
-  continuation with the recommended default-graph plus open-PR-overlay design.
-- Decision: keep one full durable default-branch graph. Represent each open same-Repository PR as an
-  exact, explicitly unmerged changed-file head overlay tied to its recorded base. A V2 code question
-  must cite Evidence handles issued in the frozen turn; trusted mappings—not question text—select
-  at most one PR overlay. Do not index arbitrary branches automatically.
-- Reason: every-branch indexing duplicates most code and creates unbounded acquisition, parsing,
-  storage and cleanup. Default-only indexing cannot inspect open-PR implementation claims. Evidence-
-  selected overlays cover the valuable case without letting the model choose a branch or commit.
-- Consequences: the selection contract now distinguishes default truth from unmerged head context
-  and fails closed on unknown/mixed handles or stale authority. The active MCP tool remains V1 until
-  multi-snapshot storage and effective overlay retrieval pass provider-free tests.
-
-## DEC-20260917-323 — Prove the effective PR view before adding its persistence role
-
-- Status: accepted as the smallest engineering consequence of DEC-322 and implemented in the
-  inactive GH-K11 provider-free core; persistence remains a separate gate.
-- Authority: DEC-322 approved one durable default graph plus exact open-PR overlays. Repository
-  instructions require the smallest executable core before persistence.
-- Decision: define an open PR's effective view as exact base minus every changed path plus exact
-  head results restricted to those changed paths. Prove selection/result integrity before adding a
-  database role for overlays. Do not reuse default-generation promotion for PR heads.
-- Reason: the present schema has one current generation per Repository and the build contract
-  retires its predecessor. Persisting a PR through that path would silently replace default truth.
-- Consequences: deleted and replaced base paths cannot leak, unchanged base files need not be
-  duplicated, and the next migration has executable query semantics to satisfy. The active reader,
-  MCP tool and model remain unchanged.
-
-## DEC-20260917-324 — Persist PR graphs as ready generations, never Repository heads
-
-- Status: accepted as an implementation consequence of DEC-322/323 and implemented in GH-K12A.
-- Decision: include `pull_request_head_overlay` in canonical generation identity and persist those
-  builds with status `ready`. Only `default` builds may become `current`, retire predecessors or
-  update `code_repository_heads`.
-- Reason: the schema already has a durable non-queryable ready state. Reusing it is smaller and
-  safer than a parallel graph schema, while branch role domain-separates otherwise equal commits.
-- Consequences: overlay graph data is durable and isolated from default retrieval. Registration,
-  lifecycle retirement and explicit reads still require their own gate.
-
-## DEC-20260917-325 — Explicit PR reads require active registration and a still-current base
-
-- Status: accepted as an implementation consequence of DEC-322 through DEC-324 and implemented
-  provider-free in GH-K12B3; no runtime/model activation is implied.
-- Decision: authorize an explicit head read only while its registration is active, its ready graph
-  matches exact installation/Repository/commit identity, and its retained base is still the visible
-  current default. Lock the governing authority row during retrieval and re-read injected authority
-  before returning.
-- Reason: a closed PR, narrowed installation or advanced default invalidates the world represented
-  by an older overlay even when its immutable graph remains stored.
-- Consequences: historical graphs remain evidence but become unreadable immediately when authority
-  is absent. Effective lexical retrieval is now executable; symbol/structural and MCP gates remain.
-
-## DEC-20260917-326 — Resolve opaque Evidence handles before exposing PR-aware code context
-
-- Status: accepted by the project/change owner and implemented provider-free in GH-K14; no live
-  model, Think or production activation is approved.
-- Authority: after GH-K13B, the owner explicitly continued with the recommended fail-closed V2 MCP
-  composition while retaining temporary V1 compatibility.
-- Decision: expose a separate `search_code_v2` tool whose model-controlled scope consists only of
-  questions and opaque Evidence handle tokens issued in the same frozen turn. Resolve handles to
-  canonical Evidence IDs through a trusted turn-local mapping before the existing selector runs.
-  Never accept Repository, branch, PR, commit, generation or path from the model. Present either V1
-  or V2 in a session, never both, and share the existing code-call budget.
-- Reason: the semantic prompt exposes run-local handles, not database Evidence IDs. Asking the model
-  for canonical IDs would make the approved selector unusable; accepting source identity directly
-  would make model text an authority boundary.
-- Consequences: provider-free MCP can now reach default or explicitly unmerged effective views
-  through lexical, exact-symbol and structural context. Canonical Evidence IDs remain internal.
-  GH-K15 moved every active composition to V2, GH-K16 passed its bounded live provider gate,
-  GH-K17 restored provenance parity and GH-K18 retired the V1 compatibility implementation.
-  Historical V1 receipts and reports remain evidence.
-
-## DEC-20260918-327 — Bind the V2 executor from each frozen turn, not process-global handles
-
-- Status: accepted as the smallest implementation consequence of DEC-326, implemented
-  provider-free in GH-K15 and accepted by one bounded required-tool live provider run in GH-K16.
-  No production activation or general model-egress authority is implied.
-- Decision: the provider may receive a trusted V2 executor factory that is invoked once for the
-  exact `SemanticTurnRequest`. GitHub composition recomputes opaque handles from canonical GitHub
-  Evidence plus the turn's frozen tenant/Retrieval snapshot and retains only handles actually
-  visible in that turn. Repository selection still comes from persisted source-primary commitments;
-  default snapshots come from exact composition receipts and PR overlays only from active durable
-  registrations. Natural-language code questions are reduced to bounded lexical and exact-symbol
-  query candidates before snapshot reads.
-- Reason: the model wire intentionally omits canonical Evidence IDs, while a process-global handle
-  map would weaken turn isolation. Real PostgreSQL proof also showed that literal whole-question
-  search could return no hit even when the requested symbol existed.
-- Consequences: company-trial V2 composition is usable without changing or exposing the semantic
-  request contract, mixed-source turns do not grant cross-source code authority, and invented
-  handles fail in the resolver. The provider still exposes only one code-tool version per session.
-  The live provider accepted and used the V2 schema, but the run did not prove quality uplift.
-  GH-K17 restored source-free per-excerpt provenance and GH-K18 removed the inactive V1 producer and
-  consumer surface while preserving historical evidence.
-
-## DEC-20260918-328 — Bind V2 excerpt provenance atomically to the tool-use receipt
-
-- Status: accepted as the smallest corrective consequence of the GH-K16 audit and implemented
-  provider-free in GH-K17; no additional model egress or production activation is implied.
-- Decision: replace new V2 aggregate use records with one `github-code-context-use-v3` record per
-  successful call. Bind semantic run, provider attempt and tool ordinal to request/result digests
-  and each excerpt's Repository, exact commit, graph generation, path, line range and content
-  digest. Exclude questions, Evidence handles and source text. Validate the complete provenance
-  before appending the one record; preserve historical V2 records without rewriting them.
-- Reason: a separate provenance record could leave a partial journal if either append failed, while
-  the aggregate V2 record could not reconstruct exact model context. One source-free record makes
-  the success boundary atomic at the existing protected append sink.
-- Consequences: future V2 calls regain V1's per-excerpt audit value without persisting source code
-  or changing retrieval. The receipt's V3 is independent from the model-facing V2 tool version.
-  GH-K18 completes the separate V1 producer/consumer cleanup boundary.
-
-## DEC-20260918-329 — Preserve selected snapshot provenance per V2 code need
-
-- Status: accepted and implemented provider-free for GH-K19; exact-PR live quality remains gated.
-- Context: V3 use receipts bind exact excerpt commits and generations to a semantic call, but a
-  later auditor cannot determine from that journal alone whether each need selected the default
-  branch or an unmerged pull-request overlay. Commit identity is necessary but does not record the
-  trusted selector's reason or pull identity.
-- Decision: write new `github-code-context-use-v4` records with source-free per-need ordinal,
-  snapshot kind, pull number, unmerged state and availability accounting. Validate coherence and
-  reconcile each need's excerpt count against excerpt ordinals before the atomic success receipt.
-  Do not retain questions or Evidence handles.
-- Reason: exact-PR comparison requires proof that the candidate received PR-head context, while the
-  journal should retain no additional source or model input text.
-- Consequences: new writes supersede V3 as the current receipt format without rewriting historical
-  evidence. Retrieval, model-visible V2, prompts, Evidence, State, schemas and dependencies remain
-  unchanged. A live A/B still requires exact PR capture plus explicit model-egress authority.
-
-## DEC-20260918-330 — Separate exact-PR comparison eligibility from quality judgment
-
-- Status: accepted and implemented provider-free for GH-K20; no live pair or quality result exists.
-- Context: equal-looking live receipts are insufficient if the arms used different batches,
-  settings or call budgets, and operational count differences do not establish better State.
-- Decision: freeze preflight, exact overlay, model/reasoning and equal one-batch budgets before the
-  pair. Verify an empty control journal and candidate V4 uses bound to its semantic run and exact
-  planned PR head. Emit only an eligibility receipt; never infer semantic uplift from call, excerpt
-  or State-effect counts.
-- Reason: this isolates code-context availability as the intended intervention while preserving a
-  separate human/oracle judgment of whether the resulting State is more correct and useful.
-- Consequences: malformed or unequal pairs fail before adjudication, and the provider-free CLI can
-  prepare/verify artifacts without model authority. Exact overlay operator composition, live model
-  egress and semantic scoring remain separate gates.
-
-## DEC-20260918-331 — Derive a PR overlay from sealed custody and canonical Evidence
-
-- Status: accepted as the smallest implementation consequence of DEC-322 through DEC-325 and
-  implemented provider-free in GH-K21; live PR acquisition and model execution remain gated.
-- Context: the ready-generation and registration primitives existed, but no operator boundary
-  proved that a head graph, PR relationship and issued Evidence all described the same exact pull
-  request. Accepting Evidence IDs or changed paths from CLI text would move authority to the
-  operator.
-- Decision: replay an already sealed PR custody artifact; require an exact same-Repository head and
-  still-current base composition; derive the head identity from the qualified base policy; stage
-  only provider-listed nonremoved head files; and resolve the current ready authored PR Evidence
-  from canonical storage while requiring its current provider-lifecycle Evidence to remain open.
-  Include renamed previous paths in the overlay exclusion manifest. Recheck authority, Evidence and
-  clean checkouts after the build, then register the ready graph and emit a content-free receipt.
-- Reason: this composes existing trusted facts without treating a checkout, CLI argument or model
-  text as source authority, and preserves default truth while supporting exact unmerged context.
-- Consequences: provider-free sealed custody can now become an idempotent registered overlay.
-  Failed or interrupted composition emits no success receipt; an unregistered ready generation is
-  retained but unreadable. Live capture, checkout creation, model egress, quality adjudication and
-  production activation remain separate gates.
-
-## DEC-20260918-332 — Join cross-endpoint PR evidence by trusted locator, not provider row ID
-
-- Status: accepted and implemented in GH-K23 from live provider evidence.
-- Context: GitHub represents one pull request through both Issues and Pull Requests APIs. The live
-  authored/lifecycle records carried the issue row ID, while exact base/head custody carried a
-  different pull row ID. Treating those provider IDs as equal made valid canonical Evidence
-  unreachable.
-- Decision: resolve current ready PR Evidence under exact tenant and source authority using the
-  canonical `github:repository:<id>:pull:<number>` locator. Require exactly one authored native
-  signal and one provider-lifecycle native signal, then validate pull number, open state and every
-  source-primary Repository commitment. Preserve the pull-endpoint ID in custody and receipts, but
-  do not derive an Issues-API source-item key from it.
-- Reason: Repository ID plus PR number is the provider's stable cross-endpoint identity already
-  embedded in the trusted canonical locator; endpoint-specific database row IDs are provenance,
-  not a shared join key.
-- Consequences: live canonical Evidence can authorize the exact overlay without weakening tenant,
-  source, readiness, lifecycle or Repository checks. Missing or duplicate typed Evidence still
-  fails closed. No schema, migration, normalizer or wire-contract change is required.
-
-## DEC-20260918-333 — Search a selected PR's changed head before its unchanged base
-
-- Status: accepted; initially implemented per route in GH-K26 and completed across the assembled
-  need in GH-K28 after GH-K27 exposed the cross-route gap. No further model run, production
-  activation or quality-uplift claim is authorized.
-- Context: the first exact-PR candidate correctly selected PR #3 and returned its two changed head
-  files, but it also returned five broad default-generation files. Those unchanged files exhausted
-  the 30,000-character budget, weakened State focus and made the frozen all-head assay ineligible.
-- Decision: for a need selected by exact PR Evidence, execute the complete bounded lexical or
-  exact-symbol query plan against the overlay's changed head paths first. If that side returns any
-  match, return only those head results. Search the exact base-minus-changed snapshot only when the
-  changed head produces no match at all. Default-branch needs remain unchanged. Structural
-  expansion continues to inherit the selected seed's exact snapshot side.
-- Reason: a PR-scoped question should first explain what that PR changes. Simultaneously merging
-  broad base matches spends scarce context on weakly related files, while removing base lookup
-  entirely would prevent legitimate questions about unchanged dependencies. Staged fallback is the
-  smallest policy that addresses the observed failure without inventing cross-generation edges.
-- Consequences: PR-head matches cannot be diluted by lexical base noise, while unchanged code
-  remains retrievable when no changed path answers the need. The effective view, authority checks,
-  changed-path exclusion, limits and provenance stay intact. Search ranking changes without a wire,
-  schema, migration or dependency change; historical journals and the failed GH-K25 pair remain
-  immutable evidence. Any repeated model comparison still needs fresh explicit authorization.
-
-## DEC-20260918-334 — Arbitrate PR fallback across all retrieval routes
-
-- Status: accepted and implemented provider-free in GH-K28 from the failed GH-K27 gate; no model
-  rerun is authorized.
-- Context: GH-K26 staged lexical and exact-symbol search independently. In GH-K27, lexical search
-  matched the changed PR head while exact-symbol search missed the head and fell back to the base.
-  The context assembler then merged two valid head excerpts with two base excerpts, contradicting
-  DEC-333's need-level intent and failing the exact-head verifier again.
-- Decision: after lexical and exact-symbol searches complete for one Evidence-selected PR need,
-  inspect their combined results before adding excerpts or structural seeds. If either route has an
-  exact head-generation hit, discard every base-generation fallback from both routes. Retain base
-  results only when neither route matched the changed head.
-- Reason: fallback is a decision about whether the need can be answered from changed code, not an
-  independent entitlement for each retrieval algorithm. Route-local fallback can reintroduce the
-  same noise that need-level head priority was designed to remove.
-- Consequences: lexical, exact-symbol and structural context now share one coherent snapshot side
-  whenever changed code answers the need. The underlying reads remain authority checked and the
-  exact base fallback remains available after a complete cross-route head miss. No wire, schema,
-  migration, dependency, Evidence or State contract changes. The failed GH-K27 artifacts remain
-  evidence, and any validation with a model needs new explicit authority.
-
-## DEC-20260918-335 — Require exact trigger-Evidence coverage on complete inline-search responses
-
-- Status: accepted by the project/change owner and implemented provider-free in GH-K30. No model
-  execution, production activation, batching change or State-admission change is authorized or
-  implied.
-- Context: GH-K29 proved that exact PR-head context improved one implementation claim, but the
-  candidate omitted the other five trigger Evidence records after using code Search. Retrieval
-  precision alone cannot prove that a complete Think response returned to the rest of its frozen
-  batch.
-- Decision: version the inline State-only prompt and wire protocol to v53/v35. For every complete
-  investigation, finalization or protocol-correction response, issue the canonical sorted opaque
-  trigger Evidence handles as `required_evidence_coverage_handles` and require the response to copy
-  that exact list as `considered_evidence_handles`. Missing, duplicate, reordered or invented
-  handles fail with `evidence_coverage_incomplete` and enter the existing bounded protocol-
-  correction path. Exempt semantic-repair responses because they replace only explicitly invalid
-  calls while valid siblings remain frozen. Treat coverage as an acknowledgement of review, not a
-  requirement to write one State entry per Evidence item.
-- Reason: this is the smallest machine-checkable boundary that preserves the existing single-turn
-  batching and State semantics while preventing tool use from silently narrowing the declared
-  response scope. Opaque handles disclose no new canonical identity or provider authority.
-- Consequences: v52/v34 are superseded for current inline execution; historical receipts remain
-  immutable evidence. The normal response wire changes only for v35. There is no persistence,
-  schema, migration, dependency, ingestion, retrieval-ranking or model-call change. Whether this
-  acknowledgement improves live output quality remains a separate explicitly authorized model
-  qualification.
-
-## DEC-20260918-336 — Use CocoIndex Core for generic splitting, not Fyralis authority
-
-- Status: accepted by the project/change owner; CX-0 through CX-7 implemented. Representative local
-  qualification passed and the disabled company-trial composition now selects the exact profile.
-  Deployed/production activation remains unauthorized.
-- Context: Fyralis must support companies with heterogeneous and presently unknown language
-  portfolios. Maintaining an owned language grammar and splitter matrix as the generic product
-  path would make language breadth a permanent Fyralis responsibility. CocoIndex Core already
-  supplies maintained filename-based language detection and Tree-sitter-backed recursive splitting,
-  but its component update and local-state model does not establish Fyralis's exact-commit,
-  tenant/access or atomic-generation authority.
-- Decision: use exact-pinned Apache-2.0 CocoIndex Core as the proposed generic language-detection
-  and code-splitting primitive behind a narrow blob-analysis contract. Fyralis continues to own
-  GitHub acquisition, exact snapshots, immutable generation staging and promotion, PR overlays,
-  graph identity, retrieval authorization and Think composition. Do not adopt CocoIndex Code or
-  Code Plus, and do not use the CocoIndex incremental engine as Fyralis's generation control plane.
-- Reason: this assigns generic parser breadth to a maintained open-source dependency without
-  weakening Fyralis's source, snapshot, access or publication guarantees.
-- Consequences: CX-2 adds an exact identity-selected service profile but leaves every app/deployed
-  composition on the owned profile. CocoIndex supplies the only chunks in its profile; owned
-  Python/Rust/Go parsing survives only as symbol/relationship enrichment remapped onto those chunks.
-  Syntax-aware selection is limited to the dependency's exact grammar matrix because its splitter
-  does not expose syntax diagnostics. CX-3 proved representative scale, exact replay, graph
-  integrity and bounded lexical retrieval value on the retained Alpen tree. It also corrected the
-  candidate's node-ID domains so the shared cache rebinder reproduces the exact same graph. A
-  CX-4 changes only the explicit company-trial composition, carries diagnostic capability into its
-  receipts and passes the application/overlay regression gates. A separate cleanup boundary must
-  remove a losing generic application selector. CX-5's consumer audit proves the analyzers and
-  direct grammar packages remain active dependencies of measured symbol enrichment, while the old
-  service profiles still host dormant SCIP/Go semantic and exact-baseline qualification lanes.
-  Those items remain until migrated or explicitly retired; an architecture regression prevents
-  active application re-selection. No model call, database migration, provider access or production
-  activation is authorized by this decision.
-  CX-6 further specifies that those language-specific analyzers are non-gating enrichment inside
-  the CocoIndex profile: successful generic chunks remain parsed and searchable when enrichment
-  cannot produce symbols. The cache-policy version prevents reuse of the superseded gating result.
-  CX-7 carries nullable eligible/completed/failed enrichment counts through build and composition
-  receipts so this deliberate loss of graph depth is observable without weakening extraction.
-
-## DEC-20260923-337 — Fuse code retrieval only inside an exact authorized snapshot
-
-- Status: accepted and implemented through the controlled CX-10 local company-trial composition.
-  Governed model-artifact distribution, company-data execution, deployed composition and production
-  activation remain unapproved.
-- Authority: the project/change owner directed Fyralis to complete hybrid lexical/vector retrieval
-  before deeper language-indexer work and to test company data only after the local path is complete.
-- Decision: expose semantic search through the existing Evidence-selected default/PR snapshot
-  boundary. Check current tenant, installation, Repository, generation and overlay/path authority
-  before query embedding; recheck and lock the selected view afterward. When explicitly enabled,
-  combine lexical, exact-symbol and semantic rankings with deterministic reciprocal-rank fusion,
-  then perform the existing bounded structural expansion on the selected snapshot side. Keep the
-  current application composition disabled until the pinned local artifact is deliberately
-  injected and its generations are rebuilt with vectors.
-- Reason: the existing current-default-only semantic query could not safely serve exact PR context.
-  Running vector search outside trusted snapshot selection could mix commits or repositories, while
-  replacing lexical search would lose exact identifiers, constants and error text.
-- Consequences: hybrid retrieval can be qualified without changing Evidence, State or Think
-  authority. Existing lexical behavior is unchanged when the explicit model root is omitted. CX-10
-  now permits a verified external artifact to build and serve complete vector-enabled default and
-  PR generations in the local company-trial command; it neither downloads at runtime nor activates
-  deployed composition. Customer qualification still needs explicit Repository/data authority and
-  a frozen relevance/latency/resource comparison; precise cross-file references remain separate
-  SCIP/LSP work.
-
-## DEC-20260924-338 — Background the existing local composition without creating a second indexer
-
-- Status: accepted by the project/change owner and implemented for the CX-14 local operator path;
-  no deployed worker, production scheduler, resource SLO or activation is approved.
-- Authority: after reviewing the measured CPU embedding bottleneck and the distinction between
-  asynchronous execution and resource isolation, the project/change owner directed the recommended
-  background lifecycle to continue.
-- Decision: wrap the unchanged GitHub company-trial `compose` command in one optional local detached
-  process lifecycle. Persist a strict private request containing only paths, numeric limits and the
-  database environment-variable name. Require an explicit deadline, lower child scheduling
-  priority, track Linux PID plus process-start identity, and expose content-free status,
-  cancellation and terminal retry. Keep graph staging/publication inside the existing
-  `CodeIndexServiceV1` transaction and do not create a second builder, database job table, queue or
-  deployed role.
-- Reason: the observed first-build delay is almost entirely local ONNX embedding. Detaching the same
-  command lets ingestion and operator work continue without changing generation identity or
-  retrieval semantics, while process identity and a deadline make local cancellation safer than
-  ad hoc shell backgrounding. A new durable scheduler would be premature before deployment and
-  resource ownership are chosen.
-- Consequences: local composition can be launched, inspected, cancelled and retried without storing
-  its database secret or publishing a partial graph. Nice priority is not CPU/RAM isolation and the
-  job still competes for shared host and database capacity. Durable restart ownership, hard
-  CPU/memory controls, metrics and production operation remain deferred.
-
-## DEC-20260924-339 — Checkpoint validated embedding batches without publishing partial generations
-
-- Status: accepted by the project/change owner and implemented for the CX-15 local/provider-free
-  boundary; no production retention, purge, deployment or activation is approved.
-- Authority: after CX-14, the project/change owner directed the recommended next boundary to
-  continue. The evidenced failure was that hour-long interrupted builds retained no completed
-  embedding work on the available CPU-only host.
-- Decision: after each bounded embedding batch passes the existing output validation, commit it to
-  the existing tenant/model/input-addressed derived cache and emit progress only after that commit.
-  Keep generation rows, graph-linked chunk embeddings, receipts and Repository-head promotion in
-  the unchanged final transaction. On retry, treat only cache rows present before the attempt as
-  reused receipt coverage and compute the remainder. Expose attempt-specific content-free progress
-  through the existing local job status.
-- Reason: the cache already exists specifically to reuse exact pinned-model work across immutable
-  generations. Moving its write earlier preserves that purpose across interruption without making
-  partial vectors searchable or creating a second job/schema architecture. Keeping graph-linked
-  rows and promotion atomic prevents partial readiness.
-- Consequences: a failed build can leave tenant-scoped derived cache rows, deliberately superseding
-  the prior all-or-nothing cache rollback expectation. Those rows contain vectors rather than source
-  text and confer no generation visibility or Think authority. Production still needs governed
-  retention/purge, access-lifecycle cleanup, deployed job ownership and resource isolation.
-
-## DEC-20260925-340 — Publish lexical readiness before asynchronous hybrid promotion
-
-- Status: accepted by the project/change owner and implemented for the CX-17 local/provider-free
-  company-trial path; no deployed composition or production activation is approved.
-- Authority: after reviewing the measured CPU-only embedding delay, the project/change owner
-  directed Fyralis to complete the lexical-first/hybrid-later readiness split before SCIP work.
-- Decision: for the explicit progressive command, first compose and atomically publish the existing
-  vector-free CocoIndex generation. Only after that receipt exists, launch the existing detached,
-  resumable composition with the pinned embedding model into a separate output directory. Treat the
-  lexical and hybrid products as distinct immutable generation identities for the same exact commit.
-  Keep the lexical generation current after any hybrid failure; retire it only when the complete
-  hybrid generation atomically promotes. For multi-Repository composition, stage every generation
-  as ready, seal the replacement composition receipt, and switch all Repository heads in one
-  transaction so no mixed aggregate is exposed. Select lexical or hybrid retrieval using the
-  corresponding exact composition receipt and explicit model presence, with no silent semantic-
-  readiness claim; a receipt without successful current-head promotion remains unusable.
-- Reason: semantic vectors improve conceptual recall but took almost an hour on one representative
-  Repository. Files, chunks, exact symbols and lexical search are useful much earlier and do not
-  depend on vectors. Making them wait conflated base graph readiness with optional enrichment.
-- Consequences: local company trials can use exact-snapshot lexical code retrieval while vectors are
-  computed. Existing direct commands remain available; generation derivation, public receipt
-  schemas, authority checks and database schema remain unchanged. Multi-Repository build receipts
-  now remain `ready` until their one atomic head promotion. Once hybrid promotes, old lexical
-  receipts are stale and fail closed. This does not accelerate embeddings, parallelize Repositories,
-  add SCIP, isolate resources or qualify production operation. The real 96-chunk provider-free
-  process canary and multi-Repository failure regressions are recorded under CX-17.
-
-## DEC-20260925-341 — Treat SCIP as optional matrix-bound enrichment of CocoIndex generations
-
-- Status: accepted by the project/change owner and implemented for the CX-18 provider-free import
-  boundary. Indexer execution, company-data use, deployed workers and production activation remain
-  disabled and unqualified.
-- Authority: after CX-17, the project/change owner directed Fyralis to proceed with SCIP indexers
-  behind an enable/disable boundary for later cloud execution.
-- Decision: keep CocoIndex as the generic chunk/syntax owner and represent SCIP as an optional
-  `disabled | qualified` enrichment policy. A qualified policy binds one exact pinned indexer per
-  language plus the independent SCIP CLI and position encoding into a deterministic matrix digest.
-  Import language-neutral SCIP JSON only after clean lint, exact source coverage and tool identity
-  validation. Several language artifacts may form one deterministic bundle only when they exactly
-  cover the matrix without duplicate languages or paths. Store exact references and implementation
-  relationships in the existing generation; do not describe them as deeper syntax trees.
-- Reason: compiler-aware definitions, references and implementations are useful graph facts, but
-  they depend on language-specific build environments and have already failed representative lint
-  gates. They must not delay or invalidate the useful CocoIndex lexical/hybrid product.
-- Consequences: the old Python adapter remains as a compatibility wrapper, while the importer and
-  current-reference query are no longer Python-profile restricted. The selected CocoIndex profile
-  can accept a matrix-matching validated import without a schema migration. UTF-8 versus UTF-16
-  column semantics are pinned per indexer instead of guessed from inconsistent producer metadata.
-  No application command runs an indexer yet; `qualified` execution remains unavailable until a
-  later boundary supplies and qualifies the isolated runner for each language/toolchain.
-
-## DEC-20260925-342 — Separate SCIP candidate execution from graph qualification
-
-- Status: accepted by the project/change owner and implemented for the CX-19 local/provider-free
-  runner boundary; no Rust/Go/Python matrix, build environment, graph import, company execution or
-  production activation is qualified.
-- Authority: after CX-18, the project/change owner directed the recommended SCIP flow to continue
-  behind an enable/disable switch for later cloud use.
-- Decision: provide one explicit local `disabled | qualified` command whose qualified path verifies
-  pinned binaries and an exact source tree, runs index/lint/JSON conversion inside a networkless
-  capability-free Bubblewrap boundary with hard resource limits, and emits a content-free receipt
-  plus candidate artifacts. Do not publish those artifacts or describe process success as semantic
-  qualification. Reject build-environment-dependent indexers until their complete toolchain and
-  dependency/cache inputs have separately pinned identities.
-- Reason: safe execution is necessary before language qualification, but the retained Rust and Go
-  whole-repository artifacts failed independent lint. Combining execution with graph publication
-  would allow an operational switch to bypass the frozen semantic gate or make optional enrichment
-  block the useful lexical/hybrid graph.
-- Consequences: the real subprocess boundary and operator switch can be tested with sanitized tools
-  while existing code retrieval remains unchanged. A subsequent language-specific boundary must
-  define its read-only build environment and pass lint, frozen navigation, deterministic replay and
-  representative resource gates before its matrix can be used for graph enrichment.
-
-## DEC-20260925-343 — Bind build environments as immutable runner bundles
-
-- Status: accepted by the project/change owner and implemented for the CX-20 provider-free
-  candidate boundary; no language matrix or graph import is qualified.
-- Authority: after CX-19, the project/change owner directed the recommended disabled SCIP-indexer
-  path to continue.
-- Decision: for an indexer that requires a build environment, bind the matrix's runner-artifact
-  digest to a deterministic manifest of every executable/read-only file or tree. Require exact
-  runtime bindings, sandbox-only allowlisted environment values, pre/post bundle verification and a
-  distinct `candidate_complete` result. Preserve raw-index provenance but compare semantic replay
-  using a lossless canonical ordering of only SCIP's order-free repeated collections.
-- Reason: hashing only the indexer binary would leave compiler, standard library and dependency
-  inputs outside generation authority. Calling a candidate “qualified” before frozen scoring would
-  invert the gate. `scip-go` also proved that byte-identical protobuf output is too strong when only
-  repeated-field order varies, while arbitrary filtering would be unsafe.
-- Consequences: real build-dependent candidates can run without ambient host/toolchain authority,
-  and semantically identical replay is deterministic without hiding raw custody differences. The
-  first Go candidate remains rejected at 2/3 because it omits implementation relationships. The
-  active lexical/hybrid graph and deployed runtime are unchanged.
-
-## DEC-20260925-344 — Own only the minimal pinned SCIP linter correction
-
-- Status: accepted by the project/change owner and implemented for the CX-22 validator boundary;
-  no language matrix, graph import or runtime activation is approved.
-- Authority: after CX-21 isolated the official linter's cross-document ordering defect, the
-  project/change owner directed the recommended minimal pinned correction to continue.
-- Decision: retain a complete patch against exact SCIP `v0.10.0` source that registers all document
-  symbols before validating any cross-document relationship and sorts paths for deterministic
-  traversal. Bind its source commit, official build toolchain, patch and reproducible binary digest.
-  Change no symbol rule, relationship rule or diagnostic classification. Require the corrected
-  linter to pass its upstream regression, complete command tests and deterministic sanitized replay,
-  while keeping every representative producer diagnostic fail-closed.
-- Reason: waiting on upstream would preserve a known invalid validator, while ignoring the lint
-  result or replacing it with Fyralis semantic spot checks would weaken the independent gate. The
-  smallest auditable correction restores the algorithm the upstream source already intends.
-- Consequences: the sanitized full-semantics Go candidate now passes the corrected validator, but
-  the representative `gnark` artifact remains rejected for 43,709 missing-symbol errors, 37
-  duplicate-symbol warnings and one ambiguous frozen answer. No matrix is admitted. A different or
-  corrected producer must satisfy the unchanged representative gate before graph publication.
-
-## DEC-20260926-345 — Complete GitHub V1 without SCIP or live language servers
-
-- Status: accepted by the project/change owner and implemented as the GH-V1-1 architecture and
-  documentation boundary. It changes no provider, model, deployed or production activation.
-- Authority: on 2026-09-26 the project/change owner chose CocoIndex lexical/vector retrieval plus
-  the minimal chunk graph for V1 and directed completion of the GitHub flow without waiting for
-  SCIP.
-- Decision: define the GitHub V1 code product as exact authorized snapshots, CocoIndex chunks,
-  lexical search, optional complete-only vector fusion and bounded containment/adjacency expansion.
-  Keep default-branch and issued-Evidence-selected PR-overlay identities exact. Exclude SCIP and
-  language-server execution from the V1 completion gate and active company composition. Preserve
-  their rejected experiments and dormant generic service contracts until a separate consumer audit
-  either deletes them or an evidenced exact-navigation requirement qualifies them.
-- Reason: Fyralis uses code as supporting context for company reasoning, not as an IDE or exhaustive
-  static-analysis product. Hybrid retrieval answers the present contextual questions across a much
-  broader language set, while representative SCIP artifacts remain invalid and language servers
-  would add an unnecessary query-time service lifecycle.
-- Consequences: V1 does not claim exhaustive references, interface implementations, call graphs or
-  impact analysis. The active command must keep `scip_indexer_matrix_digest=None`, expose no
-  semantic-index switch, and preserve lexical readiness when vectors are absent or incomplete.
-  Future exact-navigation work requires observed retrieval failures and its own language/toolchain,
-  resource, access and quality gates; it cannot silently reenter V1 composition.
-
-## DEC-20260926-346 — Refresh closed work from the prior capture start and reread all open work
-
-- Status: accepted by the project/change owner through the standing GitHub V1 implementation
-  direction and implemented for the local/provider-free GH-V1-3 boundary. Live-provider lifecycle
-  and production operation remain unqualified.
-- Authority: on 2026-09-26 the project/change owner directed completion of GitHub V1 one boundary at
-  a time without stopping for provider-free work.
-- Decision: require a digest-pinned prior qualification receipt for incremental refresh, verify its
-  exact installation generation and Repository authority, use its capture-start instant as the
-  closed-work lower bound, and always reread the complete open-work inventory plus selected threads.
-  Reconcile PR code-overlay registrations only after successful work/default-graph composition from
-  that complete open inventory. Treat absence only as reason to revoke optional overlay retrieval
-  authority; never turn it into canonical deletion Evidence.
-- Reason: provider timestamps permit bounded incremental closed-work polling, but an end-of-run
-  cursor can skip changes that arrive during a poll and a delta-only open query cannot prove which
-  overlays remain eligible. Full open rereads are bounded and supply the safety inventory needed by
-  exact unmerged-PR Search.
-- Consequences: unchanged closed history is no longer reread on each refresh, while open PRs and
-  issues remain current and stale overlays fail closed. A cursor older than the approved history
-  window requires a new initial capture. This is local polling/reconciliation plumbing, not proof of
-  GitHub deletion semantics, permission-revocation delivery, webhook operation, live pagination or
-  production scheduling.
-
-## DEC-20260926-347 — Reuse exact composition validators for one read-only local doctor
-
-- Status: accepted by the project/change owner through the standing GitHub V1 implementation
-  direction and implemented for GH-V1-4. It is not a deployment or production health contract.
-- Authority: on 2026-09-26 the project/change owner directed completion of GitHub V1 without
-  stopping for local/provider-free boundaries.
-- Decision: expose one read-only company-trial `doctor` that loads the same sealed qualifications,
-  combines the same installation authority, verifies the same exact clean checkouts, compares the
-  database's applied migrations and checksums with the installed migration bundle, requires the
-  qualified pgvector version, and optionally loads the exact pinned local embedding artifact. Emit
-  a content-free canonical JSON result, but do not make it an input authority for compose.
-- Reason: receipt/checkout/schema/model drift should fail before expensive indexing or any Think
-  gate. A second manifest consumed by compose would duplicate authority and create drift; reusing
-  the existing validators provides the useful preflight without another architecture.
-- Consequences: operators get one deterministic local readiness result and compose remains the
-  only mutating path. `ready` is point-in-time prerequisite evidence only; it proves no provider
-  behavior, source freshness, graph quality, representative scale or production operation.
-
-## DEC-20260926-348 — Preserve first grounding recovery pointer across canonical recapture
-
-- Status: accepted through the project/change owner's authorized GitHub V1 live lifecycle gate and
-  implemented after the disposable live refresh reproduced the defect.
-- Authority: the project/change owner authorized creation, mutation, read qualification and later
-  deletion of one private synthetic Repository and directed continued GitHub V1 completion.
-- Decision: when the same canonical Evidence command is delivered from a different raw custody
-  object, retain the first `recovery_pointer` on the existing deterministic grounding-work item and
-  accept the new normalized delivery with its own exact raw-lineage receipt. Continue requiring all
-  Evidence, route, claim, source authority, installation generation and arrival-access fields to
-  match exactly; do not update or fork grounding work merely because recapture lineage changed.
-- Reason: provider refreshes legitimately recapture unchanged mutable records into a new sealed raw
-  object. One Evidence/route must have one grounding lifecycle, while every transport delivery still
-  needs its own custody lineage. Requiring the operational recovery pointer to equal across captures
-  quarantined valid duplicates and prevented incremental import.
-- Consequences: duplicate recapture resumes pending/current grounding safely, keeps the original
-  recovery target stable and preserves both raw objects in delivery receipts. A changed candidate,
-  authority, access assertion, primary claim or route still fails closed. No schema or migration is
-  changed.
-
-## DEC-20260926-349 — Separate default-graph freshness from GitHub work Evidence
-
-- Status: accepted through the project/change owner's standing GitHub V1 implementation direction
-  and implemented for GH-V1-8. It does not authorize Think, deployed scheduling or production use.
-- Authority: GH-V1-7's authorized live lifecycle produced a valid zero-work receipt, and the owner
-  directed continued GitHub V1 completion until a concrete external fact was required.
-- Decision: allow a sealed GitHub qualification with zero normalized work to create one
-  authority-bound V4 import receipt with zero Evidence, Objects, bindings, routes and batches.
-  Permit exact default-graph composition and promotion from that receipt. Continue requiring a
-  nonempty Repository inventory and exact current authority. Reject Think preflight explicitly when
-  the import contains zero Evidence. For multi-Repository composition, work may cover any authorized
-  subset while code products still cover every selected Repository.
-- Reason: default-branch code can advance without an issue, pull request, review or comment changing.
-  Requiring a work record either leaves retrieval stale or pressures the system to invent Evidence.
-  Code freshness and reasoning eligibility are independent facts.
-- Consequences: polling can keep exact code retrieval current without fabricating canonical Memory
-  or spending model calls. Existing positive-work behavior is unchanged. Code remains noncanonical
-  context and cannot independently trigger or justify State. No schema, migration, dependency or
-  production runtime is added.
-
-## DEC-20260927-350 — Complete the backbone before expanding sources and hardening identity
-
-- Status: accepted by the requesting project/change owner on 2026-09-27.
-- Authority: the owner approved the product-completion plan with two explicit corrections: V1 must
-  include multiple sources beyond Jira, GitHub, Slack and Notion before final testing, and stronger
-  actor/entity resolution should follow the first functional V1 path rather than lead it.
-- Decision: treat Jira, GitHub, Slack and Notion as the reference-source wave, then select and certify
-  multiple additional source families on the shared backbone before full-system qualification. Use
-  existing exact source-reference Object grounding as the initial test-sufficient policy; keep
-  unresolved primary claims parked, prohibit model-chosen identity, and perform governed
-  cross-source identity hardening after functional source completion but before final qualification.
-- Reason: transport, custody, replay and source lifecycle must be proved once as a shared backbone,
-  while V1 still needs broader company coverage. Rich identity semantics should be evaluated over
-  the actual selected source set instead of delaying or coupling the backbone to speculative
-  cross-source matching.
-- Consequences: source expansion is part of V1 rather than post-V1 work. The exact additional source
-  set requires a later named owner choice. C7 is an operational grounding boundary, not the final
-  identity-quality claim; C18/P7F remains mandatory before P8. No source, credential, model, Think,
-  deployment or production access is activated by this sequencing decision.
-
-## DEC-20260927-351 — Pin a disposable Kafka/MinIO reference stack and optional clients
-
-- Status: accepted under the owner's 2026-09-27 approval of the C1 implementation boundary and
-  implemented locally; the `aioboto3` client selection alone is superseded by DEC-20260927-352.
-  The `aiokafka` and `cramjam` client selections are superseded by DEC-20260927-353. The stack and
-  remaining Kafka client pin remain active.
-- Decision: use digest-pinned Apache Kafka 4.0.2 in single-node KRaft mode with topic auto-creation
-  disabled, digest-pinned MinIO/MinIO Client with a versioned raw bucket, loopback-only host ports,
-  externally supplied synthetic local credentials, and disposable named volumes. Pin
-  `aioboto3==15.5.0`, `aiokafka==0.14.0`, `confluent-kafka==2.14.2`, and `cramjam==2.11.0` in the
-  optional `ingestion-runtime` extra.
-- Reason: C2/C3 need one reproducible provider-free environment and exact candidate libraries before
-  receipt, conditional-write, offset, retry and shutdown semantics can be tested. Keeping the extra
-  optional prevents unfinished infrastructure clients from entering the default application runtime.
-- Consequences: C1 proves pinned dependency resolution, explicit local topic/bucket provisioning,
-  restart-safe initialization and complete disposal. It does not prove an S3 write, Kafka delivery
-  receipt, consumer commit, provider path, production security, cloud compatibility or application
-  activation. MinIO is a local S3-compatible reference only; production remains vendor-neutral.
-
-## DEC-20260927-352 — Match the S3 client to the accepted synchronous custody port
-
-- Status: accepted through the owner's authorized C2 boundary and implemented provider-free; no
-  production storage or credentials are approved.
-- Context: C1 carried the donor's asynchronous `aioboto3` candidate, but the accepted V1
-  `RawObjectStore`, acquisition clients and custody transaction are synchronous. No runtime code had
-  consumed the candidate.
-- Decision: replace `aioboto3` with directly pinned `boto3==1.40.61` and restrict boto3/botocore
-  imports to `connectors/runtime/s3.py`. Keep credentials in the SDK chain, configuration free of
-  secret values, I/O bounded by exact time/size/retry settings, and public failures free of bucket,
-  endpoint, key, content and provider-response text. Do not introduce an event-loop bridge or a
-  parallel async custody contract.
-- Reason: a hidden loop per write risks deadlock and lifecycle ambiguity, while converting the full
-  custody path would expand C2 without product value. The synchronous SDK supports the required S3
-  conditional operation directly and passed the pinned MinIO contract.
-- Consequences: C2 has one storage architecture and no unused asynchronous S3 dependency. A future
-  measured need for async acquisition must redesign the entire owning worker boundary rather than
-  wrap this adapter ad hoc. At C2 close the Kafka consumer choice remained a C3 decision; it is now
-  resolved by DEC-20260927-353. This decision changes no canonical receipt bytes, source, database,
-  Object, model or Think behavior.
-
-## DEC-20260927-353 — Use one synchronous Kafka client behind the accepted receipt ports
-
-- Status: accepted through the owner's authorized C3 boundary and implemented provider-free; no
-  production broker, credential, source or application activation is approved.
-- Context: C1 retained both `confluent-kafka` and `aiokafka` as donor-informed candidates. The
-  accepted V1 custody and normalization ports are synchronous, and no runtime path consumed the
-  asynchronous candidate. Keeping both would create two lifecycle, rebalance and error models for
-  one broker boundary.
-- Decision: use pinned `confluent-kafka==2.14.2` with native zstd for callback-confirmed idempotent
-  publication, exact topic administration and manual synchronous consumption/commit. Remove
-  `aiokafka` and its
-  transitive async-timeout dependency, and remove unused `cramjam`. Restrict SDK imports to
-  `connectors/runtime/kafka.py`.
-  Cooperative-sticky assignment must use incremental assign/unassign; revocation fences pending
-  local deliveries. A commit requires the oldest delivered offset and its exact processed-message
-  digest, and advances the broker to offset plus one only after synchronous broker success.
-- Reason: one client matches the current synchronous transaction boundaries and avoids event-loop
-  bridges or parallel shutdown semantics. Real disposable Kafka exposed that cooperative assignment
-  rejects eager `assign()`, so the exact rebalance protocol is part of the qualified contract rather
-  than an implementation detail.
-- Consequences: producer-local queue acceptance is never a custody receipt, automatic topic creation
-  and offset advancement remain disabled, and failures are bounded and content-free. C3 proves the
-  provider-free adapter and restart contract only. Persistent acquisition/cursor composition,
-  workers, ACLs, production TLS/SASL identities, provider traffic and canonical writes remain later
-  boundaries. No canonical bytes, database schema, Object, model or Think behavior changed.
-
-## DEC-20260927-354 — Persist acquisition intent before custody and advance cursors last
-
-- Status: accepted through the owner's authorized C4 boundary and implemented provider-free; no
-  provider, worker, deployment, production credential or source activation is approved.
-- Context: S3 and Kafka are independent from PostgreSQL. A provider cursor advanced from an
-  in-memory acknowledgement could skip a page after process failure, while attempting distributed
-  exactly-once semantics would add a coordinator the product does not need.
-- Decision: keep one current installation authority row, retain generation-scoped resources and
-  cursor histories, store only digests of random lease tokens, and fence every mutation by tenant,
-  source instance, installation, generation, resource, lane and fencing token. Persist a prepared
-  capture intent, obtain immutable S3 plus broker-confirmed Kafka custody, persist the strict custody
-  receipt, then advance the resource cursor and complete the attempt in one PostgreSQL transaction.
-  Replays must reuse capture identity and resume the persisted state. Pause invalidates leases;
-  operator cursor reset requires a paused installation, exact cursor version, named operator and
-  reason. Live resources are leased before bounded historical ranges.
-- Reason: this is the smallest recoverable transaction that prevents cursor-ahead-of-custody loss
-  while preserving at-least-once transport. Authority checks on every composed object prevent a
-  valid lease or resource from another tenant being paired with the caller's installation.
-- Consequences: failure after Kafka acknowledgement but before receipt persistence may physically
-  redeliver one stable-key raw message; downstream deterministic processing must absorb it. C4 does
-  not claim cross-system exactly-once delivery. Existing Jira memory state remains test/trial-only
-  until C12 adoption, and the direct document importer remains until C6 parity. No provider client,
-  runnable worker, normalization, Evidence, Object, authorization or Think path is added.
-
-## DEC-20260927-355 — Keep normalization database-free and make Kafka outcomes the recovery boundary
-
-- Status: accepted through the owner's standing authorization of the C5 boundary and implemented
-  provider-free; deployed activation, provider traffic and canonical custody are not approved.
-- Context: C5 needs recoverable normalization and audited redrive, while the approved role contract
-  gives `raw-normalizer` zero database connections. Adding a PostgreSQL attempt ledger would create
-  a second offset authority beside Kafka before a demonstrated need.
-- Decision: bind raw work to the C3 manual consumer, S3 recovery pointer and closed application
-  normalizer registry. Strictly verify raw message/object identity and canonical normalized wire
-  bytes. Publish every normal/control output or one typed metadata-only DLQ before the digest-bound
-  contiguous raw commit. Encode parked attempt generation in the DLQ. Redrive only an exact parked
-  delivery, require a named operator/reason and matching generation, enforce a caller-supplied
-  attempt ceiling, do not recommit the original raw offset, and confirm a deterministic
-  control-topic audit after the retried outcome.
-- Reason: Kafka already durably owns delivery position and confirmed output while S3 owns raw bytes.
-  This is the smallest recoverable core and preserves the zero-database normalizer boundary.
-- Consequences: the C5 worker cannot write Evidence, Object, authorization or Think state. A failed
-  output, DLQ or redrive-audit confirmation remains retryable; deterministic keys make replay
-  idempotent and collisions fail closed. Deployment configuration/activation and provider-specific
-  registry entries remain later gates. The legacy synthetic Jira stream mapping is fixture-only and
-  must be removed at the governed C12 adoption gate.
-
-## DEC-20260930-356 — Commit normalized offsets only from durable terminal custody
-
-- Status: accepted through the owner's standing authorization of the C6 boundary and implemented
-  provider-free; no provider registration, deployed activation, grounding, authorization or Think
-  approval is implied.
-- Context: canonical Evidence custody is already transactional in PostgreSQL, while malformed
-  normalized bytes and control records may not contain a trustworthy tenant identity. Kafka still
-  needs one terminal durable result before advancing their source-isolated partition.
-- Decision: use one closed application capability registry for source, accepted normalizer version,
-  trusted authority reload, descriptor reload and coordinator dispatch. Reuse the existing guarded
-  coordinator for authority-bound normalized records. Persist controls and authority-unbound poison
-  records in a separate immutable metadata-only receipt keyed by exact cluster/topic/partition/
-  offset and payload digest. Give the C3 manual consumer one generic durable-outcome receipt and
-  commit only the oldest digest-matching delivery after PostgreSQL success.
-- Reason: malformed input cannot safely invent a tenant merely to fit a tenant-scoped receipt, and
-  Kafka already owns delivery order. A small non-Evidence receipt closes the poison-record loop
-  without a parallel offset ledger or fabricated canonical data.
-- Consequences: `EVIDENCE_STORED_PENDING_GROUNDING`, `NO_ROUTE_COMPLETE`, `CONTROL_COMPLETE` and
-  `QUARANTINED` are acknowledgement-eligible only after durable custody. Store/authority outages
-  leave offsets uncommitted. Control records create no Evidence, routes remain fail closed, and
-  source authority implementations/deployment remain later governed boundaries.
-
-## DEC-20260930-357 — Ground exact references against one pinned catalog generation before authorization
-
-- Status: accepted through the owner's standing authorization of the C7 boundary and implemented
-  provider-free; current authorization, route release, provider activation and production scale are
-  not approved.
-- Context: the retained trial grounders create Objects and combine grounding with readiness. The
-  governed path instead needs deterministic resume after Kafka custody, durable ambiguity/miss
-  outcomes and no accidental route release while catalog correction may happen concurrently.
-- Decision: bulk-claim pending work under expiring `SKIP LOCKED` leases, record every attempt, pin
-  and recheck one Object Registry version, and use only pre-registered exact source references for
-  typed primary and actor identity. Keep actor resolution as metadata provenance. Extract exact
-  catalog name/alias spans and persist them through the existing append-only binding API. A required
-  primary miss parks; malformed claim/policy authority quarantines; incidental misses do not block
-  a correctly grounded primary. Audited redrive starts a new attempt after correction.
-- Reason: this is the smallest useful, recoverable identity core. It gives Think a stable primary
-  Object later without guessing people or conflating source metadata with literal text.
-- Consequences: C7 may write only `GROUNDING_COMPLETE_PENDING_AUTHORIZATION`, never
-  `READY_FOR_THINK` or route readiness. Catalog mutation during a pass retries. Trial grounders are
-  retained only until governed Jira/GitHub adoption and are explicitly owned by
-  TODO-20260930-094. Fuzzy identity, automatic Object creation and cross-source person merging stay
-  deferred to C18.
-
-## DEC-20260930-358 — Current source authority is a mutable denial overlay and the sole READY writer
-
-- Status: accepted for the local/provider-free C8 boundary.
-- Decision: preserve immutable Evidence and append-only authority transitions, but maintain
-  monotonic current heads for installation, scope, item and primary lifecycle truth. Every governed
-  source-ingestion append creates a deny-by-default Evidence authorization head atomically with its
-  guarded route. In the governed path, a source-neutral authorization coordinator may write
-  `READY_FOR_THINK` only after
-  exact grounding, current installation generation, active item/primary lifecycle, complete allowed
-  scopes, current Evidence head and the supplied principal compartments all agree. Any current-head
-  change immediately parks affected work and denies Evidence/routes; later explicit reevaluation is
-  required to promote again.
-- Consequences: permission revocation does not wait for Evidence deletion or derived-State cleanup.
-  Ordinary current and pinned Retrieval visibility share the mutable overlay, while the trusted
-  exact grounder uses a distinct arrival-only visibility function. A final source-ingestion claim
-  requires both route readiness and the authorized route head. Legacy non-ingestion Evidence keeps
-  its prior behavior when no overlay exists. C9 still owns database RLS and production identities;
-  C12–C17 own provider-specific producers of current authority truth.
-- Compatibility: the retained local GitHub trial grounder mirrors its pre-existing readiness into
-  the new authorization projections solely to keep historical trial workflows runnable. It is owned
-  by TODO-20260930-094 and must be removed at C13; it is not an alternate production authority.
-- Evidence: migration `ingestion/005_current_authorization.sql`, focused PostgreSQL operation/race
-  tests, route-claim regressions, Retrieval regressions and least-privilege database-role checks.
-
-## DEC-20260930-359 — Use fail-closed session-tenant RLS as local query-bug containment
-
-- Status: accepted for the local/provider-free C9 boundary; production identity authority remains
-  open.
-- Decision: make the final migration component enumerate every current runtime table containing a
-  `tenant_id`, enable one `fyralis_tenant_isolation` policy, and use the same session tenant for
-  `USING` and `WITH CHECK`. Absence is denial. Bind only normalized tenant identifiers to idle
-  process-role connections. Keep migrations owned by the non-runtime migrator and do not force RLS
-  on the table owner, so forward migrations and recovery remain operable.
-- Consequences: ordinary process-role SQL is protected from missing tenant predicates across
-  singular and batch reads/writes. Future tenant tables must enable the same policy in their own
-  migration or advance the final security component and pass the exhaustive inventory test. This
-  is not a defense against a stolen process credential that can reset its own custom PostgreSQL
-  setting. BYOC pool reset, external database identity, backup custody, Kafka/S3/network isolation
-  and target-cluster proof remain C19/C20 gates.
-- Evidence: `security/001_tenant_rls.sql`, exhaustive policy-expression inventory and disposable
-  PostgreSQL non-owner tests for absent, matching and cross-tenant contexts.
-
-## DEC-20260930-360 — Freeze signal-index cutoffs and activate generations monotonically
-
-- Status: accepted for the local/provider-free C10 boundary; no embedding provider, deployed worker
-  or production activation is approved.
-- Decision: create the generation and its durable job from one immutable Evidence/semantic cutoff
-  plus exact model identity. Persist each validated batch in the existing derived projection. A
-  bounded renewable lease owns one attempt; cancellation and failure preserve checkpoints, and an
-  audited retry resumes only missing rows. Activation is complete-only and serialized per tenant;
-  a late generation whose cutoff is dominated by the active generation terminalizes as
-  `SUPERSEDED` instead of moving the active pointer backward. An explicit same-cutoff rebuild pins
-  the generation it intends to replace and fails closed if that active pointer changes.
-- Consequences: current ingestion can advance while a build runs. A complete but already-lagging
-  generation may become active, yet Retrieval will omit its vector lane for a newer snapshot and
-  continue through canonical exact/lexical pathways. Pre-C10 unfinished generations have no proven
-  immutable target and are retired during upgrade rather than guessed. Derived-generation deletion
-  remains disabled pending TODO-20260930-095 because pinned replay and retention requirements are
-  not yet fixed.
-- Evidence: `retrieval/007_signal_index_jobs.sql`, the source-neutral worker lifecycle tests,
-  existing embedding/Retrieval regressions and migration/release gates.
-
-## DEC-20260930-361 — Fence code-index publication by durable job ownership and observed head
-
-- Status: accepted for the local/provider-free C11 boundary; governed custody wiring and deployed
-  activation remain open.
-- Decision: persist one deterministic job per exact code generation and immutable custody reference,
-  with bounded leases, attempts and audited cancel/retry controls. Resolve snapshot contents only
-  after a worker owns the job. Re-read exact installation/Repository authority during analysis and
-  immediately before publication. For a default-branch replacement, persist the Repository head
-  observed at enqueue and atomically require that same head at publication; a late completion is
-  `SUPERSEDED`. PR-head generations remain ready-only and use the existing separately authorized
-  overlay registry.
-- Consequences: failure, cancellation, revocation and worker death cannot expose a partial graph or
-  regress a newer default head. Existing authorized graphs remain available until replacement.
-  PostgreSQL stores only content-free lifecycle/custody metadata; code remains in external custody
-  and rebuildable derived graph tables. C13 owns the canonical-S3 resolver and provider lifecycle;
-  C19/C20 own the deployed worker role, isolation, cleanup and production recovery proof.
-- Evidence: `retrieval/008_code_index_jobs.sql`, C11 worker/recovery/race/RLS tests, complete existing
-  code-index PostgreSQL regressions and migration/release gates.
-
-## DEC-20260930-362 — Project Jira provider truth through the shared authorization heads
-
-- Status: accepted for the local/provider-free C12A boundary; Jira polling, reconciliation, live
-  compatibility, deployment and activation remain unapproved.
-- Decision: after exact installation authority is reloaded, let one Jira-specific observer project
-  normalized snapshots and explicit access/item/Project lifecycle transitions into the shared C8
-  current heads. The source-neutral Evidence worker applies the observer before committing Kafka
-  position and records a metadata-only `AUTHORITY_TRANSITION_COMPLETE` receipt for transition-only
-  envelopes. Evidence snapshots retain their C6 durable custody outcome and are observed only after
-  canonical custody succeeds.
-- Consequences: replay converges through monotonic authority versions; move destinations and every
-  positive access/restoration require current trusted Project authority, while revocation/removal
-  may only narrow visibility. A normalized 403/404 must never be invented as deletion: C12C still
-  owns explicit provider reconciliation and confirmation. The observer and delivery receipt use
-  separate transactions, so a crash can repeat an already-applied idempotent transition but cannot
-  acknowledge it before both operations are durable.
-- Evidence: `JiraAuthorizationProjector`, forward migration
-  `ingestion/006_authority_transition_receipts.sql`, operation-matrix PostgreSQL tests and Evidence
-  worker replay/receipt tests.
-
-## DEC-20261001-363 — Bind provider resource identity into raw custody V2
-
-- Status: accepted for local/provider-free C12B; live Jira, provider compatibility, deployment and
-  activation remain unapproved.
-- Context: a Jira comment response carries comment data but does not reliably carry the parent
-  issue and Project needed for trusted primary grounding. Raw-capture V1 binds installation and
-  capture identity but not the exact requested provider resource. Encoding mutable IDs into an
-  ingress-kind string or consulting a database from the normalizer would make replay ambiguous.
-- Decision: preserve raw-capture V1 bytes and add strict V2 command, message, object-key and custody
-  receipts that bind bounded `resource_kind` and `resource_id` fields into object and broker
-  identity. The source-neutral decoder accepts exactly V1 or V2. Jira stores Project issue resources
-  as `project/<id>` and comment resources as `project/<id>/issue/<id>`, allowing the DB-free
-  normalizer to validate the typed primary Project commitment.
-- Consequences: the durable Jira worker registers discovered comment resources after issue-page
-  custody but before cursor advance. A crash resumes from verified raw custody without another
-  provider read. Capture identity includes cursor version so repeated live cycles do not collide;
-  completed backfills are not leased again. V2 is an additive compatibility path owned by active
-  governed sources; V1 remains required for historical replay and is not deprecated by this
-  decision.
-- Evidence: strict V2 codec/custody tests, PostgreSQL restart and crash-injection tests, mock Jira
-  issue/comment pagination, disposable MinIO/Kafka composition and V1 regression gates.
-
-## DEC-20261001-364 — Reconcile Jira only from complete inventories or explicit restrictive facts
-
-- Status: accepted for local/provider-free C12C; real Jira completeness and lifecycle signals remain
-  unqualified until C12-live.
-- Decision: carry one strict canonical reconciliation request through the same resource-bound raw
-  custody and normalized delivery path. A complete inventory must be built from digest-verified,
-  contiguous, terminal page chains for every declared Project. Inventory comparison may derive a move only when both the
-  previous and current generation-bound inventories are complete and the provider revision
-  advances. Lifecycle `authority_version` is an independently ordered provider/reconciliation
-  observation and must dominate the snapshot's revision-derived authority; it is not synthesized
-  from content order. Missing items remain reported ambiguity and receive an item-level `UNKNOWN`
-  access fence; they never become tombstones. Deletion, Project removal and access
-  narrowing require separately typed restrictive facts; a 403/404, incomplete scan or absent poll
-  row cannot satisfy those contracts. A move outside current authority emits an item-level unknown
-  access fence rather than importing out-of-scope content.
-- Consequences: exact replay is deterministic and provider ambiguity fails closed without
-  fabricating tombstones. A complete-inventory omission hides the item pending investigation;
-  incomplete enumeration derives no item claim. Same-revision Project drift is a conflict. Restrictive facts may still
-  apply when content enumeration is incomplete, but they must target an observed installation,
-  Project or item. The planner supplies controls to the existing C12A projector and introduces no
-  Jira-specific coordinator, Object rule, READY writer or Think behavior.
-- Transport: governed V2 snapshots and transition envelopes publish only to the manifest Jira
-  normalized/control topics. The old synthetic names remain confined to immutable V1 fixtures and
-  are not provisioned as governed runtime topics.
-- Evidence: strict manifest codec and raw-custody-to-normalized-delivery test; move/delete/removal/
-  narrowing/conflict/generation tests; deterministic 11,301-issue normalization replay; C12A
-  authority projection and shared C8 revocation gates.
-
-## DEC-20261001-365 — Reuse the governed acquisition repository for GitHub work
-
-- Status: accepted for local/provider-free C13A; C13B code custody, live GitHub, deployment and
-  activation remain unapproved.
-- Decision: represent each GitHub Repository/collection/optional parent as a shared acquisition
-  resource and bind that identity into raw-custody V2. Store an explicit installation-token secret
-  reference rather than repurposing the GitHub App private-key reference. Reload exact authority
-  before and after each request. Bootstrap bounded open/closed/comment resources deterministically;
-  derive pull-review children only from already-custodied PR pages and persist them before cursor
-  advance. Keep an all-state live work resource for revisions and closures after the bounded
-  initial open/closed inventory. Yield a paginated resource and newly discovered children behind already-due
-  Repositories. Reuse the existing semantic projection with injected raw lineage so historical
-  trial bytes remain stable while governed output uses manifest topics.
-- Consequences: GitHub work now has restart-safe custody and source-neutral scheduling without a
-  second coordinator. Provider absence remains ambiguous. This does not yet prove Repository
-  removal/restore, webhook overlap, exact code snapshot custody, default refresh or PR overlay
-  retirement; those remain C13B/C13-live gates. Trial-file paths are compatibility-only and remain
-  tracked by TODO-20260930-094 until full governed downstream parity is demonstrated.
-- Evidence: loopback GitHub HTTP plus disposable PostgreSQL tests for multi-Repository fairness,
-  crash resume, authority/generation fencing, pull-review discovery and V2 normalization; legacy
-  GitHub normalization regressions, architecture/contracts, Ruff and strict mypy.
-
-## DEC-20261001-366 — Bind code generations to receipt-proven immutable S3 snapshots
-
-- Status: accepted for local/provider-free C13B1; provider snapshot production, lifecycle
-  reconciliation, deployment and activation remain unapproved.
-- Decision: require a content-free upstream receipt to bind installation generation, Repository,
-  commit, canonical workspace-tree digest and upstream custody before creating a code snapshot.
-  Recheck current Repository authority and tree digest around deterministic bounded tar creation.
-  Store that archive conditionally under `code/v1/<generation>/<digest>.tar` in a dedicated S3
-  namespace with exact integrity/retention/encryption metadata. Additively bind governed snapshot
-  references to the C11 generation, and verify both remote archive and private materialized cache
-  bytes before analysis. Preserve legacy opaque snapshots only for existing local tests/tools.
-- Consequences: the code worker no longer indexes a mutable caller path in the governed lane, and
-  neither a claimed commit nor an S3 key can silently substitute different bytes. S3 custody is
-  rebuildable source input; graph generations remain derived. This boundary does not produce the
-  upstream provider receipt, infer deletion, reconcile PR overlays, select destructive cache
-  retention or enable a deployed worker.
-- Evidence: exact source/object/cache tamper tests, generation mismatch and C11 publication/
-  revocation tests, architecture/contracts, strict mypy/Ruff, and one disposable tmpfs MinIO
-  capture/read/materialization proof using synthetic data.
-
-## DEC-20261001-367 — Retire GitHub overlays only from a complete current open-PR inventory
-
-- Status: accepted for local/provider-free C13B2; provider snapshot production, live GitHub,
-  deployment and activation remain unapproved.
-- Decision: identify the latest complete acquisition cycle by its contiguous durable attempts, then
-  derive each Repository's open-PR inventory only from exact raw-custody V2 messages and verified
-  object bytes. Require inventories for exactly every Repository in current authority before
-  reconciling. Reconcile default-code visibility first and the union of open PR overlays second;
-  inactive authority requires no inventories and retires all visibility.
-- Consequences: a partial scan, missing Repository, stale generation, wrong work state, mismatched
-  resource/stream/capture or altered raw object cannot retire an overlay. A crash between the two
-  idempotent projectors may delay retirement but cannot expose disallowed code because both query
-  surfaces enforce current authority. No GitHub-specific graph store or scheduler is introduced.
-- Evidence: complete/repeated/incomplete/tampered-cycle tests; missing-Repository and full-revocation
-  tests; two-Repository narrowing, restoration and code-only refresh; existing C11, overlay,
-  governed acquisition and normalization regressions; architecture/contracts, Ruff and strict mypy.
-
-## DEC-20261001-368 — Backfill public Slack history as bounded resources before adding live overlap
-
-- Status: accepted for local/provider-free C14A; live/edit/delete/file/access behavior, private
-  scope, deployment and activation remain unapproved.
-- Decision: bind one approved UTC history window to each trusted public channel and acquire it as a
-  completed BACKFILL resource. Discover reply threads only from already-custodied parent pages and
-  persist them before parent cursor advance with the same range. Verify workspace identity once per
-  credential-bound client and current authority around provider reads. Normalize messages into
-  full-snapshot envelopes whose typed primary Object is the trusted Slack channel.
-- Consequences: restart and pagination cannot silently refetch after custody, completed history is
-  not replayed every poll, and a token for another workspace fails before channel history. Absence
-  never means deletion. Incremental polling/events require a separately reviewed C14B strategy;
-  C14A creates no fake high-water cursor, private/DM authority or downstream readiness bypass.
-- Evidence: sanitized mock workspace identity/history/thread pages, PostgreSQL crash resume and
-  child-before-cursor tests, authority/workspace rejection, edited-thread normalization, trial
-  regressions, architecture/contracts, Ruff and strict mypy.
-
-## DEC-20261001-369 — Model Slack live input as bounded windows plus explicit signed events
-
-- Status: accepted for local/provider-free C14B1; provider delivery, files, overlap reconciliation,
-  access/downstream composition, private scope, deployment and activation remain unapproved.
-- Decision: represent each incremental public-channel read as a new immutable BACKFILL resource
-  whose identity includes the exact UTC start/end microseconds, and give discovered thread children
-  the same window identity. Accept message edits and deletions only from exact-byte HMAC-verified
-  Slack callbacks bound to the current installation generation, trusted workspace, selected public
-  channel and provider event ID. Custody a verified callback through raw-custody V2 before emitting
-  an edit snapshot or explicit item-deletion transition.
-- Consequences: a completed window is never mistaken for a reusable pagination cursor, concurrent
-  windows cannot share cursor state, and the same event ID with different bytes collides instead of
-  silently replacing custody. Poll absence still cannot delete Evidence. This boundary supplies no
-  HTTP listener, scheduler, file capture, private/DM authority or READY/Think route.
-- Evidence: stable/mismatched-window and window-thread PostgreSQL tests; exact signature, replay
-  age, workspace/channel, generation, duplicate/collision custody and edit/delete normalization
-  fixtures; C14A regressions, architecture/contracts, Ruff and strict mypy.
-
-## DEC-20261001-370 — Bind Slack Evidence to reloaded channel authority before grounding
-
-- Status: accepted for local/provider-free C14B2a; current-access readiness, files, live provider,
-  deployment and activation remain unapproved.
-- Decision: adapt only public Slack message snapshots whose typed channel claim, source-item key,
-  Slack attributes and asserted access agree with one reloaded workspace/channel authority. Reserve
-  the `source_primary_*` and `native_signal_type` attributes for trusted adapter output. Persist the
-  result as pending grounding, then resolve `slack.channel.id` and `slack:user:` only through exact
-  registered source references under policy `slack-channel-v1`.
-- Consequences: source payloads cannot widen channel access or forge primary commitments, and
-  unresolved channels remain parked. This boundary deliberately creates no READY decision and does
-  not merge Slack actors with identities from another source.
-- Evidence: pure access/attribute rejection tests plus disposable PostgreSQL pending-custody and
-  exact channel/actor grounding tests; Jira/GitHub coordinator and grounding regressions.
-
-## DEC-20261001-371 — Project Slack restrictions through the shared sole READY writer
-
-- Status: accepted for local/provider-free C14B2b1; complete provider inventory, files, live Slack,
-  deployment and Think activation remain unapproved.
-- Decision: project a verified Slack snapshot into installation, channel, item and access heads only
-  after its source-item identity and channel access match current trusted authority. Apply explicit
-  deletion to the item head. Apply a reloaded complete authority view to installation and channel
-  heads at one caller-supplied monotonic authority version that must be newer than every affected
-  fact. Continue to use the shared authorization coordinator as the only READY writer.
-- Consequences: compartment narrowing, channel removal, workspace disconnect and installation
-  generation changes immediately fence both routes and already-stored Evidence. Poll absence does
-  not delete an item, and this projector neither infers a complete provider inventory nor bypasses
-  grounding. Operators must derive reconciliation versions from a trusted ordered authority feed;
-  stale/equal conflicting facts continue to fail closed in the shared stores.
-- Evidence: disposable PostgreSQL tests for snapshot promotion, explicit deletion, malformed item
-  rejection, compartment narrowing, channel removal, workspace disconnect and generation change;
-  shared Jira projection, grounding, authorization and architecture regressions.
-
-## DEC-20261001-372 — Reconcile Slack polling and events at canonical revision identity
-
-- Status: accepted for local/provider-free C14B2b2a; files, complete provider inventory, live Slack,
-  deployment and activation remain unapproved.
-- Decision: dispatch governed Slack poll pages and signed message events through one source
-  normalizer identity while retaining ingress-specific parser provenance. Let the trusted adapter
-  derive the same Evidence candidate and command for an identical message revision regardless of
-  raw lineage. Treat an item snapshot older than an already-projected lifecycle head as a completed
-  no-op; equal-version disagreement and changed immutable content still fail closed.
-- Consequences: event/poll overlap produces two durable delivery receipts but one Evidence, one
-  command and one semantic route. A late poll cannot resurrect a message after an explicit newer
-  deletion. Raw custody and normalized wire bytes remain independently attributable, and ordinary
-  poll absence still has no deletion meaning.
-- Evidence: sanitized event/poll parity proof; disposable PostgreSQL one-effect/two-receipt proof;
-  delete-then-stale-poll proof; Slack acquisition/event/authority, generic coordinator,
-  architecture and contract regressions.
-
-## DEC-20261001-373 — Custody Slack files separately and promote only bounded safe text
-
-- Status: accepted for local/provider-free C14B2b2b; real Slack file-host behavior, non-text
-  extraction, complete inventory, deployment and activation remain unapproved.
-- Decision: discover file IDs only from already-custodied public messages and register each
-  channel/message/file/window tuple as its own restartable acquisition resource before advancing
-  the parent cursor. Recheck `files.info`, size, current authority and an exact configured origin;
-  download with bearer authentication and custody exact bytes through raw-custody V2. Normalize
-  bounded non-empty UTF-8 as channel-grounded document Evidence. Retain binary, empty and overly
-  large bytes in raw custody but emit a deterministic control instead of guessing extraction.
-- Consequences: file retries and overlapping windows are idempotent, credentials never enter URLs
-  or artifacts, and a provider-controlled URL cannot redirect the connector to another host. Text
-  files use the shared Evidence/grounding/authorization path. The provider-free origin restriction
-  intentionally cannot claim real Slack's separately hosted private-file URLs; C14-live must add
-  and qualify an explicit host policy using the documented `files:read` bearer behavior.
-- Evidence: bounded authenticated binary HTTP test; PostgreSQL parent-before-file resource proof;
-  exact raw-byte custody, text normalization, adapter, Evidence, grounding and READY proof;
-  untrusted-origin rejection; all Slack/coordinator/authorization/architecture regressions.
-
-## DEC-20261001-374 — Separate shared Slack authority clocks from item revision clocks
-
-- Status: accepted for local/provider-free C14B2b2c2a; complete provider inventories, live Slack,
-  deployment and production throughput remain unapproved.
-- Decision: reconcile installation and channel lifecycle/access heads exactly once per reloaded
-  trusted authority view at its caller-supplied authority version. Require that reconciliation
-  before projecting items. A message or file snapshot owns only its item access and lifecycle
-  heads at the source revision order, and those two heads advance atomically in one transaction.
-- Consequences: an older message cannot attempt to rewrite a newer shared channel authority clock,
-  and ordinary item throughput no longer repeats installation, channel and primary-scope writes.
-  A restarted worker must idempotently reconcile its reloaded authority before consuming items.
-  Explicit deletes retain their independent monotonic item lifecycle fact. This is a local
-  correctness and throughput boundary, not permission to parallelize one Kafka partition or relax
-  contiguous durable commits.
-- Evidence: an out-of-order two-message PostgreSQL proof preserves the reconciled channel head and
-  activates both independent items; Slack overlap/file/current-authority regressions pass. On the
-  same local host, the fixed 512-message Evidence-to-READY sample improved from about 188.9 seconds
-  to about 102 seconds. A confirmation run including the 11,301-message deterministic normalization
-  replay completed in 109.1 seconds at about 89 MiB RSS, inside the predeclared local-only 120-second
-  and 128-MiB gate.
-
-## DEC-20261001-375 — Earn Slack window completeness from every discovered child
-
-- Status: accepted for local/provider-free C14B2b2c2b; live Slack inventory behavior, deployment
-  and activation remain unapproved.
-- Decision: issue a deterministic public-window inventory only when exactly every selected channel
-  has one continuous terminal history chain, every root-declared thread has a continuous terminal
-  reply chain, and every discovered file has one complete byte-capture
-  resource. Bind the receipt to the installation generation, exact UTC window, raw page digests and
-  sorted message/file identities.
-- Consequences: page arrival order does not affect the receipt, but a missing channel, cursor gap,
-  thread, file, generation or digest prevents completion. An unrelated resource also fails
-  closed. Inventory absence produces no deletion or access transition; channel restriction/removal
-  remains owned by trusted authority reconciliation and item deletion remains an explicit signed
-  provider fact.
-- Boundary: `reply_count` is used only to discover that a thread resource is required. It is not an
-  exact bounded-window count because provider totals may include replies outside that window. The
-  local receipt covers scheduled roots and descendants, not missed-event recovery for a new reply
-  whose parent lies outside the polling window; C14-live must qualify that provider behavior.
-- Evidence: deterministic reversed-page replay and provider-free tests for complete two-channel
-  history, paginated roots, thread replies and files; incomplete root/file, unrelated file,
-  generation and digest rejection; governed Slack acquisition/overlap, architecture and public-
-  contract regressions.
-
-## DEC-20261001-376 — Keep restricted Slack conversations human-bound and compartmented
-
-- Status: accepted for local/provider-free C15-local; live OAuth/provider behavior, deployment and
-  activation remain unapproved.
-- Decision: model private channels, direct messages and group direct messages as distinct selected
-  conversation kinds alongside—but never inside—the public-channel capability. Restricted authority
-  requires one exact authorized human user and a nonempty access compartment for every selected
-  conversation. Before history, verify workspace, absence of bot authority, exact user identity and
-  provider-returned conversation kind; private channels additionally require membership.
-- Consequences: governed history and file resource machinery can reuse the same channel-grounded
-  Evidence path, while normalization binds the restricted kind and access assertion into trusted
-  adaptation. A source cannot relabel a DM as another kind. Unentitled principals park; later
-  compartment narrowing fences an existing READY route and stored Evidence through the shared sole
-  readiness writer. Public canonical bytes remain unchanged because the kind attribute is additive
-  only for restricted conversations.
-- Boundary: metadata revalidation is an authorization precondition, not canonical content. The
-  local mock proves selected polling only. Restricted Events API behavior, real scopes/membership,
-  restricted files, missed-event recovery and multi-user aggregation remain C15-live.
-- Evidence: provider-free human/bot/wrong-user and provider-kind tests; separate private/DM/group-DM
-  resources; DM raw custody, normalization, trusted adaptation, exact grounding, deny/READY and
-  narrowing fence; public Slack/trial/authority, architecture and reviewed contract snapshots.
-
-## DEC-20261001-377 — Build governed Notion completeness from separately leased descendants
-
-- Status: accepted for local/provider-free C16A; normalization, lifecycle/access projection, live
-  Notion behavior, deployment and activation remain unapproved.
-- Decision: select page roots in trusted workspace-bound authority, acquire page metadata as the
-  first live resource, and register the root block plus every provider-declared nested child as a
-  separate PostgreSQL-leased raw-custody V2 resource. Register children after durable parent custody
-  but before cursor advancement. Bind every resource to tenant, installation generation, selected
-  page, exact current authority, bounded depth, page size and cursor progress.
-- Consequences: a crash after custody resumes without refetching and deterministically rediscovers
-  descendants. A changed authority, wrong workspace, malformed child, excessive depth, stalled
-  cursor, or resource outside selected pages fails closed. HTTP 403/404 remains ambiguous and emits
-  no delete, removal or access transition.
-- Boundary: C16A proves raw page/block acquisition only. Independently polled metadata and children
-  are not yet one revision-consistent document. C16B must issue a complete inventory and reconcile
-  source revision before C16C may normalize sections or create Evidence. Databases, attachments,
-  inherited sharing and live-provider behavior remain later C16 gates.
-- Evidence: deterministic selected-root resources; provider-free nested two-page root plus child;
-  exact workspace/generation/selection checks; custody-before-cursor crash replay; depth, pagination
-  and access-or-existence rejection; trial Notion, architecture and public-contract regressions.
-
-## DEC-20261001-378 — Fence a Notion document capture with ordered equal revisions
-
-- Status: accepted for local/provider-free C16B; Evidence, lifecycle/access projection, live Notion,
-  deployment and activation remain unapproved.
-- Decision: bind each governed page to its exact trusted tenant/source/installation authority and
-  verified raw-stream partition/offset, then issue one deterministic document inventory only when
-  opening metadata precedes every block page and closing
-  metadata follows them on the same partition. Opening and closing must have the same canonical
-  metadata bytes and `last_edited_time`; every provider-declared child must have one continuous
-  terminal cursor chain and no unrelated resource may enter the inventory.
-- Consequences: reversed input order yields the same topology/digest, while generation/digest drift,
-  same-revision different metadata, an edit during capture, missing descendants, duplicate blocks,
-  cursor gaps or forged/out-of-window delivery order fail closed. The inventory binds native block
-  parents and depth but creates no Evidence.
-- Boundary: Notion's real guarantee that descendant edits advance the page `last_edited_time` is a
-  C16-live fact. Local fixtures prove the mechanism, not that provider promise. C16C must consume
-  only an accepted inventory and must preserve its exact raw lineage when sectioning.
-- Evidence: complete paginated root/nested-child replay, reversed-order determinism, raw-message-to-
-  delivery binding, parent topology, metadata revision/content conflicts, incomplete/unrelated
-  resource, generation/digest and delivery-window rejection; Notion/architecture regressions.
-
-## DEC-20261001-379 — Project accepted Notion inventories through the existing document authority
-
-- Status: accepted for local/provider-free C16C; provider ACL/lifecycle truth, route activation,
-  deployment and live Notion remain unapproved.
-- Decision: reverify the complete C16B inventory against its exact raw metadata/block pages and
-  current selected-page installation authority, then adapt it into the established
-  `DocumentOccurrence -> stable sections -> section Evidence` path. Use the stable page ID as one
-  exact `notion.page.id` Document Object reference and bind every newly inserted section to that
-  Object. Take immutable arrival access only from selected-page authority and mutable visibility
-  only from a separately trusted, versioned `DocumentEntitlement`; never parse either from page
-  content. Leave the aggregate document route pending.
-- Consequences: Notion does not create a parallel Evidence type, sectioner, authorization overlay
-  or Think batcher. Reversed raw-page input remains deterministic, native block/parent IDs preserve
-  structural alignment, replay is idempotent, and a newer unavailable entitlement hides already-
-  stored sections. A projection principal must satisfy both access compartments and current
-  entitlement before any Object or Evidence mutation.
-- Boundary: local callers supply the trusted entitlement. This does not prove Notion inherited
-  sharing, page moves/deletes, retained-child reconciliation or provider revision behavior. Object
-  binding and Evidence storage span existing component transactions, so deployed route release must
-  follow a durable exact-grounding receipt; C16C does not wire or activate such a runtime.
-- Evidence: deterministic Unicode/topology adapter tests, unsupported-content fail-closed test,
-  PostgreSQL Evidence/Object replay and exact binding proof, newer-entitlement revocation proof,
-  unauthorized pre-write rejection, architecture/public-contract and document regressions.
-
-## DEC-20261001-380 — Give Notion opt-in native-stable section boundaries
-
-- Status: accepted for local/provider-free C16D1; representative company scale and live-provider
-  behavior remain unapproved.
-- Context: the first 5,000-block governed proof showed that adaptive character packing let one short
-  paragraph edit shift 59 later sections. That multiplied Evidence and Object-binding churn despite
-  unchanged native block identities.
-- Decision: extend the existing document normalization policy with an opt-in native-stable mode.
-  The Notion V1 policy uses deterministic hash anchors from native block IDs, a 64-block fallback
-  and the unchanged 8,000-character hard ceiling. The default provider-neutral policy omits the new
-  fields from its digest and retains exactly its prior behavior and digest.
-- Consequences: one paragraph edit in the 5,000-block corpus changes exactly one of 105 sections;
-  an insertion can perturb only the bounded region until the next stable anchor rather than the
-  entire remainder. Notion still uses the common section alignment, manifest, Evidence, citation,
-  entitlement and route machinery. More stable sections also reduce avoidable exact-Object binding
-  work without making one block one Evidence item.
-- Evidence: backward-compatible default policy digest regression; update/insert localization tests;
-  complete 5,000-block/50-page inventory, normalization, durable projection, exact binding and
-  replay; one revised block creates one changed section and one new Evidence item. The final isolated
-  scale test completed in 18.14 seconds at 118,412 KiB max RSS on the local reference host.
-
-## DEC-20261001-381 — Separate stable Notion attachment identity from temporary delivery URLs
-
-- Status: accepted for local/provider-free C16D2a; live Notion CDN origins, external/file-upload
-  retrieval, deployment and activation remain unapproved.
-- Decision: discover each provider-hosted `file` block as a child resource identified only by the
-  selected page ID and stable block ID. Immediately before download, re-read exact block metadata,
-  verify the block still identifies a provider-hosted file, enforce the configured byte ceiling and
-  require the provider-free URL to use the exact loopback origin. Custody the downloaded bytes
-  independently and issue a sorted digest-bound attachment inventory within the accepted document
-  delivery fence. Promote only non-NUL UTF-8 bytes whose file name has an explicit allowlisted text
-  suffix; retain all other bytes with a typed binary disposition and no guessed text.
-- Consequences: signed URL or expiry rotation cannot change canonical document Evidence when the
-  stable page revision, block metadata and attachment bytes are unchanged. Exact capture and
-  attachment inventory digests remain on adaptation/projection receipts for custody audit, outside
-  canonical semantic identity. Binary attachments do not block the containing document. External
-  URLs and `file_upload` sources fail closed rather than becoming credential-bearing arbitrary
-  network requests.
-- Boundary: the same-origin loopback rule is deliberately provider-free. Actual Notion-hosted URL
-  origins, redirect behavior, authorization headers, expiry refresh, rate limits and maximum useful
-  file size require C16-live qualification. PDF/office/image/audio/video parsing and databases are
-  not implemented. No route is released and Think remains disabled.
-- Evidence: PostgreSQL discovery-before-cursor and exact raw-custody proof; untrusted-origin
-  rejection before download; attachment delivery-window/digest inventory validation; UTF-8 Unicode
-  promotion, binary non-promotion and temporary-URL canonical-stability regressions; existing
-  document projection, architecture and reviewed public-contract checks.
-
-## DEC-20261001-382 — Admit Notion deletion only from explicit archive or trash metadata
-
-- Status: accepted for local/provider-free C16D2b1; live provider semantics, restore/move/removal,
-  deployment and activation remain unapproved.
-- Decision: construct a document tombstone only from a digest-valid, delivery-bound metadata page
-  for an explicitly selected page under the current installation generation when `archived=true` or
-  `in_trash=true`. Require a current unavailable entitlement observed after the page revision and
-  the exact predecessor revision key. A restrictive lifecycle service may append that zero-section
-  revision without a content-reading principal, but it rejects a missing predecessor.
-- Consequences: the existing document catalog deactivates the head, records every prior section as
-  removed, and makes already-stored Evidence invisible. Replay remains command-idempotent and exact
-  raw lineage stays on the lifecycle receipt. The page's source-referenced Document Object remains
-  historical identity; no replacement Object is invented.
-- Boundary: active metadata, 403/404, polling/search absence, missing descendants and configuration
-  drift are not deletion proof. Restore requires a later complete active inventory; moves, inherited
-  access and selected-page removal need separate authoritative contracts. No route is released and
-  Think remains disabled.
-- Evidence: explicit archived success/replay through disposable PostgreSQL, prior-section removal,
-  current manifest and Evidence invisibility, active-metadata rejection, installation-generation
-  rejection, existing 403/404 ambiguity regression, architecture and reviewed public contracts.
-
-## DEC-20261001-383 — Reconcile Notion scope restrictions as access, not deletion
-
-- Status: accepted for local/provider-free C16D2b2; provider ACL inheritance, live identity and
-  deployment remain unapproved.
-- Decision: compare exact prior/current trusted authority for one tenant/source/installation and
-  emit a digest-bound restrictive delta. Revoke every previously selected page when the installation
-  is disabled or its generation changes; revoke removed selected pages; and park retained-page
-  Evidence when the new compartment set is not a broadening under which old Evidence remains
-  stricter. Apply each restriction as an unavailable document entitlement. Report pages with no
-  canonical document head without inventing one.
-- Consequences: already-stored sections disappear from ordinary and pinned document visibility as
-  soon as the monotonic entitlement observation commits, while the document head remains active and
-  historical. Reselecting/restoring a page requires a fresh complete authorized projection. Replaying
-  the same delta returns the same entitlement receipts. A less restrictive current compartment set
-  does not rewrite immutable arrival access or broaden old content.
-- Boundary: this contract trusts configuration authority, not polling absence. It does not infer
-  provider deletion, derive Notion sharing inheritance, handle a different connector-installation
-  identity, or reactivate content. Incomparable/restrictive policy changes fail closed by parking the
-  old document. Think and deployed composition remain disabled.
-- Evidence: disposable PostgreSQL selected-page removal/replay and stored-Evidence hiding with an
-  still-active document head; generation-change revocation; broader-policy no-op and narrower-policy
-  parking; tenant/source/authority contract, architecture and public snapshot checks.
-
-## DEC-20261001-384 — Add modern Notion data sources without mutating page V1 authority
-
-- Status: accepted for local/provider-free C16D2c1; row projection, live provider behavior,
-  deployment and activation remain unapproved.
-- Context: the existing page connector and authority are pinned to Notion API `2022-06-28`.
-  Notion's `2025-09-03` API split databases from data sources, changed database query paths and made
-  multi-source databases incompatible with the old query contract. Adding selected data sources to
-  `NotionInstallationAuthorityV1` would silently change its canonical bytes and every existing
-  authority digest.
-- Decision: keep page V1 byte-compatible and introduce an additive trusted data-source authority.
-  Pin its provider-free acquisition contract exactly to `2025-09-03`, query only explicitly
-  selected data-source IDs, verify every returned row's parent, and discover each row's recursive
-  block resources before cursor advancement. Reuse the existing governed worker, durable custody
-  and installation-generation fencing through a narrow client protocol.
-- Consequences: databases with multiple data sources have an explicit selection boundary, while
-  historical page configurations and digests remain unchanged. Raw query pages preserve row
-  properties and exact pagination; recursive row blocks are separately restartable. A future API
-  version needs a deliberate new qualification rather than being accepted as shape-compatible.
-- Boundary: no query result becomes canonical Evidence in C16D2c1. Complete row inventory,
-  deterministic property rendering, relations/rollups/formulas, row lifecycle and live rate-limit/
-  permission behavior remain separate gates. No deployed configuration, route or Think path is
-  enabled.
-- Evidence: deterministic selected-resource tests, two-page query and recursive-block PostgreSQL
-  custody, exact-version rejection, authority-change rejection, cross-data-source row rejection,
-  existing page acquisition regressions, architecture and reviewed public-contract checks.
-
-## DEC-20261001-385 — Fence each Notion database row independently of query completeness
-
-- Status: accepted for local/provider-free C16D2c2a; row projection and live provider semantics
-  remain unapproved.
-- Decision: issue one data-source inventory only from a terminal cursor chain whose pages share the
-  selected authority, generation, partition and increasing delivery order. Treat that as captured
-  row-set completeness, not deletion truth. Issue a separate row inventory only when the complete
-  query precedes every terminal recursive block chain and a later row metadata response is
-  byte-equivalent to the query's row object at the same revision.
-- Consequences: a query can enumerate the candidate rows without pretending their independently
-  fetched blocks were a coherent snapshot. Each projected row can later cite one exact query cycle,
-  topology and closing metadata fence. Rows changing during traversal fail closed and can retry in a
-  later cycle.
-- Boundary: absence from a later query does not produce a tombstone or access revocation. Query
-  cycles are captured views, not provider transactions. Property rendering, canonical Evidence,
-  row Object binding, relations/rollups/formulas and live behavior remain later gates.
-- Evidence: terminal two-page query inventory; deterministic nested-row inventory; incomplete query,
-  same-revision/different-content, out-of-window and unrelated-resource rejection; metadata resource
-  acquisition plus existing selected-page regressions.
-
-## DEC-20261001-386 — Project Notion rows as canonical documents with bounded property semantics
-
-- Status: accepted for local/provider-free C16D2c2b; expanded property families, row lifecycle,
-  live provider behavior and activation remain unapproved.
-- Decision: reuse the canonical document adapter/projection for database rows. Use the stable row
-  page ID as the existing `notion.page.id` Document Object reference. Render the row title,
-  recursively captured blocks and a sorted JSON block containing only explicitly supported property
-  families. Remove user-avatar transport URLs. Reject files, relations, rollups, formulas and any
-  unknown property type until their completeness/custody semantics are separately implemented.
-- Consequences: row Evidence participates in the same stable sectioning, citations, entitlements,
-  source-reference grounding and downstream batching as pages. There is no second database-row
-  semantic pipeline. Supported properties cannot disappear silently; unsupported complexity parks
-  before Evidence mutation.
-- Boundary: exact row/data-source inventory digests are retained on adaptation/projection receipts.
-  Canonical content identity is derived only from stable rendered blocks, row/data-source IDs and
-  source revision, so recapture at different delivery offsets does not manufacture a new revision.
-  Routes remain pending and Think is disabled.
-- Evidence: deterministic row adaptation and native topology, unsupported-file-property rejection,
-  recapture-offset canonical stability, disposable PostgreSQL Evidence/Object replay and exact
-  grounding, pending-route proof, page regressions, architecture and public-contract checks.
-
-## DEC-20261001-387 — Apply the explicit Notion tombstone rule to database rows
-
-- Status: accepted for local/provider-free C16D2c3a; live row lifecycle and activation remain
-  unapproved.
-- Decision: construct a row tombstone only from digest-valid, delivery-bound row metadata whose
-  parent is a currently selected data source and whose `archived` or `in_trash` flag is explicitly
-  true. Require the exact prior canonical row revision and a current unavailable entitlement, then
-  use the existing restrictive document lifecycle service.
-- Consequences: already-stored row sections become invisible and the stable Notion page Document
-  Object remains historical identity. Active metadata cannot enter the tombstone path. The rule is
-  identical in safety to ordinary pages without pretending query enumeration is lifecycle truth.
-- Boundary: a missing query row, 403/404, data-source deselection or parent change is not deletion.
-  Those cases require authority reconciliation or live provider qualification. No route is released
-  and Think remains disabled.
-- Evidence: active-row rejection, explicit archived-row adaptation, disposable PostgreSQL section
-  removal/current invisibility and existing page lifecycle regressions.
-
-## DEC-20261001-388 — Verify shared Notion query custody once per captured batch
-
-- Status: accepted for local/provider-free C16D2d1; representative company scale, live provider
-  behavior, deployment and activation remain unapproved.
-- Context: a complete data-source query is shared authority for every row returned by that cycle.
-  Rebuilding and decoding all query pages in both inventory and adaptation for every row produced
-  quadratic work; 100 synthetic rows did not finish within 30 seconds locally.
-- Decision: create an immutable process-local prepared capture only through the complete query
-  verifier. It retains the unchanged durable inventory plus canonical opening-row bytes and their
-  verified delivery positions. Reuse it across row inventory and adaptation, while independently
-  revalidating every row's blocks, closing metadata, revision and current authority.
-- Consequences: the 1,000-row/10-page regression completes inventory, reversed replay and canonical
-  adaptation in 2.73 seconds locally. The existing tuple input remains compatible and fully
-  reverifies custody for isolated use; no durable schema or canonical digest changes.
-- Boundary: this is in-process amortization, not a persisted cache or new authority. It does not
-  relax item fences, establish a production SLO or qualify larger/live company data.
-- Evidence: deterministic 1,000-row scale/replay/adaptation, constructor-forgery and changed-
-  authority rejection, existing row conflict/topology/projection/lifecycle regressions, strict
-  typing, architecture and contract checks.
-
-## DEC-20261001-389 — Use exact identity for a verified in-process inventory handoff
-
-- Status: accepted for local/provider-free C16D2d2; live/deployed resource behavior and production
-  SLOs remain unapproved.
-- Context: the immutable prepared capture already owns the durable inventory emitted by the full
-  query verifier. Strictly reconstructing and digest-validating an equivalent 11,301-ID contract,
-  then linearly checking tuple membership, for every row kept the representative path quadratic and
-  missed the 120-second gate at 135.23 seconds.
-- Decision: prepared callers must pass the exact inventory object owned by that immutable context.
-  Identity is only an in-process trust handoff; equivalent copies are rejected. Raw tuple callers
-  retain full reconstruction, and all current-authority and row-specific checks remain mandatory.
-- Consequences: 11,301 rows pass inventory and canonical adaptation in 11.66 seconds with about
-  145 MiB peak RSS on the local host. No persistent cache, schema or canonical digest is added.
-- Boundary: object identity never crosses a process or durable boundary and is not accepted as a
-  substitute for raw custody. Restarted work must rebuild the prepared capture through its verifier.
-- Evidence: fixed corpus digest, exact-inventory/copy/forgery/changed-authority tests, 120-second and
-  768-MiB gates, existing row conflict/topology/projection/lifecycle regressions.
-
-## DEC-20261001-390 — Separate self-contained formula results from paginated computed properties
-
-- Status: superseded and implementation removed by DEC-20261001-391; retained as failed-approach
-  evidence only.
-- Context: Notion documents formula results as string, number, boolean, date, null or unsupported.
-  It separately documents relations as potentially truncated after 25 references and rollups as
-  potentially incomplete during property-item pagination or missing related access.
-- Decision: render only strict supported formula result variants from the byte-equivalent fenced row.
-  Require one matching value field, finite numbers and valid ISO date/date-time syntax. Reject
-  `unsupported`, conflicting fields and malformed values. Keep relation and rollup rejected until
-  complete property-item custody and access semantics are implemented.
-- Consequences: useful computed scalar values enter the existing deterministic property JSON without
-  silently presenting partial relationships or calculations as complete.
-- Boundary: no expression/schema is evaluated by Fyralis, no related page is fetched and no empty
-  relation/rollup meaning is inferred. Files retain their separate custody requirement.
-- Evidence: supported scalar/date/null matrix, unsupported/ambiguous/type/date rejection and all
-  existing row inventory, scale, projection and lifecycle regressions. Provider contract reference:
-  `https://developers.notion.com/reference/page-property-values`.
-
-## DEC-20261001-391 — Reject formulas until dependency access is proven
-
-- Status: accepted for local/provider-free correction; formula projection remains unimplemented.
-- Context: DEC-390 validated formula result shape but overlooked Notion's documented statement that
-  missing related-resource access can make formula results incomplete. A non-null scalar can still
-  lack the dependency/access lineage needed to establish complete company state.
-- Decision: remove formula from the row-property allowlist. Reject every formula result, including
-  supported-looking scalars and nulls, until exact data-source schema, formula dependencies and
-  related-resource access/completeness are captured together.
-- Consequences: Fyralis loses potentially useful computed display values for now but cannot silently
-  turn partial provider calculations into canonical Evidence. The attempted validator has no active
-  producer or consumer and is deleted rather than left dormant.
-- Boundary: this does not require or authorize relation traversal, schema writes, provider access or
-  formula evaluation. A later boundary must prove dependency completeness, not merely JSON shape.
-- Evidence: nine formula rejection variants plus existing row inventory, scale, projection and
-  lifecycle regressions; official property reference remains
-  `https://developers.notion.com/reference/page-property-values`.
-
-## DEC-20261001-392 — Persist stable document lineage with each immutable revision
-
-- Status: accepted for local/provider-free C16D2f1; provider restriction remains unimplemented.
-- Context: the latest Notion data-source query cannot enumerate every row previously stored by
-  Fyralis, and absence from a later query is not authoritative deletion. Row occurrences already
-  carry a trusted stable parent attribute, but document persistence discarded occurrence
-  attributes after producing Evidence.
-- Decision: persist nonblank, unique-key document occurrence attributes in an immutable child table
-  inside the existing revision transaction. Expose an exact tenant/source/key/value lookup joined
-  to `document_heads.current_revision_key`, retaining historical revision values without treating
-  them as current lineage.
-- Consequences: a later restrictive authority transition can find every stored row whose current
-  revision belongs to the affected data source, including rows absent from the newest query. A row
-  that moves by receiving a newer revision no longer matches its old parent. The generic contract
-  does not itself interpret attributes or mutate access. Pre-migration attributes were discarded
-  and cannot be recovered from a digest; activation therefore requires authoritative recapture or a
-  conservative installation fence rather than a fabricated backfill.
-- Boundary: canonical Evidence/document request bytes and digest semantics are unchanged. No
-  restriction, deletion inference, provider call, route release or Think behavior is added.
-  Fresh installations receive the existing dynamic tenant policy; upgrades create the same RLS
-  policy in this migration when the security migration is already recorded.
-- Evidence: atomic fault injection, immutable history/current-head movement, fresh/replayed and
-  simulated-upgrade migrations, exact release locks, database inventory and RLS checks.
-
-## DEC-20261001-393 — Restrict Notion data-source rows through current lineage, not query absence
-
-- Status: accepted for local/provider-free C16D2f2; live/deployed activation remains unapproved.
-- Context: deselecting or narrowing a data source must hide rows stored in earlier query cycles, but
-  query absence is neither deletion nor a complete inventory of historical canonical rows. A row
-  can also move between data sources while a restriction is being reconciled.
-- Decision: derive one strict, digest-bound restrictive delta from exact prior/current
-  `NotionDataSourceAuthorityV1` values. Disable, generation replacement and deselection revoke the
-  affected prior sources; a retained source is parked when compartments become restrictive or
-  incomparable. Resolve document keys through persisted current-revision `notion_data_source_id`
-  lineage and append unavailable entitlements only after rechecking that lineage under the locked
-  document head.
-- Consequences: already-stored current rows disappear from document/Evidence visibility while
-  immutable content and active document lifecycle remain historical. A row moved by a newer
-  revision cannot be revoked from its old parent. Replay returns the original per-document
-  receipts; empty lineage and a lineage change during reconciliation are explicit outcomes.
-- Boundary: no provider absence becomes deletion, no tombstone or active content is written, and no
-  route or Think work is released. The local service does not activate installations whose
-  pre-migration attributes were discarded; those require authoritative recapture or a conservative
-  installation fence. Live provider move/inheritance and deployed scheduling remain later gates.
-- Evidence: deselect/disable/generation/narrowing/broadening matrix, two-row stored-Evidence hiding,
-  moved-row survival, conditional stale-lineage skip, replay, empty lineage, identity/digest tamper,
-  tenant/source-scoped lookup, architecture and public-contract checks.
-
-## DEC-20261001-394 — Custody data-source schema separately from semantic completeness
-
-- Status: accepted for local/provider-free C16D2g1; semantic and live/deployed use remains
-  unapproved.
-- Context: property-item retrieval and later dependency checks need the provider's selected
-  data-source property schema, but Notion can omit relation configuration when the integration lacks
-  access to a related data source. Treating the schema response as complete would repeat the failed
-  row-only formula assumption.
-- Decision: schedule `data_source/{id}/schema` beside each selected query resource, validate the
-  exact returned object and ID plus an object-valued `properties` member, and retain its raw bytes
-  through the existing custody worker. Keep the response non-paginated and semantically inert.
-- Consequences: later property work can start from durable exact provider bytes without refetching
-  or changing canonical Evidence. Custody alone cannot prove that dependencies are enumerated or
-  accessible and cannot release a route.
-- Boundary: no property schema is normalized, persisted outside raw custody, or consumed by the row
-  adapter. No formula, relation, rollup, file, Object, authorization, readiness or Think behavior is
-  enabled. Provider and deployment qualification remain open.
-- Evidence: deterministic root scheduling, exact-byte custody, strict identity/properties rejection,
-  cursor rejection and durable-receipt resume without provider refetch, plus the full Notion suite.
-
-## DEC-20261006-395 — Preserve provider property IDs and cursor authority during raw custody
-
-- Status: accepted for local/provider-free C16D2g2; property semantics and live/deployed use remain
-  unapproved.
-- Context: Notion's paginated property endpoint returns already URL-encoded property IDs and a
-  nested `next_url`. Re-encoding an ID changes the requested property, while following a returned
-  absolute URL would let response data choose the request origin. Property pages also need to fall
-  inside the row's later opening/closing revision fence.
-- Decision: discover only the documented paginated `title`, `rich_text`, `people`, `relation` and
-  `rollup` families from each authorized query row. Preserve a strictly validated encoded ID as-is,
-  request through the configured client origin, and advance only with opaque `next_cursor`.
-- Consequences: raw custody can collect terminal property chains without double encoding or open
-  redirects. The current two-lease worker does not guarantee child completion before a concurrent
-  closing read; the bytes remain untrusted semantic input until a later inventory verifies or
-  enforces schema, delivery order, terminal pagination, closing revision and access.
-- Boundary: no returned value or `next_url` is normalized, followed, embedded or made canonical.
-  No formula, relation, rollup, file, Object, readiness, route or Think behavior is enabled.
-- Evidence: encoded-ID two-page client proof, malicious-next-URL non-following, discovery allowlist,
-  exact two-page raw custody and terminal cursor, malformed identity and the full Notion regression
-  family. Concurrent revision ordering is deliberately not claimed by this evidence.
-
-## DEC-20261006-396 — Prove property completeness against the row fence, not scheduler order
-
-- Status: accepted for local/provider-free C16D2g3; property semantics and live/deployed use remain
-  unapproved.
-- Context: C16D2g2 can custody terminal property chains, but two concurrent leases can deliver
-  closing metadata before one chain completes. Lexical resource order is not a concurrency fence.
-  Separately custodied schema also has no provider revision token tying it to a row revision.
-- Decision: issue a separate immutable property inventory only when every paginated property
-  declared by the verified opening query row has one exact terminal chain on the same partition and
-  every page delivery is strictly after the complete query and before byte-equivalent closing
-  metadata. Reject extras, gaps, races, identity drift and same-revision row conflicts. Do not claim
-  schema contemporaneity.
-- Consequences: concurrent acquisition may produce a rejected attempt instead of partial company
-  state; a later runtime can retry from fresh custody. The receipt proves bounded property-chain
-  completeness for one exact row revision, not meaning, related access or dependency completeness.
-- Boundary: no scheduler, database, schema, canonical adapter, Object, authorization, readiness,
-  route or Think behavior changes. Formula/file and schema/dependency semantics remain unsupported.
-- Evidence: deterministic two-page replay, partial-chain and closing-offset race rejection,
-  unrelated-resource rejection, serialized cursor/digest invariants and existing row conflict/
-  authority binding regressions.
-
-## DEC-20261006-397 — Materialize only self-contained paginated property families first
-
-- Status: accepted for local/provider-free C16D2g4; canonical use and live/deployed behavior remain
-  unapproved.
-- Context: C16D2g3 proves exact complete property custody, but relation and rollup values depend on
-  other resources and access facts. Title, rich-text and people item pages are self-contained once
-  their receipt is reverified. Query-row arrays can be provider-truncated.
-- Decision: expose a guarded process-local value view only after rebuilding the exact property
-  inventory. Admit title, rich-text and people, remove only avatar URL transport volatility, and
-  reject relation and rollup semantics. Do not wire the view into canonical Evidence yet.
-- Consequences: the smallest semantic core can be tested independently without creating a second
-  active adapter. Canonical output remains unchanged until a separate compatibility boundary proves
-  the replacement and consumer effects.
-- Evidence: deterministic fixtures for each admitted family, substituted-byte rejection, volatile
-  avatar removal and relation fail-closed behavior.
-
-## DEC-20261006-398 — Replace, do not supplement, query-row paginated values
-
-- Status: accepted for local/provider-free C16D2g5; runtime composition and live/deployed behavior
-  remain unapproved.
-- Context: keeping an optional prepared-property argument would leave two canonical renderers and
-  allow a caller to keep using provider-truncated arrays. Once complete custody is semantically used,
-  its receipt must remain traceable through projection.
-- Decision: require the verified property capture for every data-source row adaptation. Render
-  title, rich-text and people only from it, reject mismatched or overlapping custody, and propagate
-  its inventory digest. Remove the old query-array fallback rather than feature-flagging it.
-- Consequences: callers must collect and verify property pages before canonical adaptation. Existing
-  complete values retain their canonical bytes, while truncated values become complete. Runtime
-  composition is a separate gate and cannot silently bypass the requirement.
-- Evidence: truncated/full replacement fixture, complete-value compatibility regression, projection
-  receipt lineage, distinct-offset rejection, 1,000-row regression and opt-in 11,301-row gate.
-
-## DEC-20261006-399 — Start additional sources with selected Google Drive roots
-
-- Status: accepted for local/provider-free C17A1 by the requesting project/change owner; no live,
-  credential, deployment, Evidence or Think approval is implied.
-- Context: the owner continued with the recommended first additional source after the four reference
-  families. Official Drive documentation defines change feeds for the authenticated user and for a
-  selected Shared Drive; it does not establish one organization-global feed. File permissions can
-  also be user, group, domain, anyone or inherited scope. The Docs `revisionId` is exposed only when
-  that principal has edit access, so a read-only connector cannot depend on it.
-- Decision: bind authority to the exact provider principal and explicit selected roots. Represent a
-  My Drive root with no Shared Drive ID and a Shared Drive scope with its Drive ID. Treat the trusted
-  root AccessLabel as a maximum configured ceiling only. Begin with deterministic root-metadata
-  acquisition resources and keep the installation disabled by default.
-- Consequences: later crawling and change-feed logic has an unambiguous authority boundary without
-  prematurely selecting OAuth versus domain delegation. Per-file permissions, inherited access,
-  group expansion and a read-only metadata/content consistency fence must be separately proven
-  before canonical use.
-- Evidence: sorted/unique root contracts, tenant mismatch, malformed opaque IDs, disabled default,
-  literal-secret rejection, deterministic resource selection and installation-generation mismatch
-  tests; official Drive v3 change-feed, files and permissions references reviewed on 2026-10-06.
-
-## DEC-20261006-400 — Fence a read-only Docs response with logical Drive metadata
-
-- Status: accepted for local/provider-free C17A2a; no live provider, descendant crawl, durable
-  custody, Evidence, deployment or Think approval is implied.
-- Context: a read-only principal cannot rely on the Docs `revisionId`. Comparing exact metadata
-  bytes would also reject harmless JSON key-order or whitespace changes, while reading Docs content
-  without a surrounding provider fact could mix revisions. The first executable core needs proof
-  before a broad crawler exists.
-- Decision: permit only loopback origins and only a selected root that is itself a Google Doc.
-  Verify the Drive `about.user.permissionId` against trusted authority, request one explicit stable
-  metadata field set with Shared Drive support, read structural Docs tabs, then request that metadata
-  again. Require logical equality, preserve and digest all exact response bytes, and recheck the
-  complete authority after the read. Do not use `revisionId`, Drive binary `version`, or caller-
-  supplied descendant IDs as consistency authority.
-- Consequences: the component detects a metadata-visible concurrent edit and authority-generation
-  change without edit permission. It deliberately proves neither that Google always exposes every
-  content race through these fields nor that any descendant is selected or effectively readable;
-  those remain mock/live crawl and permission gates. Later discovery must issue trusted descendant
-  identities into the same fence.
-- Evidence: controlled dual-origin mock tests for exact request fields and principal, raw JSON
-  volatility, metadata race, document-ID mismatch, unselected roots, generation change, secret
-  redaction, loopback confinement and raw-payload substitution.
-
-## DEC-20261006-401 — Discover Drive descendants only through bounded parent edges
-
-- Status: accepted for local/provider-free C17A2b; provider completeness, descendant content and
-  live/deployed use remain unapproved.
-- Context: a selected folder authorizes a tree boundary, not arbitrary file IDs. Descendants must
-  be derived from provider-returned parent relationships, but one unbounded recursive crawl could
-  exhaust requests or memory and a Shared Drive query without corpus scope could observe the wrong
-  population.
-- Decision: fetch the selected root, then traverse direct `parents` edges breadth-first. Fully page
-  one folder before scheduling its child folders in sorted ID order. Enforce global page/file/depth
-  ceilings; exact parent, unique ID, non-trashed metadata and selected Shared Drive identity; and
-  final complete-authority equality. Set `corpora=drive`, `driveId` and all-drives flags for Shared
-  Drive roots. Return a sorted process-local hierarchy, not content authority.
-- Consequences: traversal is deterministic and bounded despite provider page order. It does not
-  prove that a list operation is a revision-consistent complete snapshot, that absent files were
-  deleted, or that root access is each file's effective ACL. A later boundary must bind only these
-  issued descendants into the Docs fence and surround full crawl with provider change tokens.
-- Evidence: paginated nested-tree mock, deterministic ordering/lineage, parent escape, duplicate ID,
-  unselected root, Shared Drive query scope and global page-bound tests.
-
-## DEC-20261006-402 — Keep descendant-read authority process-local until custody exists
-
-- Status: accepted for local/provider-free C17A2c; durable inventory handoff and live/deployed use
-  remain unapproved.
-- Context: a strict inventory model and matching authority digest prove shape and installation, but
-  any caller can construct that public value. Treating it as a bearer capability would let forged
-  descendants bypass the selected-root boundary before raw inventory custody exists.
-- Decision: retain only the current exact inventory digest per selected root in the bounded client
-  instance. Permit a descendant Docs read only when that digest was issued locally, current
-  authority still matches,
-  the selected root remains configured, and the inventory record names a Google Doc. Record the
-  selected root ID, actual file ID and inventory digest separately in the read result. Replace the
-  former root-only result identity rather than keep an ambiguous compatibility field.
-- Consequences: provider-free crawl-to-read works safely in one process and forged or modified
-  inventories fail before HTTP. Restart/cross-process handoff intentionally fails until durable raw
-  custody can reverify the complete inventory and issue a durable capability.
-- Evidence: nested crawl-to-descendant-read mock, exact lineage assertions, arbitrary ID, folder,
-  wrong-authority and modified-inventory rejection before HTTP, plus unchanged selected-root reads.
-
-## DEC-20261006-403 — Issue a complete Drive inventory only across a zero-change token window
-
-- Status: accepted for local/provider-free C17A2d; durable custody, incremental operation and
-  live/deployed behavior remain unapproved.
-- Context: a terminal folder traversal can still combine provider states when files change while
-  its pages are read. Google Drive supplies a start page token and a bounded change-list drain, but
-  the My Drive feed can cover more than one selected root. Filtering returned changes after the
-  fact would require complete ancestry and move semantics that this boundary has not proved.
-- Decision: verify the configured provider principal before accepting a start token, perform the
-  existing bounded crawl, and drain the exact scoped change feed from that token. Reject on any
-  returned change, malformed or repeated pagination, missing terminal token, limit exhaustion or
-  authority change. Scope My Drive with `restrictToMyDrive`; scope Shared Drive with its trusted
-  `driveId`. Issue descendant-read authority only from the resulting process-local stable receipt.
-- Consequences: an unrelated in-scope change may force a retry, favoring false rejection over a
-  false completeness claim. The terminal token is a later incremental starting point but is not yet
-  persisted or consumed by an incremental worker. Absence from a crawl remains non-authoritative.
-- Evidence: controlled zero-change My Drive and Shared Drive token windows, exact query assertions,
-  observed-change rejection, bounded pagination and the existing forged-inventory/read regressions.
-
-## DEC-20261006-404 — Reissue Drive inventory authority only from current verified raw custody
-
-- Status: accepted for local/provider-free C17A2e; control-plane persistence, Kafka delivery and
-  live/deployed behavior remain unapproved.
-- Context: process-local inventory issuance cannot survive restart, but a schema-valid custody
-  receipt is still caller-constructible. Raw object bytes prove integrity only when their request
-  lineage and the receipt selected by trusted control state are also reverified.
-- Decision: capture each validated crawl response with deterministic sequence, kind, scope and a
-  hash of any opaque request cursor. Store the exact bytes conditionally through the shared V2 raw-
-  object identity. On restart, require an injected trusted lookup to return the exact current
-  serialized receipt, then re-read every object, rebuild parent and cursor chains, revalidate the
-  principal and zero-change terminal token, and reproduce the stable-inventory digest before a
-  descendant read. Recheck that exact current receipt after the content fence. Do not treat receipt
-  shape or raw-store presence alone as authority.
-- Consequences: the core can prove restart replay without adding a second custody implementation or
-  exposing opaque tokens in receipt metadata. Actual PostgreSQL receipt ownership, raw Kafka
-  publication, crash orchestration and Docs-content custody remain separate composition gates.
-- Evidence: fresh-client serialized-receipt replay, deterministic idempotent writes and partial-
-  write retry, current-receipt absence/change, substituted bytes and installation-generation
-  mismatch tests.
-
-## DEC-20261006-405 — Deliver every Drive crawl page through shared V2 custody
-
-- Status: accepted for local/provider-free C17A2f1; bundle selection, worker composition and
-  live/deployed behavior remain unapproved.
-- Context: object persistence alone permits restart verification but does not enter the governed raw
-  delivery path. Publishing a terminal bundle marker before every page is confirmed would instead
-  let partial acquisition masquerade as a complete root snapshot.
-- Decision: add Google Drive to the closed Kafka source catalog and replace each object-only page
-  receipt with the existing V2 object-plus-confirmed-broker custody receipt. Keep deterministic page
-  capture identity and idempotent retry. Do not publish or select a complete-root fact in this
-  boundary; C17A2f2 must make that transition atomically in trusted PostgreSQL control state.
-- Consequences: the local manifest now contains 20 explicit topics and raw Google Drive messages
-  use the same canonical contract as the four reference sources. A consumer still has no authority
-  to normalize an individual page or infer completeness from message presence/order alone.
-- Evidence: closed topic-catalog regression, five-page confirmed delivery and duplicate/partial
-  retry with one object and one broker publication per deterministic page identity.
-
-## DEC-20261006-406 — Select complete Drive root custody with a locked CAS pointer
-
-- Status: accepted for local/provider-free C17A2f2; worker/normalizer composition and live/deployed
-  behavior remain unapproved.
-- Context: confirmed pages can arrive partially or be replayed, while a mutable “current” flag on
-  immutable receipts would permit races and destroy history. Selection must also prove the stored
-  raw chain before granting authority, not merely validate receipt JSON.
-- Decision: retain every complete bundle immutably and keep current selection in a separate row
-  locked behind the current installation row and expected predecessor digest. Before either write,
-  semantically replay all exact raw objects. Require current source type, installation generation,
-  authority digest and enabled state in the same transaction.
-- Consequences: failed raw verification and CAS conflicts roll back without a current pointer;
-  replay of the selected bundle is idempotent when its exact digest is named. The pointer is not yet
-  a runnable acquisition schedule or normalization trigger.
-- Evidence: fresh disposable PostgreSQL migration and tests for substituted bytes, truncated chain,
-  first selection, exact replay, wrong predecessor, generation-fenced lookup and a clean first
-  selection after generation advancement.
-
-## DEC-20261006-407 — Schedule Drive roots only after complete-bundle selection
-
-- Status: accepted for local/provider-free C17A2g1; normalization, deployed process composition and
-  live behavior remain unapproved.
-- Context: the shared acquisition state owns leases and scheduling, while Drive completeness belongs
-  to the multi-page custody ledger. Treating a synthetic bundle marker as a provider page would
-  pollute the raw topic; scheduling before selection could instead hide an incomplete run.
-- Decision: acquire the existing selected-root resource lease, perform bounded capture and shared
-  per-page custody, recheck provider and lease authority, select the complete bundle, and only then
-  defer the same leased resource. Keep selection and deferral as ordered idempotent transitions: a
-  crash between them causes an immediate retry rather than lost work.
-- Consequences: the runnable local core has durable ownership and pacing without inventing a new raw
-  message. It may repeat one complete provider crawl after a crash, but CAS selection and conditional
-  custody prevent conflicting current state or duplicate durable delivery.
-- Evidence: disposable PostgreSQL worker tests for success, interruption after custody,
-  interruption after selection and post-custody authority change, plus unchanged Google Drive and
-  connector regressions.
-
-## DEC-20261011-408 — Bind Docs content custody to the selected root receipt
-
-- Status: accepted for local/provider-free C17A2g2; normalization and live/deployed behavior remain
-  unapproved.
-- Context: a valid three-response document fence proves content consistency but is process-local;
-  three durable objects alone would not prove which selected hierarchy issued the document.
-- Decision: custody metadata-before, document and metadata-after separately through raw V2, and bind
-  their aggregate receipt to the exact root-receipt digest, stable inventory digest, replayed file
-  inventory and installation authority. Replay the root chain before reading document objects.
-- Consequences: restart replay reproduces the same typed document read and rejects unrelated roots
-  or substituted bytes. No structural interpretation or Evidence claim follows from custody.
-- Evidence: deterministic duplicate delivery/replay, substituted-document rejection and unrelated-
-  root rejection before document writes.
-
-## DEC-20261011-409 — Keep Google Docs structure separate from effective access
-
-- Status: accepted for local/provider-free C17A2g3; canonical projection and live/deployed behavior
-  remain unapproved.
-- Context: a verified Docs response can be normalized deterministically, but selected-root access is
-  only a configured ceiling and does not establish the file's effective principals or groups.
-  Producing a `DocumentOccurrence` now would silently manufacture an entitlement.
-- Decision: replay the exact C17A2g2 receipt and emit a source-specific intermediate containing
-  provider-neutral document blocks plus immutable source/custody lineage. Name the configured label
-  `root_access_ceiling`, expose no entitlement, and keep exact custody/normalization identity
-  separate from the semantic structural-content digest. Reject unsupported semantic elements.
-- Consequences: structure can be tested and replayed before permission work without making stored
-  Evidence visible too broadly. A later adapter must require independently verified effective file
-  access before it can create a complete `DocumentOccurrence`, canonical Evidence or route.
-- Evidence: multi-tab Unicode/list/table fixture, deterministic replay, raw-JSON volatility,
-  substituted custody, generation mismatch, duplicate ranges and unsupported-element regressions.
-
-## DEC-20261025-410 — Observe complete Drive permissions without inventing entitlement
-
-- Status: accepted for local/provider-free C17A2g4; durable permission custody, authorization-policy
-  conversion and live/deployed behavior remain unapproved.
-- Context: selected-root access and a consistent document read do not prove the file's effective
-  readers. A single permission listing can also race with the content read, while provider ordering
-  and raw JSON formatting are not semantic permission changes.
-- Decision: list all explicitly requested file permission fields under strict bounded pagination
-  immediately before and after the exact document read, without domain-administrator elevation.
-  Require normalized semantic equality and current installation/root authority before issuing a
-  process-local fence. Preserve user, group, domain and anyone entries, inheritance details and
-  deleted markers as typed provider facts only; expose no entitlement or route authority.
-- Consequences: the local client can reject permission races and malformed/incomplete pagination
-  without conflating source facts with company access policy. The page chains must still receive
-  durable custody/replay, and group/domain interpretation requires a separately approved company
-  authorization-policy adapter before canonical projection.
-- Evidence: deterministic reordered pagination, exact request assertions, mid-read permission
-  mutation, duplicate identity, unexpected field, repeated cursor and page-ceiling regressions.
-
-## DEC-20261025-411 — Bind permission custody to exact document custody
-
-- Status: accepted for local/provider-free C17A2g5; policy conversion, runtime selection and
-  live/deployed behavior remain unapproved.
-- Context: a process-local permission fence is lost on restart, while independently stored
-  permission pages would not prove which exact document read they surrounded. Replaying raw bytes
-  without rebuilding cursor and semantic-set equality would preserve storage but not the fence.
-- Decision: deliver every opening and closing permission page through shared V2 custody and bind one
-  aggregate receipt to the exact document-custody receipt, selected root, file and installation
-  generation. On replay, verify root/document custody first, rebuild each cursor chain and strict
-  permission set, and require the original semantic digest plus before/after equality. Keep the
-  result entitlement-free.
-- Consequences: a fresh process can reproduce the exact permission fence and reject substituted,
-  truncated, cross-document or stale-generation custody. Selecting the current aggregate receipt
-  and converting provider facts through company authorization policy remain separate gates.
-- Evidence: idempotent object/broker delivery and restart replay, substituted permission bytes,
-  unrelated document receipt and changed-generation regressions.
-
-## DEC-20261025-412 — Map exact Drive identities without inferring broad access
-
-- Status: accepted for local/provider-free C17A2g6; policy persistence, directory synchronization,
-  canonical projection and live/deployed behavior remain unapproved.
-- Context: verified permission facts still name Google identities, not Fyralis principals or groups.
-  Email guessing, implicit domain membership or treating `anyone` as tenant visibility could expose
-  stored company material to the wrong principals. Conversely, unresolved grants can be omitted
-  safely at the cost of availability.
-- Decision: accept only a versioned authority/generation-bound catalog mapping exact provider
-  permission IDs of type user/group to explicit Fyralis subject IDs. Replay exact permission custody
-  before conversion; ignore deleted and unbound grants, reject a mapped type mismatch, exclude
-  domain/`anyone` mappings from V1, and return `UNAVAILABLE` when no subjects resolve. Commit both
-  permission and policy digests into the source ACL version.
-- Consequences: local conversion is deterministic and cannot widen access through inferred identity.
-  Some legitimately accessible documents remain unavailable until a trusted directory/control
-  plane supplies mappings. Root required compartments remain an independent ceiling.
-- Evidence: deterministic principal/group projection, empty/unmapped and deleted-grant behavior,
-  forbidden domain binding, type mismatch, changed authority and stale-observation regressions.
-
-## DEC-20261025-413 — Rederive Drive entitlement inside canonical adaptation
-
-- Status: accepted for local/provider-free C17A2g7; persistence, routing and live/deployed behavior
-  remain unapproved.
-- Context: `DocumentEntitlement` is schema-valid but caller-constructible. Accepting it beside a
-  valid ACL digest would let a caller substitute principal IDs without replaying custody or policy.
-- Decision: require the canonical Drive adapter to accept exact permission/document/root custody,
-  current authority and trusted policy, and invoke the C17A2g6 derivation internally. Combine that
-  result with exact structural normalization, root access ceiling and a Drive file primary claim.
-- Consequences: canonical contract creation cannot bypass permission replay or identity policy, at
-  the cost of replaying verified custody at this component boundary. Persistence and route release
-  remain separate.
-- Evidence: deterministic projection, unavailable access preservation, unrelated custody and stale
-  observation rejection, plus existing ingestion claim regressions.
-
-## DEC-20261025-414 — Persist Drive documents before grounding without releasing their route
-
-- Status: accepted for local/provider-free C17A2g8; grounding/readiness, runtime composition and
-  live/deployed behavior remain unapproved.
-- Context: the existing document writer atomically stores normalized section Evidence, document
-  lineage, entitlement and an ingest receipt, but its document outbox is older than the guarded
-  C6–C8 source-ingestion path. Acknowledging that outbox would create an unguarded generic route.
-- Decision: admit the exact C17A2g7 adaptation only for a principal satisfying both its root access
-  ceiling and derived entitlement, persist it through the existing normalizer/writer, and stop at
-  the pending document route. Retain the primary Object claim and custody digests as durable
-  revision attributes. Create no Object, grounding work, generic route or readiness decision in
-  this boundary, and revalidate that the durable attributes match the typed claim before writing.
-- Consequences: canonical Drive section Evidence is durable and replay-idempotent without becoming
-  claimable by Think. A later explicit bridge must translate the pending document route into shared
-  grounding and current authorization; the legacy document outbox acknowledgement is not an
-  authorized shortcut.
-- Evidence: migrated PostgreSQL projection/replay, unauthorized-principal and tampered-claim
-  rejection, pending-only route assertions, and the full Drive/document regression slice.
-
-## DEC-20261025-415 — Bridge document members into guarded grounding before authorization
-
-- Status: accepted for local/provider-free C17A2g9; Drive current-authorization projection,
-  lifecycle and live/deployed behavior remain unapproved.
-- Context: the document outbox groups multiple section changes, while shared C7/C8 requires one
-  guarded generic route and grounding work item per Evidence item. The legacy acknowledgement emits
-  unguarded routes and cannot be reused.
-- Decision: register the exact typed Drive file reference as a document Object, translate only
-  added/changed members into deterministic guarded routes, initialize deny-by-default
-  authorization/readiness, and issue shared grounding work bound to installation generation,
-  authority version, claim and Evidence digest. Use an already-entitled principal/group context
-  only for arrival-content grounding. Fail closed on identity collisions and unsupported removal.
-- Consequences: shared exact grounding completes without a Drive-specific resolver and still cannot
-  release Think work. C8 authority facts and removed-section lifecycle require later explicit
-  transitions.
-- Evidence: migrated PostgreSQL bridge/replay/collision tests, exact grounding completion and empty
-  route claims before and after grounding.
-
-## DEC-20261025-416 — Require current document entitlement inside shared authorization
-
-- Status: accepted for local/provider-free C17A2g10; provider-derived lifecycle and live/deployed
-  behavior remain unapproved.
-- Context: C8 checks installation, primary/item lifecycle and compartment scopes, but a document's
-  fine-grained entitlement is a separate current visibility boundary. A principal could hold the
-  selected-root compartment without being in the file ACL.
-- Decision: before READY, require `current_grounding_evidence_visible` for the proposed principal in
-  addition to every existing C8 head. Project Drive installation, file and section heads only from
-  authority/generation/version-bound bridge work whose exact route set matches its receipt.
-- Consequences: an out-of-ACL principal parks rather than receiving a claimable route. Existing
-  non-document sources retain behavior because their grounding visibility is unchanged. Current
-  file-scope revocation reuses C8 invalidation to deny stored sections immediately.
-- Evidence: migrated PostgreSQL denied-principal, entitled READY, receipt/authority-lineage and
-  primary-scope revocation regressions plus the unchanged shared authorization suite.
-
-## DEC-20261026-417 — Select Drive content and access lineage atomically before projection
-
-- Status: accepted for local/provider-free C17A2g11; incremental provider lifecycle, deployed
-  composition and live behavior remain unapproved.
-- Context: immutable document and permission receipts prove retained bytes, while a valid mapping
-  policy proves one deterministic interpretation. None of them alone proves that the control plane
-  currently selects that content, permission observation and policy together. Allowing downstream
-  callers to assemble those values independently could combine stale content with newer access or
-  continue projecting from a root superseded after capture.
-- Decision: store one immutable, digest-bound per-file selection containing the exact root,
-  document, permission and policy contracts plus the entitlement observation time. Advance one
-  PostgreSQL current head with compare-and-swap only while the installation generation and exact
-  root custody head are current. A current read joins back to that root head, verifies the payload
-  digest, replays all raw custody and rederives the canonical adaptation. Expose an explicit
-  projection entry point that performs this lookup; retain the pure adapter for deterministic
-  replay and tests without treating it as current authority.
-- Consequences: content/access mixtures, stale generations, superseded roots, pointer races and
-  stored-payload substitution fail closed before Evidence projection. Policy changes create new
-  immutable selections rather than rewriting history. This adds forward-only state and RLS
-  migrations and duplicates receipt payloads inside the selection for self-contained auditability;
-  it does not
-  add polling, infer deletion, release routes or activate Think.
-- Evidence: disposable-PostgreSQL tests for first selection, idempotent replay, expected-predecessor
-  failure, missing-current-root rejection, generation fencing, payload tamper rejection and
-  projection through the trusted current-state entry point.
-
-## DEC-20261026-418 — Checkpoint Drive changes only after raw custody
-
-- Status: accepted for local/provider-free C17A2g12; provider interpretation, deployed composition
-  and live behavior remain unapproved.
-- Context: the stable root receipt already retains the exact terminal Drive change token, while the
-  shared acquisition state already provides leased cursor compare-and-swap and restartable raw
-  custody. Re-running complete root crawls is not a safe substitute for consuming later provider
-  changes, and advancing a token before custody could permanently lose source facts.
-- Decision: register one distinct live change resource per selected root after its first complete
-  root receipt is selected. Bootstrap that resource from the receipt's terminal token, then use its
-  durable cursor. Parse one strict bounded provider page at a time, retain every source-reported
-  file/drive/removal fact without interpretation, confirm V2 object and broker custody, recheck
-  current authority/root lineage and only then advance the cursor. Resume a custody-recorded
-  attempt from retained bytes rather than refetching or republishing it.
-- Consequences: incremental progress is durable, bounded and isolated from root-bootstrap state;
-  broker/custody failure or authority/root drift cannot advance the cursor. A `removed` flag remains
-  a provider fact, not proof of deletion, move-out or revocation. Explicit lifecycle handling,
-  refetch/projection, live qualification and deployment remain later gates.
-- Evidence: strict page-shape/source-scope tests and disposable-PostgreSQL proofs for bootstrap from
-  the selected root token, custody-before-cursor advancement and post-custody restart without a
-  second HTTP request, object write or broker publication.
-
-## DEC-20261026-419 — Interpret Drive changes only against the exact selected-root inventory
-
-- Status: accepted for local/provider-free C17A2g13; refetch, durable execution, deployed
-  composition and live behavior remain unapproved.
-- Context: a My Drive feed can cover more than one selected folder, a changed file carries no
-  selected-root membership proof, and `removed` can mean deletion, move or lost access. Applying a
-  file event directly to selected-root state would either import unrelated files or invent a cause.
-- Decision: bind every lifecycle plan to the exact authority, installation generation, stable root
-  inventory digest and change-page digest. Refresh a changed tracked file; inspect membership for a
-  changed untracked file; restrict an explicitly removed tracked file without naming the cause; and
-  create no action for an untracked removal. For an exact selected Shared Drive change, refresh or
-  restrict the selected root. Preserve source order and never infer a transition from absence.
-- Consequences: the smallest semantic core is deterministic and fail-closed, while provider reads,
-  persistence and state mutation remain absent. An untracked file cannot enter a selected root
-  until metadata ancestry proves it, and a tracked removed file becomes unavailable before any
-  later cause-specific interpretation. Duplicate source facts remain visible in source order.
-- Evidence: immutable tests for tracked/untracked change, tracked/untracked removal, empty pages,
-  authority/inventory binding, selected Shared Drive actions and explicit absence of deletion
-  language from the plan.
-
-## DEC-20261026-420 — Apply Drive removal restrictions atomically before refresh
-
-- Status: accepted for local/provider-free C17A2g14; refresh, restoration, deployed composition and
-  live behavior remain unapproved.
-- Context: a change page may require both uncertain provider reads and immediate restriction. A
-  selected-root restriction can cover multiple prior file scopes, so sequential commits could
-  leave part of an inaccessible root visible after a conflict or interruption.
-- Decision: execute only `restrict_tracked_file` and `restrict_selected_root` from an exact
-  authority- and inventory-bound lifecycle plan. Revoke Drive-file primary scopes through one C8
-  authorization transaction and one caller-supplied monotonic authority version. A selected-root
-  action targets every file identity in the bound prior inventory. Report refresh and membership-
-  inspection sequences as deferred without executing them.
-- Consequences: already-stored Evidence and routes fail closed before uncertain refetch, root
-  restriction is all-or-nothing, and same-version replay is idempotent. No Evidence is deleted and
-  no provider cause is inferred. The trusted caller remains responsible for supplying the exact
-  custodied plan and monotonic source-authority version; later composition must not accept an
-  arbitrary caller-built plan.
-- Evidence: disposable-PostgreSQL proofs for file restriction, stored-Evidence denial, route
-  parking, idempotent replay, root-wide atomic rollback on stale authority, deferred refresh and
-  rejection of out-of-inventory or cross-authority plans.
-
-## DEC-20261026-421 — Refresh tracked Drive files through custody before current selection
-
-- Status: accepted for local/provider-free C17A2g15; Evidence reconciliation, restoration,
-  deployed composition and live behavior remain unapproved.
-- Context: a tracked change must not replace current document state from an unfenced read, mix new
-  content with old permissions, or overwrite a selection advanced concurrently. Existing Drive
-  components already provide complete root replay, content/permission fencing, confirmed raw
-  custody and compare-and-swap document selection.
-- Decision: execute exactly one `refresh_tracked_file` action only after revalidating its current
-  root inventory and trusted permission policy. Read the document between complete equal permission
-  observations, custody both lineages, then select the immutable result against the exact previous
-  selection digest. Keep plan admission, Evidence projection and authorization restoration outside
-  this service.
-- Consequences: current content/access lineage advances only from auditable bytes and cannot clobber
-  a concurrent update. Same-input retry returns the same receipt without another raw write or broker
-  publication, although the provider fence is intentionally reread until durable plan execution is
-  composed. A refresh does not itself make a previously restricted route visible.
-- Evidence: disposable-PostgreSQL and in-memory custody tests for exact refresh selection, replay
-  identity/no additional custody, compare-and-swap race rejection, non-refresh rejection and policy
-  drift rejection before provider access.
-
-## DEC-20261026-422 — Hold current Drive lineage stable through refreshed-Evidence admission
-
-- Status: accepted for local/provider-free C17A2g16; removed-member lifecycle, authorization
-  restoration, durable orchestration, deployed composition and live behavior remain unapproved.
-- Context: reading the current document selection and later projecting it leaves a race in which a
-  concurrent refresh or authority/root transition can advance the trusted head before Evidence and
-  grounding work are admitted. Projection also must not silently reverse a prior C8 restriction.
-- Decision: lock the matching installation, selected-root and current-document heads while replaying
-  the selected adaptation, writing canonical section Evidence and bridging only added/changed
-  members into guarded grounding work. Initialize every new Evidence authorization head as denied
-  and leave route readiness undecided. Do not project a positive scope or run grounding in this
-  boundary. The general current-document projection entry point uses the same locked read.
-- Consequences: admitted Evidence and work correspond to one exact current selection, and a
-  concurrent selector waits rather than creating mixed lineage. Reconciliation can make refreshed
-  content durable without restoring revoked access or making it Think-claimable. The control-plane
-  locks span the Evidence and grounding writes, so this remains a bounded local composition, not a
-  replacement for durable plan execution or production transaction orchestration.
-- Evidence: disposable-PostgreSQL projection/replay and stale-selection/unauthorized-principal
-  proofs, direct write-lock conflict checks for all three current heads, explicit denied Evidence
-  authorization and empty scope/readiness/Think assertions, the complete 79-test Drive slice and
-  shared Evidence/grounding/authorization regressions.
-
-## DEC-20261027-423 — Represent missing document sections as atomic item retractions
-
-- Status: accepted for local/provider-free C17A2g17; durable plan execution, file-level cause,
-  authorization restoration, deployed composition and live behavior remain unapproved.
-- Context: the canonical document ledger already proves that a section is absent from a complete
-  successor revision, but the Drive bridge rejected the entire route when it encountered that
-  member. Treating absence as provider deletion would overclaim the available fact, while leaving a
-  previously READY section unchanged could keep its route claimable.
-- Decision: derive the exact prior section source-item keys from immutable route members and project
-  them as `retracted` through a shared atomic item-lifecycle batch under the revision's source-
-  authority version. Park prior route/readiness/Evidence authorization for those items, retain all
-  canonical history, and continue admitting only added/changed members to guarded grounding. Add an
-  additive receipt field listing the retracted source-item keys.
-- Consequences: one stale/conflicting member rolls back all section lifecycle heads for the
-  revision, replay is idempotent, and removed content becomes unclaimable without inventing a file
-  deletion cause. Retraction occurs before new grounding admission, so interruption fails closed;
-  a retry can finish remaining eligible members. This is not durable lifecycle-plan orchestration
-  and does not restore access or execute Think.
-- Evidence: provider-free complete-successor regression from READY to parked removal, exact replay,
-  retained sibling readiness, atomic stale-member rollback, 80 Drive tests and 41 shared Evidence/
-  grounding/authorization regressions.
-
-## DEC-20261027-424 — Persist Drive lifecycle intent separately from action effects
-
-- Status: accepted for local/provider-free C17A2g18; action execution, restoration, deployed worker
-  access and live behavior remain unapproved.
-- Context: the deterministic Drive lifecycle plan and individual restriction/refresh components
-  existed, but a process crash could lose which actions were pending or cause a caller to restart
-  without durable attempt lineage. Mixing persistence with provider execution would prematurely
-  compose unqualified membership, restoration and grounding behavior.
-- Decision: admit only a plan matching the enabled installation generation and exact current root
-  inventory. Persist its immutable payload and actions, serialize action leases per plan, order all
-  restrictions before nonrestrictive work, preserve source sequence within each class, and retain
-  every lease attempt. Mark an expired attempt before reclaim, recheck installation/root currentness
-  at claim and first completion, and accept only an exact completion-result digest replay.
-- Consequences: restart cannot silently forget or reorder the plan, two workers cannot execute the
-  same live lease, stale installation/root work fails closed and completion collisions are visible.
-  The journal does not call a provider, validate what a result digest means, restore access, execute
-  grounding or authorize Think. A later action-specific executor must derive the completion digest
-  from its typed receipt; no deployed principal receives these tables yet.
-- Evidence: disposable-PostgreSQL proofs for exact admission/replay, restriction-first ordering,
-  one-live-action serialization, deterministic terminal completion, expired-lease attempt history,
-  stale-worker rejection, generation fencing and RLS/database-inventory packaging.
-
-## DEC-20261027-425 — Resolve Drive membership from a complete successor inventory
-
-- Status: accepted for local/provider-free C17A2g19; successor capture orchestration, action effects,
-  journal completion and live behavior remain unapproved.
-- Context: fetching one changed file's metadata and walking parent links would duplicate the already
-  qualified bounded root crawler, require another raw-custody path and still risk overclaiming a
-  provider cause. The product needs the access-safe consequence—whether Fyralis can still see the
-  file in the selected root—before it needs physical move semantics.
-- Decision: compare the exact plan-bound prior inventory only with a distinct complete,
-  change-fenced successor inventory under the same enabled authority/root/Shared Drive. Emit
-  `became_visible_in_selected_root`, `remains_visible_in_selected_root` or
-  `not_visible_in_selected_root`. Require restriction only when a previously tracked file is no
-  longer visible. Preserve the discovered file record when visible and bind every result to the
-  plan and both inventory digests.
-- Consequences: untracked entry and tracked visibility loss are deterministic without a new reader;
-  permission loss safely has the same restrictive consequence as move-out. Non-visibility does not
-  claim move, trash or deletion, an untracked file that remains invisible creates no restriction,
-  and the pure result neither advances current root custody nor completes the durable action.
-- Evidence: immutable provider-free tests for newly visible, still-invisible and tracked-loss
-  outcomes, exact result lineage, no deletion vocabulary, wrong-prior rejection and cross-authority
-  successor rejection.
-
-## DEC-20261027-426 — Complete Drive actions only with recoverable typed receipts
-
-- Status: accepted for local/provider-free C17A2g20; effect execution, tracked-loss conversion,
-  deployed worker access and live behavior remain unapproved.
-- Context: an opaque 64-byte completion digest detects collisions but cannot tell a restarted
-  coordinator what restriction, refresh or membership result actually occurred. It also permits a
-  caller to label any bytes as success without matching the leased action.
-- Decision: persist the exact canonical typed result payload and its digest on both the durable
-  action and attempt. Expose only action-specific completion methods: restriction receipt for a
-  restriction action, exact tracked-refresh receipt for that refresh, and an untracked membership
-  resolution for that inspection. Validate plan, sequence, file and action kind before any write;
-  exact replay returns the original completion and any payload/digest difference collides.
-- Supersedes: the opaque-result completion portion of DEC-20261027-424. Plan admission, ordering,
-  leasing, expiry and current-authority fences from that decision remain unchanged.
-- Consequences: restart can recover meaningful result evidence and an arbitrary digest can no longer
-  complete a lifecycle lease. Payloads add bounded PostgreSQL storage. A membership result cannot
-  complete a tracked refresh or stand in for a required restriction effect; that conversion needs a
-  later combined typed receipt. Digest-only rows written by the immediately prior local-only schema
-  remain preserved with a null payload because their values cannot be reconstructed; they collide
-  rather than masquerade as typed replay. This boundary still invokes no effect itself.
-- Evidence: disposable-PostgreSQL completion/replay/collision tests across restriction, refresh and
-  membership actions, persisted payload recovery, expired-attempt history and migration/release
-  integrity checks.
-
-## DEC-20261027-427 — Complete untracked Drive membership only from replayed custody
-
-- Status: accepted for local/provider-free C17A2g21; successor capture, current-root promotion,
-  downstream effects, deployment and live behavior remain unapproved.
-- Context: C17A2g19 defined a pure visibility decision and C17A2g20 persisted its typed value, but
-  the journal could not distinguish a caller-built stable inventory from one reconstructed from
-  confirmed raw custody. A completion could therefore retain meaningful fields without proving the
-  bytes that issued them were replayable.
-- Decision: require an exact current prior root receipt and a distinct successor root receipt, replay
-  every page from raw custody under the same enabled authority, derive membership only from those
-  stable inventories, and persist the decision with canonical digests of both aggregate receipts.
-  Recheck current installation/root state inside journal completion after replay.
-- Consequences: substituted bytes, a noncurrent prior, authority drift and a changed successor fail
-  without completing the lease; exact retry recovers the same result. The successor is intentionally
-  not promoted, and the result grants no permission to read content, restore access, write Evidence,
-  ground an Object, release a route or invoke Think. The old pure-result journal entry point is
-  superseded; no deployed producer or persisted row depended on it.
-- Evidence: provider-free raw capture plus disposable-PostgreSQL tests for exact completion/replay,
-  durable custody lineage, byte substitution, noncurrent prior rejection and successor collision,
-  together with the full Drive connector/application regression family.
-
-## DEC-20261027-428 — Restrict tracked Drive visibility loss before refresh completion
-
-- Status: accepted for local/provider-free C17A2g22; restoration, deployed execution and live
-  provider behavior remain unapproved.
-- Context: a `refresh_tracked_file` change can resolve against complete successor custody as no
-  longer visible. Completing it as a successful content refresh would retain stale access, while
-  relabeling it as a delete or move would claim a cause the provider observation does not prove.
-- Decision: derive the selected-root visibility result from exact prior/successor custody, require
-  its prior inventory/file/action lineage to match the original refresh, write one monotonic revoked
-  file-scope head, then persist one combined membership-plus-restriction result to complete that
-  lease. Still-visible results are rejected from this path.
-- Consequences: already-stored Evidence and routes inherit the existing fail-closed revocation
-  behavior before the journal says the action completed. A crash between restriction and completion
-  is safely retryable because the same authority-version write is idempotent; stale/conflicting
-  versions leave the lease incomplete. The successor root is not promoted, access is never restored,
-  and move/trash/delete cause remains unknown.
-- Evidence: disposable-PostgreSQL tests for restriction-before-completion, exact replay, durable
-  combined receipt, still-visible rejection and stale-authority failure, plus the full Drive family.
-
-## DEC-20261027-429 — Promote one shared successor only after the whole plan completes
-
-- Status: accepted for local/provider-free C17A2g23; descendant acquisition, restoration, deployed
-  execution and live provider behavior remain unapproved.
-- Context: document state correctly accepts only the current root receipt. Promoting a successor as
-  soon as one file action completes would stale every remaining lease in a multi-action plan, while
-  allowing each action to choose a successor could combine observations from incompatible crawls.
-- Decision: expose the journal's immutable completed result payloads, require the plan state and all
-  actions to be complete, replay exact prior and successor root custody, require every membership-
-  bearing result to name the same successor receipt, then compare-and-swap the root pointer from the
-  exact prior stable digest. Treat an already-current exact successor as deterministic replay.
-- Consequences: descendant acquisition can subsequently use one current inventory; pending actions,
-  changed successor bytes and concurrent root advancement fail without overwrite. Root selection is
-  the durable state, so no second promotion journal or compatibility path is needed. This transition
-  does not restore authorization or imply that newly visible content has been read.
-- Evidence: disposable-PostgreSQL tests for incomplete-plan rejection, exact bound promotion/replay,
-  successor mismatch and competing-current compare-and-swap behavior, plus full Drive regressions.
-
-## DEC-20261027-430 — Select newly visible content only under the promoted successor
-
-- Status: accepted for local/provider-free C17A2g24; canonical projection, authorization restoration,
-  deployed execution and live provider behavior remain unapproved.
-- Context: a membership result proves that metadata is visible in a complete successor inventory;
-  it does not prove current document bytes, stable permissions or trusted entitlement mapping. The
-  document-state store also correctly rejects lineage under any root receipt that is not current.
-- Decision: require the exact membership result, terminal promotion and current successor receipt;
-  reverify the issued file and Google Docs type, use the existing metadata/content/permission fence,
-  custody every response, and select the policy-bound document lineage by expected predecessor.
-  Do not write an allowed scope as part of selection.
-- Consequences: retry with identical observation time and bytes is stable, while promotion mismatch
-  and a later root advance reject before provider I/O. Current content is available for later guarded
-  projection, but it remains unauthorized and unclaimable until independent grounding and current-
-  authorization gates pass.
-- Evidence: provider-free read plus disposable-PostgreSQL tests for full new-file selection/replay,
-  promotion mismatch and stale-successor pre-I/O rejection, together with full Drive regressions.
-
-## DEC-20261027-431 — Reuse locked guarded reconciliation for newly visible Docs
-
-- Status: accepted for local/provider-free C17A2g25; grounding execution, access restoration,
-  deployed execution and live behavior remain unapproved.
-- Context: the new current-document selection has the same normalized content, permission policy and
-  source authority shape as a tracked refresh. Creating a parallel canonical writer or readiness
-  path would duplicate safety boundaries and risk granting access before grounding.
-- Decision: under locked installation/root/document heads, adapt the exact new selection, use the
-  existing document projector and guarded grounding bridge, and bind the resulting receipt to the
-  membership plan/action. Preserve false Evidence authorization and null route readiness.
-- Consequences: new documents gain deterministic canonical sections and restartable grounding work
-  without becoming claimable. Stale current lineage writes nothing. This adds no new schema or
-  authorization mechanism; grounding and restoration remain independent later effects.
-- Evidence: disposable-PostgreSQL projection/replay and stale-lineage tests plus full Drive
-  connector/application regressions.
-
-## DEC-20261027-432 — Fence every tracked refresh before provider I/O
-
-- Status: accepted for local/provider-free C17A2g26; restoration, deployed execution and live
-  provider behavior remain unapproved.
-- Context: a tracked-file change may be content-only, a permission widening or a permission
-  narrowing. The selected change fact does not distinguish those cases, and reading/selecting the
-  successor before restriction leaves already-stored Evidence readable during a failed or partial
-  narrowing refresh.
-- Decision: after exact local authority/root/action/current-document validation and before provider
-  I/O, write one monotonic revoked file scope for every tracked refresh. Bind that restriction to the
-  new V2 refresh receipt, preserve V1 as historical pre-fence data, and require lifecycle completion
-  to lock and verify the exact revoked head in its completion transaction. Restoration must be a
-  later independent positive-authority effect.
-- Consequences: narrowing cannot retain stale access, and crash/retry remains fail closed. Content-
-  only and widening refreshes also experience temporary unavailability; this is an intentional
-  conservative cost until exact current grounding and entitlement authorize restoration. A stale
-  authority fails before provider read, and a failed provider read or document CAS never rolls the
-  restriction back.
-- Evidence: disposable-PostgreSQL tests for restriction-before-read, exact replay, stale-authority
-  pre-I/O failure, forged completion rejection and pending-grounding reconciliation, plus the full
-  Drive connector/application regression family.
-
-## DEC-20261027-433 — Restore refresh access only after exact current grounding
-
-- Status: accepted for local/provider-free C17A2g27; newly visible-document authorization, deployed
-  execution and live provider behavior remain unapproved.
-- Context: g26 intentionally revokes before provider I/O. Reopening merely because new bytes were
-  selected would expose content before its source-grounded Object and every section route have
-  completed the shared grounding boundary; accepting caller-built or stale reconciliation would
-  also let obsolete permissions authorize current data.
-- Decision: bind the V2 refresh to its matching reconciliation, hold the exact current document
-  selection stable, require every guarded work item to be grounding-complete, then reuse the current
-  Drive authorization projector and sole C8 evaluator. Emit a stable success receipt only when all
-  exact routes become `READY_FOR_THINK` for the supplied same-tenant principal.
-- Consequences: ungrounded, identity-parked, stale-selection, mismatched-authority and entitlement-
-  denied work cannot claim restoration. Authority projection can be safely retried; later
-  restriction still invalidates the shared heads normally. This creates no second readiness writer
-  and never reopens access after a failed refresh.
-- Evidence: disposable-PostgreSQL tests for complete restoration/replay, ungrounded rejection and
-  superseded-selection rejection, plus the full Drive and shared authorization regressions.
-
-## DEC-20261027-434 — Share one current authorization core across Drive entry paths
-
-- Status: accepted for local/provider-free C17A2g28; lifecycle-worker composition, deployed
-  execution and live provider behavior remain unapproved.
-- Context: newly visible and refreshed documents have different acquisition receipts but converge
-  on the same exact current selection, canonical projection, guarded grounding and current
-  authorization requirements. Copying g27 for the new-document path would create two subtly
-  different positive-access implementations.
-- Decision: extract the current-selection/projection/grounding/C8 sequence into one narrow internal
-  service. Keep refresh and newly visible wrappers responsible only for validating their distinct
-  upstream receipt/reconciliation identities and emitting their path-specific receipts.
-- Consequences: both paths reject ungrounded and superseded selections before positive authority,
-  and both release only an all-READY set through C8. The extraction adds no generic source
-  framework, persistence or feature switch; it exists because two active Drive entry paths now use
-  it. Existing g27 receipt semantics remain unchanged.
-- Evidence: disposable-PostgreSQL new-document authorization/replay, ungrounded and stale-selection
-  tests, retained g27 regressions and the full Drive/shared authorization families.
-
-## DEC-20261027-435 — Complete tracked membership before successor-bound content refresh
-
-- Status: accepted for local/provider-free C17A2g29; successor-bound content refresh, worker
-  composition, deployed execution and live provider behavior remain unapproved.
-- Context: the earlier tracked refresh selected content under the prior current root and completed
-  its action before plan-wide promotion. Root promotion then made that document selection correctly
-  fail the current-root join, so a composed worker would finish with no current refreshed document.
-- Decision: for a still-visible tracked action, first persist exact custody-backed membership, file
-  revocation and the transactionally rechecked prior document-head digest as the terminal action
-  result. Promote the shared successor only after all actions complete. Read and select refreshed
-  content later against that now-current successor using the retained predecessor digest.
-- Consequences: restart can discover the post-promotion obligation from the typed journal result;
-  old access remains revoked and the old-root selection deliberately disappears from current reads.
-  V2 pre-promotion content refresh is retained only as historical/local evidence until g30 migrates
-  its consumers; it must not be selected by future worker composition.
-- Evidence: disposable-PostgreSQL completion/replay and successor-promotion proof, changed-document-
-  head rejection, persistent revocation and durable typed-result inspection.
-
-## DEC-20261027-436 — Bind tracked refresh V3 to the promoted successor
-
-- Status: accepted for local/provider-free C17A2g30; downstream V3 reconciliation, worker
-  composition, deployed execution and live provider behavior remain unapproved.
-- Context: g29 leaves a durable, revoked post-promotion obligation and the old-root selection is no
-  longer current. Content acquisition must prove both the promoted successor and the predecessor
-  document head without reopening access.
-- Decision: require the exact g29 continuation, plan promotion and current successor receipt; replay
-  successor custody and issued membership, perform the existing content/permission fence, then
-  compare-and-swap using the retained predecessor digest. Emit a V3 receipt distinct from historical
-  pre-promotion V2.
-- Consequences: the selected document remains current after promotion, exact retry is stable, and a
-  competing document head cannot be overwritten. Access remains revoked until later V3 grounding
-  and authorization. V2 cleanup remains the immediate next gate.
-- Evidence: disposable-PostgreSQL full ordering, confirmed custody, selection/replay and persistent-
-  revocation proof.
-
-## DEC-20261027-437 — Make promoted-successor V3 the only active tracked-refresh contract
-
-- Status: accepted for local/provider-free C17A2g31; worker composition, deployed execution and
-  live provider behavior remain unapproved.
-- Context: g30 proved the correct successor-bound selection, but reconciliation, authorization and
-  the journal still exposed the superseded pre-promotion V2 path. Leaving both executable would
-  permit a future composition root to reintroduce the ordering defect silently.
-- Decision: accept only `GoogleDriveTrackedRefreshReceiptV3` in refresh reconciliation and
-  authorization, remove the V2 producer and journal completion method, and preserve V1/V2 receipt
-  models only as immutable historical contracts for already-retained evidence.
-- Consequences: current code has one tracked-refresh architecture from continuation through
-  authorization. Historical receipts remain parseable but cannot advance current lifecycle state,
-  create canonical Evidence or restore access. A restartable worker must compose V3 and cannot use
-  a compatibility switch or dual path.
-- Evidence: global producer/consumer search, disposable-PostgreSQL lifecycle/reconciliation/
-  grounding/authorization proofs, strict typing and architecture/contract checks.
-
-## DEC-20261027-438 — Compose lifecycle execution one durable action at a time
-
-- Status: accepted for local/provider-free C17A2g32a; selected-root refresh, terminal promotion,
-  post-promotion processing, deployment and live provider behavior remain unapproved.
-- Context: every supported action already has typed, restart-safe journal completion semantics.
-  Building an in-memory whole-plan coordinator would duplicate lease state and obscure the exact
-  crash boundary.
-- Decision: expose one worker call that claims at most one ordered journal action and delegates its
-  effect to the existing typed service. Return idle when no action is claimable. Reject any plan
-  containing `refresh_selected_root` before claiming because that action lacks proved acquisition
-  semantics.
-- Consequences: restart and concurrency inherit the journal's leases and immutable completions;
-  the worker adds no persistence or compatibility path. Root refresh cannot be silently treated as
-  a tracked-file refresh. Promotion and post-promotion effects remain explicit later stages.
-- Evidence: disposable-PostgreSQL ordered three-action drain/restart proof plus the full Drive
-  family, static typing and architecture checks.
-
-## DEC-20261027-439 — Stage one successor root per lifecycle plan
-
-- Status: accepted for local/provider-free C17A2g32b; provider capture, worker consumption,
-  promotion, deployment and live provider behavior remain unapproved.
-- Context: membership inspection and tracked continuation require a complete successor inventory
-  even when the change feed contains no explicit selected-root event. Making root acquisition only
-  an implementation of `refresh_selected_root` would leave those plans dependent on caller memory
-  or duplicate crawls.
-- Decision: persist one immutable typed successor-root custody receipt keyed by tenant and exact
-  plan digest. Stage it only while the admitted prior root is still current under transaction lock;
-  replay both custody receipts before writing and reject any different successor on retry.
-- Consequences: all actions in one plan can consume one restart-safe successor identity. Provider
-  bytes remain in existing raw custody, the current root is not promoted early, and no second crawl
-  may silently replace the staged result. This adds one tenant-RLS table and no runtime activation.
-- Evidence: migration replay plus disposable-PostgreSQL exact replay, collision and changed-current-
-  root rejection tests.
-
-## DEC-20261027-440 — Lifecycle actions consume only the durable plan successor
-
-- Status: accepted for local/provider-free C17A2g32c; promotion, post-promotion effects, deployed
-  composition and live provider behavior remain unapproved.
-- Context: leaving the action worker's caller-injected successor argument active after adding the
-  durable stage would create two competing successor authorities and make crash recovery dependent
-  on process memory. A retry that recaptures after a completed stage can also observe a later
-  provider state and collide with the already-durable plan history.
-- Decision: capture, custody and stage at most once per plan; exact retry loads the staged receipt
-  before provider I/O. The action worker accepts no successor argument, refuses to claim without an
-  exact staged prior for membership/refresh work, and uses the stored successor for every such
-  action. Restriction actions remain claimable without provider capture. An explicit selected-root
-  refresh completes with a typed custody-lineage result but does not promote state.
-- Consequences: one successor identity now spans capture and ordered action restart. Caller-injected
-  successor authority is retired from the worker. Promotion and document processing remain visible
-  later stages rather than accidental root-refresh side effects.
-- Evidence: mock-provider no-recapture proof and disposable-PostgreSQL restriction-before-capture,
-  missing-stage-before-refresh-claim, worker restart and root-refresh-without-promotion tests.
-
-## DEC-20261027-441 — Terminal promotion consumes only the durable plan successor
-
-- Status: accepted for local/provider-free C17A2g32d; automatic worker promotion,
-  post-promotion effects, deployed composition and live provider behavior remain unapproved.
-- Context: migrating action execution to the staged successor while leaving promotion's caller-
-  supplied successor argument active would preserve a second authority at the most consequential
-  state transition.
-- Decision: remove the successor argument from promotion. After proving the plan complete, load the
-  exact stage by tenant and plan digest, require its prior-receipt digest to match the supplied exact
-  prior, replay custody, reconcile every completed membership/root-refresh result to that one
-  successor digest, and select it only if the prior remains current.
-- Consequences: callers cannot substitute a successor during promotion. Existing promotion replay,
-  competing-current rejection and downstream promoted-refresh contracts remain unchanged. The
-  action worker does not yet invoke promotion automatically.
-- Evidence: disposable-PostgreSQL incomplete-plan, missing-stage, mismatched-completion,
-  exact-replay and competing-current tests plus promoted-document regressions.
-
-## DEC-20261027-442 — The action worker closes and recovers terminal promotion
-
-- Status: accepted for local/provider-free C17A2g32e; post-promotion effects, deployed composition
-  and live provider behavior remain unapproved.
-- Context: a separate promotion call leaves a crash window after the final durable action completes.
-  On restart the journal returns no claim, so promotion must be recognized and resumed explicitly.
-- Decision: after each completion, the worker promotes the staged successor when that completion
-  closes a successor-dependent plan. Before claiming, it also detects an already-complete plan and
-  idempotently retries promotion; if claim returns empty it rechecks completion so a concurrent
-  final completion cannot escape recovery. Restriction-only plans neither require nor promote a
-  successor.
-- Consequences: action completion and root selection remain separate transactions, but the gap is
-  recoverable without another provider read or caller-chosen receipt. Returning `idle` after
-  recovery means no new action ran; the current root nevertheless converges to the staged successor.
-- Evidence: disposable-PostgreSQL normal terminal promotion, exact idle replay,
-  restriction-before-capture and complete-before-promotion restart tests.
-
-## DEC-20261027-443 — Post-promotion acquisition derives the successor from durable stage
-
-- Status: accepted for local/provider-free C17A2g32f; durable post-promotion scheduling/results,
-  deployed composition and live provider behavior remain unapproved.
-- Context: promotion already made the immutable plan stage the sole root-selection authority, but
-  tracked-refresh and newly-visible-document services still accepted an equivalent receipt from
-  their callers. That duplicate input could contradict durable history or make restart depend on
-  process memory.
-- Decision: remove the successor receipt argument from both active post-promotion acquisition
-  services. Each service loads the stage by trusted tenant and exact plan digest, binds its prior and
-  successor digests to the completed action and promotion, and verifies the staged root is current
-  before provider I/O.
-- Consequences: callers cannot substitute document-acquisition lineage after promotion. Missing or
-  contradictory durable stage fails closed before a document read. Acquisition results are still
-  process-returned values; durable discovery and recovery of those effects remain the next boundary.
-- Evidence: disposable-PostgreSQL tracked/new-document replay and current-root regressions plus an
-  explicit missing-stage-before-provider-read test and complete Drive regression suite.
-
-## DEC-20261027-444 — Persist the post-promotion obligation, not another promotion authority
-
-- Status: accepted for local/provider-free C17A2g32g; provider-effect worker composition,
-  reconciliation/authorization, deployment and live provider behavior remain unapproved.
-- Context: a completed action and current promoted root identify post-promotion document work, but a
-  process-returned receipt does not preserve whether that later effect ran. Persisting promotion
-  again would duplicate deterministic state already recoverable from the journal, stage and current
-  root.
-- Decision: derive one durable work row per eligible completed action after exact promotion. Store
-  the typed action input and promotion digest/payload, lease in action order, recover expired leases
-  and store only an exact typed acquisition result. Generate work only for tracked continuations and
-  newly visible Google Docs; restriction, visibility-loss, non-Doc and root-only results generate
-  none.
-- Consequences: restart can discover unfinished document acquisition without process memory, while
-  the stage/current root remain the only successor authority. The table is tenant-RLS protected and
-  adds no provider call, Evidence, grounding, route or Think effect by itself.
-- Evidence: disposable-PostgreSQL exact preparation/replay, both work kinds, mixed-plan filtering,
-  lease-expiry recovery, typed completion/replay, collision and forged-promotion tests.
-
-## DEC-20261027-445 — Observation time is part of the durable post-promotion obligation
-
-- Status: accepted for local/provider-free C17A2g32h; provider-effect worker composition,
-  deployment and live provider behavior remain unapproved.
-- Context: document selection includes `observed_at`. Deriving it from each worker attempt would
-  make an otherwise exact retry produce a different selection identity and collide after provider
-  I/O.
-- Decision: persist one timezone-aware observation time on first work preparation and carry it in
-  every claim. Exact preparation replay does not rewrite it. A row without this value fails claim
-  validation rather than receiving an inferred timestamp.
-- Consequences: the future worker can retry acquisition with stable selection semantics. Migration
-  009 is additive/nullable only for upgrade safety; active producers always populate the field and
-  active consumers fail closed on null.
-- Evidence: both tracked and newly visible expiry/replay tests assert the original preparation time,
-  plus migration/release checks.
-
-## DEC-20261027-446 — Permission policy is part of the durable post-promotion obligation
-
-- Status: accepted for local/provider-free C17A2g32i; provider-effect worker composition,
-  deployment and live provider behavior remain unapproved.
-- Context: permission policy changes the current document selection and access projection. Letting a
-  retry receive a fresh caller policy can collide after provider custody or silently change the
-  meaning of an already-derived obligation.
-- Decision: validate and persist one canonical authority-bound permission policy at first
-  preparation. Bind its digest/payload to work identity, verify them before leasing and carry the
-  typed policy in every claim. Reject a different replay policy.
-- Consequences: the future worker needs no caller policy and retries exact selection semantics.
-  Migration 010 is additive/nullable for upgrade safety, while active claims fail closed on missing
-  or malformed policy state.
-- Evidence: both effect-kind claims retain their policy, changed-policy replay collides, and focused
-  migration/release checks pass.
-
-## DEC-20261027-447 — The effect worker consumes only the durable post-promotion claim
-
-- Status: accepted for local/provider-free C17A2g32j; downstream reconciliation/authorization,
-  deployed composition and live provider behavior remain unapproved.
-- Context: the post-promotion queue already freezes every input that affects selection identity.
-  Letting the worker accept promotion, observation time or permission policy again would restore
-  caller-selected authority and make restart behavior ambiguous.
-- Decision: one worker invocation validates the exact plan and trusted installation, leases one
-  typed obligation and dispatches solely from its persisted input, promotion, observation time and
-  policy. It completes only with the existing typed tracked-refresh or new-document receipt; no
-  claim means idle.
-- Consequences: provider failure remains recoverable through lease expiry, and completed work does
-  not repeat on restart. The worker performs provider acquisition and current selection, but does
-  not reconcile Evidence, ground Objects, restore authorization, release routes or invoke Think.
-- Evidence: disposable-PostgreSQL tests execute both work kinds and prove completed replay is idle;
-  the complete Google Drive regression and static architecture/type/release checks pass.
-
-## DEC-20261027-448 — Completed lifecycle replay owns post-promotion preparation
-
-- Status: accepted for local/provider-free C17A2g32k; effect/downstream worker deployment and live
-  provider behavior remain unapproved.
-- Context: promotion and obligation preparation are separate transactions. A process that stops
-  after selecting the staged successor but before preparation leaves no work for the effect worker.
-- Decision: wrap the existing one-action worker with a coordinator that checks the durable journal.
-  When and only when a successor-dependent plan is complete, replay deterministic stage-backed
-  promotion and idempotently prepare work from the completed typed results and trusted policy.
-- Consequences: restart closes the gap without repeating a provider document read or storing a
-  second promotion authority. Incomplete and restriction-only plans produce no post-promotion
-  work. Reconciliation, grounding, authorization restoration, routes and Think remain separate.
-- Evidence: a disposable-PostgreSQL test stops after action completion/promotion with no work row,
-  then proves coordinator replay creates exactly one policy-bound tracked-refresh obligation.
-
-## DEC-20261027-449 — Source authority revision is frozen before downstream reconciliation
-
-- Status: accepted for local/provider-free C17A2g32l; reconciliation/authorization composition,
-  deployment and live provider behavior remain unapproved.
-- Context: the grounding bridge and later access evaluator require one positive source-authority
-  revision. A newly visible document receipt does not contain that revision, and supplying it only
-  when reconciliation retries could change durable access meaning.
-- Decision: accept the trusted revision at post-promotion preparation, store it as part of work
-  identity and carry it through claims and typed completions. A changed replay collides. Additive
-  nullable upgrade state is never inferred by active consumers.
-- Consequences: the future reconciliation worker needs no caller-selected revision and can bind its
-  guarded work to the same value on every retry. Existing provider selection, Evidence, readiness,
-  authorization and Think behavior remain unchanged.
-- Evidence: both effect kinds preserve the version across preparation, recovery and completion; a
-  changed replay rejects, and migration, release, complete Drive and static checks pass.
-
-## DEC-20261027-450 — Reconcile the durable completed set before asynchronous grounding
-
-- Status: accepted for local/provider-free C17A2g32m; grounding/authorization worker composition,
-  deployment and live provider behavior remain unapproved.
-- Context: acquisition results are durable and bounded per plan, while exact grounding completes
-  asynchronously. Combining reconciliation with positive authorization would either fail normal
-  pending work or require an unsafe exception-driven readiness bypass.
-- Decision: replay completed results in action order through the existing tracked/new-document
-  reconciliation services. Derive each command ID from trusted installation identity, action
-  sequence and exact result digest, and take source-authority revision only from durable completion.
-- Consequences: crash replay is idempotent without a second cursor/table. Canonical Evidence and
-  guarded grounding work may be written, but authorization remains false, readiness remains
-  `PENDING_GROUNDING` and Think can claim nothing until separate grounding/authorization phases.
-- Evidence: disposable-PostgreSQL tests cover both result kinds, exact replay, frozen-version use,
-  pending readiness and empty Think claims; the complete Drive and static gates pass.
-
-## DEC-20261027-451 — Grounding pending is a typed read outcome, not authorization failure control flow
-
-- Status: accepted for local/provider-free C17A2g32n; authorization worker composition, deployment
-  and live provider behavior remain unapproved.
-- Context: asynchronous grounding makes pending the normal state. Calling the mutating authorizer
-  and parsing its exception would conflate normal waiting with stale lineage or security failure.
-- Decision: expose a read-only completeness check from the existing authorization core and both
-  Drive wrappers. Derive tenant identity from the validated reconciliation receipt and require the
-  exact full work-ID set to be complete-pending-authorization or already ready.
-- Consequences: a later worker can return pending without side effects and invoke the unchanged
-  fail-closed authorizer only when eligible. The final authorizer still rechecks current selection,
-  projection, grounding and authority under its existing locks.
-- Evidence: both tracked and new-document tests prove false before grounding, true after exact
-  grounding and unchanged successful/fail-closed authorization; the complete Drive suite passes.
-
-## DEC-20261027-452 — Post-promotion authorization observes grounding but never executes it
-
-- Status: accepted for local/provider-free C17A2g32o; deployed composition and live provider
-  behavior remain unapproved.
-- Context: durable completions can be reconciled before the asynchronous shared grounding worker
-  finishes. Normal pending work must not fail a coordinator loop or bypass the exact grounding and
-  current-authority checks already owned by the existing services.
-- Decision: replay deterministic reconciliation on each invocation, require its ordered work
-  identities to match the durable completed set, and return a typed `pending_grounding` result for
-  incomplete items without invoking positive authorization. For complete items only, delegate to
-  the existing tracked-refresh or new-document authorizer using the source-authority revision
-  frozen in the completion.
-- Consequences: independently complete documents can become authorized while other actions remain
-  pending, and exact replay is idempotent. The worker performs no provider I/O, no grounding and no
-  direct Think claim; stale selection, authority and access failures still fail closed in the
-  existing authorizer.
-- Evidence: provider-free tracked/new-document tests prove pending has no positive access effect,
-  post-grounding authorization, exact replay and preservation of authority versions 3 and 7; all
-  131 Drive tests and repository static gates pass.
-
-## DEC-20261027-453 — Lifecycle restriction and restoration use distinct authority revisions
-
-- Status: accepted for local/provider-free C17A2g32p; deployed scheduling and live provider
-  behavior remain unapproved.
-- Context: the first full local ordering proof showed that the lifecycle coordinator passed one
-  revision to both file-scope revocation and later restoration. C8 correctly rejects different
-  access states at one revision, so the composed path could ground successfully and then fail with
-  an authority-version conflict.
-- Decision: require separately named lifecycle and post-promotion authority revisions at the
-  coordinator boundary, and require the restoration revision to be strictly later before executing
-  any lifecycle action. Freeze only the later revision into post-promotion work. A bounded local
-  runner may order one action, one effect, reconciliation, one shared grounding batch and
-  authorization per invocation; it is not a deployed drain loop.
-- Consequences: callers must obtain both trusted revisions rather than relying on arithmetic
-  inference. The existing C8 monotonic head rules remain unchanged, replay is idempotent, and the
-  shared grounding worker and C8 evaluator remain the only grounding/readiness authorities.
-- Evidence: the same-version regression fails before mutation; the real tracked-refresh path moves
-  from revision-2 revoked to revision-3 allowed and replays with idle lifecycle/effect and no second
-  grounding batch. All 132 Drive tests and repository static gates pass.
-
-## DEC-20261028-454 — Drive content coverage precedes MIME-specific acquisition
-
-- Status: accepted for local/provider-free C17A3a; Sheets/PDF semantics and live Google behavior
-  remain unqualified.
-- Context: the proven Drive crawl inventories arbitrary MIME types, while the executable content
-  path admits only Google Docs. Without a separate complete classification, a successful root run
-  can be mistaken for complete semantic coverage even when Sheets, PDFs or unknown files were not
-  interpreted.
-- Decision: deterministically classify every member of the exact root inventory before content
-  acquisition. Keep folders and shortcuts control-only, select structured APIs for Docs/Sheets,
-  select blob download for PDFs/text and retain every unknown MIME as an explicit unsupported
-  manifest plus aggregate count. Classification makes no content, entitlement or Evidence claim.
-- Consequences: later content handlers share one source-grounded dispatch boundary, while existing
-  Docs bytes and lifecycle remain unchanged. Unknown formats are measurable rather than silently
-  skipped; adding a supported family requires a versioned handler and qualification, not a generic
-  permissive fallback.
-- Evidence: ten deterministic contract tests cover every admitted family, replay and unsupported
-  reporting; complete Drive and static gates remain the closeout authority.
-
-## DEC-20261028-455 — Sheets preserve coordinates, displayed values and formulas
-
-- Status: accepted for local/provider-free C17A3b; custody, canonical projection and live Google
-  behavior remain unqualified.
-- Context: flattening a workbook to prose loses sheet/range identity and can make displayed values
-  disagree with the formulas that produced them. Compacting sparse rows also invents false cell
-  coordinates.
-- Decision: normalize one bounded structured Sheets response into ordered workbook/sheet headings
-  and table blocks. Preserve exact A1 ranges, provider sheet IDs, displayed values and formula
-  provenance, plus locale/timezone. Reject overlap, duplicate index, identity mismatch, unformatted
-  semantic cells and configured bounds rather than silently dropping data.
-- Consequences: generic document sectioning can later consume stable table blocks while numerical
-  answers retain source coordinates. The semantic core performs no HTTP, custody, access or
-  Evidence action and therefore cannot be mistaken for an authorized source read.
-- Evidence: five provider-free tests cover deterministic replay, Unicode, ordering, formulas,
-  sparse coordinates, identity/index errors and cell/character bounds.
-
-## DEC-20261028-456 — PDF interpretation is bounded and non-authoritative
-
-- Status: accepted for local/provider-free C17A3c; blob custody, OCR and live behavior remain open.
-- Decision: use pinned `pypdf` page extraction with hard byte/page/character ceilings. Emit typed
-  encrypted, malformed, OCR-required and limit-exceeded outcomes; only parsed page text may later
-  enter canonical document normalization after separate custody and permission proof.
-- Evidence: deterministic synthetic PDF tests cover extracted text and parked outcomes.
-
-## DEC-20261028-457 — Mixed Drive content retains source-native acquisition bytes
-
-- Status: accepted for local/provider-free C17A3d; permission, canonical and live Google behavior
-  remain unqualified.
-- Context: Sheets have structured provider semantics that disappear in CSV export, while PDFs and
-  text files already have source bytes. Treating both as one export mechanism would either discard
-  Sheet formulas/coordinates or invent a needless transformed blob for native files.
-- Decision: dispatch only from the exact custodied root inventory. Acquire Sheets through the
-  structured API and PDFs/text through bounded media download; surround either response with equal
-  strict Drive metadata, bind its inventory/MIME classification and custody the exact three raw
-  responses using the existing object/broker ports. Unsupported/control-only families fail before
-  content HTTP.
-- Consequences: the previously proven pure Sheet/PDF interpreters can consume exact replayed bytes
-  in later gates without a second acquisition authority. Docs remain on their existing contract.
-  Permission fencing and canonical projection are still mandatory before any mixed content can be
-  authorized or routed to Think.
-- Evidence: provider-free Sheet/PDF reads replay byte-for-byte, altered objects and classification
-  substitutions fail closed, and existing Docs/Drive regressions remain green.
-
-## DEC-20261028-458 — Every Drive file has one discriminated durable current head
-
-- Status: accepted for local/provider-free C17A3j; mixed lifecycle and live behavior remain open.
-- Context: a separate mixed-content state table would permit a file to have independent Docs and
-  mixed current heads, while the existing state payload already stores versioned JSON and opaque
-  content/permission digests under one per-file compare-and-swap head.
-- Decision: preserve the existing durable state tables and historical migration. Add a versioned
-  mixed-file selection payload that binds exact root, file-content, file-permission and policy
-  lineage. Parse by exact schema discriminator: Docs-only readers return not-applicable for a mixed
-  payload and mixed-only readers do the converse; unknown or tampered payloads fail closed.
-- Consequences: all supported Drive content has one definition of current state without a new
-  migration or dual-read compatibility path. Legacy `document_receipt_digest` column naming is
-  deliberately preserved as an opaque storage detail; renaming it has no current semantic value.
-- Evidence: disposable PostgreSQL proves both selection kinds, idempotent replay, predecessor
-  conflict, generation mismatch and payload tamper behavior.
-
-## DEC-20261029-459 — Mixed-content acquisition parks semantic limits without selecting them
-
-- Status: accepted for local/provider-free C17A3m; durable worker composition and live Google
-  behavior remain open.
-- Context: permission-fenced bytes can be durably valid while their semantic interpreter reports
-  OCR-required, encrypted, malformed, empty or configured-limit outcomes. Treating that condition
-  as a transient exception causes endless provider retries; selecting it fabricates usable content.
-- Decision: one current-file acquisition core dispatches by the exact root-inventory manifest.
-  Successful Docs or mixed normalization may advance the sole current head. A non-successful mixed
-  normalization returns a versioned parked result containing the exact normalization, file custody
-  and permission custody, with no selection or Evidence.
-- Consequences: later durable workers can terminalize and measure semantic limits without losing
-  source evidence or repeatedly reading the provider. OCR remains a separately authorized future
-  transformer and cannot silently upgrade a parked item.
-- Evidence: provider-free Docs and Sheet dispatch traverse exact current-root checks, custody and
-  current-state selection; existing bounded PDF/mixed tests prove every parked classification.
-
-## DEC-20261029-460 — Persist one promotion-bound file outcome and retain legacy reads only
-
-- Status: accepted and cleanup-complete through local/provider-free C17A3q; live Google behavior
-  remains open.
-- Context: the shared acquisition can select usable Docs/Sheet/PDF/text or terminally park unusable
-  mixed content, but the durable work store previously accepted only two Docs-specific result
-  contracts. Replacing those readers immediately would make retained completed rows unreadable;
-  leaving them indefinitely writable would preserve two executable architectures.
-- Decision: wrap the exact acquisition in one result bound to the durable plan, action, file, input
-  and promotion identities. Persist and replay that full typed payload in the existing work table.
-  Preserve exact legacy parsing for historical rows. Temporarily accept legacy completions only
-  until C17A3o migrates the sole active worker; at that gate, reject new legacy writes while keeping
-  historical reads.
-- Consequences: selected and parked outcomes can survive process loss without repeating provider
-  I/O, no migration or second queue is required, and retained evidence stays readable. C17A3n does
-  not yet change active worker execution or downstream reconciliation.
-- Cleanup evidence: C17A3q makes the shared current-file worker the sole active producer, removes
-  legacy types from `complete`/`_validate_result` acceptance and retains them only in completed-row
-  parsing and historical consumers. A repository-wide producer search finds no active legacy
-  completion call.
-- Evidence: disposable-PostgreSQL completion/replay of the unified result, exact already-current
-  crash recovery, explicit rejection of a new legacy completion and historical-row replay.
-
-## DEC-20261029-461 — Reconcile selected current files generically and terminalize parked files
-
-- Status: accepted and composition-complete through local/provider-free C17A3q; live Google
-  behavior remains open.
-- Supersedes: only DEC-20261029-460's assignment of active-producer cleanup specifically to C17A3o.
-  C17A3o proved the prerequisite consumer path first; DEC-20261029-460's result architecture and
-  cleanup requirement remain accepted.
-- Context: a unified acquisition may contain either an exact current Docs/Sheet/PDF/text selection
-  or exact custody that could not produce usable semantic structure. Dispatching by old work kind
-  would keep reconciliation Docs-specific; projecting parked content would fabricate Evidence.
-- Decision: for a selected unified result, lock and verify the sole current file selection and use
-  the existing adaptation, canonical projector and grounding bridge. For a parked result, emit a
-  typed terminal reconciliation/authorization outcome with no projection, Evidence, grounding or
-  route release. Continue reading historical legacy results through their existing services.
-- Consequences: selected mixed content reaches the same guarded pending-grounding boundary as Docs,
-  while OCR/encrypted/malformed/empty/limit outcomes stop retrying without becoming company memory.
-  No new persistence, route family or authorization authority is introduced.
-- Cleanup outcome: C17A3p composed selected authorization and C17A3q migrated the active producer
-  and rejected new legacy writes. Historical result readers and their exact receipts remain.
-- Evidence: disposable-PostgreSQL selected reconciliation is idempotent and remains unready; parked
-  reconciliation and authorization create no outbox work and invoke no positive effect.
-
-## DEC-20261029-462 — Unified selections reuse the sole current-file authorization authority
-
-- Status: accepted and composition-complete through local/provider-free C17A3q; live Google
-  behavior remains open.
-- Completes: the selected unified authorization composition left open by DEC-20261029-461; its
-  generic reconciliation and parked-terminal decisions remain unchanged.
-- Context: C17A3o gives Docs and mixed selections one generic reconciliation receipt, but route
-  release still understood only the two historical Docs result shapes. Adding another mixed or
-  post-promotion authorizer would duplicate current-state and grounding authority.
-- Decision: when the generic reconciliation's full grounding set is complete, pass its exact
-  selection, projection and bridge to the existing current-file authorization service using the
-  frozen source-authority version from durable work. Before completeness, report
-  `pending_grounding`; preserve parked as terminal and never invoke positive authorization for it.
-- Consequences: Docs/Sheet/PDF/text now converge on one locked current-head and route-release rule.
-  This adds no readiness writer, database state or work-kind-specific mixed branch. Historical
-  results continue through their exact legacy authorizers.
-- Cleanup outcome: C17A3q migrated the sole active producer to shared acquisition and unified
-  completion, proved exact-current crash recovery and rejected new legacy completions under
-  DEC-20261029-460.
-- Evidence: disposable PostgreSQL proves pending-before-grounding, exact authorization after shared
-  grounding, frozen authority-version restoration and idempotent replay for a unified selection.
-
-## DEC-20261029-463 — Schedule supported new files and resume only an identical selected head
-
-- Status: accepted for local/provider-free C17A3q; live Google behavior remains open.
-- Context: migrating the active worker exposed two correctness gaps. The old work derivation
-  admitted only newly visible Google Docs even though the shared acquisition supports Sheets, PDFs
-  and text. Also, a crash after current-head selection but before work completion leaves retry with
-  the durable pre-selection digest while the identical successor selection is already current.
-- Decision: derive newly visible work from the exact approved content-family classifier and admit
-  only Docs, Sheets, PDF and text. The shared acquisition may replace its frozen predecessor with
-  the current selection digest only when the fully reconstructed selection—including root,
-  custody, permission policy and observation time—is exactly equal to the current head. Any
-  different head remains a compare-and-swap collision.
-- Consequences: supported files no longer disappear from lifecycle scheduling, control-only and
-  unsupported files remain explicit non-work, and completion crashes can resume without weakening
-  concurrent-update protection. No new store, migration or alternate authority exists.
-- Evidence: the content-family matrix covers supported/control/unsupported MIME types; disposable
-  PostgreSQL proves a repeated acquisition with the original predecessor returns the exact same
-  selection, and the bounded local lifecycle reaches guarded grounding and authorization through
-  the unified result.
-
-## DEC-20261029-464 — Fireflies coverage is principal-accessible or proven team-wide
-
-- Status: accepted for local/provider-free FF1; live provider authority remains unqualified.
-- Context: Fireflies applies different coverage to API reads and Webhooks V2. A normal token can
-  query data visible to its API principal, while an ordinary webhook reports meetings that
-  principal owns. Enterprise Super Admin can additionally receive team-owned meeting events and
-  bypass team privacy for API reads. Calling the normal mode owner-scoped would understate API
-  visibility; calling it workspace-scoped would overstate completeness.
-- Decision: bind each installation to an exact expected API user and one coverage mode:
-  `principal_accessible` or `enterprise_super_admin_team`. Verify the API principal before every
-  bounded discovery operation. Only live proof may enable the team-wide mode, and neither mode may
-  infer deletion from list absence.
-- Consequences: GraphQL discovery and later webhook completeness remain honest without separate
-  connector architectures. FF1 adds no persistence or compatibility alias for the discarded
-  proposed `owner_scoped` name.
-- Evidence: strict provider-free principal/discovery tests, the current official Fireflies User,
-  Webhooks V2 and Super Admin documentation, and the scoped architecture gate.
-
-## DEC-20261029-465 — Activate ingestion topics per implemented source stage
-
-- Status: accepted for local/provider-free FF2; deployed and production topic policy remains open.
-- Context: FF2 needs a Fireflies raw topic, but no Fireflies normalizer, control producer or DLQ
-  producer exists. The previous Cartesian source/stage catalog would provision three unused topics
-  merely because one raw producer was added. The disposable manifest had also not incorporated the
-  already accepted Google Drive topic set, so runtime and local infrastructure had drifted.
-- Decision: keep the closed topic catalog, but declare active stages per source. Existing sources
-  retain all four qualified stages; FF2 activates only `fyralis.v1.raw.fireflies`. Reconcile the
-  disposable manifest with the runtime catalog, including the already accepted Drive topics.
-- Consequences: Kafka rejects a Fireflies normalized/control/DLQ publication until a later boundary
-  actually implements that stage. The local stack provisions exactly twenty-one current topics,
-  with no speculative Fireflies consumers or application roles.
-- Evidence: topic-catalog and local-deployment regressions, real disposable Kafka topic creation,
-  and an exact Fireflies mock-provider to MinIO/Kafka custody round trip.
-
-## DEC-20261029-466 — Version human transcript and provider analysis independently
-
-- Status: accepted for local/provider-free FF3; Evidence projection and live provider behavior
-  remain open.
-- Context: Fireflies can regenerate a summary without changing human transcript text, while a user
-  can correct one transcript passage without changing unrelated passages. A single opaque meeting
-  revision would rewrite too much current state and could present Fireflies analysis as speech.
-- Decision: normalize one typed meeting dossier, but assign separate transcript and provider-analysis
-  revision digests. Derive transcript-section identity from transcript ID plus exact sentence-index
-  span, and derive its revision from the displayed/raw text, speaker and timing records in that
-  span. Keep provider-generated analysis explicitly attributed and bind it to the exact transcript
-  revision it summarizes. Bind the dossier to exact authority, provider-response and raw-capture
-  digests without including byte formatting in semantic revision identity.
-- Consequences: a summary-only change leaves transcript revisions stable; a local edit can replace
-  only affected stable spans; exact custody remains auditable without making inconsequential JSON
-  formatting a semantic change. FF4 must preserve these distinctions when creating Evidence.
-- Evidence: deterministic long/edited/Unicode/recurring/missing-speaker tests, independent summary
-  revision tests, exact-custody-versus-semantic replay tests and the public contract snapshot.
-
-## DEC-20261029-467 — Ground stored Fireflies transcripts without inventing provider access
-
-- Status: accepted for local/provider-free FF4; complete provider access remains an FF5 gate.
-- Context: exact Meeting Object binding requires the newly stored Evidence to be visible to the
-  binding principal, but FF4 has not yet qualified Fireflies privacy, sharing or team coverage.
-  Tenant-wide or ordinary-user access would turn an internal grounding need into a false source
-  authorization claim.
-- Decision: adapt the human transcript through the shared structural-document contract and assign
-  one deterministic grounding-only principal derived from trusted installation authority. Persist
-  a fine-grained entitlement containing only that principal, register one typed Meeting Object by
-  exact transcript ID and bind every newly inserted transcript section to it. Carry stable actor
-  IDs/emails as guarded references; do not create Person Objects from display names. Keep provider
-  analysis outside the human transcript revision.
-- Consequences: FF4 can prove durable pending storage, replay and exact source grounding while
-  ordinary company principals see nothing and no generic route/readiness work exists. FF5 must
-  replace the grounding-only entitlement with a complete current provider-derived entitlement
-  before any route may be released. No parallel Evidence writer or readiness authority is added.
-- Evidence: pure adaptation tests, fresh disposable-pgvector projection/replay and tamper tests,
-  ordinary-principal invisibility assertions, pending-only outbox assertions, architecture and
-  public-contract checks.
-
-## DEC-20261029-468 — Map exact Fireflies access values and under-grant unknown reach
-
-- Status: accepted for local/provider-free FF5; live provider values and explicit-share shape
-  remain unqualified.
-- Context: Fireflies documents human-facing privacy choices, but its public GraphQL reference does
-  not specify stable raw privacy values or the `shared_with` response shape. Translating labels into
-  guessed wire enums or treating a public link as tenant-wide would create access the source did
-  not prove.
-- Decision: bind one access policy to tenant, source, connector installation, generation and exact
-  authority digest. Map only configured exact provider values to typed privacy scopes and only
-  exact normalized emails to one-to-one Fyralis principals. Unknown values, unresolved subjects,
-  disabled installations and generation changes become unavailable. Treat public-link scope as
-  mapped teammates only until a separately approved policy can represent external link holders.
-  Update current document entitlements without releasing a generic Think route.
-- Consequences: stored Evidence immediately hides on narrowing or lost authority without changing
-  its canonical bytes. Local fixtures prove conversion semantics but cannot claim live Fireflies
-  enum/share compatibility. Some legitimately authorized external link/share users may be
-  temporarily under-granted; no user is over-granted from an unqualified provider fact.
-- Evidence: pure access-policy/digest tests, disposable-PostgreSQL allow/replay/narrow/disconnect/
-  generation tests, zero-route assertions, architecture and public contract checks.
-
-## DEC-20261029-469 — Treat signed Fireflies webhooks as ordered wake-ups, not content
-
-- Status: accepted for local/provider-free FF6; durable receiver operation and live delivery remain
-  FF8/FF-live gates.
-- Context: Fireflies retries change the delivery `timestamp`, while a resend after transcript or
-  summary modification carries a stable, monotonic `reprocessed_at`. A webhook contains only event
-  and meeting identity, so promoting it as content or ordering by delivery time would duplicate or
-  regress canonical state.
-- Decision: verify HMAC-SHA256 over exact raw bytes with constant-time comparison before strict JSON
-  parsing. Bind verified events and cursors to full installation authority. Deduplicate initial
-  events by meeting/event identity; order resends only by `reprocessed_at`; coalesce poll and
-  webhook wake-ups by meeting ID. Hydrate through the strict individual transcript query and use
-  dossier semantic digests to classify duplicate, transcript change, analysis-only change, stale
-  work and equal-marker conflict. Ignore `meeting.bot_joined` for canonical ingestion.
-- Consequences: retry-varying timestamps cannot create revisions, poll/webhook overlap cannot cause
-  duplicate planned hydration and a webhook never bypasses provider reads, custody, generation or
-  access checks. FF6 is a pure/source-local core; durable record-before-ack and public HTTPS
-  operation remain explicit later gates.
-- Evidence: digest-locked signed fixtures, substitution/schema tests, retry/resend/cursor tests,
-  poll-overlap and webhook-only hydration tests, semantic revision matrix, architecture and public
-  contract checks.
-
-## DEC-20261029-470 — Persist provider analysis separately and label every retrievable section
-
-- Status: accepted for local/provider-free FF7; live provider and model-quality qualification remain
-  separate gates.
-- Context: Fireflies summaries and action items are useful retrieval hints but are provider
-  interpretations, not participant statements or independently verified facts. Document-level
-  metadata alone is insufficient because retrieval operates on individual section Evidence.
-- Decision: store only nonempty processed provider analysis in a separate document and revision,
-  bind it to the exact transcript revision it interpreted and ground it to the same Meeting Object.
-  Put an explicit Fireflies-generated/not-human-speech warning inside every retrievable field
-  section, in addition to structured document attributes. Reuse current meeting access and hide the
-  analysis immediately on revocation. Do not alter the human transcript document or release Think.
-- Consequences: summary-only regeneration replaces only analysis Evidence, an isolated action-item
-  chunk retains its authority label, and transcript citations remain the durable human-source basis.
-  Repetition adds small index cost but prevents attribution loss under section-level retrieval.
-- Evidence: pure separation/revision/processing tests, disposable-PostgreSQL projection and exact
-  Meeting binding, per-section warning assertions, access/revocation and zero-route checks.
-
-## DEC-20261029-471 — Reuse shared acquisition state and make raw custody the webhook ack boundary
-
-- Status: accepted for local/provider-free FF8; public receiver operation and live provider
-  behavior remain FF-live gates.
-- Context: Fireflies needs restartable live overlap, bounded historical windows and durable webhook
-  wake-ups. A Fireflies-only scheduler or inbox table would duplicate existing lease, cursor,
-  concurrency and custody machinery. A list response alone is also insufficient replay evidence
-  unless its exact query window and pagination variables survive with it.
-- Decision: represent Fireflies polling as live and backfill resources in the shared PostgreSQL
-  acquisition state. Custody one versioned transcript-index envelope containing exact query digest,
-  variables, authority and provider bytes before hydrating its members or advancing the cursor.
-  Start each new live cycle at the prior durable cycle end minus overlap, resume a custodied page
-  without provider refetch and yield between pages. Verify webhook HMAC over exact bytes, then
-  acknowledge only after the shared object-store and raw-broker receipt; use the
-  durable raw record as the wake-up schedule rather than adding a provider-specific database.
-  Durably defer exhausted provider failures without moving the cursor; treat inaccessible/absent
-  responses as ambiguous. Keep generic routes and Think disabled.
-- Consequences: live work cannot be blocked by a large backfill, due backfill runs after the live
-  resource defers, partial publication resumes idempotently and a restart retains enough request
-  lineage to replay exactly. A public HTTPS endpoint, deployed consumer composition and live plan/
-  rate/retention facts are still unqualified. No new schema or parallel scheduler exists.
-- Evidence: disposable-PostgreSQL priority/restart/pagination/absence tests, exact index-custody
-  assertions, webhook partial-publish recovery, composed raw-to-authorized-Evidence proof with an
-  empty Think outbox and the content-free 2,000-meeting representative-load receipt.
-
-## DEC-20261029-472 — Preserve mailbox-local Gmail occurrences and fuse duplicates only at retrieval
-
-- Status: accepted as GM0 architecture direction; executable behavior remains subject to its own
-  local and live gates.
-- Context: one delivered email may exist in several selected mailboxes with different Gmail IDs,
-  labels, lifecycle and access. Gmail thread IDs are also mailbox-local, while RFC address and
-  message headers are sender-controlled. Collapsing these copies canonically would erase custody
-  and could broaden access; treating every copy as unrelated would add retrieval noise.
-- Decision: make `(installation generation, mailbox, Gmail message ID)` the canonical occurrence
-  identity, bind it to one mailbox-local Thread Object and preserve attachments as exact children.
-  Treat RFC `Message-ID` plus normalized content digest only as a guarded retrieval-fusion key.
-  Default visibility to the mailbox owner; administrator acquisition, header recipients and
-  domain-wide delegation do not themselves grant Fyralis read access. Use exact Gmail history as
-  the lifecycle source, with bounded full resync after an expired cursor and no deletion inference
-  from list absence or ambiguous `403`/`404`.
-- Consequences: custody, revocation and audit remain correct for each mailbox while authorized
-  retrieval can suppress repeated copies. Thread assembly does not rewrite earlier messages, and
-  spoofed headers cannot merge Objects or principals. Provider-free boundaries must prove these
-  rules before any live source or route can be claimed.
-- Evidence required: GM1-GM8 sanitized fixtures, disposable custody/PostgreSQL lifecycle tests,
-  cross-mailbox access/retrieval tests, representative load and a separately approved live shadow.
-
-## DEC-20261029-473 — Bind every Gmail runtime credential to one mailbox subject
-
-- Status: accepted for local/provider-free GM1; live token issuance remains a GM-live gate.
-- Context: domain-wide delegation authorizes a service account to impersonate approved Workspace
-  users, but each resulting OAuth access token still has one subject. Treating a service-account
-  credential or administrator identity as a reusable organization-wide mailbox token would make a
-  provider-free client shape that cannot operate correctly and obscures the true authority used by
-  every read.
-- Decision: one installation may select multiple approved mailboxes, but each
-  `GmailReadOnlyClientV1` runtime credential is explicitly bound to exactly one selected mailbox.
-  The client rejects every other mailbox before HTTP and verifies the returned Gmail profile email
-  against that binding. User OAuth additionally selects exactly one mailbox. Keep the configured
-  credential value external and render neither it nor provider error bodies.
-- Consequences: a domain-wide worker must mint or load one subject-bound access token per mailbox,
-  and concurrency/rate accounting can remain mailbox-specific. No credential object implies
-  organization-wide content authority. GM-live must prove actual OAuth or domain-wide-delegation
-  issuance and approved subjects; GM1 proves only the closed runtime contract.
-- Evidence: loopback tests for cross-mailbox rejection before HTTP, exact profile matching,
-  disabled behavior, secret redaction and generation changes.
-
-## DEC-20261029-474 — Custody one Gmail message and its issued attachments atomically
-
-- Status: accepted for local/provider-free GM2; live size/provider behavior remains unqualified.
-- Context: Gmail `format=FULL` returns the MIME structure and inline bodies but supplies separate
-  attachment IDs for larger parts. Publishing the message before its attachment responses would
-  let downstream normalization observe a falsely complete message, while separate unrelated raw
-  records would require another join/readiness protocol before MIME parsing.
-- Decision: validate the bounded full-message tree, fetch every unique issued attachment ID and
-  place the exact message response plus every exact attachment response and digest in one
-  deterministic raw bundle. Bind its capture identity to mailbox, message and Gmail history ID,
-  generation-fence before/after provider reads and custody, and publish only a confirmed pointer on
-  the raw Gmail lane. Keep normalized/control/DLQ Gmail stages inactive until a consumer exists.
-- Consequences: normalization receives one complete replay unit and partial broker publication can
-  resume through existing object-store idempotency. The bundle duplicates base64 representation
-  and requires explicit response/part/attachment bounds; representative scale must measure that
-  overhead. Same identity/history with different bytes fails as a custody conflict instead of
-  silently replacing evidence.
-- Evidence: exact loopback message/attachment assertions, digest inspection, partial-publish replay,
-  generation fencing, raw-only topic registry and shared custody regressions.
-
-## DEC-20261029-475 — Separate Gmail content, mailbox state and raw-custody revisions
-
-- Status: accepted for local/provider-free GM3; live provider shapes remain unqualified.
-- Context: Gmail may reserialize identical JSON, change labels/history without changing a body, or
-  deliver new body/attachment bytes under one mailbox occurrence. Treating raw bytes as message
-  semantics creates false revisions, while one digest for body and mailbox state hides which fact
-  changed. Quote/signature reduction can also erase legitimate evidence if it is destructive.
-- Decision: verify raw bundle/response digests as custody, then derive a content revision from
-  normalized headers, body regions, attachment content and stable occurrence coordinates. Derive a
-  separate mailbox-state revision from labels and history, and combine both into the full semantic
-  revision. Preserve every body region while applying only conservative authored, quoted and
-  signature labels. Prefer plain text only inside a MIME alternative; sanitize HTML locally and
-  never fetch remote resources.
-- Consequences: JSON formatting changes remain auditable without producing false semantic changes;
-  label-only transitions keep a stable content identity; later canonical projection can classify
-  exact change type. Quote/signature labels are hints, not deletion. Attachment interpretation,
-  access, grounding and routes remain later boundaries.
-- Evidence: immutable plain/HTML/Unicode/multipart fixtures, provider/outer JSON volatility tests,
-  label-only revision separation, digest/substitution/malformed/limit failures and strict public
-  contract snapshots.
-
-## DEC-20261029-476 — Ground Gmail message and thread identities without new Object kinds
-
-- Status: accepted for local/provider-free GM4; user access remains a GM5 gate.
-- Context: each message Evidence section belongs to both one mailbox-local message occurrence and
-  one mailbox-local thread. The existing Object registry permits one current resolution per
-  Evidence mention span, and its closed kinds do not include mail-specific values. Adding kinds and
-  a migration is unnecessary for exact source grounding; using the mutable subject as an Object
-  name would also make ordinary edits collide with idempotent registration.
-- Decision: represent the message with existing `document` kind and the thread with existing
-  `other` kind, distinguished by versioned exact source-reference namespaces whose values bind
-  generation, mailbox and provider ID. Put a trusted thread-identity heading in every canonical
-  section so message and thread use distinct mention spans. Use stable provider-ID Object names;
-  retain the sender-controlled subject only as document/Evidence content. Do not create Person
-  Objects from header addresses.
-- Consequences: no migration or model-layer Object-kind expansion is needed, every section grounds
-  exactly to both source Objects and subject changes cannot alter Object identity. Retrieval can
-  expand by exact thread after GM5 authorization. Generic `other` remains intentionally broad in
-  model presentation, while the source namespace retains precise machine semantics.
-- Evidence: pure adapter/claim tests and disposable-PostgreSQL projection proving two registrations,
-  two distinct bindings per section, replay, pending routes, internal-only visibility and no Think.
-
-## DEC-20261029-477 — Authorize mailbox copies before optional retrieval-only fusion
-
-- Status: accepted for local/provider-free GM5; live Gmail and Think remain separate gates.
-- Context: one delivered email can exist as several mailbox-local occurrences. Collapsing them in
-  canonical storage would erase custody, lifecycle and access differences. Conversely, presenting
-  every visible copy can waste retrieval budget. The GM3 content digest cannot identify portable
-  equivalence because it deliberately includes installation, mailbox and provider IDs.
-- Decision: replace GM4's grounding-only entitlement with exactly the current selected mailbox
-  owner's principal when the full installation authority still matches. Fail closed on connector
-  disablement, mailbox deselection, generation change or any changed authority, and rely on the
-  existing monotonic entitlement observation rule so stale grants cannot undo newer revocations.
-  Preserve every occurrence canonically. For retrieval only, form an optional equivalence key from
-  exactly one sender-asserted RFC `Message-ID` plus a separate mailbox-independent digest of
-  semantic headers, body regions and attachment content metadata. Filter by current principal
-  visibility before grouping and choose a deterministic representative.
-- Consequences: administrators, acquisition credentials and header recipients gain no implicit
-  read access; stored Evidence becomes immediately hidden after a restrictive change. A forged or
-  repeated `Message-ID`, changed content or hidden copy cannot cause fusion. Retrieval may suppress
-  duplicate presentation without merging Objects, Evidence, source lineage or entitlements. No
-  migration, route release or model change is required.
-- Evidence: disposable-PostgreSQL tests covering owner-only grant, disconnect/deselection/
-  generation/installation-replacement revocation, stale-grant rejection, tenant isolation,
-  visible-only equivalent fusion and same-ID/different-content separation with zero generic/Think
-  routes.
-
-## DEC-20261029-478 — Journal Gmail mailbox lifecycle separately and advance only after classification
-
-- Status: accepted for local/provider-free GM6; filtered and live coverage remain later gates.
-- Context: a Gmail label change does not change stable message content, while an exact history
-  deletion must hide one mailbox copy. Raw history custody alone is replayable but does not expose a
-  monotonic current lifecycle head, and putting labels into the canonical body revision would undo
-  GM3's content/state separation. Gmail `history.list` also cannot reproduce an arbitrary
-  `messages.list` query predicate.
-- Decision: reuse one shared live acquisition resource per mailbox and custody each full-sync or
-  history page before issued message work. Store immutable monotonic mailbox-state revisions keyed
-  by exact installation generation, mailbox, message and history ID, with separate active/deleted
-  current heads. Hydrate active/label mutations into exact raw custody before selecting their head;
-  record a typed full- or history-hydration basis for active state and accept a typed deletion basis
-  only from exact `messagesDeleted`. Advance the shared cursor only after every resulting state is
-  durable. On expired history, start a new bounded full sync without deleting absent prior heads.
-  Let the existing document-entitlement service consume an exact deleted head to revoke stored
-  Evidence. Keep query/label-filtered incremental lifecycle fail-closed until an exact coverage
-  policy is qualified.
-- Consequences: crash replay can repeat provider hydration but cannot skip a mutation or publish a
-  cursor first; same-history/different-state conflicts stop; label-only revisions do not rewrite
-  body semantics; deletion has a durable predecessor/current-authority boundary. Two RLS-protected
-  tables and release/migration inventory changes are added. The GM6 worker is not in deployed
-  composition and creates no route or Think work. Filtered configurations cannot yet use it.
-- Evidence: disposable-PostgreSQL tests for monotonic replay, labels, exact deletion and entitlement
-  revocation, same-history conflict, expired-marker resync, ambiguous `403`, post-custody restart,
-  tenant RLS/migration inventory and zero provider credentials.
-
-## DEC-20261029-479 — Preserve Gmail attachments as separately authorized child documents
-
-- Status: accepted for local/provider-free GM7; live MIME/provider behavior remains later.
-- Context: GM2 seals attachment bytes with the message while GM3 keeps only verified descriptors
-  in the semantic dossier. Folding attachment text into the message would erase child identity;
-  copying bytes into the dossier would create duplicate custody.
-- Decision: replay child bytes only from the verified sealed bundle. Interpret bounded UTF-8 text
-  and PDF locally; park unsupported, malformed, encrypted, OCR-required, empty or over-limit
-  content. Persist selected children separately with exact attachment, parent-message and thread
-  lineage, mark interpreted content as untrusted source material, inherit current mailbox-owner
-  access and assemble parent context only after visibility checks. Parked children create no
-  Evidence.
-- Consequences: parent messages may succeed with explicit attachment incompleteness. Prompt-like
-  text remains evidence rather than instruction. No schema, alternate Evidence writer, route or
-  Think path is added.
-- Evidence: deterministic text/PDF/unsupported fixtures and disposable-PostgreSQL projection,
-  owner/outsider visibility, parent-context and zero-route tests.
-
-## DEC-20261029-480 — Pin Gmail workers to credential subjects and treat push only as a wake-up
-
-- Status: accepted for local/provider-free GM8; deployed push authentication and live Google
-  operation remain later gates.
-- Context: one domain-wide installation may select many mailboxes, but every delegated credential
-  represents exactly one mailbox subject. The prior worker leased from the whole installation,
-  allowing a subject-bound client to select a different mailbox and fail only at provider I/O.
-  Gmail push contains a mailbox and history marker but may be duplicated, delayed or dropped.
-- Decision: let shared acquisition leasing optionally select one exact resource, and always pin a
-  Gmail worker to the resource derived from its credential mailbox. Fail before leasing if that
-  subject is not currently selected. Parse only strict wrapped Pub/Sub payloads after an external
-  authentication boundary, detect message-ID collisions, coalesce the greatest marker per mailbox
-  and use the result only to make the durable polling resource eligible sooner. Never write the
-  push marker into the cursor.
-- Consequences: delegated mailboxes can progress independently without cross-subject requests; a
-  failing or idle mailbox does not consume another mailbox's work, and the bounded local cycle
-  continues after typed acquisition failures. Push improves latency without becoming custody or
-  recovery authority. The generic lease API gains an optional resource filter and idempotent wake
-  operation but no schema or migration changes. Public endpoint/JWT/watch operation remains
-  disabled under TODO-20261029-099.
-- Evidence: disposable-PostgreSQL exact-lease/wake tests, two-mailbox domain-worker proof, strict
-  payload/coalescing/collision fixtures, complete message/attachment visibility with zero routes
-  and the content-free 5,000-message representative-load receipt.
-
-## DEC-20261029-481 — Preserve Calendar-local event copies and synchronize authority collections independently
-
-- Status: accepted as CAL0 architecture direction; executable behavior remains subject to its own
-  local and live gates.
-- Context: Google Calendar exposes events under separately authorized user/calendar copies, while
-  CalendarList, Events and ACL each have independent incremental state. Recurrence, private detail,
-  attendee responses and copies differ by calendar. Events sync tokens cannot be combined with
-  date/query filters, so a bounded filtered crawl cannot truthfully claim complete lifecycle.
-- Decision: make `(installation generation, credential subject, calendar ID, event ID)` the
-  canonical source occurrence. Preserve recurring masters and explicit exceptions without
-  unbounded expansion; treat `iCalUID` only as a guarded retrieval hint. Run independent complete
-  CalendarList, unfiltered/non-expanded Events and readable-ACL sync resources, applying retention
-  or Evidence admission after custody rather than changing the lifecycle query. Default visibility
-  to the credential subject and require current complete access evidence before granting anyone
-  else. Treat watch notifications as cursor-preserving wake-ups and scheduled/accepted events as
-  coordination assertions, not proof of attendance or occurrence.
-- Consequences: event history, access and cancellation remain correct for each source copy while
-  authorized retrieval can relate visible copies, recurrence exceptions and independently
-  authorized Drive/Fireflies context. Initial backfills can be large and must be fair/restartable.
-  ACL unavailability narrows access. Working-location/birthday content stays excluded pending
-  explicit privacy/product selection. CAL0 adds no code, schema, topic, dependency or model path.
-- Evidence required: CAL1-CAL8 immutable fixtures, exact raw custody, disposable-PostgreSQL
-  lifecycle/access proof, recurring/copy retrieval tests, representative provider-free load and a
-  separately approved live shadow.
-
-## DEC-20261029-482 — Bind each Calendar credential to one subject and split least-privilege read scopes
-
-- Status: accepted for local/provider-free CAL1; live OAuth and delegated token issuance remain a
-  CAL-live gate.
-- Context: one installation may select many Workspace subjects and calendars, but one user OAuth or
-  delegated access token represents one exact subject. Events, CalendarList and ACL reads also have
-  distinct least-privilege scopes. A broad Calendar scope or a reusable organization-token fiction
-  would hide both write capability and the actual principal behind each request.
-- Decision: require exactly `calendar.events.readonly`, `calendar.calendarlist.readonly` and
-  `calendar.acls.readonly`, rejecting broad/write scopes. Bind every client credential to one
-  selected subject before HTTP; user OAuth selects exactly one subject while DWD may configure
-  several subject-bound workers. Select calendars explicitly per subject and close the initial
-  event-type set to default, Gmail-derived, focus-time and out-of-office. Treat a substituted
-  primary calendar as an authority failure, ACL denial as narrowing and ordinary event `403`/`404`
-  as ambiguous.
-- Consequences: calendar reads cannot write provider state, cross-subject access fails before I/O,
-  and inability to read an ACL never broadens Fyralis visibility. Live qualification must prove the
-  real OAuth/DWD client, approved subjects/calendars, granted scopes and provider roles. CAL1 adds no
-  credential material, custody, persistence, worker, route or model behavior.
-- Evidence: strict installation tests, cross-subject pre-I/O denial, immutable CalendarList/Events/
-  ACL fixtures, safe error bodies, per-collection `410`, bounded retry, authority-change fencing and
-  architecture/public-contract checks.
-
-## DEC-20261029-483 — Custody Calendar collection pages by request position before cursor advancement
-
-- Status: accepted for local/provider-free CAL2; durable lifecycle cursor application remains CAL6.
-- Context: CalendarList, Events and ACL expose independent pagination and sync tokens. Exact provider
-  bytes are needed for deterministic replay, but raw bytes alone do not identify the subject,
-  selected calendar or request position that produced them. Advancing a cursor in the capture
-  boundary would also couple provider progress to semantics that are not implemented yet.
-- Decision: wrap each exact page in one deterministic `google-calendar-raw-page-v1` custody bundle
-  containing the authority digest, generation, credential subject, collection, selected calendar,
-  request page-or-sync token, returned continuation, provider bytes and provider-byte digest. Derive
-  the V2 capture identity from the collection-local request position under the existing installation
-  authority, activate only the raw Calendar topic, and leave cursor persistence to CAL6.
-- Consequences: CalendarList, Events and ACL cannot collide; an exact replay can finish a failed
-  broker publication without refetching, while same-position/different-byte delivery fails closed.
-  Cursor tokens stay inside raw custody rather than logs or broker metadata. No semantic consumer,
-  database state, worker, route or model path exists at CAL2.
-- Evidence: exact-byte recovery, three-collection identity, duplicate/partial-publish replay without
-  provider refetch, collision, mixed-cursor rejection, selected-calendar/subject/generation fencing,
-  raw-only topic and shared S3/Kafka regression tests.
-
-## DEC-20261029-484 — Separate Calendar content, schedule and participant revisions
-
-- Status: accepted for local/provider-free CAL3; canonical projection and live Calendar behavior
-  remain later gates.
-- Context: Calendar event copies combine independently changing prose, temporal/recurrence state and
-  participant assertions. Provider JSON formatting, ETags and source clocks are volatile, while the
-  original time-zone representation, all-day end exclusivity, recurrence exceptions and attendee
-  response states are material. Conference join coordinates are secret-bearing custody data rather
-  than model context.
-- Decision: normalize only verified CAL2 Events bundles into bounded copy-scoped dossiers. Retain
-  each original timed boundary and qualified IANA zone while deriving one UTC-equivalent semantic
-  instant; keep all-day boundaries as dates with an exclusive end. Preserve recurring masters and
-  explicit changed or cancelled exceptions without occurrence expansion. Derive independent stable
-  content, schedule and participant revisions, excluding only raw formatting, ETag and source-clock
-  volatility. Sort and deduplicate set-like assertions, treat organizer/creator/attendee identities
-  and Drive IDs as source assertions, and never infer attendance from an attendee response. Validate
-  but omit conference join URIs, PINs, passcodes and passwords from normalized output.
-- Consequences: offset-equivalent provider values converge, while the same source clock with
-  different semantic content remains a detectable conflict. Downstream projection can revise one
-  aspect without conflating it with the others. Unknown event types, malformed zones, ambiguous or
-  nonexistent local times, invalid recurrence and substituted authority fail closed. CAL3 creates no
-  Evidence, Object, access grant, cursor, route or Think work.
-- Evidence: immutable normalization fixtures and exact CAL2-to-CAL3 composition cover timed and
-  all-day events, recurrence masters/exceptions/cancellations, selected event types, Unicode,
-  volatility, attendee states/order, authority fencing, secret omission, collisions and ceilings.
-
-## DEC-20261029-485 — Ground Calendar event copies and recurring series as separate exact Objects
-
-- Status: accepted for local/provider-free CAL4; end-user access and route release remain CAL5 and
-  later gates.
-- Context: one Calendar Evidence section belongs to an exact subject/calendar event copy and may
-  also belong to a recurring series. A provider summary is mutable and sender-controlled, actor
-  emails do not establish Person identity, and a Drive file ID does not establish current Drive
-  authorization. Existing Object binding permits one current resolution per mention span.
-- Decision: make the primary claim an existing `other` Object under the versioned event-copy
-  namespace, with canonical identity over generation, credential subject, calendar and event ID.
-  Register a second existing `other` Object for recurring masters and exceptions under a distinct
-  series namespace. Repeat one trusted heading containing distinct event and series spans in every
-  normalized section, and bind each span by its exact source reference. Preserve people and Drive
-  IDs only as guarded sorted references. Persist with an authority-derived internal grounding
-  principal and leave the document route pending.
-- Consequences: event edits keep stable source identity, exceptions can relate to their master
-  without merging copies, and exact grounding requires no Object-kind or database migration.
-  Calendar projection cannot create Person/Drive Objects, grant end-user access, release a route or
-  reach Think. CAL5 must replace grounding-only visibility using current authority evidence.
-- Evidence: pure adaptation tests and disposable-PostgreSQL projection/replay tests prove canonical
-  identity, dual bindings for every section, guarded references, tenant fencing, internal-only
-  visibility, pending document route and zero generic/readiness/grounding/Think work.
-
-## DEC-20261029-486 — Authorize the credential-subject owner before optional copy fusion
-
-- Status: accepted for local/provider-free CAL5; ACL-expanded access and live provider behavior
-  remain later gates.
-- Context: Calendar copies can share an `iCalUID`, but their visible detail, participants, lifecycle
-  and access can differ. Acquisition authority, event actors and ACL address strings do not map
-  themselves to current Fyralis principals. Stored Evidence must become hidden immediately when its
-  exact subject/calendar authority narrows.
-- Decision: replace grounding-only visibility with exactly the selected credential subject's
-  configured owner principal while installation ID, generation, subject, calendar and complete
-  authority digest still match. Otherwise write an unavailable entitlement. Rely on the existing
-  monotonic entitlement ledger so stale grants cannot supersede newer revocations. Preserve every
-  copy canonically. For retrieval only, form an optional equivalence key from one `iCalUID` plus
-  identical content, schedule and participant revisions; visibility-filter first, then group and
-  select a deterministic representative.
-- Consequences: administrators, organizers, creators, attendees, groups and domains gain no
-  implicit access. Any changed authority fails closed until current source evidence is projected.
-  Equal visible copies may save retrieval budget without merging custody, Evidence, Objects or
-  entitlements. ACL-derived expansion waits for complete CAL6 state. No migration, generic route,
-  readiness or Think change is required.
-- Evidence: disposable-PostgreSQL tests cover owner-only access, actor exclusion, disconnect,
-  generation/deselection/installation replacement, stale-grant rejection, visible-only fusion and
-  zero generic/readiness/Think work.
-
-## DEC-20261029-487 — Order Calendar lifecycle by custodied local collection versions
-
-- Status: accepted for local/provider-free CAL6; deployed worker composition, live Google behavior
-  and ACL-expanded principals remain later gates.
-- Context: Google exposes three independent opaque sync-token streams but no one globally ordered
-  revision across CalendarList entries, events and ACL rules. ETags are change markers, not a
-  cross-item ordering clock. Absence and ordinary access failures do not establish deletion.
-- Decision: give every selected subject one CalendarList resource and every selected
-  subject/calendar pair separate Events and ACL resources. Use the durable acquisition cursor
-  version of each custodied page as the monotonic lifecycle revision for facts issued by that page.
-  Persist immutable exact item revisions and one current head. Exact replay is a no-op, an older
-  local version is stale, and equal-version/different-content fails closed. Reset only an exactly
-  leased collection after its typed `410`. Treat only CalendarList deletion, event cancellation,
-  ACL `role=none` and typed ACL unavailability as restrictive lifecycle facts; infer nothing from
-  absence, timeout or ordinary `403`/`404`.
-- Consequences: crash replay can reapply issued facts before cursor advancement without inventing
-  provider ordering, event moves remain two independent copy facts and token expiry cannot erase
-  another collection's progress. Lifecycle access snapshots bind tenant, source, installation,
-  generation and authority digest and can only preserve or narrow CAL5 owner visibility. ACL
-  group/domain expansion, watches, route release and Think remain absent.
-- Evidence: provider-free classification and disposable-PostgreSQL tests cover three independent
-  resources, isolated expiry reset, replay/stale/conflict behavior, generation fencing, exact
-  cancellations/moves/calendar removal/ACL narrowing, authority-substitution rejection and zero
-  route release.
-
-## DEC-20261029-488 — Keep recurrence and cross-source expansion derived, bounded and visibility-first
-
-- Status: accepted for local/provider-free CAL7; worker composition and live-provider context
-  quality remain later gates.
-- Context: recurring rules can describe unbounded theoretical instances, while Calendar Drive IDs
-  and meeting hints point at content governed by other source authorities. Persisting theoretical
-  occurrences would inflate canonical state; fetching or exposing another source under Calendar
-  authority would widen access. Email overlap alone is too weak to link a meeting.
-- Decision: materialize recurrence only as a non-persistent retrieval view inside a timezone-aware
-  window of at most 366 days and an explicit result ceiling, using the pinned RFC recurrence engine
-  and exact changed/cancelled exception identities. Select context only from source/document pairs
-  already visibility-filtered by existing retrieval authority. Treat exact series and Drive file
-  IDs as exact links. Require start-time proximity plus at least two shared actor assertions for a
-  Fireflies candidate and label the relationship as a hypothesis. Do not invent a Gmail link when
-  Calendar exposes no exact message/thread identity.
-- Consequences: retrieval can show useful schedules, attachments and likely meeting records without
-  creating Evidence, crossing an entitlement boundary or claiming that a meeting occurred. Moved
-  exceptions follow their revised time, cancellations remain explicit and context selection is
-  deterministic and capped. CAL7 changes no route, prompt, model budget or Think batching.
-- Evidence: provider-free tests cover rule expansion, changed/cancelled overrides, hard window and
-  output ceilings, exact Drive/series links, hidden/cross-source candidates, two-participant meeting
-  hypotheses and rejection of address-only matching.
-
-## DEC-20261029-489 — Govern Calendar progress by stable resources and treat watches only as wake-ups
-
-- Status: accepted for local/provider-free CAL8; deployed/public watch operation and live Google
-  behavior remain later gates.
-- Context: the CAL2 component custody API identifies a page by its request position, while shared
-  governed acquisition requires one stable resource identity across the full cursor lifecycle. A
-  crash after custody must not refetch Google or require another provider-response parser. Calendar
-  watch deliveries may be duplicated, delayed or missed and therefore cannot prove content,
-  deletion or completed progress.
-- Decision: bind each worker to exactly one credential subject and lease only that subject's stable
-  CalendarList, Events and ACL resources, selecting the earliest eligible subject-local resource
-  with stable identity as the tie-breaker. For the composed path, seal one governed page containing
-  the exact typed page and immutable CAL2 raw bundle under the stable resource command; classify its
-  local lifecycle version before cursor advancement and replay that envelope after a crash. Reset
-  only the leased collection on its typed `410`. Accept watch notifications only after an external
-  authentication boundary and exact channel/resource binding, and use them solely to make the
-  existing resource eligible without changing its cursor.
-- Consequences: polling remains authoritative, subjects and collections cannot steal each other's
-  work, post-custody restart performs no provider read and notification loss delays rather than
-  loses work. The CAL2 capture functions remain a proven component API, but no composed worker uses
-  their request-position command; there was no older deployed Calendar runtime to migrate. Public
-  webhook authentication, channel creation/renewal, Google quota behavior, routes and Think remain
-  absent.
-- Evidence: disposable-PostgreSQL and loopback tests cover independent collection progress,
-  subject-bounded turns, exact lifecycle convergence, post-custody replay, ACL unreadability,
-  isolated sync expiry, binding substitution, cursor-preserving wake-up, zero routes/model calls
-  and content-free 32-subject/96-resource telemetry.
-
-## DEC-20261029-490 — Connect Telegram user accounts once through a TDLib boundary
-
-- Status: accepted as the local architectural direction by the requesting project/change owner on
-  2026-10-29. The same owner authorized the Fyralis-built official TDLib native boundary on
-  2026-11-02. Telegram provider use, live sessions and model routes remain unauthorized.
-- Context: the Bot API requires a bot to be added to chats, can be restricted by privacy mode and
-  cannot page arbitrary prior history. Telegram has no organization-wide administrator grant. The
-  donor used Telethon, pasted serialized sessions and proposed two authorizations per account, but
-  none of those choices is V1 production evidence.
-- Decision: use the user-account API behind one library-neutral client port and one
-  long-lived official TDLib owner per explicitly consenting account. Configure one Telegram API
-  application per BYOC deployment, drive QR/code/2FA authorization without exposing session
-  material, automatically inventory every visible regular cloud dialog and apply one bulk
-  selection screen. Add a second account session only if a controlled live test proves one official
-  client cannot preserve live progress during conservative backfill.
-- Consequences: a company-owned partnership/community account can connect all chats it already sees
-  without per-chat bot invitation. Each additional employee account still requires its own consent,
-  and no installation can claim company-wide coverage. TG1 must prove the port/authorization
-  contract without adding TDLib; TG8 is the first proposed native-runtime boundary.
-- Evidence: current official user-history, authorization, bot-privacy and TDLib documentation plus
-  the donor architecture audit recorded in `fyralis-v1-telegram-ingestion-plan.md`; TG8b1 pins
-  official commit `4c6377aa7386c39217878a9a56d581922ad37ca4` and locally proves its Linux AMD64
-  build, exported ELF, C ABI, version and bounded correlated JSON transport. TG8b2a preserves exact
-  official replies/selected updates before translation and locally proves private encrypted-session
-  bootstrap/reuse plus bounded rich-message/edit/delete protocol parity; it does not yet prove an
-  executable owner, interactive authorization or provider behavior. TG8b2b adds the bounded owner
-  entry point and secret-safe QR/phone/code/password command path. Actual Telegram session and
-  provider behavior remain unproved and unauthorized.
-
-## DEC-20261029-491 — Preserve Telegram message occurrences and derive conversation context
-
-- Status: accepted as the local architectural direction by the requesting project/change owner on
-  2026-10-29. TG1-local implements only account/dialog authority; message semantics begin at TG3.
-- Context: decisions and commitments can span reply chains, forum topics, edits, forwards, media and
-  reactions. A whole dialog is too large for canonical Evidence, while one flattened message drops
-  authorship and relationships and encourages one Think action per utterance.
-- Decision: preserve each account/chat/message occurrence with independent content,
-  relationship, interaction and custody revisions; ground it to the exact dialog and optional topic;
-  keep actors guarded; and derive bounded reply/topic/neighborhood/album views only during
-  visibility-filtered retrieval. Treat media as separately authorized child documents where safely
-  interpretable.
-- Consequences: canonical truth remains precise and revision-local while retrieval can recover the
-  surrounding exchange. Forwarded material, channel senders, bots, aggregate reactions and service
-  events retain their distinct authority. Existing downstream Think batching remains unchanged.
-- Evidence: proposed canonical model, operation matrix and fixture set in the Telegram plan.
-
-## DEC-20261029-492 — Keep every Telegram-to-Think route closed behind a terms and consent gate
-
-- Status: accepted as the fail-closed architectural direction by the requesting project/change
-  owner on 2026-10-29. Authorized legal/provider-terms approval remains pending; no live capture,
-  semantic/vector indexing or model use is authorized.
-- Context: Telegram's current API Terms prohibit using or aggregating platform data to train,
-  enhance, benchmark or deploy AI/ML. Its Content Licensing terms describe only a narrow exception
-  based on exact informed/continued consent or a Telegram-granted exception. Fyralis Think is AI
-  processing, and BYOC does not change those provider terms.
-- Decision: permit sanitized provider-free development, then require current terms review
-  before even a non-model live test. Before semantic/vector indexing or model use, require authorized
-  counsel to document that the exact continued participant-consent scope satisfies the current
-  terms, or obtain a Telegram-granted exception. Account-owner consent alone is not assumed to
-  cover every group participant.
-- Consequences: Telegram can be engineered and tested locally without creating an accidental live AI
-  route, but it cannot be called company-ready until the external permission question is actually
-  resolved. Revocation of that permission must close current routes independently of immutable
-  custody.
-- Evidence: Telegram API Terms of Service and Content Licensing/AI terms observed on 2026-10-29 and
-  linked from the Telegram plan.
-
-## DEC-20261102-493 — Keep Telegram acquisition cursor order separate from semantic lifecycle order
-
-- Status: implemented for TG8a-local; native/provider qualification remains pending.
-- Context: update and history work are independently leased resources with independent cursor
-  versions. Those versions establish custody progress only; comparing them would invent a global
-  provider order that neither the source nor shared acquisition state supplies.
-- Decision: the governed owner prioritizes the update resource, leases dialog history fairly,
-  persists exact custody and advances each resource cursor independently. It does not assign
-  semantic lifecycle versions. The later normalized delivery/lifecycle stage must use exact
-  provider coordinates or its own trusted ordered delivery contract.
-- Consequences: restart can safely replay a custodied page without provider refetch, while an
-  arbitrary history lease cannot overwrite a newer message fact merely because its local cursor
-  version is larger. TG8a adds no competing lifecycle writer or accidental second architecture.
-- Evidence: disposable-PostgreSQL tests cover update-first acquisition, independently leased
-  history, post-custody crash/replay and one-write/one-publish idempotence.
-
-## DEC-20261103-494 — Separate Grafana signals, configuration context and bounded telemetry
-
-- Status: accepted by the requesting project/change owner for local/provider-free implementation
-  direction on 2026-11-03. Live provider access, company telemetry, model egress, production
-  deployment and Think remain separate unauthorized gates.
-- Context: Grafana is both an alert/annotation source and an operational view over independently
-  governed metric, log and trace backends. Flattening every webhook loses exact rule/configuration
-  context, while copying broad telemetry into canonical Evidence would create high-volume duplicate
-  truth and unsafe query authority.
-- Decision: treat exact Grafana-managed alert transitions and selected annotations as the portable
-  signal plane; maintain selected folders, dashboards, panels, rules, data-source descriptors and
-  saved queries as a deterministic typed operational context map; and permit telemetry only through
-  later disabled-by-default, saved-query-only bounded retrieval profiles. Use one explicitly pinned
-  API profile per installation and require exact server-major, organization, namespace, selection
-  and capability verification before acquisition.
-- Consequences: GF1 implements only disabled installation authority and bounded read-only discovery
-  for the current `/apis` profile and Grafana 11 legacy profile. It does not create raw custody,
-  Evidence, Objects, lifecycle state, context maps, telemetry queries, retrieval routes or Think
-  behavior. Cloud-only IRM/SLO and extra data-source query kinds remain optional later packs.
-- Evidence: `fyralis-v1-grafana-ingestion-plan.md`, immutable sanitized Grafana 11/12 fixtures,
-  strict mock-server tests and the scoped connector architecture guard.
-
-## DEC-20261103-495 — Bind Grafana replay protection to exact signed bytes and raw custody
-
-- Status: accepted for GF2-local under the requesting project/change owner's authorization to
-  implement the accepted Grafana plan on 2026-11-03. This does not approve provider access,
-  production composition, normalization, Evidence, model egress or Think.
-- Context: Grafana documents HMAC-SHA256 over `timestamp + ":" + exact body` when a timestamp header
-  is configured. Freshness alone permits replay inside the window, while an ingress request ID does
-  not identify the same signed provider payload after restart. Annotation reads are capped
-  time-window queries with no provider cursor.
-- Decision: verify the exact signed bytes before interpretation; bind each signed-payload digest to
-  one trusted ingress identity in the active replay guard; and derive durable raw custody identity
-  from the signed payload so a different request identity conflicts after restart. Exact original
-  retries remain idempotent. Treat an annotation response at the result ceiling as saturated and
-  recursively split its window; never call it complete.
-- Consequences: GF2 proves raw replay, restart and cap handling without alert or annotation
-  semantics. Deployed composition still needs a shared replay-guard adapter at GF9 for early
-  cross-process rejection; raw object identity remains the durable fail-closed backstop.
-- Evidence: grouped-webhook and saturated-annotation fixtures plus tamper, stale/future, replay,
-  partial-publish, conflicting-content and generation-fence tests.
-
-## DEC-20261103-496 — Separate Grafana occurrence identity, semantic content and delivery order
-
-- Status: accepted for GF3-local under the requesting project/change owner's authorization to
-  continue the accepted Grafana plan on 2026-11-03. Evidence, lifecycle persistence, model use and
-  production remain later gates.
-- Context: grouped alert retries can change sampled numeric values without changing the attributed
-  alert claim. Grafana annotations have stable IDs but no portable monotonic edit revision, and App
-  Platform transport metadata can change without a configuration semantic edit.
-- Decision: identify an alert occurrence by organization, selected rule UID, fingerprint and
-  normalized start time; exclude sampled values from its attributed-content digest; keep lifecycle
-  and trusted delivery revision separate; and make resolved terminal for that occurrence. Identify
-  annotations by organization and annotation ID while ordering semantic edits by the local
-  custodied poll revision. Normalize operational resources to selected secret-free descriptors and
-  hash semantic provider detail without exposing it; exclude transport metadata from that digest.
-- Consequences: repeat, correction, stale and equal-revision conflict outcomes are deterministic
-  without persistence. GF6 still owns durable heads and reconciliation; GF7 owns the typed context
-  map and query relationships. GF3 creates no Evidence or Think work.
-- Evidence: immutable default-webhook/annotation/current-configuration fixtures and focused
-  timezone, sampled-value, terminal lifecycle, conflict, poll-edit and raw-volatility tests.
-
-## DEC-20261103-497 — Store Grafana Evidence behind an authority-bound non-user access fence
-
-- Status: accepted for GF4-local under the requesting project/change owner's authorization to
-  continue the accepted Grafana plan on 2026-11-03. Current audience authorization, READY release,
-  provider access, production composition, model egress and Think remain later gates.
-- Context: canonical Evidence custody must precede Object resolution and current authorization, but
-  GF4 has no approved end-user audience contract. An empty arrival compartment would look
-  tenant-visible and could become an accidental authorization claim if later wiring were wrong.
-- Decision: derive one deterministic non-user pending compartment from the trusted Grafana
-  authority digest, require the producer assertion to match it exactly, and retain the existing
-  unset route-readiness decision. Reuse the sole Evidence coordinator and let its exact grounding
-  worker deterministically register the intrinsic alert/annotation occurrence Object; grounding
-  may stop only at pending authorization. GF5 may admit an internal route principal to this custody
-  fence only after current explicit selected-resource audiences pass; it must not grant the fence
-  compartment to an end user or treat the fence as the audience itself.
-- Consequences: exact alert and annotation Evidence can be durably acknowledged, replayed and
-  grounded without granting any principal visibility. A changed installation selection changes the
-  authority digest and therefore cannot inherit the old pending assertion silently. The fence is
-  not a real customer audience and must never be exposed as one.
-- Evidence: GF4 adapter substitution tests plus disposable-PostgreSQL receipt, replay, conflict,
-  Object-grounding and unset-readiness tests.
-
-## DEC-20261103-498 — Separate Grafana custody access from current customer audience
-
-- Status: accepted for GF5-local under the requesting project/change owner's standing authorization
-  to continue the accepted Grafana plan on 2026-11-03. Provider access, lifecycle reconciliation,
-  deployed composition, model egress and Think remain later gates.
-- Context: GF4 stores immutable Evidence behind an authority-derived non-user compartment. Replacing
-  that immutable arrival assertion with a later customer audience would falsify canonical Evidence,
-  while treating the custody compartment as an end-user entitlement would leak pending Evidence.
-- Decision: preserve the custody fence on the Evidence candidate and record its logical exclusion
-  from the customer audience in durable grounding work. The authorization projector may evaluate
-  grounding through that exact fence, but only an explicit current rule, dashboard or
-  organization-annotation audience can write an authorized head and release the route. Ordinary
-  Evidence reads still require current database visibility; bypassing the immutable custody
-  assertion additionally requires the trusted custody-mode marker and an explicit authorized head.
-  Missing audiences, deselection, disablement and authority-digest or installation-generation drift
-  fail closed.
-- Consequences: canonical bytes and custody lineage never change when access changes, while stored
-  Evidence becomes visible or hidden immediately from current authority. The projector adds no
-  Grafana RBAC inference: configured audiences are exact, and unknown remains parked. GF6 still owns
-  source lifecycle facts and reconciliation.
-- Evidence: disposable-PostgreSQL GF5 tests for pre-authorization hiding, explicit alert/dashboard
-  release, narrowing, deselection, disconnect, generation fencing, restoration and missing-audience
-  failure, plus shared authorization and Evidence-ledger regressions.
-
-## DEC-20261103-499 — Persist only exact Grafana lifecycle facts and never infer deletion from absence
-
-- Status: accepted for GF6-local under the requesting project/change owner's standing authorization
-  to continue the accepted Grafana plan on 2026-11-03. Provider access, context retrieval, telemetry,
-  deployed composition, model egress and Think remain later gates.
-- Context: webhook revisions and bounded polls have different ordering, while a missing annotation or
-  configuration item may mean filtering, pagination, permissions or transient provider behavior.
-- Decision: persist one immutable, installation-generation-fenced revision journal and monotonic head
-  per exact alert occurrence, annotation or selected configuration resource. Alert resolution is
-  terminal. Same-version/different-content conflicts fail closed; semantic repeats and restart replay
-  are idempotent. Parent changes are durable moves. Deletion requires an exact provider event;
-  complete-inventory absence is reported but creates no mutation. Exact annotation deletion projects
-  into the shared lifecycle authorization controls so retained Evidence is hidden.
-- Consequences: GF7 can build current context only from proven heads, without interpreting list
-  absence. Configuration deletions retain history but create no new Evidence or Think work.
-- Evidence: disposable-PostgreSQL GF6 tests covering webhook/poll mapping, terminal resolution,
-  correction, move, exact deletion, ambiguity, conflict, generation fencing and restart replay.
-
-## DEC-20261103-500 — Build Grafana context only from current exact facts and filter before traversal
-
-- Status: accepted for GF7-local under the requesting project/change owner's standing authorization
-  to continue the accepted Grafana plan on 2026-11-03. Provider access, telemetry execution,
-  model-request composition, deployed operation and Think remain later gates.
-- Context: GF6 provides exact current configuration heads, while current normalized dashboard
-  fixtures expose titles and folder identity but no panel definitions, query bodies or data-source
-  inventory. Treating an opaque detail digest as a query relationship would fabricate context.
-- Decision: build one deterministic in-memory manifest per installation generation from exact active
-  lifecycle heads, matching normalized resources and authority-bound raw-custody references. Admit
-  selected folder, dashboard and rule nodes only with an explicit configured audience. Derive
-  folder containment and rule-to-dashboard/panel-coordinate edges only from exact provider IDs.
-  Filter node visibility before bounded adjacency traversal. Do not add a generic graph database or
-  infer query/data-source edges from digests.
-- Consequences: GF7 supplies useful authorized operational context without creating a CMDB or
-  exposing hidden topology through traversal. Query-template and data-source relationships remain
-  absent until GF8b adds and proves a typed secret-reviewed capture contract.
-- Evidence: deterministic ordering, custody/generation/head validation, access-first traversal,
-  bounds, move replacement, deletion rejection and no-query-inference tests plus Grafana and
-  architecture regressions.
-
-## DEC-20261103-501 — Derive Grafana context origin from visible Evidence, never caller coordinates
-
-- Status: accepted for GF8a-local under the requesting project/change owner's standing authorization
-  to continue the accepted Grafana plan on 2026-11-03. Query execution, model wiring, provider
-  access, deployed operation and Think remain later gates.
-- Context: GF7 traversal accepts a node ID, but exposing that selector to a model or external caller
-  would allow probing unrelated rules, dashboards or panels even when the caller cited legitimate
-  Evidence.
-- Decision: the trusted application request accepts only canonical Evidence IDs after existing
-  runtime handle resolution. Read every item through current principal visibility, verify its exact
-  Grafana source, organization and immutable authority fence, then derive the current rule,
-  dashboard or panel origin from canonical adapter attributes. Keep the traversal ceiling in
-  trusted configuration. Return runbook links only as access-filtered inert coordinates and omit
-  credential-bearing or ambiguous URL forms.
-- Consequences: a caller may identify which already-issued Evidence motivates context, but cannot
-  select tenant/provider coordinates or execute a query. Organization-wide annotations without an
-  exact dashboard remain unsupported rather than gaining guessed context. GF8b can consume this
-  trusted origin but must add its own typed saved-query and telemetry controls.
-- Evidence: request extra-field rejection, visible alert and annotation derivation, runbook
-  sanitization, current-access denial and installation-generation authority-drift tests.
-
-## DEC-20261103-502 — Execute only current custodied static Grafana queries behind exact bounds
-
-- Status: accepted for GF8b-local under the requesting project/change owner's standing
-  authorization to continue the accepted Grafana plan on 2026-11-03. Live telemetry, deployed
-  custody/workers, model wiring, production operation and Think remain later gates.
-- Context: a selected dashboard can contain useful Prometheus expressions, but installation
-  authority alone does not prove that an extracted query or its audience is still current. A model-
-  supplied query, stale template or partially exposed oversized response would escape the trusted
-  Evidence-to-context path.
-- Decision: extract only exact static Prometheus/Mimir expressions from secret-reviewed custodied
-  selected dashboards; reject variables and unapproved data sources; represent query and scoped
-  data-source-use relationships explicitly; and revalidate the exact dashboard lifecycle head,
-  configured audience and data-source policy immediately before execution. Enforce fixed time,
-  response-byte, series, point and concurrency bounds. Pass exact request and response bytes through
-  custody before parsing, and park malformed or over-limit output without exposing partial series.
-- Consequences: GF8b supplies a disabled provider-free retrieval-context primitive, not canonical
-  Evidence or a model tool. Query result changes have distinct custody digests. GF9 must provide the
-  durable custody adapter and governed connection from GF8a; Loki, Tempo, variables and additional
-  plugins remain separate need-driven qualifications.
-- Evidence: immutable dashboard/query fixtures plus deterministic extraction, secret/variable/
-  arbitrary-query rejection, exact graph-edge, stale-head/audience, byte/window/cardinality/point,
-  malformed-response, changed-snapshot and custody-receipt tests.
-
-## DEC-20261103-503 — Receipt telemetry only after both exact objects and share replay claims across workers
-
-- Status: accepted for GF9a-local under the requesting project/change owner's standing
-  authorization to continue the accepted Grafana plan on 2026-11-03. Governed worker composition,
-  load qualification, provider access, production operation, model egress and Think remain later
-  gates.
-- Context: GF8b's custody port did not survive process restart, while GF2's in-process webhook guard
-  could not reject an alternate delivery identity across workers. A telemetry response also cannot
-  be treated as durably paired with its request when only one immutable object write succeeded.
-- Decision: store one atomic PostgreSQL replay claim per exact installation generation and signed
-  payload digest; an exact original delivery identity is idempotent and every alternate identity is
-  rejected. Store exact telemetry request and response bytes through deterministic `raw/v2` object
-  keys, then write the tenant-bound PostgreSQL pair receipt only after both exact object receipts
-  match. Revalidate current Grafana authority before object creation and again while committing the
-  receipt. Retain replay claims rather than expiring them earlier than the provider replay window.
-- Consequences: workers and restarts share one replay decision. A partial telemetry object failure
-  may leave one harmless immutable orphan, never an authoritative snapshot; retry reuses it and
-  completes the pair. PostgreSQL contains digests and references, not telemetry payload bytes. GF9b
-  must select and grant the deployed runtime database role when it composes the worker.
-- Evidence: disposable-PostgreSQL concurrency, restart, alternate-delivery, generation-fence,
-  exact-byte replay, changed-response and partial-write recovery tests plus migration/RLS/release
-  bundle checks.
-
-## DEC-20261103-504 — Gate Grafana telemetry by authorized context and isolate its runtime role
-
-- Status: accepted for GF9b-local under the requesting project/change owner's standing
-  authorization to continue the accepted Grafana plan on 2026-11-03. Representative load, live
-  provider access, production deployment, model egress and Think remain later gates.
-- Context: GF8a could return authorized configuration context and GF8b could execute one already
-  selected saved query, but calling those primitives independently could bypass the Evidence-to-
-  query relationship. The release policy also had no non-owner identity able to run Grafana's
-  shared acquisition, lifecycle, replay and telemetry receipts.
-- Decision: replay exact Grafana raw custody through the shared normalized/control topics and the
-  existing Evidence coordinator. Permit telemetry only through an application service that first
-  reads every cited Evidence item under current visibility, derives its exact map origin, traverses
-  only visible nodes and executes only saved-query template digests reached by that traversal.
-  Carry only the Evidence IDs that reached each template. Introduce one `grafana-runtime` database
-  principal with explicit table grants for shared acquisition and Grafana lifecycle/replay/
-  telemetry custody; grant no Evidence, Object, Memory, retrieval or workflow access. Keep
-  configuration controls content-free while retaining their exact immutable raw-object reference.
-- Consequences: no caller or model can select a Grafana query, dashboard or data source directly;
-  missing visibility, missing relationships, stale lifecycle or excessive reachable queries fail
-  before provider execution. The runtime role can maintain connector state but cannot inspect
-  canonical company knowledge. The staged Kafka architecture remains multiple focused workers,
-  not a new monolith. GF9c still must prove representative storm/load behavior and zero accidental
-  model/Think work.
-- Evidence: deterministic raw-custody replay, normalized Evidence restart, strict content-free
-  control, persisted lifecycle-to-visible-context-to-query tests and disposable-PostgreSQL release-
-  role tests proving allowed Grafana writes and denied Evidence/Memory/retrieval access.
-
-## DEC-20261103-505 — Close provider-free Grafana composition with content-free representative load
-
-- Status: accepted for GF9c-local under the requesting project/change owner's standing
-  authorization to continue the accepted Grafana plan on 2026-11-03. Live provider access,
-  production capacity, model egress and Think remain later gates.
-- Context: recovery-safe composition alone did not prove that a representative mix of Grafana
-  configuration, alert and annotation facts stayed deterministic and bounded, or that configuration
-  and telemetry context could accidentally create model or Think work under load.
-- Decision: qualify GF9 locally with one deterministic synthetic workload of 100 folders, 1,000
-  dashboards, 1,000 alert rules, 5,000 alert occurrences and 2,000 annotations. Record only counts,
-  digests, elapsed time, peak RSS and zero-work counters in a committed content-free receipt. Run no
-  telemetry query because query-execution bounds are independently proven by GF8b; require zero
-  physical model calls and zero ready Think routes.
-- Consequences: the local workload proves deterministic semantic output and the declared local
-  time/RSS ceiling, not Grafana quotas, network throughput, cloud sizing or production capacity.
-  The receipt contains no provider content, URL or credential. Live shadow and production gates
-  remain unchanged.
-- Evidence: `grafana-representative-load-v1/local.json` and its replay-stable, digest, count,
-  content-exclusion, local ceiling and zero-query/model/Think tests.
-
-## DEC-20261103-506 — Qualify live Grafana reads through one sealed provider-off replay runner
-
-- Status: accepted for GF-live-runner provider-free implementation under the requesting
-  project/change owner's standing authorization on 2026-11-03. No provider credential or endpoint
-  was used; GF-live remains an external gate.
-- Context: the strict client, custody and normalizers existed, but a live operator could still join
-  them incorrectly, advance past uncustodied pages or produce a result that could not be replayed
-  without Grafana.
-- Decision: use the shared protected trial-file custody for one explicit installation and annotation
-  window. Verify configured server and organization before capture; persist exact authority-bound
-  folder, dashboard, alert-rule and recursively split annotation pages before progress; seal the
-  complete resource set; normalize only from those bytes; and emit a content-free receipt. Replay
-  requires the identical configuration/window and constructs no provider client.
-- Consequences: an operator has one bounded command and interruption-safe provider-off proof. The
-  runner performs no webhook receipt, telemetry query, database/Evidence write, model call or Think
-  route. Actual endpoint compatibility, quotas, permissions, webhook behavior and query execution
-  remain GF-live facts.
-- Evidence: injected-client capture/replay, interruption-resume, disabled/no-ack/no-secret,
-  protected-path, strict custody-codec and content-redaction tests plus the Grafana live runbook.
-
-## DEC-20261103-507 — Bind full-path source stages through one closed capability row
-
-- Status: accepted for the provider-free C17-backbone-local boundary under the requesting
-  project/change owner's standing authorization on 2026-11-03. No runtime role, provider or
-  production deployment is approved.
-- Context: the raw normalizer and Evidence coordinator correctly remain separate workers with
-  separate closed registries. Constructing those registries from unrelated source lists at the
-  application root could nevertheless publish normalized output for a source with no corresponding
-  canonical consumer, or bind a different source identity on the second stage.
-- Decision: represent every source admitted to the complete raw-to-canonical path with one static
-  row containing its existing raw-normalizer and Evidence-capability registrations. Require all
-  three source identities to match, reject empty and duplicate sets, and derive both stage
-  registries from that one set. Keep the registries and worker processes separate.
-- Consequences: deployed composition has one deterministic fail-fast inventory without a new
-  runtime, dynamic plugin system or cross-stage worker. Raw-only source qualification can continue
-  outside this full-path set until its canonical capability is complete; it cannot be presented as
-  an activated full path. Role activation and operational qualification remain C19–C21.
-- Evidence: two-source construction, source-drift, duplicate and empty-set contract tests plus the
-  unchanged raw/Evidence registry regressions.
-
-## DEC-20261103-508 — Run ingestion workers through one readiness-gated polling contract
-
-- Status: accepted for the provider-free C17-backbone-runtime-local boundary under the requesting
-  project/change owner's standing authorization on 2026-11-03. No CLI/deployment activation,
-  provider access or production operation is approved.
-- Context: raw normalization and Evidence custody already expose one-item worker operations with
-  their own durable acknowledgement rules. The role process could not invoke them, while copying
-  retry or acknowledgement behavior into a new runtime loop would create a competing recovery
-  architecture.
-- Decision: allow only `raw-normalizer` and `evidence-coordinator` to bind one injected
-  `process_one` callback. Check an injected dependency-readiness predicate before polling, use an
-  injected idle wait, stop on an injected shutdown predicate and propagate worker errors unchanged.
-  Keep the default CLI composition unbound.
-- Consequences: the role layer owns only process lifecycle; S3/Kafka/PostgreSQL adapters and the
-  workers continue to own custody, offsets and replay. Disabled or unready roles cannot process a
-  delivery. A process supervisor sees failures and clean termination directly. Concrete dependency
-  construction, signal handling, health policy and deployed qualification remain later boundaries.
-- Evidence: provider-free tests cover both allowed roles, exclusion of an assimilation role,
-  disabled and unready no-work behavior, idle waiting, clean shutdown and failure propagation.
-
-## DEC-20261103-509 — Construct both ingestion workers from the closed source inventory
-
-- Status: accepted for the provider-free C17-backbone-workers-local boundary under the requesting
-  project/change owner's standing authorization on 2026-11-03. Concrete credentials, adapters,
-  deployment activation and production operation are not approved.
-- Context: one capability set prevented stage-registry drift and the polling role could execute a
-  supplied worker operation, but application callers still had to construct each worker and could
-  accidentally select a different registry.
-- Decision: provide one factory per ingestion role. Derive its registry only from the shared closed
-  capability set, construct the existing worker with injected ports, and bind only that worker's
-  `process_one` method to the matching role. The Evidence factory must reuse
-  `PostgresPipelineDeliveryStore`; neither factory may add I/O, retries, offsets or credentials.
-- Consequences: full-path application composition can no longer substitute an unrelated stage
-  registry, while worker recovery and custody semantics remain unchanged. Direct constructors stay
-  available below the application root. Real adapter construction, environment schema, signals,
-  probes and deployment qualification are still required before the CLI can bind these factories.
-- Evidence: provider-free mixed-source raw execution proves routed outputs and commits for Jira and
-  Grafana; normalized Jira execution proves capability selection and one exact durable outcome
-  commit without contacting the non-Evidence PostgreSQL store.
-
-## DEC-20261103-510 — Close ingestion runtime resources at the process lifecycle boundary
-
-- Status: accepted for the provider-free C17-backbone-lifecycle-local boundary under the requesting
-  project/change owner's standing authorization on 2026-11-03. Concrete adapters, credentials,
-  deployment activation and production operation remain unapproved.
-- Context: the admitted capabilities and workers could run in a polling role, but that role had no
-  cleanup contract. Constructing real Kafka consumers/publishers or S3 clients at that point would
-  leak them after normal shutdown or an escaping worker failure.
-- Decision: bind one injected close callback to the polling runtime and invoke it in the runtime's
-  unconditional shutdown path. Forward that callback through both full-path worker factories. Do
-  not catch worker failures, retry work or change acknowledgement ownership.
-- Consequences: future concrete composition has one resource-ownership boundary while process
-  supervision still observes failures directly. Callers that inject no owned resources retain the
-  no-op default. Settings validation must precede resource construction in the next boundary so a
-  disabled or invalid role allocates nothing.
-- Evidence: focused tests prove one cleanup after clean shutdown, cleanup while the original worker
-  error escapes, and callback forwarding through the raw worker factory.
-
-## DEC-20261103-511 — Construct ingestion adapters only after role validation
-
-- Status: accepted for the provider-free C17-backbone-adapters-local boundary under the requesting
-  project/change owner's standing authorization on 2026-11-03. CLI/Helm activation, production
-  infrastructure and production security remain unapproved.
-- Context: worker factories accepted the correct ports, but deployment code still needed one safe
-  place to join the real Kafka, S3 and PostgreSQL implementations. Reading secrets or allocating
-  clients before checking the role gate would make disabled configuration operationally active.
-- Decision: define one strict non-secret config per ingestion role. Validate the existing role
-  settings first; return an unbound disabled process without reading secrets or constructing
-  clients when execution is off. For enabled roles, derive topics from the closed source set,
-  obtain Kafka SASL passwords and the database URL only through explicit callbacks, leave S3
-  credentials to its standard workload/SDK chain, and transfer a reverse-order resource stack to
-  the role runtime. Resolve the database URL on every connection so rotation does not require a
-  process-level cached secret.
-- Consequences: local deployment composition has one concrete construction path with exact resource
-  ownership and no secret-bearing settings object. The CLI and chart still do not call it, and the
-  caller still owns dependency readiness and shutdown signalling. No source intake or Think path is
-  enabled.
-- Evidence: provider-free tests cover disabled no-allocation/no-secret behavior, exact raw and
-  normalized/control subscriptions, separate transport credentials, invalid/missing identities and
-  SASL values, per-connection database URL resolution, reverse cleanup and partial-construction
-  rollback.
-
-## DEC-20261103-512 — Reuse the pinned MinIO server image for local bucket initialization
-
-- Status: accepted for the local disposable-stack repair under the requesting project/change
-  owner's standing local/provider-free authorization on 2026-11-03. No production image or
-  deployment approval is claimed.
-- Context: Docker Hub no longer served the separately pinned `minio/mc` helper, so a clean local
-  stack could not reach S3 qualification. The already-required immutable MinIO server image ships
-  `mc RELEASE.2025-08-13`, including the alias, bucket-create and version commands used by the init
-  service.
-- Decision: run the existing one-shot init command with the same digest-pinned MinIO server image.
-  Do not introduce a floating tag, alternate registry, locally built helper or second image pin.
-- Consequences: the local stack has one fewer supply-chain artifact and works from its recorded
-  immutable images. Server and initializer still run as separate services with the same credentials
-  and lifecycle. This does not select a production object store or qualify production recovery.
-- Evidence: exact compose contracts pass; the full stack creates a versioned bucket; 28 S3/Kafka/
-  raw-normalizer checks pass; and teardown removes every container, network and volume.
-
-## DEC-20261103-513 — Bind normalization time to immutable raw custody
-
-- Status: accepted for the provider-free C17-backbone-capture-time-local boundary under the
-  requesting project/change owner's standing authorization on 2026-11-03. No existing source is
-  migrated or deployed by this decision.
-- Context: source normalizers require `normalized_at`, but V1/V2 raw messages carry no durable
-  acquisition time. Supplying a worker wall clock would make an exact raw replay produce different
-  normalized bytes and command IDs, violating deterministic recovery.
-- Decision: add a V3 raw command/message/receipt that requires one timezone-aware `captured_at`,
-  canonicalizes it to UTC before wire serialization, and includes it in the immutable broker
-  message and durable acquisition receipt. Keep the capture identity independent of time so a
-  changed timestamp under the same authority/resource/capture ID conflicts instead of creating a
-  second logical capture. Preserve V1/V2 reads and receipts unchanged; migrate producers only with
-  their matching source normalizer.
-- Consequences: a V3 normalizer can derive its deterministic `normalized_at` from trusted custody,
-  and offset replay does not consult a live clock. The contract adds no database migration because
-  command and receipt payloads are already versioned JSON. Active source producers remain V2 until
-  individually qualified, as recorded in TODO-20261103-121.
-- Evidence: canonical timezone-equivalence, strict/unknown-field rejection, changed-time conflict,
-  byte-identical duplicate custody, PostgreSQL receipt replay, S3 V3 custody and V1/V2 regressions
-  pass locally.
-
-## DEC-20261103-514 — Persist Jira authority as immutable typed generations
-
-- Status: accepted for the provider-free C17-backbone-jira-authority-local boundary under the
-  requesting project/change owner's standing authorization on 2026-11-03. Provider access,
-  source-row activation and production operation remain unapproved.
-- Context: the acquisition installation table retained a digest and credential reference but not
-  the exact typed Jira project allowlist and accepted access labels required after restart. A
-  normalizer cannot safely reconstruct those values from the normalized delivery or an opaque
-  digest.
-- Decision: store the strict credential-free `TrustedJiraAuthorityV1` payload once per tenant,
-  source, installation and generation. Require its canonical digest to equal the current generic
-  installation authority digest when recording and loading; verify the typed storage identity and
-  source type on every load. Scope changes require a new installation generation. Preserve older
-  generations as immutable audit evidence but expose only the current joined generation. Treat
-  generic disable/pause state as an effective inactive authority without rewriting history.
-- Consequences: a restarted Jira consumer can recover exact trusted scope without contacting Jira
-  or persisting a token, site URL or account email. Same-generation scope mutation and cross-tenant,
-  cross-source or stale-generation lookup fail closed. The Evidence coordinator receives SELECT
-  only; authority creation remains an administrative/control-plane action and is not wired into a
-  deployed runtime.
-- Evidence: fresh-database restart, idempotence, narrowing, historical-generation, disablement,
-  corruption and cross-authority tests pass together with migration and least-privilege role
-  checks.
-
-## DEC-20261103-515 — Make Jira the first current V3 full-path source row
-
-- Status: accepted for the provider-free C17-backbone-jira-v3-local boundary under the requesting
-  project/change owner's standing authorization on 2026-11-03. Live Jira, deployed activation,
-  route release and Think remain unapproved.
-- Context: Jira's governed producer emitted resource-bound V2 custody and normalization required a
-  caller clock. The generic V3 contract and typed Jira authority existed, but no admitted source row
-  joined them to the durable Evidence outcome.
-- Decision: emit V3 from the governed Jira acquisition worker and persist the acquisition time in
-  the prepared capture command. On retry, reload that command and the original next-eligibility
-  intent rather than deriving either from the retry clock. Admit one Jira capability whose raw stage
-  accepts only V3, reloads current typed authority and uses `captured_at` as `normalized_at`; reload
-  authority again at the Evidence boundary and reuse the existing adapter/coordinator. Preserve V2
-  readers only for historical replay.
-- Consequences: raw replay cannot change normalized bytes or command IDs, and current Jira has one
-  source row shared by both ingestion roles. A stranded pre-V3 prepared attempt fails explicitly
-  instead of silently crossing custody versions. No deployed process receives this capability yet.
-- Evidence: provider-free crash tests cover failure immediately after prepare and after custody;
-  full raw-to-Evidence replay reaches the same durable pending-grounding outcome after restart.
-
-## DEC-20261103-516 — Probe concrete ingestion dependencies once per process start
-
-- Status: accepted for the provider-free C17-backbone-readiness-local boundary under the requesting
-  project/change owner's standing authorization on 2026-11-03. Deployment binding and production
-  infrastructure remain unapproved.
-- Context: Kafka, S3 and PostgreSQL clients are lazy. Constructing them proved configuration shape
-  and resource ownership but did not prove that the broker topics, raw bucket or database were
-  reachable. Conversely, repeating remote metadata and bucket checks before every delivery would
-  put control-plane round trips in the ingestion hot path.
-- Decision: each concrete ingestion process performs bounded, content-free startup checks against
-  only its owned resources. The raw normalizer checks its exact input topics, configured bucket and
-  exact output topics; the Evidence coordinator checks its exact input topics and `SELECT 1` over a
-  fresh bounded PostgreSQL connection. Failed checks leave readiness closed and retry. One complete
-  success latches for that process lifetime, while the separately injected operational gate remains
-  dynamic. Runtime I/O errors continue to escape for process supervision, whose replacement process
-  repeats every dependency check.
-- Consequences: readiness now reflects real startup dependencies without adding per-message network
-  calls or a second retry policy. This is not continuous dependency monitoring; adapter failures are
-  the runtime outage signal. No CLI, Helm, role grant, schema, source, provider or Think path changes.
-- Evidence: focused tests prove bounded calls, exact topic and bucket scope, content-free failures,
-  retry-to-success, post-success latching, rotating database credentials and reverse-order cleanup.
-
-## DEC-20261103-517 — Persist one Slack normalization authority and derive Evidence scope
-
-- Status: accepted for the provider-free C17-backbone-slack-authority-local boundary under the
-  requesting project/change owner's standing authorization on 2026-11-03. Live Slack, V3 source-row
-  activation, deployment, route release and Think remain unapproved.
-- Context: the generic installation retained only an authority digest. Slack normalization also
-  requires exact channel display names and kinds, the approved history boundary, workspace and
-  authorized-user identity, while `TrustedSlackAuthorityV1` deliberately contains only the smaller
-  authority needed at the Evidence boundary. Persisting only that smaller contract would make raw
-  replay unreconstructable; persisting both would create two authorities that could drift.
-- Decision: store the existing credential-free `SlackInstallationAuthorityV1` once per immutable
-  installation generation and bind its canonical digest to the generic installation row. Derive
-  `TrustedSlackAuthorityV1` deterministically from that exact stored value. Normalize equivalent
-  timezone offsets and unordered access compartments in the authority digest. Preserve historical
-  generations, expose only the current joined generation and dynamically narrow disabled/paused
-  installations without rewriting history.
-- Consequences: both ingestion stages can later recover their exact minimum authority from one
-  source of truth. The payload contains no token, signing secret, credential reference or provider
-  response. This boundary adds persistence and read-only Evidence-coordinator access only; it does
-  not migrate the Slack producer or normalizer to V3 and does not bind a runtime role.
-- Evidence: fresh-database restart, idempotence, timezone/order equivalence, same-generation scope
-  conflict, generation narrowing, disablement, corruption, cross-authority denial, RLS and
-  least-privilege role tests pass.
-
-## DEC-20261103-518 — Make Slack the second current V3 full-path source row
-
-- Status: accepted for the provider-free C17-backbone-slack-v3-local boundary under the requesting
-  project/change owner's standing authorization on 2026-11-03. Live Slack, deployed activation,
-  route release and Think remain unapproved.
-- Context: governed Slack polling and signed events emitted V2, normalization accepted a caller
-  clock, and no closed Slack capability recovered both rich normalization scope and the narrower
-  Evidence authority. Migrating only one stage would retain nondeterministic replay.
-- Decision: make current governed poll/file and verified-event custody emit V3. Persist the first
-  polling acquisition time and next-eligibility intent in its prepared command; use the verified
-  signed-request time for event custody. Add one capability that accepts only V3, reloads the rich
-  typed authority for normalization, derives its Evidence view, and uses custody `captured_at` as
-  `normalized_at`. Keep V2 readers and normalization helpers only for historical replay.
-- Consequences: poll restart cannot change normalized bytes or command IDs, exact event redelivery
-  converges, and current Slack reaches the same durable pending-grounding boundary as Jira. A
-  stranded pre-V3 poll attempt fails explicitly. Deployment still needs a separately qualified
-  database authority-read path and no provider endpoint or worker is activated here.
-- Evidence: fresh-database prepare/custody restart, signed-event duplicate/collision, public and
-  restricted conversation, V3 normalization, authority reload and raw-to-Evidence replay tests pass.
-
-## DEC-20261103-519 — Persist one discriminated Notion authority per logical installation
-
-- Status: accepted for the provider-free C17-backbone-notion-authority-local boundary under the
-  requesting project/change owner's standing authorization on 2026-11-03. Live Notion, V3 source
-  activation, canonical Evidence admission, deployment and Think remain unapproved.
-- Context: Notion has separate trusted contracts for selected pages and selected data sources, and
-  both may reference one workspace credential. An untagged payload is ambiguous after restart;
-  combining the families would replace proven acquisition contracts without a current need.
-- Decision: retain the two contracts and treat them as separate logical acquisition installations.
-  Persist exactly one `pages` or `data_sources` authority per immutable generation, include the kind
-  in its canonical digest and bind that digest to the current generic installation. A credential
-  reference may be shared, but authority identity, generation and scope cannot be shared implicitly.
-- Consequences: restart recovers the exact resource family without storing a token or inventing a
-  composite contract. Selecting both families requires two logical installations, normally under
-  one workspace credential reference. Future normalization must request the exact expected kind.
-- Evidence: both-kind restart/idempotence, kind mismatch, same-generation conflict, cross-tenant
-  denial, migration, RLS and least-privilege tests pass on a fresh disposable database.
-
-## DEC-20261103-520 — Preserve document-section canonical bytes at the Notion envelope boundary
-
-- Status: accepted for the provider-free C17-backbone-notion-adapter-local boundary under the
-  requesting project/change owner's standing authorization on 2026-11-03. Notion V3 production,
-  aggregate document coordination, deployment, provider access and Think remain unapproved.
-- Context: the existing document authority already derives stable section Evidence and one aggregate
-  document route. Applying the ordinary new-source adapter rule of appending `source_primary_*`
-  attributes would change candidate digests for already-known Notion sections; sending sections
-  through the singleton coordinator would also destroy aggregate document transaction semantics.
-- Decision: add a pure Notion section adapter that accepts the shared envelope and exact reloaded
-  page/data-source authority, but reproduces the existing four document-section attributes exactly.
-  Keep the typed page claim as a separate adapted result for later trusted grounding. For data-source
-  rows, consume `notion_data_source_id` only as a verified wire authority assertion and exclude it
-  from the canonical section candidate. Do not register the adapter with the singleton coordinator.
-- Consequences: envelope and command compatibility can be proven without changing Evidence IDs or
-  creating a parallel document runtime. A later boundary must emit complete section sets and invoke
-  the existing aggregate document authority before Notion can become an admitted V3 source row.
-- Evidence: page and data-source tests prove exact canonical candidate-byte parity, trusted access,
-  allowlist rejection, reserved-namespace rejection and content/section identity conflict handling.
-
-## DEC-20261103-521 — Move current Notion custody to V3 without replacing document aggregation
-
-- Status: accepted for the provider-free C17-backbone-notion-custody-v3-local boundary under the
-  requesting project/change owner's standing authorization on 2026-11-03. Complete Notion section
-  emission, aggregate commit, source-row admission, provider access, deployment and Think remain
-  unapproved.
-- Context: the governed Notion worker still emitted V2 for page, data-source and attachment pages.
-  Its two delivery binders decoded only V2, so changing the producer alone would strand current
-  capture. The existing aggregate document transaction is deliberately outside this custody gate.
-- Decision: make the sole governed Notion acquisition worker write V3. The first prepared command
-  owns canonical `captured_at` and next-eligibility intent; retry reloads both. Refuse to resume a
-  stranded pre-V3 prepared attempt. Make both page and data-source delivery binders use strict
-  version-aware decoding, admit historical V2 and current V3, reject resource-less V1 and retain
-  all existing authority, digest, resource and length checks.
-- Consequences: current Notion raw capture has deterministic acquisition time and can be replayed by
-  later V3 normalization. Historical completed V2 deliveries remain readable. No section set is
-  emitted and the unregistered adapter cannot bypass aggregate document persistence or routing.
-- Evidence: fresh disposable pgvector/PostgreSQL tests prove prepare-before-custody restart,
-  post-custody restart, exact timestamp/schedule reuse, page/data-source pagination, attachment
-  custody and V2/V3 binder compatibility across the complete Notion regression suite.
-
-## DEC-20261103-522 — Separate raw capture identity from Notion aggregate partition affinity
-
-- Status: accepted for the provider-free C17-backbone-notion-affinity-local boundary under the
-  requesting project/change owner's standing authorization on 2026-11-03. Complete document
-  reconstruction, aggregate commit, deployed Kafka qualification and Think remain unapproved.
-- Context: Notion inventory requires metadata, descendants and attachments for one page—or query,
-  row and property resources for one selected data source—to share an ordered delivery partition.
-  The configured raw topic has three partitions, while generic custody previously used each unique
-  capture identity as the Kafka key. Local partition-zero fakes therefore concealed that related
-  resources could scatter across production partitions. Making the entire topic single-partitioned
-  would preserve order by sacrificing tenant and document parallelism.
-- Decision: retain the unique capture identity as the Kafka record/message key and raw-object key.
-  Add an optional strict 64-hex partition-affinity key to the raw broker boundary. The Kafka adapter
-  maps it deterministically onto the configured partition count while leaving the record key
-  unchanged. Notion derives the key only from trusted tenant, source, installation, generation and
-  either selected page ID or selected data-source ID. Other sources keep existing partitioning.
-- Consequences: captures remain independently idempotent and auditable, while every resource needed
-  for one Notion aggregate is ordered together without serializing unrelated pages, data sources or
-  tenants. The confirmed receipt remains authoritative for actual partition/offset. This boundary
-  does not itself reconstruct an aggregate or change canonical Evidence behavior.
-- Evidence: unit and disposable three-partition Kafka tests prove distinct record keys map to one
-  requested partition at consecutive offsets and reject malformed affinity. Raw-custody tests prove
-  receipt identity remains capture-specific. Fresh PostgreSQL worker tests prove all selected-page
-  descendants and all query/row descendants of one selected data source receive one non-null key.
-
-## DEC-20261103-523 — Reconstruct Notion pagination before applying existing completeness semantics
-
-- Status: accepted for the provider-free C17-backbone-notion-page-replay-local boundary under the
-  requesting project/change owner's standing authorization on 2026-11-03. Durable assembly,
-  canonical Evidence, deployed activation and Think remain unapproved.
-- Context: the generic V3 message records immutable custody authority, resource identity and object
-  integrity, but intentionally does not carry Notion request/next cursors. The existing inventory
-  verifier requires those cursor facts and already owns revision, topology and completeness
-  semantics. Duplicating them in a second normalizer would create two aggregate authorities.
-- Decision: reconstruct each resource's request cursor from ordered same-partition delivery and its
-  next cursor/completion from exact provider response bytes. Accept only canonical V3 messages,
-  require a metadata-bounded page window, then call the existing document and hosted-attachment
-  inventory builders. Return a process-local prepared capture; do not emit envelopes, persist state
-  or bypass the document transaction.
-- Consequences: current V3 page custody can deterministically reproduce the already-proven inventory
-  without changing its digest, attachment or section semantics. A crash-spanning worker still needs
-  durable window state and data-source families need their own replay boundary.
-- Evidence: deterministic replay, multi-page/nested cursor reconstruction, V2 rejection,
-  cross-partition/order rejection, raw-digest failure, incomplete/duplicate chains,
-  same-revision/different-content conflict and missing/unreferenced attachment tests pass with the
-  existing inventory and adapter suite.
-
-## DEC-20261103-524 — Verify every selected data-source row under one query fence
-
-- Status: accepted for the provider-free C17-backbone-notion-data-source-replay-local boundary
-  under the requesting project/change owner's standing authorization on 2026-11-03. Durable
-  assembly, canonical Evidence, deployment and Think remain unapproved.
-- Context: a selected Notion data source is not one document. One complete query inventories row
-  identities and opening row bytes; every row separately requires recursive blocks, declared
-  property-item chains and byte-equivalent closing metadata. Treating resource pages independently
-  could project a partial row or silently omit a row returned by the query.
-- Decision: reconstruct all V3 resource cursors under one ordered partition, first earn the existing
-  complete query inventory, then require and verify the existing row and property inventories for
-  every returned row. Reject extra rows, missing closing metadata, incomplete descendants and
-  unsupported property semantics before canonical adaptation. Keep the prepared result
-  process-local.
-- Consequences: current V3 custody can reproduce every supported selected-data-source row without
-  changing canonical row bytes. Schema custody remains a separate semantically inert resource;
-  durable cross-crash collection and aggregate commit remain later boundaries.
-- Evidence: deterministic query/row/property replay plus V2, incomplete query, incomplete nested
-  row and omitted/unrelated row rejection pass with the complete existing data-source inventory and
-  adapter regressions.
-
-## DEC-20261103-525 — Reuse V3 custody receipts as the Notion restart record
-
-- Status: accepted for the provider-free C17-backbone-notion-receipt-replay-local boundary under
-  the requesting project/change owner's standing authorization on 2026-11-03. Receipt-family
-  selection, aggregate commit, source-row admission, deployment and Think remain unapproved.
-- Context: page and data-source reconstruction accepted process-local delivery/byte pairs, while
-  durable acquisition already stores a complete V3 custody receipt and immutable raw object for
-  every captured page. Persisting another aggregate payload would duplicate object identity,
-  authority and delivery order before a demonstrated need for new state.
-- Decision: treat the validated V3 custody receipt plus its referenced raw object as the sole
-  restart record. Revalidate the receipt, require one broker partition, order by confirmed offset,
-  reject duplicate capture identities, verify exact object digest/length and recreate the canonical
-  raw message for the existing replay verifier. Add no table, migration or compatibility writer.
-- Consequences: a fresh process can reconstruct exact page/data-source inputs without provider
-  refetch or duplicate payload persistence. Selecting which independently scheduled receipts form
-  one complete aggregate window and committing that aggregate remain a separate boundary.
-- Evidence: serialized-receipt restart reproduces a complete document from reversed input order;
-  missing or changed objects fail closed. The complete Notion suite and repository static,
-  architecture and contract gates pass subject to their explicit environment skips.
-
-## DEC-20261103-526 — The newest Notion metadata fence is the only page candidate
-
-- Status: accepted for the provider-free C17-backbone-notion-page-fence-local boundary under the
-  requesting project/change owner's standing authorization on 2026-11-03. Acquisition-state
-  retrieval, data-source selection, aggregate commit, deployment and Think remain unapproved.
-- Context: durable history can contain several complete page revisions and a newer in-progress or
-  inconsistent capture. Searching backward until some interval passes would make stale state appear
-  current and conceal acquisition failure.
-- Decision: for a supplied exact page family, sort validated V3 receipts by confirmed broker offset
-  and admit only the interval bounded by the two newest page-metadata observations. Require the
-  existing full document/attachment verifier to accept that interval; never fall back to an older
-  pair when the newest interval fails.
-- Consequences: currentness is fail-closed and deterministic, while receipt collection remains a
-  separate responsibility that must prove it supplied the authoritative bounded history. A future
-  aggregate worker may retry only after newer custody changes that candidate interval.
-- Evidence: an older metadata receipt is excluded from a later complete window; a complete older
-  window followed by an empty newer fence is rejected. All Notion and repository structural gates
-  pass subject to explicit environment skips.
-
-## DEC-20261103-527 — Bound aggregate history reads by durable broker fence evidence
-
-- Status: accepted for the provider-free C17-backbone-notion-family-read-local boundary under the
-  requesting project/change owner's standing authorization on 2026-11-03. Aggregate projection,
-  data-source fencing, deployment and Think remain unapproved.
-- Context: the pure page selector can identify the newest interval only if its caller supplies the
-  authoritative history. Loading every historical attempt would grow without bound; using update
-  timestamps or cursor versions would substitute database scheduling for the already-confirmed
-  cross-resource broker order.
-- Decision: query the existing acquisition ledger for the two newest completed V3 attempts of one
-  exact fence resource, require one ordered broker partition and return only completed V3 attempts
-  under the same installation, generation, lane and literal resource prefix with offsets inside
-  that interval. Add no schema or copied receipt record.
-- Consequences: page replay receives a bounded authoritative candidate and excludes other pages and
-  older cycles. The read is generic enough for a separately proven source-native fence but does not
-  itself infer completeness or perform a canonical write.
-- Evidence: a fresh PostgreSQL test proves fewer than two fences fail, an unrelated family between
-  historical offsets is excluded and the newest fence/child/fence interval returns exact offsets
-  2–4 in order.
-
-## DEC-20261103-528 — Compose V3 page replay through the existing aggregate writer
-
-- Status: accepted for the provider-free C17-backbone-notion-page-projection-local boundary under
-  the requesting project/change owner's standing authorization on 2026-11-03. Automatic update
-  predecessor selection, data-source rows, source admission, deployment and Think remain
-  unapproved.
-- Context: V3 custody, bounded family selection, canonical document adaptation and aggregate
-  projection were individually proven but no application path connected them. Registering each
-  section with the singleton Evidence coordinator would bypass the existing document manifest,
-  Object binding and one-route transaction.
-- Decision: add one Notion page application service that loads the latest fenced attempts, requires
-  exact V3 receipts, replays raw objects, calls the existing page/attachment adapter and invokes
-  `NotionDocumentProjectionService`. Derive the projection command ID from the complete canonical
-  adaptation. Keep predecessor identity explicit until a current-head authority is proven.
-- Consequences: an initial page revision and exact restart replay now reach the established atomic
-  document path without a second writer or receipt schema. Later revisions cannot be claimed as
-  automatic until their exact predecessor is derived from durable current state.
-- Evidence: a fresh PostgreSQL integration captures metadata, multi-page root blocks, nested blocks
-  and closing metadata into V3 custody, then projects once and replays to the same receipt and
-  visible manifest. The complete 120-test Notion selection passes with two explicit skips.
-
-## DEC-20261103-529 — Derive page revision lineage from the current Evidence head
-
-- Status: accepted for the provider-free C17-backbone-notion-page-lineage-local boundary under the
-  requesting project/change owner's standing authorization on 2026-11-03. Data-source composition,
-  source admission, deployment and Think remain unapproved.
-- Context: accepting a predecessor from a caller let orchestration choose document history. Simply
-  using the current head also breaks exact replay: a revision's immutable original predecessor is
-  not itself. Visibility-filtered manifests cannot supply lineage when a retained document is
-  currently unavailable but a later complete restoration may be valid.
-- Decision: expose one content-free trusted-writer lookup for current revision plus its stored
-  predecessor. For an absent head use `None`; for exact current-revision replay reuse the stored
-  predecessor; for a different new revision use the current head. Let the existing locked document
-  transition remain the concurrency authority.
-- Consequences: first projection, update and restart replay no longer trust caller lineage and keep
-  immutable request bytes stable. The read does not expose content or bypass entitlements, and a
-  stale concurrent decision still fails safely at commit.
-- Evidence: database-backed tests prove first/replay/update/replay, exact stored predecessor and
-  cross-tenant `None`; 183 Notion/Evidence regressions pass with two explicit skips.
-
-## DEC-20261103-530 — Close a data-source snapshot at the next query-cycle start
-
-- Status: accepted for the provider-free C17-backbone-notion-data-source-window-local boundary
-  under the requesting project/change owner's standing authorization on 2026-11-03. Row
-  projection, source admission, deployment and Think remain unapproved.
-- Context: a Notion data-source query can contain several cursor pages, so the two latest query
-  attempts are not necessarily two snapshot fences. Descendant row resources are captured after
-  the query completes and no separate provider closing event exists.
-- Decision: identify cycle starts by a completed V3 query attempt whose request cursor is absent.
-  Select the exact same-partition family interval beginning at the prior start and ending before
-  the newest start. Require the prior interval to contain a terminal query attempt, and delegate
-  full query/row completeness to the existing source-native replay verifier.
-- Consequences: projection can consume one immutable closed snapshot without including the next
-  refresh or searching older intervals for a convenient success. It intentionally operates one
-  closed cycle behind the newest start; the current canonical snapshot remains unchanged if that
-  closed interval is incomplete.
-- Evidence: PostgreSQL tests prove a two-page query plus descendant is selected, another data
-  source is excluded, a newer partial query and its descendants are excluded, and fewer than two
-  starts fail closed.
-
-## DEC-20261103-531 — Project each row from one closed verified data-source cycle
-
-- Status: accepted for the provider-free C17-backbone-notion-data-source-projection-local boundary
-  under the requesting project/change owner's standing authorization on 2026-11-03. Source
-  admission, deployment and Think remain unapproved.
-- Context: closed V3 custody, complete query/row/property replay and canonical row projection were
-  proven separately. A selected data source contains independently revisioned documents, so forcing
-  the entire query into one document or the singleton Evidence coordinator would discard existing
-  row lineage and aggregate semantics.
-- Decision: rehydrate exactly the bounded closed cycle, require trusted entitlements whose canonical
-  row-ID set equals the returned inventory, and project rows in stable ID order through the existing
-  document aggregate writer. Derive each predecessor from its current canonical head and each
-  command from the complete adaptation. Do not interpret a missing row as deletion or revocation.
-- Consequences: a crash after some rows commit is recoverable by deterministic replay; already
-  committed rows replay and remaining rows continue. Each row retains its own Object and revision
-  lineage. This is not an atomic transaction across every row and intentionally makes no absence
-  claim.
-- Evidence: a PostgreSQL test proves missing entitlement rejection, first projection, restart replay,
-  later closed-cycle update and exact predecessor lineage. The 212-test Notion/Evidence/acquisition
-  selection passes with two explicit skips.
-
-## DEC-20261103-532 — Current governed GitHub work custody uses immutable V3 acquisition time
-
-- Status: accepted for the provider-free C13A V3 migration boundary under the requesting
-  project/change owner's standing authorization on 2026-11-03. Live GitHub, complete capability
-  admission, deployment, models and Think remain unapproved.
-- Context: the governed GitHub work producer still wrote V2 custody, whose normalization time came
-  from its caller. A crash after preparing but before custody could also recompute scheduling intent
-  from a later retry clock.
-- Decision: persist one UTC acquisition time in the V3 capture command before custody, reuse the
-  prepared command time and next-eligibility intent on retry, write only V3 raw custody and derive
-  current normalization time from `captured_at`. Reject a prepared pre-V3 attempt in the current
-  producer rather than silently changing its identity. Preserve the explicit historical replay
-  reader for V2 and V3 evidence.
-- Consequences: retry and restart cannot change normalized bytes merely because wall-clock time
-  advanced. Current GitHub writes have one custody version; historical evidence remains readable.
-  This does not admit GitHub to the downstream capability inventory or alter code indexing.
-- Evidence: provider-free PostgreSQL/mock tests prove V3 messages/receipts, pre-custody timestamp
-  and schedule reuse, post-custody no-refetch replay, current-normalizer V3 rejection and V3
-  open-PR inventory consumption. All 94 GitHub connector tests pass; the broader 224-test GitHub
-  application/connector/shared-custody selection passes 223 with one external-endpoint skip.
-
-## DEC-20261103-533 — Derive governed GitHub Evidence access from persisted installation scope
-
-- Status: accepted for the provider-free C13A capability boundary under the requesting
-  project/change owner's standing authorization on 2026-11-03. Live GitHub, grounding/readiness,
-  deployment, models and Think remain unapproved.
-- Context: governed GitHub normalization needs current Repository access after restart, but the
-  existing typed installation contract was process-local and the narrower Evidence authority was
-  supplied by callers. Persisting both independently would create two scope authorities.
-- Decision: persist the complete credential-free `GitHubInstallationAuthorityV1` as one immutable
-  generation fenced by the generic installation digest. Derive `TrustedGitHubAuthorityV1` from it,
-  assigning each allowlisted Repository exactly the compartment `github.repository:<id>`. Store
-  external secret references but never credential values. Register one V3 `github_poll`
-  raw-normalizer/Evidence capability using that reloaded authority.
-- Consequences: acquisition scope, normalization scope and canonical access derive from one durable
-  generation, while pause/disable narrows current activity without rewriting history. Repository-
-  specific sharing beyond the exact Repository compartment requires a new evidenced authority
-  design; it is not inferred here.
-- Evidence: PostgreSQL tests prove restart reload, exact derived compartments, same-generation
-  conflict, cross-tenant failure, disable behavior and digest parity with the existing GitHub
-  capture configuration. The full-path test reaches durable pending grounding from V3 custody, and
-  migration/RLS/database-role tests pass.
-
-## DEC-20261103-534 — Admit Notion through its aggregate document authority
-
-- Status: accepted for the provider-free C17-backbone-notion-admission-local boundary under the
-  requesting project/change owner's standing authorization on 2026-11-03. Live Notion, deployed
-  operation, entitlement-policy selection, route release, models and Think remain unapproved.
-- Context: pages and data-source rows already reach the sole document Evidence/Object transaction,
-  but callers still supplied typed authority directly. Registering Notion with the singleton
-  envelope coordinator would violate DEC-520 and DEC-531 by committing sections independently and
-  losing manifest, Object-binding and per-row lineage semantics. Persisted Notion authority also
-  does not contain enough information to invent a tenant-wide document entitlement.
-- Decision: admit one narrow aggregate capability. It must match the generic acquisition
-  installation to an exact authority assertion, reload the persisted `pages` or `data_sources`
-  authority kind, reject inactive and unselected resources before any authorization lookup, and
-  delegate only to the existing page or row aggregate service. Keep current entitlements and the
-  projection principal behind injected trusted loaders with no permissive default.
-- Consequences: orchestration has one closed, authority-reloading Notion entry point without a
-  second canonical writer or a false singleton-Evidence outcome. A later provider-free runtime gate
-  must bind durable authorization inputs and prove restart/failure; a deployed or live gate must
-  separately select and qualify the real entitlement policy.
-- Evidence: focused tests prove exact page/data-source dispatch, authority reload before access,
-  row entitlements remaining separate from source authority, identity mismatch rejection before
-  storage access, mismatched loaded-authority rejection and inactive-authority rejection before
-  authorization or projection.
-
-## DEC-20261103-535 — Bootstrap Notion with one resource-scoped trusted operator
-
-- Status: accepted for the provider-free C17-backbone-notion-operator-authorization-local boundary
-  under the requesting project/change owner's standing authorization on 2026-11-03. Multi-user
-  identity, live ACL sync, deployment, route release, models and Think remain unapproved.
-- Context: the aggregate capability deliberately had no permissive entitlement default. The first
-  BYOC use is operated by one trusted local user who may read every explicitly selected Notion
-  resource, but bypassing access checks would make already-stored Evidence impossible to narrow
-  safely when multi-user access is later required. Data-source row IDs are learned only after a
-  complete source query, so an operator should not have to precompute a separate row policy map.
-- Decision: persist one immutable assignment per selected page or data source, fenced by tenant,
-  source, logical installation, generation, authority kind and resource ID. Require that the typed
-  source authority gives the resource exactly its deterministic `notion.page:<id>` or
-  `notion.data_source:<id>` compartment. Derive one fine-grained document entitlement and one
-  principal context for the named trusted operator. Every returned data-source row inherits the
-  selected data source's entitlement. Validate the generic installation, typed authority and
-  assignment together; pause, disablement, generation drift, missing selection and conflicting
-  assignment fail closed.
-- Consequences: the initial operator can project selected Notion content without a login system or
-  a tenant-wide visibility bypass, while retained Evidence already has separable resource labels.
-  Existing callers may still supply exact per-row entitlement maps to the underlying service; only
-  the governed aggregate capability uses inheritance. A later customer-IAM/ACL boundary can replace
-  the bootstrap assignment without reingesting content, but must separately define identity
-  mapping, group expansion, revocation races and deployed policy ownership.
-- Evidence: disposable PostgreSQL tests prove idempotent restart, exact resource compartments,
-  secret-free persistence, immutable assignment conflicts, selected-resource fencing, pause and
-  generation revocation, and data-source inheritance. Migration, RLS, least-privilege database
-  policy and aggregate document regressions pass locally.
-
-## DEC-20261103-536 — Drive aggregate Notion projection from durable family boundaries
-
-- Status: accepted for the provider-free C17-backbone-notion-aggregate-runtime-local boundary
-  under the requesting project/change owner's standing authorization on 2026-11-03. Concrete
-  Kafka deployment, live Notion, ACL synchronization, route release, models and Think remain
-  unapproved.
-- Context: Notion cannot enter the singleton normalized-envelope coordinator because its canonical
-  transaction requires a complete page or data-source family. The first metadata observation or
-  query-cycle start is a valid durable boundary but cannot yet define a closed family. Treating it
-  as an ordinary conflict would poison-block the raw topic; treating every conflict as benign would
-  discard corrupt or incomplete custody.
-- Decision: consume raw V3 Notion deliveries in a dedicated group and recognize only exact page
-  metadata and data-source-query resource identities as aggregate triggers. Classify only the
-  absence of a second durable boundary as `AcquisitionWindowUnavailable` and acknowledge it with
-  `NO_ROUTE_COMPLETE`; let every other authority, custody and window failure escape without an
-  offset acknowledgement. Reload the exact active generic installation before invoking the
-  existing authority-reloading aggregate capability. Acknowledge a non-empty successful projection
-  as `EVIDENCE_STORED_PENDING_GROUNDING`, and an empty closed data-source result as
-  `NO_ROUTE_COMPLETE`, only after the aggregate call returns.
-- Consequences: opening boundaries do not poison the consumer, while malformed windows cannot be
-  silently skipped. A crash after canonical commit and before broker acknowledgement replays the
-  same idempotent aggregate command. No work queue or second canonical writer is introduced. The
-  provider-free process may share the Evidence-coordinator role lifecycle, but concrete consumer
-  construction and deployed activation remain a later gate.
-- Evidence: unit tests cover exact trigger parsing, ignored records, opening boundaries, page and
-  data-source dispatch, empty cycles, malformed/old messages and no-ack failure. A disposable
-  PostgreSQL/pgvector proof binds the persisted installation, typed authority and operator store;
-  a failed acknowledgement followed by a fresh process leaves Evidence and append-receipt counts
-  unchanged and then commits the pending-grounding broker receipt.
-
-## DEC-20261103-537 — Compose one persisted Notion aggregate capability graph
-
-- Status: accepted for the provider-free C17-backbone-notion-aggregate-composition-local boundary
-  under the requesting project/change owner's standing authorization on 2026-11-03. CLI/Helm
-  activation, live Notion, ACL synchronization, route release, models and Think remain unapproved.
-- Context: the concrete trigger adapter could construct Kafka and PostgreSQL but still accepted an
-  injected aggregate capability, leaving S3 custody, acquisition state, typed authority, operator
-  authorization, Evidence, Objects and document projection without one executable ownership
-  boundary. Page and data-source logical installations also share one Notion workspace source
-  instance and must not independently invent different canonical source semantics.
-- Decision: build the aggregate capability from one bounded PostgreSQL connection factory, one raw
-  object reader and one clock. Reuse the existing acquisition, authority, authorization, Evidence,
-  Object and document-projection implementations. Register one descriptor-version-1 Notion source
-  descriptor keyed by tenant and workspace source instance only after current authority and exact
-  resource authorization have succeeded, and before canonical projection. Page and data-source
-  installation kind, generation and selected resource do not alter that descriptor.
-- Consequences: the deployment-unbound adapter now owns a complete provider-free dependency graph,
-  gates readiness on Kafka, S3 and PostgreSQL, and closes partial construction in reverse order.
-  Conflicting persisted descriptor bytes fail before projection. This does not activate a process,
-  contact Notion, broaden authorization, release a route or introduce another canonical writer.
-- Evidence: focused tests prove stable cross-kind descriptors, authority/authorization/registration/
-  projection order, fail-closed descriptor conflict, exact dependency construction, readiness and
-  cleanup. The existing disposable-PostgreSQL page/restart proof now uses the builder and reaches
-  the same idempotent aggregate transaction without caller-side descriptor registration.
-
-## DEC-20261103-538 — Select Notion aggregate as an independent coordinator workload
-
-- Status: accepted for the provider-free C17-backbone-notion-process-selection-local boundary
-  under the requesting project/change owner's standing authorization on 2026-11-03. Concrete
-  environment loading, CLI/Helm activation, live Notion and Think remain unapproved.
-- Context: normalized singleton deliveries and Notion raw aggregate boundaries have different
-  topics, consumer groups, storage dependencies and processing costs. Multiplexing them in one
-  polling loop would couple failure, readiness, scheduling and scaling; silently replacing the
-  existing coordinator default would also activate a new workload accidentally.
-- Decision: keep `normalized-delivery` as the default evidence-coordinator workload and require the
-  exact explicit value `notion-aggregate` to select the aggregate process. Construct only the
-  selected process factory. Do not construct both, interleave their polling loops or fall back to
-  another workload after construction failure.
-- Consequences: the two consumers can be supervised, restarted and scaled independently without a
-  fairness scheduler or additional queue. The selection contract performs no I/O and does not bind
-  credentials or deployment settings; a later boundary must map explicit environment/configuration
-  into these already-complete concrete factories while retaining disabled defaults.
-- Evidence: tests prove normalized default preservation, explicit aggregate-only construction,
-  exact environment forwarding, strict unknown-value/field rejection and no fallback after a
-  selected factory failure. Existing concrete runtime, role lifecycle and worker composition tests
-  remain green.
-
-## DEC-20261103-539 — Keep coordinator workload selection secret-free and exact
-
-- Status: accepted for the provider-free C17-backbone-notion-process-config-local boundary under
-  the requesting project/change owner's standing authorization on 2026-11-03. CLI/Helm activation,
-  provider access and production operation remain unapproved.
-- Context: the independent workload selector needed one deployment-neutral input, but parsing the
-  complete Kafka, S3 and database configuration at selection time would read credentials and
-  validate unselected resources. A permissive alias or whitespace-normalizing parser could also
-  activate aggregate processing through a configuration typo.
-- Decision: read only `FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD`. Absence means the existing
-  `normalized-delivery` default. Accept only the exact enum values `normalized-delivery` and
-  `notion-aggregate`; reject every other supplied value before constructing either process. Forward
-  the original environment unchanged to only the selected factory.
-- Consequences: workload choice is deterministic, backward-compatible and safe to inspect without
-  touching database or transport secrets. Selected concrete factories remain responsible for
-  their own strict configuration and secret resolution. A later CLI/Helm boundary must expose this
-  exact variable without changing its default or adding aliases.
-- Evidence: tests cover absence, exact aggregate selection, empty/abbreviated/case/whitespace
-  rejection, secret-rejecting environment access and selected-only factory construction. Existing
-  concrete runtime, role lifecycle, architecture and release tests remain green.
-
-## DEC-20261103-540 — Bind aggregate dependencies through credential-free exact configuration
-
-- Status: accepted for the provider-free C17-backbone-notion-runtime-env-local boundary under the
-  requesting project/change owner's standing authorization on 2026-11-03. CLI/Helm activation,
-  live Notion and production infrastructure remain unapproved.
-- Context: the selected aggregate factory needs Kafka, raw S3 and PostgreSQL coordinates, but secret
-  values must not enter typed configuration, logs or disabled-role validation. Local plaintext
-  Kafka and HTTP S3 are useful for disposable qualification but must not become remote defaults.
-- Decision: load exact credential-free raw-Kafka, raw-S3, consumer-group and database-timeout
-  environment values only for an enabled aggregate role. Default Kafka to SSL and require explicit
-  opt-in plus loopback endpoints for plaintext. Default S3 to secure transport and require explicit
-  opt-in for HTTP. Resolve the raw-transport password and database URL only through lazy callbacks
-  passed to the existing concrete factory. A disabled role returns before dependency configuration
-  or secret access.
-- Consequences: the complete aggregate dependency graph can be constructed from a deployment-neutral
-  environment without copying credentials into contracts. Cloud SDK credentials remain on the
-  standard provider chain. Configuration mistakes fail before resource construction; CLI/Helm must
-  later expose these exact names and preserve disabled defaults rather than invent another schema.
-- Evidence: tests prove exact secure configuration bytes, required/canonical value rejection,
-  loopback-only plaintext opt-in, disabled-without-config behavior, lazy synthetic secret binding
-  and unchanged environment/config forwarding into the qualified concrete factory.
-
-## DEC-20261103-541 — Activate only the selected aggregate workload in the local role command
-
-- Status: accepted for the provider-free C17-backbone-notion-cli-local boundary under the
-  requesting project/change owner's standing authorization on 2026-11-03. Helm/Kubernetes, live
-  Notion, production infrastructure and Think remain unapproved.
-- Context: the aggregate runtime and exact environment binding were complete but unreachable from
-  the standard local role command. A command process also needs graceful termination before it may
-  own Kafka, S3 and PostgreSQL resources; constructing those resources merely for a live probe would
-  be incorrect, and a readiness probe must not leak them.
-- Decision: route only evidence-coordinator run/ready commands through the local workload selector.
-  Keep live probes configuration-only. Bind a concrete runtime only for exact `notion-aggregate`;
-  preserve the unbound normalized default and all other roles. Install SIGINT/SIGTERM handlers
-  before process construction, use a bounded interruptible idle wait and close resources after a
-  readiness probe or any runtime exit.
-- Consequences: an operator can intentionally run or readiness-probe the provider-free Notion
-  aggregate process locally, while absence of the workload setting remains unavailable rather than
-  silently changing behavior. Command shutdown is graceful and dependency ownership is explicit.
-  Helm still supplies no workload setting or aggregate dependency environment, so no cluster path
-  is activated by this decision.
-- Evidence: tests prove exact selected composition, default and non-coordinator fail-closed behavior,
-  shutdown wakeup, signal handler installation/restoration before construction, cleanup after run
-  and readiness probe, plus all existing CLI, runtime, role and architecture contracts.
-
-## DEC-20261103-542 — Give aggregate Notion projection its own disabled deployment authority
-
-- Status: accepted for the provider-free C17-backbone-notion-helm-local boundary under the
-  requesting project/change owner's standing authorization on 2026-11-03. Target-cluster network,
-  IAM, Secret delivery, provider access, production operation, route release and Think remain
-  unapproved.
-- Context: normalized Evidence delivery and aggregate Notion projection share the coordinator
-  process lifecycle but require independent Kafka groups, scaling and restart. The aggregate path
-  also reads raw acquisition custody and writes document/Object state that the ordinary
-  Evidence-coordinator database principal intentionally cannot access. Reusing one pod or grant
-  would either couple the polling loops or broaden the singleton coordinator's authority.
-- Decision: render `notion-aggregate` as a distinct disabled Kubernetes workload and service
-  account that executes `fyralis role run evidence-coordinator` with the exact aggregate selector.
-  Keep source intake, route release and Think false for this workload regardless of global gates.
-  Expose only its strict secure Kafka/S3 coordinates and workload-scoped database, raw-transport
-  and S3 SDK credential references. Add a separate `notion-aggregate` database principal with
-  exact current Notion installation/authority/custody reads and aggregate document/Object writes;
-  do not broaden `evidence-coordinator`. Retain the default-deny NetworkPolicy until concrete
-  target-cluster destinations and identity delivery are approved.
-- Consequences: the intended process can be supervised independently without adding an application
-  runtime role or second command. Disabled defaults construct nothing and expose no secrets. An
-  enabled render is still deliberately non-operational under default-deny egress, so it cannot be
-  mistaken for target-cluster or production qualification. Cloud workload identity may later
-  replace the exact S3 Secret refs only through a separately reviewed deployment contract.
-- Evidence: pinned Helm render/mutation tests prove exact command, environment, secret, workload,
-  resource, probe and identity isolation. Database policy contracts plus disposable PostgreSQL
-  prove source/Object writes and tenant-filtered Notion reads while Jira, Memory, code retrieval,
-  installation mutation and deletion remain denied.
-
-## DEC-20261104-543 — Forward-port MCP acquisition onto V3 without replacing native sources
-
-- Status: accepted for the local convergence branch by the requesting project/change owner on
-  2026-11-04. Provider access, source activation, native-path retirement and production operation
-  remain unapproved.
-- Context: the coworker branch contains useful Slack, GitHub and Notion MCP work but diverged before
-  the current timestamped raw-custody V3 architecture. A direct merge would preserve two custody
-  generations in active code and create nineteen conflicts. The donor also synthesized
-  `structuredContent` inside exact server results and pinned whole catalogs, allowing unrelated
-  server-tool additions to stop ingestion.
-- Decision: forward-port the smallest shared MCP client and each source separately onto current V3.
-  Preserve exact provider results and record JSON parsed from text-only responses as explicitly
-  derived content. Retain complete catalog digests for audit but bind installation authority to a
-  digest of negotiated server identity plus only the selected read-only tool definitions. Keep all
-  native paths active until a later source-specific parity and retirement decision.
-- Consequences: the convergence branch has one current custody architecture, deterministic audit
-  bytes and fail-closed selected capabilities without treating unrelated catalog growth as schema
-  drift. MCP remains an acquisition transport, not a canonical source or model-directed backfill
-  mechanism. Source ports require their own tests and lifecycle accounting before activation.
-- Evidence: fourteen provider-free transport/OAuth tests pass, including V3 custody/idempotence,
-  exact-versus-derived separation, selected-profile drift, modern/legacy negotiation, resource
-  reads, byte bounds and malformed OAuth metadata. Affected Ruff, strict mypy and diff checks pass.
-
-## DEC-20261104-544 — Keep Slack MCP as an explicit V3 hybrid acquisition path
-
-- Status: accepted for the local convergence branch by the requesting project/change owner on
-  2026-11-04. Live Slack, deployed activation and native-path retirement remain unapproved.
-- Context: Slack MCP offers familiar OAuth and read tools, but its result and lifecycle guarantees
-  do not prove complete history, edits, deletions, files, access changes or restart cursors. The
-  donor path wrote V2 custody, persisted a token before validating its identity, auto-accepted every
-  visible channel and pinned the entire server catalog.
-- Decision: retain native Slack history/events as the completeness path and add MCP as a separate
-  read-only local path. Validate OAuth scopes, selected tool schemas and workspace/user inventory
-  before vaulting the token. Require an operator to inspect inventory and explicitly accept
-  discovered channels (or configure exact channels). Pin only the approved channel/thread tool
-  profile, custody exact exchanges as V3, translate strict Slack shapes through the existing Slack
-  normalizer and maintain a bounded thread projection for retrieval.
-- Consequences: onboarding and bounded MCP reads can be tested without granting model-directed or
-  write authority, while native lifecycle coverage remains intact. The current runner is one-shot
-  and local, not a production scheduler; its new persistence receives only the existing
-  evidence-coordinator privileges needed by this path. TODO-20261104-123 owns live parity,
-  supervision and any eventual cleanup decision.
-- Evidence: the targeted MCP/Slack/onboarding/migration/database-policy set passes with one explicit
-  PostgreSQL skip; OAuth tests prove secret-free handoff and post-validation vaulting, while source
-  tests prove V3 normalization, thread integrity and tenant-scoped persistence. Affected Ruff and
-  strict mypy pass.
-
-## DEC-20261104-545 — Converge GitHub MCP into the existing work and code architecture
-
-- Status: accepted for the local convergence branch by the requesting project/change owner on
-  2026-11-04. Live GitHub, deployed activation, model egress and native cleanup remain unapproved.
-- Context: the coworker branch implemented typed GitHub MCP work and code acquisition against an
-  older raw-custody generation. Fyralis already has stronger GitHub App authority, V3 governed work
-  capture, immutable commit custody, CocoIndex generations, graph/search and PR overlays. Building
-  a parallel MCP graph or treating search results as deletion truth would split source identity and
-  weaken exact-snapshot semantics.
-- Decision: use MCP only as another bounded read transport under the same installation/repository
-  authority. Store work exchanges and code-source calls in V3 custody, close paginated cycles, map
-  MCP repository/number identities to stable native IDs when known and otherwise use explicit V2
-  composite keys. Feed semantic work pages through the current normalizer; feed exact commit
-  materializations into the current code snapshot, CocoIndex, graph-generation and PR-overlay
-  contracts. Pin the selected eight-tool profile and preserve the complete catalog for audit.
-- Consequences: GitHub MCP gains onboarding/read portability without creating a second Evidence or
-  code-retrieval architecture. GitHub App/webhook/native acquisition remains authoritative for
-  lifecycle and completeness until TODO-20261104-124 proves capability parity. MCP V2 work keys are
-  a deliberate identity fallback, not a custody version; permanent aliases prevent biography
-  splitting when native database IDs are available later.
-- Evidence: the affected GitHub work/code/native regression and release-policy set passes with only
-  explicit PostgreSQL skips. Tests cover exact tree/blob verification, incomplete/oversize files,
-  custodied resume, typed work pagination, actor resolution, identity aliases, thread fan-out,
-  cycle manifests, PR context reuse and existing V3 capability behavior. Ruff and strict mypy pass.
-
-## DEC-20261104-546 — Add Notion MCP as a custodied qualification path, not a canonical replacement
-
-- Status: accepted for the local convergence branch by the requesting project/change owner on
-  2026-11-04. Live Notion access, deployed activation, canonical MCP promotion and native cleanup
-  remain unapproved.
-- Context: the coworker branch implemented broad hosted-Notion-MCP discovery, category coverage and
-  replay against an older custody contract. Fyralis already has a stronger governed native path
-  for recursive page blocks, data-source rows/properties, attachments, lifecycle and aggregate
-  Evidence projection. Hosted MCP returns rendered content and tool-dependent observations that
-  are not automatically equivalent to those native completeness contracts.
-- Decision: forward-port official endpoint authentication, identity binding, bounded resource
-  discovery, explicit category coverage and offline replay. Bind authority to the selected read
-  tools, retain the full catalog digest for audit and put every exact exchange into raw custody V3
-  through one idempotent helper. Preserve provider results byte-semantically; parsed text JSON is
-  derived data. Do not register an MCP-to-canonical adapter or deployed worker until source-specific
-  parity is proven against the existing native acquisition.
-- Consequences: Notion gains a familiar MCP onboarding and provider-free qualification path without
-  creating a second document identity, lifecycle or Evidence architecture. The existing native
-  page/data-source/attachment path remains authoritative. TODO-20261104-125 owns live schema,
-  permission/lifecycle, file-byte, restart/load and promotion evidence.
-- Evidence: all 23 focused MCP tests and the full affected Notion suite pass, with only explicit
-  external PostgreSQL skips. Tests cover identity mismatch, cursor exhaustion, fixed-point fetch,
-  rate-limit retry, exact/derived separation, unrelated catalog growth, explicit incomplete
-  coverage, offline replay and idempotent V3 custody. Ruff, strict mypy and diff checks pass.
-
-## DEC-20261104-554 — Make Atlassian MCP the sole target Jira ingestion boundary
-
-- Status: accepted design; implementation in progress on `feature/mcp-jira-ingestion`.
-- Context: the comparative assessment recommended MCP snapshots plus native Jira lifecycle APIs.
-  The owner explicitly selected full MCP mode instead, including tenant onboarding and ongoing
-  ingestion. Atlassian MCP exposes deterministic Jira issue, comment, changelog, worklog,
-  attachment, agile, release and schema reads, but it exposes no Jira webhook registration or
-  durable change cursor and cannot distinguish deletion from loss of visibility.
-- Decision: acquire new Jira Cloud data only through Atlassian MCP. Use direct selected-profile
-  read/search tools, raw custody V3 and Jira-specific strict parsers. Converge through a fast
-  overlapping JQL lane, independent rolling child-resource sweeps and proven-complete Project
-  inventories. A complete absence may restrict current visibility as
-  `no_longer_observable_by_principal`; it must not be described as confirmed deletion. Never grant
-  Jira write, delete or manage tool authority to an ingestion connection.
-- Consequences: Jira gets one eventual-consistent MCP acquisition architecture and a uniform tenant
-  connection experience, without new native API credentials or webhooks. Freshness depends on scan
-  cadence, Data Center is unsupported, arbitrary entity properties and manage-group-only workflow
-  details are excluded, and TWG remains optional lower-authority context. Existing native runtime
-  remains only until the Jira MCP parity and global consumer-audit gate owned by
-  TODO-20261104-133.
-- Evidence: official Atlassian MCP v2 tools/authentication/OAuth/changelog documentation and the
-  integration branch's V3 MCP, Jira normalization, authority and custody seams were inventoried in
-  `docs/plans/fyralis-v1-jira-mcp-end-to-end-implementation.md`. Runtime evidence is added only as
-  implementation gates pass.
-
-## DEC-20261104-555 — Use one tenant-admin Atlassian OAuth flow for Jira MCP onboarding
-
-- Status: accepted product/implementation design; implementation in progress.
-- Supersedes: only any earlier owner-only personal OAuth or required service-identity onboarding
-  recommendation. DEC-20261104-554's full-MCP acquisition boundary remains accepted.
-- Context: the owner requires a normal tenant experience: select Connect Jira, authorize through
-  Atlassian, choose one or many Projects and data categories, then start ingestion and see
-  observations land. Requiring a separate connection per Project, API token, hand-created service
-  account or operator handoff would contradict that experience.
-- Decision: V1 has one tenant-admin OAuth 2.1 onboarding route. One connection binds one Atlassian
-  account and one `cloudId`; after OAuth the admin may admit all visible Projects or multi-select any
-  subset in one submission. Fyralis enforces Project/data-module authority independently of OAuth
-  scope, requests incremental consent only when an enabled product module requires it, and starts
-  the initial sync atomically with activation. The connecting account's Jira visibility is the
-  source ceiling; explicit setup copy confirms admitted content becomes tenant-governed data. No
-  service-account/API-token/manual MCP configuration appears in V1. The connected-source UI shows
-  raw, normalized, canonical and rejected/skipped observation progress.
-- Consequences: tenant-admin role, explicit audience confirmation and Project allowlists prevent a
-  personal OAuth grant from silently broadening tenant collection. A future non-human Atlassian
-  identity is a separate product decision. Changing site, Project set or data modules creates a new
-  installation authority generation.
-- Evidence: final flow, data map, persistence/API inventory, test matrix, success criteria and
-  lifecycle gates are specified in
-  `docs/plans/fyralis-v1-jira-mcp-end-to-end-implementation.md`.
-
-## DEC-20261104-556 — Keep MCP source trust classes explicit and activate raw custody only
-
-- Status: accepted for the provider-free five-source boundary on 2026-11-04. Live access,
-  canonical promotion, deployed workers and native-path retirement remain unapproved.
-- Context: AWS, Figma and Miro publish official MCP interfaces appropriate for bounded reads.
-  Discord did not expose a provider-operated MCP server for this work, while Signal exposed no
-  supported MCP, bot or export interface suitable for a connector. Treating all five as equivalent
-  remote MCP providers would conceal materially different authority and lifecycle guarantees.
-- Decision: use official provider MCP identities only for AWS, Figma and Miro; pin the exact
-  selected read profile per source. AWS is further restricted to caller identity and CloudFormation
-  stack list/describe/resources/events observations. Represent Discord only as a disabled
-  loopback-shim contract, never as a provider endpoint. Represent Signal as an executable negative
-  availability result with no endpoint, parser, normalizer or Evidence authority. Admit only the
-  four positive source names to raw Kafka custody; do not activate normalized, control or DLQ
-  stages and do not register any source in application or deployment composition.
-- Consequences: provider-free source semantics can be reviewed and replayed without credentials or
-  false provider claims. A local topic manifest can provision inert raw custody topics, but no
-  source can acquire, normalize or publish canonical Evidence until its explicit TODO gate passes.
-  Discord shim implementation and Signal interface discovery remain new work, not hidden fallback
-  paths.
-- Evidence: the five-source plan records official references and fourteen gates. Ninety-four
-  focused source, cross-source, Kafka and local-infrastructure checks pass with three explicit
-  environment skips; Ruff and strict mypy over all 429 source files pass.
-
-## DEC-20261104-557 — Maximize Figma and Miro through honest MCP discovery boundaries
-
-- Status: accepted for the provider-free broad-coverage revision on 2026-11-04. Credentials, live
-  provider qualification, canonical promotion, deployment and native/REST fallback remain
-  unapproved.
-- Context: the first Figma prototype required a file-and-node selection even though a known file
-  can disclose all of its pages through `get_metadata`. The first Miro prototype required selected
-  boards and pinned `layout_read` plus code-widget tools that the current official server has
-  removed. The product requirement is one provider OAuth authorization with the broadest
-  automatically discoverable MCP-only coverage, not repeated per-node/per-board setup. Figma still
-  exposes no authenticated-user/workspace file inventory; Miro discovery is team-specific and not
-  a provider-certified complete inventory.
-- Decision: represent Figma authority as bounded known file roots with no node selection. Traverse
-  every discovered Design page and top-level child, read applicable design/variable/Code
-  Connect/motion context, and read known FigJam roots as a whole. Always report workspace
-  incompleteness. Represent Miro authority as one team plus optional exact exclusions; discover
-  through spaces/sections/space boards and queryless board search when the pinned schema allows,
-  then use current Canvas SVG/search and qualified dedicated read categories. Give every discovered
-  board an observed, excluded or inaccessible terminal disposition. Both paths require current run
-  coverage before producing even an in-memory Evidence candidate.
-- Consequences: one connection can collect the broadest provider-free scope honestly available
-  without native/REST discovery, accidental sampling, stale candidate admission or a second
-  architecture. Figma libraries/shader resources and Miro read labels without a safe durable source
-  contract remain named gaps. Bounds are fail-closed: Figma defaults to 500 roots, 1,500 calls,
-  100,000 items, 200 page children, depth 16, 8 MiB per result and 128 MiB per run; Miro defaults to
-  1,000 calls, 100,000 items, depth 16, 8 MiB per result and 128 MiB per run. Absence is not
-  deletion, and neither receipt certifies provider-wide inventory.
-- Lifecycle: the unactivated Figma node-selection and Miro selected-board/legacy-tool prototypes
-  are superseded and deleted with their obsolete fixtures/exports. Shared MCP V3 custody, inert raw
-  topics, native providers, schemas/migrations, configuration, runtime composition, canonical
-  Evidence, historical artifacts and all other sources are preserved unchanged. No compatibility
-  path remains.
-- Evidence: frozen current-profile fixtures, focused source tests, shared MCP/cross-source
-  regression, architecture/public-contract checks, repository-wide Ruff and strict mypy are the
-  provider-free gate. TODO-20261104-135 and TODO-20261104-136 own exact live-schema, permission,
-  restart/load, semantic-promotion and deployment evidence.
-
-## DEC-20261104-558 — Replace removed AWS call tooling with fixed broad-read scripts
-
-- Status: accepted for provider-free implementation by the requesting project/change owner on
-  2026-11-04. Credentials, live AWS calls, deployment, canonical promotion and native retirement
-  remain unapproved.
-- Context: the first AWS prototype selected CloudFormation stacks and invoked
-  `aws___call_aws`. AWS deprecated that tool on 2026-07-15 and removed it on 2026-08-31. The current
-  managed server exposes sandboxed `aws___run_script` for AWS APIs and `aws___get_tasks` for
-  long-running results. Preserving V1 would retain a non-executable contract, while admitting
-  arbitrary scripts would make an ingestion source write-capable and unreviewable.
-- Decision: replace V1 outright with profile/account-scoped V2 authority. Discover enabled regions
-  automatically and run only source-generated scripts from a versioned 12-family read manifest.
-  Require exact API-call-audit reconciliation, current terminal coverage and V3 custody before
-  parse. Use SigV4 proxy read-only mode plus least-privilege IAM as live prerequisites. Exclude
-  secret/decrypted/credential values, object bodies, database rows, snapshots, layers, presigned
-  URLs, arbitrary code and every write operation.
-- Consequences: one installation can cover every explicitly configured account/profile and all of
-  its visible regions without per-resource selection. Coverage remains honest rather than AWS-wide:
-  IAM, service enablement, the managed auto-pagination ceiling, identifier-dependent APIs and new
-  services are explicit gaps; denial or absence is never deletion. Bounds are 32 accounts, 40
-  regions/account, 5,000 exchanges, 250,000 items, 20 task polls, 8 MiB/exchange and 256 MiB/run.
-- Lifecycle: V1 authority, selected-stack/status contracts, CLI plans, parsers, exports, fixtures
-  and tests are superseded/deleted with no compatibility path. Shared MCP/V3 custody, the inert AWS
-  raw topic, native paths, schemas/migrations, historical Git evidence and every other source are
-  preserved. The broad AWS plan owns the exact replacement inventory.
-- Evidence: fixed current-tool fixtures, focused and cross-source tests, source-wide consumer search,
-  architecture/public-contract checks, Ruff, strict mypy and broader connector regression form the
-  provider-free gate. TODO-20261104-134 owns live catalogue, IAM, task, quota, load, semantic and
-  deployment evidence.
-
-## DEC-20261104-547 — Project Fireflies MCP reads into the existing meeting architecture
-
-- Status: accepted for the provider-free MCP-1 boundary under the requesting project/change
-  owner's standing authorization on 2026-11-04. Live Fireflies access, source activation, native
-  cleanup, model egress and Think remain unapproved.
-- Context: the hosted Fireflies MCP names three read tools that align with principal verification,
-  transcript discovery and full hydration, while Fyralis already has strict transcript identity,
-  revision, dossier, access, Evidence and webhook semantics. A second meeting model would split
-  history, and treating a sanitized MCP result fixture as live provider proof would overclaim.
-- Decision: bind MCP to the same typed Fireflies installation generation and principal-accessible
-  coverage. Permit exactly `get_user`, `get_transcripts` and `get_transcript`; pin their selected
-  profile; custody each exact exchange as V3 before parsing; and project only strict qualified full
-  transcripts into the existing native capture and normalizer. Keep GraphQL polling and signed
-  webhooks intact. Defer hosted-schema, live parity and deployment claims to TODO-20261104-126.
-- Consequences: MCP can provide a familiar Fireflies read/onboarding transport without creating a
-  second canonical source. Provider-free replay is deterministic and malformed or conflicting
-  identity fails closed. The current structured-result fixture is deliberately a qualification
-  contract, not evidence that a live hosted server already matches it.
-- Evidence: focused MCP/Fireflies tests prove principal mismatch before inventory, selected-schema
-  drift, write-tool rejection, generation fencing, exact exchange custody before parsing,
-  discovery/hydration conflict rejection, native-normalizer reuse and provider-off deterministic
-  replay. Ruff and strict mypy pass for the affected implementation.
-
-## DEC-20261105-565 — Retain native Fireflies acquisition after live MCP partial-content proof
-
-- Status: accepted under the requesting project/change owner's authorized live-qualification and
-  capability-ownership sequence on 2026-11-05. This is not external production approval.
-- Context: the official Fireflies MCP server proves the expected principal and the same four bounded
-  meeting identities as native GraphQL, but its transcript hydration explicitly returns plaintext
-  `Partial results`. Parsing that response would not prove complete sentences, speakers, analysis or
-  revision fidelity. Native structured GraphQL captured three complete dossiers and one explicit
-  provider-skipped record with byte-stable provider-off replay.
-- Decision: do not cut Fireflies acquisition over to MCP. Keep native GraphQL polling and signed
-  webhooks authoritative for discovery, hydration, content, revisions, lifecycle and canonical
-  projection. MCP principal/inventory results remain bounded qualification and onboarding evidence,
-  not a second writer or a complete acquisition path. Preserve exact partial MCP custody as negative
-  capability evidence; never convert it into a dossier or Evidence.
-- Consequences: Fyralis keeps one complete Fireflies architecture instead of operating a partial MCP
-  content path beside native ingestion. The official live principal and inventory shapes replace the
-  unproven provider-free fixtures, but no compatibility branch remains. A later reconsideration
-  requires the official MCP transcript tool to remove its partial-result limitation and pass a new
-  same-scope completeness, revision, access and lifecycle comparison.
-- Evidence: the protected native receipt records four discovered, three normalized and one skipped;
-  the MCP failure receipt records matching four identities, four exact exchanges and the terminal
-  partial-results disposition. Both replay without credentials. Focused tests, contract snapshots,
-  Ruff and strict affected typing pass.
-
-## DEC-20261105-566 — Activate MCP only at the exact Fireflies and Grafana surfaces proved live
-
-- Status: accepted under the requesting project/change owner's explicit capability-placement
-  direction on 2026-11-05. This is a local engineering ownership decision, not production approval.
-- Context: live comparison proved useful MCP subsets without proving either source's complete
-  ingestion lifecycle. Fireflies proved principal verification and bounded meeting identities but
-  returned partial transcript content. Grafana proved trusted organization binding and exact reads
-  of configured dashboards, alert rules and bounded annotations, but not complete inventory,
-  incremental lifecycle, deletion/revocation, webhooks or telemetry queries. A source-wide MCP
-  cutover would overstate that evidence; leaving every passing operation native would ignore it.
-- Decision: make MCP the sole local owner for Fireflies connection verification and content-free
-  onboarding inventory preview. Keep all Fireflies scheduled discovery, backfill, hydration,
-  transcript/summary content, revisions, access/deletion and projection input native. Make MCP the
-  sole local owner for Grafana connection verification, exact configured dashboard/alert reads and
-  bounded configured-annotation reads. Keep Grafana complete discovery, incremental scan, signed
-  webhook wake-up, reconciliation, deletion/revocation/access and saved telemetry native. The
-  shared pipeline remains the only normalized writer. Owner failure is surfaced; there is no
-  automatic cross-owner fallback or duplicate acquisition.
-- Consequences: each qualified operation has one executable owner while broader native capability
-  remains intact. Fireflies preview output is explicitly incomplete-capable, content-free and
-  Evidence-ineligible. Grafana routing revalidates organization, source selection and annotation
-  bounds before invoking MCP. Native code is preserved until a later same-scope live parity and
-  explicit retirement approval; production deployment, model egress and Think remain unchanged.
-- Evidence: the live qualification records captured by DEC-20261105-565 and TODO-20261104-127,
-  source-local ownership/preview tests, provider-free ingestion/live-runner regressions,
-  changed-file architecture, Ruff and affected strict typing.
-
-## DEC-20261104-548 — Keep Grafana MCP metadata-only and preserve native operational authority
-
-- Status: accepted for the provider-free source boundary under the requesting project/change
-  owner's standing authorization on 2026-11-04. Live access, deployment, credentials and native
-  cleanup remain unapproved.
-- Context: the provider-maintained Grafana MCP server exposes useful identity, dashboard, alerting,
-  annotation and datasource tools, but read-only mode can still execute datasource queries and
-  search is not a completeness proof. Fyralis already has signed alert custody, complete selected
-  inventories, lifecycle reconciliation, an operational context map and bounded saved-query
-  telemetry.
-- Decision: admit only identity, exact selected-dashboard reads, exact selected-alert-rule reads
-  and bounded selected-annotation reads. Pin the four-tool schema profile, custody each exact
-  exchange before parsing and reuse existing Grafana normalizers. Reject folder-only MCP inventory
-  and all query/write capabilities. Preserve native webhooks, complete inventory/lifecycle and
-  saved-query telemetry as authority.
-- Consequences: MCP adds a familiar read transport without creating a second operational graph or
-  arbitrary model-selected PromQL/LogQL path. Installations requiring selected folder inventory
-  continue through native acquisition. TODO-20261104-127 owns live schema/parity and any later
-  capability-level activation or cleanup decision.
-- Evidence: provider-free tests prove identity fencing, schema drift, no query/write expansion,
-  selected-resource conflicts after custody, native-normalizer reuse, saturation splitting and
-  deterministic replay. The affected Grafana/native/architecture validation is recorded in the
-  journey closeout.
-
-## DEC-20261104-549 — Compose official Google MCP services under native Drive authority
-
-- Status: accepted for the provider-free source boundary under the requesting project/change
-  owner's standing authorization on 2026-11-04. Live access, deployment, credentials, canonical
-  promotion and native cleanup remain unapproved.
-- Context: Google exposes separate Developer Preview MCP services for People, Drive, Docs and
-  Sheets. Fyralis already has stronger native contracts for complete selected-root inventory,
-  changes, permissions, exports, revisions, mixed content and lifecycle. MCP search and formatted
-  content are not complete provider facts and may change during preview.
-- Decision: compose four service-specific MCP authorities inside the Google Drive package and bind
-  all of them to one existing typed Drive installation generation. Verify the expected People
-  principal before source reads; pin exact read-only service profiles; custody every exact exchange
-  before parsing; and read only preselected files or explicit Sheet ranges. Exclude search from
-  executable authority, require an exact trusted MIME kind, make each cycle instance
-  single-use and permanently record `inventory_complete=false`. Do not register an MCP canonical
-  adapter or alter native Drive acquisition.
-- Consequences: Google Workspace MCP can become a familiar OAuth/onboarding and exact selected-read
-  transport without creating a second Drive identity or lifecycle architecture. Native Drive
-  remains authoritative. TODO-20261104-128 owns live schemas, OAuth policy, parity,
-  permission/lifecycle, restart/load and any later capability-specific promotion decision.
-- Evidence: provider-free tests cover disabled/generation/tenant/source/principal fencing, exact
-  endpoints and read-only profiles, schema drift, search/write rejection, exact MIME fencing,
-  custody before malformed/scope rejection, single-use cycles, replay/conflict, result/request
-  ceilings and provider failures. The affected Drive and repository validation is recorded in the
-  journey closeout.
-## DEC-20261104-550 — Treat Gmail MCP as an authenticated-user snapshot, not lifecycle authority
-
-- Status: accepted for the provider-free source boundary under the requesting project/change
-  owner's standing authorization on 2026-11-04. Live mailbox access, deployment, credentials,
-  canonical promotion and native cleanup remain unapproved.
-- Context: Google's Developer Preview Gmail MCP exposes useful label, thread and message reads but
-  no principal-identification tool and no History/watch lifecycle contract. Its search operation
-  can exhaust one query without proving deletion, permission change or complete mailbox history.
-  Fyralis already has governed native History, watch, MIME, attachment and mailbox authority.
-- Decision: admit exactly `list_labels`, `search_threads`, `get_thread` and `get_message` for one
-  trusted `USER_OAUTH` mailbox. Bind an independently verified OAuth mailbox/principal to the
-  installation generation, pin the selected tool profile and custody every exact exchange before
-  strict parsing. Require a trusted current-authority reader around discovery, calls and custody,
-  and keep each ingestion instance single-use. Mark a completed run query-exhausted and
-  lifecycle-incomplete. Reject arbitrary queries, native spam-plus-trash semantics, domain-wide
-  delegation and multiple mailboxes from this MCP path because thread matches do not prove every
-  hydrated message independently in scope. The 2026-11-05 same-scope qualification preparation
-  admits exact source-authorized label IDs: resolve their names from the custodied label list, use
-  those names only to reduce thread discovery, and independently retain/verify only messages that
-  carry every selected label ID.
-- Consequences: MCP can provide a familiar read transport without letting message content choose
-  authority or creating a second canonical Gmail architecture. Native History, watch, MIME,
-  attachments, multi-mailbox acquisition and lifecycle remain authoritative. TODO-20261104-129
-  owns live schema/identity/parity, permission, restart/load and any later capability activation.
-- Evidence: provider-free tests prove trusted mailbox/principal and generation fencing, exact
-  read-tool schema pinning, bounded cursor exhaustion and hydration, custody-before-parse,
-  replay/collision behavior, result ceilings and safe transport failures. The label-selection
-  amendment additionally proves missing/unsafe labels fail before search, nonmatching messages in
-  a matching thread are excluded, and receipts bind the selection without exposing query text.
-## DEC-20261104-551 — Keep Calendar MCP bounded and preserve native lifecycle authority
-
-- Status: accepted for the provider-free source boundary under the requesting project/change
-  owner's standing authorization on 2026-11-04. Live access, OAuth onboarding, deployment,
-  canonical promotion and native cleanup remain unapproved.
-- Context: Google's hosted Calendar MCP exposes useful list, exact-read and semantic-search tools,
-  but those results do not carry the native connector's sync-token progression, ACL stream, ETags
-  or sufficient deletion and recurrence lifecycle proof. Treating a bounded MCP listing as a
-  complete calendar would silently weaken access and deletion handling.
-- Decision: bind user OAuth, the externally verified principal, selected calendars, official
-  endpoint and exact four-tool read profile to the existing Calendar installation generation.
-  Custody every exact exchange before strict parsing. Expose bounded selected-calendar snapshots,
-  exact selected-calendar event lookup and primary-calendar semantic search with `complete=false`.
-  A 2026-11-05 same-scope amendment permits group-calendar-only snapshot authority and rejects
-  primary search unless the primary calendar is itself selected. Preserve native list/event/ACL
-  acquisition as the only lifecycle and canonical Evidence authority.
-- Consequences: Calendar receives a familiar MCP read/onboarding option without creating a second
-  canonical event history. MCP cannot claim deletions, permission narrowing or route release.
-  TODO-20261104-130 owns live schema, identity, parity, restart/load and activation evidence.
-- Evidence: provider-free tests cover identity/generation/endpoint/tool authority, schema drift,
-  bounded pagination and resource identity, selected event-type enforcement across all read paths,
-  transport and result-size failures, custody-before-parse, exact lookup, primary search,
-  deterministic replay and same-capture conflict. Native Calendar behavior remains covered by its
-  existing regression suite.
-
-## DEC-20261104-552 — Stop HiBob at opaque custody until the authenticated catalog is evidenced
-
-- Status: accepted for the provider-free source boundary under the requesting project/change
-  owner's standing authorization on 2026-11-04. Live access, OAuth onboarding, semantic mapping,
-  deployment, Evidence promotion and lifecycle ownership remain unapproved.
-- Context: current official HiBob pages prove employee OAuth, per-user permission enforcement and
-  broad people/org/time/task capabilities, but move exact tool documentation behind an
-  authenticated Help Center. Inventing tool names, arguments or result DTOs would create a passing
-  local test for a provider contract that Fyralis has never observed.
-- Decision: bind an independently verified company/principal, reviewed exact HTTPS endpoint whose
-  provider identity/origin remains unqualified, externally approved exact read-profile digest and
-  explicit bounded call plans. Require selected-profile agreement at discovery and exact catalog
-  identity across one capture's call exchanges, custody each opaque exchange in V3 and replay it
-  deterministically. Return an
-  explicit pending-live-schema, lifecycle-incomplete manifest. Do not interpret HiBob content or
-  promote it to canonical ingestion.
-- Consequences: the provider-free core proves the controls Fyralis owns without overstating live
-  compatibility. People/employment/org/team/time-off/task mapping and native/webhook lifecycle
-  comparison wait for TODO-20261104-131. No existing source path is superseded.
-- Evidence: sanitized tests cover company/principal/source/endpoint authority, disabled state,
-  exact selected-profile schema drift, unrelated discovery tools, inconsistent call-exchange
-  identity, unapproved calls, credential-shaped arguments, request/result bounds, custody and
-  custody-digest-verified provider-off deterministic replay.
-
-## DEC-20261104-553 — Keep Ashby Open Beta results opaque until live schema qualification
-
-- Status: accepted for the provider-free source boundary under the requesting project/change
-  owner's standing authorization on 2026-11-04. Live Ashby access, semantic mapping, organization
-  backfill, deployment, canonical promotion and native cleanup remain unapproved.
-- Context: Ashby documents a provider-operated Open Beta, per-user OAuth and named recruiting read
-  tools, but explicitly says MCP tool inputs and outputs may change without notice and recommends
-  the public API for stable contracts. The listed tools do not independently establish the OAuth
-  subject or organization. Inventing a result envelope would create false provider semantics,
-  especially for sensitive feedback, notes and offers.
-- Decision: bind the official endpoint, exact four-tool read profile, independently verified OAuth
-  organization/principal and externally approved bounded call plans to one tenant/source/install
-  generation. Custody exact exchanges as V3 and emit only opaque `custodied_unmapped`
-  dispositions. Keep organization, inventory and lifecycle completeness permanently false for this
-  boundary. The exact allowlist—not MCP annotations—is call authority; `readOnlyHint` is only a
-  defense-in-depth check. Reject all write/unapproved tools, selected-schema drift and oversized
-  canonical arguments before I/O. Replay exact custodied exchange bytes only after authority,
-  receipt-digest, profile, argument, resource, call-order and catalog validation. Do not parse or
-  promote provider results until a live qualification records their exact schemas.
-- Consequences: Ashby gets a real authority/custody seam without a fabricated semantic adapter or
-  organization-wide claim. Search/filter absence cannot prove deletion or revocation. The public
-  API/webhooks remain the proposed owner of complete stable history and lifecycle, and
-  TODO-20261104-132 owns every live, semantic and deployment gate.
-- Evidence: provider-free tests prove endpoint/source/profile fencing, independent organization and
-  principal matching, write/tool-drift rejection, exact bounded plans, V3 custody, opaque result
-  preservation, explicit incomplete manifests and provider-off byte replay with tamper rejection.
-
-## DEC-20261104-559 — Give Telegram the shared operator lifecycle without an MCP facade
-
-- Status: accepted for the provider-free Telegram boundary under the requesting project/change
-  owner's instruction to finish Telegram after merging the MCP-supported sources. Live Telegram
-  access, company content, deployment, model egress and Think remain unapproved.
-- Context: Telegram needs a user-account session to inventory existing chats and backfill history.
-  Bot/MCP paths do not remove Telegram's platform limitations and would weaken the already qualified
-  TDLib authority. The missing product capability was easy operator connection, not another
-  acquisition protocol.
-- Decision: keep official pinned TDLib as Telegram's sole provider boundary and add a loopback
-  application lifecycle over it: QR or phone/code/2FA, exact human-account verification, exhaustive
-  dialog inventory, reviewed selection and write-once activation. Preserve fail-closed defaults:
-  DMs require consent, secret chats are unsupported, every non-private dialog has an explicit
-  audience and activation requires current-terms acknowledgement.
-- Consequences: connector onboarding feels consistent even though transport differs by source.
-  The status API never exposes QR secrets and configuration stores only references. A live test is
-  still required for provider auth/session/restart/rate behavior, and Telegram-to-Think remains
-  closed behind the existing legal/continued-consent gate.
-- Evidence: provider-free lifecycle, HTTP and CLI tests plus the pre-existing TDLib owner, contract,
-  process and runtime regression suites.
-
-## DEC-20261104-560 — Use native Discord and a local unofficial Signal linked-device boundary
-
-- Status: accepted for the provider-free source boundary on 2026-11-04. Live credentials/account
-  linking, deployment, canonical promotion and production qualification remain unapproved.
-- Supersedes: only DEC-20261104-556's Discord loopback-shim and Signal executable-unavailable
-  implementation choices. Its provider-MCP trust decisions for AWS, Figma and Miro remain current.
-- Context: Discord's official bot REST and Gateway provide materially broader and more direct
-  acquisition semantics than a Fyralis MCP wrapper. Signal still has no conventional official bot
-  or history API, but the owner authorized a concrete native local boundary: an explicitly
-  unofficial `signal-cli` linked device with honest live/sync-only coverage.
-- Decision: replace the Discord MCP shim completely with guild-scoped native REST backfill plus a
-  resumable Gateway lifecycle boundary. Bind application, bot, guild, granted intents, exclusions,
-  exact secret reference and hard bounds; custody exact REST bodies and Gateway frames before
-  parsing; and keep permission, rate, history, deletion and media limitations explicit. Replace the
-  Signal negative placeholder completely with one owner-approved account authority over an exact
-  qualified `signal-cli` 0.14.x binary and local Unix socket. Admit only bounded receive
-  notifications, keep bridge support explicitly unofficial, hash local attachment locators, disable
-  attachment downloads and automatic read receipts, and never claim arbitrary pre-link history.
-- Consequences: both sources now have executable provider-free raw acquisition cores without an
-  accidental MCP/native dual architecture. Discord may create message Evidence in memory under its
-  existing per-channel access rule; Signal stops at typed observations and coverage. Neither source
-  has deployed composition, durable installation/cursor persistence or canonical promotion.
-- Lifecycle: the Discord shim and Signal unavailable source/test paths are deleted. Raw V3 custody,
-  historical records, migrations, existing Evidence semantics and unrelated connectors are
-  preserved. TODO-20261104-140 and TODO-20261104-141 own live qualification and any later runtime or
-  canonical promotion.
-- Evidence: `docs/plans/fyralis-v1-native-discord-signal-ingestion-plan.md`, strict source fixtures,
-  focused source tests, shared raw-topic/trust tests, consumer search and the closeout validation
-  recorded in `journey.md`.
-
-## DEC-20261104-561 — Admit MCP runtime per proved capability without a second scheduler
-
-- Status: accepted for local implementation under the requesting project/change owner's approved
-  MCP capability-ownership plan on 2026-11-04. This does not approve live credentials, source
-  activation, native retirement, production deployment, model egress or Think.
-- Context: the shared integration branch already has one durable MCP cycle/checkpoint/coverage
-  runtime. A parallel branch added a useful exhaustive capability-ownership contract but also
-  prototyped another scheduler over older acquisition state. Forward-porting both would create two
-  recovery and cursor authorities. Provider-free source fixtures also cannot justify active MCP
-  ownership.
-- Decision: keep the shared durable runtime as the sole MCP scheduler. Require every enabled
-  installation to supply one exhaustive ownership manifest selecting MCP with live qualification
-  for discovery, historical backfill, incremental scanning, item hydration and reconciliation.
-  Bind those qualifications to the installation's exact selected tool-profile digest. Keep the
-  shared source-specific Fyralis pipeline as the only canonical writer. Retain provider-free MCP
-  results as shadows and retain every native path until separate live parity and named retirement
-  approval exist.
-- Consequences: disabled composition remains dependency-free; provider-free manifests cannot
-  accidentally activate provider calls; one capability may later cut over without transferring
-  unrelated capabilities. The unmerged parallel scheduler and its source adapters are superseded
-  and not forward-ported. No current source is activated by this decision.
-- Evidence: immutable ownership fixtures, source-manifest tests and runtime composition tests cover
-  exhaustive matrices, provider-free rejection, source/profile binding, canonical-writer
-  exclusivity and disabled-first composition.
 ## DEC-20260905-275 — Expose unresolved inquiry to questions without activating it
 
 - Authority: the user authorized the integrated changing-company-story plan while explicitly
@@ -21700,6 +16760,7 @@ needs_review, including composed support. Historical receipt readability remains
 No migrations, new accounts, second engine, global authorization cache or scheduler are added.
 See [evidence and limits](../reports/company-harness-app-qualification-20261024.md).
 
+
 ## 2026-10-24 — Responsibility recipients reuse governed State identities
 
 A question recipient is a canonical Person grounded in an issued observation, independent of
@@ -21718,7 +16779,6 @@ semantics; an explicitly empty list grants no recipients. No identity directory,
 flag, permission, new correction budget or extra execution authority is introduced.
 
 
-
 ## 2026-10-24 — Preserve strict Work decisions and explain their conditional fields
 
 Do not silently strip a forbidden completion step_key or reinterpret a rejected model response.
@@ -21728,326 +16788,1340 @@ four-contact failure stays cancelled; its post-fix qualification is a new bounde
 The combined integration preserves C0/unclaimed dependencies as an explicit parent source layer,
 then the frozen harness, so no shared dirty originals are overwritten or misattributed.
 
-## 2026-10-30 — Retire unused successful routing images; preserve failure bytes with native COW
-
-The explicit request to delete more authorizes retiring20 old mechanically-complete supplemental
-full-routing exports after exact manifest/hash/catalog/open-reader checks. Keep canonical cores,
-original completion/hash records, all failed-run bodies and model/tool/semantic/cost/pause receipts.
-Add versioned retirement markers without rewriting history. These selected old full-routing images
-are intentionally no longer a historical restore guarantee; canonical cores alone do not replace117
-transactional tables. Current working/preservation databases and frozen runtimes remain protected.
-
-For repeated immutable artifacts, choose native APFS clonefile and atomic replacement over hard
-links: each path retains original bytes/hash/permissions/mtime/xattrs and later writes remain private.
-Restore original gzip timestamp headers before validation when only that header differs. No generic
-storage abstraction, runtime policy, new database backup or scheduler. The native write-isolation
-control and final byte/hash/catalog/liveness proof pass. See
-[executed lifecycle and limits](../reports/database-archive-cleanup-20261030.md).
-
-## 2026-10-30 — Prefer native transparent compression for retained plaintext evidence
-
-Use native macOS/APFS compression for old immutable JSON/JSONL/text/log artifacts so original paths,
-ordinary readers and complete logical SHA values remain. Compress once per matching content/user-
-metadata group and use native independent-write clones; preserve mode, owner, mtime and user
-attributes. Native compression flags/storage attributes intentionally change. A real ordinary-read/
-compressed-clone write control and all3,469 final file hashes pass. No custom decoder, hard-link
-coupling, runtime writer policy or background service is added.
-
-Retire three old October13/19 full dump bodies with no current restore consumer after selected
-failure-field capture and exact deletion guards. Current working databases, original model/tool/
-quality/cost/pause records and canonical exports remain. Those old full-dump restore guarantees
-are intentionally retired; preserve the original human guide and add an explicit current retirement
-notice. No source, schema, migration, authority or allowance change. See
-[scope, proof and remaining boundaries](../reports/artifact-compression-cleanup-20261030.md).
-
-## 2026-11-02 — Keep founder attention grounded in read state and action consequence
-
-A pending or failed personal read is not evidence of missing personal connections. Show the
-company fallback only after a settled successful no-link read; derive its empty explanation from
-the same version/assessment eligibility as its cards. When a Goal already leads with a recorded
-decision, give that review the primary treatment and retain independent requests as visible secondary
-actions. This preserves the current recorded order without inventing urgency, ownership or ranking.
-Keep Ask/Goal/source return in the existing workspace, private drafts in existing custody, and actual
-commit controls explicit. Product Design rules: `rule/preserve-user-input`, `rule/error-states-recovery`,
-`rule/name-object-scope-consequence`, `rule/smallest-intervention`. Native local correction/recovery
-and responsive evidence is linked in the [verification report](../reports/premium-founder-ui-verification-20261102.md);
-it does not promote live inference, execution, backend authorization or production readiness.
-
-## 2026-11-02 — Disclose supporting context and keep active writing in place
-
-Home's default card keeps the personal request/reason/action and Goal navigation; progress and recorded
-relationships share one labelled disclosure. Opening it must expose its promised detail on every
-viewport. Keep Goal progress once beside completion checks, retaining unknown counts and indirect
-decision scope. Ask states scope once, offers concise writing guidance and keeps Send's action name
-stable while its existing progress feedback describes waiting.
-
-When an inline reply finishes, keep the answer and next thought visible and focused. Changed writing
-still defers a modal reply; explicit navigation, scope/context changes and an opened modal continue
-to take precedence. This distinguishes active writing surfaces; it adds no draft custody or answering
-policy. Bound inline Ask to its answer column. No backend, authorization, model, budget, dependency or
-persistence change. [Local successful flows and limits](../reports/founder-calm-20261102.md).
-
-## 2026-11-02 — Put Decisions inside Home
-
-The human explicitly chooses one founder starting place. Home has All needs and Decisions controls;
-the latter reads the full recorded request feed independently of personal Goal completeness. Preserve
-separate request identities, unlinked requests, native consent/conflict/receipt controls and direct
-source/Goal access. The filter is reversible and URL/history-aware (`home=decisions`), with explicit
-pending/error/retry/empty recovery. Keep All needs mounted while hidden to preserve open context.
-
-Retire the top-right destination, waiting utility/overlay and its selectors; no compatibility UI.
-Fixture Home follows the same path and its catalog stays under Company goals. This changes navigation
-and presentation, not request admission, authority, persistence, paid work, budgets or human pauses.
-Rules: `rule/control-matches-cardinality`, `rule/cover-reachable-states`, `rule/preserve-user-input`,
-`rule/keyboard-complete-flow`. [Executed flow and limits](../reports/home-decisions-filter-20261102.md).
-
-
-## 2026-11-02 — Place UI by founder purpose and preserve distinct consequences
-
-Keep one Home for personal involvement. Retain Company goals for discovery, Company updates for
-chronology, scoped Goal conversation beside its subject, and Work requests for provider scope,
-delivery and acceptance. Requests can be enabled while execution is unavailable, so its access must
-not depend on Work. Keep its actor-keyed form mounted after visiting and hidden behind the current
-foreground, reusing Work's established pattern. Main-view navigation and Ask must return to the same
-unfinished form; this is not browser-reload/cross-provider persistence.
-
-Classify original Goal sources separately from every known assessment source producer. Keep local
-claim links and one complete catalog; unknown source kinds remain Source. Keep one typed relationship
-navigation and use Required for only where that predicate applies. A reading opener must reveal actual
-additional assessment text; otherwise open/focus a follow-up. Preserve private conversations when
-writing permissions change and omit only controls with no remaining purpose. Name expanded Ask content
-Read full answer. Rules: preserve-user-input, cover-reachable-states, name-object-scope-consequence,
-keyboard-complete-flow and smallest-intervention. [Map and evidence](../reports/product-purpose-review-20261102.md).
-
-
-## 2026-11-02 — Make the overloaded founder's job easier before exposing more context
-
-Actual founder feedback rejects the prior Home despite green component checks. Home now presents
-three compact recorded request entries, one direct review and a quiet Goal link; Show more and the
-Decisions filter preserve completeness. Keep status/progress/relationships and request reasons in
-opened review/Goal context. The display bound neither shrinks homeAgenda nor creates a priority
-judgment. Unconnected Home offers Ask/discovery; company assessments are deliberate disclosure.
-Preserve source/Goal return, personal admission and independent request identities. This supersedes
-the earlier default dashboard composition, not its historical evidence or action safeguards.
-
-Work-request forms remain app-lifetime private writing. Native reload/sign-out warn before discard;
-in-workspace provider/request changes require explicit named discard when dirty, and Keep editing
-returns focus to the exact field. Disable current-request editing while its save settles, with Home/
-Ask still available. Capture the submitted baseline before awaiting and cancel obsolete switch
-prompts when edits are reverted. No new persistence protocol, backend authority or execution policy.
-Rules: preserve-user-input, cover-reachable-states, keyboard-complete-flow, smallest-intervention.
-[Actual feedback, corrected failures and remaining limits](../reports/founder-session-20261102.md).
-
-A real saved answer exposes a further reading burden: the full long request dominates the page
-headline. Over120 characters or a newline, use the existing Ask Fyralis surface title and keep the
-exact original under Your message; short questions retain their heading. No model rewrite/truncation,
-new input mode or authority. The current UI's native saved-answer/source read succeeds through a
-temporary GET-only isolated session; it does not qualify fresh generation or production operation.
-
-
-## DEC-20261102-GOAL-DIRECTORY — Discovery and focused Goal context
-
-Company goals remains a discovery directory, distinct from Home's recorded personal requests. Use
-one direct Goal opening per row; keep specialist filters, independent requests, source and related
-context available on demand. Retire custom card zoom in favor of native browser zoom. Detailed Goals
-lead with exact personal requests and saved position; checks start closed, with explicit review
-opening/focusing their evidence. Collapse presentation, never independent IDs, stale/current meaning
-or authority. Retain current authorized search rows only while replacement reads are pending;
-failed/denied reads withdraw them and explicit retry restores the same search. This is presentation/
-read continuity, not new authorization or browser persistence. [Proof](../reports/goal-calm-20261102.md).
-
-
-## DEC-20261102-ASK-CONTINUITY — Navigation retains a conversation; continuation follows foreground
-
-Back from Ask leaves its conversation available; explicit Dismiss clears the active UI conversation.
-Header/keyboard Ask on a visible answer focuses its existing follow-up. Source handoff from that
-answer composes existing bounded dialogue and quotation with original identity; the attachment stays
-visible/removable. Company updates starts company Ask without inheriting the old dialogue. Existing
-private attachments are kept explicitly rather than silently erased. Latest reply leads, with full
-local history and exact source/receipt actions on demand. Summary wording deduplication must union
-independent citations. This adds no new persistence, full-history model memory or execution authority.
-[Executed proof](../reports/ask-calm-20261102.md).
-
-
-## 2026-11-02 — Explicit HTTPS origin for the US Alpen pilot
-
-Use the human-selected `alpen.fyralis.xyz` hostname and United States hosting with the accepted
-OVH VPS/offsite-backup direction. Keep the existing app bound to loopback behind Caddy; an explicit
-`--origin` accepts HTTPS only and selects Secure cookies. Public origin and automatic local login
-are mutually exclusive. Reuse current session/CSRF and operator routing; preserve default local
-settings and receipt identity. Explicit public origins enter new host receipts without changing
-legacy local receipts. No new account store, policy, schema, scheduler or model allowance.
-The model-disabled single-operator service is a hosting gate; team founder access and actual
-public/TLS/model/restore qualification remain required before invitations.
-[Plan and proof boundaries](../plans/alpen-hosted-pilot-20261102.md).
-
-
-## DEC-20261102-JOURNEY-SCOPE — Conversations retain scope across navigation
-
-Refine DEC-20261102-ASK-CONTINUITY: the visible continuation follows its submitted conversation
-scope, while a new composer follows the explicit foreground destination. Keep app-private selected
-scope and thread boundary by native conversation identity, including later in-lifetime method GET
-recovery. Native selected Work is authoritative; an answer's inferred goal is not selected scope.
-Independent new questions exclude older thread text from follow-ups while preserving readable
-history. Compact decision receipts only when the same decision is actually acknowledged through
-matching active Goal/version/assessment, and restore full receipt on failed detail reads. A read
-marker belongs only to an answer visibly read or explicitly returned to; deferred replies never
-steal newer writing. No new backend or persistence contract.
-[Proof](../reports/founder-journey-20261102.md).
-
-## DEC-20261104-COMPANY-HARNESS-INGESTION-INTEGRATION — Preserve both authorities at their seam
-
-For the combined integration branch, the company-harness lineage owns current semantic/model,
-provider, product and application behavior; `integration/v1-mcp-v3` owns connector acquisition,
-normalized ingestion, custody and source-runtime behavior. Reconciliation happens only at their
-typed seams. Preserve the Evidence-scoped GitHub code-search V2 tool in the newer provider runtime,
-and require trusted source authority to supply Jira native signal identity rather than inferring it
-from untrusted payload attributes.
-
-Use the company-harness migration lineage as the strict prefix and append ingestion-only migrations.
-When both branches contain a byte-identical migration under different active positions, keep one
-active copy and archive the duplicate as historical merge evidence. This produces 212 active
-migrations and one runtime, not a feature-flagged or dual-read compatibility architecture. Removal
-or replacement requires a later explicit contract migration; historical migrations, receipts and
-proof artifacts remain preserved.
-
-## DEC-20261105-GOOGLE-WORKSPACE-DWD-AUTHORITY — One tenant authority, explicit subjects
-
-Use one tenant-scoped Google Workspace DWD authority for Gmail, Calendar and Drive rather than a
-separate service-account implementation in each connector. The authority contains only an opaque
-key reference and explicitly allowlists the Workspace domain, impersonated subjects and the exact
-native read-only scopes. Each source installation still selects its own narrower subject/resource
-scope; administrator acquisition never grants Fyralis readers broader access.
-
-Use the same authority to read the Admin SDK Directory under one explicitly approved administrator
-subject. Directory user ID, primary email, domain and suspended/archived status are source-grounded
-inventory facts only. Discovery never expands `allowed_subjects` and never selects a mailbox,
-calendar or Drive root; an operator must change the versioned authority and source selection before
-another user can be impersonated.
-
-Keep service-account key material and access tokens memory-only. Cache tokens by exact subject and
-scope, refresh five minutes before expiry, and permit exactly one invalidation/remint after a source
-`401`; every physical attempt consumes the existing request budget. User OAuth remains a separate
-preserved path. Replacement requires live evidence that another credential mechanism provides the
-same tenant/subject/scope fencing, refresh behavior and secret custody.
-
-## DEC-20261106-NATIVE-SOURCE-INGESTION — Retire MCP as a source acquisition architecture
-
-- Status: accepted; provider-free native raw-to-canonical integration complete
-
-Use each provider's official API, webhook, event/export surface or supported client library for
-source acquisition. Signal retains its separately bounded unofficial local `signal-cli` exception
-because no official enterprise ingestion API exists. Remove source-MCP routing after the
-corresponding native path passes its exact
-authority, custody, backfill, lifecycle, replay and onboarding gates. Do not keep a fallback,
-feature flag, dual write or second canonical writer. Sources that were implemented MCP-first—HiBob,
-Ashby, AWS, Figma and Miro—require a real native connector from official provider contracts rather
-than an MCP DTO rename or translation.
-
-Restore selectively from `cc3508c0ea1eb271d9248585a090ef1e9107219f`; do not roll the repository
-back wholesale because later model, retrieval, Google DWD, GitHub code-search and native live-fix
-work must survive. Preserve historical migrations, reports, receipts and the MCP reference branch.
-The private loopback MCP transport used by the model for trusted Fyralis Search/code context is a
-different subsystem and remains. The shared execution, ownership, cleanup and proof contract is
-`docs/plans/fyralis-v1-native-ingestion-restoration-plan.md`.
-
-For the five newly bounded sources, emit strict normalized Evidence snapshots directly from exact
-source-local replay rather than adding an intermediate candidate schema or changing raw-custody
-messages. Bind each replay normalizer to its exact current source authority/checkpoint, then require a
-shared adapter to revalidate authority digest, access compartments, provider scope, primary source
-reference and append-command assertion. Non-semantic records remain controls and may complete
-without a canonical capability lookup. This is one writer architecture, not a temporary dual path;
-removal requires replacement proof for the same exact checks.
-
-## DEC-20261106-NATIVE-CANONICAL-SHAPES — Preserve each source's existing canonical owner
-
-- Status: accepted; individual provider-free source gates pass
-
-Use generic Evidence snapshots only for source records whose current canonical form is an Evidence
-item. Telegram, Discord and Signal messages therefore enter the existing Evidence coordinator only
-after a trusted selected-conversation authority revalidates their access and source-grounded claim.
-Their lifecycle controls update the existing item/lifecycle authority before broker acknowledgment.
-
-Do not flatten Fireflies, Gmail or Google Calendar into generic Evidence snapshots. Their native
-adapters already produce richer document/access contracts, so shared transport carries a sealed,
-typed document-projection command to those existing sole writers. This adds no alternate store,
-dual write or compatibility flag. Replacing either shape requires proof that the replacement
-preserves the same source semantics, authority, lifecycle and retrieval behavior.
-
-## DEC-20261106-ONBOARDING-CREDENTIAL-CUSTODY — Pre-create exact Secret targets
-
-- Status: accepted; provider-free custody and isolated Helm composition pass, target deployment qualification open
-
-For BYOC machine-credential onboarding, write only one configured key in an existing Kubernetes
-Secret. The onboarding writer may PATCH exact targets but must not create, list, read or delete
-Secrets. Provider verification and canaries read credentials through exact read-only Secret-volume
-mounts, not the Kubernetes read API. Lifecycle records contain only the resulting opaque
-`secret://kubernetes/...` locator.
-
-Do not grant this authority to ingestion, webhook, normalization, Evidence or Think pods. The chart
-now has a separately optional onboarding role, pre-created targets, exact-name patch RBAC and
-read-only mounted target files. Target-cluster recovery testing remains required before a deployed
-claim. Local encrypted trial vaults remain local-only and are not a production fallback.
-
-## DEC-20261106-ONBOARDING-LIFECYCLE-PERSISTENCE — Commit lifecycle before memory
-
-- Status: accepted; PostgreSQL restart and stale-writer proof passes
-
-Persist provider-neutral source-connection snapshots and immutable content-free receipts in the
-existing connector-runtime database, keyed by tenant, connector installation and generation. A
-transition commits through a compare-and-swap transaction before process-local state advances. A
-restarted process restores and validates the exact receipt chain; a stale process fails closed.
-
-This store does not persist raw credentials, provider inventories, OAuth state or device sessions.
-Those remain source-owned. Slack/Notion rediscover from credential/config authority and validate
-the exact enabled artifact for active states. Telegram resumes TDLib and validates matching
-prepared-disabled and enabled artifacts. Jira persists its non-secret site/account context before
-credential advancement, then uses that context or an exact disabled/enabled configuration. OAuth
-and device exchanges that have not established provider authority restart instead of being
-rehydrated. Do not infer provider recovery from the generic lifecycle row.
-
-## DEC-20261106-ONBOARDING-RUNTIME — Compose one proved source before deployment machinery
-
-- Status: accepted; Jira provider-free executable composition passes
-
-Expose `fyralis source-onboarding` as a literal-loopback, single-process control-plane command with
-strict secret-free configuration. Compose only Jira in the first slice because it is the proved
-machine-credential route; leave every other catalog entry visible but unbound. Load its exact
-generation from PostgreSQL, PATCH only its pre-created Kubernetes Secret target, resolve only its
-allowlisted projected file and write disabled/enabled installation artifacts to configured durable
-paths. Do not add a universal adapter registry, runtime role or Helm workload before this executable
-seam passes.
-
-Secret PATCH is not proof that a projected volume contains the submitted value. Compare only
-constant-time SHA-256 digests of the transient submission and mounted secret before lifecycle
-advancement or provider calls. A mismatch is a typed, secret-safe retry condition and leaves the
-generation disabled. Serialize requests per mounted source because external side effects can occur
-before the PostgreSQL lifecycle CAS. Run one replica until a later deployment design proves a
-stronger coordination boundary.
-
-This decision does not qualify Kubernetes projection timing, RBAC, proxy/TLS, live Jira, worker
-uptake, multi-user login, multiple replicas or any other source composition. Activation still means
-an enabled artifact was written; it does not by itself prove ingestion started.
-
-## DEC-20261106-ONBOARDING-NATIVE-COMPOSITION — Select sources without unifying providers
-
-- Status: accepted; all 15 catalog source families pass provider-free executable composition
-
-Extend the proved executable with optional, source-specific Jira, Slack/Notion and Telegram
-configuration sections. Require at least one section and reject shared Kubernetes Secret keys,
-mounted credential files or installation generations. Merge only the existing source-owned routes;
-do not add a universal provider adapter, generic credential DTO or alternate acquisition path.
-
-Slack/Notion keep one-use OAuth, expected workspace fencing, Kubernetes token projection and their
-native bounded canaries. A projection delay consumes the OAuth attempt, so recovery starts a fresh
-authorization rather than replaying a code. Telegram keeps one lazy official TDLib owner and closes
-it before authority changes and on process shutdown. Its owner entry point belongs in the installed
-package; the repository script remains only a compatibility wrapper until operator references are
-inventoried and migrated.
-
-This decision does not activate an acquisition worker or qualify live providers, installed-wheel
-TDLib, Kubernetes RBAC/projection, proxy/TLS, persistent volumes, multi-replica coordination or
-production operation. Existing source-local pages remain until those route-equivalence gates pass.
+
+## 2026-10-24 — Consolidate canonical inquiry reads without replacing writers
+
+Use the existing capability/Request store, common company work installation and native inquiry
+writer. Port the older current-inquiry fix as an exact-ID authorized derived view, retaining the
+target's tenant-aware Evidence/Object helpers and newer Ask/Work consumers. Do not import its older
+schema, authored-title feature, batching subsystem or a second truth store. Current question/need
+belongs to the inquiry; Goal rationale and released answer/proposal/admission remain historical.
+An inaccessible/closed linked inquiry cannot fall back to its opening need as active work.
+
+Use the existing historical verifier for saved QA reads only when the caller explicitly requests
+historical coverage; fresh acceptance remains guarded. Learning orientation reauthorizes current
+canonical support as well as frozen release custody at publication, allowing its own later closure.
+A visible open inquiry permits draft review/copy even with a stale assessment or zero completion
+checks; accepting a suggestion or launching Work still requires nextCurrent. Optional current
+fields preserve historical/unlinked payloads; this is retained history, not a second live writer.
+
+Capability-answer intake can change coverage without creating a Goal-specific reply. For a Goal
+with an admitted canonical inquiry, permit the fully reauthorized historical assessment to be
+shown as stale; derive the inquiry's current status separately. Preserve the existing coverage gate
+for unlinked assessments and all fresh action guards. The native non-Goal report case and the
+Alpen saved result demonstrate why this read path is necessary, rather than introducing a general
+coverage bypass.
+
+
+## 2026-10-24 — Rebase reviewed Goal corrections as new versions, preserving the company record
+
+User selection extends the accepted demo review to the upgraded advanced copy. Retain every ID
+and immutable version instead of repeating the demo's physical deletion. Invalidate extraction
+errors as record corrections, supersede only reviewed same-owner/standing duplicates, preserve
+all ownership/standing and protected heads, and keep existing closures unchanged. The saved review
+is the semantic input; this is not a fresh autonomous repair or new evidence of company intent.
+Native admission and fresh zero-model receipts remain the only Goal writer. Demo-only authored
+titles and old assessments remain in the archived review inputs, not a new Goal contract or current
+assessment. Original company sources, State, inquiry history, pauses and closed ledgers stay exact.
+
+For bounded current-work contexts, reuse the existing active-status SQL filter before the limit.
+Apply it explicitly to intake preview/execution/expanded scope, Learning and Next related Goals.
+Keep default exact reads, history and native catalog lookup unchanged; reopening a closed pursuit
+can first obtain its handle through the existing lookup within the original budget. Do not delete
+closed history or bypass inaccessible heads to fill a page. No new store, schema, flag, scheduler,
+public DTO or frontend is required. The one-time rebase/cutover drivers leave active dispatch after
+this finite run; their hashes, inputs, failed approaches and receipts remain as audit evidence.
+
+
+## 2026-10-24 — Read source-local identity history through the existing schema014 contract
+
+The advanced Alpen corpus contains 3,168 canonical source-local bindings. Existing schema014 and
+retrieval already represent their decision key/subject without a mention span; the current Object
+DTO, history reader, support invalidation and reconciliation classifier had fallen behind that
+stored contract. Align those consumers, retaining historical keys and exact source text. New ordinary
+binding requests and model proposals retain strict mention/quotation admission. The trusted
+contextual route admits only invalidation of an explicitly named existing source-local binding,
+with unchanged key/subject and no newly selected identity. Do not invent spans, import the old
+identity writer or add another store/schema/flag/frontend. This historical read/correction support
+remains necessary while its canonical records are retained.
+
+Normalization03's whole transaction rolls back at the first source-local binding receipt. Reuse
+only its completed immutable State-check phase, bound to the frozen driver/log/archive hashes,
+unchanged native State contracts and the exact import/Goal transaction roots. Revalidate every
+archived before/after root and inverse patch while applying it in normalization04; all other
+contracts, including all Object receipts, are checked afresh. This avoids an unrelated full history
+rescan and does not claim the failed whole attempt passed. Preserve failed drivers, logs and
+archives. Version the cutover and runtime; retain the same native worker and 221/96 new-contact
+bounds with no original pause or spent-allowance change.
+
+
+## 2026-10-25 — Make current mutation and recovery obey the same contract
+
+Use one existing State editor plus optional compact normalization and canonical schema validation
+for stage, accepted/rejected amendments and restored candidates. Issue explicit path edits for
+current direct tools, retain historical decoders, and return the correct amendment digest envelope.
+Store the last settled candidate only alongside a different pending rejection; selecting it is
+explicit and requires current validation. An exact selected pending Goal operation may be removed
+without deleting canonical history or changing unselected siblings. Full admission and independent
+review remain. New Person links to an issued Goal require an actually delivered current original
+from its basis; this does not adjudicate the semantic connection or demand its entire history.
+
+Inquiry equivalence includes normalized question, access, focus and resolution need. Migration099
+removes the obsolete question-only SQL uniqueness while the existing tenant advisory lock and
+canonical scoped check serialize first creation/reuse. No current data is rewritten. Episodes use
+host-owned definition_version for new stored observations; old unversioned bytes remain decodable,
+and new publication derives their origin only from immutable retained history, otherwise unknown.
+
+Provider callback support is request-aware on the selected route, with existing boolean fallback
+for old adapters. Generic Codex proposal validation is unavailable; native reconciliation keeps its
+actual staging. Current identity lineage requires visible correction support across Object and
+retrieval/vector readers. Secondary failure persistence may add evidence to the primary exception,
+never replace it or invent settlement. No new model, scheduler, semantic oracle or provider retry
+policy accompanies these repairs.
+
+## 2026-10-26 — Strict current issuance with one retained submission reader
+
+Derive the session reader from current and historical generated schemas, preserving root
+definitions. The only omitted-field concession is the existing empty contextual participant
+default; explicit null is not omission. Keep advertised current stage tools strict and validate
+retained amendments before hydration. Never rewrite a saved draft or digest to gain acceptance.
+Use the same structural codec to compare selected scope, including unselected Goal alignment;
+codec normalization does not permit changing sibling meaning. All five Codex roots and rebased
+recovery use the shared reader. Retire historical support only at the recorded inventory/cold
+replay/current-authorization gate. This adds no writer, flag, provider or truth store.
+
+
+## 2026-10-26 — Restore acquisition laws within current canonical boundaries
+
+Reuse authorized retrieval, existing session recovery JSON, native staging/publication and State
+routing. Explicitly read neighboring sections remain context, never extra trigger routes. Currently
+issued Goal originals use narrow fresh-authority hydration, not a new source authority. Native Goal
+reads use independent query batches and the unchanged shared call ceiling; the model-round protocol
+retains its separate eight-read allowance. Host-issued cursors own saved scope and page size.
+Replay of a saved staged read is permitted only for its exact attempt and query after authorization;
+new attempts cannot borrow that receipt.
+
+Retain the empty visible-support-only scope through DTO and native prompt; unrelated empty
+`affected_existing` State remains unselected. Attribute semantic hits with compact exact-query
+digests and union them at immutable-entry merge, then credit only matching needs. Do not copy full
+source queries into every discovery hit. Version current session acquisition v33/prompt v3 and
+State-discovery cache v5, keeping absent optional fields historically decodable and atomic writer
+receipts v2. There is no new store, table, migration, provider, flag or alternate writer.
+
+Preservation requires original independent law -> actual current inputs/helpers -> executed
+successful boundary proof, plus rejection controls. Pin all 20 known requirements and complete
+witness/setup ASTs in the existing checker, normalized across Python versions. A manifest update
+requires semantic/input review; matching assertions alone cannot bless changed fixtures. Frozen
+runtime selection and live/scale qualification remain separate from these source repairs.
+
+## 2026-10-27 — Reuse the durable additive-read ledger for explicitly read Goal originals
+
+Use the existing document_read_evidence_ids / document_read_evidence_handles fields as the shared
+additive exact-source context, retaining their historical names and decoding. Resolve only already
+issued references through authorized hydration/exposure, persist exact canonical membership, and
+reauthorize on every current read/recovery. Section and original acquisition share rollback and
+prepared-context advancement. No second source store, schema, migration, identity/citation cache or
+compatibility flag. Do not add every Goal basis to write context proactively; explicit authorized
+reads acquire it. A selected correction may read only affected sources and its selected existing
+Goals' basis, and may change only selected rows. Keep source-enabled and submission-only review
+allowances as they are. No runtime/budget promotion or paused-run resumption follows from passing
+provider-free mechanics.
+
+
+## 2026-10-27 — Selected writes do not restrict available Evidence reads
+
+The user asks to let the model read and cite anything available to the company run. This
+supersedes only the selected-source restriction in the earlier October27 additive-read decision;
+keep its shared canonical acquisition, provenance, selected-write and recovery requirements.
+The native corrector uses the author/reviewer original reader for every currently available run
+source, independent of selected Goal membership or inclusion in affected_source_evidence. The
+model determines relevance. Read broad source context without gaining extra write paths.
+
+Do not widen prompts to the full corpus or infer source permissions from reviewer prose. Existing
+run discovery/issuance and company access determine real references; actual source delivery makes
+those references citable. Keep exact-reference correction reads, existing author/reviewer Search,
+contact/round/token/byte budgets, legacy submission-only fallback and human pauses. No new store,
+schema, migration, service, policy flag or dual path. Both repair formats, source-shaped composed
+publication/cold recovery and existing denial controls pass provider-free; no live qualification or
+frozen runtime promotion is implied. See docs/reports/correction-open-evidence-20261027.md.
+
+
+## DEC-NATIVE-REVIEW-SHORT-GOALS — 2026-10-27 — Ephemeral short choices, canonical host contracts
+
+Restore the existing R# mapper for native independent Goal review, with narrow Goal mapping.
+Keep canonical IDs in current reference/source/admission checks and durable reviews/receipts;
+the model receives short operational Goal choices and explicit goal:R# Search selectors.
+Dynamic discoveries append choices. Source text remains exact, and rejected inputs cannot issue
+choices. Existing canonical callback clients retain their current validation contract. No new
+domain schema, persisted map, budget or authority change. Other native actor/reference surfaces
+are not qualified by this scoped repair. See reports/reviewer-short-references-20261027.md.
+
+
+## DEC-IMPORT-CURRENT-READINESS — 2026-10-27 — Retained Evidence is distinct from pending work
+
+Keep import receipts as immutable source/grounding proof. A later exact reimport must validate
+native bindings and input controls while retaining the original receipt bytes; current queue
+status is not an immutable import identity. New receipts distinguish pending, already-published
+and proven historical Evidence using existing route and revision metadata. Missing ordinary
+routes, wrong bindings and unsupported historical classification remain errors.
+
+Think rechecks the exact imported members against current storage. A valid historical/published
+zero-work result returns before any model reservation or external-egress acknowledgement.
+Positive preflight invariants stay strict. Reuse existing importer/controller types and add a
+small versioned no-work receipt; no migrations, sectioning rewrite, new engine or runtime policy.
+
+
+## 2026-10-27 — Subject selection precedes State availability
+
+Use existing exact-name lookup as the read path for a source-supported subject whose State is
+not selected. Native catalog annotations distinguish shown context from omitted context without
+asserting empty/complete State or granting authority. The actual native MCP lookup advertisement
+now describes that implemented read operation; staged identity-only paths retain their truthful
+contract. Attribution remains in the answer about its real subject, rather than turning the
+record's channel or reporter into the owner of a machine condition.
+
+Native author VERSION is frozen in the existing session specification. Old complete published
+receipts replay after fresh authorization; pending old author semantics require explicit linked
+reassessment. Do not alter frozen author bytes or silently continue an old draft. Correction gets
+actual current S# routing references; those references route a read and assert no source-local
+identity. No new tool, schema, persistent read store, model pass, per-Evidence verdict or allowance.
+
+
+## 2026-10-27 — Keep zero-refinement and zero-repair qualification distinct
+
+The six subject-discovery cases pass independent source meaning, publication/preservation and
+normal two-contact completion. L6 stages successfully, voluntarily broadens one answer before
+its original author process finishes, then receives a complete independent review. No rejection,
+external feedback or extra model contact causes that edit. Its strict no-amendment flag remains
+false, and the frozen strict adjudication remains failed. Do not rewrite either receipt or buy
+another unchanged sample merely to obtain a zero-edit trace.
+
+For bounded Alpen eligibility, require the actual successful original native interaction:
+complete canonical batch, source/custody pass, unchanged zero-provider process replay, normal
+author/reviewer contacts, one valid stage, only valid refinements before the author's completion,
+no rejected tool/proposal and a complete first review. Rejected or later corrective work still
+fails this zero-repair gate. Retain the separate zero-refinement result (five of six). This is a
+versioned proof criterion consistent with the native draft editor, not a production admission,
+authority, timeout or budget change. No semantic/preservation check or old record is removed.
+
+## DEC-NATIVE-BOUNDED-REUSE — 2026-10-28 — Reuse discovery under proved unchanged dependencies
+
+Use the existing prepared context, acquired-source ledger, registry watermark, State loader and
+publication transaction. Additive historical source reads are compatible by unchanged membership,
+not append-prefix ordering; delivery follows exact fresh hydration order. Source-only independent
+review updates original/citation visibility without invalidating an unchanged author preview.
+Final atomic admission and cold replay still reauthorize current inputs and enforce new State.
+
+Only genuinely fresh, empty created owners may reuse prior discovery after identity watermark
+advancement. Verify actual registry creation in the same publication transaction and freshly check
+old State, support visibility, metadata, Goals, activation and source recipe. Reread history and
+rerender routing because new names can change its tokens. Real preexisting roots, governing edits,
+metadata/State changes, stale creation receipts and rollback epochs retain ordinary fresh fallback.
+No persistent cache, duplicate service/reader, flag, schema, wire or policy change. The combined
+successful publication/replay work witness and a removal control gate this boundary; small-fixture
+counts do not qualify current complete Alpen latency. See the native-latency core report.
+
+
+## DEC-CONTEXT-BEFORE-SELECTION — 2026-10-28 — Native context and explicit read scope
+
+Use existing bounded source/retrieval machinery to supply Slack antecedents before semantic
+selection, then use their original support links and text to nominate maintained accounts.
+Do not create an incident store or require a per-message verdict. Native context is not a new
+trigger, common-cause proof or authorization receipt. Exact source/document reads retain scope.
+
+An explicitly requested State owner defines a read boundary; it is not merely a ranking boost
+in a company-wide pool. Rank within requested owners, provide fair first complete accounts and
+reuse spare space inside the original shared allowance. Keep generic discovery, source-specific
+intent, current authority, cache invalidation, publication and cold recovery. No new read ledger,
+model stage, budget or compatibility runtime. Proof and limits: reports/assimilation-thread-context-20261028.md.
+
+## DEC-20261028-PROPOSAL-STATE-REVIEW — Reconsider affected recorded context
+
+Another author review is required for newly selected State intersecting the bound proposal's typed
+Objects/dependencies or explicit required reads. Disjoint State alone does not require correction.
+Use the existing canonical types/identity references and shared admission function; do not add a
+semantic keyword heuristic, separate model pass or new dependency store. Unknown/unscoped
+operations and newly selected Goals/inquiries stay conservative. Current rights and atomic
+publication remain unchanged. This is bounded recorded-scope reasoning, not universal semantic
+independence. Exact saved failure, relevant/correction controls, restart and mutation prove the rule.
+Keep strict zero-amend and existing zero-repair metrics distinct; targeted success never waives a
+failed broad gate. [Proof and remaining limits](../reports/native-review-impact-20261028.md).
+
+## DEC-20261028-AUTHOR-ONLY-ASSIMILATION — Remove recurring independent Goal model review
+
+The user explicitly cannot afford a per-batch LLM reviewer in production. Ordinary assimilation
+therefore uses the existing author conversation plus mechanical source/identity/State/Goal checks
+and atomic publication. No mandatory reviewer, re-review or relabeled model self-review stage.
+Semantic judgment and omissions remain the author's responsibility; existing Learning can revisit
+knowledge on its existing cadence, without an extra review job or guarantee of completeness.
+This supersedes the independent core participation-review requirement of October13. Personal-view
+release review is a distinct workflow and remains outside this assimilation-scoped decision.
+
+Normal atomic contact minimum is1; explicit correction reserves2 (author plus one correcting
+author), without increasing any existing allowance. Known completed historical receipts stay
+current-authorized replay; pending older commands need explicit reassessment and retain their
+original saved semantics. Pure historical receipt codecs have no production model dispatcher.
+Mechanical controls and author-supplied role/knowledge preservation must remain proved; retired
+semantic-review assertions require explicit mappings rather than a claim of equivalent checking.
+[Lifecycle, receipts and limitations](../reports/remove-core-goal-reviewer-20261028.md).
+
+## DEC-20261028-SCOPED-AUTHOR-CONTEXT — Raw preparation is session-owned, never authority
+
+Current native Goal comparison exposes existing store status/query filters; scoped completeness
+cannot prove catalog absence. Selected Goal navigation states the same original-read prerequisite
+as admission, using the existing authorized delivered-original ledger. Native authorv3 changes
+command semantics; completedv34/v2 remains current-authorized replay, pending older work requires
+explicit reassessment. No independent semantic judge is restored.
+
+The existing prepared execution may retain full State and raw lexical nominees/support/metadata
+only after its current canonical/authority check. Preserve SQL top-N slots before post-query
+visibility filtering, then rerank newly seeded owner candidates and freshly nominate new questions.
+Selected prose/packed entries are never a completeness oracle. Public reads remain fresh; request,
+cutoff, candidate priority, canonical change and transaction invalidation retain their safeguards.
+The holder is private/ephemeral and dies with its session, without storage or feature flags.
+
+Goal-only preview still executes actual admission/writers after rollback. Retain pure validated
+identity output only while fresh checkpoint/support verification authorizes it; skip discarded
+preview recovery writes, including correction intent, while preserving actual writers and final
+restoration/recovery. No alternate writer or tentative-ID authority cache.
+[Requirements, lifecycle and proof](../reports/assimilation-context-core-20261028.md).
+
+
+## DEC-20261030-CAPABILITY-SEMANTIC-CONTRACT — Strengthen the author; independently qualify meaning
+
+Use existing capability definition, episode and grounding/assessment fields to separate the
+operating function, its dated progress and evidence status. The same author's existing working
+account reconciles relevant known progress with outcome/unknowns. Preserve partial one-episode
+work, design-only boundaries and real reporting functions. A public-exposure report is known
+progress without establishing validated functionality, handoff acceptance or causation.
+
+Do not add a runtime keyword/entailment guard, reviewer, service or second publication path.
+Deterministic admission retains permissions, issued support, versions and atomicity; it does not
+claim arbitrary language truth. Add source-specific semantic negatives/positive controls at the
+actual publication and cold-replay boundaries. Live autonomous quality remains a distinct gate.
+Current prompt provenance advances v71→v72, durable protocol stays v50; descriptions-only public
+schema changes preserve old record validation/readers and all frozen runtime inputs. Forward the
+existing public interaction sink in the custom adapter; private reasoning stays excluded and
+accounting rules unchanged. [Requirements and proof](../reports/learning-semantic-contract-20261030.md).
+
+
+## 2026-10-30 — Issue semantic selections; retain canonical identity and authority in the host
+
+Native authors choose an existing entry/binding/mention/page, explicit semantic updates and
+identified removals. Existing host machinery binds positions/content/version/control identity,
+orders local dependency graphs and preserves omitted siblings. Structural row movement is
+bookkeeping even inside a scoped correction: normalize privately, then retain exact untouched
+rows and existing operation/identity/pursuit/support constraints and canonical admission.
+
+Choose exact State question demand through existing Object lookup/authorized readers, with scoped
+identity families and existing retained-handle recovery. Do not infer answer relevance from current
+answer text, create a parallel mutation reader, add a reviewer or move the claim to another owner.
+Ephemeral selectors are content/resource identifiers, never authority or cached permission.
+
+Version current native authorv5, Nextv15 and scientificv51/promptv73. Extend only the existing
+Learning contract allowlist in append-only migration103 after native proof exposes its rejection.
+Canonical DTOs, original migrations and historical quote/occurrence/path/command decoders remain
+for actual stored/internal readers, with no alternate current model schema. Completed nativev4
+receipts replay under current authority; pendingv4 requires explicit reassessment. Savedv50
+Learning retains its frozen author schema. Provider/shared-batch maintainers own historical
+readers; remove only after proving no retained receipt reader depends on them.
+[Lifecycle, native proof and limits](../reports/host-owned-model-interfaces-20261030.md).
+
+The concurrent Learning semantic guidance independently used promptv72. Preserve its complete
+function/episode/evidence and partial-progress contract, test oracles, native publication/cold
+proof and existing transport hook. Use combined promptv73; never select one v72 snapshot as
+proof the other behavior is superseded. The original active checkout/index stay untouched.
+
+## DEC-20261030-THREE-CHAT-CONSOLIDATION — Retain the stronger existing owner
+
+Use Continue Alpen's already-composed main semantic/capture layer as base, retaining normalized
+semantic+coverage publication identity, scoped execution choices, opaque continuations and durable
+Work reservation/correction/wait control. Add the independent model-host bindings at those existing
+owners; retire raw-payload command hashing and unscoped X tokens from current authoring. Retain
+historical readers, receipts and migrations. Distinct promptv74/Nextv16 identify the combined writer.
+
+The native capability compiler owns the current author-schema projection at preparation, strict
+MCP validation and post-publication contract delivery. Do not substitute canonical DTO shape at
+one boundary. Work model schema advertises exact tool arguments; envelope validation owns decision
+shape/issued choices, while ToolDispatcher owns business argument validation and actionable feedback.
+This preserves invalid-arguments correction without duplicating admission before the runner.
+
+Canonical publication uses a separate index/object transfer and a new branch. Original active
+branches/indexes and all independent commits remain intact. Preservation requires executable mapped
+assertions and exact tree comparison, not ancestry, prompt numbering or snapshot replacement.
+
+
+## 2026-10-30 — Goal read intent is changes or explicit restore
+
+Replace the native Goal reader's ambiguous refresh boolean with view=changes|restore, default
+changes. Both existing provider roots retain the same delta owner, bounded full-view fit checks,
+source-read continuity, authority and native writers. Restore remains available for an erased
+receiver view; routine status/time/Search/submit updates do not need it. No parallel old spelling
+is retained in current runtime; immutable historical traces/frozen code remain evidence. The
+user selected this narrow change and native proof, not a conversation split or new allowance.
+[Scope and lifecycle](../plans/goal-read-deltas-20261030.md).
+
+
+## 2026-10-30 — Supersede the explicit Goal-view API experiment
+
+At the user's explicit revert request, undo view=changes|restore and restore the prior refresh
+boolean with existing default deltas/full restore. Supersede the earlier same-day contract
+decision; retain its proof and live failure as history. Do not roll back independent changes,
+reset charges, modify frozen runs or resume Alpen. Conversation splitting remains unimplemented.
+[Exact scope and proof](../reports/goal-read-deltas-revert-20261030.md).
+
+
+## 2026-10-30 — Correct the mistaken rollback and retain a sequential Learning head
+
+The user clarifies that the intent was the next Learning cycle. Reinstate the tested explicit
+Goal-view change, undoing only the assistant's mistaken rollback and preserving independent code.
+The actual continuation source is preserved nine_live checkpoint64 with four completed seeds and
+five capabilities, not a synthetic reset of the disposed04 verifier. Reuse frozen04 unchanged for
+one next-cycle test while current system-contract changes are in progress. Retain its one isolated
+paused working head as the current sequential-pilot consumer; no scheduler or further paid cycle
+is authorized. Supersede the prior rollback decision; keep its evidence/history intact.
+
+
+## 2026-10-30 — Canonical mechanical prechecks with final current authority
+
+Existing native draft owners use the canonical State/Goal/inquiry parser/compiler before ACK.
+Declared joint creations receive deterministic detached validation placeholders only; they allocate
+no Object, binding, persisted identity or authority. Final accepted identity, current source/access,
+new context, canonical admission and atomic publication remain authoritative. Strictly appended
+Evidence may reuse an accepted draft validation only if every old record and all other DTO fields
+are exact; final current normalization/admission still run.
+
+A selected correction's existing scope guard precedes canonical mechanical compilation. Only
+native selector requests issue the explicit source/owner State-read recipe together with native
+owner seeds; rebased/nonselector paths retain saved lookup intent/cache invalidation without
+claiming that native authority. Do not weaken the common DTO to make unsupported combinations
+pass. Historical envelope decoding and saved-byte recovery remain at their current owners; the
+new native interface does not silently qualify or retire rebased bookkeeping.
+
+Owner: Assimilation provider/runner maintainers. The saved-proposal fallback for interrupted
+receipts lacking native staging remains until an actual cross-dataset pending-session inventory
+shows no unfinished consumer, or each such consumer has a current validated native checkpoint.
+Removal requires positive same-scope correction/publication/cold recovery proof and zero current
+producer/consumer references; immutable frozen readers and failures remain evidence. This names
+cleanup ownership, not a new user agreement to postpone engineering or resume paused runs.
+[Scope and proof](../reports/system-contract-repair-20261030.md).
+
+
+## 2026-10-30 — Native issued-belief source reading reuses ordinary acquisition
+
+Extend the existing native read_evidence operation with a single belief selection and optional
+start/full/opaque continuation. The host binds the delivered exact entry version to a fresh
+complete-support-authorized snapshot and selects≤8 originals. Existing acquisition makes them
+ordinary Evidence; existing native context deltas/passage readers, source authorization, recovery
+and final canonical admission remain authoritative. No hidden basis is inserted into a DTO and
+no all-history hydration, extra Search/model allowance, persistent cursor schema or second writer
+is introduced. Advertise this variant only when the host supplies the callback; permanent host
+capability plumbing is not a runtime rollout setting. Historical Evidence/Goal/document readers
+remain; legacy offset/rebased contracts are not migrated by this native extension.
+
+The actual saved1242 proof must read originals via the issued belief before correcting inherited
+author attribution. Private QA source IDs/text cannot stand in for that native boundary. Keep the
+original paused source unchanged and retire completed proof copies after source/canonical/cold
+custody. Provider-free source QA qualifies the known case only.
+[Scope and proof](../reports/assimilation-state-originals-20261030.md).
+
+
+## 2026-10-30 — Trusted review approves an exact current candidate, not an edit or ACK
+
+Store optional source_review findings/approval in existing recovery JSON, separately from ordinary
+feedback. Host-only require/approve operations bind the exact canonical candidate/current context;
+model tools remain read/amend/finalize. Preserve the obligation in every existing restore/candidate
+path and enforce it before atomic writes. All source/identity/version/admission checks remain.
+No automatic semantic matcher, mandatory reviewer contact, new store/schema/migration, model
+bookkeeping field, flag or default history read. Old no-review checkpoints retain their path.
+
+Repair known published errors with explicit canonical new versions; preserve source/history and
+negative receipts. This user authorization covers the current head's corrections, not1243, a new
+allowance or autonomous continuation. Reviewer judgment establishes meaning; the host enforces
+which candidate was reviewed. [Proof and limits](../reports/assimilation-source-review-recovery-20261030.md).
+
+
+## 2026-10-30 — Goal message bounds apply to delivered pages, not hypothetical snapshots
+
+Use the existing native continuation issuer and ReconciliationDelta semantics for oversized Goal
+changes and restore. Context fields are atomic replacements; catalog rows preserve upsert/remove.
+Only the first restore page resets. Track only delivered fields/rows, retain idempotent retry and
+bind pending delivery to the current turn/read progress with fresh original authorization. A
+page grants neither source-read completion nor publication authority. Existing overall tool/time/
+token allowances and canonical validation remain; pagination can consume those same tool calls.
+
+Keep fitting unpaged deltas and explicit restore. Do not force all acquired metadata into one
+message, invent a second reader/cache/service or require unrelated catalog scans before grounded
+publication. Keep whole-field/row oversize rejection and current State-lead fitting/coverage.
+No schema/migration, dual writer, rollout flag or automatic live resumption is introduced.
+[Implementation and proof](../reports/goal-context-pagination-20261030.md).
+
+
+## 2026-10-30 — User supersedes the strict Goal page cap with a complete-record target
+
+For Goal context pages only, finish the whole record reaching/exceeding the page target, then
+stop. Accept a first record exceeding that target; never admit another after crossing it. This
+explicitly supersedes the earlier whole-field/row rejection and strict emitted-page byte claim.
+Use the same packer, opaque issuer and delivery/permission/admission/replay owners. Keep source-
+content paging, State working-brief fitting, schema-only base checks and overall tool/time/token
+limits. No config/flag, persistent cursor or extra framework. The test oracle must prove the
+prefix before the last record was below target and reject an extra record after crossing.
+[Implementation and executed scope](../reports/goal-context-record-boundary-20261030.md).
+
+
+## 2026-10-30 — Select finite Alpen continuation work through recorded reassessment lineage
+
+For the explicitly authorized1244 run, preserve30 original1240outbox aliases that remained
+pending while their distinct reassessment events published. Exclude only those exact original
+routeIDs after proving published reassessment_of_event_id/sameEvidence links. Reconstruct
+native identity/readiness/FIFO order with prior1241–43published routes restored to their earlier
+view, assert exact90route/source prefix parity, then select the next30pending/unclaimed sources
+with zero prior membership or source overlap. No canonical queue status is changed.
+
+This resolves this head's next-batch ambiguity; it is not a global skip-by-Evidence policy or
+authorization for an unattended worker. The versioned private helper is bound to this head and
+its exact lineage/group, and future drift fails its assertions. Owner: continuation qualification.
+Preserve receipts; retire the owned head when its paused handoff consumer closes under existing
+OID/client/ordinary-drop rules. Any canonical alias reconciliation requires separately scoped
+maintenance; this operation introduces no runtime compatibility writer or scheduler.
+[Executed selection and batch proof](../reports/alpen-live-1244-consolidated-20261030.md).
+
+
+## 2026-10-30 — No separate LLM review in Alpen runtime or qualification
+
+The user explicitly instructs not to use an LLM reviewer. Apply this to post-run Codex reviewer
+sub-agents as well as runtime review contacts; do not reintroduce either without explicit
+authorization. Existing author reasoning and deterministic source/reference/current-authority/
+admission/known-finding controls remain. No runtime checker was present; stop the additional
+orchestration step and remove its pass as an acceptance gate in held metadata. Preserve original
+receipts as historical model judgments and mark independent semantic correctness unestablished.
+The earlier proposal/deferment is superseded by this explicit rule, not approval to rename review.
+[Provenance and control evidence](../reports/alpen-no-llm-reviewer-20261030.md).
+
+
+## 2026-10-30 — Known record reads reuse receipt ownership, not discovery quota
+
+Preserve emitted source addressability by snapshot independently of bounded State presentation.
+Use existing journaled exact retrieval within the native author turn; exploratory rounds retain
+all configured maxima. Exact receipt ordinals may exceed four, while per-need/question limits
+stay bounded. Decode immutable historical tool digests under their original accounting without
+rewriting receipts or running a second writer. The semantic-journal owner deliberately preserves
+that historical decoder for retained receipts.
+
+Reopening conversation-known Learning material requires fresh support authorization but does not
+automatically widen current-question publication eligibility. Reuse existing Search when attaching
+additional material. Qualified-State Goal support uses the existing declared-version/full-support
+route; raw-only facts, pending review, capability inferences, original audits and mandatory human
+feedback retain original checks. No new service, cache framework, database schema or allowance.
+[Native and saved-data proof](../reports/learning-reference-continuity-20261030.md).
+
+## 2026-10-30 — Integrate the actual harness payload through current native boundaries
+
+Use the source working payload plus explicit current replacements, preserving the consolidated
+branch and independent WIP. Source HEAD ancestry does not establish delivery of dirty frontend
+work. Keep current host-owned identities, byte budgets, publication fences, polling and native
+read/recovery behavior while importing the existing workflow teaching/UI consumers. Adapt imports
+to public component exports; allow the workflow provider only the tool schema/canonical encoding
+dependency, with no execution grant. Canonical sorted-JSON v3 answer receipts share the current
+authorization boundary; old v1/v2 receipt digests remain strict historical compatibility.
+Catalog materialization continues skipping private entries; admission/direct reads retain actual
+denial. Test zero effects and successful permitted reuse at their real boundaries. Isolate the
+committed snapshot from another chat's unfinished Learning changes without resetting those bytes.
+[Inventory and proof](../reports/company-harness-consolidation-20261030.md).
+
+
+## DEC-20261031-PILOT-SETTINGS — Startup defaults and durable execution custody
+
+Use a manager-granted app editor of one host-owned private typed JSON file with atomic revision-CAS
+writes. Expose supported semantic bounds from the existing schema, per stage; preserve model/secret/
+owner/connection and physical-call authority as host inputs. Apply saved defaults at explicit startup,
+show active/saved values and never refill existing ledgers or change admitted Work. Reuse committed-
+batch Learning scheduling (pilot10, legacy5), current Work and finite startup-authorized polling; no
+intake scheduler or LLM reviewer. Preserve running-result acknowledgement constraints: nullable
+execution_profile migration104 binds old jobs to original settings; mismatch holds without mutation,
+restoration plus explicit native recovery completes. First automatic Learning failure survives restart.
+This is configuration/recovery custody, not a new company-truth/queue system. No temporary dual writer
+or compatibility cleanup deadline; the existing no-profile entrypoint remains deliberately supported.
+[Evidence and boundaries](../reports/pilot-settings-automation-20261031.md).
+
+
+## 2026-10-31 — Existing owners distinguish inherited support, selected reads and receipt truth
+
+Exact host-bound committed capability reviews validate against immutable write receipts;
+unchanged inherited definitions retain their historical authority instead of requiring new
+question selection. Newly authored support, component consistency, CAS and complete uncited
+authority remain checked. Known material binds only through explicit bind_support on existing
+reads; default reads do not widen support. Existing prepare gains explicit restore, preserving
+acquisition/correction/publication progress and fresh permissions. Initiating execution failure
+propagates even when canonical knowledge recovers; explicit replay remains zero-provider.
+Use existing visibility readers and synchronous authorization scope; no cross-model/write
+grants, new cache/registry/reviewer/service or database schema.
+[Implementation and proof boundaries](../reports/learning-core-repair-20261031.md).
+
+## 2026-10-31 — Preserve historical custody and repair existing Learning owners
+
+Use existing frozen receipt mappings plus fresh complete source/host authority for historical
+Learning, Goal and Work reads; reserve current coverage/availability/version checks for new
+assessment, support and execution. Do not treat unrelated document entitlement changes or later
+processing as permission loss. Reading a known body does not automatically issue it as support
+for another question. Targeted Learning selects a bounded relevant State packet and hydrates
+explicit omitted current-capability support through existing readers; no new cache/registry.
+
+Maintain physical fault versus typed budget-control distinction, accepted effects versus terminal
+protocol validity, and pending publication versus failed/budget holds at their actual owning
+boundaries. Preserve atomic save, post-save authority, explicit correction/rollback/replay and
+existing limits. No LLM reviewer, secondary architecture or automatic paused-run recovery.
+
+New Notion captures use explicit v2stable page identity/ordered revisions. Existing document/
+identity transactions atomically retire exact matching legacy active page heads on incoming v2;
+there is no dual writer or original-data backfill. Notion ingestion owns this transition. The v1
+normalizer/adapter is deliberate immutable-format support, not a temporary alternate current
+writer. Removing it requires an inventory of all supported sealed v1spools/receipts, a versioned
+historical reader preserving exact bytes and a passing v1→v2/replay gate; until then it stays.
+Metadata-only observations use explicit omit-default counts and zero-call existing no-work plans,
+without inventing Evidence or identity. No database migration or external service is introduced.
+[Scope, replacement lifecycle and proof](../reports/learning-intent-conformance-20261031.md).
+
+## 2026-10-31 — Goal identities persist through native phases with fresh host authority
+
+Goal owner/grounded/contextualObjectmetadata alreadyfreshly authorized fororientation also supplies
+currenttypedidentitycards. Preserve bodyselection and source/State budgets. The existingGoalSession
+andQA exposure/visibility ownerresolvecanonicalidentity andconstructcurrent scopedrefs. Native
+providerretains onlyactuallyemittedpointerbindings andaccepts an oldpointeronlyfortheexact same
+currentlyeligiblecanonicalID/kindafterfreshauthorization; no names/merge retarget or versionalias.
+
+CurrentObjectdecoder andcorrectionmetadata sharethetypedidentitymap. Freshly authorize newly
+emittedchoicecards withoutwideninginitialevidence rendering. Keepenvironment authorizationdenials
+outside authorformatcounts; unknown/wrongkind/scope errors stilluseexisting correctionallowance.
+Existingdatadecoders/defaultcallers, exactversions, sourceprivacy, CAS/atomicity/rollback/replay
+remain. No newregistry/service/cache/reviewer/migration/flag or automaticworker/pausedrunrecovery.
+[Requirement, affected paths and executed proof](../reports/goal-identity-continuity-fix-20261031.md).
+
+
+## 2026-11-01 — Separate stable Goal metadata from current authorization and exact issuance
+
+Use the immutable issued question snapshot for reference spelling. Metadata is not an authorization
+boundary; existing selective exposure/visibility methods check rights. Pass a prepared turn only
+within an uninterrupted unchanged native read; reacquire it after waits, acquisitions and saves.
+Do not introduce a cross-request cache or replace complete uncited provenance with cited-only input.
+
+A provider-owned prior-read record may supply its exact canonical original to one internal native
+executor callback. Reissue the new question's exact anchor, then run ordinary rights/cutoff/budget/
+journal logic. Require canonical ID/body digest equality before read credit; neither an old token
+nor a newly constructed spelling grants access. No new model-facing raw ID, schema or migration.
+Translate only expected inquiry visibility conflict into Goal MCP rejection; host defects still
+abort. [Inventory, evidence, replacement and qualification limits](../reports/native-goal-read-ownership-20261101.md).
+
+## 2026-11-01 — Bind source and Ask protocols at their actual composition boundary
+
+The company+Ask preview uses its one admitted CLI provider for the existing shared identity/source
+author. Its semantic configuration selects native Source v56; composition derives plain Product
+Ask v55 only from that native configuration. Other configurations, explicit Goal/Learning settings,
+authority callbacks and the shared allowance remain. No second provider or compatibility layer.
+
+A source session frozen under the wrong protocol stays historical: preserve its failed outcome and
+configuration, then use existing explicit reassessment routing for a reviewed replacement. Never
+rewrite the saved contract or treat outbox delivery acknowledgment as semantic success. The
+actual preview startup and dependent protocol assertions are now part of scoped proof.
+[Evidence and lifecycle](../reports/pilot-company-feedback-wiring-20261101.md).
+
+## 2026-11-01 — Share work inside the existing native operation, retain fresh authority
+
+Treat monotone inquiry lookup IDs as delivery bookkeeping during compatible prepared Source
+advancement; selections still govern preparation. Batch native multi-question State discovery
+through the existing State reader, retaining each query's order/limits and Product's disabled
+embedding policy. Authorize the union of inquiry read inputs freshly, then apply exact independent
+row predicates. Register explicit Gap watches in one SQL set operation per existing phase; keep
+both phases and newly inserted catch-up keys, locks, snapshots and rollback unchanged.
+
+No persistent cache, schema, configurable performance policy, fallback architecture or automatic
+worker is needed. Bound primitive work and prove successful correction/publication/authorized
+replay at these native boundaries; compare exact outputs on retained company data separately.
+[Inventory, lifecycle, executed receipts and limits](../reports/host-operation-work-core-fix-20261101.md).
+
+
+## 2026-11-01 — Fit Ask by issued relevance with a bounded discovery catalog
+
+Use the existing authorized lexical/comparison priority at final complete prompt/schema fitting,
+independently of owner grouping and opaque ID order. Full retained entries keep their support,
+schema and decoder together. Omitted entries expose questions/exact originals as retrieval leads,
+not learned answers. Native anchors and saved input closure preserve fresh access checks.
+
+The same Alpen request has1005omitted candidates; delivering all makes344,769characters and
+removes useful answers. Preserve selected answers first, then fill remaining request space with
+ranked candidate leads. Explicitly count unlisted candidates and expose the question's Search
+scope; do not suggest exhaustive coverage. No new fixed cap/configuration, packing framework,
+limit increase, mandatory model round or reviewer. Base irreducible overflow still fails preflight.
+Both transports using this renderer share one prepared schema/decoder. Historical empty fields
+remain readable; fresh Product requests arev30. [Evidence](../reports/ask-context-budget-20261101.md).
+
+
+## 2026-11-01 — Pilot qualification preserves acknowledged publication waiters
+
+The prewritten pilot matrix found a stale runbook statement. Current2026-10-31Learning custody
+requirements and native actual-pilot/CLI-watch assertions deliberately distinguish acknowledged
+publication_pending from failed/budget-paused outcomes. Preserve current continuation: do not
+repeat the pending seed; allow later due batches and explicit supported publication recovery with
+immutable acknowledged answer. Failure, budget, settings mismatch and uncertain input usage
+still hold future dispatch. Correct runbook/matrix; no Learning algorithm or worker behavior
+change. Exact native tests, not older prose, bind this decision. Record the original assumption
+and execute both substantive pending assertions with the new matrix in the pilot cohort.
+
+
+## 2026-11-01 — Persist positive Learning prefixes independently of configured cadence
+
+The saved settings and actual worker permit cadence1/3/12, but historical034 incorrectly required
+through_batch_count>=5. This count is a cumulative consumed prefix; the configured scheduling
+threshold belongs to the existing worker. Forward migration105 changes only that CHECK to>=1.
+Preserve034/104 SQL, old applied checksums, completed jobs and all other constraints. Upgrade from
+104 with a real completed default-five job, replay105, reject nonpositive counts, and execute
+configured1/3/12 across restarts and separate tenants. Only the retained pilot database receives
+this explicit upgrade; original Alpen and existing running hosts are unchanged. No Learning
+algorithm, automatic dispatch policy, authority or new configuration is introduced.
+
+## 2026-11-01 — Merge distinct question relevance choices before complete request fitting
+
+Actual CLI overflow104,163>100,000 demonstrates a new Search's first-ranked acceptance facet
+moving to the old candidate tail and disappearing from the final packet, even though both
+original subjects and that facet fit. Concatenation with deduplication cannot promote a candidate
+already present in the original list. Merge the existing rankings by taking each queue's next
+unseen choice; a shared first entry does not consume the other question's first distinct choice.
+Use the existing snapshot field and fitter; preserve all target authority, entries, support,
+coverage/leads, frozen input and citation checks. Only Product currently produces these ranks;
+non-Product empty ranks retain their previous behavior. No new packing framework, schema, limit,
+mandatory model turn, prompt/protocol field or Learning behavior. Preserve old assertions and
+pin the actual overflow plus duplicate-rank unit contracts in the consolidation gate.
+
+
+## 2026-11-01 — Original-only navigation uses user words, not restored learned premises
+
+The live comparison exposes complementary failures: selected source groups have no descriptions,
+while omitted candidate questions are assembled after the positive original-only projection.
+Use optional matched_query_terms from CURRENT_USER_MESSAGE intersected with the existing lexical
+vocabulary of each internal dimension. The output introduces no new words/roles from that
+learned dimension. Preserve complete source references, original-only citation authority and
+limits, and exclude full learned questions on both carriers. Native Goal/shared question_quotes
+consumers remain unchanged. Fresh configured/default Product requests arev32, including neutral
+metadata attribution: a channel/project/author/participant is not proof of a role or membership.
+A separate bounded same-original authoring trial, not a reviewer, verifies the observed wording
+correction. This policy does not supply a universal semantic entailment guarantee.
+
+## 2026-11-01 — Budget exhaustion remains a hold, while native saved results remain readable
+
+Actual Gap/Next publication precedes final CLI usage. Preserve the2,355,718reported charge,
+closed eight contacts and future-dispatch hold; do not relabel the overrun as a budget pass.
+Exact same-command replay already recovers200with0new generation. At the existing Goal HTTP
+adapter catch only ConversationAllowanceExceeded and return429using the existing error/message
+shape; the current client already displays that message. Keep unexpected500and denied403.
+No retry loop, refund, new allowance, native publication change or Learning modification. The
+new native meter/HTTP gate proves complete saved recovery and denies new work while held.
+
+
+## 2026-11-01 — Source referents and locator semantics follow the same read boundary
+
+For freshv33Product only, current explicit references win. Otherwise a company referential
+follow-up may inherit references from the existing state_retrieval_question's prior USERquestion,
+with explicit broadening excluded. SelectedGoal does not borrow company-source restrictions.
+Use this consistently for nomination, acquisition and initialState bypass. Normalize bareURI
+Search to existing ReadURI; exclude locator-only questions from State discovery while retaining
+semantic members of mixedbatches. NormalSearch charges and limits remain. Preserve frozenv32
+execution deliberately; only the2current HTTP request constructors issuev33. No schema, new
+retrieval primitive, packing framework, Goal/Learning behavior or automatic continuation change.
+
+
+## 2026-11-01 — Batch independent Goal originals without changing read authority
+
+The saved34-original Goal trace permits10groups of up to4alreadyissued selectors with identical
+boundary context/catalog/schema/guidance and no source loss. Add optionalread_goal_sources to
+existingGoalcallbacks/MCP; single read_goal_source remains the continuingpage/retry surface.
+Every member counts against the same native tool allowance before readers run. Reuse per-source
+exact acquisition and fresh authority; return orderedpages/expectedrejections and atmost1final
+context update. The existing native packet measure already projects opaque continuationchoices;
+size failures restore local readcredit/delivery state, not native journals. No automatic broad
+acquisition, source-selection change, schema/migration/cache/framework or Learning algorithm.
+Scoped SDK/native publication/replay/access checks and79preservation requirements precede the
+bounded live measurement. Saved-data call/byte savings alone do not establish a live speedup.
+
+## 2026-11-01 — Supervised Goal reads retain an explicit saved-record boundary
+
+The pilot freeform request to explain a saved assessment reaches ordinary Ask, which receives
+Goal intent/history/originalsupport rather than the saved Gap/Next. Its earlier-plan question is
+not a pass for use of the current saved assessment. Existing typed saved_record=gap|next freshly
+authorizes the complete native closure/freshness and returns the correct existing record with
+0calls. Use that supported pilot surface. Do not hide saved inference in dialogue, reuse a
+specialized GoalNextContext with wrong execution semantics, or invent an untracked dependency.
+Generic synthesis over saved assessments remains an observed product limitation requiring its
+own authorizedread, closure, withdrawal, correction, staleness and scope proof.
+
+
+## 2026-11-02 — Expected Goal timeout exposes saved partial results without retry
+
+The actual batch trial saves Gap before Next times out. At the existing HTTP adapter, translate
+only CodexCliTimeout to 504/model_timed_out with an actionable saved-result message. Preserve
+the completed assessment, failed Next with no answer, deadline, allowance hold, full saved-read
+authorization and existing unexpected-500/denied-403 behavior. No automatic retry, refund, refill
+or false completed brief. Prove exact same-command/saved recovery and access withdrawal through
+the native boundary. This is error translation and recovery proof, not a latency repair.
+
+
+## 2026-11-02 — Host owns Goal continuity, exact repair and saved-derived Ask
+
+Reuse canonical prior-read records and native exact acquisition at submission, with full MCP charge
+preflight, fresh rights/cutoff/body checks and ordinary input registration. Only actual Evidence
+fields trigger it. The additive correct_goal_reasoning tool binds one retained draft and named
+issued choice to one exact field replacement, then revalidates fully. No fuzzy identity matching,
+relaxed eligibility, new correction allowance or second writer. New full drafts invalidate prior
+repairs even on preflight denial; exhausted formats acquire none.
+
+Standalone Goal uses existing finalization-time policy and one clock before native preparation,
+unchanged2×timeout. Keep the shared conversation. Product HTTP Ask freezes authorized saved records
+and complete uncited dependencies once through ProductGoalService; direct native callers explicitly
+supply the trusted carrier. Optional absent-omitted DTO fields and freshv34 preserve old requests.
+Existing-request replay precedes new enrichment. Derived context survives original-only projection
+and complete fitting; ordinary State-only reuse cannot answer for its additional derived input.
+
+## DEC-20261102-GOAL-HOST-WORK — Reuse only the unchanged native operation segment
+
+Share an explicitly prepared Goal view only within one uninterrupted batch, invalidating before
+actual acquisition even on failure. Keep each source's fresh rights/body/cutoff check. Authorize
+receipt sets with shared native visibility queries and exact per-receipt equality, without a
+persistent cache. Routing-only checks use current Goal metadata; already-authorized immutable
+assessment bindings remove duplicate preparation. Post-model/publication/recovery checks remain.
+Use the existing snapshot xmin/index bound without dropping late-commit or privacy checks.
+No new schema, configurable limit, blanket TTL, framework or temporary dual path. Component work
+reduction does not establish complete live latency or factual correctness.
+[Executed proof and remaining limits](../reports/goal-host-core-repair-20261102.md).
+
+## DEC-20261102-DOMINANT-GOAL-READS — Bound canonical work and overlap independent pure reads
+
+A source label needs existence of authorized matching Evidence, not authority over all source
+history. Use descriptor-first LATERAL LIMIT1 to preserve early termination against planner
+semi-join flattening. Lexical document visibility uses the canonical frozen policy as candidate-
+bounded sets, with executable function-body/equivalence guards. Native novelty checks authorize
+one union per opening; never share across a preceding write.
+
+Only concrete embedding-free Postgres native Goal QUESTION reads outside publication may overlap.
+Frozen initial Object/actor mappings establish independence. Same input/rights/limits, copied
+context, drained worker and old merge/error/journal ordering; all other readers remain sequential.
+No model parallelism, new setting, public contract or persistent cache. Full matched native host
+and cold authority proof are required; component gains alone do not close latency.
+[Evidence and remaining gaps](../reports/goal-dominant-latency-repair-20261102.md).
+
+## DEC-20261102-FRESH-COVERAGE-SETS — Bound work within each current-authorization query
+
+Preserve fresh coverage at every model/save/handoff fence. Authorize candidate current document
+heads once per query, then test section membership through one escaped tuple-key map and restore
+original processing-unit multiplicity/digest. This avoids the observed materialized-join planner
+fanout without a new index, setting or cache. Use migration 010 current-document policy, not frozen
+Search policy. Bind the canonical body and exact current/legacy aggregate in a native equivalence
+and work-bound gate; future policy edits must update both deliberately. Preserve independent
+failed children and all explicit reassessment paths. Complete-operation and cold authority proof
+remain necessary; a fast component query is not a solved-latency claim.
+[Executed proof and limits](../reports/goal-save-latency-repair-20261102.md).
+
+## DEC-20261102-SAVED-NEXT-DENIAL — Translate expected lost access at the saved boundary
+
+Keep native inquiry/QA rejection authoritative. Only exact known current input change/access
+conflicts may enter saved Next's existing historical fallback, and exact historical access loss
+maps to GoalNextDenied. Receipt/configuration and unknown conflicts must propagate unchanged.
+Product and HTTP then reuse their established unavailable/denied projection. No broad exception
+swallowing, weakened input closure or new public error contract. Native successful restore and
+unknown-error identity checks bind both branches.
+
+Repair known factual output by attributed source-backed native processing and a new assessment;
+preserve old output as history. Launch the same qualified frozen build on existing pilot data
+using one shared bounded ledger, retaining older app consumers and human pauses. No automatic
+reviewer, new batch campaign, new model policy or performance change follows.
+[Executed full flow and launch](../reports/goal-pilot-release-20261102.md).
+
+## DEC-20261102-ASK-COVERAGE-MAPPING-PROOF — Preserve factual facets and exact identity dependencies
+
+Extend existing comparison coverage to consider question facets and answer content separately;
+keep SQL relevance for ties/remainder. Neither deleting subject priority alone nor SQL-only order
+retains the required old/new/second-topic records, so neither is accepted as a complete repair.
+Retain source dates without interpreting update timestamps as completion or canonical equivalence.
+
+Carry existing exact contextual/merge mapping support as optional host-owned exposure/admission
+metadata, then canonical State and Question custody. Do not create a new attribution framework,
+ban coincidental names, merge Objects or conjoin independently renewable native label observations.
+Historical empty-field receipt comparison remains compatible only after fresh source/mapping
+checks; missing historical provenance is never retrofitted. This mechanical closure plus explicit
+source-binding guidance is not a universal free-prose entailment check. Native correction and
+actual saved Product withdrawal/recovery qualify the intended interaction separately from live
+model behavior. [Executed boundaries and limits](../reports/ask-selection-attribution-fix-20261102.md).
+
+## 2026-11-02 — Recover completed Goal conversation from the existing native journal
+
+Use metadata-only32ID discovery scoped totenant/principal/exactGoal and persistedmessageGoalversion,
+then existing protectedGETs8/page. Cursor is an already-issued scoped nativeID, not a new registry.
+Keep pendingrecovery/RAMdrafts and allnativefullinputreauthorization; no browserprosepersistence,
+schema/migration, compatibility guess forunboundoldversions or inference during discovery. Actual
+lostreply proof and crossGoal reload recover successfully. [Proof](../reports/pilot-final-check-20261102.md).
+
+## 2026-11-04 — Shared CLI completion uses terminal inference plus exact final artifact
+
+Use the existing process owner/cleanup, with a fresh schema-valid artifact and completed provider
+turn as the narrow early-completion predicate. Native callers still own semantic/authorization/
+publication acceptance. Keep genuine physical faults and unknown usage visible even after durable
+work; native replay is separate. Surface late native faults after callback settlement. No second
+response channel, new dispatcher, timeout increase or compatibility flag is introduced.
+[Exact scope and qualification](../reports/generalization-audit-20261104.md).
+
+## 2026-11-04 — Distinguish expected semantic input denial from native faults
+
+Use `SemanticInputDenied` as a `SemanticRunConflict` subtype for explicit Learning access loss.
+Question read boundaries translate only that type after native cleanup; receipt conflicts,
+journal corruption and host faults remain errors. This preserves native conflict consumers and
+avoids string-matching or blanket HTTP exception recovery. Same saved live data proves denied
+read, exact restoration and provider-forbidden replay. No inference or authorization is bypassed.
+
+## 2026-11-09 — Consolidation boundary and stale founder message custody
+
+Use the newer published consolidated runtime as base and selectively compose accepted founder
+Understand/Ask and native source/onboarding deltas. Keep later Work implementation and failed
+Learning-boundary experiment in their original inputs. Source setup stays a dedicated operator
+surface; no extra founder destination is introduced. Verified team artifact remains model-disabled.
+
+A stale message version is the report's original basis, not permission to read a different version's
+saved assessment. If it differs from the authorized current Goal, ordinary Ask can proceed without
+saved-assessment enrichment; report admission retains needs-review and requires explicit correction.
+Do not relabel the message or regenerate the answer to repair a saved report. Native successful
+correction and host-loss replay retain one report and the same answer. [Consolidation report](../reports/pilot-understand-ask-consolidation-20261109.md).
+
+## 2026-11-09 — Historical founder replies survive restored source access
+
+Keep fresh inference snapshot checks strict. Saved conversational/Goal receipts instead use the
+existing historical input verifier and exact historical Evidence hydration, with today's complete
+input access independently checked. A changed global document ACL epoch alone does not erase a
+saved reply after explicit restoration. Never rewrite signed answer/source bytes or reuse an
+ingestion authorization for a different reader/policy. Qualification remains isolated from original
+human-paused company runs. [Scope and lifecycle](../plans/simulated-founder-live-20261109.md).
+
+## 2026-11-09 — Historical learned inputs use current cumulative Inquiry access
+
+Inquiry support grows monotonically. Authorizing a completed publication against its old cutoff
+must not reject merely newer progress. Batch completed and active contexts separately: completed
+inputs check current cumulative support/access; active inputs retain the exact cutoff. Original
+State/source closure remains sealed and independently checked. Expected access loss uses the
+existing SemanticInputDenied subclass; no schema, stored record, or allowance is rewritten.
+[Native reproduction and restoration](../reports/simulated-founder-live-20261109.md).
+
+### 2026-11-09 — Ordinary answers use the existing native receipt recovery
+
+A completed ordinary Ask is user work too. Keep its opaque native ID in the existing URL bookmark,
+using the same pending ownership/session guards and native current-access GET; persist no answer
+text. Restore a recovered follow-up's Goal from the native request's returned goal_id, matching the
+existing server-issued Work context rule. Never infer that scope from the current foreground page.
+The production team launcher's model-disabled policy remains unchanged; the qualification harness
+is explicitly local and separately bounded.
+
+Supporting source/full-answer disclosures belong to a single reply. Replacing a reply starts
+its supporting detail closed; earlier messages retain their own source access. Use the existing
+stable native reply ID for that UI lifecycle, without deleting or regenerating any answer.
+
+### 2026-11-10 — Each Goal retains distinct saved Ask threads
+
+The human requests conversation-thread history for every Goal, available for optional revisiting.
+The accepted redesign keeps distinct, durably grouped threads under the stable Goal, each with
+ordered messages and explicit continuation in the same Ask surface. Goal revisions retain older
+conversations with their actual historical scope; a thread is not a fresh Goal assessment.
+Existing individual replies remain readable without guessing missing thread relationships.
+Current private access, drafts, request custody, receipts, finite allowances and pauses remain.
+This is a specification, not a shipped implementation or a live-demo cutover. Work stays deferred.
+[Interaction, affected paths, preservation and acceptance gate](../plans/ask-conversation-threads-20261110.md).
+
+
+### 2026-11-10 — Compose in place; navigate on explicit Send
+
+Opening Ask expresses intent to type, not intent to abandon the current page. Keep Home/Goal
+visible until valid Send; retain the same mounted composer and native draft custody across modes.
+Saved Conversations and answer bookmarks remain direct reading destinations. Draft-only authorized
+metadata carries exact private writing and last-turn identity/status; it does not hydrate historical
+answers or grant new authority. Native full-thread reads and model issuance remain unchanged.
+[Implementation and proof](../reports/ask-compose-20261110.md).
+
+
+### 2026-11-10 — Assessment age qualifies the work; it does not define the page
+
+Remove the standalone earlier-assessment strip. Keep its date/freshness qualification beside the
+situation and preserve pending/unavailable recovery. One Path to completion contains saved
+requirements, explicit known/unknown/blocker state and exact current personal requests. Existing
+assessment/setup depth stays behind its disclosure; unknown information creates no personal task.
+No stored record, source, request, draft or authority changes. [Proof](../reports/goal-path-20261110.md).
+
+## 2026-11-10 — Extend the native inquiry loop with context and a finite team owner
+
+Keep human explanation as immutable Evidence, then reuse native identity/Assimilation, observed
+State, Scientific Learning and canonical inquiry matching. Optional context/correction uses existing
+Evidence attributes and event payloads; retain the exact old request digest when it is absent.
+Reuse the existing blocked event state for a typed needs-context result and explicit author-owned
+reconsideration. Current-understanding reading is a typed projection, not another facts/SOP store.
+Persist selected Ask owner scope in its existing native receipt so pending/recovered reads cannot
+outlive current host admission. Source reading for a reporting profile is independent of Goal grants.
+
+Team processing is one explicit identity, owner scope, shared source cohort and finite allowance,
+using the existing timer and worker in reports-only mode. Preserve the NoModel employee default,
+separate per-person attribution, source disclosure, Work deferral and old pauses. Native qualification
+records both the full checkout closure and the exact installed release closure; packaged dispatch
+must match the latter without distributing company-bearing test/evaluation fixtures. Both proofs
+require the same passing checks and separately granted spend. [Implementation and proof](../reports/contextual-company-learning-20261110.md).
+
+## 2026-11-10 — Reporting authority is distinct from the inquiry's reasoning focus
+
+The first model walkthrough correctly selected Maya, but question delivery treated its process
+focus (Packing Line 2) as the reporting grant owner (CementCo). Carry the explicit report owner
+as optional host metadata in `HumanInquiryNeed`, preserve it into new reply reviews, and use that
+owner for authorization while retaining the original semantic focus. Pre-extension immutable
+report requests can recover that owner from their exact authorized original Evidence; do not
+rewrite their frozen requests, broaden an employee grant or regenerate a correct question.
+Legacy non-report needs keep their original scope rule. A corrected native regression restricts
+grants to the company while focusing the inquiry on a distinct system. The saved live inquiry
+also passes provider-blocked review/delivery replay. No allowance is reopened by this correction.
+
+
+## 2026-11-10 — A saved contextual account is historical reading, not renewed research
+
+Preserve the native research replay guard when an inquiry has evolved. A product Ask receipt with
+an explicitly admitted understanding owner is instead an as-answered account: reauthorize its
+complete frozen inputs under current access, while the HTTP host separately rechecks that current
+owner grant. Ordinary non-contextual assessment behavior remains unchanged. The canary now issues
+saved native release receipts at answer time; recovery of an older study uses its exact acknowledged
+journal output and the same historical reader, never a rewritten context or a regenerated answer.
+
+## 2026-11-10 — Share claim-precision policy and preserve versioned historical reading
+
+Use one semantic guidance block for incident identity and practice/documentation/approval
+distinctions across current intake, Learning, correction and Ask. The host's existing reference
+and authority validation remains mechanical; do not add a keyword-based semantic validator or a
+second knowledge store. Fresh authoring uses new prompt pins/native v6. Reuse the existing
+historical lookup to read completed v5 receipts exactly with fresh source access; pending v5 stays
+held for reassessment instead of silently adopting new instructions. Historical receipt support
+is deliberate, not a temporary fresh-authoring path. Provider-free emitted-policy and full native
+correction/replay checks qualify mechanics; revised autonomous accuracy needs its own authorized
+model evidence. [Implementation and acceptance](../reports/inquiry-precision-20261110.md).
+
+## 2026-11-10 — Assess source connections inside the existing author conversation
+
+Use host-issued current row targets and the existing strict amendment tool for an explicit
+source-support assessment of the complete resulting question and claim. Bind it to the exact
+candidate and relevant original context in the unpublished checkpoint. Unsupported assessment
+holds settlement until qualification/removal or changed original support. The author's label
+is a semantic judgment, not independent verification, a truth token or publication authority.
+Preserve the existing trusted host-review hold separately. Reuse exact same-session validation
+for support-only acknowledgment; normal edits and recovery revalidate. Native v7 owns fresh
+requests; completed historical v6 stays exactly readable under fresh authority. No new reviewer,
+canonical schema, database or parallel knowledge store. [Requirement and proof](../reports/state-source-support-20261110.md).
+
+## 2026-11-11 — Keep media perception before existing document/company meaning
+
+Use a shared industry-neutral ingestion contract, existing immutable raw-store interface and
+existing DocumentOccurrence/normalization/writer. One explicit speech/vision backend supplies
+fallible readings; current native authors retain company meaning. Send bounded original PDFs to
+the vision-capable endpoint, which receives text and page images, instead of adding a local
+renderer/OCR subsystem now. Require every page's coverage and retain whole-image/whole-clip
+positions when no real alignment exists. No State reviewer, parallel semantic store, inference
+inside deterministic normalization, or production composition path is added before the reading
+core's actual-source gate. [Scope and evidence](../reports/multimodal-reading-core-20261111.md).
+
+## 2026-11-11 — Media must preserve CLI-backed execution
+
+Supersede today's direct API media adapter and API-native PDF input choice. The user's established
+CLI-first requirement governs media too. Reuse the current Codex executable/login/model config;
+use its app-server stdio file-input interface for localAudio/localImage and render bounded PDF
+pages locally. Keep company author exec unchanged. Delete the API adapter/key requirement and
+its active imports instead of maintaining a fallback. Contracts, custody and document writers
+remain unchanged. Native protocol support is not source-fidelity qualification.
+[Implementation and actual proof](../reports/multimodal-cli-20261111.md).
+
+## 2026-11-11 — Admit media against model capabilities, not file-input syntax
+
+Require the CLI catalog's supported input modalities before thread/turn dispatch. A localAudio
+field in its protocol is not proof that the selected model can hear the attachment. Preserve
+model selection and return an actionable transcription requirement; never silently switch to
+an API or infer a transcript. Qualification records an unreadable source as a negative outcome.
+A narrow known-negative handoff can use only independent sources within the same authorized
+contacts/deadline/token remainder, with original ledgers immutable; unknown/human-stopped work
+stays held. [Executed native and model evidence](../reports/multimodal-cli-live-20261111.md).
+
+## 2026-11-11 — Retire the one-off study handoff after final closeout
+
+The completed media study is the cleanup gate for its known-negative remainder adapter. Retain
+its exact harness/tests, source-bound proof and immutable parent/child receipts as historical
+evidence; remove the active continuation helper and CLI option. Future probes start fresh and
+handle unreadable/unsupported independent sources explicitly. No generalized continuation or
+compatibility subsystem is needed. [Accounting and cleanup](../reports/multimodal-cli-live-20261111.md).
+
+## 2026-11-11 — Transcribe locally before CLI company understanding
+
+The user selected local speech-to-text instead of an API. Use one pinned offline Whisper runtime
+with explicit one-time model preparation; send no company context/expected answers to speech.
+Adapt its fallible output to the existing media/document contracts, keep the original and whole-
+clip citation, and retain CLI vision/company authoring. Local provider tokens are not applicable
+(zero contacts), distinct from historical unknown CLI usage. No automatic download, provider
+fallback, second semantic engine or production worker before the existing reading core gate.
+[Implementation and real precision limits](../reports/local-speech-20261111.md).
+
+## 2026-11-11 — Media contributions use the existing native company loop
+
+The user explicitly requested finishing upload, Slack and inquiry integration after the local
+reading core. Reuse the human-event journal, document Evidence, shared native intake and targeted
+Learning. Persist only attachments/read work in a new table. Capture is model-free; interpretation
+joins the existing finite human-worker owner and shared CLI allowance. The trusted team roster
+rechecks submitter attribution and selects a report processor without granting company actions.
+A fresh media group can contain a human caption and machine sections, claimed atomically by exact
+native route membership. Existing text contracts and historical receipts remain unchanged.
+Persist only attached media drafts and their submission context in a principal-scoped bounded
+browser cache, so reload preserves the original blob, caption and retry command. This is separate
+from the existing in-memory general text drafts. Current Slack scope/lifecycle heads and exact
+media membership govern text, State grounding and originals. No new live spending, paused-run
+resumption or production readiness is inferred. [Implementation and proof](../reports/media-integration-20261111.md).
+
+
+## 2026-11-11 — Carry the answered question through existing targeted review
+
+The saved media review had reply originals and inquiry working state but omitted the exact
+employee-facing question. Add only optional `answered_question` to the existing human/capability
+need, copied from the authorized issued question identified by the reply. New follow-ups and
+corrections keep that original identity; frozen old requests stay exact. Do not introduce a second
+conversation store or semantic repetition detector. Reuse shared prompt judgment and current
+clarification/correction for consequential speech ambiguity, including confident unflagged errors.
+Prompt versions advance; completed prior native author receipts remain intentional authorized
+historical readers, while unfinished work stays held. No schema migration, worker or UI is added.
+[Implementation and qualification](../reports/media-bill-followup-20261111.md).
+
+
+## 2026-11-11 — Each reply owns its source group; source-only proof keeps coverage truthful
+
+A new singleton text answer must clear a previous multi-part media group's IDs when deriving its
+typed targeted review need. Earlier sources remain prior State/support, not the new answer packet.
+Keep grouped media membership exact and preserve already-frozen replay needs. The raw-source
+regression exposed this before paid dispatch; same saved-reply recovery and cold reading prove the
+positive repair. The old qualification warning came from a manually seeded State helper's pending
+Evidence route, so retain the coverage guard and retire that active proof shortcut. New qualification
+starts with raw originals and gives the simulated employee only the actual question plus sealed
+private facts. No new runtime store, worker, schema or permission is needed.
+[Requirement, affected lifecycle and proof](../reports/media-elicitation-20261111.md).
+
+
+### 2026-11-11 — Discover report anchors by exact source support, preserve company scope
+
+The live intake correctly placed State under Maya and the bill, exposing a company-owner-only
+report anchor lookup that the authored company-owner fixture had hidden. When no subject is
+explicitly selected, load up to seven current source-supported owners alongside the reporting
+company, using existing authorized State reads; preserve company context in the eight-object
+focus contract. Explicit subject selection keeps its current narrow path. This locates relevant
+knowledge without rewriting its owner or granting actions. Qualification preserves the closed live
+ledger and retained failed copy; code repair does not authorize more model contacts.
+[Actual failure and executed repair](../reports/media-elicitation-20261111.md).
+
+
+## 2026-11-12 — Make human contact optional and independently worthwhile
+
+Extend the existing question with expected_understanding, why_it_matters and why_ask_now; reuse
+routing_reason for the recipient. Require the value case in current authoring/publication and
+new issuance, while optional historical decoding preserves immutable receipts. No extra judge,
+score, worker or truth store. An open inquiry can proceed with no question. A current canonical
+review choosing no contact also retires its origin's obsolete queued questions, fenced by the
+existing last_effect_run and principal; stale replay cannot cancel newer contact. Preserve daily
+and repetition accounting for previously open superseded rows using their existing revision.
+These fields compel an authored judgment but do not certify its quality.
+[Implementation and proof boundaries](../reports/human-question-value-20261112.md).
+
+
+## 2026-11-12 — Standard unit meaning is separate from source verification
+
+Use the existing shared prompts and support assessment to recognize explicit metric-unit aliases;
+do not add a unit engine or demand company evidence for the definition of tonne. Preserve exact
+source rendering/attribution and uncertainty about reported quantities; bare “tons” still needs a
+source definition when material. Update current prompt/author pins while retaining completed v9
+reads and holding unfinished v9 authoring. No original/receipt backfill or allowance change.
+[Minimal implementation and focused proof](../reports/unit-equivalence-20261112.md).
+
+
+## 2026-11-12 — General interpretation is distinct from company evidence
+
+Supersede the earlier named-unit prompt policy with one domain-neutral rule in the existing shared
+prompts and source-support guidance. Ordinary language, standard terminology and arithmetic can
+interpret evidence; company facts and local definitions require company evidence. General knowledge
+may suggest provisional explanations without establishing a cause or company rule. Remove the
+conflicting outside-knowledge ban while retaining existing tool scope. Concrete terminology cases
+belong in regression fixtures, not accumulating core instructions. Advance current prompt/author
+versions; preserve authorized completed v10 reads and hold unfinished v10 commands. No converter,
+registry, extra judge, backfill or new runtime path.
+[Implementation and bounded proof](../reports/evidence-interpretation-20261112.md).
+
+## 2026-11-12 — Explicit source scope and canonical-need contact liveness
+
+Keep exact item reads as the default; add conversation as an explicit bounded Slack operation on
+the same page contract. Scope identity, continuation and reauthorization include the scope kind;
+omit the default field so historical item serialization remains exact. No second conversation store.
+The canonical inquiry writer controls the remaining evidence need. A settled inquiry or changed
+exact condition makes its old open/snoozed contact effectively superseded; normal issuance records
+that transition without refunding interruption accounting. Preserve immutable questions and late
+replies. This is deterministic liveness, not semantic similarity or a new inference owner on GET.
+Shared studies must declare historical withholding and complete imported membership; current
+continuation fences native State/inquiry/knowledge before review. Completed replay uses saved
+requests, not a new archive. No current-company profile or automatic discovery authority is added.
+[Implementation and focused qualification](../reports/company-context-core-20261112.md).
+
+## 2026-11-12 — Share source-reference and corrective-error ownership across Learning reads
+
+Keep one exact-reference type/grammar in Retrieval and expose it through the existing public
+semantic port to providers. Normalize only source-reference mistakes and authorized-snapshot
+unavailability at one Learning read boundary shared by ordinary/direct/alias acquisition. Retain
+the public missing-source subtype, all source membership/authority controls and hard unexpected
+faults. Emit typed, privacy-safe structured MCP errors with the corrective field; require an
+explicit query/read correction rather than silent fallback. Use one shared prompt guide and a
+family-level native/standalone discovery/read/publication/fresh-process gate. No new truth store,
+schema migration, provider judge, policy flag or temporary second reader.
+[Implementation and executed boundaries](../reports/learning-source-read-contract-20261112.md).
+
+## 2026-11-12 — Compile qualified product findings into the existing canonical answer
+
+Current HTTP Ask writes v35. Use the existing 24k bounded synthesis State view for ordinary
+questions as well as comparisons. In the same model call, author claim/conditions/uncertainty
+with the existing factual/basis choices; validate and compile all parts into the canonical
+AnswerSegment before normal native admission. Retain text/citation storage and public consumers,
+exact-source/quote scope, selected Goal context and historical versioned readers. No second truth
+store, mandatory reviewer, extra planned model contact, schema migration or frontend change.
+The optional internal turn marker is an authoring-contract version, default-excluded for older
+requests, not user authority. This enforces preservation of authored parts; it does not certify
+that every important condition was selected. Real-model fidelity remains a separate bounded gate.
+[Implementation, compatibility owner and proof limits](../reports/qualified-findings-core-20261112.md).
+
+## 2026-11-19 — Do not adopt a clearer prompt without observed fidelity benefit
+
+Keep baseline product Ask guidance after the fixed-model, fixed-record comparison: both arms
+fail the saved Alpen criterion and pass the two new simple cases. Archive the candidate and
+its native proof; do not add a reviewer or change contracts to explain away the result.
+No claim that all prompt-only alternatives fail follows from this single candidate.
+[Result](../reports/ask-prompt-comparison-20261119.md).
+
+## 2026-11-20 — Select complete learned answers before writing new factual prose
+
+New ordinary HTTP Ask uses v36 State selectors compiled to existing native text/citation segments.
+Generated findings cannot use State basis as a factual rewrite; visible originals and saved Goal
+judgments keep their existing route. Keep frozen v35/earlier readers intentionally, not as dual
+current writers. Share focused-answer policy through the public semantic port with native and
+generic formation; no schema migration, backfill worker or reviewer. Validate source-based
+meaning separately from selection/readability: the live Alpen case passes the former and fails
+the latter. [Implementation and evidence](../reports/state-answer-assembly-20261119.md).
+
+
+## 2026-11-20 — Read and reconcile the active answer set with the existing lifecycle
+
+Use the existing lookup/Search and add/revise/close contracts rather than adding a semantic
+reviewer, duplicate heuristic, new history status or another persistence mechanism. A bounded
+initial view cannot prove that a question is unrepresented. Recover full related answers before
+choosing the operation. Same question keeps its identity on revision; intentional decomposition
+publishes complete independent replacements and closes the composite together, preserving material
+meaning. Preserve genuinely useful historical questions and unrelated entries; recency or length
+alone grants no retirement authority. The typed prompt default follows the current shared version.
+
+This qualifies targeted reconciliation and condition preservation, not concise presentation:
+Alpen's whole historical answers are still long. Automatic close is mechanically proved but was
+not chosen by the three live authors. No new subsystem or cleanup compatibility lane is created.
+[Implementation and evidence](../reports/state-reconciliation-20261120.md).
+
+## 2026-11-20 — Normalize company knowledge; compose each user's answer in the current Ask call
+
+Existing-State normalization uses the existing revise/add/close lifecycle rather than a new
+normalization subsystem or query-specific State store. Preserve all material meaning across
+focused current answers and immutable history. The real study shows this is necessary but cannot
+by itself make whole-entry selection concise and complete. Current Ask v37 therefore composes
+existing qualified findings from issued State, while complete selection remains valid. The host
+marker is explicit, defaults false and preserves frozen v36 literal-only replay. No reviewer or
+additional model stage. Required evidence is current native typed correction/save/cold proof and
+a bounded unchanged-input real-model comparison; neither prompt wording nor citation validity
+establishes semantic completeness. [Evidence](../reports/state-normalization-20261120.md).
+
+## 2026-11-20 — Keep the Ask experiment to an input change
+
+The user rejects expanding the answer-quality fix into a coverage ledger or missing-information
+subsystem and authorizes a fixed-model, fixed-input paired State-first trial with no architecture.
+Those larger proposals remain unimplemented. The negative Alpen result does not authorize
+promoting State-only reading or adding more machinery. Runtime, prompt and wire remain unchanged;
+any subsequent change needs its own evidenced scope. [Result](../reports/ask-state-first-comparison-20261120.md).
+
+## 2026-11-20 — One current meaning-first Ask policy on the existing contract
+
+For current composition, replace repeated generic/finding/composition/presentation instructions
+with one concise policy prioritizing consequential meaning. Keep legacy/noncomposition policies
+and shared source-precision controls; reuse the v37 wire, routing and canonical answer compiler.
+The descriptive current identity advances without new fields, flags or an architecture layer.
+The bounded fixed-input comparison demonstrates partial meaning recovery, not complete fidelity;
+retain the simpler candidate on the isolated branch as unqualified. [Proof and limits](../reports/ask-meaning-prompt-20261120.md).
+
+
+## 2026-11-20 — Compose relevant independent company answers within the existing Ask call
+
+Use current qualified findings to answer relevant supplied company questions directly, preserving
+actual alternatives and qualification scope. A complete State answer may fit one part of a broad
+request; no new schema, planning record, reviewer or model stage is needed. Permit several support
+references for the same point and omit irrelevant entries; this is not a one-reference rule or
+a demand to print all State. Keep legacy behavior and historical requests unchanged. The final
+branch candidate improves targeted fact preservation but fails full concision/detail criteria;
+retain explicit unqualified status rather than claiming native correctness establishes semantic
+quality. [Implementation and evidence](../reports/ask-composition-scope-20261120.md).
+
+
+## 2026-11-20 — Keep Ask completeness evaluation external to product generation
+
+Freeze source-witnessed critical/detail expectations per question and evaluate actual saved Ask
+answers with explicit executing-agent/source annotations. No runtime reviewer, keyword semantic
+grade, automatic prompt tuning or new product schema. The existing native/CLI/cost/custody
+foundations carry execution; the new script is qualification-only. Unassessed/foreign evidence
+fails acceptance, and length has a separate metric. Preserve source-curated/staff-validated and
+mechanical/autonomous/production distinctions. The recorded six-sample result fails critical
+completeness despite five successes; do not promote that count into dependable pilot operation.
+[Contract and result](../reports/ask-completeness-benchmark-20261120.md).
+
+## 2026-11-20 — Use governed source authority and exact delivered context for existing handoffs
+
+Admit ownerless Slack source groups under their exact processor and current installation/channel
+authority, then resolve subjects natively; report ownership remains a separate scope. Credit full
+repair-feedback bodies with existing content/version fingerprints after author comparison, not
+obsolete reviewed IDs, and retain fresh canonical rejection for changed context. Generic Ask
+correction guidance preserves consequential ambiguous historical wording without a unit registry,
+schema or independent reviewer. Keep ordinary saved-answer coverage freshness; fix qualification
+ordering instead of weakening that guard. Historical receipts and closed allowances remain intact.
+[Implementation and bounded evidence](../reports/slack-units-fix-20261120.md).
+## 2026-11-10 — Requirement uncertainty is not a user-facing state
+
+A requirement can always be corrected; do not make this depend on an uncertainty badge. Show only
+recorded meaningful states and actual personal requests. Save an update/correction as attributed
+Evidence through the existing human-feedback boundary, with explicit scope/version and current
+authorization. Do not silently rewrite criteria, infer completion or start Learning. Preview admits
+only this explicit feedback operation; other company commands remain off.
+[Implementation and proof](../reports/requirement-updates-20261110.md).
+
+## 2026-11-10 — Goal capabilities use contextual entry points
+
+Remove More goal tools rather than renaming it. Read authorized saved approaches in the background
+after opening a Goal; show their review entry only for linked records, beside the next action or
+after checks when that action is absent/historical. Failed reads expose a quiet retry. Permissions
+are administrative Goal options and retain on-demand reads. Preserve all proposal/delegation
+history, native review and confirmation; this placement does not grant authority.
+
+## 2026-11-10 — Message meaning and answer evidence should require fewer choices
+
+Do not ask a founder to classify requirement input as update or correction. Preserve the exact
+message and Goal context for existing interpretation/reassessment; add no client heuristic or
+classification model call. Retain native command metadata for exact pending/retry replay. Show
+one How we know per Ask answer, deduplicating summary/detail sources but retaining every linked
+claim when opening the original. Keep full-answer disclosure separate because it reveals answer
+content, and keep paragraph citations on non-Ask assessment surfaces.
+
+## 2026-11-11 — Shared semantic type roles and one active reading canvas
+
+Use the established Instrument Sans/forest system with shared page28/24, dialog24, section18,
+reading16, control14 and metadata13roles. Equivalent Goal sections have identical visual weight.
+Fix current owners and retire superseded rules; do not add a new theme or override stylesheet.
+Generic dialog titles use direct-child selectors so nested content retains its role. Actual fields
+are16px independently of label typography. Keep utility content before the unchanged mounted dock
+in DOM and visual order. On valid Ask Send, hide the retained Updates page and restore it on return,
+including its filter and reading state. No native schema, authority or saved record changes.
+[Requirement, rendered evidence and preservation](../reports/product-visual-system-20261111.md).
 
 ## DEC-20261107-FIREFLIES-DERIVED-AUTHORITY — Ask only for irreducible operator input
 
@@ -22088,97 +18162,6 @@ Disconnect permanently fences the exact lifecycle before retiring both the servi
 and webhook signing secret. Alert webhook ingress must require active/healthy lifecycle state before
 custody and recheck it afterward. The product guides removal or disabling of the Grafana contact
 point and service-account-token revocation; reconnect requires a reviewed successor generation.
-
-## DEC-20261106-GOOGLE-DWD-GMAIL-ONBOARDING — Separate token authority from acquisition activation
-
-- Status: superseded by the complete partial-capability Workspace route; historical Gmail core preserved
-
-Mount Google Workspace first as an explicitly Gmail-only DWD capability. Deployment owns one
-enabled, generation-fenced DWD authority, exact projected service-account key, subject allowlist
-and mailbox-to-Fyralis-principal mappings. Enabled here permits subject-bound token minting only;
-the Gmail acquisition configuration remains disabled through Directory verification, explicit
-active-mailbox selection, bounded representative probe and operator review. Activation writes a
-separate enabled Gmail artifact for the exact reviewed generation.
-
-Bind the reviewed authority reference to both the versioned DWD authority and the complete Gmail
-template, including owner mappings, query, labels and bounds. Directory may narrow candidates to
-active approved users but may not expand authority or manufacture Fyralis principals. Do not mount
-Calendar or Drive behind this route until their calendar/root/access mappings and one honest
-partial-or-atomic suite activation contract are defined. Preserve user OAuth test paths and the
-existing DWD/native clients; no worker, canonical writer or model path changes here.
-
-## DEC-20261107-ONBOARDING-COMPLETE-QUALIFICATION-RUNTIME — Qualify one complete Sources runtime
-
-- Status: accepted; all 15 source-owned setup routes mount locally
-
-Use the production ``compose_source_onboarding_runtime_v1`` boundary for the local 15-source UI.
-Permit explicit injection only for deployment dependencies replaced by this qualification host:
-exact Secret projection and machine raw custody. Production defaults remain the in-cluster Secret
-patcher and configured Kafka/object store; injected raw custody is caller-owned and is not closed by
-the runtime. Supersede the disposable Fireflies/Grafana-only composition only after this complete
-runtime starts and restores those active generations.
-
-Treat credential acquisition guidance as source-owned behavior. Ask for only irreducible authority
-or secret input, link to official provider instructions, derive provider-verifiable identity,
-version and inventory, and keep scope selection explicit. Do not add a universal credential schema
-or describe provider-free route mounting as live-provider qualification.
-
-## DEC-20261107-FIGMA-URL-ROOTS — Use provider URLs as irreducible Figma scope input
-
-- Status: superseded by DEC-20261107-FIGMA-PRODUCTION-CREDENTIAL-SCOPE; historical URL-input decision preserved
-
-Figma onboarding must not ask an operator to transcribe an organization ID, manufacture an
-attestation reference or extract opaque file/folder IDs. The Figma API cannot programmatically
-enumerate a user's teams, so one or more explicit Figma file/folder URLs remain irreducible scope
-input. Parse their roots, require an explicit company-ownership/authority confirmation and derive
-the audit binding from the authenticated Fyralis operator and tenant.
-
-Preserve the native Figma authority, disabled canary, explicit resource-selection and activation
-contracts. This changes only onboarding input: no schema, migration, acquisition owner, canonical
-writer or compatibility path changes. PAT-based local qualification remains distinct from the
-organization-level plan-access-token deployment choice.
-
-## DEC-20261107-FIGMA-PRODUCTION-CREDENTIAL-SCOPE — Separate production authority from qualification
-
-- Status: accepted; provider-free discovery, authority and expiry regressions pass
-
-Use a read-only Figma plan access token as the production company credential. Record its declared
-expiry in the versioned authority and stop acquisition before secret resolution when it expires.
-Permit a personal access token only as an explicitly labelled qualification credential: it exercises
-the same REST data plane for selected files but does not prove plan-level visibility, one-year
-rotation or production organization authority.
-
-One provider URL remains irreducible because Figma does not expose a user-team enumeration API.
-Accept team, folder or file URLs. Treat a team/folder URL only as an onboarding discovery seed:
-recursively enumerate the current folder tree within strict request/item/byte bounds, then require
-explicit selection of exact folder/file roots. Runtime reconciliation may discover new files inside
-selected folders, but it must not silently add newly created folders. A changed folder scope or
-credential is a reviewed successor generation.
-
-This replaces the PAT-only authority and per-root transcription form. It does not change raw
-custody, normalization, webhooks, canonical writing or any other source. No compatibility reader is
-kept because no live Figma authority artifact has been activated; historical reports and provider-
-free evidence remain preserved. Removal of the personal-token qualification option requires a real
-plan-token live receipt plus proved successor-generation rotation.
-
-## DEC-20261107-ACTIVATION-TO-NATIVE-ACQUISITION — Supervise exact activated generations outside onboarding HTTP
-
-- Status: accepted; Fireflies and Telegram live raw-custody proof complete
-
-Treat source activation as permission for a separate supervised native worker, not as evidence that
-the worker ran. Reload available bindings every cycle so sources activated after process startup are
-observed. Run only active or healthy generations; keep paused/disconnected generations inert; mark
-the exact generation healthy only after a source-owned durable initial-sync predicate passes. Keep
-continuous acquisition running after healthy. A worker failure moves the generation to operator
-action, while a transient binding-discovery failure must not permanently kill the supervisor.
-
-Fireflies initial sync means its explicit immutable backfill resource has one contiguous durable
-cycle. Telegram initial sync means every selected-chat history resource has one contiguous durable
-cycle; its continuous update resource is not a substitute for history completion. Onboarding and
-acquisition must share one TDLib owner/session, switching that owner from onboarding authority to
-the active installation rather than creating a second Telegram authorization. Preserve native
-connectors, enabled artifacts, lifecycle receipts, historical raw contracts and all non-source
-runtime paths. No compatibility acquisition owner or dual writer is authorized.
 
 ## DEC-20261107-MIRO-OAUTH-ONBOARDING — Derive Miro authority through OAuth
 
@@ -22436,7 +18419,6 @@ retirement before allocation, reject predecessor retirement after a successor ex
 fresh authorization, scope, work sample and approval. Preconfigured legacy deployments retain their
 fixed generation until explicitly migrated to guided policy mode.
 
-
 ## DEC-20261114-NATIVE-CODE-INTAKE — Exact native code remains derived context
 
 Status: accepted; provider-free custody/job/tree/vector core qualified, managed/live gate open.
@@ -22458,7 +18440,6 @@ limits. An infeasible total request count must reject early, not silently increa
 publish partial coverage. Durable multi-tick acquisition and deployed scheduling remain the next
 internal boundary; no new deployment/role/schema is introduced before that core is specified.
 Domain/Cloudflare and Think policy are unchanged.
-
 
 ## DEC-20261114-DURABLE-CODE — Per-request acquisition custody and one managed index owner
 
@@ -22483,7 +18464,6 @@ Retain explicit native/trial helpers with owned cleanup gate in TODO; managed ru
 Applied migration 009 stays immutable; forward 010 corrects partial-receipt SQL NULL acceptance.
 Cloud Helm remains default-off catalog wiring, not activated production composition. No new model,
 Think, domain or Cloudflare authorization follows from this choice.
-
 
 ## DEC-20261114-GITHUB-VERIFIED-RECOVERY — Reverify scope, recapture canary, then approve
 
@@ -22567,3 +18547,555 @@ is `ambiguous` and is never automatically retried; only a confirmed provider mes
 `sent`. Provider libraries do not own operator logging: suppress their arbitrary payload diagnostics
 and emit only bounded gateway lifecycle/error metadata. This decision does not select production
 KMS, backup/restore, HA, retention, monitoring or official WhatsApp support policy.
+
+## DEC-20261102-SAVED-WORK — Optional drafting and neutral saved replay
+
+A saved verification check may offer an explicitly chosen private draft even when no personal
+request is recorded. This does not assign the work, infer a recipient, adopt a proposed Goal or issue
+any command. The exact selected check leads straight to its editable message; dated sources remain
+available below it. Personal-request review and factual confirmation retain their existing semantics.
+Retire the contradictory personalRequest && no-waiting && no-interventions gate and unreachable
+first-check duplicate. Missing personal-goal wording never denies independent decision requests.
+
+Every native saved-Ask read establishes a stable continuation scope. Preserve known in-lifetime
+scope; otherwise select only server-issued Work or neutral company. An output goal or last-visited
+page cannot establish the saved question's selected goal. Apply this to bookmark/pending recovery,
+explicit same-ID retry and saved-method reads. This changes no native contract or full-memory claim.
+The loopback GET-only real-data view is retained solely for the active review tab; exact owner and
+retirement gate are recorded with its receipts. [Proof](../reports/real-work-acceptance-20261102.md).
+
+## DEC-20261103-GOAL-ORIENTATION — Establish the situation before contribution
+
+Supersede the earlier obligation-first expanded Goal composition at the founder's explicit request.
+Home prioritizes choosing a next action; the catalog prioritizes comparison; Goal prioritizes outcome,
+current saved state, remaining checks and useful contribution. Give these jobs distinct working widths
+while retaining shared identity and narrower reading measures. Count recorded completion checks only;
+all-unknown conditions are an unconfirmed count, not a zero-progress track. Preserve proposed and
+historical standing visibly. Consequential decision confirmation on the same related Goal restores
+its updated overview; unrelated navigation and private writing retain their prior context.
+[Design, affected paths and proof](../reports/goal-orientation-20261103.md).
+
+## DEC-20261103-LEARNING-BOUNDARIES — Preserve warrant while revising company structure
+
+Status: design only; implementation remains on the human's explicit hold. The Alpen cases settle
+publication through existing observed State, descriptive capabilities, inquiry/working accounts
+and unchanged empirical learned-State admission. Require exact prerequisite correspondence; a
+signed borrowing deal or reported release inclusion cannot satisfy unmatched product/work criteria.
+
+Route correction to its native owner. Bind accepted handoffs to complete payloads while allowing
+explicit correction of unaccepted attempts; keep snapshots immutable. Use atomic replacement within
+one authority, versioned dependency review across authorities, and bounded cross-owner nomination
+through existing readers/pending work. Retain historical version roles and full-input authorization.
+A general multi-State writer needs a concrete warranted positive case before any runtime/schema
+work. Exact rules, input provenance, acceptance cases and remaining empirical gates are in the
+[design specification](../plans/learning-boundaries-alpen-20261103.md). No runtime policy changes.
+
+## 2026-11-03 — One catalog continuation preserves keyboard position
+
+Keep one button while revealing loaded rows, fetching the native next page and reaching completion.
+Native disabled buttons blurred focus in the browser. Use aria-disabled plus an explicit activation
+guard, retaining focus during loading and a truthful disabled completion label after a user expands.
+Pending scope/assessment/cursor guards stay; no second continuation path or compatibility flag remains.
+Long Ask messages expose a bounded literal preview while preserving the exact full message disclosure.
+[Executed proof](../reports/founder-acceptance-20261103.md).
+
+## 2026-11-04 — Bound independent reads and honor an explicit saved-answer entry
+
+Company card reads overlap at most four native Gap reads in page order; every input and current
+authority check remains. Current callers are read boundaries outside publication transactions.
+A direct Goal loads its own Focus and may retain an admitted matching cache without fetching the
+whole catalog. An explicit ordinary saved-answer link opens that answer unless newer writing,
+navigation or operational Work recovery takes precedence. No new-answer call follows from recovery.
+The current preview keeps the existing schema-bound runtime and only current read methods; roles
+and effective command restrictions remain. Original write host is preserved. Local preview owns the
+versioned release; retire it on preview retirement or verified schema-matched full-runtime replacement.
+No schema upgrade is authorized by this decision. See the first-read latency report.
+
+## 2026-11-05 — A Goal overview exposes state before detailed reading
+
+Keep actual classification visible beside its semantic icon. Use adjacent situation and completion
+areas at laptop width and one reading order on phone, retaining exact request/check association.
+One existing assessment control expands both long literal position and saved explanation; source/date
+remains provenance. Do not manufacture progress, ordering or assignment to make the page more visual.
+[Scope and proof](../reports/goal-visual-clarity-20261105.md). No backend or persistence change.
+
+## 2026-11-05 — A selected check is reading context, not assigned priority
+
+Keep native criterion order in a visual selector; default the focused detail to an actual personal
+request, then a blocked check, then the first native check. This does not invent a next-work priority
+or dependency order. Inactive request panels remain mounted; reading memory uses the existing private
+provider and is scoped to Goal/version/assessment. Phone All completion checks closes after selection
+and focuses native detail. Move full assessment/provenance below the working panel; exact text still
+feeds bounded selected-passage Ask, never independent evidence. Expose all distinct source IDs through
+the same authorized reader. The local saved-read banner must occupy its own layout row so the dock
+fits the actual viewport. No backend, authority, schema or provider-policy change.
+
+## 2026-11-06 — Join remaining conditions, recorded work and human action
+
+A completion check is the reading/action unit. Attach work only by native condition/coverage IDs and
+same-Goal identity; no lexical inference. A recommendation has Goal-only scope in the current contract
+and remains at that scope in the same working region. Independent decisions retain their own issued
+scope. Show one literal situation, compact work status and exact request at rest; preserve full native
+work/source/coverage behind one disclosure. Literal outcome leads; all remaining original scope stays
+available without turning the first viewport into a record dump. No backend contract is changed.
+This applies Product Design rules smallest-intervention, preserve-mental-model, preserve-user-input
+and one-primary-action. [Proof and limits](../reports/goal-unified-journey-20261106.md).
+
+## DEC-20261106-PILOT-ACCESS-PLAN — One release, explicit per-person native authority
+
+Status: implemented locally after explicit resumption on2026-11-06, with models disabled and no
+deployment. The original proposed design below is historical; [executed scope and proof](../reports/unified-release-individual-access-20261106.md)
+control the readiness claim. Bind the founder frontend, launcher/runtime resources and migration set into one
+verified artifact; never weaken the existing schema guard to serve the current split preview as a
+unified release. Reuse native sessions/operator routing with one complete runtime/policy pairing
+per person, an explicit approved roster and one host resource/allowance boundary. Actor identity
+alone cannot establish source access, action scope or browser account continuity.
+
+Propose a validated final session contract and request context binding through reads, commands,
+streams, caches and private-writing recovery. Keep individually delivered secrets for the small
+pilot, with reviewed roster/restart revocation; add no account database or SSO subsystem. Default
+qualification is provider-disabled with synthetic native positive/correction/access-restoration
+gates. This records a reviewable design, not acceptance of real grants, data migration, spending,
+hosting or a new runtime policy. [Plan, alternatives avoided and exact gates](../plans/unified-release-individual-access-20261106.md).
+
+## 2026-11-06 — Founder/CEO product-experience redesign brief
+
+The founder confirms the primary job is assembling the company picture across fragmented tools,
+understanding bottlenecks and making a useful contribution with less cognitive load. Default agency
+is explain/recommend; the founder initiates work. Actions may vary widely. The external reviewer may
+challenge navigation and the goal-centered structure while preserving useful capabilities and user
+work; industry/stage/team-size selection is explicitly left for reviewer exploration. There is no
+chosen reference product. These are experience-design directions, not a runtime authority or spending
+change. The detailed current-view/capability inventory, answered questions and research brief are in
+[the product experience report](../reports/fyralis-product-experience-review-20261106.md). No app code or
+company data changed in preparing it.
+
+## DEC-20261106-PILOT-ACCESS-DELIVERY — Enforce the disabled release before provider setup
+
+The verified release refuses every model/embedding/Work/company activation and allowance input before
+manifest/database/provider construction. This is the implemented R11 gate for the explicitly disabled
+scope; no unused enabled sentinel/allowance path is introduced. A future enabled team host needs a
+separately authorized source-bound native qualification. Existing manifest-free single-user operation
+is deliberately supported, not a pilot bypass. Complete profile policies remain independent on one pool.
+
+Existing Next/outcome owner fields may explicitly scope saved reads inside approved Goal owners,
+while outer native POST admission, false session operations and NoModel retain the write boundary.
+Do not erase those saved reads merely because their native scopes also authorize commands elsewhere.
+Accept a staged different-person browser session only after the current person's writing review;
+background session refresh cannot adopt it. Same-person suspended drafts remain memory-only.
+[Executed proof and cleanup](../reports/unified-release-individual-access-20261106.md).
+
+## 2026-11-07 — Goal action hierarchy before supporting context
+
+Following founder rejection, an existing Goal entry visibly says Open goal. Compact desktop check
+navigation sits beside one selected detail; its explicit action and personal input precede supporting
+work/source controls. Keep the literal outcome prominent and maintain distinct native goal-wide
+requests. Optional private follow-up is labeled as optional, never an invented assignment. Phone
+keeps status/involvement visible and folds full broad context in place. Preserve factual text, IDs,
+private writing and confirmation/authority. Local proof and temporary preview session composition
+are recorded in [the report](../reports/goal-action-hierarchy-20261107.md); no production identity,
+model/spending or migration policy is changed, and founder visual acceptance remains open.
+
+## 2026-11-07 — Home entry and Ask continuation share the action hierarchy
+
+Home's single Goal row names Open goal and preserves its exact request target. Known empty Home
+leads with browsing company Goals, without empty filters or refreshed false urgency. Ask puts the
+answer before a related Goal action, keeps continuation compact and explicitly names its conversation
+and original issuance scope. A short literal first line identifies multiline requests; the full
+original remains. Five semantic type roles plus a compact page-title variant span the four main
+views. No assignment/ranking, request/draft identity, access, model authority or backend meaning is
+changed. [Local proof and remaining acceptance boundary](../reports/home-ask-hierarchy-20261107.md).
+
+## 2026-11-08 — Expanded Goal reading precedes its action
+
+Supersedes the Nov7 floating follow-up placement and separate assessment/source controls. The title
+identifies the goal; a distinct literal outcome stays prominent, with remaining scope in place.
+Current situation and selected check use full literal sentence points. Private follow-up ends the
+check at the reading edge. Assessment reasoning/date/evidence share one disclosure, separate from
+conversation reading. One guarded next-action generator remains; approach/permission utilities are
+optional and describe their effect. Native facts, scope, requests, writing keys and authority remain.
+No new model summarization or inference of assignment/urgency. Local functional proof is separate
+from pending rendered/founder review. [Executed proof and limits](../reports/goal-reading-flow-20261108.md).
+
+## DEC-20261108-WORK-BINDING — Bind meaning after method selection; preserve native authority
+
+Use the existing selected recipe and preparer as the shared contract. A bounded model stage sees the
+original instruction and actual named input schema, proposing values or one clarification question.
+Do not translate arbitrary Ask keys with aliases or silently drop them: account for replacements and
+retain immutable instruction/history. Native code rechecks literal shape, locked origin terms,
+grounded references, access and issuance. Explicit typed case correction uses existing use/execute
+rights; method authorship/publication still requires its separate rights. Keep the existing call
+ceiling, durable known-response checkpoint and unknown-contact stop; no second engine/grant/allowance.
+
+Qualification predicates must prove their requested effect and source custody; they do not establish
+semantic acceptance. Repair only the demonstrated newly seeded task predicates and label generic
+receipts “Recorded checks passed”; preserve historical methods/results. Freeze imported code,
+packaged resources, migration/build config and actual assets. Native-only proof cannot satisfy the
+complete app/browser gate. [Executed requirements/proof](../reports/work-contract-repair-20261108.md).
+
+## 2026-11-08 — Founder confirms the expanded Goal prototype direction
+
+Retain the current desktop split view and add a compact whole-goal overview, including a visible
+phone landscape. Show another person's evidence-backed confirmation suggestion quietly within the
+relevant check detail. Resolve names only through authorized identity data and retain the distinction
+between suggestion, assignment, ownership and personal action permissions. Preserve all requests,
+drafts, native scope and return paths. These are prototype-design decisions, with no app/backend,
+paid-call or company-execution change in this documentation update.
+[Accepted choices and ordered plan](../plans/goal-landscape-20261108.md).
+
+Implementation follow-through: keep this first experiment in a separate read-only5194 entry.
+Curated overview text is labeled and source-hash-bound, with native wording/requests/evidence still
+readable. Do not import production draft stores or expose company/model commands. Retire this
+temporary entry after approved native integration passes matching source/request/draft and rendered
+comprehension gates; preserve proof. [Prototype boundaries and executed evidence](../reports/goal-landscape-prototype-20261108.md).
+
+Further founder-authorized refinement: keep the situation's essential interpretation and material
+uncertainty visible, then show exact personal involvement and the native check landscape. Supporting
+How we know belongs in the existing reader, preserving selected-check/writing context and source
+return; it must not become another large section before the checks. Unknown evidence is distinct
+from known blocked/unfinished work. Current personal intervention claims require active/current/
+unmet/exact-person agreement everywhere; independently scoped waiting requests remain separate.
+This remains an isolated read-only design prototype, with rendered desktop/phone acceptance open.
+
+## 2026-11-08 — Human additions are intent, not generated assessment truth
+
+In the approved prototype, let the founder supply missing requirements, supporting outcomes or
+actions through one wording-first, inline-reviewed flow. Persist these only in a dedicated scoped
+browser-local workspace; use stable tenant/person/canonical Goal identity rather than assessment
+IDs or labels. Native assessment conditions and personal requests remain immutable inputs.
+Supporting goals explicitly state required/helpful; link existing saved goals or keep new outcomes
+as local drafts. Saving neither assigns nor executes work and never proves completion. Preserve
+unsupported/old references as qualified history, and require explicit correction before new writes.
+The full original Goal definition belongs behind How we know; context points introduce the Goal.
+Native integration needs separate authority and preservation proof before retiring/exporting local
+work. [Executed prototype boundaries and proof](../reports/goal-additions-prototype-20261108.md).
+
+## 2026-11-11 — Work requester decisions and optional method reuse
+
+Required requester decisions use existing Work waits/commands, with native prompts hashing exact
+original results, admitted inputs and the proposed action. Approve/revise is typed; free text remains
+clarification. Receipts record actor, command, basis and finite expiry. Negative decisions create a
+new basis episode, and guards apply again immediately before dispatch. Templates inherit the admitted
+Work deadline; no extra timer service is introduced. External respondents are not supported by this
+compiler yet. Native provider-event correlation remains distinct from requester approval.
+
+Current-case compilation retains its Work limits and independent checks. Canonical reusable-method
+description bounds apply only to explicit future-use saving; failed future save keeps completed Work
+and returns actionable correction before qualification or publication. Former bound assertions move
+to that owner. No second case/method executor or store is introduced.
+
+Native company search is frozen discovery with exact provenance, not global absence proof. Freshness
+tracks returned original heads/State versions, while complete-source reads also track authorized
+source membership and full-scope restriction closure. An unrelated company record must not invalidate
+an otherwise current original or create an own-output regeneration loop. Broader maintained discovery
+continues to require an admitted native condition/probe responsibility.
+
+## 2026-11-11 — Native continuation and explicit corrected case values
+
+Reply polling belongs to the existing Work counters/command custody and native read dispatcher;
+restart cannot recreate its allowance or cadence. Independent condition checks may inspect the current
+report snapshot to identify stale computation, while execution still requires full dependency
+currentness. Draft case corrections validate explicit values against the current reviewed slots and
+native origin locks before recording a new review; old Work remains immutable. Enabled host source/
+configuration proof is a prerequisite to opening/spending an allowance, not authority to open one.
+
+## 2026-11-11 — Fixed-scope Work integration preserves explicit native interfaces
+
+The current reviewed product uses common preparation for Ask/Goal/Request. Existing WorkTemplate,
+non-installed Request, trusted Python Goal and Alpen component interfaces retain named native/fixture
+consumers and regression gates; this integration does not delete those APIs merely to claim cleanup.
+No new compatibility flag or second executor is introduced. The producer/assertion map identifies
+retained paths; source-bound native proof and exact spending/operating authority remain separate.
+
+## 2026-11-11 — Whole-outcome applicability precedes optional composition
+
+A selected method must cover the complete requested outcome. Related or complementary partial
+methods return `no_applicable_method` when no whole method applies; `ambiguous` is reserved for
+materially different whole-outcome alternatives. That result does not grant authoring/composition
+rights. Preserve the existing native enum, issued references and permission checks; change only the
+underspecified selector guidance. A retained actual failure, native guards and one exact real-model
+replay support this clarification. [Evidence and limits](../reports/work-fast-loop-20261111.md).
+
+## 2026-11-12 — One Goal-completion admission on the existing Work executor
+
+A whole-Goal instruction uses direct native admission, independently of a saved method or issued Next.
+Its acceptance basis and scope are immutable; the plan can change. Native Goal reads carry current
+Gap, bounded related Work and company decision authority. Existing company Decisions guard exact
+pending actions; requester replies and provider messages cannot grant that authority. Work results
+become attributed readback Evidence and a fresh keyed Gap must cover all admitted criteria before
+completion commits. Goal achievement does not redefine `closed`. One partial unique index prevents
+active ownership of the same Goal version across operators. Historical records and all old origins
+remain; there is no second executor, scheduler or business-truth store. Source-bound native proof is
+versioned G15; G14 remains readable historical evidence and cannot authorize current dispatch.
+Goal action Decisions pin the exact authority version; renewal requires a fresh native request and
+wait. Legacy unpinned role Decisions preserve their existing current-role semantics. Work labels
+conservatively preserve actor compartments; named-document-only dependencies are rejected when their
+restriction cannot be represented, including uncited assessment input closure and approver metadata.
+[Scope, lifecycle and gates](../plans/goal-work-completion-20261112.md).
+
+## 2026-11-12 — Project exact consumed approvals into Goal evidence
+
+Generic decision prose records a choice, not its machine-bound artifact/action scope. Goal Work now
+projects the actual consumed native Decision from its existing command journal into typed ordinary
+Evidence and native Goal read. Match the frozen Goal basis, inputs/results, action, authority version
+and commit/deadline; retain the original approval identity and artifact references. A cited receipt
+must still match its native source and current artifacts. This is a derived fact, never a new grant
+or Goal-achievement verdict. No generic Decision schema, journal or execution path is replaced.
+Goal output projection1 stays readable historical evidence; only projection2 is issued/current.
+
+## 2026-11-12 — Abstract Goal pursuit coordinates existing semantic and execution services
+
+Supersedes the earlier direct whole-Goal Work admission for new normal Ask commands. Goal intent
+and authority stay fixed; Gap/Next derives revisable interventions, Work owns their execution, Outcome
+owns observed effects and fresh assessment determines canonical closure. Two operational control
+tables hold pursuit/receipts; they are not business truth or an additional executor. Native Next adoption,
+expectation and launch intent share one transaction. Operational proposals stay in that journal rather
+than Evidence, so creating a plan cannot invalidate its own Next. Continuation ignores only its exact
+adoption self-change and validated consumed same-action approval feedback transaction, then
+reauthorizes original closure/current Goal/foreign changes. Native approval remains independently
+required for the exact pending action; arbitrary Decision events are not exempt.
+Owner-choice Decisions pin current authority at creation. Existing finite host maintenance drives the
+loop; no new scheduler or recursive child authority. A shared pool reserves at physical HTTP egress;
+passing native proof does not activate a provider or reopen allowance. Old frames/migrations/receipts
+remain readable until their explicit recovery disposition. [Plan](../plans/goal-work-loop-20261112.md).
+
+## 2026-11-12 — Correct within an admission; renew only under fresh authority
+
+Keep the existing Goal/Gap/Next/Work/Outcome loop. Store a structured operational failure and
+revisioned proposal/Next correction in the pursuit journal; never mutate an accepted immutable
+result or reset its charges. One automatic settled semantic correction is allowed within current
+capacity. Explicit replan retires uneffected work, or observes confirmed partial effects before
+reassessment. Unknown effects stay under their original command identity. Execution receipts are
+not business measurements. A terminal canonical achieved commit survives response loss.
+
+Migration013 adds admission lineage and a single outstanding-admission constraint. Native restart
+requires a fresh host-issued authorization reference and current Goal/scope, preserves predecessor
+usage and quiescent effects, and cannot bypass pause/unknown usage. Normal hosts default-deny the
+fresh-authorization callback; proof grants no spending authority. Use the existing router/finite host,
+normal qualified transport and one executor. Historical whole-Goal/trial import compatibility stays
+until retained jobs have explicit disposition and mapped recovery evidence.
+
+## 2026-11-12 — Preserve native Next rule codes at both transport boundaries
+
+Use a ValueError subtype for static native Next admission rules, forwarded by CLI and direct API
+adapters through existing ProtocolIssue feedback. Keep arbitrary parser error text sanitized; keep
+all validation, correction limits and authority unchanged. Do not auto-convert Action/Goal into
+Question. The model must explicitly submit the corrected typed recommendation. Standalone parsing
+is insufficient proof: qualify the actual adapter and successful native correction/Work path.
+
+## 2026-11-12 — Expose exact-approval request routes to both Goal planners
+
+Native current write-tool approval bindings describe where Work requests permission, not permission
+already granted. Supply the same available Goal-scoped route map to Next and typed workflow
+authoring; retain host exact-action approval before dispatch. Executing Action/Goal recommendations
+require observable expectations, while standalone advisory exemptions preserve their old contract.
+Do not auto-relabel recommendations. Legacy handoff gets the existing bounded correction. Omit
+empty metadata to preserve historical serialization; no new executor, migration or approval system.
+[Actual proof and remaining authoring failure](../reports/goal-work-approval-loop-20261112.md).
+
+## 2026-11-13 — Freeze human-question custody; settle contacts under one accounting authority
+
+Ask resolves an authorized native question before interpretation and stores its exact typed target
+with the request. Interpretation proposes only the user's verbatim answer/choice; native Work or
+Goal control binds it to that frozen version, key and basis. Current client prose cannot create a
+target. A named company approval and a requester decision remain distinct; factual reconciliation
+should use existing checks/questions rather than invent a discretionary permission. Keep admitted
+human requirements enforced. Successful historical acknowledgements replay without new execution
+while fresh replies retain current authority. No new reply table or executor.
+
+Use one validated HTTP usage decoder and per-contact exact reservation. Atomic accounting.json
+owns counters and applied contact identities; existing usage.json is a reconstructable projection.
+Known duplicate settlement is free, conflict blocks, unknown usage remains held across restart.
+Legacy hosts need explicit reconciliation, with immutable original charges/closed allowances; no
+automatic archive import, authority renewal, runtime flag or SQL migration.
+[Implementation, acceptance and limitations](../reports/goal-work-assumption-closure-20261113.md).
+
+## 2026-11-14 — Return feasibility feedback to Next; bind factual purpose to native authority
+
+Keep the existing Goal/Gap/Next/authoring/Work separation. A settled typed unsupported proposal
+returns its explanation through the existing bounded Next correction before execution adoption;
+explicit pre-adoption replanning preserves that lesson. It does not auto-convert the recommendation,
+erase constraints or create additional capacity. A genuine input question remains a correlated
+human wait, and unknown usage/effects retain their existing holds.
+
+Factual Questions constrain current and historical Work authority to read-effect tools. Apply the
+same purpose to initial/reconstructed authoring and component disclosure; compiler success alone
+cannot grant a writer. Reuse the current preparer/executor checks so restored requests cannot
+regain broader execution scope, while historical custody remains readable.
+
+The shared synthetic trial runner keeps its old uncertainty stop by default. A new trial may opt
+into information gathering from a valid undetermined assessment with `allow_undetermined`; its
+checkpoint pins that policy and resume cannot change it. A missing verdict is still an error.
+This is a trial contract, not a production runtime flag, spending grant or authority to reopen a
+closed trial. [Implementation and qualification position](../reports/goal-work-feasibility-20261114.md).
+
+## 2026-11-15 — Bind executable Next to current routes; preserve recovery history explicitly
+
+An executing pursuit receives an exact current offer shared by provider schema/guidance and native
+admission. Related Goals remain context; only issued independently managed, accessible, acyclic
+children are executable destinations. New child creation remains standalone advisory behavior.
+Saved method preparation intersects the frozen grant even if current host authority expands.
+Operational read Actions remain supported; factual Questions keep their read-only oneoff route,
+and inquiry reuse does not imply native Work reuse. Factual execution requires an explicit native
+inquiry_authorizer; fixture setup must supply that authority rather than infer it from a released
+Question. Apply that prerequisite to every current factual producer; existing fixtures explicitly
+carry it without broadening runtime authority. Sending a message remains a governed Action.
+
+Use next_revision for one automatic Next correction per completed assessment; preserve attempt as
+durable phase identity. Use paused_from_status as an overlay so resume restores waiting/attention
+rather than creating a new inference or semantic correction. Validate newly emitted waits at the
+existing writer; retain commandless adopted Decision/child intent for reconstruction. Serialize
+child dependency check/adoption in the existing transaction; add no scheduler or recursive executor.
+Verification retains the original four-worker qualifier after the rejected eight-worker trial;
+no runtime budget, scheduling policy or active parallelism change results.
+
+Legacy omitted fields preserve serialized shape and former correction policy. The coordinator/store
+owns fallback removal: no resumable legacy admission may remain, or it must stay on its pinned
+archived runtime. Held records/closed allowances are never migrated or reopened for cleanup.
+[Executed native acceptance and preserved boundaries](../reports/goal-next-execution-contract-20261115.md).
+
+## 2026-11-16 — Share existing one-off composition limits; do not add a branch language
+
+Use one provider guidance source for the currently supported fixed steps/dependencies, native
+approval/decision guards and tool-owned atomic operations. Next resolves a decision-changing fact
+through read-only Work, reassesses and proposes the exact remaining operation. Explicit atomicity
+or skip requirements still require an enforcing native tool/guard and may not be silently dropped.
+This closes the observed planner/author mismatch without a new schema, conditional DSL, technical
+feedback store or changed runtime authority. The frozen Next prompt label advances to v16; saved
+historical requests retain their original identities and versions.
+[Scope and acceptance gates](../plans/goal-work-system-completion-20261116.md).
+
+## 2026-11-16 — Separate completed read control from downstream attribution
+
+For an unmet Goal, a completed native read-only intervention returns to current assessment/Next
+even when its Outcome continues observing downstream credit. Read work cannot execute the next
+recovery action while blocked on evidence that action occurred. Only completed native results
+whose installed versioned bindings all declare read effects qualify. Writes, mixed/missing or
+uncertain effects keep the existing wait. Source custody, budgets and human pauses do not change.
+Synthetic cohort output additionally carries its own execution timestamp; historic missing dates
+remain unknown. No new Goal/Work schema or runtime flag is introduced.
+
+## 2026-11-16 — Preserve native execution history in the existing observation field
+
+The common Work/child handoff unions prior observation IDs and includes all confirmed,
+noninvalidated result originals rather than the model's selected completion subset. Owner-choice
+append and restart-copy behavior remain unchanged. Goal assessment and Outcome consume existing
+typed, authorized originals; source bounds remain binding. No new history table, schema,
+migration or compatibility path. Already omitted legacy originals require explicit authorized
+source handoff; historical records and receipts are not rewritten.
+[Requirement, affected paths and proof](../plans/goal-work-system-completion-20261116.md).
+
+## 2026-11-17 — Explicit fresh capacity can retain terminal unknown model liability
+
+Ordinary resume and unacknowledged restart remain blocked by unknown usage. A fresh host-issued
+restart authorization may name the exact retained unknown request IDs. The native store requires
+matching terminal-unknown receipts, the quiescent current predecessor and normal lineage; the
+old charge, reservation and allowance remain unchanged in the retired predecessor. This is no
+usage settlement. In-flight requests, human pauses and uncertain tool effects still block restart.
+The default omitted field preserves prior behavior and serialized historical authorizations.
+
+Historical Next custody now checks saved authorization directly, once per read. Current launch
+still checks current assessment/feedback/fences, and admitted Work still checks its own-effect
+fence. Original membership uses a narrow issued-data projection plus fresh Evidence access; the
+separate Next WorkInput continues to check the complete input closure. No authority cache, DB
+schema, migration, alternate executor or automatic unknown-charge recovery is introduced.
+
+## 2026-11-17 — Effective contact time and standard regression registration
+
+Use min(configured HTTP ceiling, caller timeout) for the existing qualified transport's contact
+budget. Require that complete window before contact; preserve known/unknown accounting on all
+stops. Register the new core regression files and cheap critical cases in the standard native
+qualifier. Reuse the unchanged88-check/native-case proof only after exact source comparison;
+prove the one-line transport change and selector-only delta with the25 focused checks.
+
+## 2026-11-25 — ERP live fairness retains fresh native authority while reusing bound page context
+
+The complete approved cloud workload produced64raw captures and512durable snapshots but missed
+the2s live admission bound (7.763946s). Native timing separated FIFO eligibility wait from fresh
+reads/guards. Reuse process_one's same-page corpus/resource/cursor binding in a private completion
+helper; retain the public direct/edge completion path and every native preparation/custody/CAS
+fence. A bounded live-biased admission share must still advance backfill and pass the unchanged
+complete workload. This is a measured fairness repair, not permission to cache current authority
+or optimize unrelated canonical work. Failed and complete baseline receipts remain historical proof.
+
+## 2026-11-25 — Native topic provisioning waits for usable leaders without probe writes
+
+Metadata advertised the expected leader/ISR while the first native Produce retried broker6 for
+approximately2s. A read-only ListOffsets probe rejected that same state and predicted first-write
+success after actual leader readiness. Extend the current provisioner under its existing timeout,
+using the same Topic Describe authority; preserve publication, consumer commit and catalog owners.
+No warmup record, actor-cap increase, transaction change or cosmetic operational-clock shift is
+accepted. All cold wait stays in total operation timing; exact capacity targets remain mandatory.
+
+## 2026-11-25 — ERP ordered transport separates immutable identity from partition affinity
+
+Actual native delivery placed invoice cancelv3 before its earlier snapshotv1 because the capture
+and normalized wire hashes selected different partitions. Preserve strict per-item authority
+versions; fix ordered transport at both existing native publication stages. Stable ERP raw
+resource/lane affinity is separate from immutable message keys. Bind each native normalization
+delivery's broker to its raw partition for all outcomes, avoiding payload/schema changes and
+mutable context. Preserve unrelated callers through existing-owner optional composition only.
+Fresh multi-partition and complete matched-profile evidence is required; no consumer sorting,
+stale suppression, one-partition substitute or weakened digest claim is accepted.
+
+
+## 2026-11-25 — Preserve one encrypted completion connection across the approved outage
+
+Actual native commit/release returned within0.471s after restoration, while the edge waited another
+2.11–2.72s for a10s request timeout and1s retry before receiving the same durable ACK. Keep one
+/complete connection alive for the approved30s outage plus an engineering10s response grace
+(40s total, below assignmentTTL60 and runner120). Native publication retains its actual30s deadline;
+40s does not cover every outage-plus-native worst case. Other routes/provider/native retry limits stay
+unchanged. Rebuild the selected edge artifact and prove work counts, actual outage recovery and
+the same full2s profile; do not move eligibility clocks or combine a queue optimization before
+measuring the largest evidenced transport cost. This changes synthetic completion transport, not
+paid/provider allowances, production policy or the human-approved workload bounds.
+
+
+## 2026-11-25 — Count fresh edge work and bound its live/backfill share
+
+After the measured transport repair, the same complete operation still failed2s at2.139536s;
+forced backfill occupied.770539s ahead of an overdue live resource. The local edge launcher now
+needs an engineering8fresh-live:1backfill share, excluding already captured startup uploads from
+fresh-read quota while counting uncaptured reservations. Reuse its one startup spool scan and
+queue lock. Cloud4:1, approved numeric profile, provider budgets and all native guards remain
+unchanged. This is a bounded local scheduling choice, not a new human allowance or general ERP
+policy. Actual launcher RED/green plus the same full64/512 and final named target are required.
+
+
+## 2026-11-25 — Preserve the exact2s gate and revise the measured edge share
+
+The8fresh-live share still failed the identical full operation at2.000760587s; rounding or retrying
+unchanged measurements for a lucky pass would not correct the missing margin. Its actual forced
+backfill queue interval remains material. Select12fresh-live per backfill opportunity with the
+same upload-only exclusion and finite backfill-progress requirement. Approved bounds, corpus,
+provider budgets, timestamps, guards and cloud4:1 remain unchanged. Rebuild and prove the actual
+full operation before any qualification claim. Earlier4/8 failures remain evidence; this is an
+engineering scheduling selection, not a new human allowance or sustained-operation guarantee.
+
+
+## 2026-11-25 — Coalesce one fenced native metadata position, preserving I/O authority
+
+A second complete quantum12 run failed2.060947s, so keep the share fixed and remove evidenced
+owner-level duplicate metadata reads instead of seeking a lucky measurement. Gateway issuance
+uses existing assert_lease; public completion receives resource/cursor together from one additive
+native-ledger method with identical current-installation SHARE and lease/fence checks. Existing
+cloud/default-provider reads and every later actual I/O/write fence remain unchanged. Prove native
+2connection/4SELECT→1/2 counts, equal positions and authority/correction before the same full gate.
+No permission snapshot cache, schema, role, provider budget or timestamp redefinition is added.
+
+### 2026-11-26 — Preserve the edge admission bound by removing measured duplicate checks
+
+The SAP integration’s required current-core gate exposed the existing edge2s admission bound
+failing at2.319s. A separate unchanged full64page/512record outage/canonical/replay baseline
+measured2.094s and836native gateway connections/2568SQL; every authorization used three native
+connections because a throwaway guard repeated checks before reservation and a retained guard.
+No source evidence attributes the failure to SAP, and no latency target/workload/budget was changed.
+
+Move the throwaway guard’s exact cursor/lease-expiry/fresh-post-lock duties into the reservation
+transaction’s already locked native rows, before budget mutation. Keep the retained pre-provider
+guard fresh, preserve cloud/default reservation behavior and synthetic correction rights, and bind
+exact operation-wide workcounts to the existing capacity gate. This is an admission cost correction;
+whole-operation walls remain reported, with no whole-ERP optimization or all-bottlenecks claim.
+Native positive/denial/lock-wait correction and the fixed complete gate remain required before
+qualification. Baselines and original full focused witness bodies are preserved as evidence.

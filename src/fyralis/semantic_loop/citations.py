@@ -26,9 +26,17 @@ def strip_citations(value: str, *, issued_references: tuple[str, ...] = ()) -> s
         # Keep unknown tokens, substantive parentheticals and quoted source text.
         for opening, closing in (("(", ")"), ("[", "]")):
             stripped = re.sub(
-                r"\s*" + re.escape(opening) + r"(?:(?:State|Citations):\s*)?" + reference
-                + r"(?:\s*[,;]\s*" + reference + r")*" + re.escape(closing)
-                + r"(?=[.!?]?$)", "", stripped,
+                r"\s*"
+                + re.escape(opening)
+                + r"(?:(?:State|Citations):\s*)?"
+                + reference
+                + r"(?:\s*[,;]\s*"
+                + reference
+                + r")*"
+                + re.escape(closing)
+                + r"(?=[.!?]?$)",
+                "",
+                stripped,
             )
     stripped = re.sub(r"[ \t]+([,.;:!?])", r"\1", stripped)
     return " ".join(stripped.split())

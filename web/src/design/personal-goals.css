@@ -11,24 +11,15 @@
 }
 .home-focus-heading h1 {
   margin: 10px 0 8px;
-
-  font-size: 44px;
-
-  line-height: 1.12;
-
-  letter-spacing: -0.04em;
-
-  font-weight: 500;
-  font-family: var(--font-display);
 }
 .home-focus-heading p {
   margin: 0;
 
-  font-size: 12px;
-  line-height: 1.6;
+  font-size: var(--type-control);
+  line-height: 1.5;
 
   color: var(--muted);
-  letter-spacing: 0.055em;
+  letter-spacing: 0;
 }
 .home-coverage button,
 .home-more,
@@ -37,7 +28,7 @@
   background: none;
   padding: 8px 0;
   font: inherit;
-  font-size: 12px;
+  font-size: var(--type-meta);
   color: #3f624b;
   cursor: pointer;
   text-align: left;
@@ -52,18 +43,6 @@
   font-size: 13px;
   cursor: pointer;
 }
-.home-company-context {
-  border-top: 1px solid var(--line);
-  margin-top: 24px;
-  padding-top: 20px;
-}
-.home-company-context > summary {
-  cursor: pointer;
-  color: #35543f;
-  padding: 8px 0;
-  font-size: 14px;
-}
-.home-company-context > p,
 .home-action-position {
   font-size: 13px;
   line-height: 1.6;
@@ -111,7 +90,7 @@
 }
 
 .home-coverage {
-  font-size: 12px;
+  font-size: var(--type-meta);
   line-height: 1.6;
   color: var(--muted);
   margin: 0 0 20px;
@@ -144,7 +123,7 @@
 }
 .home-section-heading > span {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-meta);
 }
 .home-action-grid {
   display: grid;
@@ -195,7 +174,7 @@
 }
 .home-action-next small {
   display: block;
-  font-size: 12px;
+  font-size: var(--type-meta);
   color: #6d7569;
   line-height: 1.6;
   margin-top: 8px;
@@ -206,7 +185,7 @@
   line-height: 1.6;
 }
 .home-action-next strong {
-  font-size: 12px;
+  font-size: var(--type-meta);
   color: #55715b;
 }
 .home-action-next p {
@@ -225,7 +204,7 @@
 .home-no-actions p,
 .home-other-goals > p {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-meta);
   line-height: 1.6;
 }
 .home-other-goals {
@@ -244,7 +223,7 @@
   color: var(--muted);
   text-align: left;
   font: inherit;
-  font-size: 12px;
+  font-size: var(--type-meta);
   cursor: pointer;
 }
 .home-other-goals strong {
@@ -274,7 +253,6 @@
     gap: 8px;
   }
   .home-focus-heading h1 {
-    font-size: 25px;
   }
   .home-action-card {
     padding: 17px;
@@ -299,7 +277,7 @@
 }
 .home-intervention summary {
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--type-meta);
 }
 .home-intervention button {
   margin: 6px 10px 0 0;
@@ -334,7 +312,7 @@
 }
 .home-other-goals > button > span:last-child {
   flex-shrink: 0;
-  font-size: 12px;
+  font-size: var(--type-meta);
 }
 .home-other-goals small {
   line-height: 1.6;
@@ -438,13 +416,13 @@
 }
 .reply-acknowledged > p {
   margin: 6px 0;
-  font-size: 12px;
+  font-size: var(--type-meta);
   line-height: 1.5;
 }
 .goal-reply-receipt {
   display: block;
   margin: 8px 0;
-  font-size: 12px;
+  font-size: var(--type-meta);
 }
 .reply-acknowledged .home-request-action {
   background: white;
@@ -462,7 +440,7 @@
 .home-other-summary > summary span {
   color: var(--muted);
   margin-left: 8px;
-  font-size: 12px;
+  font-size: var(--type-meta);
 }
 .home-other-summary > button > strong {
   min-width: 0;
@@ -497,7 +475,6 @@
 }
 @media (max-width: 600px) {
   .home-focus-heading h1 {
-    font-size: 34px;
   }
   .home-action-card {
     padding: 16px;
@@ -533,7 +510,7 @@
 .home-related-items > summary {
   color: var(--accent);
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--type-meta);
   line-height: 1.5;
 }
 .home-related-items[open] > summary {
@@ -566,8 +543,6 @@
   margin-bottom: 24px;
 }
 .founder-home .home-focus-heading h1 {
-  font-size: 36px;
-  letter-spacing: -0.035em;
 }
 .founder-home .home-action-grid {
   display: block;
@@ -678,18 +653,8 @@
   font-size: 24px;
   line-height: 1.4;
 }
-.founder-home .home-connection-detail {
-  margin-top: 20px;
-  color: var(--muted);
-  font-size: 13px;
-}
-.founder-home .home-connection-detail > summary {
-  cursor: pointer;
-  padding-block: 10px;
-}
 @media (max-width: 600px) {
   .founder-home .home-focus-heading h1 {
-    font-size: 30px;
   }
   .founder-home .home-action-card {
     padding: 18px;
@@ -712,5 +677,58 @@
 @media (max-width: 600px) {
   .founder-home .home-action-card {
     padding: 16px 18px;
+  }
+}
+
+/* The queue shows one current action; distinct related items remain expandable. */
+.home-primary-step .home-goal-request,
+.home-primary-step .intervention-compact,
+.home-primary-step .home-action-next {
+  margin: 0;
+  padding: 0;
+}
+.home-primary-step .home-request-title {
+  font-size: 14px;
+  line-height: 1.45;
+}
+.home-primary-step .home-goal-request > p,
+.home-primary-step .intervention-compact > p {
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 5px 0 0;
+}
+.home-related-items {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.home-related-items > summary {
+  color: var(--accent);
+  cursor: pointer;
+  font-size: var(--type-meta);
+  line-height: 1.5;
+}
+.home-related-items[open] > summary {
+  margin-bottom: 14px;
+}
+.home-action-card .home-related-items .home-request-action {
+  background: var(--surface);
+  color: var(--accent);
+  border-color: var(--line);
+}
+.home-action-card .home-related-items .home-request-action:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+@media (max-width: 700px) {
+  .home-goal-involvement {
+    padding-top: 2px;
+  }
+  .home-action-card {
+    gap: 10px;
+  }
+  .home-related-items {
+    margin-top: 10px;
+    padding-top: 8px;
   }
 }

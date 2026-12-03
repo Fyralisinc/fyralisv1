@@ -157,16 +157,22 @@ def test_rich2_hosted_row_file_bytes_reach_native_current_document():
             assert len(queue.commits) == 1
             outcomes.append(result)
             message = deserialize_raw_capture_message(delivery.message)
-            if (message.resource_id == "data_source/table-alpha/page/row-one/metadata"
-                    and result.projection_count and not row_observations):
+            if (
+                message.resource_id == "data_source/table-alpha/page/row-one/metadata"
+                and result.projection_count
+                and not row_observations
+            ):
                 assert result.status.value == "projected"
                 assertion = AuthorityAssertionV1(
-                    tenant_id=tenant, source_instance_id=instance,
-                    connector_installation_id=connector, installation_generation=1,
+                    tenant_id=tenant,
+                    source_instance_id=instance,
+                    connector_installation_id=connector,
+                    installation_generation=1,
                     source_type="notion",
                 )
                 attempts = capability.data_sources.acquisition.completed_current_member_attempts(
-                    loader(assertion), cycle_resource_id="data_source/table-alpha/query",
+                    loader(assertion),
+                    cycle_resource_id="data_source/table-alpha/query",
                     schema_resource_id="data_source/table-alpha/schema",
                     member_resource_prefix="data_source/table-alpha/page/row-one/",
                     closing_resource_id=message.resource_id,
@@ -176,12 +182,15 @@ def test_rich2_hosted_row_file_bytes_reach_native_current_document():
                     tuple(attempt.receipt for attempt in attempts), objects=objects
                 )
                 point = prepare_managed_notion_row_observation_from_v3_v1(
-                    actual, authority=managed_notion_authority_v2(artifact),
-                    data_source_id="table-alpha", row_id="row-one",
+                    actual,
+                    authority=managed_notion_authority_v2(artifact),
+                    data_source_id="table-alpha",
+                    row_id="row-one",
                 )
                 assert len(point.row_capture("row-one").attachment_inventory.entries) == 2
                 attachment_frames = [
-                    value for value in actual
+                    value
+                    for value in actual
                     if deserialize_raw_capture_message(value[0].message).resource_kind
                     == "notion_data_source_block_attachment"
                 ]
@@ -190,7 +199,8 @@ def test_rich2_hosted_row_file_bytes_reach_native_current_document():
                     prepare_managed_notion_row_observation_from_v3_v1(
                         tuple(value for value in actual if value is not attachment_frames[0]),
                         authority=managed_notion_authority_v2(artifact),
-                        data_source_id="table-alpha", row_id="row-one",
+                        data_source_id="table-alpha",
+                        row_id="row-one",
                     )
                 row_observations.append(point)
             return result

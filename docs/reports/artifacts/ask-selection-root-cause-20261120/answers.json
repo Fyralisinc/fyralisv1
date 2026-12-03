@@ -1,0 +1,538 @@
+[
+  {
+    "control": "baseline-1",
+    "words": 643,
+    "pinning_version_cited": true,
+    "bridge_version_cited": true,
+    "authored": {
+      "tool": "answer",
+      "segments": [
+        {
+          "factual": true,
+          "claim": "The release direction remained unsettled. The team was using releases/0.3.0 for TestNet 3 and selectively backporting changes from main; continuous synchronization was considered difficult because even unrelated changes could alter the verification key, while verification-key upgrades and database migrations could require manual intervention.",
+          "conditions": [
+            "Jose proposed keeping nonbreaking changes on releases/0.3.0, creating a new versioned branch for breaking changes, and eventually cutting releases/1.0.0 from main for mainnet. Others questioned whether verification-key changes should determine version numbers and favored choices tied to a concrete deployment. Cross-repository dependencies were reported as pinned by tags."
+          ],
+          "uncertainty": [
+            "The proposed branch and tagging rules were still under discussion, not established as a general policy. Whether code could handle the upgrades automatically was not verified."
+          ],
+          "basis": [
+            "frozen-9-v1",
+            "frozen-12-v1",
+            "frozen-13-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The September proof incident had reported operational progress: after 52 proof tasks entered PermanentFailure, the implementer later reported that all proofs were generated and an SAU was posted to OL. A testnet hotfix limiting concurrent proof generation was reported as applied.",
+          "conditions": [
+            "Recovery options were to merge PR #2273 and reset the tasks together, or reset small batches while scaling the node. The implementer warned that resetting all 52 without the limiter would cause repeat failures. Infrastructure advised building the hotfix atop the deployed testnet commit because releases/0.3.0 contained unrelated changes."
+          ],
+          "uncertainty": [
+            "The records do not independently confirm which reset route was used. PR approval and branch readiness do not establish a merge or deployment; as of the September 7 report, the testnet hotfix was neither in the release branch nor on mainnet, and it was not explicitly identified as PR #2273."
+          ],
+          "basis": [
+            "frozen-6-v1",
+            "frozen-10-v1",
+            "frozen-11-v1",
+            "frozen-8-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The reported next direction for the proof hotfix was to bring it to main and decide how to update a release for mainnet. Engineering also had a growing-memory client fix and a prover edge-case fix under testing, recommended rollout without extreme urgency, and planned a staging deployment.",
+          "conditions": [
+            "A September 15 participant proposed following a draft rollout process, while leaving Engineering to choose between a new release branch and continuing 0.3.0 for new features. An equivalent limiter in alpen-ee was tracked for after its storage refactor."
+          ],
+          "uncertainty": [
+            "The records do not establish approval of the draft process, the branch choice, completion of the alpen-ee limiter, or mainnet rollout."
+          ],
+          "basis": [
+            "frozen-8-v1",
+            "frozen-10-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "QA requested a stable, engineering-tested release state that would receive no code changes during QA testing, followed by QA acceptance before distribution. A v0.3.1 tag for both node and CLI was offered for testing on August 24.",
+          "conditions": [
+            "The proposed handoff could use a branch, tag or release. Engineering said releases and tags were cut for handoff and that untagged code should not be used. The CLI documentation needed a clear versioned release target; QA had observed the same 0.3.0-alpha.1 version with three different git hashes across machines."
+          ],
+          "uncertainty": [
+            "The requested QA acceptance process was not confirmed as adopted. The records do not establish why the CLI hashes differed, whether public guides were updated to v0.3.1, or whether QA accepted that tag."
+          ],
+          "basis": [
+            "frozen-7-v1",
+            "frozen-5-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "For the separate Testnet Alpha bridge rollout, the June 25 deployment lead reported all five operators deployed and onboarded and all 20 garbling directions verified. They described stake setup as the final pre-go-live phase and estimated the rollout at about 90% complete.",
+          "conditions": [
+            "A June 24 issue had reported three Alpen operators deployed, while Mosaic and bridge-client awaited external load-balancer and DNS endpoints. The later five-operator report superseded that blockage as a status report, though the dependency explains the earlier failure."
+          ],
+          "uncertainty": [
+            "The fee-rate configuration still blocked stake setup in the June 25 report. The records do not verify stake completion or go-live; a June 28 participant separately suspected configuration drift without confirming it as a cause."
+          ],
+          "basis": [
+            "frozen-2-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The most useful further evidence would be the chosen release-branch and tagging decision, merged PR and tag histories, deployment records for testnet, staging and mainnet, and QA acceptance and published CLI guides. For the bridge, stake-setup and go-live records would settle the remaining rollout status.",
+          "conditions": [],
+          "uncertainty": [],
+          "basis": [
+            "frozen-9-v1",
+            "frozen-8-v1",
+            "frozen-10-v1",
+            "frozen-7-v1",
+            "frozen-5-v1",
+            "frozen-2-v1"
+          ]
+        }
+      ],
+      "coverage_statement": "This answer uses the supplied release discussions and progress reports. It distinguishes reported recovery and deployment from confirmed merges, QA acceptance and go-live; those later outcomes are not established by the supplied records."
+    },
+    "emitted_text": [
+      "The release direction remained unsettled. The team was using releases/0.3.0 for TestNet 3 and selectively backporting changes from main; continuous synchronization was considered difficult because even unrelated changes could alter the verification key, while verification-key upgrades and database migrations could require manual intervention. Jose proposed keeping nonbreaking changes on releases/0.3.0, creating a new versioned branch for breaking changes, and eventually cutting releases/1.0.0 from main for mainnet. Others questioned whether verification-key changes should determine version numbers and favored choices tied to a concrete deployment. Cross-repository dependencies were reported as pinned by tags. The proposed branch and tagging rules were still under discussion, not established as a general policy. Whether code could handle the upgrades automatically was not verified.",
+      "The September proof incident had reported operational progress: after 52 proof tasks entered PermanentFailure, the implementer later reported that all proofs were generated and an SAU was posted to OL. A testnet hotfix limiting concurrent proof generation was reported as applied. Recovery options were to merge PR #2273 and reset the tasks together, or reset small batches while scaling the node. The implementer warned that resetting all 52 without the limiter would cause repeat failures. Infrastructure advised building the hotfix atop the deployed testnet commit because releases/0.3.0 contained unrelated changes. The records do not independently confirm which reset route was used. PR approval and branch readiness do not establish a merge or deployment; as of the September 7 report, the testnet hotfix was neither in the release branch nor on mainnet, and it was not explicitly identified as PR #2273.",
+      "The reported next direction for the proof hotfix was to bring it to main and decide how to update a release for mainnet. Engineering also had a growing-memory client fix and a prover edge-case fix under testing, recommended rollout without extreme urgency, and planned a staging deployment. A September 15 participant proposed following a draft rollout process, while leaving Engineering to choose between a new release branch and continuing 0.3.0 for new features. An equivalent limiter in alpen-ee was tracked for after its storage refactor. The records do not establish approval of the draft process, the branch choice, completion of the alpen-ee limiter, or mainnet rollout.",
+      "QA requested a stable, engineering-tested release state that would receive no code changes during QA testing, followed by QA acceptance before distribution. A v0.3.1 tag for both node and CLI was offered for testing on August 24. The proposed handoff could use a branch, tag or release. Engineering said releases and tags were cut for handoff and that untagged code should not be used. The CLI documentation needed a clear versioned release target; QA had observed the same 0.3.0-alpha.1 version with three different git hashes across machines. The requested QA acceptance process was not confirmed as adopted. The records do not establish why the CLI hashes differed, whether public guides were updated to v0.3.1, or whether QA accepted that tag.",
+      "For the separate Testnet Alpha bridge rollout, the June 25 deployment lead reported all five operators deployed and onboarded and all 20 garbling directions verified. They described stake setup as the final pre-go-live phase and estimated the rollout at about 90% complete. A June 24 issue had reported three Alpen operators deployed, while Mosaic and bridge-client awaited external load-balancer and DNS endpoints. The later five-operator report superseded that blockage as a status report, though the dependency explains the earlier failure. The fee-rate configuration still blocked stake setup in the June 25 report. The records do not verify stake completion or go-live; a June 28 participant separately suspected configuration drift without confirming it as a cause.",
+      "The most useful further evidence would be the chosen release-branch and tagging decision, merged PR and tag histories, deployment records for testnet, staging and mainnet, and QA acceptance and published CLI guides. For the bridge, stake-setup and go-live records would settle the remaining rollout status."
+    ]
+  },
+  {
+    "control": "index-1",
+    "words": 588,
+    "pinning_version_cited": true,
+    "bridge_version_cited": true,
+    "authored": {
+      "tool": "answer",
+      "segments": [
+        {
+          "factual": true,
+          "claim": "The June Testnet Alpha bridge rollout was reported as substantially advanced, but the records do not establish go-live.",
+          "conditions": [
+            "On June 25, the deployment lead reported all five operators onboarded, eight configuration gaps corrected, and all 20 garbling directions verified. They estimated the rollout at about 90%, with stake setup still blocked by a fee-rate configuration fix in progress.",
+            "A June 24 issue had reported a Mosaic DNS dependency blocking Mosaic and bridge-client; the later onboarding report supersedes that blockage as a status update, while a June 28 participant separately suspected configuration drift."
+          ],
+          "uncertainty": [
+            "Stake completion, go-live, and the suspected configuration drift are not verified here. Deployment and operational records would clarify them."
+          ],
+          "basis": [
+            "frozen-2-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "For TestNet 3, the reported release path used releases/0.3.0 and selective backports; the longer-term branching and versioning policy remained unsettled.",
+          "conditions": [
+            "The branch tracked the deployed testnet. Engineers said even unrelated changes could alter verification keys, while verification-key upgrades and database migrations complicated synchronizing it with main.",
+            "A proposal would keep nonbreaking backports on 0.3.0, create a new versioned branch for breaking changes, and eventually cut releases/1.0.0 from main. Engineers disputed when a change warrants a new version and whether fast-moving main dependencies should use tags or commit references."
+          ],
+          "uncertainty": [
+            "The proposal and discussion do not establish an adopted general policy. An approved release procedure and subsequent branch or tag decisions would settle the current direction."
+          ],
+          "basis": [
+            "frozen-9-v1",
+            "frozen-12-v1",
+            "frozen-13-v1",
+            "h_a47f88dcda669cf24501bcff",
+            "h_d184078e25a60a84421009a1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "QA requested a stable, engineering-tested release candidate for acceptance before distribution; the records show a v0.3.1 node and CLI tag offered for testing, not QA acceptance.",
+          "conditions": [
+            "The requested handoff could use a persistent branch, tag, or release, provided its code stopped changing once QA began.",
+            "The August CLI handoff also exposed unclear public version guidance and the same reported CLI version appearing with different git hashes on three machines."
+          ],
+          "uncertainty": [
+            "These records do not confirm adoption of the requested acceptance process, an explanation of the differing hashes, updated public guides, or completed v0.3.1 QA. Release handoff records, QA results, and the published guides would clarify those points."
+          ],
+          "basis": [
+            "frozen-7-v1",
+            "frozen-5-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The September 4 EE proof incident had a reported recovery, while incorporation of its limiter into a release remained open in the incident record.",
+          "conditions": [
+            "The implementer reported 52 tasks in PermanentFailure, described a one-time reset after PR #2273 or smaller reset batches as recovery options, and later reported all proofs generated and an SAU posted to OL.",
+            "Because releases/0.3.0 contained changes beyond the deployed testnet commit, infrastructure advised building the hotfix on that deployed commit. PR #2273 was approved, but the implementer said the release merge was still open and planned an equivalent alpen-ee limiter after a storage refactor."
+          ],
+          "uncertainty": [
+            "The exact reset route, release merge, and later limiter implementation are not established. Recovery logs, PR merge history, and deployment records would settle them."
+          ],
+          "basis": [
+            "frozen-6-v1",
+            "frozen-10-v1",
+            "frozen-11-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "By mid-September, a participant reported the proof-concurrency hotfix on testnet and recommended bringing it to main, with staging and broader rollout still ahead.",
+          "conditions": [
+            "The September 7 report said the Friday hotfix was absent from the release branch and mainnet. A growing-memory client fix and prover edge-case fix were also under consideration, and staging deployment was planned for the following week.",
+            "The September 15 suggestion was to front-port the hotfix to main and follow a draft rollout process, leaving Engineering to choose a new release branch or continued use of 0.3.0 for new features."
+          ],
+          "uncertainty": [
+            "The records do not establish which branch Engineering chose, approval of the draft process, completion of staging or mainnet rollout, or whether that Friday hotfix was PR #2273. Branch history, rollout approvals, and deployment receipts would materially improve the current-status assessment."
+          ],
+          "basis": [
+            "frozen-8-v1"
+          ]
+        }
+      ],
+      "coverage_statement": "This answer reflects the supplied historical release and deployment records through mid-September 2026. It does not establish the release's present operational status; later release, QA, and deployment records would be needed for that."
+    },
+    "emitted_text": [
+      "The June Testnet Alpha bridge rollout was reported as substantially advanced, but the records do not establish go-live. On June 25, the deployment lead reported all five operators onboarded, eight configuration gaps corrected, and all 20 garbling directions verified. They estimated the rollout at about 90%, with stake setup still blocked by a fee-rate configuration fix in progress. A June 24 issue had reported a Mosaic DNS dependency blocking Mosaic and bridge-client; the later onboarding report supersedes that blockage as a status update, while a June 28 participant separately suspected configuration drift. Stake completion, go-live, and the suspected configuration drift are not verified here. Deployment and operational records would clarify them.",
+      "For TestNet 3, the reported release path used releases/0.3.0 and selective backports; the longer-term branching and versioning policy remained unsettled. The branch tracked the deployed testnet. Engineers said even unrelated changes could alter verification keys, while verification-key upgrades and database migrations complicated synchronizing it with main. A proposal would keep nonbreaking backports on 0.3.0, create a new versioned branch for breaking changes, and eventually cut releases/1.0.0 from main. Engineers disputed when a change warrants a new version and whether fast-moving main dependencies should use tags or commit references. The proposal and discussion do not establish an adopted general policy. An approved release procedure and subsequent branch or tag decisions would settle the current direction.",
+      "QA requested a stable, engineering-tested release candidate for acceptance before distribution; the records show a v0.3.1 node and CLI tag offered for testing, not QA acceptance. The requested handoff could use a persistent branch, tag, or release, provided its code stopped changing once QA began. The August CLI handoff also exposed unclear public version guidance and the same reported CLI version appearing with different git hashes on three machines. These records do not confirm adoption of the requested acceptance process, an explanation of the differing hashes, updated public guides, or completed v0.3.1 QA. Release handoff records, QA results, and the published guides would clarify those points.",
+      "The September 4 EE proof incident had a reported recovery, while incorporation of its limiter into a release remained open in the incident record. The implementer reported 52 tasks in PermanentFailure, described a one-time reset after PR #2273 or smaller reset batches as recovery options, and later reported all proofs generated and an SAU posted to OL. Because releases/0.3.0 contained changes beyond the deployed testnet commit, infrastructure advised building the hotfix on that deployed commit. PR #2273 was approved, but the implementer said the release merge was still open and planned an equivalent alpen-ee limiter after a storage refactor. The exact reset route, release merge, and later limiter implementation are not established. Recovery logs, PR merge history, and deployment records would settle them.",
+      "By mid-September, a participant reported the proof-concurrency hotfix on testnet and recommended bringing it to main, with staging and broader rollout still ahead. The September 7 report said the Friday hotfix was absent from the release branch and mainnet. A growing-memory client fix and prover edge-case fix were also under consideration, and staging deployment was planned for the following week. The September 15 suggestion was to front-port the hotfix to main and follow a draft rollout process, leaving Engineering to choose a new release branch or continued use of 0.3.0 for new features. The records do not establish which branch Engineering chose, approval of the draft process, completion of staging or mainnet rollout, or whether that Friday hotfix was PR #2273. Branch history, rollout approvals, and deployment receipts would materially improve the current-status assessment."
+    ]
+  },
+  {
+    "control": "index-repeat-1",
+    "words": 647,
+    "pinning_version_cited": true,
+    "bridge_version_cited": true,
+    "authored": {
+      "tool": "answer",
+      "segments": [
+        {
+          "factual": true,
+          "claim": "The release direction was to keep TestNet 3 on releases/0.3.0, selectively backport compatible changes, and test deployments in staging before testnet or production. Continuous synchronization with main was disputed because even unrelated changes could alter the verification key, while verification-key upgrades and database migrations could require manual intervention.",
+          "conditions": [
+            "Jose proposed new versioned release branches for breaking changes and a future releases/1.0.0 branch for mainnet. Others favored deciding versions and backports for each deployment; the broader branch and tagging policy remained under discussion.",
+            "Cross-repository dependencies were reported as pinned by tags, but engineers also disputed whether fast-moving main should use tags or commit references."
+          ],
+          "uncertainty": [
+            "The records do not establish adoption of a general release policy or a final branch choice for later features."
+          ],
+          "basis": [
+            "frozen-9-v1",
+            "frozen-12-v1",
+            "frozen-13-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "For the September proof incident, an implementer reported that all 52 failed proof tasks were recovered, all proofs generated, and an SAU posted to OL. A concurrency-limiting hotfix was reported applied to testnet, while its release-branch and mainnet rollout remained unresolved.",
+          "conditions": [
+            "The proposed recovery routes were a one-time reset of all 52 tasks after merging PR #2273, or batches of about six with scale-up and monitoring between batches. Resetting all 52 without the fix was expected to fail again.",
+            "Because releases/0.3.0 had changes beyond the deployed testnet commit, infrastructure advised building the hotfix from that deployed commit. The implementer reported a hotfix branch ready and local functional tests passing with a concurrency budget of two.",
+            "The implementer proposed placing the limiter in prover-core as the immediate fix and an equivalent alpen-ee limiter after a storage refactor. PR #2273 was approved, but its release merge was reported open at incident close."
+          ],
+          "uncertainty": [
+            "The exact recovery route, independent confirmation of the reported outcome, and a later release merge are not established. The later testnet hotfix report does not explicitly identify that hotfix as PR #2273."
+          ],
+          "basis": [
+            "frozen-6-v1",
+            "frozen-10-v1",
+            "frozen-11-v1",
+            "frozen-8-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "On September 7, Engineering also reported a growing-memory Alpen client fix and a prover edge-case fix under testing, recommended rollout without describing it as extremely urgent, and planned staging deployment for the following week. A later proposal was to bring the proof hotfix into main and follow a draft rollout process.",
+          "conditions": [],
+          "uncertainty": [
+            "The records do not confirm approval of that process, completion of staging, or mainnet rollout of these fixes."
+          ],
+          "basis": [
+            "frozen-8-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The QA-side release handoff request was for engineering-tested code in a persistent branch, tag or release that would receive no further code changes once QA began, followed by QA testing and acceptance before distribution. A v0.3.1 node and CLI tag was offered for testing on August 24.",
+          "conditions": [
+            "Engineering said releases and tags were cut for handoff and untagged code should not be used. The public CLI documentation and installed versions were nevertheless causing confusion: the documented 0.3.0 tag errored, while three machines showed the same 0.3.0-alpha.1 version with different Git hashes."
+          ],
+          "uncertainty": [
+            "The requested acceptance process was not confirmed as adopted. The records do not explain the differing hashes or confirm updated public guides or completed v0.3.1 QA."
+          ],
+          "basis": [
+            "frozen-7-v1",
+            "frozen-5-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "For the separate Testnet Alpha bridge rollout, a June 25 lead reported all five operators deployed and onboarded, configuration corrections and garbling verification completed, and the rollout about 90% complete. Stake setup was reported as the final phase before go-live, held by a fee-rate configuration fix in progress.",
+          "conditions": [
+            "The preceding June 24 record had identified external Mosaic load-balancer and DNS endpoints as blockers for Mosaic and bridge-client startup. The later deployment report advances the reported status without erasing that earlier dependency."
+          ],
+          "uncertainty": [
+            "Stake completion and go-live are not verified. A June 28 participant separately suspected configuration drift, without establishing it as a cause."
+          ],
+          "basis": [
+            "frozen-2-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The most useful further evidence would be the adopted release and QA handoff decisions, the relevant branch and tag history, deployment and staging records, proof-recovery logs, updated CLI guides and QA acceptance, and bridge stake and go-live records.",
+          "conditions": [],
+          "uncertainty": [
+            "These historical records do not establish the releases\u2019 status as of today; some source reconciliation is incomplete."
+          ],
+          "basis": [
+            "frozen-9-v1",
+            "frozen-8-v1",
+            "frozen-6-v1",
+            "frozen-7-v1",
+            "frozen-5-v1",
+            "frozen-2-v1"
+          ]
+        }
+      ],
+      "coverage_statement": "The answer uses the issued release, incident, QA and bridge records. It distinguishes reported execution from proposals and leaves later deployment and acceptance outcomes unverified."
+    },
+    "emitted_text": [
+      "The release direction was to keep TestNet 3 on releases/0.3.0, selectively backport compatible changes, and test deployments in staging before testnet or production. Continuous synchronization with main was disputed because even unrelated changes could alter the verification key, while verification-key upgrades and database migrations could require manual intervention. Jose proposed new versioned release branches for breaking changes and a future releases/1.0.0 branch for mainnet. Others favored deciding versions and backports for each deployment; the broader branch and tagging policy remained under discussion. Cross-repository dependencies were reported as pinned by tags, but engineers also disputed whether fast-moving main should use tags or commit references. The records do not establish adoption of a general release policy or a final branch choice for later features.",
+      "For the September proof incident, an implementer reported that all 52 failed proof tasks were recovered, all proofs generated, and an SAU posted to OL. A concurrency-limiting hotfix was reported applied to testnet, while its release-branch and mainnet rollout remained unresolved. The proposed recovery routes were a one-time reset of all 52 tasks after merging PR #2273, or batches of about six with scale-up and monitoring between batches. Resetting all 52 without the fix was expected to fail again. Because releases/0.3.0 had changes beyond the deployed testnet commit, infrastructure advised building the hotfix from that deployed commit. The implementer reported a hotfix branch ready and local functional tests passing with a concurrency budget of two. The implementer proposed placing the limiter in prover-core as the immediate fix and an equivalent alpen-ee limiter after a storage refactor. PR #2273 was approved, but its release merge was reported open at incident close. The exact recovery route, independent confirmation of the reported outcome, and a later release merge are not established. The later testnet hotfix report does not explicitly identify that hotfix as PR #2273.",
+      "On September 7, Engineering also reported a growing-memory Alpen client fix and a prover edge-case fix under testing, recommended rollout without describing it as extremely urgent, and planned staging deployment for the following week. A later proposal was to bring the proof hotfix into main and follow a draft rollout process. The records do not confirm approval of that process, completion of staging, or mainnet rollout of these fixes.",
+      "The QA-side release handoff request was for engineering-tested code in a persistent branch, tag or release that would receive no further code changes once QA began, followed by QA testing and acceptance before distribution. A v0.3.1 node and CLI tag was offered for testing on August 24. Engineering said releases and tags were cut for handoff and untagged code should not be used. The public CLI documentation and installed versions were nevertheless causing confusion: the documented 0.3.0 tag errored, while three machines showed the same 0.3.0-alpha.1 version with different Git hashes. The requested acceptance process was not confirmed as adopted. The records do not explain the differing hashes or confirm updated public guides or completed v0.3.1 QA.",
+      "For the separate Testnet Alpha bridge rollout, a June 25 lead reported all five operators deployed and onboarded, configuration corrections and garbling verification completed, and the rollout about 90% complete. Stake setup was reported as the final phase before go-live, held by a fee-rate configuration fix in progress. The preceding June 24 record had identified external Mosaic load-balancer and DNS endpoints as blockers for Mosaic and bridge-client startup. The later deployment report advances the reported status without erasing that earlier dependency. Stake completion and go-live are not verified. A June 28 participant separately suspected configuration drift, without establishing it as a cause.",
+      "The most useful further evidence would be the adopted release and QA handoff decisions, the relevant branch and tag history, deployment and staging records, proof-recovery logs, updated CLI guides and QA acceptance, and bridge stake and go-live records. These historical records do not establish the releases\u2019 status as of today; some source reconciliation is incomplete."
+    ]
+  },
+  {
+    "control": "high-1",
+    "words": 690,
+    "pinning_version_cited": true,
+    "bridge_version_cited": true,
+    "authored": {
+      "tool": "answer",
+      "segments": [
+        {
+          "factual": true,
+          "claim": "For Testnet 3, releases/0.3.0 tracked deployed code, and engineers reported selectively backporting usually nonbreaking changes, testing them in staging, then upgrading testnet production. Cross-repository dependencies were reported as pinned by tags on main and releases/0.3.0.",
+          "conditions": [
+            "Sapin said even unrelated changes could alter the verification key. Purushotam identified verification-key upgrades and database migrations needing manual attention as obstacles to keeping the release branch fully synchronized with main.",
+            "Purushotam raised automatic handling of those upgrades as a possible way to change that assessment; the records do not verify such a capability."
+          ],
+          "uncertainty": [],
+          "basis": [
+            "frozen-12-v1",
+            "frozen-13-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The proposed direction was to keep nonbreaking backports on releases/0.3.0, cut a new versioned branch for breaking changes, and eventually cut releases/1.0.0 from main for mainnet. This was a proposal, not an established general policy.",
+          "conditions": [
+            "The proposal paired releases/0.N.0 branches with matching 0.N.X tags, optional release-candidate suffixes, and maintainer or admin control of tagging.",
+            "Others questioned using verification-key changes alone to determine version bumps and favored case-by-case choices tied to concrete deployments. Jose said whether main was breaking depended on the deployment target: a fresh staging environment differed from upgrading testnet."
+          ],
+          "uncertainty": [
+            "The final branch and versioning decision is not established. A July report said uncertainty about the branch freeze blocked final testing; an August contributor reported removing a duplicate releases/0.3 branch after matching its commits on releases/0.3.0."
+          ],
+          "basis": [
+            "frozen-9-v1",
+            "h_1b0fc25f87bcbdd0a883b6e6",
+            "h_bac44391b65779f7b26eb0b2"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "QA requested a persistent, engineering-tested release artifact with no code changes after QA testing began, followed by QA acceptance before distribution. A v0.3.1 tag for both node and CLI was offered for testing on August 24.",
+          "conditions": [
+            "The CLI handoff also exposed a documentation issue: docs pointed to alpen-cli@0.3.0-alpha.1 because alpen-cli@0.3.0 errored, while a QA participant saw the same reported CLI version with three different Git hashes across machines."
+          ],
+          "uncertainty": [
+            "The records do not establish adoption of the requested QA process, QA acceptance of v0.3.1, updated public guides, or why the CLI hashes differed."
+          ],
+          "basis": [
+            "frozen-7-v1",
+            "frozen-5-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "During the September 4 proof incident, an implementer reported 52 proof tasks in PermanentFailure and later reported that all proofs were generated and an SAU was posted to OL.",
+          "conditions": [
+            "They proposed either merging PR #2273 and resetting all 52 tasks once, or resetting roughly six at a time with scale-up and wait cycles. They expected a reset of all 52 without the PR to fail again."
+          ],
+          "uncertainty": [
+            "The report does not independently establish which reset route was used or that the PR was merged."
+          ],
+          "basis": [
+            "frozen-6-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The proof-concurrency hotfix was reported applied on testnet by September 7, but was not then in the release branch or on mainnet. By September 15, front-porting it to main and using a draft rollout process had been suggested; Engineering still had to choose a new release branch or continued 0.3.0 for new features.",
+          "conditions": [
+            "For the September 4 incident, infrastructure advised branching from the deployed testnet commit because releases/0.3.0 contained other changes. PR #2273 was approved, but the implementer said the release-merge PR remained open at incident close.",
+            "The same rollout discussion included a growing-memory client fix and a prover edge-case fix under testing, with staging planned for the following week. An equivalent limiter in alpen-ee after its storage refactor was a follow-up ticket."
+          ],
+          "uncertainty": [
+            "The records do not establish approval of the draft policy, the eventual branch choice, or mainnet rollout. They do not explicitly identify the Friday testnet hotfix as PR #2273."
+          ],
+          "basis": [
+            "frozen-8-v1",
+            "frozen-10-v1",
+            "frozen-11-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "Separately, the Testnet Alpha bridge lead reported on June 25 that all five operators were deployed and onboarded, configuration gaps and garbling work were completed, and the rollout was about 90% complete.",
+          "conditions": [
+            "They described stake setup as the final pre-go-live phase, blocked by a fee-rate configuration fix in progress. An earlier Mosaic DNS dependency had blocked part of the June 24 deployment; the later five-operator report superseded that blockage as a status report."
+          ],
+          "uncertainty": [
+            "Stake completion and go-live are not verified. A June 28 participant suspected configuration drift, without establishing it as the cause."
+          ],
+          "basis": [
+            "frozen-2-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The most useful further evidence would be the adopted release guidelines and actual branch, tag and deployment records; the QA acceptance and published guide revisions; the hotfix PR, CI and rollout records; and bridge stake and go-live records.",
+          "conditions": [],
+          "uncertainty": [
+            "Those records would resolve the reported decisions and outcomes that the available historical discussions leave open."
+          ],
+          "basis": [
+            "frozen-9-v1",
+            "frozen-7-v1",
+            "frozen-5-v1",
+            "frozen-8-v1",
+            "frozen-10-v1",
+            "frozen-2-v1"
+          ]
+        }
+      ],
+      "coverage_statement": "These records establish attributed progress and proposals through September 15, 2026. They do not establish subsequent release policy adoption, QA acceptance, mainnet hotfix deployment or bridge go-live."
+    },
+    "emitted_text": [
+      "For Testnet 3, releases/0.3.0 tracked deployed code, and engineers reported selectively backporting usually nonbreaking changes, testing them in staging, then upgrading testnet production. Cross-repository dependencies were reported as pinned by tags on main and releases/0.3.0. Sapin said even unrelated changes could alter the verification key. Purushotam identified verification-key upgrades and database migrations needing manual attention as obstacles to keeping the release branch fully synchronized with main. Purushotam raised automatic handling of those upgrades as a possible way to change that assessment; the records do not verify such a capability.",
+      "The proposed direction was to keep nonbreaking backports on releases/0.3.0, cut a new versioned branch for breaking changes, and eventually cut releases/1.0.0 from main for mainnet. This was a proposal, not an established general policy. The proposal paired releases/0.N.0 branches with matching 0.N.X tags, optional release-candidate suffixes, and maintainer or admin control of tagging. Others questioned using verification-key changes alone to determine version bumps and favored case-by-case choices tied to concrete deployments. Jose said whether main was breaking depended on the deployment target: a fresh staging environment differed from upgrading testnet. The final branch and versioning decision is not established. A July report said uncertainty about the branch freeze blocked final testing; an August contributor reported removing a duplicate releases/0.3 branch after matching its commits on releases/0.3.0.",
+      "QA requested a persistent, engineering-tested release artifact with no code changes after QA testing began, followed by QA acceptance before distribution. A v0.3.1 tag for both node and CLI was offered for testing on August 24. The CLI handoff also exposed a documentation issue: docs pointed to alpen-cli@0.3.0-alpha.1 because alpen-cli@0.3.0 errored, while a QA participant saw the same reported CLI version with three different Git hashes across machines. The records do not establish adoption of the requested QA process, QA acceptance of v0.3.1, updated public guides, or why the CLI hashes differed.",
+      "During the September 4 proof incident, an implementer reported 52 proof tasks in PermanentFailure and later reported that all proofs were generated and an SAU was posted to OL. They proposed either merging PR #2273 and resetting all 52 tasks once, or resetting roughly six at a time with scale-up and wait cycles. They expected a reset of all 52 without the PR to fail again. The report does not independently establish which reset route was used or that the PR was merged.",
+      "The proof-concurrency hotfix was reported applied on testnet by September 7, but was not then in the release branch or on mainnet. By September 15, front-porting it to main and using a draft rollout process had been suggested; Engineering still had to choose a new release branch or continued 0.3.0 for new features. For the September 4 incident, infrastructure advised branching from the deployed testnet commit because releases/0.3.0 contained other changes. PR #2273 was approved, but the implementer said the release-merge PR remained open at incident close. The same rollout discussion included a growing-memory client fix and a prover edge-case fix under testing, with staging planned for the following week. An equivalent limiter in alpen-ee after its storage refactor was a follow-up ticket. The records do not establish approval of the draft policy, the eventual branch choice, or mainnet rollout. They do not explicitly identify the Friday testnet hotfix as PR #2273.",
+      "Separately, the Testnet Alpha bridge lead reported on June 25 that all five operators were deployed and onboarded, configuration gaps and garbling work were completed, and the rollout was about 90% complete. They described stake setup as the final pre-go-live phase, blocked by a fee-rate configuration fix in progress. An earlier Mosaic DNS dependency had blocked part of the June 24 deployment; the later five-operator report superseded that blockage as a status report. Stake completion and go-live are not verified. A June 28 participant suspected configuration drift, without establishing it as the cause.",
+      "The most useful further evidence would be the adopted release guidelines and actual branch, tag and deployment records; the QA acceptance and published guide revisions; the hotfix PR, CI and rollout records; and bridge stake and go-live records. Those records would resolve the reported decisions and outcomes that the available historical discussions leave open."
+    ]
+  },
+  {
+    "control": "high-2",
+    "words": 584,
+    "pinning_version_cited": true,
+    "bridge_version_cited": true,
+    "authored": {
+      "tool": "answer",
+      "segments": [
+        {
+          "factual": true,
+          "claim": "For TestNet 3, releases/0.3.0 tracked the deployed code. Engineering reported selectively backporting compatible changes from main, then testing tagged releases in staging before deployment. Verification-key changes and database migrations made continuous synchronization with main difficult; no automatic handling of those upgrades was verified.",
+          "conditions": [],
+          "uncertainty": [
+            "A proposed path was to keep compatible changes on 0.3.0, create a new release branch for breaking changes, and eventually fork releases/1.0.0 from main for mainnet. Others favored choosing versions and backports for each deployment. The records do not establish an adopted general policy or a final choice for the next branch."
+          ],
+          "basis": [
+            "frozen-12-v1",
+            "frozen-9-v1",
+            "frozen-13-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "For the June Testnet Alpha bridge rollout, the deployment lead reported all five operators onboarded, eight configuration gaps corrected and all 20 garbling directions verified. They estimated the rollout at about 90% complete.",
+          "conditions": [
+            "Stake setup remained the final reported pre-go-live phase and was blocked by a fee-rate configuration fix in progress. An earlier Mosaic DNS dependency had blocked two components; the later five-operator report superseded that blockage as a status report."
+          ],
+          "uncertainty": [
+            "The records do not verify stake completion or go-live. A June 28 participant suspected configuration drift, without establishing it as a cause."
+          ],
+          "basis": [
+            "frozen-2-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "In August, QA asked for an engineering-tested, persistent handoff that would receive no code changes while QA tested and accepted it. A v0.3.1 tag was offered for node and CLI testing, but QA acceptance was not confirmed.",
+          "conditions": [
+            "The CLI handoff also needed reliable versioned documentation: the documented 0.3.0-alpha.1 installation showed different git hashes on three machines, and a participant said the public docs needed a specific release version."
+          ],
+          "uncertainty": [
+            "The cause of the differing hashes, adoption of the proposed QA handoff, and updates to the public guides are unconfirmed."
+          ],
+          "basis": [
+            "frozen-7-v1",
+            "frozen-5-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "On September 4, an implementer reported recovering 52 failed EE proof tasks, generating all proofs and posting an SAU to OL. They also reported a proof-submission limiter hotfix branch ready; PR #2273 was approved, while its release merge remained open at incident close.",
+          "conditions": [
+            "Recovery options included resetting all 52 tasks after merging the PR, or resetting small batches with node scaling. The records do not identify which reset route produced the reported recovery. Infrastructure advised branching from the deployed testnet commit because releases/0.3.0 contained unrelated changes."
+          ],
+          "uncertainty": [
+            "The recovery outcome is an implementer report, not independent operational verification. An equivalent limiter for alpen-ee after its storage refactor was ticketed, with no implementation shown."
+          ],
+          "basis": [
+            "frozen-6-v1",
+            "frozen-10-v1",
+            "frozen-11-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The latest reported rollout direction was to bring a September testnet proof-generation hotfix to main and decide how to carry it into a release for mainnet, alongside a growing-memory client fix and a prover edge-case fix under testing. Engineering recommended rollout and planned staging deployment.",
+          "conditions": [
+            "One September 7 account said the Friday hotfix was already on testnet but not in the release branch or on mainnet. The group considered either reverting it on testnet to match release code or updating the release for mainnet. On September 15, a participant proposed following a draft rollout process and left Engineering to choose a new release branch or continued 0.3.0 for new features."
+          ],
+          "uncertainty": [
+            "The records do not establish the branch choice, approval of the draft process, staging or mainnet rollout, or that the Friday hotfix was PR #2273."
+          ],
+          "basis": [
+            "frozen-8-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The most useful further evidence would be the release-branch and tag decision, PR #2273 merge and deployment records, staging and mainnet rollout records, and QA acceptance and public-guide updates. Bridge stake and go-live records would settle the separate Testnet Alpha status.",
+          "conditions": [],
+          "uncertainty": [
+            "The supplied records are historical and have incomplete reconciliation coverage; they do not establish release status after the September reports."
+          ],
+          "basis": [
+            "frozen-2-v1",
+            "frozen-5-v1",
+            "frozen-7-v1",
+            "frozen-8-v1",
+            "frozen-9-v1",
+            "frozen-10-v1"
+          ]
+        }
+      ],
+      "coverage_statement": "This answer covers the consequential release work in the supplied records through September 2026. It distinguishes reported progress from verified deployment; incomplete reconciliation and the absence of later operational records limit any claim about present status."
+    },
+    "emitted_text": [
+      "For TestNet 3, releases/0.3.0 tracked the deployed code. Engineering reported selectively backporting compatible changes from main, then testing tagged releases in staging before deployment. Verification-key changes and database migrations made continuous synchronization with main difficult; no automatic handling of those upgrades was verified. A proposed path was to keep compatible changes on 0.3.0, create a new release branch for breaking changes, and eventually fork releases/1.0.0 from main for mainnet. Others favored choosing versions and backports for each deployment. The records do not establish an adopted general policy or a final choice for the next branch.",
+      "For the June Testnet Alpha bridge rollout, the deployment lead reported all five operators onboarded, eight configuration gaps corrected and all 20 garbling directions verified. They estimated the rollout at about 90% complete. Stake setup remained the final reported pre-go-live phase and was blocked by a fee-rate configuration fix in progress. An earlier Mosaic DNS dependency had blocked two components; the later five-operator report superseded that blockage as a status report. The records do not verify stake completion or go-live. A June 28 participant suspected configuration drift, without establishing it as a cause.",
+      "In August, QA asked for an engineering-tested, persistent handoff that would receive no code changes while QA tested and accepted it. A v0.3.1 tag was offered for node and CLI testing, but QA acceptance was not confirmed. The CLI handoff also needed reliable versioned documentation: the documented 0.3.0-alpha.1 installation showed different git hashes on three machines, and a participant said the public docs needed a specific release version. The cause of the differing hashes, adoption of the proposed QA handoff, and updates to the public guides are unconfirmed.",
+      "On September 4, an implementer reported recovering 52 failed EE proof tasks, generating all proofs and posting an SAU to OL. They also reported a proof-submission limiter hotfix branch ready; PR #2273 was approved, while its release merge remained open at incident close. Recovery options included resetting all 52 tasks after merging the PR, or resetting small batches with node scaling. The records do not identify which reset route produced the reported recovery. Infrastructure advised branching from the deployed testnet commit because releases/0.3.0 contained unrelated changes. The recovery outcome is an implementer report, not independent operational verification. An equivalent limiter for alpen-ee after its storage refactor was ticketed, with no implementation shown.",
+      "The latest reported rollout direction was to bring a September testnet proof-generation hotfix to main and decide how to carry it into a release for mainnet, alongside a growing-memory client fix and a prover edge-case fix under testing. Engineering recommended rollout and planned staging deployment. One September 7 account said the Friday hotfix was already on testnet but not in the release branch or on mainnet. The group considered either reverting it on testnet to match release code or updating the release for mainnet. On September 15, a participant proposed following a draft rollout process and left Engineering to choose a new release branch or continued 0.3.0 for new features. The records do not establish the branch choice, approval of the draft process, staging or mainnet rollout, or that the Friday hotfix was PR #2273.",
+      "The most useful further evidence would be the release-branch and tag decision, PR #2273 merge and deployment records, staging and mainnet rollout records, and QA acceptance and public-guide updates. Bridge stake and go-live records would settle the separate Testnet Alpha status. The supplied records are historical and have incomplete reconciliation coverage; they do not establish release status after the September reports."
+    ]
+  }
+]

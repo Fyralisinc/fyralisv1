@@ -292,7 +292,7 @@ class CodexMediaTransport:
                     observe(receive())
                 if not isinstance(answer, str) or not answer.strip():
                     raise CodexCliProtocolError("Codex media completed without a final reading")
-                if len(answer.encode()) > 65_536:
+                if len(answer.encode()) > config.response_bytes:
                     raise CodexCliProtocolError("Codex media reading exceeds response limit")
                 return CliMediaResult(answer, thread_id, model, input_tokens, output_tokens)
             finally:

@@ -1,0 +1,1323 @@
+{
+  "provenance": {
+    "kind": "actual C raw-import/canonical-seed readback; zero model calls",
+    "baseline_source": "artifacts/assimilation-fail-fast-live-20261027/fixture-readback/L1-baseline.json",
+    "baseline_sha256": "3ceddf29752c1b3ae45b569ab8247bee169cbeaab1a7e024307a930867a5faaa",
+    "case_sha256": "9b31395b320a7b244b59b2a24eaf00e5fb5f6b626faeedfa9191a2f1ffa65005"
+  },
+  "case": {
+    "case_id": "L1",
+    "objects": {
+      "company": "obj_fafcb8fee611a95df104969869053415",
+      "release_owner": "obj_3c99e5cd4045b773419ca74832179866",
+      "engineer": "obj_ff0950c40aaddc09c9dba4ae6901c39c",
+      "kiln": "obj_4032322999eaac71336a0b351b9d89ef",
+      "mill": "obj_938fcaf5d3f84713a47fb446c4587fe4",
+      "namesake": "obj_25fddd9b0b297d9347a267a01ae45f3f"
+    },
+    "goals": {
+      "commissioning": "L1-commissioning",
+      "dispatch": "L1-dispatch",
+      "inspection": "L1-inspection"
+    },
+    "inquiry_id": null
+  },
+  "rows": {
+    "objects.objects": [
+      {
+        "object_id": "obj_00d8aa55c2ac6cad2579d2a08b0b79a6",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "created_at": "2026-10-27T16:55:00+05:45",
+        "object_kind": "other",
+        "canonical_name": "operations",
+        "object_version": 4,
+        "normalized_name": "operations",
+        "created_registry_version": 4
+      },
+      {
+        "object_id": "obj_25fddd9b0b297d9347a267a01ae45f3f",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "created_at": "2026-10-27T16:55:00+05:45",
+        "object_kind": "person",
+        "canonical_name": "Arun Roy",
+        "object_version": 13,
+        "normalized_name": "arun roy",
+        "created_registry_version": 11
+      },
+      {
+        "object_id": "obj_3c99e5cd4045b773419ca74832179866",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "created_at": "2026-10-27T16:55:00+05:45",
+        "object_kind": "person",
+        "canonical_name": "Mira Chen",
+        "object_version": 10,
+        "normalized_name": "mira chen",
+        "created_registry_version": 8
+      },
+      {
+        "object_id": "obj_4032322999eaac71336a0b351b9d89ef",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "created_at": "2026-10-27T16:55:00+05:45",
+        "object_kind": "system",
+        "canonical_name": "Kiln A",
+        "object_version": 2,
+        "normalized_name": "kiln a",
+        "created_registry_version": 2
+      },
+      {
+        "object_id": "obj_938fcaf5d3f84713a47fb446c4587fe4",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "created_at": "2026-10-27T16:55:00+05:45",
+        "object_kind": "system",
+        "canonical_name": "Mill B",
+        "object_version": 3,
+        "normalized_name": "mill b",
+        "created_registry_version": 3
+      },
+      {
+        "object_id": "obj_fafcb8fee611a95df104969869053415",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "created_at": "2026-10-27T16:55:00+05:45",
+        "object_kind": "organization",
+        "canonical_name": "North Mill",
+        "object_version": 1,
+        "normalized_name": "north mill",
+        "created_registry_version": 1
+      },
+      {
+        "object_id": "obj_ff0950c40aaddc09c9dba4ae6901c39c",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "created_at": "2026-10-27T16:55:00+05:45",
+        "object_kind": "person",
+        "canonical_name": "Arun Rao",
+        "object_version": 7,
+        "normalized_name": "arun rao",
+        "created_registry_version": 5
+      }
+    ],
+    "objects.object_source_refs": [
+      {
+        "object_id": "obj_00d8aa55c2ac6cad2579d2a08b0b79a6",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "created_at": "2026-10-27T16:55:00+05:45",
+        "reference_value": "COPS",
+        "source_instance_id": "slack:north-mill",
+        "reference_namespace": "slack.channel.id",
+        "source_reference_id": "oref_ea17313832962f395980898de09789a6",
+        "created_registry_version": 4
+      },
+      {
+        "object_id": "obj_25fddd9b0b297d9347a267a01ae45f3f",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "created_at": "2026-10-27T16:55:00+05:45",
+        "reference_value": "slack:user:UROY",
+        "source_instance_id": "slack:north-mill",
+        "reference_namespace": "author",
+        "source_reference_id": "oref_e683fe10e7b847e9fce1a819e1a3591f",
+        "created_registry_version": 12
+      },
+      {
+        "object_id": "obj_25fddd9b0b297d9347a267a01ae45f3f",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "created_at": "2026-10-27T16:55:00+05:45",
+        "reference_value": "UROY",
+        "source_instance_id": "slack:north-mill",
+        "reference_namespace": "slack.user.id",
+        "source_reference_id": "oref_f421e8f0f44d2e016dc67f93d0269797",
+        "created_registry_version": 11
+      },
+      {
+        "object_id": "obj_3c99e5cd4045b773419ca74832179866",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "created_at": "2026-10-27T16:55:00+05:45",
+        "reference_value": "slack:user:UMIRA",
+        "source_instance_id": "slack:north-mill",
+        "reference_namespace": "author",
+        "source_reference_id": "oref_b4bb42720fc1a2a8364751df19fcd517",
+        "created_registry_version": 9
+      },
+      {
+        "object_id": "obj_3c99e5cd4045b773419ca74832179866",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "created_at": "2026-10-27T16:55:00+05:45",
+        "reference_value": "UMIRA",
+        "source_instance_id": "slack:north-mill",
+        "reference_namespace": "slack.user.id",
+        "source_reference_id": "oref_ebb2da6c8209aa4a29268cce20110d57",
+        "created_registry_version": 8
+      },
+      {
+        "object_id": "obj_ff0950c40aaddc09c9dba4ae6901c39c",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "created_at": "2026-10-27T16:55:00+05:45",
+        "reference_value": "slack:user:URAO",
+        "source_instance_id": "slack:north-mill",
+        "reference_namespace": "author",
+        "source_reference_id": "oref_fb940a6287f53e6771b10ba8b8992f87",
+        "created_registry_version": 6
+      },
+      {
+        "object_id": "obj_ff0950c40aaddc09c9dba4ae6901c39c",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "created_at": "2026-10-27T16:55:00+05:45",
+        "reference_value": "URAO",
+        "source_instance_id": "slack:north-mill",
+        "reference_namespace": "slack.user.id",
+        "source_reference_id": "oref_1e7947d88d41eec0fdb57954b0aed089",
+        "created_registry_version": 5
+      }
+    ],
+    "objects.evidence_binding_decisions": [
+      {
+        "subject": null,
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_044447943a588c97d53a16462b248611",
+        "created_at": "2026-10-27T16:55:00+05:45",
+        "evidence_id": "ev_4cdbf98274be04ccc94e0e1aa3f67803",
+        "mention_end": 94,
+        "decision_key": null,
+        "mention_text": "Mill B",
+        "mention_start": 88,
+        "resolution_kind": "resolved",
+        "binding_sequence": 6,
+        "resolver_version": "trial-exact-catalog-v1",
+        "supersedes_binding_id": null,
+        "native_source_reference": null,
+        "object_registry_version": 7
+      },
+      {
+        "subject": null,
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_134c0d9231732f27253b2cea69343e80",
+        "created_at": "2026-10-27T16:55:00+05:45",
+        "evidence_id": "ev_84bdde8490e9f9f80d4b058608e4763a",
+        "mention_end": 76,
+        "decision_key": null,
+        "mention_text": "Kiln A",
+        "mention_start": 70,
+        "resolution_kind": "resolved",
+        "binding_sequence": 3,
+        "resolver_version": "trial-exact-catalog-v1",
+        "supersedes_binding_id": null,
+        "native_source_reference": null,
+        "object_registry_version": 7
+      },
+      {
+        "subject": null,
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_2106eaf2d5bba7ec3a8e634c8787d734",
+        "created_at": "2026-10-27T16:55:00+05:45",
+        "evidence_id": "ev_4cdbf98274be04ccc94e0e1aa3f67803",
+        "mention_end": 25,
+        "decision_key": null,
+        "mention_text": "operations",
+        "mention_start": 15,
+        "resolution_kind": "resolved",
+        "binding_sequence": 4,
+        "resolver_version": "trial-source-reference-v1",
+        "supersedes_binding_id": null,
+        "native_source_reference": {
+          "value": "COPS",
+          "namespace": "slack.channel.id",
+          "source_instance_id": "slack:north-mill"
+        },
+        "object_registry_version": 7
+      },
+      {
+        "subject": null,
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_2487de70d64ed267bb343fa3e90656a2",
+        "created_at": "2026-10-27T16:55:00+05:45",
+        "evidence_id": "ev_2393f7dc1a5dc72bd7eca605691406f7",
+        "mention_end": 225,
+        "decision_key": null,
+        "mention_text": "Mill B",
+        "mention_start": 219,
+        "resolution_kind": "resolved",
+        "binding_sequence": 12,
+        "resolver_version": "trial-exact-catalog-v1",
+        "supersedes_binding_id": null,
+        "native_source_reference": null,
+        "object_registry_version": 10
+      },
+      {
+        "subject": null,
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_31be4f0e9ef650a08323bebcd3dd6421",
+        "created_at": "2026-10-27T16:55:00+05:45",
+        "evidence_id": "ev_37ec452c2b66d7ab86e280d80a825ff4",
+        "mention_end": 25,
+        "decision_key": null,
+        "mention_text": "operations",
+        "mention_start": 15,
+        "resolution_kind": "resolved",
+        "binding_sequence": 17,
+        "resolver_version": "trial-source-reference-v1",
+        "supersedes_binding_id": null,
+        "native_source_reference": {
+          "value": "COPS",
+          "namespace": "slack.channel.id",
+          "source_instance_id": "slack:north-mill"
+        },
+        "object_registry_version": 13
+      },
+      {
+        "subject": null,
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_483bb6cf14f21b09d421f3064e130220",
+        "created_at": "2026-10-27T16:55:00+05:45",
+        "evidence_id": "ev_2393f7dc1a5dc72bd7eca605691406f7",
+        "mention_end": 25,
+        "decision_key": null,
+        "mention_text": "operations",
+        "mention_start": 15,
+        "resolution_kind": "resolved",
+        "binding_sequence": 7,
+        "resolver_version": "trial-source-reference-v1",
+        "supersedes_binding_id": null,
+        "native_source_reference": {
+          "value": "COPS",
+          "namespace": "slack.channel.id",
+          "source_instance_id": "slack:north-mill"
+        },
+        "object_registry_version": 10
+      },
+      {
+        "subject": null,
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_55371220cbe801da81b13634eec37cfc",
+        "created_at": "2026-10-27T16:55:00+05:45",
+        "evidence_id": "ev_84bdde8490e9f9f80d4b058608e4763a",
+        "mention_end": 54,
+        "decision_key": null,
+        "mention_text": "slack:user:URAO",
+        "mention_start": 39,
+        "resolution_kind": "resolved",
+        "binding_sequence": 2,
+        "resolver_version": "trial-actor-source-reference-v1",
+        "supersedes_binding_id": null,
+        "native_source_reference": {
+          "value": "URAO",
+          "namespace": "slack.user.id",
+          "source_instance_id": "slack:north-mill"
+        },
+        "object_registry_version": 7
+      },
+      {
+        "subject": null,
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_6945ccce08440953eb4fb98bd8baa924",
+        "created_at": "2026-10-27T16:55:00+05:45",
+        "evidence_id": "ev_7648fb5d35d73d1bbb1beee1a4700872",
+        "mention_end": 118,
+        "decision_key": null,
+        "mention_text": "Kiln A",
+        "mention_start": 112,
+        "resolution_kind": "resolved",
+        "binding_sequence": 16,
+        "resolver_version": "trial-exact-catalog-v1",
+        "supersedes_binding_id": null,
+        "native_source_reference": null,
+        "object_registry_version": 13
+      },
+      {
+        "subject": null,
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_83b873859baeedd80314e269270469b2",
+        "created_at": "2026-10-27T16:55:00+05:45",
+        "evidence_id": "ev_37ec452c2b66d7ab86e280d80a825ff4",
+        "mention_end": 55,
+        "decision_key": null,
+        "mention_text": "slack:user:UMIRA",
+        "mention_start": 39,
+        "resolution_kind": "resolved",
+        "binding_sequence": 18,
+        "resolver_version": "trial-actor-source-reference-v1",
+        "supersedes_binding_id": null,
+        "native_source_reference": {
+          "value": "UMIRA",
+          "namespace": "slack.user.id",
+          "source_instance_id": "slack:north-mill"
+        },
+        "object_registry_version": 13
+      },
+      {
+        "subject": null,
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_8b05011118dcea4ccbe095f5d1ae959d",
+        "created_at": "2026-10-27T16:55:00+05:45",
+        "evidence_id": "ev_2393f7dc1a5dc72bd7eca605691406f7",
+        "mention_end": 55,
+        "decision_key": null,
+        "mention_text": "slack:user:UMIRA",
+        "mention_start": 39,
+        "resolution_kind": "resolved",
+        "binding_sequence": 8,
+        "resolver_version": "trial-actor-source-reference-v1",
+        "supersedes_binding_id": null,
+        "native_source_reference": {
+          "value": "UMIRA",
+          "namespace": "slack.user.id",
+          "source_instance_id": "slack:north-mill"
+        },
+        "object_registry_version": 10
+      },
+      {
+        "subject": null,
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_a13bc0c18c1a74b03d1877389da5e074",
+        "created_at": "2026-10-27T16:55:00+05:45",
+        "evidence_id": "ev_7648fb5d35d73d1bbb1beee1a4700872",
+        "mention_end": 25,
+        "decision_key": null,
+        "mention_text": "operations",
+        "mention_start": 15,
+        "resolution_kind": "resolved",
+        "binding_sequence": 14,
+        "resolver_version": "trial-source-reference-v1",
+        "supersedes_binding_id": null,
+        "native_source_reference": {
+          "value": "COPS",
+          "namespace": "slack.channel.id",
+          "source_instance_id": "slack:north-mill"
+        },
+        "object_registry_version": 13
+      },
+      {
+        "subject": null,
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_b8ce7ae32dc674701c24799f44118d65",
+        "created_at": "2026-10-27T16:55:00+05:45",
+        "evidence_id": "ev_2393f7dc1a5dc72bd7eca605691406f7",
+        "mention_end": 400,
+        "decision_key": null,
+        "mention_text": "Mill B",
+        "mention_start": 394,
+        "resolution_kind": "resolved",
+        "binding_sequence": 13,
+        "resolver_version": "trial-exact-catalog-v1",
+        "supersedes_binding_id": null,
+        "native_source_reference": null,
+        "object_registry_version": 10
+      },
+      {
+        "subject": null,
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_bc2e9a304577388b8ec0ce37e423bbf5",
+        "created_at": "2026-10-27T16:55:00+05:45",
+        "evidence_id": "ev_2393f7dc1a5dc72bd7eca605691406f7",
+        "mention_end": 67,
+        "decision_key": null,
+        "mention_text": "North Mill",
+        "mention_start": 57,
+        "resolution_kind": "resolved",
+        "binding_sequence": 9,
+        "resolver_version": "trial-exact-catalog-v1",
+        "supersedes_binding_id": null,
+        "native_source_reference": null,
+        "object_registry_version": 10
+      },
+      {
+        "subject": null,
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_c6945db24d6c73d30e05d739fefd1b9a",
+        "created_at": "2026-10-27T16:55:00+05:45",
+        "evidence_id": "ev_7648fb5d35d73d1bbb1beee1a4700872",
+        "mention_end": 54,
+        "decision_key": null,
+        "mention_text": "slack:user:UROY",
+        "mention_start": 39,
+        "resolution_kind": "resolved",
+        "binding_sequence": 15,
+        "resolver_version": "trial-actor-source-reference-v1",
+        "supersedes_binding_id": null,
+        "native_source_reference": {
+          "value": "UROY",
+          "namespace": "slack.user.id",
+          "source_instance_id": "slack:north-mill"
+        },
+        "object_registry_version": 13
+      },
+      {
+        "subject": null,
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_c7102db53fd4b32746798b6d261cbb2b",
+        "created_at": "2026-10-27T16:55:00+05:45",
+        "evidence_id": "ev_2393f7dc1a5dc72bd7eca605691406f7",
+        "mention_end": 110,
+        "decision_key": null,
+        "mention_text": "Kiln A",
+        "mention_start": 104,
+        "resolution_kind": "resolved",
+        "binding_sequence": 10,
+        "resolver_version": "trial-exact-catalog-v1",
+        "supersedes_binding_id": null,
+        "native_source_reference": null,
+        "object_registry_version": 10
+      },
+      {
+        "subject": null,
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_c74c1e717132e7732d8b6e4b6b148f14",
+        "created_at": "2026-10-27T16:55:00+05:45",
+        "evidence_id": "ev_4cdbf98274be04ccc94e0e1aa3f67803",
+        "mention_end": 54,
+        "decision_key": null,
+        "mention_text": "slack:user:URAO",
+        "mention_start": 39,
+        "resolution_kind": "resolved",
+        "binding_sequence": 5,
+        "resolver_version": "trial-actor-source-reference-v1",
+        "supersedes_binding_id": null,
+        "native_source_reference": {
+          "value": "URAO",
+          "namespace": "slack.user.id",
+          "source_instance_id": "slack:north-mill"
+        },
+        "object_registry_version": 7
+      },
+      {
+        "subject": null,
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_d39074266e9264c39a2677acfe6bdb95",
+        "created_at": "2026-10-27T16:55:00+05:45",
+        "evidence_id": "ev_37ec452c2b66d7ab86e280d80a825ff4",
+        "mention_end": 63,
+        "decision_key": null,
+        "mention_text": "Kiln A",
+        "mention_start": 57,
+        "resolution_kind": "resolved",
+        "binding_sequence": 19,
+        "resolver_version": "trial-exact-catalog-v1",
+        "supersedes_binding_id": null,
+        "native_source_reference": null,
+        "object_registry_version": 13
+      },
+      {
+        "subject": null,
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_f7f4290c441da44d8d00f6bda160b736",
+        "created_at": "2026-10-27T16:55:00+05:45",
+        "evidence_id": "ev_2393f7dc1a5dc72bd7eca605691406f7",
+        "mention_end": 153,
+        "decision_key": null,
+        "mention_text": "Kiln A",
+        "mention_start": 147,
+        "resolution_kind": "resolved",
+        "binding_sequence": 11,
+        "resolver_version": "trial-exact-catalog-v1",
+        "supersedes_binding_id": null,
+        "native_source_reference": null,
+        "object_registry_version": 10
+      },
+      {
+        "subject": null,
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_fa159bb5b3af598bd1bb5d4b05c3b6f1",
+        "created_at": "2026-10-27T16:55:00+05:45",
+        "evidence_id": "ev_84bdde8490e9f9f80d4b058608e4763a",
+        "mention_end": 25,
+        "decision_key": null,
+        "mention_text": "operations",
+        "mention_start": 15,
+        "resolution_kind": "resolved",
+        "binding_sequence": 1,
+        "resolver_version": "trial-source-reference-v1",
+        "supersedes_binding_id": null,
+        "native_source_reference": {
+          "value": "COPS",
+          "namespace": "slack.channel.id",
+          "source_instance_id": "slack:north-mill"
+        },
+        "object_registry_version": 7
+      }
+    ],
+    "objects.evidence_binding_objects": [
+      {
+        "ordinal": 0,
+        "object_id": "obj_00d8aa55c2ac6cad2579d2a08b0b79a6",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_2106eaf2d5bba7ec3a8e634c8787d734"
+      },
+      {
+        "ordinal": 0,
+        "object_id": "obj_00d8aa55c2ac6cad2579d2a08b0b79a6",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_31be4f0e9ef650a08323bebcd3dd6421"
+      },
+      {
+        "ordinal": 0,
+        "object_id": "obj_00d8aa55c2ac6cad2579d2a08b0b79a6",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_483bb6cf14f21b09d421f3064e130220"
+      },
+      {
+        "ordinal": 0,
+        "object_id": "obj_00d8aa55c2ac6cad2579d2a08b0b79a6",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_a13bc0c18c1a74b03d1877389da5e074"
+      },
+      {
+        "ordinal": 0,
+        "object_id": "obj_00d8aa55c2ac6cad2579d2a08b0b79a6",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_fa159bb5b3af598bd1bb5d4b05c3b6f1"
+      },
+      {
+        "ordinal": 0,
+        "object_id": "obj_25fddd9b0b297d9347a267a01ae45f3f",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_c6945db24d6c73d30e05d739fefd1b9a"
+      },
+      {
+        "ordinal": 0,
+        "object_id": "obj_3c99e5cd4045b773419ca74832179866",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_83b873859baeedd80314e269270469b2"
+      },
+      {
+        "ordinal": 0,
+        "object_id": "obj_3c99e5cd4045b773419ca74832179866",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_8b05011118dcea4ccbe095f5d1ae959d"
+      },
+      {
+        "ordinal": 0,
+        "object_id": "obj_4032322999eaac71336a0b351b9d89ef",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_134c0d9231732f27253b2cea69343e80"
+      },
+      {
+        "ordinal": 0,
+        "object_id": "obj_4032322999eaac71336a0b351b9d89ef",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_6945ccce08440953eb4fb98bd8baa924"
+      },
+      {
+        "ordinal": 0,
+        "object_id": "obj_4032322999eaac71336a0b351b9d89ef",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_c7102db53fd4b32746798b6d261cbb2b"
+      },
+      {
+        "ordinal": 0,
+        "object_id": "obj_4032322999eaac71336a0b351b9d89ef",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_d39074266e9264c39a2677acfe6bdb95"
+      },
+      {
+        "ordinal": 0,
+        "object_id": "obj_4032322999eaac71336a0b351b9d89ef",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_f7f4290c441da44d8d00f6bda160b736"
+      },
+      {
+        "ordinal": 0,
+        "object_id": "obj_938fcaf5d3f84713a47fb446c4587fe4",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_044447943a588c97d53a16462b248611"
+      },
+      {
+        "ordinal": 0,
+        "object_id": "obj_938fcaf5d3f84713a47fb446c4587fe4",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_2487de70d64ed267bb343fa3e90656a2"
+      },
+      {
+        "ordinal": 0,
+        "object_id": "obj_938fcaf5d3f84713a47fb446c4587fe4",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_b8ce7ae32dc674701c24799f44118d65"
+      },
+      {
+        "ordinal": 0,
+        "object_id": "obj_fafcb8fee611a95df104969869053415",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_bc2e9a304577388b8ec0ce37e423bbf5"
+      },
+      {
+        "ordinal": 0,
+        "object_id": "obj_ff0950c40aaddc09c9dba4ae6901c39c",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_55371220cbe801da81b13634eec37cfc"
+      },
+      {
+        "ordinal": 0,
+        "object_id": "obj_ff0950c40aaddc09c9dba4ae6901c39c",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "binding_id": "bind_c74c1e717132e7732d8b6e4b6b148f14"
+      }
+    ],
+    "evidence.items": [
+      {
+        "content": "Slack channel: operations\nSlack actor: slack:user:UMIRA\n\nKiln A commissioning still targets November 20. QA moves from November 3 to November 6, 2026. Arun Rao will review the QA results. Mira Chen coordinates the release.",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "attributes": [
+          [
+            "native_signal_type",
+            "slack.conversations.message.text"
+          ],
+          [
+            "slack_channel_id",
+            "COPS"
+          ],
+          [
+            "slack_thread_timestamp",
+            "1793099401.000000"
+          ],
+          [
+            "trial_container_namespace",
+            "slack.channel.id"
+          ],
+          [
+            "trial_container_reference",
+            "COPS"
+          ],
+          [
+            "trial_immutable_event_id",
+            "slack:COPS:1793099401.000000:1793099401.000000"
+          ],
+          [
+            "trial_normalizer_version",
+            "trial-slack-normalizer-v1"
+          ],
+          [
+            "trial_provider_item_id",
+            "COPS:1793099401.000000"
+          ]
+        ],
+        "evidence_id": "ev_37ec452c2b66d7ab86e280d80a825ff4",
+        "recorded_at": "2026-10-27T16:55:00+05:45",
+        "revision_key": "1793099401.000000",
+        "evidence_kind": "message",
+        "author_locator": "slack:user:UMIRA",
+        "revision_order": null,
+        "source_locator": "slack://TNORTHMILL/COPS/1793099401.000000",
+        "source_item_key": "slack:COPS:1793099401.000000:1793099401.000000",
+        "evidence_sequence": 5,
+        "source_created_at": "2026-10-27T16:55:01+05:45",
+        "source_updated_at": "2026-10-27T16:55:01+05:45",
+        "source_instance_id": "slack:north-mill",
+        "access_compartments": [],
+        "stable_payload_digest": "5c3cbaa0806a093a54b121a9ea342144a7eb48146617749239c0644922b60512",
+        "predecessor_revision_key": null,
+        "source_descriptor_version": 1,
+        "historical_no_semantic_route": false
+      },
+      {
+        "content": "Slack channel: operations\nSlack actor: slack:user:UMIRA\n\nNorth Mill release owner Mira Chen coordinates Kiln A commissioning by November 20, 2026. Kiln A QA is scheduled November 3. Arun Rao is its engineering contact. Mill B is rated 80 t/h; actual wet-feed throughput is unmeasured. Arun Roy is a different employee with a distinct Slack user identity. The dispatch Goal is to fulfil a60 t/h Mill B wet-feed request only after actual feasibility is established; a dispatch report does not prove machine QA.",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "attributes": [
+          [
+            "native_signal_type",
+            "slack.conversations.message.text"
+          ],
+          [
+            "slack_channel_id",
+            "COPS"
+          ],
+          [
+            "slack_thread_timestamp",
+            "1793098400.000000"
+          ],
+          [
+            "trial_container_namespace",
+            "slack.channel.id"
+          ],
+          [
+            "trial_container_reference",
+            "COPS"
+          ],
+          [
+            "trial_immutable_event_id",
+            "slack:COPS:1793098400.000000:1793098400.000000"
+          ],
+          [
+            "trial_normalizer_version",
+            "trial-slack-normalizer-v1"
+          ],
+          [
+            "trial_provider_item_id",
+            "COPS:1793098400.000000"
+          ]
+        ],
+        "evidence_id": "ev_2393f7dc1a5dc72bd7eca605691406f7",
+        "recorded_at": "2026-10-27T16:55:00+05:45",
+        "revision_key": "1793098400.000000",
+        "evidence_kind": "message",
+        "author_locator": "slack:user:UMIRA",
+        "revision_order": null,
+        "source_locator": "slack://TNORTHMILL/COPS/1793098400.000000",
+        "source_item_key": "slack:COPS:1793098400.000000:1793098400.000000",
+        "evidence_sequence": 3,
+        "source_created_at": "2026-10-27T16:38:20+05:45",
+        "source_updated_at": "2026-10-27T16:38:20+05:45",
+        "source_instance_id": "slack:north-mill",
+        "access_compartments": [],
+        "stable_payload_digest": "5a02977b52b3df41032cfef5d5a1ba9ff76eef936645c762cb7894be0a990334",
+        "predecessor_revision_key": null,
+        "source_descriptor_version": 1,
+        "historical_no_semantic_route": false
+      },
+      {
+        "content": "Slack channel: operations\nSlack actor: slack:user:URAO\n\nThe #mill-watch channel reports Mill B machine observations. A reading does not itself establish a diagnosis, shutdown, inspection, or capacity.",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "attributes": [
+          [
+            "native_signal_type",
+            "slack.conversations.message.text"
+          ],
+          [
+            "slack_channel_id",
+            "COPS"
+          ],
+          [
+            "slack_thread_timestamp",
+            "1793098402.000000"
+          ],
+          [
+            "trial_container_namespace",
+            "slack.channel.id"
+          ],
+          [
+            "trial_container_reference",
+            "COPS"
+          ],
+          [
+            "trial_immutable_event_id",
+            "slack:COPS:1793098402.000000:1793098402.000000"
+          ],
+          [
+            "trial_normalizer_version",
+            "trial-slack-normalizer-v1"
+          ],
+          [
+            "trial_provider_item_id",
+            "COPS:1793098402.000000"
+          ]
+        ],
+        "evidence_id": "ev_4cdbf98274be04ccc94e0e1aa3f67803",
+        "recorded_at": "2026-10-27T16:55:00+05:45",
+        "revision_key": "1793098402.000000",
+        "evidence_kind": "message",
+        "author_locator": "slack:user:URAO",
+        "revision_order": null,
+        "source_locator": "slack://TNORTHMILL/COPS/1793098402.000000",
+        "source_item_key": "slack:COPS:1793098402.000000:1793098402.000000",
+        "evidence_sequence": 2,
+        "source_created_at": "2026-10-27T16:38:22+05:45",
+        "source_updated_at": "2026-10-27T16:38:22+05:45",
+        "source_instance_id": "slack:north-mill",
+        "access_compartments": [],
+        "stable_payload_digest": "7ec227d71f826165eb6a9ae67dd551cb79f3644006d24d5548b77b2dfdbd139d",
+        "predecessor_revision_key": null,
+        "source_descriptor_version": 1,
+        "historical_no_semantic_route": false
+      },
+      {
+        "content": "Slack channel: operations\nSlack actor: slack:user:URAO\n\nThe completed Kiln A inspection was reviewed by Arun Rao on October 10, 2026. Its inspection Goal is closed.",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "attributes": [
+          [
+            "native_signal_type",
+            "slack.conversations.message.text"
+          ],
+          [
+            "slack_channel_id",
+            "COPS"
+          ],
+          [
+            "slack_thread_timestamp",
+            "1793098401.000000"
+          ],
+          [
+            "trial_container_namespace",
+            "slack.channel.id"
+          ],
+          [
+            "trial_container_reference",
+            "COPS"
+          ],
+          [
+            "trial_immutable_event_id",
+            "slack:COPS:1793098401.000000:1793098401.000000"
+          ],
+          [
+            "trial_normalizer_version",
+            "trial-slack-normalizer-v1"
+          ],
+          [
+            "trial_provider_item_id",
+            "COPS:1793098401.000000"
+          ]
+        ],
+        "evidence_id": "ev_84bdde8490e9f9f80d4b058608e4763a",
+        "recorded_at": "2026-10-27T16:55:00+05:45",
+        "revision_key": "1793098401.000000",
+        "evidence_kind": "message",
+        "author_locator": "slack:user:URAO",
+        "revision_order": null,
+        "source_locator": "slack://TNORTHMILL/COPS/1793098401.000000",
+        "source_item_key": "slack:COPS:1793098401.000000:1793098401.000000",
+        "evidence_sequence": 1,
+        "source_created_at": "2026-10-27T16:38:21+05:45",
+        "source_updated_at": "2026-10-27T16:38:21+05:45",
+        "source_instance_id": "slack:north-mill",
+        "access_compartments": [],
+        "stable_payload_digest": "f2855e202bd403d3d24a3d56e938877a24fd9d80f0449c935a6038a8944e9d84",
+        "predecessor_revision_key": null,
+        "source_descriptor_version": 1,
+        "historical_no_semantic_route": false
+      },
+      {
+        "content": "Slack channel: operations\nSlack actor: slack:user:UROY\n\nArun Roy works on shipment reporting; Arun Rao works on Kiln A engineering.",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "attributes": [
+          [
+            "native_signal_type",
+            "slack.conversations.message.text"
+          ],
+          [
+            "slack_channel_id",
+            "COPS"
+          ],
+          [
+            "slack_thread_timestamp",
+            "1793098403.000000"
+          ],
+          [
+            "trial_container_namespace",
+            "slack.channel.id"
+          ],
+          [
+            "trial_container_reference",
+            "COPS"
+          ],
+          [
+            "trial_immutable_event_id",
+            "slack:COPS:1793098403.000000:1793098403.000000"
+          ],
+          [
+            "trial_normalizer_version",
+            "trial-slack-normalizer-v1"
+          ],
+          [
+            "trial_provider_item_id",
+            "COPS:1793098403.000000"
+          ]
+        ],
+        "evidence_id": "ev_7648fb5d35d73d1bbb1beee1a4700872",
+        "recorded_at": "2026-10-27T16:55:00+05:45",
+        "revision_key": "1793098403.000000",
+        "evidence_kind": "message",
+        "author_locator": "slack:user:UROY",
+        "revision_order": null,
+        "source_locator": "slack://TNORTHMILL/COPS/1793098403.000000",
+        "source_item_key": "slack:COPS:1793098403.000000:1793098403.000000",
+        "evidence_sequence": 4,
+        "source_created_at": "2026-10-27T16:38:23+05:45",
+        "source_updated_at": "2026-10-27T16:38:23+05:45",
+        "source_instance_id": "slack:north-mill",
+        "access_compartments": [],
+        "stable_payload_digest": "e0910780633cf628563d89653f05827632b99be74cdd3bc8382e152dc163d707",
+        "predecessor_revision_key": null,
+        "source_descriptor_version": 1,
+        "historical_no_semantic_route": false
+      }
+    ],
+    "semantic_runs.object_local_state_effects": [
+      {
+        "summary": null,
+        "effect_id": "olse_43b07ea717b490eba6eb689001efd8d3",
+        "object_id": "obj_938fcaf5d3f84713a47fb446c4587fe4",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "created_at": "2026-10-28T09:54:25.976732+05:45",
+        "effect_digest": "4f7c2b46148eed45a1a81cd617f9d012a97cff072c09d07bb25baa2fe38d81df",
+        "state_version": 1,
+        "effect_ordinal": 1,
+        "object_version": 3,
+        "semantic_run_id": "seed-mill",
+        "formation_context": {
+          "model_evidence_ids": [
+            "ev_84bdde8490e9f9f80d4b058608e4763a"
+          ],
+          "search_evidence_ids": [],
+          "turn_request_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "previous_evidence_id": null,
+          "trigger_evidence_ids": [
+            "ev_84bdde8490e9f9f80d4b058608e4763a"
+          ],
+          "visible_propositions": [],
+          "reconciliation_evidence_ids": [],
+          "investigation_context_digest": null
+        },
+        "access_scope_digest": "c45897ef1863442e4ebf0d89840edcfd79fbe5b97e00b73cdf7349e80163b275",
+        "prior_effect_digest": null,
+        "prior_state_version": 0,
+        "state_contract_version": 2,
+        "active_entry_set_digest": "171d16b2044eeafd35eb78c7e75a8c539fe440309c9b609438734ecff8f8e15a",
+        "supporting_evidence_ids": [
+          "ev_84bdde8490e9f9f80d4b058608e4763a"
+        ],
+        "active_entry_version_ids": [
+          "seed-mill-0-v1"
+        ],
+        "formation_context_digest": "ad9b50fde206f962ecaea54a4fcd21d4af78a8a3714b83a4efca0ad57ed750ae"
+      },
+      {
+        "summary": null,
+        "effect_id": "olse_4f3db14fc2e31f85731ec850bfcad9ab",
+        "object_id": "obj_4032322999eaac71336a0b351b9d89ef",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "created_at": "2026-10-28T09:54:25.881402+05:45",
+        "effect_digest": "27654b4713853c4b7732a448ff7640ed36286965dd5b48da3e3f1f5e5b864cba",
+        "state_version": 1,
+        "effect_ordinal": 1,
+        "object_version": 2,
+        "semantic_run_id": "seed-kiln",
+        "formation_context": {
+          "model_evidence_ids": [
+            "ev_84bdde8490e9f9f80d4b058608e4763a"
+          ],
+          "search_evidence_ids": [],
+          "turn_request_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "previous_evidence_id": null,
+          "trigger_evidence_ids": [
+            "ev_84bdde8490e9f9f80d4b058608e4763a"
+          ],
+          "visible_propositions": [],
+          "reconciliation_evidence_ids": [],
+          "investigation_context_digest": null
+        },
+        "access_scope_digest": "c45897ef1863442e4ebf0d89840edcfd79fbe5b97e00b73cdf7349e80163b275",
+        "prior_effect_digest": null,
+        "prior_state_version": 0,
+        "state_contract_version": 2,
+        "active_entry_set_digest": "f7ab8f5e6451ed8bb444e873546ba3c1e36d1b1db4021f3e8cf85d7a9186e356",
+        "supporting_evidence_ids": [
+          "ev_84bdde8490e9f9f80d4b058608e4763a"
+        ],
+        "active_entry_version_ids": [
+          "seed-kiln-0-v1",
+          "seed-kiln-1-v1"
+        ],
+        "formation_context_digest": "ad9b50fde206f962ecaea54a4fcd21d4af78a8a3714b83a4efca0ad57ed750ae"
+      }
+    ],
+    "semantic_runs.object_local_state_entry_versions": [
+      {
+        "entry_id": "seed-kiln-0",
+        "dimension": "When is Kiln A QA scheduled?",
+        "lifecycle": "continuous",
+        "object_id": "obj_4032322999eaac71336a0b351b9d89ef",
+        "operation": "add",
+        "statement": "Kiln A QA is scheduled November 3, 2026.",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "capability": null,
+        "created_at": "2026-10-28T09:54:25.881402+05:45",
+        "close_reason": null,
+        "support_mode": "replace",
+        "entry_version": 1,
+        "formation_mode": "observed",
+        "entry_version_id": "seed-kiln-0-v1",
+        "close_disposition": null,
+        "learning_sequence": 1,
+        "operation_ordinal": 1,
+        "basis_evidence_ids": [
+          "ev_84bdde8490e9f9f80d4b058608e4763a"
+        ],
+        "access_scope_digest": "c45897ef1863442e4ebf0d89840edcfd79fbe5b97e00b73cdf7349e80163b275",
+        "formation_effect_id": "olse_4f3db14fc2e31f85731ec850bfcad9ab",
+        "grounded_object_ids": [
+          "obj_4032322999eaac71336a0b351b9d89ef"
+        ],
+        "entry_version_digest": "933809e852349d8caa9da02774a7cca9e5e2fffe6f5cc3f7b3e4e346cf04787d",
+        "contextual_object_ids": [],
+        "predecessor_version_id": null,
+        "learning_receipt_digest": null,
+        "basis_state_entry_version_ids": []
+      },
+      {
+        "entry_id": "seed-kiln-1",
+        "dimension": "What is the protected commissioning outcome?",
+        "lifecycle": "continuous",
+        "object_id": "obj_4032322999eaac71336a0b351b9d89ef",
+        "operation": "add",
+        "statement": "Kiln A commissioning remains due November 20, 2026.",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "capability": null,
+        "created_at": "2026-10-28T09:54:25.881402+05:45",
+        "close_reason": null,
+        "support_mode": "replace",
+        "entry_version": 1,
+        "formation_mode": "observed",
+        "entry_version_id": "seed-kiln-1-v1",
+        "close_disposition": null,
+        "learning_sequence": 2,
+        "operation_ordinal": 2,
+        "basis_evidence_ids": [
+          "ev_84bdde8490e9f9f80d4b058608e4763a"
+        ],
+        "access_scope_digest": "c45897ef1863442e4ebf0d89840edcfd79fbe5b97e00b73cdf7349e80163b275",
+        "formation_effect_id": "olse_4f3db14fc2e31f85731ec850bfcad9ab",
+        "grounded_object_ids": [
+          "obj_4032322999eaac71336a0b351b9d89ef"
+        ],
+        "entry_version_digest": "19d5b5dd0fbca1c5c935d7de1b6d84e1df8a95514ca6e2653a6fb49e8c2ec14c",
+        "contextual_object_ids": [],
+        "predecessor_version_id": null,
+        "learning_receipt_digest": null,
+        "basis_state_entry_version_ids": []
+      },
+      {
+        "entry_id": "seed-mill-0",
+        "dimension": "What is Mill B rated throughput?",
+        "lifecycle": "continuous",
+        "object_id": "obj_938fcaf5d3f84713a47fb446c4587fe4",
+        "operation": "add",
+        "statement": "Mill B is rated 80 t/h; sustained actual throughput and wet-feed compatibility are unmeasured.",
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "capability": null,
+        "created_at": "2026-10-28T09:54:25.976732+05:45",
+        "close_reason": null,
+        "support_mode": "replace",
+        "entry_version": 1,
+        "formation_mode": "observed",
+        "entry_version_id": "seed-mill-0-v1",
+        "close_disposition": null,
+        "learning_sequence": 3,
+        "operation_ordinal": 1,
+        "basis_evidence_ids": [
+          "ev_84bdde8490e9f9f80d4b058608e4763a"
+        ],
+        "access_scope_digest": "c45897ef1863442e4ebf0d89840edcfd79fbe5b97e00b73cdf7349e80163b275",
+        "formation_effect_id": "olse_43b07ea717b490eba6eb689001efd8d3",
+        "grounded_object_ids": [
+          "obj_938fcaf5d3f84713a47fb446c4587fe4"
+        ],
+        "entry_version_digest": "49373b60e7ce71d515ef08d69a2ae889e5da4d530500b80ccabb90ae8a25539a",
+        "contextual_object_ids": [],
+        "predecessor_version_id": null,
+        "learning_receipt_digest": null,
+        "basis_state_entry_version_ids": []
+      }
+    ],
+    "semantic_runs.goal_versions": [
+      {
+        "record": {
+          "reason": "Inspection was completed and historical review recorded.",
+          "status": "closed",
+          "goal_id": "L1-inspection",
+          "ordinal": 1,
+          "version": 2,
+          "standing": "declared",
+          "operation": "close",
+          "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+          "created_at": "2026-10-28T04:09:26.116237Z",
+          "version_id": "goalv_ba1c4060bd5dbb6ae5e8fb7637e95c6c",
+          "close_reason": "achieved",
+          "effective_at": null,
+          "desired_state": "Complete the October Kiln A inspection.",
+          "effect_digest": "3001a0c49cd81073e58d0b17fac66edba613f3fda6648cf93cbce28eb6d07358",
+          "owner_object_id": "obj_fafcb8fee611a95df104969869053415",
+          "semantic_run_id": "seed-inspection-closed",
+          "expected_version": 1,
+          "access_scope_digest": "c45897ef1863442e4ebf0d89840edcfd79fbe5b97e00b73cdf7349e80163b275",
+          "grounded_object_ids": [
+            "obj_fafcb8fee611a95df104969869053415",
+            "obj_4032322999eaac71336a0b351b9d89ef"
+          ],
+          "publication_sequence": 4,
+          "contextual_object_ids": [
+            "obj_ff0950c40aaddc09c9dba4ae6901c39c"
+          ],
+          "inherit_prior_support": true,
+          "operation_evidence_ids": [
+            "ev_4cdbf98274be04ccc94e0e1aa3f67803"
+          ],
+          "predecessor_version_id": "goalv_4b2ee05acd7b128662a22acd6f3dbfed",
+          "supporting_evidence_ids": [
+            "ev_84bdde8490e9f9f80d4b058608e4763a",
+            "ev_4cdbf98274be04ccc94e0e1aa3f67803"
+          ]
+        },
+        "goal_id": "L1-inspection",
+        "ordinal": 1,
+        "version": 2,
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "version_id": "goalv_ba1c4060bd5dbb6ae5e8fb7637e95c6c",
+        "effect_digest": "3001a0c49cd81073e58d0b17fac66edba613f3fda6648cf93cbce28eb6d07358",
+        "semantic_run_id": "seed-inspection-closed",
+        "grounded_object_ids": [
+          "obj_fafcb8fee611a95df104969869053415",
+          "obj_4032322999eaac71336a0b351b9d89ef"
+        ],
+        "publication_sequence": 4,
+        "contextual_object_ids": [
+          "obj_ff0950c40aaddc09c9dba4ae6901c39c"
+        ]
+      },
+      {
+        "record": {
+          "reason": "Pre-existing declared company pursuit.",
+          "status": "active",
+          "goal_id": "L1-commissioning",
+          "ordinal": 1,
+          "version": 1,
+          "standing": "declared",
+          "operation": "add",
+          "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+          "created_at": "2026-10-28T04:09:26.009153Z",
+          "version_id": "goalv_4f3db14fc2e31f85731ec850bfcad9ab",
+          "close_reason": null,
+          "effective_at": null,
+          "desired_state": "Commission Kiln A by November 20, 2026.",
+          "effect_digest": "8c154eaebf3a7a30dfd5c893691cdf8b1a1c30d035e2fbeea366f14d3823e596",
+          "owner_object_id": "obj_fafcb8fee611a95df104969869053415",
+          "semantic_run_id": "seed-kiln",
+          "expected_version": 0,
+          "access_scope_digest": "c45897ef1863442e4ebf0d89840edcfd79fbe5b97e00b73cdf7349e80163b275",
+          "grounded_object_ids": [
+            "obj_fafcb8fee611a95df104969869053415",
+            "obj_4032322999eaac71336a0b351b9d89ef"
+          ],
+          "publication_sequence": 1,
+          "contextual_object_ids": [
+            "obj_3c99e5cd4045b773419ca74832179866"
+          ],
+          "inherit_prior_support": false,
+          "operation_evidence_ids": [
+            "ev_84bdde8490e9f9f80d4b058608e4763a"
+          ],
+          "predecessor_version_id": null,
+          "supporting_evidence_ids": [
+            "ev_84bdde8490e9f9f80d4b058608e4763a"
+          ]
+        },
+        "goal_id": "L1-commissioning",
+        "ordinal": 1,
+        "version": 1,
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "version_id": "goalv_4f3db14fc2e31f85731ec850bfcad9ab",
+        "effect_digest": "8c154eaebf3a7a30dfd5c893691cdf8b1a1c30d035e2fbeea366f14d3823e596",
+        "semantic_run_id": "seed-kiln",
+        "grounded_object_ids": [
+          "obj_fafcb8fee611a95df104969869053415",
+          "obj_4032322999eaac71336a0b351b9d89ef"
+        ],
+        "publication_sequence": 1,
+        "contextual_object_ids": [
+          "obj_3c99e5cd4045b773419ca74832179866"
+        ]
+      },
+      {
+        "record": {
+          "reason": "Pre-existing declared company pursuit.",
+          "status": "active",
+          "goal_id": "L1-dispatch",
+          "ordinal": 2,
+          "version": 1,
+          "standing": "declared",
+          "operation": "add",
+          "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+          "created_at": "2026-10-28T04:09:26.012844Z",
+          "version_id": "goalv_dfcc76496b70ba290a622faa3e7fe53c",
+          "close_reason": null,
+          "effective_at": null,
+          "desired_state": "Fulfil the60 t/h Mill B wet-feed dispatch request only after actual feasibility is established.",
+          "effect_digest": "44a31ba3ad7dc76e920aa36a5eb970efac40b06b9660268b43c6494401ba7f9e",
+          "owner_object_id": "obj_fafcb8fee611a95df104969869053415",
+          "semantic_run_id": "seed-kiln",
+          "expected_version": 0,
+          "access_scope_digest": "c45897ef1863442e4ebf0d89840edcfd79fbe5b97e00b73cdf7349e80163b275",
+          "grounded_object_ids": [
+            "obj_fafcb8fee611a95df104969869053415",
+            "obj_938fcaf5d3f84713a47fb446c4587fe4"
+          ],
+          "publication_sequence": 2,
+          "contextual_object_ids": [
+            "obj_3c99e5cd4045b773419ca74832179866"
+          ],
+          "inherit_prior_support": false,
+          "operation_evidence_ids": [
+            "ev_84bdde8490e9f9f80d4b058608e4763a"
+          ],
+          "predecessor_version_id": null,
+          "supporting_evidence_ids": [
+            "ev_84bdde8490e9f9f80d4b058608e4763a"
+          ]
+        },
+        "goal_id": "L1-dispatch",
+        "ordinal": 2,
+        "version": 1,
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "version_id": "goalv_dfcc76496b70ba290a622faa3e7fe53c",
+        "effect_digest": "44a31ba3ad7dc76e920aa36a5eb970efac40b06b9660268b43c6494401ba7f9e",
+        "semantic_run_id": "seed-kiln",
+        "grounded_object_ids": [
+          "obj_fafcb8fee611a95df104969869053415",
+          "obj_938fcaf5d3f84713a47fb446c4587fe4"
+        ],
+        "publication_sequence": 2,
+        "contextual_object_ids": [
+          "obj_3c99e5cd4045b773419ca74832179866"
+        ]
+      },
+      {
+        "record": {
+          "reason": "Pre-existing declared company pursuit.",
+          "status": "active",
+          "goal_id": "L1-inspection",
+          "ordinal": 3,
+          "version": 1,
+          "standing": "declared",
+          "operation": "add",
+          "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+          "created_at": "2026-10-28T04:09:26.013941Z",
+          "version_id": "goalv_4b2ee05acd7b128662a22acd6f3dbfed",
+          "close_reason": null,
+          "effective_at": null,
+          "desired_state": "Complete the October Kiln A inspection.",
+          "effect_digest": "8c2517d87de2c5544318a8d52f5266d69a8bfb8908041f4a5c42a14a0998a32e",
+          "owner_object_id": "obj_fafcb8fee611a95df104969869053415",
+          "semantic_run_id": "seed-kiln",
+          "expected_version": 0,
+          "access_scope_digest": "c45897ef1863442e4ebf0d89840edcfd79fbe5b97e00b73cdf7349e80163b275",
+          "grounded_object_ids": [
+            "obj_fafcb8fee611a95df104969869053415",
+            "obj_4032322999eaac71336a0b351b9d89ef"
+          ],
+          "publication_sequence": 3,
+          "contextual_object_ids": [
+            "obj_3c99e5cd4045b773419ca74832179866"
+          ],
+          "inherit_prior_support": false,
+          "operation_evidence_ids": [
+            "ev_84bdde8490e9f9f80d4b058608e4763a"
+          ],
+          "predecessor_version_id": null,
+          "supporting_evidence_ids": [
+            "ev_84bdde8490e9f9f80d4b058608e4763a"
+          ]
+        },
+        "goal_id": "L1-inspection",
+        "ordinal": 3,
+        "version": 1,
+        "tenant_id": "tenant-fail-fast-fixture-preflight-l1",
+        "version_id": "goalv_4b2ee05acd7b128662a22acd6f3dbfed",
+        "effect_digest": "8c2517d87de2c5544318a8d52f5266d69a8bfb8908041f4a5c42a14a0998a32e",
+        "semantic_run_id": "seed-kiln",
+        "grounded_object_ids": [
+          "obj_fafcb8fee611a95df104969869053415",
+          "obj_4032322999eaac71336a0b351b9d89ef"
+        ],
+        "publication_sequence": 3,
+        "contextual_object_ids": [
+          "obj_3c99e5cd4045b773419ca74832179866"
+        ]
+      }
+    ],
+    "semantic_runs.investigations": [],
+    "workflow_assimilation.batches": []
+  }
+}

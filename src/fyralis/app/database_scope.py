@@ -5,6 +5,7 @@ publication those contexts borrow one connection and use savepoints; none can co
 or close the outer transaction. Outside publication they remain independent.
 """
 
+import hashlib
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -16,6 +17,9 @@ from psycopg import Connection
 from fyralis.foundation import Clock, SystemClock
 from fyralis.semantic_loop import SemanticRunLeaseLost
 
+_REVISION_TRIGGER_SHA256 = "fc7d0ccc3512f9d7b3bc1a48ed69a45bf236f4649329ced81faa7fbea79daa92"
+_MARKER_GUARD_SHA256 = "950dd32e8743be3cf0e0af2dc8ba115e2763f255fbb887bcd65bf731dc165da7"
+
 
 class RuntimeDatabaseScope:
     def __init__(self, connect: Callable[[], Connection[Any]], clock: Clock | None = None) -> None:
@@ -23,6 +27,9 @@ class RuntimeDatabaseScope:
         self._clock = clock or SystemClock()
         self._connection: ContextVar[Connection[Any] | None] = ContextVar(
             "publication_connection", default=None
+        )
+        self._publication_token: ContextVar[object | None] = ContextVar(
+            "publication_token", default=None
         )
         self._owner: ContextVar[tuple[str, str] | None] = ContextVar(
             "shared_worker_owner", default=None
@@ -37,12 +44,161 @@ class RuntimeDatabaseScope:
     def in_publication(self) -> bool:
         return self._connection.get() is not None
 
+    @property
+    def publication_token(self) -> object | None:
+        return self._publication_token.get()
+
+    def canonical_read_stamp(self, tenant: str) -> str:
+        """Conservatively detect visible canonical/authority changes before read reuse.
+
+        Transaction-local revision markers replace whole-history tuple scans and shared
+        writer locks. Their visible sum detects late commits even below a newer ID.
+        Definitions and
+        complete, enabled trigger coverage are checked independently: a new table or
+        disabled/replaced maintenance function cannot silently leave an old stamp valid.
+        This stamp never grants authority; callers still reauthorize their exact reads.
+        """
+        if not self.in_publication:
+            raise RuntimeError("canonical read stamp requires a publication snapshot")
+        schemas = ["evidence", "objects", "memory", "semantic_runs"]
+        with self.connect() as connection:
+            tables = connection.execute(
+                "SELECT n.nspname,c.relname,c.oid,c.relfilenode,c.xmin::text,"
+                "EXISTS(SELECT 1 FROM pg_attribute a WHERE a.attrelid=c.oid "
+                "AND a.attname='tenant_id' AND NOT a.attisdropped) "
+                "FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace "
+                "WHERE n.nspname=ANY(%s) AND c.relkind='r' ORDER BY 1,2",
+                (schemas,),
+            ).fetchall()
+            functions = connection.execute(
+                "SELECT n.nspname,p.proname,p.oid,p.xmin::text,CASE WHEN "
+                "n.nspname='semantic_runs' AND p.proname IN "
+                "('bump_canonical_read_version','guard_canonical_read_version') "
+                "THEN p.prosrc END FROM pg_proc p "
+                "JOIN pg_namespace n ON n.oid=p.pronamespace "
+                "WHERE n.nspname=ANY(%s) ORDER BY 1,2",
+                (schemas,),
+            ).fetchall()
+            helpers = {
+                name: (oid, body)
+                for schema, name, oid, _version, body in functions
+                if body is not None
+            }
+            expected_helpers = {
+                "bump_canonical_read_version": _REVISION_TRIGGER_SHA256,
+                "guard_canonical_read_version": _MARKER_GUARD_SHA256,
+            }
+            if helpers.keys() != expected_helpers.keys() or any(
+                hashlib.sha256(helpers[name][1].encode()).hexdigest() != digest
+                for name, digest in expected_helpers.items()
+            ):
+                raise RuntimeError("canonical read revision migration/function is not current")
+            helper_oid = helpers["bump_canonical_read_version"][0]
+            guard_oid = helpers["guard_canonical_read_version"][0]
+            triggers = connection.execute(
+                "SELECT t.tgrelid,t.tgname,t.tgtype,t.tgenabled,t.tgfoid,"
+                "encode(t.tgargs,'hex'),t.tgoldtable,t.tgnewtable,t.tgqual::text,t.xmin::text "
+                "FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid "
+                "JOIN pg_namespace n ON n.oid=c.relnamespace "
+                "WHERE n.nspname=ANY(%s) AND NOT t.tgisinternal ORDER BY 1,2",
+                (schemas,),
+            ).fetchall()
+            by_table: dict[int, list[tuple[Any, ...]]] = {}
+            for oid, *trigger in triggers:
+                if trigger[0].startswith(("canonical_read_revision_", "canonical_read_marker_")):
+                    by_table.setdefault(oid, []).append(tuple(trigger[:-1]))
+            for schema, table, oid, _node, _version, scoped in tables:
+                if (schema, table) == ("semantic_runs", "canonical_read_versions"):
+                    expected_guards = [
+                        (
+                            "canonical_read_marker_immutable",
+                            31,
+                            "A",
+                            guard_oid,
+                            "",
+                            None,
+                            None,
+                            None,
+                        ),
+                        (
+                            "canonical_read_marker_no_truncate",
+                            34,
+                            "A",
+                            guard_oid,
+                            "",
+                            None,
+                            None,
+                            None,
+                        ),
+                    ]
+                    if by_table.get(oid) != expected_guards:
+                        raise RuntimeError("canonical read marker protection is not current")
+                    continue
+                argument = (b"tenant\0" if scoped else b"global\0").hex()
+                expected = [
+                    (
+                        "canonical_read_revision_delete",
+                        8,
+                        "A",
+                        helper_oid,
+                        argument,
+                        "previous_rows",
+                        None,
+                        None,
+                    ),
+                    (
+                        "canonical_read_revision_insert",
+                        4,
+                        "A",
+                        helper_oid,
+                        argument,
+                        None,
+                        "changed_rows",
+                        None,
+                    ),
+                    (
+                        "canonical_read_revision_truncate",
+                        32,
+                        "A",
+                        helper_oid,
+                        argument,
+                        None,
+                        None,
+                        None,
+                    ),
+                    (
+                        "canonical_read_revision_update",
+                        16,
+                        "A",
+                        helper_oid,
+                        argument,
+                        "previous_rows",
+                        "changed_rows",
+                        None,
+                    ),
+                ]
+                if by_table.get(oid) != expected:
+                    raise RuntimeError(
+                        f"canonical read revision coverage is not current: {schema}.{table}"
+                    )
+            rows = connection.execute(
+                "SELECT tenant_id,sum(revision)::text "
+                "FROM semantic_runs.canonical_read_versions "
+                "WHERE tenant_id IN ('',%s) GROUP BY tenant_id ORDER BY tenant_id",
+                (tenant,),
+            ).fetchall()
+        return hashlib.sha256(repr((tables, functions, triggers, rows)).encode()).hexdigest()
+
     @contextmanager
     def _borrow(self) -> Iterator[Connection[Any]]:
         existing = self._connection.get()
         if existing is not None:
-            with existing.transaction():
-                yield existing
+            try:
+                with existing.transaction():
+                    yield existing
+            except BaseException:
+                self._publication_token.set(object())
+                raise
             return
         with self._ownership_lock(), self._connect() as connection:
             yield connection
@@ -103,14 +259,22 @@ class RuntimeDatabaseScope:
         if existing is not None:
             # A caller may own the batch publication while the semantic kernel
             # retains its local savepoint. The outer caller alone commits.
-            with existing.transaction():
-                yield
+            try:
+                with existing.transaction():
+                    yield
+            except BaseException:
+                # A savepoint rollback can remove rows used by a prepared context while
+                # keeping the same connection. Such a handoff must no longer be accepted.
+                self._publication_token.set(object())
+                raise
             return
         with self._ownership_lock(), self._connect() as connection, connection.transaction():
             if repeatable_read:
                 connection.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
             token = self._connection.set(connection)
+            publication_token = self._publication_token.set(object())
             try:
                 yield
             finally:
+                self._publication_token.reset(publication_token)
                 self._connection.reset(token)

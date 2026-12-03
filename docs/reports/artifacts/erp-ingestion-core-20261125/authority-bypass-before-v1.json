@@ -1,0 +1,11 @@
+{
+  "date": "2026-11-25",
+  "generic_ack_additional_gap": "single and batch generic acknowledgements had no current-authority predicate",
+  "node": "tests/app/test_erp_synthetic_authority_postgres.py::test_native_reads_claims_and_ack_reload_before_python_reprojection[paused]",
+  "observed": "EvidenceLedger.get returned fabricated Evidence after native pause while retained authorization heads stayed READY",
+  "raw_payloads_or_credentials_in_receipt": false,
+  "requirement": "fresh native authority must fence every ordinary read and durable admission before projector reevaluation",
+  "result": "failed as expected",
+  "root_cause": "shared current_native_source_authority_valid excluded erp_synthetic; Python-only checks did not cover SQL read/claim paths",
+  "schema_version": "erp-native-authority-bypass-before-v1"
+}

@@ -1,0 +1,12 @@
+{
+  "application_receipts": [],
+  "executed_cases": [],
+  "infrastructure": "delivery-identity-recovery/infrastructure.json",
+  "junit": "delivery-identity-recovery/tests.xml",
+  "seconds": 0.059094833999552066,
+  "selected_nodes": [
+    "tests/connectors/test_erp_delivery_identity_recovery.py::test_native_delivery_identity_rejection_then_object_recovery_and_canonical_convergence"
+  ],
+  "stage": "delivery-identity-recovery",
+  "status": "failed"
+}

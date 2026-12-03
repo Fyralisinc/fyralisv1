@@ -13,7 +13,12 @@ from fyralis.objects.discovery import (
     anchor_identity_output,
 )
 from fyralis.objects.types import ObjectKind
-from fyralis.providers.identity_batch import IdentityBatchDecisions, IdentityWireBatchDecisions
+from fyralis.providers.identity_batch import (
+    IdentityBatchDecisions,
+    IdentityWireBatchDecisions,
+    IdentityWireMention,
+    identity_wire_model_schema,
+)
 from fyralis.providers.identity_wire import (
     COMPACT_IDENTITY_GUIDANCE,
     ReconciliationDelta,
@@ -40,6 +45,29 @@ def test_shared_wire_accepts_quote_or_occurrence_but_requires_an_anchor():
     proposal["mention"] = {"text": "Jessica Payne"}
     with pytest.raises(ValidationError):
         IdentityWireBatchDecisions.model_validate_json(json.dumps(envelope))
+
+
+def test_current_model_selects_issued_choices_while_saved_occurrences_still_decode():
+    import jsonschema
+
+    schema = identity_wire_model_schema()
+    assert schema["required"] == IdentityWireBatchDecisions.model_json_schema()["required"]
+    mention = schema["$defs"]["IdentityWireMention"]
+    assert set(mention["properties"]) == {"text", "passage", "choice"}
+    assert set(mention["required"]) == {"text", "passage"}
+    jsonschema.validate({"text": "Circle", "passage": "S1/P1"}, mention)
+    jsonschema.validate({"text": "Circle", "passage": "S1/P1", "choice": "issued"}, mention)
+    assert schema["properties"]["finish"]["default"] is True
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate({"text": "Circle", "passage": "S1/P1", "occurrence": 2}, mention)
+    legacy = IdentityWireMention(text="Circle", occurrence=2)
+    assert "choice" not in legacy.model_dump()
+    assert legacy.occurrence == 2
+    assert IdentityWireMention(text="Circle", passage="S1/P1", choice="issued").choice == "issued"
+    with pytest.raises(ValidationError):
+        IdentityWireMention(text="Circle", passage="S1/P1", choice="issued", occurrence=2)
+    with pytest.raises(ValidationError):
+        IdentityWireMention(text="Circle", choice="issued")
 
 
 def test_compact_cards_do_not_repeat_candidate_history_or_source_already_read():
@@ -80,7 +108,13 @@ def test_binding_delta_omits_unchanged_raw_source_and_repeated_acceptance_is_emp
     }
     delivery = ReconciliationDelta(original)
     delta = delivery.update(updated)
-    assert delta["evidence"]["upsert"] == [{"handle": "E1", "bound_object_handles": ["O1"]}]
+    assert delta["evidence"]["upsert"] == [
+        {
+            "handle": "E1",
+            "bound_object_handles": ["O1"],
+            "text_from_evidence": "E1",
+        }
+    ]
     assert "Long unchanged source" not in json.dumps(delta)
     assert delivery.update(updated) == {}
     removed = delivery.update({"evidence": [], "objects": []})
@@ -151,5 +185,15 @@ def test_delta_orders_state_before_evidence_without_repeating_unchanged_values()
     }
     tracker = ReconciliationDelta(before)
     delta = tracker.update(after)
-    assert list(delta) == ["objects", "required_state_review_entry_handles", "evidence"]
+    assert list(delta) == [
+        "objects",
+        "required_state_review_entry_handles",
+        "required_state_reviews",
+        "evidence",
+    ]
+    assert delta["required_state_reviews"] == {
+        "replace": [
+            {"object": "person", "belief": "status", "question": ""},
+        ]
+    }
     assert tracker.update(after) == {}

@@ -24,6 +24,8 @@ from fyralis.app.demonstrations import DemonstrationService
 from fyralis.app.improvement import ImprovementResult, ImprovementService
 from fyralis.app.preparation import CompanyWorkPreparation
 from fyralis.app.work_artifacts import WorkArtifactService, digest
+from fyralis.app.work_deferred import DeferredJobIntake
+from fyralis.app.work_replies import WorkReplyIntake
 from fyralis.connectors import local_format_bindings, read_table
 from fyralis.evidence import (
     Evidence,
@@ -42,6 +44,7 @@ from fyralis.execution import (
     PreparationAuthority,
     PreparationCommand,
     PreparationRecipe,
+    WorkConflict,
     WorkFrame,
     WorkModel,
     WorkRunner,
@@ -58,7 +61,9 @@ from fyralis.foundation import (
     SourceInstanceId,
     SystemClock,
     TenantId,
+    can_read,
 )
+from fyralis.objects import ObjectPublicationFence
 from fyralis.semantic_loop import PostgresCapabilityStore
 from fyralis.tools import (
     ArtifactOutput,
@@ -70,6 +75,7 @@ from fyralis.tools import (
     ToolBinding,
     ToolConnection,
     ToolContext,
+    ToolDescription,
     ToolDispatcher,
     ToolGrant,
     ToolInvocation,
@@ -80,9 +86,18 @@ from fyralis.tools import (
     canonical_json,
     qualification_bindings,
 )
+from fyralis.tools.reconciliation import (
+    ConfirmedReadback,
+    Reconciliation,
+    UnknownReadback,
+    confirmed_readback,
+)
 
 if TYPE_CHECKING:
     from fyralis.app.compose import RuntimeApplication
+    from fyralis.app.goal_work import GoalWorkService
+    from fyralis.app.work_deferred import DeferredJobRoute
+    from fyralis.providers.workflow_authoring import WorkflowResourceReference
 
 
 class UploadRequest(Protocol):
@@ -126,17 +141,49 @@ class CompanyWorkInstallation:
         workflow_authoring_policy: Any = None,
         workflow_authoring_model: Any = None,
         workflow_qualify: Any = None,
+        knowledge_scopes: Mapping[str, AccessLabel] | None = None,
+        reply_poll_seconds: int | None = None,
+        deferred_jobs: tuple[DeferredJobRoute, ...] = (),
+        goal_completion_scope: str | None = None,
+        goal_completion_approvals: Mapping[str, str] | None = None,
+        pursuit_gate: Callable[[], None] | None = None,
+        pursuit_provider_free: bool = False,
+        pursuit_restart_authorizer: Callable[..., Any] | None = None,
+        verification_recovery_seconds: int | None = None,
     ):
         self.connect, self.tenant_id, self.model = connect, tenant_id, model
         self.clock, self.context = clock or SystemClock(), context
-        self.authority = PostgresToolAuthority(connect, can_manage=can_manage)
+        self.authority = PostgresToolAuthority(
+            connect,
+            can_manage=can_manage,
+            publication_fence=ObjectPublicationFence(),
+        )
         self.host_authority, self.references = authority, references
         self.reference_authorized, self.authorize_binding = reference_authorized, authorize_binding
         self.profiles, self.probes, self.modules = profiles or {}, probes, modules
         self.gap_recipe = gap_recipe
+        self.new_work_limits: tuple[int, int] | None = None
         self.workflow_authoring_policy = workflow_authoring_policy
         self.workflow_authoring_model = workflow_authoring_model
         self.workflow_qualify = workflow_qualify
+        self.knowledge_scopes = dict(knowledge_scopes or {})
+        self.reply_poll_seconds = reply_poll_seconds
+        self.deferred_jobs = deferred_jobs
+        self.goal_completion_scope = goal_completion_scope
+        self.goal_completion: GoalWorkService | None = None
+        self.deferred_intake: DeferredJobIntake | None = None
+        self.reply_intake: WorkReplyIntake | None = None
+        self.pursuit_gate, self.pursuit_provider_free = pursuit_gate, pursuit_provider_free
+        self.pursuit_restart_authorizer = pursuit_restart_authorizer
+        if (
+            verification_recovery_seconds is not None
+            and not 1 <= verification_recovery_seconds <= 300
+        ):
+            raise ValueError("Verification recovery requires a window of at most five minutes")
+        self.verification_recovery_seconds = verification_recovery_seconds
+        self.goal_completion_approvals = dict(goal_completion_approvals or {})
+        if any(label.tenant_id != tenant_id for label in self.knowledge_scopes.values()):
+            raise ValueError("Company knowledge scopes must belong to the installation tenant")
         self.runtime: RuntimeApplication | None = None
         self.evidence: EvidenceLedger | None = None
         self.improvement: ImprovementService | None = None
@@ -154,6 +201,40 @@ class CompanyWorkInstallation:
             effects=PostgresActionExecutor(connect),
             clock=self.clock,
         )
+
+    def workflow_resource_references(
+        self, p: PrincipalContext, tools: tuple[ToolDescription, ...]
+    ) -> tuple[WorkflowResourceReference, ...]:
+        from fyralis.providers.workflow_authoring import WorkflowResourceReference
+
+        allowed = {
+            (tool.connection_id, resource) for tool in tools for resource in tool.resource_ids
+        }
+        if p.tenant_id != self.tenant_id or not allowed:
+            return ()
+        candidates = self.references.candidates(p)
+        if len(candidates) > 256:
+            raise ValueError("Native reference discovery must narrow its candidate population")
+        offers: dict[tuple[str, str, str], WorkflowResourceReference] = {}
+        for candidate in candidates:
+            ref = candidate.reference
+            if (
+                (ref.connection_id, ref.native_id) in allowed
+                and can_read(ref.access, p)
+                and self.references.current(p, ref)
+                and self.reference_authorized(p, ref)
+            ):
+                key = (ref.connection_id, ref.native_kind, ref.native_id)
+                offers.setdefault(
+                    key,
+                    WorkflowResourceReference(
+                        connection_id=ref.connection_id,
+                        reference_kind=ref.native_kind,
+                        native_id=ref.native_id,
+                        name=candidate.aliases[0],
+                    ),
+                )
+        return tuple(offers[key] for key in sorted(offers))
 
     def _can_read_workspace(self, p: PrincipalContext, resource: str) -> bool:
         if p.tenant_id != self.tenant_id:
@@ -312,7 +393,22 @@ class CompanyWorkInstallation:
             if command is not None:
                 return self._shared_output_current(p, item, command, ref)
             return True
-        except (PermissionError, ValueError, KeyError, ToolRejected):
+        except (PermissionError, ValueError, KeyError, ToolRejected, OSError):
+            return False
+
+    def _condition_source_current(self, p: PrincipalContext, item: Evidence) -> bool:
+        # An independent checker needs the current report bytes even when its old
+        # computation used a superseded input. That mismatch is the checker's finding,
+        # not missing observation. Execution/currentness readers still use the full
+        # original action and dependency checks above.
+        if item.candidate.source_instance_id not in {
+            self.artifact_source(resource) for resource in self.artifacts.workspaces
+        }:
+            return self._source_current(p, item)
+        try:
+            ref = ArtifactRef.model_validate(json.loads(item.candidate.content)["artifact"])
+            return self.artifacts.snapshot_is_current(p, ref)
+        except (PermissionError, ValueError, KeyError, ToolRejected, OSError):
             return False
 
     def _shared_output_current(
@@ -424,7 +520,7 @@ class CompanyWorkInstallation:
             ArtifactOutput,
             resolve,
             invoke,
-            saved,
+            confirmed_readback(saved),
             lambda c, a, o: all(
                 bool(self.artifacts.read(c.principal, r)) or r.byte_count == 0
                 for r in cast(ArtifactOutput, o).artifacts
@@ -469,8 +565,10 @@ class CompanyWorkInstallation:
     def work_factory(
         self, evidence: EvidenceLedger, capabilities: PostgresCapabilityStore
     ) -> tuple[WorkService, CapabilityExecutionService]:
-        from fyralis.connectors import artifact_bindings
-        from fyralis.connectors.operations.document_handoff import document_handoff_bindings
+        from fyralis.connectors import (
+            artifact_bindings,
+            document_handoff_bindings,
+        )
 
         self.evidence = evidence
         qualification = ArtifactQualificationService(
@@ -488,19 +586,26 @@ class CompanyWorkInstallation:
                 {key: value[0] for key, value in self.artifacts.workspaces.items()},
             ),
             *local_format_bindings(self.connection_id, self.artifacts),
-            *document_handoff_bindings(self.connection_id, self.artifacts, read_work=lambda p, key: self.work.read_source_custody(p, key)),
-            *qualification_bindings(self.connection_id, qualification),
-            *(
-                binding
-                for module in self.modules
-                for binding in module(self.connection_id, self.artifacts)
+            *document_handoff_bindings(
+                self.connection_id,
+                self.artifacts,
+                read_work=lambda p, key: self.work.read_source_custody(p, key),
             ),
+            *qualification_bindings(self.connection_id, qualification),
         )
         self.bindings = tuple(self._capture_outputs(binding) for binding in self.bindings)
         for binding in self.bindings:
             self.dispatcher.register(binding)
+        for module in self.modules:
+            additions = tuple(
+                self._capture_outputs(binding)
+                for binding in module(self.connection_id, self.artifacts)
+            )
+            for binding in additions:
+                self.dispatcher.register(binding)
+            self.bindings = (*self.bindings, *additions)
         self.observer = ConditionEvidenceObserver(
-            evidence, source_current=self._source_current, probes=self.probes
+            evidence, source_current=self._condition_source_current, probes=self.probes
         )
         self.work = WorkService(
             PostgresWorkStore(self.connect),
@@ -524,6 +629,7 @@ class CompanyWorkInstallation:
         )
         self.preparation = CompanyWorkPreparation(
             self.connect,
+            new_work_limits=self.new_work_limits,
             execution=self.execution,
             authority=self.host_authority,
             references=self.references,
@@ -531,6 +637,28 @@ class CompanyWorkInstallation:
             gap_recipe=self.gap_recipe,
         )
         self.preparation.install()
+
+        self.deferred_intake = (
+            DeferredJobIntake(self, self.deferred_jobs) if self.deferred_jobs else None
+        )
+        if self.deferred_intake is not None:
+            self.work.runner.is_deferred_wait = self.deferred_intake.is_deferred_wait
+        self.reply_intake = None
+        if self.reply_poll_seconds is not None:
+            self.reply_intake = WorkReplyIntake(self, interval_seconds=self.reply_poll_seconds)
+            intake = self.reply_intake
+            self.work.runner.resolve_external_wait = intake.resolve_wait
+            previous_input, previous_current = self.work.authorize_input, self.work.input_is_current
+            self.work.authorize_input = lambda p, i: (
+                intake.authorize_input(p, i)
+                if i.key.startswith("provider-reply:")
+                else previous_input(p, i)
+            )
+            self.work.input_is_current = lambda p, i: (
+                intake.authorize_input(p, i)
+                if i.key.startswith("provider-reply:")
+                else previous_current(p, i)
+            )
         return self.work, self.execution
 
     def _capture_outputs(self, binding: ToolBinding) -> ToolBinding:
@@ -552,22 +680,26 @@ class CompanyWorkInstallation:
                 }
             )
 
-        def reconciled(ctx: ToolContext, value: Contract) -> Contract | None:
-            result = binding.reconcile(ctx, value) if binding.reconcile else None
-            if result is None:
-                return None
-            output = cast(ArtifactOutput, result)
-            return output.model_copy(
-                update={
-                    "artifacts": tuple(
-                        self.capture(
-                            ctx.principal,
-                            r,
-                            native_command=ctx.command_id if binding.effect == "write" else None,
+        def reconciled(ctx: ToolContext, value: Contract) -> Reconciliation:
+            result = binding.reconcile(ctx, value) if binding.reconcile else UnknownReadback()
+            if not isinstance(result, ConfirmedReadback):
+                return result
+            output = cast(ArtifactOutput, result.output)
+            return ConfirmedReadback(
+                output.model_copy(
+                    update={
+                        "artifacts": tuple(
+                            self.capture(
+                                ctx.principal,
+                                r,
+                                native_command=ctx.command_id
+                                if binding.effect == "write"
+                                else None,
+                            )
+                            for r in output.artifacts
                         )
-                        for r in output.artifacts
-                    )
-                }
+                    }
+                )
             )
 
         return replace(
@@ -584,7 +716,27 @@ class CompanyWorkInstallation:
 
     def bind(self, runtime: RuntimeApplication) -> RuntimeApplication:
         self.runtime = runtime
+        if self.knowledge_scopes:
+            from fyralis.app.knowledge_tools import knowledge_bindings
+
+            knowledge = knowledge_bindings(
+                runtime.retrieval,
+                runtime.evidence,
+                runtime.memory,
+                connection_id=self.connection_id,
+                scopes=self.knowledge_scopes,
+                read_work=self.work.read_source_custody,
+            )
+            for binding in knowledge:
+                self.dispatcher.register(binding)
+            self.bindings = (*self.bindings, *knowledge)
         self.preparation.install_origins(runtime.goal_next, runtime.capability_request_work)
+        self.goal_completion = None
+        if self.goal_completion_scope is not None:
+            from fyralis.app.goal_work import GoalWorkService
+
+            self.goal_completion = GoalWorkService(self, runtime, self.goal_completion_scope)
+            self.goal_completion.install()
         if runtime.demonstrations is not None:
             runtime.demonstrations.read_artifact = self.artifacts.read
             runtime.demonstrations.capture_artifact = self._capture_evidence
@@ -592,9 +744,18 @@ class CompanyWorkInstallation:
         workflow_authoring = None
         if self.workflow_authoring_policy is not None:
             if self.workflow_authoring_model is None:
-                raise ValueError("An explicit workflow proposer is required by the authoring policy")
+                raise ValueError(
+                    "An explicit workflow proposer is required by the authoring policy"
+                )
             from fyralis.app.workflow_authoring import WorkflowAuthoringService
-            workflow_authoring = WorkflowAuthoringService(self, runtime, policy=self.workflow_authoring_policy, model=self.workflow_authoring_model, qualify=self.workflow_qualify)
+
+            workflow_authoring = WorkflowAuthoringService(
+                self,
+                runtime,
+                policy=self.workflow_authoring_policy,
+                model=self.workflow_authoring_model,
+                qualify=self.workflow_qualify,
+            )
         return replace(runtime, work_installation=self, workflow_authoring=workflow_authoring)
 
     def _capture_evidence(self, p: PrincipalContext, ref: ArtifactRef, raw: bytes) -> Evidence:
@@ -626,6 +787,8 @@ class CompanyWorkInstallation:
             if p.tenant_id != self.tenant_id:
                 raise PermissionError("Company tool grants cannot cross tenants")
             for binding in self.bindings:
+                if binding.connection_id != self.connection_id:
+                    continue
                 old = self.authority.grant(p, binding.ref)
                 grant = ToolGrant(
                     grant_id="local:"
@@ -760,21 +923,39 @@ class CompanyWorkInstallation:
     def worker(
         self, *, principal: Callable[[TenantId, PrincipalId], PrincipalContext | None]
     ) -> WorkWorker:
+        from fyralis.execution import WorkPoll
+
+        poll = WorkPoll(self.connect)
+
         def poll_conditions(limit: int) -> None:
-            with self.connect() as conn:
-                rows = conn.execute(
-                    "SELECT tenant_id,principal_id,work_id FROM tool_execution.work "
-                    "WHERE frame_json::jsonb#>>'{request,maintenance,format_version}'='2' "
-                    "AND frame_json::jsonb->>'status' IN ('queued','running','waiting') "
-                    "ORDER BY updated_at,work_id LIMIT %s",
-                    (limit,),
-                ).fetchall()
-            for tenant, actor, work_id in rows:
+            rows = poll.page(
+                "(frame_json::jsonb#>>'{request,maintenance,format_version}'='2' "
+                "OR frame_json::jsonb->'request'->'goal_completion' IS NOT NULL "
+                "OR frame_json::jsonb->'request'->'goal_step' IS NOT NULL "
+                "OR (%s AND frame_json::jsonb#>>'{wait,reason}'='external_event') "
+                "OR (%s AND frame_json::jsonb ? 'deferred_waits')) "
+                "AND frame_json::jsonb->>'status' IN ('queued','running','waiting') ",
+                (
+                    self.reply_intake is not None or self.deferred_intake is not None,
+                    self.deferred_intake is not None,
+                ),
+                limit,
+            )
+            for _, tenant, actor, work_id in rows:
                 p = principal(TenantId(tenant), PrincipalId(actor))
                 if p is not None:
                     try:
                         self.observe(p, work_id)
-                    except (PermissionError, KeyError):
-                        continue
+                        if self.goal_completion is not None:
+                            self.goal_completion.poll(p, work_id)
+                        deferred = self.deferred_intake is not None and self.deferred_intake.poll(
+                            p, work_id
+                        )
+                        if self.reply_intake is not None and not deferred:
+                            self.reply_intake.poll(p, work_id)
+                    except (PermissionError, KeyError, WorkConflict):
+                        pass
+            if self.goal_completion is not None:
+                self.goal_completion.maintain_pursuits(principal, limit=limit)
 
         return WorkWorker(self.work, principal=principal, before_poll=poll_conditions)

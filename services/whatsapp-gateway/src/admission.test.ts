@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import type { WAMessageKey } from "@whiskeysockets/baileys";
 
-import { isAdmittedDirectMessage } from "./admission.js";
+import { isAdmittedDirectMessage, selfChatSender } from "./admission.js";
 
 function key(input: Partial<WAMessageKey>): WAMessageKey {
   return { remoteJid: "15550000001@s.whatsapp.net", fromMe: false, id: "inbound-1", ...input };
@@ -55,4 +55,16 @@ test("company accepts direct LIDs while phone allowlists fail closed for unresol
     ),
     true,
   );
+});
+
+test("self-chat LIDs bind only to the authenticated paired identity", () => {
+  const phone = "15550000001:4@s.whatsapp.net";
+  const lid = "123:4@lid";
+  assert.equal(selfChatSender(key({fromMe: true, remoteJid: "123@lid"}), phone, lid),
+    "15550000001@s.whatsapp.net");
+  assert.equal(selfChatSender(key({fromMe: true}), phone, lid), "15550000001@s.whatsapp.net");
+  assert.equal(selfChatSender(key({fromMe: false, remoteJid: "123@lid"}), phone, lid), null);
+  assert.equal(selfChatSender(key({fromMe: true, remoteJid: "999@lid"}), phone, lid), null);
+  assert.equal(selfChatSender(key({fromMe: true, remoteJid: "123@lid"}), phone), null);
+  assert.equal(selfChatSender(key({fromMe: true, remoteJid: "15550000002@s.whatsapp.net"}), phone, lid), null);
 });

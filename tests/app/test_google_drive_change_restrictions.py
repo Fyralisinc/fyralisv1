@@ -150,9 +150,7 @@ def test_tracked_file_restriction_is_idempotent_and_hides_existing_evidence(
         GoogleDriveChangeV1(change_type="file", file_id="doc-child", removed=False),
         GoogleDriveChangeV1(change_type="file", file_id="doc-child", removed=True),
     )
-    service = GoogleDriveLifecycleRestrictionService(
-        connection_factory, clock=FrozenClock(instant)
-    )
+    service = GoogleDriveLifecycleRestrictionService(connection_factory, clock=FrozenClock(instant))
 
     first = service.execute(plan, stable=stable, authority=authority, authority_version=2)
     replay = service.execute(plan, stable=stable, authority=authority, authority_version=2)
@@ -175,9 +173,7 @@ def test_tracked_file_restriction_is_idempotent_and_hides_existing_evidence(
             "SELECT current_state, count(*) FROM ingestion.grounding_readiness_work "
             "GROUP BY current_state"
         ).fetchall() == [("ACCESS_PARKED", len(bridge.grounding_work_ids))]
-        assert connection.execute("SELECT count(*) FROM evidence.items").fetchone() == (
-            len(ready),
-        )
+        assert connection.execute("SELECT count(*) FROM evidence.items").fetchone() == (len(ready),)
 
 
 def test_selected_root_restriction_is_atomic_and_never_executes_refresh_work(
@@ -208,9 +204,7 @@ def test_selected_root_restriction_is_atomic_and_never_executes_refresh_work(
             change_type="file", file_id=stable.inventory.root_file_id, removed=True
         ),
     )
-    service = GoogleDriveLifecycleRestrictionService(
-        connection_factory, clock=FrozenClock(instant)
-    )
+    service = GoogleDriveLifecycleRestrictionService(connection_factory, clock=FrozenClock(instant))
 
     with pytest.raises(ValueError, match="authority version is stale"):
         service.execute(plan, stable=stable, authority=authority, authority_version=2)
@@ -253,14 +247,10 @@ def test_restriction_rejects_fabricated_or_cross_authority_plan_before_writes(
     )
     fabricated = valid.model_copy(
         update={
-            "actions": (
-                valid.actions[0].model_copy(update={"file_id": "doc-outside-inventory"}),
-            )
+            "actions": (valid.actions[0].model_copy(update={"file_id": "doc-outside-inventory"}),)
         }
     )
-    service = GoogleDriveLifecycleRestrictionService(
-        connection_factory, clock=FrozenClock(instant)
-    )
+    service = GoogleDriveLifecycleRestrictionService(connection_factory, clock=FrozenClock(instant))
 
     with pytest.raises(ValueError, match="outside the exact inventory"):
         service.execute(fabricated, stable=stable, authority=authority, authority_version=2)

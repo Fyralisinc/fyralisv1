@@ -1,0 +1,65 @@
+{
+  "result": {
+    "learning_run_id": "capability-review:a9f6f9f2108862da3f1b6ace4a1ff077",
+    "result": {
+      "learning_run_id": "capability-review:a9f6f9f2108862da3f1b6ace4a1ff077",
+      "outcomes": [
+        {
+          "tenant_id": "human-inquiry:unrecorded-prerequisite",
+          "seed_id": "capability-review:a9f6f9f2108862da3f1b6ace4a1ff077:seed:1:2d4477b53a13",
+          "disposition": "investigation",
+          "provider_calls": 0,
+          "search_count": 0,
+          "admission_receipt": null,
+          "state_write": null,
+          "investigation_ids": [
+            "inv_bbe0c1a1225df692fbd89fffd850de4f"
+          ],
+          "reason": "Working explanation (provisional):\nIssue completion does not establish that the remaining release requirement was satisfied.\n\nPublication assessment:\nIssue completion does not establish that the remaining release requirement was satisfied.",
+          "completed_at": "2026-11-09T12:00:00Z",
+          "replayed": true
+        }
+      ],
+      "provider_sessions": 1,
+      "replayed": false
+    },
+    "assessment": null,
+    "question_id": "capability-review:a9f6f9f2108862da3f1b6ace4a1ff077:seed:1:2d4477b53a13",
+    "investigation_id": "inv_bbe0c1a1225df692fbd89fffd850de4f",
+    "question": "What still needed to happen between issue completion and release?",
+    "resolution_need": "An involved engineer explains the remaining release requirement.",
+    "human_question": {
+      "question": "What still needed to happen between issue completion and release?",
+      "condition": "An involved engineer explains the remaining release requirement.",
+      "recipient_object_id": "obj_7f58f1c1f8178e53bf5e11d1baabdef9",
+      "routing_reason": "Maya participated in this release and can explain its remaining requirement.",
+      "routing_observations": [
+        {
+          "entry_version_id": "onboarding-record:1",
+          "quote": "Northstar: Maya and Noor are named participants in the release workflow."
+        }
+      ]
+    }
+  },
+  "questions": [
+    {
+      "question_id": "capability-review:a9f6f9f2108862da3f1b6ace4a1ff077:seed:1:2d4477b53a13",
+      "investigation_id": "inv_bbe0c1a1225df692fbd89fffd850de4f",
+      "question": "What still needed to happen between issue completion and release?",
+      "resolution_need": "An involved engineer explains the remaining release requirement.",
+      "human_question": {
+        "question": "What still needed to happen between issue completion and release?",
+        "condition": "An involved engineer explains the remaining release requirement.",
+        "recipient_object_id": "obj_7f58f1c1f8178e53bf5e11d1baabdef9",
+        "routing_reason": "Maya participated in this release and can explain its remaining requirement.",
+        "routing_observations": [
+          {
+            "entry_version_id": "onboarding-record:1",
+            "quote": "Northstar: Maya and Noor are named participants in the release workflow."
+          }
+        ]
+      }
+    }
+  ],
+  "scope": "Focused source-anchored native review; no hidden fact, recipient or target conclusion provided"
+}

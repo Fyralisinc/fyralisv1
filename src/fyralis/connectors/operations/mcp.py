@@ -7,13 +7,45 @@ A host installer pins schemas, types, resource resolution and write confirmation
 import asyncio
 import hashlib
 from collections.abc import Callable, Coroutine, Mapping
+from copy import deepcopy
 from dataclasses import dataclass, replace
-from typing import Any, Literal, Protocol, TypeVar
+from typing import Annotated, Any, Literal, Protocol, TypeVar
 
-from fyralis.foundation import Contract
-from fyralis.tools import ToolBinding, ToolContext, ToolRef, ToolResource, canonical_json
+from jsonschema import Draft202012Validator  # type: ignore[import-untyped]
+from pydantic import ConfigDict, Field, model_validator
+from referencing import Registry
+
+from fyralis.foundation import AccessLabel, Contract
+from fyralis.tools import (
+    ToolBinding,
+    ToolConnection,
+    ToolContext,
+    ToolRef,
+    ToolRejected,
+    ToolResource,
+    canonical_json,
+)
+from fyralis.tools.reconciliation import confirmed_readback
 
 T = TypeVar("T")
+Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+RecordId = Annotated[str, Field(min_length=1, max_length=200)]
+
+
+def _digest(value: object) -> str:
+    return hashlib.sha256(canonical_json(value).encode()).hexdigest()
+
+
+def mcp_installation_ref(connection_id: str, definition: ToolRef) -> ToolRef:
+    """Use one existing journal/ref slot for an exact account-bound installation."""
+    identifier = _digest([connection_id, definition.tool_id])
+    return ToolRef(
+        tool_id=f"mcp.{definition.tool_id[:100]}.{identifier}", version=definition.version
+    )
+
+
+def mcp_resource_id(connection_id: str, native_id: str) -> str:
+    return "mcp-resource:" + _digest([connection_id, native_id])
 
 
 class McpTransport(Protocol):
@@ -93,18 +125,156 @@ class McpOperation:
     confirm: Callable[[McpTransport, ToolContext, Contract], Contract | None] | None = None
 
 
-def mcp_bindings(
-    connection_id: str, transport: McpTransport, operations: tuple[McpOperation, ...]
+class McpReadInstallation(Contract):
+    """Host-approved configuration for one structured, record-scoped read."""
+
+    definition: ToolRef
+    remote_name: Annotated[str, Field(min_length=1, max_length=128)]
+    description: Annotated[str, Field(min_length=1, max_length=200)]
+    input_schema_sha256: Digest
+    output_schema_sha256: Digest
+    resource_argument: Annotated[str, Field(min_length=1, max_length=128)]
+    resource_labels: Annotated[dict[RecordId, frozenset[str]], Field(min_length=1, max_length=256)]
+
+
+def _schema_validator(schema: dict[str, Any]) -> Draft202012Validator:
+    if schema.get("type") != "object" or len(canonical_json(schema).encode()) > 64_000:
+        raise ValueError("A configured MCP read needs a bounded structured object schema")
+    if schema.get("$schema", "https://json-schema.org/draft/2020-12/schema") != (
+        "https://json-schema.org/draft/2020-12/schema"
+    ):
+        raise ValueError("Use a JSON Schema 2020-12 contract for a configured MCP read")
+    Draft202012Validator.check_schema(schema)
+    # Schema references resolve only against the pinned document, with no network retrieval.
+    return Draft202012Validator(schema, registry=Registry())
+
+
+def _structured_contract(schema: dict[str, Any]) -> type[Contract]:
+    validator = _schema_validator(schema)
+
+    class McpRecord(Contract):
+        model_config = ConfigDict(extra="allow", frozen=True, strict=True)
+
+        @model_validator(mode="before")
+        @classmethod
+        def check_schema(cls, value: Any) -> Any:
+            if not validator.is_valid(value):
+                raise ValueError("Record does not match the approved MCP schema")
+            return value
+
+        @classmethod
+        def model_json_schema(cls, *args: Any, **kwargs: Any) -> dict[str, Any]:
+            return deepcopy(schema)
+
+    return McpRecord
+
+
+def mcp_read_bindings(
+    connection: ToolConnection,
+    transport: McpTransport,
+    installations: tuple[McpReadInstallation, ...],
 ) -> tuple[ToolBinding, ...]:
+    """Install reviewed reads from MCP schemas with account-specific record identities."""
+    if not connection.active:
+        raise ValueError("Install an active MCP account")
+    offered = {tool["name"]: tool for tool in transport.list_tools()}
+    return tuple(
+        _mcp_read_binding(connection, transport, spec, offered.get(spec.remote_name))
+        for spec in installations
+    )
+
+
+def _mcp_read_binding(
+    connection: ToolConnection,
+    transport: McpTransport,
+    spec: McpReadInstallation,
+    remote: dict[str, Any] | None,
+) -> ToolBinding:
+    input_schema, output_schema = (
+        (remote or {}).get("inputSchema"),
+        (remote or {}).get("outputSchema"),
+    )
+    if (
+        not isinstance(input_schema, dict)
+        or not isinstance(output_schema, dict)
+        or _digest(input_schema) != spec.input_schema_sha256
+        or _digest(output_schema) != spec.output_schema_sha256
+    ):
+        raise ValueError("Installed MCP read schema is missing or changed; requalify its version")
+    field = spec.resource_argument
+    if (
+        field not in input_schema.get("required", ())
+        or input_schema.get("properties", {}).get(field, {}).get("type") != "string"
+    ):
+        raise ValueError("A configured MCP read must require its declared string resource argument")
+    remote_input = _schema_validator(input_schema)
+    ids = {mcp_resource_id(connection.connection_id, key): key for key in spec.resource_labels}
+    labels = dict(spec.resource_labels)
+    local_input = deepcopy(input_schema)
+    local_input["properties"][field] = {
+        "type": "string",
+        "pattern": "^mcp-resource:[0-9a-f]{64}$",
+        "description": "Account-scoped record reference issued for this tool",
+    }
+    output_type = _structured_contract(output_schema)
+
+    def resolve(context: ToolContext, arguments: Contract) -> tuple[ToolResource, ...]:
+        resource = arguments.model_dump(mode="json")[field]
+        if resource not in ids:
+            raise ToolRejected(
+                "resource_denied", "Choose a record from this connected MCP account."
+            )
+        return (
+            ToolResource(
+                connection_id=context.connection.connection_id,
+                resource_id=resource,
+                role="input",
+                label=AccessLabel(
+                    tenant_id=connection.tenant_id, required_compartments=labels[ids[resource]]
+                ),
+            ),
+        )
+
+    def invoke(context: ToolContext, arguments: Contract) -> Contract:
+        payload = arguments.model_dump(mode="json")
+        payload[field] = ids[payload[field]]
+        if not remote_input.is_valid(payload):
+            raise ToolRejected("invalid_arguments", "Use the approved MCP input contract.")
+        context.check_dispatch()
+        result = transport.call(spec.remote_name, payload)
+        if result.get("isError") or not isinstance(result.get("structuredContent"), dict):
+            raise ToolRejected(
+                "mcp_read_failed", "The connected account returned no verified read result."
+            )
+        return output_type.model_validate_json(canonical_json(result["structuredContent"]))
+
+    return ToolBinding(
+        ref=mcp_installation_ref(connection.connection_id, spec.definition),
+        description=spec.description,
+        effect="read",
+        connection_id=connection.connection_id,
+        input_type=_structured_contract(local_input),
+        output_type=output_type,
+        resolve=resolve,
+        invoke=invoke,
+        expected_connection=connection,
+    )
+
+
+def mcp_bindings(
+    connection_id: str,
+    transport: McpTransport,
+    operations: tuple[McpOperation, ...],
+    *,
+    account: ToolConnection | None = None,
+) -> tuple[ToolBinding, ...]:
+    if account is not None and (account.connection_id != connection_id or not account.active):
+        raise ValueError("Use the exact active MCP account for scoped tool installation")
     offered = {t["name"]: t for t in transport.list_tools()}
     bindings = []
     for operation in operations:
         remote = offered.get(operation.remote_name)
-        if (
-            remote is None
-            or hashlib.sha256(canonical_json(remote["inputSchema"]).encode()).hexdigest()
-            != operation.input_schema_sha256
-        ):
+        if remote is None or _digest(remote["inputSchema"]) != operation.input_schema_sha256:
             raise ValueError(
                 "Installed MCP tool schema is missing or changed; requalify its version"
             )
@@ -148,7 +318,9 @@ def mcp_bindings(
 
         bindings.append(
             ToolBinding(
-                operation.ref,
+                mcp_installation_ref(connection_id, operation.ref)
+                if account is not None
+                else operation.ref,
                 operation.description,
                 operation.effect,
                 connection_id,
@@ -156,7 +328,8 @@ def mcp_bindings(
                 operation.output_type,
                 operation.resolve,
                 invoke,
-                reconcile if operation.effect == "write" else None,
+                confirmed_readback(reconcile) if operation.effect == "write" else None,
+                expected_connection=account,
             )
         )
     return tuple(bindings)

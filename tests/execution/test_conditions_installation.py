@@ -59,7 +59,7 @@ class NativeScript:
             return WorkDecision(
                 kind="plan",
                 plan=WorkPlan(
-                    version=len(frame.plan_history) + 1,
+                    version=(frame.plan_history[-1].version + 1 if frame.plan_history else 1),
                     reason="Read the current source and verify the supplier report.",
                     steps=(WorkPlanStep(key="verify", action="Verify the actual imported report"),),
                     completion_keys=("report_current",),

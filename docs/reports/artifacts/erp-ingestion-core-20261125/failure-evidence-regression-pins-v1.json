@@ -1,0 +1,7 @@
+{
+  "src/fyralis/app/authorization.py": "5c73a6cbc0ff8d3fbed2d5e886d300b2321d73ef32b3547d64cdaa5903432e8c",
+  "src/fyralis/app/erp_synthetic_authority.py": "2124f91aa61a2748150f12409380c252d3ed10976e4be564de3d4ccf5706cf67",
+  "src/fyralis/app/evidence_coordinator.py": "95fc3f912ca17b63027e17aaf0f18e7f1f8cafc364edad4655eb0a661d02050c",
+  "tests/connectors/test_erp_capacity_failure_evidence.py": "b148a52c1d8b9ee26ea6b8288bf4bf76e2804c0755d38526aeeee1e5ce52db41",
+  "tests/support/erp_capacity.py": "ddfb23e1e325ac99949ba48f8182ee611a8c50c9e2185d95c0c4295fc732cc2a"
+}

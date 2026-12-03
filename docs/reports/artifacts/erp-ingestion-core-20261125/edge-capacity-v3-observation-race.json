@@ -1,0 +1,9 @@
+{
+  "schema_version": "erp-capacity-failure-v1",
+  "stage": "initial-provider-health-snapshot",
+  "observed_snapshot_reads": 3,
+  "fsynced_events_per_agent": 2,
+  "outage_not_started": true,
+  "canonical_not_started": true,
+  "runtime_changed": false
+}

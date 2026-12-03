@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import Field, field_serializer, model_validator
+from pydantic import AwareDatetime, Field, field_serializer, model_validator
 
 from fyralis.foundation import AccessLabel, Contract, PrincipalId, TenantId
 
@@ -78,6 +78,11 @@ class ToolFeedback(Contract):
     code: Name
     message: Annotated[str, Field(min_length=1, max_length=2000)]
     fields: tuple[str, ...] = ()
+    retry_not_before: AwareDatetime | None = Field(
+        default=None,
+        exclude_if=lambda value: value is None,
+        description="Earliest permitted retry of this read, determined by the host.",
+    )
 
 
 class ToolResult(Contract):

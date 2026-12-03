@@ -23,6 +23,7 @@ from .types import SlackInstallationAuthorityV1
 
 _EVENT_ID = re.compile(r"^[A-Za-z0-9_-]{1,255}$")
 _EVENT_KINDS = frozenset({"message_created", "message_changed", "message_deleted"})
+_FILE_EVENTS = frozenset({"file_change", "file_deleted", "file_unshared", "file_shared"})
 
 
 @dataclass(frozen=True)
@@ -72,9 +73,31 @@ def verify_slack_event_v1(
         or type(event_time) is not int
         or event_time < 1
         or type(event) is not dict
-        or event.get("type") != "message"
+        or event.get("type") not in {"message", *_FILE_EVENTS}
     ):
         raise SlackAcquisitionError("Slack event identity is malformed")
+    if event.get("type") in _FILE_EVENTS:
+        file_id = event.get("file_id") or (
+            event.get("file", {}).get("id")
+            if isinstance(event.get("file"), dict)
+            else event.get("file")
+        )
+        channel_id = event.get("channel_id") or event.get("channel")
+        if not isinstance(file_id, str) or re.fullmatch(r"[A-Za-z0-9_-]{1,255}", file_id) is None:
+            raise SlackAcquisitionError("Slack file event identity is malformed")
+        channels = {
+            c.channel_id for c in (*authority.public_channels, *authority.restricted_conversations)
+        }
+        if channel_id is not None and channel_id not in channels:
+            raise SlackAcquisitionError("Slack file event channel is outside trusted scope")
+        return SlackVerifiedEventV1(
+            event_id=event_id,
+            event_kind=event["type"],
+            channel_id=channel_id or "",
+            event_time=event_time,
+            captured_at=requested_at,
+            payload_digest=hashlib.sha256(body).hexdigest(),
+        )
     subtype = event.get("subtype")
     event_kind = "message_created" if subtype is None else subtype
     channel_id = event.get("channel")
@@ -207,7 +230,9 @@ def capture_verified_slack_event_v1(
         capture_id=hashlib.sha256(identity).hexdigest()[:32],
         captured_at=verified.captured_at,
         ingress_kind="slack_event",
-        resource_kind="slack_message_event",
+        resource_kind="slack_file_event"
+        if verified.event_kind in _FILE_EVENTS
+        else "slack_message_event",
         resource_id=f"event/{verified.event_id}",
         stream_name="fyralis.v1.raw.slack",
     )

@@ -247,24 +247,56 @@ def _markdown_blocks(
     text = unicodedata.normalize("NFC", markdown.replace("\r\n", "\n")).strip()
     truncated = len(text) > maximum
     text = text[:maximum].rstrip()
-    paragraphs = [part.strip() for part in text.split("\n\n") if part.strip()]
+    # Markdown headings delimit blocks even when an export has no blank lines.
+    # Keep fenced content opaque: a code comment beginning with # is not a heading.
+    groups: list[tuple[Literal["heading", "paragraph"], str, int | None]] = []
+    pending: list[str] = []
+    fence: str | None = None
+    fence_length = 0
+
+    def flush() -> None:
+        body = "\n".join(pending).strip()
+        if body:
+            groups.append(("paragraph", body, None))
+        pending.clear()
+
+    for line in text.split("\n"):
+        stripped = line.lstrip(" ")
+        marker = stripped[:1]
+        marker_length = len(stripped) - len(stripped.lstrip(marker)) if marker else 0
+        if marker in {"`", "~"} and marker_length >= 3 and len(line) - len(stripped) <= 3:
+            if fence is None:
+                fence, fence_length = marker, marker_length
+            elif (
+                marker == fence
+                and marker_length >= fence_length
+                and not stripped[marker_length:].strip()
+            ):
+                fence = None
+            pending.append(line)
+            continue
+        hashes = len(line) - len(line.lstrip("#"))
+        heading = fence is None and 1 <= hashes <= 6 and line[hashes : hashes + 1] == " "
+        if heading:
+            flush()
+            rendered = line[hashes + 1 :].strip()
+            if rendered:
+                groups.append(("heading", rendered, hashes))
+        elif not line.strip() and fence is None:
+            flush()
+        else:
+            pending.append(line)
+    flush()
     blocks: list[NotionBlockObservationV1] = []
-    for ordinal, paragraph in enumerate(paragraphs):
-        pieces = [paragraph[index : index + 90_000] for index in range(0, len(paragraph), 90_000)]
-        for piece_index, piece in enumerate(pieces):
-            first = piece.splitlines()[0]
-            hashes = len(first) - len(first.lstrip("#"))
-            is_heading = 1 <= hashes <= 6 and first[hashes : hashes + 1] == " "
-            rendered = first[hashes + 1 :].strip() if is_heading else piece
-            if not rendered:
-                continue
+    for ordinal, (kind, body, level) in enumerate(groups):
+        for piece_index, index in enumerate(range(0, len(body), 90_000)):
             blocks.append(
                 NotionBlockObservationV1(
                     block_id=f"{prefix}:{ordinal}:{piece_index}",
                     parent_block_id=None,
-                    kind="heading" if is_heading else "paragraph",
-                    text=rendered,
-                    heading_level=hashes if is_heading else None,
+                    kind=kind,
+                    text=body[index : index + 90_000],
+                    heading_level=level,
                 )
             )
     return tuple(blocks), truncated
@@ -339,7 +371,7 @@ def normalize_notion_export_v1(
             ),
             attributes=(("notion_export_format", "markdown"),),
             raw_objects=(_lineage(receipt),),
-            normalizer_version="notion-offline-normalizer-v1",
+            normalizer_version="notion-offline-normalizer-v2",
         )
         staged += int(spool.stage(value))
     summary = OfflinePreparationSummaryV1(

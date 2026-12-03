@@ -1,0 +1,135 @@
+{
+  "run": "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/media-elicitation-20261111/model-run-01",
+  "files": [
+    {
+      "path": "after-media-status.json",
+      "sha256": "497b8a476c2232c8c4b2bf7a3ba519c1c0d9104a52519af9604c6408f62e2008",
+      "bytes": 1781
+    },
+    {
+      "path": "authority.json",
+      "sha256": "a190dc8f2a39716207bbba59a57a5a09f28e180b07ad073aabdebd79cd935ccb",
+      "bytes": 2392
+    },
+    {
+      "path": "before.json",
+      "sha256": "fd04195f351919251aa42e1f0dae0808d35f320034eddb94b5725ed04b154ef5",
+      "bytes": 716
+    },
+    {
+      "path": "calls/allowance.json",
+      "sha256": "e7556b9a49f9827e2a0fe740feb841cb7995c08f5b6456440311afc315b95639",
+      "bytes": 71
+    },
+    {
+      "path": "calls/budget-status.json",
+      "sha256": "45fa603901022e89f2020c99bac372ad7575fe72fb98b3419dc771dd0b553849",
+      "bytes": 752
+    },
+    {
+      "path": "calls/call-0001-request.json",
+      "sha256": "70ac3b1cba00781123eea67259c9de1ad5c4f5fc24c7526baab65c224fabc013",
+      "bytes": 3797
+    },
+    {
+      "path": "calls/call-0001-response.json",
+      "sha256": "3a2ec56df6f27fb128444bb097249bdfbe74d9e6262984c884d08b6e6ea72852",
+      "bytes": 832
+    },
+    {
+      "path": "calls/call-0002-request.json",
+      "sha256": "f7517ab51959d8cdefd97e572be6726bc9460f4e4e8f6375e1ea4400bd386783",
+      "bytes": 3921
+    },
+    {
+      "path": "calls/call-0002-response.json",
+      "sha256": "472ccdfceababbccf8e29ac77ee345e4db3a9d8551f84b72880fa33ae4e62eaf",
+      "bytes": 1001
+    },
+    {
+      "path": "calls/call-0003-request.json",
+      "sha256": "dae8361a3f131e35b9c72a50a698d07459d4adbaf9732907590a1169ebc23d52",
+      "bytes": 81439
+    },
+    {
+      "path": "calls/call-0003-response.json",
+      "sha256": "f4dbbb5b005e38b4081741aef4ccf4ffb94b9a3702b36adab905a0c5ddd1e459",
+      "bytes": 45
+    },
+    {
+      "path": "calls/call-0004-request.json",
+      "sha256": "93a3386637a59c7c89ea89daf229463de47aaba5b88dd58a8b89c2186b52688e",
+      "bytes": 90697
+    },
+    {
+      "path": "calls/call-0004-response.json",
+      "sha256": "f4dbbb5b005e38b4081741aef4ccf4ffb94b9a3702b36adab905a0c5ddd1e459",
+      "bytes": 45
+    },
+    {
+      "path": "calls/events.jsonl",
+      "sha256": "2b162708bb3ca6af190ae19e9f8c1e79362919513d589dfe1dda4420f1e3d8c2",
+      "bytes": 728911
+    },
+    {
+      "path": "calls/host.json",
+      "sha256": "3648e39a725607c1c55389c4de45f63bbf6593725eb03557ffb1fa9203ec64c3",
+      "bytes": 2183
+    },
+    {
+      "path": "calls/host.lock",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "calls/usage.json",
+      "sha256": "d594a1edaef581048332ed914ebd62f795f5fd45a544d913660d0cdf0253ff9c",
+      "bytes": 423
+    },
+    {
+      "path": "media-native-final.json",
+      "sha256": "7e4d70f387424fdbe9e00be2283b96979672ebf05954fb4d737356854603dd75",
+      "bytes": 286937
+    },
+    {
+      "path": "objects/raw/v3/2156c1d2dc92a57398df72bbc957beba767c5cf2acd01b3286275b13d08d00b4",
+      "sha256": "5b71bfb009b8d47a5f5d8ede2aaf3b5e9924b8fd2beec99a10f6cd905fe44640",
+      "bytes": 603352
+    },
+    {
+      "path": "objects/raw/v3/3aa44c3cb3545d4fca33d0921ac9df3f782afa80e8b05ba50d4501a8c25b4409",
+      "sha256": "1eab5f0213592f5cea6eac456310d685bb8f6b5599fc41e492ba37d40fc3df10",
+      "bytes": 57475
+    },
+    {
+      "path": "objects/raw/v3/6a37529d299b3d0d66c7511a1968b78ac2eeecfc78cacc0619df38d26c932f8b",
+      "sha256": "9fa49f4bd3420a6d55c40fb5c826e2f9290e0b03a7d85c166d01970dba729f65",
+      "bytes": 183595
+    },
+    {
+      "path": "originals/bill-photo.png",
+      "sha256": "9fa49f4bd3420a6d55c40fb5c826e2f9290e0b03a7d85c166d01970dba729f65",
+      "bytes": 183595
+    },
+    {
+      "path": "originals/bill-voice.wav",
+      "sha256": "5b71bfb009b8d47a5f5d8ede2aaf3b5e9924b8fd2beec99a10f6cd905fe44640",
+      "bytes": 603352
+    },
+    {
+      "path": "originals/mixed-bill.pdf",
+      "sha256": "1eab5f0213592f5cea6eac456310d685bb8f6b5599fc41e492ba37d40fc3df10",
+      "bytes": 57475
+    },
+    {
+      "path": "receipt.json",
+      "sha256": "5ac92090a94b64ec401b0361a2e916814d24f3d3974235da6b78bef364080635",
+      "bytes": 3577
+    },
+    {
+      "path": "trial/databases.json",
+      "sha256": "ef772926c8f374b75fd0663e4853af544c92b23a877ba5ae6442f659bd32eecb",
+      "bytes": 198
+    }
+  ]
+}

@@ -1,0 +1,201 @@
+"""Finite native Learning -> v36 Ask -> saved answer/State replay; no reviewer."""
+import argparse,asyncio,hashlib,importlib.util,json,os,shutil,subprocess,sys,time
+from datetime import UTC,datetime
+from pathlib import Path
+from unittest.mock import patch
+import psycopg
+from fyralis.app.human_inquiry_qualification import source_files
+from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner
+from fyralis.foundation import EvidenceId,RunId
+from fyralis.evidence import EvidenceLedger
+from fyralis.product.ask import ProductAskHttpApp
+from fyralis.providers.codex_transport import CodexCliConfig
+from fyralis.providers.product_ask_cli import ProductAskCliProvider
+from scripts.run_human_inquiry_live import Database,SEMANTIC,save
+from scripts.serve_company_preview import AskCalls,NoModel
+from tests.product.test_state_answer_loop import FocusedAuthor
+from tests.support.app_identity_ingestion import NoModel as GuardedNoModel
+from tests.product.test_unified_ask import request
+from tests.retrieval.conftest import bind_objects,register_object
+from tests.support.draft_edit_choices import assess_fixture_support
+from tests.support.native_mcp import client
+R=Path(__file__).resolve().parent;ROOT=R.parents[1]
+HELPER=ROOT/'.fyralis-local/ask-prompt-comparison-20261119/study.py'
+spec=importlib.util.spec_from_file_location('saved_fixture_only',HELPER);old=importlib.util.module_from_spec(spec);spec.loader.exec_module(old)
+old.NoModel=GuardedNoModel  # Identity preparation needs metadata, never another inference.
+LIMITS=dict(calls=12,calls_per_case=4,wall_seconds=1200,input_tokens=2_000_000,input_bytes=20_000_000)
+PROFILE=dict(model='gpt-6-sol',reasoning_effort='medium',timeout_seconds=180,learning_goal_timeout_seconds=180)
+NOW=old.NOW
+load=lambda p:json.loads(p.read_text())
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+def digest(x):return hashlib.sha256(json.dumps(x,sort_keys=True,default=str).encode()).hexdigest()
+def signature():return dict(study_root=str(R.resolve()),source_files=source_files(ROOT),limits=LIMITS,profile=PROFILE,files={str(p.relative_to(ROOT)):sha(p) for p in (Path(__file__),R/'cold.py',R/'cases.json',R/'rubric.json',R/'prompt-freeze.json',R/'input-freeze.json',R/'gates.json',HELPER)})
+def gate():
+ if (R/'closed.json').exists():raise PermissionError('Study allowance closed')
+ p=load(R/'preflight.json');a=load(R/'authority.json');g=load(R/'gates.json')
+ if p.get('passed') is not True or p.get('signature')!=signature() or not all(p['checks'].values()):raise PermissionError('Fresh complete source-bound native proof required')
+ if g.get('passed') is not True or g['source_files']!=source_files(ROOT):raise PermissionError('Current qualified/required Learning audit proof required')
+ if a.get('authorized') is not True or a.get('signature')!=signature():raise PermissionError('Fresh exact authority required')
+ old.protected()
+def state_rows(connect):
+ with connect() as c:return [r[0] for r in c.execute('select to_jsonb(t) from semantic_runs.object_local_state_entry_versions t order by entry_version_id').fetchall()]
+def source_digest(connect):
+ with connect() as c:return digest(c.execute('select to_jsonb(t)::text from evidence.items t order by evidence_id').fetchall())
+def inputs(connect,case):
+ with connect() as c:
+  pairs=c.execute('select i.source_item_key,i.evidence_id,r.event_id from evidence.items i join evidence.route_outbox r using(tenant_id,evidence_id) where i.tenant_id=%s and r.reassessment_of_event_id is null',(str(old.who(case).tenant_id),)).fetchall()
+ by_key={key:(eid,event) for key,eid,event in pairs};assert set(case['trigger_keys'])<=by_key.keys()
+ return tuple(EvidenceId(by_key[k][0]) for k in case['trigger_keys']),tuple(by_key[k][1] for k in case['trigger_keys'])
+def restore(connect,case):
+ append=EvidenceLedger.append
+ def capture(ledger,candidate,command_id):
+  if candidate.source_item_key in case['trigger_keys']:
+   return ledger.append_for_identity(candidate,command_id)
+  return append(ledger,candidate,command_id)
+ # Archived fixtures have no historical identity sessions. Reimport the selected originals
+ # through the real held-ingestion API, rather than claiming them identity-prepared.
+ with patch.object(EvidenceLedger,'append',capture):proof=old.restore(connect,case)
+ if not case['states']:
+  app=old.compose(connect,NoModel());v=old.who(case);owner=register_object(app.objects,v.tenant_id,case['company'],'fixture-owner')
+  with connect() as c:ids=[r[0] for r in c.execute('select evidence_id from evidence.items where tenant_id=%s',(str(v.tenant_id),)).fetchall()]
+  for eid in ids:bind_objects(app.objects,app.evidence.get(v.tenant_id,EvidenceId(eid),v),(owner,),v)
+ return proof
+
+class ScriptLearner(FocusedAuthor):
+ def __init__(self,connect,case):super().__init__(connect);self.case=case
+ def transport(self,command,prompt,workspace,timeout,environment,abort=None):
+  assert 'REUSABLE QUALIFIED ANSWERS' in prompt
+  self.contacts+=1;ctx=self.context;owner=next(o for o in ctx.objects if o.canonical_name==self.case['smoke_owner']);basis=[h.token for h in ctx.trigger_evidence_handles]
+  rows=[dict(decision='current',stable_question=s['question'],current_answer=s['answer'],admission_path='direct_durable',consequence='Changes release understanding.',basis_evidence_handles=basis,contextual_objects=[]) for s in self.case['smoke_answers']]
+  required=set(ctx.required_state_review_entry_handles)
+  objects={o.object.token:dict(object=o.object.token,beliefs=[dict(decision='unaffected',belief=b.belief.token) for b in o.beliefs if b.belief in required],remove=[]) for o in ctx.objects}
+  objects[owner.object.token]['beliefs'].extend(rows)
+  proposal={'identity_batch':None,'response':{'kind':'finalize','objects':[o for o in objects.values() if o['beliefs']],'open_investigations':[],'investigation_decisions':[]}}
+  async def publish():
+   async with client(command,environment) as sdk:
+    staged=await sdk.call_tool('stage_state_changes',{'submission':proposal});assert not staged.is_error,staged
+    checked=await assess_fixture_support(sdk,staged);assert checked.structured_content['settled'],checked.structured_content
+  asyncio.run(publish());Path(command[command.index('--output-last-message')+1]).write_text(json.dumps({'result':{'done':True}}));return subprocess.CompletedProcess(command,0,'','')
+
+class Reader(ProductAskCliProvider):
+ def preflight(self,turn):assert turn.max_input_characters is not None;return super().preflight(turn)
+
+async def ask(connect,case,model,out):
+ app=old.compose(connect,model);v=old.who(case);before=state_rows(connect)
+ http=ProductAskHttpApp(app.answering,authenticate=lambda _:v)
+ status,body=await request(http,(),'/ask','POST',dict(request_id='assembled-'+case['key'],question=case['question'],mode='quick_answer'))
+ if status==202:status,body=await request(http,(),'/ask/'+body['conversation_id']+'/events')
+ save(out/'http-answer.json',dict(status=status,body=body));assert status==200 and body.get('status')=='completed',body
+ row=app.answering.product_requests.read(v,body['conversation_id']);save(out/'request-row.json',row);assert row['question_request']['config']['prompt_version']=='product-ask-v36-state-answers'
+ status,again=await request(http,(),'/ask/'+body['conversation_id']);assert status==200 and again['segments']==body['segments'];assert before==state_rows(connect)
+ return body
+
+def cold(name,case,batch,result,rows,out):
+ p=out/'cold-input.json';save(p,dict(database=name,case=case,principal=old.who(case).model_dump(mode='json'),request_id=result['conversation_id'],expected=result['segments'],state_digest=digest(rows),batch_id=str(batch.batch.batch_id)))
+ r=subprocess.run([sys.executable,str(R/'cold.py'),str(p)],capture_output=True,text=True,timeout=90,env=os.environ|{'PYTHONPATH':'src:.'})
+ save(out/'cold-result.json',dict(exit_code=r.returncode,stdout=r.stdout,stderr=r.stderr));assert r.returncode==0,r.stderr
+
+def exercise(live=False):
+ output=R/('live-01' if live else 'native-'+str(len([p for p in R.glob('native-*') if p.is_dir()])+1));output.mkdir(exist_ok=False);db=Database(output/'db');calls=None;started=None;complete=False
+ receipt=dict(completed=False,provider_contacts=0,profile=PROFILE,limits=LIMITS,cases=[])
+ if live:gate()
+ try:
+  # Prove all fixture setup before opening a paid allowance.
+  prepared=[]
+  for case in load(R/'cases.json'):
+   out=output/case['key'];out.mkdir();name,connect=db.create('Fresh '+case['key']+' existing-record/State learning and Ask fixture')
+   prepared.append((case,out,name,connect,restore(connect,case)))
+  if live:
+   gate();started=time.monotonic();calls=AskCalls(output/'calls',calls=LIMITS['calls'],input_tokens=LIMITS['input_tokens'],input_bytes=LIMITS['input_bytes'])
+  for case,out,name,connect,fixture in prepared:
+   initial_calls=calls.budget.snapshot()['physical_calls'] if calls else 0;question_attempts=[]
+   def guarded(command,prompt,workspace,timeout,environment=None,abort=None):
+    gate();assert calls.budget.snapshot()['physical_calls']-initial_calls<LIMITS['calls_per_case'],'Per-case physical contact cap'
+    assert command[command.index('--model')+1]==PROFILE['model']
+    remaining=LIMITS['wall_seconds']-(time.monotonic()-started)
+    if remaining<=0:raise TimeoutError('Dispatch window closed')
+    stage='ask' if 'QUESTION_RECORDS_JSON\n' in prompt else 'learning'
+    if stage=='learning':assert 'REUSABLE QUALIFIED ANSWERS' in prompt
+    else:
+     assert 'complete State answers' in prompt and 'state_answer' in Path(command[command.index('--output-schema')+1]).read_text()
+     wire=json.JSONDecoder().raw_decode(prompt.split('QUESTION_RECORDS_JSON\n',1)[1])[0];question_attempts.append(wire);save(out/('question-input-'+str(len(question_attempts))+'.json'),wire)
+    def stop():
+     if abort:abort()
+     if time.monotonic()-started>=LIMITS['wall_seconds']:raise TimeoutError('Study deadline')
+    return calls.invoke(command,prompt,workspace,min(timeout,remaining),environment,stop)
+   def preflight(stage):gate();calls.stage_preflight(stage)
+   if live:
+    learner=Reader(CodexCliConfig(**PROFILE),runner=guarded,tool_runner=guarded,stage_preflight=preflight,mcp_event_sink=calls.event,mcp_tool_result_sink=calls.event)
+   else:learner=ScriptLearner(connect,case)
+   ids,routes=inputs(connect,case);before=state_rows(connect);sources_before=source_digest(connect);save(out/'state-before.json',before)
+   app=old.compose(connect,NoModel())
+   learned=SharedIdentityBatchRunner(app,learner,SEMANTIC).run(old.who(case),ids)
+   save(out/'learning-result.json',learned.model_dump(mode='json'));assert learned.acknowledged and learned.batch.status=='complete',learned
+   after=state_rows(connect);save(out/'state-after.json',after);assert source_digest(connect)==sources_before
+   if live:model=learner
+   else:
+    def choose(command,prompt,workspace,timeout,**kw):
+     assert 'complete State answers' in prompt
+     wire=json.JSONDecoder().raw_decode(prompt.split('QUESTION_RECORDS_JSON\n',1)[1])[0];question_attempts.append(wire)
+     wanted={s['answer'] for s in case['smoke_answers']};entries=[e for t in wire['object_local_states'] for e in t['entries'] if e['statement'] in wanted];assert {e['statement'] for e in entries}==wanted
+     if case['key']=='alpen' and len(question_attempts)==1:segments=[{'state_answer':'not-issued'}]
+     else:
+      if case['key']=='alpen':assert wire['protocol_issues']
+      segments=[{'state_answer':e['entry_version_id']} for e in entries]
+     Path(command[command.index('--output-last-message')+1]).write_text(json.dumps({'calls':[dict(tool='answer',segments=segments,coverage_statement='Authored native mechanics only.')]}));return subprocess.CompletedProcess(command,0,'','')
+    model=Reader(CodexCliConfig(**PROFILE),runner=choose,tool_runner=choose)
+   result=asyncio.run(ask(connect,case,model,out));cold(name,case,learned,result,after,out)
+   entry_text={r['entry_version_id']:r['statement'] for r in after if r['statement'] is not None};selected=[]
+   # Verify every pointer in the actual author response compiles to precisely that State text.
+   if live:
+    for number in range(initial_calls+1,calls.budget.snapshot()['physical_calls']+1):
+     p=output/f'calls/call-{number:04d}-response.json'
+     if not p.exists():continue
+     try:raw=json.loads(load(p)['text'])
+     except json.JSONDecodeError:continue
+     for op in raw.get('calls',[]):
+      if op.get('tool')=='answer':selected=[s['state_answer'] for s in op.get('segments',[]) if 'state_answer' in s]
+    assert selected,'Actual v36 reference selection must be exercised'
+    assert all(entry_text[k] in [s['text'] for s in result['segments']] for k in selected)
+   item=dict(case=case['key'],fixture=fixture,learning_complete=True,new_or_revised_entries=len(after)-len(before),canonical_state_changed=digest(before)!=digest(after),ask_complete=True,state_versions_selected=selected,verbatim_selected_state=True,cold_model_disabled=True,source_records_unchanged=True,physical_calls=calls.budget.snapshot()['physical_calls']-initial_calls if calls else 0)
+   receipt['cases'].append(item);save(output/'receipt.json',receipt);print(('LIVE ' if live else 'NATIVE ')+case['key']+' learning, Ask, cold replay complete',flush=True)
+  complete=True;receipt['completed']=True
+ finally:
+  if calls:
+   calls.save_budget();receipt['usage']=calls.budget.snapshot();receipt['provider_contacts']=receipt['usage']['physical_calls'];receipt['elapsed_seconds']=time.monotonic()-started;calls.close();save(R/'closed.json',dict(closed=True,new_authority_required=True,usage=receipt['usage']))
+  if complete:
+   db.retire();receipt['retirement']=load(output/'db/database-retirement.json');receipt['owned_databases_retired']=True
+  else:save(output/'failure-custody.json',dict(retained_owned_databases=db.owned,reason='Missing complete native/canonical/cold gate; preserve for diagnosis before retirement.'))
+  receipt['free_bytes']=shutil.disk_usage(ROOT).free;save(output/'receipt.json',receipt);old.protected()
+ return receipt
+
+def smoke():
+ from tests.conftest import _provider_free_popen
+ before=source_files(ROOT)
+ with patch('subprocess.Popen',_provider_free_popen(subprocess.Popen)):result=exercise(False)
+ assert before==source_files(ROOT)
+ save(R/'native-execution.json',dict(passed=result['completed'],source_files=before,runner_sha256=sha(Path(__file__)),cases_sha256=sha(R/'cases.json'),cold_sha256=sha(R/'cold.py'),fixture_helper_sha256=sha(HELPER),provider_contacts=0,result=result))
+ print('Native fixture/learning/Ask/cold execution PASS; zero inference',flush=True)
+
+def native():
+ g=load(R/'gates.json');assert g['passed'] and g['source_files']==source_files(ROOT)
+ p=load(R/'native-execution.json')
+ assert p['passed'] and p['source_files']==source_files(ROOT)
+ assert p['runner_sha256']==sha(Path(__file__)) and p['cases_sha256']==sha(R/'cases.json') and p['cold_sha256']==sha(R/'cold.py') and p['fixture_helper_sha256']==sha(HELPER)
+ sig=signature();result=p['result']
+ proof=dict(passed=True,signature=sig,provider_contacts=0,checks=dict(native_learning_publication=True,actual_v36_product=True,selection_correction=True,saved_state_and_answer_cold_replayed=True,owned_databases_retired=result['owned_databases_retired']))
+ save(R/'preflight.json',proof);save(R/'authority.json',dict(authorized=True,signature=sig,user_instruction='Implement on codex/multimodal-ingestion-20261111 and prove full loop on Alpen and unseen cases with bounded real-model CLI runs; no reviewer. Fresh announced 12-contact/4-per-case/20-minute/20MB/2M-input stop only.'));gate()
+ try:
+  for bad in (None,{**proof,'passed':False},{**proof,'signature':{}},{**proof,'signature':{**sig,'study_root':'foreign'}}):
+   if bad is None:(R/'preflight.json').unlink()
+   else:save(R/'preflight.json',bad)
+   try:gate()
+   except (PermissionError,FileNotFoundError):pass
+   else:raise AssertionError('Bad native proof admitted')
+ finally:save(R/'preflight.json',proof)
+ gate();print('Fresh source-bound native study gate PASS; no inference',flush=True)
+if __name__=='__main__':
+ p=argparse.ArgumentParser();p.add_argument('--native',action='store_true');p.add_argument('--live',action='store_true');p.add_argument('--smoke',action='store_true');a=p.parse_args()
+ if a.smoke:smoke()
+ elif a.native:native()
+ elif a.live:gate();exercise(True)

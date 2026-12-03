@@ -1,0 +1,67 @@
+{
+  "all_original_ids_and_custody_unchanged": true,
+  "allowance_usage_counts": {
+    "connector_runtime.whatsapp_gateway_sent_provider_ids": 0,
+    "connector_runtime.whatsapp_media_allowance_grants": 0,
+    "connector_runtime.whatsapp_media_allowances": 0,
+    "tool_execution.provider_event_inbox": 0,
+    "workflow_assimilation.company_call_budgets": 0
+  },
+  "app_reads": 128,
+  "cold_app_equal": true,
+  "database": "sap_b1_demo_bbee3a0fac33",
+  "database_oid": 16384,
+  "free_space_bytes": 9115594752,
+  "fresh_handoff_eligible": 128,
+  "grounding": [
+    [
+      "READY_FOR_THINK",
+      "sap-b1-resource-v1",
+      128
+    ]
+  ],
+  "handoff_eligibility_predicate": "handoff-eligibility.sql (pending subset of native claim admission, SELECT only)",
+  "immutable_tables": {
+    "connector_runtime.raw_capture_attempts": {
+      "rows": 16,
+      "sha256": "0ec891914cec18e2a57d4e5bada2d50c526ed6841f2159ec84d83c998f2d0cc5"
+    },
+    "evidence.items": {
+      "rows": 128,
+      "sha256": "6613a993b6bbd13a8333dd3669bc63102017b923a39a9558b6c16844d0937835"
+    },
+    "evidence.source_items": {
+      "rows": 128,
+      "sha256": "cba03e085b1b151e0b6c2b695a78f5353d5b1c6c8e59c58d2af6179b55a506df"
+    },
+    "ingestion.normalized_delivery_receipts": {
+      "rows": 128,
+      "sha256": "7e41bf5055ce774b1ec7ee922654a053617bb9f6b44dbee5fd9b9b1f4bc67197"
+    }
+  },
+  "name": "sap-b1-inspection-v2",
+  "native_grounding": {
+    "attempts": 128,
+    "objects": 4,
+    "policy_replans": 128,
+    "primary_resolved": 128
+  },
+  "outbox_counts": [
+    [
+      "pending",
+      128,
+      0,
+      0
+    ]
+  ],
+  "repeat_new_claims": 0,
+  "retention_consumer": "current user native app and database inspection; explicit demo stop owns retirement",
+  "schema_version": "sap-b1-retained-grounding-after-v1",
+  "semantic_counts": {
+    "attempts": 0,
+    "runs": 0,
+    "searches": 0
+  },
+  "status": "passed-local-native-grounding-app-no-Think",
+  "think_execution": false
+}

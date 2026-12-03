@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { GapRead, GoalSummary } from "../model";
-import { useGoalDraft } from "./GoalDrafts";
+import { useGoalDraft, useWritingPersistence } from "./GoalDrafts";
 import { briefDate, goalTitle, recordExcerpt } from "./goalPresentation";
 import { useEvidence } from "./useProductData";
 import { replyRequestKey } from "./goalReplies";
@@ -9,10 +9,13 @@ import { personalInterventions } from "./goalStructure";
 import { FactualClarifications } from "./GoalFeedback";
 import { useDialogFocus } from "./useDialogFocus";
 import "../design/follow-up.css";
+import { ProductIcon } from "./ProductIcon";
+import { ReadingArrow } from "./ReadingArrow";
 
 export interface FollowUpRequest {
   conditionId: string;
   interventionIndex?: number;
+  resume?: boolean;
 }
 
 // Draft a question from saved evidence; never infer a recipient or send a message.
@@ -25,6 +28,8 @@ export function GoalFollowUp({
   onClose,
   onOpenGoal,
   onRefresh = () => {},
+  suspended = false,
+  onPrepareWork,
 }: {
   goal: GoalSummary;
   gap: GapRead;
@@ -34,10 +39,25 @@ export function GoalFollowUp({
   onClose: () => void;
   onOpenGoal?: () => void;
   onRefresh?: () => void;
+  suspended?: boolean;
+  onPrepareWork?: (request: { outcome: string; context: string }) => void;
 }) {
   const panelRef = useRef<HTMLElement>(null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
-  useDialogFocus(panelRef, true, onClose);
+  const originalOpener = useRef(document.activeElement as HTMLElement | null);
+  const closeReview = () => {
+    onClose();
+    requestAnimationFrame(() => {
+      const opener = originalOpener.current;
+      if (
+        document.activeElement === document.body &&
+        opener?.isConnected &&
+        !opener.closest("[hidden], [inert], .workspace-hidden")
+      )
+        opener.focus({ preventScroll: true });
+    });
+  };
+  useDialogFocus(panelRef, !suspended, closeReview);
   const [draft, setDraft] = useGoalDraft(
     `follow-up:${personId ?? "company"}:${goal.goal_id}:${goal.version_id}:${gap.assessment_id}`,
     {
@@ -57,6 +77,11 @@ export function GoalFollowUp({
       ),
     (value) => ({
       title: `Message · ${goalTitle(goal, gap)}`,
+      resume: "follow-up" as const,
+      versionId: goal.version_id,
+      assessmentId: gap.assessment_id ?? undefined,
+      conditionId: value.conditionId || request?.conditionId,
+      interventionIndex: value.interventionIndex,
       goalId: goal.goal_id,
       content: [
         value.recipient.trim() ? `Recipient: ${value.recipient}` : "",
@@ -66,16 +91,34 @@ export function GoalFollowUp({
         .join("\n\n"),
     }),
   );
+  const persistence = useWritingPersistence(
+    `follow-up:${personId ?? "company"}:${goal.goal_id}:${goal.version_id}:${gap.assessment_id}`,
+  );
   const { conditionId, interventionIndex, recipient, edits, copies } = draft;
   const [failed, setFailed] = useState(false);
+  const draftingCheck = Boolean(
+    request && request.interventionIndex === undefined,
+  );
   const [draftOpen, setDraftOpen] = useState(
     () =>
+      draftingCheck ||
       Boolean(draft.recipient.trim()) ||
       Object.values(draft.edits).some((text) => text.trim()),
   );
   useEffect(() => {
-    if (draftOpen && draft.materialRequest) messageRef.current?.focus();
-  }, [draftOpen, draft.materialRequest]);
+    if (
+      !suspended &&
+      draftOpen &&
+      (draft.materialRequest || draftingCheck || request?.resume)
+    )
+      messageRef.current?.focus();
+  }, [
+    draftOpen,
+    draft.materialRequest,
+    draftingCheck,
+    suspended,
+    request?.resume,
+  ]);
   const conditions = gap.conditions.filter(
     (item) => item.status !== "satisfied",
   );
@@ -104,7 +147,7 @@ export function GoalFollowUp({
     [
       recipient.trim() ? `Hi ${recipient.trim()},` : undefined,
       intervention
-        ? `Could you share the context or material needed for this step? ${intervention.action}`
+        ? `Could you help with this next step?\n\n${intervention.action}`
         : `Quick check on “${goalTitle(goal, gap)}”: what’s the latest on ${condition.label}?`,
       intervention
         ? `For “${goalTitle(goal, gap)}”. ${intervention.intended_effect}`
@@ -116,7 +159,7 @@ export function GoalFollowUp({
   const materialText = () =>
     [
       recipient.trim() ? `Hi ${recipient.trim()},` : undefined,
-      "Could you share the document or details needed for this request?",
+      "Could you help with this next step?",
       `“${intervention?.action ?? condition.label}”`,
       `This is for “${goalTitle(goal, gap)}”.`,
     ]
@@ -150,8 +193,37 @@ export function GoalFollowUp({
       }
     />
   ) : null;
+  const sourceContext = (
+    <section className="follow-up-material" aria-label="Context for this step">
+      <h3>
+        {draftingCheck
+          ? `Saved context${gap.assessed_at ? ` · ${briefDate(gap.assessed_at)}` : ""}`
+          : directQuestion
+            ? "Why you’re being asked"
+            : "Source context"}
+      </h3>
+      {directQuestion && intervention && <p>{intervention.reason}</p>}
+      {onOpenSource &&
+        [...new Set(intervention?.evidence_ids ?? condition.evidence_ids)].map(
+          (id, index) => (
+            <RequestSource
+              key={id}
+              evidenceId={id}
+              index={index}
+              inline={!draftingCheck && !directQuestion && index === 0}
+              onOpen={onOpenSource}
+            />
+          ),
+        )}
+      <details className="follow-up-context">
+        <summary>More context</summary>
+        <p>{condition.summary}</p>
+        {intervention && <p>{intervention.intended_effect}</p>}
+      </details>
+    </section>
+  );
   return createPortal(
-    <div className="follow-up-backdrop">
+    <div className="follow-up-backdrop" hidden={suspended} inert={suspended}>
       <section
         className="follow-up-dialog"
         ref={panelRef}
@@ -165,8 +237,8 @@ export function GoalFollowUp({
             <small>{goalTitle(goal, gap)}</small>
             <h2>{heading}</h2>
           </div>
-          <button aria-label="Close follow-up" onClick={onClose}>
-            ×
+          <button aria-label="Close follow-up" onClick={closeReview}>
+            <ProductIcon name="close" />
           </button>
         </header>
         <div className="brief-follow-up">
@@ -180,9 +252,8 @@ export function GoalFollowUp({
           {intervention?.kind === "act" && (
             <div className="follow-up-material-recovery">
               <p>
-                This source explains the request. Review the actual material
-                before confirming a result. If you need that material, draft a
-                request to share.
+                Prepare a message for the person you want to involve. Review it
+                before sharing.
               </p>
               <button
                 className="brief-primary"
@@ -198,40 +269,29 @@ export function GoalFollowUp({
                   setDraftOpen(true);
                 }}
               >
-                Draft request for material
+                Prepare follow-up
               </button>
+              {onPrepareWork && (
+                <button
+                  onClick={() => {
+                    closeReview();
+                    onPrepareWork({
+                      outcome: intervention.action,
+                      context: [
+                        condition.summary,
+                        intervention.intended_effect,
+                      ].join("\n\n"),
+                    });
+                  }}
+                >
+                  Prepare work request
+                </button>
+              )}
             </div>
           )}
-          <section
-            className="follow-up-material"
-            aria-label="Context for this step"
-          >
-            <h3>
-              {directQuestion ? "Why you’re being asked" : "Source context"}
-            </h3>
-            {directQuestion && intervention && <p>{intervention.reason}</p>}
-            {onOpenSource &&
-              [
-                ...new Set(
-                  intervention?.evidence_ids ?? condition.evidence_ids,
-                ),
-              ].map((id, index) => (
-                <RequestSource
-                  key={id}
-                  evidenceId={id}
-                  index={index}
-                  inline={!directQuestion && index === 0}
-                  onOpen={onOpenSource}
-                />
-              ))}
-            <details className="follow-up-context">
-              <summary>More context</summary>
-              <p>{condition.summary}</p>
-              {intervention && <p>{intervention.intended_effect}</p>}
-            </details>
-          </section>
+          {!draftingCheck && sourceContext}
 
-          {!directQuestion && factualReply}
+          {!directQuestion && !draftingCheck && factualReply}
           <details
             open={draftOpen}
             onToggle={(event) => setDraftOpen(event.currentTarget.open)}
@@ -260,24 +320,26 @@ export function GoalFollowUp({
               />
             </label>
             <div className="follow-up-details">
-              <details className="follow-up-context">
-                <summary>
-                  Saved context
-                  {gap.assessed_at ? ` · ${briefDate(gap.assessed_at)}` : ""}
-                </summary>
-                {intervention && (
-                  <p>
-                    <strong>Why you:</strong> {intervention.reason}
-                  </p>
-                )}
-                <p>{condition.summary}</p>
-                {intervention && <p>{intervention.priority_reason}</p>}
-                <small>
-                  {intervention
-                    ? "This is the saved basis for the suggested move."
-                    : "This is the saved assessment. The message asks for the latest position."}
-                </small>
-              </details>
+              {!draftingCheck && (
+                <details className="follow-up-context">
+                  <summary>
+                    Saved context
+                    {gap.assessed_at ? ` · ${briefDate(gap.assessed_at)}` : ""}
+                  </summary>
+                  {intervention && (
+                    <p>
+                      <strong>Why you:</strong> {intervention.reason}
+                    </p>
+                  )}
+                  <p>{condition.summary}</p>
+                  {intervention && <p>{intervention.priority_reason}</p>}
+                  <small>
+                    {intervention
+                      ? "This is the saved basis for the suggested move."
+                      : "This is the saved assessment. The message asks for the latest position."}
+                  </small>
+                </details>
+              )}
               <details className="follow-up-options">
                 <summary>Change check or add a name</summary>
                 <label>
@@ -352,13 +414,18 @@ export function GoalFollowUp({
               </details>
             </div>
           </details>
+          {draftingCheck && sourceContext}
           {onOpenGoal && (
-            <button className="follow-up-goal" onClick={onOpenGoal}>
-              Open goal context →
+            <button
+              className="follow-up-goal"
+              aria-label="Open goal context →"
+              onClick={onOpenGoal}
+            >
+              Open goal context <ProductIcon name="forward" size={16} />
             </button>
           )}
         </div>
-        <footer>
+        <footer role="presentation">
           <div className="follow-up-actions">
             {draftOpen && (
               <button
@@ -381,7 +448,7 @@ export function GoalFollowUp({
                 {copied ? "Copied" : "Copy follow-up"}
               </button>
             )}
-            <button onClick={onClose}>Done</button>
+            <button onClick={closeReview}>Done</button>
           </div>
           <p role="status">
             {copied
@@ -389,9 +456,41 @@ export function GoalFollowUp({
               : failed
                 ? "Copy did not work. Select the message and copy it manually."
                 : draftOpen
-                  ? "Kept while you browse. Copy your draft before refreshing or signing out. Nothing is sent."
+                  ? persistence.saved
+                    ? "Saved privately. You can return to this draft later. Nothing is sent."
+                    : "Your writing is kept here. Nothing is sent."
                   : "Review the evidence or share what you know. Nothing is sent to anyone."}
           </p>
+          {persistence.status?.state === "saving" && (
+            <p role="status">Saving private draft…</p>
+          )}
+          {persistence.status?.state === "failed" && (
+            <p role="alert">
+              Your draft hasn’t saved yet. Keep this page open or copy it before
+              leaving.{" "}
+              <button onClick={() => persistence.retry()}>Retry save</button>
+            </p>
+          )}
+          {persistence.status?.state === "conflict" && (
+            <section
+              className="follow-up-draft-conflict"
+              aria-label="Review saved draft"
+            >
+              <p>
+                Another tab saved a different draft. Your writing is still here.
+              </p>
+              <details>
+                <summary>Read the other saved draft</summary>
+                <p>
+                  {persistence.status.other?.recovery?.content ??
+                    "The saved draft was cleared."}
+                </p>
+              </details>
+              <button onClick={() => persistence.retry(true)}>
+                Replace saved draft with my writing
+              </button>
+            </section>
+          )}
         </footer>
       </section>
     </div>,
@@ -432,8 +531,11 @@ function RequestSource({
           </small>
         </>
       )}
-      <button onClick={() => onOpen(evidenceId)}>
-        Read original update {index + 1} ↗
+      <button
+        aria-label={`Read original update ${index + 1} ↗`}
+        onClick={() => onOpen(evidenceId)}
+      >
+        Read original update {index + 1} <ReadingArrow />
       </button>
     </div>
   );

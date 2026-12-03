@@ -35,6 +35,7 @@ from fyralis.memory import (
 )
 from fyralis.objects import (
     BindEvidenceRequest,
+    ContextualBindEvidenceRequest,
     Mention,
     MergeObjectsRequest,
     Object,
@@ -1387,13 +1388,15 @@ def test_binding_correction_reconciles_grounding_and_preserves_decision_history(
         mention=None,
     ).evidence
     initial = registry.bind(
-        BindEvidenceRequest(
+        ContextualBindEvidenceRequest(
             tenant_id=tenant,
             evidence_id=evidence.evidence_id,
             mention=Mention(text="Atlas", start=0, end=5),
-            resolver_version="source-ref-v1",
+            resolver_version="context-v1",
             principal=principal,
-            source_reference=reference,
+            expected_registry_version=registry.object_registry_version(tenant),
+            selected_object_ids=(legacy.object_id,),
+            support_evidence_ids=(evidence.evidence_id,),
         ),
         "bind-wrong-atlas",
     )

@@ -1,12 +1,15 @@
 from __future__ import annotations
 
+import os
 from collections.abc import Callable
+from pathlib import Path
 
 from fyralis.app.evidence_coordinator import (
     AuthorityObserver,
     ConnectionFactory,
     EvidenceCapabilityRegistrationV1,
     TrustedAuthorityV1,
+    native_source_descriptor,
 )
 from fyralis.app.ingestion_composition import IngestionSourceCapabilityV1
 from fyralis.app.raw_normalizer import RawNormalizerRegistrationV1
@@ -15,14 +18,17 @@ from fyralis.app.slack_installation_authority import (
     PostgresSlackInstallationAuthorityStore,
     trusted_slack_authority_v1,
 )
+from fyralis.app.slack_media import SlackMediaCapture
 from fyralis.connectors import (
+    LocalRawObjectStore,
     NormalizationOutputV1,
     RawCaptureMessage,
     RawDeliveryV1,
+    RawObjectStore,
     SlackInstallationAuthorityV1,
     normalize_slack_raw_v3,
 )
-from fyralis.evidence import SourceDescriptor
+from fyralis.evidence import EvidenceLedger, SourceDescriptor
 from fyralis.ingestion import (
     AuthorityAssertionV1,
     IngestionCoordinator,
@@ -36,8 +42,21 @@ SlackDescriptorLoader = Callable[[TrustedSlackAuthorityV1], SourceDescriptor]
 
 
 def slack_v3_raw_normalizer_registration(
-    *, authority_store: PostgresSlackInstallationAuthorityStore
+    *,
+    authority_store: PostgresSlackInstallationAuthorityStore,
+    descriptor_loader: SlackDescriptorLoader | None = None,
+    media_objects: RawObjectStore | None = None,
 ) -> RawNormalizerRegistrationV1:
+    ledger = EvidenceLedger(authority_store._connect)
+    media = SlackMediaCapture(
+        authority_store._connect,
+        media_objects
+        if media_objects is not None
+        else LocalRawObjectStore(
+            Path(os.environ.get("FYRALIS_MEDIA_ROOT", "~/.local/share/fyralis/media"))
+        ),
+    )
+
     def normalize(
         message: RawCaptureMessage, raw_page: bytes, delivery: RawDeliveryV1
     ) -> tuple[NormalizationOutputV1, ...]:
@@ -50,12 +69,14 @@ def slack_v3_raw_normalizer_registration(
                 source_type="slack",
             )
         )
-        return normalize_slack_raw_v3(
-            message,
-            raw_page,
-            delivery,
-            authority=authority,
-        )
+        outputs = normalize_slack_raw_v3(message, raw_page, delivery, authority=authority)
+        trusted = trusted_slack_authority_v1(authority)
+        if descriptor_loader is None:
+            native_source_descriptor(ledger, trusted)
+        else:
+            ledger.register_source(descriptor_loader(trusted))
+        media.observe(message, raw_page, authority)
+        return outputs
 
     return RawNormalizerRegistrationV1(
         source="slack",
@@ -71,6 +92,7 @@ def slack_v3_ingestion_capability(
     coordinator: IngestionCoordinator,
     authority_observer: AuthorityObserver | None = None,
     authority_connect: ConnectionFactory | None = None,
+    media_objects: RawObjectStore | None = None,
 ) -> IngestionSourceCapabilityV1:
     """Build the sole current Slack raw-to-Evidence capability row."""
 
@@ -114,7 +136,11 @@ def slack_v3_ingestion_capability(
 
     return IngestionSourceCapabilityV1(
         source="slack",
-        raw_normalizer=slack_v3_raw_normalizer_registration(authority_store=authority_store),
+        raw_normalizer=slack_v3_raw_normalizer_registration(
+            authority_store=authority_store,
+            descriptor_loader=descriptor_loader,
+            media_objects=media_objects,
+        ),
         evidence_capability=EvidenceCapabilityRegistrationV1(
             source="slack",
             accepted_normalizer_version="slack-governed-v1",

@@ -18,10 +18,10 @@ from pathlib import Path
 from typing import Any
 
 import psycopg
-from psycopg import Connection, sql
-
 from fyralis.app.companyyear_bundle import file_digest
 from fyralis.evaluation import EvaluationOnlyModelAdapter
+from psycopg import Connection, sql
+
 from fyralis.evidence import (
     Evidence,
     EvidenceCandidate,
@@ -833,9 +833,7 @@ def _validate_run(
     return failures
 
 
-def _search_acceptance_failures(
-    index: int, completed: list[dict[str, object]]
-) -> list[str]:
+def _search_acceptance_failures(index: int, completed: list[dict[str, object]]) -> list[str]:
     if index != 3 or len(completed) != 2:
         return []
     second = completed[1]

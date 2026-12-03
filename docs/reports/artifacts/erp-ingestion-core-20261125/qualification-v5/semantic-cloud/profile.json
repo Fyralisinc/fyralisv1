@@ -1,0 +1,2075 @@
+{
+  "access_transitions": 2,
+  "acquisition_seconds": 9.241993287003424,
+  "canonical_claim": "durable-evidence-pending-grounding-only",
+  "canonical_material_digest": "9b56b522a5483a1afb40c9dfa43a57fc0d51ac06a3ee7ddfc6681113b4d6c762",
+  "central_runtime": "3.12.13",
+  "controls": 2,
+  "distinct_snapshot_items": 16,
+  "dlqs": 2,
+  "durable_outcomes": {
+    "AUTHORITY_TRANSITION_COMPLETE": 6,
+    "CONTROL_COMPLETE": 2,
+    "EVIDENCE_STORED_PENDING_GROUNDING": 18
+  },
+  "final_positions": [
+    {
+      "committed": 11,
+      "coordinator_observation_error_codes": [],
+      "coordinator_observation_retries": 0,
+      "coordinator_observation_seconds": 0.0016190559981623664,
+      "high": 11,
+      "partition": 0,
+      "topic": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "committed": 6,
+      "coordinator_observation_error_codes": [],
+      "coordinator_observation_retries": 0,
+      "coordinator_observation_seconds": 0.0009348009989480488,
+      "high": 6,
+      "partition": 1,
+      "topic": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "committed": 11,
+      "coordinator_observation_error_codes": [],
+      "coordinator_observation_retries": 0,
+      "coordinator_observation_seconds": 0.0009635269998398144,
+      "high": 11,
+      "partition": 2,
+      "topic": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "committed": 10,
+      "coordinator_observation_error_codes": [],
+      "coordinator_observation_retries": 0,
+      "coordinator_observation_seconds": 0.0009967340010916814,
+      "high": 10,
+      "partition": 0,
+      "topic": "fyralis.v1.normalized.erp_synthetic"
+    },
+    {
+      "committed": 4,
+      "coordinator_observation_error_codes": [],
+      "coordinator_observation_retries": 0,
+      "coordinator_observation_seconds": 0.0009798529972613323,
+      "high": 4,
+      "partition": 1,
+      "topic": "fyralis.v1.normalized.erp_synthetic"
+    },
+    {
+      "committed": 10,
+      "coordinator_observation_error_codes": [],
+      "coordinator_observation_retries": 0,
+      "coordinator_observation_seconds": 0.000941349000640912,
+      "high": 10,
+      "partition": 2,
+      "topic": "fyralis.v1.normalized.erp_synthetic"
+    },
+    {
+      "committed": -1001,
+      "coordinator_observation_error_codes": [],
+      "coordinator_observation_retries": 0,
+      "coordinator_observation_seconds": 0.0009704689982754644,
+      "high": 0,
+      "partition": 0,
+      "topic": "fyralis.v1.control.erp_synthetic"
+    },
+    {
+      "committed": 2,
+      "coordinator_observation_error_codes": [],
+      "coordinator_observation_retries": 0,
+      "coordinator_observation_seconds": 0.0009987970006477553,
+      "high": 2,
+      "partition": 1,
+      "topic": "fyralis.v1.control.erp_synthetic"
+    },
+    {
+      "committed": -1001,
+      "coordinator_observation_error_codes": [],
+      "coordinator_observation_retries": 0,
+      "coordinator_observation_seconds": 0.0007933800006867386,
+      "high": 0,
+      "partition": 2,
+      "topic": "fyralis.v1.control.erp_synthetic"
+    }
+  ],
+  "full_lineage_wire": [
+    {
+      "capture_id": "0ff56fabee1e25fdc610f4de75e45b63",
+      "digest": "30a93ec3ce0c98e5def15e18d40258c99c235d144c0c22eb52a520fb9a013589",
+      "kind": "normalized_envelope",
+      "message_key": "30a93ec3ce0c98e5def15e18d40258c99c235d144c0c22eb52a520fb9a013589",
+      "raw_offset": 3,
+      "raw_partition": 1
+    },
+    {
+      "capture_id": "15d72703fc5de692a9d6c34ac41e5776",
+      "digest": "8d311753de9a0b2a0132a6d84b20d13c939de91d6534c1097d76c35f33237407",
+      "kind": "normalized_envelope",
+      "message_key": "8d311753de9a0b2a0132a6d84b20d13c939de91d6534c1097d76c35f33237407",
+      "raw_offset": 3,
+      "raw_partition": 2
+    },
+    {
+      "capture_id": "26a85e42eca344592dedb9c94c4e1e9f",
+      "digest": "256183e50a730108ae64a1a3b7ab19e4c0ad9f8bf225f95d7141ad89d7f0ae49",
+      "kind": "normalized_envelope",
+      "message_key": "256183e50a730108ae64a1a3b7ab19e4c0ad9f8bf225f95d7141ad89d7f0ae49",
+      "raw_offset": 0,
+      "raw_partition": 2
+    },
+    {
+      "capture_id": "2aab3a87ca6d58691c580f78cf555f9c",
+      "digest": "0f3a882adae8c8af4740e938d576823747f95dcf5962876e7b8fb150e6c976e0",
+      "kind": "normalized_envelope",
+      "message_key": "0f3a882adae8c8af4740e938d576823747f95dcf5962876e7b8fb150e6c976e0",
+      "raw_offset": 1,
+      "raw_partition": 2
+    },
+    {
+      "capture_id": "2f1645dc0bee5c70f132d3426c45f79a",
+      "digest": "582a96c90d93bde76dfd421e6a3c32cd380c7ffed1b816e633eed69150056955",
+      "kind": "normalized_envelope",
+      "message_key": "582a96c90d93bde76dfd421e6a3c32cd380c7ffed1b816e633eed69150056955",
+      "raw_offset": 0,
+      "raw_partition": 1
+    },
+    {
+      "capture_id": "2f91e453484279b776222d9e65bc0e14",
+      "digest": "3e0553cd2dc6c049891a780a27569ee1f204db5345e923aacb97994244915d70",
+      "kind": "normalized_envelope",
+      "message_key": "3e0553cd2dc6c049891a780a27569ee1f204db5345e923aacb97994244915d70",
+      "raw_offset": 6,
+      "raw_partition": 2
+    },
+    {
+      "capture_id": "39b27225df4741ab29814935c072186c",
+      "digest": "3a7e7862201cf63dc1a929382418a074db407bb69c7cd4649c160b07bdad79bd",
+      "kind": "normalized_envelope",
+      "message_key": "3a7e7862201cf63dc1a929382418a074db407bb69c7cd4649c160b07bdad79bd",
+      "raw_offset": 8,
+      "raw_partition": 2
+    },
+    {
+      "capture_id": "3a6929e4532f98f0f9f4852a63900196",
+      "digest": "eed5f3b5339de76c0c1ee9fb90a3639da87f4508ba06e72ee8ffecb3d5d6eb6b",
+      "kind": "normalized_envelope",
+      "message_key": "eed5f3b5339de76c0c1ee9fb90a3639da87f4508ba06e72ee8ffecb3d5d6eb6b",
+      "raw_offset": 4,
+      "raw_partition": 2
+    },
+    {
+      "capture_id": "3f816044d63580dec3c825c79a36633a",
+      "digest": "96278b7c8faba9b388b97770e3fc6e7dbe6a4a1fab49b7abff60a1e0b0addeef",
+      "kind": "normalized_envelope",
+      "message_key": "96278b7c8faba9b388b97770e3fc6e7dbe6a4a1fab49b7abff60a1e0b0addeef",
+      "raw_offset": 2,
+      "raw_partition": 0
+    },
+    {
+      "capture_id": "45917bf6966dd323c15598e86dbb2734",
+      "digest": "f62b7cf8791b4fdd8b74e04f1a50b00d2872505b5344612f88a00abb87116dbd",
+      "kind": "normalized_envelope",
+      "message_key": "f62b7cf8791b4fdd8b74e04f1a50b00d2872505b5344612f88a00abb87116dbd",
+      "raw_offset": 8,
+      "raw_partition": 0
+    },
+    {
+      "capture_id": "4ae5663cdb120704d2b05120357aafbb",
+      "digest": "73a07c247c94e2bbb782b5385ed9ac6b7ded0c047f9f93d45a0abb52884a7fcc",
+      "kind": "dlq",
+      "message_key": "88021e506fa9fe11254c56c4a8f5999e717cdfab3eaaae2612e8ee52be1e8e7e",
+      "raw_offset": 10,
+      "raw_partition": 2
+    },
+    {
+      "capture_id": "4fe8b5239d347f75a74d98c1b5e1f208",
+      "digest": "165cb5dcbb1d57dc11340be7130ee7fa09a68c7028b0f5d9ac061b29d4005c7b",
+      "kind": "normalized_envelope",
+      "message_key": "165cb5dcbb1d57dc11340be7130ee7fa09a68c7028b0f5d9ac061b29d4005c7b",
+      "raw_offset": 4,
+      "raw_partition": 1
+    },
+    {
+      "capture_id": "53a587a1462a51c8e92611ee533321d3",
+      "digest": "1a8473dc43a271c3b01335198d250426bdc30364b09d85228d6a77f88900e88a",
+      "kind": "control",
+      "message_key": "1a8473dc43a271c3b01335198d250426bdc30364b09d85228d6a77f88900e88a",
+      "raw_offset": 5,
+      "raw_partition": 1
+    },
+    {
+      "capture_id": "5e28d58fcb2bfa6972055dd196e62ec4",
+      "digest": "927610f334435a19ccd4a3f91c4fc086f0af93239b316689b57ac2ee78cc5522",
+      "kind": "normalized_envelope",
+      "message_key": "927610f334435a19ccd4a3f91c4fc086f0af93239b316689b57ac2ee78cc5522",
+      "raw_offset": 5,
+      "raw_partition": 2
+    },
+    {
+      "capture_id": "6e0f41212182ce322b9ed529d66aaa1c",
+      "digest": "7bd113f302d4e93ce3cc4534478596e199e5c029d9cda418966ae86c777094f5",
+      "kind": "normalized_envelope",
+      "message_key": "7bd113f302d4e93ce3cc4534478596e199e5c029d9cda418966ae86c777094f5",
+      "raw_offset": 6,
+      "raw_partition": 0
+    },
+    {
+      "capture_id": "6ea049dec521928590ffdfc77b1ec86c",
+      "digest": "cbe68f6e2cc038ce314af0d86286bec8b4b171343f874c3bd3ef968d74e57c24",
+      "kind": "normalized_envelope",
+      "message_key": "cbe68f6e2cc038ce314af0d86286bec8b4b171343f874c3bd3ef968d74e57c24",
+      "raw_offset": 2,
+      "raw_partition": 2
+    },
+    {
+      "capture_id": "7887df61b999b4cd71c04a277cad7fea",
+      "digest": "fbfd2b4aa016414518d2769aa7380b75f69a15cdf9bc7175b5475a8bcebde6b2",
+      "kind": "dlq",
+      "message_key": "e07853d42ab77aef6270aee79399299d9e56457b78ffe06386eb58be94d5e6a9",
+      "raw_offset": 7,
+      "raw_partition": 0
+    },
+    {
+      "capture_id": "7c502428e8a1bbd5a9441d68520cc5fa",
+      "digest": "d40f30ba33357d02e88016a2e13faf27d07b9c680bc5f099bf54da7ec003b394",
+      "kind": "normalized_envelope",
+      "message_key": "d40f30ba33357d02e88016a2e13faf27d07b9c680bc5f099bf54da7ec003b394",
+      "raw_offset": 5,
+      "raw_partition": 0
+    },
+    {
+      "capture_id": "9719c1bc711e6f881053d0825d1d5413",
+      "digest": "707e6ea37f61a2c115f054de2451276b196b4e4f08fcd1fe39fda3d06df35212",
+      "kind": "normalized_envelope",
+      "message_key": "707e6ea37f61a2c115f054de2451276b196b4e4f08fcd1fe39fda3d06df35212",
+      "raw_offset": 9,
+      "raw_partition": 2
+    },
+    {
+      "capture_id": "976575fa1b9cad47c37d1c932ed256dd",
+      "digest": "d870881b908133bb3dbb126351ac95b4324275524a0ce6efa60aace488842dcd",
+      "kind": "normalized_envelope",
+      "message_key": "d870881b908133bb3dbb126351ac95b4324275524a0ce6efa60aace488842dcd",
+      "raw_offset": 9,
+      "raw_partition": 0
+    },
+    {
+      "capture_id": "9e5d53c4e481bfa09cb765bc69e6ba9c",
+      "digest": "83801310bbcfb1aafee4bd88eeca8f7532c258f5b103caa74ec617a83f239c34",
+      "kind": "normalized_envelope",
+      "message_key": "83801310bbcfb1aafee4bd88eeca8f7532c258f5b103caa74ec617a83f239c34",
+      "raw_offset": 1,
+      "raw_partition": 1
+    },
+    {
+      "capture_id": "ab86cfffc083c4bd55dca1d4c7c6f576",
+      "digest": "07653fcb16d4c730f22989df8121494dac3ace74e081bbb290ecae7bcccfc43b",
+      "kind": "normalized_envelope",
+      "message_key": "07653fcb16d4c730f22989df8121494dac3ace74e081bbb290ecae7bcccfc43b",
+      "raw_offset": 3,
+      "raw_partition": 0
+    },
+    {
+      "capture_id": "c9bd6e4fc1fc4d2b09de535eb8091468",
+      "digest": "576319a3d030cb419bbaca3884854e74f73c0112f58cb5c39f27601c93fc4cf6",
+      "kind": "normalized_envelope",
+      "message_key": "576319a3d030cb419bbaca3884854e74f73c0112f58cb5c39f27601c93fc4cf6",
+      "raw_offset": 10,
+      "raw_partition": 0
+    },
+    {
+      "capture_id": "e27aab052997b056282fed11eae6fc07",
+      "digest": "761fb9dafee88ab8bc84086f6a8b4c1b047d2c0f73dd45f65b67d9f4efb05d91",
+      "kind": "normalized_envelope",
+      "message_key": "761fb9dafee88ab8bc84086f6a8b4c1b047d2c0f73dd45f65b67d9f4efb05d91",
+      "raw_offset": 7,
+      "raw_partition": 2
+    },
+    {
+      "capture_id": "e422ce73d80f0b3f28a317b6777a9593",
+      "digest": "9eafaf62e6628e13a4ffc9a68b9f022804b4c8cdb3315853d2375b641bb1166f",
+      "kind": "normalized_envelope",
+      "message_key": "9eafaf62e6628e13a4ffc9a68b9f022804b4c8cdb3315853d2375b641bb1166f",
+      "raw_offset": 0,
+      "raw_partition": 0
+    },
+    {
+      "capture_id": "e50c421c6c555d3505684501974f5dea",
+      "digest": "26191a895aadc1e8e9a48d3069ff8f0483b2e952f6a66550bca112d72edadbcf",
+      "kind": "normalized_envelope",
+      "message_key": "26191a895aadc1e8e9a48d3069ff8f0483b2e952f6a66550bca112d72edadbcf",
+      "raw_offset": 1,
+      "raw_partition": 0
+    },
+    {
+      "capture_id": "e958975962ca8f34aa64c58ab337310e",
+      "digest": "dfc84bc06fe81ad06d572f1b8bcd674d866d35b562c4ee4520ef3ff4e986f7ba",
+      "kind": "normalized_envelope",
+      "message_key": "dfc84bc06fe81ad06d572f1b8bcd674d866d35b562c4ee4520ef3ff4e986f7ba",
+      "raw_offset": 4,
+      "raw_partition": 0
+    },
+    {
+      "capture_id": "fd222c31723c14c06653b327ba3a6b46",
+      "digest": "090b227dcc7245ab65a91ba0eedd78391c6d9ae83ffdcdb2982353c340701d47",
+      "kind": "control",
+      "message_key": "090b227dcc7245ab65a91ba0eedd78391c6d9ae83ffdcdb2982353c340701d47",
+      "raw_offset": 2,
+      "raw_partition": 1
+    }
+  ],
+  "full_lineage_wire_digest": "9c14deec064b4590dbb73842fcbb1d856ab32f6280e5bb0926babd00c91b9a21",
+  "item_lifecycle_transitions": 4,
+  "manifest_sha256": "17c93588d9b7cacf14a278eedc1e3fcdbbf3686a184bae69d1bb4a60cba5790e",
+  "models_called": 0,
+  "native_consumer_startup_seconds": {
+    "canonical": 0.10964229599994724,
+    "raw": 0.46569684699716163
+  },
+  "native_first_deliveries_retained_uncommitted": true,
+  "normalization_and_canonical_seconds": 14.493428657999175,
+  "normalized_outputs": 24,
+  "observed_normalized_pending_outputs": 1,
+  "observed_raw_lag_before_drain": 28,
+  "operational_counters": [
+    {
+      "count": 6,
+      "event": "captured",
+      "lane": "live",
+      "resource_kind": "inventory_movements"
+    },
+    {
+      "count": 10,
+      "event": "captured",
+      "lane": "live",
+      "resource_kind": "invoices"
+    },
+    {
+      "count": 2,
+      "event": "dlq",
+      "lane": "live",
+      "resource_kind": "invoices"
+    },
+    {
+      "count": 6,
+      "event": "captured",
+      "lane": "live",
+      "resource_kind": "parties"
+    },
+    {
+      "count": 6,
+      "event": "captured",
+      "lane": "live",
+      "resource_kind": "products"
+    }
+  ],
+  "pins": {
+    "companies": [
+      "synthetic_company_a",
+      "synthetic_company_b"
+    ],
+    "installations": [
+      {
+        "authority_digest": "580bdf20904adb8cc2fc28217bd5df4f30a3de89c642fb8f08db5bf9579107a0",
+        "connector_installation_id": "fabricated-installation-synthetic_company_a",
+        "installation_generation": 1,
+        "source_instance_id": "erp_synthetic:synthetic_company_a",
+        "tenant_id": "synthetic_company_a"
+      },
+      {
+        "authority_digest": "97d3636905208a0f919cf848755268ca34003c90af92bbb42f5e311dab2e43f8",
+        "connector_installation_id": "fabricated-installation-synthetic_company_b",
+        "installation_generation": 1,
+        "source_instance_id": "erp_synthetic:synthetic_company_b",
+        "tenant_id": "synthetic_company_b"
+      }
+    ],
+    "manifest_sha256": "17c93588d9b7cacf14a278eedc1e3fcdbbf3686a184bae69d1bb4a60cba5790e",
+    "page_schema_sha256": "5c55667d6094c3327abbc5fe6e0a3d77c1c9f60017640f56de4070c2a8b53752",
+    "profile": "semantic",
+    "publication_order": "company-a-then-b/resource-fifo-round-robin-v1",
+    "publication_schedule": [
+      {
+        "capture_id": "2f1645dc0bee5c70f132d3426c45f79a",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "company_id": "synthetic_company_a",
+        "resource_kind": "inventory_movements",
+        "sequence": 0
+      },
+      {
+        "capture_id": "e422ce73d80f0b3f28a317b6777a9593",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "company_id": "synthetic_company_a",
+        "resource_kind": "invoices",
+        "sequence": 0
+      },
+      {
+        "capture_id": "26a85e42eca344592dedb9c94c4e1e9f",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "company_id": "synthetic_company_a",
+        "resource_kind": "parties",
+        "sequence": 0
+      },
+      {
+        "capture_id": "e50c421c6c555d3505684501974f5dea",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "company_id": "synthetic_company_a",
+        "resource_kind": "products",
+        "sequence": 0
+      },
+      {
+        "capture_id": "9e5d53c4e481bfa09cb765bc69e6ba9c",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "company_id": "synthetic_company_a",
+        "resource_kind": "inventory_movements",
+        "sequence": 1
+      },
+      {
+        "capture_id": "3f816044d63580dec3c825c79a36633a",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "company_id": "synthetic_company_a",
+        "resource_kind": "invoices",
+        "sequence": 1
+      },
+      {
+        "capture_id": "2aab3a87ca6d58691c580f78cf555f9c",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "company_id": "synthetic_company_a",
+        "resource_kind": "parties",
+        "sequence": 1
+      },
+      {
+        "capture_id": "ab86cfffc083c4bd55dca1d4c7c6f576",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "company_id": "synthetic_company_a",
+        "resource_kind": "products",
+        "sequence": 1
+      },
+      {
+        "capture_id": "fd222c31723c14c06653b327ba3a6b46",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "company_id": "synthetic_company_a",
+        "resource_kind": "inventory_movements",
+        "sequence": 2
+      },
+      {
+        "capture_id": "e958975962ca8f34aa64c58ab337310e",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "company_id": "synthetic_company_a",
+        "resource_kind": "invoices",
+        "sequence": 2
+      },
+      {
+        "capture_id": "6ea049dec521928590ffdfc77b1ec86c",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "company_id": "synthetic_company_a",
+        "resource_kind": "parties",
+        "sequence": 2
+      },
+      {
+        "capture_id": "7c502428e8a1bbd5a9441d68520cc5fa",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "company_id": "synthetic_company_a",
+        "resource_kind": "products",
+        "sequence": 2
+      },
+      {
+        "capture_id": "6e0f41212182ce322b9ed529d66aaa1c",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "company_id": "synthetic_company_a",
+        "resource_kind": "invoices",
+        "sequence": 3
+      },
+      {
+        "capture_id": "7887df61b999b4cd71c04a277cad7fea",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "company_id": "synthetic_company_a",
+        "resource_kind": "invoices",
+        "sequence": 4
+      },
+      {
+        "capture_id": "0ff56fabee1e25fdc610f4de75e45b63",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "company_id": "synthetic_company_b",
+        "resource_kind": "inventory_movements",
+        "sequence": 0
+      },
+      {
+        "capture_id": "15d72703fc5de692a9d6c34ac41e5776",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "company_id": "synthetic_company_b",
+        "resource_kind": "invoices",
+        "sequence": 0
+      },
+      {
+        "capture_id": "45917bf6966dd323c15598e86dbb2734",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "company_id": "synthetic_company_b",
+        "resource_kind": "parties",
+        "sequence": 0
+      },
+      {
+        "capture_id": "3a6929e4532f98f0f9f4852a63900196",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "company_id": "synthetic_company_b",
+        "resource_kind": "products",
+        "sequence": 0
+      },
+      {
+        "capture_id": "4fe8b5239d347f75a74d98c1b5e1f208",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "company_id": "synthetic_company_b",
+        "resource_kind": "inventory_movements",
+        "sequence": 1
+      },
+      {
+        "capture_id": "5e28d58fcb2bfa6972055dd196e62ec4",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "company_id": "synthetic_company_b",
+        "resource_kind": "invoices",
+        "sequence": 1
+      },
+      {
+        "capture_id": "976575fa1b9cad47c37d1c932ed256dd",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "company_id": "synthetic_company_b",
+        "resource_kind": "parties",
+        "sequence": 1
+      },
+      {
+        "capture_id": "2f91e453484279b776222d9e65bc0e14",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "company_id": "synthetic_company_b",
+        "resource_kind": "products",
+        "sequence": 1
+      },
+      {
+        "capture_id": "53a587a1462a51c8e92611ee533321d3",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "company_id": "synthetic_company_b",
+        "resource_kind": "inventory_movements",
+        "sequence": 2
+      },
+      {
+        "capture_id": "e27aab052997b056282fed11eae6fc07",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "company_id": "synthetic_company_b",
+        "resource_kind": "invoices",
+        "sequence": 2
+      },
+      {
+        "capture_id": "c9bd6e4fc1fc4d2b09de535eb8091468",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "company_id": "synthetic_company_b",
+        "resource_kind": "parties",
+        "sequence": 2
+      },
+      {
+        "capture_id": "39b27225df4741ab29814935c072186c",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "company_id": "synthetic_company_b",
+        "resource_kind": "products",
+        "sequence": 2
+      },
+      {
+        "capture_id": "9719c1bc711e6f881053d0825d1d5413",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "company_id": "synthetic_company_b",
+        "resource_kind": "invoices",
+        "sequence": 3
+      },
+      {
+        "capture_id": "4ae5663cdb120704d2b05120357aafbb",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "company_id": "synthetic_company_b",
+        "resource_kind": "invoices",
+        "sequence": 4
+      }
+    ],
+    "publication_schedule_digest": "8726781dd32a05f41ea218ebb3652fe9615d435afe2e6f14d97d546a016cb480",
+    "resources": [
+      "inventory_movements",
+      "invoices",
+      "parties",
+      "products"
+    ],
+    "source_hashes": {
+      "deploy/local/erp-core/run.py": "713700e08493797fa04e67c5388a00ee84567c90697f5627d0becd6cdde80339",
+      "deploy/release/database-access-v1.json": "cd0eb991aab32c67a052326fe20192aecd0fc6d03125d2701ef976264cae5866",
+      "deploy/release/migrations.sha256": "28e1b2778ebcc1a66f450477b94c10ca638e5e8d8eb6af40293b50b98afc8903",
+      "pyproject.toml": "18792588e62bf9c59732d1dd00d1dbc59b4f1291b40a13d58274de1c331ba301",
+      "src/fyralis/app/authorization.py": "5c73a6cbc0ff8d3fbed2d5e886d300b2321d73ef32b3547d64cdaa5903432e8c",
+      "src/fyralis/app/commands.py": "f4b7de139ebea17aedce06ba1a74e2fa467739ddd1d668a5d05fe57f1b7f1c11",
+      "src/fyralis/app/erp_synthetic_authority.py": "2124f91aa61a2748150f12409380c252d3ed10976e4be564de3d4ccf5706cf67",
+      "src/fyralis/app/erp_synthetic_ingestion_capability.py": "0faec984804c18e84a33818b6f53336d6013ec4a0ff69b97a516e273d36cbf45",
+      "src/fyralis/app/erp_synthetic_poll_role.py": "98db3535ea8f5a9b19f8b0b9e2e9ab2ef0c5593934335c23c21e1444951075a4",
+      "src/fyralis/app/evidence_coordinator.py": "95fc3f912ca17b63027e17aaf0f18e7f1f8cafc364edad4655eb0a661d02050c",
+      "src/fyralis/app/raw_normalizer.py": "2785200ed4184ac22523438f5bde8c1778db2f5c8d877f5322818c87531a297c",
+      "src/fyralis/app/worker.py": "9a4549702a3aa3d95a32413c3334f6fed4926998d6a2065243f378d26a3eb066",
+      "src/fyralis/connectors/erp_synthetic/acquisition.py": "001811954c4d83ad1080701636f005e57f0f8da96fc7a820023ec87a61b35d0a",
+      "src/fyralis/connectors/erp_synthetic/assignment.py": "d507c31afe769a00e47941412d2766bd1cd422f6531c5b8513ed1a222cadc340",
+      "src/fyralis/connectors/erp_synthetic/edge.py": "b861c6833b1dc8f7daec7c52993425fea6f057be99bd5906bdd9b167de29c4e6",
+      "src/fyralis/connectors/erp_synthetic/gateway.py": "2a8087cdca34b695a65a04a35060ce3c54809dfbb84b9e336cf3f2063928108d",
+      "src/fyralis/connectors/erp_synthetic/normalization.py": "90fde1644acc02772fe077d2b695896b6a59b320cdcf6afe66d9349e8dfd23c2",
+      "src/fyralis/connectors/erp_synthetic/spool.py": "b59cebc1426ddc90f3472a8840b8637e5b5022a4695375b54be6ba653aed48c8",
+      "src/fyralis/connectors/erp_synthetic/synthetic.py": "5a4e83ffb249079344ef959555581b627c239d459ea1a3e39bb6d39bbfadc1fe",
+      "src/fyralis/connectors/runtime/acquisition.py": "77bb11e9cfd5386afb0f9efe74fa92bde987d94b1c5a757f58f63100c57fb743",
+      "src/fyralis/connectors/runtime/custody.py": "ca7ee2910b12ad0925402ea04a295689bd1643a3ba2557025c32fba8b5b43a76",
+      "src/fyralis/connectors/runtime/kafka.py": "8c263c8f5b551c0b60552bccbeb8779e3045eb9bd4e3ee478fa919981cce73b6",
+      "src/fyralis/connectors/runtime/normalization.py": "188d9715dd2ff36cac7d9dc8025f3c1359a0154848a8dd6f16eb88810da950dd",
+      "src/fyralis/connectors/runtime/s3.py": "d96ed5f11910bc689762ad3c9fa93c152b44795890d486957be187a16aff720e",
+      "src/fyralis/connectors/runtime/types.py": "e3528f319efc5a1044d575961b36818d74a817d84af652dc73ae813016dba7ed",
+      "src/fyralis/evidence/postgres.py": "42af01f48e7a1e2134c416a4a40eefca09cd7181e8834622570eeb529d3ee763",
+      "src/fyralis/ingestion/coordinator.py": "d09f82d8dfd552c91a0acc8fb9cf432fc27e387ca1fd03d8afe08bc80281bb17",
+      "src/fyralis/ingestion/erp_synthetic.py": "1ae1ef9fa26aaf56c2d15da7be82415cfc8e538c8c257bd4e5ee68367c0bcc5d",
+      "src/fyralis/ingestion/types.py": "fcdb4ab28cc97a18a9fdf8713721e8115fa01ccd3bac13b602de46e276a29a31",
+      "src/fyralis/ingestion/wire.py": "411b4ef7036e9a6119c6c9a9737773e102e831345f80a9a37c38e99392ee8ac1",
+      "tests/e2e/test_erp_synthetic_equivalence.py": "10e3ae4b492a034f7f0405fdb5f7e32f5f203a7b98a8be2edadaa8029fcb9115",
+      "tests/support/erp_capacity.py": "ddfb23e1e325ac99949ba48f8182ee611a8c50c9e2185d95c0c4295fc732cc2a",
+      "tests/support/erp_private_gateway_process.py": "2b8e270e669daab5a54644acaaaea26daea1d319d1d763f5ae3bdddd0f45be71",
+      "tests/support/erp_private_topology.py": "4af131cdd013d473a7331937b9aec92ea45eaeeaeaa260e5cd8b76a58d383341",
+      "uv.lock": "a09319669cb5ec7331a35ca940149072129dfabfd106ca887d5585f8da163ba4"
+    },
+    "topic_partitions": 3
+  },
+  "production_poll_registration": false,
+  "profile": "semantic",
+  "provider_reads": 28,
+  "qualification_poll_role": "poll-backfill",
+  "raw_coordinate_digest": "bbf3d97fbbe4517ca0b20684145bb0256b77d9ffd912af1af46002737f3d13b2",
+  "raw_coordinates": [
+    {
+      "capture_id": "2f1645dc0bee5c70f132d3426c45f79a",
+      "object_digest": "523171852d4bf3efa67cf6fe7b8e03779068deedb32a0f37ec40b86283f8637d",
+      "object_key": "raw/v3/befdb070399ab7f1773e60c8c1bc90f270794c19b4e11ccc77dc1734779b1c2c",
+      "object_length": 508,
+      "offset": 0,
+      "partition": 1,
+      "raw_message_digest": "6fd0b9da82b706f7532f5822ddf145fa00f0a6032ee7927bc7e28c8d08c4c4c1"
+    },
+    {
+      "capture_id": "e422ce73d80f0b3f28a317b6777a9593",
+      "object_digest": "4564171c9467ce77866d815e11900dc19745f664de5f6c8e3ccb4067566f61ce",
+      "object_key": "raw/v3/fe6511f4f450ec8494ba91d38048fa88c3963cc4594694ad12b6153849ed857c",
+      "object_length": 484,
+      "offset": 0,
+      "partition": 0,
+      "raw_message_digest": "d76fc418e5ab175c98b4b2337790bb6807fc3a4932754de7b85168ca719ced19"
+    },
+    {
+      "capture_id": "26a85e42eca344592dedb9c94c4e1e9f",
+      "object_digest": "85aa4de5949b367d11b4b59c0fbe040084cea23e60b7a799cddd50201cfd4c20",
+      "object_key": "raw/v3/361533e9678b49aff0c4656da15478f72d9d0fbe82c007da063f8898bec8cd77",
+      "object_length": 445,
+      "offset": 0,
+      "partition": 2,
+      "raw_message_digest": "652a9f74d1cba7708fb93c5cad4866d6367f301b43c52e1ff36ef72220235e8f"
+    },
+    {
+      "capture_id": "e50c421c6c555d3505684501974f5dea",
+      "object_digest": "8316621c6c165d09e80d058f5b6953a8f63658b566b70bb2fe5438d2f2750b3f",
+      "object_key": "raw/v3/aa921bdf16f41b4d7fa8fa9b64d254be0aec567624fd029adc92d8e4bf05b8d0",
+      "object_length": 433,
+      "offset": 1,
+      "partition": 0,
+      "raw_message_digest": "8b6bfae8ae1f43649bba063e1873fd0592ab2b7510b408fa3d032af87e58cc2e"
+    },
+    {
+      "capture_id": "9e5d53c4e481bfa09cb765bc69e6ba9c",
+      "object_digest": "3d7a26809f46f80caf1e754791189d0169c177e8c6e3690a238226c6683bfdb7",
+      "object_key": "raw/v3/70bce9bdbcbdf83f41e5b6a1362749a53df957d890f94e5bb892389d53ee86a4",
+      "object_length": 508,
+      "offset": 1,
+      "partition": 1,
+      "raw_message_digest": "19dc265d1fdf43d97967c608c97e6776ca55715b78f7bc0a394f2f152b371a03"
+    },
+    {
+      "capture_id": "3f816044d63580dec3c825c79a36633a",
+      "object_digest": "5a6686c87bf28ac7147cfa0ce11457e71b9afc70741fbe17ee5431e6588907c7",
+      "object_key": "raw/v3/00f6626df5b6d69e3e2c8e8dcad7d651588d361d957ff7b6bf97c2f75905676b",
+      "object_length": 484,
+      "offset": 2,
+      "partition": 0,
+      "raw_message_digest": "cd911dbc20fc7bf34bedf7131c4b59fac3b1846bd90f89acb24df50079281353"
+    },
+    {
+      "capture_id": "2aab3a87ca6d58691c580f78cf555f9c",
+      "object_digest": "760d100e0cbf93f28052eaacae166638b8f925b8c7e5f0c7479066b5ceed01fb",
+      "object_key": "raw/v3/9353750f2002e15906ed9945f5928a1feadce23c2feaafc219212770bb102c39",
+      "object_length": 445,
+      "offset": 1,
+      "partition": 2,
+      "raw_message_digest": "4997c2a33481698d5a1285c14ad5b9f46c40362a7feea7d8adfa9fc193ae9630"
+    },
+    {
+      "capture_id": "ab86cfffc083c4bd55dca1d4c7c6f576",
+      "object_digest": "661c3c084497e0c3217d6fc493c62a21d8c797500201fe9102208e0debfaa4e5",
+      "object_key": "raw/v3/08082fe19e6fb438ab9942a1380c861c7f7274bd89be1817f1656e591c1c6758",
+      "object_length": 433,
+      "offset": 3,
+      "partition": 0,
+      "raw_message_digest": "d7032913e7dcfd708e33373cdbc318d841b26d3bb72b7e685ba63a540b67b5d6"
+    },
+    {
+      "capture_id": "fd222c31723c14c06653b327ba3a6b46",
+      "object_digest": "98c7658c88c78a751b3d56219bfff886d2452dceeff7845be2a41eabd40a38d2",
+      "object_key": "raw/v3/c06d70af1d8a32652576811019ed2d4d17c20224d0ad3692976138aebbae8d97",
+      "object_length": 289,
+      "offset": 2,
+      "partition": 1,
+      "raw_message_digest": "b5caff8b9448573f7d21e36cf0b5b7140b781fd780033200e430dff2f2f9e836"
+    },
+    {
+      "capture_id": "e958975962ca8f34aa64c58ab337310e",
+      "object_digest": "9456e3c477dd4aee5475cd019ab3dbe33318a259e7bc2d2efd33332ab7fd7d5b",
+      "object_key": "raw/v3/0ebf0d1b43c677a7075b24ff660ce4056f51d93dcfee060e0fbd93ac4e299df4",
+      "object_length": 482,
+      "offset": 4,
+      "partition": 0,
+      "raw_message_digest": "94ad07c5b3cb80dfee0309430416ff2368a154a6d19ae2e71048abdfc25bfd42"
+    },
+    {
+      "capture_id": "6ea049dec521928590ffdfc77b1ec86c",
+      "object_digest": "4d0b17b85beadc49ffb8adab3e858048f163263e65e23283f6481ddb542f0e5d",
+      "object_key": "raw/v3/4b9c049e15ec0b7890e4ff82551116ce00e55308377f5ef82927a374806bfa5b",
+      "object_length": 447,
+      "offset": 2,
+      "partition": 2,
+      "raw_message_digest": "93879a7e649ef5b0d804e2fd2ca2f7fa6ec3f0c220cfa8e9b551d4c93bec11a0"
+    },
+    {
+      "capture_id": "7c502428e8a1bbd5a9441d68520cc5fa",
+      "object_digest": "3bb9dbc7ce3cd68d718179145abf8bec4984c3aa881133baec5a63d7cf9d8164",
+      "object_key": "raw/v3/d16d518c998c65dd8b1ae86c8d3ff15d7889c488c6ac68db591f92f8a70f820b",
+      "object_length": 430,
+      "offset": 5,
+      "partition": 0,
+      "raw_message_digest": "09796b6f40834e39ea1463f7739f0fc3a079249284cd2a1b0521e228598d4979"
+    },
+    {
+      "capture_id": "6e0f41212182ce322b9ed529d66aaa1c",
+      "object_digest": "58e3a8c40cec325f1777e2dff3a818505a553abea36da7e0cf1bef947d4949e1",
+      "object_key": "raw/v3/dad77ad55971434f41ec31104275a4528cef03564911922353542564f9bbf328",
+      "object_length": 485,
+      "offset": 6,
+      "partition": 0,
+      "raw_message_digest": "e3ab7122e6d966ac79fb747318e36916ad854a59b46c09a28aca5856f7dcce64"
+    },
+    {
+      "capture_id": "7887df61b999b4cd71c04a277cad7fea",
+      "object_digest": "76151b6dd0e6374741ebf5127da68db17ea451fa4dce3cdb2614e3836342fc17",
+      "object_key": "raw/v3/e3f1e7bea93e97d9da24e02fe1062fc155112b995e356526371d71610dba5492",
+      "object_length": 496,
+      "offset": 7,
+      "partition": 0,
+      "raw_message_digest": "01e896bbefc364096765d412eb600247fe7e0daa8036695c8c2749442bbdd775"
+    },
+    {
+      "capture_id": "0ff56fabee1e25fdc610f4de75e45b63",
+      "object_digest": "2afba4e1dcc2f3c2a09541fdd4589894223dbbd6613c1aab4904a4bcce812e6c",
+      "object_key": "raw/v3/785ceb26f0460ad10aa483613d0e7c2d6af3c15a367c8074ffaa3ec761f541c3",
+      "object_length": 508,
+      "offset": 3,
+      "partition": 1,
+      "raw_message_digest": "7b87b77229758cf35b8bffd873c1e0a5c2be079436fff01b9e01cf9061f841d2"
+    },
+    {
+      "capture_id": "15d72703fc5de692a9d6c34ac41e5776",
+      "object_digest": "9634caff8cf23dc65473c20e8862d4a33b8c0e25bb65d46c378e640646cbbe3f",
+      "object_key": "raw/v3/c64087996d75c702f69298a7408fbeeeced91143c050d7af3b9848f429071d85",
+      "object_length": 484,
+      "offset": 3,
+      "partition": 2,
+      "raw_message_digest": "4cb2d0f15007fab8d4fb72253993d73f51dfaf6374487a2201240ca67535accc"
+    },
+    {
+      "capture_id": "45917bf6966dd323c15598e86dbb2734",
+      "object_digest": "f4b80529d1a7d4044c1fae2ea316859c8366c773f0271be94ef4c9a5e04172e7",
+      "object_key": "raw/v3/a1ff98b2f372e528041d3fe76587596e483c72a186e24ec39eee537f53921049",
+      "object_length": 445,
+      "offset": 8,
+      "partition": 0,
+      "raw_message_digest": "1ee08ab2060997894caa14516a5f75a65bc478b37254c647b7f8295433628760"
+    },
+    {
+      "capture_id": "3a6929e4532f98f0f9f4852a63900196",
+      "object_digest": "959c6c73f33d1ac2f995a5f927100e41b6ad2c855b14321f0d54e21d580eb48c",
+      "object_key": "raw/v3/b89a482c5037235cc5da4d8fa95d8ad7789e0b5335a9d7c2a7fe6283f5eb2cab",
+      "object_length": 433,
+      "offset": 4,
+      "partition": 2,
+      "raw_message_digest": "5ac976c8814166b47b7c95c093b2a105e1a98273f3817fb00a904d8a66dfddee"
+    },
+    {
+      "capture_id": "4fe8b5239d347f75a74d98c1b5e1f208",
+      "object_digest": "d95eb80654219f75d1c53fcacd95f3ffd7fb76ea768d1db0914a6763c9d24bb0",
+      "object_key": "raw/v3/9207352e212dc7043c16a8f3ed7b8b701b09172b04cbea39b2f77b6c882079fa",
+      "object_length": 508,
+      "offset": 4,
+      "partition": 1,
+      "raw_message_digest": "39c46763868832ec6f27dcebcddfddc65169069dc3152f1d803466b0f375e9cc"
+    },
+    {
+      "capture_id": "5e28d58fcb2bfa6972055dd196e62ec4",
+      "object_digest": "b617c834aeec3d4fc509cd9efa8c60e36c3c09ad7bd3e4d6e702ce398c255367",
+      "object_key": "raw/v3/6d87d4973eeee452171537fdd4e318d1005c9d4d580c6f9842cf9f5bbe164297",
+      "object_length": 484,
+      "offset": 5,
+      "partition": 2,
+      "raw_message_digest": "a13889ce0f47c53a23680289e5758ea09d1356e1b1505ebfc0a1faf7a7b2d984"
+    },
+    {
+      "capture_id": "976575fa1b9cad47c37d1c932ed256dd",
+      "object_digest": "bb9d7013ffa2c46b997c90b8eaa7e224bccdbcfa4ca1b94506bf113d51f497d6",
+      "object_key": "raw/v3/048c6ffee7b3bc6f260eb78c68481aafe67951abe73b4e0a677fda63221ebfe3",
+      "object_length": 445,
+      "offset": 9,
+      "partition": 0,
+      "raw_message_digest": "49546b933fc03e1555ec835860ca0076ee0c035746002bddfdbc9cacb3faafdf"
+    },
+    {
+      "capture_id": "2f91e453484279b776222d9e65bc0e14",
+      "object_digest": "846ee22e6a28ca1b3cc357021f78d1cff27dcd3993e1794580e767558ca1de18",
+      "object_key": "raw/v3/55427338a80332987e800be03e913b69fd37ab8b0a63d5dc659da305cb49a5d8",
+      "object_length": 433,
+      "offset": 6,
+      "partition": 2,
+      "raw_message_digest": "53d69816d18191084ff9163e9e70c96ef63a80ca0ef44756bb503b46dc42c838"
+    },
+    {
+      "capture_id": "53a587a1462a51c8e92611ee533321d3",
+      "object_digest": "16066b300e544af0b815b4ff6f361d6cff7806aefe11c2b2072ae591e994ab98",
+      "object_key": "raw/v3/2253cf3b864da4232617c6a1fafa5d23103ccf5c3e00fac2556586fbf5381ddb",
+      "object_length": 289,
+      "offset": 5,
+      "partition": 1,
+      "raw_message_digest": "54493bb5a0acd45bc17d2f4c795f8415c7adb57d6668881f486b3d8e4b8f7c92"
+    },
+    {
+      "capture_id": "e27aab052997b056282fed11eae6fc07",
+      "object_digest": "68b26d33b5236cf0cc06c3792ad06c28caa097fec6800e1e7c6756c1cd531131",
+      "object_key": "raw/v3/2261149a9f745dbe557db98dd08c8672d9c13976b834d68199b549da8ccbdf6e",
+      "object_length": 482,
+      "offset": 7,
+      "partition": 2,
+      "raw_message_digest": "fcbbcbee4cb4dbd6fe61a86c3fdea68e2e4c730938bb01c8f5e5674cf06b9c98"
+    },
+    {
+      "capture_id": "c9bd6e4fc1fc4d2b09de535eb8091468",
+      "object_digest": "845c337b1a0cdd4b239a260be1eb0ba2ecf43ed9432a18bba6abc7553f69e690",
+      "object_key": "raw/v3/39d57820093a9cbc9e6731af7baab80bfb56d9d6a52858d2ef0f48c9e1292619",
+      "object_length": 447,
+      "offset": 10,
+      "partition": 0,
+      "raw_message_digest": "106d93be923c9eb108e167a1dcd601ea812d08b9b4d624dda990321685d9a623"
+    },
+    {
+      "capture_id": "39b27225df4741ab29814935c072186c",
+      "object_digest": "2b0bd874f7fc8a6998ae4af7dd5ae39711410b3331933862ad86f1cfef82a4b2",
+      "object_key": "raw/v3/0dfb4267a843a261138fc9ebd3beb8a6b45c0a2df04074c06c3f1f0dff599afa",
+      "object_length": 430,
+      "offset": 8,
+      "partition": 2,
+      "raw_message_digest": "dab35bd85f09074a36d595051c640f62ca11e99b934c43e198b9d3df8848dd45"
+    },
+    {
+      "capture_id": "9719c1bc711e6f881053d0825d1d5413",
+      "object_digest": "d41a3d9c9ca5edecdb265a15a86f94a65296122e1c95bb98f2234ffec64bc06c",
+      "object_key": "raw/v3/c617398195e81397fcfd56ea4fb6187289e97145ba9641d1f0d07ff2286d97d7",
+      "object_length": 485,
+      "offset": 9,
+      "partition": 2,
+      "raw_message_digest": "e5d8a6d7f0b2963af9fc09d92b6aa1eea4dfe33954fbf552331e03e933ac810f"
+    },
+    {
+      "capture_id": "4ae5663cdb120704d2b05120357aafbb",
+      "object_digest": "4e4162e4823c956e41c59c65c4e6a002308aeef2a7e2881b475e97a35d87bade",
+      "object_key": "raw/v3/8e320e6a8adb693aa47bb062ce43132d594b054c74240131c6337059344e6c2a",
+      "object_length": 496,
+      "offset": 10,
+      "partition": 2,
+      "raw_message_digest": "3f8a666c144fb0ea813ee8f6d84ea04a1f5bb1dba749ffa19d26e26f957c4f65"
+    }
+  ],
+  "raw_input_digest": "b58efcf584e623fa30b50bc96c348593ca6b36097a116b95b3ea4fba04df4842",
+  "raw_objects": 28,
+  "raw_pages": 28,
+  "reconciliation_drift": {
+    "raw_objects": 0,
+    "raw_pages": 0,
+    "snapshot_revisions": 0
+  },
+  "reconciliation_observations": [
+    {
+      "changed_captures": 0,
+      "condition": "healthy",
+      "missing_captures": 0,
+      "snapshot_revision_delta": 0,
+      "unexpected_captures": 0
+    },
+    {
+      "changed_captures": 0,
+      "condition": "healthy",
+      "missing_captures": 0,
+      "snapshot_revision_delta": 0,
+      "unexpected_captures": 0
+    }
+  ],
+  "resource_health": [
+    {
+      "cursor_progress_age_seconds": 20.922457,
+      "eligibility_delay_seconds": 0.0,
+      "eligible_work_age_seconds": null,
+      "lane": "live",
+      "provider_attempts_for_cursor": 0,
+      "rate_delay_seconds": 0.0,
+      "resource_kind": "inventory_movements"
+    },
+    {
+      "cursor_progress_age_seconds": 19.572792,
+      "eligibility_delay_seconds": 0.0,
+      "eligible_work_age_seconds": null,
+      "lane": "live",
+      "provider_attempts_for_cursor": 0,
+      "rate_delay_seconds": 0.0,
+      "resource_kind": "invoices"
+    },
+    {
+      "cursor_progress_age_seconds": 20.413686,
+      "eligibility_delay_seconds": 0.0,
+      "eligible_work_age_seconds": null,
+      "lane": "live",
+      "provider_attempts_for_cursor": 0,
+      "rate_delay_seconds": 0.0,
+      "resource_kind": "parties"
+    },
+    {
+      "cursor_progress_age_seconds": 20.136414,
+      "eligibility_delay_seconds": 0.0,
+      "eligible_work_age_seconds": null,
+      "lane": "live",
+      "provider_attempts_for_cursor": 0,
+      "rate_delay_seconds": 0.0,
+      "resource_kind": "products"
+    },
+    {
+      "cursor_progress_age_seconds": 17.597018,
+      "eligibility_delay_seconds": 0.0,
+      "eligible_work_age_seconds": null,
+      "lane": "live",
+      "provider_attempts_for_cursor": 0,
+      "rate_delay_seconds": 0.0,
+      "resource_kind": "inventory_movements"
+    },
+    {
+      "cursor_progress_age_seconds": 16.407058,
+      "eligibility_delay_seconds": 0.0,
+      "eligible_work_age_seconds": null,
+      "lane": "live",
+      "provider_attempts_for_cursor": 0,
+      "rate_delay_seconds": 0.0,
+      "resource_kind": "invoices"
+    },
+    {
+      "cursor_progress_age_seconds": 17.148447,
+      "eligibility_delay_seconds": 0.0,
+      "eligible_work_age_seconds": null,
+      "lane": "live",
+      "provider_attempts_for_cursor": 0,
+      "rate_delay_seconds": 0.0,
+      "resource_kind": "parties"
+    },
+    {
+      "cursor_progress_age_seconds": 16.909001,
+      "eligibility_delay_seconds": 0.0,
+      "eligible_work_age_seconds": null,
+      "lane": "live",
+      "provider_attempts_for_cursor": 0,
+      "rate_delay_seconds": 0.0,
+      "resource_kind": "products"
+    }
+  ],
+  "schema_version": "erp-semantic-profile-equivalence-v1",
+  "snapshot_revisions": 18,
+  "source_transport": "native-HTTPS-verified",
+  "stage": "cloud",
+  "traces": [
+    {
+      "capture_id": "26a85e42eca344592dedb9c94c4e1e9f",
+      "durable_receipts": [
+        {
+          "message_digest": "256183e50a730108ae64a1a3b7ab19e4c0ad9f8bf225f95d7141ad89d7f0ae49",
+          "offset": 0,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.erp_synthetic"
+        }
+      ],
+      "installation_generation": 1,
+      "lane": "live",
+      "normalization": {
+        "outcome": "normalized",
+        "publish_receipts": [
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "256183e50a730108ae64a1a3b7ab19e4c0ad9f8bf225f95d7141ad89d7f0ae49",
+            "message_key": "256183e50a730108ae64a1a3b7ab19e4c0ad9f8bf225f95d7141ad89d7f0ae49",
+            "offset": 0,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.erp_synthetic"
+          }
+        ],
+        "raw_message_digest": "652a9f74d1cba7708fb93c5cad4866d6367f301b43c52e1ff36ef72220235e8f",
+        "raw_offset": 0,
+        "raw_partition": 2,
+        "raw_stream_name": "fyralis.v1.raw.erp_synthetic",
+        "schema_version": "normalization-delivery-receipt-v1"
+      },
+      "object_digest": "85aa4de5949b367d11b4b59c0fbe040084cea23e60b7a799cddd50201cfd4c20",
+      "object_key": "raw/v3/361533e9678b49aff0c4656da15478f72d9d0fbe82c007da063f8898bec8cd77",
+      "resource_id": "parties"
+    },
+    {
+      "capture_id": "2aab3a87ca6d58691c580f78cf555f9c",
+      "durable_receipts": [
+        {
+          "message_digest": "0f3a882adae8c8af4740e938d576823747f95dcf5962876e7b8fb150e6c976e0",
+          "offset": 1,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.erp_synthetic"
+        }
+      ],
+      "installation_generation": 1,
+      "lane": "live",
+      "normalization": {
+        "outcome": "normalized",
+        "publish_receipts": [
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "0f3a882adae8c8af4740e938d576823747f95dcf5962876e7b8fb150e6c976e0",
+            "message_key": "0f3a882adae8c8af4740e938d576823747f95dcf5962876e7b8fb150e6c976e0",
+            "offset": 1,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.erp_synthetic"
+          }
+        ],
+        "raw_message_digest": "4997c2a33481698d5a1285c14ad5b9f46c40362a7feea7d8adfa9fc193ae9630",
+        "raw_offset": 1,
+        "raw_partition": 2,
+        "raw_stream_name": "fyralis.v1.raw.erp_synthetic",
+        "schema_version": "normalization-delivery-receipt-v1"
+      },
+      "object_digest": "760d100e0cbf93f28052eaacae166638b8f925b8c7e5f0c7479066b5ceed01fb",
+      "object_key": "raw/v3/9353750f2002e15906ed9945f5928a1feadce23c2feaafc219212770bb102c39",
+      "resource_id": "parties"
+    },
+    {
+      "capture_id": "6ea049dec521928590ffdfc77b1ec86c",
+      "durable_receipts": [
+        {
+          "message_digest": "cbe68f6e2cc038ce314af0d86286bec8b4b171343f874c3bd3ef968d74e57c24",
+          "offset": 2,
+          "outcome": "AUTHORITY_TRANSITION_COMPLETE",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.erp_synthetic"
+        }
+      ],
+      "installation_generation": 1,
+      "lane": "live",
+      "normalization": {
+        "outcome": "normalized",
+        "publish_receipts": [
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "cbe68f6e2cc038ce314af0d86286bec8b4b171343f874c3bd3ef968d74e57c24",
+            "message_key": "cbe68f6e2cc038ce314af0d86286bec8b4b171343f874c3bd3ef968d74e57c24",
+            "offset": 2,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.erp_synthetic"
+          }
+        ],
+        "raw_message_digest": "93879a7e649ef5b0d804e2fd2ca2f7fa6ec3f0c220cfa8e9b551d4c93bec11a0",
+        "raw_offset": 2,
+        "raw_partition": 2,
+        "raw_stream_name": "fyralis.v1.raw.erp_synthetic",
+        "schema_version": "normalization-delivery-receipt-v1"
+      },
+      "object_digest": "4d0b17b85beadc49ffb8adab3e858048f163263e65e23283f6481ddb542f0e5d",
+      "object_key": "raw/v3/4b9c049e15ec0b7890e4ff82551116ce00e55308377f5ef82927a374806bfa5b",
+      "resource_id": "parties"
+    },
+    {
+      "capture_id": "15d72703fc5de692a9d6c34ac41e5776",
+      "durable_receipts": [
+        {
+          "message_digest": "8d311753de9a0b2a0132a6d84b20d13c939de91d6534c1097d76c35f33237407",
+          "offset": 3,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.erp_synthetic"
+        }
+      ],
+      "installation_generation": 1,
+      "lane": "live",
+      "normalization": {
+        "outcome": "normalized",
+        "publish_receipts": [
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "8d311753de9a0b2a0132a6d84b20d13c939de91d6534c1097d76c35f33237407",
+            "message_key": "8d311753de9a0b2a0132a6d84b20d13c939de91d6534c1097d76c35f33237407",
+            "offset": 3,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.erp_synthetic"
+          }
+        ],
+        "raw_message_digest": "4cb2d0f15007fab8d4fb72253993d73f51dfaf6374487a2201240ca67535accc",
+        "raw_offset": 3,
+        "raw_partition": 2,
+        "raw_stream_name": "fyralis.v1.raw.erp_synthetic",
+        "schema_version": "normalization-delivery-receipt-v1"
+      },
+      "object_digest": "9634caff8cf23dc65473c20e8862d4a33b8c0e25bb65d46c378e640646cbbe3f",
+      "object_key": "raw/v3/c64087996d75c702f69298a7408fbeeeced91143c050d7af3b9848f429071d85",
+      "resource_id": "invoices"
+    },
+    {
+      "capture_id": "3a6929e4532f98f0f9f4852a63900196",
+      "durable_receipts": [
+        {
+          "message_digest": "eed5f3b5339de76c0c1ee9fb90a3639da87f4508ba06e72ee8ffecb3d5d6eb6b",
+          "offset": 4,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.erp_synthetic"
+        }
+      ],
+      "installation_generation": 1,
+      "lane": "live",
+      "normalization": {
+        "outcome": "normalized",
+        "publish_receipts": [
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "eed5f3b5339de76c0c1ee9fb90a3639da87f4508ba06e72ee8ffecb3d5d6eb6b",
+            "message_key": "eed5f3b5339de76c0c1ee9fb90a3639da87f4508ba06e72ee8ffecb3d5d6eb6b",
+            "offset": 4,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.erp_synthetic"
+          }
+        ],
+        "raw_message_digest": "5ac976c8814166b47b7c95c093b2a105e1a98273f3817fb00a904d8a66dfddee",
+        "raw_offset": 4,
+        "raw_partition": 2,
+        "raw_stream_name": "fyralis.v1.raw.erp_synthetic",
+        "schema_version": "normalization-delivery-receipt-v1"
+      },
+      "object_digest": "959c6c73f33d1ac2f995a5f927100e41b6ad2c855b14321f0d54e21d580eb48c",
+      "object_key": "raw/v3/b89a482c5037235cc5da4d8fa95d8ad7789e0b5335a9d7c2a7fe6283f5eb2cab",
+      "resource_id": "products"
+    },
+    {
+      "capture_id": "5e28d58fcb2bfa6972055dd196e62ec4",
+      "durable_receipts": [
+        {
+          "message_digest": "927610f334435a19ccd4a3f91c4fc086f0af93239b316689b57ac2ee78cc5522",
+          "offset": 5,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.erp_synthetic"
+        }
+      ],
+      "installation_generation": 1,
+      "lane": "live",
+      "normalization": {
+        "outcome": "normalized",
+        "publish_receipts": [
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "927610f334435a19ccd4a3f91c4fc086f0af93239b316689b57ac2ee78cc5522",
+            "message_key": "927610f334435a19ccd4a3f91c4fc086f0af93239b316689b57ac2ee78cc5522",
+            "offset": 5,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.erp_synthetic"
+          }
+        ],
+        "raw_message_digest": "a13889ce0f47c53a23680289e5758ea09d1356e1b1505ebfc0a1faf7a7b2d984",
+        "raw_offset": 5,
+        "raw_partition": 2,
+        "raw_stream_name": "fyralis.v1.raw.erp_synthetic",
+        "schema_version": "normalization-delivery-receipt-v1"
+      },
+      "object_digest": "b617c834aeec3d4fc509cd9efa8c60e36c3c09ad7bd3e4d6e702ce398c255367",
+      "object_key": "raw/v3/6d87d4973eeee452171537fdd4e318d1005c9d4d580c6f9842cf9f5bbe164297",
+      "resource_id": "invoices"
+    },
+    {
+      "capture_id": "2f91e453484279b776222d9e65bc0e14",
+      "durable_receipts": [
+        {
+          "message_digest": "3e0553cd2dc6c049891a780a27569ee1f204db5345e923aacb97994244915d70",
+          "offset": 6,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.erp_synthetic"
+        }
+      ],
+      "installation_generation": 1,
+      "lane": "live",
+      "normalization": {
+        "outcome": "normalized",
+        "publish_receipts": [
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "3e0553cd2dc6c049891a780a27569ee1f204db5345e923aacb97994244915d70",
+            "message_key": "3e0553cd2dc6c049891a780a27569ee1f204db5345e923aacb97994244915d70",
+            "offset": 6,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.erp_synthetic"
+          }
+        ],
+        "raw_message_digest": "53d69816d18191084ff9163e9e70c96ef63a80ca0ef44756bb503b46dc42c838",
+        "raw_offset": 6,
+        "raw_partition": 2,
+        "raw_stream_name": "fyralis.v1.raw.erp_synthetic",
+        "schema_version": "normalization-delivery-receipt-v1"
+      },
+      "object_digest": "846ee22e6a28ca1b3cc357021f78d1cff27dcd3993e1794580e767558ca1de18",
+      "object_key": "raw/v3/55427338a80332987e800be03e913b69fd37ab8b0a63d5dc659da305cb49a5d8",
+      "resource_id": "products"
+    },
+    {
+      "capture_id": "e27aab052997b056282fed11eae6fc07",
+      "durable_receipts": [
+        {
+          "message_digest": "761fb9dafee88ab8bc84086f6a8b4c1b047d2c0f73dd45f65b67d9f4efb05d91",
+          "offset": 7,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.erp_synthetic"
+        }
+      ],
+      "installation_generation": 1,
+      "lane": "live",
+      "normalization": {
+        "outcome": "normalized",
+        "publish_receipts": [
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "761fb9dafee88ab8bc84086f6a8b4c1b047d2c0f73dd45f65b67d9f4efb05d91",
+            "message_key": "761fb9dafee88ab8bc84086f6a8b4c1b047d2c0f73dd45f65b67d9f4efb05d91",
+            "offset": 7,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.erp_synthetic"
+          }
+        ],
+        "raw_message_digest": "fcbbcbee4cb4dbd6fe61a86c3fdea68e2e4c730938bb01c8f5e5674cf06b9c98",
+        "raw_offset": 7,
+        "raw_partition": 2,
+        "raw_stream_name": "fyralis.v1.raw.erp_synthetic",
+        "schema_version": "normalization-delivery-receipt-v1"
+      },
+      "object_digest": "68b26d33b5236cf0cc06c3792ad06c28caa097fec6800e1e7c6756c1cd531131",
+      "object_key": "raw/v3/2261149a9f745dbe557db98dd08c8672d9c13976b834d68199b549da8ccbdf6e",
+      "resource_id": "invoices"
+    },
+    {
+      "capture_id": "39b27225df4741ab29814935c072186c",
+      "durable_receipts": [
+        {
+          "message_digest": "3a7e7862201cf63dc1a929382418a074db407bb69c7cd4649c160b07bdad79bd",
+          "offset": 8,
+          "outcome": "AUTHORITY_TRANSITION_COMPLETE",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.erp_synthetic"
+        }
+      ],
+      "installation_generation": 1,
+      "lane": "live",
+      "normalization": {
+        "outcome": "normalized",
+        "publish_receipts": [
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "3a7e7862201cf63dc1a929382418a074db407bb69c7cd4649c160b07bdad79bd",
+            "message_key": "3a7e7862201cf63dc1a929382418a074db407bb69c7cd4649c160b07bdad79bd",
+            "offset": 8,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.erp_synthetic"
+          }
+        ],
+        "raw_message_digest": "dab35bd85f09074a36d595051c640f62ca11e99b934c43e198b9d3df8848dd45",
+        "raw_offset": 8,
+        "raw_partition": 2,
+        "raw_stream_name": "fyralis.v1.raw.erp_synthetic",
+        "schema_version": "normalization-delivery-receipt-v1"
+      },
+      "object_digest": "2b0bd874f7fc8a6998ae4af7dd5ae39711410b3331933862ad86f1cfef82a4b2",
+      "object_key": "raw/v3/0dfb4267a843a261138fc9ebd3beb8a6b45c0a2df04074c06c3f1f0dff599afa",
+      "resource_id": "products"
+    },
+    {
+      "capture_id": "9719c1bc711e6f881053d0825d1d5413",
+      "durable_receipts": [
+        {
+          "message_digest": "707e6ea37f61a2c115f054de2451276b196b4e4f08fcd1fe39fda3d06df35212",
+          "offset": 9,
+          "outcome": "AUTHORITY_TRANSITION_COMPLETE",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.erp_synthetic"
+        }
+      ],
+      "installation_generation": 1,
+      "lane": "live",
+      "normalization": {
+        "outcome": "normalized",
+        "publish_receipts": [
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "707e6ea37f61a2c115f054de2451276b196b4e4f08fcd1fe39fda3d06df35212",
+            "message_key": "707e6ea37f61a2c115f054de2451276b196b4e4f08fcd1fe39fda3d06df35212",
+            "offset": 9,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.erp_synthetic"
+          }
+        ],
+        "raw_message_digest": "e5d8a6d7f0b2963af9fc09d92b6aa1eea4dfe33954fbf552331e03e933ac810f",
+        "raw_offset": 9,
+        "raw_partition": 2,
+        "raw_stream_name": "fyralis.v1.raw.erp_synthetic",
+        "schema_version": "normalization-delivery-receipt-v1"
+      },
+      "object_digest": "d41a3d9c9ca5edecdb265a15a86f94a65296122e1c95bb98f2234ffec64bc06c",
+      "object_key": "raw/v3/c617398195e81397fcfd56ea4fb6187289e97145ba9641d1f0d07ff2286d97d7",
+      "resource_id": "invoices"
+    },
+    {
+      "capture_id": "4ae5663cdb120704d2b05120357aafbb",
+      "durable_receipts": [],
+      "installation_generation": 1,
+      "lane": "live",
+      "normalization": {
+        "outcome": "dlq",
+        "publish_receipts": [
+          {
+            "kind": "dlq",
+            "message_digest": "73a07c247c94e2bbb782b5385ed9ac6b7ded0c047f9f93d45a0abb52884a7fcc",
+            "message_key": "88021e506fa9fe11254c56c4a8f5999e717cdfab3eaaae2612e8ee52be1e8e7e",
+            "offset": 0,
+            "partition": 2,
+            "stream_name": "fyralis.v1.dlq.erp_synthetic"
+          }
+        ],
+        "raw_message_digest": "3f8a666c144fb0ea813ee8f6d84ea04a1f5bb1dba749ffa19d26e26f957c4f65",
+        "raw_offset": 10,
+        "raw_partition": 2,
+        "raw_stream_name": "fyralis.v1.raw.erp_synthetic",
+        "schema_version": "normalization-delivery-receipt-v1"
+      },
+      "object_digest": "4e4162e4823c956e41c59c65c4e6a002308aeef2a7e2881b475e97a35d87bade",
+      "object_key": "raw/v3/8e320e6a8adb693aa47bb062ce43132d594b054c74240131c6337059344e6c2a",
+      "resource_id": "invoices"
+    },
+    {
+      "capture_id": "2f1645dc0bee5c70f132d3426c45f79a",
+      "durable_receipts": [
+        {
+          "message_digest": "582a96c90d93bde76dfd421e6a3c32cd380c7ffed1b816e633eed69150056955",
+          "offset": 0,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 1,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.erp_synthetic"
+        }
+      ],
+      "installation_generation": 1,
+      "lane": "live",
+      "normalization": {
+        "outcome": "normalized",
+        "publish_receipts": [
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "582a96c90d93bde76dfd421e6a3c32cd380c7ffed1b816e633eed69150056955",
+            "message_key": "582a96c90d93bde76dfd421e6a3c32cd380c7ffed1b816e633eed69150056955",
+            "offset": 0,
+            "partition": 1,
+            "stream_name": "fyralis.v1.normalized.erp_synthetic"
+          }
+        ],
+        "raw_message_digest": "6fd0b9da82b706f7532f5822ddf145fa00f0a6032ee7927bc7e28c8d08c4c4c1",
+        "raw_offset": 0,
+        "raw_partition": 1,
+        "raw_stream_name": "fyralis.v1.raw.erp_synthetic",
+        "schema_version": "normalization-delivery-receipt-v1"
+      },
+      "object_digest": "523171852d4bf3efa67cf6fe7b8e03779068deedb32a0f37ec40b86283f8637d",
+      "object_key": "raw/v3/befdb070399ab7f1773e60c8c1bc90f270794c19b4e11ccc77dc1734779b1c2c",
+      "resource_id": "inventory_movements"
+    },
+    {
+      "capture_id": "9e5d53c4e481bfa09cb765bc69e6ba9c",
+      "durable_receipts": [
+        {
+          "message_digest": "83801310bbcfb1aafee4bd88eeca8f7532c258f5b103caa74ec617a83f239c34",
+          "offset": 1,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 1,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.erp_synthetic"
+        }
+      ],
+      "installation_generation": 1,
+      "lane": "live",
+      "normalization": {
+        "outcome": "normalized",
+        "publish_receipts": [
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "83801310bbcfb1aafee4bd88eeca8f7532c258f5b103caa74ec617a83f239c34",
+            "message_key": "83801310bbcfb1aafee4bd88eeca8f7532c258f5b103caa74ec617a83f239c34",
+            "offset": 1,
+            "partition": 1,
+            "stream_name": "fyralis.v1.normalized.erp_synthetic"
+          }
+        ],
+        "raw_message_digest": "19dc265d1fdf43d97967c608c97e6776ca55715b78f7bc0a394f2f152b371a03",
+        "raw_offset": 1,
+        "raw_partition": 1,
+        "raw_stream_name": "fyralis.v1.raw.erp_synthetic",
+        "schema_version": "normalization-delivery-receipt-v1"
+      },
+      "object_digest": "3d7a26809f46f80caf1e754791189d0169c177e8c6e3690a238226c6683bfdb7",
+      "object_key": "raw/v3/70bce9bdbcbdf83f41e5b6a1362749a53df957d890f94e5bb892389d53ee86a4",
+      "resource_id": "inventory_movements"
+    },
+    {
+      "capture_id": "fd222c31723c14c06653b327ba3a6b46",
+      "durable_receipts": [
+        {
+          "message_digest": "090b227dcc7245ab65a91ba0eedd78391c6d9ae83ffdcdb2982353c340701d47",
+          "offset": 0,
+          "outcome": "CONTROL_COMPLETE",
+          "partition": 1,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.control.erp_synthetic"
+        }
+      ],
+      "installation_generation": 1,
+      "lane": "live",
+      "normalization": {
+        "outcome": "control",
+        "publish_receipts": [
+          {
+            "kind": "control",
+            "message_digest": "090b227dcc7245ab65a91ba0eedd78391c6d9ae83ffdcdb2982353c340701d47",
+            "message_key": "090b227dcc7245ab65a91ba0eedd78391c6d9ae83ffdcdb2982353c340701d47",
+            "offset": 0,
+            "partition": 1,
+            "stream_name": "fyralis.v1.control.erp_synthetic"
+          }
+        ],
+        "raw_message_digest": "b5caff8b9448573f7d21e36cf0b5b7140b781fd780033200e430dff2f2f9e836",
+        "raw_offset": 2,
+        "raw_partition": 1,
+        "raw_stream_name": "fyralis.v1.raw.erp_synthetic",
+        "schema_version": "normalization-delivery-receipt-v1"
+      },
+      "object_digest": "98c7658c88c78a751b3d56219bfff886d2452dceeff7845be2a41eabd40a38d2",
+      "object_key": "raw/v3/c06d70af1d8a32652576811019ed2d4d17c20224d0ad3692976138aebbae8d97",
+      "resource_id": "inventory_movements"
+    },
+    {
+      "capture_id": "0ff56fabee1e25fdc610f4de75e45b63",
+      "durable_receipts": [
+        {
+          "message_digest": "30a93ec3ce0c98e5def15e18d40258c99c235d144c0c22eb52a520fb9a013589",
+          "offset": 2,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 1,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.erp_synthetic"
+        }
+      ],
+      "installation_generation": 1,
+      "lane": "live",
+      "normalization": {
+        "outcome": "normalized",
+        "publish_receipts": [
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "30a93ec3ce0c98e5def15e18d40258c99c235d144c0c22eb52a520fb9a013589",
+            "message_key": "30a93ec3ce0c98e5def15e18d40258c99c235d144c0c22eb52a520fb9a013589",
+            "offset": 2,
+            "partition": 1,
+            "stream_name": "fyralis.v1.normalized.erp_synthetic"
+          }
+        ],
+        "raw_message_digest": "7b87b77229758cf35b8bffd873c1e0a5c2be079436fff01b9e01cf9061f841d2",
+        "raw_offset": 3,
+        "raw_partition": 1,
+        "raw_stream_name": "fyralis.v1.raw.erp_synthetic",
+        "schema_version": "normalization-delivery-receipt-v1"
+      },
+      "object_digest": "2afba4e1dcc2f3c2a09541fdd4589894223dbbd6613c1aab4904a4bcce812e6c",
+      "object_key": "raw/v3/785ceb26f0460ad10aa483613d0e7c2d6af3c15a367c8074ffaa3ec761f541c3",
+      "resource_id": "inventory_movements"
+    },
+    {
+      "capture_id": "4fe8b5239d347f75a74d98c1b5e1f208",
+      "durable_receipts": [
+        {
+          "message_digest": "165cb5dcbb1d57dc11340be7130ee7fa09a68c7028b0f5d9ac061b29d4005c7b",
+          "offset": 3,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 1,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.erp_synthetic"
+        }
+      ],
+      "installation_generation": 1,
+      "lane": "live",
+      "normalization": {
+        "outcome": "normalized",
+        "publish_receipts": [
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "165cb5dcbb1d57dc11340be7130ee7fa09a68c7028b0f5d9ac061b29d4005c7b",
+            "message_key": "165cb5dcbb1d57dc11340be7130ee7fa09a68c7028b0f5d9ac061b29d4005c7b",
+            "offset": 3,
+            "partition": 1,
+            "stream_name": "fyralis.v1.normalized.erp_synthetic"
+          }
+        ],
+        "raw_message_digest": "39c46763868832ec6f27dcebcddfddc65169069dc3152f1d803466b0f375e9cc",
+        "raw_offset": 4,
+        "raw_partition": 1,
+        "raw_stream_name": "fyralis.v1.raw.erp_synthetic",
+        "schema_version": "normalization-delivery-receipt-v1"
+      },
+      "object_digest": "d95eb80654219f75d1c53fcacd95f3ffd7fb76ea768d1db0914a6763c9d24bb0",
+      "object_key": "raw/v3/9207352e212dc7043c16a8f3ed7b8b701b09172b04cbea39b2f77b6c882079fa",
+      "resource_id": "inventory_movements"
+    },
+    {
+      "capture_id": "53a587a1462a51c8e92611ee533321d3",
+      "durable_receipts": [
+        {
+          "message_digest": "1a8473dc43a271c3b01335198d250426bdc30364b09d85228d6a77f88900e88a",
+          "offset": 1,
+          "outcome": "CONTROL_COMPLETE",
+          "partition": 1,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.control.erp_synthetic"
+        }
+      ],
+      "installation_generation": 1,
+      "lane": "live",
+      "normalization": {
+        "outcome": "control",
+        "publish_receipts": [
+          {
+            "kind": "control",
+            "message_digest": "1a8473dc43a271c3b01335198d250426bdc30364b09d85228d6a77f88900e88a",
+            "message_key": "1a8473dc43a271c3b01335198d250426bdc30364b09d85228d6a77f88900e88a",
+            "offset": 1,
+            "partition": 1,
+            "stream_name": "fyralis.v1.control.erp_synthetic"
+          }
+        ],
+        "raw_message_digest": "54493bb5a0acd45bc17d2f4c795f8415c7adb57d6668881f486b3d8e4b8f7c92",
+        "raw_offset": 5,
+        "raw_partition": 1,
+        "raw_stream_name": "fyralis.v1.raw.erp_synthetic",
+        "schema_version": "normalization-delivery-receipt-v1"
+      },
+      "object_digest": "16066b300e544af0b815b4ff6f361d6cff7806aefe11c2b2072ae591e994ab98",
+      "object_key": "raw/v3/2253cf3b864da4232617c6a1fafa5d23103ccf5c3e00fac2556586fbf5381ddb",
+      "resource_id": "inventory_movements"
+    },
+    {
+      "capture_id": "e422ce73d80f0b3f28a317b6777a9593",
+      "durable_receipts": [
+        {
+          "message_digest": "9eafaf62e6628e13a4ffc9a68b9f022804b4c8cdb3315853d2375b641bb1166f",
+          "offset": 0,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 0,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.erp_synthetic"
+        }
+      ],
+      "installation_generation": 1,
+      "lane": "live",
+      "normalization": {
+        "outcome": "normalized",
+        "publish_receipts": [
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "9eafaf62e6628e13a4ffc9a68b9f022804b4c8cdb3315853d2375b641bb1166f",
+            "message_key": "9eafaf62e6628e13a4ffc9a68b9f022804b4c8cdb3315853d2375b641bb1166f",
+            "offset": 0,
+            "partition": 0,
+            "stream_name": "fyralis.v1.normalized.erp_synthetic"
+          }
+        ],
+        "raw_message_digest": "d76fc418e5ab175c98b4b2337790bb6807fc3a4932754de7b85168ca719ced19",
+        "raw_offset": 0,
+        "raw_partition": 0,
+        "raw_stream_name": "fyralis.v1.raw.erp_synthetic",
+        "schema_version": "normalization-delivery-receipt-v1"
+      },
+      "object_digest": "4564171c9467ce77866d815e11900dc19745f664de5f6c8e3ccb4067566f61ce",
+      "object_key": "raw/v3/fe6511f4f450ec8494ba91d38048fa88c3963cc4594694ad12b6153849ed857c",
+      "resource_id": "invoices"
+    },
+    {
+      "capture_id": "e50c421c6c555d3505684501974f5dea",
+      "durable_receipts": [
+        {
+          "message_digest": "26191a895aadc1e8e9a48d3069ff8f0483b2e952f6a66550bca112d72edadbcf",
+          "offset": 1,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 0,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.erp_synthetic"
+        }
+      ],
+      "installation_generation": 1,
+      "lane": "live",
+      "normalization": {
+        "outcome": "normalized",
+        "publish_receipts": [
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "26191a895aadc1e8e9a48d3069ff8f0483b2e952f6a66550bca112d72edadbcf",
+            "message_key": "26191a895aadc1e8e9a48d3069ff8f0483b2e952f6a66550bca112d72edadbcf",
+            "offset": 1,
+            "partition": 0,
+            "stream_name": "fyralis.v1.normalized.erp_synthetic"
+          }
+        ],
+        "raw_message_digest": "8b6bfae8ae1f43649bba063e1873fd0592ab2b7510b408fa3d032af87e58cc2e",
+        "raw_offset": 1,
+        "raw_partition": 0,
+        "raw_stream_name": "fyralis.v1.raw.erp_synthetic",
+        "schema_version": "normalization-delivery-receipt-v1"
+      },
+      "object_digest": "8316621c6c165d09e80d058f5b6953a8f63658b566b70bb2fe5438d2f2750b3f",
+      "object_key": "raw/v3/aa921bdf16f41b4d7fa8fa9b64d254be0aec567624fd029adc92d8e4bf05b8d0",
+      "resource_id": "products"
+    },
+    {
+      "capture_id": "3f816044d63580dec3c825c79a36633a",
+      "durable_receipts": [
+        {
+          "message_digest": "96278b7c8faba9b388b97770e3fc6e7dbe6a4a1fab49b7abff60a1e0b0addeef",
+          "offset": 2,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 0,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.erp_synthetic"
+        }
+      ],
+      "installation_generation": 1,
+      "lane": "live",
+      "normalization": {
+        "outcome": "normalized",
+        "publish_receipts": [
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "96278b7c8faba9b388b97770e3fc6e7dbe6a4a1fab49b7abff60a1e0b0addeef",
+            "message_key": "96278b7c8faba9b388b97770e3fc6e7dbe6a4a1fab49b7abff60a1e0b0addeef",
+            "offset": 2,
+            "partition": 0,
+            "stream_name": "fyralis.v1.normalized.erp_synthetic"
+          }
+        ],
+        "raw_message_digest": "cd911dbc20fc7bf34bedf7131c4b59fac3b1846bd90f89acb24df50079281353",
+        "raw_offset": 2,
+        "raw_partition": 0,
+        "raw_stream_name": "fyralis.v1.raw.erp_synthetic",
+        "schema_version": "normalization-delivery-receipt-v1"
+      },
+      "object_digest": "5a6686c87bf28ac7147cfa0ce11457e71b9afc70741fbe17ee5431e6588907c7",
+      "object_key": "raw/v3/00f6626df5b6d69e3e2c8e8dcad7d651588d361d957ff7b6bf97c2f75905676b",
+      "resource_id": "invoices"
+    },
+    {
+      "capture_id": "ab86cfffc083c4bd55dca1d4c7c6f576",
+      "durable_receipts": [
+        {
+          "message_digest": "07653fcb16d4c730f22989df8121494dac3ace74e081bbb290ecae7bcccfc43b",
+          "offset": 3,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 0,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.erp_synthetic"
+        }
+      ],
+      "installation_generation": 1,
+      "lane": "live",
+      "normalization": {
+        "outcome": "normalized",
+        "publish_receipts": [
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "07653fcb16d4c730f22989df8121494dac3ace74e081bbb290ecae7bcccfc43b",
+            "message_key": "07653fcb16d4c730f22989df8121494dac3ace74e081bbb290ecae7bcccfc43b",
+            "offset": 3,
+            "partition": 0,
+            "stream_name": "fyralis.v1.normalized.erp_synthetic"
+          }
+        ],
+        "raw_message_digest": "d7032913e7dcfd708e33373cdbc318d841b26d3bb72b7e685ba63a540b67b5d6",
+        "raw_offset": 3,
+        "raw_partition": 0,
+        "raw_stream_name": "fyralis.v1.raw.erp_synthetic",
+        "schema_version": "normalization-delivery-receipt-v1"
+      },
+      "object_digest": "661c3c084497e0c3217d6fc493c62a21d8c797500201fe9102208e0debfaa4e5",
+      "object_key": "raw/v3/08082fe19e6fb438ab9942a1380c861c7f7274bd89be1817f1656e591c1c6758",
+      "resource_id": "products"
+    },
+    {
+      "capture_id": "e958975962ca8f34aa64c58ab337310e",
+      "durable_receipts": [
+        {
+          "message_digest": "dfc84bc06fe81ad06d572f1b8bcd674d866d35b562c4ee4520ef3ff4e986f7ba",
+          "offset": 4,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 0,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.erp_synthetic"
+        }
+      ],
+      "installation_generation": 1,
+      "lane": "live",
+      "normalization": {
+        "outcome": "normalized",
+        "publish_receipts": [
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "dfc84bc06fe81ad06d572f1b8bcd674d866d35b562c4ee4520ef3ff4e986f7ba",
+            "message_key": "dfc84bc06fe81ad06d572f1b8bcd674d866d35b562c4ee4520ef3ff4e986f7ba",
+            "offset": 4,
+            "partition": 0,
+            "stream_name": "fyralis.v1.normalized.erp_synthetic"
+          }
+        ],
+        "raw_message_digest": "94ad07c5b3cb80dfee0309430416ff2368a154a6d19ae2e71048abdfc25bfd42",
+        "raw_offset": 4,
+        "raw_partition": 0,
+        "raw_stream_name": "fyralis.v1.raw.erp_synthetic",
+        "schema_version": "normalization-delivery-receipt-v1"
+      },
+      "object_digest": "9456e3c477dd4aee5475cd019ab3dbe33318a259e7bc2d2efd33332ab7fd7d5b",
+      "object_key": "raw/v3/0ebf0d1b43c677a7075b24ff660ce4056f51d93dcfee060e0fbd93ac4e299df4",
+      "resource_id": "invoices"
+    },
+    {
+      "capture_id": "7c502428e8a1bbd5a9441d68520cc5fa",
+      "durable_receipts": [
+        {
+          "message_digest": "d40f30ba33357d02e88016a2e13faf27d07b9c680bc5f099bf54da7ec003b394",
+          "offset": 5,
+          "outcome": "AUTHORITY_TRANSITION_COMPLETE",
+          "partition": 0,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.erp_synthetic"
+        }
+      ],
+      "installation_generation": 1,
+      "lane": "live",
+      "normalization": {
+        "outcome": "normalized",
+        "publish_receipts": [
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "d40f30ba33357d02e88016a2e13faf27d07b9c680bc5f099bf54da7ec003b394",
+            "message_key": "d40f30ba33357d02e88016a2e13faf27d07b9c680bc5f099bf54da7ec003b394",
+            "offset": 5,
+            "partition": 0,
+            "stream_name": "fyralis.v1.normalized.erp_synthetic"
+          }
+        ],
+        "raw_message_digest": "09796b6f40834e39ea1463f7739f0fc3a079249284cd2a1b0521e228598d4979",
+        "raw_offset": 5,
+        "raw_partition": 0,
+        "raw_stream_name": "fyralis.v1.raw.erp_synthetic",
+        "schema_version": "normalization-delivery-receipt-v1"
+      },
+      "object_digest": "3bb9dbc7ce3cd68d718179145abf8bec4984c3aa881133baec5a63d7cf9d8164",
+      "object_key": "raw/v3/d16d518c998c65dd8b1ae86c8d3ff15d7889c488c6ac68db591f92f8a70f820b",
+      "resource_id": "products"
+    },
+    {
+      "capture_id": "6e0f41212182ce322b9ed529d66aaa1c",
+      "durable_receipts": [
+        {
+          "message_digest": "7bd113f302d4e93ce3cc4534478596e199e5c029d9cda418966ae86c777094f5",
+          "offset": 6,
+          "outcome": "AUTHORITY_TRANSITION_COMPLETE",
+          "partition": 0,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.erp_synthetic"
+        }
+      ],
+      "installation_generation": 1,
+      "lane": "live",
+      "normalization": {
+        "outcome": "normalized",
+        "publish_receipts": [
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "7bd113f302d4e93ce3cc4534478596e199e5c029d9cda418966ae86c777094f5",
+            "message_key": "7bd113f302d4e93ce3cc4534478596e199e5c029d9cda418966ae86c777094f5",
+            "offset": 6,
+            "partition": 0,
+            "stream_name": "fyralis.v1.normalized.erp_synthetic"
+          }
+        ],
+        "raw_message_digest": "e3ab7122e6d966ac79fb747318e36916ad854a59b46c09a28aca5856f7dcce64",
+        "raw_offset": 6,
+        "raw_partition": 0,
+        "raw_stream_name": "fyralis.v1.raw.erp_synthetic",
+        "schema_version": "normalization-delivery-receipt-v1"
+      },
+      "object_digest": "58e3a8c40cec325f1777e2dff3a818505a553abea36da7e0cf1bef947d4949e1",
+      "object_key": "raw/v3/dad77ad55971434f41ec31104275a4528cef03564911922353542564f9bbf328",
+      "resource_id": "invoices"
+    },
+    {
+      "capture_id": "7887df61b999b4cd71c04a277cad7fea",
+      "durable_receipts": [],
+      "installation_generation": 1,
+      "lane": "live",
+      "normalization": {
+        "outcome": "dlq",
+        "publish_receipts": [
+          {
+            "kind": "dlq",
+            "message_digest": "fbfd2b4aa016414518d2769aa7380b75f69a15cdf9bc7175b5475a8bcebde6b2",
+            "message_key": "e07853d42ab77aef6270aee79399299d9e56457b78ffe06386eb58be94d5e6a9",
+            "offset": 0,
+            "partition": 0,
+            "stream_name": "fyralis.v1.dlq.erp_synthetic"
+          }
+        ],
+        "raw_message_digest": "01e896bbefc364096765d412eb600247fe7e0daa8036695c8c2749442bbdd775",
+        "raw_offset": 7,
+        "raw_partition": 0,
+        "raw_stream_name": "fyralis.v1.raw.erp_synthetic",
+        "schema_version": "normalization-delivery-receipt-v1"
+      },
+      "object_digest": "76151b6dd0e6374741ebf5127da68db17ea451fa4dce3cdb2614e3836342fc17",
+      "object_key": "raw/v3/e3f1e7bea93e97d9da24e02fe1062fc155112b995e356526371d71610dba5492",
+      "resource_id": "invoices"
+    },
+    {
+      "capture_id": "45917bf6966dd323c15598e86dbb2734",
+      "durable_receipts": [
+        {
+          "message_digest": "f62b7cf8791b4fdd8b74e04f1a50b00d2872505b5344612f88a00abb87116dbd",
+          "offset": 7,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 0,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.erp_synthetic"
+        }
+      ],
+      "installation_generation": 1,
+      "lane": "live",
+      "normalization": {
+        "outcome": "normalized",
+        "publish_receipts": [
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "f62b7cf8791b4fdd8b74e04f1a50b00d2872505b5344612f88a00abb87116dbd",
+            "message_key": "f62b7cf8791b4fdd8b74e04f1a50b00d2872505b5344612f88a00abb87116dbd",
+            "offset": 7,
+            "partition": 0,
+            "stream_name": "fyralis.v1.normalized.erp_synthetic"
+          }
+        ],
+        "raw_message_digest": "1ee08ab2060997894caa14516a5f75a65bc478b37254c647b7f8295433628760",
+        "raw_offset": 8,
+        "raw_partition": 0,
+        "raw_stream_name": "fyralis.v1.raw.erp_synthetic",
+        "schema_version": "normalization-delivery-receipt-v1"
+      },
+      "object_digest": "f4b80529d1a7d4044c1fae2ea316859c8366c773f0271be94ef4c9a5e04172e7",
+      "object_key": "raw/v3/a1ff98b2f372e528041d3fe76587596e483c72a186e24ec39eee537f53921049",
+      "resource_id": "parties"
+    },
+    {
+      "capture_id": "976575fa1b9cad47c37d1c932ed256dd",
+      "durable_receipts": [
+        {
+          "message_digest": "d870881b908133bb3dbb126351ac95b4324275524a0ce6efa60aace488842dcd",
+          "offset": 8,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 0,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.erp_synthetic"
+        }
+      ],
+      "installation_generation": 1,
+      "lane": "live",
+      "normalization": {
+        "outcome": "normalized",
+        "publish_receipts": [
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "d870881b908133bb3dbb126351ac95b4324275524a0ce6efa60aace488842dcd",
+            "message_key": "d870881b908133bb3dbb126351ac95b4324275524a0ce6efa60aace488842dcd",
+            "offset": 8,
+            "partition": 0,
+            "stream_name": "fyralis.v1.normalized.erp_synthetic"
+          }
+        ],
+        "raw_message_digest": "49546b933fc03e1555ec835860ca0076ee0c035746002bddfdbc9cacb3faafdf",
+        "raw_offset": 9,
+        "raw_partition": 0,
+        "raw_stream_name": "fyralis.v1.raw.erp_synthetic",
+        "schema_version": "normalization-delivery-receipt-v1"
+      },
+      "object_digest": "bb9d7013ffa2c46b997c90b8eaa7e224bccdbcfa4ca1b94506bf113d51f497d6",
+      "object_key": "raw/v3/048c6ffee7b3bc6f260eb78c68481aafe67951abe73b4e0a677fda63221ebfe3",
+      "resource_id": "parties"
+    },
+    {
+      "capture_id": "c9bd6e4fc1fc4d2b09de535eb8091468",
+      "durable_receipts": [
+        {
+          "message_digest": "576319a3d030cb419bbaca3884854e74f73c0112f58cb5c39f27601c93fc4cf6",
+          "offset": 9,
+          "outcome": "AUTHORITY_TRANSITION_COMPLETE",
+          "partition": 0,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.erp_synthetic"
+        }
+      ],
+      "installation_generation": 1,
+      "lane": "live",
+      "normalization": {
+        "outcome": "normalized",
+        "publish_receipts": [
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "576319a3d030cb419bbaca3884854e74f73c0112f58cb5c39f27601c93fc4cf6",
+            "message_key": "576319a3d030cb419bbaca3884854e74f73c0112f58cb5c39f27601c93fc4cf6",
+            "offset": 9,
+            "partition": 0,
+            "stream_name": "fyralis.v1.normalized.erp_synthetic"
+          }
+        ],
+        "raw_message_digest": "106d93be923c9eb108e167a1dcd601ea812d08b9b4d624dda990321685d9a623",
+        "raw_offset": 10,
+        "raw_partition": 0,
+        "raw_stream_name": "fyralis.v1.raw.erp_synthetic",
+        "schema_version": "normalization-delivery-receipt-v1"
+      },
+      "object_digest": "845c337b1a0cdd4b239a260be1eb0ba2ecf43ed9432a18bba6abc7553f69e690",
+      "object_key": "raw/v3/39d57820093a9cbc9e6731af7baab80bfb56d9d6a52858d2ef0f48c9e1292619",
+      "resource_id": "parties"
+    }
+  ],
+  "transport_affinity": {
+    "observed_raw_partitions": [
+      0,
+      1,
+      2
+    ],
+    "resource_lane_groups": [
+      {
+        "company_id": "synthetic_company_a",
+        "lane": "live",
+        "last_manifest_sequence": 2,
+        "last_raw_offset": 2,
+        "pages": 3,
+        "partition": 1,
+        "resource_kind": "inventory_movements"
+      },
+      {
+        "company_id": "synthetic_company_a",
+        "lane": "live",
+        "last_manifest_sequence": 4,
+        "last_raw_offset": 7,
+        "pages": 5,
+        "partition": 0,
+        "resource_kind": "invoices"
+      },
+      {
+        "company_id": "synthetic_company_a",
+        "lane": "live",
+        "last_manifest_sequence": 2,
+        "last_raw_offset": 2,
+        "pages": 3,
+        "partition": 2,
+        "resource_kind": "parties"
+      },
+      {
+        "company_id": "synthetic_company_a",
+        "lane": "live",
+        "last_manifest_sequence": 2,
+        "last_raw_offset": 5,
+        "pages": 3,
+        "partition": 0,
+        "resource_kind": "products"
+      },
+      {
+        "company_id": "synthetic_company_b",
+        "lane": "live",
+        "last_manifest_sequence": 2,
+        "last_raw_offset": 5,
+        "pages": 3,
+        "partition": 1,
+        "resource_kind": "inventory_movements"
+      },
+      {
+        "company_id": "synthetic_company_b",
+        "lane": "live",
+        "last_manifest_sequence": 4,
+        "last_raw_offset": 10,
+        "pages": 5,
+        "partition": 2,
+        "resource_kind": "invoices"
+      },
+      {
+        "company_id": "synthetic_company_b",
+        "lane": "live",
+        "last_manifest_sequence": 2,
+        "last_raw_offset": 10,
+        "pages": 3,
+        "partition": 0,
+        "resource_kind": "parties"
+      },
+      {
+        "company_id": "synthetic_company_b",
+        "lane": "live",
+        "last_manifest_sequence": 2,
+        "last_raw_offset": 8,
+        "pages": 3,
+        "partition": 2,
+        "resource_kind": "products"
+      }
+    ]
+  },
+  "untrusted_CA_fabricated_credential_resolutions": 1,
+  "untrusted_CA_provider_HTTP_reads": 0,
+  "untrusted_source_CA_rejected": true
+}

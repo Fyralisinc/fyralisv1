@@ -161,9 +161,12 @@ class FeedbackGapModel:
             *request.context.visible_evidence,
             *(e for page in request.search_results for e in page.results.visible_evidence),
         ]
-        reports = [e for e in evidence if e.signal_type in {
-            "human_goal_clarification.event.content", "human_feedback.event.content"
-        }]
+        reports = [
+            e
+            for e in evidence
+            if e.signal_type
+            in {"human_goal_clarification.event.content", "human_feedback.event.content"}
+        ]
         source = (
             next((e for e in reports if "Correction:" in e.content), reports[-1])
             if reports
@@ -251,7 +254,10 @@ def test_clarification_native_processing_reassesses_removes_and_reopens_attentio
     )
     bind_objects(registry, initial, (owner, project, actor), viewer)
     private_original = commit_evidence(
-        ledger, tenant, source="private-feedback-original", item="hidden",
+        ledger,
+        tenant,
+        source="private-feedback-original",
+        item="hidden",
         content="Private source content cannot enter a public report's context.",
         compartments=frozenset({"ungranted-feedback-source"}),
     )
@@ -327,8 +333,10 @@ def test_clarification_native_processing_reassesses_removes_and_reopens_attentio
             "revised scope; launch is unknown.",
         )
     ):
-        text += (f" Sources: {initial.evidence_id}, {private_original.evidence_id}, "
-                 "ev_00000000000000000000000000000000.")
+        text += (
+            f" Sources: {initial.evidence_id}, {private_original.evidence_id}, "
+            "ev_00000000000000000000000000000000."
+        )
         assessment = runtime.goal_gaps.get(viewer, goal.goal_id).current_gap
         record = runtime.goal_gaps._store.get_assessment(viewer, assessment.assessment_id)
         body = {
@@ -341,23 +349,30 @@ def test_clarification_native_processing_reassesses_removes_and_reopens_attentio
         path = f"/goals/{goal.goal_id}/gap/clarifications"
         if report_api == "feedback":
             path = "/ask/feedback"
-            body = {"command_id": f"founder-response-{index}", "text": text,
-                    "goal_id": goal.goal_id, "goal_version_id": goal.version_id,
-                    "kind": "correction" if index else "update"}
-        mistaken = (body | {"goal_version_id": "old-goal-version"} if report_api == "feedback"
-                    else body | {"question_id": "unissued-question"})
+            body = {
+                "command_id": f"founder-response-{index}",
+                "text": text,
+                "goal_id": goal.goal_id,
+                "goal_version_id": goal.version_id,
+                "kind": "correction" if index else "update",
+            }
+        mistaken = (
+            body | {"goal_version_id": "old-goal-version"}
+            if report_api == "feedback"
+            else body | {"question_id": "unissued-question"}
+        )
         if index == 0:
             grant = runtime.goal_clarifications._authorizer
             runtime.goal_clarifications._authorizer = None
-            denied, safe = invoke(
-                http, path=path, method="POST", body=mistaken
-            )
-            assert denied == 403 and safe == {"error": "feedback_denied" if report_api == "feedback" else "goal_gap_denied"}
+            denied, safe = invoke(http, path=path, method="POST", body=mistaken)
+            assert denied == 403 and safe == {
+                "error": "feedback_denied" if report_api == "feedback" else "goal_gap_denied"
+            }
             runtime.goal_clarifications._authorizer = grant
-            rejected, feedback = invoke(
-                http, path=path, method="POST", body=mistaken
-            )
-            assert rejected == 409 and ("Goal changed" if report_api == "feedback" else "Reopen the Goal") in str(feedback), feedback
+            rejected, feedback = invoke(http, path=path, method="POST", body=mistaken)
+            assert rejected == 409 and (
+                "Goal changed" if report_api == "feedback" else "Reopen the Goal"
+            ) in str(feedback), feedback
         before_feedback = retrieval.freeze_snapshot(
             tenant, viewer, RunId(f"feedback-cutoff-{index}")
         )
@@ -532,7 +547,10 @@ def test_committed_decision_ready_route_uses_same_native_feedback_processing(
     service, viewer, actor, ledger = decision_context(scenario, connection_factory)
     model = FeedbackIdentityModel()
     runtime = compose_runtime(
-        connection_factory, FeedbackGapModel(), identity_model=NoModel(), semantic_config=CONFIG,
+        connection_factory,
+        FeedbackGapModel(),
+        identity_model=NoModel(),
+        semantic_config=CONFIG,
         goal_gap_authorizer=lambda p, g: True,
     )
     owner = scenario[6]().owner_object_id
@@ -588,7 +606,8 @@ def test_committed_decision_ready_route_uses_same_native_feedback_processing(
 
 
 def test_bounded_completed_feedback_schedules_every_related_goal_before_reporting_done(
-    scenario, connection_factory,
+    scenario,
+    connection_factory,
 ):
     from fyralis.app.decisions import DecisionCommitRequest, DecisionWriteRequest
     from fyralis.app.goal_feedback_maintenance import GoalFeedbackMaintenance
@@ -600,35 +619,57 @@ def test_bounded_completed_feedback_schedules_every_related_goal_before_reportin
     tenant, _, sources, context, goals, start, op, retrieval, *_ = scenario
     second_context = start("second-related-goal")
     related = goals.apply(
-        tenant, RunId("second-related-goal"), viewer,
+        tenant,
+        RunId("second-related-goal"),
+        viewer,
         (
             op(goal_id="atlas-support", desired_state="Prepare Atlas release support."),
             op(goal_id="atlas-testing", desired_state="Verify Atlas release readiness.", ordinal=2),
         ),
         expected_publication_sequence=goals.load(
-            tenant, viewer, second_context.snapshot,
+            tenant,
+            viewer,
+            second_context.snapshot,
         ).publication_sequence,
     ).versions
     second = related[0]
     ids = ("atlas", *(goal.goal_id for goal in related))
     PostgresAuthorityBindingStore(connection_factory).write(
-        tenant, viewer, context.snapshot,
-        command_id="authorize-related-goals", expected_version=0,
+        tenant,
+        viewer,
+        context.snapshot,
+        command_id="authorize-related-goals",
+        expected_version=0,
         binding=binding(
-            binding_id="related-approval", subject_object_id=actor.object_id,
-            target_goal_ids=ids, basis_evidence_ids=(sources[0].evidence_id,),
+            binding_id="related-approval",
+            subject_object_id=actor.object_id,
+            target_goal_ids=ids,
+            basis_evidence_ids=(sources[0].evidence_id,),
         ),
     )
-    service.create(viewer, DecisionWriteRequest(
-        command_id="request-related-goals", expected_version=0,
-        decision=decision(
-            decision_id="related-approval", authority_binding_id="related-approval",
-            related_goal_ids=ids, basis_evidence_ids=(sources[0].evidence_id,),
+    service.create(
+        viewer,
+        DecisionWriteRequest(
+            command_id="request-related-goals",
+            expected_version=0,
+            decision=decision(
+                decision_id="related-approval",
+                authority_binding_id="related-approval",
+                related_goal_ids=ids,
+                basis_evidence_ids=(sources[0].evidence_id,),
+            ),
         ),
-    ))
-    service.commit(viewer, "related-approval", DecisionCommitRequest(
-        command_id="choose-related-goals", expected_version=1, chosen_option_id="approve",
-    ), actor_object_id=actor.object_id)
+    )
+    service.commit(
+        viewer,
+        "related-approval",
+        DecisionCommitRequest(
+            command_id="choose-related-goals",
+            expected_version=1,
+            chosen_option_id="approve",
+        ),
+        actor_object_id=actor.object_id,
+    )
     source = service.committed_updates_for_goal(viewer, second.goal_id)[0]["evidence_id"]
     original = ledger.get(tenant, source, viewer)
 
@@ -638,40 +679,70 @@ def test_bounded_completed_feedback_schedules_every_related_goal_before_reportin
         def deliberate(self, request):
             self.calls += 1
             if not request.search_results:
-                return SemanticTurnResponse(calls=(SearchCall(
-                    questions=("Prepare the declared release completion",),
-                ),))
-            evidence = next(iter((
-                *request.context.visible_evidence,
-                *(e for result in request.search_results for e in result.results.visible_evidence),
-            )))
-            return SemanticTurnResponse(calls=(AnswerCall(
-                segments=(AnswerSegment(
-                    text=evidence.content, factual=True, citation_handles=(evidence.handle,),
-                ),),
-                coverage_statement="Controlled source; completion is not established.",
-                goal_gap=GoalGapAnswerDetails(
-                    brief=GoalGapBrief(
-                        title="Prepare the declared release",
-                        position="The original release is recorded; completion needs verification.",
-                        basis_evidence=(evidence.handle,),
+                return SemanticTurnResponse(
+                    calls=(
+                        SearchCall(
+                            questions=("Prepare the declared release completion",),
+                        ),
+                    )
+                )
+            evidence = next(
+                iter(
+                    (
+                        *request.context.visible_evidence,
+                        *(
+                            e
+                            for result in request.search_results
+                            for e in result.results.visible_evidence
+                        ),
+                    )
+                )
+            )
+            return SemanticTurnResponse(
+                calls=(
+                    AnswerCall(
+                        segments=(
+                            AnswerSegment(
+                                text=evidence.content,
+                                factual=True,
+                                citation_handles=(evidence.handle,),
+                            ),
+                        ),
+                        coverage_statement="Controlled source; completion is not established.",
+                        goal_gap=GoalGapAnswerDetails(
+                            brief=GoalGapBrief(
+                                title="Prepare the declared release",
+                                position="The original release is recorded; completion needs verification.",
+                                basis_evidence=(evidence.handle,),
+                            ),
+                            conditions=(
+                                GoalGapCondition(
+                                    label="Completion",
+                                    summary="Completion needs verification.",
+                                    status="unknown",
+                                    basis_evidence=(evidence.handle,),
+                                ),
+                            ),
+                        ),
                     ),
-                    conditions=(GoalGapCondition(
-                        label="Completion", summary="Completion needs verification.",
-                        status="unknown", basis_evidence=(evidence.handle,),
-                    ),),
-                ),
-            ),))
+                )
+            )
 
     identity, gap_model = FeedbackIdentityModel(change_state=False), GapModel()
     runtime = compose_runtime(
-        connection_factory, gap_model, identity_model=NoModel(), semantic_config=CONFIG,
-        goal_gap_authorizer=lambda p, g: True, goal_gap_reader_authorizer=lambda p, g: True,
+        connection_factory,
+        gap_model,
+        identity_model=NoModel(),
+        semantic_config=CONFIG,
+        goal_gap_authorizer=lambda p, g: True,
+        goal_gap_reader_authorizer=lambda p, g: True,
         goal_gap_worker_authorizer=lambda p: True,
     )
     feedback = GoalFeedbackMaintenance(
-        runtime, SharedIdentityBatchRunner(runtime, identity, CONFIG),
-        owner_object_ids=frozenset({second.owner_object_id}), authorizer=lambda p, g: True,
+        runtime,
+        SharedIdentityBatchRunner(runtime, identity, CONFIG),
+        owner_object_ids=frozenset({second.owner_object_id}),
+        authorizer=lambda p, g: True,
     )
     first = feedback.run_once(viewer, goal_ids=ids, limit=1)
     assert first.status == "pending" and first.pending, first

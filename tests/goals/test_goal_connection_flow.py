@@ -207,8 +207,11 @@ def test_unlinked_state_reaches_goal_and_later_correction_refreshes_status(
     old = store.get_assessment(viewer, current.current_gap.assessment_id)
     with pytest.raises(QuestionCoverageChanged):
         app.goal_gaps._answering.reauthorize(viewer, old.released)
-    assert app.goal_gaps.get(viewer, goal.goal_id).current_gap.freshness == "unavailable"
-    assert app.goal_gaps.get(viewer, goal.goal_id).current_gap.brief is None
+    historical = app.goal_gaps.get(viewer, goal.goal_id).current_gap
+    assert historical.freshness == "stale"
+    assert historical.assessment_id == current.current_gap.assessment_id
+    assert historical.brief == current.current_gap.brief
+    assert historical.conditions == current.current_gap.conditions
     second = app.goal_gap_worker.run_once(viewer, max_refreshes=1)
     assert second.failed == 0 and second.processed == 1 and provider.reviews == 2
     latest = app.goal_gaps.get(viewer, goal.goal_id)

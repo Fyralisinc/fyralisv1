@@ -136,9 +136,7 @@ def test_chart_defaults_are_strict_digest_pinned_and_fully_off() -> None:
     }
     normalizer = values["roles"]["rawNormalizer"]
     assert normalizer["databaseConnectionsPerPod"] == 1
-    assert normalizer["runtime"]["consumerGroupId"] == (
-        "fyralis-source-normalizer-v1"
-    )
+    assert normalizer["runtime"]["consumerGroupId"] == ("fyralis-source-normalizer-v1")
     assert schema["properties"]["roles"]["properties"]["rawNormalizer"] == {
         "$ref": "#/$defs/sourceNormalizerRole"
     }
@@ -310,13 +308,10 @@ def test_source_poll_chart_mounts_exact_authority_and_bounded_egress() -> None:
     selected = [
         item
         for item in documents
-        if item.get("metadata", {}).get("labels", {}).get("fyralis.io/role")
-        == "poll-backfill"
+        if item.get("metadata", {}).get("labels", {}).get("fyralis.io/role") == "poll-backfill"
     ]
     by_kind = {item["kind"]: item for item in selected}
-    assert {"Deployment", "NetworkPolicy", "Role", "RoleBinding", "ServiceAccount"} <= set(
-        by_kind
-    )
+    assert {"Deployment", "NetworkPolicy", "Role", "RoleBinding", "ServiceAccount"} <= set(by_kind)
     pod = by_kind["Deployment"]["spec"]["template"]["spec"]
     assert pod["automountServiceAccountToken"] is True
     assert {item["name"] for item in pod["volumes"]} == {
@@ -349,8 +344,7 @@ def test_source_normalizer_mounts_read_only_authority_and_bounded_egress() -> No
     selected = [
         item
         for item in documents
-        if item.get("metadata", {}).get("labels", {}).get("fyralis.io/role")
-        == "raw-normalizer"
+        if item.get("metadata", {}).get("labels", {}).get("fyralis.io/role") == "raw-normalizer"
     ]
     by_kind = {item["kind"]: item for item in selected}
     pod = by_kind["Deployment"]["spec"]["template"]["spec"]
@@ -380,8 +374,7 @@ def test_github_webhook_role_has_exact_ingress_secret_and_database_authority() -
     selected = [
         item
         for item in documents
-        if item.get("metadata", {}).get("labels", {}).get("fyralis.io/role")
-        == "webhook-api"
+        if item.get("metadata", {}).get("labels", {}).get("fyralis.io/role") == "webhook-api"
     ]
     by_kind = {item["kind"]: item for item in selected}
     pod = by_kind["Deployment"]["spec"]["template"]["spec"]
@@ -416,9 +409,7 @@ def test_github_webhook_role_has_exact_ingress_secret_and_database_authority() -
             "app.kubernetes.io/instance": "fyralis-contract",
             "fyralis.io/role": "webhook-api",
         },
-        "ports": [
-            {"name": "http", "port": 80, "targetPort": 8788, "protocol": "TCP"}
-        ],
+        "ports": [{"name": "http", "port": 80, "targetPort": 8788, "protocol": "TCP"}],
     }
     policy = by_kind["NetworkPolicy"]["spec"]
     assert len(policy["ingress"]) == 1

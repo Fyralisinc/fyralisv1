@@ -1,0 +1,46 @@
+{
+  "claim": "executed-old-baseline-rejudged-against-no-timeout-extra-retry-requirement",
+  "initial_request_counts": [
+    {
+      "allowed_entries_including_explicit_restart": 2,
+      "capture_id": "0069f52967e35e2b37f898d7daf88988",
+      "company": "synthetic_company_a",
+      "observed_completion_entries": 2,
+      "passes": true
+    },
+    {
+      "allowed_entries_including_explicit_restart": 1,
+      "capture_id": "26aa123a1aeeae734d9f76edb67d4866",
+      "company": "synthetic_company_b",
+      "observed_completion_entries": 2,
+      "passes": false
+    },
+    {
+      "allowed_entries_including_explicit_restart": 2,
+      "capture_id": "961cc3dff3b00383d39d4852ff0b3c89",
+      "company": "synthetic_company_a",
+      "observed_completion_entries": 2,
+      "passes": true
+    },
+    {
+      "allowed_entries_including_explicit_restart": 1,
+      "capture_id": "9e5c066b66bb51201929d181c83127f6",
+      "company": "synthetic_company_b",
+      "observed_completion_entries": 2,
+      "passes": false
+    }
+  ],
+  "schema_version": "erp-completion-retry-work-regression-v1",
+  "selected_image_id": "sha256:709fbdef2485a247d8e84d2f5d91b4d6a600e3bb0b5db857453e76d7782d75c0",
+  "source_pins": {
+    "deploy/local/erp-core/edge/entrypoint.py": "3cf166aec59829d553b6d98d5556b4e6e9fe1f6787ee5e289cfaf9db2df537bb",
+    "src/fyralis/connectors/erp_synthetic/acquisition.py": "001811954c4d83ad1080701636f005e57f0f8da96fc7a820023ec87a61b35d0a",
+    "src/fyralis/connectors/erp_synthetic/edge.py": "505676abbf2ae5044c39f892949fbe3fa05949907cece546f8789fe92d8799a3",
+    "src/fyralis/connectors/erp_synthetic/gateway.py": "2a8087cdca34b695a65a04a35060ce3c54809dfbb84b9e336cf3f2063928108d",
+    "tests/connectors/test_erp_private_network.py": "5b1377af56fdde72ec6cd9603cfa9804c93e89f1b9243d76ccbdbec4873f4ce5",
+    "tests/support/erp_private_gateway_process.py": "2b8e270e669daab5a54644acaaaea26daea1d319d1d763f5ae3bdddd0f45be71",
+    "tests/support/erp_private_topology.py": "4af131cdd013d473a7331937b9aec92ea45eaeeaeaa260e5cd8b76a58d383341"
+  },
+  "source_receipt": "/tmp/erp-partial-edge-attribution-v1.json",
+  "status": "failed"
+}

@@ -2,6 +2,7 @@ from fyralis.answering.errors import (
     QuestionAnsweringError,
     QuestionCitationError,
     QuestionCoverageChanged,
+    QuestionInputsChanged,
     QuestionNotAnswered,
 )
 from fyralis.answering.goal_gap_store import PostgresGoalGapStore, gap_principal_digest
@@ -17,6 +18,8 @@ from fyralis.answering.goal_gap_types import (
     GoalGapLeaseLost,
 )
 from fyralis.answering.goal_next_store import PostgresGoalNextStore
+
+# Deliberate public contracts used by current component boundaries.
 from fyralis.answering.goal_next_types import (
     FrozenGoalNext,
     GoalNextAcceptance,
@@ -24,6 +27,7 @@ from fyralis.answering.goal_next_types import (
     GoalNextConflict,
     GoalNextDenied,
     GoalNextNotReady,
+    GoalNextOwnerChoice,
     GoalNextResolveRequest,
     GoalNextRun,
     ReleasedGoalNext,
@@ -39,7 +43,9 @@ from fyralis.answering.goal_outcome_types import (
     GoalOutcomeObservationRequest,
     GoalOutcomeRun,
 )
-from fyralis.answering.service import QuestionAnsweringService
+from fyralis.answering.product_requests import PostgresProductRequests
+from fyralis.answering.question_index import QuestionIndex
+from fyralis.answering.service import QuestionAnsweringService, render_citation
 from fyralis.answering.steps import drive_steps
 from fyralis.answering.types import (
     GoalFeedbackInput,
@@ -71,6 +77,7 @@ __all__ = [
     "GoalNextConflict",
     "GoalNextDenied",
     "GoalNextNotReady",
+    "GoalNextOwnerChoice",
     "GoalNextResolveRequest",
     "GoalNextRun",
     "GoalOutcomeConflict",
@@ -82,10 +89,13 @@ __all__ = [
     "PostgresGoalGapStore",
     "PostgresGoalNextStore",
     "PostgresGoalOutcomeStore",
+    "PostgresProductRequests",
     "QuestionAnsweringError",
     "QuestionAnsweringService",
     "QuestionCitationError",
     "QuestionCoverageChanged",
+    "QuestionIndex",
+    "QuestionInputsChanged",
     "QuestionNotAnswered",
     "QuestionReleaseReceipt",
     "QuestionRequest",
@@ -95,4 +105,5 @@ __all__ = [
     "ReleasedQuestionAnswer",
     "drive_steps",
     "gap_principal_digest",
+    "render_citation",
 ]

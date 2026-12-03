@@ -1,0 +1,101 @@
+{
+  "runtime_commit": "ccce88645460669faace3bf8c85c365dd9afaf5c",
+  "runtime_changed": false,
+  "source_current": true,
+  "runner_fingerprint": {
+    "limits": {
+      "calls": 8,
+      "wall_seconds": 900,
+      "input_tokens": 2000000,
+      "input_bytes": 20000000
+    },
+    "files": {
+      "study.py": "70bf7bcdefef09fbc6c406fa63ecb66b333f7cccf98ca2a80827eb6e560fda48",
+      "cases.json": "626cc3f30f6a1a67522adc07872d64b373e91a05ea9ca71c0e089425e44801d8",
+      "employee-private.json": "84335e9fcdbcf702975d126d22fc6e78a243e9aba52f78896d0a28309737835c",
+      "rubric-private.json": "121174821e3e71bebd0c5846ceb953af1e41af67b2339544e9c5cbad623ea9ba"
+    }
+  },
+  "native_checks": {
+    "media_loop": true,
+    "native_loop": true,
+    "contracts": true,
+    "architecture": true,
+    "preservation": true,
+    "typing": true,
+    "frontend_build": true,
+    "frontend": true
+  },
+  "learning_audit": {
+    "command": [
+      "make",
+      "test-learning-audit"
+    ],
+    "exit_code": 0,
+    "source_stable": true,
+    "elapsed_seconds": 638.6288762919139
+  },
+  "full_proof_files": {
+    "native-proof.json": {
+      "local_path": "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/evidence-interpretation-live-20261112/native-proof.json",
+      "sha256": "7ad0615b34b3bbf38a48dc766fe2ab25bf67675cbb6e093798a74c927b13eb66"
+    },
+    "learning-audit.json": {
+      "local_path": "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/evidence-interpretation-live-20261112/learning-audit.json",
+      "sha256": "e857573b4be7425a5255d0605768ffa2ecd179777ddeaccb00df1fcdb9199515"
+    },
+    "preflight.json": {
+      "local_path": "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/evidence-interpretation-live-20261112/preflight.json",
+      "sha256": "5535ab98fa6bca26131e018568f757e1448a1cd6457d9ccbb8366b2de6337267"
+    }
+  },
+  "rendered_prompt_checks": {
+    "1": {
+      "general_interpretation_rule_present": true,
+      "company_evidence_rule_present": true,
+      "private_partner_environment_fact_present": false,
+      "old_named_unit_definition_present": false
+    },
+    "2": {
+      "general_interpretation_rule_present": true,
+      "company_evidence_rule_present": true,
+      "private_partner_environment_fact_present": false,
+      "old_named_unit_definition_present": false
+    },
+    "3": {
+      "general_interpretation_rule_present": true,
+      "company_evidence_rule_present": true,
+      "private_partner_environment_fact_present": false,
+      "old_named_unit_definition_present": false
+    },
+    "5": {
+      "general_interpretation_rule_present": true,
+      "company_evidence_rule_present": true,
+      "private_partner_environment_fact_present": true,
+      "old_named_unit_definition_present": false
+    },
+    "6": {
+      "general_interpretation_rule_present": true,
+      "company_evidence_rule_present": true,
+      "private_partner_environment_fact_present": true,
+      "old_named_unit_definition_present": false
+    },
+    "7": {
+      "general_interpretation_rule_present": true,
+      "company_evidence_rule_present": true,
+      "private_partner_environment_fact_present": true,
+      "old_named_unit_definition_present": false
+    }
+  },
+  "prior_receipts_and_ledgers_unchanged": true,
+  "all_owned_databases_retired": true,
+  "closure": {
+    "closed": true,
+    "authority_consumed_by_completed_study": true,
+    "unused_contacts": 1,
+    "rerun_blocked_before_database_and_allowance": true,
+    "ledger_unchanged": true,
+    "raw_budget_status": "One arithmetically remaining contact is preserved in the final budget snapshot. The one-use runner refuses the existing study directory; no further contact is authorized."
+  },
+  "scope": "Three synthetic known-State semantic/contact cases; no fresh source-ingestion, actual employee, device, Slack or production qualification."
+}

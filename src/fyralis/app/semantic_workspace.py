@@ -228,13 +228,13 @@ def prompt(
     identity_selectors: bool = False,
 ) -> str:
     """Rebuild a request from current authority; never include previous turn transcripts."""
-    from fyralis.providers.evidence_navigation import GUIDANCE as EVIDENCE_READ_GUIDANCE
-    from fyralis.providers.identity_wire import (
+    from fyralis.providers import (
         COMPACT_IDENTITY_GUIDANCE,
+        EVIDENCE_READ_GUIDANCE,
         SHARED_SELECTOR_GUIDANCE,
+        STATE_MEANING_GUIDANCE,
+        STATE_REVIEW_GUIDANCE,
     )
-    from fyralis.providers.state_meaning_compact import GUIDANCE as STATE_MEANING_GUIDANCE
-    from fyralis.providers.state_review_session import GUIDANCE as STATE_REVIEW_GUIDANCE
     from fyralis.semantic_loop import question_review
 
     visible = {

@@ -3,6 +3,7 @@
 import pytest
 
 from fyralis.foundation import ObjectId, RunId
+from fyralis.semantic_loop import learning_compat
 from fyralis.semantic_loop.scientific_learning import (
     LearningDiscoveryOutput,
     LearningDiscoveryRequest,
@@ -138,9 +139,9 @@ def test_long_working_explanation_survives_inquiry_opening(
     loop, frontier, seed = _runtime(
         connection_factory, instant, evidence_ledger, object_registry, tenant, model
     )
-    selected = loop.run_frontier_once(frontier)
+    selected = learning_compat.run_frontier_once(loop, frontier)
     request = seed.model_copy(update={"seed_id": selected.seed_ids[0]})
-    result = loop.run_next_seed(request)
+    result = learning_compat.run_next_seed(loop, request)
     with connection_factory() as connection:
         row = connection.execute(
             "SELECT materiality FROM semantic_runs.investigations WHERE tenant_id=%s "
@@ -148,5 +149,5 @@ def test_long_working_explanation_survives_inquiry_opening(
             (str(tenant), result.investigation_ids[0]),
         ).fetchone()
     assert row[0] == explanation
-    assert loop.run_next_seed(request).replayed
+    assert learning_compat.run_next_seed(loop, request).replayed
     assert len(model.hypothesis_requests) == 1

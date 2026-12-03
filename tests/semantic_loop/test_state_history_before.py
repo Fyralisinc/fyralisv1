@@ -93,7 +93,7 @@ def test_history_time_bound_hydrates_only_selected_baseline_and_keeps_read_fence
     )
     assert [item.state_version for item in history] == [2]
     assert history[0].active_entries[0].statement == "Atlas reached stage 2."
-    assert calls == [("history-stage-4",), ("history-stage-2",)]
+    assert calls == [("history-stage-2",)]
     calls.clear()
     complete = store.load_history(tenant, viewer, snapshot, current)
     assert [item.state_version for item in complete] == [1, 2, 3]
@@ -101,9 +101,9 @@ def test_history_time_bound_hydrates_only_selected_baseline_and_keeps_read_fence
         f"Atlas reached stage {ordinal}." for ordinal in range(1, 4)
     ]
     assert calls == [
-        ("history-stage-4",),
         ("history-stage-1", "history-stage-2", "history-stage-3"),
-    ]  # Selected entries are hydrated together; no per-candidate authorization replay.
+    ]  # One union read authorizes returned candidates; the freshness head is not rehydrated.
+    calls.clear()
     assert (
         store.load_history(
             tenant,
@@ -115,6 +115,7 @@ def test_history_time_bound_hydrates_only_selected_baseline_and_keeps_read_fence
         )
         == ()
     )
+    assert calls == []  # An empty bounded history does not hydrate its unrelated current head.
     # A later requested cutoff cannot escape the original snapshot/head boundary.
     earlier = snapshot.model_copy(update={"frozen_at": versions[1].created_at})
     assert [
@@ -150,4 +151,65 @@ def test_history_time_bound_hydrates_only_selected_baseline_and_keeps_read_fence
             tenant, viewer, no_sources, current, before=versions[1].created_at, max_candidates=1
         )
         == ()
+    )
+    # The returned candidate is authorized afresh even when its cutoff/head recipe
+    # is unchanged. Restoring the same source restores the exact prior result.
+    with connection_factory() as connection:
+        connection.execute(
+            "UPDATE evidence.items SET access_compartments=ARRAY['revoked'] "
+            "WHERE tenant_id=%s AND evidence_id=%s",
+            (str(tenant), str(sources[1].evidence_id)),
+        )
+    calls.clear()
+    assert (
+        store.load_history(
+            tenant, viewer, snapshot, current, before=versions[1].created_at, max_candidates=1
+        )
+        == ()
+    )
+    assert calls == [("history-stage-2",)]
+    with connection_factory() as connection:
+        connection.execute(
+            "UPDATE evidence.items SET access_compartments=ARRAY[]::text[] "
+            "WHERE tenant_id=%s AND evidence_id=%s",
+            (str(tenant), str(sources[1].evidence_id)),
+        )
+    calls.clear()
+    assert (
+        store.load_history(
+            tenant, viewer, snapshot, current, before=versions[1].created_at, max_candidates=1
+        )
+        == history
+    )
+    assert calls == [("history-stage-2",)]
+    # Skipping discarded entry hydration must still validate the current State's
+    # stored envelope, including its active-entry-set digest.
+    with connection_factory() as connection:
+        connection.execute(
+            "UPDATE semantic_runs.object_local_state_effects SET active_entry_set_digest=%s "
+            "WHERE tenant_id=%s AND object_id=%s AND state_version=%s",
+            ("0" * 64, str(tenant), str(atlas.object_id), current.state_version),
+        )
+    calls.clear()
+    with pytest.raises(ValueError, match="active State-entry set digest does not match"):
+        store.load_history(
+            tenant, viewer, snapshot, current, before=versions[1].created_at, max_candidates=1
+        )
+    assert calls == []
+    with connection_factory() as connection:
+        connection.execute(
+            "UPDATE semantic_runs.object_local_state_effects SET active_entry_set_digest=%s "
+            "WHERE tenant_id=%s AND object_id=%s AND state_version=%s",
+            (
+                current.active_entry_set_digest,
+                str(tenant),
+                str(atlas.object_id),
+                current.state_version,
+            ),
+        )
+    assert (
+        store.load_history(
+            tenant, viewer, snapshot, current, before=versions[1].created_at, max_candidates=1
+        )
+        == history
     )

@@ -1,0 +1,31 @@
+{
+  "occurrence_digest": "c165172ba7e2ad5f2494b1be2062924e7aebf86dfa388e6018fffa6dc397b649",
+  "profile_digest": "433f701b2c4c40f54c8645f0bdae10e362f6e506a2f5e656c42006e7bf6fcc76",
+  "processor": "codex-cli-media-v1",
+  "usage": {
+    "request_id": "01a1ccf3-f201-7a01-b046-153178509ca5",
+    "model": "gpt-6-sol",
+    "reported_model": "gpt-6-sol",
+    "input_tokens": 13285,
+    "output_tokens": 137,
+    "audio_seconds": 0.0,
+    "image_count": 1,
+    "pdf_pages": 0
+  },
+  "units": [
+    {
+      "position": {
+        "kind": "whole",
+        "page": null
+      },
+      "coverage": "complete",
+      "limitations": [],
+      "fragments": [
+        {
+          "kind": "observation",
+          "text": "A light gray image shows a large black-outlined rectangle containing a smaller solid red rectangle with a black outline. A separate horizontal black line appears below. No text or table is visible."
+        }
+      ]
+    }
+  ]
+}

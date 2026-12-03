@@ -147,6 +147,7 @@ class SharedIdentitySource:
             self.command,
             output,
         )
+        self.accepted_output = output
         created = [p.local_id for p in output.proposals if p.action == "create"]
         return {
             "status": "accepted",
@@ -162,6 +163,7 @@ class SharedIdentitySource:
         self.result = self.identities.apply_prepared(
             self.principal.tenant_id, self.principal, self.source, self.command, output
         )
+        self.accepted_output = output
         created = [p.local_id for p in output.proposals if p.action == "create"]
         return {
             "status": "accepted",

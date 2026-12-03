@@ -8,13 +8,14 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from fyralis.code_index import PythonStructuralAnalyzerV1
 from fyralis.evaluation.github_code_embedding_ablation import (
     CodeAblationCaseV1,
     CodeAblationDocumentV1,
     LocalCodeEmbeddingCandidateV1,
     evaluate_code_embedding_ablation_v1,
 )
+
+from fyralis.code_index import PythonStructuralAnalyzerV1
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_FIXTURE = ROOT / "tests/evaluation/fixtures/github_code_embedding_ablation_v1.json"

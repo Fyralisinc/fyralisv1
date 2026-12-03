@@ -11,7 +11,7 @@ from psycopg.types.json import Jsonb
 
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import PrincipalContext, TenantId
-from fyralis.objects import ObjectKind, ObjectRegistry
+from fyralis.objects import ObjectKind, ObjectPublicationFence, ObjectRegistry
 from fyralis.retrieval import RetrievalSnapshot
 from fyralis.semantic_loop.goal_graph import GoalRoute, GoalRouteVersion, validate_goal_graph
 from fyralis.semantic_loop.goal_graph_store import PostgresGoalGraphStore
@@ -169,7 +169,9 @@ class PostgresScenarioStore:
             if replay is not None:
                 if (replay["scenario_id"], replay["request_digest"]) != (scenario_id, digest):
                     raise ScenarioConflict("Scenario command changed")
-                return self._version(cursor, tenant_id, scenario_id, int(replay["version"]))
+                saved = self._version(cursor, tenant_id, scenario_id, int(replay["version"]))
+                self._validate_references(tenant_id, principal, snapshot, saved)
+                return saved
             current_version = self._current_version(cursor, tenant_id, scenario_id)
             if current_version != expected_version:
                 raise ScenarioConflict("Scenario version changed")
@@ -185,9 +187,13 @@ class PostgresScenarioStore:
                 if version != change.expected_version:
                     raise ScenarioConflict("Scenario base Route changed")
                 by_id[change.route.route_id] = change.route
-            validate_goal_graph(
-                PostgresGoalGraphStore._relations(cursor, tenant_id), tuple(by_id.values())
+            relations, routes = PostgresGoalGraphStore._canonical_graph(
+                cursor,
+                tenant_id,
+                PostgresGoalGraphStore._relations(cursor, tenant_id),
+                tuple(by_id.values()),
             )
+            validate_goal_graph(relations, routes)
             for change in scenario.route_changes:
                 version = change.expected_version + 1
                 route = change.route
@@ -239,7 +245,9 @@ class PostgresScenarioStore:
             if replay is not None:
                 if (replay["scenario_id"], replay["request_digest"]) != (scenario_id, digest):
                     raise ScenarioConflict("Scenario command changed")
-                return self._version(cursor, tenant_id, scenario_id, int(replay["version"]))
+                saved = self._version(cursor, tenant_id, scenario_id, int(replay["version"]))
+                self._validate_references(tenant_id, principal, snapshot, saved)
+                return saved
             current_version = self._current_version(cursor, tenant_id, scenario_id)
             if current_version != expected_version:
                 raise ScenarioConflict("Scenario version changed")
@@ -302,6 +310,7 @@ class PostgresScenarioStore:
 
     @staticmethod
     def _lock(cursor: Any, tenant_id: TenantId) -> None:
+        ObjectPublicationFence.acquire(cursor, tenant_id, shared=True)
         cursor.execute(
             "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
             ("fyralis-goal-graph:" + str(tenant_id),),
@@ -328,6 +337,9 @@ class PostgresScenarioStore:
 
     @staticmethod
     def _insert(cursor: Any, tenant_id: TenantId, scenario: Scenario, version: int) -> None:
+        ObjectPublicationFence.check(
+            cursor, tenant_id, scenario.model_dump(mode="json"), ScenarioConflict
+        )
         cursor.execute(
             "INSERT INTO semantic_runs.scenario_versions "
             "(tenant_id,scenario_id,version,creator_object_id,scenario_status,"

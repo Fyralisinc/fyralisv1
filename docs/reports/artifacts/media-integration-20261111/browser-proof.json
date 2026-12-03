@@ -1,0 +1,24 @@
+{
+  "qualification": "synthetic component browser harness + actual native API/intake/Learning; authored models only",
+  "interactions": [
+    "upload voice WAV and image",
+    "cold page restores original blobs plus caption and retry command",
+    "save into original issued inquiry",
+    "saved remains waiting before worker",
+    "native finite worker publishes and reviews",
+    "read current working explanation and next needed",
+    "open original image and play original audio to ended state"
+  ],
+  "viewport": {
+    "width": 390,
+    "scrollWidth": 390
+  },
+  "browser_warnings_errors": [],
+  "voice_playback": {
+    "duration_seconds": 0.1,
+    "ended": true,
+    "error": null
+  },
+  "limits": "Not real speech quality, phone microphone or live Slack/model qualification. Native standalone tests separately cover cited Ask, typed corrections, authority and crash replay.",
+  "reused_scope": "Browser component/API flow before the final backend authority/type refinements; browser source unchanged; final source-bound native gate rechecks affected backend paths."
+}

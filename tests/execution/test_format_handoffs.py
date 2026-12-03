@@ -58,7 +58,7 @@ ACTIONS = (
 )
 
 
-def ability(key, target):
+def ability(key, target, *, locked_container=False):
     def handoff(source, dest, source_tool, target_tool, output, argument):
         return ArgumentHandoff(
             source_step=source,
@@ -111,6 +111,27 @@ def ability(key, target):
                 source=SlotValue(slot="workspace", field="native_id"),
             )
             for s, t in (("orders", HEAD), ("receipts", HEAD), ("packet", RENDER))
+        )
+        + (
+            (
+                SlotArgument(
+                    target_step="packet",
+                    target_tool=RENDER,
+                    argument_pointer="/data",
+                    source=LiteralValue(
+                        value={
+                            "title": "Supplier analysis",
+                            "sections": [
+                                {
+                                    "paragraphs": ["MODEL PLACEHOLDER MUST BE REPLACED"],
+                                }
+                            ],
+                        }
+                    ),
+                ),
+            )
+            if locked_container
+            else ()
         ),
     )
     support = LearningObservation(entry_version_id="native-seed:1", quote="Reported procedure")
@@ -221,6 +242,12 @@ class AuthoredFormatModel:
             else dict(source={})
         )
         refs = []
+        if local == "packet" and any(
+            c.pointer == "/data" for c in frame.request.argument_constraints
+        ):
+            # Structured output includes the native default even when the frozen
+            # literal omitted it. The fixed semantic value remains empty.
+            args["data"]["sections"][0]["heading"] = ""
         attempt = self.attempts.get(work_id, 0)
         incorrect = local == "packet" and attempt == 0
         if local == "packet" and attempt == 1:
@@ -253,8 +280,11 @@ class AuthoredFormatModel:
         )
 
 
+@pytest.mark.parametrize(
+    "locked_container", [False, True], ids=["free-container", "fixed-container"]
+)
 def test_native_table_to_document_wrong_source_missing_parent_and_corrected_handoff(
-    connection_factory, postgres_database_url, tmp_path
+    connection_factory, postgres_database_url, tmp_path, locked_container
 ):
     with connection_factory() as connection:
         db = connection.execute(
@@ -263,7 +293,9 @@ def test_native_table_to_document_wrong_source_missing_parent_and_corrected_hand
     root = tmp_path / "proof"
     root.mkdir()
     (root / "database.json").write_text(json.dumps(dict(name=db[0], oid=db[1])))
-    abilities = (ability("body-array", "/data/sections/0/paragraphs/0"),)
+    abilities = (
+        ability("body-array", "/data/sections/0/paragraphs/0", locked_container=locked_container),
+    )
     _runtime, host, p, model, seeded, upload = installed_company(
         connection_factory,
         tmp_path,
@@ -328,6 +360,25 @@ def test_native_table_to_document_wrong_source_missing_parent_and_corrected_hand
                 "Correct the declared typed source or argument." in m for m in frame.messages
             )
             assert model.attempts[work_id] == 3
+            if locked_container:
+                for mutate in ("title", "heading"):
+                    arguments = json.loads(render_invocation.arguments_json)
+                    if mutate == "title":
+                        arguments["data"]["title"] = "Changed without approval"
+                    else:
+                        arguments["data"]["sections"][0]["heading"] = "Changed without approval"
+                    with pytest.raises(ToolRejected) as rejected:
+                        materialize_handoffs(
+                            host.dispatcher,
+                            p,
+                            frame,
+                            render_invocation.model_copy(
+                                update={"arguments_json": json.dumps(arguments)}
+                            ),
+                            frame.invocation_steps[render_invocation.command_id],
+                            frame.invocation_sources[render_invocation.command_id],
+                        )
+                    assert rejected.value.feedback.code == "grounded_argument_changed"
             (root / "packet.docx").write_bytes(raw)
             (root / "analysis.xlsx").write_bytes(host.artifacts.read(p, report))
             (root / "packet-text.json").write_text(json.dumps(pages))

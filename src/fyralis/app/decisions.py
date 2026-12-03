@@ -2,7 +2,7 @@
 
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
-from typing import Annotated, Any
+from typing import Annotated, Any, cast
 from uuid import uuid4
 
 from psycopg import Connection
@@ -104,12 +104,13 @@ class DecisionService:
         def borrowed() -> Iterator[Connection[Any]]:
             yield connection
 
+        borrowed_factory = cast(Any, borrowed)
         service = DecisionService(
-            retrieval=PostgresRetrieval(borrowed, in_write_transaction=lambda: True),
-            goals=PostgresGoalStore(borrowed),
-            authorities=PostgresAuthorityBindingStore(borrowed),
-            decisions=PostgresDecisionStore(borrowed),
-            delegations=PostgresDelegationStore(borrowed),
+            retrieval=PostgresRetrieval(borrowed_factory, in_write_transaction=lambda: True),
+            goals=PostgresGoalStore(borrowed_factory),
+            authorities=PostgresAuthorityBindingStore(borrowed_factory),
+            decisions=PostgresDecisionStore(borrowed_factory),
+            delegations=PostgresDelegationStore(borrowed_factory),
             authorizer=self._authorizer,
             clock=self._clock,
         )
@@ -226,6 +227,51 @@ class DecisionService:
             delegation=delegation,
             at=self._clock.now(),
             expected_version=request.expected_version,
+        )
+
+    def choice_is_current(
+        self, principal: PrincipalContext, decision: DecisionVersion, authority_version: int
+    ) -> bool:
+        """Recheck a committed action decision immediately before its guarded effect."""
+        snapshot = self._snapshot(principal)
+        self._authorize_goals(principal, snapshot, decision.related_goal_ids)
+        current = self._decisions.current(
+            principal.tenant_id, principal, snapshot, decision_id=decision.decision_id
+        )
+        authority = self._authorities.current(
+            principal.tenant_id, principal, snapshot, binding_id=decision.authority_binding_id
+        )
+        if current != decision or decision.status != "committed" or authority is None:
+            return False
+        if (
+            authority.version != authority_version
+            or decision.required_scope != authority.scope
+            or decision.authority_binding_version not in {None, authority.version}
+        ):
+            return False
+        from fyralis.semantic_loop.authority import authority_is_active
+
+        if (
+            decision.committed_by is None
+            or not authority_is_active(authority, at=self._clock.now())
+            or not set(decision.related_goal_ids) <= set(authority.target_goal_ids)
+        ):
+            return False
+        if authority.subject_object_id == decision.committed_by:
+            return True
+        delegation = self._delegations.accepted_for_parent(
+            principal.tenant_id,
+            principal,
+            snapshot,
+            parent=authority,
+            actor_object_id=decision.committed_by,
+            required_goal_ids=decision.related_goal_ids,
+            at=self._clock.now(),
+        )
+        return (
+            delegation is not None
+            and delegation.delegation_id == decision.committed_via_delegation_id
+            and delegation.scope == decision.required_scope
         )
 
     def waiting_on_you(

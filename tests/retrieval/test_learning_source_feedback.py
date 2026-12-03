@@ -9,12 +9,24 @@ from mcp.client.streamable_http import streamable_http_client
 
 from fyralis.foundation import TenantId
 from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
+from fyralis.retrieval import RetrievalNotFound
+from fyralis.semantic_loop import LearningSourceUnavailable
 from tests.retrieval.conftest import commit_evidence, principal
 from tests.retrieval.test_learning_handoffs import search, snapshot
 
 
-def _call(tools, calls):
-    with CodexSearchMcpServer(None, learning_pass_tools=tools) as server:
+def _call(tools, calls, *, standalone=False):
+    options = (
+        {
+            "learning_search": lambda questions, **kwargs: tools["search_state_history"](
+                {"questions": questions, **kwargs}
+            ),
+            "submit_learning": lambda _: {"status": "accepted"},
+        }
+        if standalone
+        else {"learning_pass_tools": tools}
+    )
+    with CodexSearchMcpServer(None, **options) as server:
 
         async def drive():
             async with (
@@ -26,6 +38,15 @@ def _call(tools, calls):
                 return [await session.call_tool(name, payload) for name, payload in calls]
 
         return asyncio.run(drive())
+
+
+def _learning_source_port(action):
+    # This retrieval fixture intentionally bypasses the scientific-loop adapter.
+    # Expose the same semantic expected-error port; providers do not own retrieval errors.
+    try:
+        return action()
+    except RetrievalNotFound as error:
+        raise LearningSourceUnavailable(str(error)) from error
 
 
 @pytest.mark.parametrize("restriction", ["absent", "private", "future", "other_tenant"])
@@ -54,18 +75,22 @@ def test_source_miss_feedback_preserves_scope_and_allows_available_read(
     cutoff = cutoff or snapshot(retrieval, tenant)
 
     def read(payload):
-        return retrieval.read_source_page(
-            tenant, principal(tenant), cutoff, payload["source_locator"]
-        ).model_dump(mode="json")
+        return _learning_source_port(
+            lambda: retrieval.read_source_page(
+                tenant, principal(tenant), cutoff, payload["source_locator"]
+            ).model_dump(mode="json")
+        )
 
     def exact_search(payload):
-        return search(
-            retrieval,
-            tenant,
-            cutoff,
-            "Inspect exact record",
-            source_reads=(payload["questions"][0],),
-        ).model_dump(mode="json")
+        return _learning_source_port(
+            lambda: search(
+                retrieval,
+                tenant,
+                cutoff,
+                "Inspect exact record",
+                source_reads=(payload["questions"][0],),
+            ).model_dump(mode="json")
+        )
 
     responses = _call(
         {"read_learning_source": read, "search_state_history": exact_search},
@@ -101,15 +126,23 @@ def test_source_miss_feedback_preserves_scope_and_allows_available_read(
 @pytest.mark.parametrize(
     "fault", [RuntimeError("internal fault"), PermissionError("access revoked")]
 )
-def test_unexpected_and_authorization_faults_are_not_classified_as_source_misses(fault):
+@pytest.mark.parametrize("standalone", [False, True])
+def test_unexpected_and_authorization_faults_are_not_classified_as_source_misses(fault, standalone):
     def fail(_):
         raise fault
 
+    name = "search_state_history" if standalone else "read_learning_source"
+    payload = (
+        {"questions": ["unavailable source"]}
+        if standalone
+        else {"seed_id": "seed", "source_locator": "jira://offline/ANY-1"}
+    )
     (response,) = _call(
-        {"read_learning_source": fail},
+        {name: fail},
         [
-            ("read_learning_source", {"seed_id": "seed", "source_locator": "jira://offline/ANY-1"}),
+            (name, payload),
         ],
+        standalone=standalone,
     )
     assert response.is_error
     assert response.structured_content is None

@@ -6,6 +6,8 @@ import hashlib
 from datetime import UTC, datetime
 from typing import Any
 
+import pytest
+
 from fyralis.app import compose_runtime
 from fyralis.app.whatsapp_gateway import (
     WHATSAPP_ACK_TOPIC_V1,
@@ -106,9 +108,11 @@ def _canonical_counts(connection_factory: Any, tenant: str) -> tuple[int, int, i
         )
 
 
+@pytest.mark.parametrize("prefix", ("", "@ask-fyralis "))
 def test_authored_company_whatsapp_question_is_one_run_one_call_and_replay_safe(
     connection_factory: Any,
     tenant: Any,
+    prefix: str,
 ) -> None:
     instant = datetime(2026, 11, 19, 12, tzinfo=UTC)
     clock = FrozenClock(instant)
@@ -241,7 +245,7 @@ def test_authored_company_whatsapp_question_is_one_run_one_call_and_replay_safe(
         sender_identity_digest="b" * 64,
         received_at=instant,
         message_kind="text",
-        text="@ask-fyralis What is blocking the F-77 release?",
+        text=prefix + "What is blocking the F-77 release?",
     )
     wire = inbound.model_dump_json().encode()
     delivery = RawDeliveryV1(

@@ -1,0 +1,1103 @@
+{
+  "schema_version": "sap-b1-consolidation-input-review-v2",
+  "date": "2026-11-26",
+  "status": "reviewed-preserved-static-gate-passed",
+  "base_revision": "dc4ef60b8e32acf24cc885440ae0d86d28cd9d78",
+  "predecessor_review": {
+    "path": "docs/reports/artifacts/sap-b1-plugin-20261126/consolidation-input-review.json",
+    "sha256": "1ad8ef280d23e8370b493b867c63e6574678c506e3f1e9c9ab42d0df04b49b48",
+    "preserved_without_edit": true,
+    "gate_after_review": {
+      "command": "make consolidation-check",
+      "returncode": 0,
+      "wall_seconds": 41.126552693999656,
+      "output_sha256": "aa3f6b3778270337e2c966cba2a9795a755aef2ed346e53d4fd891de2d4aef2a",
+      "output": "python3 scripts/check_active_paths.py\nActive paths: 35 provider entries, 44 MCP registrations and 42 composition roots classified and checked\npython3 scripts/check_consolidation_preservation.py\nCurrent Makefile pytest targets and focused implementation/assertion mappings exist.\nThis static check does not execute those tests or prove semantic/performance parity.\n"
+    }
+  },
+  "scope": "One migrations/manifest.json fixture reference update following forward060 persistence amendment. Prior Makefile and169witness input review retained; no mass fingerprint refresh or application suite execution.",
+  "migration_manifest": {
+    "base_sha256": "aa2475831ad1cbd53e5ff8a34d7711b53f9c10b11707a9685b65fd7d39db93b1",
+    "v1_sha256": "f77b56df53fc5f3c9646d2592c15c980ca75f994a8655ab0ef624e7fba5c69ae",
+    "current_sha256": "5d74efde38f6d474359b08a4d049095429d88db9549f00ca4f3ec6eeb974e3b1",
+    "additions_since_base": [
+      "connector_runtime/059_sap_b1_current_authority.sql",
+      "connector_runtime/060_sap_b1_capture_condition.sql"
+    ],
+    "only_addition_since_v1": "connector_runtime/060_sap_b1_capture_condition.sql",
+    "current_final_entries": [
+      "connector_runtime/059_sap_b1_current_authority.sql",
+      "connector_runtime/060_sap_b1_capture_condition.sql"
+    ],
+    "removing_exactly_059_and_060_equals_base_parsed_json": true,
+    "all_historical_entries_and_order_retained": true
+  },
+  "makefile": {
+    "v1_and_current_sha256": "3e7caba07120544a042d67a6fb6aa5366adde792b13baae047201003949190f3",
+    "unchanged_since_v1": true,
+    "old_target_map_review_retained": true
+  },
+  "preserved_full_witness_setup_and_bound_files_since_v1": [
+    {
+      "path": "tests/semantic_loop/test_learning_provider_continuity.py",
+      "v1_sha256": "8b44ebb557b06c8f8b86e00b133519ac502ea301a9dc7981a9eef4cd286dc37d",
+      "current_sha256": "8b44ebb557b06c8f8b86e00b133519ac502ea301a9dc7981a9eef4cd286dc37d"
+    },
+    {
+      "path": "tests/providers/test_learning_cross_cycle_native.py",
+      "v1_sha256": "19c5a01002380235c243de2e9e0f51683dc0307f2919b3c9d920b576e1bcbfb5",
+      "current_sha256": "19c5a01002380235c243de2e9e0f51683dc0307f2919b3c9d920b576e1bcbfb5"
+    },
+    {
+      "path": "tests/providers/test_learning_phase_deadlines.py",
+      "v1_sha256": "a36103332fe8b893f6edee9e84244551c0b0dddd2474ad60dcd202a97f6b28f5",
+      "current_sha256": "a36103332fe8b893f6edee9e84244551c0b0dddd2474ad60dcd202a97f6b28f5"
+    },
+    {
+      "path": "tests/providers/test_shared_learning_native_hardening.py",
+      "v1_sha256": "9ea80e01817ae31e8c72b8678517a2e7fede6a4aec49a690791700542ef6082f",
+      "current_sha256": "9ea80e01817ae31e8c72b8678517a2e7fede6a4aec49a690791700542ef6082f"
+    },
+    {
+      "path": "tests/goals/test_goal_question_preparation_handoff.py",
+      "v1_sha256": "7e41a3ce05dd6a2c7bd36329ecee9977b2b34e7c16353afc72cdad1426b22895",
+      "current_sha256": "7e41a3ce05dd6a2c7bd36329ecee9977b2b34e7c16353afc72cdad1426b22895"
+    },
+    {
+      "path": "tests/goals/test_goal_callback_read_boundaries.py",
+      "v1_sha256": "c11c95e1915fa7eba1d460087a3f697c70da2b3774822463d6c4b2df569e61f7",
+      "current_sha256": "c11c95e1915fa7eba1d460087a3f697c70da2b3774822463d6c4b2df569e61f7"
+    },
+    {
+      "path": "tests/system/test_company_learning_conformance.py",
+      "v1_sha256": "97f29d43e8bc0808c5daf2670890e97045006091827616902e72d4dff28baef4",
+      "current_sha256": "97f29d43e8bc0808c5daf2670890e97045006091827616902e72d4dff28baef4"
+    },
+    {
+      "path": "tests/goals/test_goal_temporal_conformance.py",
+      "v1_sha256": "5c12facfe77988690be755c3c2d4faf4310089fa6673853b2f11987a5e5ad735",
+      "current_sha256": "5c12facfe77988690be755c3c2d4faf4310089fa6673853b2f11987a5e5ad735"
+    },
+    {
+      "path": "tests/goals/test_goal_coverage_product_gap.py",
+      "v1_sha256": "8d3de0978d4def0507e05552245554a635cc484877afba8c4971ec4d66d05f11",
+      "current_sha256": "8d3de0978d4def0507e05552245554a635cc484877afba8c4971ec4d66d05f11"
+    },
+    {
+      "path": "tests/providers/test_learning_intent_boundaries.py",
+      "v1_sha256": "80b0d5ca0a6145717e75774b19fc708f52abf708099db6d51ac160ded7b914d5",
+      "current_sha256": "80b0d5ca0a6145717e75774b19fc708f52abf708099db6d51ac160ded7b914d5"
+    },
+    {
+      "path": "tests/providers/test_learning_capability_material_handoff.py",
+      "v1_sha256": "253f472a04b648c5768f0a031b602bcddee342f44c09522ccd5f9b5dda01f2ab",
+      "current_sha256": "253f472a04b648c5768f0a031b602bcddee342f44c09522ccd5f9b5dda01f2ab"
+    },
+    {
+      "path": "tests/semantic_loop/test_learning_intent_dispositions.py",
+      "v1_sha256": "70d9a5bf37ff6759fcaaa7a7560aaf484864635f0f2165741e6965d780e684c6",
+      "current_sha256": "70d9a5bf37ff6759fcaaa7a7560aaf484864635f0f2165741e6965d780e684c6"
+    },
+    {
+      "path": "tests/app/test_learning_intent_host_progress.py",
+      "v1_sha256": "2a8ddad215c958e1dba94cd4143c480016929af72ef395c2a1d026df2a455d88",
+      "current_sha256": "2a8ddad215c958e1dba94cd4143c480016929af72ef395c2a1d026df2a455d88"
+    },
+    {
+      "path": "tests/semantic_loop/test_capability_frontier_selection.py",
+      "v1_sha256": "a47275edeb57b73f60e9667d4b76957eebde8be6c6e8a49a95045144153de2e9",
+      "current_sha256": "a47275edeb57b73f60e9667d4b76957eebde8be6c6e8a49a95045144153de2e9"
+    },
+    {
+      "path": "tests/capabilities/test_human_loop_conformance.py",
+      "v1_sha256": "d66851e8e82ab9fbd31893e36804c35432deaaddd25857f355be6e1076564da8",
+      "current_sha256": "d66851e8e82ab9fbd31893e36804c35432deaaddd25857f355be6e1076564da8"
+    },
+    {
+      "path": "tests/capabilities/test_retired_need_conformance.py",
+      "v1_sha256": "bfdd03e12bc7ca3d65898e4abe1b9346b1a35d7a2b91fabb8b9fa210ab864f60",
+      "current_sha256": "bfdd03e12bc7ca3d65898e4abe1b9346b1a35d7a2b91fabb8b9fa210ab864f60"
+    },
+    {
+      "path": "tests/capabilities/test_retired_need_native.py",
+      "v1_sha256": "2327c80864a7cb7d5c7dd104939cc089a289ed3fc4406833fd90b344d8476d23",
+      "current_sha256": "2327c80864a7cb7d5c7dd104939cc089a289ed3fc4406833fd90b344d8476d23"
+    },
+    {
+      "path": "tests/capabilities/test_design_program_conformance.py",
+      "v1_sha256": "9f3b5c463a0a214f1c46cc0d196b688a7d729a333386f401a5d612ec5e677183",
+      "current_sha256": "9f3b5c463a0a214f1c46cc0d196b688a7d729a333386f401a5d612ec5e677183"
+    },
+    {
+      "path": "tests/execution/test_retired_capability_work_history.py",
+      "v1_sha256": "7adc327a8c68ed3bdacc989e46d9d8a13f09dce1978a60f96b44e23b938d42c2",
+      "current_sha256": "7adc327a8c68ed3bdacc989e46d9d8a13f09dce1978a60f96b44e23b938d42c2"
+    },
+    {
+      "path": "tests/semantic_loop/test_learning_historical_sources.py",
+      "v1_sha256": "c71792a1d88e880a619c1a8e551d8beec5697e487341ec04540c257f633e0de1",
+      "current_sha256": "c71792a1d88e880a619c1a8e551d8beec5697e487341ec04540c257f633e0de1"
+    },
+    {
+      "path": "tests/connectors/test_notion_trial_lifecycle.py",
+      "v1_sha256": "8fa135ee97ffb3ce9b2f7be998444baf9cabfd6b1b6bbc855c96810fad6413c5",
+      "current_sha256": "8fa135ee97ffb3ce9b2f7be998444baf9cabfd6b1b6bbc855c96810fad6413c5"
+    },
+    {
+      "path": "tests/app/test_notion_revision_import.py",
+      "v1_sha256": "8aaccc536f8aac31b9541af512fe4d675e32f99aa1b861effc4ae7d2fb1580e1",
+      "current_sha256": "8aaccc536f8aac31b9541af512fe4d675e32f99aa1b861effc4ae7d2fb1580e1"
+    },
+    {
+      "path": "tests/semantic_loop/test_learning_hydration_scope.py",
+      "v1_sha256": "a0746581b4a97690d4b6e33d4e39f8c4929a171a0f1c5026af1d1438804de985",
+      "current_sha256": "a0746581b4a97690d4b6e33d4e39f8c4929a171a0f1c5026af1d1438804de985"
+    },
+    {
+      "path": "tests/answering/test_selected_goal_identity_context.py",
+      "v1_sha256": "86ebe83984a0d6ced578198a011859482e7072e3ce04c869788c77cb7457d775",
+      "current_sha256": "86ebe83984a0d6ced578198a011859482e7072e3ce04c869788c77cb7457d775"
+    },
+    {
+      "path": "tests/providers/test_goal_identity_choices.py",
+      "v1_sha256": "12d7208e6cc900b3c47c52ad33971db4e30198b671a0ad3c8742d84eb2623db8",
+      "current_sha256": "12d7208e6cc900b3c47c52ad33971db4e30198b671a0ad3c8742d84eb2623db8"
+    },
+    {
+      "path": "tests/providers/test_goal_object_reference_continuity.py",
+      "v1_sha256": "a891e4aa79a79d3f7594788812c9bb3d9b31e243ad41edc1350820c8721faf05",
+      "current_sha256": "a891e4aa79a79d3f7594788812c9bb3d9b31e243ad41edc1350820c8721faf05"
+    },
+    {
+      "path": "tests/goals/test_goal_identity_continuity.py",
+      "v1_sha256": "a65eaaf00dce4589b9ee914cfce8cbe79be85c522d0b4ac0b444ea8376c83485",
+      "current_sha256": "a65eaaf00dce4589b9ee914cfce8cbe79be85c522d0b4ac0b444ea8376c83485"
+    },
+    {
+      "path": "tests/goals/test_learning_operation_reuse.py",
+      "v1_sha256": "893fb8564b2bc82561a3a62a0a8571b13bbb1b38e08bf051bc67bee23d4f0e78",
+      "current_sha256": "893fb8564b2bc82561a3a62a0a8571b13bbb1b38e08bf051bc67bee23d4f0e78"
+    },
+    {
+      "path": "tests/answering/test_feedback_visibility_work.py",
+      "v1_sha256": "19000ad6ac002362a23bc156c09a64443a2fc92cfc57b5e2f58607e6b57bd7ed",
+      "current_sha256": "19000ad6ac002362a23bc156c09a64443a2fc92cfc57b5e2f58607e6b57bd7ed"
+    },
+    {
+      "path": "tests/semantic_loop/test_learning_authorization_work.py",
+      "v1_sha256": "8b607393ac0443271508e3c3ae37812009ede5b3042fdc1acc1281cafc247303",
+      "current_sha256": "8b607393ac0443271508e3c3ae37812009ede5b3042fdc1acc1281cafc247303"
+    },
+    {
+      "path": "tests/providers/test_learning_material.py",
+      "v1_sha256": "c81d281f55f03abc61b2f3ba27a907f9bca228a8888aac44c7aa83939bde6379",
+      "current_sha256": "c81d281f55f03abc61b2f3ba27a907f9bca228a8888aac44c7aa83939bde6379"
+    },
+    {
+      "path": "tests/answering/test_product_comparison_packet.py",
+      "v1_sha256": "6b64f53b90ab194cf7612a5005e169353d4a6640b30fa51ebd9dd06886435c29",
+      "current_sha256": "6b64f53b90ab194cf7612a5005e169353d4a6640b30fa51ebd9dd06886435c29"
+    },
+    {
+      "path": "tests/answering/test_product_context_budget.py",
+      "v1_sha256": "955ec50d80ec2b3ca41b7760cfe28a0425447d22dad020d05ca670ae01f0c372",
+      "current_sha256": "955ec50d80ec2b3ca41b7760cfe28a0425447d22dad020d05ca670ae01f0c372"
+    },
+    {
+      "path": "tests/app/test_pilot_automation.py",
+      "v1_sha256": "f26c124b7f9eb5fea289598828bf8f824e6737002c64895af3f687653408eb7c",
+      "current_sha256": "f26c124b7f9eb5fea289598828bf8f824e6737002c64895af3f687653408eb7c"
+    },
+    {
+      "path": "tests/product/test_pilot_tenant_scope.py",
+      "v1_sha256": "924c7362d570d8107d3fbf0de1a000844d937d29c562f7c57c1a3a6cf93341fe",
+      "current_sha256": "924c7362d570d8107d3fbf0de1a000844d937d29c562f7c57c1a3a6cf93341fe"
+    },
+    {
+      "path": "tests/product/test_company_preview.py",
+      "v1_sha256": "b173310278d94d27be9017a0db8edc5dbcc002e76e4985ed24cab05f53fb367c",
+      "current_sha256": "b173310278d94d27be9017a0db8edc5dbcc002e76e4985ed24cab05f53fb367c"
+    },
+    {
+      "path": "tests/product/test_goal_ask_cli_journey.py",
+      "v1_sha256": "dad05c6069ef6550a054447909d40ec2b2f2aaa7ea0990959972c865606dbacb",
+      "current_sha256": "dad05c6069ef6550a054447909d40ec2b2f2aaa7ea0990959972c865606dbacb"
+    },
+    {
+      "path": "tests/app/test_learning_pending_recovery_contract.py",
+      "v1_sha256": "aa8b05cc4aa08e59289e824d5f20c7e382a28dd949353d4fcbc0f6fc0408e303",
+      "current_sha256": "aa8b05cc4aa08e59289e824d5f20c7e382a28dd949353d4fcbc0f6fc0408e303"
+    },
+    {
+      "path": "tests/app/test_pilot_cadence_migration.py",
+      "v1_sha256": "f51346ed6444690ff9993078fc2272850a744ce0f148a31fea0d2e84a7078fcd",
+      "current_sha256": "f51346ed6444690ff9993078fc2272850a744ce0f148a31fea0d2e84a7078fcd"
+    },
+    {
+      "path": "tests/semantic_loop/test_comparison_content_coverage.py",
+      "v1_sha256": "08f0b029daf1209e08a17ed3820fd1ce37b143055acf856364aa09bd6353d486",
+      "current_sha256": "08f0b029daf1209e08a17ed3820fd1ce37b143055acf856364aa09bd6353d486"
+    },
+    {
+      "path": "tests/semantic_loop/test_state_identity_support.py",
+      "v1_sha256": "ba6fd11f2b681fb7eb6fb9d2829de85f65f0a853045d16b058b44016243dce83",
+      "current_sha256": "ba6fd11f2b681fb7eb6fb9d2829de85f65f0a853045d16b058b44016243dce83"
+    },
+    {
+      "path": "tests/semantic_loop/test_state_identity_support_admission.py",
+      "v1_sha256": "275da537de778749ef75f54ff4c6617ff413b263b072396ea4832fe124ac1c92",
+      "current_sha256": "275da537de778749ef75f54ff4c6617ff413b263b072396ea4832fe124ac1c92"
+    },
+    {
+      "path": "tests/semantic_loop/test_learning_authorization_batching.py",
+      "v1_sha256": "357709b9d70186e7017d557a520939b67a1deab2bdf937350bb76a9d5093d03e",
+      "current_sha256": "357709b9d70186e7017d557a520939b67a1deab2bdf937350bb76a9d5093d03e"
+    },
+    {
+      "path": "tests/providers/test_learning_host_qualification.py",
+      "v1_sha256": "778569a19efd99edf5eb575b40c7cebb214da41d9796a49a693a948b06ab657a",
+      "current_sha256": "778569a19efd99edf5eb575b40c7cebb214da41d9796a49a693a948b06ab657a"
+    },
+    {
+      "path": "tests/architecture/test_consolidation_preservation.py",
+      "v1_sha256": "30a84b9027ea1785ad5cb74fe8a79df6e6b27f9c2c82d96e6149dab5fcdab6e6",
+      "current_sha256": "30a84b9027ea1785ad5cb74fe8a79df6e6b27f9c2c82d96e6149dab5fcdab6e6"
+    },
+    {
+      "path": "tests/semantic_loop/test_learning_provider_inquiry_batches.py",
+      "v1_sha256": "f4f415c9acb9b34bdeb2050d55ad38866c6413332c6ce3bf21484d359fddd408",
+      "current_sha256": "f4f415c9acb9b34bdeb2050d55ad38866c6413332c6ce3bf21484d359fddd408"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "v1_sha256": "f0ebabfa188d413ec656b0c6add224ccfa31466df6befd600684db31b84990a0",
+      "current_sha256": "f0ebabfa188d413ec656b0c6add224ccfa31466df6befd600684db31b84990a0"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/investigations.py",
+      "v1_sha256": "fe996121b149c447ca02e015dfbe658272ac7fb7e98a411852942e0343ad64e9",
+      "current_sha256": "fe996121b149c447ca02e015dfbe658272ac7fb7e98a411852942e0343ad64e9"
+    },
+    {
+      "path": "tests/semantic_loop/test_learning_lookup_input_contract.py",
+      "v1_sha256": "7e84384020cc2cd0498cd34e32b63a7d35e9884b5b248ba182a3cd2cb88a8f53",
+      "current_sha256": "7e84384020cc2cd0498cd34e32b63a7d35e9884b5b248ba182a3cd2cb88a8f53"
+    },
+    {
+      "path": "tests/semantic_loop/test_learning_source_page_batches.py",
+      "v1_sha256": "dcd51a494e69dc1322390ce8b5911d242bb732affdb499d281008a2a4828e34d",
+      "current_sha256": "dcd51a494e69dc1322390ce8b5911d242bb732affdb499d281008a2a4828e34d"
+    },
+    {
+      "path": "tests/semantic_loop/test_capability_verified_receipts.py",
+      "v1_sha256": "d4a35fc8edc6a2be3c0d87bb20021efda7afca6ad6087b14d5c933ef8d8586ba",
+      "current_sha256": "d4a35fc8edc6a2be3c0d87bb20021efda7afca6ad6087b14d5c933ef8d8586ba"
+    },
+    {
+      "path": "tests/retrieval/test_notion_lookup_work.py",
+      "v1_sha256": "29651f09e36de8079601897dd3bfb6cc7410e0f87f7eb771b503bd260b857e47",
+      "current_sha256": "29651f09e36de8079601897dd3bfb6cc7410e0f87f7eb771b503bd260b857e47"
+    },
+    {
+      "path": "tests/capabilities/test_cross_cycle_admission.py",
+      "v1_sha256": "9831ae95efa9ec32be988c22c5dc8f46fc993824e2f0e80438cd8f36ba077ef7",
+      "current_sha256": "9831ae95efa9ec32be988c22c5dc8f46fc993824e2f0e80438cd8f36ba077ef7"
+    },
+    {
+      "path": "tests/execution/test_work_boundary_regressions.py",
+      "v1_sha256": "914a292042790771ead848b316daaa259c80f54fd96e7ae53c0dca4b30f3ed39",
+      "current_sha256": "914a292042790771ead848b316daaa259c80f54fd96e7ae53c0dca4b30f3ed39"
+    },
+    {
+      "path": "tests/semantic_loop/test_capability_graph_work.py",
+      "v1_sha256": "5e5e70435650c681a89397abde98b89843dfcc4a0cbdc1cfc3ad28af891824c0",
+      "current_sha256": "5e5e70435650c681a89397abde98b89843dfcc4a0cbdc1cfc3ad28af891824c0"
+    },
+    {
+      "path": "tests/app/test_state_original_batching.py",
+      "v1_sha256": "5153a9029b4acdc86e440341bdce51d480c1a5f3f4aa8e728e0f0fc295fa5487",
+      "current_sha256": "5153a9029b4acdc86e440341bdce51d480c1a5f3f4aa8e728e0f0fc295fa5487"
+    },
+    {
+      "path": "tests/providers/test_native_projection_work.py",
+      "v1_sha256": "0126dbaae2f23a2c5ec6824b8df3894434b6dfc01e6825fb779edfc2aad115c6",
+      "current_sha256": "0126dbaae2f23a2c5ec6824b8df3894434b6dfc01e6825fb779edfc2aad115c6"
+    },
+    {
+      "path": "tests/providers/test_product_preparation_owner.py",
+      "v1_sha256": "21e661caba0db0b798c657b349b7556e0643330f3abf3513d1beda17c3c6abb3",
+      "current_sha256": "21e661caba0db0b798c657b349b7556e0643330f3abf3513d1beda17c3c6abb3"
+    },
+    {
+      "path": "tests/app/test_state_original_selection_postgres.py",
+      "v1_sha256": "f028470a5fa9042527108d3a297b2f415800b1f3d43d9fe90d6df3c942296c47",
+      "current_sha256": "f028470a5fa9042527108d3a297b2f415800b1f3d43d9fe90d6df3c942296c47"
+    },
+    {
+      "path": "tests/providers/test_learning_normal_terminal.py",
+      "v1_sha256": "b4467ba0972607ff927f2572518cc302c61f510ca06e79a4b5b62d403d5d234a",
+      "current_sha256": "b4467ba0972607ff927f2572518cc302c61f510ca06e79a4b5b62d403d5d234a"
+    },
+    {
+      "path": "tests/app/test_learning_normal_terminal.py",
+      "v1_sha256": "29c7da54842edeece259f241c7c507e6d6368062b801ef52f505ce789d617a94",
+      "current_sha256": "29c7da54842edeece259f241c7c507e6d6368062b801ef52f505ce789d617a94"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "v1_sha256": "f0ebabfa188d413ec656b0c6add224ccfa31466df6befd600684db31b84990a0",
+      "current_sha256": "f0ebabfa188d413ec656b0c6add224ccfa31466df6befd600684db31b84990a0"
+    },
+    {
+      "path": "src/fyralis/providers/learning_material.py",
+      "v1_sha256": "7a2776dc40ae79f88bc63beef0d53cae5d197409401b972a1a9e3389ee303d8a",
+      "current_sha256": "7a2776dc40ae79f88bc63beef0d53cae5d197409401b972a1a9e3389ee303d8a"
+    },
+    {
+      "path": "src/fyralis/providers/codex_cli.py",
+      "v1_sha256": "2170b42f1bc0b3ca5bc8e5270e2f01ca16d039c9086f5047bf387af35efc5b78",
+      "current_sha256": "2170b42f1bc0b3ca5bc8e5270e2f01ca16d039c9086f5047bf387af35efc5b78"
+    },
+    {
+      "path": "src/fyralis/providers/codex_transport.py",
+      "v1_sha256": "90cb0cdb216bcfed0bad3d767ebca9a518921b68529d5466eb44e04645decc70",
+      "current_sha256": "90cb0cdb216bcfed0bad3d767ebca9a518921b68529d5466eb44e04645decc70"
+    },
+    {
+      "path": "src/fyralis/providers/codex_search_mcp.py",
+      "v1_sha256": "b6ff426a47b6f0a91f655eef1c855d56b6cac9c48ba7a7f8203631ec8920fe09",
+      "current_sha256": "b6ff426a47b6f0a91f655eef1c855d56b6cac9c48ba7a7f8203631ec8920fe09"
+    },
+    {
+      "path": "src/fyralis/app/goal_reasoning.py",
+      "v1_sha256": "2b8cc335a07a2a2d868a1e88353de6a96f6b02b87a917c031a4f5a71c666f002",
+      "current_sha256": "2b8cc335a07a2a2d868a1e88353de6a96f6b02b87a917c031a4f5a71c666f002"
+    },
+    {
+      "path": "src/fyralis/app/goal_next.py",
+      "v1_sha256": "2ccd3c7c2bf2729cb171eedde0f3e79e366338c1b35b9017fb5a492c81c4fb24",
+      "current_sha256": "2ccd3c7c2bf2729cb171eedde0f3e79e366338c1b35b9017fb5a492c81c4fb24"
+    },
+    {
+      "path": "src/fyralis/app/compose.py",
+      "v1_sha256": "6c8772c855f84a7bc8faefa29168d6274fff1f89e073e41ea0de957e08103380",
+      "current_sha256": "6c8772c855f84a7bc8faefa29168d6274fff1f89e073e41ea0de957e08103380"
+    },
+    {
+      "path": "scripts/serve_company_preview.py",
+      "v1_sha256": "8922bf6b5cefe59b0f117b7c742bff63d9c1b58754c6a0623d01f906f1e75d06",
+      "current_sha256": "8922bf6b5cefe59b0f117b7c742bff63d9c1b58754c6a0623d01f906f1e75d06"
+    },
+    {
+      "path": "tests/semantic_loop/test_learning_provider_continuity.py",
+      "v1_sha256": "8b44ebb557b06c8f8b86e00b133519ac502ea301a9dc7981a9eef4cd286dc37d",
+      "current_sha256": "8b44ebb557b06c8f8b86e00b133519ac502ea301a9dc7981a9eef4cd286dc37d"
+    },
+    {
+      "path": "tests/providers/test_learning_cross_cycle_native.py",
+      "v1_sha256": "19c5a01002380235c243de2e9e0f51683dc0307f2919b3c9d920b576e1bcbfb5",
+      "current_sha256": "19c5a01002380235c243de2e9e0f51683dc0307f2919b3c9d920b576e1bcbfb5"
+    },
+    {
+      "path": "tests/providers/test_learning_phase_deadlines.py",
+      "v1_sha256": "a36103332fe8b893f6edee9e84244551c0b0dddd2474ad60dcd202a97f6b28f5",
+      "current_sha256": "a36103332fe8b893f6edee9e84244551c0b0dddd2474ad60dcd202a97f6b28f5"
+    },
+    {
+      "path": "tests/providers/test_shared_learning_native_hardening.py",
+      "v1_sha256": "9ea80e01817ae31e8c72b8678517a2e7fede6a4aec49a690791700542ef6082f",
+      "current_sha256": "9ea80e01817ae31e8c72b8678517a2e7fede6a4aec49a690791700542ef6082f"
+    },
+    {
+      "path": "tests/goals/test_goal_question_preparation_handoff.py",
+      "v1_sha256": "7e41a3ce05dd6a2c7bd36329ecee9977b2b34e7c16353afc72cdad1426b22895",
+      "current_sha256": "7e41a3ce05dd6a2c7bd36329ecee9977b2b34e7c16353afc72cdad1426b22895"
+    },
+    {
+      "path": "tests/goals/test_goal_callback_read_boundaries.py",
+      "v1_sha256": "c11c95e1915fa7eba1d460087a3f697c70da2b3774822463d6c4b2df569e61f7",
+      "current_sha256": "c11c95e1915fa7eba1d460087a3f697c70da2b3774822463d6c4b2df569e61f7"
+    },
+    {
+      "path": "tests/support/learning_cross_cycle_cold.py",
+      "v1_sha256": "c822c13c6d7c9651fb87ee50d136b9de6688458f1c808d5ad88491578db21bd5",
+      "current_sha256": "c822c13c6d7c9651fb87ee50d136b9de6688458f1c808d5ad88491578db21bd5"
+    },
+    {
+      "path": "tests/support/native_learning_checkpoint_cold.py",
+      "v1_sha256": "bbdfff7cd4c9a6a49e1ae5b22d6b79a7664479fcf1ff250f811e31d5a07072c0",
+      "current_sha256": "bbdfff7cd4c9a6a49e1ae5b22d6b79a7664479fcf1ff250f811e31d5a07072c0"
+    },
+    {
+      "path": "src/fyralis/answering/service.py",
+      "v1_sha256": "0f11a7ff43ad373c28783f6f2ae39ff2431bf8c916ae20a13f0b5bc2d3068e85",
+      "current_sha256": "0f11a7ff43ad373c28783f6f2ae39ff2431bf8c916ae20a13f0b5bc2d3068e85"
+    },
+    {
+      "path": "src/fyralis/app/goal_gaps.py",
+      "v1_sha256": "ea8a068d05179e60deab49d6750c487b23bbede3b715b402a9bc389acdf716a3",
+      "current_sha256": "ea8a068d05179e60deab49d6750c487b23bbede3b715b402a9bc389acdf716a3"
+    },
+    {
+      "path": "src/fyralis/app/learning_worker.py",
+      "v1_sha256": "d3408dc77f2ceef62c3843e846fe2fcb1cf7450546a7ed83a54cb7a40343e3d5",
+      "current_sha256": "d3408dc77f2ceef62c3843e846fe2fcb1cf7450546a7ed83a54cb7a40343e3d5"
+    },
+    {
+      "path": "src/fyralis/app/pilot_worker.py",
+      "v1_sha256": "704edd53741a51bae5c8e1250ed6ddade33563b22fd6bcf5044308fdc8e05f29",
+      "current_sha256": "704edd53741a51bae5c8e1250ed6ddade33563b22fd6bcf5044308fdc8e05f29"
+    },
+    {
+      "path": "src/fyralis/providers/learning_wire.py",
+      "v1_sha256": "5b40eb5804099e0cbd919e9d4caba5332a8bf65289d7d169c2a5ed2e6e19109f",
+      "current_sha256": "5b40eb5804099e0cbd919e9d4caba5332a8bf65289d7d169c2a5ed2e6e19109f"
+    },
+    {
+      "path": "src/fyralis/retrieval/postgres.py",
+      "v1_sha256": "a1d31182d409482b583622815a5d84a4b9218fcb2a1ce6ba29078532a969d8e4",
+      "current_sha256": "a1d31182d409482b583622815a5d84a4b9218fcb2a1ce6ba29078532a969d8e4"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "v1_sha256": "c68efe439d5f23280ed62ed9c7433e42c784733f09590f7a67d9eae6ed613953",
+      "current_sha256": "c68efe439d5f23280ed62ed9c7433e42c784733f09590f7a67d9eae6ed613953"
+    },
+    {
+      "path": "src/fyralis/app/capability_inquiries.py",
+      "v1_sha256": "e2b1003a36ed1349a9aadfb2461958156b2a1610d377f0625a2cf4bd1b218c27",
+      "current_sha256": "e2b1003a36ed1349a9aadfb2461958156b2a1610d377f0625a2cf4bd1b218c27"
+    },
+    {
+      "path": "src/fyralis/app/capability_requests.py",
+      "v1_sha256": "96e451159bf052a472a49cac34e5a36e8a54776737863dd33b12983241f5b628",
+      "current_sha256": "96e451159bf052a472a49cac34e5a36e8a54776737863dd33b12983241f5b628"
+    },
+    {
+      "path": "src/fyralis/app/capability_request_work.py",
+      "v1_sha256": "194006b12f92ab408a5a121a4d4770299658fa09b4d2ca421cc0196cb947211a",
+      "current_sha256": "194006b12f92ab408a5a121a4d4770299658fa09b4d2ca421cc0196cb947211a"
+    },
+    {
+      "path": "src/fyralis/app/capability_execution.py",
+      "v1_sha256": "cb37dcbf7688801d7732f53811ca88241c0b2135856441d09449ed094c6aa146",
+      "current_sha256": "cb37dcbf7688801d7732f53811ca88241c0b2135856441d09449ed094c6aa146"
+    },
+    {
+      "path": "src/fyralis/app/source_trial.py",
+      "v1_sha256": "dcd5f8e73cea9caf45db0d5ed77678634e4e74ae76359ab1c15ed442cb5b75e5",
+      "current_sha256": "dcd5f8e73cea9caf45db0d5ed77678634e4e74ae76359ab1c15ed442cb5b75e5"
+    },
+    {
+      "path": "src/fyralis/app/company_sources.py",
+      "v1_sha256": "731cb939e5decdf4d802c9ed3d587bf68630f5b3aa89422e702e5d7ae22f9054",
+      "current_sha256": "731cb939e5decdf4d802c9ed3d587bf68630f5b3aa89422e702e5d7ae22f9054"
+    },
+    {
+      "path": "src/fyralis/ingestion/observation.py",
+      "v1_sha256": "f2236416877fa23f02fbaa9acac5e89e754b4f0a5ebf68a85c28e4d05ca2b83d",
+      "current_sha256": "f2236416877fa23f02fbaa9acac5e89e754b4f0a5ebf68a85c28e4d05ca2b83d"
+    },
+    {
+      "path": "src/fyralis/connectors/notion/normalizer.py",
+      "v1_sha256": "bffa17aff4108f1eea95a40f6b2d3cd0a93066b71b66a944500f6148ba6e306e",
+      "current_sha256": "bffa17aff4108f1eea95a40f6b2d3cd0a93066b71b66a944500f6148ba6e306e"
+    },
+    {
+      "path": "src/fyralis/connectors/notion/client.py",
+      "v1_sha256": "d09e7eb803f6c5c85cee734273f810a17f133aaf888b13975767c6533a803904",
+      "current_sha256": "d09e7eb803f6c5c85cee734273f810a17f133aaf888b13975767c6533a803904"
+    },
+    {
+      "path": "scripts/run_source_trial.py",
+      "v1_sha256": "735fd0fa1535621a1b4bdef49c711bb5fc9ca457a4b4b692038637ffa20dd479",
+      "current_sha256": "735fd0fa1535621a1b4bdef49c711bb5fc9ca457a4b4b692038637ffa20dd479"
+    },
+    {
+      "path": "tests/system/test_company_learning_conformance.py",
+      "v1_sha256": "97f29d43e8bc0808c5daf2670890e97045006091827616902e72d4dff28baef4",
+      "current_sha256": "97f29d43e8bc0808c5daf2670890e97045006091827616902e72d4dff28baef4"
+    },
+    {
+      "path": "tests/goals/test_goal_temporal_conformance.py",
+      "v1_sha256": "5c12facfe77988690be755c3c2d4faf4310089fa6673853b2f11987a5e5ad735",
+      "current_sha256": "5c12facfe77988690be755c3c2d4faf4310089fa6673853b2f11987a5e5ad735"
+    },
+    {
+      "path": "tests/goals/test_goal_coverage_product_gap.py",
+      "v1_sha256": "8d3de0978d4def0507e05552245554a635cc484877afba8c4971ec4d66d05f11",
+      "current_sha256": "8d3de0978d4def0507e05552245554a635cc484877afba8c4971ec4d66d05f11"
+    },
+    {
+      "path": "tests/providers/test_learning_intent_boundaries.py",
+      "v1_sha256": "80b0d5ca0a6145717e75774b19fc708f52abf708099db6d51ac160ded7b914d5",
+      "current_sha256": "80b0d5ca0a6145717e75774b19fc708f52abf708099db6d51ac160ded7b914d5"
+    },
+    {
+      "path": "tests/providers/test_learning_capability_material_handoff.py",
+      "v1_sha256": "253f472a04b648c5768f0a031b602bcddee342f44c09522ccd5f9b5dda01f2ab",
+      "current_sha256": "253f472a04b648c5768f0a031b602bcddee342f44c09522ccd5f9b5dda01f2ab"
+    },
+    {
+      "path": "tests/semantic_loop/test_learning_intent_dispositions.py",
+      "v1_sha256": "70d9a5bf37ff6759fcaaa7a7560aaf484864635f0f2165741e6965d780e684c6",
+      "current_sha256": "70d9a5bf37ff6759fcaaa7a7560aaf484864635f0f2165741e6965d780e684c6"
+    },
+    {
+      "path": "tests/app/test_learning_intent_host_progress.py",
+      "v1_sha256": "2a8ddad215c958e1dba94cd4143c480016929af72ef395c2a1d026df2a455d88",
+      "current_sha256": "2a8ddad215c958e1dba94cd4143c480016929af72ef395c2a1d026df2a455d88"
+    },
+    {
+      "path": "tests/semantic_loop/test_capability_frontier_selection.py",
+      "v1_sha256": "a47275edeb57b73f60e9667d4b76957eebde8be6c6e8a49a95045144153de2e9",
+      "current_sha256": "a47275edeb57b73f60e9667d4b76957eebde8be6c6e8a49a95045144153de2e9"
+    },
+    {
+      "path": "tests/capabilities/test_human_loop_conformance.py",
+      "v1_sha256": "d66851e8e82ab9fbd31893e36804c35432deaaddd25857f355be6e1076564da8",
+      "current_sha256": "d66851e8e82ab9fbd31893e36804c35432deaaddd25857f355be6e1076564da8"
+    },
+    {
+      "path": "tests/capabilities/test_retired_need_conformance.py",
+      "v1_sha256": "bfdd03e12bc7ca3d65898e4abe1b9346b1a35d7a2b91fabb8b9fa210ab864f60",
+      "current_sha256": "bfdd03e12bc7ca3d65898e4abe1b9346b1a35d7a2b91fabb8b9fa210ab864f60"
+    },
+    {
+      "path": "tests/capabilities/test_retired_need_native.py",
+      "v1_sha256": "2327c80864a7cb7d5c7dd104939cc089a289ed3fc4406833fd90b344d8476d23",
+      "current_sha256": "2327c80864a7cb7d5c7dd104939cc089a289ed3fc4406833fd90b344d8476d23"
+    },
+    {
+      "path": "tests/capabilities/test_design_program_conformance.py",
+      "v1_sha256": "9f3b5c463a0a214f1c46cc0d196b688a7d729a333386f401a5d612ec5e677183",
+      "current_sha256": "9f3b5c463a0a214f1c46cc0d196b688a7d729a333386f401a5d612ec5e677183"
+    },
+    {
+      "path": "tests/execution/test_retired_capability_work_history.py",
+      "v1_sha256": "7adc327a8c68ed3bdacc989e46d9d8a13f09dce1978a60f96b44e23b938d42c2",
+      "current_sha256": "7adc327a8c68ed3bdacc989e46d9d8a13f09dce1978a60f96b44e23b938d42c2"
+    },
+    {
+      "path": "tests/semantic_loop/test_learning_historical_sources.py",
+      "v1_sha256": "c71792a1d88e880a619c1a8e551d8beec5697e487341ec04540c257f633e0de1",
+      "current_sha256": "c71792a1d88e880a619c1a8e551d8beec5697e487341ec04540c257f633e0de1"
+    },
+    {
+      "path": "tests/connectors/test_notion_trial_lifecycle.py",
+      "v1_sha256": "8fa135ee97ffb3ce9b2f7be998444baf9cabfd6b1b6bbc855c96810fad6413c5",
+      "current_sha256": "8fa135ee97ffb3ce9b2f7be998444baf9cabfd6b1b6bbc855c96810fad6413c5"
+    },
+    {
+      "path": "tests/app/test_notion_revision_import.py",
+      "v1_sha256": "8aaccc536f8aac31b9541af512fe4d675e32f99aa1b861effc4ae7d2fb1580e1",
+      "current_sha256": "8aaccc536f8aac31b9541af512fe4d675e32f99aa1b861effc4ae7d2fb1580e1"
+    },
+    {
+      "path": "tests/support/company_learning_conformance_cold.py",
+      "v1_sha256": "f4f1a3ec3fc7ea9df18fc161ef24f3631562b98fbf3096b318771ff7cce80173",
+      "current_sha256": "f4f1a3ec3fc7ea9df18fc161ef24f3631562b98fbf3096b318771ff7cce80173"
+    },
+    {
+      "path": "tests/support/retired_capability_work_cold.py",
+      "v1_sha256": "d75af6bfa7ca77f027ad14709183772254e5e1d1e01fe7c31889f8b96e80bc8a",
+      "current_sha256": "d75af6bfa7ca77f027ad14709183772254e5e1d1e01fe7c31889f8b96e80bc8a"
+    },
+    {
+      "path": "tests/capabilities/fixtures/alpen-str1936-semantic.json",
+      "v1_sha256": "29e062c0be92961b64938f02c1c0ecc46abf0f3c157c5364b60d0dd45447ad1a",
+      "current_sha256": "29e062c0be92961b64938f02c1c0ecc46abf0f3c157c5364b60d0dd45447ad1a"
+    },
+    {
+      "path": "src/fyralis/ingestion/trial_adapter.py",
+      "v1_sha256": "aa228d8617b3de04d7e06d3d6d07b24fc5d5da976664adc45921c33d3b18eb6c",
+      "current_sha256": "aa228d8617b3de04d7e06d3d6d07b24fc5d5da976664adc45921c33d3b18eb6c"
+    },
+    {
+      "path": "src/fyralis/connectors/notion/__init__.py",
+      "v1_sha256": "f698ee5362534fb697a69e956adec8699920b96353d39bdf8dc6e97f3708934b",
+      "current_sha256": "f698ee5362534fb697a69e956adec8699920b96353d39bdf8dc6e97f3708934b"
+    },
+    {
+      "path": "src/fyralis/ingestion/__init__.py",
+      "v1_sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+      "current_sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9"
+    },
+    {
+      "path": "tests/support/semantic_loop_scientific_learning.py",
+      "v1_sha256": "c684b709fd02b10157c5a69f264727c72dc0bee52e907363fc0a784451966ce0",
+      "current_sha256": "c684b709fd02b10157c5a69f264727c72dc0bee52e907363fc0a784451966ce0"
+    },
+    {
+      "path": "tests/capabilities/test_inquiry_loop.py",
+      "v1_sha256": "9fd2812415678fbd7b049fa835bc1d3e642a8950fa33a26e5f00444dafd13276",
+      "current_sha256": "9fd2812415678fbd7b049fa835bc1d3e642a8950fa33a26e5f00444dafd13276"
+    },
+    {
+      "path": "tests/capabilities/test_operations_service.py",
+      "v1_sha256": "d7d98036715aa6e26bc89eed4cd18a856571cf04489771bd79a9f4e4b15edd18",
+      "current_sha256": "d7d98036715aa6e26bc89eed4cd18a856571cf04489771bd79a9f4e4b15edd18"
+    },
+    {
+      "path": "tests/capabilities/test_request_work.py",
+      "v1_sha256": "a115a2f0919ebf8287aa983fe7051dd59acd65156d4a4f12f6ae48fba90777e9",
+      "current_sha256": "a115a2f0919ebf8287aa983fe7051dd59acd65156d4a4f12f6ae48fba90777e9"
+    },
+    {
+      "path": "tests/goals/test_goal_next_core.py",
+      "v1_sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
+      "current_sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec"
+    },
+    {
+      "path": "tests/goals/test_current_inquiries.py",
+      "v1_sha256": "ce520c398de5f19e79f59dc931210e28aaac592dadd6cde341c44ad7b5ee57b0",
+      "current_sha256": "ce520c398de5f19e79f59dc931210e28aaac592dadd6cde341c44ad7b5ee57b0"
+    },
+    {
+      "path": "tests/goals/test_unified_goal_reasoning.py",
+      "v1_sha256": "d68652affbfcb8f9fc874067dd798466c294ca0ee22337722a76c925faeaa8b9",
+      "current_sha256": "d68652affbfcb8f9fc874067dd798466c294ca0ee22337722a76c925faeaa8b9"
+    },
+    {
+      "path": "tests/app/test_learning_pending_progress_contract.py",
+      "v1_sha256": "e439c1fc6fdbcdac7eaaef0f2c51a749e0831fe7eb00c4da5fd7af476af649c0",
+      "current_sha256": "e439c1fc6fdbcdac7eaaef0f2c51a749e0831fe7eb00c4da5fd7af476af649c0"
+    },
+    {
+      "path": "tests/support/app_background_learning.py",
+      "v1_sha256": "423bbadbaff48a0e703ffe2a89a2dcfb1cae2ad13c8810cfdf5eefa641e1e9eb",
+      "current_sha256": "423bbadbaff48a0e703ffe2a89a2dcfb1cae2ad13c8810cfdf5eefa641e1e9eb"
+    },
+    {
+      "path": "tests/support/app_shared_identity_batch.py",
+      "v1_sha256": "98a6ba0363c81e786f6cf17787b06383662999dc9bf73d33d953694963788562",
+      "current_sha256": "98a6ba0363c81e786f6cf17787b06383662999dc9bf73d33d953694963788562"
+    },
+    {
+      "path": "tests/providers/test_goal_source_prerequisites.py",
+      "v1_sha256": "d1b56a009b1de3033c0e90b1430ac46e4d8db0e65884d52bb8e6d22a6649c5e5",
+      "current_sha256": "d1b56a009b1de3033c0e90b1430ac46e4d8db0e65884d52bb8e6d22a6649c5e5"
+    },
+    {
+      "path": "tests/connectors/test_notion_trial_normalizer.py",
+      "v1_sha256": "71d5b5cf3d6ac8be968539e8f8fed19467fe699b6f3110e1ab9c15ca38550805",
+      "current_sha256": "71d5b5cf3d6ac8be968539e8f8fed19467fe699b6f3110e1ab9c15ca38550805"
+    },
+    {
+      "path": "tests/app/test_source_trial_postgres.py",
+      "v1_sha256": "6c37120af718daf3450e908ca4b39cf24875d3249c1725036e61e2d6c2b09136",
+      "current_sha256": "6c37120af718daf3450e908ca4b39cf24875d3249c1725036e61e2d6c2b09136"
+    },
+    {
+      "path": "tests/semantic_loop/test_learning_hydration_scope.py",
+      "v1_sha256": "a0746581b4a97690d4b6e33d4e39f8c4929a171a0f1c5026af1d1438804de985",
+      "current_sha256": "a0746581b4a97690d4b6e33d4e39f8c4929a171a0f1c5026af1d1438804de985"
+    },
+    {
+      "path": "tests/support/semantic_loop_native_learning_effect.py",
+      "v1_sha256": "86ed5d58434224efb7f7bfbffc7d383b2b4ee60dd0ac79bc3d57cd4cafc38104",
+      "current_sha256": "86ed5d58434224efb7f7bfbffc7d383b2b4ee60dd0ac79bc3d57cd4cafc38104"
+    },
+    {
+      "path": "tests/retrieval/conftest.py",
+      "v1_sha256": "b25a1a8f7e71c15238781d262ac121dbf734e17365cb1642726bf2dbc59af285",
+      "current_sha256": "b25a1a8f7e71c15238781d262ac121dbf734e17365cb1642726bf2dbc59af285"
+    },
+    {
+      "path": "src/fyralis/providers/goal_gap_wire.py",
+      "v1_sha256": "67d0b24a7658c7d73e63140acb83ac54dc19b9c71970d4f3f133ec3cda9d8719",
+      "current_sha256": "67d0b24a7658c7d73e63140acb83ac54dc19b9c71970d4f3f133ec3cda9d8719"
+    },
+    {
+      "path": "src/fyralis/providers/goal_next_wire.py",
+      "v1_sha256": "18eaab8c60a3c03adb516a8cc8cf9b29ca8240751727334e1ae6c5ca072ea726",
+      "current_sha256": "18eaab8c60a3c03adb516a8cc8cf9b29ca8240751727334e1ae6c5ca072ea726"
+    },
+    {
+      "path": "src/fyralis/providers/wire_references.py",
+      "v1_sha256": "ace63de21e8b870f86a83606fb36d928e4e5bf6aeb821da33751944b08b5bf76",
+      "current_sha256": "ace63de21e8b870f86a83606fb36d928e4e5bf6aeb821da33751944b08b5bf76"
+    },
+    {
+      "path": "tests/answering/test_selected_goal_identity_context.py",
+      "v1_sha256": "86ebe83984a0d6ced578198a011859482e7072e3ce04c869788c77cb7457d775",
+      "current_sha256": "86ebe83984a0d6ced578198a011859482e7072e3ce04c869788c77cb7457d775"
+    },
+    {
+      "path": "tests/providers/test_goal_identity_choices.py",
+      "v1_sha256": "12d7208e6cc900b3c47c52ad33971db4e30198b671a0ad3c8742d84eb2623db8",
+      "current_sha256": "12d7208e6cc900b3c47c52ad33971db4e30198b671a0ad3c8742d84eb2623db8"
+    },
+    {
+      "path": "tests/providers/test_goal_object_reference_continuity.py",
+      "v1_sha256": "a891e4aa79a79d3f7594788812c9bb3d9b31e243ad41edc1350820c8721faf05",
+      "current_sha256": "a891e4aa79a79d3f7594788812c9bb3d9b31e243ad41edc1350820c8721faf05"
+    },
+    {
+      "path": "tests/goals/test_goal_identity_continuity.py",
+      "v1_sha256": "a65eaaf00dce4589b9ee914cfce8cbe79be85c522d0b4ac0b444ea8376c83485",
+      "current_sha256": "a65eaaf00dce4589b9ee914cfce8cbe79be85c522d0b4ac0b444ea8376c83485"
+    },
+    {
+      "path": "tests/providers/test_goal_reference_continuity.py",
+      "v1_sha256": "21742426bde3579ba8949b4e64ca6dddeed372bdbfcb7fdaa04dcc2c145c53f8",
+      "current_sha256": "21742426bde3579ba8949b4e64ca6dddeed372bdbfcb7fdaa04dcc2c145c53f8"
+    },
+    {
+      "path": "tests/providers/test_goal_gap_answer.py",
+      "v1_sha256": "6fce3e4bad295e6fcbf555c704bc3508b6314c68ab2cdfd4c4d6692e2577eb6a",
+      "current_sha256": "6fce3e4bad295e6fcbf555c704bc3508b6314c68ab2cdfd4c4d6692e2577eb6a"
+    },
+    {
+      "path": "tests/providers/test_goal_next_answer.py",
+      "v1_sha256": "35edb7eff28657b5d5f10e28bc40d0f994f2b034b1eb1c4abf5f3380c2cd8207",
+      "current_sha256": "35edb7eff28657b5d5f10e28bc40d0f994f2b034b1eb1c4abf5f3380c2cd8207"
+    },
+    {
+      "path": "tests/providers/test_learning_support_continuity.py",
+      "v1_sha256": "a7f5f4d1616855c3fcc68e85a37b8f0c2c54b4de3524f5058de6b731ae46a1a9",
+      "current_sha256": "a7f5f4d1616855c3fcc68e85a37b8f0c2c54b4de3524f5058de6b731ae46a1a9"
+    },
+    {
+      "path": "tests/conftest.py",
+      "v1_sha256": "de1e6d1651b096837251d54258f2fea494a29d1727f9d9e52f312f8fe8be4940",
+      "current_sha256": "de1e6d1651b096837251d54258f2fea494a29d1727f9d9e52f312f8fe8be4940"
+    },
+    {
+      "path": "fyralis_evaluation/goals/gap_cases.py",
+      "v1_sha256": "2418b710ae39839b403a0f81239f0132f4e2fb89793b3def01e9c889f652fbe4",
+      "current_sha256": "2418b710ae39839b403a0f81239f0132f4e2fb89793b3def01e9c889f652fbe4"
+    },
+    {
+      "path": "tests/support/app_identity_ingestion.py",
+      "v1_sha256": "a29cf6049e7f75c711192318be34275f55375121bc6301e5a214cbb9d6e6a23f",
+      "current_sha256": "a29cf6049e7f75c711192318be34275f55375121bc6301e5a214cbb9d6e6a23f"
+    },
+    {
+      "path": "tests/support/native_mcp.py",
+      "v1_sha256": "6e54e307eed2d48f681a56632876e805f0bba651616a0dfb03b33065b78ce4d4",
+      "current_sha256": "6e54e307eed2d48f681a56632876e805f0bba651616a0dfb03b33065b78ce4d4"
+    },
+    {
+      "path": "tests/providers/test_native_goal_hardening.py",
+      "v1_sha256": "dbc0042133b54be3c914c2e689c7b822216a6b219e658599ccda17385b55ac23",
+      "current_sha256": "dbc0042133b54be3c914c2e689c7b822216a6b219e658599ccda17385b55ac23"
+    },
+    {
+      "path": "scripts/check_consolidation_preservation.py",
+      "v1_sha256": "399706a0033ebb7ff2d846f2d727b0ed76178c32b21b68ac5c0aaa2101c5fd45",
+      "current_sha256": "399706a0033ebb7ff2d846f2d727b0ed76178c32b21b68ac5c0aaa2101c5fd45"
+    },
+    {
+      "path": "src/fyralis/app/learning_goals.py",
+      "v1_sha256": "6181dabc4b4c831b61dae0add82ebe9a0e807076ecaec7b594f1b231c1f0956e",
+      "current_sha256": "6181dabc4b4c831b61dae0add82ebe9a0e807076ecaec7b594f1b231c1f0956e"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/capability_store.py",
+      "v1_sha256": "78eda5ce78f6860a3f5c7a3367df242fed75d30d9ac7d015c5c2dd529f240a5e",
+      "current_sha256": "78eda5ce78f6860a3f5c7a3367df242fed75d30d9ac7d015c5c2dd529f240a5e"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/runtime.py",
+      "v1_sha256": "226e5e1748d9c0877e0c2e2a498bf6cfcb09a107959beec9b17230a4a8c105e4",
+      "current_sha256": "226e5e1748d9c0877e0c2e2a498bf6cfcb09a107959beec9b17230a4a8c105e4"
+    },
+    {
+      "path": "tests/answering/test_feedback_visibility_work.py",
+      "v1_sha256": "19000ad6ac002362a23bc156c09a64443a2fc92cfc57b5e2f58607e6b57bd7ed",
+      "current_sha256": "19000ad6ac002362a23bc156c09a64443a2fc92cfc57b5e2f58607e6b57bd7ed"
+    },
+    {
+      "path": "tests/providers/test_learning_material.py",
+      "v1_sha256": "c81d281f55f03abc61b2f3ba27a907f9bca228a8888aac44c7aa83939bde6379",
+      "current_sha256": "c81d281f55f03abc61b2f3ba27a907f9bca228a8888aac44c7aa83939bde6379"
+    },
+    {
+      "path": "tests/semantic_loop/test_learning_authorization_work.py",
+      "v1_sha256": "8b607393ac0443271508e3c3ae37812009ede5b3042fdc1acc1281cafc247303",
+      "current_sha256": "8b607393ac0443271508e3c3ae37812009ede5b3042fdc1acc1281cafc247303"
+    },
+    {
+      "path": "src/fyralis/answering/product_requests.py",
+      "v1_sha256": "9f41d74e7208abb35d8de1a40f1d200ea8d615814a5246541b66a38e8f608d0a",
+      "current_sha256": "9f41d74e7208abb35d8de1a40f1d200ea8d615814a5246541b66a38e8f608d0a"
+    },
+    {
+      "path": "src/fyralis/product/ask.py",
+      "v1_sha256": "d326365b57e2fa70dc96752c5c1a2955e91ab4bf34f960ef9a113a58332eb59d",
+      "current_sha256": "d326365b57e2fa70dc96752c5c1a2955e91ab4bf34f960ef9a113a58332eb59d"
+    },
+    {
+      "path": "src/fyralis/providers/product_ask_cli.py",
+      "v1_sha256": "21209b735d0640b1954f63b4b9c242bfe57b920fadd6d20eebb990ee4646ebfd",
+      "current_sha256": "21209b735d0640b1954f63b4b9c242bfe57b920fadd6d20eebb990ee4646ebfd"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/object_states.py",
+      "v1_sha256": "e2f49923f845efd2aa68461c53cbe3930c08b02d6cab37537ee251f9f5675178",
+      "current_sha256": "e2f49923f845efd2aa68461c53cbe3930c08b02d6cab37537ee251f9f5675178"
+    },
+    {
+      "path": "tests/answering/test_product_comparison_packet.py",
+      "v1_sha256": "6b64f53b90ab194cf7612a5005e169353d4a6640b30fa51ebd9dd06886435c29",
+      "current_sha256": "6b64f53b90ab194cf7612a5005e169353d4a6640b30fa51ebd9dd06886435c29"
+    },
+    {
+      "path": "tests/support/semantic_loop_object_states.py",
+      "v1_sha256": "ab6da6df55a6806495f643458887ef240b200b379d1476fe7fa1492cbff201d1",
+      "current_sha256": "ab6da6df55a6806495f643458887ef240b200b379d1476fe7fa1492cbff201d1"
+    },
+    {
+      "path": "tests/support/semantic_loop_state_discovery.py",
+      "v1_sha256": "4ef529af3151ea72b833821e47c9e80a8fc218e93c97069c47e45e9add60618b",
+      "current_sha256": "4ef529af3151ea72b833821e47c9e80a8fc218e93c97069c47e45e9add60618b"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/types.py",
+      "v1_sha256": "06bb76726e1093558a6e5487b53a67da0df56d48667f17fc785333267bfc48e8",
+      "current_sha256": "06bb76726e1093558a6e5487b53a67da0df56d48667f17fc785333267bfc48e8"
+    },
+    {
+      "path": "tests/answering/test_product_context_budget.py",
+      "v1_sha256": "955ec50d80ec2b3ca41b7760cfe28a0425447d22dad020d05ca670ae01f0c372",
+      "current_sha256": "955ec50d80ec2b3ca41b7760cfe28a0425447d22dad020d05ca670ae01f0c372"
+    },
+    {
+      "path": "tests/app/test_learning_pending_recovery_contract.py",
+      "v1_sha256": "aa8b05cc4aa08e59289e824d5f20c7e382a28dd949353d4fcbc0f6fc0408e303",
+      "current_sha256": "aa8b05cc4aa08e59289e824d5f20c7e382a28dd949353d4fcbc0f6fc0408e303"
+    },
+    {
+      "path": "tests/app/test_pilot_automation.py",
+      "v1_sha256": "f26c124b7f9eb5fea289598828bf8f824e6737002c64895af3f687653408eb7c",
+      "current_sha256": "f26c124b7f9eb5fea289598828bf8f824e6737002c64895af3f687653408eb7c"
+    },
+    {
+      "path": "tests/product/test_company_preview.py",
+      "v1_sha256": "b173310278d94d27be9017a0db8edc5dbcc002e76e4985ed24cab05f53fb367c",
+      "current_sha256": "b173310278d94d27be9017a0db8edc5dbcc002e76e4985ed24cab05f53fb367c"
+    },
+    {
+      "path": "tests/product/test_goal_ask_cli_journey.py",
+      "v1_sha256": "dad05c6069ef6550a054447909d40ec2b2f2aaa7ea0990959972c865606dbacb",
+      "current_sha256": "dad05c6069ef6550a054447909d40ec2b2f2aaa7ea0990959972c865606dbacb"
+    },
+    {
+      "path": "tests/product/test_goal_ask_correction_loop.py",
+      "v1_sha256": "88e0a991b0897f530a1c1b5e48a2d1ac7fd045de9be5796208e85e968e6598dc",
+      "current_sha256": "88e0a991b0897f530a1c1b5e48a2d1ac7fd045de9be5796208e85e968e6598dc"
+    },
+    {
+      "path": "tests/product/test_pilot_tenant_scope.py",
+      "v1_sha256": "924c7362d570d8107d3fbf0de1a000844d937d29c562f7c57c1a3a6cf93341fe",
+      "current_sha256": "924c7362d570d8107d3fbf0de1a000844d937d29c562f7c57c1a3a6cf93341fe"
+    },
+    {
+      "path": "tests/support/goal_ask_correction_loop.py",
+      "v1_sha256": "a74a6aa945afb2424ddec71e162b99dfe6204c1f2b6219bc734a2855594c4dd1",
+      "current_sha256": "a74a6aa945afb2424ddec71e162b99dfe6204c1f2b6219bc734a2855594c4dd1"
+    },
+    {
+      "path": "tests/support/pilot_cli_journey.py",
+      "v1_sha256": "208606825468bc54698307e4f5fe2da6cd8158a48f3186b5a94b316fc7bf13f0",
+      "current_sha256": "208606825468bc54698307e4f5fe2da6cd8158a48f3186b5a94b316fc7bf13f0"
+    },
+    {
+      "path": "tests/app/test_pilot_cadence_migration.py",
+      "v1_sha256": "f51346ed6444690ff9993078fc2272850a744ce0f148a31fea0d2e84a7078fcd",
+      "current_sha256": "f51346ed6444690ff9993078fc2272850a744ce0f148a31fea0d2e84a7078fcd"
+    },
+    {
+      "path": "migrations/semantic_runs/034_background_learning.sql",
+      "v1_sha256": "b1fcc43a2a396fa2bbcb10acc237739204fc20cf18d879fc22171525c4062009",
+      "current_sha256": "b1fcc43a2a396fa2bbcb10acc237739204fc20cf18d879fc22171525c4062009"
+    },
+    {
+      "path": "migrations/semantic_runs/104_learning_execution_profile.sql",
+      "v1_sha256": "5c3d776c7544e62557141646f682a0d2e93d7f7cad75eb270f7cd39555cf8ad0",
+      "current_sha256": "5c3d776c7544e62557141646f682a0d2e93d7f7cad75eb270f7cd39555cf8ad0"
+    },
+    {
+      "path": "migrations/semantic_runs/105_configured_learning_cadence.sql",
+      "v1_sha256": "d402c1b699f5a23eff18dcaca2f9676ae15c4a72cd8f92a9e17666268e41c2fb",
+      "current_sha256": "d402c1b699f5a23eff18dcaca2f9676ae15c4a72cd8f92a9e17666268e41c2fb"
+    },
+    {
+      "path": "src/fyralis/app/runtime_settings.py",
+      "v1_sha256": "6a9f1026db7498d514341f5c02417de47c39f029d358df3a3ef38a59dc51e84c",
+      "current_sha256": "6a9f1026db7498d514341f5c02417de47c39f029d358df3a3ef38a59dc51e84c"
+    },
+    {
+      "path": "tests/semantic_loop/test_comparison_content_coverage.py",
+      "v1_sha256": "08f0b029daf1209e08a17ed3820fd1ce37b143055acf856364aa09bd6353d486",
+      "current_sha256": "08f0b029daf1209e08a17ed3820fd1ce37b143055acf856364aa09bd6353d486"
+    },
+    {
+      "path": "src/fyralis/retrieval/types.py",
+      "v1_sha256": "441ab55def549bcecc508a85bd5146fb3d53e86e7faf8357590e9ffbe11cb5cf",
+      "current_sha256": "441ab55def549bcecc508a85bd5146fb3d53e86e7faf8357590e9ffbe11cb5cf"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/admission.py",
+      "v1_sha256": "b444877eabd9175ec06576ad7b8352a29e18be134f68ca9dba57b591706dafcf",
+      "current_sha256": "b444877eabd9175ec06576ad7b8352a29e18be134f68ca9dba57b591706dafcf"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/tools.py",
+      "v1_sha256": "eaf36c7b6e67283c3e2f6c23ba9638517743c30224c0a282e327dae4b4078073",
+      "current_sha256": "eaf36c7b6e67283c3e2f6c23ba9638517743c30224c0a282e327dae4b4078073"
+    },
+    {
+      "path": "src/fyralis/semantic_loop/prompts.py",
+      "v1_sha256": "4af54dd52df8d3500a79d7c700e38e387638aa95474525a6fa70d6515773514d",
+      "current_sha256": "4af54dd52df8d3500a79d7c700e38e387638aa95474525a6fa70d6515773514d"
+    },
+    {
+      "path": "tests/semantic_loop/test_state_identity_support.py",
+      "v1_sha256": "ba6fd11f2b681fb7eb6fb9d2829de85f65f0a853045d16b058b44016243dce83",
+      "current_sha256": "ba6fd11f2b681fb7eb6fb9d2829de85f65f0a853045d16b058b44016243dce83"
+    },
+    {
+      "path": "tests/semantic_loop/test_state_identity_support_admission.py",
+      "v1_sha256": "275da537de778749ef75f54ff4c6617ff413b263b072396ea4832fe124ac1c92",
+      "current_sha256": "275da537de778749ef75f54ff4c6617ff413b263b072396ea4832fe124ac1c92"
+    },
+    {
+      "path": "tests/semantic_loop/test_learning_authorization_batching.py",
+      "v1_sha256": "357709b9d70186e7017d557a520939b67a1deab2bdf937350bb76a9d5093d03e",
+      "current_sha256": "357709b9d70186e7017d557a520939b67a1deab2bdf937350bb76a9d5093d03e"
+    },
+    {
+      "path": "tests/semantic_loop/test_learning_lookup_input_contract.py",
+      "v1_sha256": "7e84384020cc2cd0498cd34e32b63a7d35e9884b5b248ba182a3cd2cb88a8f53",
+      "current_sha256": "7e84384020cc2cd0498cd34e32b63a7d35e9884b5b248ba182a3cd2cb88a8f53"
+    },
+    {
+      "path": "tests/providers/test_learning_host_qualification.py",
+      "v1_sha256": "778569a19efd99edf5eb575b40c7cebb214da41d9796a49a693a948b06ab657a",
+      "current_sha256": "778569a19efd99edf5eb575b40c7cebb214da41d9796a49a693a948b06ab657a"
+    },
+    {
+      "path": "scripts/check_learning_host_qualification.py",
+      "v1_sha256": "cf32bb4fa8802634f7e90d1ed1ce65092b7c01b197191bd7fc6426185e4b4f7f",
+      "current_sha256": "cf32bb4fa8802634f7e90d1ed1ce65092b7c01b197191bd7fc6426185e4b4f7f"
+    },
+    {
+      "path": "scripts/learning_host_qualification.json",
+      "v1_sha256": "22aced49d4e1f651fd927eb024d4a406a3c51b666b95003ce312e31c4019c52e",
+      "current_sha256": "22aced49d4e1f651fd927eb024d4a406a3c51b666b95003ce312e31c4019c52e"
+    },
+    {
+      "path": "tests/architecture/test_consolidation_preservation.py",
+      "v1_sha256": "30a84b9027ea1785ad5cb74fe8a79df6e6b27f9c2c82d96e6149dab5fcdab6e6",
+      "current_sha256": "30a84b9027ea1785ad5cb74fe8a79df6e6b27f9c2c82d96e6149dab5fcdab6e6"
+    },
+    {
+      "path": "tests/semantic_loop/test_learning_provider_inquiry_batches.py",
+      "v1_sha256": "f4f415c9acb9b34bdeb2050d55ad38866c6413332c6ce3bf21484d359fddd408",
+      "current_sha256": "f4f415c9acb9b34bdeb2050d55ad38866c6413332c6ce3bf21484d359fddd408"
+    },
+    {
+      "path": "tests/semantic_loop/test_learning_source_page_batches.py",
+      "v1_sha256": "dcd51a494e69dc1322390ce8b5911d242bb732affdb499d281008a2a4828e34d",
+      "current_sha256": "dcd51a494e69dc1322390ce8b5911d242bb732affdb499d281008a2a4828e34d"
+    },
+    {
+      "path": "tests/semantic_loop/test_capability_verified_receipts.py",
+      "v1_sha256": "d4a35fc8edc6a2be3c0d87bb20021efda7afca6ad6087b14d5c933ef8d8586ba",
+      "current_sha256": "d4a35fc8edc6a2be3c0d87bb20021efda7afca6ad6087b14d5c933ef8d8586ba"
+    },
+    {
+      "path": "tests/retrieval/test_notion_lookup_work.py",
+      "v1_sha256": "29651f09e36de8079601897dd3bfb6cc7410e0f87f7eb771b503bd260b857e47",
+      "current_sha256": "29651f09e36de8079601897dd3bfb6cc7410e0f87f7eb771b503bd260b857e47"
+    },
+    {
+      "path": "tests/capabilities/test_cross_cycle_admission.py",
+      "v1_sha256": "9831ae95efa9ec32be988c22c5dc8f46fc993824e2f0e80438cd8f36ba077ef7",
+      "current_sha256": "9831ae95efa9ec32be988c22c5dc8f46fc993824e2f0e80438cd8f36ba077ef7"
+    },
+    {
+      "path": "tests/execution/test_work_boundary_regressions.py",
+      "v1_sha256": "914a292042790771ead848b316daaa259c80f54fd96e7ae53c0dca4b30f3ed39",
+      "current_sha256": "914a292042790771ead848b316daaa259c80f54fd96e7ae53c0dca4b30f3ed39"
+    },
+    {
+      "path": "tests/semantic_loop/test_capability_graph_work.py",
+      "v1_sha256": "5e5e70435650c681a89397abde98b89843dfcc4a0cbdc1cfc3ad28af891824c0",
+      "current_sha256": "5e5e70435650c681a89397abde98b89843dfcc4a0cbdc1cfc3ad28af891824c0"
+    },
+    {
+      "path": "tests/app/test_state_original_batching.py",
+      "v1_sha256": "5153a9029b4acdc86e440341bdce51d480c1a5f3f4aa8e728e0f0fc295fa5487",
+      "current_sha256": "5153a9029b4acdc86e440341bdce51d480c1a5f3f4aa8e728e0f0fc295fa5487"
+    },
+    {
+      "path": "src/fyralis/app/shared_identity_batch.py",
+      "v1_sha256": "4f84a0ad7c1f2ec5610a5215c8f145f6c4393bd7fe7a1802be0f4ab3fcc40af0",
+      "current_sha256": "4f84a0ad7c1f2ec5610a5215c8f145f6c4393bd7fe7a1802be0f4ab3fcc40af0"
+    },
+    {
+      "path": "src/fyralis/providers/evidence_navigation.py",
+      "v1_sha256": "72be465a7dc44c7167126f252ac03b2c3cab419c9f9cccc423a9d76fb28d263f",
+      "current_sha256": "72be465a7dc44c7167126f252ac03b2c3cab419c9f9cccc423a9d76fb28d263f"
+    },
+    {
+      "path": "tests/providers/test_native_projection_work.py",
+      "v1_sha256": "0126dbaae2f23a2c5ec6824b8df3894434b6dfc01e6825fb779edfc2aad115c6",
+      "current_sha256": "0126dbaae2f23a2c5ec6824b8df3894434b6dfc01e6825fb779edfc2aad115c6"
+    },
+    {
+      "path": "tests/providers/test_product_preparation_owner.py",
+      "v1_sha256": "21e661caba0db0b798c657b349b7556e0643330f3abf3513d1beda17c3c6abb3",
+      "current_sha256": "21e661caba0db0b798c657b349b7556e0643330f3abf3513d1beda17c3c6abb3"
+    },
+    {
+      "path": "src/fyralis/providers/ask_responses.py",
+      "v1_sha256": "ad467842edf2794df1064eaa45ff61ad519a30139f207221057d88bf1b1eba1e",
+      "current_sha256": "ad467842edf2794df1064eaa45ff61ad519a30139f207221057d88bf1b1eba1e"
+    },
+    {
+      "path": "tests/app/test_state_original_selection_postgres.py",
+      "v1_sha256": "f028470a5fa9042527108d3a297b2f415800b1f3d43d9fe90d6df3c942296c47",
+      "current_sha256": "f028470a5fa9042527108d3a297b2f415800b1f3d43d9fe90d6df3c942296c47"
+    }
+  ],
+  "prior_affected_witnesses_retained": 169,
+  "prior_named_setups_retained": 3,
+  "single_fixture_update": {
+    "guarantee_id": "pilot-native-interaction-qualification",
+    "target": "tests/app/test_pilot_cadence_migration.py::test_cadence_upgrade_preserves_old_jobs_checksums_and_other_constraints",
+    "gate": "test-pilot-native-qualification",
+    "old_sha256": "f77b56df53fc5f3c9646d2592c15c980ca75f994a8655ab0ef624e7fba5c69ae",
+    "new_sha256": "5d74efde38f6d474359b08a4d049095429d88db9549f00ca4f3ec6eeb974e3b1",
+    "old_review": "docs/reports/artifacts/sap-b1-plugin-20261126/consolidation-input-review.json",
+    "new_review": "docs/reports/artifacts/sap-b1-plugin-20261126/consolidation-input-review-v2.json",
+    "full_base_and_current_body_sha256": "00f67ab1fe758805fa395d7dd7cbbba4a8d258100740d64d2288a3055ea6543d",
+    "test_body_decorators_parameters_and_setup_unchanged": true,
+    "assertions_and_raise_contracts_unchanged": true
+  },
+  "guarantee_manifest": {
+    "before_sha256": "f36918ff3e8cff754336d2e585e2295a25df605d33bacaeae8509ea111a99979",
+    "after_sha256": "ef807fe2a0fdcbfc6d0282f97960ce6b45b1518e7af996f726c4c41394279d9d",
+    "changed_fields_only": [
+      "tests[].fixture_files[path=migrations/manifest.json].sha256",
+      "tests[].fixture_files[path=migrations/manifest.json].review"
+    ],
+    "all_other_values_exactly_equal": true
+  },
+  "behavior_mapping": "Retain every original migration and all prior target recipes/witnesses/parameters/setup/assertion/raise contracts. Forward060 adds a nullable content-free provider condition to existing raw attempts; migration and native cleanup custody/CAS/pause behavior are proved by separate SAP gates.",
+  "proof_limits": [
+    "Static preservation only; no semantic/performance/live-provider claim.",
+    "No Makefile, migration manifest, migration source or shared runtime source edited by this review.",
+    "No Learning/provider suites run."
+  ],
+  "gate_after_review": {
+    "command": "make consolidation-check",
+    "returncode": 0,
+    "wall_seconds": 41.44999694799981,
+    "output_sha256": "aa3f6b3778270337e2c966cba2a9795a755aef2ed346e53d4fd891de2d4aef2a",
+    "output": "python3 scripts/check_active_paths.py\nActive paths: 35 provider entries, 44 MCP registrations and 42 composition roots classified and checked\npython3 scripts/check_consolidation_preservation.py\nCurrent Makefile pytest targets and focused implementation/assertion mappings exist.\nThis static check does not execute those tests or prove semantic/performance parity.\n"
+  }
+}

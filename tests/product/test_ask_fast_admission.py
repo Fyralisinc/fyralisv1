@@ -26,7 +26,7 @@ def test_stored_lookup_completes_while_all_generation_slots_are_occupied():
         pending = app._start_request(actor, "generated")
         try:
             direct = app._start_request(actor, "stored")
-            assert await asyncio.wait_for(direct, .5) is answer
+            assert await asyncio.wait_for(direct, 0.5) is answer
             assert not pending.done()
         finally:
             pending.cancel()

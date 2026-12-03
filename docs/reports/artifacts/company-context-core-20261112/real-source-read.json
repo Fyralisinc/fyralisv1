@@ -1,0 +1,123 @@
+{
+  "passed": true,
+  "models": 0,
+  "read_only": true,
+  "database": "fyralis_human_live_b6d1160343f6",
+  "oid": 657215504,
+  "database_tables_unchanged": {
+    "evidence.items": {
+      "count": 549,
+      "sha256": "be267cea0902c0bd88ca1bf300167691a828ed9afe890e86bb5d13309d24bbdc"
+    },
+    "evidence.route_outbox": {
+      "count": 549,
+      "sha256": "038a69c4cade79dccf29101f134b61ae8d7ae2181f51537c07702acf9d454831"
+    },
+    "semantic_runs.object_local_state_entry_versions": {
+      "count": 9,
+      "sha256": "a6e22f0717f4a6f4b395687b2ae26ca0b0cfe63b8008fa13e6c13122ac0cf200"
+    },
+    "semantic_runs.investigations": {
+      "count": 1,
+      "sha256": "e8e8be18e450fc3a3a2d2c0843ccf075cc2ea53110da582d6dd7870c77e53b07"
+    },
+    "semantic_runs.human_requests": {
+      "count": 1,
+      "sha256": "41262fdb2a6ad7ac60bbd5f60bbd77b8f5baf97c77114b5ce57bf2d4cca0f4fb"
+    },
+    "semantic_runs.learning_batches": {
+      "count": 2,
+      "sha256": "59bac843959ad7587d5576bad8e8289bb5a1f97362be7d453366a2b3cea1f586"
+    },
+    "semantic_runs.attempts": {
+      "count": 3,
+      "sha256": "f03b6c7b3ae443d0ecf19e5f6dd091543ec4c45950bdc029556ca58232986d9d"
+    },
+    "workflow_assimilation.batches": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "protected_files_unchanged": {
+    ".fyralis-local/alpen-complete-focus-20261112/source-packet.json": "f6001dcff99a9708b0eae38ea2e07a1b8c892186f44f8938353970fb64daec6c",
+    ".fyralis-local/alpen-complete-focus-20261112/authority.json": "a0c5c89462fa6e5d8f4604b6c07ee59a218e92a9caaf782498840833adc44dcb",
+    ".fyralis-local/alpen-complete-focus-20261112/live-01/calls/events.jsonl": "d6bc595dd62e5482415321d5050fd78ad56a76313636313f0dd0a355c8108d7e",
+    ".fyralis-local/alpen-complete-focus-20261112/live-01/calls/usage.json": "4a09e5a27161c7f747fe159a9f8a55d0a14418045ee1d14e4d5011717ffd69a6",
+    ".fyralis-local/alpen-complete-focus-20261112/live-01/calls/budget-status.json": "84cbd761ccec2196d811a2c3b6cb16d411ac30fd1be922c479635c5aeffab8bb",
+    ".fyralis-local/alpen-complete-focus-20261112/closure.json": "75a32dd2c18bd9bdd392b0119c5939eaff56c339127ed94b176a3a983f0cb25d"
+  },
+  "reads": [
+    {
+      "locator_sha256": "008d22a363aca946ca9ffb8298792de2b2879f1bc5ae5a66e28bad36d9aa6428",
+      "item_records": 1,
+      "conversation_records": 4,
+      "page_sizes": [
+        4
+      ],
+      "exact_archived_members_and_content": true,
+      "reauthorization_exact": true,
+      "content_sha256": [
+        "aca62cb5996ce62e010151d601c893febccf0208eef9911546e7274d347060d7",
+        "d984482a91d1a4e3ca8d20edcd68fab3afa28d9fb12d4286e15ee0758652eedd",
+        "bcae00dab86711e8accf43f51c90db7be4b41fd2f487a8bdca1c8f2e2937fb8b",
+        "0c820536b3ce7ea9ab9b8b2602324f68f928cb95499a6d1acc900d03d043de98"
+      ]
+    },
+    {
+      "locator_sha256": "559ac334e9c9f9bb7adaafc262de6abdc9b31feec8bbd8c7d27d1c7851ed1f3a",
+      "item_records": 1,
+      "conversation_records": 4,
+      "page_sizes": [
+        4
+      ],
+      "exact_archived_members_and_content": true,
+      "reauthorization_exact": true,
+      "content_sha256": [
+        "147f347c74678bff9ef6ce3c96b23a99ddddec9655341aa7e4432f5cdd67470b",
+        "53f4b4e4a7ec95313f9b7cb431fe8c0680ac1c0c29f4a02774119f586c50be6d",
+        "e0e4f1340ba309d85c2d29e8e6176a3e33cbf7f71fef3f3e2f551fdab0cb799e",
+        "f61e288023f3809d3adaa821351783ec8e46d63b72e89ec4e5323aa71ad1f66f"
+      ]
+    },
+    {
+      "locator_sha256": "de7fc746c6be6d258c5f066a1815045ee5fdd292ada94fc3af306811f19a4431",
+      "item_records": 1,
+      "conversation_records": 17,
+      "page_sizes": [
+        6,
+        6,
+        5
+      ],
+      "exact_archived_members_and_content": true,
+      "reauthorization_exact": true,
+      "content_sha256": [
+        "71d4979e7dc1cd90ecad2e75753c535995eb236725f53c78ec29ef02f86a87f9",
+        "167cb5a2a58db6ed54e48179be00a459c4cfe12fdad106c1791b4d5afc7d69db",
+        "6eb5f5948274f75a38ac56b91ec483ace48f8d09579cdd6a18df33367ac6e731",
+        "f60d4e0e31ae31e3210c476abb3c0f41f81191a29a3c5d0df9ceed65c2b61332",
+        "f1b6501064a2ec8889b930677b15b4cff3625342e1bf4f2e4cfa3c1857371d20",
+        "1555bbe7389a21bb9a5e66295d82c092f077851a0eaafb2fd51613d9bde4863a",
+        "1efe21fbfe6af3bfd37cf5c5984d1e4de9159d2d8c0e3e8d5bdcbc1e1151fc43",
+        "feb71e1277934bd86b0d1b70d6b3f9b90d2a225de69a6d6119f6ba425d1e020d",
+        "dd483723823fb111700563c4a3250694d1b98fdfc53bb8d6062286bea1e96cec",
+        "6f26898e1862b4cdef910255d5b4db4116e160cdcdd4fc80b526e9992639b2ba",
+        "a3530b762429232f7c672a9cbf0b499744dbfdbf18cdec1fb106ad2a42025e39",
+        "e70f57a14bb8dc7c023a378976771131281945b0722c5730ee33931a558e9d97",
+        "637772f759f3754b6bccc16c0838ffe0fb6c9e45422fa551e556c3133caf3ccb",
+        "4559216075ecc647ab0011f75b60ac3ffe7d7f9535202a203804ffb0c3903d64",
+        "9f9e4868057268815793bb5c59cc74d9215f34c9e8e1bf808b9b229bfffc0893",
+        "38607b9e1bc15ca37d48fcdae174fefb2b8b2aafa1b945a5a33d6b5597eec296",
+        "33f98868b73589aeed8a916e7ca2ba3deb6659796a973fb5693f9360e1202e7c"
+      ]
+    }
+  ],
+  "shared_verified_packet_accepted": {
+    "phase_counts": {
+      "initial": 390,
+      "later": 4
+    },
+    "packet_sha256": "bc2f709e1bff05195055a4f19c7c3cd7d15a3d1fe0268c9eb62e69eed1eb8282"
+  },
+  "runner_sha256": "c7e95993693f5ee16fab5c5b075434e790dd27b24db63bca7c1c5f1748d99002",
+  "scope": "Existing-data reading and input mechanics; no autonomous semantic evaluation."
+}

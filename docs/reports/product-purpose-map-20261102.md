@@ -17,7 +17,7 @@ and the founder's writing, attention and authority respected throughout.
 
 ```mermaid
 flowchart TD
-  Home[Home: personal needs] --> Goal[Goal: outcome, your part, position and checks]
+  Home[Home: personal needs] --> Goal[Goal: outcome, position, checks and your contribution]
   Home --> Decisions[Decisions filter: explicit requests]
   Catalog[Company goals: discovery] --> Goal
   Goal --> Ask[Ask: understand, update or correct]
@@ -33,7 +33,7 @@ flowchart TD
 
 ## Destinations and deliberate distinctions
 
-- **Home:** three compact request entries to start; direct review, a quiet Goal link and explicit Show more. All needs and Decisions remain one starting place. Progress, relationships and reasons belong in the opened review or Goal.
+- **Home:** three compact request entries to start; clear Goal navigation, explicit Review and Show more. All needs and Decisions remain one starting place. Progress, relationships and reasons belong in the opened review or Goal.
 - **Company goals:** a catalog for discovery and relationships, including Goals outside the personal attention view.
 - **Ask:** one global entry with explicit subject and a reading result; local Goal follow-up keeps its Goal-version conversation and selection nearby.
 - **Company updates:** a stable chronology. Mixing it into Home would turn recorded change into an implied personal task.
@@ -44,14 +44,15 @@ flowchart TD
 
 The founder explicitly rejected the earlier Home as overwhelming. Making their overloaded job easier is the top design constraint. This current map incorporates the resulting request-led redesign; prior proof artifacts remain historical.
 
-Company goals now uses a compact directory with optional filters and row context. Detailed Goals show exact personal requests and the saved position first; checks open on demand. Search preserves its current matching results while pending, withdraws failed reads, and retains expanded context across return. Native browser zoom replaces custom card sizing.
+Company goals now uses title, standing, saved status and check state for scanning; Preview reveals prose and supporting context. Detailed Goals establish outcome and saved position before a visible check map and contextual contribution. Only the reason/evidence for an individual check needs opening. All-unknown checks are explicitly unconfirmed, and proposed standing remains visible. Search preserves its current matching results while pending, withdraws failed reads, and retains expanded context across return. Native browser zoom replaces custom card sizing.
 
-Ask now leads with the latest reply, a compact follow-up and one source/context disclosure. Back preserves the active conversation; only explicit Dismiss clears it. Header/keyboard and source handoffs keep the actual conversation, while Updates opens company Ask. Full local history stays available; the model still receives the existing bounded latest-two-turn excerpt. Summary prose deduplication never drops distinct citations.
+Ask begins in a compact bottom dock; the answer follow-up stays at that same edge. Navigation remains stable and preserves each subject's exact writing. Closing restores focus; Cmd+K is immediate. Ask now leads with the latest reply, a compact follow-up and one source/context disclosure. Back preserves the active conversation; only explicit Dismiss clears it. Header/keyboard and source handoffs keep the actual conversation, while Updates opens company Ask. Full local history stays available; the model still receives the existing bounded latest-two-turn excerpt. Summary prose deduplication never drops distinct citations.
 
 ## Every production component
 
-The inventory walks the actual TypeScript/JSX source and entry points. All **44 named
-production components** below have a purpose and placement decision. Anonymous repeated rows and
+The November2 inventory walks the TypeScript/JSX source and entry points. Its **44 named
+production components** below have a purpose and placement decision; subsequent helper additions
+and placement refinements appear in the dated updates. Anonymous repeated rows and
 controls remain enumerated under their owning file in the machine inventory. A decision to retain
 is a positive purpose judgment, not a claim that every state has fresh human-comprehension proof.
 
@@ -59,8 +60,8 @@ is a positive purpose judgment, not a claim that every state has fresh human-com
 | --- | --- | --- | --- | --- |
 | [AnswerGoalLinks](../../web/src/app/AnswerGoalLinks.tsx#L4) | Understand | Open Goals that cite the answer's evidence without implying one shared blocker | Beside answer paragraphs | retain — Contextual navigation differs from the general Goal catalog |
 | [AnswerProgress](../../web/src/app/AnswerProgress.tsx#L4) | Trust | Explain an in-progress answer without replacing the send action | Every active Ask surface | retain — Waiting, cancellation and browsing need honest feedback |
-| [App](../../web/src/app/App.tsx#L103) | Trust | Authenticate and recover the workspace before showing private company context | Entry boundary | retain — Access and session recovery are necessary protections |
-| [ProductApp](../../web/src/app/App.tsx#L175) | Orient | Keep the active subject, navigation, overlays and saved replies coherent | Shell and composed surfaces | refine — Prioritize request-led Home and readable Ask replies, retain exact long messages on demand, preserve evidence roles, private writing and one foreground |
+| [App](../../web/src/app/App.tsx#L104) | Trust | Authenticate and recover the workspace before showing private company context | Entry boundary | retain — Access and session recovery are necessary protections |
+| [ProductApp](../../web/src/app/App.tsx#L176) | Orient | Keep the active subject, navigation, overlays and saved replies coherent | Shell and composed surfaces | refine — Prioritize request-led Home and readable Ask replies, retain exact long messages on demand, preserve evidence roles, private writing and one foreground |
 | [Field](../../web/src/app/CapabilityRequests.tsx#L23) | Contribute | Collect a labelled field of a work agreement | Request terms forms | retain — Shared labelled native inputs; no independent product concept |
 | [CapabilityRequests](../../web/src/app/CapabilityRequests.tsx#L49) | Deliver | Negotiate scope, commitment, delivery and acceptance with a provider | Role-gated request workspace | refine — Keep provider agreement lifecycle distinct; protect native reload/sign-out, explicit in-workspace discard and immutable pending submissions |
 | [ReviewCard](../../web/src/app/CapabilityRequests.tsx#L946) | Trust | Read a recorded request review and its evidence | Within the selected work request | retain — A review is evidence and does not itself authorize execution |
@@ -71,7 +72,7 @@ is a positive purpose judgment, not a claim that every state has fresh human-com
 | [DecisionRequests](../../web/src/app/DecisionRequests.tsx#L6) | Contribute | Review every pending explicit request, including requests without Goal context | Home Decisions filter and incomplete-context fallback | retain — Complete request identities must not be reduced to the visible Goal join |
 | [DraftRecovery](../../web/src/app/DraftRecovery.tsx#L7) | Resume | Find and resume private writing in its original subject and form | Conditional Unsent writing entry | retain — Recoverability is not a second task inbox |
 | [GoalAssessmentHistory](../../web/src/app/GoalAssessmentHistory.tsx#L7) | Trust | Read earlier progress assessments without treating them as current authority | When current assessment is unavailable | retain — Historical evidence cannot silently supply current checks or execution consent |
-| [GoalBrief](../../web/src/app/GoalBrief.tsx#L52) | Orient | Understand exact personal requests and the saved position, then inspect completion checks | Goal page core | refine — Keep the human request and known position compact; Review checks opens the exact evidence and focuses it without granting action authority |
+| [GoalBrief](../../web/src/app/GoalBrief.tsx#L52) | Orient | Understand exact personal requests and the saved position, then inspect completion checks | Goal page core | refine — Lead with outcome, saved position and visible check states beside contribution; verification checks offer an explicit private draft without inventing assignment, adoption or execution; exact versions, sources and uncertainty remain |
 | [GoalConnections](../../web/src/app/GoalConnections.tsx#L4) | Understand | Explain recorded personal relevance and typed relationships to other Goals | After Goal completion context | refine — Own typed relationship navigation once, retain rationale and expose a properly separated accessible name |
 | [GoalConversation](../../web/src/app/GoalConversation.tsx#L23) | Understand | Expand the saved assessment and discuss a Goal or selected passage in place | Inside the Goal position | refine — Open real assessment detail when present; otherwise focus an in-place follow-up, retaining Goal-version writing and history |
 | [GoalDraftProvider](../../web/src/app/GoalDrafts.tsx#L25) | Resume | Keep private drafts and their owner/basis in memory for recovery | Authenticated workspace boundary | retain — Custody and recovery are shared mechanics, not visible navigation |
@@ -81,8 +82,8 @@ is a positive purpose judgment, not a claim that every state has fresh human-com
 | [Outcome](../../web/src/app/GoalFeedback.tsx#L409) | Contribute | Record an observation or evaluate one defined outcome | Within Goal outcomes | retain — Keep admission, evidence and explicit evaluation controls |
 | [GoalContext](../../web/src/app/GoalFeedback.tsx#L788) | Trust | Inspect deeper recorded company context and its basis | Goal supporting detail | retain — Useful for investigation, secondary to the founder's immediate task |
 | [GoalEditor](../../web/src/app/GoalFeedback.tsx#L885) | Contribute | Create or revise an explicit desired outcome under current authority | Goal catalog or Goal options | retain — Changing the Goal has a versioned consequence and needs a dedicated form |
-| [GoalFollowUp](../../web/src/app/GoalFollowUp.tsx#L19) | Contribute | Review a personal request, draft a manual follow-up or record a factual response | From Home or Goal personal need | retain — Drafting, copying and saving evidence have different effects; none silently sends a message |
-| [RequestSource](../../web/src/app/GoalFollowUp.tsx#L402) | Trust | Read the exact source supporting a human request | Within request review | retain — Preserves the reason and evidence behind the personal ask |
+| [GoalFollowUp](../../web/src/app/GoalFollowUp.tsx#L19) | Contribute | Review an explicit request or prepare a private manual follow-up from an open check | Home/Goal request review and optional completion-check draft | refine — A check draft opens its exact message immediately, assigns nobody, guesses no recipient and sends nothing; dated source context remains available after the writing |
+| [RequestSource](../../web/src/app/GoalFollowUp.tsx#L412) | Trust | Read exact evidence supporting a human request or selected check | Request review and private follow-up context | retain — Personal-request review retains source-first evidence; optional check drafting keeps originals available below the message without automatically expanding a transcript |
 | [GoalHome](../../web/src/app/GoalHome.tsx#L84) | Orient | Find and browse company Goals beyond the personal request list | Company goals directory | refine — One direct Goal opening per row; filters, sources, requests and relationships are available on demand; custom card zoom is retired in favor of native browser zoom |
 | [InsightDetail](../../web/src/app/GoalHome.tsx#L857) | Understand | Explain an authored connected finding in the old record fixture | Fixture-only catalog investigation | retain — Authoring proof must stay distinct from production semantic capability |
 | [ChangeDetail](../../web/src/app/GoalHome.tsx#L948) | Understand | Inspect a recorded Goal change and its basis | Catalog investigation | retain — Historical change is not automatically new progress |
@@ -92,8 +93,8 @@ is a positive purpose judgment, not a claim that every state has fresh human-com
 | [GoalWorkLaunch](../../web/src/app/GoalWorkLaunch.tsx#L46) | Deliver | Expose authorized Work context only when that operation and actor exist | Relevant Goal | retain — Visibility must follow actual operation availability |
 | [GoalWorkOverview](../../web/src/app/GoalWorkLaunch.tsx#L72) | Deliver | Find work already serving the Goal before creating separate work | Goal Work section | retain — Avoid duplicate launches while preserving independently requested work |
 | [ActorGoalWorkLaunch](../../web/src/app/GoalWorkLaunch.tsx#L287) | Deliver | Review and explicitly start an executable recommendation under its actor and basis | Inside Goal Work | retain — A recommendation alone does not authorize execution |
-| [HomeGoalCard](../../web/src/app/HomeGoalCard.tsx#L7) | Orient | Open one explicit request directly, with its Goal available as quiet context | Compact Home request list | refine — Three initial rows reduce competing information; all independent requests remain reachable, while status/progress/relationships live in review and Goal context |
-| [PersonalGoalHome](../../web/src/app/PersonalGoalHome.tsx#L40) | Orient | Provide the founder's one starting place with All needs and Decisions | Home | retain — Respect actual founder overload feedback: request-led starting view,3 initial entries, preserved filters/order/identities, company context only when requested |
+| [HomeGoalCard](../../web/src/app/HomeGoalCard.tsx#L7) | Orient | Distinguish opening the Goal from reviewing its exact request | Compact Home request list | refine — Three initial rows reduce competing information; all independent requests remain reachable, while status/progress/relationships live in review and Goal context |
+| [PersonalGoalHome](../../web/src/app/PersonalGoalHome.tsx#L40) | Orient | Provide the founder's one starting place with All needs and Decisions | Home | retain — Keep one compact request-led starting place; disclose missing personal goal connections clearly without denying independent decisions, and retain company context on demand |
 | [CompanyAssessmentCoverage](../../web/src/app/PersonalGoalHome.tsx#L587) | Trust | Explain missing or outdated assessments without claiming no work needs attention | About this Home view | retain — Coverage limits matter but belong in supporting detail |
 | [SourceReading](../../web/src/app/SourceReading.tsx#L48) | Understand | Read a safe, lightly formatted view of exact source content | Source drawer | refine — Retain original bytes and metadata; unknown kinds stay Source rather than asserting Document |
 | [WorkHub](../../web/src/app/WorkHub.tsx#L40) | Deliver | Follow current authorized work, its waits, results and files | Role-gated Work | refine — Remove repeated workspace chrome; retain explicit job selection for exact file/reply scope and keep technical controls secondary |
@@ -107,7 +108,7 @@ is a positive purpose judgment, not a claim that every state has fresh human-com
 | Helper | Job | Purpose | Placement | Decision and reason |
 | --- | --- | --- | --- | --- |
 | [link](../../web/src/app/AnswerGoalLinks.tsx#L12) | Understand | Name and open a specific Goal while remembering the answer opener | AnswerGoalLinks renderer | retain — Supports the same roundtrip rather than a second destination |
-| [renderAskComposer](../../web/src/app/App.tsx#L882) | Contribute | Ask naturally or continue the answer with exact writing and visible removable context | Global Ask entry and compact inline follow-up | refine — Header/keyboard continue the actual foreground conversation; source handoff preserves bounded dialogue and quote, while Updates remains a company entry |
+| [renderAskComposer](../../web/src/app/App.tsx#L997) | Contribute | Ask naturally or continue the answer with exact writing and visible removable context | Bottom Ask dock and persistent answer follow-up | refine — Retain known scope by conversation identity; initial native saved reads default to neutral company or server-selected Work, never inferred output goals or the last visited page; explicit source continuation and independent-question boundaries remain |
 | [readableText](../../web/src/app/CitedAnswer.tsx#L4) | Understand | Render emphasis and code without executing model or source markup | CitedAnswer formatting | retain — Preserve the full words and citation group |
 | [readableBlocks](../../web/src/app/CitedAnswer.tsx#L18) | Understand | Reflow lists and long prose into readable blocks without summarizing | CitedAnswer formatting | retain — Readability must not rewrite meaning |
 | [sources](../../web/src/app/GoalBrief.tsx#L332) | Trust | Open the source attached to a specific check or work record | GoalBrief local renderer | retain — Contextual source access reduces reconstruction |
@@ -172,3 +173,13 @@ Source review covers the complete inventory. Fresh native evidence covers the ex
 paths and role fixtures; component and earlier native proof cover additional states. The accompanying
 closeout distinguishes those from live-model behavior, production operation and actual founder
 comprehension. Counts establish inventory coverage, not semantic certification or universal reliability.
+
+## 2026-11-03 — Visual orientation refinement
+
+The founder explicitly supersedes obligation-first expanded Goal. Home now has a Goal heading,
+bounded request and explicit Review control; the catalog moves prose into Preview. Expanded Goal
+pairs a visible check map with contribution after its position. CheckProgress counts known checks,
+uses uncertainty directly when all are unknown and qualifies earlier snapshots; CheckIcon and
+ForwardIcon share consistent authored SVG. These are presentation helpers over existing GapRead,
+not new domain concepts. Proposed standing, sources, exact identities and independent requests
+remain. [Current component paths, proof and limits](goal-orientation-20261103.md).

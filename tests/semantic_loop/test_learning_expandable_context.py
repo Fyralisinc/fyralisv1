@@ -8,6 +8,7 @@ import pytest
 
 from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.providers.learning_material import material_context, material_entries
+from fyralis.semantic_loop import learning_compat
 from fyralis.semantic_loop.scientific_learning import (
     LearningHypothesisOutput,
     LearningHypothesisRequest,
@@ -79,10 +80,14 @@ def test_three_followup_searches_keep_base_width_publish_once_and_replay(
         model,
         fallback_owner=True,
     )
-    ids = loop.run_frontier_once(frontier).seed_ids
+    ids = learning_compat.run_frontier_once(loop, frontier).seed_ids
     seed = seed.model_copy(update={"seed_id": ids[0]})
-    with patch.object(loop._object_states, "search", wraps=loop._object_states.search) as search:
-        outcome = loop.run_next_seed(seed)
+    with patch.object(
+        loop._object_states,
+        "search_many",
+        wraps=loop._object_states.search_many,
+    ) as search:
+        outcome = learning_compat.run_next_seed(loop, seed)
         assert outcome.disposition == "learned_belief"
         assert outcome.search_count == 3 and outcome.provider_calls == 4
         assert [
@@ -91,7 +96,7 @@ def test_three_followup_searches_keep_base_width_publish_once_and_replay(
         ] == [(8, 16, 16000)] * 3
         assert [len(r.search_rounds) for r in model.hypothesis_requests] == [0, 1, 2, 3]
         assert material_context(model.hypothesis_requests[-1]).remaining_search_rounds == 0
-        assert loop.run_next_seed(seed).replayed
+        assert learning_compat.run_next_seed(loop, seed).replayed
         assert search.call_count == 3 and len(model.hypothesis_requests) == 4
     last = model.hypothesis_requests[-1]
     assert (
@@ -123,9 +128,10 @@ def test_native_search_budget_counts_successful_distinct_reads():
             raise ValueError("Rejected arguments; no Search completed")
         return {}
 
-    search, _, _ = CodexCliProvider(CodexCliConfig())._learning_question_tools(
+    _learning_controls = CodexCliProvider(CodexCliConfig())._learning_question_tools(
         request, history, lambda output: {}, lambda: request
     )
+    search = _learning_controls.search
     with pytest.raises(ValueError, match="Rejected arguments"):
         search(("first bridge",))
     for q in ("first bridge", "second bridge", "third bridge"):
@@ -179,10 +185,10 @@ def test_later_search_round_failure_preserves_exact_request_and_one_retry(
         model,
         fallback_owner=True,
     )
-    sid = loop.run_frontier_once(frontier).seed_ids[0]
+    sid = learning_compat.run_frontier_once(loop, frontier).seed_ids[0]
     seed = seed.model_copy(update={"seed_id": sid})
     with pytest.raises(CodexCliTimeout):
-        loop.run_next_seed(seed)
+        learning_compat.run_next_seed(loop, seed)
     if historical_contract:
         from psycopg.rows import dict_row
 
@@ -207,11 +213,11 @@ def test_later_search_round_failure_preserves_exact_request_and_one_retry(
             seed.principal, seed.learning_scope, (frontier.learning_run_id,)
         ) == ("job belongs to a retired Learning contract",)
         return
-    result = loop.run_next_seed(seed)
+    result = learning_compat.run_next_seed(loop, seed)
     assert model.retried == model.failed
     assert result.disposition == "learned_belief" and result.provider_calls == 5
     assert result.search_count == 3
-    assert loop.run_next_seed(seed).replayed
+    assert learning_compat.run_next_seed(loop, seed).replayed
     with connection_factory() as c:
         rows = c.execute(
             "SELECT attempt_number,status,request_digest FROM semantic_runs.attempts "
@@ -250,12 +256,12 @@ def test_native_three_searches_keep_journaled_context_and_replay(
         model,
         fallback_owner=True,
     )
-    sid = loop.run_frontier_once(frontier).seed_ids[0]
+    sid = learning_compat.run_frontier_once(loop, frontier).seed_ids[0]
     seed = seed.model_copy(update={"seed_id": sid})
-    result = loop.run_next_seed_with_tools(seed)
+    result = learning_compat.run_next_seed_with_tools(loop, seed)
     assert result.disposition == "learned_belief" and result.search_count == 3
     with patch.object(model, "test_learning_hypothesis_with_tools", side_effect=AssertionError):
-        assert loop.run_next_seed_with_tools(seed).replayed
+        assert learning_compat.run_next_seed_with_tools(loop, seed).replayed
 
 
 def test_selected_sources_beyond_twelve_objects_are_never_dropped(

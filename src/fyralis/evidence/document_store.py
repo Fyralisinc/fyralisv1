@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from contextlib import AbstractContextManager
 from datetime import datetime
 from typing import Any, Protocol, cast
 
@@ -53,7 +54,7 @@ from fyralis.foundation import (
     TenantId,
 )
 
-ConnectionFactory = Callable[[], Connection[Any]]
+ConnectionFactory = Callable[[], AbstractContextManager[Connection[Any]]]
 
 
 class FaultInjector(Protocol):
@@ -450,6 +451,8 @@ def append_document_entitlement(
     document_key: str,
     entitlement: DocumentEntitlement,
     command_id: str,
+    *,
+    legacy_command_id: str | None = None,
 ) -> DocumentEntitlementReceipt:
     receipt = _append_document_entitlement(
         connect,
@@ -461,6 +464,7 @@ def append_document_entitlement(
         entitlement,
         command_id,
         required_current_attribute=None,
+        legacy_command_id=legacy_command_id,
     )
     if receipt is None:
         raise RuntimeError("unconditional document entitlement was not applied")
@@ -506,6 +510,7 @@ def _append_document_entitlement(
     command_id: str,
     *,
     required_current_attribute: tuple[str, str] | None,
+    legacy_command_id: str | None = None,
 ) -> DocumentEntitlementReceipt | None:
     if not command_id.strip() or not document_key.strip():
         raise ValueError("document entitlement command and key cannot be blank")
@@ -535,6 +540,16 @@ def _append_document_entitlement(
             (str(tenant_id), command_id),
         )
         existing = cursor.fetchone()
+        if existing is None and legacy_command_id is not None:
+            # The old connector command omitted the source namespace. Its immutable
+            # receipt is a replay basis only when it names this exact source/document.
+            cursor.execute(
+                "SELECT * FROM evidence.document_entitlement_receipts "
+                "WHERE tenant_id=%s AND command_id=%s AND source_instance_id=%s "
+                "AND document_key=%s",
+                (str(tenant_id), legacy_command_id, str(source_instance_id), document_key),
+            )
+            existing = cursor.fetchone()
         if existing is not None:
             same_target = (
                 existing["source_instance_id"] == str(source_instance_id)
@@ -546,6 +561,33 @@ def _append_document_entitlement(
                 legacy_digest,
             }:
                 raise DocumentCommandConflict("entitlement command replay changed its payload")
+            if existing["command_id"] != command_id:
+                # Alias the original effect, not the current entitlement state. An old
+                # observation replay must not undo a later revocation or grant.
+                existing = dict(existing) | {
+                    "command_id": command_id,
+                    "request_digest": request_digest,
+                    "committed_at": now,
+                }
+                cursor.execute(
+                    "INSERT INTO evidence.document_entitlement_receipts "
+                    "(tenant_id,command_id,request_digest,source_instance_id,document_key,"
+                    "entitlement_version,changed,committed_at) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)",
+                    tuple(
+                        existing[key]
+                        for key in (
+                            "tenant_id",
+                            "command_id",
+                            "request_digest",
+                            "source_instance_id",
+                            "document_key",
+                            "entitlement_version",
+                            "changed",
+                            "committed_at",
+                        )
+                    ),
+                )
+                _hit(fault_injector, "after_document_entitlement_receipt")
             return _entitlement_receipt_from_row(existing)
         cursor.execute(
             """
@@ -928,8 +970,10 @@ def claim_document_outbox(
     limit: int,
     lease_until: datetime,
     *,
+    event_ids: tuple[str, ...] | None = None,
     source_instance_id: SourceInstanceId | None = None,
 ) -> tuple[DocumentRouteEvent, ...]:
+    selected_event_ids = None if event_ids is None else list(event_ids)
     now = clock.now()
     if not worker_id.strip():
         raise ValueError("worker_id cannot be blank")
@@ -948,6 +992,7 @@ def claim_document_outbox(
                 SELECT tenant_id, event_id
                 FROM evidence.document_route_outbox
                 WHERE tenant_id = %s
+                  AND (%s::text[] IS NULL OR event_id = ANY(%s::text[]))
                   AND (%s::text IS NULL OR source_instance_id=%s)
                   AND (status = 'pending' OR (status = 'processing' AND lease_until <= %s))
                   AND NOT EXISTS (
@@ -987,6 +1032,8 @@ def claim_document_outbox(
             """,
             (
                 str(tenant_id),
+                selected_event_ids,
+                selected_event_ids,
                 source_instance_id,
                 source_instance_id,
                 now,

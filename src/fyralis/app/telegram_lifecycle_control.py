@@ -5,10 +5,10 @@ from datetime import datetime
 
 from pydantic import ValidationError
 
-from fyralis.connectors.telegram.lifecycle import PostgresTelegramLifecycleState
-from fyralis.connectors.telegram.transport import TelegramNativeControlV1
-from fyralis.connectors.telegram.types import (
+from fyralis.connectors import (
+    PostgresTelegramLifecycleState,
     TelegramInstallationConfigV1,
+    TelegramNativeControlV1,
     telegram_authority_digest_v1,
 )
 

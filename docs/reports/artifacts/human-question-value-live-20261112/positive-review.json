@@ -1,0 +1,53 @@
+{
+  "learning_run_id": "capability-review:7724c88a87957d418bdc0b7f248b023c",
+  "result": {
+    "learning_run_id": "capability-review:7724c88a87957d418bdc0b7f248b023c",
+    "outcomes": [
+      {
+        "capability_writes": [
+          {
+            "capability_id": "capability:29dec4179a4a84deb5344ca26f6c8d42f4cb5cfe",
+            "version": 1
+          }
+        ],
+        "tenant_id": "human-value:positive",
+        "seed_id": "capability-review:7724c88a87957d418bdc0b7f248b023c:seed:1:6bec65fa0d41",
+        "disposition": "investigation",
+        "provider_calls": 0,
+        "search_count": 1,
+        "admission_receipt": null,
+        "state_write": null,
+        "investigation_ids": [
+          "inv_26eedad8c27d4f52142055868d16f5e5"
+        ],
+        "reason": "Working explanation (provisional):\nS1 reports that Alpen A-204 was implemented by Maya; its issue was marked complete Monday and deployment occurred Thursday, with Maya participating in deployment. It reports similar issue-completion-to-deployment gaps for A-197 and A-201, but records no intervening steps. Search of the authorized source snapshot returned only the same summary, not the original tracker issue records or comments. The observed facts support a bounded A-204 work map with implementation and deployment, without asserting a defined handoff or standard operating procedure. The recurring date separation could reflect release scheduling, testing or approval, another coordination step, or a tracker status that denotes implementation only. None is evidenced, and there is no basis to rank them. The main warning is that a complete issue label may be mistaken for a deployed release; a future interpretation of progress would change if the intervening work or status meaning were known. A-197 and A-201 remain distinct reported release occurrences, not independently evidenced mechanisms. Their exact dates and actors are not available. A useful next step is one bounded account from Maya about A-204's interval, allowing correction of the premise, then records or observations for the earlier releases if needed to test a common process. The available source does not document a procedure or approval.\n\nPublication assessment:\nThe reported intervals create a grounded puzzle for interpreting Alpen release progress. The available record confirms the date ordering for A-204 and reports similar gaps for A-197 and A-201, but says nothing about the intervening activity. Scheduling, validation, approval, or the meaning of the issue-complete status are plausible explanations; none has observed support, and the sole source search returned the same summary rather than tracker comments. A-204's specific interval is the most answerable starting point. The A-204 answer may later be compared with records for the earlier releases; it cannot by itself establish a common rule.\n\nRead coverage (bounded):\nThis conclusion uses the complete issued S1 observation and a source search that returned only its underlying summary; original tracker issues and comments were unavailable in the search results.\nNo claim is made that the source snapshot contains every Alpen release record or that the reported gaps have the same cause.",
+        "completed_at": "2026-11-12T10:13:38.502576Z",
+        "replayed": true
+      }
+    ],
+    "provider_sessions": 1,
+    "replayed": false
+  },
+  "assessment": null,
+  "question_id": "capability-review:7724c88a87957d418bdc0b7f248b023c:seed:1:6bec65fa0d41",
+  "investigation_id": "inv_26eedad8c27d4f52142055868d16f5e5",
+  "question": "The A-204 record says its issue was marked complete Monday and deployment happened Thursday. What work or waiting, if any, happened between those events? Please correct the release or dates if the record is off.",
+  "resolution_need": "A firsthand A-204 account or original release record identifying what, if anything, occurred between the issue being marked complete Monday and deployment Thursday, with the release identity and dates corrected if needed.",
+  "human_question": {
+    "question": "The A-204 record says its issue was marked complete Monday and deployment happened Thursday. What work or waiting, if any, happened between those events? Please correct the release or dates if the record is off.",
+    "condition": "A firsthand A-204 account or original release record identifying what, if anything, occurred between the issue being marked complete Monday and deployment Thursday, with the release identity and dates corrected if needed.",
+    "recipient_object_id": "obj_315e0bf6beb0cbdf2f0b9ad01f3b3a96",
+    "routing_reason": "The issued account says Maya implemented A-204 and participated in its deployment, making her a plausible firsthand witness to this bounded interval; the tracker summary lacks the intervening steps.",
+    "routing_observations": [
+      {
+        "entry_version_id": "positive-existing-account:1",
+        "quote": "Maya participated in implementation and deployment of A-204."
+      }
+    ],
+    "value": {
+      "expected_understanding": "The specific work or wait, if any, during A-204's Monday-to-Thursday interval, beyond the two timestamps and known participation.",
+      "why_it_matters": "It could show whether issue completion denoted a handoff, a release scheduling delay, or another activity, changing how colleagues interpret that release's progress and what to compare in A-197 and A-201.",
+      "why_ask_now": "The authorized search returned only the summary, and Maya is named as participating in both A-204 stages. One brief firsthand question is more promising than repeating the same retrieval or waiting for unspecified observations."
+    }
+  }
+}

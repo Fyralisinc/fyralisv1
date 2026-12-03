@@ -166,12 +166,8 @@ def test_drive_action_required_explains_successor_generation_reconnect() -> None
     drive.lifecycle.record_authority_verified(
         installation_generation=1, authority_reference="authority"
     )
-    drive.lifecycle.record_scope_selected(
-        installation_generation=1, scope_ids=("root_a",)
-    )
-    drive.lifecycle.record_bounded_canary_passed(
-        installation_generation=1, item_count=0
-    )
+    drive.lifecycle.record_scope_selected(installation_generation=1, scope_ids=("root_a",))
+    drive.lifecycle.record_bounded_canary_passed(installation_generation=1, item_count=0)
     drive.lifecycle.record_ready(installation_generation=1)
     drive.lifecycle.activate(installation_generation=1)
     drive.lifecycle.require_action(installation_generation=1)

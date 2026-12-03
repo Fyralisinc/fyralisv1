@@ -93,6 +93,78 @@ class WorkEventService:
         ):
             raise PermissionError("External event requires current verified source custody")
 
+    @staticmethod
+    def _lock_thread(
+        conn: Connection[Any],
+        principal: PrincipalContext,
+        item: ExternalEvent | ExternalExpectation,
+    ) -> None:
+        identity = json.dumps(
+            [str(principal.tenant_id), item.connection_id, item.conversation_id, item.thread_id]
+        )
+        conn.execute(
+            "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", ("work-reply:" + identity,)
+        )
+
+    @staticmethod
+    def _take_inbox_page(
+        conn: Connection[Any],
+        principal: PrincipalContext,
+        limit: int,
+        expectation: ExternalExpectation | None = None,
+    ) -> tuple[str, ...]:
+        """Rotate bounded work durably while retaining each original and its delivery state."""
+        scope = ""
+        values: tuple[Any, ...] = (str(principal.tenant_id), str(principal.principal_id))
+        if expectation is not None:
+            scope = (
+                " AND connection_id=%s AND payload_json::jsonb->>'conversation_id'=%s "
+                "AND payload_json::jsonb->>'thread_id'=%s "
+                "AND payload_json::jsonb->>'actor_id'=ANY(%s) AND ("
+                "payload_json::jsonb->>'in_reply_to_id'=%s OR "
+                "(payload_json::jsonb->>'in_reply_to_id' IS NULL AND %s=%s))"
+            )
+            values += (
+                expectation.connection_id,
+                expectation.conversation_id,
+                expectation.thread_id,
+                sorted(expectation.expected_actor_ids),
+                expectation.native_request_id,
+                expectation.thread_id,
+                expectation.native_request_id,
+            )
+        rows = conn.execute(
+            "WITH page AS ("
+            "SELECT tenant_id,connection_id,native_event_id,"
+            "COALESCE(last_scanned_at,received_at) AS position "
+            "FROM tool_execution.provider_event_inbox "
+            "WHERE tenant_id=%s AND principal_id=%s AND status IN ('pending','ambiguous')"
+            + scope
+            + " ORDER BY position,connection_id,native_event_id LIMIT %s FOR UPDATE SKIP LOCKED"
+            "), scanned AS ("
+            "UPDATE tool_execution.provider_event_inbox inbox SET last_scanned_at=clock_timestamp() "
+            "FROM page WHERE (inbox.tenant_id,inbox.connection_id,inbox.native_event_id)="
+            "(page.tenant_id,page.connection_id,page.native_event_id) "
+            "RETURNING inbox.payload_json,page.position,page.connection_id,page.native_event_id"
+            ") SELECT payload_json FROM scanned ORDER BY position,connection_id,native_event_id",
+            (*values, limit),
+        ).fetchall()
+        return tuple(raw for (raw,) in rows)
+
+    def _settle_received(
+        self, conn: Connection[Any], principal: PrincipalContext, expectation: ExternalExpectation
+    ) -> None:
+        for raw in self._take_inbox_page(conn, principal, 8, expectation):
+            event = ExternalEvent.model_validate_json(raw)
+            try:
+                with conn.transaction():
+                    self._source_authorized(principal, event)
+                    delivery = self._deliver(conn, principal, event)
+            except PermissionError:
+                continue
+            if delivery.status == "delivered":
+                return
+
     def register(
         self,
         principal: PrincipalContext,
@@ -104,6 +176,7 @@ class WorkEventService:
         # Reauthorize saved tool/native inputs outside the short database transaction.
         self.work.read(principal, work_id)
         with self.work.store.connect() as conn:
+            self._lock_thread(conn, principal, expectation)
             row = self.work.store._load(conn, principal, work_id, lock=True)
             frame = cast(WorkFrame, row["frame"])
             saved = conn.execute(
@@ -134,6 +207,8 @@ class WorkEventService:
                         "Replay the original registration version only to "
                         "recover its receipt."
                     )
+                if saved[2] == "open":
+                    self._settle_received(conn, principal, expectation)
                 return expectation
             now = self.work.runner.clock.now()
             if row["version"] != expected_version:
@@ -240,6 +315,7 @@ class WorkEventService:
                         due_at,
                     ),
                 )
+            self._settle_received(conn, principal, expectation)
         return expectation
 
     def ingest(self, principal: PrincipalContext, event: ExternalEvent) -> EventDelivery:
@@ -247,6 +323,7 @@ class WorkEventService:
         self._source_authorized(principal, event)
         key = (str(principal.tenant_id), event.connection_id, event.native_event_id)
         with self.work.store.connect() as conn:
+            self._lock_thread(conn, principal, event)
             conn.execute(
                 "INSERT INTO tool_execution.provider_event_inbox "
                 "(tenant_id,connection_id,native_event_id,principal_id,payload_json,received_at) "
@@ -309,13 +386,14 @@ class WorkEventService:
         if not 1 <= limit <= 100:
             raise ValueError("A provider inbox poll must be bounded")
         with self.work.store.connect() as conn:
-            rows = conn.execute(
-                "SELECT connection_id,native_event_id FROM tool_execution.provider_event_inbox "
-                "WHERE tenant_id=%s AND principal_id=%s AND status IN ('pending','ambiguous') "
-                "ORDER BY received_at,connection_id,native_event_id LIMIT %s",
-                (str(principal.tenant_id), str(principal.principal_id), limit),
-            ).fetchall()
-        return tuple(self.replay(principal, connection, native) for connection, native in rows)
+            page = self._take_inbox_page(conn, principal, limit)
+        delivered = []
+        for raw in page:
+            try:
+                delivered.append(self.ingest(principal, ExternalEvent.model_validate_json(raw)))
+            except PermissionError:
+                continue
+        return tuple(delivered)
 
     def wake_due(self, principal: PrincipalContext, *, limit: int = 8) -> tuple[WorkFrame, ...]:
         """Wake issued follow-ups through explicit worker polling; never send a message here.

@@ -10,6 +10,8 @@ from pydantic import JsonValue
 
 from fyralis.execution.conditions import MaintainedCondition
 from fyralis.execution.contracts import ArgumentConstraint, CompletionCheck, WorkInput, WorkRequest
+from fyralis.execution.decisions import DecisionRequirement
+from fyralis.execution.goal_completion import GoalCompletionBasis
 from fyralis.execution.grounding import (
     CompanyReferenceCandidate,
     CompanyReferenceResolver,
@@ -21,17 +23,18 @@ from fyralis.execution.grounding import (
     _normalized,
 )
 from fyralis.execution.preparation_contracts import (
-    WorkStepBinding,
     CapabilityBindingRef,
     GoalPreparationContext,
     LiteralValue,
     PreparationCommand,
     PreparationFeedback,
+    PreparationInputs,
     PreparationSlot,
     PreparationTemplate,
     PreparedCommand,
     ResourceSelector,
     SlotValue,
+    WorkStepBinding,
 )
 from fyralis.foundation import PrincipalContext, can_read
 from fyralis.tools import ToolDescription, ToolRef, canonical_json
@@ -44,6 +47,9 @@ class PreparationRecipe:
     step_bindings: tuple[WorkStepBinding, ...] = ()
     inputs: tuple[WorkInput, ...] = ()
     locked_values: dict[str, JsonValue] = field(default_factory=dict)
+    extra_tools: tuple[ToolRef, ...] = ()
+    extra_resource_ids: frozenset[str] = frozenset()
+    goal_completion: GoalCompletionBasis | None = None
 
 
 @dataclass(frozen=True)
@@ -55,6 +61,14 @@ class PreparationAuthority:
     max_model_calls: int
     max_tool_calls: int
     deadline: datetime
+
+
+@dataclass(frozen=True)
+class VerifierResourceMismatch:
+    key: str
+    tool: ToolRef
+    requested: frozenset[str]
+    granted: frozenset[str]
 
 
 class NativeSlotResolver:
@@ -85,22 +99,33 @@ class NativeSlotResolver:
             if can_read(candidate.reference.access, principal)
             and slot.reference_kind in {candidate.reference.key, candidate.reference.native_kind}
         )
-        if value is not None and not isinstance(value, str):
+        native_id = (
+            value["native_id"]
+            if isinstance(value, dict)
+            and set(value) == {"native_id"}
+            and isinstance(value["native_id"], str)
+            else None
+        )
+        if native_id is None and value is not None and not isinstance(value, str):
             return PreparationFeedback(
                 status="needs_clarification",
                 message=f"Choose a named current {slot.key}.",
                 slot=slot.key,
             )
-        selected = CompanyReferenceResolver._select(
-            _normalized(value if isinstance(value, str) else command.instruction),
-            options,
-            frozenset(
-                identity
-                for ref in context[-1:]
-                for identity in (ref.native_id, ref.canonical_id)
-                if identity is not None
-            ),
-            allow_defaults=value is None,
+        selected = (
+            tuple(option for option in options if option.reference.native_id == native_id)
+            if native_id is not None
+            else CompanyReferenceResolver._select(
+                _normalized(value if isinstance(value, str) else command.instruction),
+                options,
+                frozenset(
+                    identity
+                    for ref in context[-1:]
+                    for identity in (ref.native_id, ref.canonical_id)
+                    if identity is not None
+                ),
+                allow_defaults=value is None,
+            )
         )
         if len(selected) != 1 or not self.current(principal, selected[0].reference):
             return PreparationFeedback(
@@ -147,6 +172,7 @@ class ParameterizedWorkPreparer:
             [PrincipalContext, PreparationCommand], PreparationAuthority | None
         ]
         | None = None,
+        new_work_limits: tuple[int, int] | None = None,
     ):
         self.admission, self.recipe, self.authority = admission, recipe, authority
         self.resolve_reference = resolve_reference
@@ -154,6 +180,11 @@ class ParameterizedWorkPreparer:
         self.tools = tools
         self.historical_recipe = historical_recipe or recipe
         self.historical_authority = historical_authority or authority
+        self.new_work_limits = new_work_limits
+        if new_work_limits is not None and any(
+            type(v) is not int or v < 1 for v in new_work_limits
+        ):
+            raise ValueError("New Work limits must be positive integers")
         if admission.authorize_command is not None:
             raise ValueError("One installed generic preparer owns this admission reader")
         admission.authorize_command = self._authorize
@@ -204,6 +235,16 @@ class ParameterizedWorkPreparer:
                 status="needs_clarification",
                 message="Use only the selected ability's named inputs.",
             )
+        if any(slot.key == "work_id" for slot in template.slots):
+            if locked_values.get("work_id", command.command_id) != command.command_id:
+                return PreparationFeedback(
+                    status="denied",
+                    slot="work_id",
+                    message="Preserve the exact native terms for work_id.",
+                )
+            # Issuance, replay and fresh reuse all derive this identity from the native command.
+            # It is never guessed by the authoring model or requested from the employee.
+            locked_values = {**locked_values, "work_id": command.command_id}
         values: dict[str, ResolvedValue] = {}
         refs: list[GroundedReference] = []
         for slot in template.slots:
@@ -316,6 +357,38 @@ class ParameterizedWorkPreparer:
                 resources.add(identity)
         return frozenset(resources)
 
+    def preview_verifier_resources(
+        self,
+        principal: PrincipalContext,
+        command: PreparationCommand,
+        recipe: PreparationRecipe,
+        tools: tuple[ToolDescription, ...],
+    ) -> tuple[VerifierResourceMismatch, ...]:
+        """Check a proposal's known bindings without issuing or authorizing Work."""
+        resolved = self._values(principal, command, recipe.template, recipe.locked_values)
+        if isinstance(resolved, PreparationFeedback):
+            return ()  # The normal preparation path owns unresolved or inaccessible inputs.
+        values, _ = resolved
+        try:
+            checks = tuple(
+                (check.key, check.tool, self._resources(check.resources, values))
+                for check in recipe.template.checks
+            )
+        except ValueError:
+            return ()  # Keep ordinary missing-selector feedback on the issuance path.
+        return self._verifier_resource_mismatches(checks, {tool.tool: tool for tool in tools})
+
+    @staticmethod
+    def _verifier_resource_mismatches(
+        checks: tuple[tuple[str, ToolRef, frozenset[str]], ...],
+        tools: dict[ToolRef, ToolDescription],
+    ) -> tuple[VerifierResourceMismatch, ...]:
+        return tuple(
+            VerifierResourceMismatch(key, tool, requested, granted)
+            for key, tool, requested in checks
+            if tool in tools and not requested <= (granted := frozenset(tools[tool].resource_ids))
+        )
+
     @staticmethod
     def reference_input(ref: GroundedReference) -> WorkInput:
         return WorkInput(
@@ -378,6 +451,7 @@ class ParameterizedWorkPreparer:
             isinstance(recipe, PreparationRecipe)
             and recipe.template == envelope.template
             and recipe.step_bindings == request.step_bindings
+            and recipe.goal_completion == request.goal_completion
             and recipe.inputs
             == tuple(item for item in envelope.inputs if not item.key.startswith("preparation:"))
         )
@@ -398,7 +472,27 @@ class ParameterizedWorkPreparer:
             return PreparationFeedback(status="denied", message="Current host admission is absent.")
         resolved = self._values(principal, command, recipe.template, recipe.locked_values)
         if isinstance(resolved, PreparationFeedback):
-            return resolved
+            input_prompt = PreparationInputs(
+                slots=recipe.template.slots,
+                values=command.values,
+                locked_values={
+                    **recipe.locked_values,
+                    **(
+                        {"work_id": command.command_id}
+                        if any(s.key == "work_id" for s in recipe.template.slots)
+                        else {}
+                    ),
+                },
+                unknown_keys=tuple(
+                    sorted(set(command.values) - {slot.key for slot in recipe.template.slots})
+                ),
+            )
+            return PreparationFeedback.model_validate(
+                {
+                    **resolved.model_dump(),
+                    "inputs": input_prompt,
+                }
+            )
         values, refs = resolved
         maintenance = None
         deadline = authority.deadline
@@ -434,6 +528,7 @@ class ParameterizedWorkPreparer:
                     ),
                     resource_ids=self._resources(check.resources, values),
                     depends_on_resource_ids=self._resources(check.dependencies, values),
+                    exact_write=check.exact_write,
                 )
                 for check in recipe.template.checks
             )
@@ -452,9 +547,11 @@ class ParameterizedWorkPreparer:
             )
         except ValueError as error:
             return PreparationFeedback(status="needs_clarification", message=str(error))
+        scope = scope | recipe.extra_resource_ids
         tools = tuple(
             dict.fromkeys(
                 (
+                    *recipe.extra_tools,
                     *(tool for step in recipe.step_bindings for tool in step.tools),
                     *(check.tool for check in checks),
                 )
@@ -471,8 +568,8 @@ class ParameterizedWorkPreparer:
             return PreparationFeedback(
                 status="unavailable", message="An exact required tool is unavailable."
             )
-        if any(
-            not check.resource_ids <= set(available[check.tool].resource_ids) for check in checks
+        if self._verifier_resource_mismatches(
+            tuple((check.key, check.tool, check.resource_ids) for check in checks), available
         ):
             return PreparationFeedback(
                 status="denied", message="Verifier grants do not cover these inputs."
@@ -489,6 +586,13 @@ class ParameterizedWorkPreparer:
                 goal_id=command.context.goal_id,
                 goal_version=command.context.goal_version,
                 goal_next_run_id=command.context.next_run_id,
+                goal_step=command.context.goal_step,
+            )
+        if recipe.goal_completion is not None:
+            pins.update(
+                goal_id=recipe.goal_completion.goal_id,
+                goal_version=recipe.goal_completion.goal_version,
+                goal_completion=recipe.goal_completion,
             )
         request = WorkRequest(
             command_id=command.command_id,
@@ -497,13 +601,22 @@ class ParameterizedWorkPreparer:
             resource_ids=scope,
             checks=checks,
             tools=tools,
-            max_model_calls=authority.max_model_calls,
-            max_tool_calls=authority.max_tool_calls,
+            max_model_calls=min(authority.max_model_calls, self.new_work_limits[0])
+            if self.new_work_limits
+            else authority.max_model_calls,
+            max_tool_calls=min(authority.max_tool_calls, self.new_work_limits[1])
+            if self.new_work_limits
+            else authority.max_tool_calls,
             deadline=deadline,
             maintenance=maintenance,
             step_bindings=recipe.step_bindings,
+            step_requirements=recipe.template.step_requirements,
             handoffs=recipe.template.handoffs,
             argument_constraints=constraints,
+            decision_requirements=tuple(
+                DecisionRequirement(**rule.model_dump(), expires_at=deadline)
+                for rule in recipe.template.decision_requirements
+            ),
             **pins,
         )
         inputs = (*recipe.inputs, *(self.reference_input(ref) for ref in refs))

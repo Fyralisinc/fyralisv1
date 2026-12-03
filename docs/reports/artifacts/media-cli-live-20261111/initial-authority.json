@@ -1,0 +1,96 @@
+{
+  "explicit_cli_authority": true,
+  "limits": {
+    "contacts": 6,
+    "wall_seconds": 600,
+    "audio_seconds": 60,
+    "pdf_pages": 4,
+    "images": 2,
+    "reported_input_tokens_threshold": 100000
+  },
+  "transport": "codex-cli-app-server-v1",
+  "profile_digest": "433f701b2c4c40f54c8645f0bdae10e362f6e506a2f5e656c42006e7bf6fcc76",
+  "native_proof_sha256": "ff49a43e45a60e2ec58db6242d4c0aaef2b24d1490c371dd375b35886049f308",
+  "fixtures": [
+    {
+      "name": "plant-voice.wav",
+      "sha256": "48263b01ea525bca8fc09ca310517b8857a79eaf6c5bf029af5c76d1069f27b7",
+      "inspection": {
+        "kind": "audio",
+        "mime_type": "audio/wav",
+        "extension": "wav",
+        "content_digest": "48263b01ea525bca8fc09ca310517b8857a79eaf6c5bf029af5c76d1069f27b7",
+        "content_length": 465282,
+        "unit_count": 1,
+        "audio_seconds": 14.53868750000001
+      }
+    },
+    {
+      "name": "digital-noisy-voice.wav",
+      "sha256": "f71dbbb792d661075af2ef04765601ef334904c0c6f656bfd1d98272279b7e82",
+      "inspection": {
+        "kind": "audio",
+        "mime_type": "audio/wav",
+        "extension": "wav",
+        "content_digest": "f71dbbb792d661075af2ef04765601ef334904c0c6f656bfd1d98272279b7e82",
+        "content_length": 315438,
+        "unit_count": 1,
+        "audio_seconds": 9.856062500000007
+      }
+    },
+    {
+      "name": "bill-photo.png",
+      "sha256": "9fa49f4bd3420a6d55c40fb5c826e2f9290e0b03a7d85c166d01970dba729f65",
+      "inspection": {
+        "kind": "image",
+        "mime_type": "image/png",
+        "extension": "png",
+        "content_digest": "9fa49f4bd3420a6d55c40fb5c826e2f9290e0b03a7d85c166d01970dba729f65",
+        "content_length": 183595,
+        "unit_count": 1,
+        "audio_seconds": null
+      }
+    },
+    {
+      "name": "visual-observation.png",
+      "sha256": "d205d75ab5928be5963a3d90ff6d0a791d57de2b30bc2623c83153ef565c2ca7",
+      "inspection": {
+        "kind": "image",
+        "mime_type": "image/png",
+        "extension": "png",
+        "content_digest": "d205d75ab5928be5963a3d90ff6d0a791d57de2b30bc2623c83153ef565c2ca7",
+        "content_length": 3784,
+        "unit_count": 1,
+        "audio_seconds": null
+      }
+    },
+    {
+      "name": "scanned-bill.pdf",
+      "sha256": "3535f0dbeb709cdb30e44b61a2ca29be1804cfcc6487b9643503e2be0796ed61",
+      "inspection": {
+        "kind": "pdf",
+        "mime_type": "application/pdf",
+        "extension": "pdf",
+        "content_digest": "3535f0dbeb709cdb30e44b61a2ca29be1804cfcc6487b9643503e2be0796ed61",
+        "content_length": 56971,
+        "unit_count": 1,
+        "audio_seconds": null
+      }
+    },
+    {
+      "name": "mixed-bill.pdf",
+      "sha256": "1eab5f0213592f5cea6eac456310d685bb8f6b5599fc41e492ba37d40fc3df10",
+      "inspection": {
+        "kind": "pdf",
+        "mime_type": "application/pdf",
+        "extension": "pdf",
+        "content_digest": "1eab5f0213592f5cea6eac456310d685bb8f6b5599fc41e492ba37d40fc3df10",
+        "content_length": 57475,
+        "unit_count": 2,
+        "audio_seconds": null
+      }
+    }
+  ],
+  "quality": "Manual original-to-reading adjudication; expected meaning never model input",
+  "tokens": "Reported threshold; missing audio tokens are not zero. Audio seconds also bounded."
+}

@@ -18,6 +18,7 @@ from fyralis.semantic_loop.errors import (
     SemanticRunConflict,
     SemanticRunLeaseLost,
 )
+from fyralis.semantic_loop.frozen_run_storage import pack_run_snapshot, unpack_run_snapshot
 from fyralis.semantic_loop.goal_lookup import GoalLookupReceipt
 from fyralis.semantic_loop.goals import GoalDisposition, GoalSnapshot
 from fyralis.semantic_loop.investigations import InvestigationActivation
@@ -285,7 +286,13 @@ class PostgresRunJournal:
             self._validate_lease_row(row, lease)
             existing = row["object_state_context"]
             if existing is not None:
-                if _validate_json(ObjectLocalStateSnapshot, existing) != context:
+                if (
+                    _validate_json(
+                        ObjectLocalStateSnapshot,
+                        unpack_run_snapshot(cursor, str(request.tenant_id), existing),
+                    )
+                    != context
+                ):
                     raise SemanticRunConflict("frozen Object-local state context changed")
                 return
             cursor.execute(
@@ -297,7 +304,7 @@ class PostgresRunJournal:
                   AND object_state_context IS NULL
                 """,
                 (
-                    json.dumps(payload),
+                    json.dumps(pack_run_snapshot(cursor, str(request.tenant_id), payload)),
                     self._clock.now(),
                     str(request.tenant_id),
                     str(request.semantic_run_id),
@@ -356,7 +363,7 @@ class PostgresRunJournal:
                 if existing[receipt.ordinal - 1] != receipt:
                     raise SemanticRunConflict("frozen Goal lookup changed")
                 return
-            if receipt.ordinal != len(existing) + 1 or receipt.ordinal > 8:
+            if receipt.ordinal != len(existing) + 1:
                 raise SemanticRunConflict("Goal lookup ordinal changed")
             cursor.execute(
                 "UPDATE semantic_runs.runs SET goal_lookups = %s::jsonb, updated_at = %s "
@@ -864,7 +871,9 @@ class PostgresRunJournal:
                 if run["object_state_context"] is None
                 else _validate_json(
                     ObjectLocalStateSnapshot,
-                    run["object_state_context"],
+                    unpack_run_snapshot(
+                        cursor, str(request.tenant_id), run["object_state_context"]
+                    ),
                 )
             ),
             terminal_outcome=(

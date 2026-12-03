@@ -13,25 +13,19 @@ from collections import defaultdict
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any, cast
 
-from fyralis.execution.runner import completion_satisfied
-from fyralis.execution.workflow_authoring import (
+from fyralis.execution import (
     WorkflowDraft,
     canonical_workflow_descriptions,
+    completion_satisfied,
     workflow_draft_digest,
 )
 from fyralis.foundation import Clock, EvidenceId, ObjectId, PrincipalContext, RunId, SystemClock
 from fyralis.objects import ContextualBindEvidenceRequest, Mention
-from fyralis.providers.learning_wire import decode_learning_effect
+from fyralis.providers import (
+    decode_learning_effect,
+)
 from fyralis.retrieval import BootstrapMode, BootstrapRequest
 from fyralis.semantic_loop import (
-    ObjectLocalStateFormationContext,
-    RunCapability,
-    RunMode,
-    SemanticRunRequest,
-    make_object_local_state_entry_effect,
-    make_object_local_state_entry_mutation,
-)
-from fyralis.semantic_loop.capabilities import (
     CapabilityChange,
     CapabilityDefinition,
     CapabilityGrounding,
@@ -39,21 +33,25 @@ from fyralis.semantic_loop.capabilities import (
     CapabilityPublication,
     CapabilityRecord,
     CapabilityReference,
-    CapabilityReview,
     CapabilityStep,
-)
-from fyralis.semantic_loop.learning_assessment import LearningObservation
-from fyralis.semantic_loop.object_states import ConnectionFactory
-from fyralis.semantic_loop.scientific_learning import (
+    ConnectionFactory,
     LearningDiscoveryOutput,
     LearningDiscoveryRequest,
+    LearningObservation,
     LearningSeedProposal,
     NativeLearningQuestion,
+    ObjectLocalStateFormationContext,
     PostgresScientificLearningLoop,
+    RunCapability,
+    RunMode,
     ScientificLearningFrontierRequest,
     ScientificLearningModel,
     ScientificLearningSeedRequest,
+    SemanticRunRequest,
+    make_object_local_state_entry_effect,
+    make_object_local_state_entry_mutation,
 )
+from fyralis.semantic_loop.capabilities import CapabilitySupport
 from fyralis.tools import canonical_json
 
 if TYPE_CHECKING:
@@ -62,9 +60,20 @@ if TYPE_CHECKING:
 
 def _definition(draft: WorkflowDraft, observation: LearningObservation) -> CapabilityDefinition:
     descriptions = canonical_workflow_descriptions(draft)
+    support = (CapabilitySupport.model_validate(observation),)
     edges: dict[tuple[str, str], list[str]] = defaultdict(list)
+
+    def parent(key: str) -> str:
+        return next(
+            (s.key for s in draft.method.steps if s.component and key.startswith(s.key + "::")),
+            key,
+        )
+
     for transfer in draft.preparation.handoffs:
-        edges[(transfer.source_step, transfer.target_step)].append(
+        source, target = parent(transfer.source_step), parent(transfer.target_step)
+        if source == target:
+            continue  # The exact child definition already owns its internal transfers.
+        edges[(source, target)].append(
             f"{transfer.source_tool.tool_id} v{transfer.source_tool.version} "
             f"{transfer.output_pointer or '<root>'} -> "
             f"{transfer.target_tool.tool_id} v{transfer.target_tool.version} "
@@ -85,7 +94,13 @@ def _definition(draft: WorkflowDraft, observation: LearningObservation) -> Capab
                 role=step.role,
                 inputs=step.inputs,
                 outputs=step.outputs,
-                support=(observation,),
+                component=CapabilityReference(
+                    capability_id=step.component.capability_id,
+                    version=step.component.capability_version,
+                )
+                if step.component
+                else None,
+                support=support,
             )
             for step in draft.method.steps
         ),
@@ -95,7 +110,7 @@ def _definition(draft: WorkflowDraft, observation: LearningObservation) -> Capab
                 target_step=target,
                 condition="After the exact predecessor output is confirmed and current.",
                 transferred="; ".join(transferred),
-                support=(observation,),
+                support=support,
             )
             for (source, target), transferred in edges.items()
         ),
@@ -151,13 +166,28 @@ class _ReviewedWorkflowLearning:
         ):
             raise PermissionError("Native capability publication tools are not available")
         base = self.draft.base_method
+        references = {
+            CapabilityReference(
+                capability_id=s.component.capability_id,
+                version=s.component.capability_version,
+            )
+            for s in self.draft.method.steps
+            if s.component
+        }
+        if base is not None:
+            references.add(
+                CapabilityReference(
+                    capability_id=base.capability_id, version=base.capability_version
+                )
+            )
         question.read_capabilities(
             {
                 "references": [
-                    {"capability_id": base.capability_id, "version": base.capability_version}
+                    ref.model_dump(mode="json")
+                    for ref in sorted(references, key=lambda r: (r.capability_id, r.version))
                 ]
             }
-            if base is not None
+            if references
             else {}
         )
         if base is not None:
@@ -182,7 +212,7 @@ class _ReviewedWorkflowLearning:
             assessment=CapabilityGrounding(
                 basis="reported_action",
                 scope=self.draft.limits.scope,
-                observations=(self.observation,),
+                observations=(CapabilitySupport.model_validate(self.observation),),
                 limits=(
                     "One verified local trial and explicit future-use consent; no claim of "
                     "company-wide policy, measured improvement or general reliability.",
@@ -215,9 +245,6 @@ class _ReviewedWorkflowLearning:
         if len(matches) != 1:
             raise ValueError("Native publication did not issue one exact reviewed canonical record")
         self.record = matches[0]
-        reference = CapabilityReference(
-            capability_id=self.record.capability_id, version=self.record.version
-        )
         question.explain(
             "The native canonical record now preserves the reviewed local method. Binding "
             "publication and activation still require their separate native checks; this "
@@ -228,12 +255,6 @@ class _ReviewedWorkflowLearning:
                 "result": {
                     "decision": "no_candidate",
                     "reason": "An explicitly reviewed local method is not a new scientific claim.",
-                    "capability_review": CapabilityReview(
-                        disposition="published",
-                        reason="The exact demonstrated method was published.",
-                        observations=(self.observation,),
-                        capabilities=(reference,),
-                    ).model_dump(mode="json"),
                 }
             },
             question.current(),

@@ -7,6 +7,7 @@ from pydantic import Field
 
 from fyralis.answering.types import GroundedAnswer, QuestionRequest
 from fyralis.foundation import Contract, EvidenceId
+from fyralis.foundation.goal_limits import GOAL_ASSESSMENT_SOURCES
 from fyralis.semantic_loop import GoalOutcomeContext
 
 Command = Annotated[str, Field(min_length=1, max_length=200, pattern=r"\S")]
@@ -31,6 +32,9 @@ class GoalExpectation(Contract):
 
 
 class GoalOutcomeEvaluateRequest(Contract):
+    source_evidence_ids: tuple[EvidenceId, ...] = Field(
+        default=(), max_length=GOAL_ASSESSMENT_SOURCES, exclude_if=lambda v: not v
+    )
     command_id: Command
     expected_assessment_id: str | None
 

@@ -7,14 +7,19 @@ from typing import Any, cast
 
 from fyralis.answering import GroundedAnswer, QuestionAnsweringService, QuestionRequest
 from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext, RunId
-from fyralis.semantic_loop import SemanticExecutionConfig
+from fyralis.semantic_loop import HumanReplyTarget, SemanticExecutionConfig, WorkflowControlBinding
+
+_PRODUCT_ASK_PROMPT = "product-ask-v37-answer-basis"
 
 
 class ProductQuestionCoordinator:
     """Own the one plain-question Product Ask contract used by every transport."""
 
-    def __init__(self, answering: QuestionAnsweringService) -> None:
+    def __init__(
+        self, answering: QuestionAnsweringService, *, config: SemanticExecutionConfig | None = None
+    ) -> None:
         self.answering = answering
+        self._config = config
 
     @property
     def store(self) -> Any:
@@ -28,6 +33,14 @@ class ProductQuestionCoordinator:
         question: str,
         user_message: str | None = None,
         state_entry_version_id: str | None = None,
+        state_candidate_version_ids: tuple[str, ...] = (),
+        context_owner_object_id: ObjectId | None = None,
+        display_message: str | None = None,
+        thread_id: str | None = None,
+        parent_request_id: str | None = None,
+        message_reply_target: HumanReplyTarget | None = None,
+        message_work_available: bool = False,
+        message_workflow_controls: tuple[WorkflowControlBinding, ...] = (),
         message_context: str | None = None,
         message_work_id: str | None = None,
         message_goal_version_id: str | None = None,
@@ -42,8 +55,15 @@ class ProductQuestionCoordinator:
             question_run_id=RunId(request_id),
             question=question,
             user_message=user_message,
+            display_message=display_message,
+            thread_id=thread_id,
+            parent_request_id=parent_request_id,
+            context_owner_object_id=context_owner_object_id,
+            message_reply_target=message_reply_target,
+            message_work_available=message_work_available,
+            message_workflow_controls=message_workflow_controls,
             state_candidate_version_ids=(
-                (state_entry_version_id,) if state_entry_version_id else ()
+                (state_entry_version_id,) if state_entry_version_id else state_candidate_version_ids
             ),
             message_context=message_context,
             message_work_id=message_work_id,
@@ -54,14 +74,21 @@ class ProductQuestionCoordinator:
             # Actor orientation must not become a hard Evidence object filter.
             context_object_ids=(),
             context_evidence_ids=context_evidence_ids,
-            config=SemanticExecutionConfig(
+            config=self._config.model_copy(
+                update={
+                    "product_question": True,
+                    "prompt_version": _PRODUCT_ASK_PROMPT,
+                }
+            )
+            if self._config is not None
+            else SemanticExecutionConfig(
                 provider_id=self.answering.product_config.provider_id,
                 model_version=self.answering.product_config.model_version,
                 product_question=True,
-                prompt_version="product-ask-v25-recent-company-recall",
+                prompt_version=_PRODUCT_ASK_PROMPT,
                 bootstrap_max_characters=36_000,
-                search_max_results=12,
-                search_max_characters=8_000,
+                search_max_results=24,
+                search_max_characters=16_000,
                 max_search_rounds=1,
                 max_questions_per_search=1,
                 max_protocol_corrections=1,
@@ -107,7 +134,7 @@ class ProductQuestionCoordinator:
                 principal,
                 request_id,
                 lookup_only=lookup_only,
-                finalize=finalize,
+                **({"finalize": finalize} if finalize is not None else {}),
             ),
         )
 

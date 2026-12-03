@@ -111,19 +111,31 @@ def test_goal_orientation_guidance_does_not_force_irrelevant_evidence_search() -
     )
     current = SimpleNamespace(
         mode=RunMode.QUESTION,
+        config=SemanticExecutionConfig(),
         context=SimpleNamespace(
             trigger=SimpleNamespace(question="What is Atlas's current status?" + orientation)
         ),
     )
     historical = SimpleNamespace(
         mode=RunMode.QUESTION,
+        config=SemanticExecutionConfig(),
         context=SimpleNamespace(
             trigger=SimpleNamespace(question="What is Atlas's target history?" + orientation)
         ),
     )
+    original = SimpleNamespace(
+        mode=RunMode.QUESTION,
+        config=SemanticExecutionConfig(),
+        context=SimpleNamespace(
+            trigger=SimpleNamespace(
+                question="Quote Atlas's original target agreement." + orientation
+            )
+        ),
+    )
 
     assert not _question_requires_evidence_search(current)
-    assert _question_requires_evidence_search(historical)
+    assert not _question_requires_evidence_search(historical)
+    assert _question_requires_evidence_search(original)
 
 
 def _add_state_entry(
@@ -352,7 +364,7 @@ def test_object_state_synthesis_uses_authorized_bootstrap_and_search_evidence(
     assert first_outcome.memory_commit is None
     assert first_outcome.object_state_receipt is not None
     assert first_provider.requests[0].object_local_states == ()
-    assert first_provider.requests[0].signal_type_catalog_version == "signal-types-v14"
+    assert first_provider.requests[0].signal_type_catalog_version == "signal-types-v15"
     assert first_provider.requests[0].signal_types[0].model_dump(mode="json") == {
         "signal_type": "issue_tracker.issue.fields.description",
         "description": (
@@ -363,7 +375,7 @@ def test_object_state_synthesis_uses_authorized_bootstrap_and_search_evidence(
         "epistemic_ceiling": "attributed_report",
     }
     assert SemanticToolName.UPDATE_OBJECT_STATE in first_provider.requests[0].allowed_tools
-    assert PROMPT_VERSION == "semantic-state-backed-answering-v85-period-topic-coverage"
+    assert PROMPT_VERSION == "semantic-state-backed-answering-v93-state-normalization"
     assert first_provider.requests[0].instructions.startswith(
         "Assimilate visible Evidence into current Object State and reusable Propositions."
     )
@@ -658,6 +670,14 @@ def test_selected_state_history_is_journaled_projected_lineaged_and_replayed_wit
             return self.delegate.load_referenced_active(  # type: ignore[arg-type]
                 *args, **kwargs
             )
+
+        def discover_referenced_active(self, *args: object, **kwargs: object) -> object:
+            return self.delegate.discover_referenced_active(  # type: ignore[arg-type]
+                *args, **kwargs
+            )
+
+        def owners_for_entries(self, *args: object, **kwargs: object) -> object:
+            return self.delegate.owners_for_entries(*args, **kwargs)  # type: ignore[arg-type]
 
         def apply_effects(self, *args: object, **kwargs: object) -> object:
             return self.delegate.apply_effects(*args, **kwargs)  # type: ignore[arg-type]
@@ -6019,8 +6039,12 @@ def test_inline_search_uses_one_provider_attempt_and_replays_without_search_or_p
         object_state_store=state_store,
         search_replay_resolver=retrieval,
     ).run(request)
-    assert (first.semantic_calls, first.searches) == (1, 2)
+    assert (first.semantic_calls, first.searches) == (1, 2), first
     assert provider.calls == 1
+    recorded = journal.begin_or_load(request)
+    assert [
+        (s.request.budget.max_results, s.request.budget.max_characters) for s in recorded.searches
+    ] == [(16, 16_000), (40, 40_000)]
 
     with connection_factory() as connection:
         connection.execute(

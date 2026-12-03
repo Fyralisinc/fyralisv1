@@ -4,9 +4,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
-from typing import Any, NoReturn
-
-import psycopg
+from typing import NoReturn
 
 from fyralis.app import compose_runtime
 from fyralis.app.whatsapp_gateway_runtime import (
@@ -14,6 +12,7 @@ from fyralis.app.whatsapp_gateway_runtime import (
     compose_environment_whatsapp_question_gateway_v1,
     main,
     run_whatsapp_gateway_core_v1,
+    whatsapp_tenant_connection_factory,
 )
 from fyralis.evidence import signal_type_catalog
 from fyralis.providers.codex_cli import CodexCliProvider
@@ -48,8 +47,8 @@ def _boolean(name: str) -> bool:
 
 
 def run_questions() -> NoReturn:
-    if _required("FYRALIS_WHATSAPP_MODE") != "bot":
-        raise ValueError("WhatsApp Ask requires restricted bot admission mode")
+    if _required("FYRALIS_WHATSAPP_MODE") not in {"bot", "self-chat"}:
+        raise ValueError("WhatsApp Ask requires restricted bot admission mode or paired self-chat")
     _required("FYRALIS_WHATSAPP_ALLOWED_USERS")
     _required("FYRALIS_WHATSAPP_ASK_PRINCIPAL_ID")
     database = _required("FYRALIS_DATABASE_URL")
@@ -94,8 +93,7 @@ def run_questions() -> NoReturn:
             mcp_tool_result_sink=calls.event,
         )
 
-        def connect() -> Any:
-            return psycopg.connect(database)
+        connect = whatsapp_tenant_connection_factory(database, _required("FYRALIS_TENANT_ID"))
 
         signal_type_catalog()
         runtime = compose_runtime(

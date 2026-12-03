@@ -12,7 +12,7 @@ import pytest
 from mcp.client.session import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
-from fyralis.providers import CodexCliConfig, CodexCliProtocolError, CodexCliProvider
+from fyralis.providers import CodexCliConfig, CodexCliProtocolError
 from fyralis.providers.codex_cli import _parse_belief_reconciliation_response
 from fyralis.semantic_loop.belief_reconciliation import (
     BeliefReconciliationOutput,
@@ -23,6 +23,7 @@ from fyralis.semantic_loop.belief_reconciliation import (
 )
 from fyralis.semantic_loop.object_states import ObjectLocalStateEntryHandle
 from fyralis.semantic_loop.types import ObjectLocalStateContext, ObjectLocalStateEntryContext
+from tests.providers.state_review_fixture import ScriptedReviewProvider, reviewed_terminal
 from tests.support.providers_belief_reconciliation import (
     BELIEF,
     EVIDENCE,
@@ -101,11 +102,23 @@ def test_five_initial_plus_58_later_entries_use_one_format_and_scoped_review(req
                 row = delta["objects"]["upsert"][0]
                 assert row["object"] == owner.token
                 assert "beliefs" not in row
-                assert len(row["current_beliefs"]) == 63
                 expected = provider.render_belief_reconciliation_payload(
                     reconciliation_request(latest)
                 )["objects"][0]["current_beliefs"]
-                assert row["current_beliefs"] == expected
+                previous = provider.render_belief_reconciliation_payload(
+                    reconciliation_request(initial)
+                )["objects"][0]["current_beliefs"]
+                belief_delta = row["current_beliefs"]
+                assert belief_delta["remove"] == []
+                assert len(belief_delta["upsert"]) == 58
+                assert belief_delta["upsert"] == expected[5:]
+                recovered = {belief["belief"]: belief for belief in previous}
+                for belief in belief_delta["upsert"]:
+                    recovered.setdefault(belief["belief"], {}).update(belief)
+                reconstructed = [recovered[key] for key in belief_delta["order"]]
+                assert len(reconstructed) == 63
+                assert reconstructed == expected
+                assert all(entry["current_answer"] not in json.dumps(delta) for entry in previous)
                 assert expected[-1]["stable_question"] == entries[-1].dimension
                 assert expected[-1]["current_answer"] == entries[-1].statement
                 if required:
@@ -126,13 +139,15 @@ def test_five_initial_plus_58_later_entries_use_one_format_and_scoped_review(req
             row["object"] = owner.token
             row["beliefs"][0]["belief"] = "belief-62"
             objects.append(row)
-        response = {"result": final(objects, "h_trigger")}
+        submission = final(objects, "h_trigger")
+        submission["response"].pop("no_change_evidence_handles")
         schema = json.loads(Path(command[command.index("--output-schema") + 1]).read_text())
+        response = reviewed_terminal(provider, submission, schema)
         jsonschema.validate(response, schema)
         Path(command[command.index("--output-last-message") + 1]).write_text(json.dumps(response))
         return subprocess.CompletedProcess(command, 0, "", "")
 
-    provider = CodexCliProvider(CodexCliConfig(), tool_runner=runner)
+    provider = ScriptedReviewProvider(CodexCliConfig(), tool_runner=runner)
     if required and not decide:
         with pytest.raises(CodexCliProtocolError) as caught:
             provider.reconcile_beliefs_with_search(initial, execute, lambda: latest)

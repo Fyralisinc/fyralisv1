@@ -1,0 +1,339 @@
+/* Shared visual composition for the founder's four primary surfaces. */
+.app-shell > .topbar {
+  height: 68px;
+  min-height: 68px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 24px;
+  background: var(--surface);
+}
+.topbar .brand {
+  gap: 10px;
+}
+.topbar .brand > strong {
+  font-size: 18px;
+  letter-spacing: -0.04em;
+}
+.topbar .brand-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+.topbar .company-name {
+  font-size: var(--type-meta);
+  color: var(--muted);
+}
+.topbar .home-nav {
+  justify-content: center;
+  gap: 4px;
+}
+.topbar .home-nav :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 14px;
+  padding: 8px 14px;
+  border-radius: 8px;
+}
+.product-icon,
+.fyralis-mark {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: -3px;
+}
+.product-icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+.topbar .home-nav .product-icon {
+  opacity: 0.8;
+}
+.topbar .top-actions .product-icon {
+  margin-right: 6px;
+}
+.goal-unfinished-update {
+  margin-top: 24px;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.goal-unfinished-update h2 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+.requirement-recovery-note {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.home-saved-advice {
+  max-width: 620px;
+}
+.home-saved-advice > p:first-child {
+  color: var(--ink);
+  font-weight: 500;
+}
+.home-saved-advice time,
+.home-saved-advice small {
+  font-size: 13px;
+  color: var(--muted);
+}
+.home-saved-advice .home-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.private-draft-load-error {
+  margin: 0;
+  padding: 10px 28px;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--amber-soft);
+}
+.private-draft-load-error button {
+  margin-left: 8px;
+  border: 0;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 480px) {
+  .topbar .home-nav :is(button, a) {
+    padding-inline: 8px;
+  }
+}
+.topbar .top-actions {
+  gap: 8px;
+}
+.topbar .top-actions > button,
+.topbar .account-menu summary {
+  font-size: 13px;
+}
+.app-shell .goal-home-inner,
+.app-shell .founder-home .goal-home-inner {
+  max-width: 816px;
+  padding: 40px 28px 32px;
+}
+.app-shell .home-focus-heading {
+  margin-bottom: 22px;
+}
+.app-shell .home-focus-heading h1,
+.app-shell .goal-overview-heading h1 {
+  font-family: var(--font-body);
+  font-size: var(--type-page-title);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+.app-shell .goal-overview-heading p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.app-shell .home-filters {
+  border: 0;
+  background: var(--paper-2);
+  border-radius: 9px;
+  padding: 3px;
+}
+.app-shell .home-filters button {
+  min-height: 44px;
+  padding: 7px 14px;
+  font-size: 13px;
+  border-radius: 7px;
+}
+.app-shell .home-filters button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+}
+.app-shell .founder-home .home-action-grid {
+  border: 0;
+  border-radius: 12px;
+}
+.app-shell .founder-home .home-action-card {
+  padding: 20px 22px;
+}
+.app-shell .founder-home .home-action-card .home-request-action {
+  font-size: 16px;
+  font-weight: 550;
+  line-height: 1.5;
+}
+.app-shell .founder-home .home-request-goal {
+  margin-top: 3px;
+  font-size: 13px;
+}
+.app-shell .goal-directory {
+  border-color: var(--line);
+  border-radius: 12px;
+}
+.app-shell .goal-directory .goal-card-focus {
+  padding: 20px 22px;
+}
+.app-shell .goal-directory .goal-card-focus h2 {
+  font-size: var(--type-section-title);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.app-shell .goal-directory .goal-card-assessment {
+  max-width: 70ch;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.app-shell .goal-card-search input {
+  font-size: var(--type-reading);
+}
+.app-shell .workspace.home-goal-focus .inspector {
+  width: 100%;
+  max-width: 816px;
+  margin-inline: auto;
+  padding: 20px 28px 32px;
+}
+.app-shell .inspector .brief-header h1 {
+  margin: 12px 0 16px;
+}
+.app-shell .inspector .brief-next-move h2,
+.app-shell .inspector .brief-heading h2 {
+  font-size: 15px;
+  font-weight: 600;
+}
+.app-shell .inspector .brief-request-action {
+  font-size: 16px;
+  line-height: 1.5;
+}
+.app-shell .inspector .brief-position {
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: none;
+}
+.app-shell .inspector p.brief-answer {
+  font-size: 16px;
+  line-height: 1.65;
+}
+.app-shell .ask-result-surface {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.app-shell .ask-result-content {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 816px;
+  margin: 0 auto;
+  padding: 28px 28px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.app-shell .ask-result-content h1 {
+  font-family: var(--font-body);
+  font-size: var(--type-page-title);
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  margin: 24px 0 18px;
+}
+.app-shell .ask-result-content .answer-segment {
+  max-width: 70ch;
+  font-size: var(--type-reading);
+  line-height: 1.65;
+}
+.app-shell .ask-result-surface > .ask-dock {
+  flex-shrink: 0;
+}
+.app-shell .ask-result-content > .goal-back {
+  font-size: 13px;
+}
+@media (max-width: 1100px) {
+  .app-shell > .topbar {
+    height: auto;
+    min-height: 0;
+    grid-template-columns: 1fr auto;
+    gap: 4px 8px;
+  }
+  .topbar .home-nav {
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 700px) {
+  .app-shell > .topbar {
+    height: auto;
+    min-height: 0;
+    grid-template-columns: 1fr auto;
+    padding: 8px 16px 4px;
+    gap: 2px 8px;
+  }
+  .app-shell .goal-home-inner,
+  .app-shell .founder-home .goal-home-inner {
+    padding: 28px 20px 24px;
+  }
+  .app-shell .home-focus-heading h1,
+  .app-shell .goal-overview-heading h1 {
+    font-size: var(--type-page-title-compact);
+  }
+  .app-shell .founder-home .home-action-card {
+    padding: 18px;
+  }
+  .app-shell .workspace.home-goal-focus .inspector {
+    padding: 20px 20px 28px;
+  }
+  .app-shell .inspector .brief-header h1 {
+  }
+  .app-shell .ask-result-content {
+    padding: 20px 20px 24px;
+  }
+  .app-shell .ask-result-content h1 {
+    font-size: var(--type-page-title-compact);
+  }
+}
+
+/* Keep the request and its optional reason together without spending a second row. */
+@media (min-width: 701px) {
+  .app-shell .inspector .brief-next-move .brief-request-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: 20px;
+    padding-top: 0;
+  }
+  .app-shell .inspector .brief-request-row > small {
+    grid-column: 1 / -1;
+  }
+  .app-shell .inspector .brief-request-context {
+    margin: 0;
+  }
+  .app-shell .inspector .brief-request-context > summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 0;
+  }
+  .app-shell .inspector .brief-request-context[open] {
+    grid-column: 1 / -1;
+  }
+}
+.app-shell
+  .inspector
+  .founder-brief
+  > .brief-next-move:not(.brief-optional-next) {
+  margin-bottom: 16px;
+}
+.app-shell .inspector .brief-next-move h2 {
+  margin-bottom: 8px;
+}
+.app-shell .goal-detail-toolbar {
+  margin-bottom: 0;
+}
+.app-shell .inspector .brief-position > button {
+  min-height: 44px;
+}
+.home-saved-advice > p:first-child {
+  font-size: var(--type-reading);
+  line-height: 1.65;
+  letter-spacing: 0;
+}

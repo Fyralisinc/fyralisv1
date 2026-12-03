@@ -1,0 +1,457 @@
+{
+  "actual": {
+    "actual_outage_seconds": 30.04614977700021,
+    "aggregate_spool_peak_upper_bound": {
+      "bytes": 19144,
+      "items": 4
+    },
+    "durable_outcomes": {
+      "EVIDENCE_STORED_PENDING_GROUNDING": 512
+    },
+    "maximum_live_scheduling_seconds": 2.319162761998996,
+    "normalization_and_canonical_seconds": 159.1337001189995,
+    "operation_seconds": 222.96672543599925,
+    "post_outage_spool_drain_seconds": 13.14413881099972,
+    "provider_health": {
+      "active": 0,
+      "barrier_open": true,
+      "initial_concurrency_barrier": 4,
+      "max_active_global": 4,
+      "max_active_per_company": {
+        "synthetic_company_a": 2,
+        "synthetic_company_b": 2
+      },
+      "provider_reads": 64,
+      "snapshot_catchup_seconds": 0.0018237469994346611
+    },
+    "raw_pages": 64,
+    "reconciliation_drift": {
+      "raw_objects": 0,
+      "raw_pages": 0,
+      "snapshot_revisions": 0
+    },
+    "snapshot_revisions": 512
+  },
+  "actual_owner_event_counts": {
+    "company_a": {
+      "acknowledged": 32,
+      "authorized": 32,
+      "job_started": 34,
+      "provider_admitted": 32,
+      "reserved": 32,
+      "spooled": 32
+    },
+    "company_b": {
+      "acknowledged": 32,
+      "authorized": 32,
+      "job_started": 32,
+      "provider_admitted": 32,
+      "reserved": 32,
+      "spooled": 32
+    }
+  },
+  "attribution_limits": [
+    "Queue interval includes required native custody occupying both worker slots and forced backfill selection; no per-SQL timing in retained trace.",
+    "Reserved-to-authorized includes native checks/transactions/TLS/lock waits; not yet separable into CPU/SQL/network.",
+    "No causal host-noise or whole-operation optimization claim.",
+    "Native owner SQL/read counts require an executable observer before any read-cost optimization."
+  ],
+  "candidate_pins_sha256": "1013a8c28b7e9550fc2b400dc76df0ab052126fbf121c325921a2db4992407b1",
+  "claim": "open-fixed-2s-live-bound",
+  "input_profile": "docs/reports/artifacts/sap-b1-plugin-20261126/shared-core-qualification-v4/capacity-edge/profile.json",
+  "native_intervals_seconds": {
+    "authorized_to_provider_local_credential": 0.0005167179997442872,
+    "eligible_to_job_started_queue": 2.020430005999515,
+    "job_started_to_reserved_assignment_tls_spool": 0.12372437999965769,
+    "reserved_to_authorized_native_admission_tls": 0.17449165800007904
+  },
+  "next_gate": "Preserve exact fresh authority/cursor/budget semantics; measure actual repeated work before any shared optimization; rerun same complete fixed workload after evidenced correction.",
+  "profile_sha256": "e91a1309fa6b30685f562daab1c12517444f8e6b93857d2722c2f280f6b0cc02",
+  "relevant_company_b_interleaving": [
+    {
+      "event": "acknowledged",
+      "monotonic": 7054.30064087,
+      "process_peak_rss_kib": 45468,
+      "resource_id": "products:live",
+      "spool": {
+        "bytes": 4351,
+        "items": 1,
+        "oldest_item_age_seconds": 0.4050893783569336
+      }
+    },
+    {
+      "event": "job_started",
+      "monotonic": 7054.300948723,
+      "process_peak_rss_kib": 45468,
+      "resource_id": "invoices:live",
+      "spool": {
+        "bytes": 4351,
+        "items": 1,
+        "oldest_item_age_seconds": 0.40541625022888184
+      }
+    },
+    {
+      "event": "acknowledged",
+      "monotonic": 7054.376398504,
+      "process_peak_rss_kib": 45468,
+      "resource_id": "parties:live",
+      "spool": {
+        "bytes": 0,
+        "items": 0,
+        "oldest_item_age_seconds": 0.0
+      }
+    },
+    {
+      "event": "job_started",
+      "monotonic": 7054.376813344,
+      "process_peak_rss_kib": 45468,
+      "resource_id": "inventory_movements:live",
+      "spool": {
+        "bytes": 0,
+        "items": 0,
+        "oldest_item_age_seconds": 0.0
+      }
+    },
+    {
+      "event": "reserved",
+      "monotonic": 7054.413945056,
+      "process_peak_rss_kib": 45468,
+      "resource_id": "invoices:live",
+      "spool": {
+        "bytes": 887,
+        "items": 1,
+        "oldest_item_age_seconds": 0.00023627281188964844
+      }
+    },
+    {
+      "event": "reserved",
+      "monotonic": 7054.503583682,
+      "process_peak_rss_kib": 45468,
+      "resource_id": "inventory_movements:live",
+      "spool": {
+        "bytes": 1807,
+        "items": 2,
+        "oldest_item_age_seconds": 0.08984708786010742
+      }
+    },
+    {
+      "event": "authorized",
+      "monotonic": 7054.590800753,
+      "process_peak_rss_kib": 45468,
+      "resource_id": "invoices:live",
+      "spool": {
+        "bytes": 1807,
+        "items": 2,
+        "oldest_item_age_seconds": 0.17711782455444336
+      }
+    },
+    {
+      "event": "provider_admitted",
+      "monotonic": 7054.591312636,
+      "process_peak_rss_kib": 45468,
+      "resource_id": "invoices:live",
+      "spool": {
+        "bytes": 1807,
+        "items": 2,
+        "oldest_item_age_seconds": 0.17757153511047363
+      }
+    },
+    {
+      "event": "spooled",
+      "monotonic": 7054.602922522,
+      "process_peak_rss_kib": 45468,
+      "resource_id": "invoices:live",
+      "spool": {
+        "bytes": 5678,
+        "items": 2,
+        "oldest_item_age_seconds": 0.09952449798583984
+      }
+    },
+    {
+      "event": "authorized",
+      "monotonic": 7054.704191418,
+      "process_peak_rss_kib": 45468,
+      "resource_id": "inventory_movements:live",
+      "spool": {
+        "bytes": 5678,
+        "items": 2,
+        "oldest_item_age_seconds": 0.20082902908325195
+      }
+    },
+    {
+      "event": "provider_admitted",
+      "monotonic": 7054.704691381,
+      "process_peak_rss_kib": 45468,
+      "resource_id": "inventory_movements:live",
+      "spool": {
+        "bytes": 5678,
+        "items": 2,
+        "oldest_item_age_seconds": 0.20126652717590332
+      }
+    },
+    {
+      "event": "spooled",
+      "monotonic": 7054.712865175,
+      "process_peak_rss_kib": 45468,
+      "resource_id": "inventory_movements:live",
+      "spool": {
+        "bytes": 9541,
+        "items": 2,
+        "oldest_item_age_seconds": 0.11028718948364258
+      }
+    },
+    {
+      "event": "acknowledged",
+      "monotonic": 7055.122281954,
+      "process_peak_rss_kib": 45468,
+      "resource_id": "invoices:live",
+      "spool": {
+        "bytes": 4783,
+        "items": 1,
+        "oldest_item_age_seconds": 0.409726619720459
+      }
+    },
+    {
+      "event": "job_started",
+      "monotonic": 7055.12268787,
+      "process_peak_rss_kib": 45468,
+      "resource_id": "parties:backfill",
+      "spool": {
+        "bytes": 4783,
+        "items": 1,
+        "oldest_item_age_seconds": 0.4101238250732422
+      }
+    },
+    {
+      "event": "acknowledged",
+      "monotonic": 7055.228873248,
+      "process_peak_rss_kib": 45468,
+      "resource_id": "inventory_movements:live",
+      "spool": {
+        "bytes": 0,
+        "items": 0,
+        "oldest_item_age_seconds": 0.0
+      }
+    },
+    {
+      "event": "job_started",
+      "monotonic": 7055.229174641,
+      "process_peak_rss_kib": 45468,
+      "resource_id": "products:live",
+      "spool": {
+        "bytes": 0,
+        "items": 0,
+        "oldest_item_age_seconds": 0.0
+      }
+    },
+    {
+      "event": "reserved",
+      "monotonic": 7055.278247846,
+      "process_peak_rss_kib": 45468,
+      "resource_id": "parties:backfill",
+      "spool": {
+        "bytes": 896,
+        "items": 1,
+        "oldest_item_age_seconds": 0.0007812976837158203
+      }
+    },
+    {
+      "event": "reserved",
+      "monotonic": 7055.394638985,
+      "process_peak_rss_kib": 45468,
+      "resource_id": "products:live",
+      "spool": {
+        "bytes": 1783,
+        "items": 2,
+        "oldest_item_age_seconds": 0.11712765693664551
+      }
+    },
+    {
+      "event": "authorized",
+      "monotonic": 7055.473736815,
+      "process_peak_rss_kib": 45468,
+      "resource_id": "parties:backfill",
+      "spool": {
+        "bytes": 1783,
+        "items": 2,
+        "oldest_item_age_seconds": 0.1962571144104004
+      }
+    },
+    {
+      "event": "provider_admitted",
+      "monotonic": 7055.474206734,
+      "process_peak_rss_kib": 45468,
+      "resource_id": "parties:backfill",
+      "spool": {
+        "bytes": 1783,
+        "items": 2,
+        "oldest_item_age_seconds": 0.19668102264404297
+      }
+    },
+    {
+      "event": "spooled",
+      "monotonic": 7055.483249446,
+      "process_peak_rss_kib": 45468,
+      "resource_id": "parties:backfill",
+      "spool": {
+        "bytes": 5278,
+        "items": 2,
+        "oldest_item_age_seconds": 0.08876395225524902
+      }
+    },
+    {
+      "event": "authorized",
+      "monotonic": 7055.587228664,
+      "process_peak_rss_kib": 45468,
+      "resource_id": "products:live",
+      "spool": {
+        "bytes": 5278,
+        "items": 2,
+        "oldest_item_age_seconds": 0.19278573989868164
+      }
+    },
+    {
+      "event": "provider_admitted",
+      "monotonic": 7055.58762713,
+      "process_peak_rss_kib": 45468,
+      "resource_id": "products:live",
+      "spool": {
+        "bytes": 5278,
+        "items": 2,
+        "oldest_item_age_seconds": 0.1931321620941162
+      }
+    },
+    {
+      "event": "spooled",
+      "monotonic": 7055.596196186,
+      "process_peak_rss_kib": 45468,
+      "resource_id": "products:live",
+      "spool": {
+        "bytes": 8592,
+        "items": 2,
+        "oldest_item_age_seconds": 0.11363005638122559
+      }
+    },
+    {
+      "event": "acknowledged",
+      "monotonic": 7055.998087352,
+      "process_peak_rss_kib": 45468,
+      "resource_id": "parties:backfill",
+      "spool": {
+        "bytes": 4201,
+        "items": 1,
+        "oldest_item_age_seconds": 0.4022705554962158
+      }
+    },
+    {
+      "event": "job_started",
+      "monotonic": 7055.998551003,
+      "process_peak_rss_kib": 45468,
+      "resource_id": "parties:live",
+      "spool": {
+        "bytes": 4201,
+        "items": 1,
+        "oldest_item_age_seconds": 0.4027063846588135
+      }
+    },
+    {
+      "event": "acknowledged",
+      "monotonic": 7056.11546121,
+      "process_peak_rss_kib": 45468,
+      "resource_id": "products:live",
+      "spool": {
+        "bytes": 0,
+        "items": 0,
+        "oldest_item_age_seconds": 0.0
+      }
+    },
+    {
+      "event": "job_started",
+      "monotonic": 7056.11588256,
+      "process_peak_rss_kib": 45468,
+      "resource_id": "invoices:live",
+      "spool": {
+        "bytes": 0,
+        "items": 0,
+        "oldest_item_age_seconds": 0.0
+      }
+    },
+    {
+      "event": "reserved",
+      "monotonic": 7056.122275383,
+      "process_peak_rss_kib": 45468,
+      "resource_id": "parties:live",
+      "spool": {
+        "bytes": 884,
+        "items": 1,
+        "oldest_item_age_seconds": 0.00020360946655273438
+      }
+    },
+    {
+      "event": "reserved",
+      "monotonic": 7056.278664211,
+      "process_peak_rss_kib": 45468,
+      "resource_id": "invoices:live",
+      "spool": {
+        "bytes": 1771,
+        "items": 2,
+        "oldest_item_age_seconds": 0.15658116340637207
+      }
+    },
+    {
+      "event": "authorized",
+      "monotonic": 7056.296767041,
+      "process_peak_rss_kib": 45468,
+      "resource_id": "parties:live",
+      "spool": {
+        "bytes": 1771,
+        "items": 2,
+        "oldest_item_age_seconds": 0.17475581169128418
+      }
+    },
+    {
+      "event": "provider_admitted",
+      "monotonic": 7056.297283759,
+      "process_peak_rss_kib": 45468,
+      "resource_id": "parties:live",
+      "spool": {
+        "bytes": 1771,
+        "items": 2,
+        "oldest_item_age_seconds": 0.17517542839050293
+      }
+    },
+    {
+      "event": "spooled",
+      "monotonic": 7056.304110014,
+      "process_peak_rss_kib": 45468,
+      "resource_id": "parties:live",
+      "spool": {
+        "bytes": 5237,
+        "items": 2,
+        "oldest_item_age_seconds": 0.025606155395507812
+      }
+    }
+  ],
+  "requirements": {
+    "drain_seconds": 60,
+    "global_concurrency": 4,
+    "installation_concurrency": 2,
+    "live_seconds": 2,
+    "outage_seconds": 30,
+    "pages": 64,
+    "records": 512,
+    "spool_bytes": 1048576,
+    "spool_items": 16
+  },
+  "schema_version": "erp-core-fixed-edge-failure-attribution-v1",
+  "worst": {
+    "company": "synthetic_company_b",
+    "lane": "live",
+    "native_eligible_at": "2026-11-26T04:21:40.698717+00:00",
+    "operational_eligible_monotonic": 7053.978120997001,
+    "operational_scheduling_seconds": 2.319162761998996,
+    "provider_admitted_monotonic": 7056.297283759,
+    "resource_id": "parties:live",
+    "total_native_eligible_age_seconds": 2.319162761998996
+  }
+}

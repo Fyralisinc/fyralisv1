@@ -1,0 +1,36 @@
+{
+  "tenant_id": "synthetic-media-reading",
+  "source_instance_id": "synthetic-media",
+  "media_key": "digital-noisy-voice.wav",
+  "source_revision": "f71dbbb792d661075af2ef04765601ef334904c0c6f656bfd1d98272279b7e82",
+  "title": "digital-noisy-voice.wav",
+  "source_locator": "fyralis://synthetic-media/digital-noisy-voice.wav",
+  "uploader_locator": "synthetic-uploader:unknown-speaker",
+  "parent_locator": null,
+  "captured_at": "2026-11-11T23:31:18.841085Z",
+  "source_created_at": null,
+  "access": {
+    "tenant_id": "synthetic-media-reading",
+    "required_compartments": []
+  },
+  "entitlement": {
+    "capability": "fine_grained",
+    "tenant_visible": false,
+    "allowed_principal_ids": [
+      "synthetic-reader"
+    ],
+    "allowed_group_ids": [],
+    "source_acl_version": null,
+    "observed_at": "2026-11-11T23:31:18.841085Z"
+  },
+  "raw_object_key": "raw/v3/af2b2c55dd28d9dac4a27058c8c5b982574e9f556e6361bdc9d18d867404fe9e",
+  "inspection": {
+    "kind": "audio",
+    "mime_type": "audio/wav",
+    "extension": "wav",
+    "content_digest": "f71dbbb792d661075af2ef04765601ef334904c0c6f656bfd1d98272279b7e82",
+    "content_length": 315438,
+    "unit_count": 1,
+    "audio_seconds": 9.856062500000007
+  }
+}

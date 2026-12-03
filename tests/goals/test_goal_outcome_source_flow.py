@@ -202,18 +202,27 @@ def test_source_to_outcome_feedback_and_recovery(
         def no_outcome_recall(*args, **kwargs):
             context = bootstrap(*args, **kwargs)
             if str(context.snapshot.scope_id).startswith("goal-outcome:"):
-                context = context.model_copy(update={
-                    "visible_evidence": (), "source_context": (), "resolved_objects": (),
-                    "current_propositions": (), "historical_predecessors": (),
-                    "directly_affected_propositions": (), "counterevidence_candidates": (),
-                    "why_retrieved": (),
-                    "retrieval_coverage": context.retrieval_coverage.model_copy(
-                        update={"searched_sources": ()}
-                    ),
-                    "budget_report": context.budget_report.model_copy(update={
-                        "consumed_results": 0, "consumed_characters": 0,
-                    }),
-                })
+                context = context.model_copy(
+                    update={
+                        "visible_evidence": (),
+                        "source_context": (),
+                        "resolved_objects": (),
+                        "current_propositions": (),
+                        "historical_predecessors": (),
+                        "directly_affected_propositions": (),
+                        "counterevidence_candidates": (),
+                        "why_retrieved": (),
+                        "retrieval_coverage": context.retrieval_coverage.model_copy(
+                            update={"searched_sources": ()}
+                        ),
+                        "budget_report": context.budget_report.model_copy(
+                            update={
+                                "consumed_results": 0,
+                                "consumed_characters": 0,
+                            }
+                        ),
+                    }
+                )
             return context
 
         def require_supplied_observation(turn):
@@ -265,10 +274,16 @@ def test_source_to_outcome_feedback_and_recovery(
         connection_factory, viewer, goal.goal_id, assessed_snapshot, expectation_id=eid
     )
     assert report["evidence_id"] in own_sources
-    assert load_feedback_sources(
-        connection_factory, viewer, goal.goal_id, assessed_snapshot,
-        expectation_id=eid + ":another-expectation",
-    ) == ()
+    assert (
+        load_feedback_sources(
+            connection_factory,
+            viewer,
+            goal.goal_id,
+            assessed_snapshot,
+            expectation_id=eid + ":another-expectation",
+        )
+        == ()
+    )
     assert assessed.answer.goal_outcome.parent_effect.status == "not_supported"
     assert report["evidence_id"] in {
         c.evidence_id for s in assessed.answer.segments for c in s.citations
@@ -317,9 +332,8 @@ def test_source_to_outcome_feedback_and_recovery(
         authorizer=lambda p, g: True,
     )
     corrected_source = feedback.run_once(viewer, goal_ids=(goal.goal_id,))
-    assert (
-        corrected_source.status == "completed"
-        and corrected_source.evidence_ids == (corrected["evidence_id"],)
+    assert corrected_source.status == "completed" and corrected_source.evidence_ids == (
+        corrected["evidence_id"],
     ), corrected_source
     assert feedback.run_once(viewer, goal_ids=(goal.goal_id,)).status == "idle"
     maintained = app.goal_gap_worker.run_once(

@@ -31,6 +31,7 @@ from fyralis.semantic_loop import (
     PostgresScientificLearningLoop,
     ScientificLearningFrontierRequest,
     ScientificLearningSeedRequest,
+    learning_compat,
     render_learning_discovery_prompt,
     render_learning_hypothesis_prompt,
 )
@@ -424,10 +425,10 @@ def _run_live(args: argparse.Namespace) -> int:
             min_meaningful_transitions=args.max_transitions,
             max_meaningful_transitions=args.max_transitions,
         )
-        frontier = loop.run_frontier_once(frontier_request)
+        frontier = learning_compat.run_frontier_once(loop, frontier_request)
         frontier_json = frontier.model_dump(mode="json")
         calls_after_frontier = len(model.calls)
-        replay = loop.run_frontier_once(frontier_request)
+        replay = learning_compat.run_frontier_once(loop, frontier_request)
         if not replay.replayed or len(model.calls) != calls_after_frontier:
             raise RuntimeError("frontier replay contacted the model or changed identity")
         processed_seed_ids = frontier.seed_ids[: args.max_seeds]
@@ -440,12 +441,12 @@ def _run_live(args: argparse.Namespace) -> int:
                 seed_id=seed_id,
                 fallback_owner_object_id=companyyear_object_id,
             )
-            outcome = loop.run_next_seed(seed_request)
+            outcome = learning_compat.run_next_seed(loop, seed_request)
             if outcome is None:
                 raise RuntimeError("queued Learning seed disappeared")
             outcomes.append(outcome.model_dump(mode="json"))
             calls_after_seed = len(model.calls)
-            replayed = loop.run_next_seed(seed_request)
+            replayed = learning_compat.run_next_seed(loop, seed_request)
             if replayed is None or not replayed.replayed or len(model.calls) != calls_after_seed:
                 raise RuntimeError("seed replay contacted the model or changed identity")
         replay_verified = True

@@ -98,7 +98,9 @@ it("team work stays optional, and stale or closed checks cannot establish closur
   expect(
     screen.queryByRole("region", { name: "Your next move" }),
   ).not.toBeInTheDocument();
-  expect(screen.getByText("Explore next steps for this goal")).toBeVisible();
+  expect(
+    screen.getByRole("region", { name: "Suggested next action for this goal" }),
+  ).toBeVisible();
   const met = createScenario().focuses.pipeline;
   expect(allGoalChecksMet(met.goal, met.gap)).toBe(true);
   expect(allGoalChecksMet(met.goal, { ...met.gap, freshness: "stale" })).toBe(

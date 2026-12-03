@@ -12,6 +12,7 @@ from fyralis.retrieval.errors import (
     RetrievalError,
     RetrievalHandleError,
     RetrievalNotFound,
+    RetrievalSourceReferenceError,
     RetrievalStaleSnapshot,
 )
 from fyralis.retrieval.fusion import rank_fusion_score
@@ -24,6 +25,12 @@ from fyralis.retrieval.optional_vectors import (
     PostgresEmbeddingIndex,
 )
 from fyralis.retrieval.postgres import PostgresRetrieval
+from fyralis.retrieval.postgres import (
+    _PreparedEvidenceHydration as PreparedEvidenceHydration,
+)
+from fyralis.retrieval.postgres import (
+    _replay_payload_from_exposure as replay_payload_from_exposure,
+)
 from fyralis.retrieval.query import anchors_from_contexts
 from fyralis.retrieval.types import (
     BootstrapMode,
@@ -60,6 +67,7 @@ from fyralis.retrieval.types import (
     SearchRequest,
     SearchResultBundle,
     SourceReadPage,
+    SourceReference,
     WhyRetrieved,
     make_run_handle,
 )
@@ -97,6 +105,7 @@ __all__ = [
     "InformationNeedResult",
     "PostgresEmbeddingIndex",
     "PostgresRetrieval",
+    "PreparedEvidenceHydration",
     "ProgramReceiptSummary",
     "PropositionCandidateHit",
     "ReconciliationCoverage",
@@ -110,6 +119,7 @@ __all__ = [
     "RetrievalNotFound",
     "RetrievalReason",
     "RetrievalSnapshot",
+    "RetrievalSourceReferenceError",
     "RetrievalStaleSnapshot",
     "Retriever",
     "SearchAnchorSet",
@@ -118,8 +128,10 @@ __all__ = [
     "SearchRequest",
     "SearchResultBundle",
     "SourceReadPage",
+    "SourceReference",
     "WhyRetrieved",
     "anchors_from_contexts",
     "make_run_handle",
     "rank_fusion_score",
+    "replay_payload_from_exposure",
 ]

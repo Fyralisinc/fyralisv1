@@ -1,8 +1,8 @@
 # Longitudinal coherence qualification: 1,000-signal stop
 
-Date: 2026-09-05
-Exact runtime commit: `b9ecf0facd672f9381da07d94176e9e7668bb582`
-Provider calls: `0`
+Date: 2026-09-05  
+Exact runtime commit: `b9ecf0facd672f9381da07d94176e9e7668bb582`  
+Provider calls: `0`  
 Result: **failed at the 1,000-signal checkpoint**
 
 ## What ran

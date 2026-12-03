@@ -273,6 +273,39 @@ def schema(base: dict[str, Any], request: BeliefReconciliationRequest) -> dict[s
     return result
 
 
+def missing_required_reviews(
+    payload: dict[str, Any], request: BeliefReconciliationRequest
+) -> tuple[dict[str, str], ...]:
+    """Bind mandatory reviews to their issued owner, not just a matching entry token."""
+    required = set(request.required_state_review_entry_handles)
+    if not required:
+        return ()
+    decided = {
+        (owner.get("object"), row.get("belief"))
+        for owner in payload.get("response", {}).get("objects", [])
+        for field in ("beliefs", "remove")
+        for row in owner.get(field, [])
+        if field == "remove" or row.get("decision") in {"current", "unaffected"}
+    }
+    return tuple(
+        {"object": owner.object.token, "belief": belief.belief.token, "question": belief.topic}
+        for owner in request.objects
+        for belief in owner.beliefs
+        if belief.belief in required and (owner.object.token, belief.belief.token) not in decided
+    )
+
+
+def _require_reviews(payload: dict[str, Any], request: BeliefReconciliationRequest) -> None:
+    if missing := missing_required_reviews(payload, request):
+        raise JointResponsePathError(
+            "A required State review decision is missing. Review the issued required State "
+            "choices, then explicitly add the supported decision without replacing siblings.",
+            "/response/objects",
+            "state_review",
+            required_state_reviews=missing,
+        )
+
+
 def normalize(payload: dict[str, Any], request: BeliefReconciliationRequest) -> dict[str, Any]:
     """Consume reviewed candidates once, before ordinary identity binding and State admission."""
     if "source_reviews" not in payload:
@@ -298,6 +331,7 @@ def normalize(payload: dict[str, Any], request: BeliefReconciliationRequest) -> 
                         f"/response/objects/{object_index}/remove/{removal_index}",
                         "state_remove",
                     )
+        _require_reviews(payload, request)
         return copy.deepcopy(payload)
     if set(payload) != {"source_reviews", "response", "identity_batch"}:
         raise ValueError("shared finalization requires source_reviews, response and identity_batch")
@@ -361,4 +395,5 @@ def normalize(payload: dict[str, Any], request: BeliefReconciliationRequest) -> 
                     "basis_evidence_handles": list(candidate.basis_evidence_handles),
                 }
             )
+    _require_reviews(result, request)
     return result

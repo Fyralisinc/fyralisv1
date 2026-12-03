@@ -48,9 +48,7 @@ def _trusted(source: str, native: object, reference: str, compartments: frozense
             TrustedNativeChatReferenceV1(
                 reference_namespace=namespace,
                 reference_value=reference,
-                access=AccessLabel(
-                    tenant_id=native.tenant_id, required_compartments=compartments
-                ),
+                access=AccessLabel(tenant_id=native.tenant_id, required_compartments=compartments),
             ),
         ),
     )
@@ -81,12 +79,7 @@ def test_native_chat_delete_control_retracts_exact_canonical_item(
             source,
             native,
             reference,
-            frozenset(
-                {
-                    f"discord:guild:{lifecycle['guild_id']}:channel:"
-                    f"{lifecycle['channel_id']}"
-                }
-            ),
+            frozenset({f"discord:guild:{lifecycle['guild_id']}:channel:{lifecycle['channel_id']}"}),
         )
         handler = DiscordLifecycleControlHandlerV1(
             authority=lambda: trusted,
@@ -96,10 +89,13 @@ def test_native_chat_delete_control_retracts_exact_canonical_item(
             f"guild:{lifecycle['guild_id']}:channel:{lifecycle['channel_id']}:"
             f"message:{lifecycle['resource_id']}"
         )
-        expected_version = int(
-            datetime.fromisoformat(lifecycle["observed_at"].replace("Z", "+00:00")).timestamp()
-            * 1_000_000
-        ) + 1
+        expected_version = (
+            int(
+                datetime.fromisoformat(lifecycle["observed_at"].replace("Z", "+00:00")).timestamp()
+                * 1_000_000
+            )
+            + 1
+        )
     else:
         raw = signal_raw("remote_delete.json")
         native, _objects, delivery = captured(
@@ -123,10 +119,7 @@ def test_native_chat_delete_control_retracts_exact_canonical_item(
             native,
             reference,
             frozenset(
-                {
-                    f"signal:account:{native.account_aci}:owner:"
-                    f"{native.account_owner_principal_id}"
-                }
+                {f"signal:account:{native.account_aci}:owner:{native.account_owner_principal_id}"}
             ),
         )
         handler = SignalLifecycleControlHandlerV1(
@@ -178,19 +171,12 @@ def test_partial_discord_update_retracts_stale_content_until_rest_rehydration(
     )
     control = json.loads(output.payload)
     lifecycle = control["lifecycle"]
-    reference = json.dumps(
-        [lifecycle["guild_id"], lifecycle["channel_id"]], separators=(",", ":")
-    )
+    reference = json.dumps([lifecycle["guild_id"], lifecycle["channel_id"]], separators=(",", ":"))
     trusted = _trusted(
         "discord",
         native,
         reference,
-        frozenset(
-            {
-                f"discord:guild:{lifecycle['guild_id']}:channel:"
-                f"{lifecycle['channel_id']}"
-            }
-        ),
+        frozenset({f"discord:guild:{lifecycle['guild_id']}:channel:{lifecycle['channel_id']}"}),
     )
 
     DiscordLifecycleControlHandlerV1(
@@ -202,7 +188,6 @@ def test_partial_discord_update_retracts_stale_content_until_rest_rehydration(
         assert connection.execute(
             "SELECT source_item_key, lifecycle_state FROM ingestion.item_lifecycle_heads"
         ).fetchone() == (
-            "guild:200000000000000002:channel:300000000000000003:"
-            "message:700000000000000007",
+            "guild:200000000000000002:channel:300000000000000003:message:700000000000000007",
             "retracted",
         )

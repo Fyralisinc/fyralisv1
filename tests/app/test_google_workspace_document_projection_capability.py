@@ -142,9 +142,7 @@ def test_drive_document_capability_projects_permission_fenced_custody(
     normalizer = DocumentRawNormalizerV1(
         source="google_drive",
         replay=lambda raw_message, payload, _delivery: (
-            replay_google_drive_adaptation_v1(
-                raw_message, payload, authority=authority
-            )[0],
+            replay_google_drive_adaptation_v1(raw_message, payload, authority=authority)[0],
         ),
         projection_contract=lambda _adaptation: "google_drive.document.v1",
         producer_versions=_versions("google_drive"),
@@ -236,9 +234,7 @@ def test_authority_drift_rejects_before_google_document_canonical_writes(
     with pytest.raises(ValueError, match="authority is no longer current"):
         DocumentProjectionWorkerV1(
             consumer=Consumer(),
-            registry=StaticDocumentProjectionRegistryV1(
-                (capability.document_projection,)
-            ),
+            registry=StaticDocumentProjectionRegistryV1((capability.document_projection,)),
         ).process_one()
 
     with psycopg.connect(postgres_database_url) as connection:

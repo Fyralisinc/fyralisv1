@@ -75,6 +75,9 @@ class LearningStateEntryVersion(Contract):
     state_version: Annotated[int, Field(ge=1)]
     state_effect_digest: Digest
     entry_version_id: NonEmpty
+    predecessor_entry_version_id: NonEmpty | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     dimension: Annotated[str, Field(min_length=1, max_length=200)] | None = None
     statement: Annotated[str, Field(min_length=1)]
     source_lineage_ids: tuple[str, ...] = Field(default=(), exclude_if=lambda value: not value)
@@ -679,6 +682,7 @@ def learning_trajectory_from_state_records(
                     state_version=record.state_version,
                     state_effect_digest=record.effect_digest,
                     entry_version_id=entry.entry_version_id,
+                    predecessor_entry_version_id=entry.predecessor_version_id,
                     dimension=entry.dimension,
                     statement=entry.statement,
                 )

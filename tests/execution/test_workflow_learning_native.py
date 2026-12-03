@@ -10,6 +10,7 @@ from fyralis.app.human_goal_evidence import append_human_report
 from fyralis.app.workflow_learning import WorkflowLearningPublisher
 from fyralis.execution import WorkNotFound
 from fyralis.foundation import PrincipalId, RunId
+from fyralis.semantic_loop import learning_compat
 from fyralis.semantic_loop.errors import SemanticRunConflict
 from fyralis.semantic_loop.scientific_learning import (
     PostgresScientificLearningLoop,
@@ -149,14 +150,15 @@ def test_reviewed_method_native_publication_replays_without_contacts_or_ordinary
     )
     # Unknown/denied exact sources cannot create a checkpoint or fall back to company intake.
     with pytest.raises(PermissionError, match="current teaching observations"):
-        targeted.run_frontier_once(
+        learning_compat.run_frontier_once(
+            targeted,
             ScientificLearningFrontierRequest(
                 tenant_id=tenant,
                 principal=principal,
                 learning_run_id=RunId("missing-teaching"),
                 learning_scope="workflow_authoring:missing-teaching",
                 source_entry_version_ids=("unavailable-source",),
-            )
+            ),
         )
     with connection_factory() as connection:
         assert (

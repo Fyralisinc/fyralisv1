@@ -1,0 +1,56 @@
+{
+  "passed": false,
+  "mechanical_complete": true,
+  "semantic_value_passed": false,
+  "profile": {
+    "model": "gpt-6-sol",
+    "reasoning_effort": "medium",
+    "calls": 10,
+    "input_tokens": 3000000,
+    "input_bytes": 30000000,
+    "wall_seconds": 1500,
+    "timeout_seconds": 240.0,
+    "learning_goal_timeout_seconds": 240.0
+  },
+  "usage": {
+    "cached_input_tokens": 1477504,
+    "in_flight_calls": 0,
+    "input_tokens": 1846052,
+    "mcp_response_bytes": 0,
+    "output_bytes": 7009,
+    "output_tokens": 22155,
+    "physical_calls": 10,
+    "prompt_bytes": 491274,
+    "reasoning_output_tokens": 5005,
+    "reported_input_calls": 10,
+    "reported_turns": 10,
+    "reserved_input_tokens": 0,
+    "response_schema_bytes": 5929,
+    "unknown_input_calls": 0
+  },
+  "elapsed_seconds": 545.8505464589689,
+  "scope": "One synthetic manufacturing episode; real models and a separate-context value review, not real employees or production",
+  "runtime_revision": "88247e06a88e8cabba54f504db56b18c648d125c",
+  "source_proofs_still_current": true,
+  "old_control_files_unchanged": 9,
+  "old_control_hashes": {
+    "/Users/rachinkalakheti/fyralis-inquiry-precision-live-20261110-01/smoke/receipt.json": "30da85d1a0712fbd0eb3f9f63b4faff0b15fe84f365583220d2eef694ed93b18",
+    "/Users/rachinkalakheti/fyralis-inquiry-precision-live-20261110-01/final-review/receipt.json": "745779c34915a878800375bbe55ac64ab3383713aba563667003b393cd32d3e2",
+    "/Users/rachinkalakheti/fyralis-inquiry-precision-live-20261110-01/final-review/allowance-closeout.json": "a6a1bb90f95d7c3207f8ae96b18f5b215c5130c071fde4997d66c4d6da1fcb60",
+    "/Users/rachinkalakheti/fyralis-inquiry-precision-live-20261110-01/run/receipt.json": "c7fe889cb15cb9d0a69932a4587690ca1ce33518f341100f32ef670debf52e10",
+    "/Users/rachinkalakheti/fyralis-inquiry-precision-live-20261110-01/run/allowance-closeout.json": "f2cb2e28af895577cc14885f966b616a826212d1f01d3926cdab9cebd820854f",
+    "/Users/rachinkalakheti/fyralis-inquiry-precision-live-20261110-01/final-review/calls/usage.json": "16e0e481efa61f687a96b41c3c50b2266642db57f688895e8b483206df534492",
+    "/Users/rachinkalakheti/fyralis-inquiry-precision-live-20261110-01/final-review/calls/allowance.json": "5e912bc20f23ad12942f1841ec558b6fb406aa783c524c378f73bc54ffd7d7a5",
+    "/Users/rachinkalakheti/fyralis-inquiry-precision-live-20261110-01/run/calls/usage.json": "2d75d1b1b18c3a569c9350305743cbfd28026925b0fcbd31685da83d46fcea45",
+    "/Users/rachinkalakheti/fyralis-inquiry-precision-live-20261110-01/run/calls/allowance.json": "fc8c00f1a6173f81931c39be3ac2d900709aa411622076fc0413d13571776b5d"
+  },
+  "owned_databases_absent": {
+    "fyralis_human_live_546965830ac9": true
+  },
+  "retained_owned_copies": [],
+  "free_bytes": 25609592832,
+  "raw_private_bundle": "/Users/rachinkalakheti/fyralis-state-source-support-live-20261110-01",
+  "raw_events_sha256": "34a814fb1d088509927744e7df0725c811f0bc156fee3fe3490cd1aa4a37bf33",
+  "driver_sha256": "9cf01151b77bedb250574caee5c067bea41e0f9d731ed76b017a954441ace0c3",
+  "assessment_events": 5
+}

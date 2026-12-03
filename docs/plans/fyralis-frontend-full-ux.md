@@ -175,3 +175,18 @@ semantics and failed-read hiding through retry. The actual audit read exceeded t
 deadline; a bounded 45 seconds client window now permits its measured 21.44 seconds native success. This leaves
 backend latency and incomplete semantic priorities/assessments explicit. No backend/provider
 changes or paid calls. See [qualification and cleanup](../reports/founder-ux-20261017.md).
+
+## Goal Ask execution — 2026-11-17
+
+One fresh synthetic Goal now passes actual-model Ask → native Work → exact browser approval →
+measured outcome → canonical Goal closure and reload. Existing native contracts are retained;
+receipt consumption, title fallback and approval navigation are repaired. This is scoped
+functional qualification with recorded transient child-read404s, not a full UX/production pass.
+[Executed proof](../reports/goal-ask-browser-20261117.md).
+
+## Work publication consumption — 2026-11-17
+
+The pursuit reader honors native launch phase before consuming a reserved Work ID. A held
+pre-admission window, reload, native recovery, exact approval and Goal closure pass in focused
+provider-free native/browser checks with zero failed API reads. No model or production rerun.
+[Root cause and proof](../reports/work-detail-publication-20261117.md).

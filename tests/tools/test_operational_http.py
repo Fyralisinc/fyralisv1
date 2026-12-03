@@ -1,5 +1,6 @@
 import json
 import threading
+from datetime import timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
@@ -20,7 +21,14 @@ from tests.tools.test_dispatch import NOW, P, setup
 
 @pytest.fixture
 def remote():
-    state = {"calls": [], "comments": {}, "messages": {}, "fail": False, "readback_fail": False}
+    state = {
+        "calls": [],
+        "comments": {},
+        "messages": {},
+        "fail": False,
+        "readback_fail": False,
+        "read_throttled": False,
+    }
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
@@ -35,6 +43,11 @@ def remote():
 
         def do_GET(self):
             state["calls"].append(("GET", self.path))
+            if state["read_throttled"]:
+                self.send_response(429)
+                self.send_header("Retry-After", "17")
+                self.end_headers()
+                return
             if state["readback_fail"]:
                 return self.reply({}, 503)
             if self.path.startswith("/rest/api/3/issue/100/comment/"):
@@ -74,6 +87,55 @@ def remote():
         server.shutdown()
         server.server_close()
         worker.join()
+
+
+@pytest.mark.parametrize(
+    "factory,resource,tool",
+    [
+        (jira_bindings, "100", "jira.issue.read"),
+        (slack_bindings, "C123", "slack.history.read"),
+    ],
+)
+def test_http_operational_reader_preserves_provider_retry_time(remote, factory, resource, tool):
+    state, url = remote
+    state["read_throttled"] = True
+    client = OperationalHttpClient(
+        base_url=url, credential=SourceRuntimeCredentialV1(secret=SecretStr("fixture-only"))
+    )
+    labels = {resource: AccessLabel(tenant_id=P.tenant_id)}
+    binding = next(b for b in factory("jira", client, labels) if b.ref.tool_id == tool)
+    _, authority, _ = setup("read")
+    grant = authority["grant"].model_copy(
+        update={"tool": binding.ref, "resource_ids": frozenset({resource})}
+    )
+    dispatcher = ToolDispatcher(
+        connections=lambda _: authority["connection"],
+        grants=lambda *_: grant,
+        clock=FrozenClock(NOW),
+    )
+    dispatcher.register(binding)
+    result = dispatcher.invoke(
+        P,
+        ToolInvocation(
+            command_id="http-read-throttled",
+            tool=binding.ref,
+            arguments_json=json.dumps({"resource_id": resource}),
+        ),
+    )
+    assert result.status == "rejected"
+    assert result.feedback.code == "rate_limited"
+    assert result.feedback.retry_not_before == NOW + timedelta(seconds=17)
+    state["read_throttled"] = False
+    recovered = dispatcher.invoke(
+        P,
+        ToolInvocation(
+            command_id="http-read-recovered",
+            tool=binding.ref,
+            arguments_json=json.dumps({"resource_id": resource}),
+        ),
+    )
+    assert recovered.status == "completed"
+    assert len(state["calls"]) == 2
 
 
 @pytest.mark.parametrize(
@@ -118,6 +180,69 @@ def test_real_http_write_readback_and_durable_replay(
     assert d.invoke(P, req).data_json == result.data_json
     assert len([m for m, p in state["calls"] if m == "POST"]) == 1
     assert len([m for m, p in state["calls"] if m == "GET"]) == 1
+
+
+def test_named_jira_publication_reuses_exact_payload_but_preserves_distinct_publications(
+    remote,
+    action_database,
+):
+    from fyralis.foundation import PrincipalId
+
+    state, url = remote
+    client = OperationalHttpClient(
+        base_url=url, credential=SourceRuntimeCredentialV1(secret=SecretStr("fixture-only"))
+    )
+    binding = next(
+        b
+        for b in jira_bindings("jira", client, {"100": AccessLabel(tenant_id=P.tenant_id)})
+        if b.ref.tool_id == "jira.comment.publish_once"
+    )
+    _, authority, _ = setup("write")
+
+    def dispatcher():
+        value = ToolDispatcher(
+            connections=lambda _: authority["connection"],
+            grants=lambda who, tool: authority["grant"].model_copy(
+                update={
+                    "principal_id": who.principal_id,
+                    "tool": tool,
+                    "resource_ids": frozenset({"100"}),
+                }
+            ),
+            effects=PostgresActionExecutor(action_database),
+            clock=FrozenClock(NOW),
+        )
+        value.register(binding)
+        return value
+
+    def publish(who, command, publication, text):
+        return dispatcher().invoke(
+            who,
+            ToolInvocation(
+                command_id=command,
+                tool=binding.ref,
+                arguments_json=json.dumps(
+                    {
+                        "resource_id": "100",
+                        "publication_id": publication,
+                        "text": text,
+                    }
+                ),
+            ),
+        )
+
+    other = P.model_copy(update={"principal_id": PrincipalId("second-publisher")})
+    original = publish(P, "first-publication", "CU-204:v1", "Rollout pending.")
+    reused = publish(other, "overlapping-publication", "CU-204:v1", "Rollout pending.")
+    assert original.status == reused.status == "completed"
+    assert original.data_json == reused.data_json
+    conflict = publish(other, "changed-publication", "CU-204:v1", "Rollout complete.")
+    assert conflict.status == "rejected" and conflict.feedback.code == "action_conflict"
+    assert len(state["comments"]) == 1
+    distinct = publish(other, "new-publication", "CU-204:v2", "Rollout pending.")
+    assert distinct.status == "completed" and distinct.data_json != original.data_json
+    assert len(state["comments"]) == 2
+    assert len([m for m, p in state["calls"] if m == "POST"]) == 2
 
 
 def test_remote_503_never_blindly_retries_a_post(remote, action_database):

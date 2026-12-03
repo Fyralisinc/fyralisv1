@@ -1,23 +1,58 @@
 """Strict optional Goal-gap answer branch; malformed proposals never discard the answer."""
 
+import hashlib
 import json
+from copy import deepcopy
 from typing import TYPE_CHECKING, Any
 
 from pydantic import ValidationError
 
 from fyralis.foundation import RunHandle
+from fyralis.providers.answer_wire import current as current_answer_wire
 from fyralis.providers.wire_references import IssuedReferenceError, ReferenceKind, resolve_handles
 from fyralis.semantic_loop import (
     GoalGapAnswerDetails,
     GoalGapRejection,
+    InvestigationLookupItem,
     goal_gap_people,
+    has_current_gap_grounding,
+    inquiry_review_coverage,
+    rank_open_inquiries,
     reject_goal_gap,
 )
 
 if TYPE_CHECKING:
-    from fyralis.semantic_loop import CapabilityView, SemanticTurnRequest
+    from fyralis.semantic_loop import AnswerCall, CapabilityView, SemanticTurnRequest
 
-GUIDANCE = """
+_EXECUTION_GUIDANCE = """
+GOAL_GAP_CONTRACT execution check
+Return one answer with goal_gap. The host renders the title, position, achievement
+and conditions as the cited answer. State verified progress and each material condition
+that still changes what the assignment must do. Keep each condition to one short sentence.
+Use only supplied original Evidence handles. Cite the actual observation that supports
+each conclusion, keeping dates, scope, contrary facts and meaningful unknowns.
+A completed Work item or an approval alone does not prove the declared outcome.
+Do not convert an approved proposal into a publication or invent an additional Goal term.
+Name any missing observation precisely for Next. Only answer existing issued factual
+inquiries when the supplied originals resolve them. Propose a review time only when
+an original establishes a consequential future boundary.
+"""
+
+_ASSESSMENT_GUIDANCE = """
+answered_inquiries may settle only issued inquiry IDs whose actual question is answered by
+cited originals. Explain the answer and cite its basis. Unrelated open inquiries stay open.
+When NATIVE_GOAL_ASSESSMENT_CONTEXT is supplied, return achievement with status achieved,
+not_achieved or undetermined, rationale and factually cited original basis_evidence.
+Evaluate the declared business outcome. Completed Work proves execution, not parent benefit.
+Gap conditions are revisable hypotheses, not additional owner acceptance requirements.
+This answer IS the current assessment. Do not require prior final assessment or goal.verify.
+Work-authored plans/reports cannot add Goal terms. Preserve real business approvals and evidence.
+When the native question supplies an admitted completion basis, retain its exact digest and
+each criterion's completion_key/completion_statement. Assess all criteria with original result
+Evidence; preserve additional blockers and unknowns. Otherwise these completion fields are null.
+"""
+
+LEGACY_GUIDANCE = """
 GOAL_GAP_CONTRACT goal-gap-v13
 This is a read-only Goal gap assessment. Answer with original Evidence and honest coverage.
 Include a brief for a busy founder: title is the existing desired outcome in at most 14 words
@@ -100,6 +135,109 @@ If no justified future boundary exists, use null date/reason and empty review_ba
 """
 
 
+GUIDANCE = (
+    LEGACY_GUIDANCE.replace("goal-gap-v13", "goal-gap-v14", 1)
+    .replace(
+        "Answer with original Evidence and honest coverage.",
+        "Answer from qualified State with its declared version and full original support, "
+        "or from directly read original Evidence. Preserve honest coverage.",
+    )
+    .replace(
+        "Brief basis_evidence must\nbe original Evidence cited in the factual answer.",
+        "Brief basis_evidence must\nbe original Evidence supporting its position.",
+    )
+    .replace(
+        "and original Evidence already cited by the factual answer.",
+        "and original Evidence supporting that summary.",
+    )
+    .replace(
+        "Every intervention basis must appear in a factual answer\n"
+        "segment supporting the Person, need and rationale.",
+        "Each intervention reason must be a factual statement supported by its own basis. "
+        "The host expresses that reason with its citations when they are not yet factual "
+        "in the answer; do not repeat citations in unrelated prose merely to pass a guard. "
+        "Keep additional facts and qualifications in the ordinary answer segments.",
+    )
+)
+GUIDANCE += (
+    "The host records the inquiry candidates delivered with this turn; omit "
+    "reviewed_investigation_ids. Compare their meaning before selecting reuse or explaining "
+    "novelty. Delivery is not proof that a candidate was semantically reviewed.\n"
+)
+
+
+def guidance(request: "SemanticTurnRequest") -> str:
+    if not request.allow_goal_gap:
+        return ""
+    current_pursuit = request.instructions.startswith(
+        "Host Goal grounding contract: goal-gap-v16.\n"
+    )
+    if is_execution_check(request):
+        execution = _EXECUTION_GUIDANCE
+        if current_pursuit:
+            execution = execution.replace(
+                "GOAL_GAP_CONTRACT execution check",
+                "GOAL_GAP_CONTRACT goal-gap-v16 execution check",
+                1,
+            )
+        context = request.goal_assessment_context
+        assert context is not None
+        if context.success_criteria:
+            return execution + (
+                "\nReport exactly one condition per admitted success_criteria key as completion_key. "
+                "Use the indicated original source and item when required. A timed condition uses "
+                "when the event occurred at the source, including later-arriving evidence of that event. "
+                "Keep any criterion without its eligible proof unresolved. A weaker result such as "
+                "Sent cannot satisfy delivery.\n"
+            )
+        return execution
+    result = GUIDANCE if has_current_gap_grounding(request) else LEGACY_GUIDANCE
+    if current_pursuit:
+        result = result.replace("goal-gap-v14", "goal-gap-v16", 1)
+    if request.goal_assessment_context is not None:
+        result += _ASSESSMENT_GUIDANCE
+    if current_answer_wire(request) and not goal_gap_people(request):
+        result = result.replace(
+            "Use interventions=[] when none is justified.",
+            "No eligible Person choices are issued; omit interventions. "
+            "The host supplies its only permitted empty value.",
+        )
+    if current_answer_wire(request) and request.capability_context:
+        result += (
+            " For capability_uses choose an issued GC selector; the host binds the exact "
+            "capability ID and version. Do not reconstruct capability metadata.\n"
+        )
+    return result
+
+
+def delivered_inquiry_review(
+    request: "SemanticTurnRequest", question: object, resolution_need: object, reuse_id: object
+) -> list[str]:
+    """Bind delivered candidates at the proposal's scope, as canonical admission does.
+
+    Focus affects ordering, not membership in rank_open_inquiries. Current availability,
+    source access, novelty and reuse authority remain checked by the canonical writer.
+    """
+    if not isinstance(question, str) or not isinstance(resolution_need, str):
+        raise ValueError("Inquiry question and resolution need must be text")
+    delivered = tuple(
+        InvestigationLookupItem(
+            investigation_id=item.investigation_id,
+            question=item.question,
+            resolution_need=item.resolution_need,
+            focus_object_ids=(),
+        )
+        for item in request.question_uncertainties
+        if item.investigation_id is not None
+    )
+    candidates = rank_open_inquiries(
+        delivered, "" if reuse_id else question, "" if reuse_id else resolution_need, ()
+    )
+    return list(
+        inquiry_review_coverage(tuple(item.investigation_id for item in delivered), candidates)
+    )
+
+
 def _object(properties: dict[str, Any]) -> dict[str, Any]:
     return {
         "type": "object",
@@ -109,12 +247,60 @@ def _object(properties: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def capability_choices(capability_context: tuple["CapabilityView", ...]) -> dict[str, Any]:
+    """One issued selector map for the schema, display and exact native expansion."""
+    return {
+        "GC"
+        + hashlib.sha256(
+            json.dumps([view.record.capability_id, view.record.version]).encode()
+        ).hexdigest()[:12]: view.record
+        for view in capability_context
+    }
+
+
+def inquiry_array_schema(
+    item_schema: dict[str, Any],
+    *,
+    max_items: int,
+    remaining: int | None,
+    reuse_key: str = "reuse_investigation_id",
+) -> dict[str, Any]:
+    """Issue supported shape bounds; canonical admission counts mixed new/reuse rows."""
+    item = deepcopy(item_schema)
+    result: dict[str, Any] = {"type": "array", "maxItems": max_items, "items": item}
+    if remaining == 0:
+        reuse = item["properties"][reuse_key]
+        if "anyOf" in reuse:
+            variants = [value for value in reuse["anyOf"] if value != {"type": "null"}]
+            item["properties"][reuse_key] = (
+                variants[0] if len(variants) == 1 else {"anyOf": variants}
+            )
+    if remaining is not None:
+        result["description"] = (
+            f"Remaining tenant capacity for NEW inquiries: {remaining}. "
+            f"At most {max_items} total rows, including reuse. "
+            f"Rows with {reuse_key}=null consume new capacity; explicit existing reuse does not. "
+            "Canonical admission enforces the new-row count; preserve facts and unresolved "
+            "meaning when no new slot is available."
+        )
+    return result
+
+
+def is_execution_check(request: "SemanticTurnRequest") -> bool:
+    context = request.goal_assessment_context
+    return request.allow_goal_gap and context is not None and context.execution_check
+
+
 def schema(
     evidence_tokens: list[str],
     object_tokens: list[str],
     inquiry_ids: list[str],
     person_tokens: list[str] | None = None,
     capability_context: tuple["CapabilityView", ...] = (),
+    remaining_new_investigations: int | None = None,
+    *,
+    execution_check: bool = False,
+    criterion_keys: tuple[str, ...] = (),
 ) -> dict[str, Any]:
     def array(tokens: list[str], minimum: int = 0, maximum: int = 8) -> dict[str, Any]:
         return {
@@ -130,6 +316,67 @@ def schema(
     def nullable(value: dict[str, Any]) -> dict[str, Any]:
         return {"anyOf": [value, {"type": "null"}]}
 
+    if execution_check:
+        basis = array(evidence_tokens, 1)
+        return _object(
+            {
+                "achievement": _object(
+                    {
+                        "status": {
+                            "type": "string",
+                            "enum": ["achieved", "not_achieved", "undetermined"],
+                        },
+                        "rationale": text(360),
+                        "basis_evidence": basis,
+                    }
+                ),
+                "brief": _object(
+                    {
+                        "title": text(96),
+                        "position": text(350),
+                        "basis_evidence": basis,
+                    }
+                ),
+                "conditions": {
+                    "type": "array",
+                    "minItems": len(criterion_keys) or 1,
+                    "maxItems": len(criterion_keys) or 8,
+                    "items": _object(
+                        {
+                            **(
+                                {"completion_key": {"type": "string", "enum": list(criterion_keys)}}
+                                if criterion_keys
+                                else {}
+                            ),
+                            "label": text(100),
+                            "summary": text(240),
+                            "status": {
+                                "type": "string",
+                                "enum": ["satisfied", "unsatisfied", "blocked", "unknown"],
+                            },
+                            "basis_evidence": array(evidence_tokens, 1, 4),
+                        }
+                    ),
+                },
+                "answered_inquiries": {
+                    "type": "array",
+                    "maxItems": 3 if inquiry_ids else 0,
+                    "items": _object(
+                        {
+                            "investigation_id": {"type": "string", "enum": inquiry_ids}
+                            if inquiry_ids
+                            else text(200),
+                            "answer": text(240),
+                            "basis_evidence": array(evidence_tokens, 1, 4),
+                        }
+                    ),
+                },
+                "next_review_at": nullable({"type": "string", "format": "date-time"}),
+                "review_reason": nullable(text(240)),
+                "review_basis_evidence": array(evidence_tokens, maximum=4),
+            }
+        )
+
     proposal = _object(
         {
             "question": text(1000),
@@ -137,13 +384,14 @@ def schema(
             "resolution_need": text(2000),
             "focus_objects": array(object_tokens, 1),
             "basis_evidence": array(evidence_tokens, 1),
-            "reviewed_investigation_ids": array(inquiry_ids, maximum=32),
             "novelty_reason": nullable(text(2000)),
             "reuse_investigation_id": nullable({"type": "string", "enum": inquiry_ids}),
         }
     )
     condition = _object(
         {
+            "completion_key": nullable(text(200)),
+            "completion_statement": nullable(text(4000)),
             "label": text(120),
             "summary": text(500),
             "status": {
@@ -175,6 +423,11 @@ def schema(
             },
         }
     )
+    if person_tokens == []:
+        # No Person can be chosen: this empty value is known by the host. With
+        # eligible people, an explicit empty list remains a semantic decision.
+        condition["properties"].pop("interventions")
+        condition["required"].remove("interventions")
     if capability_context:
         from fyralis.providers.capability_wire import capability_schema
         from fyralis.semantic_loop import CapabilityUse
@@ -184,10 +437,44 @@ def schema(
             "maxItems": 8,
             "items": capability_schema(CapabilityUse),
         }
+        choices = capability_choices(capability_context)
+        condition["properties"]["capability_uses"]["items"]["properties"]["capability"] = {
+            "type": "string",
+            "enum": list(choices),
+            "description": json.dumps(
+                {choice: record.definition.name for choice, record in choices.items()}
+            ),
+        }
         condition["required"].append("capability_uses")
     return nullable(
         _object(
             {
+                "achievement": nullable(
+                    _object(
+                        {
+                            "status": {
+                                "type": "string",
+                                "enum": ["achieved", "not_achieved", "undetermined"],
+                            },
+                            "rationale": text(2000),
+                            "basis_evidence": array(evidence_tokens, 1),
+                        }
+                    )
+                ),
+                "answered_inquiries": {
+                    "type": "array",
+                    "maxItems": 3,
+                    "items": _object(
+                        {
+                            "investigation_id": text(1000),
+                            "answer": text(2000),
+                            "basis_evidence": array(evidence_tokens, 1),
+                        }
+                    ),
+                },
+                "completion_basis_digest": nullable(
+                    {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+                ),
                 "brief": _object(
                     {
                         "title": text(96),
@@ -196,7 +483,9 @@ def schema(
                     }
                 ),
                 "conditions": {"type": "array", "maxItems": 8, "items": condition},
-                "supporting_inquiries": {"type": "array", "maxItems": 3, "items": proposal},
+                "supporting_inquiries": inquiry_array_schema(
+                    proposal, max_items=3, remaining=remaining_new_investigations
+                ),
                 "next_review_at": nullable({"type": "string", "format": "date-time"}),
                 "review_reason": nullable(text(2000)),
                 "review_basis_evidence": array(evidence_tokens),
@@ -212,6 +501,7 @@ def parse(
     evidence: dict[str, RunHandle],
     objects: dict[str, RunHandle],
     strict: bool = False,
+    object_aliases: dict[str, RunHandle] | None = None,
 ) -> tuple[GoalGapAnswerDetails | None, GoalGapRejection | None]:
     if raw is None:
         return None, None
@@ -229,7 +519,7 @@ def parse(
             "review_basis_evidence",
         }
         if (
-            set(raw) != expected
+            set(raw) - {"completion_basis_digest", "achievement", "answered_inquiries"} != expected
             or not isinstance(raw["conditions"], list)
             or not isinstance(raw["supporting_inquiries"], list)
         ):
@@ -251,7 +541,13 @@ def parse(
             field: str,
             kind: ReferenceKind = "Evidence",
         ) -> tuple[RunHandle, ...]:
-            return resolve_handles(value, mapping, field="goal_gap." + field, kind=kind)
+            return resolve_handles(
+                value,
+                mapping,
+                field="goal_gap." + field,
+                kind=kind,
+                aliases=object_aliases if kind in {"Object", "Person"} else None,
+            )
 
         people = {handle.token: handle for handle in goal_gap_people(request)}
 
@@ -266,6 +562,18 @@ def parse(
         for index, proposal in enumerate(raw["supporting_inquiries"]):
             if not isinstance(proposal, dict):
                 raise ValueError("Inquiry proposal must be an object")
+            proposal = dict(proposal)
+            if current_answer_wire(request) and "reviewed_investigation_ids" in proposal:
+                raise ValueError("goal_gap_reviewed_investigation_ids_host_owned")
+            proposal.setdefault(
+                "reviewed_investigation_ids",
+                delivered_inquiry_review(
+                    request,
+                    proposal.get("question"),
+                    proposal.get("resolution_need"),
+                    proposal.get("reuse_investigation_id"),
+                ),
+            )
             expected_proposal = {
                 "question",
                 "materiality",
@@ -301,7 +609,20 @@ def parse(
             )
         conditions = []
         for index, condition in enumerate(raw["conditions"]):
-            if not isinstance(condition, dict) or set(condition) - {"capability_uses"} != {
+            if isinstance(condition, dict) and not people:
+                if current_answer_wire(request) and "interventions" in condition:
+                    raise ValueError(
+                        "goal_gap_interventions_host_owned_without_people: omit interventions; "
+                        "no eligible Person choices were issued"
+                    )
+                # Explicit unbounded historical DTO fixtures can retain their
+                # old empty field. Current authored requests cannot copy it.
+                condition = {"interventions": [], **condition}
+            if not isinstance(condition, dict) or set(condition) - {
+                "capability_uses",
+                "completion_key",
+                "completion_statement",
+            } != {
                 "label",
                 "summary",
                 "status",
@@ -309,6 +630,42 @@ def parse(
                 "interventions",
             }:
                 raise ValueError("Gap condition is incomplete")
+            condition = dict(condition)
+            if (
+                current_answer_wire(request)
+                and request.capability_context
+                and ("capability_uses" not in condition)
+            ):
+                raise ValueError(
+                    "goal_gap_capability_uses_required: select applicable issued capabilities "
+                    "or explicitly choose [] when none applies"
+                )
+            if (
+                current_answer_wire(request)
+                and not request.capability_context
+                and ("capability_uses" in condition)
+            ):
+                raise ValueError("goal_gap_capability_uses_not_enabled")
+            uses = []
+            for use in condition.get("capability_uses", []):
+                use = dict(use)
+                ref = use.get("capability")
+                if current_answer_wire(request) and not isinstance(ref, str):
+                    raise ValueError(
+                        "goal_gap_capability_metadata_host_owned: choose one issued GC selector"
+                    )
+                if isinstance(ref, str):
+                    issued = capability_choices(request.capability_context)
+                    if ref not in issued:
+                        raise ValueError("Select an issued capability")
+                    record = issued[ref]
+                    use["capability"] = {
+                        "capability_id": record.capability_id,
+                        "version": record.version,
+                    }
+                uses.append(use)
+            if "capability_uses" in condition:
+                condition["capability_uses"] = uses
             conditions.append(
                 {
                     **condition,
@@ -334,10 +691,39 @@ def parse(
                     ),
                 }
             )
+        achievement = raw.get("achievement")
+        if achievement is not None:
+            if not isinstance(achievement, dict):
+                raise ValueError("Goal achievement must be an object")
+            achievement = {
+                **achievement,
+                "basis_evidence": handles(
+                    achievement["basis_evidence"], evidence, "achievement.basis_evidence"
+                ),
+            }
+        answered = raw.get("answered_inquiries", [])
+        if not isinstance(answered, list) or any(
+            not isinstance(i, dict)
+            or set(i) != {"investigation_id", "answer", "basis_evidence"}
+            or i["investigation_id"] not in candidate_ids
+            for i in answered
+        ):
+            raise ValueError("Inquiry answers require issued IDs and complete original basis")
         details = GoalGapAnswerDetails.model_validate_json(
             json.dumps(
                 {
                     **raw,
+                    "achievement": achievement,
+                    "answered_inquiries": [
+                        {
+                            **i,
+                            "basis_evidence": handles(
+                                i["basis_evidence"], evidence, "answered_inquiries.basis_evidence"
+                            ),
+                        }
+                        for i in raw.get("answered_inquiries", [])
+                        if isinstance(i, dict)
+                    ],
                     "brief": brief,
                     "conditions": conditions,
                     "supporting_inquiries": proposals,
@@ -355,3 +741,92 @@ def parse(
                 raise
             raise ValueError(f"Invalid Goal gap metadata: {error}") from error
         return None, reject_goal_gap(raw)
+
+
+def execution_answer(
+    request: "SemanticTurnRequest",
+    raw: object,
+    evidence: dict[str, RunHandle],
+) -> "AnswerCall":
+    """Publish one bounded verdict using the existing typed answer and Evidence admission."""
+    from fyralis.semantic_loop import AnswerCall, AnswerSegment
+
+    fields = {
+        "achievement",
+        "brief",
+        "conditions",
+        "answered_inquiries",
+        "next_review_at",
+        "review_reason",
+        "review_basis_evidence",
+    }
+    if not isinstance(raw, dict) or set(raw) != fields:
+        raise ValueError("Execution check requires the compact goal_gap fields")
+    if len(json.dumps(raw, ensure_ascii=False)) > 6500:
+        raise ValueError("Execution check exceeds its concise response limit")
+    if not isinstance(raw["conditions"], list) or not raw["conditions"]:
+        raise ValueError("Execution check requires current Goal conditions")
+    if not isinstance(raw["achievement"], dict) or set(raw["achievement"]) != {
+        "status",
+        "rationale",
+        "basis_evidence",
+    }:
+        raise ValueError("Execution check requires a cited achievement verdict")
+    context = request.goal_assessment_context
+    criteria = {item.key: item.statement for item in context.success_criteria} if context else {}
+    conditions = []
+    for condition in raw["conditions"]:
+        if not isinstance(condition, dict) or set(condition) != {
+            "label",
+            "summary",
+            "status",
+            "basis_evidence",
+        } | ({"completion_key"} if criteria else set()):
+            raise ValueError("Execution conditions require label, summary, status and Evidence")
+        if criteria and condition["completion_key"] not in criteria:
+            raise ValueError("Use an admitted Goal criterion key")
+        conditions.append(
+            {
+                **condition,
+                **(
+                    {"interventions": []}
+                    if goal_gap_people(request) or not current_answer_wire(request)
+                    else {}
+                ),
+                **({"capability_uses": []} if request.capability_context else {}),
+                **(
+                    {"completion_statement": criteria[condition["completion_key"]]}
+                    if criteria
+                    else {}
+                ),
+            }
+        )
+    if criteria and (
+        len(conditions) != len(criteria)
+        or {item["completion_key"] for item in conditions} != criteria.keys()
+    ):
+        raise ValueError("One evaluation is required for every admitted Goal criterion")
+    details, _ = parse(
+        request,
+        {**raw, "conditions": conditions, "supporting_inquiries": []},
+        evidence=evidence,
+        objects={},
+        strict=True,
+    )
+    assert details is not None and details.brief is not None and details.achievement is not None
+    segments = [
+        (details.brief.position, details.brief.basis_evidence),
+        (details.achievement.rationale, details.achievement.basis_evidence),
+        *((f"{item.label}. {item.summary}", item.basis_evidence) for item in details.conditions),
+        *((item.answer, item.basis_evidence) for item in details.answered_inquiries),
+    ]
+    if details.review_reason is not None:
+        segments.append((details.review_reason, details.review_basis_evidence))
+    return AnswerCall(
+        segments=tuple(
+            AnswerSegment(text=text, factual=True, citation_handles=basis)
+            for text, basis in dict.fromkeys(segments)
+        ),
+        coverage_statement="Current declared outcome checked against the cited original records.",
+        goal_gap=details,
+    )

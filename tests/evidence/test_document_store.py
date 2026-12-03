@@ -683,8 +683,11 @@ def test_current_heads_match_historical_visibility_through_acl_and_revision_life
         normalize_document(_occurrence(tenant, _first_blocks(), revision="r1")), "heads-r1"
     )
     original = tuple(item.evidence_id for item in receipt.inserted_evidence)
-    readers = (_principal(tenant), _principal(tenant, "outsider"),
-               _principal(tenant, "support", "group:support"))
+    readers = (
+        _principal(tenant),
+        _principal(tenant, "outsider"),
+        _principal(tenant, "support", "group:support"),
+    )
     with connection_factory() as c:
         frozen_catalog = c.execute(
             "SELECT last_catalog_version FROM evidence.document_catalog_versions WHERE tenant_id=%s",
@@ -692,7 +695,8 @@ def test_current_heads_match_historical_visibility_through_acl_and_revision_life
         ).fetchone()[0]
         frozen_acl = c.execute(
             "SELECT last_entitlement_version FROM evidence.document_entitlement_versions "
-            "WHERE tenant_id=%s", (str(tenant),),
+            "WHERE tenant_id=%s",
+            (str(tenant),),
         ).fetchone()[0]
 
     def check(ids, allowed):
@@ -706,13 +710,22 @@ def test_current_heads_match_historical_visibility_through_acl_and_revision_life
                     "WHERE tenant_id=%s),(SELECT last_entitlement_version "
                     "FROM evidence.document_entitlement_versions WHERE tenant_id=%s)) "
                     "FROM evidence.items WHERE tenant_id=%s AND evidence_id=ANY(%s)",
-                    (str(reader.principal_id), sorted(reader.compartments),
-                     str(reader.principal_id), sorted(reader.compartments),
-                     str(tenant), str(tenant), str(tenant), list(ids)),
+                    (
+                        str(reader.principal_id),
+                        sorted(reader.compartments),
+                        str(reader.principal_id),
+                        sorted(reader.compartments),
+                        str(tenant),
+                        str(tenant),
+                        str(tenant),
+                        list(ids),
+                    ),
                 ).fetchall()
             assert len(rows) == len(ids)
             assert all(current == historical == expected for _, current, historical in rows)
-            assert ledger.visible_ids(tenant, ids, reader) == (frozenset(ids) if expected else set())
+            assert ledger.visible_ids(tenant, ids, reader) == (
+                frozenset(ids) if expected else set()
+            )
             assert len(ledger.get_many(tenant, ids, reader)) == (len(ids) if expected else 0)
 
     check(original, (True, False, False))
@@ -723,29 +736,53 @@ def test_current_heads_match_historical_visibility_through_acl_and_revision_life
         (4, _entitlement(), (True, False, False)),
     ):
         ledger.append_document_entitlement(
-            tenant, source, "operating-plan",
-            entitlement.model_copy(update={"observed_at": datetime(2026, 8, 12, 0, minute, tzinfo=UTC)}),
+            tenant,
+            source,
+            "operating-plan",
+            entitlement.model_copy(
+                update={"observed_at": datetime(2026, 8, 12, 0, minute, tzinfo=UTC)}
+            ),
             f"heads-acl-{minute}",
         )
         check(original, expected)
-    blocks = tuple(block.model_copy(update={"text": block.text + " Revised."})
-                   for block in _first_blocks())
+    blocks = tuple(
+        block.model_copy(update={"text": block.text + " Revised."}) for block in _first_blocks()
+    )
     first_manifest = ledger.document_manifest(tenant, source, "operating-plan", readers[0])
     assert first_manifest is not None
-    revised = ledger.append_document_revision(normalize_document(_occurrence(
-        tenant, blocks, revision="r2", predecessor="r1",
-        entitlement=_entitlement(observed_at=datetime(2026, 8, 12, 0, 5, tzinfo=UTC)),
-    ), prior_sections=_prior(first_manifest)), "heads-r2")
+    revised = ledger.append_document_revision(
+        normalize_document(
+            _occurrence(
+                tenant,
+                blocks,
+                revision="r2",
+                predecessor="r1",
+                entitlement=_entitlement(observed_at=datetime(2026, 8, 12, 0, 5, tzinfo=UTC)),
+            ),
+            prior_sections=_prior(first_manifest),
+        ),
+        "heads-r2",
+    )
     revised_ids = tuple(item.evidence_id for item in revised.inserted_evidence)
     assert revised_ids and set(revised_ids).isdisjoint(original)
     check(original, (False, False, False))
     check(revised_ids, (True, False, False))
     revised_manifest = ledger.document_manifest(tenant, source, "operating-plan", readers[0])
     assert revised_manifest is not None
-    ledger.append_document_revision(normalize_document(_occurrence(
-        tenant, (), revision="r3", predecessor="r2", deleted=True,
-        entitlement=_entitlement(observed_at=datetime(2026, 8, 12, 0, 6, tzinfo=UTC)),
-    ), prior_sections=_prior(revised_manifest)), "heads-delete")
+    ledger.append_document_revision(
+        normalize_document(
+            _occurrence(
+                tenant,
+                (),
+                revision="r3",
+                predecessor="r2",
+                deleted=True,
+                entitlement=_entitlement(observed_at=datetime(2026, 8, 12, 0, 6, tzinfo=UTC)),
+            ),
+            prior_sections=_prior(revised_manifest),
+        ),
+        "heads-delete",
+    )
     check(revised_ids, (False, False, False))
     with connection_factory() as c:
         assert c.execute(
@@ -1261,3 +1298,31 @@ def test_revision_must_advance_from_current_document_head(
     )
     with pytest.raises(DocumentHeadConflict, match="predecessor"):
         ledger.append_document_revision(invalid, "doc-r2")
+
+
+def test_document_coordinator_requires_event_and_source_to_match(
+    connection_factory, instant, tenant
+):
+    from fyralis.workflows import DocumentRouteCoordinator
+
+    ledger = _ledger(connection_factory, instant, tenant)
+    receipt = ledger.append_document_revision(
+        normalize_document(_occurrence(tenant, _first_blocks(), revision="r1")), "plant-document"
+    )
+    event_id = receipt.route_event_id
+    assert event_id is not None
+    coordinator = DocumentRouteCoordinator(ledger, clock=FrozenClock(instant))
+    source = SourceInstanceId("docs")
+    wrong_source = coordinator.run_once(
+        tenant, "route", event_ids=(event_id,), source_instance_id=SourceInstanceId("other")
+    )
+    assert wrong_source == ()
+    assert coordinator.run_once(tenant, "route", event_ids=(), source_instance_id=source) == ()
+    claimed = coordinator.run_once(
+        tenant, "route", event_ids=(event_id,), source_instance_id=source
+    )
+    assert tuple(event.event_id for event in claimed) == (event_id,)
+    replay = coordinator.run_once(
+        tenant, "restart", event_ids=(event_id,), source_instance_id=source
+    )
+    assert replay == ()

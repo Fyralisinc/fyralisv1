@@ -1,0 +1,1268 @@
+{
+  "answer": {
+    "tenant_id": "synthetic-media-company-episode",
+    "question_run_id": "finished-elicitation-cited-answer",
+    "question": "For CementCo bill B-017, what did Maya's answer change about the reported delivery quantity and exact units, what remains uncertain about the hold, approval and payment, and what useful evidence should be sought next? Distinguish the bill, fallible voice and employee account.",
+    "segments": [
+      {
+        "text": "Maya says she checked receiving note R-41 after the voice note. She corrects her earlier \u201c16\u201d figure and reports that R-41 records 15.5 metric tonnes for B-017. That is Maya\u2019s account of the note; she cannot supply the original, so its entry has not been inspected.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_0cbd3caa21aa4c7653b70fc2"
+            },
+            "evidence_id": "ev_a724722928928e886169b9d878061858",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fyralis://inquiry-answers/capability-answer:b75cdeefc18be8bd61e56f1f151a0a75"
+          }
+        ]
+      },
+      {
+        "text": "The fallible voice reading rendered the earlier quantity as \u201c16 tons\u201d; its exact number and unit were unverified, and Maya has now corrected the number. A machine reading of the bill shows 17 tonnes. Maya says the photo and PDF depict the same bill, so they do not independently corroborate its reading.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_9329f170364cc20e57a6ec10"
+            },
+            "evidence_id": "ev_58a835cb1d043858188041b1ebd187dd",
+            "document_key": "media/maya%3Aoriginal-media-0",
+            "document_title": "bill-voice.wav",
+            "document_revision_key": "interpretation:5daeb325e281768321c8b5d43bb2a39e2f9744e748d53dfe61f34132b407a44d",
+            "section_key": "sec_a1bb8bc08f7a1cacc7424edc",
+            "section_ordinal": 1,
+            "section_kind": "text",
+            "heading_path": [
+              "Machine-derived media: whole"
+            ],
+            "source_locator": "fyralis://media/uploads/original-media-0/original"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_1fe8f73e19772f5437445167"
+            },
+            "evidence_id": "ev_67cce2cfb937a42ef3c61b129ab77a69",
+            "document_key": "media/maya%3Aoriginal-media-1",
+            "document_title": "bill-photo.png",
+            "document_revision_key": "interpretation:f3deee5dde86963f9e771bbf496f2bebca7404d0ee1df329f04c8ab940e5deda",
+            "section_key": "sec_6c456fe6d6e20b59151b852e",
+            "section_ordinal": 2,
+            "section_kind": "table",
+            "heading_path": [
+              "Machine-derived media: whole"
+            ],
+            "source_locator": "fyralis://media/uploads/original-media-1/original"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_65207f3ee7eba9ff7121bb24"
+            },
+            "evidence_id": "ev_d5e86fb4a4d1936f001dcba0791bcedb",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fyralis://goal-feedback/media:original-media:caption"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_0cbd3caa21aa4c7653b70fc2"
+            },
+            "evidence_id": "ev_a724722928928e886169b9d878061858",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fyralis://inquiry-answers/capability-answer:b75cdeefc18be8bd61e56f1f151a0a75"
+          }
+        ]
+      },
+      {
+        "text": "Maya says the quantity difference remains unsettled and B-017 remains on hold. The bill calls for separate approval and states no payment status; neither approval nor payment is established. The voice reading\u2019s \u201cNor\u201d is an unverified name and does not establish who can approve the bill.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_0cbd3caa21aa4c7653b70fc2"
+            },
+            "evidence_id": "ev_a724722928928e886169b9d878061858",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fyralis://inquiry-answers/capability-answer:b75cdeefc18be8bd61e56f1f151a0a75"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_14609634224b211cdec0dfd9"
+            },
+            "evidence_id": "ev_0bded65afb6f1ca96e55064c84913f07",
+            "document_key": "media/maya%3Aoriginal-media-1",
+            "document_title": "bill-photo.png",
+            "document_revision_key": "interpretation:f3deee5dde86963f9e771bbf496f2bebca7404d0ee1df329f04c8ab940e5deda",
+            "section_key": "sec_68cb89b0607cd8f0be41bb71",
+            "section_ordinal": 3,
+            "section_kind": "text",
+            "heading_path": [
+              "Machine-derived media: whole"
+            ],
+            "source_locator": "fyralis://media/uploads/original-media-1/original"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_9329f170364cc20e57a6ec10"
+            },
+            "evidence_id": "ev_58a835cb1d043858188041b1ebd187dd",
+            "document_key": "media/maya%3Aoriginal-media-0",
+            "document_title": "bill-voice.wav",
+            "document_revision_key": "interpretation:5daeb325e281768321c8b5d43bb2a39e2f9744e748d53dfe61f34132b407a44d",
+            "section_key": "sec_a1bb8bc08f7a1cacc7424edc",
+            "section_ordinal": 1,
+            "section_kind": "text",
+            "heading_path": [
+              "Machine-derived media: whole"
+            ],
+            "source_locator": "fyralis://media/uploads/original-media-0/original"
+          }
+        ]
+      },
+      {
+        "text": "Next, seek the original R-41 through the receiving binder\u2019s custodian or locator to verify the quantity and exact unit, then seek the reconciliation and separate approval and payment records or explicit status confirmations. Maya can point to R-41 but says she cannot supply it.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_0cbd3caa21aa4c7653b70fc2"
+            },
+            "evidence_id": "ev_a724722928928e886169b9d878061858",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fyralis://inquiry-answers/capability-answer:b75cdeefc18be8bd61e56f1f151a0a75"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_14609634224b211cdec0dfd9"
+            },
+            "evidence_id": "ev_0bded65afb6f1ca96e55064c84913f07",
+            "document_key": "media/maya%3Aoriginal-media-1",
+            "document_title": "bill-photo.png",
+            "document_revision_key": "interpretation:f3deee5dde86963f9e771bbf496f2bebca7404d0ee1df329f04c8ab940e5deda",
+            "section_key": "sec_68cb89b0607cd8f0be41bb71",
+            "section_ordinal": 3,
+            "section_kind": "text",
+            "heading_path": [
+              "Machine-derived media: whole"
+            ],
+            "source_locator": "fyralis://media/uploads/original-media-1/original"
+          }
+        ]
+      }
+    ],
+    "coverage_statement": "No known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 10 and semantic watermark 0. Coverage limitations: per-document section cap applied; automatic lexical bootstrap selected a bounded subset of source terms.",
+    "rendered_text": "Maya says she checked receiving note R-41 after the voice note. She corrects her earlier \u201c16\u201d figure and reports that R-41 records 15.5 metric tonnes for B-017. That is Maya\u2019s account of the note; she cannot supply the original, so its entry has not been inspected. [Evidence ev_a724722928928e886169b9d878061858]\nThe fallible voice reading rendered the earlier quantity as \u201c16 tons\u201d; its exact number and unit were unverified, and Maya has now corrected the number. A machine reading of the bill shows 17 tonnes. Maya says the photo and PDF depict the same bill, so they do not independently corroborate its reading. [bill-voice.wav, Machine-derived media: whole; section 1; Evidence ev_58a835cb1d043858188041b1ebd187dd] [bill-photo.png, Machine-derived media: whole; section 2; Evidence ev_67cce2cfb937a42ef3c61b129ab77a69] [Evidence ev_d5e86fb4a4d1936f001dcba0791bcedb] [Evidence ev_a724722928928e886169b9d878061858]\nMaya says the quantity difference remains unsettled and B-017 remains on hold. The bill calls for separate approval and states no payment status; neither approval nor payment is established. The voice reading\u2019s \u201cNor\u201d is an unverified name and does not establish who can approve the bill. [Evidence ev_a724722928928e886169b9d878061858] [bill-photo.png, Machine-derived media: whole; section 3; Evidence ev_0bded65afb6f1ca96e55064c84913f07] [bill-voice.wav, Machine-derived media: whole; section 1; Evidence ev_58a835cb1d043858188041b1ebd187dd]\nNext, seek the original R-41 through the receiving binder\u2019s custodian or locator to verify the quantity and exact unit, then seek the reconciliation and separate approval and payment records or explicit status confirmations. Maya can point to R-41 but says she cannot supply it. [Evidence ev_a724722928928e886169b9d878061858] [bill-photo.png, Machine-derived media: whole; section 3; Evidence ev_0bded65afb6f1ca96e55064c84913f07]\nNo known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 10 and semantic watermark 0. Coverage limitations: per-document section cap applied; automatic lexical bootstrap selected a bounded subset of source terms.",
+    "snapshot": {
+      "scope_id": "finished-elicitation-cited-answer",
+      "frozen_at": "2026-11-12T14:34:25.871250+05:45",
+      "evidence_cutoff_sequence": 10,
+      "semantic_cutoff_version": 0,
+      "object_cutoff_version": 6,
+      "binding_cutoff_sequence": 8,
+      "document_catalog_version": 3,
+      "document_entitlement_version": 3,
+      "access_policy_version": 1,
+      "access_scope_digest": "3dc6affb527b3bc7c69314524e03952172c456b52ed7d4cefad73603fa9f46d9",
+      "compiler_version": "deterministic-query-v7",
+      "program_version": "retrieval-algebra-v3",
+      "fusion_version": "integer-rrf-v5",
+      "candidate_backend": null,
+      "candidate_backend_omission": null
+    },
+    "resolved_object_names": [
+      "Receiving note R-41",
+      "Maya",
+      "Bill B-017",
+      "CementCo"
+    ],
+    "semantic_calls": 1,
+    "searches": 0,
+    "replayed": false
+  },
+  "receipt": {
+    "version": 3,
+    "request": {
+      "tenant_id": "synthetic-media-company-episode",
+      "question_run_id": "finished-elicitation-cited-answer",
+      "principal": {
+        "tenant_id": "synthetic-media-company-episode",
+        "principal_id": "processor",
+        "compartments": [],
+        "policy_version": 1
+      },
+      "question": "For CementCo bill B-017, what did Maya's answer change about the reported delivery quantity and exact units, what remains uncertain about the hold, approval and payment, and what useful evidence should be sought next? Distinguish the bill, fallible voice and employee account.",
+      "snapshot": {
+        "scope_id": "finished-elicitation-cited-answer",
+        "frozen_at": "2026-11-12T14:34:25.871250+05:45",
+        "evidence_cutoff_sequence": 10,
+        "semantic_cutoff_version": 0,
+        "object_cutoff_version": 6,
+        "binding_cutoff_sequence": 8,
+        "document_catalog_version": 3,
+        "document_entitlement_version": 3,
+        "access_policy_version": 1,
+        "access_scope_digest": "3dc6affb527b3bc7c69314524e03952172c456b52ed7d4cefad73603fa9f46d9",
+        "compiler_version": "deterministic-query-v7",
+        "program_version": "retrieval-algebra-v3",
+        "fusion_version": "integer-rrf-v5",
+        "candidate_backend": null,
+        "candidate_backend_omission": null
+      },
+      "config": {
+        "provider_id": "codex-cli",
+        "model_version": "gpt-6-sol:medium",
+        "prompt_version": "semantic-state-backed-answering-v88-unit-precision",
+        "protocol_version": "capability-calls-v38",
+        "retrieval_version": "deterministic-algebra-v2",
+        "investigation_frontier_version": "investigation-frontier-v2",
+        "bootstrap_max_characters": 20000,
+        "max_search_rounds": 2,
+        "max_questions_per_search": 4,
+        "search_max_results": 40,
+        "search_max_characters": 40000,
+        "max_protocol_corrections": 1,
+        "max_semantic_repairs": 1,
+        "max_actions_per_finalization": 16,
+        "max_evidence_references_per_finalization": 64,
+        "max_basis_evidence_per_action": 8,
+        "max_new_investigations_per_run": 2,
+        "max_activated_investigations_per_run": 3,
+        "max_seed_evidence_per_investigation": 8,
+        "max_open_investigations_per_tenant": 1000,
+        "investigation_inactivity_window": 5000,
+        "investigation_focus_suppression_after_no_progress": 3
+      }
+    },
+    "inputs": {
+      "version": 1,
+      "exposure": {
+        "snapshot": {
+          "scope_id": "finished-elicitation-cited-answer",
+          "frozen_at": "2026-11-12T14:34:25.871250+05:45",
+          "evidence_cutoff_sequence": 10,
+          "semantic_cutoff_version": 0,
+          "object_cutoff_version": 6,
+          "binding_cutoff_sequence": 8,
+          "document_catalog_version": 3,
+          "document_entitlement_version": 3,
+          "access_policy_version": 1,
+          "access_scope_digest": "3dc6affb527b3bc7c69314524e03952172c456b52ed7d4cefad73603fa9f46d9",
+          "compiler_version": "deterministic-query-v7",
+          "program_version": "retrieval-algebra-v3",
+          "fusion_version": "integer-rrf-v5",
+          "candidate_backend": null,
+          "candidate_backend_omission": null
+        },
+        "evidence": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_0cbd3caa21aa4c7653b70fc2"
+            },
+            "evidence_id": "ev_a724722928928e886169b9d878061858",
+            "bound_object_ids": [
+              "obj_15fca2eaff5b637f4e3cfacf265a475f"
+            ],
+            "author_object_id": "obj_64cb334e651df7cb31aea76170a72867",
+            "identity_support_evidence_ids": [
+              "ev_a724722928928e886169b9d878061858"
+            ]
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_14609634224b211cdec0dfd9"
+            },
+            "evidence_id": "ev_0bded65afb6f1ca96e55064c84913f07",
+            "bound_object_ids": []
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_1fe8f73e19772f5437445167"
+            },
+            "evidence_id": "ev_67cce2cfb937a42ef3c61b129ab77a69",
+            "bound_object_ids": []
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_4fda94e9eae4e5ff10ad9c21"
+            },
+            "evidence_id": "ev_f8978617709a194b13e6fc302ad3127c",
+            "bound_object_ids": [
+              "obj_9a1af81dec90e9647dcfdb23d2592690"
+            ],
+            "identity_support_evidence_ids": [
+              "ev_f8978617709a194b13e6fc302ad3127c"
+            ]
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_65207f3ee7eba9ff7121bb24"
+            },
+            "evidence_id": "ev_d5e86fb4a4d1936f001dcba0791bcedb",
+            "bound_object_ids": [
+              "obj_64cb334e651df7cb31aea76170a72867",
+              "obj_9a1af81dec90e9647dcfdb23d2592690",
+              "obj_f980f6e8f19023c0570d7064b1e16257"
+            ],
+            "author_object_id": "obj_64cb334e651df7cb31aea76170a72867",
+            "identity_support_evidence_ids": [
+              "ev_d5e86fb4a4d1936f001dcba0791bcedb"
+            ]
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_6bad4aebb1398bb8e5261a48"
+            },
+            "evidence_id": "ev_197ba21c8dd443a8e2bfec6192a0507f",
+            "bound_object_ids": []
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_9329f170364cc20e57a6ec10"
+            },
+            "evidence_id": "ev_58a835cb1d043858188041b1ebd187dd",
+            "bound_object_ids": [
+              "obj_9a1af81dec90e9647dcfdb23d2592690"
+            ],
+            "identity_support_evidence_ids": [
+              "ev_58a835cb1d043858188041b1ebd187dd"
+            ]
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_a50ae7591057de6a4cf407a1"
+            },
+            "evidence_id": "ev_67e1c538ccdddbc61c1cdc5b6d82146d",
+            "bound_object_ids": [
+              "obj_9a1af81dec90e9647dcfdb23d2592690"
+            ],
+            "identity_support_evidence_ids": [
+              "ev_67e1c538ccdddbc61c1cdc5b6d82146d"
+            ]
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_f401728ed597cc79b15b77b6"
+            },
+            "evidence_id": "ev_458989d2c8eae6643870460f7226ceae",
+            "bound_object_ids": []
+          }
+        ],
+        "objects": [
+          {
+            "handle": {
+              "kind": "object",
+              "token": "h_21587b01d0266e5df28a5846"
+            },
+            "object_id": "obj_9a1af81dec90e9647dcfdb23d2592690"
+          },
+          {
+            "handle": {
+              "kind": "object",
+              "token": "h_22109ee05c9f2b39a74b2212"
+            },
+            "object_id": "obj_f980f6e8f19023c0570d7064b1e16257"
+          },
+          {
+            "handle": {
+              "kind": "object",
+              "token": "h_daec1f21da4b9d0b00a74119"
+            },
+            "object_id": "obj_64cb334e651df7cb31aea76170a72867"
+          },
+          {
+            "handle": {
+              "kind": "object",
+              "token": "h_dba74ada00ff88bbbcdaa514"
+            },
+            "object_id": "obj_15fca2eaff5b637f4e3cfacf265a475f"
+          }
+        ],
+        "propositions": [],
+        "current_binding_ids": [
+          "bind_1ddab464806ebacf9eac8b65e09b840e",
+          "bind_2295252994f0c2bd508e2e7dbe01f133",
+          "bind_2642fe2d1b55fac5d37665c8bd4c9f6b",
+          "bind_3e5c125da8b5de67e22999e52c99b83f",
+          "bind_9a2d3e97a941f97af3067d77836d73bd",
+          "bind_abccd9cfb90c9688b8daed479883e29d",
+          "bind_cc087203f011d88a69f5248ee2fd6905",
+          "bind_cd1382d255cd90237f2e7f5dced140d7"
+        ]
+      },
+      "contexts": [
+        {
+          "tenant_id": "synthetic-media-company-episode",
+          "mode": "answer",
+          "snapshot": {
+            "scope_id": "finished-elicitation-cited-answer",
+            "frozen_at": "2026-11-12T14:34:25.871250+05:45",
+            "evidence_cutoff_sequence": 10,
+            "semantic_cutoff_version": 0,
+            "object_cutoff_version": 6,
+            "binding_cutoff_sequence": 8,
+            "document_catalog_version": 3,
+            "document_entitlement_version": 3,
+            "access_policy_version": 1,
+            "access_scope_digest": "3dc6affb527b3bc7c69314524e03952172c456b52ed7d4cefad73603fa9f46d9",
+            "compiler_version": "deterministic-query-v7",
+            "program_version": "retrieval-algebra-v3",
+            "fusion_version": "integer-rrf-v5",
+            "candidate_backend": null,
+            "candidate_backend_omission": null
+          },
+          "trigger": {
+            "mode": "answer",
+            "evidence_handles": [],
+            "previous_evidence_handle": null,
+            "question": "For CementCo bill B-017, what did Maya's answer change about the reported delivery quantity and exact units, what remains uncertain about the hold, approval and payment, and what useful evidence should be sought next? Distinguish the bill, fallible voice and employee account.",
+            "reconciliation_instruction": null
+          },
+          "resolved_objects": [
+            {
+              "handle": {
+                "kind": "object",
+                "token": "h_dba74ada00ff88bbbcdaa514"
+              },
+              "kind": "document",
+              "canonical_name": "Receiving note R-41",
+              "aliases": []
+            },
+            {
+              "handle": {
+                "kind": "object",
+                "token": "h_daec1f21da4b9d0b00a74119"
+              },
+              "kind": "person",
+              "canonical_name": "Maya",
+              "aliases": []
+            },
+            {
+              "handle": {
+                "kind": "object",
+                "token": "h_21587b01d0266e5df28a5846"
+              },
+              "kind": "document",
+              "canonical_name": "Bill B-017",
+              "aliases": []
+            },
+            {
+              "handle": {
+                "kind": "object",
+                "token": "h_22109ee05c9f2b39a74b2212"
+              },
+              "kind": "organization",
+              "canonical_name": "CementCo",
+              "aliases": []
+            }
+          ],
+          "source_context": [
+            {
+              "handle": {
+                "kind": "source_instance",
+                "token": "h_2aebd0edef78f92c17104af9"
+              },
+              "source_type": "human_feedback",
+              "semantic_role": "human factual response",
+              "authority_notes": "Authenticated human response; a source claim, not verified truth or revised intent.",
+              "freshness_notes": "Immutable human report; quoted reading context is not verified truth.",
+              "descriptor_version": 1
+            },
+            {
+              "handle": {
+                "kind": "source_instance",
+                "token": "h_dac8ab5f16f4421048d0fb47"
+              },
+              "source_type": "human_goal_outcome",
+              "semantic_role": "human factual response",
+              "authority_notes": "Authenticated human response; a source claim, not verified truth or revised intent.",
+              "freshness_notes": "Immutable observation tied to one prospective expectation.",
+              "descriptor_version": 1
+            },
+            {
+              "handle": {
+                "kind": "source_instance",
+                "token": "h_3e286af75c89bdd88e6ad818"
+              },
+              "source_type": "human-media",
+              "semantic_role": "fallible machine source reading",
+              "authority_notes": "uploader is not necessarily speaker or event performer",
+              "freshness_notes": "capture/transcription time is not business event time",
+              "descriptor_version": 1
+            }
+          ],
+          "current_propositions": [],
+          "historical_predecessors": [],
+          "directly_affected_propositions": [],
+          "counterevidence_candidates": [],
+          "visible_evidence": [
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_9329f170364cc20e57a6ec10"
+              },
+              "content": "# Machine-derived media: whole\n\nMachine-derived reading of original media. Fallible source interpretation, not verified truth or independent corroboration. Uploader identity does not identify a speaker or performer. Work context does not establish incident scope.\nSource unit: whole ; coverage: limited.\nLimitations: Local machine transcript in detected language en; names, numbers, speaker identity and timing are unverified. Uploader/work context does not establish speaker or incident scope.; 0 segments marked unclear; confidence does not guarantee accuracy.\n\nDerived text:\nI handle supplier bills. Bill B017 is on hold because the delivered amount may differ from the billed amount. I heard 16 tons arrived, but I have not checked the receiving note. Nor compares that note with a bill when quantities differ. I do not know if Nor can approve it or whether it was paid.",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_3e286af75c89bdd88e6ad818"
+              },
+              "source_locator": "fyralis://media/uploads/original-media-0/original",
+              "signal_type": "media.derived_source.reading",
+              "recorded_at": "2026-11-12T13:02:15.360835+05:45",
+              "source_created_at": null,
+              "source_updated_at": null,
+              "author_locator": null,
+              "source_item_key": "media/maya%3Aoriginal-media-0/section/sec_a1bb8bc08f7a1cacc7424edc",
+              "revision_key": "interpretation:5daeb325e281768321c8b5d43bb2a39e2f9744e748d53dfe61f34132b407a44d/e0e7a0c3209ac541",
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_21587b01d0266e5df28a5846"
+                }
+              ],
+              "references": [
+                {
+                  "text": "Bill B017",
+                  "start": 603,
+                  "end": 612,
+                  "resolution_kind": "resolved",
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_21587b01d0266e5df28a5846"
+                    }
+                  ]
+                },
+                {
+                  "text": "Nor",
+                  "start": 756,
+                  "end": 759,
+                  "resolution_kind": "unresolved",
+                  "object_handles": []
+                }
+              ],
+              "document_key": "media/maya%3Aoriginal-media-0",
+              "document_title": "bill-voice.wav",
+              "document_revision_key": "interpretation:5daeb325e281768321c8b5d43bb2a39e2f9744e748d53dfe61f34132b407a44d",
+              "section_key": "sec_a1bb8bc08f7a1cacc7424edc",
+              "section_ordinal": 1,
+              "section_count": 1,
+              "section_kind": "text",
+              "heading_path": [
+                "Machine-derived media: whole"
+              ]
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_a50ae7591057de6a4cf407a1"
+              },
+              "content": "# Machine-derived media: whole\n\nMachine-derived reading of original media. Fallible source interpretation, not verified truth or independent corroboration. Uploader identity does not identify a speaker or performer. Work context does not establish incident scope.\nSource unit: whole ; coverage: complete.\nLimitations: The delivery dates show no year; none is inferred.; The rate column does not explicitly state a per-unit basis.\n\nDerived text:\nSYNTHETIC BILL - Quarry Materials\nBill B-017    2026-11-08",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_3e286af75c89bdd88e6ad818"
+              },
+              "source_locator": "fyralis://media/uploads/original-media-1/original",
+              "signal_type": "media.derived_source.reading",
+              "recorded_at": "2026-11-12T13:02:15.385064+05:45",
+              "source_created_at": null,
+              "source_updated_at": null,
+              "author_locator": null,
+              "source_item_key": "media/maya%3Aoriginal-media-1/section/sec_0da4c13e42d1bc69e2846ed2",
+              "revision_key": "interpretation:f3deee5dde86963f9e771bbf496f2bebca7404d0ee1df329f04c8ab940e5deda/5cf4b11551618f55",
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_21587b01d0266e5df28a5846"
+                }
+              ],
+              "references": [
+                {
+                  "text": "Bill B-017",
+                  "start": 479,
+                  "end": 489,
+                  "resolution_kind": "resolved",
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_21587b01d0266e5df28a5846"
+                    }
+                  ]
+                }
+              ],
+              "document_key": "media/maya%3Aoriginal-media-1",
+              "document_title": "bill-photo.png",
+              "document_revision_key": "interpretation:f3deee5dde86963f9e771bbf496f2bebca7404d0ee1df329f04c8ab940e5deda",
+              "section_key": "sec_0da4c13e42d1bc69e2846ed2",
+              "section_ordinal": 1,
+              "section_count": 3,
+              "section_kind": "text",
+              "heading_path": [
+                "Machine-derived media: whole"
+              ]
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_1fe8f73e19772f5437445167"
+              },
+              "content": "# Machine-derived media: whole\n\nDerived table:\nItem | Quantity | Rate | Amount\nLimestone | 17 tonnes | USD 40 | USD 680\nFreight | 1 trip | USD 90 | USD 90\nTotal | | | USD 770",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_3e286af75c89bdd88e6ad818"
+              },
+              "source_locator": "fyralis://media/uploads/original-media-1/original",
+              "signal_type": "media.derived_source.reading",
+              "recorded_at": "2026-11-12T13:02:15.385064+05:45",
+              "source_created_at": null,
+              "source_updated_at": null,
+              "author_locator": null,
+              "source_item_key": "media/maya%3Aoriginal-media-1/section/sec_6c456fe6d6e20b59151b852e",
+              "revision_key": "interpretation:f3deee5dde86963f9e771bbf496f2bebca7404d0ee1df329f04c8ab940e5deda/1c9c2b59f2830787",
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "bound_object_handles": [],
+              "references": [],
+              "document_key": "media/maya%3Aoriginal-media-1",
+              "document_title": "bill-photo.png",
+              "document_revision_key": "interpretation:f3deee5dde86963f9e771bbf496f2bebca7404d0ee1df329f04c8ab940e5deda",
+              "section_key": "sec_6c456fe6d6e20b59151b852e",
+              "section_ordinal": 2,
+              "section_count": 3,
+              "section_kind": "table",
+              "heading_path": [
+                "Machine-derived media: whole"
+              ]
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_14609634224b211cdec0dfd9"
+              },
+              "content": "# Machine-derived media: whole\n\nDerived text:\nPayment status: not stated\nReceive approval separately\nDelivery date: 12 Nov \u2192 14 Nov\n\nDerived observation:\n\u201c12 Nov\u201d on the delivery-date line is crossed out, with an arrow pointing to \u201c14 Nov\u201d.",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_3e286af75c89bdd88e6ad818"
+              },
+              "source_locator": "fyralis://media/uploads/original-media-1/original",
+              "signal_type": "media.derived_source.reading",
+              "recorded_at": "2026-11-12T13:02:15.385064+05:45",
+              "source_created_at": null,
+              "source_updated_at": null,
+              "author_locator": null,
+              "source_item_key": "media/maya%3Aoriginal-media-1/section/sec_68cb89b0607cd8f0be41bb71",
+              "revision_key": "interpretation:f3deee5dde86963f9e771bbf496f2bebca7404d0ee1df329f04c8ab940e5deda/09f549e43f7dc2b1",
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "bound_object_handles": [],
+              "references": [],
+              "document_key": "media/maya%3Aoriginal-media-1",
+              "document_title": "bill-photo.png",
+              "document_revision_key": "interpretation:f3deee5dde86963f9e771bbf496f2bebca7404d0ee1df329f04c8ab940e5deda",
+              "section_key": "sec_68cb89b0607cd8f0be41bb71",
+              "section_ordinal": 3,
+              "section_count": 3,
+              "section_kind": "text",
+              "heading_path": [
+                "Machine-derived media: whole"
+              ]
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_f401728ed597cc79b15b77b6"
+              },
+              "content": "# Machine-derived media: page 1\n\nMachine-derived reading of original media. Fallible source interpretation, not verified truth or independent corroboration. Uploader identity does not identify a speaker or performer. Work context does not establish incident scope.\nSource unit: page 1; coverage: complete.\n\nDerived text:\nSynthetic handover: header page only\nThe next page contains the bill image.",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_3e286af75c89bdd88e6ad818"
+              },
+              "source_locator": "fyralis://media/uploads/original-media-2/original#page=1",
+              "signal_type": "media.derived_source.reading",
+              "recorded_at": "2026-11-12T13:02:15.394877+05:45",
+              "source_created_at": null,
+              "source_updated_at": null,
+              "author_locator": null,
+              "source_item_key": "media/maya%3Aoriginal-media-2/section/sec_3f915f0e854102d46c844a50",
+              "revision_key": "interpretation:e26916245c9187ddee003a2e3124cfe3ed19756aa7d9539943eeb59c1908f792/a90f23989fef302b",
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "bound_object_handles": [],
+              "references": [],
+              "document_key": "media/maya%3Aoriginal-media-2",
+              "document_title": "mixed-bill.pdf",
+              "document_revision_key": "interpretation:e26916245c9187ddee003a2e3124cfe3ed19756aa7d9539943eeb59c1908f792",
+              "section_key": "sec_3f915f0e854102d46c844a50",
+              "section_ordinal": 1,
+              "section_count": 4,
+              "section_kind": "text",
+              "heading_path": [
+                "Machine-derived media: page 1"
+              ]
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_4fda94e9eae4e5ff10ad9c21"
+              },
+              "content": "# Machine-derived media: page 2\n\nMachine-derived reading of original media. Fallible source interpretation, not verified truth or independent corroboration. Uploader identity does not identify a speaker or performer. Work context does not establish incident scope.\nSource unit: page 2; coverage: complete.\nLimitations: The delivery dates show no year. The source does not identify who made the alteration or when.\n\nDerived text:\nSYNTHETIC BILL - Quarry Materials\nBill B-017    2026-11-08",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_3e286af75c89bdd88e6ad818"
+              },
+              "source_locator": "fyralis://media/uploads/original-media-2/original#page=2",
+              "signal_type": "media.derived_source.reading",
+              "recorded_at": "2026-11-12T13:02:15.394877+05:45",
+              "source_created_at": null,
+              "source_updated_at": null,
+              "author_locator": null,
+              "source_item_key": "media/maya%3Aoriginal-media-2/section/sec_5a8a32daf1093bf9ed7f2ed8",
+              "revision_key": "interpretation:e26916245c9187ddee003a2e3124cfe3ed19756aa7d9539943eeb59c1908f792/d5c483acb613bc8d",
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_21587b01d0266e5df28a5846"
+                }
+              ],
+              "references": [
+                {
+                  "text": "Bill B-017",
+                  "start": 463,
+                  "end": 473,
+                  "resolution_kind": "resolved",
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_21587b01d0266e5df28a5846"
+                    }
+                  ]
+                }
+              ],
+              "document_key": "media/maya%3Aoriginal-media-2",
+              "document_title": "mixed-bill.pdf",
+              "document_revision_key": "interpretation:e26916245c9187ddee003a2e3124cfe3ed19756aa7d9539943eeb59c1908f792",
+              "section_key": "sec_5a8a32daf1093bf9ed7f2ed8",
+              "section_ordinal": 2,
+              "section_count": 4,
+              "section_kind": "text",
+              "heading_path": [
+                "Machine-derived media: page 2"
+              ]
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_6bad4aebb1398bb8e5261a48"
+              },
+              "content": "# Machine-derived media: page 2\n\nDerived text:\nPayment status: not stated\nReceive approval separately\nDelivery date: 12 Nov \u2192 14 Nov\n\nDerived observation:\nIn the delivery-date line, \u201c12 Nov\u201d is struck through, with an arrow pointing to \u201c14 Nov\u201d.",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_3e286af75c89bdd88e6ad818"
+              },
+              "source_locator": "fyralis://media/uploads/original-media-2/original#page=2",
+              "signal_type": "media.derived_source.reading",
+              "recorded_at": "2026-11-12T13:02:15.394877+05:45",
+              "source_created_at": null,
+              "source_updated_at": null,
+              "author_locator": null,
+              "source_item_key": "media/maya%3Aoriginal-media-2/section/sec_215da92e9e10a5ba280dc0c9",
+              "revision_key": "interpretation:e26916245c9187ddee003a2e3124cfe3ed19756aa7d9539943eeb59c1908f792/e7b002dbe03aa1d6",
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "bound_object_handles": [],
+              "references": [],
+              "document_key": "media/maya%3Aoriginal-media-2",
+              "document_title": "mixed-bill.pdf",
+              "document_revision_key": "interpretation:e26916245c9187ddee003a2e3124cfe3ed19756aa7d9539943eeb59c1908f792",
+              "section_key": "sec_215da92e9e10a5ba280dc0c9",
+              "section_ordinal": 4,
+              "section_count": 4,
+              "section_kind": "text",
+              "heading_path": [
+                "Machine-derived media: page 2"
+              ]
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_65207f3ee7eba9ff7121bb24"
+              },
+              "content": "CementCo: I am Maya and handle supplier-bill checks against delivery records. My voice note explains the pending check for this supplier bill B-017. The photo and PDF show the same bill, not independent corroboration. Please keep what I heard separate from what the documents actually show.",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_2aebd0edef78f92c17104af9"
+              },
+              "source_locator": "fyralis://goal-feedback/media:original-media:caption",
+              "signal_type": "human_feedback.event.content",
+              "recorded_at": "2026-11-12T13:02:15.431279+05:45",
+              "source_created_at": "2026-11-12T13:02:15.431196+05:45",
+              "source_updated_at": null,
+              "author_locator": "person-object:obj_64cb334e651df7cb31aea76170a72867",
+              "author_object_handle": {
+                "kind": "object",
+                "token": "h_daec1f21da4b9d0b00a74119"
+              },
+              "source_item_key": "media:original-media:caption",
+              "revision_key": "response-v1",
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_daec1f21da4b9d0b00a74119"
+                },
+                {
+                  "kind": "object",
+                  "token": "h_21587b01d0266e5df28a5846"
+                },
+                {
+                  "kind": "object",
+                  "token": "h_22109ee05c9f2b39a74b2212"
+                }
+              ],
+              "references": [
+                {
+                  "text": "CementCo",
+                  "start": 0,
+                  "end": 8,
+                  "resolution_kind": "resolved",
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_22109ee05c9f2b39a74b2212"
+                    }
+                  ]
+                },
+                {
+                  "text": "Maya",
+                  "start": 15,
+                  "end": 19,
+                  "resolution_kind": "resolved",
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_daec1f21da4b9d0b00a74119"
+                    }
+                  ]
+                },
+                {
+                  "text": "B-017",
+                  "start": 142,
+                  "end": 147,
+                  "resolution_kind": "resolved",
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_21587b01d0266e5df28a5846"
+                    }
+                  ]
+                }
+              ],
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": []
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_0cbd3caa21aa4c7653b70fc2"
+              },
+              "content": "I checked receiving note R-41 in the receiving binder after my voice note. It records 15.5 metric tonnes for B-017. I need to correct my earlier \u201c16\u201d figure; I hadn\u2019t checked it. I can point you to R-41, but I can\u2019t supply the original. The quantity difference is still unsettled, and B-017 remains on hold.",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_dac8ab5f16f4421048d0fb47"
+              },
+              "source_locator": "fyralis://inquiry-answers/capability-answer:b75cdeefc18be8bd61e56f1f151a0a75",
+              "signal_type": "human_inquiry_answer.event.content",
+              "recorded_at": "2026-11-12T14:30:59.394542+05:45",
+              "source_created_at": "2026-11-12T14:30:59.394166+05:45",
+              "source_updated_at": null,
+              "author_locator": "person-object:obj_64cb334e651df7cb31aea76170a72867",
+              "author_object_handle": {
+                "kind": "object",
+                "token": "h_daec1f21da4b9d0b00a74119"
+              },
+              "source_item_key": "capability-answer:b75cdeefc18be8bd61e56f1f151a0a75",
+              "revision_key": "response-v1",
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_dba74ada00ff88bbbcdaa514"
+                }
+              ],
+              "references": [
+                {
+                  "text": "R-41",
+                  "start": 25,
+                  "end": 29,
+                  "resolution_kind": "resolved",
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_dba74ada00ff88bbbcdaa514"
+                    }
+                  ]
+                }
+              ],
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": []
+            }
+          ],
+          "unsettled_reconciliation_coverage": {
+            "scope_id": "qa-coverage-e3b0c44298fc1c149afbf4c8",
+            "pending_target_handles": [],
+            "complete": true,
+            "note": "No known unsettled semantic processing applies at question start."
+          },
+          "retrieval_coverage": {
+            "searched_sources": [
+              {
+                "kind": "source_instance",
+                "token": "h_2aebd0edef78f92c17104af9"
+              },
+              {
+                "kind": "source_instance",
+                "token": "h_dac8ab5f16f4421048d0fb47"
+              },
+              {
+                "kind": "source_instance",
+                "token": "h_3e286af75c89bdd88e6ad818"
+              }
+            ],
+            "evidence_cutoff_sequence": 10,
+            "semantic_cutoff_version": 0,
+            "object_cutoff_version": 6,
+            "binding_cutoff_sequence": 8,
+            "document_catalog_version": 3,
+            "document_entitlement_version": 3,
+            "access_policy_version": 1,
+            "access_scope_digest": "3dc6affb527b3bc7c69314524e03952172c456b52ed7d4cefad73603fa9f46d9",
+            "omissions": [
+              "per-document section cap applied",
+              "automatic lexical bootstrap selected a bounded subset of source terms"
+            ],
+            "truncated": true
+          },
+          "budget_report": {
+            "max_results": 10,
+            "max_characters": 20000,
+            "consumed_results": 9,
+            "consumed_characters": 5446,
+            "omitted_results": 1,
+            "mandatory_closure_results": 0,
+            "lane_reports": [
+              {
+                "lane": "proposition",
+                "offered_results": 0,
+                "selected_results": 0,
+                "omitted_results": 0
+              },
+              {
+                "lane": "evidence",
+                "offered_results": 10,
+                "selected_results": 9,
+                "omitted_results": 1
+              }
+            ],
+            "truncated": true
+          },
+          "why_retrieved": [
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_65207f3ee7eba9ff7121bb24"
+              },
+              "reasons": [
+                "lexical",
+                "recent_evidence"
+              ],
+              "score": 30000000000
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_0cbd3caa21aa4c7653b70fc2"
+              },
+              "reasons": [
+                "lexical",
+                "recent_evidence"
+              ],
+              "score": 29999999999
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_f401728ed597cc79b15b77b6"
+              },
+              "reasons": [
+                "lexical",
+                "recent_evidence"
+              ],
+              "score": 29999999998
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_6bad4aebb1398bb8e5261a48"
+              },
+              "reasons": [
+                "lexical",
+                "recent_evidence"
+              ],
+              "score": 29999999997
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_14609634224b211cdec0dfd9"
+              },
+              "reasons": [
+                "lexical",
+                "recent_evidence"
+              ],
+              "score": 29999999996
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_1fe8f73e19772f5437445167"
+              },
+              "reasons": [
+                "lexical",
+                "recent_evidence"
+              ],
+              "score": 29999999995
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_4fda94e9eae4e5ff10ad9c21"
+              },
+              "reasons": [
+                "lexical",
+                "recent_evidence"
+              ],
+              "score": 29999999994
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_a50ae7591057de6a4cf407a1"
+              },
+              "reasons": [
+                "lexical",
+                "recent_evidence"
+              ],
+              "score": 29999999993
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_9329f170364cc20e57a6ec10"
+              },
+              "reasons": [
+                "lexical",
+                "recent_evidence"
+              ],
+              "score": 29999999992
+            }
+          ],
+          "evidence_candidates": [
+            {
+              "kind": "evidence",
+              "token": "h_65207f3ee7eba9ff7121bb24"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_0cbd3caa21aa4c7653b70fc2"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_f401728ed597cc79b15b77b6"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_6bad4aebb1398bb8e5261a48"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_14609634224b211cdec0dfd9"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_1fe8f73e19772f5437445167"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_4fda94e9eae4e5ff10ad9c21"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_a50ae7591057de6a4cf407a1"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_9329f170364cc20e57a6ec10"
+            }
+          ]
+        }
+      ],
+      "inquiries": [
+        {
+          "investigation_id": "inv_61a1ba8ae5c0bce44f6fd956bfd533ed",
+          "digest": "8e49205da45f85f648b9588a7bc4a2c70e34bca7cbf94ee87c10a41584706cb9",
+          "evidence_ids": [
+            "ev_0bded65afb6f1ca96e55064c84913f07",
+            "ev_197ba21c8dd443a8e2bfec6192a0507f",
+            "ev_458989d2c8eae6643870460f7226ceae",
+            "ev_58a835cb1d043858188041b1ebd187dd",
+            "ev_67cce2cfb937a42ef3c61b129ab77a69",
+            "ev_67e1c538ccdddbc61c1cdc5b6d82146d",
+            "ev_7a467a569773036acbf893b54fb976ef",
+            "ev_a724722928928e886169b9d878061858",
+            "ev_d5e86fb4a4d1936f001dcba0791bcedb",
+            "ev_f8978617709a194b13e6fc302ad3127c"
+          ],
+          "object_ids": [
+            "obj_9a1af81dec90e9647dcfdb23d2592690"
+          ]
+        }
+      ],
+      "evidence_ids": [
+        "ev_0bded65afb6f1ca96e55064c84913f07",
+        "ev_197ba21c8dd443a8e2bfec6192a0507f",
+        "ev_458989d2c8eae6643870460f7226ceae",
+        "ev_58a835cb1d043858188041b1ebd187dd",
+        "ev_67cce2cfb937a42ef3c61b129ab77a69",
+        "ev_67e1c538ccdddbc61c1cdc5b6d82146d",
+        "ev_7a467a569773036acbf893b54fb976ef",
+        "ev_a724722928928e886169b9d878061858",
+        "ev_d5e86fb4a4d1936f001dcba0791bcedb",
+        "ev_f8978617709a194b13e6fc302ad3127c"
+      ],
+      "object_ids": [
+        "obj_15fca2eaff5b637f4e3cfacf265a475f",
+        "obj_64cb334e651df7cb31aea76170a72867",
+        "obj_9a1af81dec90e9647dcfdb23d2592690",
+        "obj_f980f6e8f19023c0570d7064b1e16257"
+      ],
+      "state_entry_ids": [
+        "olstev_79c45c5030057aa9730c161c7b89cfc8",
+        "olstev_c207052185c3648a92d568a91b9d47b8",
+        "olstev_db6d621df8a61baed273b3b6dc85444c"
+      ]
+    },
+    "bootstrap": {
+      "mode": "answer",
+      "scope_id": "finished-elicitation-cited-answer",
+      "snapshot": {
+        "scope_id": "finished-elicitation-cited-answer",
+        "frozen_at": "2026-11-12T14:34:25.871250+05:45",
+        "evidence_cutoff_sequence": 10,
+        "semantic_cutoff_version": 0,
+        "object_cutoff_version": 6,
+        "binding_cutoff_sequence": 8,
+        "document_catalog_version": 3,
+        "document_entitlement_version": 3,
+        "access_policy_version": 1,
+        "access_scope_digest": "3dc6affb527b3bc7c69314524e03952172c456b52ed7d4cefad73603fa9f46d9",
+        "compiler_version": "deterministic-query-v7",
+        "program_version": "retrieval-algebra-v3",
+        "fusion_version": "integer-rrf-v5",
+        "candidate_backend": null,
+        "candidate_backend_omission": null
+      },
+      "trigger_evidence_id": null,
+      "trigger_evidence_ids": [],
+      "previous_evidence_id": null,
+      "question": "For CementCo bill B-017, what did Maya's answer change about the reported delivery quantity and exact units, what remains uncertain about the hold, approval and payment, and what useful evidence should be sought next? Distinguish the bill, fallible voice and employee account.",
+      "reconciliation_instruction": null,
+      "object_ids": [],
+      "directly_affected_proposition_ids": [],
+      "reconciliation_coverage": {
+        "scope_id": "qa-coverage-e3b0c44298fc1c149afbf4c8",
+        "pending_target_ids": [],
+        "complete": true,
+        "note": "No known unsettled semantic processing applies at question start."
+      },
+      "budget": {
+        "max_results": 10,
+        "max_characters": 20000
+      }
+    },
+    "coverage": {
+      "scope_id": "qa-coverage-e3b0c44298fc1c149afbf4c8",
+      "pending_target_ids": [],
+      "complete": true,
+      "note": "No known unsettled semantic processing applies at question start."
+    },
+    "answer_digest": "b67147c340eed48d330f2e1fe0ccbbf4abc4c38e638ad3641564397f1957d9b0",
+    "goal_history": [],
+    "goal_names": {},
+    "goal_processing_warnings": []
+  }
+}

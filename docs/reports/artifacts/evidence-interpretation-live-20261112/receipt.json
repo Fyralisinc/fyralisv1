@@ -1,0 +1,56 @@
+{
+  "completed": true,
+  "phases": [
+    {
+      "phase": "negative-question-selection",
+      "elapsed_seconds": 1.177321792114526
+    },
+    {
+      "phase": "digital-question-selection",
+      "elapsed_seconds": 58.45893825008534
+    },
+    {
+      "phase": "positive-question-selection",
+      "elapsed_seconds": 116.26721666706726
+    },
+    {
+      "phase": "separate-simulated-employee",
+      "elapsed_seconds": 171.8365750000812
+    },
+    {
+      "phase": "authenticated-save-first-reply",
+      "elapsed_seconds": 181.52733708405867
+    },
+    {
+      "phase": "native-answer-intake-and-same-inquiry-review",
+      "elapsed_seconds": 181.70576454210095
+    },
+    {
+      "phase": "cited-colleague-answer",
+      "elapsed_seconds": 296.11306604207493
+    },
+    {
+      "phase": "model-disabled-cold-replay",
+      "elapsed_seconds": 312.2903120419942
+    }
+  ],
+  "elapsed_seconds": 312.8418759170454,
+  "usage": {
+    "physical_calls": 7,
+    "prompt_bytes": 391815,
+    "response_schema_bytes": 2342,
+    "mcp_response_bytes": 995452,
+    "output_bytes": 2802,
+    "reported_turns": 7,
+    "input_tokens": 1481332,
+    "cached_input_tokens": 1219072,
+    "output_tokens": 11530,
+    "reasoning_output_tokens": 2059,
+    "reserved_input_tokens": 0,
+    "reported_input_calls": 7,
+    "in_flight_calls": 0,
+    "unknown_input_calls": 0
+  },
+  "allowance_closed": true,
+  "native_loop_and_cold_complete": true
+}

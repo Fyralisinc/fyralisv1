@@ -1,0 +1,466 @@
+{
+  "completed": true,
+  "allowance_closed": true,
+  "provider_contacts": 6,
+  "elapsed_seconds": 118.39500966600099,
+  "usage": {
+    "physical_calls": 6,
+    "prompt_bytes": 234151,
+    "response_schema_bytes": 13656,
+    "mcp_response_bytes": 0,
+    "output_bytes": 9993,
+    "reported_turns": 6,
+    "input_tokens": 136224,
+    "cached_input_tokens": 11136,
+    "output_tokens": 3412,
+    "reasoning_output_tokens": 1245,
+    "reserved_input_tokens": 0,
+    "reported_input_calls": 6,
+    "in_flight_calls": 0,
+    "unknown_input_calls": 0
+  },
+  "limits": {
+    "calls": 12,
+    "calls_per_answer": 2,
+    "wall_seconds": 900,
+    "input_tokens": 1000000,
+    "input_bytes": 10000000
+  },
+  "profile": {
+    "model": "gpt-6-sol",
+    "reasoning_effort": "medium",
+    "timeout_seconds": 180
+  },
+  "cli_version": "codex-cli 0.147.0",
+  "model_reviewer": false,
+  "new_employee_contact": false,
+  "new_learning": false,
+  "current_product_path": "ProductAskHttpApp POST /ask, v35 qualified findings; canonical save; separate-process model-disabled GET",
+  "alpen": {
+    "original_records": 549,
+    "complete_selected_slack_threads": 67,
+    "saved_state_entries": 10,
+    "restoration": "Fresh native identifiers/formation metadata, with exact original content/locator/author/dates/attributes and saved State statements/full support closure. Historical learning/identity execution is not replayed."
+  },
+  "native_checks": {
+    "actual_product": true,
+    "all_frozen_state_delivered": true,
+    "identical_paired_inputs": true,
+    "correction_save_cold": true,
+    "owned_databases_retired": true
+  },
+  "candidate_native_gate": "make test-qualified-findings PILOT_PYTHON=.venv/bin/python; exit 0; 60 cases including rendered-prompt regression",
+  "source_manifest_sha256": "c6d71ed0298742e8f32932883ed88471384010dba8e575e2e1b675d7daf6b07b",
+  "source_files": 2935,
+  "source_fingerprints": {
+    "src/fyralis/providers/product_ask_cli.py": "dd50383e2bd4c55a25959ea9f406f03bcd4925c131afda1fea4079d9675939f4",
+    "tests/providers/test_answer_findings.py": "f152072542fcada4cf7dab2a9901ddef4b0c73d524f876d17d9bfe57e49bdbe3",
+    "scripts/consolidation_guarantees.json": "106bae4e56df381ed351fc935b0f201f4b6658340dad72510760a3047f109458"
+  },
+  "paired_cases": [
+    {
+      "case": "alpen",
+      "paired_inputs_identical": true,
+      "arms": [
+        {
+          "variant": "baseline",
+          "wire_sha256": "1d3d30182e5a79c5a1fabf61e22881f437097c5e9eba2bbeead2220c44814c7c",
+          "schema_sha256": "c0cd7c30bcd194d5e17dd3598f90408a2c6702968b294ce85ac381716ebf3fd0",
+          "prompt_sha256": "02d56c6445a2562ec400877798a468707c69ae6662b32a7a50f3aa620d73a0a4",
+          "answer_sha256": "75fa8639a233a64be31793d343d919f964ff74a20eddb7e14ba77014df859b50",
+          "cold_receipt_sha256": "2e8ad4bffda3ceaceaaff0bbc4a7337c95280f79e584dc11e2f987d75e0c52ff",
+          "paragraphs": 4,
+          "save_and_fresh_read": true,
+          "config": {
+            "provider_id": "codex-cli",
+            "model_version": "gpt-6-sol",
+            "prompt_version": "product-ask-v35-qualified-findings",
+            "product_question": true,
+            "protocol_version": "capability-calls-v38",
+            "max_search_rounds": 1,
+            "retrieval_version": "deterministic-algebra-v2",
+            "search_max_results": 24,
+            "max_semantic_repairs": 1,
+            "search_max_characters": 16000,
+            "bootstrap_max_characters": 36000,
+            "max_protocol_corrections": 1,
+            "max_questions_per_search": 1,
+            "max_actions_per_finalization": 16,
+            "max_basis_evidence_per_action": 8,
+            "investigation_frontier_version": "investigation-frontier-v2",
+            "max_new_investigations_per_run": 2,
+            "investigation_inactivity_window": 5000,
+            "max_open_investigations_per_tenant": 1000,
+            "max_seed_evidence_per_investigation": 8,
+            "max_activated_investigations_per_run": 3,
+            "max_evidence_references_per_finalization": 64,
+            "investigation_focus_suppression_after_no_progress": 3
+          }
+        },
+        {
+          "variant": "candidate",
+          "wire_sha256": "1d3d30182e5a79c5a1fabf61e22881f437097c5e9eba2bbeead2220c44814c7c",
+          "schema_sha256": "c0cd7c30bcd194d5e17dd3598f90408a2c6702968b294ce85ac381716ebf3fd0",
+          "prompt_sha256": "0f0a9975573d421d7ca8a494cf448512225189cb6ef4e4cfb6afa7388074d105",
+          "answer_sha256": "a41a4b65d5f39862863375c49e9c3d25f56b666f103b69188c9f8c77657fda71",
+          "cold_receipt_sha256": "2e8ad4bffda3ceaceaaff0bbc4a7337c95280f79e584dc11e2f987d75e0c52ff",
+          "paragraphs": 4,
+          "save_and_fresh_read": true,
+          "config": {
+            "provider_id": "codex-cli",
+            "model_version": "gpt-6-sol",
+            "prompt_version": "product-ask-v35-qualified-findings",
+            "product_question": true,
+            "protocol_version": "capability-calls-v38",
+            "max_search_rounds": 1,
+            "retrieval_version": "deterministic-algebra-v2",
+            "search_max_results": 24,
+            "max_semantic_repairs": 1,
+            "search_max_characters": 16000,
+            "bootstrap_max_characters": 36000,
+            "max_protocol_corrections": 1,
+            "max_questions_per_search": 1,
+            "max_actions_per_finalization": 16,
+            "max_basis_evidence_per_action": 8,
+            "investigation_frontier_version": "investigation-frontier-v2",
+            "max_new_investigations_per_run": 2,
+            "investigation_inactivity_window": 5000,
+            "max_open_investigations_per_tenant": 1000,
+            "max_seed_evidence_per_investigation": 8,
+            "max_activated_investigations_per_run": 3,
+            "max_evidence_references_per_finalization": 64,
+            "investigation_focus_suppression_after_no_progress": 3
+          }
+        }
+      ]
+    },
+    {
+      "case": "steel",
+      "paired_inputs_identical": true,
+      "arms": [
+        {
+          "variant": "baseline",
+          "wire_sha256": "83438ccf6f5b710f4b899b72fb98b2142bb0b8ae7ce0d681067551ac51afd276",
+          "schema_sha256": "7e3853ff89649324a7367742fd0ffb2e6c783855a75fc937a92855e6a5f227af",
+          "prompt_sha256": "029f1e351e98d5763c9fb844795bc90cd1f853c99fac7d83dd5748f92c22f874",
+          "answer_sha256": "6e5f5dced6bf6e8ee38224960d05944d949f14b2092dfd5880f361d1b0930ffa",
+          "cold_receipt_sha256": "2e8ad4bffda3ceaceaaff0bbc4a7337c95280f79e584dc11e2f987d75e0c52ff",
+          "paragraphs": 2,
+          "save_and_fresh_read": true,
+          "config": {
+            "provider_id": "codex-cli",
+            "model_version": "gpt-6-sol",
+            "prompt_version": "product-ask-v35-qualified-findings",
+            "product_question": true,
+            "protocol_version": "capability-calls-v38",
+            "max_search_rounds": 1,
+            "retrieval_version": "deterministic-algebra-v2",
+            "search_max_results": 24,
+            "max_semantic_repairs": 1,
+            "search_max_characters": 16000,
+            "bootstrap_max_characters": 36000,
+            "max_protocol_corrections": 1,
+            "max_questions_per_search": 1,
+            "max_actions_per_finalization": 16,
+            "max_basis_evidence_per_action": 8,
+            "investigation_frontier_version": "investigation-frontier-v2",
+            "max_new_investigations_per_run": 2,
+            "investigation_inactivity_window": 5000,
+            "max_open_investigations_per_tenant": 1000,
+            "max_seed_evidence_per_investigation": 8,
+            "max_activated_investigations_per_run": 3,
+            "max_evidence_references_per_finalization": 64,
+            "investigation_focus_suppression_after_no_progress": 3
+          }
+        },
+        {
+          "variant": "candidate",
+          "wire_sha256": "83438ccf6f5b710f4b899b72fb98b2142bb0b8ae7ce0d681067551ac51afd276",
+          "schema_sha256": "7e3853ff89649324a7367742fd0ffb2e6c783855a75fc937a92855e6a5f227af",
+          "prompt_sha256": "eec531cec70b35cea36cfd642a7d30b15dfad113aa84dc7e53bd77f7e893efe8",
+          "answer_sha256": "933c6ba4d02e01e42dab2e0f6db59fec4105d3c72d160f8ce67f76e4290e0584",
+          "cold_receipt_sha256": "2e8ad4bffda3ceaceaaff0bbc4a7337c95280f79e584dc11e2f987d75e0c52ff",
+          "paragraphs": 2,
+          "save_and_fresh_read": true,
+          "config": {
+            "provider_id": "codex-cli",
+            "model_version": "gpt-6-sol",
+            "prompt_version": "product-ask-v35-qualified-findings",
+            "product_question": true,
+            "protocol_version": "capability-calls-v38",
+            "max_search_rounds": 1,
+            "retrieval_version": "deterministic-algebra-v2",
+            "search_max_results": 24,
+            "max_semantic_repairs": 1,
+            "search_max_characters": 16000,
+            "bootstrap_max_characters": 36000,
+            "max_protocol_corrections": 1,
+            "max_questions_per_search": 1,
+            "max_actions_per_finalization": 16,
+            "max_basis_evidence_per_action": 8,
+            "investigation_frontier_version": "investigation-frontier-v2",
+            "max_new_investigations_per_run": 2,
+            "investigation_inactivity_window": 5000,
+            "max_open_investigations_per_tenant": 1000,
+            "max_seed_evidence_per_investigation": 8,
+            "max_activated_investigations_per_run": 3,
+            "max_evidence_references_per_finalization": 64,
+            "investigation_focus_suppression_after_no_progress": 3
+          }
+        }
+      ]
+    },
+    {
+      "case": "software",
+      "paired_inputs_identical": true,
+      "arms": [
+        {
+          "variant": "baseline",
+          "wire_sha256": "517988468558c6eb4b078a4a787938f97cf1970df46bd2cfc53a19aa6219dad1",
+          "schema_sha256": "9c5229539e270a1c88d1ba66a31baacf9d38731a18358569da1d52b0adbf9b7a",
+          "prompt_sha256": "16eb43727016cd5a1d850b967d03203ed8393fd00069031a94aa56e9fc27eb0e",
+          "answer_sha256": "6ea3c7b46700b17a64be029064262b5e7ba7200f56751274035361c981ccb483",
+          "cold_receipt_sha256": "2e8ad4bffda3ceaceaaff0bbc4a7337c95280f79e584dc11e2f987d75e0c52ff",
+          "paragraphs": 3,
+          "save_and_fresh_read": true,
+          "config": {
+            "provider_id": "codex-cli",
+            "model_version": "gpt-6-sol",
+            "prompt_version": "product-ask-v35-qualified-findings",
+            "product_question": true,
+            "protocol_version": "capability-calls-v38",
+            "max_search_rounds": 1,
+            "retrieval_version": "deterministic-algebra-v2",
+            "search_max_results": 24,
+            "max_semantic_repairs": 1,
+            "search_max_characters": 16000,
+            "bootstrap_max_characters": 36000,
+            "max_protocol_corrections": 1,
+            "max_questions_per_search": 1,
+            "max_actions_per_finalization": 16,
+            "max_basis_evidence_per_action": 8,
+            "investigation_frontier_version": "investigation-frontier-v2",
+            "max_new_investigations_per_run": 2,
+            "investigation_inactivity_window": 5000,
+            "max_open_investigations_per_tenant": 1000,
+            "max_seed_evidence_per_investigation": 8,
+            "max_activated_investigations_per_run": 3,
+            "max_evidence_references_per_finalization": 64,
+            "investigation_focus_suppression_after_no_progress": 3
+          }
+        },
+        {
+          "variant": "candidate",
+          "wire_sha256": "517988468558c6eb4b078a4a787938f97cf1970df46bd2cfc53a19aa6219dad1",
+          "schema_sha256": "9c5229539e270a1c88d1ba66a31baacf9d38731a18358569da1d52b0adbf9b7a",
+          "prompt_sha256": "bfa81604a4330c91853cac977991e13199e8fc4562b2c3aee3410cc40fb17e77",
+          "answer_sha256": "33fc8ebb57fb78ec99d6299cf04f88609a4cc512c526e4462416b24c21e84e75",
+          "cold_receipt_sha256": "2e8ad4bffda3ceaceaaff0bbc4a7337c95280f79e584dc11e2f987d75e0c52ff",
+          "paragraphs": 3,
+          "save_and_fresh_read": true,
+          "config": {
+            "provider_id": "codex-cli",
+            "model_version": "gpt-6-sol",
+            "prompt_version": "product-ask-v35-qualified-findings",
+            "product_question": true,
+            "protocol_version": "capability-calls-v38",
+            "max_search_rounds": 1,
+            "retrieval_version": "deterministic-algebra-v2",
+            "search_max_results": 24,
+            "max_semantic_repairs": 1,
+            "search_max_characters": 16000,
+            "bootstrap_max_characters": 36000,
+            "max_protocol_corrections": 1,
+            "max_questions_per_search": 1,
+            "max_actions_per_finalization": 16,
+            "max_basis_evidence_per_action": 8,
+            "investigation_frontier_version": "investigation-frontier-v2",
+            "max_new_investigations_per_run": 2,
+            "investigation_inactivity_window": 5000,
+            "max_open_investigations_per_tenant": 1000,
+            "max_seed_evidence_per_investigation": 8,
+            "max_activated_investigations_per_run": 3,
+            "max_evidence_references_per_finalization": 64,
+            "investigation_focus_suppression_after_no_progress": 3
+          }
+        }
+      ]
+    }
+  ],
+  "database_retirements": [
+    {
+      "database": "fyralis_human_live_ab4bdda99ce5",
+      "oid": 671702173,
+      "label": "Frozen alpen Ask fixture; restore existing records/State only",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_6580f8facdaf",
+      "oid": 671732644,
+      "label": "Identical frozen software arm candidate",
+      "source": "fyralis_human_live_48b458811365",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_4483f9279207",
+      "oid": 671732639,
+      "label": "Identical frozen software arm baseline",
+      "source": "fyralis_human_live_48b458811365",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_909b3ca9d3d0",
+      "oid": 671732634,
+      "label": "Identical frozen steel arm baseline",
+      "source": "fyralis_human_live_134a0facbb14",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_69caea7aa6a4",
+      "oid": 671732624,
+      "label": "Identical frozen steel arm candidate",
+      "source": "fyralis_human_live_134a0facbb14",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_9aef21f8f3e3",
+      "oid": 671732603,
+      "label": "Identical frozen alpen arm candidate",
+      "source": "fyralis_human_live_f768fcce1f05",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_af8b706c2f14",
+      "oid": 671732590,
+      "label": "Identical frozen alpen arm baseline",
+      "source": "fyralis_human_live_f768fcce1f05",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_48b458811365",
+      "oid": 671727589,
+      "label": "Frozen software Ask fixture; restore existing records/State only",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_134a0facbb14",
+      "oid": 671722593,
+      "label": "Frozen steel Ask fixture; restore existing records/State only",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_f768fcce1f05",
+      "oid": 671717464,
+      "label": "Frozen alpen Ask fixture; restore existing records/State only",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_0051d4e0edc7",
+      "oid": 671712342,
+      "label": "Frozen alpen Ask fixture; restore existing records/State only",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_5bb33efafe77",
+      "oid": 671747896,
+      "label": "Identical frozen software arm candidate",
+      "source": "fyralis_human_live_7b0d1ff9f800",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_16fe2e71187e",
+      "oid": 671747891,
+      "label": "Identical frozen software arm baseline",
+      "source": "fyralis_human_live_7b0d1ff9f800",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_f717fa8268b8",
+      "oid": 671747878,
+      "label": "Identical frozen steel arm baseline",
+      "source": "fyralis_human_live_e013d47fa804",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_0524d8934bd8",
+      "oid": 671747842,
+      "label": "Identical frozen steel arm candidate",
+      "source": "fyralis_human_live_e013d47fa804",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_c22ecf28ab8b",
+      "oid": 671747812,
+      "label": "Identical frozen alpen arm candidate",
+      "source": "fyralis_human_live_44060d297e65",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_93847366a760",
+      "oid": 671747794,
+      "label": "Identical frozen alpen arm baseline",
+      "source": "fyralis_human_live_44060d297e65",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_7b0d1ff9f800",
+      "oid": 671742793,
+      "label": "Frozen software Ask fixture; restore existing records/State only",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_e013d47fa804",
+      "oid": 671737797,
+      "label": "Frozen steel Ask fixture; restore existing records/State only",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_44060d297e65",
+      "oid": 671732649,
+      "label": "Frozen alpen Ask fixture; restore existing records/State only",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_86ae1a2a69fb",
+      "oid": 671707197,
+      "label": "Frozen alpen Ask fixture; restore existing records/State only",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    }
+  ],
+  "all_owned_database_copies_absent": true,
+  "free_bytes": 95940460544,
+  "raw_private_study": ".fyralis-local/ask-prompt-comparison-20261119",
+  "counter_reconciliation": "The frozen live receipt retained an unupdated provider_contacts=0 placeholder. Physical-call usage, six completed CLI usage events and six request/response pairs are authoritative and agree on 6. Raw receipt preserved unchanged.",
+  "candidate_promoted": false,
+  "final_runtime": "Byte-for-byte original branch HEAD. Candidate native/live evidence describes the archived candidate, not a new qualification of the restored baseline."
+}

@@ -1,3 +1,4 @@
+import json
 from concurrent.futures import ThreadPoolExecutor
 from threading import Event
 
@@ -75,6 +76,46 @@ def test_claim_restart_reuses_frozen_job(connection_factory, stage):
     assert result["through_batch_count"] == 5
     assert len(model.discovery_requests) == 1
     assert restarted.run_once(principal)["status"] == "not_due"
+
+
+def test_claim_freezes_only_snapshot_and_keeps_exact_bootstrap_cutoffs(
+    connection_factory, stage, instant, monkeypatch
+):
+    from fyralis.foundation import EvidenceId, RunId
+    from fyralis.retrieval import BootstrapMode, BootstrapRequest, RetrievalSnapshot
+
+    worker, _, principal, model = stage
+    worker._retrieval = PostgresRetrieval(connection_factory, clock=FrozenClock(instant))
+    _batches(connection_factory, principal, 1, 5)
+    with connection_factory() as c:
+        latest = c.execute(
+            "SELECT evidence_id FROM evidence.items WHERE tenant_id=%s "
+            "AND access_compartments <@ %s::text[] ORDER BY evidence_sequence DESC LIMIT 1",
+            (str(principal.tenant_id), sorted(principal.compartments)),
+        ).fetchone()[0]
+    original = worker._retrieval.bootstrap
+    seen = []
+
+    def forbidden(*args, **kwargs):
+        seen.append("bootstrap")
+        raise AssertionError("A scheduling snapshot must not acquire company context")
+
+    monkeypatch.setattr(worker._retrieval, "bootstrap", forbidden)
+    job = worker._claim(principal, _access_scope_digest(principal), _digest(principal))
+    assert job is not None
+    actual = RetrievalSnapshot.model_validate_json(json.dumps(job["snapshot"]))
+    expected = original(
+        principal.tenant_id,
+        principal,
+        BootstrapRequest(
+            mode=BootstrapMode.ASSIMILATION,
+            scope_id=RunId(job["job_id"]),
+            trigger_evidence_id=EvidenceId(latest),
+        ),
+    ).snapshot
+    assert actual == expected
+    assert seen == []
+    assert not model.discovery_requests
 
 
 def test_company_fallback_is_frozen_and_reaches_learning_after_restart(connection_factory, stage):

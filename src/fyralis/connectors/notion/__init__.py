@@ -38,7 +38,10 @@ from fyralis.connectors.notion.inventory import (
     build_notion_attachment_inventory_v1,
     build_notion_document_capture_inventory_v1,
 )
-from fyralis.connectors.notion.normalizer import normalize_notion_capture_v1
+from fyralis.connectors.notion.normalizer import (
+    normalize_notion_capture_v1,
+    normalize_notion_capture_v2,
+)
 from fyralis.connectors.notion.reconciliation import (
     NotionAuthorityRestrictionV1,
     NotionDataSourceAuthorityRestrictionV1,
@@ -116,6 +119,7 @@ __all__ = [
     "canonical_notion_object_id",
     "load_notion_v3_capture_receipts",
     "normalize_notion_capture_v1",
+    "normalize_notion_capture_v2",
     "notion_acquisition_installation_v1",
     "notion_configuration_digest_v1",
     "notion_data_source_acquisition_installation_v1",

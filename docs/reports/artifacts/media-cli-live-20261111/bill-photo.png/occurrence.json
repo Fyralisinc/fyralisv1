@@ -1,0 +1,36 @@
+{
+  "tenant_id": "synthetic-media-reading",
+  "source_instance_id": "synthetic-media",
+  "media_key": "bill-photo.png",
+  "source_revision": "9fa49f4bd3420a6d55c40fb5c826e2f9290e0b03a7d85c166d01970dba729f65",
+  "title": "bill-photo.png",
+  "source_locator": "fyralis://synthetic-media/bill-photo.png",
+  "uploader_locator": "synthetic-uploader:unknown-speaker",
+  "parent_locator": null,
+  "captured_at": "2026-11-11T23:31:31.018847Z",
+  "source_created_at": null,
+  "access": {
+    "tenant_id": "synthetic-media-reading",
+    "required_compartments": []
+  },
+  "entitlement": {
+    "capability": "fine_grained",
+    "tenant_visible": false,
+    "allowed_principal_ids": [
+      "synthetic-reader"
+    ],
+    "allowed_group_ids": [],
+    "source_acl_version": null,
+    "observed_at": "2026-11-11T23:31:31.018847Z"
+  },
+  "raw_object_key": "raw/v3/892c7b2a583a0e2625460a841c895ae07197257f5e2ae3674946a16ac8222de8",
+  "inspection": {
+    "kind": "image",
+    "mime_type": "image/png",
+    "extension": "png",
+    "content_digest": "9fa49f4bd3420a6d55c40fb5c826e2f9290e0b03a7d85c166d01970dba729f65",
+    "content_length": 183595,
+    "unit_count": 1,
+    "audio_seconds": null
+  }
+}

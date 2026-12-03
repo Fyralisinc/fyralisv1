@@ -13,7 +13,14 @@ from fyralis.answering import (
     ReleasedAnswerSegment,
     ReleasedCitation,
 )
-from fyralis.app import CreateGoalRequest, GoalDeclarationGrant, GoalDeclarationReceipt
+from fyralis.app import (
+    CreateGoalRequest,
+    GoalDeclarationGrant,
+    GoalDeclarationReceipt,
+    MediaContributionStatus,
+    MediaSubmission,
+    MediaUploadReceipt,
+)
 from fyralis.app.source_trial import CompanySourceImportReceiptV1
 from fyralis.code_index import (
     CocoIndexChunkingPolicyV1,
@@ -173,6 +180,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOT = ROOT / "architecture" / "public_api_snapshot.json"
 EXPLICIT_PUBLIC_MODELS: tuple[type[BaseModel], ...] = (
     CreateGoalRequest,
+    MediaSubmission,
+    MediaUploadReceipt,
+    MediaContributionStatus,
     GoalDeclarationGrant,
     GoalDeclarationReceipt,
     CompanySourceImportReceiptV1,

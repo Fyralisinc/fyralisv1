@@ -123,15 +123,16 @@ def test_incomplete_review_retry_preserves_run_and_allows_explicit_new_assessmen
     assert receipt["request"]["assessment"]["assessment"]["capability"]["version"] == 2
     # Terms and the newer assessment share immutable ancestors. Check each complete
     # basis once per read, and prove that the following read starts a fresh boundary.
-    store = e.app.capabilities
-    authorize = store._authorize_basis
+    loop = e.app.scientific_learning_loop
+    authorize = loop._authorize_learning_contexts
     bases = []
 
-    def counted(person, request, context, prefix=None):
-        bases.append((str(person.principal_id), context["seed_id"]))
-        return authorize(person, request, context, prefix)
+    def counted(request, contexts, **options):
+        if request.seed_id is not None:
+            bases.append((str(request.principal.principal_id), request.seed_id))
+        return authorize(request, contexts, **options)
 
-    monkeypatch.setattr(store, "_authorize_basis", counted)
+    monkeypatch.setattr(loop, "_authorize_learning_contexts", counted)
     e.app.capability_requests.get(e.planner, record.request_id)
     assert bases and len(bases) == len(set(bases)), bases
     first = tuple(bases)

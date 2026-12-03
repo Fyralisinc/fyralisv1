@@ -7,9 +7,12 @@ Goal/view location and goal searches/filters are encoded in the URL, so reload a
 retain the investigation. Draft edits and just-completed action receipts are local interaction
 state. Goal follow-up and recommendation edits survive navigation within the authenticated app
 session and the same saved assessment/recommendation basis; reload or sign-out clears them.
-Ask leads with the latest reply and a compact follow-up; earlier turns stay under one disclosure.
-Back preserves the conversation and return control; explicit Dismiss clears it. Header Ask/Cmd+K
-continues the actual visible answer. Source handoffs keep the recent dialogue plus visible removable
+Global Ask grows from a compact bottom dock; the answer's follow-up stays at that same workspace
+edge. Navigation remains stable and private writing keeps its subject. Closed controls are inert;
+Escape restores the opener, while explicit navigation keeps its focus. Pointer motion is short;
+keyboard/Cmd-K and reduced motion are immediate. The shared visual composition and self-hosted
+font are documented in [DESIGN.md](DESIGN.md). Ask leads with the latest reply and a compact follow-up; earlier turns stay under one disclosure.
+Back preserves the conversation and return control; explicit Dismiss clears it. Cmd+K continues the actual visible answer. Source handoffs keep the recent dialogue plus visible removable
 quotation; Company updates starts a company question without inheriting the prior dialogue. Existing
 private attachments remain visible. Full local history stays readable, while model context retains
 the existing latest-two-turn, 2,200-character excerpt contract. Summary and full-answer evidence are
@@ -19,6 +22,11 @@ Home, catalog and Goal detours. Independent questions begin a new bounded follow
 messages remain readable. Known selected scope follows the native conversation identity during
 in-lifetime recovery, never the answer's inferred output goal. Same-Goal decision acknowledgements
 avoid repeating the full receipt while retaining copy/consequence and failed-read recovery.
+Initial saved-answer reads establish neutral company scope unless selected Work is server-issued;
+known in-lifetime scope remains attached to the native conversation identity. Missing personal Goal
+connections are explicit. A user can draft a private follow-up from a selected open verification
+check without receiving an assignment; the message opens directly and source context stays below.
+Drafting/copying does not send, save a company update or adopt a Goal.
 
 Canonical decisions and recommendation acceptance remain server-owned. A draft is never sent
 by the frontend. Personal priority order requires saved backend understanding; an incomplete
@@ -99,24 +107,22 @@ preserved dependency residency repairs, browser evidence and the limits of synth
 
 ## Product purpose and navigation
 
-See the [component purpose map](../docs/reports/product-purpose-map-20261102.md) for the founder jobs,
-all named UI units, their placement and distinct action boundaries. Work requests describes provider
-scope, delivery and acceptance, separate from Home's personal decision requests; its operation can
-be available without Work execution. Once visited, its actor-keyed unfinished form survives in-app
-main-view/Ask navigation. This does not add browser-reload or cross-provider form recovery.
+Home is the founder's starting point: Goals needing attention, with Decisions as a filter. If the
+actor has no available personal-priority projection, it offers the company Goal list without
+inventing priorities. Company Goals preserves search/filter/return context. Expanded Goals keep
+saved situation, completion checks, original sources and one contextual sticky Ask entry together.
 
-Goal reading distinguishes assessment details from the complete Goal record/source catalog. Original
-Goal evidence and assessment evidence remain separately labelled, with every known reference reachable.
-Brief-only reading offers a focused follow-up; real additional assessment text remains readable before
-writing. [Executed corrections and limits](../docs/reports/product-purpose-review-20261102.md).
+Native bounded Ask history and per-answer authorization are retained inside that single dock.
+Unsent contextual Ask and follow-up writing survives in-app navigation; this does not promise
+browser-reload persistence. Exact long messages remain available under Your message. Copy never
+sends a message. The verified team release permits saved reads and keeps fresh generation disabled;
+live Ask still requires separately authorized native host configuration and qualification.
 
-Home now starts with three compact request entries following direct founder overload feedback.
-Show more preserves the complete queue; the display bound does not alter request identity, ordering
-or authority. Direct review contains the reason/source/response, and the Goal link carries deeper
-progress and relationship context. Unconnected Home keeps company context closed until requested.
-Work-request writing protects native reload/sign-out and guards explicit provider/request changes;
-pending saves fence editing and release protection only after acknowledgement. These are app-lifetime
-protections, not persistent private browser drafts. [Current proof and live limits](../docs/reports/founder-session-20261102.md).
+Founder Work consolidation is explicitly deferred. Baseline Work components/runtime remain,
+while newer Work-request/private-writing repairs and their incoming tests remain preserved in
+the original working checkout. Do not infer those newer behaviors are qualified in this candidate.
+Private saved-company Goal prototypes/additions likewise remain local and unpromoted.
 
-Long Ask messages remain exact under Your message while the answer uses a compact surface heading.
-Short questions keep their current title; this is presentation, not a model rewrite or truncation.
+See the [current consolidation report](../docs/reports/pilot-understand-ask-consolidation-20261109.md)
+for the behavior mappings, executed native/browser checks, source setup boundary and remaining
+actual-company, model-enabled team Ask and deployment gates.

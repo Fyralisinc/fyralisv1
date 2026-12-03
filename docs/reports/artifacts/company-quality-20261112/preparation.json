@@ -1,0 +1,158 @@
+{
+  "passed": true,
+  "provider_contacts": 0,
+  "source_files": 2930,
+  "same_original_database_and_protected_receipts": true,
+  "retired_owned_databases": [
+    {
+      "database": "fyralis_human_live_88dfdae33fa7",
+      "oid": 659166033,
+      "label": "fresh empty synthetic positive value case; no company copy",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_170dd559f144",
+      "oid": 659165945,
+      "label": "isolated continuation of retained failed Alpen study",
+      "source": "fyralis_human_live_b6d1160343f6",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_2e2204e237d5",
+      "oid": 659151108,
+      "label": "isolated continuation of retained failed Alpen study",
+      "source": "fyralis_human_live_b6d1160343f6",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_6673d90c194c",
+      "oid": 659151090,
+      "label": "isolated continuation of retained failed Alpen study",
+      "source": "fyralis_human_live_b6d1160343f6",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_ea9d94ea9847",
+      "oid": 659033717,
+      "label": "isolated continuation of retained failed Alpen study",
+      "source": "fyralis_human_live_b6d1160343f6",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_ddf0c56c3968",
+      "oid": 659151128,
+      "label": "isolated continuation of retained failed Alpen study",
+      "source": "fyralis_human_live_b6d1160343f6",
+      "retired": true,
+      "clients_before_drop": []
+    }
+  ],
+  "free_bytes": 16306417664,
+  "native_loop": {
+    "alpen_native_loop_and_cold": true,
+    "synthetic_native_loop_and_cold": true
+  },
+  "fresh_process_replay": {
+    "alpen": {
+      "passed": true,
+      "fresh_process": true,
+      "models_blocked": true,
+      "kind": "alpen"
+    },
+    "positive": {
+      "passed": true,
+      "fresh_process": true,
+      "models_blocked": true,
+      "kind": "positive"
+    }
+  },
+  "limits_proposed_not_authorized": {
+    "calls": 12,
+    "wall_seconds": 1200,
+    "input_tokens": 5000000,
+    "input_bytes": 30000000
+  },
+  "fingerprint": {
+    "limits": {
+      "calls": 12,
+      "wall_seconds": 1200,
+      "input_tokens": 5000000,
+      "input_bytes": 30000000
+    },
+    "files": {
+      "study.py": "09f3cb7e18cbaf3efff8f2331d9814251fca37975d1b61df80b0f95d24514ebd",
+      "cold.py": "43047516b1048b0dd0f3529f554c8cef39b9e6e40175de6fe2ecaa95b60cab02",
+      "prepare_inputs.py": "1d6ac863ae5568c8a7a2323d4799f9aab34a6776582d3a65aeeb01b3202355d0",
+      "inputs-private.json": "b60d13bec82e8629b818133cde960ca94d55c5410e047b6767b8628a16dd2c57",
+      "cases.json": "f81354d275bb068ff02c320bead1ff8d5882034ef306c70c5ce3b6bf2f74595b",
+      "employee-private.json": "84335e9fcdbcf702975d126d22fc6e78a243e9aba52f78896d0a28309737835c",
+      "rubric-private.json": "070160dfc4736926dc1eb652895f75af42ac641337173bc53a365eda23e9111f",
+      "native-proof.json": "41b68a85195c67989a0dad11aca15299cee81d2639b6f9b00b2813db54a14c9e",
+      "learning-audit.json": "123c9c2ffed516df71070d3a77bf701fe41e61c3b7e5276930ba8943e114cb0f"
+    },
+    "synthetic_fixture_library": "70bf7bcdefef09fbc6c406fa63ecb66b333f7cccf98ca2a80827eb6e560fda48"
+  },
+  "source_selection": {
+    "threads": [
+      4,
+      4,
+      17
+    ],
+    "messages": 25,
+    "source_text_bytes": 7245,
+    "batch_sizes": [
+      20,
+      5
+    ]
+  },
+  "quality_status": "Not measured; paid dispatch requires separately approved allowance.",
+  "qualification_files": {
+    "native-proof.json": {
+      "path": ".fyralis-local/company-quality-20261112/native-proof.json",
+      "sha256": "41b68a85195c67989a0dad11aca15299cee81d2639b6f9b00b2813db54a14c9e"
+    },
+    "learning-audit.json": {
+      "path": ".fyralis-local/company-quality-20261112/learning-audit.json",
+      "sha256": "123c9c2ffed516df71070d3a77bf701fe41e61c3b7e5276930ba8943e114cb0f"
+    },
+    "preflight.json": {
+      "path": ".fyralis-local/company-quality-20261112/preflight.json",
+      "sha256": "2adbb2ef4072e6fb7e02bce6488cbaedbc4767b71abe03fbaf4ae9282ffb6955"
+    },
+    "dispatch-controls.json": {
+      "path": ".fyralis-local/company-quality-20261112/dispatch-controls.json",
+      "sha256": "646e093e34d7e78ebf1a03a5375d6f8e28fd05b61f53fa1493a5a330b6549b36"
+    }
+  },
+  "dispatch_controls": {
+    "passed": true,
+    "controls": {
+      "missing_authority": {
+        "refused_before_allowance_provider_database": true
+      },
+      "failed_study_proof": {
+        "refused_before_allowance_provider_database": true
+      },
+      "stale_study_proof": {
+        "refused_before_allowance_provider_database": true
+      },
+      "missing_lifecycle_check": {
+        "refused_before_allowance_provider_database": true
+      },
+      "foreign_runtime_proof": {
+        "refused_before_allowance_provider_database": true
+      },
+      "stale_native_proof": {
+        "refused": true
+      }
+    },
+    "provider_contacts": 0
+  },
+  "approval_status": "Pending separate fresh allowance approval; no provider contacts."
+}

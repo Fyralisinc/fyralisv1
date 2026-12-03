@@ -13,7 +13,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from fyralis.providers.codex_transport import CodexCliProviderError, _terminate_process_group
+from fyralis.foundation import RedactedProviderError
+from fyralis.providers.codex_transport import _terminate_process_group
 
 MODEL_ID = "Systran/faster-whisper-small"
 MODEL_REVISION = "536b0662742c02347bc0e980a01041f333bce120"
@@ -53,7 +54,7 @@ PROFILE_DIGEST = hashlib.sha256(
 ).hexdigest()
 
 
-class LocalSpeechError(CodexCliProviderError):
+class LocalSpeechError(RedactedProviderError):
     """Local failure; no provider usage and no automatic retry/fallback."""
 
 
@@ -178,7 +179,7 @@ class LocalSpeechTransport:
 
 def transcribe(original: Path, directory: Path) -> SpeechReading:
     """Executed only in the finite child. Module import does not load weights or run inference."""
-    from faster_whisper import WhisperModel  # type: ignore[import-untyped]
+    from faster_whisper import WhisperModel  # type: ignore[import-not-found]
 
     model = WhisperModel(
         str(directory),

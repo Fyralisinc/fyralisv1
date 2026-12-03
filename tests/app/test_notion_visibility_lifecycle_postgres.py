@@ -72,6 +72,7 @@ def lifecycle_provider(transform=None):
 
     class Handler(BaseHTTPRequestHandler):
         def respond(self):
+            self.rfile.read(int(self.headers.get("Content-Length", "0")))
             path = urlsplit(self.path).path
             state["requests"].append(path)
             state["last_query"] = parse_qs(urlsplit(self.path).query)
@@ -152,9 +153,11 @@ def lifecycle_provider(transform=None):
                 }
             if transform is not None and status == 200:
                 body = transform(path, body)
+            payload = body if isinstance(body, bytes) else json.dumps(body).encode()
             self.send_response(status)
+            self.send_header("Content-Length", str(len(payload)))
             self.end_headers()
-            self.wfile.write(body if isinstance(body, bytes) else json.dumps(body).encode())
+            self.wfile.write(payload)
 
         do_GET = respond
         do_POST = respond

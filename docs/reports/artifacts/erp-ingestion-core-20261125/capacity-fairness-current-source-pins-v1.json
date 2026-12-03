@@ -1,0 +1,13 @@
+{
+  "deploy/local/erp-core/edge/Dockerfile": "5bb171b1832ea7134bf2dd6cb79f31a1b950f4ed1b817357be429faac0de3124",
+  "deploy/local/erp-core/edge/entrypoint.py": "6941bd2593c5ceed326a2f493a0c877753e31d6ddbadf31226c2b26e6f8b5617",
+  "scripts/consolidation_guarantees.json": "e7e529d7b5d6032bd95092df9ac8cea5db528e1d486c2805658b43c159fd60d1",
+  "scripts/qualify_erp_core.py": "4466ed137972a34ef1647d85f74ba5f36bdbffe55796f6b05502a99d435cf2c6",
+  "src/fyralis/app/erp_synthetic_poll_role.py": "a6fc69e3fb4e24a75ee7e0b1ac21ed3e6132c6959912b73e9d2d32a3cce93921",
+  "src/fyralis/connectors/erp_synthetic/acquisition.py": "d93c1d5b836441268c1789a4bb3b1a9a91be6161460d9afdbab535b91879a02a",
+  "src/fyralis/connectors/erp_synthetic/mixed.py": "b132484c1b380bb491aa9f7a21a8b66ec4f4dea281f0b2a93d00b0beec38198d",
+  "tests/e2e/test_erp_synthetic_capacity.py": "b02876e04a3d0267605fde15751749ada1d996d70883491c4502ce94cc48dce5",
+  "tests/support/erp_capacity.py": "6ae2348eac1e3510184e660070e50493493ca7b0880817197cbdb60cdcea5807",
+  "tests/support/erp_private_gateway_process.py": "113fb9b80d252d501cbd54fba0dcc421006bbd41e7764a35ce88c0a66ead1f9a",
+  "tests/support/erp_private_topology.py": "e38839f11676d66d1353e2c08688407f01437427ee0378d8101ae7bbfccc3beb"
+}

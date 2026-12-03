@@ -135,12 +135,24 @@ def test_worker_native_search_read_rejection_correction_and_acknowledgment(
                     rejected = (
                         await sdk.call_tool("submit_identity_review", {"result": output})
                     ).structured_content
-                    assert "expand the source" in rejected["message"]
-                    read = (
-                        await sdk.call_tool(
-                            "read_identity_source", {"source": source["handle"], "offset": 1200}
-                        )
-                    ).structured_content
+                    assert "read or correct it" in rejected["message"]
+                    assert json.loads(rejected["message"])[0]["path"] == (
+                        "/decisions/0/support/2/quote"
+                    )
+                    continuation = None
+                    while True:
+                        read = (
+                            await sdk.call_tool(
+                                "read_identity_source",
+                                {
+                                    "source": source["handle"],
+                                    "continuation": continuation,
+                                },
+                            )
+                        ).structured_content
+                        continuation = read["continuation"]
+                        if mapping in read["text"] or continuation is None:
+                            break
                     assert mapping in read["text"]
                 else:
                     assert found["sources"] == []
@@ -182,7 +194,7 @@ def test_worker_native_search_read_rejection_correction_and_acknowledgment(
     before = _snapshot(connection_factory)
     result = app.learning_worker.review_identities(_principal(tenant))
     assert len(calls) == 1  # Injected native runner; no model or paid transport.
-    assert result["contract"] == "learning-identity-review-v4"
+    assert result["contract"] == "learning-identity-review-v5-source-quotes"
     decision = result["decisions"][0]
     assert decision["verdict"] == verdict
     assert (decision["missing_evidence"] is not None) == (verdict == "unresolved")
@@ -356,7 +368,8 @@ def test_search_limits_leave_room_for_explicit_unresolved_completion(connection_
     exhausted = _session(app, connection_factory, tenant)
     for _ in range(16):
         exhausted.search_evidence("P1", "missingmapping")
-    assert "tool budget exhausted" in exhausted.submit(_draft(exhausted))["message"]
+    assert exhausted.packet()["budget"]["total_calls_remaining"] == 2
+    assert exhausted.submit(_draft(exhausted))["acknowledged"]
 
 
 def test_settled_verdict_with_remaining_gap_can_correct_to_unresolved(connection_factory, tenant):

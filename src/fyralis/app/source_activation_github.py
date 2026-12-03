@@ -17,7 +17,7 @@ from fyralis.app.source_native_runner import (
     GovernedNativeAcquisitionRunnerV1,
     durable_cycle_complete_probe_v1,
 )
-from fyralis.connectors.github import (
+from fyralis.connectors import (
     GitHubAcquisitionError,
     GitHubAppPrivateKeyV1,
     GitHubAppTokenExchangeConfigV1,
@@ -25,15 +25,16 @@ from fyralis.connectors.github import (
     GitHubGovernedAcquisitionWorker,
     GitHubInstallationAuthorityV1,
     GitHubInstallationTokenV1,
+    GitHubRawCustody,
     GitHubResourceClientV1,
     GitHubRuntimeCredentialV1,
+    PostgresAcquisitionState,
+    RawBroker,
+    SourceHttpLimitsV1,
     github_acquisition_installation_v1,
     github_initial_work_resources_v1,
     mint_github_installation_token_v1,
 )
-from fyralis.connectors.github.governed import GitHubRawCustody
-from fyralis.connectors.http import SourceHttpLimitsV1
-from fyralis.connectors.runtime import PostgresAcquisitionState, RawBroker
 
 LoadGitHubAuthorityV1 = Callable[[], GitHubInstallationAuthorityV1 | None]
 LoadGitHubLifecycleV1 = Callable[

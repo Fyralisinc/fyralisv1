@@ -20,36 +20,64 @@ from tests.support.providers_codex_cli import _request
 def test_broad_source_vocabulary_cannot_displace_a_direct_nominated_facet(reverse_hydration):
     base = _request().context
     company, finance = ObjectId("company"), ObjectId("finance")
-    context = base.model_copy(update={
-        "mode": BootstrapMode.ANSWER,
-        "trigger": ContextTrigger(
-            mode=BootstrapMode.ANSWER,
-            question="Compare the original launch readiness and partner planning records.",
-        ),
-        "visible_evidence": (),
-        "budget_report": base.budget_report.model_copy(update={
-            "max_results": 3, "max_characters": 512,
-        }),
-    })
+    context = base.model_copy(
+        update={
+            "mode": BootstrapMode.ANSWER,
+            "trigger": ContextTrigger(
+                mode=BootstrapMode.ANSWER,
+                question="Compare the original launch readiness and partner planning records.",
+            ),
+            "visible_evidence": (),
+            "budget_report": base.budget_report.model_copy(
+                update={
+                    "max_results": 3,
+                    "max_characters": 512,
+                }
+            ),
+        }
+    )
     principal = PrincipalContext(
-        tenant_id=context.tenant_id, principal_id="selection-reader", policy_version=1,
+        tenant_id=context.tenant_id,
+        principal_id="selection-reader",
+        policy_version=1,
     )
     facts = (
         (finance, "finance", "Finance budget", "Finance budget awaits spending approval."),
-        (company, "coordination", "Release coordination",
-         "Release coordination belongs to Rowan; gate adoption remains unconfirmed."),
-        (company, "prototype", "Supplier cost tracker",
-         "Supplier cost tracker prototype lives privately; shared billing is unresolved."),
+        (
+            company,
+            "coordination",
+            "Release coordination",
+            "Release coordination belongs to Rowan; gate adoption remains unconfirmed.",
+        ),
+        (
+            company,
+            "prototype",
+            "Supplier cost tracker",
+            "Supplier cost tracker prototype lives privately; shared billing is unresolved.",
+        ),
         (company, "policy", "Incident policy", "Incident policy is drafted."),
     )
-    entries = tuple(SimpleNamespace(
-        entry_version_id=key, dimension=dimension, statement=statement,
-        full_support_evidence_ids=(key,), corroborating_evidence_ids=(),
-    ) for _, key, dimension, statement in facts)
-    objects = tuple(base.resolved_objects[0].model_copy(update={
-        "handle": make_run_handle(context.tenant_id, context.snapshot, HandleKind.OBJECT, owner),
-        "canonical_name": str(owner),
-    }) for owner in (company, finance))
+    entries = tuple(
+        SimpleNamespace(
+            entry_version_id=key,
+            dimension=dimension,
+            statement=statement,
+            full_support_evidence_ids=(key,),
+            corroborating_evidence_ids=(),
+        )
+        for _, key, dimension, statement in facts
+    )
+    objects = tuple(
+        base.resolved_objects[0].model_copy(
+            update={
+                "handle": make_run_handle(
+                    context.tenant_id, context.snapshot, HandleKind.OBJECT, owner
+                ),
+                "canonical_name": str(owner),
+            }
+        )
+        for owner in (company, finance)
+    )
     originals = []
     for owner, key, dimension, statement in facts:
         content = dimension + ". " + statement
@@ -59,17 +87,23 @@ def test_broad_source_vocabulary_cannot_displace_a_direct_nominated_facet(revers
             content += " Index vocabulary only: " + " ".join(
                 row[2] + " " + row[3] for row in facts[:3]
             )
-        originals.append(base.visible_evidence[0].model_copy(update={
-            "handle": make_run_handle(context.tenant_id, context.snapshot,
-                                      HandleKind.EVIDENCE, key),
-            "content": content,
-            "bound_object_handles": (next(
-                obj.handle for obj in objects if obj.canonical_name == str(owner)
-            ),),
-        }))
+        originals.append(
+            base.visible_evidence[0].model_copy(
+                update={
+                    "handle": make_run_handle(
+                        context.tenant_id, context.snapshot, HandleKind.EVIDENCE, key
+                    ),
+                    "content": content,
+                    "bound_object_handles": (
+                        next(obj.handle for obj in objects if obj.canonical_name == str(owner)),
+                    ),
+                }
+            )
+        )
     hydration = EvidenceHydration(
         evidence=tuple(reversed(originals)) if reverse_hydration else tuple(originals),
-        objects=objects, sources=base.source_context,
+        objects=objects,
+        sources=base.source_context,
     )
 
     class Hydrator:
@@ -82,21 +116,33 @@ def test_broad_source_vocabulary_cannot_displace_a_direct_nominated_facet(revers
             return hydration
 
     discovered = SimpleNamespace(
-        targets=tuple(SimpleNamespace(
-            object_id=owner, current=SimpleNamespace(active_entries=tuple(
-                entry for entry, fact in zip(entries, facts, strict=True) if fact[0] == owner
-            )),
-        ) for owner in (company, finance)),
+        targets=tuple(
+            SimpleNamespace(
+                object_id=owner,
+                current=SimpleNamespace(
+                    active_entries=tuple(
+                        entry
+                        for entry, fact in zip(entries, facts, strict=True)
+                        if fact[0] == owner
+                    )
+                ),
+            )
+            for owner in (company, finance)
+        ),
         discovered_entries=(),
     )
     request = SemanticRunRequest(
-        tenant_id=context.tenant_id, semantic_run_id=context.snapshot.scope_id,
-        principal=principal, mode=RunMode.QUESTION,
+        tenant_id=context.tenant_id,
+        semantic_run_id=context.snapshot.scope_id,
+        principal=principal,
+        mode=RunMode.QUESTION,
         capabilities=frozenset({RunCapability.SEARCH, RunCapability.ANSWER}),
         context=context,
         question_state_entry_version_ids=tuple(row[1] for row in facts),
         config=SemanticExecutionConfig(
-            product_question=True, bootstrap_max_characters=512, search_max_results=3,
+            product_question=True,
+            bootstrap_max_characters=512,
+            search_max_results=3,
         ),
     )
     hydrator = Hydrator()

@@ -1,0 +1,87 @@
+{
+  "fingerprint": {
+    "parent_receipts": {
+      "receipt.json": "f9163235e2673afc2850f9b747f6f8ba20356f314a98b60fab2bc37760527118",
+      "calls/events.jsonl": "b2751358a83aedb0c05ded4e3526cebb4d143e565e626db05b3d6f4bf5172a97",
+      "calls/call-0001-request.json": "53e8627a9e48da8629c5d586f574e4c2b1d7203bf8ea0accb7c95e336f9b25d5",
+      "calls/call-0001-response.json": "f4dbbb5b005e38b4081741aef4ccf4ffb94b9a3702b36adab905a0c5ddd1e459"
+    },
+    "runner": "5ffd5e4f413076980cc49f00049616b639259af6f83e3cd044e92d16cbb7155f",
+    "cases": "c9f97d9cb9e1e070ea175af1ade3dc18ee2f5802b3b239b4e84501c30f2e0407",
+    "profile": {
+      "model": "gpt-6-sol",
+      "reasoning_effort": "medium",
+      "timeout_seconds": 240.0,
+      "learning_goal_timeout_seconds": 240.0,
+      "calls": 16,
+      "input_tokens": 1000000,
+      "input_bytes": 20000000,
+      "wall_seconds": 1800
+    },
+    "semantic_config": {
+      "provider_id": "codex-cli",
+      "model_version": "gpt-6-sol:medium",
+      "prompt_version": "semantic-object-state-only-v145-host-inquiry-coverage",
+      "protocol_version": "capability-calls-v56",
+      "retrieval_version": "deterministic-algebra-v2",
+      "investigation_frontier_version": "investigation-frontier-v2",
+      "bootstrap_max_characters": 20000,
+      "max_search_rounds": 2,
+      "max_questions_per_search": 4,
+      "search_max_results": 40,
+      "search_max_characters": 40000,
+      "max_protocol_corrections": 1,
+      "max_semantic_repairs": 1,
+      "max_actions_per_finalization": 16,
+      "max_evidence_references_per_finalization": 64,
+      "max_basis_evidence_per_action": 8,
+      "max_new_investigations_per_run": 2,
+      "max_activated_investigations_per_run": 3,
+      "max_seed_evidence_per_investigation": 8,
+      "max_open_investigations_per_tenant": 1000,
+      "investigation_inactivity_window": 5000,
+      "investigation_focus_suppression_after_no_progress": 3
+    },
+    "native_proof": "fab86e5dfafb164c14b66334153bbaf005be963890bf1ef716050481eb1d3c2b"
+  },
+  "cases": [],
+  "quality_qualified": false,
+  "failure": {
+    "type": "ConversationAllowanceExceeded",
+    "message": "Reported native input tokens exceeded the allowance; stop further local work and preserve the actual charge. Backend usage may arrive only after inference; this is not a streaming hard token ceiling.",
+    "traceback": "Traceback (most recent call last):\n  File \"/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/scripts/run_human_inquiry_live.py\", line 710, in run\n    run_case(\n  File \"/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/scripts/run_human_inquiry_live.py\", line 502, in run_case\n    receipt[\"worker\"] = worker.run_once(origin, limit=1)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/app/human_inquiry_worker.py\", line 81, in run_once\n    result = service.process_answer(\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/app/capability_inquiries.py\", line 1039, in process_answer\n    return self.review(principal, need, command)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/app/capability_inquiries.py\", line 270, in review\n    result = self._loop.run_pass_with_tools(frontier, seed)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/semantic_loop/scientific_learning.py\", line 1822, in run_pass_with_tools\n    raise error\n  File \"/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/semantic_loop/scientific_learning.py\", line 1768, in run_pass_with_tools\n    self._model.run_learning_pass_with_tools(\n  File \"/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py\", line 6215, in run_learning_pass_with_tools\n    raw = self._run_structured_stage(\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py\", line 2560, in _run_structured_stage\n    completed = (runner or self._runner)(\n                ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py\", line 6205, in run\n    return self._tool_runner(\n           ^^^^^^^^^^^^^^^^^^\n  File \"/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/scripts/run_human_inquiry_live.py\", line 135, in invoke\n    return super().invoke(\n           ^^^^^^^^^^^^^^^\n  File \"/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/scripts/serve_company_preview.py\", line 185, in invoke\n    return self.runner(\n           ^^^^^^^^^^^^\n  File \"/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_transport.py\", line 338, in _run_process\n    abort()\n  File \"/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/scripts/serve_company_preview.py\", line 183, in check_abort\n    self.budget.check_observed_input_bytes()\n  File \"/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/conversation_usage.py\", line 192, in check_observed_input_bytes\n    raise ConversationAllowanceExceeded(\nfyralis.providers.conversation_usage.ConversationAllowanceExceeded: Reported native input tokens exceeded the allowance; stop further local work and preserve the actual charge. Backend usage may arrive only after inference; this is not a streaming hard token ceiling.\n"
+  },
+  "usage": {
+    "physical_calls": 6,
+    "prompt_bytes": 323081,
+    "response_schema_bytes": 1056,
+    "mcp_response_bytes": 851994,
+    "output_bytes": 660,
+    "reported_turns": 6,
+    "input_tokens": 1206924,
+    "cached_input_tokens": 1004032,
+    "output_tokens": 13042,
+    "reasoning_output_tokens": 3324,
+    "reserved_input_tokens": 0,
+    "reported_input_calls": 6,
+    "in_flight_calls": 0,
+    "unknown_input_calls": 0
+  },
+  "dispatch": {
+    "dispatch": "held",
+    "reason": "conversation_input_tokens_exhausted",
+    "remaining_calls": 10,
+    "token_enforcement": "reported usage and reservations before dispatch; backend in-flight inference is not observable or hard-capped",
+    "native_context_work": {
+      "scope": "current_host_only",
+      "prior_calls_unmeasured": 2,
+      "complete": false,
+      "delivered_context_bytes": 751916,
+      "cumulative_tool_context_bytes": 4360998,
+      "completed_tool_operations": 16,
+      "unattributed_context_bytes": 0,
+      "is_backend_token_usage": false,
+      "meaning": "Initial delivered bytes plus visible context at each completed MCP operation. Batched operations may share inference; hidden backend overhead is unavailable. This is a work ledger, not a token estimate or cap."
+    }
+  }
+}

@@ -36,25 +36,101 @@ class Answering:
     def ask_product(self, req, **_kwargs):
         self.requests.append(req)
         return values(
-            req.user_message, self.interpretation,
-            command=str(req.question_run_id), principal=req.principal,
+            req.user_message,
+            self.interpretation,
+            command=str(req.question_run_id),
+            principal=req.principal,
         )[1]
+
+
+def test_late_interpreted_reply_cannot_bind_a_newer_native_question(work_database):
+    work_id = "question-changes-during-ask"
+    svc, _, _ = service(
+        work_database,
+        [
+            WorkDecision(
+                kind="wait",
+                wait=WorkWait(
+                    key="first-question",
+                    reason="human_decision",
+                    question="Name the reviewer",
+                    expires_at=NOW + timedelta(minutes=5),
+                ),
+            ),
+            WorkDecision(
+                kind="wait",
+                wait=WorkWait(
+                    key="second-question",
+                    reason="human_decision",
+                    question="Name the release owner",
+                    expires_at=NOW + timedelta(minutes=5),
+                ),
+            ),
+        ],
+    )
+    svc.submit(P, frame(command_id=work_id).request)
+    first = svc.tick(P, work_id)
+    text = "Reply to work " + work_id + ": Mina is the reviewer."
+
+    class Delayed(Answering):
+        def ask_product(self, req, **kwargs):
+            assert req.message_reply_target.question_key == "first-question"
+            svc.control(
+                P,
+                work_id,
+                command_id="earlier-answer",
+                expected_version=first.version,
+                kind="reply",
+                wait_key=first.wait.key,
+                message="Earlier explicit requester answer.",
+            )
+            assert svc.tick(P, work_id).wait.key == "second-question"
+            return super().ask_product(req, **kwargs)
+
+    answering = Delayed(control("reply", work_id, text))
+    status, response = asyncio.run(
+        request(app_for(answering, svc), (), "/ask", "POST", body(work_id, message=text))
+    )
+    assert status == 200, response
+    assert "work" not in response["message_receipt"]
+    current = svc.read(P, work_id)
+    assert current.status == "waiting" and current.wait.key == "second-question"
+    assert text not in "\n".join(current.messages)
 
 
 def setup_work(work_database, work_id="selected-native-job", *, wait=False):
     svc, state, model = service(
         work_database,
-        [WorkDecision(kind="wait", wait=WorkWait(
-            key="reviewer", reason="human_decision", question="Name the reviewer",
-            expires_at=NOW + timedelta(minutes=5),
-        ))] if wait else [],
+        [
+            WorkDecision(
+                kind="wait",
+                wait=WorkWait(
+                    key="reviewer",
+                    reason="human_decision",
+                    question="Name the reviewer",
+                    expires_at=NOW + timedelta(minutes=5),
+                ),
+            )
+        ]
+        if wait
+        else [],
     )
     permitted = {"input": True}
     svc.authorize_input = lambda *_: permitted["input"]
-    saved = svc.submit(P, frame(command_id=work_id).request, inputs=(WorkInput(
-        key="source", kind="evidence", reference="native-selected-source", version="v1",
-        content_json='{"original":"retained"}', access=AccessLabel(tenant_id=P.tenant_id),
-    ),))
+    saved = svc.submit(
+        P,
+        frame(command_id=work_id).request,
+        inputs=(
+            WorkInput(
+                key="source",
+                kind="evidence",
+                reference="native-selected-source",
+                version="v1",
+                content_json='{"original":"retained"}',
+                access=AccessLabel(tenant_id=P.tenant_id),
+            ),
+        ),
+    )
     if wait:
         saved = svc.tick(P, work_id)
     return svc, state, model, saved, permitted
@@ -62,26 +138,36 @@ def setup_work(work_database, work_id="selected-native-job", *, wait=False):
 
 def app_for(answering, svc, *, converse=None):
     return ProductAskHttpApp(
-        answering, authenticate=lambda _: P, work=svc,
+        answering,
+        authenticate=lambda _: P,
+        work=svc,
         conversation=converse if converse is not None else conversation(svc),
     )
 
 
 def body(work_id, message="Why is this work waiting?", **extra):
     return {
-        "request_id": "selected-work-context", "question": message,
-        "message_text": message, "work_id": work_id,
-        "message_context": '{"work_id":"different-job","status":"completed",'
-        '"waiting_for":null}', **extra,
+        "request_id": "selected-work-context",
+        "question": message,
+        "message_text": message,
+        "work_id": work_id,
+        "message_context": '{"work_id":"different-job","status":"completed","waiting_for":null}',
+        **extra,
     }
 
 
 def test_selection_uses_native_wait_over_quoted_status_without_executing(work_database):
     svc, state, model, saved, _ = setup_work(work_database, wait=True)
     answering = Answering()
-    status, response = asyncio.run(request(
-        app_for(answering, svc), (), "/ask", "POST", body(saved.request.command_id),
-    ))
+    status, response = asyncio.run(
+        request(
+            app_for(answering, svc),
+            (),
+            "/ask",
+            "POST",
+            body(saved.request.command_id),
+        )
+    )
     assert status == 200, response
     issued = answering.requests[0]
     assert issued.message_work_id == saved.request.command_id
@@ -102,9 +188,15 @@ def test_unavailable_selection_blocks_before_any_answer_generation(work_database
     if denial == "source":
         permitted["input"] = False
     selected = "missing-selected-job" if denial == "missing" else saved.request.command_id
-    status, response = asyncio.run(request(
-        app_for(answering, svc), (), "/ask", "POST", body(selected),
-    ))
+    status, response = asyncio.run(
+        request(
+            app_for(answering, svc),
+            (),
+            "/ask",
+            "POST",
+            body(selected),
+        )
+    )
     assert status == 403, response
     assert not answering.requests and not state["calls"] and not model.contexts
     permitted["input"] = True
@@ -114,12 +206,16 @@ def test_unavailable_selection_blocks_before_any_answer_generation(work_database
 def test_saved_selection_denial_restores_same_work_without_regeneration(work_database):
     svc, state, model, saved, permitted = setup_work(work_database)
     native, answer = values(
-        "What does this job need?", MessageInterpretation(), command="product-ask:saved-selected",
+        "What does this job need?",
+        MessageInterpretation(),
+        command="product-ask:saved-selected",
     )
     native = native.model_copy(update={"message_work_id": saved.request.command_id})
     row = {
-        "request_id": str(native.question_run_id), "status": "completed",
-        "question_request": native.model_dump(mode="json"), "release_receipt": None,
+        "request_id": str(native.question_run_id),
+        "status": "completed",
+        "question_request": native.model_dump(mode="json"),
+        "release_receipt": None,
         "elapsed_ms": 1,
     }
     answer_reads = []
@@ -151,9 +247,15 @@ def test_current_directive_routes_only_selected_native_work(work_database):
     message = "Stop it."
     answering = Answering(control("cancel", saved.request.command_id, message))
     app = app_for(answering, svc, converse=conversation(svc))
-    status, response = asyncio.run(request(
-        app, (), "/ask", "POST", body(saved.request.command_id, message),
-    ))
+    status, response = asyncio.run(
+        request(
+            app,
+            (),
+            "/ask",
+            "POST",
+            body(saved.request.command_id, message),
+        )
+    )
     assert status == 200, response
     assert response["message_receipt"]["work"]["status"] == "cancelled"
     assert svc.read(P, saved.request.command_id).status == "cancelled"
@@ -165,20 +267,30 @@ def test_current_directive_routes_only_selected_native_work(work_database):
         ).fetchone() == (1,)
 
 
-@pytest.mark.parametrize("message,passage", [
-    ('Rohan said: "Stop it."', "Stop it."),
-    ("> Stop it.", "> Stop it."),
-    ("If the review fails, stop it.", "If the review fails, stop it."),
-])
+@pytest.mark.parametrize(
+    "message,passage",
+    [
+        ('Rohan said: "Stop it."', "Stop it."),
+        ("> Stop it.", "> Stop it."),
+        ("If the review fails, stop it.", "If the review fails, stop it."),
+    ],
+)
 def test_selected_reference_never_turns_quoted_or_conditional_text_into_a_command(
-    work_database, message, passage,
+    work_database,
+    message,
+    passage,
 ):
     svc, state, model, saved, _ = setup_work(work_database, work_id="selected-quote-job")
     answering = Answering(control("cancel", saved.request.command_id, passage))
-    status, response = asyncio.run(request(
-        app_for(answering, svc, converse=conversation(svc)), (), "/ask", "POST",
-        body(saved.request.command_id, message),
-    ))
+    status, response = asyncio.run(
+        request(
+            app_for(answering, svc, converse=conversation(svc)),
+            (),
+            "/ask",
+            "POST",
+            body(saved.request.command_id, message),
+        )
+    )
     assert status == 200, response
     assert "direct instruction" in response["message_receipt"]["action_message"]
     assert svc.read(P, saved.request.command_id) == saved
@@ -223,9 +335,15 @@ def test_model_cannot_redirect_a_selected_reference_to_another_job(work_database
     answering = Answering(control("cancel", other.request.command_id, message))
     submitted = body(saved.request.command_id, message)
     submitted["message_context"] = "Quoted job reference: " + other.request.command_id
-    status, response = asyncio.run(request(
-        app_for(answering, svc, converse=conversation(svc)), (), "/ask", "POST", submitted,
-    ))
+    status, response = asyncio.run(
+        request(
+            app_for(answering, svc, converse=conversation(svc)),
+            (),
+            "/ask",
+            "POST",
+            submitted,
+        )
+    )
     assert status == 200, response
     assert "Specify the exact work" in response["message_receipt"]["action_message"]
     assert svc.read(P, saved.request.command_id) == saved

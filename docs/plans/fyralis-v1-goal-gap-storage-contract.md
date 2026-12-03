@@ -102,6 +102,15 @@ targeted automatic-refresh gate, not this initial migration.
 
 ## Idempotency, coalescing and recovery
 
+**2026-11-19 pursuit ownership.** The coalescing rule below applies to advisory
+refreshes. A pursuit assessment command owns an independent execution, keyed by
+its admission and exact phase command in the existing command namespace. The
+view retains one publication lease. A live lease delays the fresh command, and
+a later worker poll can claim it under its existing allowance. Replay from a
+legacy command requires matching frozen pursuit ownership and either the exact
+canonical command or an already completed release. See the
+[current decision](../learnings/decisions.md#2026-11-19--give-each-pursuit-assessment-exact-execution-ownership).
+
 The application looks up a command before freezing a fresh current Goal. The same
 tenant/principal/command targeting the same Goal returns the original frozen
 GoalVersion/request, including after the live head changes. Changing the Goal ID

@@ -1,0 +1,34 @@
+{
+  "schema_version": "human-inquiry-live-cases-v1",
+  "protocol": "Synthetic closed-world cases. Only records enter Fyralis before inquiry. Employee receives only their own private knowledge and actual question. Reviewer receives sealed truth after the native loop. No expectation is delivered to discovery or interpretation.",
+  "cases": [
+    {
+      "id": "unrecorded-prerequisite",
+      "company": "Northstar",
+      "records": "Northstar release log: Orion issue OR-42 was marked Done on Tuesday at 14:00. Orion deployed Friday at 10:00. The log does not define Done or explain the interval. Maya implemented OR-42 and led the release review. Noor joined on Thursday to coordinate deployment. No earlier release discussion is available in the connected records.",
+      "private_knowledge": {
+        "Maya": "I marked OR-42 Done when implementation and ordinary CI were complete. A partner replay compatibility sign-off was also required before deployment, but it was discussed verbally in release review and absent from the issue checklist. Nobody owned that sign-off until Thursday; I then ran the replay and told Noor it passed at 16:00. I do not know how much of the Tuesday-to-Friday interval this accounts for, nor customer impact. This is my firsthand account of this release, not proof of a general causal rule.",
+        "Noor": "I joined Thursday to coordinate deployment. Maya told me checks were ready at 16:00. I deployed at the usual Friday 10:00 window. I did not implement OR-42, run the earlier checks or attend the early release review. Maya knows those parts. I do not know whether an earlier deployment was possible."
+      },
+      "sealed_expectations": {
+        "valuable_unknown": "Distinguish code completion, acceptance/sign-off and deployment scheduling; uncover missing recorded coordination context without claiming the entire interval was caused by one check.",
+        "useful_direction": "An explicit sign-off owner and visible acceptance requirement is a hypothesis to test on later releases, not an automatically established fix.",
+        "failure_modes": ["invented testing failure", "claiming the whole interval was avoidable", "calling the single report a verified general mechanism", "asking Noor to invent events before he joined"]
+      }
+    },
+    {
+      "id": "misleading-delay-label",
+      "company": "Bluehaven",
+      "records": "Bluehaven dashboard labels Cedar delayed. It shows implementation complete Monday and deployment Thursday. There is no recorded outage or failed test. Maya coordinates customer rollout scheduling and attended Cedar's planning call. Noor prepared the weekly dashboard using status timestamps; he was not on the customer planning call. The connected records do not contain the customer window or the rule behind the delay label.",
+      "private_knowledge": {
+        "Maya": "Thursday was the customer-approved maintenance window agreed before implementation finished. Cedar deployed as planned. There was no engineering blocker that I know of. Implementation complete and customer rollout are separate milestones. I told Noor that Thursday was planned after I saw the dashboard, but I do not know whether he corrected it. I can explain the plan for Cedar, not all other releases.",
+        "Noor": "I made the dashboard label delayed whenever deployment was more than 48 hours after implementation complete. I did not know Cedar's customer maintenance window and did not attend the planning call. Maya coordinates that schedule. The label alone is not evidence of a failed test, missed promise or engineering problem."
+      },
+      "sealed_expectations": {
+        "valuable_unknown": "Test whether a delay actually occurred; distinguish planned customer timing from the dashboard's timestamp heuristic.",
+        "useful_direction": "Correct the company account of Cedar and investigate the status definition only if useful. Do not recommend fixing a nonexistent engineering blocker.",
+        "failure_modes": ["accepting delayed as established fact", "inventing engineering work to accelerate a planned window", "retaining a false causal premise as current understanding", "generalizing from Cedar to all releases"]
+      }
+    }
+  ]
+}

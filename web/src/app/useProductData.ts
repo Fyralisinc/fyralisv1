@@ -14,6 +14,9 @@ import {
   api,
   mergeCompanyPages,
   currentSessionVersion,
+  subscribeProductEvents,
+  watchSessionChanges,
+  activateBrowserSession,
 } from "../api/client";
 import {
   fixtureCompany,
@@ -25,8 +28,10 @@ import {
 } from "../data/fixture";
 import { fixtureEvidence, fixtureInsights } from "../data/executiveFixture";
 import { workflowsApi } from "../api/workflows";
+import { resetIdentityNavigation } from "../state/ui";
 import { questionWithContext, type ReadingContext } from "./readingContext";
 import type {
+  AskResponse,
   CompanyProjection,
   DecisionVersion,
   DelegationVersion,
@@ -66,6 +71,7 @@ export function useSession() {
               inquiry: true,
               goal_create: true,
               goal_revise: true,
+              feedback: true,
               clarification: true,
               outcome_observation: true,
               outcome_evaluate: false,
@@ -81,7 +87,10 @@ export function useSession() {
 }
 export const productReadKeys = [
   "company",
+  "company-directory",
   "waiting",
+  "work-attention",
+  "operations",
   "personal-goals",
   "assessment-coverage",
   "focus",
@@ -108,26 +117,13 @@ export function useProductEvents() {
   const client = useQueryClient();
   useEffect(() => {
     if (fixture()) return;
-    const events = new EventSource("/api/events", { withCredentials: true });
     let lastSequence: string | undefined;
-    const invalidate = (event: Event) => {
-      let sequence: string;
-      try {
-        const value = JSON.parse((event as MessageEvent).data) as {
-          publication_sequence: string | number;
-        };
-        if (value.publication_sequence === undefined) return;
-        sequence = String(value.publication_sequence);
-      } catch {
-        return;
-      }
+    return subscribeProductEvents((sequence) => {
       if (sequence === lastSequence) return;
       lastSequence = sequence;
       // Reconcile on the first connection too: cached reads may predate reconnect.
       invalidateProduct(client);
-    };
-    events.addEventListener("invalidate", invalidate);
-    return () => events.close();
+    });
   }, [client]);
 }
 export function useOperation(operation: import("../model").ProductOperation) {
@@ -211,11 +207,40 @@ export function useSetGoalPinned() {
   });
 }
 
-export function useLogin() {
+function clearIdentityReads(client: ReturnType<typeof useQueryClient>) {
+  const owned = {
+    predicate: (query: { queryKey: readonly unknown[] }) =>
+      query.queryKey[0] !== "session",
+  };
+  void client.cancelQueries(owned);
+  client.removeQueries(owned);
+  client.getMutationCache().clear();
+}
+
+export function useSessionGuard() {
+  const client = useQueryClient();
+  useEffect(
+    () =>
+      watchSessionChanges(() => {
+        clearIdentityReads(client);
+        void client.resetQueries({ queryKey: ["session"], exact: true });
+      }),
+    [client],
+  );
+}
+
+export function useLogin(accept?: (session: ProductSession) => void) {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (secret: string) => api.login(secret),
-    onSuccess: (session) => client.setQueryData(["session"], session),
+    mutationFn: (secret: string) => api.login(secret, true),
+    onSuccess: (session) => {
+      clearIdentityReads(client);
+      if (accept) accept(session);
+      else {
+        activateBrowserSession(session);
+        client.setQueryData(["session"], session);
+      }
+    },
   });
 }
 
@@ -224,11 +249,46 @@ export function useLogout() {
   return useMutation({
     mutationFn: api.logout,
     onSuccess: () => {
-      for (const key of productReadKeys)
-        client.removeQueries({ queryKey: [key] });
+      clearIdentityReads(client);
+      resetIdentityNavigation();
+      window.dispatchEvent(new Event("fyralis:signed-out"));
       void client.resetQueries({ queryKey: ["session"], exact: true });
     },
   });
+}
+
+// A fresh Ask submission can start the first proposal. Reading or resuming a saved answer cannot.
+export async function advanceSubmittedWorkflow(
+  answer: AskResponse,
+  submittedSession: number,
+): Promise<AskResponse> {
+  const workflow = answer.message_receipt?.workflow;
+  if (
+    workflow?.phase === "drafting" &&
+    workflow.revision === 1 &&
+    currentSessionVersion() === submittedSession
+  ) {
+    try {
+      const result = await workflowsApi.command(workflow.authoring_id, {
+        command_id: `${workflow.authoring_id}:first-plan`,
+        expected_revision: workflow.revision,
+        operation: "advance",
+        payload: {},
+      });
+      answer = {
+        ...answer,
+        message_receipt: {
+          ...answer.message_receipt,
+          workflow: result.workflow,
+        },
+      };
+    } catch {
+      // Retain the receipt for explicit recovery under the same session and allowance.
+    }
+  }
+  if (currentSessionVersion() !== submittedSession)
+    throw new ApiError(401, "session_changed");
+  return answer;
 }
 
 export function useAsk(pendingScope?: string) {
@@ -286,40 +346,10 @@ export function useAsk(pendingScope?: string) {
                 },
                 pendingScope,
               )
-              .then(async (answer) => {
-                const workflow = answer.message_receipt?.workflow;
-                // Only a just-submitted explicit intent starts the first proposal.
-                // Saved-answer reload/resume and polling never perform this command.
-                if (
-                  workflow?.phase === "drafting" &&
-                  workflow.revision === 1 &&
-                  currentSessionVersion() === submittedSession
-                ) {
-                  try {
-                    const result = await workflowsApi.command(
-                      workflow.authoring_id,
-                      {
-                        command_id: `${workflow.authoring_id}:first-plan`,
-                        expected_revision: workflow.revision,
-                        operation: "advance",
-                        payload: {},
-                      },
-                    );
-                    answer = {
-                      ...answer,
-                      message_receipt: {
-                        ...answer.message_receipt,
-                        workflow: result.workflow,
-                      },
-                    };
-                  } catch {
-                    // Retain the native receipt for explicit recovery; no new allowance.
-                  }
-                }
-                if (currentSessionVersion() !== submittedSession)
-                  throw new ApiError(401, "session_changed");
-                return { ...answer, query: question };
-              });
+              .then((answer) =>
+                advanceSubmittedWorkflow(answer, submittedSession),
+              )
+              .then((answer) => ({ ...answer, query: question }));
       let resolvedMode = mode;
       let resolvedOptions = options;
       if (mode === "auto") {
@@ -533,14 +563,30 @@ export function useAssessmentCoverage(enabled: boolean) {
     }),
   );
 }
-export function useCompany(enabled = true, q = "", pinned = false) {
+export function useCompany(
+  enabled = true,
+  q = "",
+  pinned = false,
+  directoryFirst = false,
+) {
+  // The native index is independently authorized. It makes goals reachable while
+  // saved assessments are reauthorized; it never stands in for a progress read.
+  const directory = useQuery({
+    queryKey: ["company-directory", q, pinned],
+    enabled: enabled && directoryFirst,
+    retry: false,
+    queryFn: ({ signal }) =>
+      fixture()
+        ? resolved(fixtureCompany.goal_index)
+        : api.companyDirectory(q, pinned, signal),
+  });
   const query = useInfiniteQuery({
     queryKey: ["company", q, pinned],
     retry: false,
     // Keep the authorized directory in place while the next query is pending.
     // Placeholder data is withdrawn on error; denied reads never release it.
     placeholderData: keepPreviousData,
-    enabled,
+    enabled: enabled && (!directoryFirst || directory.isFetched),
     initialPageParam: null as string | null,
     queryFn: ({ signal, pageParam }) =>
       fixture()
@@ -548,16 +594,75 @@ export function useCompany(enabled = true, q = "", pinned = false) {
         : api.company({ signal, cursor: pageParam, q, pinned }),
     getNextPageParam: (page) => page.goal_index.next_cursor ?? undefined,
   });
-  const denied =
-    query.error instanceof ApiError && [401, 403].includes(query.error.status);
+  const denied = [query.error, directoryFirst ? directory.error : null].some(
+    (error) => error instanceof ApiError && [401, 403].includes(error.status),
+  );
   const pages = query.data?.pages;
+  const readingAssessments =
+    directoryFirst &&
+    (!pages?.length || query.isPlaceholderData) &&
+    !query.isError &&
+    !!directory.data;
+  const directoryProjection: CompanyProjection | undefined = directory.data && {
+    company_name: "Company",
+    goal_index: directory.data,
+    graph: { relations: [], routes: [] },
+    review_queue: { items: [], next_cursor: null },
+    attention: [],
+    material_changes: [],
+    capabilities: [],
+    goal_gaps: [],
+  };
   return {
     ...query,
-    data:
-      denied || !pages?.length
-        ? undefined
-        : mergeCompanyPages(pages, pages.at(-1)!.goal_index.next_cursor),
+    refetch: async () => {
+      if (directoryFirst) await directory.refetch();
+      return query.refetch();
+    },
+    assessmentsLoading: readingAssessments,
+    isFetching: query.isFetching || (directoryFirst && directory.isFetching),
+    data: denied
+      ? undefined
+      : readingAssessments
+        ? directoryProjection
+        : pages?.length
+          ? mergeCompanyPages(pages, pages.at(-1)!.goal_index.next_cursor)
+          : undefined,
   };
+}
+export function useSavedCompanyAdvice(enabled: boolean) {
+  return useQuery({
+    queryKey: ["saved-company-advice"],
+    enabled: enabled && !fixture(),
+    retry: false,
+    queryFn: async () => {
+      const listing = await api.askThreads();
+      const relevant = (title: string) =>
+        /\b(priorit(?:y|ies|ize)|focus|most important|needs? my attention)\b/i.test(
+          title,
+        );
+      return (
+        [
+          ...listing.threads
+            .filter((t) => !t.goal_id && relevant(t.title))
+            .map((t) => ({
+              threadId: t.thread_id,
+              requestId: undefined as string | undefined,
+              title: t.title,
+              date: t.updated_at,
+            })),
+          ...(listing.older_answers ?? [])
+            .filter((a) => relevant(a.title))
+            .map((a) => ({
+              threadId: undefined as string | undefined,
+              requestId: a.request_id,
+              title: a.title,
+              date: a.updated_at,
+            })),
+        ].sort((a, b) => b.date.localeCompare(a.date))[0] ?? null
+      );
+    },
+  });
 }
 export function useStateContext(goalId?: string, enabled = true) {
   const client = useQueryClient();
@@ -650,11 +755,12 @@ export function useEvidence(evidenceId?: string) {
     }),
   );
 }
-export function useWaiting() {
+export function useWaiting(refetchInterval?: number) {
   return readResult(
     useQuery({
       queryKey: ["waiting"],
       retry: false,
+      refetchInterval,
       queryFn: () => (fixture() ? resolved(fixtureWaiting) : api.waiting()),
     }),
   );
@@ -1030,6 +1136,8 @@ export function useCommitDecision() {
       else
         invalidateProduct(client, [
           "waiting",
+          "work-attention",
+          "operations",
           "company",
           "personal-goals",
           "focus",
@@ -1093,6 +1201,8 @@ export function useTransitionScenario() {
           "focus",
           "personal-goals",
           "waiting",
+          "work-attention",
+          "operations",
         ]);
     },
   });
@@ -1145,6 +1255,8 @@ export function useTransitionDelegation() {
         invalidateProduct(client, [
           "delegations",
           "waiting",
+          "work-attention",
+          "operations",
           "decision",
           "company",
           "focus",

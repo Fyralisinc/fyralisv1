@@ -9,8 +9,7 @@ from psycopg import Connection
 
 from fyralis.app.goal_review_material import GoalReviewMaterial
 from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext, RunId
-from fyralis.semantic_loop import GoalVersion
-from fyralis.semantic_loop.person_goals import PersonGoalSession
+from fyralis.semantic_loop import GoalVersion, PersonGoalSession
 
 
 def person_excerpts(text: str, name: str) -> list[dict[str, Any]]:

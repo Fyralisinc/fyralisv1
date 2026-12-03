@@ -1,0 +1,24 @@
+{
+  "submission_id": "typed-correction",
+  "state": "published",
+  "understanding_state": "complete",
+  "uploads": [],
+  "evidence_ids": [
+    "ev_3a0892fb2bca48b45ac8ab300a9be5f8"
+  ],
+  "issue": null,
+  "question_id": "capability-review:f59e1519e996e653511acf36bb75ff0a:seed:1:0068077e4472",
+  "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+  "subject_object_ids": [],
+  "occurred_at": null,
+  "caption": "CementCo: Follow-up and correction to my B-017 recording: I checked receiving note R-41; it records 16 tonnes received for B-017, one tonne below the billed 17 tonnes. The checker name is spelled Noor. Noor compares the receiving note with the bill after a quantity mismatch; that check has not yet settled the one-tonne difference. The bill hold remains. I cannot confirm payment or that Noor can approve the bill. This is my account of reading R-41, not the original receiving note or an approved procedure.",
+  "current": [
+    {
+      "investigation_id": "inv_510319b546d589665416afe3b2e6702f",
+      "status": "open",
+      "question": "What does CementCo's supplier-bill check against delivery records involve for Quarry Materials bill B-017, and what evidence or decision would resolve its reported pre-approval hold?",
+      "working_state": "Working explanation (provisional):\nMaya's explicit correction changes the account: she says she checked R-41 and read 16 tonnes received for B-017 against 17 tonnes billed, and identifies Noor as the checker after a mismatch. This supports an attributed initial bill check and a bounded, separately useful quantity-comparison sub-work, but neither the original R-41 nor a procedure or approval record was delivered. Her report says Noor's check has not settled the one-tonne difference and the bill hold remains; it does not establish Noor's authority, release evidence, payment, or a company-approved procedure. The earlier machine rendering of 'Nor' and hearsay of 16 tonnes remain historical, superseded for current wording by her correction. Photo and PDF depict the same bill; their date correction does not explain the hold. The focused source search returned the correction and media readings but no original note or release decision; retrieval was truncated, so further accessible records may exist. The original inquiry is partly answered as to what was checked, but remains unresolved on disposition and authority. Next useful evidence is R-41 plus the discrepancy/hold disposition record; Noor is the grounded person to ask for a concrete resolution artifact or identifier if records are not accessible.\n\nPublication assessment:\nMaya's correction materially advances the existing inquiry: it identifies a specific R-41 versus B-017 quantity comparison and Noor's reported role, superseding the uncertain machine reading. The focused search returned her correction and the bill renderings, but no original R-41, discrepancy disposition, release record or procedure approval; the ranked result was truncated, so this is a bounded retrieval gap. The mismatch and hold have an actual pre-approval consequence. The bill's separate delivery-date correction is a possible alternate issue but has no established link to this hold. The inquiry remains open because the discrepancy outcome, release evidence and decision authority are unresolved.\n\nRead coverage (bounded):\nOnly the issued observed State and the focused, truncated source search were assessed; absence of original R-41 or disposition in this returned set is not corpus-wide absence.\nThe bill photo and PDF are renderings of one bill; Maya's correction is an attributed account, not independent note or approved procedure evidence.",
+      "next_needed": "Find the B-017 discrepancy disposition or hold-release record, or establish that the one-tonne mismatch remains open; then identify the release decision role from that record or a responsible source."
+    }
+  ]
+}

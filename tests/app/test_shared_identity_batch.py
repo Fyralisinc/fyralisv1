@@ -188,8 +188,8 @@ def test_actual_search_is_shared_with_identity_and_state_and_not_repeated(
     result = runner.run(viewer, ids)
     assert result.batch.terminal_outcome.searches == 1
     assert search_requests[0].delivery_breadth == "focused"
-    assert search_requests[0].budget.max_results == 8
-    assert search_requests[0].budget.max_characters == 8_000
+    assert search_requests[0].budget.max_results == 16
+    assert search_requests[0].budget.max_characters == 16_000
     assert result.batch.terminal_outcome.object_state_receipt
     assert runner.run(viewer, ids).replayed
     assert len(searches) == model.calls == 1
@@ -841,9 +841,20 @@ def test_shared_lookup_pages_past_128_and_replay_preserves_issued_candidates(
             seen = {c["object_id"] for c in sources[0]["candidates"]}
             assert not seen
             assert sources[0]["candidate_coverage_complete"] is False
+            # Repeated source items are sequential pages inside the same native
+            # lookup. The second wave must see the first wave's exclusions.
+            combined = IdentityBatchLookup.model_validate_json(
+                json.dumps(
+                    {
+                        "sources": [row.model_dump(mode="json") for row in query.sources] * 2,
+                    }
+                )
+            )
+            first_pages = lookup(combined)["sources"]
+            assert len(first_pages) == 2
             pages = ((64, True), (64, True), (23, False))
-            for expected, more in pages:
-                page = lookup(query)["sources"][0]
+            for index, (expected, more) in enumerate(pages):
+                page = first_pages[index] if index < 2 else lookup(query)["sources"][0]
                 identifiers = {c["object_id"] for c in page["candidates"]}
                 assert len(identifiers) == expected
                 assert not identifiers & seen

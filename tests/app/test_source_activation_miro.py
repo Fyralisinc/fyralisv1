@@ -37,11 +37,12 @@ from fyralis.foundation import SourceInstanceId, TenantId
 
 NOW = datetime(2026, 11, 8, tzinfo=UTC)
 CONTEXT = (
-    b'{"type":"token","team":{"id":"team-a"},"user":{"id":"admin-a"},'
-    b'"scopes":["boards:read"]}'
+    b'{"type":"token","team":{"id":"team-a"},"user":{"id":"admin-a"},"scopes":["boards:read"]}'
 )
 BOARD = {
-    "id": "board-a", "name": "Planning", "team": {"id": "team-a"},
+    "id": "board-a",
+    "name": "Planning",
+    "team": {"id": "team-a"},
     "modifiedAt": NOW.isoformat(),
 }
 
@@ -81,9 +82,7 @@ def _lifecycle() -> SourceConnectionLifecycleV1:
         installation_generation=3,
         authority_reference="team:team-a:user:admin-a",
     )
-    value.record_scope_selected(
-        installation_generation=3, scope_ids=("board:board-a",)
-    )
+    value.record_scope_selected(installation_generation=3, scope_ids=("board:board-a",))
     value.record_bounded_canary_passed(installation_generation=3, item_count=4)
     value.record_ready(installation_generation=3)
     value.activate(installation_generation=3)
@@ -99,9 +98,7 @@ def test_provider_reloads_exact_approved_generation_after_restart(
         connect=connection_factory,
         load_enabled=lambda: artifact,
         load_lifecycle=lambda _artifact: _lifecycle(),
-        resolve_credential=lambda: SourceRuntimeCredentialV1(
-            secret=SecretStr("miro-access")
-        ),
+        resolve_credential=lambda: SourceRuntimeCredentialV1(secret=SecretStr("miro-access")),
         refresh_credential=None,
         objects=InMemoryRawObjectStore(),
         reader=InMemoryRawObjectStore(),
@@ -116,9 +113,7 @@ def test_provider_reloads_exact_approved_generation_after_restart(
         connect=connection_factory,
         load_enabled=lambda: artifact,
         load_lifecycle=lambda _artifact: _lifecycle(),
-        resolve_credential=lambda: SourceRuntimeCredentialV1(
-            secret=SecretStr("miro-access")
-        ),
+        resolve_credential=lambda: SourceRuntimeCredentialV1(secret=SecretStr("miro-access")),
         refresh_credential=None,
         objects=InMemoryRawObjectStore(),
         reader=InMemoryRawObjectStore(),
@@ -135,9 +130,7 @@ def test_provider_reloads_exact_approved_generation_after_restart(
             connect=connection_factory,
             load_enabled=lambda: changed,
             load_lifecycle=lambda _artifact: _lifecycle(),
-            resolve_credential=lambda: SourceRuntimeCredentialV1(
-                secret=SecretStr("miro-access")
-            ),
+            resolve_credential=lambda: SourceRuntimeCredentialV1(secret=SecretStr("miro-access")),
             refresh_credential=None,
             objects=InMemoryRawObjectStore(),
             reader=InMemoryRawObjectStore(),
@@ -170,9 +163,7 @@ def test_runner_finishes_initial_cycle_and_starts_bounded_live_reconciliation(
 ) -> None:
     authority = _artifact()
     clock = [NOW]
-    store = PostgresMiroCheckpointStore(
-        connection_factory, authority, now=lambda: clock[0]
-    )
+    store = PostgresMiroCheckpointStore(connection_factory, authority, now=lambda: clock[0])
     initial = store.initialize(
         MiroCheckpointV1(
             authority_digest=authority_digest(authority),
@@ -196,9 +187,7 @@ def test_runner_finishes_initial_cycle_and_starts_bounded_live_reconciliation(
     )
     completed: list[bool] = []
     for _ in range(4):
-        runner.process_once(
-            on_initial_backfill_complete=lambda: completed.append(True)
-        )
+        runner.process_once(on_initial_backfill_complete=lambda: completed.append(True))
     assert completed == [True]
     assert store.current("production").kind == "done"
     assert initial.captured_at == NOW

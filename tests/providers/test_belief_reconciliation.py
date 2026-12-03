@@ -1070,16 +1070,18 @@ def test_reconciliation_groups_independent_updates_for_one_object() -> None:
             {"object": "atlas", "beliefs": [_unaffected_belief()], "remove": []},
             {
                 "object": "atlas",
-                "beliefs": [{
-                    "belief": None,
-                    "decision": "current",
-                    "stable_question": "deployment blocker",
-                    "current_answer": "Atlas deployment is blocked by its workflow state.",
-                    "retains_existing_meaning": False,
-                    "admission_path": "direct_durable",
-                    "consequence": "The trigger establishes a current blocker.",
-                    "basis_evidence_handles": ["e2"],
-                }],
+                "beliefs": [
+                    {
+                        "belief": None,
+                        "decision": "current",
+                        "stable_question": "deployment blocker",
+                        "current_answer": "Atlas deployment is blocked by its workflow state.",
+                        "retains_existing_meaning": False,
+                        "admission_path": "direct_durable",
+                        "consequence": "The trigger establishes a current blocker.",
+                        "basis_evidence_handles": ["e2"],
+                    }
+                ],
                 "remove": [],
             },
         ],

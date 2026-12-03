@@ -200,8 +200,7 @@ def test_dialog_history_and_updates_enter_exact_raw_custody() -> None:
         for receipt in (dialog_receipt, history_receipt, update_receipt)
     } == {dialog_receipt.broker_receipt.partition}
     assert all(
-        receipt.captured_at == NOW
-        for receipt in (dialog_receipt, history_receipt, update_receipt)
+        receipt.captured_at == NOW for receipt in (dialog_receipt, history_receipt, update_receipt)
     )
     assert all(
         receipt.object_receipt.object_key.startswith("raw/v3/")

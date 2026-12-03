@@ -1,0 +1,17 @@
+{
+  "canonical": [],
+  "counts": {
+    "canonical_deliveries": 0,
+    "durable_commits": 0,
+    "normalized_publications": 0,
+    "raw_deliveries": 0,
+    "stored_evidence": 0
+  },
+  "database_observation_error_type": null,
+  "group_sha256": "66e230c645ec90538e2199d8dcc1be70737a0d49ec91725369a6440cfd91e66d",
+  "observation_errors": [],
+  "raw": [],
+  "schema_version": "sap-b1-native-trace-v1",
+  "status": "failed",
+  "stored_evidence": []
+}

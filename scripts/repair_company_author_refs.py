@@ -70,7 +70,8 @@ def main() -> None:
             unavailable += 1
             continue
         canonical = SourceReferenceInput(
-            source_instance_id=native.source_instance_id, namespace="author",
+            source_instance_id=native.source_instance_id,
+            namespace="author",
             value=f"{namespace.removesuffix('.user.id')}:user:{value}",
         )
         current = registry.resolve_source_reference(tenant, canonical, principal)
@@ -98,10 +99,14 @@ def main() -> None:
         people_after = after_row[0]
     assert people_before == people_after
     receipt = {
-        "schema_version": "native-author-reference-repair-v1", "tenant_id": str(tenant),
-        "native_references": len(rows), "canonical_added": added,
-        "canonical_existing": existing, "unavailable_native_people": unavailable,
-        "people_before": people_before, "people_after": people_after,
+        "schema_version": "native-author-reference-repair-v1",
+        "tenant_id": str(tenant),
+        "native_references": len(rows),
+        "canonical_added": added,
+        "canonical_existing": existing,
+        "unavailable_native_people": unavailable,
+        "people_before": people_before,
+        "people_after": people_after,
         "object_registry_version": registry.object_registry_version(tenant),
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)

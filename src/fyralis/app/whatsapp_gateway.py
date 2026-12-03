@@ -59,6 +59,7 @@ class WhatsAppGatewayInboundV1(Contract):
     text: Annotated[str, Field(min_length=1, max_length=4_096)] | None = None
     caption: Annotated[str, Field(min_length=1, max_length=4_096)] | None = None
     media: WhatsAppGatewayMediaV1 | None = None
+    voice_note: bool = Field(default=False, exclude_if=lambda value: not value)
 
     @field_validator("received_at")
     @classmethod
@@ -69,6 +70,8 @@ class WhatsAppGatewayInboundV1(Contract):
 
     @model_validator(mode="after")
     def payload_matches_kind(self) -> WhatsAppGatewayInboundV1:
+        if self.voice_note and self.message_kind != "audio":
+            raise ValueError("voice notes require an audio message")
         if self.message_kind == "text":
             if self.text is None or self.media is not None:
                 raise ValueError("text messages require text and no media")
@@ -177,6 +180,19 @@ def parse_whatsapp_ask_command_v1(text: str) -> WhatsAppAskCommandV1:
     if remainder and not remainder[0].isspace():
         return WhatsAppAskCommandV1(disposition="non_command")
     question = remainder.strip()
+    if not question:
+        return WhatsAppAskCommandV1(disposition="usage")
+    if len(question) > 4_000:
+        return WhatsAppAskCommandV1(disposition="oversized")
+    return WhatsAppAskCommandV1(disposition="question", question=question)
+
+
+def parse_whatsapp_question_text_v1(text: str) -> WhatsAppAskCommandV1:
+    """Plain authenticated chat/caption request, retaining optional legacy syntax."""
+    command = parse_whatsapp_ask_command_v1(text)
+    if command.disposition != "non_command":
+        return command
+    question = text.strip()
     if not question:
         return WhatsAppAskCommandV1(disposition="usage")
     if len(question) > 4_000:
@@ -614,4 +630,5 @@ __all__ = [
     "acknowledgement_for_message_v1",
     "decoded_database_message_v1",
     "parse_whatsapp_ask_command_v1",
+    "parse_whatsapp_question_text_v1",
 ]

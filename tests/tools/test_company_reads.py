@@ -13,7 +13,7 @@ from tests.tools.test_dispatch import NOW, P, setup
 
 
 def test_real_paginated_company_reads_and_completeness_correction():
-    state = {"bad": False}
+    state = {"bad": False, "issue_id": "100", "pages": 0, "after_identity": None}
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
@@ -22,7 +22,22 @@ def test_real_paginated_company_reads_and_completeness_correction():
         def do_GET(self):
             parsed = urlsplit(self.path)
             query = parse_qs(parsed.query)
-            if parsed.path.endswith("/comment") or parsed.path.endswith("/changelog"):
+            if parsed.path == "/rest/api/3/issue/100/comment/800":
+                payload = {
+                    "id": "800",
+                    "body": {
+                        "type": "doc",
+                        "version": 1,
+                        "content": [
+                            {
+                                "type": "paragraph",
+                                "content": [{"type": "text", "text": "Approved handover"}],
+                            },
+                        ],
+                    },
+                }
+            elif parsed.path.endswith("/comment") or parsed.path.endswith("/changelog"):
+                state["pages"] += 1
                 start = int(query["startAt"][0])
                 payload = {
                     "startAt": start,
@@ -31,6 +46,10 @@ def test_real_paginated_company_reads_and_completeness_correction():
                         {"id": str(start)}
                     ],
                 }
+            elif parsed.path == "/rest/api/3/issue/100":
+                payload = {"id": state["issue_id"], "key": "STR-4366"}
+                if state["after_identity"] is not None:
+                    state["after_identity"]()
             elif parsed.path.endswith("/transitions"):
                 payload = {"transitions": [{"id": "31", "name": "Review"}]}
             elif parsed.path.endswith("conversations.replies"):
@@ -83,8 +102,68 @@ def test_real_paginated_company_reads_and_completeness_correction():
             return json.loads(result.data_json)
 
         for name in ("jira.comments.read", "jira.history.read"):
-            assert call(name, resource_id="100")["next_cursor"] == "1"
-            assert call(name, resource_id="100", start_at=1)["complete"]
+            first = call(name, resource_id="100")
+            assert first["next_cursor"] == "1"
+            expected_issue = {"id": "100", "key": "STR-4366"}
+            assert json.loads(first["content_json"])["issue"] == expected_issue
+            last = call(name, resource_id="100", start_at=1)
+            assert last["complete"]
+            assert json.loads(last["content_json"])["issue"] == expected_issue
+        state["issue_id"] = "101"
+        pages = state["pages"]
+        denied = dispatcher.invoke(
+            P,
+            ToolInvocation(
+                command_id="mismatch",
+                tool=next(b.ref for b in bindings if b.ref.tool_id == "jira.comments.read"),
+                arguments_json='{"resource_id":"100"}',
+            ),
+        )
+        assert denied.status == "rejected" and state["pages"] == pages
+        state["issue_id"] = "100"
+        assert call("jira.comments.read", resource_id="100")["next_cursor"] == "1"
+        ref = next(b.ref for b in bindings if b.ref.tool_id == "jira.comments.read")
+        active = grants[ref]
+
+        def revoke_after_identity():
+            grants[ref] = active.model_copy(update={"revoked": True})
+
+        state["after_identity"] = revoke_after_identity
+        pages = state["pages"]
+        blocked = dispatcher.invoke(
+            P,
+            ToolInvocation(
+                command_id="revoked-between-reads",
+                tool=ref,
+                arguments_json='{"resource_id":"100"}',
+            ),
+        )
+        assert blocked.status == "rejected" and state["pages"] == pages
+        grants[ref] = active
+        state["after_identity"] = None
+        assert call("jira.comments.read", resource_id="100", start_at=1)["complete"]
+        checked = call(
+            "jira.comments.read",
+            resource_id="100",
+            comment_id="800",
+            expected_text="Approved handover",
+        )
+        assert checked["verified"] is True and checked["native_id"] == "800"
+        assert json.loads(checked["content_json"])["issue"] == {"id": "100", "key": "STR-4366"}
+        assert "verified" not in call("jira.comments.read", resource_id="100")
+        for arguments in (
+            {"resource_id": "100", "comment_id": "800", "expected_text": "Changed handover"},
+            {"resource_id": "100", "comment_id": "800"},
+        ):
+            refused = dispatcher.invoke(
+                P,
+                ToolInvocation(
+                    command_id="wrong-verification",
+                    tool=ref,
+                    arguments_json=json.dumps(arguments),
+                ),
+            )
+            assert refused.status == "rejected" and refused.data_json is None
         assert call("jira.transitions.read", resource_id="100")["complete"]
         assert not call("slack.thread.read", resource_id="C123", thread_ts="1.0")["complete"]
         assert call("slack.thread.read", resource_id="C123", thread_ts="1.0", cursor="next")[

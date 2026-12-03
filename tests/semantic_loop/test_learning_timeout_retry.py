@@ -3,6 +3,7 @@
 import pytest
 
 from fyralis.providers.codex_transport import CodexCliProtocolError, CodexCliTimeout
+from fyralis.semantic_loop import learning_compat
 from fyralis.semantic_loop.errors import SemanticRunConflict
 from fyralis_evaluation.learning_meaning_fixture import fixture_output
 from tests.support.semantic_loop_scientific_learning import _runtime
@@ -52,10 +53,10 @@ def test_timeout_retry_is_bounded_preserved_and_replayed(
     loop, frontier_request, seed_request = _runtime(
         connection_factory, instant, evidence_ledger, object_registry, tenant, model
     )
-    frontier = loop.run_frontier_once(frontier_request)
+    frontier = learning_compat.run_frontier_once(loop, frontier_request)
     request = seed_request.model_copy(update={"seed_id": frontier.seed_ids[0]})
     with pytest.raises(failure_type):
-        loop.run_next_seed(request)
+        learning_compat.run_next_seed(loop, request)
     with connection_factory() as c:
         original = c.execute(
             "SELECT row_to_json(a) FROM semantic_runs.attempts a "
@@ -64,15 +65,15 @@ def test_timeout_retry_is_bounded_preserved_and_replayed(
         ).fetchone()[0]
     if fail_again:
         with pytest.raises(failure_type):
-            loop.run_next_seed(request)
+            learning_compat.run_next_seed(loop, request)
         with pytest.raises(SemanticRunConflict, match="previously failed"):
-            loop.run_next_seed(request)
+            learning_compat.run_next_seed(loop, request)
     else:
-        outcome = loop.run_next_seed(request)
+        outcome = learning_compat.run_next_seed(loop, request)
         assert outcome.provider_calls == 3
         assert outcome.search_count == 1
         count = len(model.seen)
-        replay = loop.run_next_seed(request)
+        replay = learning_compat.run_next_seed(loop, request)
         assert replay.replayed and replay.provider_calls == 3
         assert len(model.seen) == count
     with connection_factory() as c:
@@ -112,10 +113,10 @@ def test_retry_refuses_unsettled_other_or_changed_requests(
         connection_factory, instant, evidence_ledger, object_registry, tenant, model
     )
     request = seed_request.model_copy(
-        update={"seed_id": loop.run_frontier_once(frontier_request).seed_ids[0]}
+        update={"seed_id": learning_compat.run_frontier_once(loop, frontier_request).seed_ids[0]}
     )
     with pytest.raises((RuntimeError, SystemExit, CodexCliTimeout)):
-        loop.run_next_seed(request)
+        learning_compat.run_next_seed(loop, request)
     if failure == "changed_digest":
         with connection_factory() as c:
             c.execute(
@@ -125,5 +126,5 @@ def test_retry_refuses_unsettled_other_or_changed_requests(
     from fyralis.semantic_loop.scientific_learning import LearningRunIndeterminate
 
     with pytest.raises((SemanticRunConflict, LearningRunIndeterminate)):
-        loop.run_next_seed(request)
+        learning_compat.run_next_seed(loop, request)
     assert model.calls == 1

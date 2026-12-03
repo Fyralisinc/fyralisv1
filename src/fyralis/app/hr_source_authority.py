@@ -273,9 +273,7 @@ class HRSourceAuthorizationProjectorV1:
         self._connect = connect
         self._load = load_authority
 
-    def observe(
-        self, envelope: NormalizedEnvelopeV1, authority: Any
-    ) -> None:
+    def observe(self, envelope: NormalizedEnvelopeV1, authority: Any) -> None:
         from contextlib import nullcontext
         from datetime import UTC
 

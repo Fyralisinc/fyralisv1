@@ -65,7 +65,7 @@ def test_batch_validates_all_ranges_before_recording_any_reads():
     assert nav.receipts == []
 
 
-def test_overlong_end_is_capped_but_invalid_start_remains_rejected():
+def test_overlong_end_is_capped_and_authorized_eof_is_normal():
     nav, record, _ = fixture()
     nav.project({"evidence": {"upsert": [record]}})
     result = nav.read([{"evidence": "E1", "start": 0, "end": 8000}])["reads"][0]
@@ -76,8 +76,11 @@ def test_overlong_end_is_capped_but_invalid_start_remains_rejected():
         {"start": 0, "end": len(record["content"]), "text": record["content"]}
     ]
     assert nav.receipts[-1]["end"] == len(record["content"])
-    with pytest.raises(ValueError, match="range"):
-        nav.read([{"evidence": "E1", "start": len(record["content"]), "end": 8000}])
+    before = list(nav.receipts)
+    eof = nav.read([{"evidence": "E1", "start": len(record["content"]), "end": 8000}])
+    assert eof["reads"][0]["end_of_record"]
+    assert eof["reads"][0]["passages"] == []
+    assert nav.receipts == before
 
 
 def test_partial_overlap_returns_only_unseen_original_ranges():
@@ -125,3 +128,52 @@ def test_single_unbroken_paragraph_is_not_cut():
     )
     result = nav.read([{"evidence": "E", "start": 9, "end": 15}])["reads"][0]
     assert result["passages"] == [{"start": 0, "end": len(text), "text": text}]
+
+
+def test_issued_passage_selection_continues_and_retries_without_position_bookkeeping():
+    nav, record, _ = fixture()
+    preview = nav.project({"evidence": {"upsert": [record]}})["evidence"]["upsert"][0]
+    choice = preview["navigation"]["match_locations"][0]["choice"]
+    first = nav.read_selected([{"evidence": "E1", "part": "start"}])["reads"][0]
+    next_choice = first["continuation"]["after"]
+    assert isinstance(next_choice, str)
+    second = nav.read_selected([{"evidence": "E1", "part": next_choice}])["reads"][0]
+    receipts = list(nav.receipts)
+    retry = nav.read_selected([{"evidence": "E1", "part": next_choice}])["reads"][0]
+    assert retry["passages"] == second["passages"]
+    assert nav.receipts == receipts
+    selected = nav.read_selected([{"evidence": "E1", "part": choice}])["reads"][0]
+    assert "Approval pending Security." in "".join(p["text"] for p in selected["passages"])
+    assert record["content"] == fixture()[1]["content"]
+
+
+def test_selected_passages_reauthorize_and_reject_foreign_stale_or_numeric_choices():
+    nav, record, current = fixture()
+    preview = nav.project({"evidence": {"upsert": [record]}})["evidence"]["upsert"][0]
+    choice = preview["navigation"]["match_locations"][0]["choice"]
+    with pytest.raises(ValueError, match="host-owned"):
+        nav.read_selected([{"evidence": "E1", "start": 0, "end": 1}])
+    with pytest.raises(ValueError, match="Unknown or foreign"):
+        nav.read_selected([{"evidence": "E1", "part": "passage:not-issued"}])
+    current["evidence"] = []
+    with pytest.raises(ValueError, match="authorized"):
+        nav.read_selected([{"evidence": "E1", "part": choice}])
+    current["evidence"] = [{**record, "content": record["content"] + "\nnew revision"}]
+    with pytest.raises(ValueError, match="revision"):
+        nav.read_selected([{"evidence": "E1", "part": choice}])
+    assert nav.receipts == []
+    current["evidence"] = [record]
+    assert nav.read_selected([{"evidence": "E1", "part": choice}])["reads"][0]["passages"]
+
+
+def test_automatic_native_passage_delivery_also_issues_continuation_choices():
+    body = "Approval context.\n\n" + "Earlier discussion.\n\n" * 180
+    records = {"evidence": [{"handle": "h", "content": body}]}
+    navigation = EvidenceNavigation({"evidence": []}, lambda: records)
+    navigation.questions = ("Approval",)
+    view = navigation.project({"evidence": {"upsert": records["evidence"]}}, include_passages=True)
+    passage = view["source_reads"][0]
+    choice = passage["continuation"]["after"]
+    assert isinstance(choice, str)
+    continued = navigation.read_selected([{"evidence": "h", "part": choice}])
+    assert continued["reads"][0]["passages"]

@@ -116,3 +116,85 @@ def test_selected_basis_reaches_provider_without_granting_writes(
     assert {e["source_item_key"] for e in packet["record_catalog"]["evidence"]} == (
         {"rule", "change"} if basis_available else {"change"}
     )
+
+
+def test_empty_support_only_target_keeps_scope_in_first_model_packet(
+    connection_factory, evidence_ledger, object_registry, tenant, instant
+):
+    retrieval = PostgresRetrieval(connection_factory)
+    viewer = principal(tenant)
+    obj = register_object(object_registry, tenant, "Project 00", "support-only-target")
+    trigger = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="decision",
+        item="change",
+        content="Project 00 launch moves to October 20.",
+    )
+    bind_objects(object_registry, trigger, (obj,), viewer)
+    context = retrieval.bootstrap(
+        tenant,
+        viewer,
+        BootstrapRequest(
+            mode=BootstrapMode.ASSIMILATION,
+            scope_id=RunId("empty-support-only-packet"),
+            trigger_evidence_id=trigger.evidence_id,
+        ),
+    )
+    context = context.model_copy(
+        update={
+            "visible_evidence": tuple(
+                item.model_copy(update={"signal_type": "issue_tracker.issue.fields.description"})
+                for item in context.visible_evidence
+            )
+        }
+    )
+    target = _target(
+        object_id=obj.object_id,
+        canonical_name=obj.canonical_name,
+        evidence_id=trigger.evidence_id,
+        ordinal=0,
+        instant=instant,
+        write_scope="visible_support_only",
+        synthesized=False,
+    ).model_copy(update={"current": None})
+    state = _ExecutionState(
+        exposure=retrieval.expose(tenant, viewer, context),
+        context=context,
+        object_state_snapshot=ObjectLocalStateSnapshot(
+            access_scope_digest=context.snapshot.access_scope_digest, targets=(target,)
+        ),
+    )
+    req = SemanticRunRequest(
+        tenant_id=tenant,
+        semantic_run_id=context.snapshot.scope_id,
+        principal=viewer,
+        mode=RunMode.ASSIMILATE,
+        capabilities=frozenset({RunCapability.OBJECT_STATE}),
+        context=context,
+    )
+    contexts = _object_local_state_contexts(req, state)
+    assert len(contexts) == 1
+    assert contexts[0].write_scope == "visible_support_only"
+    assert contexts[0].entries == ()
+    turn = SemanticTurnRequest(
+        mode=req.mode,
+        phase=SemanticPhase.INVESTIGATION,
+        capabilities=req.capabilities,
+        instructions="Maintain State.",
+        context=context,
+        model_evidence_handles=tuple(item.handle for item in context.visible_evidence),
+        object_local_states=contexts,
+        object_state_target_handles=_object_state_target_handles(req, state),
+        allowed_tools=(SemanticToolName.UPDATE_OBJECT_STATE,),
+        remaining_search_rounds=0,
+    )
+    from fyralis.providers.codex_cli import _native_joint_payload
+    from fyralis.semantic_loop import reconciliation_request
+
+    projected = reconciliation_request(turn)
+    assert projected.objects[0].write_scope == "visible_support_only"
+    packet = _native_joint_payload(projected)
+    assert packet["objects"][0]["object"] == turn.object_state_target_handles[0].token
+    assert packet["objects"][0]["write_scope"] == "visible_support_only"
+    assert len(packet["objects"]) == 1

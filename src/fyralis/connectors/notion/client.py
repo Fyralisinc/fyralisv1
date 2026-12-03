@@ -298,6 +298,10 @@ class NotionClientV1:
             returned_id = _object_id(page_response.payload.get("id"), "page ID")
             if returned_id != page_id:
                 raise NotionAcquisitionError("Notion returned a different page than requested")
+            archived = page_response.payload.get("archived", False)
+            in_trash = page_response.payload.get("in_trash", False)
+            if type(archived) is not bool or type(in_trash) is not bool:
+                raise NotionAcquisitionError("Notion returned malformed page lifecycle state")
             custody.commit_page(
                 source_type="notion",
                 resource_id=f"page:{page_id}",
@@ -307,6 +311,10 @@ class NotionClientV1:
                 raw_response=page_response.raw,
             )
             resources = [f"page:{page_id}"]
+            if archived or in_trash:
+                # Archive metadata is authoritative even when block access has gone.
+                # Seal its custody without fetching obsolete/inaccessible bodies.
+                return 0, 0, tuple(resources)
             page_block_pages = 0
             page_blocks = 0
 

@@ -1,0 +1,3670 @@
+{
+  "all_states": [
+    {
+      "elapsed_seconds": 2.5814634739981557,
+      "idempotent_state": "WaitTransport",
+      "producer_id_assigned": false,
+      "transaction_state": "Init"
+    },
+    {
+      "elapsed_seconds": 2.5815495579990966,
+      "idempotent_state": "WaitPID",
+      "producer_id_assigned": false,
+      "transaction_state": "Init"
+    },
+    {
+      "elapsed_seconds": 2.5816731109989632,
+      "idempotent_state": "RequestPID",
+      "producer_id_assigned": false,
+      "transaction_state": "Init"
+    },
+    {
+      "elapsed_seconds": 2.5823800610014587,
+      "idempotent_state": "Assigned",
+      "producer_id_assigned": true,
+      "transaction_state": "Init"
+    }
+  ],
+  "client_version": "2.14.2",
+  "delivery_events": [
+    {
+      "callback_elapsed_seconds": 2.691354995000438,
+      "enqueue_elapsed_seconds": 2.5857524079983705,
+      "error_code": null,
+      "native_message_latency_seconds": 0.105585
+    }
+  ],
+  "diagnostic_only": true,
+  "first_publication_seconds": 0.10589832799814758,
+  "librdkafka_version": "2.14.2",
+  "messages_before_measured_publication": 0,
+  "metadata_ready_seconds": 0.2865745870003593,
+  "native_error_codes": [],
+  "native_poll_wait_seconds": 2.297813656001381,
+  "native_samples": [
+    {
+      "brokers": [
+        {
+          "int_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "nodeid": 1,
+          "outbuf_cnt": 0,
+          "outbuf_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "req": {
+            "AddOffsetsToTxn": 0,
+            "AddPartitionsToTxn": 0,
+            "ApiVersion": 0,
+            "DescribeCluster": 0,
+            "DescribeProducers": 0,
+            "DescribeTransactions": 0,
+            "EndTxn": 0,
+            "FindCoordinator": 0,
+            "GetTelemetrySubscriptions": 0,
+            "InitProducerId": 0,
+            "ListOffsets": 0,
+            "ListTransactions": 0,
+            "Metadata": 0,
+            "Produce": 0,
+            "PushTelemetry": 0,
+            "SaslAuthenticate": 0,
+            "SaslHandshake": 0,
+            "TxnOffsetCommit": 0,
+            "Unknown-62?": 0,
+            "Unknown-70?": 0,
+            "Unknown-73?": 0
+          },
+          "rtt": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 13424,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "state": "INIT",
+          "stateage": 7547,
+          "waitresp_cnt": 0
+        }
+      ],
+      "elapsed_seconds": 2.5814634739981557,
+      "idempotent_state": "WaitTransport",
+      "partitions": [],
+      "producer_id_assigned": false,
+      "transaction_state": "Init"
+    },
+    {
+      "brokers": [
+        {
+          "int_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "nodeid": 1,
+          "outbuf_cnt": 0,
+          "outbuf_latency": {
+            "avg": 45,
+            "cnt": 4,
+            "hdrsize": 11376,
+            "max": 72,
+            "min": 30,
+            "outofrange": 0,
+            "p50": 36,
+            "p75": 45,
+            "p90": 72,
+            "p95": 72,
+            "p99": 72,
+            "p99_99": 72,
+            "stddev": 16,
+            "sum": 183
+          },
+          "req": {
+            "AddOffsetsToTxn": 0,
+            "AddPartitionsToTxn": 0,
+            "ApiVersion": 1,
+            "DescribeCluster": 0,
+            "DescribeProducers": 0,
+            "DescribeTransactions": 0,
+            "EndTxn": 0,
+            "FindCoordinator": 0,
+            "GetTelemetrySubscriptions": 0,
+            "InitProducerId": 1,
+            "ListOffsets": 0,
+            "ListTransactions": 0,
+            "Metadata": 2,
+            "Produce": 0,
+            "PushTelemetry": 0,
+            "SaslAuthenticate": 0,
+            "SaslHandshake": 0,
+            "TxnOffsetCommit": 0,
+            "Unknown-62?": 0,
+            "Unknown-70?": 0,
+            "Unknown-73?": 0
+          },
+          "rtt": {
+            "avg": 2612,
+            "cnt": 2,
+            "hdrsize": 13424,
+            "max": 3755,
+            "min": 1469,
+            "outofrange": 0,
+            "p50": 1471,
+            "p75": 3759,
+            "p90": 3759,
+            "p95": 3759,
+            "p99": 3759,
+            "p99_99": 3759,
+            "stddev": 1142,
+            "sum": 5224
+          },
+          "state": "UP",
+          "stateage": 10735,
+          "waitresp_cnt": 2
+        }
+      ],
+      "elapsed_seconds": 2.5815495579990966,
+      "idempotent_state": "WaitPID",
+      "partitions": [],
+      "producer_id_assigned": false,
+      "transaction_state": "Init"
+    },
+    {
+      "brokers": [
+        {
+          "int_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "nodeid": 1,
+          "outbuf_cnt": 0,
+          "outbuf_latency": {
+            "avg": 99,
+            "cnt": 1,
+            "hdrsize": 11376,
+            "max": 99,
+            "min": 99,
+            "outofrange": 0,
+            "p50": 99,
+            "p75": 99,
+            "p90": 99,
+            "p95": 99,
+            "p99": 99,
+            "p99_99": 99,
+            "stddev": 0,
+            "sum": 99
+          },
+          "req": {
+            "AddOffsetsToTxn": 0,
+            "AddPartitionsToTxn": 0,
+            "ApiVersion": 1,
+            "DescribeCluster": 0,
+            "DescribeProducers": 0,
+            "DescribeTransactions": 0,
+            "EndTxn": 0,
+            "FindCoordinator": 0,
+            "GetTelemetrySubscriptions": 0,
+            "InitProducerId": 1,
+            "ListOffsets": 0,
+            "ListTransactions": 0,
+            "Metadata": 3,
+            "Produce": 0,
+            "PushTelemetry": 0,
+            "SaslAuthenticate": 0,
+            "SaslHandshake": 0,
+            "TxnOffsetCommit": 0,
+            "Unknown-62?": 0,
+            "Unknown-70?": 0,
+            "Unknown-73?": 0
+          },
+          "rtt": {
+            "avg": 101429,
+            "cnt": 2,
+            "hdrsize": 13424,
+            "max": 108203,
+            "min": 94656,
+            "outofrange": 0,
+            "p50": 94719,
+            "p75": 108543,
+            "p90": 108543,
+            "p95": 108543,
+            "p99": 108543,
+            "p99_99": 108543,
+            "stddev": 6912,
+            "sum": 202859
+          },
+          "state": "UP",
+          "stateage": 111069,
+          "waitresp_cnt": 1
+        }
+      ],
+      "elapsed_seconds": 2.5816731109989632,
+      "idempotent_state": "RequestPID",
+      "partitions": [
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 0,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 2,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": -1,
+          "leader": -1,
+          "msgq_cnt": 0,
+          "partition": -1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        }
+      ],
+      "producer_id_assigned": false,
+      "transaction_state": "Init"
+    },
+    {
+      "brokers": [
+        {
+          "int_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "nodeid": 1,
+          "outbuf_cnt": 0,
+          "outbuf_latency": {
+            "avg": 76,
+            "cnt": 1,
+            "hdrsize": 11376,
+            "max": 76,
+            "min": 76,
+            "outofrange": 0,
+            "p50": 76,
+            "p75": 76,
+            "p90": 76,
+            "p95": 76,
+            "p99": 76,
+            "p99_99": 76,
+            "stddev": 0,
+            "sum": 76
+          },
+          "req": {
+            "AddOffsetsToTxn": 0,
+            "AddPartitionsToTxn": 0,
+            "ApiVersion": 1,
+            "DescribeCluster": 0,
+            "DescribeProducers": 0,
+            "DescribeTransactions": 0,
+            "EndTxn": 0,
+            "FindCoordinator": 0,
+            "GetTelemetrySubscriptions": 0,
+            "InitProducerId": 2,
+            "ListOffsets": 0,
+            "ListTransactions": 0,
+            "Metadata": 3,
+            "Produce": 0,
+            "PushTelemetry": 0,
+            "SaslAuthenticate": 0,
+            "SaslHandshake": 0,
+            "TxnOffsetCommit": 0,
+            "Unknown-62?": 0,
+            "Unknown-70?": 0,
+            "Unknown-73?": 0
+          },
+          "rtt": {
+            "avg": 44253,
+            "cnt": 2,
+            "hdrsize": 13424,
+            "max": 72263,
+            "min": 16244,
+            "outofrange": 0,
+            "p50": 16255,
+            "p75": 72703,
+            "p90": 72703,
+            "p95": 72703,
+            "p99": 72703,
+            "p99_99": 72703,
+            "stddev": 28112,
+            "sum": 88507
+          },
+          "state": "UP",
+          "stateage": 212215,
+          "waitresp_cnt": 0
+        }
+      ],
+      "elapsed_seconds": 2.581800578998809,
+      "idempotent_state": "RequestPID",
+      "partitions": [
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 0,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 2,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": -1,
+          "leader": -1,
+          "msgq_cnt": 0,
+          "partition": -1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        }
+      ],
+      "producer_id_assigned": false,
+      "transaction_state": "Init"
+    },
+    {
+      "brokers": [
+        {
+          "int_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "nodeid": 1,
+          "outbuf_cnt": 0,
+          "outbuf_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "req": {
+            "AddOffsetsToTxn": 0,
+            "AddPartitionsToTxn": 0,
+            "ApiVersion": 1,
+            "DescribeCluster": 0,
+            "DescribeProducers": 0,
+            "DescribeTransactions": 0,
+            "EndTxn": 0,
+            "FindCoordinator": 0,
+            "GetTelemetrySubscriptions": 0,
+            "InitProducerId": 2,
+            "ListOffsets": 0,
+            "ListTransactions": 0,
+            "Metadata": 3,
+            "Produce": 0,
+            "PushTelemetry": 0,
+            "SaslAuthenticate": 0,
+            "SaslHandshake": 0,
+            "TxnOffsetCommit": 0,
+            "Unknown-62?": 0,
+            "Unknown-70?": 0,
+            "Unknown-73?": 0
+          },
+          "rtt": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 13424,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "state": "UP",
+          "stateage": 312518,
+          "waitresp_cnt": 0
+        }
+      ],
+      "elapsed_seconds": 2.581915418999415,
+      "idempotent_state": "RequestPID",
+      "partitions": [
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 0,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 2,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": -1,
+          "leader": -1,
+          "msgq_cnt": 0,
+          "partition": -1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        }
+      ],
+      "producer_id_assigned": false,
+      "transaction_state": "Init"
+    },
+    {
+      "brokers": [
+        {
+          "int_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "nodeid": 1,
+          "outbuf_cnt": 0,
+          "outbuf_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "req": {
+            "AddOffsetsToTxn": 0,
+            "AddPartitionsToTxn": 0,
+            "ApiVersion": 1,
+            "DescribeCluster": 0,
+            "DescribeProducers": 0,
+            "DescribeTransactions": 0,
+            "EndTxn": 0,
+            "FindCoordinator": 0,
+            "GetTelemetrySubscriptions": 0,
+            "InitProducerId": 2,
+            "ListOffsets": 0,
+            "ListTransactions": 0,
+            "Metadata": 3,
+            "Produce": 0,
+            "PushTelemetry": 0,
+            "SaslAuthenticate": 0,
+            "SaslHandshake": 0,
+            "TxnOffsetCommit": 0,
+            "Unknown-62?": 0,
+            "Unknown-70?": 0,
+            "Unknown-73?": 0
+          },
+          "rtt": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 13424,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "state": "UP",
+          "stateage": 412686,
+          "waitresp_cnt": 0
+        }
+      ],
+      "elapsed_seconds": 2.582017739001458,
+      "idempotent_state": "RequestPID",
+      "partitions": [
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 0,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 2,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": -1,
+          "leader": -1,
+          "msgq_cnt": 0,
+          "partition": -1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        }
+      ],
+      "producer_id_assigned": false,
+      "transaction_state": "Init"
+    },
+    {
+      "brokers": [
+        {
+          "int_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "nodeid": 1,
+          "outbuf_cnt": 0,
+          "outbuf_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "req": {
+            "AddOffsetsToTxn": 0,
+            "AddPartitionsToTxn": 0,
+            "ApiVersion": 1,
+            "DescribeCluster": 0,
+            "DescribeProducers": 0,
+            "DescribeTransactions": 0,
+            "EndTxn": 0,
+            "FindCoordinator": 0,
+            "GetTelemetrySubscriptions": 0,
+            "InitProducerId": 2,
+            "ListOffsets": 0,
+            "ListTransactions": 0,
+            "Metadata": 3,
+            "Produce": 0,
+            "PushTelemetry": 0,
+            "SaslAuthenticate": 0,
+            "SaslHandshake": 0,
+            "TxnOffsetCommit": 0,
+            "Unknown-62?": 0,
+            "Unknown-70?": 0,
+            "Unknown-73?": 0
+          },
+          "rtt": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 13424,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "state": "UP",
+          "stateage": 512851,
+          "waitresp_cnt": 0
+        }
+      ],
+      "elapsed_seconds": 2.5821400189997803,
+      "idempotent_state": "RequestPID",
+      "partitions": [
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 0,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 2,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": -1,
+          "leader": -1,
+          "msgq_cnt": 0,
+          "partition": -1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        }
+      ],
+      "producer_id_assigned": false,
+      "transaction_state": "Init"
+    },
+    {
+      "brokers": [
+        {
+          "int_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "nodeid": 1,
+          "outbuf_cnt": 0,
+          "outbuf_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "req": {
+            "AddOffsetsToTxn": 0,
+            "AddPartitionsToTxn": 0,
+            "ApiVersion": 1,
+            "DescribeCluster": 0,
+            "DescribeProducers": 0,
+            "DescribeTransactions": 0,
+            "EndTxn": 0,
+            "FindCoordinator": 0,
+            "GetTelemetrySubscriptions": 0,
+            "InitProducerId": 2,
+            "ListOffsets": 0,
+            "ListTransactions": 0,
+            "Metadata": 3,
+            "Produce": 0,
+            "PushTelemetry": 0,
+            "SaslAuthenticate": 0,
+            "SaslHandshake": 0,
+            "TxnOffsetCommit": 0,
+            "Unknown-62?": 0,
+            "Unknown-70?": 0,
+            "Unknown-73?": 0
+          },
+          "rtt": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 13424,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "state": "UP",
+          "stateage": 613006,
+          "waitresp_cnt": 0
+        }
+      ],
+      "elapsed_seconds": 2.5822734540015517,
+      "idempotent_state": "RequestPID",
+      "partitions": [
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 0,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 2,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": -1,
+          "leader": -1,
+          "msgq_cnt": 0,
+          "partition": -1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        }
+      ],
+      "producer_id_assigned": false,
+      "transaction_state": "Init"
+    },
+    {
+      "brokers": [
+        {
+          "int_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "nodeid": 1,
+          "outbuf_cnt": 0,
+          "outbuf_latency": {
+            "avg": 88,
+            "cnt": 1,
+            "hdrsize": 11376,
+            "max": 88,
+            "min": 88,
+            "outofrange": 0,
+            "p50": 88,
+            "p75": 88,
+            "p90": 88,
+            "p95": 88,
+            "p99": 88,
+            "p99_99": 88,
+            "stddev": 0,
+            "sum": 88
+          },
+          "req": {
+            "AddOffsetsToTxn": 0,
+            "AddPartitionsToTxn": 0,
+            "ApiVersion": 1,
+            "DescribeCluster": 0,
+            "DescribeProducers": 0,
+            "DescribeTransactions": 0,
+            "EndTxn": 0,
+            "FindCoordinator": 0,
+            "GetTelemetrySubscriptions": 0,
+            "InitProducerId": 3,
+            "ListOffsets": 0,
+            "ListTransactions": 0,
+            "Metadata": 3,
+            "Produce": 0,
+            "PushTelemetry": 0,
+            "SaslAuthenticate": 0,
+            "SaslHandshake": 0,
+            "TxnOffsetCommit": 0,
+            "Unknown-62?": 0,
+            "Unknown-70?": 0,
+            "Unknown-73?": 0
+          },
+          "rtt": {
+            "avg": 1079,
+            "cnt": 1,
+            "hdrsize": 13424,
+            "max": 1079,
+            "min": 1079,
+            "outofrange": 0,
+            "p50": 1079,
+            "p75": 1079,
+            "p90": 1079,
+            "p95": 1079,
+            "p99": 1079,
+            "p99_99": 1079,
+            "stddev": 0,
+            "sum": 1079
+          },
+          "state": "UP",
+          "stateage": 713499,
+          "waitresp_cnt": 0
+        }
+      ],
+      "elapsed_seconds": 2.5823800610014587,
+      "idempotent_state": "Assigned",
+      "partitions": [
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 0,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 2,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": -1,
+          "leader": -1,
+          "msgq_cnt": 0,
+          "partition": -1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        }
+      ],
+      "producer_id_assigned": true,
+      "transaction_state": "Init"
+    },
+    {
+      "brokers": [
+        {
+          "int_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "nodeid": 1,
+          "outbuf_cnt": 0,
+          "outbuf_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "req": {
+            "AddOffsetsToTxn": 0,
+            "AddPartitionsToTxn": 0,
+            "ApiVersion": 1,
+            "DescribeCluster": 0,
+            "DescribeProducers": 0,
+            "DescribeTransactions": 0,
+            "EndTxn": 0,
+            "FindCoordinator": 0,
+            "GetTelemetrySubscriptions": 0,
+            "InitProducerId": 3,
+            "ListOffsets": 0,
+            "ListTransactions": 0,
+            "Metadata": 3,
+            "Produce": 0,
+            "PushTelemetry": 0,
+            "SaslAuthenticate": 0,
+            "SaslHandshake": 0,
+            "TxnOffsetCommit": 0,
+            "Unknown-62?": 0,
+            "Unknown-70?": 0,
+            "Unknown-73?": 0
+          },
+          "rtt": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 13424,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "state": "UP",
+          "stateage": 813853,
+          "waitresp_cnt": 0
+        }
+      ],
+      "elapsed_seconds": 2.5824810539997998,
+      "idempotent_state": "Assigned",
+      "partitions": [
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 0,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 2,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": -1,
+          "leader": -1,
+          "msgq_cnt": 0,
+          "partition": -1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        }
+      ],
+      "producer_id_assigned": true,
+      "transaction_state": "Init"
+    },
+    {
+      "brokers": [
+        {
+          "int_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "nodeid": 1,
+          "outbuf_cnt": 0,
+          "outbuf_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "req": {
+            "AddOffsetsToTxn": 0,
+            "AddPartitionsToTxn": 0,
+            "ApiVersion": 1,
+            "DescribeCluster": 0,
+            "DescribeProducers": 0,
+            "DescribeTransactions": 0,
+            "EndTxn": 0,
+            "FindCoordinator": 0,
+            "GetTelemetrySubscriptions": 0,
+            "InitProducerId": 3,
+            "ListOffsets": 0,
+            "ListTransactions": 0,
+            "Metadata": 3,
+            "Produce": 0,
+            "PushTelemetry": 0,
+            "SaslAuthenticate": 0,
+            "SaslHandshake": 0,
+            "TxnOffsetCommit": 0,
+            "Unknown-62?": 0,
+            "Unknown-70?": 0,
+            "Unknown-73?": 0
+          },
+          "rtt": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 13424,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "state": "UP",
+          "stateage": 913993,
+          "waitresp_cnt": 0
+        }
+      ],
+      "elapsed_seconds": 2.5825785279994307,
+      "idempotent_state": "Assigned",
+      "partitions": [
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 0,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 2,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": -1,
+          "leader": -1,
+          "msgq_cnt": 0,
+          "partition": -1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        }
+      ],
+      "producer_id_assigned": true,
+      "transaction_state": "Init"
+    },
+    {
+      "brokers": [
+        {
+          "int_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "nodeid": 1,
+          "outbuf_cnt": 0,
+          "outbuf_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "req": {
+            "AddOffsetsToTxn": 0,
+            "AddPartitionsToTxn": 0,
+            "ApiVersion": 1,
+            "DescribeCluster": 0,
+            "DescribeProducers": 0,
+            "DescribeTransactions": 0,
+            "EndTxn": 0,
+            "FindCoordinator": 0,
+            "GetTelemetrySubscriptions": 0,
+            "InitProducerId": 3,
+            "ListOffsets": 0,
+            "ListTransactions": 0,
+            "Metadata": 3,
+            "Produce": 0,
+            "PushTelemetry": 0,
+            "SaslAuthenticate": 0,
+            "SaslHandshake": 0,
+            "TxnOffsetCommit": 0,
+            "Unknown-62?": 0,
+            "Unknown-70?": 0,
+            "Unknown-73?": 0
+          },
+          "rtt": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 13424,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "state": "UP",
+          "stateage": 1014133,
+          "waitresp_cnt": 0
+        }
+      ],
+      "elapsed_seconds": 2.5826819270005217,
+      "idempotent_state": "Assigned",
+      "partitions": [
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 0,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 2,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": -1,
+          "leader": -1,
+          "msgq_cnt": 0,
+          "partition": -1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        }
+      ],
+      "producer_id_assigned": true,
+      "transaction_state": "Init"
+    },
+    {
+      "brokers": [
+        {
+          "int_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "nodeid": 1,
+          "outbuf_cnt": 0,
+          "outbuf_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "req": {
+            "AddOffsetsToTxn": 0,
+            "AddPartitionsToTxn": 0,
+            "ApiVersion": 1,
+            "DescribeCluster": 0,
+            "DescribeProducers": 0,
+            "DescribeTransactions": 0,
+            "EndTxn": 0,
+            "FindCoordinator": 0,
+            "GetTelemetrySubscriptions": 0,
+            "InitProducerId": 3,
+            "ListOffsets": 0,
+            "ListTransactions": 0,
+            "Metadata": 3,
+            "Produce": 0,
+            "PushTelemetry": 0,
+            "SaslAuthenticate": 0,
+            "SaslHandshake": 0,
+            "TxnOffsetCommit": 0,
+            "Unknown-62?": 0,
+            "Unknown-70?": 0,
+            "Unknown-73?": 0
+          },
+          "rtt": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 13424,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "state": "UP",
+          "stateage": 1114280,
+          "waitresp_cnt": 0
+        }
+      ],
+      "elapsed_seconds": 2.582783264999307,
+      "idempotent_state": "Assigned",
+      "partitions": [
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 0,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 2,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": -1,
+          "leader": -1,
+          "msgq_cnt": 0,
+          "partition": -1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        }
+      ],
+      "producer_id_assigned": true,
+      "transaction_state": "Init"
+    },
+    {
+      "brokers": [
+        {
+          "int_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "nodeid": 1,
+          "outbuf_cnt": 0,
+          "outbuf_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "req": {
+            "AddOffsetsToTxn": 0,
+            "AddPartitionsToTxn": 0,
+            "ApiVersion": 1,
+            "DescribeCluster": 0,
+            "DescribeProducers": 0,
+            "DescribeTransactions": 0,
+            "EndTxn": 0,
+            "FindCoordinator": 0,
+            "GetTelemetrySubscriptions": 0,
+            "InitProducerId": 3,
+            "ListOffsets": 0,
+            "ListTransactions": 0,
+            "Metadata": 3,
+            "Produce": 0,
+            "PushTelemetry": 0,
+            "SaslAuthenticate": 0,
+            "SaslHandshake": 0,
+            "TxnOffsetCommit": 0,
+            "Unknown-62?": 0,
+            "Unknown-70?": 0,
+            "Unknown-73?": 0
+          },
+          "rtt": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 13424,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "state": "UP",
+          "stateage": 1214435,
+          "waitresp_cnt": 0
+        }
+      ],
+      "elapsed_seconds": 2.582889372999489,
+      "idempotent_state": "Assigned",
+      "partitions": [
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 0,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 2,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": -1,
+          "leader": -1,
+          "msgq_cnt": 0,
+          "partition": -1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        }
+      ],
+      "producer_id_assigned": true,
+      "transaction_state": "Init"
+    },
+    {
+      "brokers": [
+        {
+          "int_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "nodeid": 1,
+          "outbuf_cnt": 0,
+          "outbuf_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "req": {
+            "AddOffsetsToTxn": 0,
+            "AddPartitionsToTxn": 0,
+            "ApiVersion": 1,
+            "DescribeCluster": 0,
+            "DescribeProducers": 0,
+            "DescribeTransactions": 0,
+            "EndTxn": 0,
+            "FindCoordinator": 0,
+            "GetTelemetrySubscriptions": 0,
+            "InitProducerId": 3,
+            "ListOffsets": 0,
+            "ListTransactions": 0,
+            "Metadata": 3,
+            "Produce": 0,
+            "PushTelemetry": 0,
+            "SaslAuthenticate": 0,
+            "SaslHandshake": 0,
+            "TxnOffsetCommit": 0,
+            "Unknown-62?": 0,
+            "Unknown-70?": 0,
+            "Unknown-73?": 0
+          },
+          "rtt": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 13424,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "state": "UP",
+          "stateage": 1314590,
+          "waitresp_cnt": 0
+        }
+      ],
+      "elapsed_seconds": 2.5829962140014686,
+      "idempotent_state": "Assigned",
+      "partitions": [
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 0,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 2,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": -1,
+          "leader": -1,
+          "msgq_cnt": 0,
+          "partition": -1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        }
+      ],
+      "producer_id_assigned": true,
+      "transaction_state": "Init"
+    },
+    {
+      "brokers": [
+        {
+          "int_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "nodeid": 1,
+          "outbuf_cnt": 0,
+          "outbuf_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "req": {
+            "AddOffsetsToTxn": 0,
+            "AddPartitionsToTxn": 0,
+            "ApiVersion": 1,
+            "DescribeCluster": 0,
+            "DescribeProducers": 0,
+            "DescribeTransactions": 0,
+            "EndTxn": 0,
+            "FindCoordinator": 0,
+            "GetTelemetrySubscriptions": 0,
+            "InitProducerId": 3,
+            "ListOffsets": 0,
+            "ListTransactions": 0,
+            "Metadata": 3,
+            "Produce": 0,
+            "PushTelemetry": 0,
+            "SaslAuthenticate": 0,
+            "SaslHandshake": 0,
+            "TxnOffsetCommit": 0,
+            "Unknown-62?": 0,
+            "Unknown-70?": 0,
+            "Unknown-73?": 0
+          },
+          "rtt": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 13424,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "state": "UP",
+          "stateage": 1414765,
+          "waitresp_cnt": 0
+        }
+      ],
+      "elapsed_seconds": 2.58310106999852,
+      "idempotent_state": "Assigned",
+      "partitions": [
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 0,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 2,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": -1,
+          "leader": -1,
+          "msgq_cnt": 0,
+          "partition": -1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        }
+      ],
+      "producer_id_assigned": true,
+      "transaction_state": "Init"
+    },
+    {
+      "brokers": [
+        {
+          "int_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "nodeid": 1,
+          "outbuf_cnt": 0,
+          "outbuf_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "req": {
+            "AddOffsetsToTxn": 0,
+            "AddPartitionsToTxn": 0,
+            "ApiVersion": 1,
+            "DescribeCluster": 0,
+            "DescribeProducers": 0,
+            "DescribeTransactions": 0,
+            "EndTxn": 0,
+            "FindCoordinator": 0,
+            "GetTelemetrySubscriptions": 0,
+            "InitProducerId": 3,
+            "ListOffsets": 0,
+            "ListTransactions": 0,
+            "Metadata": 3,
+            "Produce": 0,
+            "PushTelemetry": 0,
+            "SaslAuthenticate": 0,
+            "SaslHandshake": 0,
+            "TxnOffsetCommit": 0,
+            "Unknown-62?": 0,
+            "Unknown-70?": 0,
+            "Unknown-73?": 0
+          },
+          "rtt": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 13424,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "state": "UP",
+          "stateage": 1514959,
+          "waitresp_cnt": 0
+        }
+      ],
+      "elapsed_seconds": 2.583219267999084,
+      "idempotent_state": "Assigned",
+      "partitions": [
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 0,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 2,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": -1,
+          "leader": -1,
+          "msgq_cnt": 0,
+          "partition": -1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        }
+      ],
+      "producer_id_assigned": true,
+      "transaction_state": "Init"
+    },
+    {
+      "brokers": [
+        {
+          "int_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "nodeid": 1,
+          "outbuf_cnt": 0,
+          "outbuf_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "req": {
+            "AddOffsetsToTxn": 0,
+            "AddPartitionsToTxn": 0,
+            "ApiVersion": 1,
+            "DescribeCluster": 0,
+            "DescribeProducers": 0,
+            "DescribeTransactions": 0,
+            "EndTxn": 0,
+            "FindCoordinator": 0,
+            "GetTelemetrySubscriptions": 0,
+            "InitProducerId": 3,
+            "ListOffsets": 0,
+            "ListTransactions": 0,
+            "Metadata": 3,
+            "Produce": 0,
+            "PushTelemetry": 0,
+            "SaslAuthenticate": 0,
+            "SaslHandshake": 0,
+            "TxnOffsetCommit": 0,
+            "Unknown-62?": 0,
+            "Unknown-70?": 0,
+            "Unknown-73?": 0
+          },
+          "rtt": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 13424,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "state": "UP",
+          "stateage": 1615181,
+          "waitresp_cnt": 0
+        }
+      ],
+      "elapsed_seconds": 2.5833294020012545,
+      "idempotent_state": "Assigned",
+      "partitions": [
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 0,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 2,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": -1,
+          "leader": -1,
+          "msgq_cnt": 0,
+          "partition": -1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        }
+      ],
+      "producer_id_assigned": true,
+      "transaction_state": "Init"
+    },
+    {
+      "brokers": [
+        {
+          "int_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "nodeid": 1,
+          "outbuf_cnt": 0,
+          "outbuf_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "req": {
+            "AddOffsetsToTxn": 0,
+            "AddPartitionsToTxn": 0,
+            "ApiVersion": 1,
+            "DescribeCluster": 0,
+            "DescribeProducers": 0,
+            "DescribeTransactions": 0,
+            "EndTxn": 0,
+            "FindCoordinator": 0,
+            "GetTelemetrySubscriptions": 0,
+            "InitProducerId": 3,
+            "ListOffsets": 0,
+            "ListTransactions": 0,
+            "Metadata": 3,
+            "Produce": 0,
+            "PushTelemetry": 0,
+            "SaslAuthenticate": 0,
+            "SaslHandshake": 0,
+            "TxnOffsetCommit": 0,
+            "Unknown-62?": 0,
+            "Unknown-70?": 0,
+            "Unknown-73?": 0
+          },
+          "rtt": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 13424,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "state": "UP",
+          "stateage": 1715381,
+          "waitresp_cnt": 0
+        }
+      ],
+      "elapsed_seconds": 2.5834434469979897,
+      "idempotent_state": "Assigned",
+      "partitions": [
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 0,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 2,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": -1,
+          "leader": -1,
+          "msgq_cnt": 0,
+          "partition": -1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        }
+      ],
+      "producer_id_assigned": true,
+      "transaction_state": "Init"
+    },
+    {
+      "brokers": [
+        {
+          "int_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "nodeid": 1,
+          "outbuf_cnt": 0,
+          "outbuf_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "req": {
+            "AddOffsetsToTxn": 0,
+            "AddPartitionsToTxn": 0,
+            "ApiVersion": 1,
+            "DescribeCluster": 0,
+            "DescribeProducers": 0,
+            "DescribeTransactions": 0,
+            "EndTxn": 0,
+            "FindCoordinator": 0,
+            "GetTelemetrySubscriptions": 0,
+            "InitProducerId": 3,
+            "ListOffsets": 0,
+            "ListTransactions": 0,
+            "Metadata": 3,
+            "Produce": 0,
+            "PushTelemetry": 0,
+            "SaslAuthenticate": 0,
+            "SaslHandshake": 0,
+            "TxnOffsetCommit": 0,
+            "Unknown-62?": 0,
+            "Unknown-70?": 0,
+            "Unknown-73?": 0
+          },
+          "rtt": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 13424,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "state": "UP",
+          "stateage": 1815626,
+          "waitresp_cnt": 0
+        }
+      ],
+      "elapsed_seconds": 2.5835489540004346,
+      "idempotent_state": "Assigned",
+      "partitions": [
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 0,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 2,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": -1,
+          "leader": -1,
+          "msgq_cnt": 0,
+          "partition": -1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        }
+      ],
+      "producer_id_assigned": true,
+      "transaction_state": "Init"
+    },
+    {
+      "brokers": [
+        {
+          "int_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "nodeid": 1,
+          "outbuf_cnt": 0,
+          "outbuf_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "req": {
+            "AddOffsetsToTxn": 0,
+            "AddPartitionsToTxn": 0,
+            "ApiVersion": 1,
+            "DescribeCluster": 0,
+            "DescribeProducers": 0,
+            "DescribeTransactions": 0,
+            "EndTxn": 0,
+            "FindCoordinator": 0,
+            "GetTelemetrySubscriptions": 0,
+            "InitProducerId": 3,
+            "ListOffsets": 0,
+            "ListTransactions": 0,
+            "Metadata": 3,
+            "Produce": 0,
+            "PushTelemetry": 0,
+            "SaslAuthenticate": 0,
+            "SaslHandshake": 0,
+            "TxnOffsetCommit": 0,
+            "Unknown-62?": 0,
+            "Unknown-70?": 0,
+            "Unknown-73?": 0
+          },
+          "rtt": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 13424,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "state": "UP",
+          "stateage": 1915855,
+          "waitresp_cnt": 0
+        }
+      ],
+      "elapsed_seconds": 2.583654996000405,
+      "idempotent_state": "Assigned",
+      "partitions": [
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 0,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 2,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": -1,
+          "leader": -1,
+          "msgq_cnt": 0,
+          "partition": -1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        }
+      ],
+      "producer_id_assigned": true,
+      "transaction_state": "Init"
+    },
+    {
+      "brokers": [
+        {
+          "int_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "nodeid": 1,
+          "outbuf_cnt": 0,
+          "outbuf_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "req": {
+            "AddOffsetsToTxn": 0,
+            "AddPartitionsToTxn": 0,
+            "ApiVersion": 1,
+            "DescribeCluster": 0,
+            "DescribeProducers": 0,
+            "DescribeTransactions": 0,
+            "EndTxn": 0,
+            "FindCoordinator": 0,
+            "GetTelemetrySubscriptions": 0,
+            "InitProducerId": 3,
+            "ListOffsets": 0,
+            "ListTransactions": 0,
+            "Metadata": 3,
+            "Produce": 0,
+            "PushTelemetry": 0,
+            "SaslAuthenticate": 0,
+            "SaslHandshake": 0,
+            "TxnOffsetCommit": 0,
+            "Unknown-62?": 0,
+            "Unknown-70?": 0,
+            "Unknown-73?": 0
+          },
+          "rtt": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 13424,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "state": "UP",
+          "stateage": 2016018,
+          "waitresp_cnt": 0
+        }
+      ],
+      "elapsed_seconds": 2.5837541649998457,
+      "idempotent_state": "Assigned",
+      "partitions": [
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 0,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 2,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": -1,
+          "leader": -1,
+          "msgq_cnt": 0,
+          "partition": -1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        }
+      ],
+      "producer_id_assigned": true,
+      "transaction_state": "Init"
+    },
+    {
+      "brokers": [
+        {
+          "int_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "nodeid": 1,
+          "outbuf_cnt": 0,
+          "outbuf_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "req": {
+            "AddOffsetsToTxn": 0,
+            "AddPartitionsToTxn": 0,
+            "ApiVersion": 1,
+            "DescribeCluster": 0,
+            "DescribeProducers": 0,
+            "DescribeTransactions": 0,
+            "EndTxn": 0,
+            "FindCoordinator": 0,
+            "GetTelemetrySubscriptions": 0,
+            "InitProducerId": 3,
+            "ListOffsets": 0,
+            "ListTransactions": 0,
+            "Metadata": 3,
+            "Produce": 0,
+            "PushTelemetry": 0,
+            "SaslAuthenticate": 0,
+            "SaslHandshake": 0,
+            "TxnOffsetCommit": 0,
+            "Unknown-62?": 0,
+            "Unknown-70?": 0,
+            "Unknown-73?": 0
+          },
+          "rtt": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 13424,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "state": "UP",
+          "stateage": 2116181,
+          "waitresp_cnt": 0
+        }
+      ],
+      "elapsed_seconds": 2.5838495589996455,
+      "idempotent_state": "Assigned",
+      "partitions": [
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 0,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 2,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": -1,
+          "leader": -1,
+          "msgq_cnt": 0,
+          "partition": -1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        }
+      ],
+      "producer_id_assigned": true,
+      "transaction_state": "Init"
+    },
+    {
+      "brokers": [
+        {
+          "int_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "nodeid": 1,
+          "outbuf_cnt": 0,
+          "outbuf_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "req": {
+            "AddOffsetsToTxn": 0,
+            "AddPartitionsToTxn": 0,
+            "ApiVersion": 1,
+            "DescribeCluster": 0,
+            "DescribeProducers": 0,
+            "DescribeTransactions": 0,
+            "EndTxn": 0,
+            "FindCoordinator": 0,
+            "GetTelemetrySubscriptions": 0,
+            "InitProducerId": 3,
+            "ListOffsets": 0,
+            "ListTransactions": 0,
+            "Metadata": 3,
+            "Produce": 0,
+            "PushTelemetry": 0,
+            "SaslAuthenticate": 0,
+            "SaslHandshake": 0,
+            "TxnOffsetCommit": 0,
+            "Unknown-62?": 0,
+            "Unknown-70?": 0,
+            "Unknown-73?": 0
+          },
+          "rtt": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 13424,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "state": "UP",
+          "stateage": 2216352,
+          "waitresp_cnt": 0
+        }
+      ],
+      "elapsed_seconds": 2.5839450790008414,
+      "idempotent_state": "Assigned",
+      "partitions": [
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 0,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 2,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": -1,
+          "leader": -1,
+          "msgq_cnt": 0,
+          "partition": -1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        }
+      ],
+      "producer_id_assigned": true,
+      "transaction_state": "Init"
+    },
+    {
+      "brokers": [
+        {
+          "int_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "nodeid": 1,
+          "outbuf_cnt": 0,
+          "outbuf_latency": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 11376,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "req": {
+            "AddOffsetsToTxn": 0,
+            "AddPartitionsToTxn": 0,
+            "ApiVersion": 1,
+            "DescribeCluster": 0,
+            "DescribeProducers": 0,
+            "DescribeTransactions": 0,
+            "EndTxn": 0,
+            "FindCoordinator": 0,
+            "GetTelemetrySubscriptions": 0,
+            "InitProducerId": 3,
+            "ListOffsets": 0,
+            "ListTransactions": 0,
+            "Metadata": 3,
+            "Produce": 0,
+            "PushTelemetry": 0,
+            "SaslAuthenticate": 0,
+            "SaslHandshake": 0,
+            "TxnOffsetCommit": 0,
+            "Unknown-62?": 0,
+            "Unknown-70?": 0,
+            "Unknown-73?": 0
+          },
+          "rtt": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 13424,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "state": "UP",
+          "stateage": 2316516,
+          "waitresp_cnt": 0
+        }
+      ],
+      "elapsed_seconds": 2.584045884999796,
+      "idempotent_state": "Assigned",
+      "partitions": [
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 0,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 2,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": -1,
+          "leader": -1,
+          "msgq_cnt": 0,
+          "partition": -1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        }
+      ],
+      "producer_id_assigned": true,
+      "transaction_state": "Init"
+    },
+    {
+      "brokers": [
+        {
+          "int_latency": {
+            "avg": 5098,
+            "cnt": 1,
+            "hdrsize": 11376,
+            "max": 5098,
+            "min": 5098,
+            "outofrange": 0,
+            "p50": 5119,
+            "p75": 5119,
+            "p90": 5119,
+            "p95": 5119,
+            "p99": 5119,
+            "p99_99": 5119,
+            "stddev": 0,
+            "sum": 5098
+          },
+          "nodeid": 1,
+          "outbuf_cnt": 0,
+          "outbuf_latency": {
+            "avg": 88,
+            "cnt": 1,
+            "hdrsize": 11376,
+            "max": 88,
+            "min": 88,
+            "outofrange": 0,
+            "p50": 88,
+            "p75": 88,
+            "p90": 88,
+            "p95": 88,
+            "p99": 88,
+            "p99_99": 88,
+            "stddev": 0,
+            "sum": 88
+          },
+          "req": {
+            "AddOffsetsToTxn": 0,
+            "AddPartitionsToTxn": 0,
+            "ApiVersion": 1,
+            "DescribeCluster": 0,
+            "DescribeProducers": 0,
+            "DescribeTransactions": 0,
+            "EndTxn": 0,
+            "FindCoordinator": 0,
+            "GetTelemetrySubscriptions": 0,
+            "InitProducerId": 3,
+            "ListOffsets": 0,
+            "ListTransactions": 0,
+            "Metadata": 3,
+            "Produce": 1,
+            "PushTelemetry": 0,
+            "SaslAuthenticate": 0,
+            "SaslHandshake": 0,
+            "TxnOffsetCommit": 0,
+            "Unknown-62?": 0,
+            "Unknown-70?": 0,
+            "Unknown-73?": 0
+          },
+          "rtt": {
+            "avg": 0,
+            "cnt": 0,
+            "hdrsize": 13424,
+            "max": 0,
+            "min": 0,
+            "outofrange": 0,
+            "p50": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "p99_99": 0,
+            "stddev": 0,
+            "sum": 0
+          },
+          "state": "UP",
+          "stateage": 2416645,
+          "waitresp_cnt": 1
+        }
+      ],
+      "elapsed_seconds": 2.608402240999567,
+      "idempotent_state": "Assigned",
+      "partitions": [
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 0,
+          "txmsgs": 1,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": 1,
+          "leader": 1,
+          "msgq_cnt": 0,
+          "partition": 2,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        },
+        {
+          "broker": -1,
+          "leader": -1,
+          "msgq_cnt": 0,
+          "partition": -1,
+          "txmsgs": 0,
+          "unknown": false,
+          "xmit_msgq_cnt": 0
+        }
+      ],
+      "producer_id_assigned": true,
+      "transaction_state": "Init"
+    }
+  ],
+  "observational_statistics_interval_ms": 100,
+  "partition_route_observations": [
+    {
+      "error": false,
+      "in_sync_replicas": 1,
+      "leader": 1,
+      "partition": 0,
+      "replicas": 1
+    },
+    {
+      "error": false,
+      "in_sync_replicas": 1,
+      "leader": 1,
+      "partition": 1,
+      "replicas": 1
+    },
+    {
+      "error": false,
+      "in_sync_replicas": 1,
+      "leader": 1,
+      "partition": 2,
+      "replicas": 1
+    }
+  ],
+  "prepublication_states": [
+    {
+      "elapsed_seconds": 2.5814634739981557,
+      "idempotent_state": "WaitTransport",
+      "producer_id_assigned": false,
+      "transaction_state": "Init"
+    },
+    {
+      "elapsed_seconds": 2.5815495579990966,
+      "idempotent_state": "WaitPID",
+      "producer_id_assigned": false,
+      "transaction_state": "Init"
+    },
+    {
+      "elapsed_seconds": 2.5816731109989632,
+      "idempotent_state": "RequestPID",
+      "producer_id_assigned": false,
+      "transaction_state": "Init"
+    },
+    {
+      "elapsed_seconds": 2.5823800610014587,
+      "idempotent_state": "Assigned",
+      "producer_id_assigned": true,
+      "transaction_state": "Init"
+    }
+  ],
+  "readonly_leadership_observations": [
+    {
+      "elapsed_seconds": 0.30771992500012857,
+      "errors": [
+        {
+          "error_code": 6,
+          "partition": 0
+        },
+        {
+          "error_code": 6,
+          "partition": 1
+        },
+        {
+          "error_code": 6,
+          "partition": 2
+        }
+      ],
+      "offsets": []
+    },
+    {
+      "elapsed_seconds": 0.5569523390004179,
+      "errors": [
+        {
+          "error_code": 6,
+          "partition": 0
+        },
+        {
+          "error_code": 6,
+          "partition": 1
+        },
+        {
+          "error_code": 6,
+          "partition": 2
+        }
+      ],
+      "offsets": []
+    },
+    {
+      "elapsed_seconds": 0.6303432749991771,
+      "errors": [
+        {
+          "error_code": 6,
+          "partition": 0
+        },
+        {
+          "error_code": 6,
+          "partition": 1
+        },
+        {
+          "error_code": 6,
+          "partition": 2
+        }
+      ],
+      "offsets": []
+    },
+    {
+      "elapsed_seconds": 0.7304894180015253,
+      "errors": [
+        {
+          "error_code": 6,
+          "partition": 0
+        },
+        {
+          "error_code": 6,
+          "partition": 1
+        },
+        {
+          "error_code": 6,
+          "partition": 2
+        }
+      ],
+      "offsets": []
+    },
+    {
+      "elapsed_seconds": 0.8315548569989915,
+      "errors": [
+        {
+          "error_code": 6,
+          "partition": 0
+        },
+        {
+          "error_code": 6,
+          "partition": 1
+        },
+        {
+          "error_code": 6,
+          "partition": 2
+        }
+      ],
+      "offsets": []
+    },
+    {
+      "elapsed_seconds": 0.9306197760015493,
+      "errors": [
+        {
+          "error_code": 6,
+          "partition": 0
+        },
+        {
+          "error_code": 6,
+          "partition": 1
+        }
+      ],
+      "offsets": [
+        {
+          "offset": 0,
+          "partition": 2
+        }
+      ]
+    },
+    {
+      "elapsed_seconds": 1.030896511998435,
+      "errors": [
+        {
+          "error_code": 6,
+          "partition": 0
+        },
+        {
+          "error_code": 6,
+          "partition": 1
+        }
+      ],
+      "offsets": [
+        {
+          "offset": 0,
+          "partition": 2
+        }
+      ]
+    },
+    {
+      "elapsed_seconds": 1.1294858279979962,
+      "errors": [
+        {
+          "error_code": 6,
+          "partition": 0
+        },
+        {
+          "error_code": 6,
+          "partition": 1
+        }
+      ],
+      "offsets": [
+        {
+          "offset": 0,
+          "partition": 2
+        }
+      ]
+    },
+    {
+      "elapsed_seconds": 1.230521352001233,
+      "errors": [
+        {
+          "error_code": 6,
+          "partition": 0
+        },
+        {
+          "error_code": 6,
+          "partition": 1
+        }
+      ],
+      "offsets": [
+        {
+          "offset": 0,
+          "partition": 2
+        }
+      ]
+    },
+    {
+      "elapsed_seconds": 1.3306162170010793,
+      "errors": [
+        {
+          "error_code": 6,
+          "partition": 0
+        },
+        {
+          "error_code": 6,
+          "partition": 1
+        }
+      ],
+      "offsets": [
+        {
+          "offset": 0,
+          "partition": 2
+        }
+      ]
+    },
+    {
+      "elapsed_seconds": 1.429977690000669,
+      "errors": [
+        {
+          "error_code": 6,
+          "partition": 0
+        },
+        {
+          "error_code": 6,
+          "partition": 1
+        }
+      ],
+      "offsets": [
+        {
+          "offset": 0,
+          "partition": 2
+        }
+      ]
+    },
+    {
+      "elapsed_seconds": 1.5307772470005148,
+      "errors": [
+        {
+          "error_code": 6,
+          "partition": 0
+        },
+        {
+          "error_code": 6,
+          "partition": 1
+        }
+      ],
+      "offsets": [
+        {
+          "offset": 0,
+          "partition": 2
+        }
+      ]
+    },
+    {
+      "elapsed_seconds": 1.629505673001404,
+      "errors": [
+        {
+          "error_code": 6,
+          "partition": 0
+        },
+        {
+          "error_code": 6,
+          "partition": 1
+        }
+      ],
+      "offsets": [
+        {
+          "offset": 0,
+          "partition": 2
+        }
+      ]
+    },
+    {
+      "elapsed_seconds": 1.728012576000765,
+      "errors": [
+        {
+          "error_code": 6,
+          "partition": 0
+        },
+        {
+          "error_code": 6,
+          "partition": 1
+        }
+      ],
+      "offsets": [
+        {
+          "offset": 0,
+          "partition": 2
+        }
+      ]
+    },
+    {
+      "elapsed_seconds": 1.8290612890014017,
+      "errors": [
+        {
+          "error_code": 6,
+          "partition": 0
+        },
+        {
+          "error_code": 6,
+          "partition": 1
+        }
+      ],
+      "offsets": [
+        {
+          "offset": 0,
+          "partition": 2
+        }
+      ]
+    },
+    {
+      "elapsed_seconds": 1.9304251020002994,
+      "errors": [
+        {
+          "error_code": 6,
+          "partition": 0
+        },
+        {
+          "error_code": 6,
+          "partition": 1
+        }
+      ],
+      "offsets": [
+        {
+          "offset": 0,
+          "partition": 2
+        }
+      ]
+    },
+    {
+      "elapsed_seconds": 2.0283789659988543,
+      "errors": [
+        {
+          "error_code": 6,
+          "partition": 0
+        },
+        {
+          "error_code": 6,
+          "partition": 1
+        }
+      ],
+      "offsets": [
+        {
+          "offset": 0,
+          "partition": 2
+        }
+      ]
+    },
+    {
+      "elapsed_seconds": 2.13128350199986,
+      "errors": [
+        {
+          "error_code": 6,
+          "partition": 0
+        },
+        {
+          "error_code": 6,
+          "partition": 1
+        }
+      ],
+      "offsets": [
+        {
+          "offset": 0,
+          "partition": 2
+        }
+      ]
+    },
+    {
+      "elapsed_seconds": 2.229024677999405,
+      "errors": [
+        {
+          "error_code": 6,
+          "partition": 0
+        },
+        {
+          "error_code": 6,
+          "partition": 1
+        }
+      ],
+      "offsets": [
+        {
+          "offset": 0,
+          "partition": 2
+        }
+      ]
+    },
+    {
+      "elapsed_seconds": 2.331473181999172,
+      "errors": [
+        {
+          "error_code": 6,
+          "partition": 0
+        }
+      ],
+      "offsets": [
+        {
+          "offset": 0,
+          "partition": 1
+        },
+        {
+          "offset": 0,
+          "partition": 2
+        }
+      ]
+    },
+    {
+      "elapsed_seconds": 2.4304138769985,
+      "errors": [
+        {
+          "error_code": 6,
+          "partition": 0
+        }
+      ],
+      "offsets": [
+        {
+          "offset": 0,
+          "partition": 1
+        },
+        {
+          "offset": 0,
+          "partition": 2
+        }
+      ]
+    },
+    {
+      "elapsed_seconds": 2.530271012998128,
+      "errors": [],
+      "offsets": [
+        {
+          "offset": 0,
+          "partition": 0
+        },
+        {
+          "offset": 0,
+          "partition": 1
+        },
+        {
+          "offset": 0,
+          "partition": 2
+        }
+      ]
+    }
+  ],
+  "readonly_leadership_seconds": 2.273643663000257,
+  "receipt": {
+    "message_digest": "e77e1856b31abcfa48884bc110b83ffb20266f26d14186b87c3f549b48a644c3",
+    "message_key": "aef55ff1c7cf885a2587dd1293bbe588d6ead93caea9f646e11fc01cda03f970",
+    "offset": 0,
+    "partition": 0,
+    "stream_name": "fyralis.v1.raw.erp_synthetic"
+  },
+  "schema_version": "erp-native-pid-observation-v1",
+  "topic_specific_route_seconds": 0.017539619002491236
+}

@@ -97,22 +97,35 @@ def test_reserved_citations_are_extracted_once_and_stripped_from_meaning() -> No
 
 def test_product_reference_annotations_preserve_meaning_unknowns_and_source_quotes() -> None:
     issued = ("h_issued", "olstev_first", "olstev_second")
-    for annotation in ("(h_issued)", "(State: olstev_first; olstev_second)",
-                       "[h_issued]", "[State: olstev_first; olstev_second]",
-                       "[h_issued, olstev_first]", "(h_issued, olstev_first; olstev_second)",
-                       "[Citations: h_issued, olstev_first; olstev_second]",
-                       "[Citations: h_issued; olstev_first]", "[citations]", "[citation]"):
-        assert strip_citations("Approval is unconfirmed. " + annotation,
-                               issued_references=issued) == "Approval is unconfirmed."
-    for text in ('Source says "Approval (h_issued)".', "Approval (h_unknown)",
-                 "Approval (h_issued; unsupported)", "Approval (subject to review)",
-                 "Approval [Citations: h_issued; h_unknown]",
-                 "Approval [h_issued, h_unknown]",
-                 "Approval [h_issued, subject to review]",
-                 'Source says "Approval [h_issued, olstev_first]".',
-                 'Source says "Approval [Citations: h_issued]".',
-                 'Source says "Approval [citations]".',
-                 "Approval [citations still required]"):
+    for annotation in (
+        "(h_issued)",
+        "(State: olstev_first; olstev_second)",
+        "[h_issued]",
+        "[State: olstev_first; olstev_second]",
+        "[h_issued, olstev_first]",
+        "(h_issued, olstev_first; olstev_second)",
+        "[Citations: h_issued, olstev_first; olstev_second]",
+        "[Citations: h_issued; olstev_first]",
+        "[citations]",
+        "[citation]",
+    ):
+        assert (
+            strip_citations("Approval is unconfirmed. " + annotation, issued_references=issued)
+            == "Approval is unconfirmed."
+        )
+    for text in (
+        'Source says "Approval (h_issued)".',
+        "Approval (h_unknown)",
+        "Approval (h_issued; unsupported)",
+        "Approval (subject to review)",
+        "Approval [Citations: h_issued; h_unknown]",
+        "Approval [h_issued, h_unknown]",
+        "Approval [h_issued, subject to review]",
+        'Source says "Approval [h_issued, olstev_first]".',
+        'Source says "Approval [Citations: h_issued]".',
+        'Source says "Approval [citations]".',
+        "Approval [citations still required]",
+    ):
         assert strip_citations(text, issued_references=issued) == text
     assert strip_citations("Approval (h_issued)") == "Approval (h_issued)"
 

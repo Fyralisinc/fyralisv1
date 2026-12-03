@@ -1,0 +1,17 @@
+{
+  "cycles": 1,
+  "latest_cycle": {
+    "completed_resources": [
+      "Items",
+      "BusinessPartners",
+      "Orders",
+      "Invoices"
+    ],
+    "pages": 16,
+    "stopped": false
+  },
+  "outbox_consumed": false,
+  "pages": 16,
+  "state": "cycle_complete",
+  "think_execution": false
+}

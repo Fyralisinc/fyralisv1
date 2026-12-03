@@ -22,7 +22,12 @@ from fyralis.app.shared_identity_batch import SharedBatchModel
 from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext, PrincipalId, TenantId
 from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.providers.codex_transport import _run_process
-from fyralis.providers.conversation_usage import ConversationBudget
+from fyralis.providers.conversation_usage import (
+    ConversationAllowanceExceeded,
+    ConversationBudget,
+    atomic_contact_minimum,
+    stage_contact_minimum,
+)
 from fyralis.semantic_loop import (
     INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
     INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
@@ -62,13 +67,16 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--max-gap-refreshes", type=int, default=1)
     parser.add_argument(
-        "--max-learning-passes", type=int, default=1,
+        "--max-learning-passes",
+        type=int,
+        default=1,
         help="Completed native Learning passes per maintenance cycle; backlog remains pending",
     )
     parser.add_argument(
-        "--process-feedback", action="store_true",
+        "--process-feedback",
+        action="store_true",
         help="Explicitly permit native identity/State processing of attributed Goal feedback "
-             "in this maintenance scope before assessments",
+        "in this maintenance scope before assessments",
     )
     parser.add_argument(
         "--goal-id",
@@ -98,6 +106,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--compartment", action="append", default=[])
     parser.add_argument("--policy-version", type=int, default=1)
     parser.add_argument("--source", action="append", default=[], help="Held canonical Evidence ID")
+    parser.add_argument(
+        "--route-event-id",
+        action="append",
+        default=[],
+        help="Exact prepared ASSIMILATE route membership; one per source",
+    )
+    parser.add_argument("--company-state-owner-object-id")
+    parser.add_argument("--bootstrap-max-characters", type=int, default=20_000)
+    parser.add_argument("--max-open-investigations", type=int, default=1_000)
     parser.add_argument("--fallback-owner-object-id")
     parser.add_argument("--identity-after-object-id", default="")
     parser.add_argument("--identity-changed-after-version", type=int, default=0)
@@ -105,11 +122,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--model", default="gpt-6-sol")
     parser.add_argument("--reasoning-effort", default="medium")
     parser.add_argument("--timeout-seconds", type=float, default=240)
+    parser.add_argument(
+        "--runtime-settings", type=Path, help="Use the same saved pilot defaults as the app host"
+    )
     parser.add_argument("--receipts", type=Path, help="New private directory for this invocation")
     parser.add_argument(
         "--watch", action="store_true", help="Poll configured Goal maintenance or Learning"
     )
     parser.add_argument("--max-calls", type=int, default=100)
+    parser.add_argument(
+        "--require-correction",
+        action="store_true",
+        help="Require one additional corrective-author contact before starting "
+        "atomic authoring; core publication has no separate LLM reviewer",
+    )
     parser.add_argument("--max-input-bytes", type=int, default=20_000_000)
     parser.add_argument("--max-input-tokens", type=int, default=2_000_000)
     args = parser.parse_args(argv)
@@ -121,6 +147,8 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("identity review cursors apply only to review-identities")
     if args.goals and args.action not in {"inspect", "assimilate"}:
         parser.error("--goals applies only to inspect or assimilate")
+    if args.require_correction and args.action not in {"inspect", "assimilate"}:
+        parser.error("--require-correction applies only to inspect or assimilate")
     if args.action == "refresh-gaps" and not args.gap_owner_object_id:
         parser.error("refresh-gaps requires at least one --gap-owner-object-id")
     if args.process_feedback and (
@@ -185,12 +213,38 @@ def main(argv: list[str] | None = None) -> int:
         or args.clarify_goal_owner_object_id
     ):
         parser.error("Goal human-write grants apply only to serve-goals")
+    if args.route_event_id and args.action != "assimilate":
+        parser.error("--route-event-id applies only to assimilate")
+    runtime_settings = None
+    active_settings = None
+    if args.runtime_settings is not None:
+        from fyralis.app.runtime_settings import RuntimeSettingsService
+
+        if not args.tenant:
+            parser.error("--runtime-settings requires the explicit --tenant")
+        runtime_settings = RuntimeSettingsService(
+            args.runtime_settings, TenantId(args.tenant), lambda p: False
+        )
+        active_settings = runtime_settings.active.settings
+        args.timeout_seconds = active_settings.provider.timeout_seconds
+        args.max_input_bytes = active_settings.provider.input_bytes
+        args.max_input_tokens = active_settings.provider.input_tokens
+        args.max_learning_passes = active_settings.automation.learning_max_passes_per_cycle
     budget = ConversationBudget(
         calls=args.max_calls, input_bytes=args.max_input_bytes, input_tokens=args.max_input_tokens
     )
     database_url = os.environ.get("FYRALIS_DATABASE_URL")
     if args.watch and args.action not in {"learn", "refresh-gaps"}:
         parser.error("--watch applies only to learn or refresh-gaps")
+    goal_watch_seconds = active_settings.automation.lifetime_seconds if active_settings else 3600
+    goal_poll_seconds = active_settings.automation.poll_seconds if active_settings else 5
+    if (
+        args.watch
+        and args.action == "refresh-gaps"
+        and active_settings is not None
+        and not active_settings.automation.enabled
+    ):
+        parser.error("Goal polling requires automatic work enabled in the active settings")
     writes_receipts = args.action not in {"inspect", "learning-status"}
     if args.action != "inspect":
         if not all((args.tenant, args.principal, database_url)):
@@ -200,11 +254,15 @@ def main(argv: list[str] | None = None) -> int:
         if writes_receipts:
             if not args.authorize_live or args.receipts is None:
                 parser.error("execution needs --authorize-live and --receipts")
-            if (
-                args.action == "assimilate"
-                and not 1 <= len(set(args.source)) == len(args.source) <= 8
-            ):
-                parser.error("assimilate requires one to eight distinct --source IDs")
+            if args.action == "assimilate":
+                maximum = 100 if args.route_event_id else 8
+                if not 1 <= len(set(args.source)) == len(args.source) <= maximum:
+                    parser.error(f"assimilate requires one to {maximum} distinct --source IDs")
+                if args.route_event_id and (
+                    len(set(args.route_event_id)) != len(args.route_event_id)
+                    or len(args.route_event_id) != len(args.source)
+                ):
+                    parser.error("exact routes must distinctly cover every source")
             args.receipts.mkdir(mode=0o700, parents=True, exist_ok=False)
 
     def connect() -> psycopg.Connection[Any]:
@@ -226,14 +284,34 @@ def main(argv: list[str] | None = None) -> int:
                     os.fsync(stream.fileno())
                 os.replace(temporary, path)
 
+    def save_budget() -> None:
+        with receipt_lock:
+            save("usage.json", budget.snapshot())
+            save("budget-status.json", budget.admission_status())
+
+    def hold(error: ConversationAllowanceExceeded, stage: str, *, charged: bool) -> None:
+        save_budget()
+        save(
+            "budget-hold.json",
+            {
+                "status": "budget_paused",
+                "error_code": error.error_code,
+                "reason": str(error),
+                "stage": stage,
+                "dispatch_attempt_charged": charged,
+                "work": "Existing native checkpoints, publication receipts and call artifacts "
+                "are retained; this receipt does not restart or replace them.",
+                "continuation": "Requires explicit accounted authorization; no automatic retry "
+                "or allowance increase.",
+            },
+        )
+
     def event(value: dict[str, object]) -> None:
         budget.observe(value)
         if writes_receipts:
             with receipt_lock, (args.receipts / "events.jsonl").open("a") as stream:
                 stream.write(json.dumps(value, sort_keys=True) + "\n")
-                save("usage.json", budget.snapshot())
-
-    calls = count(1)
+                save_budget()
 
     def run_process(
         command: tuple[str, ...],
@@ -243,55 +321,121 @@ def main(argv: list[str] | None = None) -> int:
         environment: dict[str, str] | None = None,
         abort: Callable[[], None] | None = None,
     ) -> subprocess.CompletedProcess[str]:
-        ordinal = next(calls)
         schema = Path(command[command.index("--output-schema") + 1])
         response = Path(command[command.index("--output-last-message") + 1])
-        budget.begin_call(prompt, schema.read_bytes())
-        save("usage.json", budget.snapshot())
-        save(
-            f"call-{ordinal:04d}-request.json",
-            {
-                "prompt": prompt,
-                "schema": json.loads(schema.read_text()),
-                "timeout_seconds": timeout,
-            },
-        )
+        try:
+            ordinal = budget.begin_call(prompt, schema.read_bytes())
+        except ConversationAllowanceExceeded as error:
+            try:
+                hold(error, schema.name, charged=False)
+            except BaseException as receipt_error:
+                error.add_note("Budget hold receipt also failed: " + type(receipt_error).__name__)
+            raise
         provider_environment = dict(environment or {})
         # Transport merges overrides with the parent environment; blank the host credential.
         provider_environment["FYRALIS_GOAL_API_TOKEN"] = ""
+
+        def call_event(value: dict[str, object]) -> None:
+            event({**value, "physical_call_ordinal": ordinal})
+
+        def check_abort() -> None:
+            if abort is not None:
+                abort()
+            budget.check_observed_input_bytes()
+
+        primary_error: BaseException | None = None
         try:
+            save_budget()
+            save(
+                f"call-{ordinal:04d}-request.json",
+                {
+                    "prompt": prompt,
+                    "schema": json.loads(schema.read_text()),
+                    "timeout_seconds": timeout,
+                },
+            )
             return _run_process(
                 command,
                 prompt,
                 workspace,
                 timeout,
                 child_environment=provider_environment,
-                abort=abort,
-                diagnostic_sink=event,
+                abort=check_abort,
+                diagnostic_sink=call_event,
             )
-        except Exception as error:
-            save(f"call-{ordinal:04d}-failure.json", {
-                "type": type(error).__name__, "message": str(error),
-            })
+        except BaseException as error:
+            primary_error = error
+            try:
+                save(
+                    f"call-{ordinal:04d}-failure.json",
+                    {
+                        "type": type(error).__name__,
+                        "message": str(error),
+                    },
+                )
+                if isinstance(error, ConversationAllowanceExceeded):
+                    hold(error, schema.name, charged=True)
+            except BaseException as receipt_error:
+                error.add_note("Failure receipt also failed: " + type(receipt_error).__name__)
             raise
         finally:
-            if response.exists():
-                budget.record_output(response.read_bytes())
-                (args.receipts / f"call-{ordinal:04d}-response.json").write_bytes(
-                    response.read_bytes()
+            budget.finish_call(ordinal)
+            try:
+                if response.exists():
+                    output = response.read_bytes()
+                    budget.record_output(output)
+                    (args.receipts / f"call-{ordinal:04d}-response.json").write_bytes(output)
+                save_budget()
+                if budget.admission_status()["reason"] == "conversation_unknown_input_usage":
+                    hold(
+                        ConversationAllowanceExceeded(
+                            "Input usage for this charged invocation is unknown; "
+                            "preserve its artifacts before an explicit accounted handoff.",
+                            error_code="conversation_unknown_input_usage",
+                        ),
+                        schema.name,
+                        charged=True,
+                    )
+            except BaseException as receipt_error:
+                if primary_error is None:
+                    raise
+                primary_error.add_note(
+                    "Final call receipt also failed: " + type(receipt_error).__name__
                 )
-            save("usage.json", budget.snapshot())
+
+    def stage_preflight(stage: str) -> None:
+        minimum = stage_contact_minimum(
+            stage, goals=bool(args.goals), correction=args.require_correction
+        )
+        try:
+            budget.require_calls(minimum, stage)
+        except ConversationAllowanceExceeded as error:
+            try:
+                hold(error, stage, charged=False)
+            except BaseException as receipt_error:
+                error.add_note("Budget hold receipt also failed: " + type(receipt_error).__name__)
+            raise
 
     provider = CodexCliProvider(
         CodexCliConfig(
             model=args.model,
             reasoning_effort=args.reasoning_effort,
             timeout_seconds=args.timeout_seconds,
+            **(
+                {
+                    "native_context_characters": active_settings.provider.native_context_characters,
+                    "native_tool_calls": active_settings.provider.native_tool_calls,
+                    "response_bytes": active_settings.provider.response_bytes,
+                }
+                if active_settings
+                else {}
+            ),
         ),
         runner=run_process,
         tool_runner=run_process,
         mcp_event_sink=event,
         mcp_tool_result_sink=event,
+        stage_preflight=stage_preflight,
     )
     principal = (
         PrincipalContext(
@@ -336,8 +480,14 @@ def main(argv: list[str] | None = None) -> int:
         )
         if principal is not None
         and (
-            args.action in {"serve-goals", "refresh-gaps", "review-goals", "consolidate-goals",
-                            "review-person-goals"}
+            args.action
+            in {
+                "serve-goals",
+                "refresh-gaps",
+                "review-goals",
+                "consolidate-goals",
+                "review-person-goals",
+            }
             or args.gap_owner_object_id
         )
         else None
@@ -345,21 +495,26 @@ def main(argv: list[str] | None = None) -> int:
     app = compose_runtime(
         connect,
         provider,
+        runtime_settings=runtime_settings,
         identity_model=provider,
         goal_gap_authorizer=goal_policy.gap_authorizer if goal_policy else None,
         goal_gap_reader_authorizer=(
             goal_policy.product_goal_authorizer
-            if goal_policy and args.person_goal_object_id else None
+            if goal_policy and args.person_goal_object_id
+            else None
         ),
         person_goal_model=provider if args.person_goal_object_id else None,
         person_goal_actor_object_id=ObjectId(args.person_goal_object_id)
-        if args.person_goal_object_id else None,
+        if args.person_goal_object_id
+        else None,
         person_goal_owner_object_ids=frozenset(
             ObjectId(x) for x in args.person_goal_owner_object_id
         ),
         person_goal_authorizer=(
             lambda p, o: p == principal and str(o) == args.person_goal_object_id
-        ) if args.person_goal_object_id else None,
+        )
+        if args.person_goal_object_id
+        else None,
         goal_outcome_authorizer=goal_policy.outcome_authorizer if goal_policy else None,
         goal_outcome_observation_authorizer=goal_policy.outcome_observation_authorizer
         if goal_policy
@@ -381,6 +536,13 @@ def main(argv: list[str] | None = None) -> int:
             else None
         ),
         semantic_config=SemanticExecutionConfig(
+            bootstrap_max_characters=args.bootstrap_max_characters,
+            max_open_investigations_per_tenant=args.max_open_investigations,
+            company_state_owner_object_id=(
+                ObjectId(args.company_state_owner_object_id)
+                if args.company_state_owner_object_id
+                else None
+            ),
             provider_id="codex-cli",
             model_version=f"{args.model}:{args.reasoning_effort}",
             prompt_version=INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
@@ -399,7 +561,9 @@ def main(argv: list[str] | None = None) -> int:
         ),
         "question_semantics": "ReconciliationSemanticModel with native Search",
         "learning": (
-            "native research and Goal reasoning; five-batch trigger; resumable tool budget"
+            f"native research and Goal reasoning; "
+            f"{active_settings.automation.learning_every_batches if active_settings else 5}"
+            "-batch trigger; resumable tool budget"
         ),
         "identity_review": (
             "explicit read-only Learning maintenance; no automatic scheduling or merges"
@@ -414,16 +578,37 @@ def main(argv: list[str] | None = None) -> int:
         "personal_goal_tag_owner_object_ids": args.person_goal_owner_object_id,
         "goal_next_maintenance": "same conversation; current assessment and native Next authority",
         "goal_feedback_processing": args.process_feedback,
+        **(
+            {"goal_poll_seconds": goal_poll_seconds, "goal_watch_seconds": goal_watch_seconds}
+            if args.action == "refresh-gaps" and args.watch
+            else {}
+        ),
         "goal_outcome_maintenance": bool(args.outcome_owner_object_id),
         "goal_host_policy": goal_policy.model_dump(mode="json") if goal_policy else None,
         "goal_api_bind": f"127.0.0.1:{args.port}" if args.action == "serve-goals" else None,
         "workflow_lease_seconds": app.workflow_lease_duration.total_seconds(),
         "provider": asdict(provider.config),
+        **(
+            {"runtime_settings": runtime_settings.active.model_dump(mode="json")}
+            if runtime_settings
+            else {}
+        ),
         "conversation_allowances": {
             "physical_calls": args.max_calls,
             "input_bytes": args.max_input_bytes,
             "reported_input_tokens": args.max_input_tokens,
-            "enforcement": "before each call; an in-flight call can exceed the allowance",
+            "enforcement": "charge before dispatch; stop unknown-usage continuations; "
+            "check observed input bytes at native process polls; reported "
+            "tokens are admission thresholds, not backend in-flight hard caps",
+        },
+        "atomic_contact_profile": {
+            "clean_minimum": atomic_contact_minimum("atomic-joint-batch", goals=args.goals),
+            "one_substantive_correction_minimum": atomic_contact_minimum(
+                "atomic-joint-batch", goals=args.goals, correction=True
+            ),
+            "require_correction": args.require_correction,
+            "mechanical_correction": "native staging within the author interaction",
+            "scope": "lower bounds; semantic review errors or concurrent change can need more",
         },
         "semantic_config": app.config.model_dump(mode="json"),
     }
@@ -431,7 +616,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(selection, sort_keys=True, indent=2))
         return 0
     save("configuration.json", selection)
-    save("usage.json", budget.snapshot())
+    save_budget()
     assert principal is not None
     if args.action == "learning-status":
         assert app.learning_worker is not None
@@ -445,6 +630,7 @@ def main(argv: list[str] | None = None) -> int:
             "goals": args.goals,
             "principal": principal.model_dump(mode="json"),
             "sources": args.source,
+            "route_event_ids": args.route_event_id,
             "fallback_owner": args.fallback_owner_object_id,
             "job_id": args.job_id,
             "identity_after_object_id": args.identity_after_object_id,
@@ -456,7 +642,7 @@ def main(argv: list[str] | None = None) -> int:
 
         assert goal_policy is not None
         host = GoalApiHttpApp(app, bearer_secret=SecretStr(host_secret), policy=goal_policy)
-        save("usage.json", budget.snapshot())
+        save_budget()
         try:
             uvicorn.run(
                 host,
@@ -468,53 +654,84 @@ def main(argv: list[str] | None = None) -> int:
                 log_level="warning",
             )
         finally:
-            save("usage.json", budget.snapshot())
+            save_budget()
         return 0
     if args.action == "assimilate":
         result = SharedIdentityBatchRunner(
             app,
             provider,
             app.config,
-        ).run(principal, tuple(EvidenceId(source) for source in args.source))
+        ).run(
+            principal,
+            tuple(EvidenceId(source) for source in args.source),
+            route_event_ids=tuple(args.route_event_id) if args.route_event_id else None,
+        )
         save("result.json", result.model_dump(mode="json"))
         print(result.model_dump_json())
         return 0 if result.acknowledged and result.batch.status == "complete" else 1
     feedback = (
         GoalFeedbackMaintenance(
-            app, SharedIdentityBatchRunner(app, cast(SharedBatchModel, provider), app.config),
+            app,
+            SharedIdentityBatchRunner(app, cast(SharedBatchModel, provider), app.config),
             owner_object_ids=frozenset(ObjectId(x) for x in args.gap_owner_object_id),
             authorizer=goal_policy.gap_authorizer,
-        ) if args.process_feedback and goal_policy is not None else None
+        )
+        if args.process_feedback and goal_policy is not None
+        else None
     )
     if args.action == "refresh-gaps":
+        deadline = time.monotonic() + goal_watch_seconds
+
+        def pause_goal_poll() -> None:
+            time.sleep(min(goal_poll_seconds, max(0, deadline - time.monotonic())))
+
+        def watch_stopped() -> bool:
+            if not args.watch or time.monotonic() < deadline:
+                return False
+            stopped = {"status": "stopped", "reason": "polling_lifetime_elapsed"}
+            save("stopped.json", stopped)
+            print(json.dumps(stopped, sort_keys=True), flush=True)
+            return True
+
         try:
             for poll in count(1):
+                if watch_stopped():
+                    return 0
                 feedback_result = (
                     feedback.run_once(
                         principal, limit=args.max_gap_refreshes, goal_ids=tuple(args.goal_id)
-                    ).model_dump(mode="json") if feedback is not None else None
+                    ).model_dump(mode="json")
+                    if feedback is not None
+                    else None
                 )
                 if feedback_result is not None and feedback_result["pending"]:
-                    pending_result = {"status": feedback_result["status"],
-                                      "goal_feedback": feedback_result}
+                    pending_result = {
+                        "status": feedback_result["status"],
+                        "goal_feedback": feedback_result,
+                    }
                     save(f"poll-{poll:04d}.json" if args.watch else "result.json", pending_result)
-                    save("usage.json", budget.snapshot())
+                    save_budget()
                     print(json.dumps(pending_result, sort_keys=True), flush=True)
                     if feedback_result["status"] in {"failed", "needs_attention"}:
                         return 1
                     if not args.watch:
                         return 0
-                    time.sleep(5)
+                    pause_goal_poll()
                     continue
+                if watch_stopped():
+                    return 0
                 gap_outcome = app.goal_gap_worker.run_once(
-                    principal, max_refreshes=args.max_gap_refreshes, goal_ids=tuple(args.goal_id),
+                    principal,
+                    max_refreshes=args.max_gap_refreshes,
+                    goal_ids=tuple(args.goal_id),
                     maintain_outcomes=bool(args.outcome_owner_object_id),
+                    stop_on_failure=True,
                 )
                 gap_result = gap_outcome.model_dump(mode="json")
                 if feedback_result is not None:
                     gap_result["goal_feedback"] = feedback_result
                 save(f"poll-{poll:04d}.json" if args.watch else "result.json", gap_result)
-                save("usage.json", budget.snapshot())
+                save_budget()
                 print(json.dumps(gap_result, sort_keys=True), flush=True)
                 review_status = (gap_outcome.goal_review or {}).get("status")
                 failed = (
@@ -527,21 +744,23 @@ def main(argv: list[str] | None = None) -> int:
                 )
                 if failed or not args.watch:
                     return 1 if failed else 0
-                time.sleep(5)
+                pause_goal_poll()
         finally:
-            save("usage.json", budget.snapshot())
+            save_budget()
     if args.action == "review-person-goals":
         try:
             reviewed = (
-                app.person_goals.prepare(principal, ObjectId(args.person_goal_object_id),
-                                         args.review_command_id)
-                if args.review_command_id else app.person_goals.run_once(principal)
+                app.person_goals.prepare(
+                    principal, ObjectId(args.person_goal_object_id), args.review_command_id
+                )
+                if args.review_command_id
+                else app.person_goals.run_once(principal)
             )
             save("result.json", reviewed)
             print(json.dumps(reviewed, sort_keys=True))
             return 0 if reviewed["status"] in {"completed", "idle"} else 1
         finally:
-            save("usage.json", budget.snapshot())
+            save_budget()
     if args.action in {"review-goals", "consolidate-goals"}:
         try:
             if args.action == "consolidate-goals":
@@ -556,7 +775,7 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(reviewed, sort_keys=True))
             return 0 if reviewed["status"] in {"completed", "consolidated", "not_due"} else 1
         finally:
-            save("usage.json", budget.snapshot())
+            save_budget()
     assert app.learning_worker is not None
     if args.action == "review-identities":
         try:
@@ -569,7 +788,7 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(reviewed, sort_keys=True))
             return 0 if reviewed["status"] in {"reviewed", "no_pairs"} else 1
         finally:
-            save("usage.json", budget.snapshot())
+            save_budget()
     if args.action == "resume-learning":
         resumed = app.learning_worker.resume_failed(
             principal, args.job_id, max_passes=args.max_learning_passes
@@ -581,13 +800,14 @@ def main(argv: list[str] | None = None) -> int:
         feedback_result = (
             feedback.run_once(
                 principal, limit=args.max_gap_refreshes, goal_ids=tuple(args.goal_id)
-            ).model_dump(mode="json") if feedback is not None else None
+            ).model_dump(mode="json")
+            if feedback is not None
+            else None
         )
         if feedback_result is not None and feedback_result["pending"]:
-            pending_result = {"status": feedback_result["status"],
-                              "goal_feedback": feedback_result}
+            pending_result = {"status": feedback_result["status"], "goal_feedback": feedback_result}
             save(f"poll-{poll:04d}.json", pending_result)
-            save("usage.json", budget.snapshot())
+            save_budget()
             print(json.dumps(pending_result, sort_keys=True), flush=True)
             if feedback_result["status"] in {"failed", "needs_attention"}:
                 return 1
@@ -599,23 +819,22 @@ def main(argv: list[str] | None = None) -> int:
         if args.gap_owner_object_id:
             # Prepare due Goal work before the shared reasoning conversation.
             maintenance = app.goal_gap_worker.run_once(
-                principal, max_refreshes=args.max_gap_refreshes, goal_ids=tuple(args.goal_id),
+                principal,
+                max_refreshes=args.max_gap_refreshes,
+                goal_ids=tuple(args.goal_id),
                 maintain_outcomes=bool(args.outcome_owner_object_id),
                 defer_reasoning=app.goal_reasoning is not None,
             ).model_dump(mode="json")
         maintenance_failed = maintenance is not None and (
-            maintenance["failed"]
-            or maintenance["next_failed"]
-            or maintenance["outcome_failed"]
-            or (maintenance["goal_review"] or {}).get("status") in {"failed", "needs_attention"}
-            or (maintenance["person_goal_review"] or {}).get("status")
-            in {"failed", "attention_required"}
+            maintenance["failed"] or maintenance["next_failed"] or maintenance["outcome_failed"]
         )
         run_learning = app.learning_worker.run_once
         if app.goal_reasoning is not None:
             from functools import partial
+
             run_learning = partial(
-                app.goal_reasoning.run_cycle, app.learning_worker,
+                app.goal_reasoning.run_cycle,
+                app.learning_worker,
                 limit=args.max_gap_refreshes if args.gap_owner_object_id else 0,
                 goal_ids=tuple(args.goal_id),
             )
@@ -634,22 +853,22 @@ def main(argv: list[str] | None = None) -> int:
         )
         if maintenance is not None:
             outcome["goal_maintenance"] = maintenance
+            outcome["maintenance_needs_attention"] = any(
+                (maintenance.get(key) or {}).get("status")
+                in {"failed", "needs_attention", "attention_required"}
+                for key in ("goal_review", "person_goal_review")
+            )
         if feedback_result is not None:
             outcome["goal_feedback"] = feedback_result
         save(f"poll-{poll:04d}.json", outcome)
-        save("usage.json", budget.snapshot())
+        save_budget()
         print(json.dumps(outcome, sort_keys=True), flush=True)
         maintenance = outcome.get("goal_maintenance", {})
-        review_status = (outcome.get("goal_review") or {}).get("status")
         failed = (
-            outcome["status"] in {
-                "failed", "needs_attention", "budget_paused", "publication_pending"
-            }
+            outcome["status"] in {"failed", "needs_attention", "budget_paused"}
             or maintenance.get("failed")
             or maintenance.get("next_failed")
             or maintenance.get("outcome_failed")
-            or review_status in {"failed", "needs_attention"}
-            or (maintenance.get("goal_review") or {}).get("status") in {"failed", "needs_attention"}
         )
         if failed:
             return 1

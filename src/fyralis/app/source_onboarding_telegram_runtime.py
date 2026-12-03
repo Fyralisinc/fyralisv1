@@ -39,29 +39,25 @@ from fyralis.app.telegram_session_ownership import (
     TelegramSessionOwnershipV1,
 )
 from fyralis.connectors import (
+    TELEGRAM_MANAGED_HISTORY_ITEMS_PER_CHAT_V1,
+    TelegramAccountResponseV1,
+    TelegramAcquisitionError,
+    TelegramAuthorizationResponseV1,
     TelegramAuthorizationStateKindV1,
     TelegramInstallationConfigV1,
     TelegramOfficialOwnerProcessTransportV1,
     TelegramOnboardingClientV1,
-    load_tdlib_native_pin_v1,
-)
-from fyralis.connectors.telegram import TelegramProcessTransportV1
-from fyralis.connectors.telegram.custody import telegram_raw_page_bundle_v1
-from fyralis.connectors.telegram.errors import (
-    TelegramAcquisitionError,
     TelegramOwnerDiagnosticError,
     TelegramOwnerFailureCodeV1,
     TelegramOwnerPhaseV1,
-)
-from fyralis.connectors.telegram.history_policy import TELEGRAM_MANAGED_HISTORY_ITEMS_PER_CHAT_V1
-from fyralis.connectors.telegram.normalization import normalize_telegram_raw_page_v1
-from fyralis.connectors.telegram.types import (
-    TelegramAccountResponseV1,
-    TelegramAuthorizationResponseV1,
     TelegramProcessCommandV1,
     TelegramProcessMethodV1,
+    TelegramProcessTransportV1,
     TelegramRawPageResponseV1,
+    load_tdlib_native_pin_v1,
+    normalize_telegram_raw_page_v1,
     telegram_process_command_bytes_v1,
+    telegram_raw_page_bundle_v1,
 )
 from fyralis.foundation import Contract
 

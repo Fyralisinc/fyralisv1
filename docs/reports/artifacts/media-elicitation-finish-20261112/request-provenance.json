@@ -1,0 +1,47 @@
+{
+  "configured_model": "gpt-6-sol",
+  "effort": "medium",
+  "requests": [
+    {
+      "path": "calls/call-0001-request.json",
+      "sha256": "92c70dbc5c2e1aba9923348cd9d75a8e3825e1798a1c21abd785359c43de1d0c",
+      "has_private_notes": false,
+      "has_exact_actual_question": false,
+      "has_unit_guidance": true,
+      "has_acknowledgement_guidance": true
+    },
+    {
+      "path": "calls/call-0002-request.json",
+      "sha256": "23e8c4f4bef66f05a0ee4c6dbd0f5e1857e482c741a68e7ab84bdc82772fee11",
+      "has_private_notes": true,
+      "has_exact_actual_question": true,
+      "has_unit_guidance": false,
+      "has_acknowledgement_guidance": false
+    },
+    {
+      "path": "calls/call-0003-request.json",
+      "sha256": "7b37b00c96a05ade6e9699f42c03f312f4ab5e63fa1358887244034dfd328bb8",
+      "has_private_notes": false,
+      "has_exact_actual_question": false,
+      "has_unit_guidance": true,
+      "has_acknowledgement_guidance": false
+    },
+    {
+      "path": "calls/call-0004-request.json",
+      "sha256": "878f7890758257c9543323e0e1ab07d5e215b14dc584eba87777e8a4d0cbe30d",
+      "has_private_notes": false,
+      "has_exact_actual_question": true,
+      "has_unit_guidance": true,
+      "has_acknowledgement_guidance": true
+    },
+    {
+      "path": "calls/call-0005-request.json",
+      "sha256": "cc73229c2aaaf01a1414a071fd7549d6a8b3ef174bf2d1d70ca904a71a95749d",
+      "has_private_notes": false,
+      "has_exact_actual_question": false,
+      "has_unit_guidance": true,
+      "has_acknowledgement_guidance": false
+    }
+  ],
+  "private_notes_only_employee_turn": true
+}

@@ -32,7 +32,7 @@ def test_known_unread_observation_is_read_before_one_case_policy_reassessment():
         "decision": "learned_belief",
         "reason": "Propose an outcome comparison using this recorded release.",
         "assessment": scientific_assessment.model_dump(
-            mode="json", exclude={"contribution_explanation"}
+            mode="json", exclude={"contribution_explanation", "claim_change"}
         ),
         "proposal": {
             "text": "The reviewed release waited longer for its outcome.",
@@ -53,7 +53,7 @@ def test_known_unread_observation_is_read_before_one_case_policy_reassessment():
         return {"status": "accepted"}
 
     provider = CodexCliProvider(CodexCliConfig())
-    _, send, accepted = provider._learning_question_tools(
+    _learning_controls = provider._learning_question_tools(
         current,
         lambda _: {},
         submit,
@@ -62,6 +62,8 @@ def test_known_unread_observation_is_read_before_one_case_policy_reassessment():
         decode_submission=lambda envelope: decode_learning_effect(envelope, current),
         preflight_result=preflight,
     )
+    send = _learning_controls.submit
+    accepted = _learning_controls.accepted
     for _ in range(4):
         needs = send({"result": effect})
         assert needs["status"] == "needs_material"

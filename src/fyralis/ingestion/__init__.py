@@ -35,7 +35,6 @@ from fyralis.ingestion.jira import (
     SOURCE_PRIMARY_ATTRIBUTE_PREFIX_V1,
     adapt_jira_snapshot_v1,
 )
-from fyralis.ingestion.native_chat import adapt_native_chat_snapshot_v1
 from fyralis.ingestion.media import (
     MediaFragment,
     MediaInspection,
@@ -45,6 +44,7 @@ from fyralis.ingestion.media import (
     MediaUnitReading,
     MediaUsage,
 )
+from fyralis.ingestion.native_chat import adapt_native_chat_snapshot_v1
 from fyralis.ingestion.notion import adapt_notion_document_section_v1
 from fyralis.ingestion.observation import (
     FirefliesTranscriptObservationPayloadV1,
@@ -57,6 +57,7 @@ from fyralis.ingestion.observation import (
     NormalizedObservationV2,
     NotionBlockObservationV1,
     NotionDocumentObservationPayloadV1,
+    NotionDocumentObservationPayloadV2,
     RawObjectLineageV1,
     SlackMessageObservationPayloadV1,
     SourceContainerClaimV1,
@@ -88,6 +89,7 @@ from fyralis.ingestion.trial_adapter import (
     adapt_trial_fireflies_transcript_v1,
     adapt_trial_jira_evidence_v2,
     adapt_trial_notion_document_v1,
+    adapt_trial_notion_document_v2,
     adapt_trial_slack_evidence_v1,
     adapt_trial_web_document_v1,
     trial_source_descriptor_v1,
@@ -190,6 +192,9 @@ __all__ = [
     "JiraCommentObservationPayloadV2",
     "JiraIssueObservationPayloadV2",
     "JiraSnapshotAdapterV1",
+    "JiraSourceContainerClaimV2",
+    "JiraSourceSubjectClaimV2",
+    "JiraSourceUserV2",
     "MediaFragment",
     "MediaInspection",
     "MediaInterpretation",
@@ -197,9 +202,6 @@ __all__ = [
     "MediaPosition",
     "MediaUnitReading",
     "MediaUsage",
-    "JiraSourceContainerClaimV2",
-    "JiraSourceSubjectClaimV2",
-    "JiraSourceUserV2",
     "NoRouteCompleteV1",
     "NormalizedDeliveryV1",
     "NormalizedEnvelopeV1",
@@ -209,6 +211,7 @@ __all__ = [
     "NotionAdapterResultV1",
     "NotionBlockObservationV1",
     "NotionDocumentObservationPayloadV1",
+    "NotionDocumentObservationPayloadV2",
     "PipelineDeliveryOutcomeV1",
     "ProducerVersionsV1",
     "ProjectLifecycleTransitionEnvelopeV1",
@@ -248,6 +251,7 @@ __all__ = [
     "adapt_trial_fireflies_transcript_v1",
     "adapt_trial_jira_evidence_v2",
     "adapt_trial_notion_document_v1",
+    "adapt_trial_notion_document_v2",
     "adapt_trial_slack_evidence_v1",
     "adapt_trial_web_document_v1",
     "canonical_evidence_append_command_basis_bytes_v1",

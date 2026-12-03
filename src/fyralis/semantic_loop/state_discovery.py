@@ -4,12 +4,28 @@ import hashlib
 import json
 import math
 import re
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
+from dataclasses import dataclass
 from typing import Any
 
 from psycopg.rows import dict_row
 
-from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext, TenantId
-from fyralis.objects import ObjectKind, normalize_alias
+from fyralis.foundation import (
+    EvidenceId,
+    ObjectId,
+    PrincipalContext,
+    RedactedProviderError,
+    TenantId,
+)
+from fyralis.objects import (
+    ObjectKind,
+    normalize_alias,
+    visible_identity_family_members,
+    visible_identity_representatives,
+    visible_identity_rows,
+)
 from fyralis.retrieval import EmbeddingTransport, RetrievalSnapshot
 from fyralis.semantic_loop.object_states import (
     ConnectionFactory,
@@ -38,6 +54,10 @@ def _vectors(
 ) -> tuple[tuple[float, ...], ...]:
     try:
         vectors = transport.embed(texts)
+    except RedactedProviderError as error:
+        raise ObjectLocalStateConflict(
+            f"State discovery embedding provider unavailable: {error}"
+        ) from None
     except Exception:
         raise ObjectLocalStateConflict("State discovery embedding provider unavailable") from None
     if len(vectors) != len(texts):
@@ -48,91 +68,41 @@ def _vectors(
     return vectors
 
 
-def discover_state(
+@dataclass(frozen=True)
+class _DiscoveryCorpus:
+    rows: list[dict[str, Any]]
+    entries: dict[str, ObjectLocalStateEntryRecord]
+    texts: dict[str, str]
+    vectors: dict[str, tuple[float, ...]]
+
+
+_operation: ContextVar[dict[tuple[int, str], _DiscoveryCorpus] | None] = ContextVar(
+    "state_discovery_operation", default=None
+)
+
+
+@contextmanager
+def discovery_operation() -> Iterator[None]:
+    """Share candidate work only within one context preparation.
+
+    A later preparation or tool call must load a fresh authorized corpus. Query
+    ranking, seed expansion, result budgets and final read checks remain separate.
+    """
+    token = _operation.set({})
+    try:
+        yield
+    finally:
+        _operation.reset(token)
+
+
+def _load_corpus(
     connect: ConnectionFactory,
     transport: EmbeddingTransport,
     tenant_id: TenantId,
     principal: PrincipalContext,
     snapshot: RetrievalSnapshot,
-    question: str,
-    *,
-    seed_object_ids: tuple[ObjectId, ...],
-    max_objects: int,
-    max_entries: int,
-    max_characters: int,
-) -> ObjectLocalStateSnapshot:
-    if transport.dimensions != 512:
-        raise ValueError("State discovery requires 512-dimensional embeddings")
-    request_digest = _digest(
-        json.dumps(
-            {
-                "version": "state-discovery-v3",
-                "model": transport.model_digest,
-                "principal": principal.model_dump(mode="json"),
-                "snapshot": snapshot.model_dump(mode="json"),
-                "question": question,
-                "seeds": list(seed_object_ids),
-                "budget": [max_objects, max_entries, max_characters],
-            },
-            sort_keys=True,
-        )
-    )
+) -> _DiscoveryCorpus:
     with connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
-        cursor.execute(
-            "SELECT result_json FROM retrieval.state_discovery_results "
-            "WHERE tenant_id=%s AND request_digest=%s",
-            (str(tenant_id), request_digest),
-        )
-        cached = cursor.fetchone()
-        if cached is not None:
-            result = ObjectLocalStateSnapshot.model_validate_json(json.dumps(cached["result_json"]))
-            identities = {item.object_id for item in result.targets} | {
-                item.object_id for item in result.context_objects
-            }
-            for identity in identities:
-                cursor.execute(
-                    "SELECT objects.identity_visible(%s,%s,%s,%s::text[])",
-                    (
-                        str(tenant_id),
-                        str(identity),
-                        str(principal.principal_id),
-                        sorted(principal.compartments),
-                    ),
-                )
-                visibility = cursor.fetchone()
-                if visibility is None or not visibility["identity_visible"]:
-                    raise ObjectLocalStateConflict("cached State discovery identity unavailable")
-            alias_sets = [(item.object_id, item.aliases) for item in result.targets]
-            alias_sets.extend((item.object_id, item.aliases) for item in result.context_objects)
-            for identity, aliases in alias_sets:
-                for alias in aliases:
-                    cursor.execute(
-                        "SELECT objects.identity_alias_visible(%s,%s,%s,%s,%s::text[])",
-                        (
-                            str(tenant_id),
-                            str(identity),
-                            normalize_alias(alias),
-                            str(principal.principal_id),
-                            sorted(principal.compartments),
-                        ),
-                    )
-                    visibility = cursor.fetchone()
-                    if visibility is None or not visibility["identity_alias_visible"]:
-                        raise ObjectLocalStateConflict("cached State discovery alias unavailable")
-            for hit in result.discovered_entries:
-                if not _evidence_visible_at_snapshot(
-                    cursor,
-                    tenant_id,
-                    principal,
-                    snapshot,
-                    tuple(
-                        dict.fromkeys(
-                            (*hit.entry.full_support_evidence_ids, *hit.neighboring_evidence_ids)
-                        )
-                    ),
-                ):
-                    raise ObjectLocalStateConflict("cached State discovery support unavailable")
-            return result
         rows: list[dict[str, Any]] = []
         visible_by_id: dict[str, ObjectLocalStateEntryRecord] = {}
         # Stream before hydration; authorization precedes the work bound. Never prune ranking.
@@ -151,6 +121,7 @@ def discover_state(
                 SELECT heads.*, entry.entry_version_id AS candidate_id,
                        entry.entry_version_id=ANY(heads.active_entry_version_ids) AS is_current,
                        object.canonical_name, object.object_kind,
+                       object.object_version AS target_object_version,
                        COALESCE(aliases.aliases, ARRAY[]::text[]) AS object_aliases
                 FROM heads
                 JOIN semantic_runs.object_local_state_entry_versions AS entry
@@ -172,12 +143,7 @@ def discover_state(
                 WHERE objects.identity_visible(object.tenant_id,object.object_id,%s,%s::text[])
                   AND entry.statement IS NOT NULL AND entry.dimension IS NOT NULL
                   AND formation.created_at<=%s AND formation.object_version<=%s
-                  AND NOT EXISTS (
-                      SELECT 1 FROM objects.object_merges AS merge
-                      WHERE merge.tenant_id=heads.tenant_id
-                        AND merge.source_object_id=heads.object_id
-                        AND merge.object_registry_version<=%s
-                  )
+                  AND object.created_registry_version<=%s
                 ORDER BY heads.object_id, entry.entry_version_id
             """,
                 (
@@ -195,6 +161,14 @@ def discover_state(
                 ),
             )
             while page := candidates.fetchmany(DISCOVERY_PAGE_SIZE):
+                page = visible_identity_rows(
+                    cursor,
+                    page,
+                    tenant_id,
+                    principal,
+                    snapshot.evidence_cutoff_sequence,
+                    alias_field="object_aliases",
+                )
                 visible = _visible_entry_records_at_snapshot(
                     cursor,
                     tenant_id,
@@ -211,25 +185,31 @@ def discover_state(
                 rows.extend(row for row in page if row["candidate_id"] in visible_by_id)
         visible = tuple(visible_by_id.values())
         # Keep interpretive participants labeled separately from source-grounded identities.
-        ids = sorted({
-            str(x) for entry in visible
-            for x in (*entry.full_support_grounded_object_ids, *entry.contextual_object_ids)
-        })
+        ids = sorted(
+            {
+                str(x)
+                for entry in visible
+                for x in (*entry.full_support_grounded_object_ids, *entry.contextual_object_ids)
+            }
+        )
         cursor.execute(
             "SELECT object_id, canonical_name FROM objects.objects "
             "WHERE tenant_id=%s AND object_id=ANY(%s) AND created_registry_version<=%s",
             (str(tenant_id), ids, snapshot.object_cutoff_version),
         )
-        names = {row["object_id"]: row["canonical_name"] for row in cursor.fetchall()}
+        names = {
+            row["object_id"]: row["canonical_name"]
+            for row in visible_identity_rows(
+                cursor, cursor.fetchall(), tenant_id, principal, snapshot.evidence_cutoff_sequence
+            )
+        }
     text_by_id = {}
     for row in rows:
         entry = visible_by_id[row["candidate_id"]]
         participants = ", ".join(
             names[x] for x in entry.full_support_grounded_object_ids if x in names
         )
-        contextual = ", ".join(
-            names[x] for x in entry.contextual_object_ids if x in names
-        )
+        contextual = ", ".join(names[x] for x in entry.contextual_object_ids if x in names)
         text_by_id[entry.entry_version_id] = (
             f"Owner: {row['canonical_name']}\nSource participants: {participants}\n"
             f"Contextual participants: {contextual}\n"
@@ -265,6 +245,134 @@ def discover_state(
                 stored = cursor.fetchone()
                 assert stored is not None
                 vectors_by_digest[key] = tuple(stored[0])
+    return _DiscoveryCorpus(rows, visible_by_id, text_by_id, vectors_by_digest)
+
+
+def _corpus(
+    connect: ConnectionFactory,
+    transport: EmbeddingTransport,
+    tenant_id: TenantId,
+    principal: PrincipalContext,
+    snapshot: RetrievalSnapshot,
+) -> _DiscoveryCorpus:
+    operation = _operation.get()
+    key = (
+        id(connect),
+        json.dumps(
+            {
+                "tenant": str(tenant_id),
+                "principal": principal.model_dump(mode="json"),
+                "snapshot": snapshot.model_dump(mode="json"),
+                "model": transport.model_digest,
+            },
+            sort_keys=True,
+        ),
+    )
+    if operation is not None and key in operation:
+        return operation[key]
+    value = _load_corpus(connect, transport, tenant_id, principal, snapshot)
+    if operation is not None:
+        operation[key] = value
+    return value
+
+
+def _authorize_result(
+    cursor: Any,
+    tenant_id: TenantId,
+    principal: PrincipalContext,
+    snapshot: RetrievalSnapshot,
+    result: ObjectLocalStateSnapshot,
+) -> None:
+    """Reauthorize each delivered result even when candidate work is shared."""
+    identities = {item.object_id for item in result.targets} | {
+        item.object_id for item in result.context_objects
+    }
+    if (
+        set(
+            visible_identity_representatives(
+                cursor, tenant_id, principal, tuple(identities), snapshot.object_cutoff_version
+            )
+        )
+        != identities
+    ):
+        raise ObjectLocalStateConflict("cached State discovery identity unavailable")
+    alias_sets = [(item.object_id, item.aliases) for item in result.targets]
+    alias_sets.extend((item.object_id, item.aliases) for item in result.context_objects)
+    for identity, aliases in alias_sets:
+        for alias in aliases:
+            cursor.execute(
+                "SELECT objects.identity_alias_visible(%s,%s,%s,%s,%s::text[])",
+                (
+                    str(tenant_id),
+                    str(identity),
+                    normalize_alias(alias),
+                    str(principal.principal_id),
+                    sorted(principal.compartments),
+                ),
+            )
+            visibility = cursor.fetchone()
+            if visibility is None or not visibility["identity_alias_visible"]:
+                raise ObjectLocalStateConflict("cached State discovery alias unavailable")
+    for hit in result.discovered_entries:
+        if not _evidence_visible_at_snapshot(
+            cursor,
+            tenant_id,
+            principal,
+            snapshot,
+            tuple(
+                dict.fromkeys((*hit.entry.full_support_evidence_ids, *hit.neighboring_evidence_ids))
+            ),
+        ):
+            raise ObjectLocalStateConflict("cached State discovery support unavailable")
+
+
+def discover_state(
+    connect: ConnectionFactory,
+    transport: EmbeddingTransport,
+    tenant_id: TenantId,
+    principal: PrincipalContext,
+    snapshot: RetrievalSnapshot,
+    question: str,
+    *,
+    seed_object_ids: tuple[ObjectId, ...],
+    max_objects: int,
+    max_entries: int,
+    max_characters: int,
+) -> ObjectLocalStateSnapshot:
+    if transport.dimensions != 512:
+        raise ValueError("State discovery requires 512-dimensional embeddings")
+    request_digest = _digest(
+        json.dumps(
+            {
+                "version": "state-discovery-v5-need-attribution",
+                "model": transport.model_digest,
+                "principal": principal.model_dump(mode="json"),
+                "snapshot": snapshot.model_dump(mode="json"),
+                "question": question,
+                "seeds": list(seed_object_ids),
+                "budget": [max_objects, max_entries, max_characters],
+            },
+            sort_keys=True,
+        )
+    )
+    with connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+        cursor.execute(
+            "SELECT result_json FROM retrieval.state_discovery_results "
+            "WHERE tenant_id=%s AND request_digest=%s",
+            (str(tenant_id), request_digest),
+        )
+        cached = cursor.fetchone()
+        if cached is not None:
+            result = ObjectLocalStateSnapshot.model_validate_json(json.dumps(cached["result_json"]))
+            _authorize_result(cursor, tenant_id, principal, snapshot, result)
+            return result
+    corpus = _corpus(connect, transport, tenant_id, principal, snapshot)
+    rows, visible_by_id, text_by_id = corpus.rows, corpus.entries, corpus.texts
+    vectors_by_digest = corpus.vectors
+    with connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+        seed_object_ids = visible_identity_family_members(
+            cursor, tenant_id, principal, seed_object_ids, snapshot.object_cutoff_version
+        )
     query = _vectors(transport, (question,))[0] if question.strip() and rows else None
     query_norm = math.sqrt(sum(x * x for x in query)) if query else 1.0
     tokens = set(re.findall(r"\w+", question.casefold()))
@@ -287,8 +395,9 @@ def discover_state(
         if overlap:
             lexical.append((float(overlap), key))
         if seeds & {
-            ObjectId(row["object_id"]), *entry.full_support_grounded_object_ids,
-            *entry.contextual_object_ids
+            ObjectId(row["object_id"]),
+            *entry.full_support_grounded_object_ids,
+            *entry.contextual_object_ids,
         }:
             structural.append((1.0, key))
     for pathway in (semantic, lexical, structural):
@@ -303,6 +412,7 @@ def discover_state(
                 previous_score = score
             scores[key] += 1 / (60 + rank)
     ranked = sorted(rows, key=lambda row: (-scores[row["candidate_id"]], row["candidate_id"]))
+    semantic_matches = {key for score, key in semantic if score > 0}
     selected: list[DiscoveredStateEntry] = []
     owners: set[ObjectId] = set()
     characters = 0
@@ -331,9 +441,21 @@ def discover_state(
         owners.add(owner)
         characters += cost
         selected.append(
-            DiscoveredStateEntry(object_id=owner, entry=entry, is_current=row["is_current"])
+            DiscoveredStateEntry(
+                object_id=owner,
+                entry=entry,
+                is_current=row["is_current"],
+                semantic_query_digests=(_digest(question),)
+                if row["candidate_id"] in semantic_matches
+                else (),
+            )
         )
-    selected_by_id = {hit.entry.entry_version_id: hit for hit in selected}
+    with connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+        representatives = visible_identity_representatives(
+            cursor, tenant_id, principal, tuple(owners), snapshot.object_cutoff_version
+        )
+        if set(representatives) != owners:
+            raise ObjectLocalStateConflict("cached State discovery identity unavailable")
     targets = []
     for owner in sorted(owners, key=str):
         head = next(
@@ -345,7 +467,10 @@ def discover_state(
         targets.append(
             ObjectLocalStateTarget(
                 object_id=owner,
-                object_version=head["object_version"],
+                representative_object_id=(
+                    representatives[owner] if representatives[owner] != owner else None
+                ),
+                object_version=head["target_object_version"],
                 canonical_name=head["canonical_name"],
                 aliases=tuple(head["object_aliases"]),
                 object_kind=ObjectKind(head["object_kind"]),
@@ -355,16 +480,6 @@ def discover_state(
             )
         )
     with connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
-        # Recheck support immediately before caching and exposing results.
-        for hit in selected_by_id.values():
-            if not _evidence_visible_at_snapshot(
-                cursor,
-                tenant_id,
-                principal,
-                snapshot,
-                hit.entry.full_support_evidence_ids,
-            ):
-                raise ObjectLocalStateConflict("State discovery support changed")
         expanded = []
         for hit in selected:
             cursor.execute(
@@ -408,6 +523,7 @@ def discover_state(
             discovered_entries=tuple(expanded),
             discovery_omissions=tuple(sorted(omissions)),
         )
+        _authorize_result(cursor, tenant_id, principal, snapshot, result)
         cursor.execute(
             "INSERT INTO retrieval.state_discovery_results VALUES (%s,%s,%s::jsonb) "
             "ON CONFLICT DO NOTHING",

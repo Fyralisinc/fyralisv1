@@ -1,0 +1,9 @@
+{
+  "reviewed_against": "1160d2b8e3a7c4b2505df0afa460384f307d51d1",
+  "changed_constant": "FINDING_GUIDANCE",
+  "all_other_AST_equal": true,
+  "removed_assertions": 0,
+  "before_sha256": "c58182a90e9f68bd98c48b20c5f4fb6f5d6e5e2d639a2cce16e6867bbef264e6",
+  "after_sha256": "dd50383e2bd4c55a25959ea9f406f03bcd4925c131afda1fea4079d9675939f4",
+  "scope": "Wording only; model, wire, bounds, admission, source reads, staging, correction and storage unchanged. Existing witnesses retained exactly; fresh named qualified-findings gate required."
+}

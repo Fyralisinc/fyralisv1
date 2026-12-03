@@ -102,9 +102,10 @@ def test_standalone_database_client_uses_the_existing_single_refresh_callback() 
         exchanges.append("refresh")
         return SourceRuntimeCredentialV1(secret=SecretStr("fresh"))
 
-    with mock_source(
-        [(401, {}, b"{}"), (200, {}, _me()), (200, {}, EMPTY_QUERY)]
-    ) as (origin, requests):
+    with mock_source([(401, {}, b"{}"), (200, {}, _me()), (200, {}, EMPTY_QUERY)]) as (
+        origin,
+        requests,
+    ):
         config = data_source_config(origin)
         client = NotionDataSourceResourceClientV1(
             config,

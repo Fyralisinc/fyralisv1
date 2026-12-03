@@ -1,0 +1,11 @@
+{
+  "broker_error_code": 75,
+  "broker_error_name": "UNKNOWN_LEADER_EPOCH",
+  "captures_started": 0,
+  "deadline_increased": false,
+  "schema_version": "erp-capacity-failure-v1",
+  "source_retry_allowlist_at_failure": [
+    6
+  ],
+  "stage": "topic-provisioning-usable-offsets"
+}

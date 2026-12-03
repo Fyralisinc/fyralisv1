@@ -1,3 +1,0 @@
-.............................................................            [100%]
------ generated xml file: /tmp/fyralis-consolidation-final-integration.xml -----
-61 passed in 51.26s

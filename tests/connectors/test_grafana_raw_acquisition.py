@@ -191,9 +191,7 @@ def test_saturated_minimum_annotation_window_fails_without_claiming_completeness
     scope = configuration.annotation_scopes[0]
     http = ScriptedHttp(_array([{"id": 1}, {"id": 2}]))
     client = _client(configuration, http)
-    pages = client.iter_annotation_window(
-        scope, from_milliseconds=1_000, to_milliseconds=1_100
-    )
+    pages = client.iter_annotation_window(scope, from_milliseconds=1_000, to_milliseconds=1_100)
 
     first = next(pages)
     assert first.saturated is True

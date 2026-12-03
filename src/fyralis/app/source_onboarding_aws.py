@@ -38,9 +38,7 @@ LoadInstallation = Callable[[], AwsInstallationV1]
 LoadStep = Callable[[], AwsStepV1]
 PersistStep = Callable[[AwsStepV1], None]
 
-AWS_ONBOARDING_FIELDS_V1 = (
-    MachineCredentialFieldV1("role_arn", "Read-only IAM role ARN"),
-)
+AWS_ONBOARDING_FIELDS_V1 = (MachineCredentialFieldV1("role_arn", "Read-only IAM role ARN"),)
 
 _SUPPORTED_RESOURCE_TYPES = ("ec2:instance", "lambda:function", "rds:db")
 _DISCOVERY_REGION = "us-east-1"
@@ -163,9 +161,7 @@ class AwsMachineCredentialOperationsV1:
             )
         )
         return MachineCredentialProviderResultV1(
-            authority_reference=(
-                f"account:{provisional.account_id}:role:{provisional.role_arn}"
-            ),
+            authority_reference=(f"account:{provisional.account_id}:role:{provisional.role_arn}"),
             scopes=scopes,
         )
 

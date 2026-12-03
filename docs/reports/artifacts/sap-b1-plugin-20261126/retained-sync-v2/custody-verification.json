@@ -1,0 +1,30 @@
+{
+  "catalog": [
+    [
+      "postgres",
+      5
+    ],
+    [
+      "sap_b1_demo_a5bd25411d41",
+      16384
+    ]
+  ],
+  "counts": {
+    "canonical_receipts": 386,
+    "captures": 50,
+    "source_heads": 129
+  },
+  "custody_sha256": "6eb99d09ad23e93c45ab86f710e28509b5fa1d8756562cb2863343cb9cc6f4a9",
+  "database_retained": true,
+  "first_subset_hashes": {
+    "evidence_items": "42782af2ad5c4d408fc15e8c839c0b696c29b170a4b3822910bbe18ad3e9599f",
+    "normalized_receipts": "754568835fafc8b7a04d185914049049938af1c47fd041574a76bf4952a27333",
+    "raw_attempts": "6b4c0ef1dfe3df007de64e1a4250b709fabb222267a84279396eef05cf59ce14"
+  },
+  "first_subsets_unchanged": true,
+  "foreground_sync_exited": true,
+  "no_database_retirement_performed": true,
+  "other_database_clients": 0,
+  "schema_version": "sap-b1-retained-custody-verification-v1",
+  "status": "passed-read-only-export-and-native-subsets"
+}

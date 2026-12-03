@@ -1,0 +1,3674 @@
+[
+  {
+    "path": "AGENTS.md",
+    "current_sha256": "affec453d2f901dbd57c64eaf7232741ef8ad9d80425f97ad2d69e2ac6bbca47",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "architecture/public_api_snapshot.json",
+    "current_sha256": "f4b6b7afc8610f8517ce14ab25318949e49b214255f907566bec3fffa1129d86",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "deploy/alpen/Caddyfile",
+    "current_sha256": "7918fbcbf049cb3f7ec71afe0149566e23571e6633a9d4922d941f423c266231",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "deploy/alpen/alpen.env.example",
+    "current_sha256": "91314ea5876597cb43a2ba3519873b57235ecc736a636d7a144789687a4d1eff",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "deploy/alpen/fyralis-read-only.service.example",
+    "current_sha256": "b4b11bf537860ff2b7a22bdcf36b27eaf0ec5851af604bceca50969d609983a9",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "deploy/alpen/operators.example.json",
+    "current_sha256": "7f744b047b519a20ebd0a9fa046c30982b22c3918e6df1a860570cc834732d61",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "docs/learnings/artifact-compression-20261030.md",
+    "current_sha256": "076e5428d3117afd51f2ae04072ed50637115856bc5d9b56aeafef2d3c9aa6da",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/learnings/current.md",
+    "current_sha256": "8a03e9b8ec83d5f902ff1d46264dbd37f78999a25a71c5b4b913042490dc37cf",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/learnings/database-checkpoint-reassessment-20261030.md",
+    "current_sha256": "48a8f8b01cf977fcb6600066dfb2ab6538b872adea2820a08c1f299afc4a2a7a",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/learnings/database-export-retirement-20261030.md",
+    "current_sha256": "35cc131639b5c4e61ac6683ff1b10b0755ff73f40db148d756bf06e10c1447e7",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/learnings/database-failure-lessons-20261030.md",
+    "current_sha256": "f7cab332a29bc4f1d3a808bf2c72b767045d2404e344aba65dfd6a52a683494f",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/learnings/decisions.md",
+    "current_sha256": "848f4852ee52b23341c9585b38070a78c0b498af9a59b35e9616ab63357d93a4",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/learnings/journey.md",
+    "current_sha256": "41db080f9bd794f1d0d946658991ace555abc5805413b8aed48fc2d5b28e3204",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/learnings/learnings.md",
+    "current_sha256": "3cbde7ee750b05aace3c1e22b3ea85bdcf074896ed10d54929707da4f9118e06",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/learnings/todo.md",
+    "current_sha256": "9e2999ccde0b614f0e495cb5c1563c5f83db88f27031e98370f816b281275cc2",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/plans/alpen-hosted-pilot-20261102.md",
+    "current_sha256": "3cefb8f40c0d40da2d8fdd3acd923a11296062c63321380cef6d9b4cd8c72bc8",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/plans/alpen-integrated-live-loop-20261024.md",
+    "current_sha256": "d021a20e5977d08a21efe32ffc821c23b5df5e48318c8893494ca50c56fbc7c7",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/plans/ask-calm-20261102.md",
+    "current_sha256": "52fb0a5ef962b85d89bb566e46a6ec1dfc07aff6d3dba1a057ae3cbd0936ad5e",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/plans/ask-clarity-20261023.md",
+    "current_sha256": "13950eda552dd1373bc794e69d56334164724dd8a9c3150a751a0ffde323918e",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/plans/ask-companywide-repair-20261024.md",
+    "current_sha256": "4d7c985ed5ee42d59b7e3061d240639fab78b6e5b8183fc12d76e21ff470f509",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/plans/capability-pilot-runbook-20261023.md",
+    "current_sha256": "7d02f21bc7aac238f1c4278051a9ed54ac9f507c1173ddae01bdc878b8e162a8",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/plans/company-harness-modular-expansion-20261024.md",
+    "current_sha256": "7e5b4ce075a615f6dad4f6f4bc0448a2abcaab83a65847cc11d5c232510ff4cc",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/plans/company-harness-work-visuals-20261026.md",
+    "current_sha256": "81d1a388c972d935503d72c0f41a2294ce63a86b596016a00da38398b1b36195",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/plans/conversational-workflow-teaching-20261026.md",
+    "current_sha256": "dc2866b4080515cbf3a3ebf5d0541fda80cefdf317dc1d47e7653373839fe36c",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/plans/founder-component-composition-20261029.md",
+    "current_sha256": "3f87aab29e235cb05318802abe2a4c2e22d113a8c85ebe3d0c9c6c3f0368736b",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/plans/founder-journey-20261102.md",
+    "current_sha256": "794f0fe551c042b8a08a90cb7ddcc32dff4908cf06461bfcd62db4aede9784e3",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/plans/founder-journey-empathy-20261023.md",
+    "current_sha256": "8c4012dcfe940f5f4b2b09e54e09f9192c432dd02323cf9fda43837c3040d34c",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/plans/founder-session-verification-20261102.md",
+    "current_sha256": "6f68a87947b4bad8dc8014bf5d457b7173dfcc35fe944d16ce4d93ef8a2fe1e9",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/plans/founder-six-priorities-20261029.md",
+    "current_sha256": "b597a583cdcccc9dbf20e10cf9c18841203c0702a90ef6cb5c4b0a67536ae06f",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/plans/fyralis-digestible-20261023.md",
+    "current_sha256": "59b18fa2fa7d29b83bf5344cd0bcced34df72f81e1bdde9897839db7d58f1b8f",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/plans/goal-calm-20261102.md",
+    "current_sha256": "bdd94f0bd3a50fe0f2bd0cae4591402d40f06d1c83dbce7c1caaf5447c0ac923",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/plans/premium-founder-ui-20261102.md",
+    "current_sha256": "ab4732751415de34e585c1f107cd3fcd0ac7e87fd4797b8ccb3265105e8ef237",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/plans/product-purpose-audit-20261102.md",
+    "current_sha256": "cc3e151863f40118b0e413bccaaaad4fdb95480a27efbabda04e677270884c7a",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/plans/production-style-demo-20261028.md",
+    "current_sha256": "1712dead9c92e4ccc633395986969bbebd0a28c6c7b4e88240c890553c393750",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/reports/alpen-integrated-live-loop-20261024.md",
+    "current_sha256": "304787de97e6cd0a1a423f73674bcbeff41a7bc119bdbb545e8523f071c4bd7a",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/reports/artifact-compression-cleanup-20261030.md",
+    "current_sha256": "4e6dd9d5a3a7eee9079cd2ae484202a3cb27c8f9be091801342aaec59473a5f6",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/reports/ask-calm-20261102.md",
+    "current_sha256": "09ad2a84e527e861b8c279ad6753403623e84ec290c00de203c3ad260be49d2b",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/reports/ask-clarity-20261023.md",
+    "current_sha256": "df92b3ddd4761b05644ed7d10ad3f113df1dc6f160240fcb60b8ab469626ccd2",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/reports/ask-companywide-repair-20261024.md",
+    "current_sha256": "b05729e7eb7112f109da7e36d23e4dbbabe63f6e5778829bacc6e28e89d6e2e4",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/reports/company-harness-modular-20261024.md",
+    "current_sha256": "27d30da195c6c4be6ee19d875be9ed55ce79b0e982cc42559f3ada4cac440f11",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/reports/company-harness-work-visuals-20261026.md",
+    "current_sha256": "0a598edc4802fd6dd0fa6cb150d30d53ad736589aaa9e4d2f799ab5466528ca5",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/reports/component-placement-empathy-audit-20261029.md",
+    "current_sha256": "6af594c0235ca00a890cd57e277f1692457bb7d5e38c8c094b652188115733cc",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/reports/continued-founder-product-use-20261029.md",
+    "current_sha256": "98c3f856f644136a43daa7268bb9065de4c35e6fd11f941494408b411c150527",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/reports/conversational-workflow-teaching-20261026.md",
+    "current_sha256": "893b9a9d965a12f023bfc44d6be5b05e8ae8d06e4ffb3f543fb954bb9b416e06",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/reports/database-archive-cleanup-20261030.md",
+    "current_sha256": "4460555db4d8068e48a3aa1995b1aeb584cf7fed27ab5fb29d15529d9e74b6c9",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/reports/database-cleanup-20261030.md",
+    "current_sha256": "00749ad7ba0400842554668fa13c71f87263e6d95c777f4da84a34ed15917cf3",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/reports/demo-goals-20261028.md",
+    "current_sha256": "ec5975ca2192a46f961dd63cac0343a30995c82aeee544fae21ba4e221211b77",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/reports/founder-calm-20261102.md",
+    "current_sha256": "58b8f9b77f3e61996edad5124c558d85d5d748e18e201f140fa3bf8606e629d2",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/reports/founder-component-composition-20261029.md",
+    "current_sha256": "7682ecd9330af0d637403125a88b910f38c004c5bea53208de8c57dbfaf654fc",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/reports/founder-friction-audit-20261028.md",
+    "current_sha256": "ce3f0c205d301ce6a1487061174c8b92cc350ca711dcb308011d3588bb3f694b",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/reports/founder-journey-20261102.md",
+    "current_sha256": "df8c6722974f4d96c4b83abb4433b82ac31a099fbe6445b8b8c7d954c5137cad",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/reports/founder-journey-empathy-20261023.md",
+    "current_sha256": "738efd638a7735a7467afe14d273ffabfb47a99f71aa73056bc4b99480cda10a",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/reports/founder-session-20261102.md",
+    "current_sha256": "1d8e8d99cda30f531f00fbfc4573f34832cbfd9014ae0249527ecf4573dfa398",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/reports/founder-six-priorities-20261029.md",
+    "current_sha256": "5e7e6e43fca8c387bd7ec750f3b4d28222202cc08e5e72d3749f6927aa036227",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/reports/fyralis-digestible-20261023.md",
+    "current_sha256": "0ca66bd03148557e5ee6702c68a62915607ad774f3ebb76d1dbe38e69664d474",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/reports/fyralis-page-ux-audit-20261023.md",
+    "current_sha256": "e1033fbfdd1c3e0b2d08654705cc1c930e861dcefe8036b7d591c27ba7c689a5",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/reports/goal-calm-20261102.md",
+    "current_sha256": "31bff2a76dd54b29b9422d18556bb8b0a86938e57f4bb41b888357ab1c43772c",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/reports/home-decisions-filter-20261102.md",
+    "current_sha256": "0036853362308f420c6b6c8920551bbb42d621a9524292f0f246c8ad201d0a77",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/reports/learning-system-expert-review-20261011.docx",
+    "current_sha256": "c0ef53d6efc88fae280d617c75ddf40743d8d1a4f6515a2a81eb056192d571f7",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/reports/premium-founder-ui-20261102.md",
+    "current_sha256": "00149547a2ce3251e8cd9648dc3245ef7e3b7b14fb62c8fbf3a85a0b206e7234",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/reports/premium-founder-ui-verification-20261102.md",
+    "current_sha256": "dab29a14b421c8efb357a549902136d603d2e7974e4d7588c0ea9f1e949fb9a7",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/reports/product-purpose-map-20261102.md",
+    "current_sha256": "6d3f52d6d9ec245f213eb8167e2a7f54b1818873f7ef14408da473f6f65b8220",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/reports/product-purpose-review-20261102.md",
+    "current_sha256": "e915c06e80fdec29ab60a6d8ec5f4faa08fba298850da5a74d14db5c0339c47b",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/reports/production-style-demo-20261028.md",
+    "current_sha256": "47818692c0f6514c4411dd209b9742f6488d09dea045340d45f348d52f50ee34",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/reports/workflow-teaching-demo-20261026.md",
+    "current_sha256": "f6ee1b892fc1e5298892320146949cd54b927a7e36785ddc1811a3ed04a5c4d9",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "docs/runbooks/alpen-hosted-pilot-20261102.md",
+    "current_sha256": "29e2abfb19834a09a760600862f3d1b9d3cfc9c102497931d597ec8881090e64",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "migrations/manifest.json",
+    "current_sha256": "a7525f503388125059174cb39479d70bdf615e15d13550a532f5fcee79806d0a",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "migrations/tool_execution/008_artifact_qualifications.sql",
+    "current_sha256": "b9b0d7d161292db8eccd074d01fadc17ea96a1123198207b9938d8b6ace0fffe",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "migrations/tool_execution/009_workflow_authoring_events.sql",
+    "current_sha256": "d448846862d13357e00fba19b628b700127aa5ea6512c7d47f327551b9e9656e",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "pyproject.toml",
+    "current_sha256": "7af1da1a8086d3f1ade42ae10caf670039aaf60b7e8d59cc0d211283842c0cbb",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "scripts/browser_origin.py",
+    "current_sha256": "41de83efdbb4f7a9d1d9cc3675db649bf77fa7c66fa68acc88b71eaa54883013",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "scripts/company_host_config.py",
+    "current_sha256": "51276fe564aa0a2fbfd520d7c923ccfb4dd2c5753e46c291351c861b9a4ca8c8",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "scripts/company_release.py",
+    "current_sha256": "1030d190b5b61d98cd13b4a761ca3740859e5f79704fae321d20a44ab83ffafb",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "scripts/company_work_preview.py",
+    "current_sha256": "feaa116ce9bf110c13fbd0299ee5394bd70847d8d920577aa9e7f045eed8dade",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "scripts/prepare_company_release.py",
+    "current_sha256": "e1c7cabee8886e1167c01a7073f511ad8a5d53d35ab29a306b3a69cfdbcfdafa",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "scripts/qualification_dependencies.py",
+    "current_sha256": "137d42881fe9320c69646eab1d7b6d539621921dca4bf0ae21cccf8257eee865",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "scripts/qualify_slack_jira_app.py",
+    "current_sha256": "0b96b15de22de5e11bbc996615f80c36acfd3be2db580b08ee8853eba7fb73f1",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "scripts/qualify_slack_jira_work.py",
+    "current_sha256": "c7a62a53bf4a0989ef893f7927c92f5904c693925e322eeeb2a42bdfdd76091c",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "scripts/qualify_unfamiliar_company_work.py",
+    "current_sha256": "8a9bfc8003addbe9bf176aa3ede77c4b5a218fa771c46239510dc9aba9b79529",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "scripts/serve_capability_pilot.py",
+    "current_sha256": "05dd1095ed3ddd32acbd727ad28c8c7965020f4cb1e234873242a5367376274a",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "scripts/serve_company_preview.py",
+    "current_sha256": "aee6d6fcd71c27ddb60d4068f640492bdf1c010b89e496c352b13e13274ea780",
+    "common_sha256": "672c5328fc0b853ec1b20afb109ab1fda2101d1e85722bfc59145d2b86c60465",
+    "candidate_base_sha256": "917295d413f930b67fb7e3c25eccfccf0bfb14995b306817dd270be4e5db354d",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "scripts/unfamiliar_work_cases.py",
+    "current_sha256": "e4ff15ca55c4356697944075b5e91f5a7f71ff5887adf8f17963f3b71c5ed1cb",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "scripts/unfamiliar_work_model_catalog.json",
+    "current_sha256": "88a12a125079d5aaceb926be57482dfef30ee42fe885683c22098f60ff34a978",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "scripts/unfamiliar_work_oracle.py",
+    "current_sha256": "8c6f158b372a4e047ab7ed1543733769c3240f0d68b79cc150143656362eb567",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "scripts/unfamiliar_work_preflight.py",
+    "current_sha256": "a959a3d5a8af850325884ebf11125b0b70c6b3546b7ed8dc99670d6992ef033a",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "scripts/unfamiliar_work_transport.py",
+    "current_sha256": "c4e24ce307cf08e6ab83ffc70c33821aefc51ad80e11edce9c67f265416f3f64",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/answering/service.py",
+    "current_sha256": "9ef5bebc6a0bef396969172ef464e80bffd0510305ade29906b08013605a95c5",
+    "common_sha256": "2bbd0ea6a38d45194abb5f0f6596a3345f2bd7ef1d0f5e409a4d169c4f019e75",
+    "candidate_base_sha256": "9bfeb204b67b9982aca4764afaa97e81bb239e35b75f3bdb00bf2cc917e21546",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "src/fyralis/answering/stored_answers.py",
+    "current_sha256": "45a3bd2c4f990aaa9c32b944be8cb96fcdc4da532dbeeab4322753eb853acc92",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/answering/types.py",
+    "current_sha256": "6ed7e3c0ab9697463e8245de5b63f5caaae1b36c12764c960b8db56223aca46a",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/app/__init__.py",
+    "current_sha256": "af5ab41388e5ca5bf3f4f3af771c4b93864342dac34b70e24e1cf0f95dd0ee51",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/app/capability_execution.py",
+    "current_sha256": "8fcfcf11791ee02581a3f74fbd538fb361b7edb1450e07dff688167ac7fb0033",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/app/capability_inquiries.py",
+    "current_sha256": "4df74dce928dd042306d93ab7a0e9098fd945a9159bf42d0ccb9c0be45b40813",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/app/capability_request_http.py",
+    "current_sha256": "67dd7422c287aa2050a9e9736fee80c5e19e412736b8e698225d04171377e81f",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/app/capability_request_work.py",
+    "current_sha256": "d27cf19480b31c340b98bb945449e894fd4934f75fd466ad20c53f44ab398560",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/app/company_work_installation.py",
+    "current_sha256": "909a8bd10ca7054de1e98d22da94eb7aabc84927b6e14587a4fc2af6aa3a4e00",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/app/compose.py",
+    "current_sha256": "c5e51d0c6b6c49433305e28f82af0f809d29078478918f0999eeac4db499d86f",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/app/condition_observer.py",
+    "current_sha256": "7166aa062796811b4f502d6e1c5bd30d0d0d13254283c6184a0079762b591051",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/app/demonstrations.py",
+    "current_sha256": "0dd36cee5498d1230556a280233cd282595860e279054bd7d0ef6e296c0ae80d",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/app/goal_gaps.py",
+    "current_sha256": "00738a4175fd8b6791efb47215cc17b7c24a912b02ed25472313042cee0d648d",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/app/goal_next.py",
+    "current_sha256": "13c2de9e08a85ab8660741c49863e08296e2d5f4d545bb65370aa6dd60a30ce8",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/app/improvement.py",
+    "current_sha256": "304222480e02ef87566722a4f0c33ba720bcf25cbce7c13becab688a1fda2621",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/app/preparation.py",
+    "current_sha256": "0c2f22a2e1ceb265cb5cb1db2ac63a0e6709aed24ecc239fdac3c196ecfc2338",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/app/review_observer.py",
+    "current_sha256": "bbed79edbdebe7f232585d3a04c0a532db4761ee9fe36b6f97d363818df04b00",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/app/trial_onboarding_http.py",
+    "current_sha256": "5dd263c28357a203043c136663658b4945b08e3900951e42c7f8b27437de7ecd",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/app/work_artifacts.py",
+    "current_sha256": "08a5b9447b68db579a3e9a62b747908346a95702bdb919433a41372d55a06fdd",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/app/workflow_authoring.py",
+    "current_sha256": "959f09dc831f15f43176308a70e151d7ee6192ad426e8c453c7b6103a667a8df",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/app/workflow_authoring_store.py",
+    "current_sha256": "bfda3558e960785cad5407123190cc7badf0c93b94e324b6776cec3709769cfb",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/app/workflow_learning.py",
+    "current_sha256": "b0e77a82340c338328e42abff79e85db6911df12784daaf1546785bbf49e69c0",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/app/workflow_qualification.py",
+    "current_sha256": "9c2459b01a29461b86e079175633bb75f6d3ed8d57ee33bd41477a4462c6bae6",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/connectors/__init__.py",
+    "current_sha256": "8ae2b4f95e0233b896cc5b7cfe87323cf494ed0f5fb7b60889eac6845acb4209",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/connectors/operations/document_handoff.py",
+    "current_sha256": "9e80e6cbacb1058ec2d5ad69c120b1671b36265799e772406e6a2057f9a8e9c2",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/connectors/operations/jira_work.py",
+    "current_sha256": "f3d90febf13da1e2651f6636e8dcf0c6639f40956d6cd3f3b201cd03b6e7d609",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/connectors/operations/local_formats.py",
+    "current_sha256": "9abdd62bcc41254f60efb0a397aab973cdc9fc91f02ae2c3b05fee51d3414176",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/connectors/operations/repository.py",
+    "current_sha256": "cecf87cc4618ead389dbf6b070b20ba8b6899abed754f996b9ccc2a686db2a79",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/connectors/operations/workbench.py",
+    "current_sha256": "1386d92a1a91aea7c4e241a7a6f56c256b1e3f7654b2cc6a5358b5bad3d67bf0",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/connectors/operations/workspace.py",
+    "current_sha256": "7153b137ecadef08062816458aab492f6c5abb76ddf32d7ec8af6721dc1ac32b",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/execution/__init__.py",
+    "current_sha256": "86f30d295de17b4e0f88b7470a0f6af7b5cd0094baa7cbe3fd2f860748e9a009",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/execution/conditions.py",
+    "current_sha256": "e3e78ad833d709fac365cf18ab714153bba9ad7403423320f010fc1864a466e0",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/execution/contracts.py",
+    "current_sha256": "2ea76d02624caae8d692f21a2f9714d9cfdc7b1e35ad11ec4175e590b6e67d14",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/execution/grounding.py",
+    "current_sha256": "35b235943ecdfd65ac6f2b7fdb3d036f16f0857db41dde3d8590eec360a03f44",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/execution/handoffs.py",
+    "current_sha256": "18ffc8d78ff044efb72d08c062718db9196978e980e876b8aa783e8200538a3c",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/execution/improvement.py",
+    "current_sha256": "3188a496bb73737711d944dbedaa3c63098ec45d77b351a480950ca3ab57a513",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/execution/maintenance.py",
+    "current_sha256": "835084cb19741025e6ba6a69e06c157831af613d6254bf4a380f33186c890aa6",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/execution/preparation.py",
+    "current_sha256": "77d919e4942c39309c957ac7174f95316cfd558ae59dacfd29bffbc6a3001dc1",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/execution/preparation_contracts.py",
+    "current_sha256": "a56114cf67f0c829fa8f335b173dc578fb200656a9656297f47739b7bf0c9bfa",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/execution/preparation_validation.py",
+    "current_sha256": "f94ceba551f7f84dce653d853a9ab3a14da5bbfedc02d44bbeaa17110f704282",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/execution/runner.py",
+    "current_sha256": "e47584e61e2a8606237b29264e7c22eadacd2dd20b6a88d937bf941928b15a91",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/execution/service.py",
+    "current_sha256": "3df2e7cf94829c040067c25ba02d4ec6a53ce005c137d5e13c813af971d41103",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/execution/store.py",
+    "current_sha256": "aa8e19335020ba60bff7a54d76502b41f82bf8ff690ef9d815ce8d8bb56c2348",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/execution/workflow_authoring.py",
+    "current_sha256": "cf973598fd0a7a6b4da14400ec87bb07abc9417e90e01521fd8f7005ede02c24",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/product/artifacts.py",
+    "current_sha256": "65d40fae270cb9c0c4e13c748971136234f4d0ccb2cf8431ffa7d030b9a48657",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/product/ask.py",
+    "current_sha256": "a0f0334466591c3aef7f23966bb9bb609fd8122d01cc5b943e593269043f53e3",
+    "common_sha256": "111d7125b249eefa5d77ed8b9a2390a12f4d230354d92ec36370f5594607aa04",
+    "candidate_base_sha256": "e5ccc2914550f1bf8ac3e1975af4eac8c74f07eb633a34ec6bc6e8b2d81152c2",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "src/fyralis/product/conversation.py",
+    "current_sha256": "4c2364ef66887ced74928986e8241e4632b0766be6723b695d55b76fcb0f9942",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/product/demonstrations.py",
+    "current_sha256": "c6127099e53abebb7768220e10030ec1577832050704f51c3762afb5c33b4f7b",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/product/goal_work.py",
+    "current_sha256": "545e9afe083bf4b2c9d037f549bfb4f33e8f2218f3b81d27b71f5e5f353b506a",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/product/goals.py",
+    "current_sha256": "21c40c7d4897c6fc0e892e9ee7e07961b40a96b1f1d94179df81d643d43d7f5c",
+    "common_sha256": "dd6c723ca5bc0ed4cc44654326e78d799201aca7cb12e94d3dc846d53bb009c2",
+    "candidate_base_sha256": "ffe943cd86da93532fad032597fadd5d1950e835268620d2d75446929ee7bb84",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "src/fyralis/product/session.py",
+    "current_sha256": "344fc7476013393134e077ccb331bdd932d98bfb1752083fe45cde7decaf1964",
+    "common_sha256": "87ba9ef8748908979b97de48fdfce5b3c0774c18dafdd540afc334f2efe1e1a4",
+    "candidate_base_sha256": "5c1f6078621a9234b6eef40840c295d46acccec88f28a4e03f9a90d7f099e830",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "src/fyralis/product/work.py",
+    "current_sha256": "81ffe21963eebde4892a634e9f0aed8eb03399dbe08f4e3b295a6402c8a284e7",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/product/workflow_authoring.py",
+    "current_sha256": "771455fe410d34d0ba4a5a46081c92849ce77ac09909bd9271d83f3ef04a0d25",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/providers/ask_responses.py",
+    "current_sha256": "2d167eacd4cc1a3f20f70f749d4f8cc4196096e14245e9c65419ce7af815a38f",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/providers/codex_cli.py",
+    "current_sha256": "2e701831e03c34593cfbbd74f2ba240d6fad4d6ec1c6a86138a3bab1ecdf0089",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/providers/codex_search_mcp.py",
+    "current_sha256": "d59a25f9eba73fe6b770fbcddb7504792e1468b28b10874e986dbbf1da48903d",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/providers/learning_material.py",
+    "current_sha256": "e9d284cf86761c3521e3c55f987048eb3a25c8c8e9240b6b957149b9ed0f8852",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/providers/message_wire.py",
+    "current_sha256": "eb6b202c037be25307d4f5ad3711d13baffba3f23a860cea0dd9e8aac187b6b4",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/providers/work.py",
+    "current_sha256": "cff58c171cef21c65f6346dd93a2f01518b41a2a40b726b5524c083ed43de1be",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/providers/workflow_authoring.py",
+    "current_sha256": "a890719a61de27a0c8971cfbb2e8a255ae672acd74ef283da71442078cc8f439",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+    "current_sha256": "bbce42c02b8fa5508d7ea8b68beef0e62867742a895fdfc4ea710a0523b64312",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/semantic_loop/object_states.py",
+    "current_sha256": "be6327149f8190a400ba606b1e62df1bf3191c7b7a1504dc45834e6eb942ad32",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/semantic_loop/prompts.py",
+    "current_sha256": "382edebb49e22172c59991dcf93952cf21e04d849cd8f7edd8fafa4bed14ae95",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/semantic_loop/question_intent.py",
+    "current_sha256": "0c1f31382edbe3789ae15006d6b7602895c944ee18f50df7b7ee107a45477a00",
+    "common_sha256": "5fd28113aa10d9f615f0a2db96b513bbc131b62804a8b23e15fd12f26cd4de41",
+    "candidate_base_sha256": "884ccfb1d64bd8f89a8e363f094732946a728b2e079ee7515f1e1fb97eb1e593",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "src/fyralis/semantic_loop/runtime.py",
+    "current_sha256": "9b3f2d2372f949cc1276fbecc101173019cf8a00ed1a7ed787ee85fdc445a36b",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/semantic_loop/scientific_learning.py",
+    "current_sha256": "52e061d4b6bc45c53cc3165f5e7f22237902947eb1002ca8ea0cabd26c4585cd",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/semantic_loop/types.py",
+    "current_sha256": "3c4af5419533bcdd1c2e7631075344830e8b36c8d8e1aa30ef93e343f2ca7582",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/tools/__init__.py",
+    "current_sha256": "3d39083154650c6f88c6dafbfdf99740cf58b45d566346d2d81cf26723233097",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/tools/artifact_qualification.py",
+    "current_sha256": "789365f5d7ba89d7869eabb10ad79f5643e048196fe35813d7b58479f1b5a6f5",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/tools/artifacts.py",
+    "current_sha256": "dfd92d374f3bcd96e518d1f9e46a204665c54137ba53aaa918d798594cafe0b2",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/tools/dispatch.py",
+    "current_sha256": "6dd45e236e3102242ef6c36a944d8532f8b8e36d98e5bf263b5152a40dbb86bf",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "src/fyralis/tools/tabular.py",
+    "current_sha256": "01dac40dc045001bdd306d0007a7fe450705ae6aa3c13e6e6b6a3d5784c805f3",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/answering/test_product_state_first.py",
+    "current_sha256": "b5d4605baeaa7b96fb03f1a19f66a7dd265f91bff5026dfff7f6e5bd8db60f24",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/answering/test_release_digest.py",
+    "current_sha256": "80ff7592adf4ae55a534212403046cf0c360aa35593d75839441c02182af4e39",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/app/test_trial_onboarding_http.py",
+    "current_sha256": "8ebf0209fee72e731651bd3e4c587b196657af2458f4c9d8ac228ef5c8050f28",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/capabilities/test_inquiry_loop.py",
+    "current_sha256": "6c082369af4a1b2ebd8300fae3abfc8af5e97a781514a22a862978800d372574",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/capabilities/test_operations_pilot_host.py",
+    "current_sha256": "a9a7f47e2f1de9a56b8183f7af53e543026cdf9fee41ef62645be416f3b7ea3e",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_ask_work_values.py",
+    "current_sha256": "653bf5e4d6df76965aec22bec7be83dac7a5fca8c80644220ef0a20896cdae06",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_company_work_installation.py",
+    "current_sha256": "e96f66bc9861e2f8925555d0c763e1d4e6cd420874d7659bc7f8db6d89a109f6",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_condition_observer.py",
+    "current_sha256": "b346ada4c714c7082808b99856bc3e9b8db97b441349e413676247f1114b6477",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_conditions.py",
+    "current_sha256": "d5b77526de910408dd798ca99df6ab619f8562341d196a93bfd826e8f6196082",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_conditions_installation.py",
+    "current_sha256": "7180286432ee484aae6a0fe7edea6039779817523d223f0a1694ae2b16307f76",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_configured_request_gap.py",
+    "current_sha256": "240e64765a9308a68f2e421b3983448c4c532276a397174b58905901eb5abeaa",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_demonstrations.py",
+    "current_sha256": "cc4e1431ed83221304da6a54151e33e95ecb431294ab72b517022ebe24d99d81",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_format_handoffs.py",
+    "current_sha256": "cd389d0345604906c8f1b8eaae99458e0f5a50c4107ffd7ff811e95341006b95",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_handoffs.py",
+    "current_sha256": "77d25b395ded94b09a6a8ba4eb20a99b8ff9f1588581264bf90c0d6200e0e707",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_http.py",
+    "current_sha256": "5db9bf1a954f361916d6c2aa3e7d1206edd171473373142c7dd08b6d6b4e8aa2",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_modular_building.py",
+    "current_sha256": "493187181c7811f1ff477872bb6774af253bd2d4d7b8ada13cf6920a540cbf6e",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_modular_company_preparation.py",
+    "current_sha256": "54618d8ccd7ec6da80bb3df12a53d918b9c6548f4191d56b5515bc2ea91edcc6",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_modular_company_sessions.py",
+    "current_sha256": "3e1dfd269bf6e5062e399c4cce88a2864e48fb3aa51446c4e12a2ee006b62d1a",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_modular_maintained_work.py",
+    "current_sha256": "5a08138c3f6e645839a3d5cbac0f7a585076570affb62a41acb8979c00b8c9f0",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_modular_measurements.py",
+    "current_sha256": "73f40176f6425396069db7b363f2560280586f8387ba58c10eb5ffb403949745",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_modular_origins.py",
+    "current_sha256": "123b48846e8a13dbdce5bbb95b9cbbb3d4afe22c56f3fcac50e308ebed823102",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_modular_release_conditions.py",
+    "current_sha256": "9a69882c69f40a8bc00c647b78f793b753c072f9b1647454c25f18a99e042cdc",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_modular_teaching.py",
+    "current_sha256": "e644cf1200fecb05d9ae7517f14658b60532b4b1e00c1c94aad2d93e94956fd4",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_onboarding_preview.py",
+    "current_sha256": "080265e8dde0d3ca630a649893448f183b471e6d5298e902ee1aad1ed78ddf83",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_parameterized_preparation.py",
+    "current_sha256": "e83ead439f17943d5114dbf451826546f9a598a70f31d2e89f9fdc8679c32a2e",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_preparation_contracts.py",
+    "current_sha256": "99d25ece3504c1b35f3093bf3c486076124ae85928494baa6a792089300e82fc",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_qualification_dependencies.py",
+    "current_sha256": "5619f6936a5431c6937bfb2140110f751707e1858c4a599ec50084d0c916882d",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_saved_work_read.py",
+    "current_sha256": "8a6db12c63106438cd2e4f4a32d8fef35c6c13d5034de03a7ed25aba7de4ea24",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_slack_jira_app.py",
+    "current_sha256": "6ee0728975a1aedc3ca51f24f62213866a35332419e3ab0bcfd61ac1a07a8caa",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_slack_jira_app_gate.py",
+    "current_sha256": "1b1e3aa04647be25dcad81bb246ac06633bcb1d141bc2ae9d0a75766e4892709",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_slack_jira_qualification.py",
+    "current_sha256": "9151244e735002992ff8dd04125740b39fb91f7c32742b84731b6d6d3fb95643",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_slack_jira_unseen.py",
+    "current_sha256": "56478028e2dfe4007d2d6671d890976500782ce8b82006ef71da120d5828673e",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_sourced_improvement.py",
+    "current_sha256": "1521ce84bd5a3ada26ff2eaada1ebb2eb96cd8f02c27185909fbc73ecd5fa93d",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_unfamiliar_company_work_qualification.py",
+    "current_sha256": "7d97e12763245ce28070b5f0dbc0f96e428bc8ae03bbd52c28303a2347258f78",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_unfamiliar_work_clarification.py",
+    "current_sha256": "97850bb2b91b67fe18a775f2c67ad10a5df89910f1b7300f1952c15926c20e37",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_unfamiliar_work_identity.py",
+    "current_sha256": "53fa4a333a258e972c2cd4d4d1425415333ce51f43c31687c740e04068f4d0df",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_work_binding.py",
+    "current_sha256": "b0cc6f1076bdfd698103e09027657345c33fd5fea3e341541001b8f17ecddc58",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_work_binding_journey.py",
+    "current_sha256": "a5019bf5136967b029589af56ed1147816f6ea8c194b84c6401a0ce2f95f40ca",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_work_provider.py",
+    "current_sha256": "ecc9ea221e775dea50fb5c10ad1ca774f6475276f1b2bc45540025c635afd6af",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_workflow_authoring.py",
+    "current_sha256": "44662bc069ba79a4792040db825c8091ea3337c4aced3741f40d213e91f80ce8",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_workflow_authoring_native.py",
+    "current_sha256": "32715e7025a9c0b0512fff45b365ea3feb80ac656b1460612c5d9a2f525b9dbe",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_workflow_authoring_reuse.py",
+    "current_sha256": "d26d6e23f5067b8647825825e0bd9e971e77176a22489c600abc745274eb6203",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_workflow_authoring_service.py",
+    "current_sha256": "b4f8b285536e7f6410c15a1ff804043a934d7efdcf87311b9ec827cf6458d85d",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_workflow_components.py",
+    "current_sha256": "e243c5cfa0979fafa5baea3027f241623839163b0197bd19ea90589b282cb951",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_workflow_conversation.py",
+    "current_sha256": "45d6e1d31c2ec1689564a73cec7ca5aaac777a916049cb1f96e6f33e846569cb",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_workflow_learning_native.py",
+    "current_sha256": "59055188751e9229dd873a4b689b3d58313ab06aefe349f7264f0e38f40bbfe1",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_workflow_policy_scope.py",
+    "current_sha256": "878eeb7b6f90658fdbc79e633ca67a9090d3571e6facd54182c2173f0c279dca",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_workflow_proposal_custody.py",
+    "current_sha256": "fc8f93ff4ee1304ae11defb853a22d23bfdcb13ed18c615286f4aa3479f286f7",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_workflow_qualification.py",
+    "current_sha256": "19f8dca6abc7cc369ffcbff1726dbfd401ec028d39aef6f3baa4b1e2030450db",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_workflow_selected_recovery.py",
+    "current_sha256": "34166e7ccf131238ab577187a61291f910fb11a940e3f29e485bbd0327b7bfc8",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/execution/test_workflow_selection_native.py",
+    "current_sha256": "24faaaa915fc226b8eca8b53469ce1a07785b251932dbd2308866f9f8d768229",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/fixtures/workflow_teaching/provenance.json",
+    "current_sha256": "a04251909e1fdbd924330de378b0b39b2767c9866c4dce1f1b32a11718860b8f",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/fixtures/workflow_teaching/repository_v1.json",
+    "current_sha256": "9ed8b2c30fca83aadcd9eeddb198e0a03fcadcbee12bd638438c9474b034050b",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/fixtures/workflow_teaching/supplier_corrected_v1.json",
+    "current_sha256": "b0a2ec559caaf7f8f616751717c282e7b0c92df19873dbaefed775d398c09f71",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/fixtures/workflow_teaching/supplier_initial_v1.json",
+    "current_sha256": "aae026deb5bc6fc76df201c7bf029ef1f7d7acdfc21a1190ce43692cafb0318b",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/goals/test_question_receipts.py",
+    "current_sha256": "f1dcb561defbee7098dea18cf9bdb77446ecfcd0626863bcfaf1b077620e30b6",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/product/test_artifacts.py",
+    "current_sha256": "b813cb97ca839631fba8e2efa0544fdaf3442dd6e63b9429ebef509679d22bbc",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/product/test_ask_http.py",
+    "current_sha256": "f1b278e0abfb61c219bee8e3d507a1d016fda69e8b47ed59e3615f3191d8c4ad",
+    "common_sha256": "196cdfe0b8777a32ccc2ca3234d7bad7930fd3473de9ae7e07d0c2653ff9878f",
+    "candidate_base_sha256": "18ed7f40091a33e3409a79901b724458093e61c3ade312e67c6224d7ffa6738a",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "tests/product/test_ask_work_correction.py",
+    "current_sha256": "40556941886ce0a2e47dccc3ea697b7b1891896869aa4ea2b5570b4c5f39ac69",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/product/test_browser_session.py",
+    "current_sha256": "dd8cc5b8e6f55273164bdfe9614a49f26fd6d003c0668d190b1bdb969b5c3534",
+    "common_sha256": "745f9169f2ae68a2153d6ad9050814387b6b9da8c555d1cfb4f7e055d6a0696d",
+    "candidate_base_sha256": "745f9169f2ae68a2153d6ad9050814387b6b9da8c555d1cfb4f7e055d6a0696d",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "tests/product/test_company_operator_host.py",
+    "current_sha256": "58f9d69e345735d3982422a60c69dcdd3d35dde99f01d37ec99b0541814e625a",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "tests/product/test_company_preview.py",
+    "current_sha256": "1fc64bbf74b02d6ae658b74b7da3b23f48ce22907363297e2ecd41d4867566b5",
+    "common_sha256": "e6217b0306a4c392341e3989b81e59af103815520b658ccecb0c57976fa1fff9",
+    "candidate_base_sha256": "99c3b3f5a21a37f7666ec5a3d9db5120a9a48f5c93a0899f7672be6accaf85b2",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "tests/product/test_company_release.py",
+    "current_sha256": "f14f1dc6c9f7c051d07f3f730ebfa36a84f55381b5a57084f5416d5547e1f32e",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "tests/product/test_company_work_preview.py",
+    "current_sha256": "0f2627a566a5e60ea69640bbbcd1dbb7331eba290cbef851893163ec03ab04ad",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/product/test_context_entry_pages.py",
+    "current_sha256": "f37ba09355c3dba417e3507a05cd59b5cdd864bd98d82e9f5f0026539ebc9b71",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/product/test_document_previews.py",
+    "current_sha256": "3dd482dd924a8dc3d92eb89d1d5318ec55ea11e05f42a62976a1c80a9eeac3b6",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/product/test_first_read_latency.py",
+    "current_sha256": "5d4aeb596d737048a5c3fe220584ed1c9c4f29df24df273d1fd04356b2aa3791",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "tests/product/test_goal_intervention_projection.py",
+    "current_sha256": "2e378e454ef004568c616f039f421ef724253b45b963ff019dd568fbb0e815fe",
+    "common_sha256": "eae89a6e8c031dfeff152e3d97fb2d1691e8a4b08b510a26e4884ea80580069d",
+    "candidate_base_sha256": "68ce1bbf4052b121704a1e06120f309dfc703ac8603c2351a97e62924fe36eac",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "tests/product/test_hosted_browser_origin.py",
+    "current_sha256": "59efa1405ec797214170486c40e5d8a2edc8ada2532c632a151cdec6847e0735",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/product/test_hosted_company_preview.py",
+    "current_sha256": "2e2da67555b0c8e840ac191ba40af49f462b05a7b5af4add93a5c90d987bf1bb",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/product/test_local_preview_session.py",
+    "current_sha256": "b77f3d93c905fe06da1ca1e134224286f46e5a6dd07c1c3c5be58d0b79ad9a45",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/product/test_preview_read_admission.py",
+    "current_sha256": "c969e1d5e9e9f4d3872fa5d45f5542355d6cccb0f3d972c6148cb7e5a59798b0",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/product/test_product_read_repairs.py",
+    "current_sha256": "fed5bbcbadb68df03e24b15cb65e60b98def4533801efe51b14595357de13e5e",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/product/test_production_style_ask.py",
+    "current_sha256": "d1b116d5cb7406d9ff2d9482fa59a93df2c49269d7e8610db32b6fce96c66e01",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/product/test_production_style_decisions.py",
+    "current_sha256": "1feb883a37de6dad6bb2784769e4d11200fdae70fa0450e128db26b5c9472b2f",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/product/test_production_style_goals.py",
+    "current_sha256": "6cfceb55b7bded07149faf19fcc9e8fa86602d577399833e81bf89f0935e7058",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/product/test_production_style_home.py",
+    "current_sha256": "e99a294680db1affbeb9e5d8531e92a31ae195b5f14d5f0c1cff1a88fcd22d77",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/product/test_state_issued_goal_interventions.py",
+    "current_sha256": "1eedc0e5f0d13b6fb3812f1e50bfff59df2363c86e8ee1833804e0d1cef3ff29",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/product/test_unified_ask.py",
+    "current_sha256": "7ff53d4e068ef4951ccea058d926cb4e013d6d31b60df675f4d6590e573368c3",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/product/test_work_context_ask.py",
+    "current_sha256": "198e28ab45c91dfe2cebeb029c8f102372c9dec79c1d675d8511e88d40c396e1",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/product/test_workflow_demo_goals.py",
+    "current_sha256": "80fccdf4a638fbf1b41d3efaaaf02bec358e58a4c4e2c8a400505dd78c4b4375",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/product/test_workflow_saved_ask.py",
+    "current_sha256": "556223b5d270cb787b57d10acbf67c09a4c4dd5050d7061308e309f11090c293",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/product/test_workflow_teaching_preview.py",
+    "current_sha256": "fb499a2049009bc0b7ed31635a0bdd7ee83bdb829c85456a7c618ba3a814bff1",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/providers/test_ask_responses.py",
+    "current_sha256": "87f59106ed504d2158d58a441e36794ee4b97ca2f5405215b9872d768f2e9970",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/providers/test_company_overview_packet.py",
+    "current_sha256": "31c6cc079bd6bfa5edc6b4f3dd35cfe59193aaba7801ef4b184254179f44c86d",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/providers/test_learning_handles.py",
+    "current_sha256": "df496693522c866800d7617bff2f496d2ec0b7da509cd607f1c91d51a99c2abf",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/providers/test_work_binding.py",
+    "current_sha256": "7b77a33c6ac3aefa6443529e4877ef896d87cf484879a00fafe8d96b675320aa",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/providers/test_work_values.py",
+    "current_sha256": "24bedc2a8eec6ee021fd685b79ad35cd168dac5b0d20cfd5065725d8cf341014",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/providers/test_workflow_authoring.py",
+    "current_sha256": "74dbf3e103d8240f2e254ac3a3a9b1f5fcf185a958200968a41f5041a363b1c9",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/semantic_loop/test_question_state_retrieval_core.py",
+    "current_sha256": "71198124673fd024d946ebca22a4ab00424313028fd49c394215da62988b8cac",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/semantic_loop/test_recent_company_state.py",
+    "current_sha256": "538fe63968354704f1399aaa58d4ea6cc38b5f30bc45d5e2f1882d73d4295ec2",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/semantic_loop/test_scientific_learning_hypothesis_batch.py",
+    "current_sha256": "69bdc7e55a370aacf86155a52a37c233e26014efe91b1f5a56b03de8c08cc344",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/support/company_team_http.py",
+    "current_sha256": "0d4841b23acbe32340d5d978eee288d740a7135f12e2cebf1553da60464a4447",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "tests/support/company_team_qualification.py",
+    "current_sha256": "120b56c8630334454ba2ca79c1ba6be26e2c302785a73b78223a42efe879aab5",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "tests/support/modular_company_browser.py",
+    "current_sha256": "218217583f36dc752ae971eb106e8343d5bf1cadbcbb0210d540ab5d5cd2522c",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/support/modular_company_building.py",
+    "current_sha256": "29bffcd2af3403ba9dbf3d6be3982e872d5de9ef696040c76fa830c3d3074f5f",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/support/modular_company_conditions.py",
+    "current_sha256": "6250e58e67f872453cf721a9a2e01275b812591128bda9d791f5c9f8672c3259",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/support/modular_company_measurements.py",
+    "current_sha256": "2d2e837cb86160050ece74d69006181d865c2d13285724a5bdcacfb3294d2626",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/support/modular_company_origins.py",
+    "current_sha256": "c02cc2f0526d041c9eec49fecb103c5bb84b2a7cb35f88a9bd038e1ca7a87217",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/support/modular_company_seed.py",
+    "current_sha256": "0434dc48b70fc42fb31a710f30cc0fcce3700d48c8f0f82f9281fcf61ba96d2a",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/support/modular_company_sessions.py",
+    "current_sha256": "9c53c36947da156769948f26b1a20ce4974c21648c85207057548a503ad6559f",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/support/modular_company_teaching.py",
+    "current_sha256": "764e2fe1d2ba81ef086b4da43ff21ac6262e6b7fbb242c518595e5e491cb8d47",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/support/modular_company_workflows.py",
+    "current_sha256": "f6e7e16f387ddacc5371db070f1ed6d01a83b2fe9a43a97a2a9e21d90e9557ab",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/support/production_style_ask.py",
+    "current_sha256": "76485723c6b109a43893290d08f3c8c7a688eb6a276512c2784a0921295adfa0",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/support/production_style_decisions.py",
+    "current_sha256": "15037db3ff78078735405b69eb096827379bc11569da4285340c8a4f56e85915",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/support/production_style_goals.py",
+    "current_sha256": "27eb3431f829d5110da22e0cd3f47a0f8c18f3e21a341a16347a39417b2ddadb",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/support/production_style_home.py",
+    "current_sha256": "7355a6b8b10fd61cfbe5327500b35fdbc42dcd1e90b6111b71a64d95cc79af08",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/support/production_style_work.py",
+    "current_sha256": "5b86103a87a9d7168120c38c777fffeeced31a985fe6dddb5aa4602a3843951a",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/support/semantic_loop_state_discovery.py",
+    "current_sha256": "4ef529af3151ea72b833821e47c9e80a8fc218e93c97069c47e45e9add60618b",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/support/slack_jira_app.py",
+    "current_sha256": "47b57d6403168f9c51e6b661222262a4c1bf3d6b36fc4c0d58916bd8b44048f1",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/support/slack_jira_control.py",
+    "current_sha256": "4718139b67de4fafe30130b63ccff86790d636b9c17c3c112e7cf5b9cb83a963",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/support/slack_jira_scenario.py",
+    "current_sha256": "4bce7b314c2d74f51003fb47df0db18bb4616e1612353f66694f9a400c0231ec",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/support/slack_jira_simulator.py",
+    "current_sha256": "1bc3cda287fa55a228b4cdc5829f2607ba286c6cd8934cabf5b9ae9d01c12a13",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/support/slack_jira_unseen.py",
+    "current_sha256": "8363d4d9727f544e555e1f56c578ec0170a2c203b9930b0cfb33cc4d9d1d3dc6",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/support/slack_jira_verification.py",
+    "current_sha256": "4c06254fe8a190aa1779225e7c3ad6837b9fa69598e3e82a12ece5d967d31b66",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/support/unfamiliar_company_scenario.py",
+    "current_sha256": "f28ea36fdeb089933710c453fd82e7faef0bdecfde898c8c7e75562c97af2994",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/support/unfamiliar_company_work.py",
+    "current_sha256": "eb487b473202fef4b2e50f6b81d0b946f1b3206bac798f73708a8321286bbd44",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/support/unfamiliar_work_control.py",
+    "current_sha256": "d41580cc437e3b2aefd4ba367a6daa8a66ab1052a96cf602cbfa16521f903619",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/support/unfamiliar_work_journey.py",
+    "current_sha256": "06adeae636841e644ebc10f566d85c7e9e897fb65bad74735286e4061edda697",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/support/workflow_teaching_browser.py",
+    "current_sha256": "264d131d7d1772895bca2ec44dc98910c23b47082c9432ed55babc2b84c72e6c",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/support/workflow_teaching_scenarios.py",
+    "current_sha256": "f262b4d1761feb03894ce7f9ec7654f07aa7011b4acb9f447cca8983b64e1fc5",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/tools/test_artifact_qualification.py",
+    "current_sha256": "bbecf125e69edb4355554158d6d73a39a6cc5139d9bdc89275bb5bf363265f47",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/tools/test_artifacts.py",
+    "current_sha256": "cb1234f254da85aae9bc429059d5f7906a93828a64444abce7a899120e26135f",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/tools/test_document_handoff.py",
+    "current_sha256": "eaad17b506e5a7dbf5561725cbccbee0c869762c03e9b7c0611b8eb43a502297",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/tools/test_jira_work.py",
+    "current_sha256": "7d31ed485bb8067b2f92a039debdbc9e25d4362bc15fa0b4f253ba9e2f43e014",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/tools/test_local_formats.py",
+    "current_sha256": "5905f3c2fc311cfd1456e7a3bd00216a066323c08557119a1d480af3d65b92e3",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/tools/test_tabular.py",
+    "current_sha256": "4d068a57a262fad51d704999d059ba8a90a68dc5f1990daf0a7696bbab74d3a5",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/tools/test_workbench.py",
+    "current_sha256": "6a04a9e71844494639b5664a1c8740ee4928369fed0645f9f3fda24214e30750",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "tests/tools/test_workspace.py",
+    "current_sha256": "00ac836da191a897ebcbf2388a301b967dc0f6722028991f252592532c3328bc",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "uv.lock",
+    "current_sha256": "16802c20f72a5d4cf1678c309293e28cf3bb32f32a3e0c7dec51b7ac36e58f80",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "web/.gitignore",
+    "current_sha256": "68034dc75bcf7feb1645ae3bc8ca3aab7617af8ba5ecbb7bcfa39ab2981459f6",
+    "common_sha256": "001310973aaf03c58373ecd3b92f538c45be21923dd725191f5ceac2ed533236",
+    "candidate_base_sha256": "001310973aaf03c58373ecd3b92f538c45be21923dd725191f5ceac2ed533236",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/DESIGN.md",
+    "current_sha256": "e467dc56be6a5a944ec2dbd7c2a72a976e1fc16b03470be67b86e324f7994266",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/PRODUCT.md",
+    "current_sha256": "e3e2b45f07157245545e800b01037406168ea68aa8a5544c7c849a81fb5eb9bd",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/README.md",
+    "current_sha256": "03849d59e1b0cb73ee498f5789a40cb6a45859b414760b92e5999bb3f76c7b5c",
+    "common_sha256": "6be92783cbfccc5c57839682d4d5962c587fbcb9993074f7d2bd980d6bf0cd3c",
+    "candidate_base_sha256": "6be92783cbfccc5c57839682d4d5962c587fbcb9993074f7d2bd980d6bf0cd3c",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/scripts/check-preview-ux.mjs",
+    "current_sha256": "5c3563a7ee28a6f416ab50ad207dc1c4fab2498e4b3daf9cc08cd8dc7256a1cc",
+    "common_sha256": "95d5f4a9e76b51afdf90e260139970abb40ebc7608ea1e80c9e53f577dae7754",
+    "candidate_base_sha256": "95d5f4a9e76b51afdf90e260139970abb40ebc7608ea1e80c9e53f577dae7754",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/scripts/preview-goal-landscape.mjs",
+    "current_sha256": "352e7d8d560093a23a93355c374973f5f7d4a997341eee87fab3061720e86a75",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/scripts/preview-ux.mjs",
+    "current_sha256": "44770d9931cd8a6719c5cf5278e55825b908e8960786bc797c2d819dee6dc8de",
+    "common_sha256": "48032a6166ed7b74b7ecca081e9509819bb3c152d05917cb6b6ef0c89b2ab773",
+    "candidate_base_sha256": "48032a6166ed7b74b7ecca081e9509819bb3c152d05917cb6b6ef0c89b2ab773",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/api/capabilityRequests.ts",
+    "current_sha256": "91f409fb3d3f022e1f641998e7afc16a6a8b019f6cdc00f58c23d78bac33eb4d",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "web/src/api/client.lifecycleRepair.test.ts",
+    "current_sha256": "ee80ff83708e665d912f25727a007c5aafd3ebf779aef1115eca01283bf7cb83",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/api/client.test.ts",
+    "current_sha256": "9e38477974eaa926ef2a52df05678cf75c7b38cbfc4d3faab052b4f5897cf3b2",
+    "common_sha256": "bf96bf3771a91f9ee566aae399522ce5e8005bdbe33f6fc85a1a24b94f9981f7",
+    "candidate_base_sha256": "4b9357a881666121d8b3eea2282f582c9c8414d1fab4affd027a1a85fc702633",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/api/client.ts",
+    "current_sha256": "db2a7ca4f21586f8481de8abc1ec92946c98f0548cff8ed1f47fdf1a94de036d",
+    "common_sha256": "44b04b4e28a2642f40e9e204dd4a418997c7685a85ac9d4885bee1eade8734a5",
+    "candidate_base_sha256": "bb89defeccf5a39375dab1bf166cca005db39711678aecfbcc521fccac3cc816",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/api/fixtures/native-improvement.json",
+    "current_sha256": "a04da21c9f55b6a42999ec20b18aaffd61a76317fa9635911c62cf1c56f641e6",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "web/src/api/session.test.ts",
+    "current_sha256": "6abec50e6b8f14716ceb35c77113d030e916aadb310fe6441fa5e43013407e1b",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/api/session.ts",
+    "current_sha256": "1deee408f6f5bac6e4c8d8f85513a2336ce36979b77f444d4153464433aa9db1",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/api/work.ts",
+    "current_sha256": "bb880f4a308c24b6bace629ee9a2846f00ed7cfc82ab3b254de9198aadf5e8ba",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "web/src/api/workflows.ts",
+    "current_sha256": "a97e92ccd53848ea404736f70a954015768100c67efe41e892861c7a2e26c106",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "web/src/app/AnswerContinuity.test.tsx",
+    "current_sha256": "32626f18a8720fb8d5222af0965f518690b5ab5189731ebfca621f993974bac5",
+    "common_sha256": "a198a9741c9eadbe0109d5dc14424ae36b7011b394844bada610421875320ec1",
+    "candidate_base_sha256": "22ddb34d385152c99d54160416b81f78a29cdb811dd571e978bbcd7460408d7c",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/App.states.test.tsx",
+    "current_sha256": "c4ab47cefac4d71d465889e87dacc56505f97ff590669937f13a79640d04094e",
+    "common_sha256": "b83c3b8a47beddbc0f2a5a1ddeeecfb3d6d4b3004a00fac718ca4d519231dca2",
+    "candidate_base_sha256": "3b3256745048b8056c920806dd8ae08ec89e5bb7ab50a26e3402feac5a9f7694",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/App.test.tsx",
+    "current_sha256": "b107438a7b920601a58f829f631f8b84a58bb92f247ba9d731177595eee37a51",
+    "common_sha256": "0e713a0214bfce2a1ab24e130634bd3cf8115c00a41d962102ef59faad94f990",
+    "candidate_base_sha256": "e04004e044d7dace8a262a71406870b51886d1fc449b9fd65dc67b4258d407f0",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/App.tsx",
+    "current_sha256": "68e0843eb3829683a3df8cb3e6f0aad151977a278155185566726c9e060a48d3",
+    "common_sha256": "027ab012fb1f002df16c0309dc141c8b35111e08b32ccaa2c11e21e687cc0953",
+    "candidate_base_sha256": "925f6fdb07730c2d13002fd9ca8b61bb98aeb7bc31138198ad26634db38481c0",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/AskCalm.test.tsx",
+    "current_sha256": "e2072984a7910385467edbdc76c904ccd84109236c0d084d20f4cb24bc65d5ab",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/AskClarity.test.tsx",
+    "current_sha256": "83e9b30b87c4716bf2382e584dbffcf75258733f87bb9a8d2fdffe0925a78716",
+    "common_sha256": null,
+    "candidate_base_sha256": "2a1a2adaf1fa4db48a87e1c5a69ab5d160d29dd1c75562469991aee12208238c",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/AskConversationContext.test.tsx",
+    "current_sha256": "8a579e65fd4c5fac2548dc2364eb559231d5a5a4515b9919da4f5d76aac9bfb6",
+    "common_sha256": null,
+    "candidate_base_sha256": "b4512c07fdafd47ec7adc15e927b6a0fe9b58346563c008a6cb6e8d8cde0ee84",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/AskDock.test.tsx",
+    "current_sha256": "29fa0563169f7dcdd90fa39d56abd6e231a5b36ae35a111423b94ce8413a98db",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/AskEntry.test.tsx",
+    "current_sha256": "d633245e3f2dd506ae4eb3284be935cfeff4eee55e6f2e9bd7f064651a53f727",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/AskReading.test.tsx",
+    "current_sha256": "715d13155cb5f3975a55164b6f55d7a675b6ec726a942bd556d3c7f028bbaa08",
+    "common_sha256": "b872d89a8d61621ed682f6ec4158560ac57366bc80bd2a87da15057b780afbaa",
+    "candidate_base_sha256": "e5f08c8b3c62af13f5d91eedc2603587871f5f74685496badf4df8914a8f3fa9",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/AskWorkRecovery.test.tsx",
+    "current_sha256": "5f209438c4792b848594a2f769c75aece1b534ad6e59716014da30466fba3222",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "web/src/app/CapabilityRequests.tsx",
+    "current_sha256": "dcab2ef2c672794a8bba54278a2bb0ef186fc12a204588f5449b424c6a59ef44",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "web/src/app/CitedAnswer.tsx",
+    "current_sha256": "fbec2ec5c86fecd19b5e0160565473cdcc7c1cdeceaac39ed00f90b058a2344c",
+    "common_sha256": "f91a7b0a13c70a84c8108781d5e20b814e8286a071310f08fa3e8a916c1833d4",
+    "candidate_base_sha256": "b5cb0be099d176b1db85198857b8e755bcb8fbb4893f2fed119cf9eb506029d4",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/ConversationPlacement.test.tsx",
+    "current_sha256": "be8f87173034e5dd0773605cee6f999c7be91e480142c1821a13fe26fe89ec76",
+    "common_sha256": null,
+    "candidate_base_sha256": "6d371efe628a76cd4bf8a5945d5c283cfa089fb1c4f712aa79b39664889f2e9f",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/ConversationReceipt.tsx",
+    "current_sha256": "15041eeec7321530327ce8c20d458b5abf958c8c3b336d86c99904b234ea20b9",
+    "common_sha256": "949a1153e08eb9dcba5f4984e9df275c8aa08f2f4f38c5b7d1a168b2a6da29a4",
+    "candidate_base_sha256": "15041eeec7321530327ce8c20d458b5abf958c8c3b336d86c99904b234ea20b9",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/DecisionRequests.tsx",
+    "current_sha256": "bc539953bf8ec7aca1f23b31c3dea521422b6125c3d37043fcfe1bcf47c7f7de",
+    "common_sha256": "e2140ed0ffba7dd668715e06628f92c6f255957b009f8284e8b33ef385aacc64",
+    "candidate_base_sha256": "99f40f93217d83da82ac4e47d4d3b39ea4151519bc9643d730feefa95a6a6a3b",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/DigestibleExperience.test.tsx",
+    "current_sha256": "9168711041ae52dd8a02199e9fba357a3d4022522e46dabefd830ca222d4cda1",
+    "common_sha256": null,
+    "candidate_base_sha256": "65ae10bed0613cc30d8f46124c41bee11837f250528c053a817a4df50fc1f383",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/DraftRecovery.tsx",
+    "current_sha256": "9e084f0d3ea513438427301a969d223d96547f4c6faa2a3ee10eef0a65bf248f",
+    "common_sha256": "87ee2318ef23b25c399321fe923a75898693f4460ed1599e0c1dbe3ef148080d",
+    "candidate_base_sha256": "1bf38b66d7ca0532caa4168f9b4905b74390cc53ad973169d9e40a0eac849d78",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/FeedbackContinuity.test.tsx",
+    "current_sha256": "c10117660fe1984c3d59bce84b52603926c3bed4802d72b62a0018acba696857",
+    "common_sha256": "87282b165275abb4eb9553e7465b12c5a0ad67fcd2c0e6c0f46f94336b05d511",
+    "candidate_base_sha256": "87282b165275abb4eb9553e7465b12c5a0ad67fcd2c0e6c0f46f94336b05d511",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/FirstRead.test.tsx",
+    "current_sha256": "5cb9fc7656ae1090162af8b064579e74d8f6b47e61bdddee3cd73bddd0cec7bc",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/FounderAccessibility.test.tsx",
+    "current_sha256": "25377b9f8a7e7dd1850b4173620405fb4b7212c25f2a9a4246491ee243f26682",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/FounderAuditRepairs.test.tsx",
+    "current_sha256": "084c8f60d09216866721d7092d5cf1a671dae68fcab04e76b9abcfd9e3c039f0",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/FounderDeepAudit.test.tsx",
+    "current_sha256": "24bbe67ffd92f5c9ca29c8b7e81af7fc5cbdb8e67e3ba751106ff5c7a06e8273",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/FounderEmpathy.test.tsx",
+    "current_sha256": "8b6670f26354f29116d2c2c14e59ca18dbb5a04202f7375d1875bde967844bb9",
+    "common_sha256": "73badf4b06619f5ca4c8e7fed609be75c371bce5d3b21d0d3beddea31cf3b8dd",
+    "candidate_base_sha256": "feb1fa67c150e735d16de198d5eae567218dd47a8a6fe180677a7e36baebedae",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/FounderFindings.test.tsx",
+    "current_sha256": "322dfedb47b1a5dad1505d838cba3c79faaf2a1e4a93b015605e52a7bf6b119b",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/FounderJourney.test.tsx",
+    "current_sha256": "99073b7e00336b067c74a5bc23838dca4112189cf1d216b4c33de2d3727cf71a",
+    "common_sha256": "55467ddb9d62b46ebb7404f9305f18b03d7cca4fce95df4e4f5758ffe0a78b47",
+    "candidate_base_sha256": "9fcb0c6affe9f67b7d28f2765ae4166dc54ebbddbfeca5f7e9e0dcc0d74d7f37",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/FounderJourneyContinuity.test.tsx",
+    "current_sha256": "c8f0f00b15fc826c3e33f26626c1de5b6987b54b798dba63fc36e0fd6ded74b3",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/FounderReadingRepairs.test.tsx",
+    "current_sha256": "8f34a33cf929f8eedfe20442d48c0ef1feac39f8cd8668f732b2a23f82873c25",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/FounderRelief.test.tsx",
+    "current_sha256": "7ab12bd32318b7cef84f6578eba2b9459041758e81cd82338ccd5b45aabf4ae4",
+    "common_sha256": "8edf44638ce0a49e453c6fbf2cc5c1fd1aa76837b149274b76ae4b0d693f8a25",
+    "candidate_base_sha256": "8edf44638ce0a49e453c6fbf2cc5c1fd1aa76837b149274b76ae4b0d693f8a25",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalActionHierarchy.test.tsx",
+    "current_sha256": "0b457e3bc385484c4d21d80b2f64e56bd35d5c3b276bb98c12ce2b916d54e5d5",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalAssessmentHistory.test.tsx",
+    "current_sha256": "65d9c53299aa7eb815f4543a0b10cd28ae57b00a36a2ececb010cca782b3f2e6",
+    "common_sha256": null,
+    "candidate_base_sha256": "65d9c53299aa7eb815f4543a0b10cd28ae57b00a36a2ececb010cca782b3f2e6",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalAssessmentHistory.tsx",
+    "current_sha256": "224f7a5f9089b3a3c8b60f09fc36b34ac829ad9c6f9e9c2bffb57174056dbed6",
+    "common_sha256": null,
+    "candidate_base_sha256": "224f7a5f9089b3a3c8b60f09fc36b34ac829ad9c6f9e9c2bffb57174056dbed6",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalAttention.test.tsx",
+    "current_sha256": "38407d766d12362a86f86e7c94f2506b84cbb6a4ee945777b89bee9ba9750abc",
+    "common_sha256": "2b3c141c3ddeac44d3d04d1f6cad62ca82040008fb23ce21b52c6c62efc92dc5",
+    "candidate_base_sha256": "1e07aa2ebee93ff93bc2966960ca890bc5d9bfe47b23338de8c8c1c9995c2a7e",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalBrief.test.tsx",
+    "current_sha256": "7c0f7eed068439fc803b9a56dbcfda475c94193b81d8297b1aeaf86a3b36b698",
+    "common_sha256": "95db41090da2e84e917bfbf4accabcab99bea252e7cd62a913178b0c1b80a258",
+    "candidate_base_sha256": "2cfe64529aacf00e9aea9c876d227ed8b498b70260ccf7320d9b2c22d82af04f",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalBrief.tsx",
+    "current_sha256": "6b3f232dfcc5b4fe9c174f2080daefe8737da795f0daa10fb30be7c7b54996db",
+    "common_sha256": "9e825b40ca20f2258a9ce88db0e453a7fb90e5656d1cfd3fcf96248466560609",
+    "candidate_base_sha256": "b038c2e8760859e34007c6338537db114ecc2d2a2a93283af07932b3094ffc98",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalCalm.test.tsx",
+    "current_sha256": "5fd0f247415c68e3608df816139e200b9a0f82a2cb6d901efbd82bdd49667c5d",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalCheckSummary.tsx",
+    "current_sha256": null,
+    "common_sha256": "5b5634e04283dc467963752c0a84db1f177d058e8f7207444bf55c382aefd2c2",
+    "candidate_base_sha256": null,
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalCohesion.test.tsx",
+    "current_sha256": "74e7b4de4170dd9a2019f2ee91dcff1c64bc0c72f09f3c793e6412df0e11312d",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalComposition.test.tsx",
+    "current_sha256": "51965af191d0e9188dd04fde26b1108674150c4def7b29c35fe53a2316b64e86",
+    "common_sha256": null,
+    "candidate_base_sha256": "8b25815309ba31a3772862267045ea6d6a13a2304c99c15085ce352fe255f9b0",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalConnections.tsx",
+    "current_sha256": "463f9344c6e6fbc5311603158b6aea3d7c87bc4ab02e64bd334f5d6805fe35e0",
+    "common_sha256": "87e71520b4da20b8c4f8f8b66b5c76c89e5bfee39365aeb1354e7fac2904ddf7",
+    "candidate_base_sha256": "87e71520b4da20b8c4f8f8b66b5c76c89e5bfee39365aeb1354e7fac2904ddf7",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalConversation.tsx",
+    "current_sha256": "1ab49e6d991f9bd8ca13e0d6576a0cc8bed6a21fb5666896d0b2398d4f2fcc79",
+    "common_sha256": "4161f569b3d1c2f65b3b3d0803222a55dcc99dbba388d034e3132cc88270600b",
+    "candidate_base_sha256": "6642a8cd4f291aa33feb82642872846434e85559be0a5a0da61246b9dfd9bf34",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalDrafts.tsx",
+    "current_sha256": "7343a9063150b170c7f06e17a48254876a2b5f4fcb4eb54707b249ef17e420d5",
+    "common_sha256": "d98f42808201589ee2d89536747bd27298e2a2550fa5648a4be7c9dccd4c7b69",
+    "candidate_base_sha256": "3682dfbd6eef4b750e3eb858d9b14b5a45e328d63320b73d4b1e9b15c4ac8e63",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalExplain.test.tsx",
+    "current_sha256": "6ec5d28993077811ebd5a04c68fb275ad8f46fe9ce73f76e6195e3b5748ca8a0",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalExplainButton.tsx",
+    "current_sha256": "6c5a8a20c81ae10c0debe4f80ee1508f71410d78ae01ef4086191d25dd114891",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalFeedback.test.tsx",
+    "current_sha256": "aa50978b17099a1e1e62d7c12823be4679dc73bccbd972a6858760e618fc163c",
+    "common_sha256": "0062a5bf7b53bad52d3a859eadf7a1cd260856bd7daf9b8f99fe2ceff762d52b",
+    "candidate_base_sha256": "aa50978b17099a1e1e62d7c12823be4679dc73bccbd972a6858760e618fc163c",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalFeedback.tsx",
+    "current_sha256": "0c43b45e6e67b8cfe831f83388c5b5643d0225888b88b2dbd95ccd9ad4dd5f11",
+    "common_sha256": "12475992b23241d5f7ad6d322060d233ca16fa69679181674a3208e730a44654",
+    "candidate_base_sha256": "7da4d9952bc28ebf7a4c8d5b9977788660d68cea3358663bdcce76f2c5f115c0",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalFollowUp.tsx",
+    "current_sha256": "8893315f28bf9bf72776f853e7ca90628d9bc6f2125b0ebb3f128a31a00d8bb9",
+    "common_sha256": "6ba958ed2d0dee84a96b07b2aa5979404eea3e2605ed8b3df415df8537d95177",
+    "candidate_base_sha256": "4b4d0ba302ad04955e171271257c0208ef0e41bfd132956763b0c51bf44ad30a",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalGlance.test.tsx",
+    "current_sha256": "ebcf1c85cb695bcff9287ba2da48037a8e3bad10edf1852982cd2ca40642a5c6",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalHome.test.tsx",
+    "current_sha256": "bccc44fe7fbb0326f738d107d71d118b6adf74419441970eee6caf44f46cc150",
+    "common_sha256": "6f28b3b773eb3ad37cc2f5c50382b04712ab41880abf1e5e8aa760a9c1e136f3",
+    "candidate_base_sha256": "d3773072f0e62ad57be5f29e20b8a4fbee013e4dd4fbe3e36e479b35052b5c48",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalHome.tsx",
+    "current_sha256": "c4a3483b697ee8358433596a1e9e1d7054af4b402a76eedf96c82afe8912da33",
+    "common_sha256": "eb0797bd61a6344df8fbef147e92fcfca35fdcc3ce3cc9adf071b4f99e5c6848",
+    "candidate_base_sha256": "b213d12af07a9f84b175aafcd939785f2a5776612e15c6e284ce7236759b532d",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalImpactLinks.tsx",
+    "current_sha256": "d0c2bab6f1cc26c3fa114373f8f9e9d60c27956314359d1410c72257707c4bef",
+    "common_sha256": "c309c3cf79123adc37612c5a017e6dd2cbd35fa9dbc92070f2cdcfa8f2472297",
+    "candidate_base_sha256": "c309c3cf79123adc37612c5a017e6dd2cbd35fa9dbc92070f2cdcfa8f2472297",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalInterventionDetails.tsx",
+    "current_sha256": "897010b238aee67275cbf8bb2b9c7c9d9fe276a139ed63526a488a84414ef9c1",
+    "common_sha256": "d2262ce2640526d67894f241494ae4b0843f5438ca4df6701f5b6ccd0dc01f7e",
+    "candidate_base_sha256": "14a84ff0e0b35d756dc0631b78f157fe33e935505ea7cadb9ed3ea67dd5a586b",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalLoadingTitle.test.tsx",
+    "current_sha256": "2b496a3a139bba5101dc18ee715bfc8ae1a72a1d2defe3b8236396d9c0502c89",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalNeedsClarity.test.tsx",
+    "current_sha256": "3f3fe7eef6be2dc4e82e13f12202d23ef1dc81f97d9f3a4ad5a70a8d8864339c",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalOrientation.test.tsx",
+    "current_sha256": "6ac85ab3e856d5f9083b0044085ac8d51ceecda307621ad4bec2ed3fa028891f",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalPageClarity.test.tsx",
+    "current_sha256": "b0703d67ab2bd5b9273bbb31e6959f2915157341faf1a0744f1946a858d7f97c",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalReadingFlow.test.tsx",
+    "current_sha256": "8657aa67ede8d1814fd681fd05a97cdebe347d6db977f328e1992f4004e1563c",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalReadingPoints.tsx",
+    "current_sha256": "03d8a0bd81af69cdc2d39566b72b4c5e1592867dc71377c79c6346da809c018a",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalRecordedWork.tsx",
+    "current_sha256": "385db5f8a4fd5a2723f687c5539b47a9e9d98337779432f228b1ad7b95e26727",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalToolsJourney.test.tsx",
+    "current_sha256": "2ded7a16403ac30c464cfa8cef139628a079c72b8b7ba0177419877ba0f367d6",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalUnifiedJourney.test.tsx",
+    "current_sha256": "69f241eeeff1945926468a8c089f4033013d811664cb4f9339d9eaed3d99f172",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalUpdates.tsx",
+    "current_sha256": "a4a9fb63f19db8b3bc639c47035aa8284303605300fd4aa6c2d9d8198530c45d",
+    "common_sha256": "23078a0c95e88a7acdccba1f37038b93f252c3285da632f3e6eb881d94f93c94",
+    "candidate_base_sha256": "144fdcb52fd661bc93106efe396bcfc5a46812bc3970079bb308fdfc16e001cf",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalUpdatesComposition.test.tsx",
+    "current_sha256": "a12b25b37bd2d8bfab28aded8718f06923d3c024e3e7e5eb0644e21dfe8210d2",
+    "common_sha256": null,
+    "candidate_base_sha256": "ad58eefe6c9f98fda1d468e031e6e32b65f2546480654d7dada3bd4bdd2ec556",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalVisuals.tsx",
+    "current_sha256": "f492f886d298c53e51962f30486c5b67e0ff6af431c600cd440b6d8bcd440c2a",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/GoalWorkLaunch.test.tsx",
+    "current_sha256": "63d1aa42b894fd69350f23dcf0049d07c7255f724c4394513938815c58103aeb",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "web/src/app/GoalWorkLaunch.tsx",
+    "current_sha256": "84be9a18c716267ce8508743e27f06fbb063321cc2a674cdffc1e52ff1ab9e54",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "web/src/app/GoalWorkspace.test.tsx",
+    "current_sha256": "a8782d86e5491d125b9366307b2ec551546d1f3fe6911183d9f768613fee24cd",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "web/src/app/HomeAskHierarchy.test.tsx",
+    "current_sha256": "64c722a4bc74b8cf042b943a9753c015e42e0814913e97a353e647f64fd8087b",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/HomeAttention.test.tsx",
+    "current_sha256": "4814ca8b68a18c65ec016346dc97b6c82110ca0cf2de31aee494efff21bca05b",
+    "common_sha256": "95730f636a909a26d531757bf925c8922fdee537617729a6547091fdbb476d11",
+    "candidate_base_sha256": "84e415b869780203f144d3cd010a82f20a52e3b5012ba295876e39771201b4e0",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/HomeCalm.test.tsx",
+    "current_sha256": "f9359e470ef3ccbec6339523213420d8948382d7f359731fc0a9f325755e02e3",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/HomeCoverageRepairs.test.tsx",
+    "current_sha256": "5cdd0c1458f427cfa2af5551a443cac3205c02f8f3fb9564d16d5427fc1b658c",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/HomeDecisions.test.tsx",
+    "current_sha256": "32bf33f3e10750696c0fb0a159360931355eefd5da6d928965fe0e7dfc9082a5",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/HomeGoalCard.tsx",
+    "current_sha256": "1639e64438b177505ba70afd277d7b98588373b68fda5166e3a3c5b9d7908e6a",
+    "common_sha256": "58e1a729cf1382885f21caf824fe361ceb0ced1783167614782b4cb1aa59dac9",
+    "candidate_base_sha256": "20b83a6679bdfce1a39a268c0e2fdfe6cc3eae2b9bd7f31ee3821d2bd4a89576",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/HomeGoalNavigation.test.tsx",
+    "current_sha256": "0822dc81ba4a62bcb9f7888c65f1b9dab96388b24d9c9d7558960859464a0f63",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/HomeQueue.test.tsx",
+    "current_sha256": "838b4e376e99d6ab8bcd3d807b1bf8c5bfa40eeffb78492b2c03aed98a888d40",
+    "common_sha256": null,
+    "candidate_base_sha256": "669ef1d76ae2e574ff9126682231c78a0c84bac7f280f44d73ecc163e26efa0a",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/HomeRefinement.test.tsx",
+    "current_sha256": "8bad394715b0d0bbb5431ccc60cbab1f6c9c625f3f6d7db695b1ce37f7c8737c",
+    "common_sha256": "e1486ec2ae0b52d3bbff97474f801c7cda899b221fbfe851e246ec8b014c0f4f",
+    "candidate_base_sha256": "39b943e9b37452270d0a3c4c6d2821159aa68348b3c6b1eab9677680ce0bd3e6",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/HomeRelationships.test.tsx",
+    "current_sha256": "6a7e774e0295f8a9275ecf92e7255fc888e9301f5683d96788253add296b20a3",
+    "common_sha256": null,
+    "candidate_base_sha256": "1655a67b1913c4e34500bdebaa163a7548659606761cc7b59ff70a437931ec50",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/HomeWorkAttention.test.tsx",
+    "current_sha256": "be268ef39319f136e549fc0cd79f442fbaea83a96b3c4f3f516c502d216718da",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "web/src/app/HomeWorkAttention.tsx",
+    "current_sha256": "9fc492c9861de917bf71784cf7ac6f94a79ac126777b3c1ee8d678e27dc06da1",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "web/src/app/IndividualAccess.test.tsx",
+    "current_sha256": "e738844cf33541dc53651a506ef21eb4779dbfcac2b01f74e2e10220b689cdd4",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/PersonalGoalHome.tsx",
+    "current_sha256": "d6d7e32bf5d50f2565f309e4f14b2b7d6a5ff61d3cde21bbb39a94907aae1855",
+    "common_sha256": "830e6fbfac00b9839d0fb24dfa99801ebb04f02ea8989d267e753573c7d58517",
+    "candidate_base_sha256": "61eec67e060505b824afce38061b30e782805c435bc9d9d9084e1cc33ecd43a4",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/PreparationConsumers.test.tsx",
+    "current_sha256": "54b150cc5eb408118915a1374feb337e8fc46c32d0e4c3eac92c5107afc273de",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "web/src/app/PreparationFields.test.tsx",
+    "current_sha256": "42a3132eb21a776c788072cb65f8871a4307fc44bdd2faeccfbd8650d323b0a2",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "web/src/app/PreparationFields.tsx",
+    "current_sha256": "77965a718d4dd94f80ada32cd086eeac6321c765bd5c6d01f7d2ff7f3de600b4",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "web/src/app/ProductPurpose.test.tsx",
+    "current_sha256": "50f00b8b542653b368df3b18c8c42be754792e8af52f6b6ed53bbb0276714547",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/RealWorkAcceptance.test.tsx",
+    "current_sha256": "72a7ea5d0d52d75bad81a0a97c188c014d6b79015d8d88e5f81aeb2387f0dc44",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/RequestAuditRepairs.test.tsx",
+    "current_sha256": "57d563bd1ceb1218f1e459fcf6da6c3a84bc29e649b71aaeeefca267c07851cc",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "web/src/app/RequestPreparation.test.tsx",
+    "current_sha256": "bf38ff4fe1de970821909e01e5e24a596da8bd322a2d77b91e58a716f57e9357",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "web/src/app/SourceContextBoundary.test.tsx",
+    "current_sha256": "babf390f8b3c44cd8cb6c43f1f64275a41d98d90a773118821c1a6ed22644945",
+    "common_sha256": "4d5ac7ed1fefad048bdd6d4cb56920863941ae14c8f2e4ac2221975c64ba9e9c",
+    "candidate_base_sha256": "4d5ac7ed1fefad048bdd6d4cb56920863941ae14c8f2e4ac2221975c64ba9e9c",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/SourceReading.test.tsx",
+    "current_sha256": "a8b71165495ede121fe122b441ca6a9ec9279c040613a14f60015d73d7c4918a",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/SourceReading.tsx",
+    "current_sha256": "94a81264bed63c810ab3fbd78b5a776dca81cc4d5f2f8fa9176a3c6246359723",
+    "common_sha256": null,
+    "candidate_base_sha256": "d1c3ba79f555c3e614ff80c07abcaae7f028473caaccef3884420abf9a482d4c",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/WorkComposition.test.tsx",
+    "current_sha256": "84ad8e46b0807a84aebfd70ff4edf1664b2d7b300f4e8a452117dc707465c319",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "web/src/app/WorkContinuity.test.tsx",
+    "current_sha256": "cc8d3b350b72b13ecb885ef615a0286154cc115e7a2b385901ed350f907834b7",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "web/src/app/WorkHub.test.tsx",
+    "current_sha256": "b14ad209cc7ce67f9c4883a7ce15fd96f7e3e787066f1356b9c7d7b3722cf14a",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "web/src/app/WorkHub.tsx",
+    "current_sha256": "5342700879bb125e7cc7220b330c0cb665474dc15385c7516d09eccfd28dc9b7",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "web/src/app/WorkHubImprovement.test.tsx",
+    "current_sha256": "02de40b82fba6b3c8c6fbada059573298544963358faa3bf2c290bd7211e1590",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "web/src/app/WorkHubRecovery.test.tsx",
+    "current_sha256": "59a44fa2b613a3af1ba1d82c15a1c010a3e68d4029ef49d0f56338d0f9b62ab8",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "web/src/app/WorkNavigation.test.tsx",
+    "current_sha256": "c4f84de60d7cdf619a66d2b009f199236390f3f282d0940ccdefc957a7e25509",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "web/src/app/WorkReceipt.test.tsx",
+    "current_sha256": "2c503f76e5cc8a57006a9b737bd6e526edba9958dc59afd95da882efb6a2566e",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "web/src/app/WorkReceipt.tsx",
+    "current_sha256": "817a175cd1032360b810f0061e17b7e1fcc2065f76940492333cf7a45da29555",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "web/src/app/WorkflowReview.test.tsx",
+    "current_sha256": "54ca043cc2c69a2b85a331b6f9793af9bdc6c355f5ccde1fee3d546c3cb70303",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "web/src/app/WorkflowReview.tsx",
+    "current_sha256": "03fa21feb55b984d4b1a311f6f3f9d23f5f4a1616e3016d13725470c3a18bcfb",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "web/src/app/WorkspaceSetupHelp.test.tsx",
+    "current_sha256": "871fb230316ef306c691b419b47395bca40b3c44e1f51fc69618fdfbc94b9973",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "web/src/app/WorkspaceSetupHelp.tsx",
+    "current_sha256": "d407dba0c56b747c290d060a5feb289ef01c0213e1814531fc27a909c0a66744",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "web/src/app/answerContext.ts",
+    "current_sha256": "83d61a3dd0d46e881a44fc41be63232a2b3a22f75029e5f05ca888a1a6bae99a",
+    "common_sha256": null,
+    "candidate_base_sha256": "83d61a3dd0d46e881a44fc41be63232a2b3a22f75029e5f05ca888a1a6bae99a",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/goalReplies.ts",
+    "current_sha256": "4b6d2ca525d9c8afb69ff7d8a478f954f6a854881f1584789aeb60fb2a1a076b",
+    "common_sha256": "ca22d654668d57b3e7bc968ed0bddc29c7e2b451c48b890a9df7da3b6f329465",
+    "candidate_base_sha256": "404c880307b83c54a8629a15aa96fb0e7ee8605eee07f11e75ca9ca92fd17dc8",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/homeAttention.ts",
+    "current_sha256": "464fa12d5f3b5fb235bbceb4d6eff37320c6fc81f567f8738b933bc04cab67d2",
+    "common_sha256": "7f90ab7e4fd9532958dc79c2c91d79f8f2f0f809ff3cf1a0a5fd8aef005994b3",
+    "candidate_base_sha256": "7f90ab7e4fd9532958dc79c2c91d79f8f2f0f809ff3cf1a0a5fd8aef005994b3",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/readingContext.ts",
+    "current_sha256": "270c3221a69b629d04f1a847f28697862f0921c9699a9d595601755438b4e78c",
+    "common_sha256": "68e6361752eceed3c5ac3a06771ffb1837463addffdf1b67e2705bd0a2aaa1fa",
+    "candidate_base_sha256": "270c3221a69b629d04f1a847f28697862f0921c9699a9d595601755438b4e78c",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/useDialogFocus.test.tsx",
+    "current_sha256": "d2ba0caeb010d66bdf15ecc9a228bb59db89e590ce87dfb268f6c862b7e33d5f",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/useDialogFocus.ts",
+    "current_sha256": "b61a9325fea3af1675a4716de21dedbf16e28e2f3f7511486342bce3a2c68adc",
+    "common_sha256": "d35d93be81d1795960b0325419c18f2466efb49ae8be9c7447b5199be168d65b",
+    "candidate_base_sha256": "d35d93be81d1795960b0325419c18f2466efb49ae8be9c7447b5199be168d65b",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/useProductData.ts",
+    "current_sha256": "9752684a241bd4fb405bfa0bcff47405247daf6934d37f3dca3b44ecf65bdc0b",
+    "common_sha256": "14d163c461db3742adb1aa9e5d96a74aeef1044571abdddcec2e22dac568874b",
+    "candidate_base_sha256": "f74b07d4cc9f8cea7f053206e981a9440bf9e3b179f7a3a7373253d54edf23d0",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/app/workPresentation.test.ts",
+    "current_sha256": "dcf5e70c2d7d0bfc57093f7d7c996930ba87e3fb3cb61289ec956387e75876b8",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "web/src/app/workPresentation.ts",
+    "current_sha256": "929808744f0df3ab8f3f1bdd0230b4498a7aad923b629947fee31ee865d5be9b",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "web/src/design/app.css",
+    "current_sha256": "88c43e5c695117c5d730544885b2b03c5b346dfa6ac6875ea07df5d5cf0aeb72",
+    "common_sha256": "659c8ab6df8b6ba28d6533e9e0ef5b6d38bc196373ef36cacfc731d706cf0dda",
+    "candidate_base_sha256": "2e01f54125d119fd35c4ac817ce722e849c212a6931d25a1df2b6e1081cf59b5",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/design/ask-dock.css",
+    "current_sha256": "0d5cec5cc25ba4f3e533b5ee87397c099d0af3966f780c46776f45d64fbc18fb",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/design/ask-reading.css",
+    "current_sha256": "6452f4bafe1938b5faae0cf08f84a976c08c65cbc775a9aa3d96e05b3f4bc045",
+    "common_sha256": "ef6fa72a975c20d711a2ef9ff6a9c4bf1fea22332a673705e4bc7a9187d09a33",
+    "candidate_base_sha256": "bdc7df39116432e6398bcfd0814fdbd37f2a941d28120fabd53f1ab00868ea4c",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/design/capability-requests.css",
+    "current_sha256": "4f0092306b11bdc868ecdb072b6ed5419b149297348c0ddb4ab0c8db16ebef49",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "web/src/design/company-feed.css",
+    "current_sha256": "b160b84e934d35c196fa4ae4cbe9888b67db309a4feb35754ec71ce7c93508dd",
+    "common_sha256": "8522ac46c13dfcb9d6fd493a95caffe21603465ad30b2a06cbab919bf5d55c37",
+    "candidate_base_sha256": "8522ac46c13dfcb9d6fd493a95caffe21603465ad30b2a06cbab919bf5d55c37",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/design/digestible.css",
+    "current_sha256": "61ccc8a5ff92eb87a4751a9c419b6062acd4cebedf662ebfd268b6a576467585",
+    "common_sha256": null,
+    "candidate_base_sha256": "3fb113e037030e598805443bcc3e7c14b376fb342c4afdf81379a0c9a77945bd",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/design/draft-recovery.css",
+    "current_sha256": "50c93a206186b532cccfca20fc4e770f55e643e917a87da05fc29c948cb58aa2",
+    "common_sha256": "0c64ecbf27dbd27020d51fd428aea5a852a216bbb49bc3982345e2dd9689c10c",
+    "candidate_base_sha256": "0c64ecbf27dbd27020d51fd428aea5a852a216bbb49bc3982345e2dd9689c10c",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/design/follow-up.css",
+    "current_sha256": "001f1be6aa9a68618dbeaa446a02561c8f29c65ce7f99c44e4bd776a4432703b",
+    "common_sha256": "3486af5195855119a054168acf01560a8cd9c0c43fccb2b3ec4d2363c1f96b74",
+    "candidate_base_sha256": "3486af5195855119a054168acf01560a8cd9c0c43fccb2b3ec4d2363c1f96b74",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/design/fonts/OFL.txt",
+    "current_sha256": "9e27a72ed30eb49a08678f6a5d6ed98ec7ba5368f541637ee0683ec9134ef966",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/design/fonts/instrument-sans-latin.woff2",
+    "current_sha256": "6219bc4bfdfc5d9b2201dcdf046218b122a758f932e25ed5f168f929b7ca2311",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/design/goal-brief.css",
+    "current_sha256": "56c04e45bd9548051f64505af09402664dd73cacd9232a3b249a22229dc49175",
+    "common_sha256": "2c5c442842ca72a13e6910a6a8c28679d9fa8dcb0cdb14f803ac83557919d869",
+    "candidate_base_sha256": "97c8630d10a2840a2a5e5edabe6abc5675ef3064f64ce23eac389600ae19a1e5",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/design/goal-cohesion.css",
+    "current_sha256": "5b55754e6e2804b70c5ebdf0fe07ea32d6f8857f4930e1fff779f77ffc26def6",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/design/goal-conversation.css",
+    "current_sha256": "0f8a14a46721e83b3e030b6030513ee04c19e49cef0abe1869cc3f101c9fc660",
+    "common_sha256": "2ec08eb12345343a7ec96414871b5e911526545fd58f8aa3083f4f2d49f0ee29",
+    "candidate_base_sha256": "2ec08eb12345343a7ec96414871b5e911526545fd58f8aa3083f4f2d49f0ee29",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/design/goal-effortless.css",
+    "current_sha256": "d14eeb2e58b23b2458a8e21d94098ccc8a807f4ba344369a0d9579b7f5dba6c4",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/design/goal-home.css",
+    "current_sha256": "0eed850b9eb368eb4a4b7d4d638f8a018170f81d13bedddf2bd5f3aad1df21ec",
+    "common_sha256": "f7aa74ac5d076d16bfea876c9f1b71244f9278f2c590e246237d55d37f3e619b",
+    "candidate_base_sha256": "e0e236938d8b345ab899b6122e546e88ec07346a7f177af3a7a10759dde40d9e",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/design/goal-orientation.css",
+    "current_sha256": "f083031bc6c7477b1b6c33b229ebb8c26eb20f1fbe75e42aeaebcbd0ca74c719",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/design/home-navigation.css",
+    "current_sha256": "d519b9b3607e26d4987c02ea1d0ece66715cabe61c0b6dd6c97e21bb965284bd",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/design/personal-goals.css",
+    "current_sha256": "500804c1ce1423d88d4841131698501b8e278ec8dfc512d5a9c190b574fd4898",
+    "common_sha256": "f2c33c393a8cffc35aaa07643f9a2b104627615c32f3e7955765b8e58894fbc0",
+    "candidate_base_sha256": "a6f95f8e974754d84195fe7282268b262c0ec3184ad2bc359dcce7bf8e9f2cc5",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/design/tokens.css",
+    "current_sha256": "6d9b2d54d7a0edea330dc3bcfc925bb1f543298fcf11bc702933b6c18ca80df3",
+    "common_sha256": "8bc2d29a4c6ff2ffb9cbcd56757b5eeaabebb3dc09d13d6877196e2bd4be4433",
+    "candidate_base_sha256": "8bc2d29a4c6ff2ffb9cbcd56757b5eeaabebb3dc09d13d6877196e2bd4be4433",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/design/work.css",
+    "current_sha256": "e3bc4f29bc83e52caf69e9dea07d279bdeb19d353585a13d728497f1ab139d10",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "web/src/design/workflow-review.css",
+    "current_sha256": "c0ae527510d68d13f6d22029081faf821c5d17a1919f06fb628bd7a4208f2ecb",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "preserve_original_not_integrated",
+    "reason": "Outside Understand/Ask slice; Work and unrelated changes stay in original"
+  },
+  {
+    "path": "web/src/design/workspace.css",
+    "current_sha256": "aa727751e1d756e13af962a4d2218b668ccea85e216598fa495828960cfa457b",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/main.tsx",
+    "current_sha256": "02122cc5dd08f3762bf1d0fcaf01e8be1328ece7049e741429c6d6f1adfd71b2",
+    "common_sha256": "2be966be7b9294acb367958839d6a5bb19ddfed27f36c5c3826a2738d4f94b17",
+    "candidate_base_sha256": "2be966be7b9294acb367958839d6a5bb19ddfed27f36c5c3826a2738d4f94b17",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/model.ts",
+    "current_sha256": "60ccf5d2f77bbf916570d153be9bdba6dd99f6a65ba5398d87abda6a930a81ee",
+    "common_sha256": "0fc8e9a260ca9100996102aca09d08c1911d0db3d345fdcd68b3c72d88860c6b",
+    "candidate_base_sha256": "df9ee39cdf28a3f966b0ac67deb0946112210bb9cd2c1281ae42e4b3d2fd26c2",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/preview/api.test.ts",
+    "current_sha256": "1d180147c2816deeb3eddeb7dca24b150bdda4cdb6f82c456895c7cd7d300272",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/preview/api.ts",
+    "current_sha256": "705fc8aaf7c299661c527ca55397af3f8d5149f4c79570b310d1dbfbb982b3ee",
+    "common_sha256": "1d3b8e45820b6b80b35b9e35d1d14315b24614399a97c2be6128ecb4461cb260",
+    "candidate_base_sha256": "1d3b8e45820b6b80b35b9e35d1d14315b24614399a97c2be6128ecb4461cb260",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/preview/main.tsx",
+    "current_sha256": "5961eaaeec190ae0ac2610bc761060b5e33213b97e2e209ec1ece9259666dcdc",
+    "common_sha256": "312ac8e12fc99c84ae5ccc3c37b937b2391642560d3cea02d20c24a8007e77cd",
+    "candidate_base_sha256": "312ac8e12fc99c84ae5ccc3c37b937b2391642560d3cea02d20c24a8007e77cd",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/prototypes/goal-landscape/AdditionEditor.tsx",
+    "current_sha256": "03808abd0414fc6613510059bf27bf66ee4be4c97967e388a5d95abbeb5c33c8",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/prototypes/goal-landscape/additions.test.jsx",
+    "current_sha256": "aa6d90b6d7f98ce96e82450619c8d22442b6170c871f6df9c5518412fb83b91e",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/prototypes/goal-landscape/additions.ts",
+    "current_sha256": "0aca83def61d3740c5f682cb253a9d07acbbc9d6328da7aca787591d6837aedf",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/prototypes/goal-landscape/content.json",
+    "current_sha256": "9e86d4f724d19d57b053413abbd7953ef913f2e4ebacfa80ad6f0a1205b1e566",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/prototypes/goal-landscape/main.tsx",
+    "current_sha256": "414d16d5a82b2921e30bfe258cfe8c55734f50c7a766f07f8006a0e7ae8ac6e5",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/prototypes/goal-landscape/prototype.css",
+    "current_sha256": "0b1e6ee83b3528c3d788ed1151083ca4362fc2a97c5084d9b8b1a21c7b9e202d",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/prototypes/goal-landscape/prototype.test.jsx",
+    "current_sha256": "6e26acf4d8569886b161645c108000079ea0ddbae70c628e96a4a63f45257efd",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/prototypes/goal-landscape/prototype.tsx",
+    "current_sha256": "3cde96ba461168f9b0d6d366b56f1c85224b29d99d5bc3cfcd33f9a26a4d4e25",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/prototypes/goal-landscape/snapshot.ts",
+    "current_sha256": "c86ad51e2ec321f93434ebcbb66e5a8da73eed3facffecfdebda178b2c97d427",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/state/ui.test.ts",
+    "current_sha256": "650d0036187c1b6f990be5dbe97d9b72761446b9f09de7d47dbd3f5fe2f06f2b",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/state/ui.ts",
+    "current_sha256": "623b67f6fca136712f047e4b1343a8da0849fab49087d5a388abeb23ffe07d09",
+    "common_sha256": "022ef79ad60f39823b571686d5dbf93c8e22aaef78b00d269669415a47753b89",
+    "candidate_base_sha256": "4139a08207b6c7148b8b56d7a743554530c80cda1c9cb81456812b89528d561b",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/test/DisclosureVisibility.test.tsx",
+    "current_sha256": "1a914e2198cd6bc0d00e048391502065cbb3babeef0a37bf8e6219bb6c9d4ff6",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/test/GoalConversationDock.tsx",
+    "current_sha256": "9476e07cd7f9af3141b43f50a65bee5c3cf28fb53837d35e690c8ba9c1b69734",
+    "common_sha256": null,
+    "candidate_base_sha256": null,
+    "disposition": "add_scoped_input",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/src/test/setup.ts",
+    "current_sha256": "212391ac8c1b797502cc4b53c68ed67230f985d7cba4792f83186b4ee8f8f6f8",
+    "common_sha256": "c2ccf2417a8183a91935356b3d91c9aefc75b23abe2e72e335e671c12654f65d",
+    "candidate_base_sha256": "c2ccf2417a8183a91935356b3d91c9aefc75b23abe2e72e335e671c12654f65d",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  },
+  {
+    "path": "web/vite.config.ts",
+    "current_sha256": "bab563eeff4984b679dd96f72725bf0dceef2ae4f338981ae3adae74c4b8f815",
+    "common_sha256": "d533c56dc22a01206a5f84c66d6a0316320ffe279d3e21c746eafc975a6e0dda",
+    "candidate_base_sha256": "d533c56dc22a01206a5f84c66d6a0316320ffe279d3e21c746eafc975a6e0dda",
+    "disposition": "three_way_integrate",
+    "reason": "Understand/Ask/session/release/frontend continuity"
+  }
+]

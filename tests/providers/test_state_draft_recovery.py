@@ -55,7 +55,7 @@ def test_rejected_candidate_is_corrected_without_regenerating_other_sources():
         session.amend({"repair_digest": rejected["repair_digest"], "replacements": []})
 
 
-def test_context_issued_during_validation_is_included_in_settled_digest():
+def test_context_issued_during_validation_is_checked_without_rotating_proposal_digest():
     initial, payload = case("Old answer", "New answer")
     retained = initial.model_copy(
         update={
@@ -76,6 +76,8 @@ def test_context_issued_during_validation_is_included_in_settled_digest():
     staged = session.stage(payload)
     assert staged["settled"]
     assert validated == [initial, retained]
+    initial_digest = StateReviewSession(lambda: initial).stage(payload)["draft_digest"]
+    assert staged["draft_digest"] == initial_digest
     assert session.finalize({"result": {"reviewed_draft": staged["draft_digest"]}}) == payload
 
 

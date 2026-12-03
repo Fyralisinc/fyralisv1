@@ -254,12 +254,59 @@ def test_absent_retained_entries_do_not_abort_authorized_refresh(
         refreshed_request, retain_issued_state_entries=True
     ) == reader.preview_identity_turn(refreshed_request)
     visible = {entry.entry for owner in refreshed.object_local_states for entry in owner.entries}
-    if refresh == "prior_search":
+    if refresh in {"different_owner", "prior_search"}:
         assert set(retained) <= visible
         assert visible > {entry.entry for o in baseline.object_local_states for entry in o.entries}
         assert reader.preview_identity_turn(refreshed_request).object_local_states == (
             refreshed.object_local_states
         )
+        if refresh == "different_owner":
+            # A previously issued, still authorized entry remains readable, but its
+            # owner must not become writable merely because the handle was retained.
+            retained_owner = next(
+                owner
+                for owner in refreshed.object_local_states
+                if any(entry.entry in retained for entry in owner.entries)
+            )
+            assert retained_owner.write_scope == "visible_support_only"
+            assert (
+                tuple(owner for owner in refreshed.object_local_states if owner != retained_owner)
+                == baseline.object_local_states
+            )
+            support_only_write = SemanticTurnResponse(
+                calls=(
+                    UpdateObjectStateCall(
+                        object=retained_owner.object_handle,
+                        add=(
+                            StateEntryAdd(
+                                dimension="Unauthorized addition",
+                                statement="A retained read must not grant write authority.",
+                                basis_evidence_handles=(
+                                    refreshed_request.context.trigger.evidence_handles
+                                ),
+                            ),
+                        ),
+                    ),
+                )
+            )
+            support_only_issues = reader.validate_identity_proposal(
+                refreshed_request, support_only_write
+            )
+            assert any(
+                "object_state_visible_target_support_only" in issue for issue in support_only_issues
+            ), support_only_issues
+            wrong_owner = SemanticTurnResponse(
+                calls=(
+                    UpdateObjectStateCall(
+                        object=baseline.object_state_target_handles[0],
+                        keep=(StateEntryKeep(entry=retained[0], reason="Wrong owner."),),
+                    ),
+                )
+            )
+            assert any(
+                "object_state_entry_not_issued" in issue
+                for issue in reader.validate_identity_proposal(refreshed_request, wrong_owner)
+            )
     else:
         assert refreshed.object_local_states == baseline.object_local_states
         assert not set(retained) & visible

@@ -4,7 +4,7 @@ from collections.abc import Callable
 from datetime import datetime, timedelta
 
 import pytest
-from psycopg import Connection
+from psycopg import Connection, Cursor
 from psycopg.rows import dict_row
 
 from fyralis.evidence import Evidence, EvidenceLedger, RevisionCapability
@@ -162,7 +162,15 @@ def test_contextual_state_participant_need_not_be_bound_to_its_source(
     evidence_ledger: EvidenceLedger,
     object_registry: ObjectRegistry,
     tenant: TenantId,
+    record_property,
 ) -> None:
+    with connection_factory() as connection:
+        record_property(
+            "owned_test_database",
+            connection.execute(
+                "SELECT current_database(), oid FROM pg_database WHERE datname=current_database()"
+            ).fetchone(),
+        )
     retrieval = PostgresRetrieval(connection_factory)
     journal = PostgresRunJournal(connection_factory)
     store = PostgresObjectLocalStateStore(connection_factory)
@@ -212,9 +220,7 @@ def test_contextual_state_participant_need_not_be_bound_to_its_source(
         ),
     )
     store.apply_effects(tenant, RunId("contextual-state-run"), viewer, (effect,))
-    read_context = _start_run(
-        retrieval, journal, tenant, viewer, source, "contextual-state-read"
-    )
+    read_context = _start_run(retrieval, journal, tenant, viewer, source, "contextual-state-read")
     loaded = store.load(tenant, viewer, read_context.snapshot, (owner.object_id,))
     assert loaded.targets[0].current is not None
     entry = loaded.targets[0].current.active_entries[0]
@@ -235,10 +241,20 @@ def test_contextual_state_participant_need_not_be_bound_to_its_source(
     )
     merged = store.load(tenant, viewer, merged_context.snapshot, (owner.object_id,))
     assert merged.targets[0].current is not None
-    assert merged.targets[0].current.active_entries[0].contextual_object_ids == ()
+    assert merged.targets[0].current.active_entries[0].contextual_object_ids == (partner.object_id,)
+    assert store.discover_referenced_active(
+        tenant, viewer, merged_context.snapshot, (successor.object_id,)
+    ) == (owner.object_id,)
+    # The new representative must not enter an older frozen identity context.
+    assert (
+        store.discover_referenced_active(
+            tenant, viewer, read_context.snapshot, (successor.object_id,)
+        )
+        == ()
+    )
 
 
-@pytest.mark.parametrize("entry_counts", [(17,), (3,) * 8 + (1,)])
+@pytest.mark.parametrize("entry_counts", [(17,), (3,) * 8 + (1,), (8,) * 24])
 def test_referenced_active_state_returns_all_entries_above_mutation_bound(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,
@@ -247,7 +263,15 @@ def test_referenced_active_state_returns_all_entries_above_mutation_bound(
     tenant: TenantId,
     entry_counts: tuple[int, ...],
     monkeypatch,
+    record_property,
 ) -> None:
+    with connection_factory() as connection:
+        record_property(
+            "owned_test_database",
+            connection.execute(
+                "SELECT current_database(), oid FROM pg_database WHERE datname=current_database()"
+            ).fetchone(),
+        )
     retrieval = PostgresRetrieval(connection_factory)
     journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
     store = PostgresObjectLocalStateStore(connection_factory, clock=FrozenClock(instant))
@@ -345,9 +369,63 @@ def test_referenced_active_state_returns_all_entries_above_mutation_bound(
     assert len(loads) == 1 and len(loads[0]) == sum(entry_counts)
     assert {
         target.object_id: {entry.entry_version_id for entry in target.current.active_entries}
-        for target in loaded.targets if target.current is not None
+        for target in loaded.targets
+        if target.current is not None
     } == expected_entries
     loads.clear()
+    queries = []
+    statements = []
+
+    class CountingCursor(Cursor):
+        def execute(self, query, *args, **kwargs):
+            queries.append(str(query))
+            statements.append((str(query), args[0] if args else kwargs.get("params")))
+            return super().execute(query, *args, **kwargs)
+
+    def counted_connection():
+        connection = connection_factory()
+        connection.cursor_factory = CountingCursor
+        return connection
+
+    discovery = PostgresObjectLocalStateStore(counted_connection, clock=FrozenClock(instant))
+    discovered = discovery.discover_referenced_active(
+        tenant,
+        viewer,
+        context.snapshot,
+        (referenced.object_id,),
+        exclude_object_ids=(referenced.object_id,),
+    )
+    assert set(discovered) == set(expected_entries)
+    assert loads == []  # Discovery never constructs partial State-entry records.
+    assert len(queries) <= 9  # Owner count must not multiply authorization round trips.
+    assert not any("SELECT *" in query for query in queries)
+    assert not any("object_aliases" in query or "support_edges" in query for query in queries)
+    assert any("statement IS NOT NULL AS has_statement" in query for query in queries)
+    queries.clear()
+    retained = tuple(
+        object_states.ObjectLocalStateEntryHandle(token=effect.entry_mutations[0].entry_id)
+        for effect in effects
+    )
+    assert set(
+        discovery.owners_for_entries(
+            tenant,
+            viewer,
+            context.snapshot,
+            retained,
+        )
+    ) == set(expected_entries)
+    assert loads == []
+    assert len(queries) <= 9
+    assert not any("SELECT *" in query for query in queries)
+    assert not any("object_aliases" in query or "support_edges" in query for query in queries)
+    assert store.discover_referenced_active(
+        tenant,
+        viewer,
+        context.snapshot,
+        (referenced.object_id,),
+        exclude_object_ids=(referenced.object_id, owners[0].object_id),
+    ) == tuple(sorted((owner.object_id for owner in owners[1:]), key=str))
+    assert store.discover_referenced_active(tenant, viewer, context.snapshot, ()) == ()
     selected = store.load_referenced_active(
         tenant,
         viewer,
@@ -364,6 +442,13 @@ def test_referenced_active_state_returns_all_entries_above_mutation_bound(
     assert len(loads) == 1 and len(loads[0]) == sum(entry_counts)
 
     with pytest.raises(ObjectLocalStateConflict, match="access scope changed"):
+        store.discover_referenced_active(
+            tenant,
+            principal(tenant, "leadership"),
+            context.snapshot,
+            (referenced.object_id,),
+        )
+    with pytest.raises(ObjectLocalStateConflict, match="access scope changed"):
         store.load_referenced_active(
             tenant,
             principal(tenant, "leadership"),
@@ -371,6 +456,15 @@ def test_referenced_active_state_returns_all_entries_above_mutation_bound(
             (referenced.object_id,),
         )
     earlier = context.snapshot.model_copy(update={"frozen_at": instant - timedelta(seconds=1)})
+    assert (
+        store.discover_referenced_active(
+            tenant,
+            viewer,
+            earlier,
+            (referenced.object_id,),
+        )
+        == ()
+    )
     assert (
         store.load_referenced_active(tenant, viewer, earlier, (referenced.object_id,)).targets == ()
     )
@@ -385,6 +479,49 @@ def test_referenced_active_state_returns_all_entries_above_mutation_bound(
     assert {target.object_id for target in excluded.targets} == {
         owner.object_id for owner in owners[1:]
     }
+    if len(owners) > 20:
+        found = discovery.search(
+            tenant,
+            viewer,
+            context.snapshot,
+            "Harbor condition",
+            seed_object_ids=(referenced.object_id,),
+            max_objects=128,
+            max_entries=256,
+            max_characters=100_000,
+        )
+        assert {
+            target.object_id: {entry.entry_version_id for entry in target.current.active_entries}
+            for target in found.targets
+            if target.current is not None
+        } == expected_entries
+        query, params = next(
+            (query, params)
+            for query, params in statements
+            if "WITH query_inputs AS MATERIALIZED" in query
+        )
+        # Force the narrow frozen membership expansion before entry versions can
+        # join: a tenant-only join previously made unnest run heads * versions times.
+        assert "active_memberships AS MATERIALIZED" in query
+        with counted_connection() as connection, connection.cursor() as cursor:
+            cursor.execute("EXPLAIN (ANALYZE, FORMAT JSON) " + query, params)
+            plan = cursor.fetchone()[0][0]["Plan"]
+
+        def nodes(node):
+            yield node
+            for child in node.get("Plans", ()):
+                yield from nodes(child)
+
+        membership_scans = [
+            node
+            for node in nodes(plan)
+            if node["Node Type"] == "Function Scan" and node.get("Function Name") == "unnest"
+        ]
+        assert membership_scans
+        assert sum(node["Actual Loops"] for node in membership_scans) <= len(owners)
+        assert sum(node["Actual Loops"] * node["Actual Rows"] for node in membership_scans) == sum(
+            entry_counts
+        )
 
 
 @pytest.mark.parametrize("with_unrelated_seed", [False, True])
@@ -1131,7 +1268,15 @@ def test_extend_and_replace_revisions_expose_the_exact_fused_support(
     evidence_ledger: EvidenceLedger,
     object_registry: ObjectRegistry,
     tenant: TenantId,
+    record_property,
 ) -> None:
+    with connection_factory() as connection:
+        record_property(
+            "owned_test_database",
+            connection.execute(
+                "SELECT current_database(), oid FROM pg_database WHERE datname=current_database()"
+            ).fetchone(),
+        )
     retrieval = PostgresRetrieval(connection_factory)
     journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
     store = PostgresObjectLocalStateStore(connection_factory, clock=FrozenClock(instant))
@@ -1240,6 +1385,116 @@ def test_extend_and_replace_revisions_expose_the_exact_fused_support(
         first.evidence_id,
         second.evidence_id,
     }
+    assert store.discover_referenced_active(
+        tenant, viewer, second_context.snapshot, (atlas.object_id,)
+    ) == (atlas.object_id,)
+    assert store.owners_for_entries(
+        tenant, viewer, second_context.snapshot, (version_two.active_entries[0].handle,)
+    ) == (atlas.object_id,)
+    assert store.owners_for_entries(
+        tenant,
+        viewer,
+        second_context.snapshot,
+        (),
+        governing_object_ids=(atlas.object_id,),
+        corrected_evidence_ids=(first.evidence_id,),
+    ) == (atlas.object_id,)
+    assert (
+        store.owners_for_entries(
+            tenant,
+            viewer,
+            second_context.snapshot,
+            (),
+            governing_object_ids=(atlas.object_id,),
+        )
+        == ()
+    )  # Observed entries require a retained handle or an affected correction source.
+    broader = principal(tenant, "leadership")
+    broader_snapshot = retrieval.bootstrap(
+        tenant,
+        broader,
+        BootstrapRequest(
+            mode=BootstrapMode.ANSWER,
+            scope_id=RunId("fused-correction-broader"),
+            question="Atlas status?",
+        ),
+    ).snapshot
+    assert store.owners_for_entries(
+        tenant,
+        broader,
+        broader_snapshot,
+        (),
+        governing_object_ids=(atlas.object_id,),
+        corrected_evidence_ids=(first.evidence_id,),
+    ) == (atlas.object_id,)
+    # The current head's EXTEND source is newer than the first frozen cutoff.
+    assert (
+        store.discover_referenced_active(tenant, viewer, first_context.snapshot, (atlas.object_id,))
+        == ()
+    )
+    assert (
+        store.owners_for_entries(
+            tenant,
+            viewer,
+            first_context.snapshot,
+            (version_two.active_entries[0].handle,),
+        )
+        == ()
+    )
+    # An ancestor's current read denial must hide the owner even though the
+    # current revision's direct basis is still readable; restoration recovers it.
+    with connection_factory() as connection:
+        connection.execute(
+            "UPDATE evidence.items SET access_compartments=ARRAY['revoked'] "
+            "WHERE tenant_id=%s AND evidence_id=%s",
+            (str(tenant), str(first.evidence_id)),
+        )
+    assert (
+        store.discover_referenced_active(
+            tenant, viewer, second_context.snapshot, (atlas.object_id,)
+        )
+        == ()
+    )
+    assert (
+        store.owners_for_entries(
+            tenant,
+            viewer,
+            second_context.snapshot,
+            (version_two.active_entries[0].handle,),
+        )
+        == ()
+    )
+    assert (
+        store.owners_for_entries(
+            tenant,
+            viewer,
+            second_context.snapshot,
+            (),
+            governing_object_ids=(atlas.object_id,),
+            corrected_evidence_ids=(first.evidence_id,),
+        )
+        == ()
+    )
+    hidden = store.load(tenant, viewer, second_context.snapshot, (atlas.object_id,))
+    assert hidden.targets[0].current is not None
+    assert hidden.targets[0].current.active_entries == ()
+    with connection_factory() as connection:
+        connection.execute(
+            "UPDATE evidence.items SET access_compartments='{}' "
+            "WHERE tenant_id=%s AND evidence_id=%s",
+            (str(tenant), str(first.evidence_id)),
+        )
+    assert store.discover_referenced_active(
+        tenant, viewer, second_context.snapshot, (atlas.object_id,)
+    ) == (atlas.object_id,)
+    assert store.owners_for_entries(
+        tenant,
+        viewer,
+        second_context.snapshot,
+        (),
+        governing_object_ids=(atlas.object_id,),
+        corrected_evidence_ids=(first.evidence_id,),
+    ) == (atlas.object_id,)
 
     third = evidence_at(
         "fused-support-third",
@@ -1285,6 +1540,25 @@ def test_extend_and_replace_revisions_expose_the_exact_fused_support(
     version_three = store.load_version(tenant, viewer, atlas.object_id, 3)
     assert version_three is not None
     assert version_three.active_entries[0].full_support_evidence_ids == (third.evidence_id,)
+    assert (
+        store.owners_for_entries(
+            tenant,
+            viewer,
+            third_context.snapshot,
+            (),
+            governing_object_ids=(atlas.object_id,),
+            corrected_evidence_ids=(first.evidence_id,),
+        )
+        == ()
+    )  # REPLACE must not protect an owner merely because an old basis once mentioned it.
+    assert store.owners_for_entries(
+        tenant,
+        viewer,
+        third_context.snapshot,
+        (),
+        governing_object_ids=(atlas.object_id,),
+        corrected_evidence_ids=(third.evidence_id,),
+    ) == (atlas.object_id,)
 
 
 def test_entry_store_allows_distinct_dimensions_above_the_old_six_entry_limit(
@@ -1775,14 +2049,17 @@ def test_entry_writer_keeps_time_and_quality_as_metadata_without_semantic_veto(
         attributes = (("quality.ambiguous_event_time", "true"),)
         meaning = "Atlas is currently blocked after an explicit source correction."
     evidence = commit_evidence(
-        evidence_ledger, tenant,
+        evidence_ledger,
+        tenant,
         source="temporal-state-source" if case_id == "direct_revision" else f"temporal-{case_id}",
         item="status" if case_id == "direct_revision" else "report",
         revision="r2" if case_id == "direct_revision" else "r1",
         order=2 if case_id == "direct_revision" else 1,
         predecessor="r1" if case_id == "direct_revision" else None,
         capability=RevisionCapability.PATCH_PREDECESSOR_CHAIN,
-        content=meaning, source_created_at=timestamp, attributes=attributes,
+        content=meaning,
+        source_created_at=timestamp,
+        attributes=attributes,
     )
     run_id = f"temporal-qualified-{case_id}"
     effect = attempted_revision(evidence, run_id, meaning, extra_basis)
@@ -2472,4 +2749,3 @@ def test_synthesized_state_add_revise_close_uses_separate_learning_authority(
             close_receipt.receipt_digest,
         ),
     ]
-

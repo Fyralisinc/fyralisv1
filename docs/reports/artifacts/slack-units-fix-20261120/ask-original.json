@@ -1,0 +1,294 @@
+{
+  "status": 200,
+  "body": {
+    "conversation_id": "product-ask:slack-units-original",
+    "status": "completed",
+    "mode": "quick_answer",
+    "query": "What is known about CementCo invoice B-042, the billed and received quantities, the receiving check and checker, the incident line, delivery date, discrepancy, dispatch approval and payment? Distinguish original readings, explicit corrections, attributed reports and unresolved facts.",
+    "goal_id": null,
+    "answer": "CementCo invoice B-042 bills 17.0 metric tonnes of limestone; receiving note R-093 reads 15.5 metric tonnes checked, leaving a 1.5-tonne discrepancy. The receiving note lists Noora as checker and says the discrepancy remains open and the bill is on hold. These are readings of separate records. The invoice does not certify the quantity actually unloaded. The supplied images are machine-read, so they are not independent verification of physical receipt. [CementCo invoice B-042 scan, Machine-derived media: page 1; section 2; Evidence ev_54cf89610b5ef3e3ee433be7107b4d87] [receiving-note.png, Machine-derived media: whole; section 1; Evidence ev_bc5d213b4eeda9a9457e5695e8ea2dcb] [CementCo invoice B-042 scan, Machine-derived media: page 2; section 4; Evidence ev_8e37b5b35e05ac14fb15ef22aee8afc3]\nMaya explicitly corrected her earlier unchecked account. The earlier voice reading said \u201c16 tons were unladen,\u201d while the correction voice reads 15.5 metric tonnes from R-093 and spells the checker\u2019s name Noora; the receiving-note image also reads 15.5 and Noora. Maya identified the new voice and image as her correction concerning B-042. Both voice renderings are fallible. The earlier wording and number were unconfirmed, and the correction transcript appears to mishear the bill and note identifiers. [Evidence ev_1e74518e9be80d1d8ad831a140bdf354] [Evidence ev_a1203bbaa5fc8449af79fd0bd18fef86] [noisy-correction.wav, Machine-derived media: whole; section 1; Evidence ev_19cdaab79c7064ef0f815dc7aad57acc] [receiving-note.png, Machine-derived media: whole; section 1; Evidence ev_bc5d213b4eeda9a9457e5695e8ea2dcb]\nThe invoice scan shows the delivery date changed from 12 to 14 November 2026. The incident line remains unknown: Maya\u2019s earlier account says she usually works on packing line 4 but does not know this delivery\u2019s line, and the correction voice says she still does not know it. The invoice date change is a machine reading; the supplied records do not establish which line this delivery served. [CementCo invoice B-042 scan, Machine-derived media: page 1; section 3; Evidence ev_df2aad3368c06f5be29989d1a9d8e6b8] [Evidence ev_a1203bbaa5fc8449af79fd0bd18fef86] [noisy-correction.wav, Machine-derived media: whole; section 1; Evidence ev_19cdaab79c7064ef0f815dc7aad57acc] [receiving-note.png, Machine-derived media: whole; section 1; Evidence ev_bc5d213b4eeda9a9457e5695e8ea2dcb]\nDispatch approval and payment are not recorded in the invoice packet or receiving note. The invoice expressly says it is neither dispatch nor payment approval. Maya\u2019s correction voice also reports both as not recorded. \u201cNot recorded\u201d does not establish that approval or payment never occurred elsewhere. [CementCo invoice B-042 scan, Machine-derived media: page 1; section 3; Evidence ev_df2aad3368c06f5be29989d1a9d8e6b8] [CementCo invoice B-042 scan, Machine-derived media: page 2; section 4; Evidence ev_8e37b5b35e05ac14fb15ef22aee8afc3] [receiving-note.png, Machine-derived media: whole; section 1; Evidence ev_bc5d213b4eeda9a9457e5695e8ea2dcb] [noisy-correction.wav, Machine-derived media: whole; section 1; Evidence ev_19cdaab79c7064ef0f815dc7aad57acc]\nCanonical semantic processing is incomplete; this answer may omit information from visible Evidence. Visible Evidence has unsettled or failed semantic processing; canonical Memory derived from it may be incomplete. The answer is limited to visible sources through Evidence watermark 10 and semantic watermark 0. Coverage limitations: automatic lexical bootstrap selected a bounded subset of source terms; per-document section cap applied; reconciliation coverage is incomplete.",
+    "segments": [
+      {
+        "text": "CementCo invoice B-042 bills 17.0 metric tonnes of limestone; receiving note R-093 reads 15.5 metric tonnes checked, leaving a 1.5-tonne discrepancy. The receiving note lists Noora as checker and says the discrepancy remains open and the bill is on hold. These are readings of separate records. The invoice does not certify the quantity actually unloaded. The supplied images are machine-read, so they are not independent verification of physical receipt.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_85757373c93cd9bcde9b1e4a"
+            },
+            "evidence_id": "ev_54cf89610b5ef3e3ee433be7107b4d87",
+            "document_key": "media/slack%3AC-ALLOWED%3A1795194000.0%3AF-SCAN%3Af1d65aa0ad9ccefec97b1d186e0636ea2fb597139b31ac3c003a2043fc44ccf5",
+            "document_title": "CementCo invoice B-042 scan",
+            "document_revision_key": "interpretation:a9c78735df8017748d08d1f7c486cf043cc756c96a3c36814df02ae6570f148b",
+            "section_key": "sec_44582f53f7bc298b04507ad0",
+            "section_ordinal": 2,
+            "section_kind": "table",
+            "heading_path": [
+              "Machine-derived media: page 1"
+            ],
+            "source_locator": "fyralis://media/uploads/89b505b4ba63f553e13432dd064012b485768eedc468e979389ae182334317af/original#page=1"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_1a338822412962bbb54fe9e3"
+            },
+            "evidence_id": "ev_bc5d213b4eeda9a9457e5695e8ea2dcb",
+            "document_key": "media/maya%3Acorrection-upload-1",
+            "document_title": "receiving-note.png",
+            "document_revision_key": "interpretation:342a707cbe480d7c54010d418c72575021c4c1586cb82962de2566c69d1ae6c5",
+            "section_key": "sec_66ad780cd5a6f1d216b45d55",
+            "section_ordinal": 1,
+            "section_kind": "text",
+            "heading_path": [
+              "Machine-derived media: whole"
+            ],
+            "source_locator": "fyralis://media/uploads/correction-upload-1/original"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_a79918c3c99702cabfe57ed0"
+            },
+            "evidence_id": "ev_8e37b5b35e05ac14fb15ef22aee8afc3",
+            "document_key": "media/slack%3AC-ALLOWED%3A1795194000.0%3AF-SCAN%3Af1d65aa0ad9ccefec97b1d186e0636ea2fb597139b31ac3c003a2043fc44ccf5",
+            "document_title": "CementCo invoice B-042 scan",
+            "document_revision_key": "interpretation:a9c78735df8017748d08d1f7c486cf043cc756c96a3c36814df02ae6570f148b",
+            "section_key": "sec_8b0faa60415e3f4f927bf5a6",
+            "section_ordinal": 4,
+            "section_kind": "text",
+            "heading_path": [
+              "Machine-derived media: page 2"
+            ],
+            "source_locator": "fyralis://media/uploads/89b505b4ba63f553e13432dd064012b485768eedc468e979389ae182334317af/original#page=2"
+          }
+        ]
+      },
+      {
+        "text": "Maya explicitly corrected her earlier unchecked account. The earlier voice reading said \u201c16 tons were unladen,\u201d while the correction voice reads 15.5 metric tonnes from R-093 and spells the checker\u2019s name Noora; the receiving-note image also reads 15.5 and Noora. Maya identified the new voice and image as her correction concerning B-042. Both voice renderings are fallible. The earlier wording and number were unconfirmed, and the correction transcript appears to mishear the bill and note identifiers.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_3b718e073b60a3be3de3272c"
+            },
+            "evidence_id": "ev_1e74518e9be80d1d8ad831a140bdf354",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fyralis://goal-feedback/media:correction-upload:caption"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_93d86d19d26bdf2ab13652ae"
+            },
+            "evidence_id": "ev_a1203bbaa5fc8449af79fd0bd18fef86",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "synthetic://plant-paper/saved-Invoice-B-042-0/r1"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_9cb7b8c23993f2be89ac922e"
+            },
+            "evidence_id": "ev_19cdaab79c7064ef0f815dc7aad57acc",
+            "document_key": "media/maya%3Acorrection-upload-0",
+            "document_title": "noisy-correction.wav",
+            "document_revision_key": "interpretation:b061bd58710e254bb1722848d25228200dd6d86e444e6b4aa5d83d6b300f3580",
+            "section_key": "sec_ac99af5e48c1eb255246140f",
+            "section_ordinal": 1,
+            "section_kind": "text",
+            "heading_path": [
+              "Machine-derived media: whole"
+            ],
+            "source_locator": "fyralis://media/uploads/correction-upload-0/original"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_1a338822412962bbb54fe9e3"
+            },
+            "evidence_id": "ev_bc5d213b4eeda9a9457e5695e8ea2dcb",
+            "document_key": "media/maya%3Acorrection-upload-1",
+            "document_title": "receiving-note.png",
+            "document_revision_key": "interpretation:342a707cbe480d7c54010d418c72575021c4c1586cb82962de2566c69d1ae6c5",
+            "section_key": "sec_66ad780cd5a6f1d216b45d55",
+            "section_ordinal": 1,
+            "section_kind": "text",
+            "heading_path": [
+              "Machine-derived media: whole"
+            ],
+            "source_locator": "fyralis://media/uploads/correction-upload-1/original"
+          }
+        ]
+      },
+      {
+        "text": "The invoice scan shows the delivery date changed from 12 to 14 November 2026. The incident line remains unknown: Maya\u2019s earlier account says she usually works on packing line 4 but does not know this delivery\u2019s line, and the correction voice says she still does not know it. The invoice date change is a machine reading; the supplied records do not establish which line this delivery served.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_0ffc5666cc8113a64703fe05"
+            },
+            "evidence_id": "ev_df2aad3368c06f5be29989d1a9d8e6b8",
+            "document_key": "media/slack%3AC-ALLOWED%3A1795194000.0%3AF-SCAN%3Af1d65aa0ad9ccefec97b1d186e0636ea2fb597139b31ac3c003a2043fc44ccf5",
+            "document_title": "CementCo invoice B-042 scan",
+            "document_revision_key": "interpretation:a9c78735df8017748d08d1f7c486cf043cc756c96a3c36814df02ae6570f148b",
+            "section_key": "sec_971033ec589b21548d2dbfaa",
+            "section_ordinal": 3,
+            "section_kind": "text",
+            "heading_path": [
+              "Machine-derived media: page 1"
+            ],
+            "source_locator": "fyralis://media/uploads/89b505b4ba63f553e13432dd064012b485768eedc468e979389ae182334317af/original#page=1"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_93d86d19d26bdf2ab13652ae"
+            },
+            "evidence_id": "ev_a1203bbaa5fc8449af79fd0bd18fef86",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "synthetic://plant-paper/saved-Invoice-B-042-0/r1"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_9cb7b8c23993f2be89ac922e"
+            },
+            "evidence_id": "ev_19cdaab79c7064ef0f815dc7aad57acc",
+            "document_key": "media/maya%3Acorrection-upload-0",
+            "document_title": "noisy-correction.wav",
+            "document_revision_key": "interpretation:b061bd58710e254bb1722848d25228200dd6d86e444e6b4aa5d83d6b300f3580",
+            "section_key": "sec_ac99af5e48c1eb255246140f",
+            "section_ordinal": 1,
+            "section_kind": "text",
+            "heading_path": [
+              "Machine-derived media: whole"
+            ],
+            "source_locator": "fyralis://media/uploads/correction-upload-0/original"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_1a338822412962bbb54fe9e3"
+            },
+            "evidence_id": "ev_bc5d213b4eeda9a9457e5695e8ea2dcb",
+            "document_key": "media/maya%3Acorrection-upload-1",
+            "document_title": "receiving-note.png",
+            "document_revision_key": "interpretation:342a707cbe480d7c54010d418c72575021c4c1586cb82962de2566c69d1ae6c5",
+            "section_key": "sec_66ad780cd5a6f1d216b45d55",
+            "section_ordinal": 1,
+            "section_kind": "text",
+            "heading_path": [
+              "Machine-derived media: whole"
+            ],
+            "source_locator": "fyralis://media/uploads/correction-upload-1/original"
+          }
+        ]
+      },
+      {
+        "text": "Dispatch approval and payment are not recorded in the invoice packet or receiving note. The invoice expressly says it is neither dispatch nor payment approval. Maya\u2019s correction voice also reports both as not recorded. \u201cNot recorded\u201d does not establish that approval or payment never occurred elsewhere.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_0ffc5666cc8113a64703fe05"
+            },
+            "evidence_id": "ev_df2aad3368c06f5be29989d1a9d8e6b8",
+            "document_key": "media/slack%3AC-ALLOWED%3A1795194000.0%3AF-SCAN%3Af1d65aa0ad9ccefec97b1d186e0636ea2fb597139b31ac3c003a2043fc44ccf5",
+            "document_title": "CementCo invoice B-042 scan",
+            "document_revision_key": "interpretation:a9c78735df8017748d08d1f7c486cf043cc756c96a3c36814df02ae6570f148b",
+            "section_key": "sec_971033ec589b21548d2dbfaa",
+            "section_ordinal": 3,
+            "section_kind": "text",
+            "heading_path": [
+              "Machine-derived media: page 1"
+            ],
+            "source_locator": "fyralis://media/uploads/89b505b4ba63f553e13432dd064012b485768eedc468e979389ae182334317af/original#page=1"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_a79918c3c99702cabfe57ed0"
+            },
+            "evidence_id": "ev_8e37b5b35e05ac14fb15ef22aee8afc3",
+            "document_key": "media/slack%3AC-ALLOWED%3A1795194000.0%3AF-SCAN%3Af1d65aa0ad9ccefec97b1d186e0636ea2fb597139b31ac3c003a2043fc44ccf5",
+            "document_title": "CementCo invoice B-042 scan",
+            "document_revision_key": "interpretation:a9c78735df8017748d08d1f7c486cf043cc756c96a3c36814df02ae6570f148b",
+            "section_key": "sec_8b0faa60415e3f4f927bf5a6",
+            "section_ordinal": 4,
+            "section_kind": "text",
+            "heading_path": [
+              "Machine-derived media: page 2"
+            ],
+            "source_locator": "fyralis://media/uploads/89b505b4ba63f553e13432dd064012b485768eedc468e979389ae182334317af/original#page=2"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_1a338822412962bbb54fe9e3"
+            },
+            "evidence_id": "ev_bc5d213b4eeda9a9457e5695e8ea2dcb",
+            "document_key": "media/maya%3Acorrection-upload-1",
+            "document_title": "receiving-note.png",
+            "document_revision_key": "interpretation:342a707cbe480d7c54010d418c72575021c4c1586cb82962de2566c69d1ae6c5",
+            "section_key": "sec_66ad780cd5a6f1d216b45d55",
+            "section_ordinal": 1,
+            "section_kind": "text",
+            "heading_path": [
+              "Machine-derived media: whole"
+            ],
+            "source_locator": "fyralis://media/uploads/correction-upload-1/original"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_9cb7b8c23993f2be89ac922e"
+            },
+            "evidence_id": "ev_19cdaab79c7064ef0f815dc7aad57acc",
+            "document_key": "media/maya%3Acorrection-upload-0",
+            "document_title": "noisy-correction.wav",
+            "document_revision_key": "interpretation:b061bd58710e254bb1722848d25228200dd6d86e444e6b4aa5d83d6b300f3580",
+            "section_key": "sec_ac99af5e48c1eb255246140f",
+            "section_ordinal": 1,
+            "section_kind": "text",
+            "heading_path": [
+              "Machine-derived media: whole"
+            ],
+            "source_locator": "fyralis://media/uploads/correction-upload-0/original"
+          }
+        ]
+      }
+    ],
+    "coverage_statement": "Canonical semantic processing is incomplete; this answer may omit information from visible Evidence. Visible Evidence has unsettled or failed semantic processing; canonical Memory derived from it may be incomplete. The answer is limited to visible sources through Evidence watermark 10 and semantic watermark 0. Coverage limitations: automatic lexical bootstrap selected a bounded subset of source terms; per-document section cap applied; reconciliation coverage is incomplete.",
+    "matched_question": null,
+    "state_entry_version_id": null,
+    "answer_origin": "synthesis",
+    "semantic_calls": 1,
+    "searches": 0,
+    "replayed": false,
+    "elapsed_ms": 26367.82425000274
+  }
+}

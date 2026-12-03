@@ -1,0 +1,9 @@
+{
+  "reason": "Stop superseded provider-free audit after the evidenced product-renderer patch; fresh exact-source audit is required before any model dispatch.",
+  "wrapper_pid": 15577,
+  "make_pid": 16283,
+  "uv_pid": 20691,
+  "pytest_pid": 20698,
+  "signal": "SIGINT for normal fixture teardown",
+  "model_contacts": 0
+}

@@ -14,42 +14,53 @@ from tests.support.providers_codex_cli import _request
 @pytest.mark.parametrize("original_sources", [False, True])
 @pytest.mark.parametrize("duplicate_heading", [False, True])
 def test_original_projection_preserves_content_time_attribution_and_unique_heading(
-    original_sources, duplicate_heading,
+    original_sources,
+    duplicate_heading,
 ):
     base = _request()
     heading = "Launch requirements" if duplicate_heading else "Private rollout only"
-    original = base.context.visible_evidence[0].model_copy(update={
-        "content": "Launch requirements\nAtlas approval remains conditional.",
-        "source_created_at": base.context.snapshot.frozen_at,
-        "source_updated_at": base.context.snapshot.frozen_at,
-        "author_object_handle": base.context.resolved_objects[0].handle,
-        "author_locator": "synthetic://author/rowan",
-        "document_key": "docs:launch",
-        "document_title": "Launch requirements",
-        "section_ordinal": 1,
-        "section_key": "requirements",
-        "revision_key": "source-revision-1",
-        "document_revision_key": "document-revision-1",
-        "heading_path": (heading,),
-    })
-    turn = base.model_copy(update={
-        "mode": RunMode.QUESTION,
-        "max_input_characters": 100_000,
-        "capabilities": frozenset({RunCapability.SEARCH, RunCapability.ANSWER}),
-        "allowed_tools": (SemanticToolName.SEARCH_MEMORY, SemanticToolName.ANSWER),
-        "context": base.context.model_copy(update={
-            "visible_evidence": (original,),
-            "trigger": base.context.trigger.model_copy(update={
-                "question": "Compare the original Atlas launch records." if original_sources
-                else "What is Atlas launch readiness?",
-            }),
-        }),
-    })
+    original = base.context.visible_evidence[0].model_copy(
+        update={
+            "content": "Launch requirements\nAtlas approval remains conditional.",
+            "source_created_at": base.context.snapshot.frozen_at,
+            "source_updated_at": base.context.snapshot.frozen_at,
+            "author_object_handle": base.context.resolved_objects[0].handle,
+            "author_locator": "synthetic://author/rowan",
+            "document_key": "docs:launch",
+            "document_title": "Launch requirements",
+            "section_ordinal": 1,
+            "section_key": "requirements",
+            "revision_key": "source-revision-1",
+            "document_revision_key": "document-revision-1",
+            "heading_path": (heading,),
+        }
+    )
+    turn = base.model_copy(
+        update={
+            "mode": RunMode.QUESTION,
+            "max_input_characters": 100_000,
+            "capabilities": frozenset({RunCapability.SEARCH, RunCapability.ANSWER}),
+            "allowed_tools": (SemanticToolName.SEARCH_MEMORY, SemanticToolName.ANSWER),
+            "context": base.context.model_copy(
+                update={
+                    "visible_evidence": (original,),
+                    "trigger": base.context.trigger.model_copy(
+                        update={
+                            "question": "Compare the original Atlas launch records."
+                            if original_sources
+                            else "What is Atlas launch readiness?",
+                        }
+                    ),
+                }
+            ),
+        }
+    )
     provider = AskResponsesProvider(
-        CodexCliConfig(), invoke=lambda *_: pytest.fail("No provider call"),
-        client=httpx2.Client(transport=httpx2.MockTransport(
-            lambda _: pytest.fail("No network call")
-        )),
+        CodexCliConfig(),
+        invoke=lambda *_: pytest.fail("No provider call"),
+        client=httpx2.Client(
+            transport=httpx2.MockTransport(lambda _: pytest.fail("No network call"))
+        ),
     )
     prompt = provider.render_prompt(turn)
     provider.preflight(turn)

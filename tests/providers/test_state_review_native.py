@@ -16,6 +16,7 @@ from fyralis.providers import CodexCliConfig, CodexCliProtocolError, CodexCliPro
 from fyralis.providers.state_review_session import restore_truncated_belief_refs
 from fyralis.semantic_loop import ObjectLocalStateContext, ObjectLocalStateEntryContext
 from fyralis.semantic_loop.object_states import ObjectLocalStateEntryHandle
+from tests.support.draft_edit_choices import assess_fixture_support
 from tests.support.providers_native_belief_search import native_turn
 from tests.support.providers_shared_identity_core import final
 
@@ -42,15 +43,23 @@ def test_native_state_id_suffix_repair_is_unique_and_owner_scoped():
     }
     repaired = restore_truncated_belief_refs(source, issued)
     assert [row["belief"] for row in repaired["response"]["objects"][0]["beliefs"]] == [
-        "olste_a1234f", "olste_b1234", "olste_c1234", "olste_a123"
+        "olste_a1234f",
+        "olste_b1234",
+        "olste_c1234",
+        "olste_a123",
     ]
     assert source["response"]["objects"][0]["beliefs"][0]["belief"] == "olste_a1234"
 
 
 @pytest.mark.parametrize(
     "shared,stage,truncated",
-    [(False, False, False), (False, True, False), (True, False, False),
-     (True, True, False), (True, True, True)],
+    [
+        (False, False, False),
+        (False, True, False),
+        (True, False, False),
+        (True, True, False),
+        (True, True, True),
+    ],
 )
 def test_revision_retains_host_validation_with_direct_native_or_staged_submission(
     shared, stage, truncated
@@ -77,6 +86,7 @@ def test_revision_retains_host_validation_with_direct_native_or_staged_submissio
     )
     terminal = final(owner.token)
     terminal["response"].pop("investigation_assessment")
+    terminal["response"].pop("no_change_evidence_handles")
     candidate = terminal["response"]["objects"][0]["beliefs"][0]
     candidate.update(
         belief="olste_milestone",
@@ -144,17 +154,17 @@ def test_revision_retains_host_validation_with_direct_native_or_staged_submissio
                 assert {"stage_state_changes", "amend_state_changes"} <= names
                 amendment = next(t for t in listed if t.name == "amend_state_changes")
                 wire = amendment.input_schema["properties"]["amendment"]
-                assert wire["properties"]["replacements"]["items"]["anyOf"][0][
-                    "properties"
-                ]["path"]["type"] == "array"
+                assert set(wire["properties"]) == {
+                    "updates",
+                    "additions",
+                    "removals",
+                    "candidate",
+                    "support_checks",
+                }
+                assert wire["properties"]["candidate"]["enum"] == ["last_settled"]
                 assert "path" not in wire["properties"]
                 jsonschema.validate(
-                    {
-                        "repair_digest": "issued",
-                        "replacements": [
-                            {"path": ["response", "goal_updates", 0], "value": {}}
-                        ],
-                    },
+                    {"updates": [{"target": "issued", "fields": {"reason": "Corrected"}}]},
                     wire,
                 )
                 for malformed in (
@@ -166,48 +176,57 @@ def test_revision_retains_host_validation_with_direct_native_or_staged_submissio
                 ):
                     with pytest.raises(jsonschema.ValidationError):
                         jsonschema.validate(malformed, wire)
-                staged = await client.call_tool(
-                    "stage_state_changes", {"submission": model_submission}
-                )
-                assert not staged.is_error
-                packet = staged.structured_content
-                assert packet["admission_errors"] == ["injected_canonical_rejection"]
-                assert "draft_digest" not in packet
-                staged = await client.call_tool(
-                    "amend_state_changes",
-                    {
-                        "amendment": {
-                            "repair_digest": packet["repair_digest"],
-                            "replacements": [],
-                        }
-                    },
+                if not resumed:
+                    staged = await assess_fixture_support(
+                        client,
+                        await client.call_tool(
+                            "stage_state_changes", {"submission": model_submission}
+                        ),
+                    )
+                    assert not staged.is_error
+                    packet = staged.structured_content
+                    assert packet["admission_errors"] == ["injected_canonical_rejection"]
+                    assert "draft_digest" not in packet
+                else:
+                    retained = await client.call_tool("read_state_draft", {"query": {}})
+                    assert retained.structured_content["requires_validation"]
+                staged = await assess_fixture_support(
+                    client,
+                    await client.call_tool(
+                        "amend_state_changes",
+                        {"amendment": {"updates": []}},
+                    ),
                 )
                 packet = staged.structured_content
                 assert packet.get("settled"), packet
                 assert "review_items" not in packet and "evidence" not in packet
-                malformed = await client.call_tool(
-                    "amend_state_changes",
-                    {
-                        "amendment": {"digest": packet["draft_digest"]},
-                        "bypass": True,
-                    },
+                if resumed:
+                    receipt["done"] = True
+                    return
+                malformed = await assess_fixture_support(
+                    client,
+                    await client.call_tool(
+                        "amend_state_changes",
+                        {
+                            "amendment": {"updates": []},
+                            "bypass": True,
+                        },
+                    ),
                 )
                 assert malformed.is_error
-                result = await client.call_tool(
-                    "amend_state_changes",
-                    {
-                        "amendment": {
-                            "digest": packet["draft_digest"],
-                            "replacements": [],
-                        }
-                    },
+                result = await assess_fixture_support(
+                    client,
+                    await client.call_tool(
+                        "amend_state_changes",
+                        {"amendment": {"updates": []}},
+                    ),
                 )
                 assert result.structured_content["settled"]
-                receipt["reviewed_draft"] = result.structured_content["draft_digest"]
+                receipt["done"] = True
 
-        if stage:
+        if stage or resumed:
             asyncio.run(invoke())
-        output = {"result": receipt if stage else terminal}
+        output = {"result": receipt if stage or resumed else terminal}
         schema = json.loads(Path(command[command.index("--output-schema") + 1]).read_text())
         jsonschema.validate(output, schema)
         Path(command[command.index("--output-last-message") + 1]).write_text(json.dumps(output))
@@ -251,7 +270,7 @@ def test_revision_retains_host_validation_with_direct_native_or_staged_submissio
             assert len(validations) == 2  # One concrete rejection, one corrected final.
 
 
-def test_native_review_amendment_rebases_pre_search_digest():
+def test_native_search_preserves_unchanged_proposal_digest_and_current_context():
     from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
     from fyralis.providers.state_review_session import StateReviewSession
     from tests.support.providers_state_change_review import case
@@ -293,23 +312,29 @@ def test_native_review_amendment_rebases_pre_search_digest():
         ):
             await client.initialize()
             staged = (
-                await client.call_tool("stage_state_changes", {"submission": payload})
+                await assess_fixture_support(
+                    client, await client.call_tool("stage_state_changes", {"submission": payload})
+                )
             ).structured_content
             await client.call_tool("search_memory", {"questions": ["ANC-46 latest scope?"]})
             amended = (
-                await client.call_tool(
-                    "amend_state_changes",
-                    {"amendment": {"digest": staged["draft_digest"]}},
+                await assess_fixture_support(
+                    client,
+                    await client.call_tool(
+                        "amend_state_changes",
+                        {"amendment": {"updates": []}},
+                    ),
                 )
             ).structured_content
             assert amended["settled"]
-            assert amended["draft_digest"] != staged["draft_digest"]
-            with pytest.raises(ValueError, match="stale or unknown"):
-                session.finalize({"result": {"reviewed_draft": staged["draft_digest"]}})
+            assert amended["draft_digest"] == staged["draft_digest"]
+            assert session.finalize({"result": {"done": True}}) == payload
             refreshed = (
-                await client.call_tool("stage_state_changes", {"submission": payload})
+                await assess_fixture_support(
+                    client, await client.call_tool("stage_state_changes", {"submission": payload})
+                )
             ).structured_content
-            assert refreshed["draft_digest"] != staged["draft_digest"]
+            assert refreshed["draft_digest"] == staged["draft_digest"]
             assert refreshed["settled"]
             assert "single-region" in current.objects[-1].beliefs[0].statement
 
@@ -329,7 +354,9 @@ def test_terminal_schema_has_provider_compatible_object_root():
     schema = terminal_schema(base)
     assert schema["type"] == "object" and "anyOf" not in schema
     assert schema["required"] == ["result"]
-    jsonschema.validate({"result": {"reviewed_draft": "digest"}}, schema)
+    jsonschema.validate({"result": {"done": True}}, schema)
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate({"result": {"reviewed_draft": "digest"}}, schema)
     jsonschema.validate({"result": {"response": "safe direct"}}, schema)
     with pytest.raises(jsonschema.ValidationError):
         jsonschema.validate({"reviewed_draft": "digest"}, schema)
@@ -433,10 +460,54 @@ def test_native_terminal_identity_hands_new_state_to_the_repair_conversation():
                 admission_path="existing_consequence",
                 inherit_prior_support=True,
             )
+            targets = repair["rejection"]["edit_targets"]
+            old = next(
+                row["target"]
+                for row in targets
+                if row["kind"] == "fields"
+                and row.get("stable_question") == "What is the checkpoint milestone?"
+            )
+            beliefs = next(
+                row["target"]
+                for row in targets
+                if row["kind"] == "collection"
+                and row["label"] == "beliefs"
+                and row.get("owner") == owner.token
+            )
+            prefix = "mcp_servers.fyralis_search.url="
+            url = json.loads(next(v[len(prefix) :] for v in command if v.startswith(prefix)))
+
+            async def correct():
+                async with (
+                    httpx2.AsyncClient(
+                        headers={"Authorization": f"Bearer {next(iter(environment.values()))}"}
+                    ) as http,
+                    streamable_http_client(url, http_client=http) as streams,
+                    ClientSession(*streams) as client,
+                ):
+                    await client.initialize()
+                    amended = await assess_fixture_support(
+                        client,
+                        await client.call_tool(
+                            "amend_state_changes",
+                            {
+                                "amendment": {
+                                    "removals": [old],
+                                    "additions": [{"target": beliefs, "value": candidate}],
+                                }
+                            },
+                        ),
+                    )
+                    assert not amended.is_error and amended.structured_content["settled"], amended
+
+            asyncio.run(correct())
+            result = {"done": True}
+        else:
+            result = terminal
         schema = json.loads(Path(command[command.index("--output-schema") + 1]).read_text())
-        jsonschema.validate({"result": terminal}, schema)
+        jsonschema.validate({"result": result}, schema)
         Path(command[command.index("--output-last-message") + 1]).write_text(
-            json.dumps({"result": terminal})
+            json.dumps({"result": result})
         )
         return subprocess.CompletedProcess(
             command,
@@ -447,7 +518,12 @@ def test_native_terminal_identity_hands_new_state_to_the_repair_conversation():
 
     provider = CodexCliProvider(CodexCliConfig(), tool_runner=runner)
     output = provider.reconcile_identity_batch(
-        initial, [], lambda _: None, apply, lambda _: {}, lambda: latest,
+        initial,
+        [],
+        lambda _: None,
+        apply,
+        lambda _: {},
+        lambda: latest,
         validate_proposal=lambda _: (),
     )
     assert len(calls) == 2 and len(applies) == 1
@@ -477,7 +553,7 @@ def test_native_terminal_goal_rejection_keeps_repair_digest_for_amendment():
         else:
             assert command[1:3] == ("exec", "resume")
             repair = json.loads(prompt.split("NATIVE FINAL PROPOSAL REPAIR\n", 1)[1])
-            digest = repair["rejection"]["repair_digest"]
+            assert repair["rejection"]["edit_targets"]
             url_prefix = "mcp_servers.fyralis_search.url="
             url = json.loads(
                 next(value[len(url_prefix) :] for value in command if value.startswith(url_prefix))
@@ -492,20 +568,21 @@ def test_native_terminal_goal_rejection_keeps_repair_digest_for_amendment():
                     ClientSession(*streams) as client,
                 ):
                     await client.initialize()
-                    result = await client.call_tool(
-                        "amend_state_changes",
-                        {"amendment": {"repair_digest": digest, "replacements": []}},
+                    result = await assess_fixture_support(
+                        client,
+                        await client.call_tool(
+                            "amend_state_changes",
+                            {"amendment": {"updates": []}},
+                        ),
                     )
                     assert not result.is_error
                     assert result.structured_content["settled"]
-                    return result.structured_content["draft_digest"]
+                    return {"done": True}
 
-            output = {"result": {"reviewed_draft": asyncio.run(amend())}}
+            output = {"result": asyncio.run(amend())}
         schema = json.loads(Path(command[command.index("--output-schema") + 1]).read_text())
         jsonschema.validate(output, schema)
-        Path(command[command.index("--output-last-message") + 1]).write_text(
-            json.dumps(output)
-        )
+        Path(command[command.index("--output-last-message") + 1]).write_text(json.dumps(output))
         return subprocess.CompletedProcess(
             command,
             0,
@@ -593,13 +670,16 @@ def test_native_no_change_preserves_perspectives_without_semantic_gate(
                     ClientSession(*streams) as client,
                 ):
                     await client.initialize()
-                    staged = await client.call_tool("stage_state_changes", {"submission": terminal})
+                    staged = await assess_fixture_support(
+                        client,
+                        await client.call_tool("stage_state_changes", {"submission": terminal}),
+                    )
                     assert not staged.is_error
                     packet = staged.structured_content
                     assert packet.get("settled"), packet
                     assert "review_items" not in packet
                     assert before in prompt and source in prompt
-                    return {"reviewed_draft": packet["draft_digest"]}
+                    return {"done": True}
 
             result = asyncio.run(review())
         output = {"result": result}
@@ -671,6 +751,7 @@ def test_shared_identity_acceptance_precedes_state_validation_in_same_cli_sessio
     turn = native_turn()
     terminal = final(turn.object_state_target_handles[0].token)
     terminal["response"].pop("investigation_assessment")
+    terminal["response"].pop("no_change_evidence_handles")
     terminal["identity_batch"] = {"sources": [], "finish": True}
     checks = []
     applied = []
@@ -698,14 +779,15 @@ def test_shared_identity_acceptance_precedes_state_validation_in_same_cli_sessio
                 ClientSession(*streams) as client,
             ):
                 await client.initialize()
-                staged = await client.call_tool("stage_state_changes", {"submission": terminal})
+                initial = await client.call_tool("stage_state_changes", {"submission": terminal})
+                assert initial.structured_content["identity_result"]["state_ready"]
+                staged = await assess_fixture_support(client, initial)
                 assert staged.structured_content.get("settled"), staged.structured_content
-                assert staged.structured_content["identity_result"]["state_ready"]
-                return staged.structured_content["draft_digest"]
+                return {"done": True}
 
-        digest = asyncio.run(invoke())
+        completed = asyncio.run(invoke())
         Path(command[command.index("--output-last-message") + 1]).write_text(
-            json.dumps({"result": {"reviewed_draft": digest}})
+            json.dumps({"result": completed})
         )
         return subprocess.CompletedProcess(command, 0, "", "")
 
@@ -748,8 +830,6 @@ def test_parser_rejected_first_belief_envelope_can_be_restaged():
 
 
 def test_native_pending_draft_read_and_targeted_repair():
-    import copy
-
     from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
     from fyralis.providers.state_review_session import StateReviewSession
     from tests.support.providers_state_change_review import case
@@ -772,7 +852,9 @@ def test_native_pending_draft_read_and_targeted_repair():
         ):
             await client.initialize()
             rejected = (
-                await client.call_tool("stage_state_changes", {"submission": payload})
+                await assess_fixture_support(
+                    client, await client.call_tool("stage_state_changes", {"submission": payload})
+                )
             ).structured_content
             view = (
                 await client.call_tool(
@@ -781,32 +863,32 @@ def test_native_pending_draft_read_and_targeted_repair():
                 )
             ).structured_content
             assert view["repair_digest"] == rejected["repair_digest"]
-            assert "No State draft exists" in rejected["instructions"]
-            row = view["submission"]["source_reviews"][0]
-            fixed = copy.deepcopy(row["candidates"][0])
-            fixed["current_answer"] = "Good"
+            assert "Choose issued edit_targets" in rejected["instructions"]
+            selected = next(
+                target["target"]
+                for target in view["edit_targets"]
+                if target["kind"] == "fields" and "current_answer" in target["fields"]
+            )
             accepted = (
-                await client.call_tool(
-                    "amend_state_changes",
-                    {
-                        "amendment": {
-                            "repair_digest": view["repair_digest"],
-                            "replacements": [
-                                {
-                                    "evidence": row["evidence"],
-                                    "candidate_index": 0,
-                                    "candidate": fixed,
-                                }
-                            ],
-                        }
-                    },
+                await assess_fixture_support(
+                    client,
+                    await client.call_tool(
+                        "amend_state_changes",
+                        {
+                            "amendment": {
+                                "updates": [
+                                    {"target": selected, "fields": {"current_answer": "Good"}}
+                                ],
+                            }
+                        },
+                    ),
                 )
             ).structured_content
             assert accepted["settled"]
             assert (
-                session.finalize({"result": {"reviewed_draft": accepted["draft_digest"]}})[
-                    "source_reviews"
-                ][0]["candidates"][0]["current_answer"]
+                session.finalize({"result": {"done": True}})["source_reviews"][0]["candidates"][0][
+                    "current_answer"
+                ]
                 == "Good"
             )
 
@@ -840,9 +922,14 @@ def test_digest_only_schema_omits_unused_definitions_but_fallback_keeps_them():
     assert fallback["$defs"] == base["$defs"]
     for schema in (required, fallback):
         jsonschema.Draft202012Validator.check_schema(schema)
-        jsonschema.validate({"result": {"reviewed_draft": "valid-digest"}}, schema)
-        with pytest.raises(jsonschema.ValidationError):
-            jsonschema.validate({"result": {"reviewed_draft": ""}}, schema)
+        jsonschema.validate({"result": {"done": True}}, schema)
+        for rejected in (
+            {"reviewed_draft": "valid-digest"},
+            {"reviewed_draft": ""},
+            {"done": False},
+        ):
+            with pytest.raises(jsonschema.ValidationError):
+                jsonschema.validate({"result": rejected}, schema)
     jsonschema.validate({"result": {"response": "direct answer"}}, fallback)
     with pytest.raises(jsonschema.ValidationError):
         jsonschema.validate({"result": {"response": "direct answer"}}, required)
@@ -866,6 +953,7 @@ def test_shared_search_preview_requires_read_and_checkpoints_ranges(restore):
     terminal = final(turn.object_state_target_handles[0].token)
     terminal["identity_batch"] = None
     terminal["response"].pop("investigation_assessment")
+    terminal["response"].pop("no_change_evidence_handles")
     terminal["response"]["objects"][0]["beliefs"][0]["basis_evidence_handles"] = [
         "h_trigger",
         "h_found",
@@ -916,21 +1004,22 @@ def test_shared_search_preview_requires_read_and_checkpoints_ranges(restore):
                         "reads": [
                             {
                                 "evidence": "h_found",
-                                "start": match["start"],
-                                "end": match["end"],
+                                "part": match["choice"],
                             }
                         ]
                     },
                 )
                 assert not read.is_error
                 assert read.structured_content["reads"][0]["already_read"]
-                staged = await client.call_tool("stage_state_changes", {"submission": terminal})
+                staged = await assess_fixture_support(
+                    client, await client.call_tool("stage_state_changes", {"submission": terminal})
+                )
                 assert staged.structured_content.get("settled"), staged.structured_content
-                return staged.structured_content["draft_digest"]
+                return {"done": True}
 
-        digest = asyncio.run(invoke())
+        completed = asyncio.run(invoke())
         Path(command[command.index("--output-last-message") + 1]).write_text(
-            json.dumps({"result": {"reviewed_draft": digest}})
+            json.dumps({"result": completed})
         )
         return subprocess.CompletedProcess(command, 0, "", "")
 

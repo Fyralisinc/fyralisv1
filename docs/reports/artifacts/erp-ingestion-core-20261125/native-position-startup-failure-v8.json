@@ -1,0 +1,11 @@
+{
+  "before_edge_workers_and_capture": true,
+  "capacity_result": "not executed",
+  "exact_set_counts": "not captured; cause not isolated",
+  "exception_type": "KafkaTopicDrift",
+  "infrastructure_receipt": "erp-edge-capacity-native-position-infrastructure-v8.json",
+  "predicate": "missing expected topics or unexpected ingestion topics in final metadata",
+  "schema_version": "erp-native-position-capacity-startup-failure-v1",
+  "source_binding": "erp-native-position-source-ready-v1.json",
+  "stage": "PrivateErpTopology.__enter__/central provision_ingestion_topics_v1 final manifest verification"
+}

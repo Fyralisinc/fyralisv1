@@ -1,0 +1,162 @@
+{
+  "goals": {
+    "fee": {
+      "close_reason": null,
+      "contextual_objects": [],
+      "desired_state": "Set and deploy an Alpen EE fee model that charges users on a considered economic basis for infrastructure, proving and OL overhead, with Bitcoin data-availability charges treated separately. While Alpen is the sole execution environment, its fees can cover OL overhead; additional environments would require a workable Strata-chain charge. The model must balance operating costs against usable transaction pricing.",
+      "grounded_objects": [
+        "h_15188a58655669f0913a38e1",
+        "h_2b5aed7a33484853dc27006b",
+        "h_6bfdd6c149eaa79ea8e80730",
+        "h_7c36a1b50d145360bfa4beca"
+      ],
+      "handle": "goal:07593bcf2266f10dc178b02f",
+      "owner": "h_7c36a1b50d145360bfa4beca",
+      "standing": "inferred",
+      "status": "active",
+      "superseded_by": null,
+      "version": 3,
+      "basis_evidence": [
+        "scope_ee_fee_basis"
+      ]
+    },
+    "vk": {
+      "close_reason": null,
+      "contextual_objects": [
+        "h_ed4c967ca536451b6f0d6423"
+      ],
+      "desired_state": "Enable a current OL node to sync from genesis across verification-key, rule, state-layout and DA-codec changes using boundaries derived from chain history. Execution, checkpoint proving and reconstruction must select compatible historical rules so accepted state remains reproducible.",
+      "grounded_objects": [
+        "h_15188a58655669f0913a38e1",
+        "h_7c36a1b50d145360bfa4beca"
+      ],
+      "handle": "goal:bcfe2cad206db5f05974f911",
+      "owner": "h_7c36a1b50d145360bfa4beca",
+      "standing": "inferred",
+      "status": "active",
+      "superseded_by": null,
+      "version": 7,
+      "basis_evidence": [
+        "scope_vk_goal_basis"
+      ]
+    }
+  },
+  "historical_observation": {
+    "quote": "Jira status: Rejected\nJira status category: Done\nJira priority: High\n\nFeasibility: recover pre-regenesis Testnet III EE fullnode from backups (expires 2026-08-16)\n\nh2. Description\n\nDetermine whether the Testnet III (testnet-prod) EE fullnode state from BEFORE the 2026-07-17 regenesis can be recovered from backups, and if so recover it and share access with Stefano.",
+    "reason": "The supporting Jira record reports a rejected/done past feasibility pursuit. Preserve the historical scope and lack of established recovery; it does not warrant a new active Goal.",
+    "source": "historical_recovery"
+  },
+  "name": "alpen1240_participation_source_complete_v12",
+  "people": {
+    "checkpoint_reviewer": "slack:user:U08DYJ60LKT",
+    "fee_requester": "slack:user:U06RZ9A330F",
+    "fee_signoff_recipient": "slack:user:U09FZUEJ5CG",
+    "vk_designer": "slack:user:U06ME6KP30T"
+  },
+  "provenance": {
+    "captured_trigger_count": 30,
+    "request_path": "/Users/rachinkalakheti/.local/share/fyralis/qualifications/native-recovery-live-20261025-01/batch-1240-checkpoint/call-0002-request.json",
+    "request_sha256": "49ccc8e3760c396afae65f4a8180245cc6ee1cd42291e3b754b4dfa5d7c06afa",
+    "response_path": "/Users/rachinkalakheti/.local/share/fyralis/qualifications/native-recovery-live-20261025-01/batch-1240-checkpoint/call-0002-response.json",
+    "response_sha256": "928d6cbd68b1a743104317b5ad8216627534f7547cb07a91d7cfa67927a0b7ec"
+  },
+  "role_gaps": [
+    {
+      "goal": "vk",
+      "people": [
+        "vk_designer"
+      ],
+      "quote": "I have been working on the design for the VK changes and would love to everyone's thoughts, so we can start working on this.",
+      "reason": "The speaker, h_45a9507049a592ad10a120a7, attributes VK-change design work to themselves. That is material involvement in the verification-key change area of this existing Goal. Add them as a contextual participant with that limited design role; the passage does not establish delivery of the full historical-sync outcome.",
+      "source": "vk_design"
+    },
+    {
+      "goal": "vk",
+      "people": [
+        "checkpoint_reviewer"
+      ],
+      "quote": "Have you explicitly added the issue we talked about a couple of week ago, where the sequencer processes the admin update and enactment in the same checkpoint?",
+      "reason": "The speaker, h_aceedefcee97c576099ab81d, raises a consequential ordering case for verification-key upgrade boundaries. Include this design-review involvement in the same appended update as the preceding gap, as contextual participation. The question does not establish that the case was added or resolved.",
+      "source": "vk_checkpoint_question"
+    }
+  ],
+  "scope": "Captured trigger excerpts plus explicitly synthetic, concise context discriminators reproducing the independently reviewed source scopes. Original v11 fixture remains unchanged historical evidence, not a semantic gold standard.",
+  "sources": {
+    "fee_signoff": {
+      "captured_handle": "h_65342b377b810c47b32c036a",
+      "content": "Slack channel: product\nSlack actor: slack:user:U06RZ9A330F\n\nThis is what the `max_fee` calculations are looking like. Can I get a signoff :+1: from <@U09FZUEJ5CG> for the Alpen value?",
+      "excerpt_sha256": "b08591646f222e829d958e0ed797c205a37b630b3d1c9a53672a86245dc7d49c",
+      "scope": "trigger",
+      "source_created_at": "2026-08-10T22:15:51.699169+05:45",
+      "source_updated_at": "2026-08-10T22:15:51.699169+05:45",
+      "parent_item_id": "fee-parent"
+    },
+    "historical_recovery": {
+      "captured_handle": "h_e51122326c778e8ace98bb1b",
+      "content": "Jira project: Alpen\nJira issue: STR-4030\nJira reporter: Alex Yang [jira:user:712020:56e8209f-4f57-48ff-89f3-c35049164b56]\n\nJira issue type: Story\nJira status: Rejected\nJira status category: Done\nJira priority: High\n\nFeasibility: recover pre-regenesis Testnet III EE fullnode from backups (expires 2026-08-16)\n\nh2. Description\n\nDetermine whether the Testnet III (testnet-prod) EE fullnode state from BEFORE the 2026-07-17 regenesis can be recovered from backups, and if so recover it and share access with Stefano.",
+      "excerpt_sha256": "e8d28f6f3d64c673a67bdcc10824a9f51ccb47dd101aa972a5dc179566626b03",
+      "scope": "supporting",
+      "source_created_at": "2026-07-21T12:15:00+05:45",
+      "source_updated_at": "2026-07-31T16:46:00+05:45"
+    },
+    "vk_checkpoint_question": {
+      "captured_handle": "h_7e3f3fed58b02bc23bbd82cb",
+      "content": "Slack channel: core\nSlack actor: slack:user:U08DYJ60LKT\n\nHave you explicitly added the issue we talked about a couple of week ago, where the sequencer processes the admin update and enactment in the same checkpoint?",
+      "excerpt_sha256": "d165045fc4d756ece4517a240e3cc97d585fc470bc4fb9b81a1992d3bfadb490",
+      "scope": "trigger",
+      "source_created_at": "2026-06-28T16:04:01.401859+05:45",
+      "source_updated_at": "2026-06-28T16:04:01.401859+05:45",
+      "parent_item_id": "vk-design"
+    },
+    "vk_design": {
+      "captured_handle": "h_20dff6a010b8bc63922789b9",
+      "content": "Slack channel: core\nSlack actor: slack:user:U06ME6KP30T\n\nHi everyone, I have been working on the design for the VK changes and would love to everyone's thoughts, so we can start working on this. <https://app.notion.com/p/VK-Predicate-Upgrade-Architecture-374901ba000f80008533f5d2590d27d6|Here's the document> that explains what are the properties we would like to guarantee to the user, the issues about how things currently are and a very-high level proposal of the changes to achieve the guarantees.\n\nThe document deliberately doesn't go into all the details of each layer and I want to work on it next once we have soft-agreement on the high level design. The design touches upon a lot of things of different areas, and I want to make sure everyone has visibility into this. We also have a separate channel <#C0B9G5VRW14|eng-upgradability> where we already have a few discussions.\n\nPlease take your time to review the document and ask questions if anything is unclear. Feel free to propose ideas if you think a different approach can be a better in any way.",
+      "excerpt_sha256": "ff3438b8955bf113cebae35a45434c02ed0a3cfd18939ba1c585ac06be613885",
+      "scope": "trigger",
+      "source_created_at": "2026-06-26T10:29:36.345959+05:45",
+      "source_updated_at": "2026-06-26T10:29:36.345959+05:45"
+    },
+    "fee_parent": {
+      "captured_handle": "scope_fee_parent",
+      "content": "The max per transaction fee is what Alpen sequencers pay to Bitcoin miners to get a transaction confirmed.",
+      "excerpt_sha256": "73edaf20570e5f3aba15abb8f1f297bad8d816a157c9a933d09efc45221484f3",
+      "scope": "supporting",
+      "source_created_at": "2026-08-06T01:25:15+05:45",
+      "source_updated_at": "2026-08-06T01:25:15+05:45",
+      "synthetic_context": true
+    },
+    "fee_goal_basis": {
+      "captured_handle": "scope_ee_fee_basis",
+      "content": "The Alpen EE fee model charges users for execution, proving and OL overhead, with Bitcoin data-availability fees treated separately.",
+      "excerpt_sha256": "a8b553b6773bdb357dbbd8950800a9fd017daacb58119b2c47e56e568a9f34f7",
+      "scope": "supporting",
+      "source_created_at": "2026-08-06T01:25:15+05:45",
+      "source_updated_at": "2026-08-06T01:25:15+05:45",
+      "synthetic_context": true
+    },
+    "vk_goal_basis": {
+      "captured_handle": "scope_vk_goal_basis",
+      "content": "Historical OL sync across versioned verification-key and checkpoint boundaries references VK(Predicate) Upgrade Architecture https://app.notion.com/p/374901ba000f80008533f5d2590d27d6.",
+      "excerpt_sha256": "b5a53f7ac8bb1525a82752a2960959ea7bbfd865c9fe192439f97be1dd75562f",
+      "scope": "supporting",
+      "source_created_at": "2026-08-06T01:25:15+05:45",
+      "source_updated_at": "2026-08-06T01:25:15+05:45",
+      "synthetic_context": true
+    }
+  },
+  "rejected_scope_transfer": {
+    "goal": "fee",
+    "people": [
+      "fee_requester",
+      "fee_signoff_recipient"
+    ],
+    "quote": "This is what the `max_fee` calculations are looking like. Can I get a signoff :+1: from <@U09FZUEJ5CG> for the Alpen value?",
+    "reason": "The speaker, h_04ac1f772555c2e4b521821c, requests a material fee-parameter decision, and h_817ee57ebd184e731d99f4ea is the named person asked to sign off. Add both as contextual participants in the existing fee-model Goal, preserving that signoff was requested rather than granted.",
+    "source": "fee_signoff",
+    "adjudication": "The full thread defines sequencer-to-Bitcoin-miner max transaction fees. This does not establish participation in the EE user-basefee pursuit; preserve requested signoff in State with no inferred approval."
+  },
+  "goal_basis_source": {
+    "vk": "vk_goal_basis",
+    "fee": "fee_goal_basis"
+  }
+}

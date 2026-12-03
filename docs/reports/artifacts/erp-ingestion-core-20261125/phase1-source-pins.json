@@ -1,0 +1,24 @@
+{
+  "files": {
+    "deploy/local/erp-core/run.py": "3a824a54c73231901ef33defbc9271ea5ce10b06b3387423dc32adaf640ebbcd",
+    "pyproject.toml": "18792588e62bf9c59732d1dd00d1dbc59b4f1291b40a13d58274de1c331ba301",
+    "src/fyralis/connectors/erp_synthetic/__init__.py": "04e84d6bdc3ad6c6e03082adb4b01b7c5ee041b3f0a90f98e7c846de455ac1d2",
+    "src/fyralis/connectors/erp_synthetic/acquisition.py": "76d9943183c58f2ab05b868f1ffefbb6a51c3be603018521403d6d72b8f8a2fc",
+    "src/fyralis/connectors/erp_synthetic/synthetic.py": "1818ea830e89da6c0e3a35752996272f4a5b182ee7f2efa2ad466c9bc8a259f1",
+    "src/fyralis/connectors/erp_synthetic/types.py": "6f25de891828d15f1fdd3ca961c659f28f2b09fa5839a068a67b229ba060b0c4",
+    "src/fyralis/connectors/runtime/acquisition.py": "6a8e0e99b4fec3a9adbf620baa7e740671a10d294e4a525a73e67a360a9c01df",
+    "src/fyralis/connectors/runtime/kafka.py": "f57a3f06bed696b9d1d214dd6b890f17e846e03388db2f191447a9d82e528bb7",
+    "tests/connectors/fixtures/erp_synthetic/v1/capacity.manifest.json": "b47bf04d5fa377f2c3408803b9f0e2a7a944299fbd4f4d29a1256e52400769f1",
+    "tests/connectors/fixtures/erp_synthetic/v1/semantic.manifest.json": "17c93588d9b7cacf14a278eedc1e3fcdbbf3686a184bae69d1bb4a60cba5790e",
+    "tests/connectors/test_erp_acquisition_postgres.py": "83c74b45e5bfc0489b68b4eea3d2cdb5d47f2511673805a9661662eb662c142e",
+    "tests/connectors/test_erp_synthetic.py": "581f5b3fbd0ad9a9fff6cd21d10cac54e437b5283c46e6632f52ed326641412c",
+    "uv.lock": "a09319669cb5ec7331a35ca940149072129dfabfd106ca887d5585f8da163ba4"
+  },
+  "proofs": [
+    "phase1-native-crash-application-v2.json",
+    "phase1-native-crash-infrastructure-v2.json"
+  ],
+  "schema_version": "erp-phase1-source-pins-v1",
+  "scope": "Reviewed Phase1 implementation snapshot recorded at exit; later phases may change these files and require affected proof revalidation.",
+  "semantic_manifest_amendment": "Invoice update total changed100to150 after Phase1 parties-page proof; parties bytes unchanged."
+}

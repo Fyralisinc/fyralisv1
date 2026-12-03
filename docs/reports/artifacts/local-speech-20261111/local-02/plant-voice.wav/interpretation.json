@@ -1,0 +1,34 @@
+{
+  "occurrence_digest": "387357779da8b2e6cf0ad3b4806713e1f75133bb0cba3c94de2b753fd3f0d83f",
+  "profile_digest": "4347867ad6f611232ef4a882a66713d776564dc3e5aabe8307be765f5b51c66d",
+  "processor": "local-faster-whisper-v1",
+  "usage": {
+    "request_id": null,
+    "model": "local:Systran/faster-whisper-small@536b0662742c02347bc0e980a01041f333bce120",
+    "reported_model": null,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "audio_seconds": 14.53868750000001,
+    "image_count": 0,
+    "pdf_pages": 0
+  },
+  "units": [
+    {
+      "position": {
+        "kind": "whole",
+        "page": null
+      },
+      "coverage": "limited",
+      "limitations": [
+        "Local machine transcript in detected language en; names, numbers, speaker identity and timing are unverified. Uploader/work context does not establish speaker or incident scope.",
+        "0 segments marked unclear; confidence does not guarantee accuracy."
+      ],
+      "fragments": [
+        {
+          "kind": "text",
+          "text": "I work on packing line too. Yesterday, a batch stopped, but I don't know which line. Quantity complete does not mean ready. After a grade change, Nor checks the label against the order. I don't know if this is approved procedure."
+        }
+      ]
+    }
+  ]
+}

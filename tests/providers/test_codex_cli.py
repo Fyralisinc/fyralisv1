@@ -411,8 +411,21 @@ def test_codex_cli_exposes_and_parses_one_semantic_object_state_update(assessmen
             == 64
         )
         assert state_schema["properties"]["add"]["maxItems"] == 16
-        assert "lifecycle" not in state_schema["properties"]["add"]["items"]["properties"]
         addition_schema = state_schema["properties"]["add"]["items"]
+        assert addition_schema["properties"]["lifecycle"] == {
+            "type": "string",
+            "enum": ["continuous", "episodic"],
+        }
+        contextual_schema = {
+            "type": "array",
+            "items": {"type": "string", "enum": sorted([atlas.token, company.token])},
+            "maxItems": 32,
+        }
+        assert addition_schema["properties"]["contextual_objects"] == contextual_schema
+        assert (
+            state_schema["properties"]["revise"]["items"]["properties"]["contextual_objects"]
+            == contextual_schema
+        )
         assert "origin" not in addition_schema["properties"]
         assert "origin" not in state_schema["properties"]["revise"]["items"]["properties"]
         assert state_schema["properties"]["add"]["items"]["properties"]["epistemic_form"][
@@ -458,10 +471,12 @@ def test_codex_cli_exposes_and_parses_one_semantic_object_state_update(assessmen
                             "object": atlas.token,
                             "add": [
                                 {
+                                    "lifecycle": "continuous",
                                     "dimension": "deployment review status",
                                     "epistemic_form": "governing_fact",
                                     "statement": "Atlas deployment is approved.",
                                     "basis_evidence_handles": ["e1"],
+                                    "contextual_objects": [],
                                 }
                             ],
                             "revise": [],
@@ -1577,6 +1592,22 @@ def test_codex_cli_provider_runs_scientific_learning_stages() -> None:
             ),
         ),
     )
+    from fyralis.semantic_loop.scientific_learning import LearningSearchRound
+
+    # This roundtrip tests publication after an issued comparison; initial acquisition
+    # and its prohibition on learned publication have their own first-stage gate.
+    hypothesis_request = hypothesis_request.model_copy(
+        update={
+            "search_rounds": (
+                LearningSearchRound(
+                    ordinal=1,
+                    questions=("Which readiness history challenges recurrence?",),
+                    trajectories=hypothesis_request.trajectories,
+                    result_digest="1" * 64,
+                ),
+            ),
+        }
+    )
     calls = 0
 
     def runner(
@@ -1614,8 +1645,10 @@ def test_codex_cli_provider_runs_scientific_learning_stages() -> None:
             }
         else:
             assert "FROZEN HYPOTHESIS CONTEXT" in prompt
-            assert "never raw Evidence" in prompt
-            assert "Unselected histories need" in prompt
+            # Source access still comes only from the issued frozen assessment packet.
+            from fyralis.semantic_loop.scientific_learning import render_learning_hypothesis_prompt
+
+            assert prompt == render_learning_hypothesis_prompt(hypothesis_request)
             properties = schema["properties"]
             assert set(properties) == {
                 "decision",
@@ -1783,7 +1816,7 @@ def test_current_learning_wire_cannot_emit_the_saved_missing_dimension_failure()
     with pytest.raises(ValidationError, match="learned_belief proposal is incomplete"):
         LearningHypothesisOutput.model_validate_json(raw)
     schema = _learning_hypothesis_schema()
-    assert schema["title"] == "learning-hypothesis-wire-v4"
+    assert schema["title"] == "learning-hypothesis-wire-v6"
     proposal = schema["properties"]["proposal"]["anyOf"][0]
     dimension = proposal["properties"]["dimension"]
     assert "dimension" in proposal["required"]

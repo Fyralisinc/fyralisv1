@@ -30,24 +30,25 @@ from fyralis.foundation import (
     RunId,
     SystemClock,
 )
-from fyralis.objects import ObjectRegistry
+from fyralis.objects import ObjectPublicationFence, ObjectRegistry
 from fyralis.retrieval import PostgresRetrieval
-from fyralis.semantic_loop.capabilities import CapabilityReference, CapabilityView
-from fyralis.semantic_loop.capability_inquiries import CapabilityNeed
-from fyralis.semantic_loop.capability_operations import (
+from fyralis.semantic_loop import (
+    CapabilityNeed,
     CapabilityOperationCommand,
+    CapabilityReference,
     CapabilityRequest,
     CapabilityRequestConflict,
     CapabilityRequestTerms,
+    CapabilityView,
     CreateCapabilityRequest,
     RequestAssessment,
     Role,
     assessment_transition,
+    goal_digest,
     new_request,
     resource_conflicts,
     transition,
 )
-from fyralis.semantic_loop.goals import goal_digest
 
 if TYPE_CHECKING:
     from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner
@@ -380,6 +381,8 @@ class CapabilityRequestService:
     def _lock(
         self, c: Connection[Any], principal: PrincipalContext, provider: ObjectId, command_id: str
     ) -> None:
+        # Human operational Evidence also installs a native author reference here.
+        ObjectPublicationFence.acquire(c, principal.tenant_id)
         for key in (
             f"capability-provider:{principal.tenant_id}:{provider}",
             f"capability-command:{principal.tenant_id}:{principal.principal_id}:{command_id}",
@@ -414,6 +417,12 @@ class CapabilityRequestService:
         action: str,
         record: CapabilityRequest,
     ) -> CapabilityRequestReceipt:
+        ObjectPublicationFence.check(
+            c,
+            principal.tenant_id,
+            [record.model_dump(mode="json"), str(grant.actor_object_id)],
+            CapabilityRequestConflict,
+        )
         c.execute(
             "INSERT INTO semantic_runs.capability_request_versions "
             "(tenant_id,request_id,version,provider_object_id,origin_principal,principal_id,actor_object_id,"
@@ -848,6 +857,8 @@ class CapabilityRequestService:
             digest,
             "answer",
             review,
+            feedback=record.status
+            in {"in_progress", "awaiting_acceptance", "fulfilled", "failed", "cancelled"},
             human_evidence_id=answer.evidence_id,
         )
 
@@ -916,7 +927,7 @@ class CapabilityRequestService:
             result = runner.run(
                 origin,
                 (command.evidence_id,),
-                **({"route_event_ids": (route[2],)} if route[0] else {}),
+                route_event_ids=(route[2],) if route[0] else None,
             )
             if not result.acknowledged or result.batch.status != "complete":
                 raise CapabilityRequestConflict(
@@ -952,11 +963,26 @@ class CapabilityRequestService:
                 "measurement, a general reliability result or proof of future availability.",
             }
         )
-        review = self._inquiries.review(
-            origin,
-            need,
-            "operation-" + action + ":" + goal_digest([request_id, command.command_id])[:32],
+        review_command = (
+            "operation-" + action + ":" + goal_digest([request_id, command.command_id])[:32]
         )
+        prior = self._inquiries._saved_requests(
+            origin, self._inquiries._review_run_id(origin, review_command)
+        )
+        if prior is not None:
+            saved_need = prior[0].capability_need
+            if (
+                saved_need is None
+                or saved_need.model_copy(
+                    update={"resume_investigation_id": need.resume_investigation_id}
+                )
+                != need
+            ):
+                raise CapabilityRequestConflict("Review command payload changed")
+            # This review may have closed its own inquiry before request linking failed.
+            # Preserve its frozen command; only the derived open/closed decision can differ.
+            need = saved_need
+        review = self._inquiries.review(origin, need, review_command)
         return self._link_review(
             principal,
             origin,

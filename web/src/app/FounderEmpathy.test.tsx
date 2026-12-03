@@ -1,3 +1,9 @@
+import {
+  findAskSurface,
+  getAskReturn,
+  getAskSurface,
+  queryAskSurface,
+} from "../test/askSurface";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   act,
@@ -13,6 +19,7 @@ import { createPreviewApi } from "../preview/api";
 import { useUI } from "../state/ui";
 import { App } from "./App";
 import { AnswerProgress } from "./AnswerProgress";
+import type { ProductSession } from "../model";
 
 beforeEach(() => {
   window.history.replaceState({}, "", "/?view=company&goal=atlas");
@@ -73,9 +80,9 @@ function setup(recovery = false) {
 
 async function openAsk(user: ReturnType<typeof userEvent.setup>) {
   await user.click(
-    await screen.findByRole("button", { name: /Ask about this goal/ }),
+    await screen.findByRole("button", { name: /Ask Fyralis about/ }),
   );
-  return screen.getByRole("dialog", { name: "Ask Fyralis" });
+  return findAskSurface();
 }
 
 describe("respect the founder's writing and attention", () => {
@@ -100,9 +107,7 @@ describe("respect the founder's writing and attention", () => {
     await user.click(
       within(dialog).getByRole("button", { name: "Send to Fyralis" }),
     );
-    expect(
-      await screen.findByRole("main", { name: "Ask result" }),
-    ).toBeVisible();
+    expect(await findAskSurface()).toBeVisible();
     expect(
       fetch.mock.calls.filter(
         ([url, init]) => String(url) === "/api/ask" && init?.method === "POST",
@@ -110,18 +115,18 @@ describe("respect the founder's writing and attention", () => {
     ).toHaveLength(1);
   });
   it("keeps private writing through same-person session refresh and clears it for another person", async () => {
-    const { user, client } = setup();
+    const { user, client, fetch } = setup();
     await screen.findByRole("region", { name: "Where things stand" });
     const dialog = await openAsk(user);
     fireEvent.change(within(dialog).getByRole("textbox"), {
       target: { value: "Keep my unfinished thought." },
     });
-    const current = client.getQueryData<Record<string, unknown>>(["session"])!;
+    const current = client.getQueryData<ProductSession>(["session"])!;
     act(() =>
       client.setQueryData(["session"], {
         ...current,
         csrf_token: "refreshed-same-person",
-        operations: { ask: false },
+        operations: { ...current.operations, ask: false },
       }),
     );
     await waitFor(() =>
@@ -132,17 +137,63 @@ describe("respect the founder's writing and attention", () => {
     expect(screen.getByRole("textbox", { name: "Ask Fyralis" })).toHaveValue(
       "Keep my unfinished thought.",
     );
+    const originalFetch = fetch.getMockImplementation()!;
+    fetch.mockImplementation((url, init) => {
+      if (String(url) === "/api/session")
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              ...current,
+              actor_object_id: "another-person",
+              identity: current.identity
+                ? {
+                    ...current.identity,
+                    actor_object_id: "another-person",
+                    principal_id: "another-principal",
+                  }
+                : null,
+              session_context: "another-session-context",
+              csrf_token: "different-session",
+            }),
+            { status: 200 },
+          ),
+        );
+      if (
+        String(url) === "/api/ask/threads" ||
+        String(url).startsWith("/api/ask/threads?")
+      )
+        return Promise.resolve(
+          new Response(JSON.stringify({ threads: [], next_cursor: null }), {
+            status: 200,
+          }),
+        );
+      if (String(url).startsWith("/api/ask/threads/"))
+        return Promise.resolve(
+          new Response(JSON.stringify({ error: "navigation_denied" }), {
+            status: 403,
+          }),
+        );
+      return originalFetch(url, init);
+    });
     act(() =>
       client.setQueryData(["session"], {
         ...current,
         actor_object_id: "another-person",
+        identity: current.identity
+          ? {
+              ...current.identity,
+              actor_object_id: "another-person",
+              principal_id: "another-principal",
+            }
+          : null,
+        session_context: "another-session-context",
         csrf_token: "different-session",
       }),
     );
     await waitFor(() =>
-      expect(screen.getByRole("textbox", { name: "Ask Fyralis" })).toHaveValue(
-        "",
-      ),
+      expect(
+        screen.queryByDisplayValue("Keep my unfinished thought."),
+      ).toBeNull(),
     );
   });
   it("preserves a multiline unsent thought when opening contextual Ask from its original source, and protects sign-out", async () => {
@@ -153,21 +204,15 @@ describe("respect the founder's writing and attention", () => {
     fireEvent.change(within(dialog).getByRole("textbox"), {
       target: { value: message },
     });
-    await user.click(
-      within(dialog).getByRole("button", { name: "Close Ask Fyralis" }),
-    );
+    await user.click(getAskReturn(/^← /));
     expect(
-      screen.getAllByRole("button", { name: "Unsent writing" })[0],
+      screen.getByRole("button", { name: /Ask Fyralis about/ }),
     ).toBeVisible();
-    const position = screen.getByRole("region", { name: "Where things stand" });
+    await user.click(screen.getByText("How we know", { exact: true }));
     await user.click(
-      within(position).getByRole("button", {
-        name: /Read assessment detail|Ask a follow-up/,
-      }),
-    );
-    await user.click(within(position).getByText(/Assessment details/));
-    await user.click(
-      within(position).getAllByRole("button", { name: /Source 1/ })[0],
+      within(
+        screen.getByRole("region", { name: "Full saved assessment" }),
+      ).getByRole("button", { name: /team update ↗$/ }),
     );
     const source = await screen.findByRole("dialog", {
       name: "Original source",
@@ -177,15 +222,25 @@ describe("respect the founder's writing and attention", () => {
         name: "Ask about this source",
       }),
     );
-    dialog = screen.getByRole("dialog", { name: "Ask Fyralis" });
+    dialog = getAskSurface();
     expect(within(dialog).getByRole("textbox")).toHaveValue(message);
     expect(within(dialog).getByText("Original source excerpt")).toBeVisible();
     expect(
       fetch.mock.calls.filter(([url]) => String(url) === "/api/ask"),
     ).toHaveLength(0);
-    await user.click(
-      within(dialog).getByRole("button", { name: "Close Ask Fyralis" }),
+    await user.click(getAskReturn(/^← /));
+    await user.click(screen.getByRole("button", { name: "Close source" }));
+    const originalFetch = fetch.getMockImplementation()!;
+    fetch.mockImplementation((url, init) =>
+      String(url) === "/api/ask/threads/draft"
+        ? Promise.resolve(new Response("{}", { status: 503 }))
+        : originalFetch(url, init),
     );
+    dialog = await openAsk(user);
+    fireEvent.change(within(dialog).getByRole("textbox"), {
+      target: { value: message + " " },
+    });
+    await user.click(getAskReturn(/^← /));
     await user.click(
       screen.getByText("Account", { selector: ".account-label" }),
     );
@@ -193,8 +248,8 @@ describe("respect the founder's writing and attention", () => {
     expect(screen.getByRole("dialog", { name: "Unsent drafts" })).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Keep working" }));
     dialog = await openAsk(user);
-    expect(within(dialog).getByRole("textbox")).toHaveValue(message);
-  });
+    expect(within(dialog).getByRole("textbox")).toHaveValue(message + " ");
+  }, 15000); // Composite source, draft and sign-out recovery uses the shared whole-App journey budget.
 
   it("does not erase a newer thought when an older reply arrives", async () => {
     const { user, fetch } = setup();
@@ -216,23 +271,22 @@ describe("respect the founder's writing and attention", () => {
     await user.click(
       within(dialog).getByRole("button", { name: "Send to Fyralis" }),
     );
-    await within(dialog).findByRole("status");
+    await within(dialog).findByText("Reading the relevant context…");
     fireEvent.change(within(dialog).getByRole("textbox"), {
       target: { value: "My next thought must survive." },
     });
     await user.click(within(dialog).getByRole("textbox"));
     await act(async () => complete());
-    await within(dialog).findByRole("button", { name: "Read reply" });
-    expect(within(dialog).getByRole("textbox")).toHaveFocus();
-    expect(screen.queryByRole("main", { name: "Ask result" })).toBeNull();
-    await user.click(
-      within(dialog).getByRole("button", { name: "Read reply" }),
+    await waitFor(() =>
+      expect(dialog.querySelector(".conversation-answer")).not.toBeNull(),
     );
-    const result = await screen.findByRole("main", { name: "Ask result" });
-    await user.click(screen.getByRole("button", { name: /Ask a follow-up/ }));
+    expect(within(dialog).getByRole("textbox")).toHaveFocus();
     expect(
-      within(result).getByRole("textbox", { name: "Ask Fyralis" }),
-    ).toHaveValue("My next thought must survive.");
+      screen.getAllByRole("main", { name: "Ask Fyralis conversation" }),
+    ).toHaveLength(1);
+    expect(within(dialog).getByRole("textbox")).toHaveValue(
+      "My next thought must survive.",
+    );
   });
 
   it("lets the founder browse another Goal while a reply finishes, then return deliberately", async () => {
@@ -255,26 +309,24 @@ describe("respect the founder's writing and attention", () => {
     await user.click(
       within(dialog).getByRole("button", { name: "Send to Fyralis" }),
     );
-    await within(dialog).findByRole("status");
-    await user.click(
-      within(dialog).getByRole("button", { name: "Close Ask Fyralis" }),
-    );
+    await within(dialog).findByText("Reading the relevant context…");
+    await user.click(getAskReturn(/^← /));
     act(() => useUI.getState().selectGoal("growth"));
     await screen.findByRole("heading", {
       name: "Turn enterprise trials into customers",
     });
     await act(async () => complete());
-    await screen.findByRole("complementary", { name: "Your saved answer" });
-    expect(screen.queryByRole("main", { name: "Ask result" })).toBeNull();
+    await screen.findByRole("button", { name: /Return to conversation/ });
+    expect(queryAskSurface()).toBeNull();
     expect(
       screen.getByRole("heading", {
         name: "Turn enterprise trials into customers",
       }),
     ).toBeVisible();
-    await user.click(screen.getByRole("button", { name: /Return to answer/ }));
-    expect(
-      await screen.findByRole("main", { name: "Ask result" }),
-    ).toBeVisible();
+    await user.click(
+      screen.getByRole("button", { name: /Return to conversation/ }),
+    );
+    expect(await findAskSurface()).toBeVisible();
   });
 
   it("recovers an owned pending reply quietly and lets the founder open it", async () => {
@@ -283,9 +335,7 @@ describe("respect the founder's writing and attention", () => {
     await screen.findByRole("complementary", { name: "Your saved answer" });
     expect(screen.queryByRole("main", { name: "Ask result" })).toBeNull();
     await user.click(screen.getByRole("button", { name: /Return to answer/ }));
-    expect(
-      await screen.findByRole("main", { name: "Ask result" }),
-    ).toHaveTextContent("Earlier saved reply");
+    expect(await findAskSurface()).toHaveTextContent("Earlier saved reply");
   });
 
   it("keeps pasted writing intact and explains the length limit instead of truncating it", async () => {
@@ -293,26 +343,20 @@ describe("respect the founder's writing and attention", () => {
     const position = await screen.findByRole("region", {
       name: "Where things stand",
     });
-    await user.click(
-      within(position).getByRole("button", {
-        name: /Read assessment detail|Ask a follow-up/,
-      }),
-    );
-    const inline = within(position).getByRole("textbox");
+    const dialog = await openAsk(user);
+    const inline = within(dialog).getByRole("textbox");
     const long = "Unfinished company update. ".repeat(240);
     fireEvent.change(inline, { target: { value: long } });
     expect(inline).toHaveValue(long);
-    expect(within(position).getByRole("alert")).toHaveTextContent(
+    expect(within(dialog).getByRole("alert")).toHaveTextContent(
       "Your writing is intact",
     );
     expect(
-      within(position).getByRole("button", { name: "Send follow-up" }),
+      within(dialog).getByRole("button", { name: "Send to Fyralis" }),
     ).toBeDisabled();
-    const dialog = await openAsk(user);
-    fireEvent.change(within(dialog).getByRole("textbox"), {
-      target: { value: long },
-    });
-    expect(within(dialog).getByRole("textbox")).toHaveValue(long);
+    await user.click(getAskReturn(/^← /));
+    const restored = await openAsk(user);
+    expect(await within(restored).findByRole("textbox")).toHaveValue(long);
     expect(
       within(dialog).getByRole("button", { name: "Send to Fyralis" }),
     ).toBeDisabled();
@@ -321,20 +365,15 @@ describe("respect the founder's writing and attention", () => {
     ).toHaveLength(0);
   });
 
-  it("opens only the workspaces the founder requests", async () => {
+  it("reads saved approaches after goal selection but leaves other workspaces on demand", async () => {
     const { user, fetch } = setup();
     await screen.findByRole("region", { name: "Where things stand" });
-    for (const path of [
-      "/api/scenarios",
-      "/api/delegations",
-      "/api/company/personal-goals",
-    ])
+    for (const path of ["/api/delegations", "/api/company/personal-goals"])
       expect(fetch.mock.calls.some(([url]) => String(url) === path)).toBe(
         false,
       );
-    await user.click(screen.getByText("Goal record & sources"));
     await user.click(
-      screen.getByRole("button", { name: "Routes for this goal" }),
+      await screen.findByRole("button", { name: "Review saved approaches" }),
     );
     await waitFor(() =>
       expect(

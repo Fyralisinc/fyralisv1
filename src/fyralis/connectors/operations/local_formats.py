@@ -16,7 +16,7 @@ from xml.sax.saxutils import escape
 
 from pydantic import Field
 
-from fyralis.foundation import Contract
+from fyralis.foundation import Contract, PrincipalContext
 from fyralis.tools import (
     ArtifactOutput,
     ArtifactRef,
@@ -28,6 +28,7 @@ from fyralis.tools import (
     ToolResource,
     canonical_json,
 )
+from fyralis.tools.reconciliation import confirmed_readback
 
 CSV = "text/csv"
 JSON = "application/json"
@@ -460,106 +461,106 @@ def _resource(
     return tuple(values)
 
 
+def verify_reconciliation(
+    store: ArtifactStore, principal: PrincipalContext, args: ReconciliationVerification
+) -> ReconciliationChecks:
+    policy = args.request
+    orders = read_table(
+        store.read(principal, policy.orders), policy.orders.media_type, policy.orders_sheet
+    )
+    receipts = read_table(
+        store.read(principal, policy.receipts),
+        policy.receipts.media_type,
+        policy.receipts_sheet,
+    )
+    raw = store.read(principal, args.report)
+    report = read_table(raw, args.report.media_type, args.report_sheet)
+    expected: dict[tuple[str, ...], tuple[Decimal, Decimal, str, bool, str]] = {}
+    linked: defaultdict[tuple[str, ...], list[dict[str, Any]]] = defaultdict(list)
+    for receipt in receipts:
+        linked[tuple(str(receipt[k]) for k in policy.keys)].append(receipt)
+    findings: list[str] = []
+    if policy.as_of.tzinfo is None:
+        raise ValueError("Verifier requires an aware as_of clock")
+    for row in orders:
+        key = tuple(str(row[k]) for k in policy.keys)
+        if key in expected:
+            raise ValueError("Duplicate order identity cannot pass verification")
+        ordered = _quantity(row[policy.ordered_column])
+        matched = linked[key]
+        if any(
+            str(r[policy.unit_column]) != str(row[policy.unit_column])
+            or r.get("disposition", "accepted") != "accepted"
+            for r in matched
+        ):
+            raise ValueError("Incompatible receipt units or disposition")
+        received = sum((_quantity(r[policy.received_column]) for r in matched), Decimal(0))
+        if not ordered.is_finite() or not received.is_finite() or not 0 <= received <= ordered:
+            raise ValueError("Invalid quantities cannot pass verification")
+        due = row.get(policy.due_column)
+        instant = datetime.fromisoformat(str(due).replace("Z", "+00:00")) if due else None
+        if instant is not None and instant.tzinfo is None:
+            raise ValueError("Due date requires a timezone")
+        status = (
+            "complete"
+            if ordered == received
+            else "unknown"
+            if instant is None
+            else ("overdue" if instant < policy.as_of else "pending")
+        )
+        flag = ordered > received and (not policy.overdue_only or status == "overdue")
+        expected[key] = (ordered, received, status, flag, str(row[policy.unit_column]))
+    identities = [str(r[policy.receipt_id]) for r in receipts]
+    if len(identities) != len(set(identities)) or any(
+        tuple(str(r[k]) for k in policy.keys) not in expected for r in receipts
+    ):
+        raise ValueError("Duplicate or unlinked receipts cannot pass verification")
+    indexed = {tuple(str(r[k]) for k in policy.keys): r for r in report}
+    coverage = len(indexed) == len(report) == len(expected) and set(indexed) == set(expected)
+    arithmetic = classification = unknowns = coverage
+    for key, (ordered, received, status, flag, unit) in expected.items():
+        actual_row = indexed.get(key)
+        if actual_row is None:
+            continue
+        try:
+            arithmetic &= (
+                Decimal(str(actual_row["ordered"])) == ordered
+                and Decimal(str(actual_row["received"])) == received
+                and Decimal(str(actual_row["outstanding"])) == ordered - received
+                and str(actual_row["unit"]) == unit
+            )
+            actual_flag = str(actual_row["exception"]).lower()
+            classification &= (
+                actual_row["status"] == status
+                and actual_flag in {"true", "false"}
+                and (actual_flag == "true") == flag
+            )
+            unknowns &= status != "unknown" or actual_row["status"] == "unknown"
+        except (KeyError, ValueError, ArithmeticError):
+            arithmetic = classification = unknowns = False
+    manifest = store.manifest(principal, args.report)
+    checks = {
+        "input_coverage": coverage,
+        "quantity_arithmetic": arithmetic,
+        "status_classification": classification,
+        "source_currentness": all(
+            store.is_current(principal, r) for r in (policy.orders, policy.receipts, args.report)
+        ),
+        "unknowns_disclosed": unknowns,
+        "artifact_readback": (
+            args.report.artifact_id == policy.output_id
+            and manifest.sources == (policy.orders, policy.receipts)
+        ),
+    }
+    findings.extend(
+        f"Correct {key} against the exact original inputs." for key, ok in checks.items() if not ok
+    )
+    return ReconciliationChecks(valid=all(checks.values()), checks=checks, findings=tuple(findings))
+
+
 def local_format_bindings(connection_id: str, store: ArtifactStore) -> tuple[ToolBinding, ...]:
     def verify(ctx: ToolContext, value: Contract) -> ReconciliationChecks:
-        args = cast(ReconciliationVerification, value)
-        policy = args.request
-        orders = read_table(
-            store.read(ctx.principal, policy.orders), policy.orders.media_type, policy.orders_sheet
-        )
-        receipts = read_table(
-            store.read(ctx.principal, policy.receipts),
-            policy.receipts.media_type,
-            policy.receipts_sheet,
-        )
-        raw = store.read(ctx.principal, args.report)
-        report = read_table(raw, args.report.media_type, args.report_sheet)
-        expected: dict[tuple[str, ...], tuple[Decimal, Decimal, str, bool, str]] = {}
-        linked: defaultdict[tuple[str, ...], list[dict[str, Any]]] = defaultdict(list)
-        for receipt in receipts:
-            linked[tuple(str(receipt[k]) for k in policy.keys)].append(receipt)
-        findings: list[str] = []
-        if policy.as_of.tzinfo is None:
-            raise ValueError("Verifier requires an aware as_of clock")
-        for row in orders:
-            key = tuple(str(row[k]) for k in policy.keys)
-            if key in expected:
-                raise ValueError("Duplicate order identity cannot pass verification")
-            ordered = _quantity(row[policy.ordered_column])
-            matched = linked[key]
-            if any(
-                str(r[policy.unit_column]) != str(row[policy.unit_column])
-                or r.get("disposition", "accepted") != "accepted"
-                for r in matched
-            ):
-                raise ValueError("Incompatible receipt units or disposition")
-            received = sum((_quantity(r[policy.received_column]) for r in matched), Decimal(0))
-            if not ordered.is_finite() or not received.is_finite() or not 0 <= received <= ordered:
-                raise ValueError("Invalid quantities cannot pass verification")
-            due = row.get(policy.due_column)
-            instant = datetime.fromisoformat(str(due).replace("Z", "+00:00")) if due else None
-            if instant is not None and instant.tzinfo is None:
-                raise ValueError("Due date requires a timezone")
-            status = (
-                "complete"
-                if ordered == received
-                else "unknown"
-                if instant is None
-                else ("overdue" if instant < policy.as_of else "pending")
-            )
-            flag = ordered > received and (not policy.overdue_only or status == "overdue")
-            expected[key] = (ordered, received, status, flag, str(row[policy.unit_column]))
-        identities = [str(r[policy.receipt_id]) for r in receipts]
-        if len(identities) != len(set(identities)) or any(
-            tuple(str(r[k]) for k in policy.keys) not in expected for r in receipts
-        ):
-            raise ValueError("Duplicate or unlinked receipts cannot pass verification")
-        indexed = {tuple(str(r[k]) for k in policy.keys): r for r in report}
-        coverage = len(indexed) == len(report) == len(expected) and set(indexed) == set(expected)
-        arithmetic = classification = unknowns = coverage
-        for key, (ordered, received, status, flag, unit) in expected.items():
-            actual_row = indexed.get(key)
-            if actual_row is None:
-                continue
-            try:
-                arithmetic &= (
-                    Decimal(str(actual_row["ordered"])) == ordered
-                    and Decimal(str(actual_row["received"])) == received
-                    and Decimal(str(actual_row["outstanding"])) == ordered - received
-                    and str(actual_row["unit"]) == unit
-                )
-                actual_flag = str(actual_row["exception"]).lower()
-                classification &= (
-                    actual_row["status"] == status
-                    and actual_flag in {"true", "false"}
-                    and (actual_flag == "true") == flag
-                )
-                unknowns &= status != "unknown" or actual_row["status"] == "unknown"
-            except (KeyError, ValueError, ArithmeticError):
-                arithmetic = classification = unknowns = False
-        manifest = store.manifest(ctx.principal, args.report)
-        checks = {
-            "input_coverage": coverage,
-            "quantity_arithmetic": arithmetic,
-            "status_classification": classification,
-            "source_currentness": all(
-                store.is_current(ctx.principal, r)
-                for r in (policy.orders, policy.receipts, args.report)
-            ),
-            "unknowns_disclosed": unknowns,
-            "artifact_readback": (
-                args.report.artifact_id == policy.output_id
-                and manifest.sources == (policy.orders, policy.receipts)
-            ),
-        }
-        findings.extend(
-            f"Correct {key} against the exact original inputs."
-            for key, ok in checks.items()
-            if not ok
-        )
-        return ReconciliationChecks(
-            valid=all(checks.values()), checks=checks, findings=tuple(findings)
-        )
+        return verify_reconciliation(store, ctx.principal, cast(ReconciliationVerification, value))
 
     def summary(ctx: ToolContext, value: Contract) -> TableSummary:
         args = cast(TableRead, value)
@@ -832,7 +833,7 @@ def local_format_bindings(connection_id: str, store: ArtifactStore) -> tuple[Too
                 output_type,
                 resolve,
                 invoke,
-                saved if write else None,
+                confirmed_readback(saved) if write else None,
                 authorize,
                 current,
             )

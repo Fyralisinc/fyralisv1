@@ -1,0 +1,84 @@
+--- executed-candidate1/src/fyralis/connectors/erp_synthetic/acquisition.py
++++ candidate2/src/fyralis/connectors/erp_synthetic/acquisition.py
+@@ -13,6 +13,7 @@
+ 
+ from fyralis.connectors.erp.capture import complete_erp_capture_v1
+ from fyralis.connectors.runtime import (
++    AcquisitionCaptureAttemptV1,
+     AcquisitionCaptureResultV1,
+     AcquisitionCursorV1,
+     AcquisitionInstallationV1,
+@@ -32,6 +33,8 @@
+ 
+ from .synthetic import SyntheticCorpus, read_page
+ from .types import ErpBoundsV1, ErpProviderFailure, ErpRawPageV1, decode_page
++
++_PRIOR_NOT_SUPPLIED = object()
+ 
+ 
+ def erp_resource_partition_key_v1(command: RawCaptureCommandV3, *, lane: AcquisitionLaneV1) -> str:
+@@ -100,6 +103,7 @@
+         cursor_after: str,
+         cycle_complete: bool,
+         next_eligible_at: datetime,
++        prior: object = _PRIOR_NOT_SUPPLIED,
+     ) -> AcquisitionCaptureResultV1:
+         self._validate_binding()
+         if (
+@@ -111,12 +115,41 @@
+         resource, position = self.state.leased_resource_position(
+             self.installation, lease, now=self.clock()
+         )
+-        try:
+-            previous = self.state.capture_attempt(self.installation, command.capture_id)
+-        except AcquisitionStateConflict as error:
+-            if str(error) != "capture attempt is not prepared":
+-                raise
++        previous: AcquisitionCaptureAttemptV1 | None
++        if prior is _PRIOR_NOT_SUPPLIED:
++            try:
++                previous = self.state.capture_attempt(self.installation, command.capture_id)
++            except AcquisitionStateConflict as error:
++                if str(error) != "capture attempt is not prepared":
++                    raise
++                previous = None
++        elif prior is None:
+             previous = None
++        elif isinstance(prior, AcquisitionCaptureAttemptV1):
++            expected = (
++                self.installation.tenant_id,
++                self.installation.source_instance_id,
++                self.installation.connector_installation_id,
++                self.installation.installation_generation,
++                command.capture_id,
++                lease.resource_id,
++                lease.lane,
++            )
++            actual = (
++                prior.tenant_id,
++                prior.source_instance_id,
++                prior.connector_installation_id,
++                prior.installation_generation,
++                prior.capture_id,
++                prior.resource_id,
++                prior.lane,
++            )
++            if actual != expected:
++                raise AcquisitionStateConflict("synthetic prior capture scope differs")
++            # Only immutable cursor metadata is consumed; native preparation reloads custody/status.
++            previous = prior
++        else:
++            raise AcquisitionStateConflict("synthetic prior capture metadata differs")
+         before = previous.cursor_before if previous is not None else position.cursor_value
+         if before is None:
+             version = (
+--- executed-candidate1/src/fyralis/connectors/erp_synthetic/gateway.py
++++ candidate2/src/fyralis/connectors/erp_synthetic/gateway.py
+@@ -298,6 +298,7 @@
+                 cursor_after=completion.cursor_after,
+                 cycle_complete=completion.cycle_complete,
+                 next_eligible_at=next_at,
++                prior=previous,
+             )
+             receipt = result.receipt
+             with contextlib.suppress(AcquisitionStateConflict):

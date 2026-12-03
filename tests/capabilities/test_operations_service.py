@@ -236,6 +236,11 @@ class OperationsLearning(PlantLearning):
                     condition="Allocation and booking confirmation",
                     recipient_object_id=role.object_id,
                     routing_reason="Named planner responsibility",
+                    value={
+                        "expected_understanding": "Whether allocation and booking cover this request's exact terms.",
+                        "why_it_matters": "Separate a generally available capability from a fulfillable commitment.",
+                        "why_ask_now": "The named planner can confirm the missing request-specific conditions before commitment.",
+                    },
                     routing_observations=(
                         LearningObservation(
                             entry_version_id=role.entry_version_id, quote=role.statement
@@ -243,6 +248,9 @@ class OperationsLearning(PlantLearning):
                     ),
                 ).model_dump(mode="json"),
             )
+        effect["request_assessment"].pop("capability")
+        if q.current().capability_writes:
+            effect.pop("capability_review")
         output, issues = decode_learning_effect({"result": effect}, q.current())
         assert not issues, issues
         receipt = q.submit(output)

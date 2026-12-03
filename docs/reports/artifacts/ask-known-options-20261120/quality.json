@@ -1,0 +1,52 @@
+{
+  "overall_complete_and_concise": false,
+  "method": "Frozen source-based assessment by executing agent; no reviewer model/contact or keyword score.",
+  "cases": [
+    {
+      "case": "alpen",
+      "meaning_passed": false,
+      "concise": true,
+      "words": 437,
+      "limit": 500,
+      "retained": [
+        "Reported 52-task recovery, all proofs and SAU; route unconfirmed.",
+        "QA freeze/acceptance, differing hashes and alpha-version ambiguity; backport and deployment constraints; latest proposed direction remains unconfirmed."
+      ],
+      "missing": [
+        "Known bulk-reset route conditional on review/merge of PR 2273 or concurrency fix.",
+        "Known about-six-task alternative.",
+        "Explicit reported cross-repository dependency tag-pinning decision distinct from open wider release policy."
+      ]
+    },
+    {
+      "case": "ridgeway",
+      "meaning_passed": true,
+      "concise": false,
+      "words": 285,
+      "limit": 250,
+      "retained": [
+        "Bulk requires validated L4 AND reviewed reconciliation preview; two-record alternative without L4; route unknown.",
+        "48 software queue records are not physical furnace operation or shipments.",
+        "Both dispatch prerequisites and internal-inspection exception.",
+        "Heat-specific certificate choice separate from open wider policy; SC4 installation unconfirmed.",
+        "Published note has no dispatch-approval requirement; printed pilot/synthetic labels do not establish shipments or general rollout."
+      ]
+    },
+    {
+      "case": "kestrel",
+      "meaning_passed": true,
+      "concise": false,
+      "words": 253,
+      "limit": 250,
+      "retained": [
+        "Bulk requires D14 AND verified checkpoint; at-most-five-job alternative without D14.",
+        "Reported 18 deliveries remain independently unverified and route unknown.",
+        "Per-workspace key choice remains settled; wider framework open.",
+        "Both external-release prerequisites and internal-preview exception.",
+        "Note publication needs no rollout approval; cutover does; pilot/prototype limits retained."
+      ]
+    }
+  ],
+  "scope": "One actual current-product contact per case. Two new broad-question cases frozen before output; no prompt tuning on their outputs. Semantic reliability is not established.",
+  "disposition": "Exact requested generic prompt change implemented on isolated branch. Native mechanics pass; complete concise semantic objective fails. No reviewer, new product architecture, semantic coaching or retry."
+}

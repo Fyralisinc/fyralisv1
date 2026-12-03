@@ -7,6 +7,7 @@
     "ingestion",
     "memory",
     "objects",
+    "product_private",
     "retrieval",
     "semantic_runs",
     "tool_execution",
@@ -267,6 +268,56 @@
     {
       "schema": "connector_runtime",
       "name": "telegram_lifecycle_revisions",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "whatsapp_gateway_ack_deliveries",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "whatsapp_gateway_edge_inbox",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "whatsapp_gateway_legacy_acknowledgements",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "whatsapp_gateway_messages",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "whatsapp_gateway_sent_provider_ids",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "whatsapp_gateway_sessions",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "whatsapp_media_allowance_grants",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "whatsapp_media_allowances",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "whatsapp_media_jobs",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "whatsapp_product_questions",
       "kind": "table"
     },
     {
@@ -596,6 +647,11 @@
     },
     {
       "schema": "objects",
+      "name": "native_identity_support",
+      "kind": "table"
+    },
+    {
+      "schema": "objects",
       "name": "object_aliases",
       "kind": "table"
     },
@@ -627,6 +683,26 @@
     {
       "schema": "objects",
       "name": "registry_versions",
+      "kind": "table"
+    },
+    {
+      "schema": "product_private",
+      "name": "ask_thread_turns",
+      "kind": "table"
+    },
+    {
+      "schema": "product_private",
+      "name": "ask_thread_turns_position_seq",
+      "kind": "sequence"
+    },
+    {
+      "schema": "product_private",
+      "name": "ask_threads",
+      "kind": "table"
+    },
+    {
+      "schema": "product_private",
+      "name": "goal_writing",
       "kind": "table"
     },
     {
@@ -776,6 +852,11 @@
     },
     {
       "schema": "semantic_runs",
+      "name": "canonical_read_versions",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
       "name": "capability_publications",
       "kind": "table"
     },
@@ -808,6 +889,16 @@
       "schema": "semantic_runs",
       "name": "delegation_versions",
       "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "frozen_run_blocks",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "frozen_run_blocks_block_id_seq",
+      "kind": "sequence"
     },
     {
       "schema": "semantic_runs",
@@ -926,6 +1017,16 @@
     },
     {
       "schema": "semantic_runs",
+      "name": "human_request_events",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "human_requests",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
       "name": "investigation_opening_admissions",
       "kind": "table"
     },
@@ -967,6 +1068,11 @@
     {
       "schema": "semantic_runs",
       "name": "learning_seeds",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "media_uploads",
       "kind": "table"
     },
     {
@@ -1072,6 +1178,21 @@
     {
       "schema": "tool_execution",
       "name": "external_followups",
+      "kind": "table"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "goal_pursuit_events",
+      "kind": "table"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "goal_pursuit_events_sequence_seq",
+      "kind": "sequence"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "goal_pursuits",
       "kind": "table"
     },
     {
@@ -1203,6 +1324,11 @@
     },
     {
       "schema": "evidence",
+      "name": "current_grounding_evidence_visible_before_media",
+      "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[]"
+    },
+    {
+      "schema": "evidence",
       "name": "current_native_source_authority_valid",
       "arguments": "requested_tenant text, requested_evidence text"
     },
@@ -1215,6 +1341,17 @@
       "schema": "evidence",
       "name": "document_evidence_visible_at",
       "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[], requested_catalog_version bigint, requested_entitlement_version bigint"
+    },
+    {
+      "schema": "evidence",
+      "name": "document_evidence_visible_before_media_at",
+      "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[], requested_catalog_version bigint, requested_entitlement_version bigint"
+    },
+    {
+      "schema": "evidence",
+      "name": "media_source_visible",
+      "arguments": "requested_tenant text, requested_evidence text, requested_groups text[]",
+      "security_definer_sha256": "b6522dcf331bd79f75e072301fdff8b20d10f4ec3c57797cdfecf1a4cef448bd"
     },
     {
       "schema": "objects",
@@ -1235,6 +1372,27 @@
       "schema": "objects",
       "name": "identity_visible",
       "arguments": "tenant text, object_key text, viewer text, compartments text[]"
+    },
+    {
+      "schema": "objects",
+      "name": "native_identity_display_name",
+      "arguments": "tenant text, object_key text, viewer text, compartments text[], cutoff bigint"
+    },
+    {
+      "schema": "objects",
+      "name": "native_identity_fact_visible",
+      "arguments": "tenant text, object_key text, kind_key text, fact text, viewer text, compartments text[], cutoff bigint"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "bump_canonical_read_version",
+      "arguments": "",
+      "security_definer_sha256": "3011abefbf6af7e91bc70f25433151fedbce9636d3238d8c2de1824797b27f34"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "guard_canonical_read_version",
+      "arguments": ""
     },
     {
       "schema": "semantic_runs",
@@ -1634,6 +1792,9 @@
         "objects.identity_reference_support": [
           "SELECT"
         ],
+        "objects.native_identity_support": [
+          "SELECT"
+        ],
         "objects.object_aliases": [
           "SELECT"
         ],
@@ -1662,6 +1823,9 @@
         ],
         "semantic_runs.goal_gap_changes": [
           "INSERT"
+        ],
+        "connector_runtime.ingestion_resources": [
+          "SELECT"
         ]
       },
       "sequences": {
@@ -1866,6 +2030,9 @@
         "objects.identity_reference_support": [
           "SELECT"
         ],
+        "objects.native_identity_support": [
+          "SELECT"
+        ],
         "objects.object_aliases": [
           "SELECT"
         ],
@@ -1894,6 +2061,9 @@
         ],
         "semantic_runs.goal_gap_changes": [
           "INSERT"
+        ],
+        "connector_runtime.ingestion_resources": [
+          "SELECT"
         ]
       },
       "sequences": {
@@ -2101,6 +2271,9 @@
         "objects.identity_reference_support": [
           "SELECT"
         ],
+        "objects.native_identity_support": [
+          "SELECT"
+        ],
         "objects.object_aliases": [
           "SELECT",
           "INSERT"
@@ -2130,6 +2303,9 @@
         ],
         "semantic_runs.goal_gap_changes": [
           "INSERT"
+        ],
+        "connector_runtime.ingestion_resources": [
+          "SELECT"
         ]
       },
       "sequences": {
@@ -2254,6 +2430,9 @@
         ],
         "retrieval.proposition_embeddings": [
           "SELECT"
+        ],
+        "connector_runtime.ingestion_resources": [
+          "SELECT"
         ]
       },
       "sequences": {
@@ -2357,6 +2536,9 @@
           "SELECT"
         ],
         "retrieval.proposition_embeddings": [
+          "SELECT"
+        ],
+        "connector_runtime.ingestion_resources": [
           "SELECT"
         ]
       },

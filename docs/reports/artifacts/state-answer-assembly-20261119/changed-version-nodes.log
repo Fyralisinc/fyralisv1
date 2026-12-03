@@ -1,0 +1,96 @@
+.......F.                                                                [100%]
+=================================== FAILURES ===================================
+__ test_object_state_synthesis_uses_authorized_bootstrap_and_search_evidence ___
+
+connection_factory = <function connection_factory.<locals>.connect at 0x112e17560>
+instant = datetime.datetime(2026, 8, 9, 12, 0, tzinfo=datetime.timezone.utc)
+evidence_ledger = <fyralis.evidence.postgres.EvidenceLedger object at 0x113badc70>
+object_registry = <fyralis.objects.postgres.ObjectRegistry object at 0x113bad0a0>
+memory_ledger = <fyralis.memory.postgres.MemoryLedger object at 0x113c694c0>
+tenant = 'tenant-a'
+
+    def test_object_state_synthesis_uses_authorized_bootstrap_and_search_evidence(
+        connection_factory: Callable[[], Connection[tuple[object, ...]]],
+        instant: datetime,
+        evidence_ledger: EvidenceLedger,
+        object_registry: ObjectRegistry,
+        memory_ledger: MemoryLedger,
+        tenant: TenantId,
+    ) -> None:
+        retrieval = PostgresRetrieval(connection_factory)
+        viewer = principal(tenant)
+        atlas = register_object(object_registry, tenant, "Atlas", "state-search-atlas")
+        old = commit_evidence(
+            evidence_ledger,
+            tenant,
+            source="state-search-old",
+            item="stall",
+            content="Atlas deployment stalled during legal review.",
+            attributes=(("native_signal_type", "issue_tracker.issue.fields.description"),),
+        )
+        bind_objects(object_registry, old, (atlas,), viewer)
+        first_context = retrieval.bootstrap(
+            tenant,
+            viewer,
+            BootstrapRequest(
+                mode=BootstrapMode.ASSIMILATION,
+                scope_id=RunId("state-search-first"),
+                trigger_evidence_id=old.evidence_id,
+            ),
+        )
+    
+        class FirstStateProvider:
+            def __init__(self) -> None:
+                self.requests: list[SemanticTurnRequest] = []
+    
+            def deliberate(self, request: SemanticTurnRequest) -> SemanticTurnResponse:
+                self.requests.append(request)
+                return SemanticTurnResponse(
+                    calls=(
+                        UpdateObjectStateCall(
+                            object=request.object_state_target_handles[0],
+                            add=(
+                                StateEntryAdd(
+                                    dimension="deployment review",
+                                    statement=(
+                                        "The Jira issue reports Atlas deployment stalled "
+                                        "during legal review."
+                                    ),
+                                    epistemic_form=StateEntryEpistemicForm.ATTRIBUTED_REPORT,
+                                    basis_evidence_handles=request.model_evidence_handles,
+                                ),
+                            ),
+                        ),
+                    )
+                )
+    
+        state_store = PostgresObjectLocalStateStore(
+            connection_factory,
+            clock=FrozenClock(instant),
+        )
+        first_provider = FirstStateProvider()
+        first_outcome = SemanticLoop(
+            first_provider,
+            retrieval,
+            retrieval,
+            TrustedAdmission(evidence_ledger, object_registry),
+            memory_ledger,
+            PostgresRunJournal(connection_factory, clock=FrozenClock(instant)),
+            object_state_store=state_store,
+        ).run(_run_request(tenant, viewer, first_context))
+    
+        assert first_outcome.disposition == SemanticDisposition.COMPLETED_WITH_WRITES, first_outcome
+        assert first_outcome.memory_commit is None
+        assert first_outcome.object_state_receipt is not None
+        assert first_provider.requests[0].object_local_states == ()
+>       assert first_provider.requests[0].signal_type_catalog_version == "signal-types-v15"
+E       AssertionError: assert 'signal-types-v16' == 'signal-types-v15'
+E         
+E         - signal-types-v15
+E         ?                ^
+E         + signal-types-v16
+E         ?                ^
+
+tests/semantic_loop/test_runtime_loop.py:367: AssertionError
+=========================== short test summary info ============================
+FAILED tests/semantic_loop/test_runtime_loop.py::test_object_state_synthesis_uses_authorized_bootstrap_and_search_evidence

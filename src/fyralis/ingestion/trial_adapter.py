@@ -22,6 +22,7 @@ from .observation import (
     NormalizedObservationV1,
     NormalizedObservationV2,
     NotionDocumentObservationPayloadV1,
+    NotionDocumentObservationPayloadV2,
     SlackMessageObservationPayloadV1,
     WebDocumentObservationPayloadV1,
 )
@@ -239,20 +240,36 @@ def adapt_trial_notion_document_v1(
         value.payload, NotionDocumentObservationPayloadV1
     ):
         raise ValueError("Notion trial adapter requires a Notion observation")
+    return _adapt_trial_notion_document(value, access)
+
+
+def _adapt_trial_notion_document(
+    value: NormalizedObservationV1, access: AccessLabel
+) -> DocumentOccurrence:
+    assert isinstance(
+        value.payload, (NotionDocumentObservationPayloadV1, NotionDocumentObservationPayloadV2)
+    )
     _assert_tenant_wide_access(value, access)
     observed_at = value.source_updated_at or value.source_created_at
     if observed_at is None:
         raise ValueError("Notion trial observation requires a source timestamp")
     actor = "" if value.author_locator is None else f"\nNotion last editor: {value.author_locator}"
-    blocks = [
-        DocumentBlock(
-            kind=DocumentBlockKind.HEADING,
-            text=f"{value.payload.title}{actor}",
-            native_block_id=f"trial-title:{value.payload.page_id}",
-            heading_level=1,
-            source_locator=value.source_locator,
+    blocks = (
+        [
+            DocumentBlock(
+                kind=DocumentBlockKind.HEADING,
+                text=f"{value.payload.title}{actor}",
+                native_block_id=f"trial-title:{value.payload.page_id}",
+                heading_level=1,
+                source_locator=value.source_locator,
+            )
+        ]
+        if not (
+            isinstance(value.payload, NotionDocumentObservationPayloadV2)
+            and value.payload.is_deleted
         )
-    ]
+        else []
+    )
     for block in value.payload.blocks:
         blocks.append(
             DocumentBlock(
@@ -263,7 +280,11 @@ def adapt_trial_notion_document_v1(
                 heading_level=(
                     None if block.heading_level is None else min(block.heading_level + 1, 6)
                 ),
-                source_locator=value.source_locator,
+                source_locator=(
+                    None
+                    if isinstance(value.payload, NotionDocumentObservationPayloadV2)
+                    else value.source_locator
+                ),
             )
         )
     raw_basis = [
@@ -276,7 +297,13 @@ def adapt_trial_notion_document_v1(
     return DocumentOccurrence(
         tenant_id=value.authority_assertion.tenant_id,
         source_instance_id=value.authority_assertion.source_instance_id,
-        document_key=value.immutable_event_id,
+        # Corrected normalization is a new local occurrence, not a source edit.
+        # Preserve old immutable Evidence and its currently readable citations.
+        document_key=(
+            f"{value.immutable_event_id}:{value.normalizer_version}"
+            if value.normalizer_version == "notion-offline-normalizer-v2"
+            else value.immutable_event_id
+        ),
         revision_key=value.provider_revision_id,
         revision_order=1,
         title=value.payload.title,
@@ -294,7 +321,41 @@ def adapt_trial_notion_document_v1(
         ),
         raw_content_digest=raw_digest,
         blocks=tuple(blocks),
+        is_deleted=isinstance(value.payload, NotionDocumentObservationPayloadV2)
+        and value.payload.is_deleted,
         attributes=_attributes(value),
+    )
+
+
+def adapt_trial_notion_document_v2(
+    value: NormalizedObservationV1,
+    access: AccessLabel,
+) -> DocumentOccurrence:
+    """Native page identity survives edits; historical v1 occurrences stay unchanged."""
+    if (
+        value.source_type != "notion"
+        or not isinstance(value.payload, NotionDocumentObservationPayloadV2)
+        or value.normalizer_version != "trial-notion-normalizer-v2"
+    ):
+        raise ValueError("Notion v2 adapter requires a current Notion page observation")
+    _assert_tenant_wide_access(value, access)
+    updated = value.source_updated_at
+    if updated is None or value.provider_revision_id != updated.astimezone(UTC).isoformat(
+        timespec="microseconds"
+    ):
+        raise ValueError("Notion v2 revision must be its exact UTC source update time")
+    rendered = _adapt_trial_notion_document(value, access)
+    epoch = datetime(1970, 1, 1, tzinfo=UTC)
+    delta = updated.astimezone(UTC) - epoch
+    order = (delta.days * 86400 + delta.seconds) * 1_000_000 + delta.microseconds
+    return rendered.model_copy(
+        update={
+            "document_key": f"notion:{value.payload.page_id}",
+            "revision_order": order,
+            "is_deleted": value.payload.is_deleted,
+            "is_complete": not value.payload.truncated,
+            "blocks": () if value.payload.is_deleted else rendered.blocks,
+        }
     )
 
 

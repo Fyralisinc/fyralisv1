@@ -1,4 +1,4 @@
-"""Provider-free proof for the bounded, media-only Codex CLI boundary."""
+"""The media lane uses the project's authenticated CLI and bounded typed file inputs."""
 
 import json
 import sys
@@ -11,7 +11,7 @@ from fyralis.providers.codex_media import media_turn_input
 
 
 def fake_media_cli(directory, reading, *, fault=None):
-    """A synthetic stdio server; this never starts a provider executable."""
+    """Real stdio process, entirely synthetic server, never a provider executable."""
     executable = directory / "fixture-media-server"
     body = f"""#!{sys.executable}
 import sys,json
@@ -27,8 +27,9 @@ for line in sys.stdin:
  if method=='initialize':
   emit({{'id':ordinal,'result':{{'userAgent':'synthetic'}}}})
  elif method=='model/list':
-  emit({{'id':ordinal,'result':{{'data':[{{'model':'gpt-6-sol','inputModalities':(
-   ['text','image'] if fault=='unsupported_audio' else ['text','image','audio'])}}]}}}})
+  emit({{'id':ordinal,'result':{{'data':[{{'model':'gpt-6-sol',
+   'inputModalities':(
+    ['text','image'] if fault=='unsupported_audio' else ['text','image','audio'])}}]}}}})
  elif method=='thread/start':
   p=value['params']
   assert p['ephemeral'] and p['approvalPolicy']=='never'
@@ -39,9 +40,9 @@ for line in sys.stdin:
   if fault=='mcp':
    emit({{'method':'mcpServer/startupStatus/updated','params':{{'threadId':thread,
     'name':'unexpected','status':'starting'}}}})
-  sandbox_type='workspaceWrite' if fault=='policy' else 'readOnly'
   emit({{'id':ordinal,'result':{{'thread':{{'id':thread}},'model':p['model'],
-   'approvalPolicy':'never','sandbox':{{'type':sandbox_type}}}}}})
+   'approvalPolicy':'never','sandbox':{{
+    'type':'workspaceWrite' if fault=='policy' else 'readOnly'}}}}}})
  elif method=='turn/start':
   p=value['params']
   assert p['outputSchema']['additionalProperties'] is False
@@ -70,17 +71,19 @@ def test_native_file_inputs_are_typed_and_preserve_order(tmp_path):
     image, audio = tmp_path / "original.png", tmp_path / "original.wav"
     image.write_bytes(b"image")
     audio.write_bytes(b"audio")
-    assert media_turn_input(
-        "read the originals", (("localImage", image), ("localAudio", audio))
-    ) == [
+    result = media_turn_input("read the originals", (("localImage", image), ("localAudio", audio)))
+    assert result == [
         {"type": "text", "text": "read the originals"},
         {"type": "localImage", "path": str(image.resolve())},
         {"type": "localAudio", "path": str(audio.resolve())},
     ]
+    assert all("api_key" not in str(item) for item in result)
 
 
 def test_integration_overrides_disable_nested_sources_without_copying_secrets(tmp_path):
-    from fyralis.providers.codex_media import disabled_integrations
+    import tomllib
+
+    from fyralis.providers.codex_media import disabled_integrations, inline_toml
 
     config = tmp_path / "config.toml"
     config.write_text(
@@ -93,6 +96,7 @@ def test_integration_overrides_disable_nested_sources_without_copying_secrets(tm
         "plugins": {"tool@provider": {"enabled": False}},
     }
     assert "secret" not in str(settings) and "example.invalid" not in str(settings)
+    assert tomllib.loads("config=" + inline_toml(settings))["config"] == settings
 
 
 @pytest.mark.parametrize(
@@ -127,30 +131,35 @@ def test_cli_stdio_success_and_protocol_failures(tmp_path, monkeypatch, fault):
     if fault is None:
         result = run()
         assert json.loads(result.text) == reading
-        assert (result.input_tokens, result.output_tokens) == (123, 60)
+        assert result.input_tokens == 123 and result.output_tokens == 60
+        assert result.thread_id == "fixture-thread"
     else:
         with pytest.raises(CodexCliProtocolError):
             run()
     assert len(receipts) == 1
-    receipt = json.loads(receipts[0])
-    assert receipt["events"]
+    events = json.loads(receipts[0])["events"]
+    assert events
     if fault in {"policy", "mcp", "unsupported_audio"}:
-        assert not any(x.get("method") == "turn/start" for x in receipt["requests"])
+        assert not any(x.get("method") == "turn/completed" for x in events)
+        assert not any(x.get("method") == "turn/start" for x in json.loads(receipts[0])["requests"])
 
 
 @pytest.mark.parametrize("unsupported", [False, True])
-def test_allowance_reservation_occurs_only_after_modality_admission(tmp_path, unsupported):
+def test_dispatch_reservation_occurs_only_after_modality_admission(tmp_path, unsupported):
+    from fyralis.providers import ConversationAllowanceExceeded
+
     source = tmp_path / "source.wav"
     source.write_bytes(b"synthetic")
     transport = fake_media_cli(tmp_path, {}, fault="unsupported_audio" if unsupported else None)
-    reserved, receipts = [], []
+    reserved = []
+    receipts = []
 
     def reserve():
         reserved.append(True)
-        raise RuntimeError("bounded synthetic hold")
+        raise ConversationAllowanceExceeded("bounded synthetic hold")
 
     transport.before_model_turn = reserve
-    with pytest.raises((RuntimeError, CodexCliProtocolError)):
+    with pytest.raises((ConversationAllowanceExceeded, CodexCliProtocolError)):
         transport.read(
             prompt="read",
             schema={"type": "object"},
@@ -160,3 +169,22 @@ def test_allowance_reservation_occurs_only_after_modality_admission(tmp_path, un
         )
     assert reserved == ([] if unsupported else [True])
     assert not any(e.get("method") == "turn/start" for e in json.loads(receipts[0])["requests"])
+
+
+def test_media_reply_honors_configured_response_limit(tmp_path):
+    source = tmp_path / "input.wav"
+    source.write_bytes(b"synthetic")
+    reading = {"reading": "A" * 70_000}
+    transport = fake_media_cli(tmp_path, reading)
+    payload_bytes = len(json.dumps(reading).encode())
+    transport.config = replace(transport.config, response_bytes=payload_bytes - 1)
+    args = {
+        "prompt": "Read",
+        "schema": {"type": "object", "additionalProperties": False},
+        "files": (("localAudio", source),),
+        "workspace": tmp_path,
+    }
+    with pytest.raises(CodexCliProtocolError, match="exceeds response limit"):
+        transport.read(**args)
+    transport.config = replace(transport.config, response_bytes=payload_bytes)
+    assert json.loads(transport.read(**args).text) == reading

@@ -35,7 +35,7 @@ class LookupAfterIdentity(SourceIdentityGoalModel):
                 assert result["complete"]
                 assert result["goals"] == []
                 assert result["publication_sequence"] == 0
-                assert result["remaining_lookups"] == 7
+                assert "remaining_lookups" not in result
                 refreshed = current_turn()
                 assert refreshed.goal_lookup_results == (result,)
                 assert not refreshed.goals

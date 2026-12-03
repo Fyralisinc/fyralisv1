@@ -1,0 +1,18 @@
+import json,sys
+from pathlib import Path
+R=Path(__file__).resolve().parent;load=lambda p:json.loads(p.read_text())
+L=R/'live-01';results=[]
+for case in load(R/'cases.json'):
+ d=L/case['key']
+ if not (d/'http-answer.json').exists():continue
+ before=load(d/'state-before.json');after=load(d/'state-after.json');prior={r['entry_version_id']:r for r in before};new=[r for r in after if r['entry_version_id'] not in prior]
+ wire=load(sorted(d.glob('question-input-*.json'))[-1]);issued={e['entry_version_id']:e for o in wire['object_local_states'] for e in o['entries']};answer=load(d/'http-answer.json')['body']
+ changed=[dict(operation=r['operation'],id=r['entry_version_id'],predecessor=r['predecessor_version_id'],question=r['dimension'],statement=r['statement'],reason=r.get('close_reason')) for r in new]
+ selected=[k for k,e in issued.items() if e['statement'] in [s['text'] for s in answer['segments']]]
+ result=dict(case=case['key'],operations={op:sum(r['operation']==op for r in new) for op in ('add','revise','support','close')},new_entries=changed,selected_ids=selected,selected_new_ids=sorted(set(selected)&{r['entry_version_id'] for r in new}),old_versions_still_issued=sorted(set(prior)&set(issued)),prior_versions_exact=all(r in after for r in before),word_count=sum(len(s['text'].split()) for s in answer['segments']),answer_text='\n\n'.join(s['text'] for s in answer['segments']),protocol_corrections=answer.get('protocol_corrections'))
+ results.append(result)
+(R/'reconciliation-results.json').write_text(json.dumps(results,indent=2)+'\n')
+for r in results:
+ print(r['case'],r['operations'],'words',r['word_count'],'selected_new',len(r['selected_new_ids']))
+ if len(sys.argv)>1 and sys.argv[1]==r['case']:
+  print(json.dumps(r,indent=2))

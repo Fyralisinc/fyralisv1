@@ -1,0 +1,35 @@
+{
+  "overall_complete_and_concise": false,
+  "method": "Frozen Alpen materiality/500-word criteria, source-based assessment by executing agent; no reviewer/model scoring.",
+  "controls": [
+    {
+      "arm": "native-order",
+      "words": 582,
+      "word_limit": 500,
+      "passed": false,
+      "recovery": "Retains bulk after fix and smaller batches with scaling/monitoring, but not the about-six quantity or precise PR review/merge detail.",
+      "pinning": "Reports debate and unestablished final pinning rules, omitting the narrower reported cross-repository tag-use decision.",
+      "other": "Manual migration/verification-key upgrade constraint and proposed direction remain scoped. Exceeds frozen length bound."
+    },
+    {
+      "arm": "sorted-order",
+      "words": 538,
+      "word_limit": 500,
+      "passed": false,
+      "recovery": "Reports completion and unknown proposed reset method; neither actual known option nor its condition is stated.",
+      "pinning": "Retains reported cross-repository tag pinning distinct from open general policy.",
+      "other": "Retains migration/verification-key constraint and uncertainty about automation. Exceeds frozen length bound."
+    },
+    {
+      "arm": "sorted-repeat",
+      "words": 696,
+      "word_limit": 500,
+      "passed": false,
+      "recovery": "Says two possible methods existed but omits what they were and the bulk prerequisite/small-batch alternative.",
+      "pinning": "Retains cross-repository tag pinning and open broader policy.",
+      "other": "Retains manual-intervention/automation limits and proposed direction. Exceeds frozen length bound."
+    }
+  ],
+  "conclusion": "Sorted-schema replay was a concrete input mismatch but is not a demonstrated correction or exclusive root cause. Two sorted-order actual Ask outputs still omit recovery methods. Production-order output varies from the earlier failed first draft. Do not promote schema ordering, claim reliable prompt efficacy or infer hidden model reasoning.",
+  "disposition": "No product schema change. Exact requested prompt edit remains an unqualified branch candidate; semantic completeness/concision remains open. Stop at authorized six aggregate contacts."
+}

@@ -1,0 +1,1234 @@
+{
+  "claim": "open",
+  "criteria": {
+    "ERP-C01": {
+      "additional_gate": null,
+      "executed_witnesses": [
+        "tests/connectors/test_erp_acquisition_postgres.py::test_installation_isolation",
+        "tests/connectors/test_erp_edge.py::test_company_b_certificate_cannot_read_company_a"
+      ],
+      "stage": "focused",
+      "status": "pass"
+    },
+    "ERP-C02": {
+      "additional_gate": null,
+      "executed_witnesses": [
+        "tests/connectors/test_erp_acquisition_postgres.py::test_generation_fence_before_io_and_custody",
+        "tests/connectors/test_erp_edge.py::test_gateway_process_kill_releases_permit_and_restart_fences_old_assignment"
+      ],
+      "stage": "focused",
+      "status": "pass"
+    },
+    "ERP-C03": {
+      "additional_gate": null,
+      "executed_witnesses": [
+        "tests/connectors/test_erp_synthetic.py::test_bounds_and_typed_failures",
+        "tests/connectors/test_erp_acquisition_postgres.py::test_completion_revalidates_exact_untrusted_bytes[foreign_company]",
+        "tests/connectors/test_erp_acquisition_postgres.py::test_completion_revalidates_exact_untrusted_bytes[envelope]",
+        "tests/connectors/test_erp_acquisition_postgres.py::test_completion_revalidates_exact_untrusted_bytes[successor]",
+        "tests/connectors/test_erp_acquisition_postgres.py::test_completion_revalidates_exact_untrusted_bytes[generation]",
+        "tests/connectors/test_erp_acquisition_postgres.py::test_completion_revalidates_exact_untrusted_bytes[oversize]"
+      ],
+      "stage": "focused",
+      "status": "pass"
+    },
+    "ERP-C04": {
+      "additional_gate": null,
+      "executed_witnesses": [
+        "tests/connectors/test_erp_acquisition_postgres.py::test_real_v3_exact_custody[None]",
+        "tests/connectors/test_erp_acquisition_postgres.py::test_real_v3_exact_custody[leased]",
+        "tests/connectors/test_erp_acquisition_postgres.py::test_real_v3_exact_custody[response]",
+        "tests/connectors/test_erp_acquisition_postgres.py::test_real_v3_exact_custody[prepared]",
+        "tests/connectors/test_erp_acquisition_postgres.py::test_real_v3_exact_custody[object]",
+        "tests/connectors/test_erp_acquisition_postgres.py::test_real_v3_exact_custody[custody_confirmed]",
+        "tests/connectors/test_erp_acquisition_postgres.py::test_real_v3_exact_custody[receipt_persisted]"
+      ],
+      "stage": "focused",
+      "status": "pass"
+    },
+    "ERP-C05": {
+      "additional_gate": null,
+      "executed_witnesses": [
+        "tests/connectors/test_erp_acquisition_postgres.py::test_acquisition_crash_recovery[leased-1]",
+        "tests/connectors/test_erp_acquisition_postgres.py::test_acquisition_crash_recovery[response-2]",
+        "tests/connectors/test_erp_acquisition_postgres.py::test_acquisition_crash_recovery[prepared-2]",
+        "tests/connectors/test_erp_acquisition_postgres.py::test_acquisition_crash_recovery[object-1]",
+        "tests/connectors/test_erp_acquisition_postgres.py::test_acquisition_crash_recovery[custody_confirmed-1]",
+        "tests/connectors/test_erp_acquisition_postgres.py::test_acquisition_crash_recovery[receipt_persisted-1]",
+        "tests/connectors/test_erp_acquisition_postgres.py::test_real_v3_exact_custody[None]",
+        "tests/connectors/test_erp_acquisition_postgres.py::test_real_v3_exact_custody[leased]",
+        "tests/connectors/test_erp_acquisition_postgres.py::test_real_v3_exact_custody[response]",
+        "tests/connectors/test_erp_acquisition_postgres.py::test_real_v3_exact_custody[prepared]",
+        "tests/connectors/test_erp_acquisition_postgres.py::test_real_v3_exact_custody[object]",
+        "tests/connectors/test_erp_acquisition_postgres.py::test_real_v3_exact_custody[custody_confirmed]",
+        "tests/connectors/test_erp_acquisition_postgres.py::test_real_v3_exact_custody[receipt_persisted]"
+      ],
+      "stage": "focused",
+      "status": "pass"
+    },
+    "ERP-C06": {
+      "additional_gate": null,
+      "executed_witnesses": [
+        "tests/connectors/test_erp_edge.py::test_mtls_edge_native_encrypted_custody",
+        "tests/connectors/test_erp_edge.py::test_concurrent_duplicate_uploads_share_one_durable_receipt"
+      ],
+      "identity_incident_witnesses": [
+        "tests/connectors/test_erp_delivery_identity_recovery.py::test_native_delivery_identity_rejection_then_object_recovery_and_canonical_convergence"
+      ],
+      "original_intermittent_metadata_mismatch_root_cause": "unisolated; containment/correction proven, no reduced-incidence claim",
+      "stage": "focused",
+      "status": "pass"
+    },
+    "ERP-C07": {
+      "additional_gate": null,
+      "executed_witnesses": [
+        "tests/connectors/test_erp_synthetic_normalization.py::test_complete_semantic_corpus_is_strict_deterministic_and_credential_free",
+        "tests/connectors/test_erp_synthetic_normalization.py::test_fresh_process_replay_without_provider_credentials_is_byte_identical"
+      ],
+      "stage": "focused",
+      "status": "pass"
+    },
+    "ERP-C08": {
+      "additional_gate": "matched full native profile/operability comparison",
+      "executed_witnesses": [
+        "tests/e2e/test_erp_synthetic_equivalence.py::test_cloud_semantic_profile"
+      ],
+      "stage": "semantic-cloud",
+      "status": "open"
+    },
+    "ERP-C09": {
+      "additional_gate": null,
+      "executed_witnesses": [
+        "tests/deployment/test_erp_synthetic_role_boundaries.py::test_erp_native_roles_complete_without_acquisition_canonical_write_authority"
+      ],
+      "stage": "focused",
+      "status": "pass"
+    },
+    "ERP-C10": {
+      "additional_gate": null,
+      "executed_witnesses": [
+        "tests/e2e/test_erp_synthetic_backbone.py::test_cloud_complete_corpus_and_both_native_offset_restarts"
+      ],
+      "stage": "offset-recovery",
+      "status": "pass"
+    },
+    "ERP-C11": {
+      "additional_gate": "matched full native profile/operability comparison",
+      "executed_witnesses": [
+        "tests/e2e/test_erp_synthetic_equivalence.py::test_cloud_semantic_profile"
+      ],
+      "stage": "semantic-cloud",
+      "status": "open"
+    },
+    "ERP-C12": {
+      "additional_gate": "matched full native profile/operability comparison",
+      "executed_witnesses": [
+        "tests/e2e/test_erp_synthetic_equivalence.py::test_edge_semantic_profile"
+      ],
+      "stage": "semantic-edge",
+      "status": "open"
+    },
+    "ERP-C13": {
+      "additional_gate": "matched full native profile/operability comparison",
+      "executed_witnesses": [],
+      "stage": "capacity-edge",
+      "status": "open"
+    },
+    "ERP-C14": {
+      "additional_gate": "matched full native profile/operability comparison",
+      "executed_witnesses": [],
+      "native_fenced_position_witnesses": [
+        "tests/connectors/test_erp_acquisition_postgres.py::test_native_lease_position_old_api_work_baseline",
+        "tests/connectors/test_erp_acquisition_postgres.py::test_native_combined_lease_position_exact_results_and_select_bound",
+        "tests/connectors/test_erp_acquisition_postgres.py::test_combined_position_rejects_fresh_authority_change_and_explicit_correction[foreign]",
+        "tests/connectors/test_erp_acquisition_postgres.py::test_combined_position_rejects_fresh_authority_change_and_explicit_correction[expiry]",
+        "tests/connectors/test_erp_acquisition_postgres.py::test_combined_position_rejects_fresh_authority_change_and_explicit_correction[generation]",
+        "tests/connectors/test_erp_acquisition_postgres.py::test_combined_position_rejects_fresh_authority_change_and_explicit_correction[pause]",
+        "tests/connectors/test_erp_acquisition_postgres.py::test_combined_position_rejects_fresh_authority_change_and_explicit_correction[fence]",
+        "tests/connectors/test_erp_acquisition_postgres.py::test_gateway_issue_and_public_complete_use_single_position_owner"
+      ],
+      "native_usable_leader_witnesses": [
+        "tests/connectors/test_kafka_runtime.py::test_provisioner_creates_exact_manifest_and_rejects_fyralis_topic_drift",
+        "tests/connectors/test_kafka_runtime.py::test_provisioner_waits_for_actual_usable_offsets_despite_ready_metadata[6]",
+        "tests/connectors/test_kafka_runtime.py::test_provisioner_waits_for_actual_usable_offsets_despite_ready_metadata[75]",
+        "tests/connectors/test_kafka_runtime.py::test_provisioner_permanent_leader_unavailable_stops_at_one_existing_deadline[6]",
+        "tests/connectors/test_kafka_runtime.py::test_provisioner_permanent_leader_unavailable_stops_at_one_existing_deadline[75]",
+        "tests/connectors/test_kafka_runtime.py::test_provisioner_authorization_and_unknown_offset_errors_do_not_retry[29]",
+        "tests/connectors/test_kafka_runtime.py::test_provisioner_authorization_and_unknown_offset_errors_do_not_retry[30]",
+        "tests/connectors/test_kafka_runtime.py::test_provisioner_authorization_and_unknown_offset_errors_do_not_retry[-172]",
+        "tests/connectors/test_kafka_runtime.py::test_provisioner_rejects_missing_partition_or_invalid_offset[True-0]",
+        "tests/connectors/test_kafka_runtime.py::test_provisioner_rejects_missing_partition_or_invalid_offset[False--1]",
+        "tests/connectors/test_kafka_runtime.py::test_provisioner_rejects_missing_partition_or_invalid_offset[False-None]",
+        "tests/connectors/test_kafka_runtime.py::test_provisioner_inventory_and_creation_consume_same_admin_deadline",
+        "tests/connectors/test_kafka_runtime.py::test_provisioner_rechecks_only_partition_with_observed_leader_error[6]",
+        "tests/connectors/test_kafka_runtime.py::test_provisioner_rechecks_only_partition_with_observed_leader_error[75]",
+        "tests/connectors/test_kafka_runtime.py::test_native_tls_provisioner_all_partitions_usable_before_first_single_produce"
+      ],
+      "stage": "capacity-cloud",
+      "status": "open"
+    },
+    "ERP-C15": {
+      "additional_gate": null,
+      "executed_witnesses": [
+        "tests/connectors/test_erp_edge.py::test_remote_failure_feedback_explicit_correction_native_completion[rate_limit]",
+        "tests/connectors/test_erp_edge.py::test_remote_failure_feedback_explicit_correction_native_completion[outage]",
+        "tests/connectors/test_erp_edge.py::test_remote_failure_feedback_explicit_correction_native_completion[timeout]",
+        "tests/connectors/test_erp_edge.py::test_remote_failure_feedback_explicit_correction_native_completion[credential_expired]",
+        "tests/connectors/test_erp_edge.py::test_remote_failure_feedback_explicit_correction_native_completion[terminal_denial]",
+        "tests/connectors/test_erp_edge.py::test_remote_failure_feedback_explicit_correction_native_completion[malformed]",
+        "tests/connectors/test_erp_scheduling_postgres.py::test_transient_budget_survives_restart_exhausts_and_explicit_correction_completes"
+      ],
+      "stage": "focused",
+      "status": "pass"
+    },
+    "ERP-C16": {
+      "additional_gate": null,
+      "executed_witnesses": [
+        "tests/app/test_erp_synthetic_authority_postgres.py::test_actual_release_reloads_authority_after_canonical_custody[missing]",
+        "tests/app/test_erp_synthetic_authority_postgres.py::test_actual_release_reloads_authority_after_canonical_custody[paused]",
+        "tests/app/test_erp_synthetic_authority_postgres.py::test_actual_release_reloads_authority_after_canonical_custody[disabled]",
+        "tests/app/test_erp_synthetic_authority_postgres.py::test_actual_release_reloads_authority_after_canonical_custody[generation]",
+        "tests/app/test_erp_synthetic_authority_postgres.py::test_actual_release_reloads_authority_after_canonical_custody[digest]",
+        "tests/app/test_erp_synthetic_authority_postgres.py::test_actual_release_reloads_authority_after_canonical_custody[missing_witness_digest]",
+        "tests/app/test_erp_synthetic_authority_postgres.py::test_actual_release_reloads_authority_after_canonical_custody[resource_scope]",
+        "tests/app/test_erp_synthetic_authority_postgres.py::test_actual_release_reloads_authority_after_canonical_custody[revoked]",
+        "tests/app/test_erp_synthetic_authority_postgres.py::test_resource_withdrawal_fences_only_affected_read_and_atomic_batch_ack"
+      ],
+      "stage": "focused",
+      "status": "pass"
+    },
+    "ERP-C17": {
+      "additional_gate": null,
+      "executed_witnesses": [
+        "tests/connectors/test_erp_synthetic.py::test_malformed_error_traceback_is_content_free",
+        "tests/connectors/test_erp_edge.py::test_built_edge_clears_poisoned_central_environment_and_dependencies"
+      ],
+      "stage": "focused",
+      "status": "pass"
+    },
+    "ERP-C18": {
+      "additional_gate": "matched full native profile/operability comparison",
+      "executed_witnesses": [
+        "tests/connectors/test_erp_operability_postgres.py::test_native_health_fault_stale_correction_and_reconciliation",
+        "tests/connectors/test_erp_operability_postgres.py::test_confirmed_trace_dlq_redrive_and_privacy"
+      ],
+      "stage": "focused",
+      "status": "open"
+    },
+    "ERP-C19": {
+      "additional_gate": "matched full native profile/operability comparison",
+      "executed_witnesses": [],
+      "stage": "capacity-edge",
+      "status": "open"
+    },
+    "ERP-C20": {
+      "executed_witnesses": [
+        "tests/app/test_erp_synthetic_poll_role.py::test_retained_workload_dispatches_once_through_existing_poll_backfill_role",
+        "route-inventory.json",
+        "static/contracts.log",
+        "static/consolidation.log"
+      ],
+      "scope": "current qualification poll/backfill/native canonical route; production environment registrations unchanged and deployment remains open",
+      "status": "open"
+    }
+  },
+  "deployment_qualified": false,
+  "failure": "stage failed: capacity-cloud",
+  "finished_at": "2026-11-26T05:33:23.393912+00:00",
+  "live_provider_qualified": false,
+  "models_called": 0,
+  "production_qualified": false,
+  "schema_version": "erp-core-qualification-v1",
+  "stages": [
+    {
+      "application_receipts": [
+        "usable-leader-readiness/usable-leaders.json"
+      ],
+      "executed_cases": [
+        {
+          "node": "tests/connectors/test_kafka_runtime.py::test_provisioner_creates_exact_manifest_and_rejects_fyralis_topic_drift",
+          "seconds": "0.014"
+        },
+        {
+          "node": "tests/connectors/test_kafka_runtime.py::test_provisioner_waits_for_actual_usable_offsets_despite_ready_metadata[6]",
+          "seconds": "0.005"
+        },
+        {
+          "node": "tests/connectors/test_kafka_runtime.py::test_provisioner_waits_for_actual_usable_offsets_despite_ready_metadata[75]",
+          "seconds": "0.094"
+        },
+        {
+          "node": "tests/connectors/test_kafka_runtime.py::test_provisioner_permanent_leader_unavailable_stops_at_one_existing_deadline[6]",
+          "seconds": "0.003"
+        },
+        {
+          "node": "tests/connectors/test_kafka_runtime.py::test_provisioner_permanent_leader_unavailable_stops_at_one_existing_deadline[75]",
+          "seconds": "0.004"
+        },
+        {
+          "node": "tests/connectors/test_kafka_runtime.py::test_provisioner_authorization_and_unknown_offset_errors_do_not_retry[29]",
+          "seconds": "0.001"
+        },
+        {
+          "node": "tests/connectors/test_kafka_runtime.py::test_provisioner_authorization_and_unknown_offset_errors_do_not_retry[30]",
+          "seconds": "0.002"
+        },
+        {
+          "node": "tests/connectors/test_kafka_runtime.py::test_provisioner_authorization_and_unknown_offset_errors_do_not_retry[-172]",
+          "seconds": "0.001"
+        },
+        {
+          "node": "tests/connectors/test_kafka_runtime.py::test_provisioner_rejects_missing_partition_or_invalid_offset[True-0]",
+          "seconds": "0.002"
+        },
+        {
+          "node": "tests/connectors/test_kafka_runtime.py::test_provisioner_rejects_missing_partition_or_invalid_offset[False--1]",
+          "seconds": "0.001"
+        },
+        {
+          "node": "tests/connectors/test_kafka_runtime.py::test_provisioner_rejects_missing_partition_or_invalid_offset[False-None]",
+          "seconds": "0.001"
+        },
+        {
+          "node": "tests/connectors/test_kafka_runtime.py::test_provisioner_inventory_and_creation_consume_same_admin_deadline",
+          "seconds": "0.002"
+        },
+        {
+          "node": "tests/connectors/test_kafka_runtime.py::test_provisioner_rechecks_only_partition_with_observed_leader_error[6]",
+          "seconds": "0.002"
+        },
+        {
+          "node": "tests/connectors/test_kafka_runtime.py::test_provisioner_rechecks_only_partition_with_observed_leader_error[75]",
+          "seconds": "0.002"
+        },
+        {
+          "node": "tests/connectors/test_kafka_runtime.py::test_native_tls_provisioner_all_partitions_usable_before_first_single_produce",
+          "seconds": "5.266"
+        }
+      ],
+      "infrastructure": "usable-leader-readiness/infrastructure.json",
+      "junit": "usable-leader-readiness/tests.xml",
+      "seconds": 28.7146406819993,
+      "stage": "usable-leader-readiness",
+      "status": "pass"
+    },
+    {
+      "application_receipts": [
+        "focused/edge-application.json",
+        "focused/native-offset-observation.json",
+        "focused/partial-attribution.json",
+        "focused/position-baseline.json",
+        "focused/position-combined.json",
+        "focused/private-application.json",
+        "focused/raw-application.json"
+      ],
+      "executed_cases": [
+        {
+          "node": "tests/connectors/test_kafka_runtime.py::test_normalization_broker_preserves_output_kind_and_confirmed_metadata",
+          "seconds": "0.001"
+        },
+        {
+          "node": "tests/app/test_raw_normalizer_runtime.py::test_worker_publishes_then_commits_one_contiguous_delivery",
+          "seconds": "0.002"
+        },
+        {
+          "node": "tests/app/test_raw_pending_seek_retry.py::test_pending_custody_retries_via_real_manual_consumer_seek_before_N_plus_1",
+          "seconds": "0.003"
+        },
+        {
+          "node": "tests/app/test_raw_pending_seek_retry.py::test_unrelated_port_failures_propagate_without_rewind[objects]",
+          "seconds": "0.002"
+        },
+        {
+          "node": "tests/app/test_raw_pending_seek_retry.py::test_unrelated_port_failures_propagate_without_rewind[broker]",
+          "seconds": "0.002"
+        },
+        {
+          "node": "tests/app/test_raw_pending_seek_retry.py::test_unrelated_port_failures_propagate_without_rewind[commit]",
+          "seconds": "0.002"
+        },
+        {
+          "node": "tests/app/test_raw_pending_seek_retry.py::test_unrelated_port_failures_propagate_without_rewind[normalizer_unknown]",
+          "seconds": "0.001"
+        },
+        {
+          "node": "tests/connectors/test_kafka_runtime.py::test_delivery_metadata_rejection_diagnostics_are_content_free[_topic-private-topic-sentinel-topic_matches=False]",
+          "seconds": "0.001"
+        },
+        {
+          "node": "tests/connectors/test_kafka_runtime.py::test_delivery_metadata_rejection_diagnostics_are_content_free[_key-private-key-sentinel-key_matches=False]",
+          "seconds": "0.001"
+        },
+        {
+          "node": "tests/connectors/test_kafka_runtime.py::test_delivery_metadata_rejection_diagnostics_are_content_free[_key-None-key_is_bytes=False]",
+          "seconds": "0.001"
+        },
+        {
+          "node": "tests/connectors/test_kafka_runtime.py::test_delivery_metadata_rejection_diagnostics_are_content_free[_partition-None-partition_is_int=False]",
+          "seconds": "0.001"
+        },
+        {
+          "node": "tests/connectors/test_kafka_runtime.py::test_delivery_metadata_rejection_diagnostics_are_content_free[_partition--1-partition_negative=True]",
+          "seconds": "0.001"
+        },
+        {
+          "node": "tests/connectors/test_kafka_runtime.py::test_delivery_metadata_rejection_diagnostics_are_content_free[_offset-None-offset_is_int=False]",
+          "seconds": "0.001"
+        },
+        {
+          "node": "tests/connectors/test_kafka_runtime.py::test_delivery_metadata_rejection_diagnostics_are_content_free[_offset--1-offset_negative=True]",
+          "seconds": "0.001"
+        },
+        {
+          "node": "tests/connectors/test_erp_capacity_observations.py::test_coordinator_startup_observation_records_bounded_retry",
+          "seconds": "0.051"
+        },
+        {
+          "node": "tests/connectors/test_erp_capacity_observations.py::test_offset_observation_does_not_retry_authorization_failure",
+          "seconds": "0.001"
+        },
+        {
+          "node": "tests/connectors/test_erp_capacity_observations.py::test_persistent_coordinator_observation_stops_after_three_attempts",
+          "seconds": "0.101"
+        },
+        {
+          "node": "tests/connectors/test_erp_capacity_observations.py::test_native_group_readiness_retains_first_delivery_until_original_worker_commit",
+          "seconds": "11.256"
+        },
+        {
+          "node": "tests/connectors/test_erp_capacity_observations.py::test_provider_snapshot_catches_up_without_synthesizing_count",
+          "seconds": "0.011"
+        },
+        {
+          "node": "tests/connectors/test_erp_capacity_observations.py::test_provider_snapshot_overcount_fails",
+          "seconds": "0.001"
+        },
+        {
+          "node": "tests/connectors/test_erp_capacity_observations.py::test_provider_snapshot_timeout_fails",
+          "seconds": "2.004"
+        },
+        {
+          "node": "tests/connectors/test_erp_capacity_failure_evidence.py::test_native_stale_delivery_failure_receipt_survives_cleanup_and_never_masks_fault",
+          "seconds": "5.750"
+        },
+        {
+          "node": "tests/connectors/test_erp_synthetic.py::test_bounds_and_typed_failures",
+          "seconds": "1.019"
+        },
+        {
+          "node": "tests/connectors/test_erp_synthetic.py::test_failure_correction_and_bounded_retry[rate_limit-rate_limit]",
+          "seconds": "0.506"
+        },
+        {
+          "node": "tests/connectors/test_erp_synthetic.py::test_failure_correction_and_bounded_retry[credential_expired-credential_expired]",
+          "seconds": "0.505"
+        },
+        {
+          "node": "tests/connectors/test_erp_synthetic.py::test_failure_correction_and_bounded_retry[terminal_denial-terminal_denial]",
+          "seconds": "0.505"
+        },
+        {
+          "node": "tests/connectors/test_erp_synthetic.py::test_failure_correction_and_bounded_retry[outage-outage]",
+          "seconds": "0.505"
+        },
+        {
+          "node": "tests/connectors/test_erp_synthetic.py::test_failure_correction_and_bounded_retry[timeout-timeout]",
+          "seconds": "0.535"
+        },
+        {
+          "node": "tests/connectors/test_erp_synthetic.py::test_failure_correction_and_bounded_retry[malformed-malformed_response]",
+          "seconds": "0.506"
+        },
+        {
+          "node": "tests/connectors/test_erp_synthetic.py::test_malformed_error_traceback_is_content_free",
+          "seconds": "0.506"
+        },
+        {
+          "node": "tests/connectors/test_erp_synthetic.py::test_retained_capacity_barrier_proves_four_requests_two_per_company",
+          "seconds": "0.511"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_installation_isolation",
+          "seconds": "5.854"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_generation_fence_before_io_and_custody",
+          "seconds": "5.400"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_guard_serializes_generation_and_lease_takeover[generation]",
+          "seconds": "5.194"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_guard_serializes_generation_and_lease_takeover[takeover]",
+          "seconds": "5.509"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_acquisition_crash_recovery[leased-1]",
+          "seconds": "5.373"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_acquisition_crash_recovery[response-2]",
+          "seconds": "5.655"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_acquisition_crash_recovery[prepared-2]",
+          "seconds": "5.503"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_acquisition_crash_recovery[object-1]",
+          "seconds": "5.403"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_acquisition_crash_recovery[custody_confirmed-1]",
+          "seconds": "5.409"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_acquisition_crash_recovery[receipt_persisted-1]",
+          "seconds": "5.513"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_duplicate_and_conflicting_completion",
+          "seconds": "5.691"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_real_v3_exact_custody[None]",
+          "seconds": "5.660"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_real_v3_exact_custody[leased]",
+          "seconds": "5.976"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_real_v3_exact_custody[response]",
+          "seconds": "5.659"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_real_v3_exact_custody[prepared]",
+          "seconds": "5.764"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_real_v3_exact_custody[object]",
+          "seconds": "6.081"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_real_v3_exact_custody[custody_confirmed]",
+          "seconds": "6.099"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_real_v3_exact_custody[receipt_persisted]",
+          "seconds": "5.392"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_provider_failure_correction_native_completion[rate_limit]",
+          "seconds": "5.789"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_provider_failure_correction_native_completion[credential_expired]",
+          "seconds": "5.569"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_provider_failure_correction_native_completion[terminal_denial]",
+          "seconds": "5.690"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_provider_failure_correction_native_completion[outage]",
+          "seconds": "5.516"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_provider_failure_correction_native_completion[timeout]",
+          "seconds": "5.770"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_provider_failure_correction_native_completion[malformed]",
+          "seconds": "5.499"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_completion_revalidates_exact_untrusted_bytes[foreign_company]",
+          "seconds": "5.155"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_completion_revalidates_exact_untrusted_bytes[envelope]",
+          "seconds": "5.347"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_completion_revalidates_exact_untrusted_bytes[successor]",
+          "seconds": "5.377"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_completion_revalidates_exact_untrusted_bytes[generation]",
+          "seconds": "5.314"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_completion_revalidates_exact_untrusted_bytes[oversize]",
+          "seconds": "5.184"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_generation_replaced_after_prepare_cannot_custody",
+          "seconds": "5.368"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_expiry_is_checked_with_fresh_clock_before_custody",
+          "seconds": "5.423"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_expiry_between_object_and_broker_prevents_publication",
+          "seconds": "5.582"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_expired_during_credential_resolution_cannot_read_provider",
+          "seconds": "5.036"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_process_one_reuses_bound_page_without_duplicate_native_reconstruction",
+          "seconds": "5.552"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_native_lease_position_old_api_work_baseline",
+          "seconds": "5.399"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_native_combined_lease_position_exact_results_and_select_bound",
+          "seconds": "5.244"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_combined_position_rejects_fresh_authority_change_and_explicit_correction[foreign]",
+          "seconds": "5.389"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_combined_position_rejects_fresh_authority_change_and_explicit_correction[expiry]",
+          "seconds": "5.163"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_combined_position_rejects_fresh_authority_change_and_explicit_correction[generation]",
+          "seconds": "5.501"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_combined_position_rejects_fresh_authority_change_and_explicit_correction[pause]",
+          "seconds": "5.235"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_combined_position_rejects_fresh_authority_change_and_explicit_correction[fence]",
+          "seconds": "5.221"
+        },
+        {
+          "node": "tests/connectors/test_erp_acquisition_postgres.py::test_gateway_issue_and_public_complete_use_single_position_owner",
+          "seconds": "5.347"
+        },
+        {
+          "node": "tests/connectors/test_erp_assignment.py::test_assignment_closed_bounded_scope_and_expiry",
+          "seconds": "0.002"
+        },
+        {
+          "node": "tests/connectors/test_erp_spool.py::test_encrypted_fsynced_restart_and_matching_ack",
+          "seconds": "0.007"
+        },
+        {
+          "node": "tests/connectors/test_erp_spool.py::test_capacity_reserved_before_read_and_single_owner",
+          "seconds": "0.002"
+        },
+        {
+          "node": "tests/connectors/test_erp_spool.py::test_wrong_key_tamper_and_identity_conflict_preserve_ciphertext",
+          "seconds": "0.003"
+        },
+        {
+          "node": "tests/connectors/test_erp_spool.py::test_parallel_spool_admission_respects_shared_sixteen_item_bound",
+          "seconds": "0.031"
+        },
+        {
+          "node": "tests/connectors/test_erp_edge.py::test_mtls_edge_exact_capture_and_lost_ack_recovery",
+          "seconds": "6.351"
+        },
+        {
+          "node": "tests/connectors/test_erp_edge.py::test_stale_foreign_assignment_before_local_secret_and_gateway_restart",
+          "seconds": "6.254"
+        },
+        {
+          "node": "tests/connectors/test_erp_edge.py::test_completed_lost_ack_after_expiry_needs_no_provider_read",
+          "seconds": "6.079"
+        },
+        {
+          "node": "tests/connectors/test_erp_edge.py::test_company_b_certificate_cannot_read_company_a",
+          "seconds": "5.975"
+        },
+        {
+          "node": "tests/connectors/test_erp_edge.py::test_built_edge_process_kill_restart_preserves_exact_spool",
+          "seconds": "7.024"
+        },
+        {
+          "node": "tests/connectors/test_erp_edge.py::test_mtls_edge_native_encrypted_custody",
+          "seconds": "6.086"
+        },
+        {
+          "node": "tests/connectors/test_erp_edge.py::test_gateway_process_kill_releases_permit_and_restart_fences_old_assignment",
+          "seconds": "6.818"
+        },
+        {
+          "node": "tests/connectors/test_erp_edge.py::test_forged_expiry_and_cursor_cannot_authorize_provider_read",
+          "seconds": "6.180"
+        },
+        {
+          "node": "tests/connectors/test_erp_edge.py::test_acknowledged_page_releases_lease_for_next_page",
+          "seconds": "6.840"
+        },
+        {
+          "node": "tests/connectors/test_erp_edge.py::test_concurrent_duplicate_uploads_share_one_durable_receipt",
+          "seconds": "6.670"
+        },
+        {
+          "node": "tests/connectors/test_erp_edge.py::test_remote_failure_feedback_explicit_correction_native_completion[rate_limit]",
+          "seconds": "7.793"
+        },
+        {
+          "node": "tests/connectors/test_erp_edge.py::test_remote_failure_feedback_explicit_correction_native_completion[outage]",
+          "seconds": "7.666"
+        },
+        {
+          "node": "tests/connectors/test_erp_edge.py::test_remote_failure_feedback_explicit_correction_native_completion[timeout]",
+          "seconds": "7.724"
+        },
+        {
+          "node": "tests/connectors/test_erp_edge.py::test_remote_failure_feedback_explicit_correction_native_completion[credential_expired]",
+          "seconds": "7.553"
+        },
+        {
+          "node": "tests/connectors/test_erp_edge.py::test_remote_failure_feedback_explicit_correction_native_completion[terminal_denial]",
+          "seconds": "6.906"
+        },
+        {
+          "node": "tests/connectors/test_erp_edge.py::test_remote_failure_feedback_explicit_correction_native_completion[malformed]",
+          "seconds": "8.037"
+        },
+        {
+          "node": "tests/connectors/test_erp_edge.py::test_full_spool_stops_agent_before_secret_and_recovers_after_matching_ack",
+          "seconds": "7.303"
+        },
+        {
+          "node": "tests/connectors/test_erp_edge.py::test_built_edge_clears_poisoned_central_environment_and_dependencies",
+          "seconds": "0.667"
+        },
+        {
+          "node": "tests/connectors/test_erp_edge.py::test_spooled_local_stop_retains_upload_capability_without_provider_reread",
+          "seconds": "7.365"
+        },
+        {
+          "node": "tests/connectors/test_erp_edge.py::test_provider_admission_waits_for_slow_local_credential_resolution",
+          "seconds": "7.398"
+        },
+        {
+          "node": "tests/connectors/test_erp_edge.py::test_expired_during_local_resolution_has_no_provider_admission",
+          "seconds": "6.805"
+        },
+        {
+          "node": "tests/connectors/test_erp_edge.py::test_gateway_completion_transport_wait_is_route_scoped[/complete-40]",
+          "seconds": "0.004"
+        },
+        {
+          "node": "tests/connectors/test_erp_edge.py::test_gateway_completion_transport_wait_is_route_scoped[/assign-10]",
+          "seconds": "0.004"
+        },
+        {
+          "node": "tests/connectors/test_erp_edge.py::test_gateway_completion_transport_wait_is_route_scoped[/authorize-10]",
+          "seconds": "0.002"
+        },
+        {
+          "node": "tests/connectors/test_erp_edge.py::test_gateway_completion_transport_wait_is_route_scoped[/cancel-10]",
+          "seconds": "0.002"
+        },
+        {
+          "node": "tests/connectors/test_erp_edge.py::test_gateway_completion_transport_wait_is_route_scoped[/failure-10]",
+          "seconds": "0.002"
+        },
+        {
+          "node": "tests/connectors/test_erp_edge.py::test_actual_entrypoint_quota_counts_fresh_live_work_and_bounds_backfill[False]",
+          "seconds": "0.012"
+        },
+        {
+          "node": "tests/connectors/test_erp_edge.py::test_actual_entrypoint_quota_counts_fresh_live_work_and_bounds_backfill[True]",
+          "seconds": "0.008"
+        },
+        {
+          "node": "tests/connectors/test_erp_gateway_sql_work.py::test_counter_preserves_native_contexts_results_and_sanitizes_parameters",
+          "seconds": "0.004"
+        },
+        {
+          "node": "tests/connectors/test_erp_gateway_sql_work.py::test_observer_preserves_original_exception_and_does_not_replace_result_on_write_failure",
+          "seconds": "0.002"
+        },
+        {
+          "node": "tests/connectors/test_erp_gateway_sql_work.py::test_native_authorize_work_baseline_and_forged_intent_nonspend",
+          "seconds": "6.515"
+        },
+        {
+          "node": "tests/connectors/test_erp_gateway_sql_work.py::test_native_assignment_guard_duties_do_not_spend_and_explicit_correction_completes[forged_expiry]",
+          "seconds": "6.553"
+        },
+        {
+          "node": "tests/connectors/test_erp_gateway_sql_work.py::test_native_assignment_guard_duties_do_not_spend_and_explicit_correction_completes[forged_version]",
+          "seconds": "6.311"
+        },
+        {
+          "node": "tests/connectors/test_erp_gateway_sql_work.py::test_native_assignment_guard_duties_do_not_spend_and_explicit_correction_completes[opaque_cursor]",
+          "seconds": "6.510"
+        },
+        {
+          "node": "tests/connectors/test_erp_gateway_sql_work.py::test_native_assignment_guard_duties_do_not_spend_and_explicit_correction_completes[postlock_expiry]",
+          "seconds": "6.983"
+        },
+        {
+          "node": "tests/connectors/test_erp_gateway_sql_work.py::test_native_cloud_reservation_default_keeps_original_sql_work",
+          "seconds": "6.132"
+        },
+        {
+          "node": "tests/connectors/test_erp_gateway_sql_work.py::test_actual_resource_lock_wait_expiry_spends_nothing_then_fresh_successor_completes",
+          "seconds": "6.899"
+        },
+        {
+          "node": "tests/connectors/test_erp_gateway_sql_work.py::test_coherent_wrong_opaque_page_choice_feedback_then_original_page_completes",
+          "seconds": "6.814"
+        },
+        {
+          "node": "tests/connectors/test_erp_completion_prior.py::test_prior_handoff_lookup_law_keeps_fresh_position_and_native_custody[default]",
+          "seconds": "6.802"
+        },
+        {
+          "node": "tests/connectors/test_erp_completion_prior.py::test_prior_handoff_lookup_law_keeps_fresh_position_and_native_custody[known_absent]",
+          "seconds": "6.565"
+        },
+        {
+          "node": "tests/connectors/test_erp_completion_prior.py::test_prior_handoff_lookup_law_keeps_fresh_position_and_native_custody[prepared]",
+          "seconds": "6.327"
+        },
+        {
+          "node": "tests/connectors/test_erp_completion_prior.py::test_supplied_prior_exact_identity_denials_then_original_native_completion",
+          "seconds": "7.074"
+        },
+        {
+          "node": "tests/connectors/test_erp_completion_prior.py::test_gateway_completed_duplicate_keeps_exact_command_and_later_cursor_budget",
+          "seconds": "6.165"
+        },
+        {
+          "node": "tests/connectors/test_erp_private_network.py::test_private_provider_requires_built_edge_and_native_custody",
+          "seconds": "18.559"
+        },
+        {
+          "node": "tests/connectors/test_erp_private_network.py::test_native_partial_edge_outage_attributes_completion_commit_and_ack",
+          "seconds": "54.612"
+        },
+        {
+          "node": "tests/connectors/test_erp_synthetic_normalization.py::test_complete_semantic_corpus_is_strict_deterministic_and_credential_free",
+          "seconds": "0.139"
+        },
+        {
+          "node": "tests/connectors/test_erp_synthetic_normalization.py::test_publication_failure_never_commits_and_explicit_retry_completes",
+          "seconds": "0.022"
+        },
+        {
+          "node": "tests/connectors/test_erp_synthetic_normalization.py::test_invalid_source_records_reach_dlq_without_snapshot[foreign_company]",
+          "seconds": "0.016"
+        },
+        {
+          "node": "tests/connectors/test_erp_synthetic_normalization.py::test_invalid_source_records_reach_dlq_without_snapshot[extra_field]",
+          "seconds": "0.016"
+        },
+        {
+          "node": "tests/connectors/test_erp_synthetic_normalization.py::test_invalid_source_records_reach_dlq_without_snapshot[duplicate_key]",
+          "seconds": "0.016"
+        },
+        {
+          "node": "tests/connectors/test_erp_synthetic_normalization.py::test_invalid_source_records_reach_dlq_without_snapshot[wrong_record_shape]",
+          "seconds": "0.016"
+        },
+        {
+          "node": "tests/connectors/test_erp_synthetic_normalization.py::test_fresh_process_replay_without_provider_credentials_is_byte_identical",
+          "seconds": "6.789"
+        },
+        {
+          "node": "tests/connectors/test_erp_synthetic_normalization.py::test_resource_affinity_is_stable_across_captures_and_scoped_without_identity_changes",
+          "seconds": "0.028"
+        },
+        {
+          "node": "tests/connectors/test_erp_synthetic_normalization.py::test_delivery_bound_broker_preserves_all_corpus_wires_keys_and_partitions",
+          "seconds": "0.131"
+        },
+        {
+          "node": "tests/connectors/test_erp_synthetic_normalization.py::test_bound_publication_failure_does_not_commit_and_explicit_retry_preserves_identity",
+          "seconds": "0.017"
+        },
+        {
+          "node": "tests/connectors/test_erp_synthetic_normalization.py::test_explicit_redrive_binds_dlq_normalized_and_audit_without_raw_recommit",
+          "seconds": "0.018"
+        },
+        {
+          "node": "tests/connectors/test_erp_synthetic_normalization.py::test_delivery_broker_rejects_foreign_topic_or_out_of_range_partition[fyralis.v1.raw.jira-0-3]",
+          "seconds": "0.012"
+        },
+        {
+          "node": "tests/connectors/test_erp_synthetic_normalization.py::test_delivery_broker_rejects_foreign_topic_or_out_of_range_partition[fyralis.v1.raw.erp_synthetic-3-3]",
+          "seconds": "0.012"
+        },
+        {
+          "node": "tests/connectors/test_erp_synthetic_normalization.py::test_delivery_broker_rejects_foreign_topic_or_out_of_range_partition[fyralis.v1.raw.erp_synthetic-0-0]",
+          "seconds": "0.011"
+        },
+        {
+          "node": "tests/connectors/test_erp_scheduling_postgres.py::test_trace_verifies_complete_content_free_coordinate_chain",
+          "seconds": "0.009"
+        },
+        {
+          "node": "tests/connectors/test_erp_scheduling_postgres.py::test_trace_rejects_unrelated_or_duplicate_receipts[generation]",
+          "seconds": "0.009"
+        },
+        {
+          "node": "tests/connectors/test_erp_scheduling_postgres.py::test_trace_rejects_unrelated_or_duplicate_receipts[resource]",
+          "seconds": "0.009"
+        },
+        {
+          "node": "tests/connectors/test_erp_scheduling_postgres.py::test_trace_rejects_unrelated_or_duplicate_receipts[raw_digest]",
+          "seconds": "0.010"
+        },
+        {
+          "node": "tests/connectors/test_erp_scheduling_postgres.py::test_trace_rejects_unrelated_or_duplicate_receipts[output_digest]",
+          "seconds": "0.008"
+        },
+        {
+          "node": "tests/connectors/test_erp_scheduling_postgres.py::test_trace_rejects_unrelated_or_duplicate_receipts[duplicate_receipt]",
+          "seconds": "0.009"
+        },
+        {
+          "node": "tests/connectors/test_erp_scheduling_postgres.py::test_metric_label_catalog_is_bounded_and_rejects_payload_identity",
+          "seconds": "0.002"
+        },
+        {
+          "node": "tests/connectors/test_erp_scheduling_postgres.py::test_durable_reservation_concurrency_allows_only_three_and_pauses",
+          "seconds": "6.483"
+        },
+        {
+          "node": "tests/connectors/test_erp_scheduling_postgres.py::test_invalid_reservation_consumes_no_slot[expired]",
+          "seconds": "6.796"
+        },
+        {
+          "node": "tests/connectors/test_erp_scheduling_postgres.py::test_invalid_reservation_consumes_no_slot[cursor]",
+          "seconds": "6.795"
+        },
+        {
+          "node": "tests/connectors/test_erp_scheduling_postgres.py::test_invalid_reservation_consumes_no_slot[authority]",
+          "seconds": "6.752"
+        },
+        {
+          "node": "tests/connectors/test_erp_scheduling_postgres.py::test_successful_cas_resets_but_completed_duplicate_preserves_next_cursor_budget",
+          "seconds": "7.564"
+        },
+        {
+          "node": "tests/connectors/test_erp_scheduling_postgres.py::test_transient_budget_survives_restart_exhausts_and_explicit_correction_completes",
+          "seconds": "10.081"
+        },
+        {
+          "node": "tests/connectors/test_erp_scheduling_postgres.py::test_each_typed_condition_corrects_through_native_custody[rate_limit]",
+          "seconds": "7.103"
+        },
+        {
+          "node": "tests/connectors/test_erp_scheduling_postgres.py::test_each_typed_condition_corrects_through_native_custody[credential_expired]",
+          "seconds": "10.356"
+        },
+        {
+          "node": "tests/connectors/test_erp_scheduling_postgres.py::test_each_typed_condition_corrects_through_native_custody[malformed]",
+          "seconds": "10.074"
+        },
+        {
+          "node": "tests/connectors/test_erp_scheduling_postgres.py::test_each_typed_condition_corrects_through_native_custody[timeout]",
+          "seconds": "7.659"
+        },
+        {
+          "node": "tests/connectors/test_erp_scheduling_postgres.py::test_each_typed_condition_corrects_through_native_custody[terminal_denial]",
+          "seconds": "11.679"
+        },
+        {
+          "node": "tests/connectors/test_erp_scheduling_postgres.py::test_each_typed_condition_corrects_through_native_custody[outage]",
+          "seconds": "7.236"
+        },
+        {
+          "node": "tests/connectors/test_erp_scheduling_postgres.py::test_stale_exhaustion_and_failure_after_same_lease_cas_do_not_pause_next_cursor",
+          "seconds": "7.091"
+        },
+        {
+          "node": "tests/connectors/test_erp_scheduling_postgres.py::test_provider_budget_survives_fresh_process_reservations",
+          "seconds": "17.459"
+        },
+        {
+          "node": "tests/connectors/test_erp_scheduling_postgres.py::test_budget_migration_upgrades_seeded_prior_native_schema_idempotently",
+          "seconds": "0.242"
+        },
+        {
+          "node": "tests/connectors/test_erp_scheduling_postgres.py::test_other_resource_reserves_while_same_installation_provider_guard_is_held",
+          "seconds": "6.638"
+        },
+        {
+          "node": "tests/connectors/test_erp_operability_postgres.py::test_native_health_fault_stale_correction_and_reconciliation",
+          "seconds": "7.159"
+        },
+        {
+          "node": "tests/connectors/test_erp_operability_postgres.py::test_confirmed_trace_dlq_redrive_and_privacy",
+          "seconds": "7.332"
+        },
+        {
+          "node": "tests/ingestion/test_erp_synthetic_adapter.py::test_snapshot_adapter_derives_shared_append_and_preserves_fabricated_fields",
+          "seconds": "0.019"
+        },
+        {
+          "node": "tests/ingestion/test_erp_synthetic_adapter.py::test_adapter_rejects_then_explicit_correction_completes[tenant]",
+          "seconds": "0.013"
+        },
+        {
+          "node": "tests/ingestion/test_erp_synthetic_adapter.py::test_adapter_rejects_then_explicit_correction_completes[generation]",
+          "seconds": "0.012"
+        },
+        {
+          "node": "tests/ingestion/test_erp_synthetic_adapter.py::test_adapter_rejects_then_explicit_correction_completes[scope]",
+          "seconds": "0.011"
+        },
+        {
+          "node": "tests/ingestion/test_erp_synthetic_adapter.py::test_adapter_rejects_then_explicit_correction_completes[access]",
+          "seconds": "0.012"
+        },
+        {
+          "node": "tests/ingestion/test_erp_synthetic_adapter.py::test_adapter_rejects_then_explicit_correction_completes[command]",
+          "seconds": "0.011"
+        },
+        {
+          "node": "tests/ingestion/test_erp_synthetic_adapter.py::test_adapter_rejects_then_explicit_correction_completes[descriptor]",
+          "seconds": "0.010"
+        },
+        {
+          "node": "tests/app/test_erp_synthetic_authority_postgres.py::test_corpus_reaches_existing_canonical_owner_and_shared_transition_heads",
+          "seconds": "14.417"
+        },
+        {
+          "node": "tests/app/test_erp_synthetic_authority_postgres.py::test_current_authority_reload_denies_mutation_and_corrected_state_completes[missing]",
+          "seconds": "6.562"
+        },
+        {
+          "node": "tests/app/test_erp_synthetic_authority_postgres.py::test_current_authority_reload_denies_mutation_and_corrected_state_completes[paused]",
+          "seconds": "6.854"
+        },
+        {
+          "node": "tests/app/test_erp_synthetic_authority_postgres.py::test_current_authority_reload_denies_mutation_and_corrected_state_completes[disabled]",
+          "seconds": "6.091"
+        },
+        {
+          "node": "tests/app/test_erp_synthetic_authority_postgres.py::test_current_authority_reload_denies_mutation_and_corrected_state_completes[generation]",
+          "seconds": "6.402"
+        },
+        {
+          "node": "tests/app/test_erp_synthetic_authority_postgres.py::test_current_authority_reload_denies_mutation_and_corrected_state_completes[digest]",
+          "seconds": "6.607"
+        },
+        {
+          "node": "tests/app/test_erp_synthetic_authority_postgres.py::test_actual_release_reloads_authority_after_canonical_custody[missing]",
+          "seconds": "6.863"
+        },
+        {
+          "node": "tests/app/test_erp_synthetic_authority_postgres.py::test_actual_release_reloads_authority_after_canonical_custody[paused]",
+          "seconds": "7.415"
+        },
+        {
+          "node": "tests/app/test_erp_synthetic_authority_postgres.py::test_actual_release_reloads_authority_after_canonical_custody[disabled]",
+          "seconds": "8.559"
+        },
+        {
+          "node": "tests/app/test_erp_synthetic_authority_postgres.py::test_actual_release_reloads_authority_after_canonical_custody[generation]",
+          "seconds": "7.098"
+        },
+        {
+          "node": "tests/app/test_erp_synthetic_authority_postgres.py::test_actual_release_reloads_authority_after_canonical_custody[digest]",
+          "seconds": "7.389"
+        },
+        {
+          "node": "tests/app/test_erp_synthetic_authority_postgres.py::test_actual_release_reloads_authority_after_canonical_custody[missing_witness_digest]",
+          "seconds": "8.096"
+        },
+        {
+          "node": "tests/app/test_erp_synthetic_authority_postgres.py::test_actual_release_reloads_authority_after_canonical_custody[resource_scope]",
+          "seconds": "7.526"
+        },
+        {
+          "node": "tests/app/test_erp_synthetic_authority_postgres.py::test_actual_release_reloads_authority_after_canonical_custody[revoked]",
+          "seconds": "6.967"
+        },
+        {
+          "node": "tests/app/test_erp_synthetic_authority_postgres.py::test_corpus_revocation_blocks_affected_item_and_preserves_unaffected_release",
+          "seconds": "14.063"
+        },
+        {
+          "node": "tests/app/test_erp_synthetic_authority_postgres.py::test_native_reads_claims_and_ack_reload_before_python_reprojection[paused]",
+          "seconds": "8.827"
+        },
+        {
+          "node": "tests/app/test_erp_synthetic_authority_postgres.py::test_native_reads_claims_and_ack_reload_before_python_reprojection[digest]",
+          "seconds": "8.565"
+        },
+        {
+          "node": "tests/app/test_erp_synthetic_authority_postgres.py::test_native_reads_claims_and_ack_reload_before_python_reprojection[generation]",
+          "seconds": "7.968"
+        },
+        {
+          "node": "tests/app/test_erp_synthetic_authority_postgres.py::test_native_reads_claims_and_ack_reload_before_python_reprojection[resource_scope]",
+          "seconds": "8.199"
+        },
+        {
+          "node": "tests/app/test_erp_synthetic_authority_postgres.py::test_native_reads_claims_and_ack_reload_before_python_reprojection[missing_runtime]",
+          "seconds": "8.055"
+        },
+        {
+          "node": "tests/app/test_erp_synthetic_authority_postgres.py::test_native_reads_claims_and_ack_reload_before_python_reprojection[missing_witness]",
+          "seconds": "8.585"
+        },
+        {
+          "node": "tests/app/test_erp_synthetic_authority_postgres.py::test_native_reads_claims_and_ack_reload_before_python_reprojection[missing_resource]",
+          "seconds": "8.148"
+        },
+        {
+          "node": "tests/app/test_erp_synthetic_authority_postgres.py::test_native_guard_rejects_pending_custody_then_allows_explicit_completed_authority_fixture",
+          "seconds": "7.709"
+        },
+        {
+          "node": "tests/app/test_erp_synthetic_authority_postgres.py::test_resource_withdrawal_fences_only_affected_read_and_atomic_batch_ack",
+          "seconds": "15.636"
+        },
+        {
+          "node": "tests/app/test_erp_synthetic_authority_postgres.py::test_synthetic_guard_forward_migration_preserves_old_body_and_invoker",
+          "seconds": "6.309"
+        },
+        {
+          "node": "tests/app/test_erp_synthetic_poll_role.py::test_retained_workload_dispatches_once_through_existing_poll_backfill_role",
+          "seconds": "0.001"
+        },
+        {
+          "node": "tests/app/test_erp_synthetic_poll_role.py::test_retained_workload_fault_propagates_without_role_retry",
+          "seconds": "0.002"
+        },
+        {
+          "node": "tests/app/test_erp_synthetic_poll_role.py::test_readiness_blocks_capture_until_dependencies_are_ready",
+          "seconds": "0.001"
+        },
+        {
+          "node": "tests/app/test_erp_synthetic_poll_role.py::test_readiness_failure_prevents_provider_callback",
+          "seconds": "0.001"
+        },
+        {
+          "node": "tests/deployment/test_erp_synthetic_role_boundaries.py::test_erp_native_roles_complete_without_acquisition_canonical_write_authority",
+          "seconds": "8.869"
+        },
+        {
+          "node": "tests/deployment/test_erp_qualification_mechanics.py::test_mandatory_skip_rejects_otherwise_successful_stage",
+          "seconds": "0.003"
+        },
+        {
+          "node": "tests/deployment/test_erp_qualification_mechanics.py::test_retained_lineage_mismatch_fails_matching_material_counts",
+          "seconds": "0.003"
+        },
+        {
+          "node": "tests/deployment/test_erp_qualification_mechanics.py::test_source_mutation_invalidates_frozen_candidate",
+          "seconds": "0.002"
+        },
+        {
+          "node": "tests/deployment/test_erp_qualification_mechanics.py::test_actual_nested_runtime_metadata_rejects_earlier_model_substitution",
+          "seconds": "0.004"
+        },
+        {
+          "node": "tests/deployment/test_erp_qualification_mechanics.py::test_actual_affinity_required_by_matching_profile_gate[single_partition]",
+          "seconds": "0.003"
+        },
+        {
+          "node": "tests/deployment/test_erp_qualification_mechanics.py::test_actual_affinity_required_by_matching_profile_gate[escaped_output]",
+          "seconds": "0.003"
+        }
+      ],
+      "infrastructure": "focused/infrastructure.json",
+      "junit": "focused/tests.xml",
+      "seconds": 949.1528215849994,
+      "stage": "focused",
+      "status": "pass"
+    },
+    {
+      "application_receipts": [
+        "delivery-identity-recovery/delivery-identity-recovery.json"
+      ],
+      "executed_cases": [
+        {
+          "node": "tests/connectors/test_erp_delivery_identity_recovery.py::test_native_delivery_identity_rejection_then_object_recovery_and_canonical_convergence",
+          "seconds": "17.731"
+        }
+      ],
+      "infrastructure": "delivery-identity-recovery/infrastructure.json",
+      "junit": "delivery-identity-recovery/tests.xml",
+      "seconds": 57.75712166300036,
+      "stage": "delivery-identity-recovery",
+      "status": "pass"
+    },
+    {
+      "application_receipts": [
+        "offset-recovery/offset-application.json"
+      ],
+      "executed_cases": [
+        {
+          "node": "tests/e2e/test_erp_synthetic_backbone.py::test_cloud_complete_corpus_and_both_native_offset_restarts",
+          "seconds": "45.709"
+        }
+      ],
+      "infrastructure": "offset-recovery/infrastructure.json",
+      "junit": "offset-recovery/tests.xml",
+      "seconds": 82.62346125299882,
+      "stage": "offset-recovery",
+      "status": "pass"
+    },
+    {
+      "application_receipts": [
+        "semantic-cloud/profile.json"
+      ],
+      "executed_cases": [
+        {
+          "node": "tests/e2e/test_erp_synthetic_equivalence.py::test_cloud_semantic_profile",
+          "seconds": "47.147"
+        }
+      ],
+      "infrastructure": "semantic-cloud/infrastructure.json",
+      "junit": "semantic-cloud/tests.xml",
+      "seconds": 83.32241375199919,
+      "stage": "semantic-cloud",
+      "status": "pass"
+    },
+    {
+      "application_receipts": [
+        "semantic-edge/profile.json"
+      ],
+      "executed_cases": [
+        {
+          "node": "tests/e2e/test_erp_synthetic_equivalence.py::test_edge_semantic_profile",
+          "seconds": "60.963"
+        }
+      ],
+      "infrastructure": "semantic-edge/infrastructure.json",
+      "junit": "semantic-edge/tests.xml",
+      "seconds": 98.53047753400097,
+      "stage": "semantic-edge",
+      "status": "pass"
+    },
+    {
+      "application_receipts": [
+        "capacity-cloud/infrastructure.json",
+        "capacity-cloud/profile.json"
+      ],
+      "executed_cases": [],
+      "infrastructure": "capacity-cloud/infrastructure.json",
+      "junit": "capacity-cloud/tests.xml",
+      "seconds": 278.9721781879998,
+      "selected_nodes": [
+        "tests/e2e/test_erp_synthetic_capacity.py::test_cloud_approved_capacity_profile"
+      ],
+      "stage": "capacity-cloud",
+      "status": "failed"
+    }
+  ],
+  "started_at": "2026-11-26T05:05:28.600490+00:00"
+}

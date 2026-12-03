@@ -3,17 +3,21 @@
 import json
 import time
 from collections.abc import Callable
+from contextvars import ContextVar
 from pathlib import Path
+from threading import RLock
 from typing import Any
 
 from fyralis.foundation import UsageAccounting
 from fyralis.providers.codex_cli import CodexCliProvider
 from fyralis.providers.codex_transport import CodexCliConfig, _run_process
+from fyralis.providers.conversation_usage import stage_contact_minimum
 from fyralis.providers.model_budget import (
     ModelCallRecord,
     PhysicalCallLimitExceeded,
     RenderedPromptLimitExceeded,
 )
+from fyralis.semantic_loop import RunCapability
 
 
 class CompanyTrialProvider(CodexCliProvider):
@@ -36,9 +40,12 @@ class CompanyTrialProvider(CodexCliProvider):
         self._transport = runner or _run_process
         self._record_sink = record_sink
         self._artifact_directory = artifact_directory
-        self._request: Any = None
+        self._request_context: ContextVar[Any] = ContextVar("company_trial_request", default=None)
         self.reserve_call = reserve_call
         self._usage: dict[str, int] = {}
+        # This source-trial adapter has one request/usage context. Serialize that
+        # existing contract instead of allowing concurrent requests to exchange it.
+        self._trial_lock = RLock()
         super().__init__(
             config,
             runner=self._call,
@@ -46,33 +53,60 @@ class CompanyTrialProvider(CodexCliProvider):
             mcp_tool_result_sink=self._record_tool_result
             if artifact_directory is not None
             else None,
+            stage_preflight=self._preflight_stage,
         )
 
+    @property
+    def _request(self) -> Any:
+        return self._request_context.get()
+
+    @_request.setter
+    def _request(self, value: Any) -> None:
+        self._request_context.set(value)
+
+    def _preflight_stage(self, stage: str) -> None:
+        minimum = stage_contact_minimum(
+            stage,
+            goals=self._request is not None and RunCapability.GOAL in self._request.capabilities,
+        )
+        remaining = self._call_limit - len(self.records)
+        if remaining < minimum:
+            raise PhysicalCallLimitExceeded(
+                f"{stage} requires at least {minimum} remaining contacts, has {remaining}; "
+                "preserve charges and obtain an explicit continuation"
+            )
+
     def reconcile_identity_batch(self, request: Any, *args: Any, **kwargs: Any) -> Any:
-        self._request = request
-        return super().reconcile_identity_batch(request, *args, **kwargs)
+        with self._trial_lock:
+            self._request = request
+            return super().reconcile_identity_batch(request, *args, **kwargs)
 
     def propose_atomic_joint_batch(self, request: Any, *args: Any, **kwargs: Any) -> Any:
-        self._request = request
-        return super().propose_atomic_joint_batch(request, *args, **kwargs)
+        with self._trial_lock:
+            self._request = request
+            return super().propose_atomic_joint_batch(request, *args, **kwargs)
 
     def review_atomic_joint_proposal(self, request: Any, *args: Any, **kwargs: Any) -> Any:
-        self._request = request
-        return super().review_atomic_joint_proposal(request, *args, **kwargs)
+        with self._trial_lock:
+            self._request = request
+            return super().review_atomic_joint_proposal(request, *args, **kwargs)
 
     def rebased_identity_turn(
         self, request: Any, prompt: str, schema: dict[str, Any]
     ) -> dict[str, Any]:
-        self._request = request
-        return super().rebased_identity_turn(request, prompt, schema)
+        with self._trial_lock:
+            self._request = request
+            return super().rebased_identity_turn(request, prompt, schema)
 
     def deliberate(self, request: Any) -> Any:
-        self._request = request
-        return super().deliberate(request)
+        with self._trial_lock:
+            self._request = request
+            return super().deliberate(request)
 
     def deliberate_with_search(self, request: Any, *args: Any, **kwargs: Any) -> Any:
-        self._request = request
-        return super().deliberate_with_search(request, *args, **kwargs)
+        with self._trial_lock:
+            self._request = request
+            return super().deliberate_with_search(request, *args, **kwargs)
 
     def _record_tool_result(self, value: dict[str, object]) -> None:
         # Reuse the existing opt-in tool receipt hook; never record hidden model reasoning.
@@ -102,6 +136,18 @@ class CompanyTrialProvider(CodexCliProvider):
         environment: Any = None,
         abort: Any = None,
     ) -> Any:
+        with self._trial_lock:
+            return self._call_locked(command, prompt, workspace, timeout, environment, abort)
+
+    def _call_locked(
+        self,
+        command: Any,
+        prompt: str,
+        workspace: Path,
+        timeout: float,
+        environment: Any = None,
+        abort: Any = None,
+    ) -> Any:
         if self._request is None:
             raise RuntimeError("company trial semantic request context is missing")
         schema = Path(command[command.index("--output-schema") + 1]).read_text()
@@ -113,16 +159,19 @@ class CompanyTrialProvider(CodexCliProvider):
             raise RenderedPromptLimitExceeded(rendered_characters=size, limit=self._character_limit)
         if self.reserve_call is not None:
             self.reserve_call()
-        self._save(
-            "request.json",
-            json.dumps({"prompt": prompt, "schema": json.loads(schema), "timeout_seconds": timeout})
-            + "\n",
-        )
         self._usage = {}
         started = time.monotonic()
         succeeded = False
         error_type = None
+        primary_error: BaseException | None = None
         try:
+            self._save(
+                "request.json",
+                json.dumps(
+                    {"prompt": prompt, "schema": json.loads(schema), "timeout_seconds": timeout}
+                )
+                + "\n",
+            )
             result = self._transport(
                 command,
                 prompt,
@@ -134,12 +183,18 @@ class CompanyTrialProvider(CodexCliProvider):
             )
             succeeded = result.returncode == 0
             return result
-        except Exception as error:
+        except BaseException as error:
+            primary_error = error
             error_type = type(error).__name__
             raise
         finally:
-            output = response_path.read_text(errors="replace") if response_path.exists() else ""
-            self._save("response.json", output)
+            output = ""
+            receipt_error: BaseException | None = None
+            try:
+                output = response_path.read_text(errors="replace") if response_path.exists() else ""
+                self._save("response.json", output)
+            except BaseException as failure:
+                receipt_error = failure
             usage = self._usage
             record = ModelCallRecord(
                 ordinal=len(self.records) + 1,
@@ -151,7 +206,9 @@ class CompanyTrialProvider(CodexCliProvider):
                 effective_input_characters=size,
                 succeeded=succeeded,
                 error_type=error_type,
-                token_counts_are_estimates="input_tokens" not in usage,
+                token_counts_are_estimates=(
+                    "input_tokens" not in usage or "output_tokens" not in usage
+                ),
                 reported_input_tokens=usage.get("input_tokens"),
                 reported_cached_input_tokens=usage.get("cached_input_tokens"),
                 reported_output_tokens=usage.get("output_tokens"),
@@ -167,4 +224,16 @@ class CompanyTrialProvider(CodexCliProvider):
             )
             self.records.append(record)
             if self._record_sink is not None:
-                self._record_sink(record)
+                try:
+                    self._record_sink(record)
+                except BaseException as failure:
+                    if receipt_error is None:
+                        receipt_error = failure
+                    else:
+                        receipt_error.add_note(
+                            "Call record sink also failed: " + type(failure).__name__
+                        )
+            if receipt_error is not None:
+                if primary_error is None:
+                    raise receipt_error
+                primary_error.add_note("Call receipt also failed: " + type(receipt_error).__name__)

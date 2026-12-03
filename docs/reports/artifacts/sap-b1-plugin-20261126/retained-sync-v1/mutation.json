@@ -1,0 +1,9 @@
+{
+  "acknowledged_before_next_cycle_interval": true,
+  "configured_interval_seconds": 30,
+  "real_sap_write": false,
+  "records": 33,
+  "resource": "Items",
+  "seconds_after_first_cycle_observed": 4.671069534999333,
+  "state": "mutated"
+}

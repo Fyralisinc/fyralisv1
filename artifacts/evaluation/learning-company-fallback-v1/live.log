@@ -1,4 +1,0 @@
-Starting cross-project
-Completed cross-project {'decision': 'learned_belief', 'owner': 'obj_e3e51b6cf53051167b936aaeaaf83005', 'assessment': {'rejection_reasons': (), 'grounding_cases': 2}, 'seconds': 61.546077082981355}
-Starting specific-project
-Completed specific-project {'decision': 'search', 'owner': None, 'assessment': None, 'seconds': 22.141268874984235}

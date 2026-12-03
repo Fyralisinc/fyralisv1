@@ -1,0 +1,121 @@
+[
+  {
+    "file": "src/fyralis/semantic_loop/scientific_learning.py",
+    "line": 1650,
+    "function": "PostgresScientificLearningLoop.run_pass_with_tools.select",
+    "mutable_outer_names": [
+      "selected"
+    ]
+  },
+  {
+    "file": "src/fyralis/semantic_loop/scientific_learning.py",
+    "line": 2549,
+    "function": "PostgresScientificLearningLoop._prepare_native_question.save_read_context",
+    "mutable_outer_names": [
+      "context",
+      "context_digest"
+    ]
+  },
+  {
+    "file": "src/fyralis/semantic_loop/scientific_learning.py",
+    "line": 2697,
+    "function": "PostgresScientificLearningLoop._prepare_native_question.submit",
+    "mutable_outer_names": [
+      "acknowledged",
+      "outcome"
+    ]
+  },
+  {
+    "file": "src/fyralis/semantic_loop/scientific_learning.py",
+    "line": 2804,
+    "function": "PostgresScientificLearningLoop._prepare_native_question.reject",
+    "mutable_outer_names": [
+      "outcome"
+    ]
+  },
+  {
+    "file": "src/fyralis/semantic_loop/scientific_learning.py",
+    "line": 6732,
+    "function": "PostgresScientificLearningLoop._publication_review_question.submit",
+    "mutable_outer_names": [
+      "outcome"
+    ]
+  },
+  {
+    "file": "src/fyralis/semantic_loop/scientific_learning.py",
+    "line": 6783,
+    "function": "PostgresScientificLearningLoop._publication_review_question.reject",
+    "mutable_outer_names": [
+      "outcome"
+    ]
+  },
+  {
+    "file": "src/fyralis/semantic_loop/learning_reference_repair.py",
+    "line": 80,
+    "function": "prepare_reference_repair.check",
+    "mutable_outer_names": [
+      "unrepairable"
+    ]
+  },
+  {
+    "file": "src/fyralis/providers/codex_transport.py",
+    "line": 280,
+    "function": "_run_process.observe",
+    "mutable_outer_names": [
+      "offset",
+      "event_count",
+      "conversation_id",
+      "turn_completed",
+      "turn_failed"
+    ]
+  },
+  {
+    "file": "src/fyralis/providers/codex_cli.py",
+    "line": 2789,
+    "function": "CodexCliProvider._learning_question_tools.invalid_submission",
+    "mutable_outer_names": [
+      "terminal_rejection",
+      "format_failures"
+    ]
+  },
+  {
+    "file": "src/fyralis/providers/codex_cli.py",
+    "line": 2830,
+    "function": "CodexCliProvider._learning_question_tools.submit",
+    "mutable_outer_names": [
+      "accepted",
+      "accepted_receipt",
+      "repair_context",
+      "terminal_rejection",
+      "format_failures"
+    ]
+  },
+  {
+    "file": "src/fyralis/providers/codex_cli.py",
+    "line": 4639,
+    "function": "CodexCliProvider.run_learning_pass_with_tools.delivery_boundary",
+    "mutable_outer_names": [
+      "delivery_rollback",
+      "delivery_reads",
+      "delivery_contracts"
+    ]
+  },
+  {
+    "file": "src/fyralis/providers/codex_cli.py",
+    "line": 4709,
+    "function": "CodexCliProvider.run_learning_pass_with_tools.select",
+    "mutable_outer_names": [
+      "selected",
+      "selection",
+      "selection_errors"
+    ]
+  },
+  {
+    "file": "src/fyralis/providers/codex_cli.py",
+    "line": 5146,
+    "function": "CodexCliProvider.run_learning_pass_with_tools.checkpoint_learning_phase",
+    "mutable_outer_names": [
+      "phase_checkpoint"
+    ]
+  }
+]

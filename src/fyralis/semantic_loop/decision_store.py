@@ -11,6 +11,7 @@ from psycopg.types.json import Jsonb
 
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext, TenantId
+from fyralis.objects import ObjectPublicationFence
 from fyralis.retrieval import RetrievalSnapshot
 from fyralis.semantic_loop.authority import AuthorityBindingVersion, authority_is_active
 from fyralis.semantic_loop.authority_store import PostgresAuthorityBindingStore
@@ -72,6 +73,12 @@ class PostgresDecisionStore:
             current = self._current_version(cursor, tenant_id, decision.decision_id)
             if current != expected_version:
                 raise DecisionConflict("Decision version changed")
+            ObjectPublicationFence.check(
+                cursor,
+                tenant_id,
+                [decision.model_dump(mode="json"), str(authority.subject_object_id)],
+                DecisionConflict,
+            )
             version = current + 1
             cursor.execute(
                 "INSERT INTO semantic_runs.decision_versions "
@@ -160,6 +167,16 @@ class PostgresDecisionStore:
                 raise DecisionConflict("Decision Delegation does not cover the request")
             if authority.subject_object_id != actor_object_id and delegation is None:
                 raise DecisionConflict("Decision actor lacks named authority")
+            ObjectPublicationFence.check(
+                cursor,
+                tenant_id,
+                [
+                    str(authority.subject_object_id),
+                    str(actor_object_id),
+                    None if delegation is None else delegation.model_dump(mode="json"),
+                ],
+                DecisionConflict,
+            )
             committed = current.model_dump(exclude={"version", "created_at"}) | {
                 "status": "committed",
                 "chosen_option_id": chosen_option_id,
@@ -373,6 +390,9 @@ class PostgresDecisionStore:
 
     @staticmethod
     def _insert(cursor: Any, tenant_id: TenantId, decision: Decision, version: int) -> None:
+        ObjectPublicationFence.check(
+            cursor, tenant_id, decision.model_dump(mode="json"), DecisionConflict
+        )
         cursor.execute(
             "INSERT INTO semantic_runs.decision_versions "
             "(tenant_id,decision_id,version,authority_binding_id,decision_status,"
@@ -414,6 +434,8 @@ class PostgresDecisionStore:
 
     @staticmethod
     def _lock(cursor: Any, tenant_id: TenantId) -> None:
+        # Committing a decision may add its native author reference in this transaction.
+        ObjectPublicationFence.acquire(cursor, tenant_id)
         cursor.execute(
             "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
             ("fyralis-authority:" + str(tenant_id),),

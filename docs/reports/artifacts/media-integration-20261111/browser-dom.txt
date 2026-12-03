@@ -1,0 +1,26 @@
+- main:
+  - paragraph: FYRALIS · SYNTHETIC NATIVE PROOF
+  - heading "Share what you know" [level=1]
+  - paragraph: Voice notes, photos and documents can explain what company records leave unclear.
+  - article:
+    - heading "What still needed to happen between issue completion and release?" [level=3]
+    - paragraph: Maya participated in this release and can explain its remaining requirement.
+    - status: Your answer has been reviewed. Ask Fyralis about this situation to read the current understanding.
+    - paragraph:
+      - strong: "Current understanding:"
+      - text: "Working explanation (provisional): Maya reports: Alpen: final voice and photo account; approval remains unknown. This is an attributed account, not verified causation. Publication assessment: Maya reports: Alpen: final voice and photo account; approval remains unknown. This is an attributed account, not verified causation."
+    - paragraph:
+      - strong: "Still to understand:"
+      - text: Explain how the compatibility requirement is communicated.
+    - button "Add a correction"
+    - button "Check review"
+  - generic "Saved voice notes and files"
+  - button "Refresh saved files"
+  - article:
+    - paragraph: Reviewed
+    - paragraph: "Alpen: final voice and photo account; approval remains unknown."
+    - button "Correct this contribution"
+    - img "Original submitted image"
+    - button "Close original"
+    - generic "Original recording"
+    - button "Close original"

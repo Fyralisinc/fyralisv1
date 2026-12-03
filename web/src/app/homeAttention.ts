@@ -9,6 +9,23 @@ import type {
 } from "../model";
 import { currentGoalConditions, personalInterventions } from "./goalStructure";
 
+export type GoalAttentionTarget =
+  | { kind: "decision"; id: string }
+  | {
+      kind: "condition";
+      id: string;
+      goalVersionId: string;
+      assessmentId: string;
+      requestKey?: string;
+    }
+  | { kind: "next"; goalVersionId: string; assessmentId: string };
+
+export interface GoalAttentionIntent {
+  goalId: string;
+  target: GoalAttentionTarget;
+  request: number;
+}
+
 export interface HomeGoal {
   goal: GoalSummary;
   gap: GapRead;

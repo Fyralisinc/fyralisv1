@@ -3,6 +3,7 @@
 import pytest
 
 from fyralis.answering import QuestionCoverageChanged, QuestionNotAnswered, QuestionRequest
+from fyralis.answering.product_requests import PostgresProductRequests
 from fyralis.app import compose_runtime
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import FrozenClock, RunId
@@ -13,6 +14,7 @@ from fyralis.semantic_loop import (
     SemanticExecutionConfig,
     SemanticTurnResponse,
 )
+from tests.answering.test_staged_answer_recovery import HostLost, interrupt_after_staging
 from tests.retrieval.conftest import commit_evidence, principal, register_object
 from tests.support.semantic_loop_state_discovery import seed
 
@@ -52,6 +54,7 @@ def test_ambiguous_ticket_clarifies_corrects_releases_original_and_recovers(
 
         def deliberate(self, turn):
             self.calls += 1
+            assert turn.max_input_characters == 200_000
             assert turn.object_local_states == ()
             assert turn.question_state_entry_version_ids == ()
             assert "DEMO-112" in turn.context.trigger.question
@@ -92,7 +95,13 @@ def test_ambiguous_ticket_clarifies_corrects_releases_original_and_recovers(
     # Lookup-only misses do not dispatch a model or lose durable cancellation/recovery.
     assert store.run(service, viewer, str(request.question_run_id), lookup_only=True) is None
     assert provider.calls == 0
-    answer = store.run(service, viewer, str(request.question_run_id))
+    interrupted = PostgresProductRequests(interrupt_after_staging(connection_factory))
+    with pytest.raises(HostLost):
+        interrupted.run(service, viewer, str(request.question_run_id))
+    staged = store.read(viewer, str(request.question_run_id))
+    assert staged["status"] == "running" and staged["release_receipt"] is None
+    recovered = compose_runtime(connection_factory, provider).answering
+    answer = recovered.product_requests.run(recovered, viewer, str(request.question_run_id))
     assert answer is not None and answer.answer_origin == "clarification"
     assert "DEMO-112" in answer.rendered_text and "DEMO-113" in answer.rendered_text
     assert "DEMO-999" not in answer.rendered_text and provider.calls == 0
@@ -111,7 +120,14 @@ def test_ambiguous_ticket_clarifies_corrects_releases_original_and_recovers(
         }
     )
     store.submit(corrected, "b" * 64, None)
-    released = store.run(service, viewer, str(corrected.question_run_id))
+    interrupted = PostgresProductRequests(interrupt_after_staging(connection_factory))
+    with pytest.raises(HostLost):
+        interrupted.run(service, viewer, str(corrected.question_run_id))
+    staged = store.read(viewer, str(corrected.question_run_id))
+    assert staged["status"] == "running" and staged["release_receipt"] is not None
+    assert provider.calls == 1
+    recovered = compose_runtime(connection_factory, provider).answering
+    released = recovered.product_requests.run(recovered, viewer, str(corrected.question_run_id))
     assert released is not None and provider.calls == 1
     citation = released.segments[0].citations[0]
     assert citation.evidence_id == original.evidence_id

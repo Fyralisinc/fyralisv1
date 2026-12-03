@@ -1,0 +1,5 @@
+{
+  "tests/connectors/test_erp_private_network.py": "5b1377af56fdde72ec6cd9603cfa9804c93e89f1b9243d76ccbdbec4873f4ce5",
+  "tests/support/erp_private_gateway_process.py": "2b8e270e669daab5a54644acaaaea26daea1d319d1d763f5ae3bdddd0f45be71",
+  "tests/support/erp_private_topology.py": "4af131cdd013d473a7331937b9aec92ea45eaeeaeaa260e5cd8b76a58d383341"
+}

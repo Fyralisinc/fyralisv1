@@ -63,3 +63,12 @@ export function reconnectDelayMs(attempt: number, random = Math.random): number 
     + (boundedRandom * DISCONNECT_RETRY_JITTER * 2);
   return Math.min(DISCONNECT_RETRY_MAX_MS, Math.round(exponential * jitterMultiplier));
 }
+
+// Safe discriminant only: never log provider error payloads, stanza IDs or account locators.
+export function disconnectDetail(error: unknown): "stream_ack" | "stream_other" | "connection_failure" | "unknown" {
+  if (!(error instanceof Error)) return "unknown";
+  if (error.message === "Stream Errored (ack)") return "stream_ack";
+  if (error.message.startsWith("Stream Errored (")) return "stream_other";
+  if (error.message === "Connection Failure") return "connection_failure";
+  return "unknown";
+}

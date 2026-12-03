@@ -372,8 +372,8 @@ class GitHubSourceOnboardingHttpApp:
                 "than 1,000,000 bytes retain metadata only: path, Git SHA, size and exclusion "
                 "reason. Other file content remains subject to response and total-inventory "
                 "limits. A completed bounded snapshot does not mean every repository file "
-                "was indexed.</p><p><a href=\"https://docs.github.com/en/rest/git/blobs"
-                "?apiVersion=2022-11-28#get-a-blob\">GitHub file access documentation</a>.</p>"
+                'was indexed.</p><p><a href="https://docs.github.com/en/rest/git/blobs'
+                '?apiVersion=2022-11-28#get-a-blob">GitHub file access documentation</a>.</p>'
             )
         return self._document(error + content)
 

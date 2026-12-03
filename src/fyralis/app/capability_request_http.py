@@ -22,7 +22,7 @@ from fyralis.app.capability_requests import (
 from fyralis.app.decision_http import DecisionHttpApp
 from fyralis.execution import PreparationFeedback, WorkConflict, WorkNotFound
 from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext
-from fyralis.semantic_loop.capability_operations import (
+from fyralis.semantic_loop import (
     CapabilityOperationCommand,
     CapabilityRequestConflict,
     CreateCapabilityRequest,

@@ -1,0 +1,435 @@
+{
+  "source_sha256": "fbf7501aebe2e1d4c5d9a18e02c659586b11e6618ff652a576e3649784f18a81",
+  "company": "synthetic fixture, not Alpen",
+  "original_model": "gpt-6-sol/high",
+  "provider_calls_now": 0,
+  "steps": [
+    {
+      "tool": "select_learning_questions",
+      "arguments": {
+        "result": {
+          "seeds": [
+            {
+              "ordinal": 1,
+              "focus_object_ids": [
+                "O2",
+                "O1",
+                "O3",
+                "O4"
+              ],
+              "source_entry_version_ids": [
+                "S1",
+                "S2",
+                "S3",
+                "S4",
+                "S5",
+                "S6"
+              ],
+              "target_entry_version_id": null,
+              "resume_investigation_id": null,
+              "hypothesis": "How does rollback-owner assignment relate to the Release Readiness Workflow's current review-path selection for Atlas, Beacon, and Comet, and is ownership a routing condition or merely aligned with another criterion?",
+              "why_useful": "Atlas and Beacon lack rollback owners and use manual review, while Comet has an owner and uses the pre-approved automated path. Clarifying whether ownership determines routing would change the explanation of this concrete workflow dependency and what must be checked before applying either path. This cross-project contrast has more explanatory value than three separate project status reviews, which would repeat the same observations without testing their relationship."
+            }
+          ]
+        }
+      },
+      "original_status": null,
+      "inject_nested_fault": false
+    },
+    {
+      "tool": "read_learning_capabilities",
+      "arguments": {
+        "seed_id": "scientific-frontier-1:seed:1:4a0338b2458a",
+        "query": {
+          "query": "release readiness review",
+          "offset": 0,
+          "limit": 8
+        }
+      },
+      "original_status": null,
+      "inject_nested_fault": false
+    },
+    {
+      "tool": "read_learning_material",
+      "arguments": {
+        "seed_id": "scientific-frontier-1:seed:1:4a0338b2458a",
+        "entry_version_ids": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S5",
+          "S6"
+        ]
+      },
+      "original_status": null,
+      "inject_nested_fault": false
+    },
+    {
+      "tool": "publish_learning_capabilities",
+      "arguments": {
+        "seed_id": "scientific-frontier-1:seed:1:4a0338b2458a",
+        "explanation": "The selected question compares three project-level pairs. Atlas lacks an assigned rollback owner and the Release Readiness Workflow currently uses manual review for Atlas; Beacon has the same pair; Comet has assigned rollback ownership and the workflow currently uses the pre-approved automated path. The project is the comparison unit, not the six State entries or the shared workflow history. The observations are sourced from three separate synthetic records, one for each project, and no date sequence or review outcome is established. A descriptive current review-path map is supported: for these named projects, the workflow uses the stated path. The paired status does not establish that rollback ownership is a routing prerequisite or cause. Other routing criteria, approvals, changes in configuration, actual review execution, immediate effects, and downstream release benefit are not observed. No sub-capability has independent inputs, outputs or responsibility beyond these local route choices; retain them inline. The remaining scientific question is whether rollback ownership determines selection of the manual versus pre-approved automated path, or merely aligns with another criterion. A routing rule or decision record, including exceptions or a project whose ownership changes while other criteria can be checked, would discriminate the accounts. There is no active synthesized belief or issued inquiry to maintain. The three subject obligations were considered through this cross-project comparison; none supports a distinct project inquiry.",
+        "publication": {
+          "command_id": "readiness-path-map-1",
+          "changes": [
+            {
+              "key": "readiness-path-map",
+              "operation": "create",
+              "provider_object_id": "O2",
+              "definition": {
+                "name": "Current review-path use for Atlas, Beacon, and Comet",
+                "outcome": "Identify the review path currently used by the Release Readiness Workflow for each of the three named projects.",
+                "inputs": [
+                  "Project identity: Atlas, Beacon, or Comet"
+                ],
+                "outputs": [
+                  "Atlas: manual review path",
+                  "Beacon: manual review path",
+                  "Comet: pre-approved automated review path"
+                ],
+                "conditions": [
+                  "Applies to the current observed path assignments for Atlas, Beacon, and Comet."
+                ],
+                "exclusions": [
+                  "Does not establish the rule for choosing a path or a rollback-owner prerequisite.",
+                  "Does not establish completed reviews, approval, release, or reliability."
+                ],
+                "unknowns": [
+                  "Whether rollback ownership determines path selection or is coincidental with another criterion.",
+                  "Review participants, triggering input, path execution, and downstream outcomes."
+                ],
+                "steps": [
+                  {
+                    "key": "atlas",
+                    "action": "Use the manual review path for Atlas.",
+                    "role": "Release Readiness Workflow",
+                    "inputs": [
+                      "Atlas"
+                    ],
+                    "outputs": [
+                      "Manual review path currently used for Atlas"
+                    ],
+                    "support": [
+                      {
+                        "entry_version_id": "S2"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "beacon",
+                    "action": "Use the manual review path for Beacon.",
+                    "role": "Release Readiness Workflow",
+                    "inputs": [
+                      "Beacon"
+                    ],
+                    "outputs": [
+                      "Manual review path currently used for Beacon"
+                    ],
+                    "support": [
+                      {
+                        "entry_version_id": "S4"
+                      }
+                    ]
+                  },
+                  {
+                    "key": "comet",
+                    "action": "Use the pre-approved automated review path for Comet.",
+                    "role": "Release Readiness Workflow",
+                    "inputs": [
+                      "Comet"
+                    ],
+                    "outputs": [
+                      "Pre-approved automated review path currently used for Comet"
+                    ],
+                    "support": [
+                      {
+                        "entry_version_id": "S6"
+                      }
+                    ]
+                  }
+                ],
+                "handoffs": []
+              },
+              "assessment": {
+                "basis": "reported_practice",
+                "scope": "Current reported review-path use for Atlas, Beacon, and Comet only.",
+                "observations": [
+                  {
+                    "entry_version_id": "S2"
+                  },
+                  {
+                    "entry_version_id": "S4"
+                  },
+                  {
+                    "entry_version_id": "S6"
+                  }
+                ],
+                "limits": [
+                  "No routing criterion or dependency on rollback ownership is established.",
+                  "No actual review completion, success, or broader reliability is observed."
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "original_status": "rejected",
+      "inject_nested_fault": true
+    },
+    {
+      "tool": "publish_learning_capabilities",
+      "arguments": {
+        "seed_id": "scientific-frontier-1:seed:1:4a0338b2458a",
+        "publication": {
+          "command_id": "readiness-path-map-1b",
+          "changes": [
+            {
+              "key": "readiness-path-map",
+              "operation": "create",
+              "provider_object_id": "O2",
+              "definition": {
+                "name": "Current review paths for Atlas, Beacon, and Comet",
+                "outcome": "Describe current path use for the three named projects.",
+                "inputs": [
+                  "Project identity"
+                ],
+                "outputs": [
+                  "Atlas and Beacon: manual review; Comet: pre-approved automated review"
+                ],
+                "conditions": [
+                  "Only these three current project observations are in scope."
+                ],
+                "exclusions": [
+                  "No established owner-dependent routing rule or completed review."
+                ],
+                "unknowns": [
+                  "Routing criteria and executed review outcomes."
+                ],
+                "steps": [
+                  {
+                    "key": "map",
+                    "action": "Use the manual path for Atlas and Beacon and the pre-approved automated path for Comet, as currently reported.",
+                    "role": "Release Readiness Workflow",
+                    "inputs": [
+                      "Atlas, Beacon, or Comet"
+                    ],
+                    "outputs": [
+                      "The currently reported path for that project"
+                    ],
+                    "component": null,
+                    "support": [
+                      {
+                        "entry_version_id": "S2"
+                      },
+                      {
+                        "entry_version_id": "S4"
+                      },
+                      {
+                        "entry_version_id": "S6"
+                      }
+                    ]
+                  }
+                ],
+                "handoffs": []
+              },
+              "assessment": {
+                "basis": "reported_practice",
+                "scope": "Three named projects and their currently reported paths.",
+                "observations": [
+                  {
+                    "entry_version_id": "S2"
+                  },
+                  {
+                    "entry_version_id": "S4"
+                  },
+                  {
+                    "entry_version_id": "S6"
+                  }
+                ],
+                "limits": [
+                  "Neither the routing criterion nor successful review execution is observed."
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "original_status": "published",
+      "inject_nested_fault": false
+    },
+    {
+      "tool": "search_state_history",
+      "arguments": {
+        "seed_id": "scientific-frontier-1:seed:1:4a0338b2458a",
+        "questions": [
+          "What original readiness records or observed State specify whether assigned rollback ownership is required for pre-approved automated review, and are there exceptions or other routing criteria for Atlas, Beacon, or Comet?"
+        ],
+        "rationale": "The current project pairs are consistent with an owner-dependent routing rule, but could also reflect another approval criterion that aligns with ownership in these cases. An explicit workflow decision rule or exception would distinguish these explanations; actual review completion would not by itself identify the selection criterion."
+      },
+      "original_status": null,
+      "inject_nested_fault": false
+    },
+    {
+      "tool": "lookup_investigations",
+      "arguments": {
+        "query": {
+          "seed_id": "scientific-frontier-1:seed:1:4a0338b2458a",
+          "question": "How does rollback-owner assignment relate to the Release Readiness Workflow's current review-path selection for Atlas, Beacon, and Comet, and is ownership a routing condition or merely aligned with another criterion?",
+          "resolution_need": "A workflow routing rule, approval criterion, or contrasting case/change that distinguishes rollback ownership as a required condition from coincident status, including applicable exceptions.",
+          "focus_objects": [
+            "O2"
+          ],
+          "offset": 0,
+          "limit": 8
+        }
+      },
+      "original_status": null,
+      "inject_nested_fault": false
+    },
+    {
+      "tool": "submit_learning_result",
+      "arguments": {
+        "seed_id": "scientific-frontier-1:seed:1:4a0338b2458a",
+        "explanation": "The company has three current project-level pairs in issued observed State. Atlas has no assigned rollback owner and uses manual review; Beacon has the same pair; Comet has assigned ownership and uses the pre-approved automated path. Each project pair is one case, and each comes from a distinct original synthetic record. The associated descriptive capability maps only the current path reported for those named projects. The pairs fit an owner-dependent routing explanation, but they also fit an explanation in which separate pre-approval or another unobserved criterion sets the route and happens to align with ownership. The strongest contrary observation to a blanket manual-path account is Comet's automated path; the strongest limit on an ownership rule is that no issued State states a routing criterion or shows a status change or exception. A focused source Search returned three original records, each saying its project 'was reviewed through Release Readiness Workflow'; these raw records establish some reported review activity, but do not identify the path-specific decision rule, approval basis, outcome, or timing of the issued current path state. They are source-grounded context, not newly admitted State proof of a completed path or scientific rule. No other rule or exception was returned in this bounded complete search; absence there does not prove none exists elsewhere. The original question remains consequential for understanding which prerequisite would actually change the workflow path. A decision rule, approval record, or contrasting ownership transition with path and other criteria documented is the discriminating next evidence. The question is one shared workflow uncertainty; splitting it by project would duplicate it. The three project subject reviews reveal no additional distinct question. No source supports a causal claim or broad reliability.",
+        "result": {
+          "decision": "investigation",
+          "observations": [
+            {
+              "entry_version_id": "S1",
+              "quote": "Atlas has no assigned rollback owner."
+            },
+            {
+              "entry_version_id": "S2",
+              "quote": "Release Readiness Workflow currently uses the manual review path for Atlas."
+            },
+            {
+              "entry_version_id": "S3",
+              "quote": "Beacon has no assigned rollback owner."
+            },
+            {
+              "entry_version_id": "S4",
+              "quote": "Release Readiness Workflow currently uses the manual review path for Beacon."
+            },
+            {
+              "entry_version_id": "S5",
+              "quote": "Comet has assigned rollback ownership."
+            },
+            {
+              "entry_version_id": "S6",
+              "quote": "Release Readiness Workflow currently uses the pre-approved automated review path for Comet."
+            }
+          ],
+          "related_entry_version_ids": [
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "S6"
+          ],
+          "next_needed": "An applicable Release Readiness Workflow routing rule or decision record stating whether assigned rollback ownership is required for the pre-approved automated path, including other approval criteria and exceptions; alternatively, an observed ownership change or contrasting project with the contemporaneous path and other criteria documented.",
+          "novelty_reason": "The inquiry lookup returned no equivalent open question. The unresolved need concerns the common routing condition behind the three project-level owner/path pairs, not separate status questions for Atlas, Beacon, or Comet.",
+          "reason": "Atlas and Beacon align absent rollback ownership with manual review, while Comet aligns assigned ownership with the pre-approved automated path. These are separate project observations, but no issued State establishes whether ownership controls routing or coincides with another criterion. The focused original-source search found review-through-workflow reports without the routing rule; that supports keeping the specific dependency question open. Resolving it would change the explanation of which condition selects each review path. No reliable execution or causal effect is inferred.",
+          "capability_review": {
+            "disposition": "published",
+            "reason": "Published one bounded reported-practice description of the current review paths for the three named projects. Its step maps the path from each issued workflow observation; it expressly leaves routing criteria and completed path outcomes unknown. No independently useful sub-work or handoff is supported.",
+            "observations": [
+              {
+                "entry_version_id": "S2"
+              },
+              {
+                "entry_version_id": "S4"
+              },
+              {
+                "entry_version_id": "S6"
+              }
+            ],
+            "capabilities": [
+              {
+                "capability_id": "capability:16271eb1ebaf2fcf042ded1bf0dff3f81c863bab",
+                "version": 1
+              }
+            ]
+          }
+        }
+      },
+      "original_status": "accepted",
+      "inject_nested_fault": false
+    }
+  ],
+  "expected_capabilities": [
+    {
+      "status": "active",
+      "version": 1,
+      "episodes": [],
+      "assessment": {
+        "basis": "reported_practice",
+        "scope": "Three named projects and their currently reported paths.",
+        "limits": [
+          "Neither the routing criterion nor successful review execution is observed."
+        ],
+        "observations": [
+          {
+            "entry_version_id": "learning-runtime-connector-entry-1-v1"
+          },
+          {
+            "entry_version_id": "learning-runtime-connector-entry-2-v1"
+          },
+          {
+            "entry_version_id": "learning-runtime-connector-entry-3-v1"
+          }
+        ]
+      },
+      "definition": {
+        "name": "Current review paths for Atlas, Beacon, and Comet",
+        "steps": [
+          {
+            "key": "map",
+            "role": "Release Readiness Workflow",
+            "action": "Use the manual path for Atlas and Beacon and the pre-approved automated path for Comet, as currently reported.",
+            "inputs": [
+              "Atlas, Beacon, or Comet"
+            ],
+            "outputs": [
+              "The currently reported path for that project"
+            ],
+            "support": [
+              {
+                "entry_version_id": "learning-runtime-connector-entry-1-v1"
+              },
+              {
+                "entry_version_id": "learning-runtime-connector-entry-2-v1"
+              },
+              {
+                "entry_version_id": "learning-runtime-connector-entry-3-v1"
+              }
+            ],
+            "component": null
+          }
+        ],
+        "inputs": [
+          "Project identity"
+        ],
+        "outcome": "Describe current path use for the three named projects.",
+        "outputs": [
+          "Atlas and Beacon: manual review; Comet: pre-approved automated review"
+        ],
+        "handoffs": [],
+        "unknowns": [
+          "Routing criteria and executed review outcomes."
+        ],
+        "conditions": [
+          "Only these three current project observations are in scope."
+        ],
+        "exclusions": [
+          "No established owner-dependent routing rule or completed review."
+        ]
+      },
+      "capability_id": "capability:16271eb1ebaf2fcf042ded1bf0dff3f81c863bab",
+      "definition_version": 1,
+      "provider_object_id": "obj_fd563306740497bbc6dd24647a553016"
+    }
+  ],
+  "scientific_disposition": "investigation"
+}

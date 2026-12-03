@@ -1,0 +1,2792 @@
+{
+  "canonical": [
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "command_id": "evappend_v1_050c746dd585dd49e193b22fa4da69f4f24d6b2a3b14eea3bc69f48dae200884",
+      "commit_receipts": [
+        {
+          "message_digest": "97f4cb859d093cc0c292c243459de198e99c8cdf807bc54c4e310b4201876d5c",
+          "offset": 0,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.sap_b1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "97f4cb859d093cc0c292c243459de198e99c8cdf807bc54c4e310b4201876d5c",
+        "offset": 0,
+        "partition": 2,
+        "stream_name": "fyralis.v1.normalized.sap_b1"
+      },
+      "normalized_at": "2026-11-26T01:00:00+00:00",
+      "primary_reference_sha256": "933383c938f6c2058135a4b86ec13163a7397ce84a466b6db72f2f458084b592",
+      "producer_versions": {
+        "connector_version": "sap-b1-capture-v1",
+        "normalizer_version": "sap-b1-observation-normalizer-v1",
+        "parser_version": "sap-b1-page-v1"
+      },
+      "raw_lineage": {
+        "delivery_id": "836a5e1c3950f85f4060e8a0d8e2d368",
+        "ingress_kind": "sap_b1_poll",
+        "offset": 0,
+        "partition": 2,
+        "raw_content_digest": "a69a6e3d4c3411f15f56dfdface7571188f86bb9521dd0145ee6eef997894682",
+        "raw_content_digest_algorithm": "sha256",
+        "raw_object_key": "raw/v3/41f587d24c17a54b3b3574e230160f8d9b1650f48456f141db85a34b80c7cd56",
+        "raw_topic": "fyralis.v1.raw.sap_b1"
+      },
+      "record_kind": "evidence_snapshot",
+      "result": {
+        "append_disposition": "inserted_initial",
+        "candidate_digest": "6b041267a150e3470a90702e16a6265cbd97b8e91e8a5bd2c49b9d8f53247728",
+        "command_id": "evappend_v1_050c746dd585dd49e193b22fa4da69f4f24d6b2a3b14eea3bc69f48dae200884",
+        "committed_at": "2026-11-26T01:00:00Z",
+        "evidence_id": "ev_081c581ede2689c825d594e8a5e489c5",
+        "grounding_work_id": "ground_8e81d4943a89e0f4f77227459d7e05ae",
+        "normalized_wire_digest": "97f4cb859d093cc0c292c243459de198e99c8cdf807bc54c4e310b4201876d5c",
+        "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+        "readiness_state": "PENDING_GROUNDING",
+        "route_event_id": "route_ab1d69ccc392fc140310a9a6a3ee1a5b",
+        "route_readiness_policy": "source_ingestion_v1",
+        "semantic_route": "assimilate"
+      },
+      "source_item_sha256": "0875b868e873a1330e2225204dbc420470290d0b7aa63e163f357e6f1c16d9b5",
+      "source_locator_sha256": "c18ba829c76ed739a7ea36faee998476c54f5a8dccccef2e81ef957b229d72aa",
+      "worker_failed": false
+    },
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "command_id": "evappend_v1_6b5eb6b800c94a8b7c83dabc26fb874cd5202aa46cf238a3acfc36632fbcd2bc",
+      "commit_receipts": [
+        {
+          "message_digest": "9daf45781ad5d62f4caa45966688f8d67af024c66c0cabc2fe7472c07d220da5",
+          "offset": 1,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.sap_b1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "9daf45781ad5d62f4caa45966688f8d67af024c66c0cabc2fe7472c07d220da5",
+        "offset": 1,
+        "partition": 2,
+        "stream_name": "fyralis.v1.normalized.sap_b1"
+      },
+      "normalized_at": "2026-11-26T01:00:00+00:00",
+      "primary_reference_sha256": "933383c938f6c2058135a4b86ec13163a7397ce84a466b6db72f2f458084b592",
+      "producer_versions": {
+        "connector_version": "sap-b1-capture-v1",
+        "normalizer_version": "sap-b1-observation-normalizer-v1",
+        "parser_version": "sap-b1-page-v1"
+      },
+      "raw_lineage": {
+        "delivery_id": "836a5e1c3950f85f4060e8a0d8e2d368",
+        "ingress_kind": "sap_b1_poll",
+        "offset": 0,
+        "partition": 2,
+        "raw_content_digest": "a69a6e3d4c3411f15f56dfdface7571188f86bb9521dd0145ee6eef997894682",
+        "raw_content_digest_algorithm": "sha256",
+        "raw_object_key": "raw/v3/41f587d24c17a54b3b3574e230160f8d9b1650f48456f141db85a34b80c7cd56",
+        "raw_topic": "fyralis.v1.raw.sap_b1"
+      },
+      "record_kind": "evidence_snapshot",
+      "result": {
+        "append_disposition": "inserted_initial",
+        "candidate_digest": "c728e5d7a0b723af85cb6b95cab75937fef1f1392e06656750d6e4e61745ec08",
+        "command_id": "evappend_v1_6b5eb6b800c94a8b7c83dabc26fb874cd5202aa46cf238a3acfc36632fbcd2bc",
+        "committed_at": "2026-11-26T01:00:00Z",
+        "evidence_id": "ev_e37884d43f820d7dd0f67f0571a6ac25",
+        "grounding_work_id": "ground_7527e7facfa62ee4ef17da2ed5c8cc88",
+        "normalized_wire_digest": "9daf45781ad5d62f4caa45966688f8d67af024c66c0cabc2fe7472c07d220da5",
+        "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+        "readiness_state": "PENDING_GROUNDING",
+        "route_event_id": "route_94024b6c0adea23fbf08c0748bfc9317",
+        "route_readiness_policy": "source_ingestion_v1",
+        "semantic_route": "assimilate"
+      },
+      "source_item_sha256": "3c8b5c0f5c4b92458bf30fa77fc81e981667a4a852337e0fb9cd097e3229c948",
+      "source_locator_sha256": "edd70aee52bdf78eec393bcd9a0f63e23f508686d23f73903498fbdd9349b973",
+      "worker_failed": false
+    },
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "command_id": "evappend_v1_974a6c2a110e36bd9f970d9793f9cffaf6300cc94d87d7ab5ee38d2416de8204",
+      "commit_receipts": [
+        {
+          "message_digest": "1f175042c46218b4eaf4d6ba76b2400263e90b82d62e4211979e2df77c787d55",
+          "offset": 2,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.sap_b1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "1f175042c46218b4eaf4d6ba76b2400263e90b82d62e4211979e2df77c787d55",
+        "offset": 2,
+        "partition": 2,
+        "stream_name": "fyralis.v1.normalized.sap_b1"
+      },
+      "normalized_at": "2026-11-26T01:00:00+00:00",
+      "primary_reference_sha256": "933383c938f6c2058135a4b86ec13163a7397ce84a466b6db72f2f458084b592",
+      "producer_versions": {
+        "connector_version": "sap-b1-capture-v1",
+        "normalizer_version": "sap-b1-observation-normalizer-v1",
+        "parser_version": "sap-b1-page-v1"
+      },
+      "raw_lineage": {
+        "delivery_id": "836a5e1c3950f85f4060e8a0d8e2d368",
+        "ingress_kind": "sap_b1_poll",
+        "offset": 0,
+        "partition": 2,
+        "raw_content_digest": "a69a6e3d4c3411f15f56dfdface7571188f86bb9521dd0145ee6eef997894682",
+        "raw_content_digest_algorithm": "sha256",
+        "raw_object_key": "raw/v3/41f587d24c17a54b3b3574e230160f8d9b1650f48456f141db85a34b80c7cd56",
+        "raw_topic": "fyralis.v1.raw.sap_b1"
+      },
+      "record_kind": "evidence_snapshot",
+      "result": {
+        "append_disposition": "inserted_initial",
+        "candidate_digest": "007b4d855b776c8264f0a0d08c1475a9c1d7255f0cae038e6ad132e6235583d8",
+        "command_id": "evappend_v1_974a6c2a110e36bd9f970d9793f9cffaf6300cc94d87d7ab5ee38d2416de8204",
+        "committed_at": "2026-11-26T01:00:00Z",
+        "evidence_id": "ev_e5342a9f76aed56d84fb49981cd9df18",
+        "grounding_work_id": "ground_7a71dcb4535c94788941b3c0fd819bcf",
+        "normalized_wire_digest": "1f175042c46218b4eaf4d6ba76b2400263e90b82d62e4211979e2df77c787d55",
+        "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+        "readiness_state": "PENDING_GROUNDING",
+        "route_event_id": "route_591fc73afeb7d17a814a7a946fd7313a",
+        "route_readiness_policy": "source_ingestion_v1",
+        "semantic_route": "assimilate"
+      },
+      "source_item_sha256": "99b9de51ffd7ddcf1fa5906d8f1720edc51dbb5bf023dbdb52f01b1ca4835b27",
+      "source_locator_sha256": "5dfed25043603f9938dffff3dae1ca49bda9d7302148eec3334bc2e22f306669",
+      "worker_failed": false
+    },
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "command_id": "evappend_v1_c4c6bc45073aca7249e2c4a42eef0cf2a4f34ed4635fc257ad3e295fd5c2c55f",
+      "commit_receipts": [
+        {
+          "message_digest": "42216d6d7e8dc060b5cb8a523c52629b889fc2894f334b797bc627849d8b5dc6",
+          "offset": 3,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.sap_b1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "42216d6d7e8dc060b5cb8a523c52629b889fc2894f334b797bc627849d8b5dc6",
+        "offset": 3,
+        "partition": 2,
+        "stream_name": "fyralis.v1.normalized.sap_b1"
+      },
+      "normalized_at": "2026-11-26T01:00:00+00:00",
+      "primary_reference_sha256": "933383c938f6c2058135a4b86ec13163a7397ce84a466b6db72f2f458084b592",
+      "producer_versions": {
+        "connector_version": "sap-b1-capture-v1",
+        "normalizer_version": "sap-b1-observation-normalizer-v1",
+        "parser_version": "sap-b1-page-v1"
+      },
+      "raw_lineage": {
+        "delivery_id": "836a5e1c3950f85f4060e8a0d8e2d368",
+        "ingress_kind": "sap_b1_poll",
+        "offset": 0,
+        "partition": 2,
+        "raw_content_digest": "a69a6e3d4c3411f15f56dfdface7571188f86bb9521dd0145ee6eef997894682",
+        "raw_content_digest_algorithm": "sha256",
+        "raw_object_key": "raw/v3/41f587d24c17a54b3b3574e230160f8d9b1650f48456f141db85a34b80c7cd56",
+        "raw_topic": "fyralis.v1.raw.sap_b1"
+      },
+      "record_kind": "evidence_snapshot",
+      "result": {
+        "append_disposition": "inserted_initial",
+        "candidate_digest": "6c43f125298d0b4af7f7b373e06c15d6ddb58301e0c32892d6dfd842e5e9f7d7",
+        "command_id": "evappend_v1_c4c6bc45073aca7249e2c4a42eef0cf2a4f34ed4635fc257ad3e295fd5c2c55f",
+        "committed_at": "2026-11-26T01:00:00Z",
+        "evidence_id": "ev_38b6636302a2e1c4fc55f243d3ab3c8f",
+        "grounding_work_id": "ground_822781a5c4dd07bf3535f7be0dcac99b",
+        "normalized_wire_digest": "42216d6d7e8dc060b5cb8a523c52629b889fc2894f334b797bc627849d8b5dc6",
+        "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+        "readiness_state": "PENDING_GROUNDING",
+        "route_event_id": "route_85b79bb9f386ff1294872e48c66ec3e4",
+        "route_readiness_policy": "source_ingestion_v1",
+        "semantic_route": "assimilate"
+      },
+      "source_item_sha256": "bbff46d059d5eee6dc47f995685af86316a5c9584b8774c7880978823afbeed4",
+      "source_locator_sha256": "7007bd75ff1f9eb42bc763d641b6eccd6c569cd2e74dd521b0b0ae6f7bad4920",
+      "worker_failed": false
+    },
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "command_id": "evappend_v1_46af98ff51a300c8d8c20aa6ccdeecaf81e8ad22acfb91bc55c6690e28ffbb7d",
+      "commit_receipts": [
+        {
+          "message_digest": "b7b83459ed22871ad2c07f71e58a0ac7bbe73a3a06e8240c1e2547891259e4fa",
+          "offset": 4,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.sap_b1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "b7b83459ed22871ad2c07f71e58a0ac7bbe73a3a06e8240c1e2547891259e4fa",
+        "offset": 4,
+        "partition": 2,
+        "stream_name": "fyralis.v1.normalized.sap_b1"
+      },
+      "normalized_at": "2026-11-26T01:00:00+00:00",
+      "primary_reference_sha256": "933383c938f6c2058135a4b86ec13163a7397ce84a466b6db72f2f458084b592",
+      "producer_versions": {
+        "connector_version": "sap-b1-capture-v1",
+        "normalizer_version": "sap-b1-observation-normalizer-v1",
+        "parser_version": "sap-b1-page-v1"
+      },
+      "raw_lineage": {
+        "delivery_id": "836a5e1c3950f85f4060e8a0d8e2d368",
+        "ingress_kind": "sap_b1_poll",
+        "offset": 0,
+        "partition": 2,
+        "raw_content_digest": "a69a6e3d4c3411f15f56dfdface7571188f86bb9521dd0145ee6eef997894682",
+        "raw_content_digest_algorithm": "sha256",
+        "raw_object_key": "raw/v3/41f587d24c17a54b3b3574e230160f8d9b1650f48456f141db85a34b80c7cd56",
+        "raw_topic": "fyralis.v1.raw.sap_b1"
+      },
+      "record_kind": "evidence_snapshot",
+      "result": {
+        "append_disposition": "inserted_initial",
+        "candidate_digest": "8d2a9e890f87e21566134c17e95574b193320f95757776edd99e18f11a66b036",
+        "command_id": "evappend_v1_46af98ff51a300c8d8c20aa6ccdeecaf81e8ad22acfb91bc55c6690e28ffbb7d",
+        "committed_at": "2026-11-26T01:00:00Z",
+        "evidence_id": "ev_d3dbac092a64ba68875fe562848ac925",
+        "grounding_work_id": "ground_56b4faaa3d2fd5b13283efab639e4b38",
+        "normalized_wire_digest": "b7b83459ed22871ad2c07f71e58a0ac7bbe73a3a06e8240c1e2547891259e4fa",
+        "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+        "readiness_state": "PENDING_GROUNDING",
+        "route_event_id": "route_15b64f11fe9623a695745eb903d78dcc",
+        "route_readiness_policy": "source_ingestion_v1",
+        "semantic_route": "assimilate"
+      },
+      "source_item_sha256": "3ccb1b03ba972a6caee4681305f5ff20bc00e33925d8c2aa75906c4769bf6974",
+      "source_locator_sha256": "eb1a053b90376db9485fd93ab269509a6665d38f8c6604203b3ce641879b045c",
+      "worker_failed": false
+    },
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "command_id": "evappend_v1_5a3f9b8a5c06c09f0dac3a34075a86a32365267de7990f63c3c47a8062568b28",
+      "commit_receipts": [
+        {
+          "message_digest": "d8240c58e995ce6b96e5b0755a2c0d4b8ccaffd35efb4167fba7e4ebd51550c2",
+          "offset": 5,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.sap_b1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "d8240c58e995ce6b96e5b0755a2c0d4b8ccaffd35efb4167fba7e4ebd51550c2",
+        "offset": 5,
+        "partition": 2,
+        "stream_name": "fyralis.v1.normalized.sap_b1"
+      },
+      "normalized_at": "2026-11-26T01:00:00+00:00",
+      "primary_reference_sha256": "933383c938f6c2058135a4b86ec13163a7397ce84a466b6db72f2f458084b592",
+      "producer_versions": {
+        "connector_version": "sap-b1-capture-v1",
+        "normalizer_version": "sap-b1-observation-normalizer-v1",
+        "parser_version": "sap-b1-page-v1"
+      },
+      "raw_lineage": {
+        "delivery_id": "836a5e1c3950f85f4060e8a0d8e2d368",
+        "ingress_kind": "sap_b1_poll",
+        "offset": 0,
+        "partition": 2,
+        "raw_content_digest": "a69a6e3d4c3411f15f56dfdface7571188f86bb9521dd0145ee6eef997894682",
+        "raw_content_digest_algorithm": "sha256",
+        "raw_object_key": "raw/v3/41f587d24c17a54b3b3574e230160f8d9b1650f48456f141db85a34b80c7cd56",
+        "raw_topic": "fyralis.v1.raw.sap_b1"
+      },
+      "record_kind": "evidence_snapshot",
+      "result": {
+        "append_disposition": "inserted_initial",
+        "candidate_digest": "9ea5c00f21177639af1ac6ddaeae61f132be6d1ab118548a788700db532ba099",
+        "command_id": "evappend_v1_5a3f9b8a5c06c09f0dac3a34075a86a32365267de7990f63c3c47a8062568b28",
+        "committed_at": "2026-11-26T01:00:00Z",
+        "evidence_id": "ev_57741add13712789f2809f00fcc37aec",
+        "grounding_work_id": "ground_cc36b3f1b892d0830c00e14edc09e6ad",
+        "normalized_wire_digest": "d8240c58e995ce6b96e5b0755a2c0d4b8ccaffd35efb4167fba7e4ebd51550c2",
+        "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+        "readiness_state": "PENDING_GROUNDING",
+        "route_event_id": "route_b2e9e122af6810ca02cd035313b7e0cd",
+        "route_readiness_policy": "source_ingestion_v1",
+        "semantic_route": "assimilate"
+      },
+      "source_item_sha256": "8b80c5e0e635c00e4be5224382328f04e7642cc9ba34c99e95b6af3d48b4a76e",
+      "source_locator_sha256": "2f1f877da9433596f76a44492d6ad606b75328c95550788f208a36221f0892d0",
+      "worker_failed": false
+    },
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "command_id": "evappend_v1_bec4ae099366ee0c4d3de5e6aab6d0728a9671d076ed476c209a9d647533f783",
+      "commit_receipts": [
+        {
+          "message_digest": "fd6ceae2a9f01ca3bb3157cad4193cc99daeff6f153df5a6f2d5c7eddf53ea38",
+          "offset": 6,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.sap_b1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "fd6ceae2a9f01ca3bb3157cad4193cc99daeff6f153df5a6f2d5c7eddf53ea38",
+        "offset": 6,
+        "partition": 2,
+        "stream_name": "fyralis.v1.normalized.sap_b1"
+      },
+      "normalized_at": "2026-11-26T01:00:00+00:00",
+      "primary_reference_sha256": "933383c938f6c2058135a4b86ec13163a7397ce84a466b6db72f2f458084b592",
+      "producer_versions": {
+        "connector_version": "sap-b1-capture-v1",
+        "normalizer_version": "sap-b1-observation-normalizer-v1",
+        "parser_version": "sap-b1-page-v1"
+      },
+      "raw_lineage": {
+        "delivery_id": "836a5e1c3950f85f4060e8a0d8e2d368",
+        "ingress_kind": "sap_b1_poll",
+        "offset": 0,
+        "partition": 2,
+        "raw_content_digest": "a69a6e3d4c3411f15f56dfdface7571188f86bb9521dd0145ee6eef997894682",
+        "raw_content_digest_algorithm": "sha256",
+        "raw_object_key": "raw/v3/41f587d24c17a54b3b3574e230160f8d9b1650f48456f141db85a34b80c7cd56",
+        "raw_topic": "fyralis.v1.raw.sap_b1"
+      },
+      "record_kind": "evidence_snapshot",
+      "result": {
+        "append_disposition": "inserted_initial",
+        "candidate_digest": "b492e42b0b448082dfa6472ed352df343e61f9496364e7bbc8666a4c0c035313",
+        "command_id": "evappend_v1_bec4ae099366ee0c4d3de5e6aab6d0728a9671d076ed476c209a9d647533f783",
+        "committed_at": "2026-11-26T01:00:00Z",
+        "evidence_id": "ev_77fff9bebd16406c2bba7b3e24f63071",
+        "grounding_work_id": "ground_f4c7e130b1dcfc2e6c0cc728c5dac0ff",
+        "normalized_wire_digest": "fd6ceae2a9f01ca3bb3157cad4193cc99daeff6f153df5a6f2d5c7eddf53ea38",
+        "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+        "readiness_state": "PENDING_GROUNDING",
+        "route_event_id": "route_e5ad03cf089535b42a08c81b114a106c",
+        "route_readiness_policy": "source_ingestion_v1",
+        "semantic_route": "assimilate"
+      },
+      "source_item_sha256": "f7af710d40965dd9547a2f15c17bd77fce1eedcc2fd25d07f1b3738dab890ead",
+      "source_locator_sha256": "72fd366cabd079a7f63a460021aa0aa60bd75cf42b2176caadb2c9f1e40cc93f",
+      "worker_failed": false
+    },
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "command_id": "evappend_v1_49431b208b2ac07ece840c0dad2205453ce02d487fe19fc8222ff53a45ff7c72",
+      "commit_receipts": [
+        {
+          "message_digest": "a85701a8470843736d79922e345a9747c72cff6ba6d7666346d282da93ae3321",
+          "offset": 7,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.sap_b1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "a85701a8470843736d79922e345a9747c72cff6ba6d7666346d282da93ae3321",
+        "offset": 7,
+        "partition": 2,
+        "stream_name": "fyralis.v1.normalized.sap_b1"
+      },
+      "normalized_at": "2026-11-26T01:00:00+00:00",
+      "primary_reference_sha256": "933383c938f6c2058135a4b86ec13163a7397ce84a466b6db72f2f458084b592",
+      "producer_versions": {
+        "connector_version": "sap-b1-capture-v1",
+        "normalizer_version": "sap-b1-observation-normalizer-v1",
+        "parser_version": "sap-b1-page-v1"
+      },
+      "raw_lineage": {
+        "delivery_id": "836a5e1c3950f85f4060e8a0d8e2d368",
+        "ingress_kind": "sap_b1_poll",
+        "offset": 0,
+        "partition": 2,
+        "raw_content_digest": "a69a6e3d4c3411f15f56dfdface7571188f86bb9521dd0145ee6eef997894682",
+        "raw_content_digest_algorithm": "sha256",
+        "raw_object_key": "raw/v3/41f587d24c17a54b3b3574e230160f8d9b1650f48456f141db85a34b80c7cd56",
+        "raw_topic": "fyralis.v1.raw.sap_b1"
+      },
+      "record_kind": "evidence_snapshot",
+      "result": {
+        "append_disposition": "inserted_initial",
+        "candidate_digest": "5e292eabfb14a0850c3f6328f37fb5b5a4c8f5595b1286d58a3cf272e0068132",
+        "command_id": "evappend_v1_49431b208b2ac07ece840c0dad2205453ce02d487fe19fc8222ff53a45ff7c72",
+        "committed_at": "2026-11-26T01:00:00Z",
+        "evidence_id": "ev_f69050f999368142ada67f44162e28af",
+        "grounding_work_id": "ground_52d42ee48ef49f4d0bc43e48cb6aa988",
+        "normalized_wire_digest": "a85701a8470843736d79922e345a9747c72cff6ba6d7666346d282da93ae3321",
+        "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+        "readiness_state": "PENDING_GROUNDING",
+        "route_event_id": "route_9980260aa404ee8186ef6c027b632cca",
+        "route_readiness_policy": "source_ingestion_v1",
+        "semantic_route": "assimilate"
+      },
+      "source_item_sha256": "3881c3d2d858d7b7c49c4271233cf6c294d0bf1d22544fee26dc4f9a38c02ae9",
+      "source_locator_sha256": "80af19bf274e523da31a8d80d4e55b35dd849da03e3dde259558ccb74b61fe44",
+      "worker_failed": false
+    },
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "command_id": "evappend_v1_822547f368a3a9c89e6f1f8d4d3a18bfe41715704d3d5e61ae086d8afaf86997",
+      "commit_receipts": [
+        {
+          "message_digest": "4598da8d3d887300f9dabae2e7828d7df8f3183f55a0396ce40810605166e3d7",
+          "offset": 8,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.sap_b1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "4598da8d3d887300f9dabae2e7828d7df8f3183f55a0396ce40810605166e3d7",
+        "offset": 8,
+        "partition": 2,
+        "stream_name": "fyralis.v1.normalized.sap_b1"
+      },
+      "normalized_at": "2026-11-26T01:00:00+00:00",
+      "primary_reference_sha256": "933383c938f6c2058135a4b86ec13163a7397ce84a466b6db72f2f458084b592",
+      "producer_versions": {
+        "connector_version": "sap-b1-capture-v1",
+        "normalizer_version": "sap-b1-observation-normalizer-v1",
+        "parser_version": "sap-b1-page-v1"
+      },
+      "raw_lineage": {
+        "delivery_id": "d902ace4a7eb05fce6d9ad30f87d3ad1",
+        "ingress_kind": "sap_b1_poll",
+        "offset": 1,
+        "partition": 2,
+        "raw_content_digest": "1deb1de1a767464f2be4904e806094bfae1a42623b28291e4000b0938d9f85f5",
+        "raw_content_digest_algorithm": "sha256",
+        "raw_object_key": "raw/v3/0caa2214a03af2a18f0645b82b00b811ac7b9b96866976c26dabb25c7c2c9eca",
+        "raw_topic": "fyralis.v1.raw.sap_b1"
+      },
+      "record_kind": "evidence_snapshot",
+      "result": {
+        "append_disposition": "inserted_initial",
+        "candidate_digest": "3c325acdf214cec4be69b1b67098f5980d43e932fcdeb7e576f87c332b76ca29",
+        "command_id": "evappend_v1_822547f368a3a9c89e6f1f8d4d3a18bfe41715704d3d5e61ae086d8afaf86997",
+        "committed_at": "2026-11-26T01:00:00Z",
+        "evidence_id": "ev_7595bede6f3c2dcb682dd6e92640f465",
+        "grounding_work_id": "ground_389d88e55964886bde1c1781a99d517b",
+        "normalized_wire_digest": "4598da8d3d887300f9dabae2e7828d7df8f3183f55a0396ce40810605166e3d7",
+        "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+        "readiness_state": "PENDING_GROUNDING",
+        "route_event_id": "route_32d562c32321b92f1dac3c8cdfefa1b6",
+        "route_readiness_policy": "source_ingestion_v1",
+        "semantic_route": "assimilate"
+      },
+      "source_item_sha256": "577677aab0667104fd61a5dcc3ea84f883bf39ae87d13127d33c6d3543b04f23",
+      "source_locator_sha256": "f16a9ba24e8b36ed767d9270a2ee6e61608f0f4f5eb1876ac96653bd60eb1614",
+      "worker_failed": false
+    },
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "command_id": "evappend_v1_341bec2145349f01562acb4129ff7bf2370f43b82b1e0074b9235bbf9ccdbd48",
+      "commit_receipts": [
+        {
+          "message_digest": "4e8a1483d15089f88239a11f2dde302731384c14c4e929b91d6f84b0ef5a7fc9",
+          "offset": 9,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.sap_b1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "4e8a1483d15089f88239a11f2dde302731384c14c4e929b91d6f84b0ef5a7fc9",
+        "offset": 9,
+        "partition": 2,
+        "stream_name": "fyralis.v1.normalized.sap_b1"
+      },
+      "normalized_at": "2026-11-26T01:00:00+00:00",
+      "primary_reference_sha256": "933383c938f6c2058135a4b86ec13163a7397ce84a466b6db72f2f458084b592",
+      "producer_versions": {
+        "connector_version": "sap-b1-capture-v1",
+        "normalizer_version": "sap-b1-observation-normalizer-v1",
+        "parser_version": "sap-b1-page-v1"
+      },
+      "raw_lineage": {
+        "delivery_id": "d902ace4a7eb05fce6d9ad30f87d3ad1",
+        "ingress_kind": "sap_b1_poll",
+        "offset": 1,
+        "partition": 2,
+        "raw_content_digest": "1deb1de1a767464f2be4904e806094bfae1a42623b28291e4000b0938d9f85f5",
+        "raw_content_digest_algorithm": "sha256",
+        "raw_object_key": "raw/v3/0caa2214a03af2a18f0645b82b00b811ac7b9b96866976c26dabb25c7c2c9eca",
+        "raw_topic": "fyralis.v1.raw.sap_b1"
+      },
+      "record_kind": "evidence_snapshot",
+      "result": {
+        "append_disposition": "inserted_initial",
+        "candidate_digest": "83a7b93431695b284eec331b003b0f46e511536d30a47b5ea89547591a114e0e",
+        "command_id": "evappend_v1_341bec2145349f01562acb4129ff7bf2370f43b82b1e0074b9235bbf9ccdbd48",
+        "committed_at": "2026-11-26T01:00:00Z",
+        "evidence_id": "ev_7a24bbedf43517bb843595951192891d",
+        "grounding_work_id": "ground_5fa619fb0f5a32def814ffe1403ba713",
+        "normalized_wire_digest": "4e8a1483d15089f88239a11f2dde302731384c14c4e929b91d6f84b0ef5a7fc9",
+        "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+        "readiness_state": "PENDING_GROUNDING",
+        "route_event_id": "route_797750b2779e10bee6e1a13943dbad96",
+        "route_readiness_policy": "source_ingestion_v1",
+        "semantic_route": "assimilate"
+      },
+      "source_item_sha256": "316eb2043673ed7f5b1fe9384d848e0176d1ce462fc9ef589264ee6306fc952b",
+      "source_locator_sha256": "1e1c37f90bd76149881f8c9bbd842a275aad9608c6d7b0eab62d59e2b185e852",
+      "worker_failed": false
+    },
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "command_id": "evappend_v1_5b152bea98ab42e1815053edb58c0fc7d721c2b630d9541fc8e425dc8cab01fb",
+      "commit_receipts": [
+        {
+          "message_digest": "24806da819b995af7b2621040831f6c83bcd46a53112b770a1935b09bf5fe71f",
+          "offset": 10,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.sap_b1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "24806da819b995af7b2621040831f6c83bcd46a53112b770a1935b09bf5fe71f",
+        "offset": 10,
+        "partition": 2,
+        "stream_name": "fyralis.v1.normalized.sap_b1"
+      },
+      "normalized_at": "2026-11-26T01:00:00+00:00",
+      "primary_reference_sha256": "933383c938f6c2058135a4b86ec13163a7397ce84a466b6db72f2f458084b592",
+      "producer_versions": {
+        "connector_version": "sap-b1-capture-v1",
+        "normalizer_version": "sap-b1-observation-normalizer-v1",
+        "parser_version": "sap-b1-page-v1"
+      },
+      "raw_lineage": {
+        "delivery_id": "d902ace4a7eb05fce6d9ad30f87d3ad1",
+        "ingress_kind": "sap_b1_poll",
+        "offset": 1,
+        "partition": 2,
+        "raw_content_digest": "1deb1de1a767464f2be4904e806094bfae1a42623b28291e4000b0938d9f85f5",
+        "raw_content_digest_algorithm": "sha256",
+        "raw_object_key": "raw/v3/0caa2214a03af2a18f0645b82b00b811ac7b9b96866976c26dabb25c7c2c9eca",
+        "raw_topic": "fyralis.v1.raw.sap_b1"
+      },
+      "record_kind": "evidence_snapshot",
+      "result": {
+        "append_disposition": "inserted_initial",
+        "candidate_digest": "71b673315ba8ccdef4eb208f5b3f7fbdbda48de5fe50e73611c7d4eb4e305790",
+        "command_id": "evappend_v1_5b152bea98ab42e1815053edb58c0fc7d721c2b630d9541fc8e425dc8cab01fb",
+        "committed_at": "2026-11-26T01:00:00Z",
+        "evidence_id": "ev_ec438de20dc1221a2a2551119ba4adc4",
+        "grounding_work_id": "ground_aa523eb93dc88ecb82cc61790b9ac1b2",
+        "normalized_wire_digest": "24806da819b995af7b2621040831f6c83bcd46a53112b770a1935b09bf5fe71f",
+        "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+        "readiness_state": "PENDING_GROUNDING",
+        "route_event_id": "route_861cb3092d0cc7baf18001b1dc6b6b98",
+        "route_readiness_policy": "source_ingestion_v1",
+        "semantic_route": "assimilate"
+      },
+      "source_item_sha256": "1cf5e296f81eb09e64e44e6ccf7676f58fc0bea32bafb2104dae652650eb62ea",
+      "source_locator_sha256": "7fab951c4f469a6c0f0ad77cf3952e271403007ce4094779bd779f3f2052e26b",
+      "worker_failed": false
+    },
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "command_id": "evappend_v1_8268c1b830414350b625f953aac4c91a7a25dd32de22edd9e7969e83dfac3146",
+      "commit_receipts": [
+        {
+          "message_digest": "60027a9188d724bc76b81846bbeec84b3e2991e960eb14ec91a3c2c631ae26bf",
+          "offset": 11,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.sap_b1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "60027a9188d724bc76b81846bbeec84b3e2991e960eb14ec91a3c2c631ae26bf",
+        "offset": 11,
+        "partition": 2,
+        "stream_name": "fyralis.v1.normalized.sap_b1"
+      },
+      "normalized_at": "2026-11-26T01:00:00+00:00",
+      "primary_reference_sha256": "933383c938f6c2058135a4b86ec13163a7397ce84a466b6db72f2f458084b592",
+      "producer_versions": {
+        "connector_version": "sap-b1-capture-v1",
+        "normalizer_version": "sap-b1-observation-normalizer-v1",
+        "parser_version": "sap-b1-page-v1"
+      },
+      "raw_lineage": {
+        "delivery_id": "d902ace4a7eb05fce6d9ad30f87d3ad1",
+        "ingress_kind": "sap_b1_poll",
+        "offset": 1,
+        "partition": 2,
+        "raw_content_digest": "1deb1de1a767464f2be4904e806094bfae1a42623b28291e4000b0938d9f85f5",
+        "raw_content_digest_algorithm": "sha256",
+        "raw_object_key": "raw/v3/0caa2214a03af2a18f0645b82b00b811ac7b9b96866976c26dabb25c7c2c9eca",
+        "raw_topic": "fyralis.v1.raw.sap_b1"
+      },
+      "record_kind": "evidence_snapshot",
+      "result": {
+        "append_disposition": "inserted_initial",
+        "candidate_digest": "ae9bbc1a89af775a5d79de18654436bcdb667835df1e3807aa5a58faf5ed08ca",
+        "command_id": "evappend_v1_8268c1b830414350b625f953aac4c91a7a25dd32de22edd9e7969e83dfac3146",
+        "committed_at": "2026-11-26T01:00:00Z",
+        "evidence_id": "ev_ac829cf8e5228d0bab062e2dac76bbc0",
+        "grounding_work_id": "ground_cf879655dc82e35ec41da0e463b4ce05",
+        "normalized_wire_digest": "60027a9188d724bc76b81846bbeec84b3e2991e960eb14ec91a3c2c631ae26bf",
+        "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+        "readiness_state": "PENDING_GROUNDING",
+        "route_event_id": "route_4597a22989f6f37e16403ecbfd5d9cd5",
+        "route_readiness_policy": "source_ingestion_v1",
+        "semantic_route": "assimilate"
+      },
+      "source_item_sha256": "caafca3f0b58fbee193f8147c29170828937990e19aaf2946691c501a83c5456",
+      "source_locator_sha256": "6d277e4f33e24f44bb70c80cb32c2015a462cd7bfb62de3758cff2844a4bf850",
+      "worker_failed": false
+    },
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "command_id": "evappend_v1_e37385706d58755603a7271ec7eb6f1a02223285744e72ea9249437c9496a314",
+      "commit_receipts": [
+        {
+          "message_digest": "8ee74e58c679b859acb14d63a324ed3934183386565e202289e9189589897ce8",
+          "offset": 12,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.sap_b1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "8ee74e58c679b859acb14d63a324ed3934183386565e202289e9189589897ce8",
+        "offset": 12,
+        "partition": 2,
+        "stream_name": "fyralis.v1.normalized.sap_b1"
+      },
+      "normalized_at": "2026-11-26T01:00:00+00:00",
+      "primary_reference_sha256": "933383c938f6c2058135a4b86ec13163a7397ce84a466b6db72f2f458084b592",
+      "producer_versions": {
+        "connector_version": "sap-b1-capture-v1",
+        "normalizer_version": "sap-b1-observation-normalizer-v1",
+        "parser_version": "sap-b1-page-v1"
+      },
+      "raw_lineage": {
+        "delivery_id": "d902ace4a7eb05fce6d9ad30f87d3ad1",
+        "ingress_kind": "sap_b1_poll",
+        "offset": 1,
+        "partition": 2,
+        "raw_content_digest": "1deb1de1a767464f2be4904e806094bfae1a42623b28291e4000b0938d9f85f5",
+        "raw_content_digest_algorithm": "sha256",
+        "raw_object_key": "raw/v3/0caa2214a03af2a18f0645b82b00b811ac7b9b96866976c26dabb25c7c2c9eca",
+        "raw_topic": "fyralis.v1.raw.sap_b1"
+      },
+      "record_kind": "evidence_snapshot",
+      "result": {
+        "append_disposition": "inserted_initial",
+        "candidate_digest": "2c6cafbc92aa21d562d25dd6781008fa6d1fc63fe775111450f74b18cf7041d6",
+        "command_id": "evappend_v1_e37385706d58755603a7271ec7eb6f1a02223285744e72ea9249437c9496a314",
+        "committed_at": "2026-11-26T01:00:00Z",
+        "evidence_id": "ev_9bbcef4c3ad6a70969fb52030ab5e2ec",
+        "grounding_work_id": "ground_3ac340b0a76986a4abec51814da4b831",
+        "normalized_wire_digest": "8ee74e58c679b859acb14d63a324ed3934183386565e202289e9189589897ce8",
+        "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+        "readiness_state": "PENDING_GROUNDING",
+        "route_event_id": "route_be090ea3e7affe68dba8cf831f5ba9b2",
+        "route_readiness_policy": "source_ingestion_v1",
+        "semantic_route": "assimilate"
+      },
+      "source_item_sha256": "8cbf002842731e7c80aa5bf55da4517521bf4a0d2f2254524b5d625006a54a17",
+      "source_locator_sha256": "b79e6012b7ff1e4128f194e158603ec33dbd7aad98874d30302261058079ee85",
+      "worker_failed": false
+    },
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "command_id": "evappend_v1_ccbde3571388508d75fce810153b87f534a9b43fac00b994fa1eb7739632ad61",
+      "commit_receipts": [
+        {
+          "message_digest": "7e28eed1b9d50467bbe0a05904977b9828e411a76bf80faf7b2dd441e3a28da8",
+          "offset": 13,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.sap_b1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "7e28eed1b9d50467bbe0a05904977b9828e411a76bf80faf7b2dd441e3a28da8",
+        "offset": 13,
+        "partition": 2,
+        "stream_name": "fyralis.v1.normalized.sap_b1"
+      },
+      "normalized_at": "2026-11-26T01:00:00+00:00",
+      "primary_reference_sha256": "933383c938f6c2058135a4b86ec13163a7397ce84a466b6db72f2f458084b592",
+      "producer_versions": {
+        "connector_version": "sap-b1-capture-v1",
+        "normalizer_version": "sap-b1-observation-normalizer-v1",
+        "parser_version": "sap-b1-page-v1"
+      },
+      "raw_lineage": {
+        "delivery_id": "d902ace4a7eb05fce6d9ad30f87d3ad1",
+        "ingress_kind": "sap_b1_poll",
+        "offset": 1,
+        "partition": 2,
+        "raw_content_digest": "1deb1de1a767464f2be4904e806094bfae1a42623b28291e4000b0938d9f85f5",
+        "raw_content_digest_algorithm": "sha256",
+        "raw_object_key": "raw/v3/0caa2214a03af2a18f0645b82b00b811ac7b9b96866976c26dabb25c7c2c9eca",
+        "raw_topic": "fyralis.v1.raw.sap_b1"
+      },
+      "record_kind": "evidence_snapshot",
+      "result": {
+        "append_disposition": "inserted_initial",
+        "candidate_digest": "606cecaa3c7c5199904ac9ab0111845c30efe14220bcab35233945a501f0fb02",
+        "command_id": "evappend_v1_ccbde3571388508d75fce810153b87f534a9b43fac00b994fa1eb7739632ad61",
+        "committed_at": "2026-11-26T01:00:00Z",
+        "evidence_id": "ev_603044517665e97fd061b4b9bb19c6d4",
+        "grounding_work_id": "ground_699268640d96093f391955e890362491",
+        "normalized_wire_digest": "7e28eed1b9d50467bbe0a05904977b9828e411a76bf80faf7b2dd441e3a28da8",
+        "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+        "readiness_state": "PENDING_GROUNDING",
+        "route_event_id": "route_f3d967329be309945255c7f4fa5eef4a",
+        "route_readiness_policy": "source_ingestion_v1",
+        "semantic_route": "assimilate"
+      },
+      "source_item_sha256": "f8c92a42af6ce215adf8420fbc7eb2f21e4b1502aeb177c38a201e1e208394fd",
+      "source_locator_sha256": "adaa4b79c07505e42e6e1951e50f44bbf6de990d4ac746f1888913b8c832c972",
+      "worker_failed": false
+    },
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "command_id": "evappend_v1_8452389a3ded6f2016cbce573aec9f84deedb8e2ae89206e566974b1776a9f03",
+      "commit_receipts": [
+        {
+          "message_digest": "603885fbc7130a1fce41f8105092abd50aa6c878ee99423a7001ae33122415e8",
+          "offset": 14,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.sap_b1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "603885fbc7130a1fce41f8105092abd50aa6c878ee99423a7001ae33122415e8",
+        "offset": 14,
+        "partition": 2,
+        "stream_name": "fyralis.v1.normalized.sap_b1"
+      },
+      "normalized_at": "2026-11-26T01:00:00+00:00",
+      "primary_reference_sha256": "933383c938f6c2058135a4b86ec13163a7397ce84a466b6db72f2f458084b592",
+      "producer_versions": {
+        "connector_version": "sap-b1-capture-v1",
+        "normalizer_version": "sap-b1-observation-normalizer-v1",
+        "parser_version": "sap-b1-page-v1"
+      },
+      "raw_lineage": {
+        "delivery_id": "d902ace4a7eb05fce6d9ad30f87d3ad1",
+        "ingress_kind": "sap_b1_poll",
+        "offset": 1,
+        "partition": 2,
+        "raw_content_digest": "1deb1de1a767464f2be4904e806094bfae1a42623b28291e4000b0938d9f85f5",
+        "raw_content_digest_algorithm": "sha256",
+        "raw_object_key": "raw/v3/0caa2214a03af2a18f0645b82b00b811ac7b9b96866976c26dabb25c7c2c9eca",
+        "raw_topic": "fyralis.v1.raw.sap_b1"
+      },
+      "record_kind": "evidence_snapshot",
+      "result": {
+        "append_disposition": "inserted_initial",
+        "candidate_digest": "2f4c5e6b7a24ab46ffc0fe02ac270eb5bd78fec32541fef3b145eec2596c49a1",
+        "command_id": "evappend_v1_8452389a3ded6f2016cbce573aec9f84deedb8e2ae89206e566974b1776a9f03",
+        "committed_at": "2026-11-26T01:00:00Z",
+        "evidence_id": "ev_e514ab40f77efd959260dc0f33223bb3",
+        "grounding_work_id": "ground_6f612710d7d0fdeca20aafc78d1a112b",
+        "normalized_wire_digest": "603885fbc7130a1fce41f8105092abd50aa6c878ee99423a7001ae33122415e8",
+        "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+        "readiness_state": "PENDING_GROUNDING",
+        "route_event_id": "route_d2553bff3362ef3818701f10e952b3f9",
+        "route_readiness_policy": "source_ingestion_v1",
+        "semantic_route": "assimilate"
+      },
+      "source_item_sha256": "aada2f9e5146a3faa22a1046a39002372e9dd0649b4db3be43eb22cfe9e564ed",
+      "source_locator_sha256": "80ed4bfae0aaedb9443f40ffa833e9cd618b1586f37389c9443fbee2d5a16d79",
+      "worker_failed": false
+    },
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "command_id": "evappend_v1_966eb6f043adadf5efa192fa25e78a976c92cf1e20b31a813acd3769e3c900d1",
+      "commit_receipts": [
+        {
+          "message_digest": "b514bcae3e94ff032cae5581c2dc1031a7634f1a144ede98b11c08ab5ce4d044",
+          "offset": 15,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.sap_b1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "b514bcae3e94ff032cae5581c2dc1031a7634f1a144ede98b11c08ab5ce4d044",
+        "offset": 15,
+        "partition": 2,
+        "stream_name": "fyralis.v1.normalized.sap_b1"
+      },
+      "normalized_at": "2026-11-26T01:00:00+00:00",
+      "primary_reference_sha256": "933383c938f6c2058135a4b86ec13163a7397ce84a466b6db72f2f458084b592",
+      "producer_versions": {
+        "connector_version": "sap-b1-capture-v1",
+        "normalizer_version": "sap-b1-observation-normalizer-v1",
+        "parser_version": "sap-b1-page-v1"
+      },
+      "raw_lineage": {
+        "delivery_id": "d902ace4a7eb05fce6d9ad30f87d3ad1",
+        "ingress_kind": "sap_b1_poll",
+        "offset": 1,
+        "partition": 2,
+        "raw_content_digest": "1deb1de1a767464f2be4904e806094bfae1a42623b28291e4000b0938d9f85f5",
+        "raw_content_digest_algorithm": "sha256",
+        "raw_object_key": "raw/v3/0caa2214a03af2a18f0645b82b00b811ac7b9b96866976c26dabb25c7c2c9eca",
+        "raw_topic": "fyralis.v1.raw.sap_b1"
+      },
+      "record_kind": "evidence_snapshot",
+      "result": {
+        "append_disposition": "inserted_initial",
+        "candidate_digest": "34ec5c0751858640dfc292281fe4709c7ecd643ca16c94d7dac5b4e99386f201",
+        "command_id": "evappend_v1_966eb6f043adadf5efa192fa25e78a976c92cf1e20b31a813acd3769e3c900d1",
+        "committed_at": "2026-11-26T01:00:00Z",
+        "evidence_id": "ev_83b40481ad2d80b9914aa56c7871b15a",
+        "grounding_work_id": "ground_7d8d50eecc34e7a7bda44c5a09b0f5e2",
+        "normalized_wire_digest": "b514bcae3e94ff032cae5581c2dc1031a7634f1a144ede98b11c08ab5ce4d044",
+        "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+        "readiness_state": "PENDING_GROUNDING",
+        "route_event_id": "route_c823c647d0befcce9b05bf29b50d16ca",
+        "route_readiness_policy": "source_ingestion_v1",
+        "semantic_route": "assimilate"
+      },
+      "source_item_sha256": "61ec249effe30e64872d8adeed9d83e0b06fca428b965e809647d5f03bff62bd",
+      "source_locator_sha256": "7d165811ee845af057d2c78a8f659cf02d727906d5532cd3e109c31cc2b1a036",
+      "worker_failed": false
+    },
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "command_id": "evappend_v1_c9a40cd5623ebf515b43f5cc0b92d2a3cb0e614a5d8f5c1abbda2231a9551d65",
+      "commit_receipts": [
+        {
+          "message_digest": "42183d62c8efd530909d8deb9a86a205dae96e0156c45622c3c196abf31aa651",
+          "offset": 16,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.sap_b1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "42183d62c8efd530909d8deb9a86a205dae96e0156c45622c3c196abf31aa651",
+        "offset": 16,
+        "partition": 2,
+        "stream_name": "fyralis.v1.normalized.sap_b1"
+      },
+      "normalized_at": "2026-11-26T01:00:00+00:00",
+      "primary_reference_sha256": "933383c938f6c2058135a4b86ec13163a7397ce84a466b6db72f2f458084b592",
+      "producer_versions": {
+        "connector_version": "sap-b1-capture-v1",
+        "normalizer_version": "sap-b1-observation-normalizer-v1",
+        "parser_version": "sap-b1-page-v1"
+      },
+      "raw_lineage": {
+        "delivery_id": "1af18a59f52bdabdfb6150372bb4582c",
+        "ingress_kind": "sap_b1_poll",
+        "offset": 2,
+        "partition": 2,
+        "raw_content_digest": "fce3f0658b7a9207d06ca50e31b8fb208c1f894bb9117a4d5375c5f964423288",
+        "raw_content_digest_algorithm": "sha256",
+        "raw_object_key": "raw/v3/a4101d7f56e6a86119e9d34581080081435ecec4bdba7d7b886e531f28d7b257",
+        "raw_topic": "fyralis.v1.raw.sap_b1"
+      },
+      "record_kind": "evidence_snapshot",
+      "result": {
+        "append_disposition": "inserted_initial",
+        "candidate_digest": "8ea10a83772857da94da53727f3eacfa72b8f7d60fdc09f40f67319e010d40f4",
+        "command_id": "evappend_v1_c9a40cd5623ebf515b43f5cc0b92d2a3cb0e614a5d8f5c1abbda2231a9551d65",
+        "committed_at": "2026-11-26T01:00:00Z",
+        "evidence_id": "ev_747160064d25c982f5535e18d5319ba7",
+        "grounding_work_id": "ground_3a17bbe31bb3ce86524efe4b1067efb9",
+        "normalized_wire_digest": "42183d62c8efd530909d8deb9a86a205dae96e0156c45622c3c196abf31aa651",
+        "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+        "readiness_state": "PENDING_GROUNDING",
+        "route_event_id": "route_1f11d09a3d756f27f26b1cc86f24107a",
+        "route_readiness_policy": "source_ingestion_v1",
+        "semantic_route": "assimilate"
+      },
+      "source_item_sha256": "78f44897033eb86743143c9ab22d04d7a6efc16574cefd28f8cb7bd848993190",
+      "source_locator_sha256": "12b050c1ef42d1dd13c5e282212f08967cbe9978f417f0429ed5f453366c280a",
+      "worker_failed": false
+    },
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "command_id": "evappend_v1_33b2959140a63f1efb20bb8fbe0f404d9324cf9ebddaa95ad5a4fafc961af4d8",
+      "commit_receipts": [
+        {
+          "message_digest": "dd4cbf6d686c07e6e7e69cd368aba628b8caf13ed33aa6e66585dc0f4f7e5724",
+          "offset": 17,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.sap_b1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "dd4cbf6d686c07e6e7e69cd368aba628b8caf13ed33aa6e66585dc0f4f7e5724",
+        "offset": 17,
+        "partition": 2,
+        "stream_name": "fyralis.v1.normalized.sap_b1"
+      },
+      "normalized_at": "2026-11-26T01:00:00+00:00",
+      "primary_reference_sha256": "933383c938f6c2058135a4b86ec13163a7397ce84a466b6db72f2f458084b592",
+      "producer_versions": {
+        "connector_version": "sap-b1-capture-v1",
+        "normalizer_version": "sap-b1-observation-normalizer-v1",
+        "parser_version": "sap-b1-page-v1"
+      },
+      "raw_lineage": {
+        "delivery_id": "1af18a59f52bdabdfb6150372bb4582c",
+        "ingress_kind": "sap_b1_poll",
+        "offset": 2,
+        "partition": 2,
+        "raw_content_digest": "fce3f0658b7a9207d06ca50e31b8fb208c1f894bb9117a4d5375c5f964423288",
+        "raw_content_digest_algorithm": "sha256",
+        "raw_object_key": "raw/v3/a4101d7f56e6a86119e9d34581080081435ecec4bdba7d7b886e531f28d7b257",
+        "raw_topic": "fyralis.v1.raw.sap_b1"
+      },
+      "record_kind": "evidence_snapshot",
+      "result": {
+        "append_disposition": "inserted_initial",
+        "candidate_digest": "6865c30be77e67f483b14f05a99bf950a724553f7ce2a9345eb85fabda7fc172",
+        "command_id": "evappend_v1_33b2959140a63f1efb20bb8fbe0f404d9324cf9ebddaa95ad5a4fafc961af4d8",
+        "committed_at": "2026-11-26T01:00:00Z",
+        "evidence_id": "ev_86369d99e5b359d00f2d90cdde4be29b",
+        "grounding_work_id": "ground_b21e196b382d39d6f4806fec1d1f1eb5",
+        "normalized_wire_digest": "dd4cbf6d686c07e6e7e69cd368aba628b8caf13ed33aa6e66585dc0f4f7e5724",
+        "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+        "readiness_state": "PENDING_GROUNDING",
+        "route_event_id": "route_c2f909745a23faa40ec013133918260b",
+        "route_readiness_policy": "source_ingestion_v1",
+        "semantic_route": "assimilate"
+      },
+      "source_item_sha256": "874a140c3f2d0ce71d813d5093c5a25518ed3f20103f1a1d285fa5763f6a0d18",
+      "source_locator_sha256": "a612b320c7be79702f1a56ffb0b00390ac3bcf117ec09800f9e359cae571163d",
+      "worker_failed": false
+    },
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "command_id": "evappend_v1_98a733f2d5fe991c69dcf746ed469dcbaf3627ad2b856bfe3a24b2df2f07ea03",
+      "commit_receipts": [
+        {
+          "message_digest": "12c2fc80c1a67ad0c5f14ff93fd013784b100c6a4511410b7a2742c6d415fdb2",
+          "offset": 18,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.sap_b1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "12c2fc80c1a67ad0c5f14ff93fd013784b100c6a4511410b7a2742c6d415fdb2",
+        "offset": 18,
+        "partition": 2,
+        "stream_name": "fyralis.v1.normalized.sap_b1"
+      },
+      "normalized_at": "2026-11-26T01:00:00+00:00",
+      "primary_reference_sha256": "933383c938f6c2058135a4b86ec13163a7397ce84a466b6db72f2f458084b592",
+      "producer_versions": {
+        "connector_version": "sap-b1-capture-v1",
+        "normalizer_version": "sap-b1-observation-normalizer-v1",
+        "parser_version": "sap-b1-page-v1"
+      },
+      "raw_lineage": {
+        "delivery_id": "1af18a59f52bdabdfb6150372bb4582c",
+        "ingress_kind": "sap_b1_poll",
+        "offset": 2,
+        "partition": 2,
+        "raw_content_digest": "fce3f0658b7a9207d06ca50e31b8fb208c1f894bb9117a4d5375c5f964423288",
+        "raw_content_digest_algorithm": "sha256",
+        "raw_object_key": "raw/v3/a4101d7f56e6a86119e9d34581080081435ecec4bdba7d7b886e531f28d7b257",
+        "raw_topic": "fyralis.v1.raw.sap_b1"
+      },
+      "record_kind": "evidence_snapshot",
+      "result": {
+        "append_disposition": "inserted_initial",
+        "candidate_digest": "352f578d7d8bf4426f30a4581c779665f956d4630e527880763ee174edb127b6",
+        "command_id": "evappend_v1_98a733f2d5fe991c69dcf746ed469dcbaf3627ad2b856bfe3a24b2df2f07ea03",
+        "committed_at": "2026-11-26T01:00:00Z",
+        "evidence_id": "ev_cafeb6d69b06636f141d748797fe147c",
+        "grounding_work_id": "ground_358eb5db8b2d251ea4fb8bd69b1edc66",
+        "normalized_wire_digest": "12c2fc80c1a67ad0c5f14ff93fd013784b100c6a4511410b7a2742c6d415fdb2",
+        "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+        "readiness_state": "PENDING_GROUNDING",
+        "route_event_id": "route_a79bab5bac99f63050c0705e70d8d443",
+        "route_readiness_policy": "source_ingestion_v1",
+        "semantic_route": "assimilate"
+      },
+      "source_item_sha256": "805f72c71df4dd6a36286be5ff1557bf4e0790b3d13ba36f6ee1f0593422c414",
+      "source_locator_sha256": "05a3f4add1a1c383587750e7d05174a3ce2398a56c90564f5756fd174e996c66",
+      "worker_failed": false
+    },
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "command_id": "evappend_v1_37cb2503c5850d2acc627fc33d4fb6631b787add695dc6f91419478c14199235",
+      "commit_receipts": [
+        {
+          "message_digest": "2aaafad1260a1e1b11a8c5bade0f7540470c481c04458266e2957c857bd0e6a1",
+          "offset": 19,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.sap_b1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "2aaafad1260a1e1b11a8c5bade0f7540470c481c04458266e2957c857bd0e6a1",
+        "offset": 19,
+        "partition": 2,
+        "stream_name": "fyralis.v1.normalized.sap_b1"
+      },
+      "normalized_at": "2026-11-26T01:00:00+00:00",
+      "primary_reference_sha256": "933383c938f6c2058135a4b86ec13163a7397ce84a466b6db72f2f458084b592",
+      "producer_versions": {
+        "connector_version": "sap-b1-capture-v1",
+        "normalizer_version": "sap-b1-observation-normalizer-v1",
+        "parser_version": "sap-b1-page-v1"
+      },
+      "raw_lineage": {
+        "delivery_id": "1af18a59f52bdabdfb6150372bb4582c",
+        "ingress_kind": "sap_b1_poll",
+        "offset": 2,
+        "partition": 2,
+        "raw_content_digest": "fce3f0658b7a9207d06ca50e31b8fb208c1f894bb9117a4d5375c5f964423288",
+        "raw_content_digest_algorithm": "sha256",
+        "raw_object_key": "raw/v3/a4101d7f56e6a86119e9d34581080081435ecec4bdba7d7b886e531f28d7b257",
+        "raw_topic": "fyralis.v1.raw.sap_b1"
+      },
+      "record_kind": "evidence_snapshot",
+      "result": {
+        "append_disposition": "inserted_initial",
+        "candidate_digest": "b37f95c892e5ac91125f52e27b19eb5f6b8f787cfe59fb6d7cc5791c175af492",
+        "command_id": "evappend_v1_37cb2503c5850d2acc627fc33d4fb6631b787add695dc6f91419478c14199235",
+        "committed_at": "2026-11-26T01:00:00Z",
+        "evidence_id": "ev_9e2e7376ef83996ac621e54bc80b96a5",
+        "grounding_work_id": "ground_807f32f3e14b2100cf853d54f826eb32",
+        "normalized_wire_digest": "2aaafad1260a1e1b11a8c5bade0f7540470c481c04458266e2957c857bd0e6a1",
+        "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+        "readiness_state": "PENDING_GROUNDING",
+        "route_event_id": "route_19ed9cad5ba04ccb1b556d6e78c520cc",
+        "route_readiness_policy": "source_ingestion_v1",
+        "semantic_route": "assimilate"
+      },
+      "source_item_sha256": "f5f6047c6c31d7ac761daa07aa2876937a961247c3198512d4945e2336c3d279",
+      "source_locator_sha256": "41b67472505ce4615e0081d94c06ee8d4385fecab4180394ad9a995e807e1fe7",
+      "worker_failed": false
+    },
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "command_id": "evappend_v1_af7f0b71e89e5b14dd7c5adf072df9fb2d797c2b3106dc0bed14ef6ebd9a3e14",
+      "commit_receipts": [
+        {
+          "message_digest": "fcf049f01ab3b177c1e78f18ba3c27a762f9d71a3ea1ffd6b5861bcb90bef699",
+          "offset": 20,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.sap_b1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "fcf049f01ab3b177c1e78f18ba3c27a762f9d71a3ea1ffd6b5861bcb90bef699",
+        "offset": 20,
+        "partition": 2,
+        "stream_name": "fyralis.v1.normalized.sap_b1"
+      },
+      "normalized_at": "2026-11-26T01:00:00+00:00",
+      "primary_reference_sha256": "933383c938f6c2058135a4b86ec13163a7397ce84a466b6db72f2f458084b592",
+      "producer_versions": {
+        "connector_version": "sap-b1-capture-v1",
+        "normalizer_version": "sap-b1-observation-normalizer-v1",
+        "parser_version": "sap-b1-page-v1"
+      },
+      "raw_lineage": {
+        "delivery_id": "1af18a59f52bdabdfb6150372bb4582c",
+        "ingress_kind": "sap_b1_poll",
+        "offset": 2,
+        "partition": 2,
+        "raw_content_digest": "fce3f0658b7a9207d06ca50e31b8fb208c1f894bb9117a4d5375c5f964423288",
+        "raw_content_digest_algorithm": "sha256",
+        "raw_object_key": "raw/v3/a4101d7f56e6a86119e9d34581080081435ecec4bdba7d7b886e531f28d7b257",
+        "raw_topic": "fyralis.v1.raw.sap_b1"
+      },
+      "record_kind": "evidence_snapshot",
+      "result": {
+        "append_disposition": "inserted_initial",
+        "candidate_digest": "60493a71d6ba52f0b022fc950276724ebab533b449a9e137988d81d6dcaf4e97",
+        "command_id": "evappend_v1_af7f0b71e89e5b14dd7c5adf072df9fb2d797c2b3106dc0bed14ef6ebd9a3e14",
+        "committed_at": "2026-11-26T01:00:00Z",
+        "evidence_id": "ev_304f172b9af2da27c3d03f3da92b3a4a",
+        "grounding_work_id": "ground_01f9177bdf49adf88ab7c92092c67f4a",
+        "normalized_wire_digest": "fcf049f01ab3b177c1e78f18ba3c27a762f9d71a3ea1ffd6b5861bcb90bef699",
+        "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+        "readiness_state": "PENDING_GROUNDING",
+        "route_event_id": "route_c7a5735f52f8c933001752e77b76dc8d",
+        "route_readiness_policy": "source_ingestion_v1",
+        "semantic_route": "assimilate"
+      },
+      "source_item_sha256": "2f6e7f6285f1096b77276d58d2084049d6b538e8d756454a2dbfb29fdae6cd7b",
+      "source_locator_sha256": "4b3e6423db22506d8c16eacf0acd664bf75d3fcb5f437a0a0c7ce004daddb534",
+      "worker_failed": false
+    },
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "command_id": "evappend_v1_68ce8ae3e0fc166e92dd0cf6615deb65fa74540cbba11d7c3f4a518252a4b78a",
+      "commit_receipts": [
+        {
+          "message_digest": "bff0e1e27426555627fd5f55e0c6bdfde5d4733fdc62f943a5709d81dcd6c6b1",
+          "offset": 21,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.sap_b1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "bff0e1e27426555627fd5f55e0c6bdfde5d4733fdc62f943a5709d81dcd6c6b1",
+        "offset": 21,
+        "partition": 2,
+        "stream_name": "fyralis.v1.normalized.sap_b1"
+      },
+      "normalized_at": "2026-11-26T01:00:00+00:00",
+      "primary_reference_sha256": "933383c938f6c2058135a4b86ec13163a7397ce84a466b6db72f2f458084b592",
+      "producer_versions": {
+        "connector_version": "sap-b1-capture-v1",
+        "normalizer_version": "sap-b1-observation-normalizer-v1",
+        "parser_version": "sap-b1-page-v1"
+      },
+      "raw_lineage": {
+        "delivery_id": "1af18a59f52bdabdfb6150372bb4582c",
+        "ingress_kind": "sap_b1_poll",
+        "offset": 2,
+        "partition": 2,
+        "raw_content_digest": "fce3f0658b7a9207d06ca50e31b8fb208c1f894bb9117a4d5375c5f964423288",
+        "raw_content_digest_algorithm": "sha256",
+        "raw_object_key": "raw/v3/a4101d7f56e6a86119e9d34581080081435ecec4bdba7d7b886e531f28d7b257",
+        "raw_topic": "fyralis.v1.raw.sap_b1"
+      },
+      "record_kind": "evidence_snapshot",
+      "result": {
+        "append_disposition": "inserted_initial",
+        "candidate_digest": "def3d4efd1f043f333db8db5f3af24b6f8b97e9a7408476ee1bf96cba2fb06d2",
+        "command_id": "evappend_v1_68ce8ae3e0fc166e92dd0cf6615deb65fa74540cbba11d7c3f4a518252a4b78a",
+        "committed_at": "2026-11-26T01:00:00Z",
+        "evidence_id": "ev_544a629e1ce0747a3968cbf30d3db13b",
+        "grounding_work_id": "ground_55dd33cea1817613d65480dcf357aafc",
+        "normalized_wire_digest": "bff0e1e27426555627fd5f55e0c6bdfde5d4733fdc62f943a5709d81dcd6c6b1",
+        "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+        "readiness_state": "PENDING_GROUNDING",
+        "route_event_id": "route_bd704d6446dafa380949de86ab8ab82b",
+        "route_readiness_policy": "source_ingestion_v1",
+        "semantic_route": "assimilate"
+      },
+      "source_item_sha256": "3d80d9ab13a93302bd8dc243fec0db290f2971d81767185d2c11c63823af60c4",
+      "source_locator_sha256": "1888879bd35d0e80dc46286dd39f0ba4a3754284c8efdf2537489dd287cd3011",
+      "worker_failed": false
+    },
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "command_id": "evappend_v1_1cd95caa516ab4d1395bbff0a1a22334df24573e7f345fa213455c9da24e1547",
+      "commit_receipts": [
+        {
+          "message_digest": "2a630378b32b19ac7a9a975c9433f995521da154266dc74dd40e984d28fe2f42",
+          "offset": 22,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.sap_b1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "2a630378b32b19ac7a9a975c9433f995521da154266dc74dd40e984d28fe2f42",
+        "offset": 22,
+        "partition": 2,
+        "stream_name": "fyralis.v1.normalized.sap_b1"
+      },
+      "normalized_at": "2026-11-26T01:00:00+00:00",
+      "primary_reference_sha256": "933383c938f6c2058135a4b86ec13163a7397ce84a466b6db72f2f458084b592",
+      "producer_versions": {
+        "connector_version": "sap-b1-capture-v1",
+        "normalizer_version": "sap-b1-observation-normalizer-v1",
+        "parser_version": "sap-b1-page-v1"
+      },
+      "raw_lineage": {
+        "delivery_id": "1af18a59f52bdabdfb6150372bb4582c",
+        "ingress_kind": "sap_b1_poll",
+        "offset": 2,
+        "partition": 2,
+        "raw_content_digest": "fce3f0658b7a9207d06ca50e31b8fb208c1f894bb9117a4d5375c5f964423288",
+        "raw_content_digest_algorithm": "sha256",
+        "raw_object_key": "raw/v3/a4101d7f56e6a86119e9d34581080081435ecec4bdba7d7b886e531f28d7b257",
+        "raw_topic": "fyralis.v1.raw.sap_b1"
+      },
+      "record_kind": "evidence_snapshot",
+      "result": {
+        "append_disposition": "inserted_initial",
+        "candidate_digest": "4004220f824459d8f886341b233620347786a9aa716f3565b63f15bf0cf35083",
+        "command_id": "evappend_v1_1cd95caa516ab4d1395bbff0a1a22334df24573e7f345fa213455c9da24e1547",
+        "committed_at": "2026-11-26T01:00:00Z",
+        "evidence_id": "ev_b4e5076628ed2096b62652d419242011",
+        "grounding_work_id": "ground_6dcdc2444d7bc2cca74037b32af82231",
+        "normalized_wire_digest": "2a630378b32b19ac7a9a975c9433f995521da154266dc74dd40e984d28fe2f42",
+        "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+        "readiness_state": "PENDING_GROUNDING",
+        "route_event_id": "route_70242c10bcffba22a6d9a41326eb87e5",
+        "route_readiness_policy": "source_ingestion_v1",
+        "semantic_route": "assimilate"
+      },
+      "source_item_sha256": "5f7b53f561a6269c5911e10b9214ed5f1e114797c77708f1c1ceca005f1a387e",
+      "source_locator_sha256": "244844fbffbb7f32bdb2297860982af7ac23d606f75d49efb9cc19699bc2daeb",
+      "worker_failed": false
+    },
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "command_id": "evappend_v1_3c141722df69b04fc024357a62585a2b37689a84900a4839902951d97f34b3b6",
+      "commit_receipts": [
+        {
+          "message_digest": "e59956b497f92628fee9d950fa0ed86dabd8972d4de9aa54dcda4aeade9cbfcc",
+          "offset": 23,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.sap_b1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "e59956b497f92628fee9d950fa0ed86dabd8972d4de9aa54dcda4aeade9cbfcc",
+        "offset": 23,
+        "partition": 2,
+        "stream_name": "fyralis.v1.normalized.sap_b1"
+      },
+      "normalized_at": "2026-11-26T01:00:00+00:00",
+      "primary_reference_sha256": "933383c938f6c2058135a4b86ec13163a7397ce84a466b6db72f2f458084b592",
+      "producer_versions": {
+        "connector_version": "sap-b1-capture-v1",
+        "normalizer_version": "sap-b1-observation-normalizer-v1",
+        "parser_version": "sap-b1-page-v1"
+      },
+      "raw_lineage": {
+        "delivery_id": "1af18a59f52bdabdfb6150372bb4582c",
+        "ingress_kind": "sap_b1_poll",
+        "offset": 2,
+        "partition": 2,
+        "raw_content_digest": "fce3f0658b7a9207d06ca50e31b8fb208c1f894bb9117a4d5375c5f964423288",
+        "raw_content_digest_algorithm": "sha256",
+        "raw_object_key": "raw/v3/a4101d7f56e6a86119e9d34581080081435ecec4bdba7d7b886e531f28d7b257",
+        "raw_topic": "fyralis.v1.raw.sap_b1"
+      },
+      "record_kind": "evidence_snapshot",
+      "result": {
+        "append_disposition": "inserted_initial",
+        "candidate_digest": "93d50254270ea22b82971afdc0ff8714061dd946da9e9830f2b823e68ce90594",
+        "command_id": "evappend_v1_3c141722df69b04fc024357a62585a2b37689a84900a4839902951d97f34b3b6",
+        "committed_at": "2026-11-26T01:00:00Z",
+        "evidence_id": "ev_c0fe9567788568808a8f6d78288f9303",
+        "grounding_work_id": "ground_b786c01fc639d0a735b1d59778b32cd2",
+        "normalized_wire_digest": "e59956b497f92628fee9d950fa0ed86dabd8972d4de9aa54dcda4aeade9cbfcc",
+        "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+        "readiness_state": "PENDING_GROUNDING",
+        "route_event_id": "route_0e245ef7931280dc49803dbaec5393a9",
+        "route_readiness_policy": "source_ingestion_v1",
+        "semantic_route": "assimilate"
+      },
+      "source_item_sha256": "7d189107780659133ff8630fdaded77b79598b8d32dc9309e25d03cce6a4c875",
+      "source_locator_sha256": "70472423693846b0cd4894be47b48197ddc3d9a3313ddc8d97e12b9de3ca10be",
+      "worker_failed": false
+    },
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "command_id": "evappend_v1_fae0f57d03e529cd3b34354cfa0cb9f535eedb9cddee3a3291773ef93c8e2954",
+      "commit_receipts": [
+        {
+          "message_digest": "e8bb9a696cc756fd6141285c8e4109475e5a8b5f8349152f048619e71a6cd7bb",
+          "offset": 24,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.sap_b1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "e8bb9a696cc756fd6141285c8e4109475e5a8b5f8349152f048619e71a6cd7bb",
+        "offset": 24,
+        "partition": 2,
+        "stream_name": "fyralis.v1.normalized.sap_b1"
+      },
+      "normalized_at": "2026-11-26T01:00:00+00:00",
+      "primary_reference_sha256": "933383c938f6c2058135a4b86ec13163a7397ce84a466b6db72f2f458084b592",
+      "producer_versions": {
+        "connector_version": "sap-b1-capture-v1",
+        "normalizer_version": "sap-b1-observation-normalizer-v1",
+        "parser_version": "sap-b1-page-v1"
+      },
+      "raw_lineage": {
+        "delivery_id": "7dc0a1dee0e4b88da5f6b15e132006ab",
+        "ingress_kind": "sap_b1_poll",
+        "offset": 3,
+        "partition": 2,
+        "raw_content_digest": "291976c18c305b882ca02b92b1db1cbf39af6169180c072a9648da5130f24cc0",
+        "raw_content_digest_algorithm": "sha256",
+        "raw_object_key": "raw/v3/f799d6d0b81d180fc7469f49b52cb173c4b4ea64c64b52fec0d8ef198f8adfe0",
+        "raw_topic": "fyralis.v1.raw.sap_b1"
+      },
+      "record_kind": "evidence_snapshot",
+      "result": {
+        "append_disposition": "inserted_initial",
+        "candidate_digest": "495df0e60dd4c26fea795fd56f4498682f977d3ae7b47737d755a06e189998d0",
+        "command_id": "evappend_v1_fae0f57d03e529cd3b34354cfa0cb9f535eedb9cddee3a3291773ef93c8e2954",
+        "committed_at": "2026-11-26T01:00:00Z",
+        "evidence_id": "ev_b04d93c0340f274b99db1f799ca4ce41",
+        "grounding_work_id": "ground_305b4f80a20cc80c6e9998407ac16ffe",
+        "normalized_wire_digest": "e8bb9a696cc756fd6141285c8e4109475e5a8b5f8349152f048619e71a6cd7bb",
+        "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+        "readiness_state": "PENDING_GROUNDING",
+        "route_event_id": "route_bb092fa94e1f29cbc9ab37846af3eb9c",
+        "route_readiness_policy": "source_ingestion_v1",
+        "semantic_route": "assimilate"
+      },
+      "source_item_sha256": "ae5445b484ed3c7dde943a974168599102efcfbf8d834c0a87a05fe63965fa1c",
+      "source_locator_sha256": "0b5296118d463f5914c538413cf2bdb4506fd4e088852c069102729860761651",
+      "worker_failed": false
+    },
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "command_id": "evappend_v1_b2f2409644c09727ce3b9ca139f43c93876b1f2cd06ca80ceffcad5297d9b593",
+      "commit_receipts": [
+        {
+          "message_digest": "b0dead5afa62d6cae25b25f5a861016ae7127e4ab1d049303d810daeda0ac2ae",
+          "offset": 25,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.sap_b1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "b0dead5afa62d6cae25b25f5a861016ae7127e4ab1d049303d810daeda0ac2ae",
+        "offset": 25,
+        "partition": 2,
+        "stream_name": "fyralis.v1.normalized.sap_b1"
+      },
+      "normalized_at": "2026-11-26T01:00:00+00:00",
+      "primary_reference_sha256": "933383c938f6c2058135a4b86ec13163a7397ce84a466b6db72f2f458084b592",
+      "producer_versions": {
+        "connector_version": "sap-b1-capture-v1",
+        "normalizer_version": "sap-b1-observation-normalizer-v1",
+        "parser_version": "sap-b1-page-v1"
+      },
+      "raw_lineage": {
+        "delivery_id": "7dc0a1dee0e4b88da5f6b15e132006ab",
+        "ingress_kind": "sap_b1_poll",
+        "offset": 3,
+        "partition": 2,
+        "raw_content_digest": "291976c18c305b882ca02b92b1db1cbf39af6169180c072a9648da5130f24cc0",
+        "raw_content_digest_algorithm": "sha256",
+        "raw_object_key": "raw/v3/f799d6d0b81d180fc7469f49b52cb173c4b4ea64c64b52fec0d8ef198f8adfe0",
+        "raw_topic": "fyralis.v1.raw.sap_b1"
+      },
+      "record_kind": "evidence_snapshot",
+      "result": {
+        "append_disposition": "inserted_initial",
+        "candidate_digest": "94dc5d5092aee49f42fe21b6aba11e0119a772604e9828916969728815c2ceb3",
+        "command_id": "evappend_v1_b2f2409644c09727ce3b9ca139f43c93876b1f2cd06ca80ceffcad5297d9b593",
+        "committed_at": "2026-11-26T01:00:00Z",
+        "evidence_id": "ev_9b0c64a66dd503a5255737a147f9119c",
+        "grounding_work_id": "ground_0d4fc824188aa58ee667768bc7c9d4e9",
+        "normalized_wire_digest": "b0dead5afa62d6cae25b25f5a861016ae7127e4ab1d049303d810daeda0ac2ae",
+        "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+        "readiness_state": "PENDING_GROUNDING",
+        "route_event_id": "route_bbe1fefb0b3675df14ba937d59a7ddb0",
+        "route_readiness_policy": "source_ingestion_v1",
+        "semantic_route": "assimilate"
+      },
+      "source_item_sha256": "a15959d3332e8769c47013a7aab394058fd65b770f86ec0039bd46acb101538a",
+      "source_locator_sha256": "3302d5d7198149842c8c4479be19eb2ff203df406642de087c5fc0a0ffc03246",
+      "worker_failed": false
+    },
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "command_id": "evappend_v1_a9631a4716ccb1ec061c8604c740d9b8a9ca60ab4ba36d82a5503b651b41a75b",
+      "commit_receipts": [
+        {
+          "message_digest": "d53d9288de99458098166d7d2c7133d0a2ce60793711bbf3930ad5b14bf49b18",
+          "offset": 26,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.sap_b1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "d53d9288de99458098166d7d2c7133d0a2ce60793711bbf3930ad5b14bf49b18",
+        "offset": 26,
+        "partition": 2,
+        "stream_name": "fyralis.v1.normalized.sap_b1"
+      },
+      "normalized_at": "2026-11-26T01:00:00+00:00",
+      "primary_reference_sha256": "933383c938f6c2058135a4b86ec13163a7397ce84a466b6db72f2f458084b592",
+      "producer_versions": {
+        "connector_version": "sap-b1-capture-v1",
+        "normalizer_version": "sap-b1-observation-normalizer-v1",
+        "parser_version": "sap-b1-page-v1"
+      },
+      "raw_lineage": {
+        "delivery_id": "7dc0a1dee0e4b88da5f6b15e132006ab",
+        "ingress_kind": "sap_b1_poll",
+        "offset": 3,
+        "partition": 2,
+        "raw_content_digest": "291976c18c305b882ca02b92b1db1cbf39af6169180c072a9648da5130f24cc0",
+        "raw_content_digest_algorithm": "sha256",
+        "raw_object_key": "raw/v3/f799d6d0b81d180fc7469f49b52cb173c4b4ea64c64b52fec0d8ef198f8adfe0",
+        "raw_topic": "fyralis.v1.raw.sap_b1"
+      },
+      "record_kind": "evidence_snapshot",
+      "result": {
+        "append_disposition": "inserted_initial",
+        "candidate_digest": "943cf404925c3a9342fadf34d85e8a32953c8f197637477e4dc16c4a73ac491b",
+        "command_id": "evappend_v1_a9631a4716ccb1ec061c8604c740d9b8a9ca60ab4ba36d82a5503b651b41a75b",
+        "committed_at": "2026-11-26T01:00:00Z",
+        "evidence_id": "ev_c1ea87997d6d28a6ab64aa034f115947",
+        "grounding_work_id": "ground_add60ca1a7d987bbd51c173703d488f8",
+        "normalized_wire_digest": "d53d9288de99458098166d7d2c7133d0a2ce60793711bbf3930ad5b14bf49b18",
+        "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+        "readiness_state": "PENDING_GROUNDING",
+        "route_event_id": "route_c292f793c60666326277d327202de3e5",
+        "route_readiness_policy": "source_ingestion_v1",
+        "semantic_route": "assimilate"
+      },
+      "source_item_sha256": "37c686c209899d08fa9cbe15b0dcc82d143257bf1cd08abcc7966cf04bacbef3",
+      "source_locator_sha256": "019f1d35e7273c79321090e25dcfb09e4eddb3147d4c7ce2e01e2011bec65e50",
+      "worker_failed": false
+    },
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "command_id": "evappend_v1_1863409729b3cf7d6314e1dfb8aeb7139551044bd548d604ed0a01bb6d1c1df8",
+      "commit_receipts": [
+        {
+          "message_digest": "5bd687711d9b716176cc8852b0d79a184bc5ce98e5629c4891c59bdab25759a2",
+          "offset": 27,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.sap_b1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "5bd687711d9b716176cc8852b0d79a184bc5ce98e5629c4891c59bdab25759a2",
+        "offset": 27,
+        "partition": 2,
+        "stream_name": "fyralis.v1.normalized.sap_b1"
+      },
+      "normalized_at": "2026-11-26T01:00:00+00:00",
+      "primary_reference_sha256": "933383c938f6c2058135a4b86ec13163a7397ce84a466b6db72f2f458084b592",
+      "producer_versions": {
+        "connector_version": "sap-b1-capture-v1",
+        "normalizer_version": "sap-b1-observation-normalizer-v1",
+        "parser_version": "sap-b1-page-v1"
+      },
+      "raw_lineage": {
+        "delivery_id": "7dc0a1dee0e4b88da5f6b15e132006ab",
+        "ingress_kind": "sap_b1_poll",
+        "offset": 3,
+        "partition": 2,
+        "raw_content_digest": "291976c18c305b882ca02b92b1db1cbf39af6169180c072a9648da5130f24cc0",
+        "raw_content_digest_algorithm": "sha256",
+        "raw_object_key": "raw/v3/f799d6d0b81d180fc7469f49b52cb173c4b4ea64c64b52fec0d8ef198f8adfe0",
+        "raw_topic": "fyralis.v1.raw.sap_b1"
+      },
+      "record_kind": "evidence_snapshot",
+      "result": {
+        "append_disposition": "inserted_initial",
+        "candidate_digest": "691fbabb11e27acca7d3c11f53701bb93adfa26fd42420cf5403846419d8611c",
+        "command_id": "evappend_v1_1863409729b3cf7d6314e1dfb8aeb7139551044bd548d604ed0a01bb6d1c1df8",
+        "committed_at": "2026-11-26T01:00:00Z",
+        "evidence_id": "ev_2d20988f56bbcbe9e2b23b8c36b0feb9",
+        "grounding_work_id": "ground_35cc386829f873822859a2d66294ea8a",
+        "normalized_wire_digest": "5bd687711d9b716176cc8852b0d79a184bc5ce98e5629c4891c59bdab25759a2",
+        "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+        "readiness_state": "PENDING_GROUNDING",
+        "route_event_id": "route_66b7260329dfa6491d99893030018cd4",
+        "route_readiness_policy": "source_ingestion_v1",
+        "semantic_route": "assimilate"
+      },
+      "source_item_sha256": "4acfb6becd06c7e492c3e43ad41a87b8b937da3fb92d06cf17082906e5e44568",
+      "source_locator_sha256": "511b30f17e9f1e3583195fe986ebc4d3c3a248dbbe6bc650c93e590095d6703c",
+      "worker_failed": false
+    },
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "command_id": "evappend_v1_82e14f1cdf9e35d5e8f65c8e994487d217e1261b629ad1ccf86ae9e15db479b3",
+      "commit_receipts": [
+        {
+          "message_digest": "83eabe6df61d8501ee7b88e105db881d0937f422483c37ed2d0e7c8a9f544768",
+          "offset": 28,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.sap_b1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "83eabe6df61d8501ee7b88e105db881d0937f422483c37ed2d0e7c8a9f544768",
+        "offset": 28,
+        "partition": 2,
+        "stream_name": "fyralis.v1.normalized.sap_b1"
+      },
+      "normalized_at": "2026-11-26T01:00:00+00:00",
+      "primary_reference_sha256": "933383c938f6c2058135a4b86ec13163a7397ce84a466b6db72f2f458084b592",
+      "producer_versions": {
+        "connector_version": "sap-b1-capture-v1",
+        "normalizer_version": "sap-b1-observation-normalizer-v1",
+        "parser_version": "sap-b1-page-v1"
+      },
+      "raw_lineage": {
+        "delivery_id": "7dc0a1dee0e4b88da5f6b15e132006ab",
+        "ingress_kind": "sap_b1_poll",
+        "offset": 3,
+        "partition": 2,
+        "raw_content_digest": "291976c18c305b882ca02b92b1db1cbf39af6169180c072a9648da5130f24cc0",
+        "raw_content_digest_algorithm": "sha256",
+        "raw_object_key": "raw/v3/f799d6d0b81d180fc7469f49b52cb173c4b4ea64c64b52fec0d8ef198f8adfe0",
+        "raw_topic": "fyralis.v1.raw.sap_b1"
+      },
+      "record_kind": "evidence_snapshot",
+      "result": {
+        "append_disposition": "inserted_initial",
+        "candidate_digest": "156638aab2b7c60338133f8968f61c26c72d48f73a8d6d5c6f55938bd5691962",
+        "command_id": "evappend_v1_82e14f1cdf9e35d5e8f65c8e994487d217e1261b629ad1ccf86ae9e15db479b3",
+        "committed_at": "2026-11-26T01:00:00Z",
+        "evidence_id": "ev_50e59d3b7677d0e4054643a1a2089765",
+        "grounding_work_id": "ground_cd5c2781ce10916200df86137a38b9f6",
+        "normalized_wire_digest": "83eabe6df61d8501ee7b88e105db881d0937f422483c37ed2d0e7c8a9f544768",
+        "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+        "readiness_state": "PENDING_GROUNDING",
+        "route_event_id": "route_a483bb542aad67321578a3b32d6d81a6",
+        "route_readiness_policy": "source_ingestion_v1",
+        "semantic_route": "assimilate"
+      },
+      "source_item_sha256": "61cf5d8f7c36b1de7c69577a4fd6fa50b4620d8aa24d6f6a88add7d6bfd10b5f",
+      "source_locator_sha256": "a2a7640a140cd46886865302681763a11f43736630b4fc1b48454121feb25de4",
+      "worker_failed": false
+    },
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "command_id": "evappend_v1_4b40b563b02ad83560a0d1b45cabd5f2ba69099739df37b2fc65868e2088e945",
+      "commit_receipts": [
+        {
+          "message_digest": "bed226493ee1fdc029e59177309ffd9d6fcb585528a763b49abef7c875dfed14",
+          "offset": 29,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.sap_b1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "bed226493ee1fdc029e59177309ffd9d6fcb585528a763b49abef7c875dfed14",
+        "offset": 29,
+        "partition": 2,
+        "stream_name": "fyralis.v1.normalized.sap_b1"
+      },
+      "normalized_at": "2026-11-26T01:00:00+00:00",
+      "primary_reference_sha256": "933383c938f6c2058135a4b86ec13163a7397ce84a466b6db72f2f458084b592",
+      "producer_versions": {
+        "connector_version": "sap-b1-capture-v1",
+        "normalizer_version": "sap-b1-observation-normalizer-v1",
+        "parser_version": "sap-b1-page-v1"
+      },
+      "raw_lineage": {
+        "delivery_id": "7dc0a1dee0e4b88da5f6b15e132006ab",
+        "ingress_kind": "sap_b1_poll",
+        "offset": 3,
+        "partition": 2,
+        "raw_content_digest": "291976c18c305b882ca02b92b1db1cbf39af6169180c072a9648da5130f24cc0",
+        "raw_content_digest_algorithm": "sha256",
+        "raw_object_key": "raw/v3/f799d6d0b81d180fc7469f49b52cb173c4b4ea64c64b52fec0d8ef198f8adfe0",
+        "raw_topic": "fyralis.v1.raw.sap_b1"
+      },
+      "record_kind": "evidence_snapshot",
+      "result": {
+        "append_disposition": "inserted_initial",
+        "candidate_digest": "056b571ddf40f6be72da64012a6341c85d76031662629d173c453c05dfdfb7f8",
+        "command_id": "evappend_v1_4b40b563b02ad83560a0d1b45cabd5f2ba69099739df37b2fc65868e2088e945",
+        "committed_at": "2026-11-26T01:00:00Z",
+        "evidence_id": "ev_a50af20e7e0bea107e0da67b617f34b3",
+        "grounding_work_id": "ground_da09e584ca980285dc532abe828fde1b",
+        "normalized_wire_digest": "bed226493ee1fdc029e59177309ffd9d6fcb585528a763b49abef7c875dfed14",
+        "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+        "readiness_state": "PENDING_GROUNDING",
+        "route_event_id": "route_d153c8947cc692d2defeeba1746e5042",
+        "route_readiness_policy": "source_ingestion_v1",
+        "semantic_route": "assimilate"
+      },
+      "source_item_sha256": "2f1904efcd9023dab2f2856f2c2947c3750784202685d109b2846ca9268d3759",
+      "source_locator_sha256": "61ff0427cd16280c9af78013082954874700961e647e9b46be134313e0b73e87",
+      "worker_failed": false
+    },
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "command_id": "evappend_v1_cfa0b79805e4c4dae124a274ba90ce3b8fc5acc763e2d9f70734779ec3844d98",
+      "commit_receipts": [
+        {
+          "message_digest": "b6e05bff0895febc290b43d3e7bfdd6577e67a8ae24962ceaed49113f11ed666",
+          "offset": 30,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.sap_b1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "b6e05bff0895febc290b43d3e7bfdd6577e67a8ae24962ceaed49113f11ed666",
+        "offset": 30,
+        "partition": 2,
+        "stream_name": "fyralis.v1.normalized.sap_b1"
+      },
+      "normalized_at": "2026-11-26T01:00:00+00:00",
+      "primary_reference_sha256": "933383c938f6c2058135a4b86ec13163a7397ce84a466b6db72f2f458084b592",
+      "producer_versions": {
+        "connector_version": "sap-b1-capture-v1",
+        "normalizer_version": "sap-b1-observation-normalizer-v1",
+        "parser_version": "sap-b1-page-v1"
+      },
+      "raw_lineage": {
+        "delivery_id": "7dc0a1dee0e4b88da5f6b15e132006ab",
+        "ingress_kind": "sap_b1_poll",
+        "offset": 3,
+        "partition": 2,
+        "raw_content_digest": "291976c18c305b882ca02b92b1db1cbf39af6169180c072a9648da5130f24cc0",
+        "raw_content_digest_algorithm": "sha256",
+        "raw_object_key": "raw/v3/f799d6d0b81d180fc7469f49b52cb173c4b4ea64c64b52fec0d8ef198f8adfe0",
+        "raw_topic": "fyralis.v1.raw.sap_b1"
+      },
+      "record_kind": "evidence_snapshot",
+      "result": {
+        "append_disposition": "inserted_initial",
+        "candidate_digest": "63c95a85d35a0b57a5cf03171c3bdb5b68eb86fa882a1894973b3ff77e814d66",
+        "command_id": "evappend_v1_cfa0b79805e4c4dae124a274ba90ce3b8fc5acc763e2d9f70734779ec3844d98",
+        "committed_at": "2026-11-26T01:00:00Z",
+        "evidence_id": "ev_a79462c71c58dfde1f2a6640668f60ba",
+        "grounding_work_id": "ground_5e2c542f97594abba11551873cd0b0bd",
+        "normalized_wire_digest": "b6e05bff0895febc290b43d3e7bfdd6577e67a8ae24962ceaed49113f11ed666",
+        "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+        "readiness_state": "PENDING_GROUNDING",
+        "route_event_id": "route_77c87c90430132b9699da5dfa521f62a",
+        "route_readiness_policy": "source_ingestion_v1",
+        "semantic_route": "assimilate"
+      },
+      "source_item_sha256": "475ab9f31e34d5094d20cdfedc89a19e97b8b6e66d2dfff4d8d718fd49fcadef",
+      "source_locator_sha256": "ee0290227cceebe46f6cb4dade7413a281930add06db34ff70b7795948a5a8da",
+      "worker_failed": false
+    },
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "command_id": "evappend_v1_0e1acfd57ebd7534476201f7b144b9bbd43a43ec6f26b92de28c055581611a96",
+      "commit_receipts": [
+        {
+          "message_digest": "12d99138c83b639292fa319a53331d5fbe5aa3d4138bed62ec37604968cb995c",
+          "offset": 31,
+          "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+          "partition": 2,
+          "schema_version": "durable-delivery-receipt-v1",
+          "stream_name": "fyralis.v1.normalized.sap_b1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "12d99138c83b639292fa319a53331d5fbe5aa3d4138bed62ec37604968cb995c",
+        "offset": 31,
+        "partition": 2,
+        "stream_name": "fyralis.v1.normalized.sap_b1"
+      },
+      "normalized_at": "2026-11-26T01:00:00+00:00",
+      "primary_reference_sha256": "933383c938f6c2058135a4b86ec13163a7397ce84a466b6db72f2f458084b592",
+      "producer_versions": {
+        "connector_version": "sap-b1-capture-v1",
+        "normalizer_version": "sap-b1-observation-normalizer-v1",
+        "parser_version": "sap-b1-page-v1"
+      },
+      "raw_lineage": {
+        "delivery_id": "7dc0a1dee0e4b88da5f6b15e132006ab",
+        "ingress_kind": "sap_b1_poll",
+        "offset": 3,
+        "partition": 2,
+        "raw_content_digest": "291976c18c305b882ca02b92b1db1cbf39af6169180c072a9648da5130f24cc0",
+        "raw_content_digest_algorithm": "sha256",
+        "raw_object_key": "raw/v3/f799d6d0b81d180fc7469f49b52cb173c4b4ea64c64b52fec0d8ef198f8adfe0",
+        "raw_topic": "fyralis.v1.raw.sap_b1"
+      },
+      "record_kind": "evidence_snapshot",
+      "result": {
+        "append_disposition": "inserted_initial",
+        "candidate_digest": "94e567605c09d73b7078a8d1accdbb3edcbf8bab4a8b4175e4dff11c0df150eb",
+        "command_id": "evappend_v1_0e1acfd57ebd7534476201f7b144b9bbd43a43ec6f26b92de28c055581611a96",
+        "committed_at": "2026-11-26T01:00:00Z",
+        "evidence_id": "ev_53105a3a87bcab734f7b83903161a973",
+        "grounding_work_id": "ground_844aff56154e79dce00c4b10785a2cfe",
+        "normalized_wire_digest": "12d99138c83b639292fa319a53331d5fbe5aa3d4138bed62ec37604968cb995c",
+        "outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+        "readiness_state": "PENDING_GROUNDING",
+        "route_event_id": "route_baacbf29ac3bfa31ad302905aabef80d",
+        "route_readiness_policy": "source_ingestion_v1",
+        "semantic_route": "assimilate"
+      },
+      "source_item_sha256": "776af3a228c9f4550e10ce31f0af4ca11a15192699f81614fed64f659d13e0fa",
+      "source_locator_sha256": "09414050f4e97a6c7a38f67612f30438dc29ac6e983ea8e03df97e8ab324a758",
+      "worker_failed": false
+    }
+  ],
+  "counts": {
+    "canonical_deliveries": 32,
+    "durable_commits": 32,
+    "normalized_publications": 32,
+    "raw_deliveries": 4,
+    "stored_evidence": 32
+  },
+  "database_observation_error_type": null,
+  "group_sha256": "66e230c645ec90538e2199d8dcc1be70737a0d49ec91725369a6440cfd91e66d",
+  "observation_errors": [],
+  "raw": [
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "capture_id": "836a5e1c3950f85f4060e8a0d8e2d368",
+      "captured_at": "2026-11-26T01:00:00+00:00",
+      "commit_receipts": [
+        {
+          "outcome": "normalized",
+          "publish_receipts": [
+            {
+              "kind": "normalized_envelope",
+              "message_digest": "97f4cb859d093cc0c292c243459de198e99c8cdf807bc54c4e310b4201876d5c",
+              "message_key": "97f4cb859d093cc0c292c243459de198e99c8cdf807bc54c4e310b4201876d5c",
+              "offset": 0,
+              "partition": 2,
+              "stream_name": "fyralis.v1.normalized.sap_b1"
+            },
+            {
+              "kind": "normalized_envelope",
+              "message_digest": "9daf45781ad5d62f4caa45966688f8d67af024c66c0cabc2fe7472c07d220da5",
+              "message_key": "9daf45781ad5d62f4caa45966688f8d67af024c66c0cabc2fe7472c07d220da5",
+              "offset": 1,
+              "partition": 2,
+              "stream_name": "fyralis.v1.normalized.sap_b1"
+            },
+            {
+              "kind": "normalized_envelope",
+              "message_digest": "1f175042c46218b4eaf4d6ba76b2400263e90b82d62e4211979e2df77c787d55",
+              "message_key": "1f175042c46218b4eaf4d6ba76b2400263e90b82d62e4211979e2df77c787d55",
+              "offset": 2,
+              "partition": 2,
+              "stream_name": "fyralis.v1.normalized.sap_b1"
+            },
+            {
+              "kind": "normalized_envelope",
+              "message_digest": "42216d6d7e8dc060b5cb8a523c52629b889fc2894f334b797bc627849d8b5dc6",
+              "message_key": "42216d6d7e8dc060b5cb8a523c52629b889fc2894f334b797bc627849d8b5dc6",
+              "offset": 3,
+              "partition": 2,
+              "stream_name": "fyralis.v1.normalized.sap_b1"
+            },
+            {
+              "kind": "normalized_envelope",
+              "message_digest": "b7b83459ed22871ad2c07f71e58a0ac7bbe73a3a06e8240c1e2547891259e4fa",
+              "message_key": "b7b83459ed22871ad2c07f71e58a0ac7bbe73a3a06e8240c1e2547891259e4fa",
+              "offset": 4,
+              "partition": 2,
+              "stream_name": "fyralis.v1.normalized.sap_b1"
+            },
+            {
+              "kind": "normalized_envelope",
+              "message_digest": "d8240c58e995ce6b96e5b0755a2c0d4b8ccaffd35efb4167fba7e4ebd51550c2",
+              "message_key": "d8240c58e995ce6b96e5b0755a2c0d4b8ccaffd35efb4167fba7e4ebd51550c2",
+              "offset": 5,
+              "partition": 2,
+              "stream_name": "fyralis.v1.normalized.sap_b1"
+            },
+            {
+              "kind": "normalized_envelope",
+              "message_digest": "fd6ceae2a9f01ca3bb3157cad4193cc99daeff6f153df5a6f2d5c7eddf53ea38",
+              "message_key": "fd6ceae2a9f01ca3bb3157cad4193cc99daeff6f153df5a6f2d5c7eddf53ea38",
+              "offset": 6,
+              "partition": 2,
+              "stream_name": "fyralis.v1.normalized.sap_b1"
+            },
+            {
+              "kind": "normalized_envelope",
+              "message_digest": "a85701a8470843736d79922e345a9747c72cff6ba6d7666346d282da93ae3321",
+              "message_key": "a85701a8470843736d79922e345a9747c72cff6ba6d7666346d282da93ae3321",
+              "offset": 7,
+              "partition": 2,
+              "stream_name": "fyralis.v1.normalized.sap_b1"
+            }
+          ],
+          "raw_message_digest": "bc6298406115d38dc6c411d4dfb7648e23b02a43bd83d735be96bea88077d6fb",
+          "raw_offset": 0,
+          "raw_partition": 2,
+          "raw_stream_name": "fyralis.v1.raw.sap_b1",
+          "schema_version": "normalization-delivery-receipt-v1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "bc6298406115d38dc6c411d4dfb7648e23b02a43bd83d735be96bea88077d6fb",
+        "offset": 0,
+        "partition": 2,
+        "stream_name": "fyralis.v1.raw.sap_b1"
+      },
+      "ingress_kind": "sap_b1_poll",
+      "object_content_digest": "a69a6e3d4c3411f15f56dfdface7571188f86bb9521dd0145ee6eef997894682",
+      "object_content_length": 1705,
+      "object_key": "raw/v3/41f587d24c17a54b3b3574e230160f8d9b1650f48456f141db85a34b80c7cd56",
+      "resource_id": "Items",
+      "resource_kind": "items",
+      "result": {
+        "outcome": "normalized",
+        "publish_receipts": [
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "97f4cb859d093cc0c292c243459de198e99c8cdf807bc54c4e310b4201876d5c",
+            "message_key": "97f4cb859d093cc0c292c243459de198e99c8cdf807bc54c4e310b4201876d5c",
+            "offset": 0,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.sap_b1"
+          },
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "9daf45781ad5d62f4caa45966688f8d67af024c66c0cabc2fe7472c07d220da5",
+            "message_key": "9daf45781ad5d62f4caa45966688f8d67af024c66c0cabc2fe7472c07d220da5",
+            "offset": 1,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.sap_b1"
+          },
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "1f175042c46218b4eaf4d6ba76b2400263e90b82d62e4211979e2df77c787d55",
+            "message_key": "1f175042c46218b4eaf4d6ba76b2400263e90b82d62e4211979e2df77c787d55",
+            "offset": 2,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.sap_b1"
+          },
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "42216d6d7e8dc060b5cb8a523c52629b889fc2894f334b797bc627849d8b5dc6",
+            "message_key": "42216d6d7e8dc060b5cb8a523c52629b889fc2894f334b797bc627849d8b5dc6",
+            "offset": 3,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.sap_b1"
+          },
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "b7b83459ed22871ad2c07f71e58a0ac7bbe73a3a06e8240c1e2547891259e4fa",
+            "message_key": "b7b83459ed22871ad2c07f71e58a0ac7bbe73a3a06e8240c1e2547891259e4fa",
+            "offset": 4,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.sap_b1"
+          },
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "d8240c58e995ce6b96e5b0755a2c0d4b8ccaffd35efb4167fba7e4ebd51550c2",
+            "message_key": "d8240c58e995ce6b96e5b0755a2c0d4b8ccaffd35efb4167fba7e4ebd51550c2",
+            "offset": 5,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.sap_b1"
+          },
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "fd6ceae2a9f01ca3bb3157cad4193cc99daeff6f153df5a6f2d5c7eddf53ea38",
+            "message_key": "fd6ceae2a9f01ca3bb3157cad4193cc99daeff6f153df5a6f2d5c7eddf53ea38",
+            "offset": 6,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.sap_b1"
+          },
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "a85701a8470843736d79922e345a9747c72cff6ba6d7666346d282da93ae3321",
+            "message_key": "a85701a8470843736d79922e345a9747c72cff6ba6d7666346d282da93ae3321",
+            "offset": 7,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.sap_b1"
+          }
+        ],
+        "raw_message_digest": "bc6298406115d38dc6c411d4dfb7648e23b02a43bd83d735be96bea88077d6fb",
+        "raw_offset": 0,
+        "raw_partition": 2,
+        "raw_stream_name": "fyralis.v1.raw.sap_b1",
+        "schema_version": "normalization-delivery-receipt-v1"
+      },
+      "worker_failed": false
+    },
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "capture_id": "d902ace4a7eb05fce6d9ad30f87d3ad1",
+      "captured_at": "2026-11-26T01:00:00+00:00",
+      "commit_receipts": [
+        {
+          "outcome": "normalized",
+          "publish_receipts": [
+            {
+              "kind": "normalized_envelope",
+              "message_digest": "4598da8d3d887300f9dabae2e7828d7df8f3183f55a0396ce40810605166e3d7",
+              "message_key": "4598da8d3d887300f9dabae2e7828d7df8f3183f55a0396ce40810605166e3d7",
+              "offset": 8,
+              "partition": 2,
+              "stream_name": "fyralis.v1.normalized.sap_b1"
+            },
+            {
+              "kind": "normalized_envelope",
+              "message_digest": "4e8a1483d15089f88239a11f2dde302731384c14c4e929b91d6f84b0ef5a7fc9",
+              "message_key": "4e8a1483d15089f88239a11f2dde302731384c14c4e929b91d6f84b0ef5a7fc9",
+              "offset": 9,
+              "partition": 2,
+              "stream_name": "fyralis.v1.normalized.sap_b1"
+            },
+            {
+              "kind": "normalized_envelope",
+              "message_digest": "24806da819b995af7b2621040831f6c83bcd46a53112b770a1935b09bf5fe71f",
+              "message_key": "24806da819b995af7b2621040831f6c83bcd46a53112b770a1935b09bf5fe71f",
+              "offset": 10,
+              "partition": 2,
+              "stream_name": "fyralis.v1.normalized.sap_b1"
+            },
+            {
+              "kind": "normalized_envelope",
+              "message_digest": "60027a9188d724bc76b81846bbeec84b3e2991e960eb14ec91a3c2c631ae26bf",
+              "message_key": "60027a9188d724bc76b81846bbeec84b3e2991e960eb14ec91a3c2c631ae26bf",
+              "offset": 11,
+              "partition": 2,
+              "stream_name": "fyralis.v1.normalized.sap_b1"
+            },
+            {
+              "kind": "normalized_envelope",
+              "message_digest": "8ee74e58c679b859acb14d63a324ed3934183386565e202289e9189589897ce8",
+              "message_key": "8ee74e58c679b859acb14d63a324ed3934183386565e202289e9189589897ce8",
+              "offset": 12,
+              "partition": 2,
+              "stream_name": "fyralis.v1.normalized.sap_b1"
+            },
+            {
+              "kind": "normalized_envelope",
+              "message_digest": "7e28eed1b9d50467bbe0a05904977b9828e411a76bf80faf7b2dd441e3a28da8",
+              "message_key": "7e28eed1b9d50467bbe0a05904977b9828e411a76bf80faf7b2dd441e3a28da8",
+              "offset": 13,
+              "partition": 2,
+              "stream_name": "fyralis.v1.normalized.sap_b1"
+            },
+            {
+              "kind": "normalized_envelope",
+              "message_digest": "603885fbc7130a1fce41f8105092abd50aa6c878ee99423a7001ae33122415e8",
+              "message_key": "603885fbc7130a1fce41f8105092abd50aa6c878ee99423a7001ae33122415e8",
+              "offset": 14,
+              "partition": 2,
+              "stream_name": "fyralis.v1.normalized.sap_b1"
+            },
+            {
+              "kind": "normalized_envelope",
+              "message_digest": "b514bcae3e94ff032cae5581c2dc1031a7634f1a144ede98b11c08ab5ce4d044",
+              "message_key": "b514bcae3e94ff032cae5581c2dc1031a7634f1a144ede98b11c08ab5ce4d044",
+              "offset": 15,
+              "partition": 2,
+              "stream_name": "fyralis.v1.normalized.sap_b1"
+            }
+          ],
+          "raw_message_digest": "46d8172b577105ec34b281abfabc71a985fb14d6b9e1967fcbd2a2e73b20442b",
+          "raw_offset": 1,
+          "raw_partition": 2,
+          "raw_stream_name": "fyralis.v1.raw.sap_b1",
+          "schema_version": "normalization-delivery-receipt-v1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "46d8172b577105ec34b281abfabc71a985fb14d6b9e1967fcbd2a2e73b20442b",
+        "offset": 1,
+        "partition": 2,
+        "stream_name": "fyralis.v1.raw.sap_b1"
+      },
+      "ingress_kind": "sap_b1_poll",
+      "object_content_digest": "1deb1de1a767464f2be4904e806094bfae1a42623b28291e4000b0938d9f85f5",
+      "object_content_length": 1699,
+      "object_key": "raw/v3/0caa2214a03af2a18f0645b82b00b811ac7b9b96866976c26dabb25c7c2c9eca",
+      "resource_id": "Items",
+      "resource_kind": "items",
+      "result": {
+        "outcome": "normalized",
+        "publish_receipts": [
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "4598da8d3d887300f9dabae2e7828d7df8f3183f55a0396ce40810605166e3d7",
+            "message_key": "4598da8d3d887300f9dabae2e7828d7df8f3183f55a0396ce40810605166e3d7",
+            "offset": 8,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.sap_b1"
+          },
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "4e8a1483d15089f88239a11f2dde302731384c14c4e929b91d6f84b0ef5a7fc9",
+            "message_key": "4e8a1483d15089f88239a11f2dde302731384c14c4e929b91d6f84b0ef5a7fc9",
+            "offset": 9,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.sap_b1"
+          },
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "24806da819b995af7b2621040831f6c83bcd46a53112b770a1935b09bf5fe71f",
+            "message_key": "24806da819b995af7b2621040831f6c83bcd46a53112b770a1935b09bf5fe71f",
+            "offset": 10,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.sap_b1"
+          },
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "60027a9188d724bc76b81846bbeec84b3e2991e960eb14ec91a3c2c631ae26bf",
+            "message_key": "60027a9188d724bc76b81846bbeec84b3e2991e960eb14ec91a3c2c631ae26bf",
+            "offset": 11,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.sap_b1"
+          },
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "8ee74e58c679b859acb14d63a324ed3934183386565e202289e9189589897ce8",
+            "message_key": "8ee74e58c679b859acb14d63a324ed3934183386565e202289e9189589897ce8",
+            "offset": 12,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.sap_b1"
+          },
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "7e28eed1b9d50467bbe0a05904977b9828e411a76bf80faf7b2dd441e3a28da8",
+            "message_key": "7e28eed1b9d50467bbe0a05904977b9828e411a76bf80faf7b2dd441e3a28da8",
+            "offset": 13,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.sap_b1"
+          },
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "603885fbc7130a1fce41f8105092abd50aa6c878ee99423a7001ae33122415e8",
+            "message_key": "603885fbc7130a1fce41f8105092abd50aa6c878ee99423a7001ae33122415e8",
+            "offset": 14,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.sap_b1"
+          },
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "b514bcae3e94ff032cae5581c2dc1031a7634f1a144ede98b11c08ab5ce4d044",
+            "message_key": "b514bcae3e94ff032cae5581c2dc1031a7634f1a144ede98b11c08ab5ce4d044",
+            "offset": 15,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.sap_b1"
+          }
+        ],
+        "raw_message_digest": "46d8172b577105ec34b281abfabc71a985fb14d6b9e1967fcbd2a2e73b20442b",
+        "raw_offset": 1,
+        "raw_partition": 2,
+        "raw_stream_name": "fyralis.v1.raw.sap_b1",
+        "schema_version": "normalization-delivery-receipt-v1"
+      },
+      "worker_failed": false
+    },
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "capture_id": "1af18a59f52bdabdfb6150372bb4582c",
+      "captured_at": "2026-11-26T01:00:00+00:00",
+      "commit_receipts": [
+        {
+          "outcome": "normalized",
+          "publish_receipts": [
+            {
+              "kind": "normalized_envelope",
+              "message_digest": "42183d62c8efd530909d8deb9a86a205dae96e0156c45622c3c196abf31aa651",
+              "message_key": "42183d62c8efd530909d8deb9a86a205dae96e0156c45622c3c196abf31aa651",
+              "offset": 16,
+              "partition": 2,
+              "stream_name": "fyralis.v1.normalized.sap_b1"
+            },
+            {
+              "kind": "normalized_envelope",
+              "message_digest": "dd4cbf6d686c07e6e7e69cd368aba628b8caf13ed33aa6e66585dc0f4f7e5724",
+              "message_key": "dd4cbf6d686c07e6e7e69cd368aba628b8caf13ed33aa6e66585dc0f4f7e5724",
+              "offset": 17,
+              "partition": 2,
+              "stream_name": "fyralis.v1.normalized.sap_b1"
+            },
+            {
+              "kind": "normalized_envelope",
+              "message_digest": "12c2fc80c1a67ad0c5f14ff93fd013784b100c6a4511410b7a2742c6d415fdb2",
+              "message_key": "12c2fc80c1a67ad0c5f14ff93fd013784b100c6a4511410b7a2742c6d415fdb2",
+              "offset": 18,
+              "partition": 2,
+              "stream_name": "fyralis.v1.normalized.sap_b1"
+            },
+            {
+              "kind": "normalized_envelope",
+              "message_digest": "2aaafad1260a1e1b11a8c5bade0f7540470c481c04458266e2957c857bd0e6a1",
+              "message_key": "2aaafad1260a1e1b11a8c5bade0f7540470c481c04458266e2957c857bd0e6a1",
+              "offset": 19,
+              "partition": 2,
+              "stream_name": "fyralis.v1.normalized.sap_b1"
+            },
+            {
+              "kind": "normalized_envelope",
+              "message_digest": "fcf049f01ab3b177c1e78f18ba3c27a762f9d71a3ea1ffd6b5861bcb90bef699",
+              "message_key": "fcf049f01ab3b177c1e78f18ba3c27a762f9d71a3ea1ffd6b5861bcb90bef699",
+              "offset": 20,
+              "partition": 2,
+              "stream_name": "fyralis.v1.normalized.sap_b1"
+            },
+            {
+              "kind": "normalized_envelope",
+              "message_digest": "bff0e1e27426555627fd5f55e0c6bdfde5d4733fdc62f943a5709d81dcd6c6b1",
+              "message_key": "bff0e1e27426555627fd5f55e0c6bdfde5d4733fdc62f943a5709d81dcd6c6b1",
+              "offset": 21,
+              "partition": 2,
+              "stream_name": "fyralis.v1.normalized.sap_b1"
+            },
+            {
+              "kind": "normalized_envelope",
+              "message_digest": "2a630378b32b19ac7a9a975c9433f995521da154266dc74dd40e984d28fe2f42",
+              "message_key": "2a630378b32b19ac7a9a975c9433f995521da154266dc74dd40e984d28fe2f42",
+              "offset": 22,
+              "partition": 2,
+              "stream_name": "fyralis.v1.normalized.sap_b1"
+            },
+            {
+              "kind": "normalized_envelope",
+              "message_digest": "e59956b497f92628fee9d950fa0ed86dabd8972d4de9aa54dcda4aeade9cbfcc",
+              "message_key": "e59956b497f92628fee9d950fa0ed86dabd8972d4de9aa54dcda4aeade9cbfcc",
+              "offset": 23,
+              "partition": 2,
+              "stream_name": "fyralis.v1.normalized.sap_b1"
+            }
+          ],
+          "raw_message_digest": "51659a0fc099249d8b727fe90a7a7689d6e6d5ce21baa7442b8ee8f8c6ca9e38",
+          "raw_offset": 2,
+          "raw_partition": 2,
+          "raw_stream_name": "fyralis.v1.raw.sap_b1",
+          "schema_version": "normalization-delivery-receipt-v1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "51659a0fc099249d8b727fe90a7a7689d6e6d5ce21baa7442b8ee8f8c6ca9e38",
+        "offset": 2,
+        "partition": 2,
+        "stream_name": "fyralis.v1.raw.sap_b1"
+      },
+      "ingress_kind": "sap_b1_poll",
+      "object_content_digest": "fce3f0658b7a9207d06ca50e31b8fb208c1f894bb9117a4d5375c5f964423288",
+      "object_content_length": 1700,
+      "object_key": "raw/v3/a4101d7f56e6a86119e9d34581080081435ecec4bdba7d7b886e531f28d7b257",
+      "resource_id": "Items",
+      "resource_kind": "items",
+      "result": {
+        "outcome": "normalized",
+        "publish_receipts": [
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "42183d62c8efd530909d8deb9a86a205dae96e0156c45622c3c196abf31aa651",
+            "message_key": "42183d62c8efd530909d8deb9a86a205dae96e0156c45622c3c196abf31aa651",
+            "offset": 16,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.sap_b1"
+          },
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "dd4cbf6d686c07e6e7e69cd368aba628b8caf13ed33aa6e66585dc0f4f7e5724",
+            "message_key": "dd4cbf6d686c07e6e7e69cd368aba628b8caf13ed33aa6e66585dc0f4f7e5724",
+            "offset": 17,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.sap_b1"
+          },
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "12c2fc80c1a67ad0c5f14ff93fd013784b100c6a4511410b7a2742c6d415fdb2",
+            "message_key": "12c2fc80c1a67ad0c5f14ff93fd013784b100c6a4511410b7a2742c6d415fdb2",
+            "offset": 18,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.sap_b1"
+          },
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "2aaafad1260a1e1b11a8c5bade0f7540470c481c04458266e2957c857bd0e6a1",
+            "message_key": "2aaafad1260a1e1b11a8c5bade0f7540470c481c04458266e2957c857bd0e6a1",
+            "offset": 19,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.sap_b1"
+          },
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "fcf049f01ab3b177c1e78f18ba3c27a762f9d71a3ea1ffd6b5861bcb90bef699",
+            "message_key": "fcf049f01ab3b177c1e78f18ba3c27a762f9d71a3ea1ffd6b5861bcb90bef699",
+            "offset": 20,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.sap_b1"
+          },
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "bff0e1e27426555627fd5f55e0c6bdfde5d4733fdc62f943a5709d81dcd6c6b1",
+            "message_key": "bff0e1e27426555627fd5f55e0c6bdfde5d4733fdc62f943a5709d81dcd6c6b1",
+            "offset": 21,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.sap_b1"
+          },
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "2a630378b32b19ac7a9a975c9433f995521da154266dc74dd40e984d28fe2f42",
+            "message_key": "2a630378b32b19ac7a9a975c9433f995521da154266dc74dd40e984d28fe2f42",
+            "offset": 22,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.sap_b1"
+          },
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "e59956b497f92628fee9d950fa0ed86dabd8972d4de9aa54dcda4aeade9cbfcc",
+            "message_key": "e59956b497f92628fee9d950fa0ed86dabd8972d4de9aa54dcda4aeade9cbfcc",
+            "offset": 23,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.sap_b1"
+          }
+        ],
+        "raw_message_digest": "51659a0fc099249d8b727fe90a7a7689d6e6d5ce21baa7442b8ee8f8c6ca9e38",
+        "raw_offset": 2,
+        "raw_partition": 2,
+        "raw_stream_name": "fyralis.v1.raw.sap_b1",
+        "schema_version": "normalization-delivery-receipt-v1"
+      },
+      "worker_failed": false
+    },
+    {
+      "authority": {
+        "connector_installation_sha256": "3b0e841fc3a2d4def9d7a4e7c97d4d6f7453243fcb0ee512cb068318e597fe87",
+        "installation_generation": 1,
+        "source_instance_sha256": "77d6ac1dc07e1290ba751f0c304ac6060a7add02f9d082520e9d7c53e32467a7",
+        "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+      },
+      "capture_id": "7dc0a1dee0e4b88da5f6b15e132006ab",
+      "captured_at": "2026-11-26T01:00:00+00:00",
+      "commit_receipts": [
+        {
+          "outcome": "normalized",
+          "publish_receipts": [
+            {
+              "kind": "normalized_envelope",
+              "message_digest": "e8bb9a696cc756fd6141285c8e4109475e5a8b5f8349152f048619e71a6cd7bb",
+              "message_key": "e8bb9a696cc756fd6141285c8e4109475e5a8b5f8349152f048619e71a6cd7bb",
+              "offset": 24,
+              "partition": 2,
+              "stream_name": "fyralis.v1.normalized.sap_b1"
+            },
+            {
+              "kind": "normalized_envelope",
+              "message_digest": "b0dead5afa62d6cae25b25f5a861016ae7127e4ab1d049303d810daeda0ac2ae",
+              "message_key": "b0dead5afa62d6cae25b25f5a861016ae7127e4ab1d049303d810daeda0ac2ae",
+              "offset": 25,
+              "partition": 2,
+              "stream_name": "fyralis.v1.normalized.sap_b1"
+            },
+            {
+              "kind": "normalized_envelope",
+              "message_digest": "d53d9288de99458098166d7d2c7133d0a2ce60793711bbf3930ad5b14bf49b18",
+              "message_key": "d53d9288de99458098166d7d2c7133d0a2ce60793711bbf3930ad5b14bf49b18",
+              "offset": 26,
+              "partition": 2,
+              "stream_name": "fyralis.v1.normalized.sap_b1"
+            },
+            {
+              "kind": "normalized_envelope",
+              "message_digest": "5bd687711d9b716176cc8852b0d79a184bc5ce98e5629c4891c59bdab25759a2",
+              "message_key": "5bd687711d9b716176cc8852b0d79a184bc5ce98e5629c4891c59bdab25759a2",
+              "offset": 27,
+              "partition": 2,
+              "stream_name": "fyralis.v1.normalized.sap_b1"
+            },
+            {
+              "kind": "normalized_envelope",
+              "message_digest": "83eabe6df61d8501ee7b88e105db881d0937f422483c37ed2d0e7c8a9f544768",
+              "message_key": "83eabe6df61d8501ee7b88e105db881d0937f422483c37ed2d0e7c8a9f544768",
+              "offset": 28,
+              "partition": 2,
+              "stream_name": "fyralis.v1.normalized.sap_b1"
+            },
+            {
+              "kind": "normalized_envelope",
+              "message_digest": "bed226493ee1fdc029e59177309ffd9d6fcb585528a763b49abef7c875dfed14",
+              "message_key": "bed226493ee1fdc029e59177309ffd9d6fcb585528a763b49abef7c875dfed14",
+              "offset": 29,
+              "partition": 2,
+              "stream_name": "fyralis.v1.normalized.sap_b1"
+            },
+            {
+              "kind": "normalized_envelope",
+              "message_digest": "b6e05bff0895febc290b43d3e7bfdd6577e67a8ae24962ceaed49113f11ed666",
+              "message_key": "b6e05bff0895febc290b43d3e7bfdd6577e67a8ae24962ceaed49113f11ed666",
+              "offset": 30,
+              "partition": 2,
+              "stream_name": "fyralis.v1.normalized.sap_b1"
+            },
+            {
+              "kind": "normalized_envelope",
+              "message_digest": "12d99138c83b639292fa319a53331d5fbe5aa3d4138bed62ec37604968cb995c",
+              "message_key": "12d99138c83b639292fa319a53331d5fbe5aa3d4138bed62ec37604968cb995c",
+              "offset": 31,
+              "partition": 2,
+              "stream_name": "fyralis.v1.normalized.sap_b1"
+            }
+          ],
+          "raw_message_digest": "ed78ebfded6931e40cfb8c01e2da0ca630c2c46b7f32be82c99f22008fbcea4b",
+          "raw_offset": 3,
+          "raw_partition": 2,
+          "raw_stream_name": "fyralis.v1.raw.sap_b1",
+          "schema_version": "normalization-delivery-receipt-v1"
+        }
+      ],
+      "delivery": {
+        "message_digest": "ed78ebfded6931e40cfb8c01e2da0ca630c2c46b7f32be82c99f22008fbcea4b",
+        "offset": 3,
+        "partition": 2,
+        "stream_name": "fyralis.v1.raw.sap_b1"
+      },
+      "ingress_kind": "sap_b1_poll",
+      "object_content_digest": "291976c18c305b882ca02b92b1db1cbf39af6169180c072a9648da5130f24cc0",
+      "object_content_length": 1643,
+      "object_key": "raw/v3/f799d6d0b81d180fc7469f49b52cb173c4b4ea64c64b52fec0d8ef198f8adfe0",
+      "resource_id": "Items",
+      "resource_kind": "items",
+      "result": {
+        "outcome": "normalized",
+        "publish_receipts": [
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "e8bb9a696cc756fd6141285c8e4109475e5a8b5f8349152f048619e71a6cd7bb",
+            "message_key": "e8bb9a696cc756fd6141285c8e4109475e5a8b5f8349152f048619e71a6cd7bb",
+            "offset": 24,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.sap_b1"
+          },
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "b0dead5afa62d6cae25b25f5a861016ae7127e4ab1d049303d810daeda0ac2ae",
+            "message_key": "b0dead5afa62d6cae25b25f5a861016ae7127e4ab1d049303d810daeda0ac2ae",
+            "offset": 25,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.sap_b1"
+          },
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "d53d9288de99458098166d7d2c7133d0a2ce60793711bbf3930ad5b14bf49b18",
+            "message_key": "d53d9288de99458098166d7d2c7133d0a2ce60793711bbf3930ad5b14bf49b18",
+            "offset": 26,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.sap_b1"
+          },
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "5bd687711d9b716176cc8852b0d79a184bc5ce98e5629c4891c59bdab25759a2",
+            "message_key": "5bd687711d9b716176cc8852b0d79a184bc5ce98e5629c4891c59bdab25759a2",
+            "offset": 27,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.sap_b1"
+          },
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "83eabe6df61d8501ee7b88e105db881d0937f422483c37ed2d0e7c8a9f544768",
+            "message_key": "83eabe6df61d8501ee7b88e105db881d0937f422483c37ed2d0e7c8a9f544768",
+            "offset": 28,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.sap_b1"
+          },
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "bed226493ee1fdc029e59177309ffd9d6fcb585528a763b49abef7c875dfed14",
+            "message_key": "bed226493ee1fdc029e59177309ffd9d6fcb585528a763b49abef7c875dfed14",
+            "offset": 29,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.sap_b1"
+          },
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "b6e05bff0895febc290b43d3e7bfdd6577e67a8ae24962ceaed49113f11ed666",
+            "message_key": "b6e05bff0895febc290b43d3e7bfdd6577e67a8ae24962ceaed49113f11ed666",
+            "offset": 30,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.sap_b1"
+          },
+          {
+            "kind": "normalized_envelope",
+            "message_digest": "12d99138c83b639292fa319a53331d5fbe5aa3d4138bed62ec37604968cb995c",
+            "message_key": "12d99138c83b639292fa319a53331d5fbe5aa3d4138bed62ec37604968cb995c",
+            "offset": 31,
+            "partition": 2,
+            "stream_name": "fyralis.v1.normalized.sap_b1"
+          }
+        ],
+        "raw_message_digest": "ed78ebfded6931e40cfb8c01e2da0ca630c2c46b7f32be82c99f22008fbcea4b",
+        "raw_offset": 3,
+        "raw_partition": 2,
+        "raw_stream_name": "fyralis.v1.raw.sap_b1",
+        "schema_version": "normalization-delivery-receipt-v1"
+      },
+      "worker_failed": false
+    }
+  ],
+  "schema_version": "sap-b1-native-trace-v1",
+  "status": "complete",
+  "stored_evidence": [
+    {
+      "evidence_id": "ev_081c581ede2689c825d594e8a5e489c5",
+      "stable_payload_digest": "6b041267a150e3470a90702e16a6265cbd97b8e91e8a5bd2c49b9d8f53247728",
+      "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+    },
+    {
+      "evidence_id": "ev_2d20988f56bbcbe9e2b23b8c36b0feb9",
+      "stable_payload_digest": "691fbabb11e27acca7d3c11f53701bb93adfa26fd42420cf5403846419d8611c",
+      "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+    },
+    {
+      "evidence_id": "ev_304f172b9af2da27c3d03f3da92b3a4a",
+      "stable_payload_digest": "60493a71d6ba52f0b022fc950276724ebab533b449a9e137988d81d6dcaf4e97",
+      "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+    },
+    {
+      "evidence_id": "ev_38b6636302a2e1c4fc55f243d3ab3c8f",
+      "stable_payload_digest": "6c43f125298d0b4af7f7b373e06c15d6ddb58301e0c32892d6dfd842e5e9f7d7",
+      "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+    },
+    {
+      "evidence_id": "ev_50e59d3b7677d0e4054643a1a2089765",
+      "stable_payload_digest": "156638aab2b7c60338133f8968f61c26c72d48f73a8d6d5c6f55938bd5691962",
+      "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+    },
+    {
+      "evidence_id": "ev_53105a3a87bcab734f7b83903161a973",
+      "stable_payload_digest": "94e567605c09d73b7078a8d1accdbb3edcbf8bab4a8b4175e4dff11c0df150eb",
+      "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+    },
+    {
+      "evidence_id": "ev_544a629e1ce0747a3968cbf30d3db13b",
+      "stable_payload_digest": "def3d4efd1f043f333db8db5f3af24b6f8b97e9a7408476ee1bf96cba2fb06d2",
+      "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+    },
+    {
+      "evidence_id": "ev_57741add13712789f2809f00fcc37aec",
+      "stable_payload_digest": "9ea5c00f21177639af1ac6ddaeae61f132be6d1ab118548a788700db532ba099",
+      "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+    },
+    {
+      "evidence_id": "ev_603044517665e97fd061b4b9bb19c6d4",
+      "stable_payload_digest": "606cecaa3c7c5199904ac9ab0111845c30efe14220bcab35233945a501f0fb02",
+      "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+    },
+    {
+      "evidence_id": "ev_747160064d25c982f5535e18d5319ba7",
+      "stable_payload_digest": "8ea10a83772857da94da53727f3eacfa72b8f7d60fdc09f40f67319e010d40f4",
+      "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+    },
+    {
+      "evidence_id": "ev_7595bede6f3c2dcb682dd6e92640f465",
+      "stable_payload_digest": "3c325acdf214cec4be69b1b67098f5980d43e932fcdeb7e576f87c332b76ca29",
+      "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+    },
+    {
+      "evidence_id": "ev_77fff9bebd16406c2bba7b3e24f63071",
+      "stable_payload_digest": "b492e42b0b448082dfa6472ed352df343e61f9496364e7bbc8666a4c0c035313",
+      "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+    },
+    {
+      "evidence_id": "ev_7a24bbedf43517bb843595951192891d",
+      "stable_payload_digest": "83a7b93431695b284eec331b003b0f46e511536d30a47b5ea89547591a114e0e",
+      "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+    },
+    {
+      "evidence_id": "ev_83b40481ad2d80b9914aa56c7871b15a",
+      "stable_payload_digest": "34ec5c0751858640dfc292281fe4709c7ecd643ca16c94d7dac5b4e99386f201",
+      "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+    },
+    {
+      "evidence_id": "ev_86369d99e5b359d00f2d90cdde4be29b",
+      "stable_payload_digest": "6865c30be77e67f483b14f05a99bf950a724553f7ce2a9345eb85fabda7fc172",
+      "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+    },
+    {
+      "evidence_id": "ev_9b0c64a66dd503a5255737a147f9119c",
+      "stable_payload_digest": "94dc5d5092aee49f42fe21b6aba11e0119a772604e9828916969728815c2ceb3",
+      "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+    },
+    {
+      "evidence_id": "ev_9bbcef4c3ad6a70969fb52030ab5e2ec",
+      "stable_payload_digest": "2c6cafbc92aa21d562d25dd6781008fa6d1fc63fe775111450f74b18cf7041d6",
+      "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+    },
+    {
+      "evidence_id": "ev_9e2e7376ef83996ac621e54bc80b96a5",
+      "stable_payload_digest": "b37f95c892e5ac91125f52e27b19eb5f6b8f787cfe59fb6d7cc5791c175af492",
+      "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+    },
+    {
+      "evidence_id": "ev_a50af20e7e0bea107e0da67b617f34b3",
+      "stable_payload_digest": "056b571ddf40f6be72da64012a6341c85d76031662629d173c453c05dfdfb7f8",
+      "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+    },
+    {
+      "evidence_id": "ev_a79462c71c58dfde1f2a6640668f60ba",
+      "stable_payload_digest": "63c95a85d35a0b57a5cf03171c3bdb5b68eb86fa882a1894973b3ff77e814d66",
+      "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+    },
+    {
+      "evidence_id": "ev_ac829cf8e5228d0bab062e2dac76bbc0",
+      "stable_payload_digest": "ae9bbc1a89af775a5d79de18654436bcdb667835df1e3807aa5a58faf5ed08ca",
+      "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+    },
+    {
+      "evidence_id": "ev_b04d93c0340f274b99db1f799ca4ce41",
+      "stable_payload_digest": "495df0e60dd4c26fea795fd56f4498682f977d3ae7b47737d755a06e189998d0",
+      "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+    },
+    {
+      "evidence_id": "ev_b4e5076628ed2096b62652d419242011",
+      "stable_payload_digest": "4004220f824459d8f886341b233620347786a9aa716f3565b63f15bf0cf35083",
+      "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+    },
+    {
+      "evidence_id": "ev_c0fe9567788568808a8f6d78288f9303",
+      "stable_payload_digest": "93d50254270ea22b82971afdc0ff8714061dd946da9e9830f2b823e68ce90594",
+      "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+    },
+    {
+      "evidence_id": "ev_c1ea87997d6d28a6ab64aa034f115947",
+      "stable_payload_digest": "943cf404925c3a9342fadf34d85e8a32953c8f197637477e4dc16c4a73ac491b",
+      "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+    },
+    {
+      "evidence_id": "ev_cafeb6d69b06636f141d748797fe147c",
+      "stable_payload_digest": "352f578d7d8bf4426f30a4581c779665f956d4630e527880763ee174edb127b6",
+      "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+    },
+    {
+      "evidence_id": "ev_d3dbac092a64ba68875fe562848ac925",
+      "stable_payload_digest": "8d2a9e890f87e21566134c17e95574b193320f95757776edd99e18f11a66b036",
+      "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+    },
+    {
+      "evidence_id": "ev_e37884d43f820d7dd0f67f0571a6ac25",
+      "stable_payload_digest": "c728e5d7a0b723af85cb6b95cab75937fef1f1392e06656750d6e4e61745ec08",
+      "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+    },
+    {
+      "evidence_id": "ev_e514ab40f77efd959260dc0f33223bb3",
+      "stable_payload_digest": "2f4c5e6b7a24ab46ffc0fe02ac270eb5bd78fec32541fef3b145eec2596c49a1",
+      "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+    },
+    {
+      "evidence_id": "ev_e5342a9f76aed56d84fb49981cd9df18",
+      "stable_payload_digest": "007b4d855b776c8264f0a0d08c1475a9c1d7255f0cae038e6ad132e6235583d8",
+      "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+    },
+    {
+      "evidence_id": "ev_ec438de20dc1221a2a2551119ba4adc4",
+      "stable_payload_digest": "71b673315ba8ccdef4eb208f5b3f7fbdbda48de5fe50e73611c7d4eb4e305790",
+      "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+    },
+    {
+      "evidence_id": "ev_f69050f999368142ada67f44162e28af",
+      "stable_payload_digest": "5e292eabfb14a0850c3f6328f37fb5b5a4c8f5595b1286d58a3cf272e0068132",
+      "tenant_sha256": "a30ef703e4ac111f76a81d55ac2366c2c439aa669e8c45d87e06237b9f0c4f9a"
+    }
+  ]
+}

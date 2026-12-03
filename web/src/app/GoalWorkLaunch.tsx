@@ -2,6 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { api, ApiError, request } from "../api/client";
 import type { GoalNextRun, WorkFrame } from "../model";
 import { WorkReceipt } from "./WorkReceipt";
+import {
+  PreparationFields,
+  type PreparationFeedback,
+} from "./PreparationFields";
 import { workApi } from "../api/work";
 import { useSession } from "./useProductData";
 import { workTitle } from "./workPresentation";
@@ -17,12 +21,7 @@ type Pointer = {
   proposal_digest: string;
   values_digest: string;
 };
-type Feedback = {
-  status: string;
-  message: string;
-  slot?: string | null;
-  alternatives?: string[];
-};
+type Feedback = PreparationFeedback;
 const canonical = (value: unknown): unknown =>
   Array.isArray(value)
     ? value.map(canonical)
@@ -104,13 +103,13 @@ function GoalWorkOverview({
         more
           ? [
               ...new Map(
-                [...old, ...page.items].map((item) => [
-                  item.request.command_id,
-                  item,
-                ]),
+                [
+                  ...old,
+                  ...page.items.filter((job) => !job.request.goal_step),
+                ].map((item) => [item.request.command_id, item]),
               ).values(),
             ]
-          : page.items,
+          : page.items.filter((job) => !job.request.goal_step),
       );
       setCursor(page.next_cursor);
       setError("");
@@ -352,13 +351,13 @@ function ActorGoalWorkLaunch({
     };
   }, [storageKey, next.proposal_digest]);
 
-  const launch = async () => {
+  const launch = async (supplied?: Record<string, unknown>) => {
     if (!next.proposal_digest || busy || denied) return;
     const token = epoch.current;
     setBusy(true);
     setError("");
     try {
-      const values: unknown = JSON.parse(valuesText);
+      const values: unknown = supplied ?? JSON.parse(valuesText);
       if (!values || typeof values !== "object" || Array.isArray(values))
         throw new Error("Enter the requested parameter object.");
       const typed = values as Record<string, unknown>;
@@ -441,36 +440,49 @@ function ActorGoalWorkLaunch({
       ) : (
         <>
           <p>Run this recommendation using its issued company ability.</p>
-          {feedback && (
-            <p role="status">
-              {feedback.message}
-              {feedback.slot ? ` (${feedback.slot})` : ""}
-              {feedback.alternatives?.length
-                ? ` Options: ${feedback.alternatives.join(", ")}`
-                : ""}
-            </p>
+          {feedback?.inputs ? (
+            <PreparationFields
+              feedback={feedback as PreparationFeedback}
+              disabled={busy || denied}
+              draft={valuesText}
+              onDraft={setValuesText}
+              onSubmit={(values) => void launch(values)}
+            />
+          ) : (
+            feedback && (
+              <p role="status">
+                {feedback.message}
+                {feedback.slot ? ` (${feedback.slot})` : ""}
+                {feedback.alternatives?.length
+                  ? ` Options: ${feedback.alternatives.join(", ")}`
+                  : ""}
+              </p>
+            )
           )}
-          {(feedback?.status === "needs_clarification" || unconfirmed) && (
-            <label>
-              Requested parameters
-              <textarea
-                value={valuesText}
-                disabled={busy || denied}
-                onChange={(e) => setValuesText(e.target.value)}
-              />
-            </label>
+          {!feedback?.inputs &&
+            (feedback?.status === "needs_clarification" || unconfirmed) && (
+              <label>
+                Requested parameters
+                <textarea
+                  value={valuesText}
+                  disabled={busy || denied}
+                  onChange={(e) => setValuesText(e.target.value)}
+                />
+              </label>
+            )}
+          {!feedback?.inputs && (
+            <button
+              disabled={
+                busy ||
+                denied ||
+                next.freshness !== "current" ||
+                next.status !== "completed"
+              }
+              onClick={() => void launch()}
+            >
+              {unconfirmed ? "Retry the same launch" : "Start this work"}
+            </button>
           )}
-          <button
-            disabled={
-              busy ||
-              denied ||
-              next.freshness !== "current" ||
-              next.status !== "completed"
-            }
-            onClick={() => void launch()}
-          >
-            {unconfirmed ? "Retry the same launch" : "Start this work"}
-          </button>
         </>
       )}
       {error && <p role="alert">{error}</p>}

@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field, field_validator, model_validator
 
 from fyralis.foundation import Contract, EvidenceId, ObjectId
 
@@ -29,6 +29,13 @@ class AuthorityBinding(Contract):
     status: AuthorityStatus = "active"
     valid_from: datetime | None = None
     valid_to: datetime | None = None
+
+    @field_validator("valid_from", "valid_to")
+    @classmethod
+    def aware_window(cls, value: datetime | None) -> datetime | None:
+        if value is not None and (value.tzinfo is None or value.utcoffset() is None):
+            raise ValueError("Authority validity requires an explicit timezone")
+        return value
 
     @model_validator(mode="after")
     def coherent(self) -> "AuthorityBinding":

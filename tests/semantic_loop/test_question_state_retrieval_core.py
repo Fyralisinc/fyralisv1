@@ -234,10 +234,13 @@ def test_question_search_adds_lexical_state_without_embeddings_and_replays(
         BootstrapRequest(
             mode=BootstrapMode.ANSWER,
             scope_id=RunId("lexical-follow-up"),
-            question=("Search more broadly.\n\nReading context (Conversation):\n"
-                      "Question: What is Alpha's operating status?\n"
-                      "Answer: Alpha is operating." if broader
-                      else "What is Alpha's operating status?"),
+            question=(
+                "Search more broadly.\n\nReading context (Conversation):\n"
+                "Question: What is Alpha's operating status?\n"
+                "Answer: Alpha is operating."
+                if broader
+                else "What is Alpha's operating status?"
+            ),
         ),
     )
 

@@ -1,4 +1,5 @@
 import re
+from typing import Literal
 
 from fyralis.foundation import FyralisError
 
@@ -67,12 +68,34 @@ class SemanticRunError(FyralisError):
     pass
 
 
+class ToolAllowanceExhausted(SemanticRunError):
+    """Normal no-more-material feedback; it grants no additional work allowance."""
+
+    def __init__(self, code: str, next_action: str) -> None:
+        self.code = code
+        self.feedback = {
+            "status": "exhausted",
+            "code": code,
+            "next_action": next_action,
+            "remaining_search_rounds": 0,
+        }
+        super().__init__(code)
+
+
 class SemanticHostDefect(SemanticRunError):
     """Trusted input is invalid; model retries cannot repair this failure."""
 
 
 class SemanticRunConflict(SemanticRunError):
     pass
+
+
+class SemanticInputDenied(SemanticRunConflict):
+    """A saved semantic dependency is no longer available to its principal."""
+
+
+class SemanticQuestionInputsChanged(SemanticRunConflict):
+    """Saved inputs remain authorized but their mutable current state changed."""
 
 
 class SemanticJournalError(SemanticRunError):
@@ -112,3 +135,34 @@ class SemanticModelProtocolError(SemanticRunError):
             raise ValueError("protocol issue codes must be bounded, nonempty and non-sensitive")
         self.issues = issues
         super().__init__(";".join(issues))
+
+
+class LearningSourceReadError(SemanticAdmissionError):
+    """Safe caller-correctable failures of the Learning source-read port."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        code: Literal[
+            "invalid_source_reference",
+            "ambiguous_source_reference",
+            "source_unavailable_in_snapshot",
+        ],
+        field: Literal["source_reads", "source_locator", "questions"] | None = None,
+    ) -> None:
+        self.code = code
+        self.field = field
+        super().__init__(message)
+
+
+class LearningSourceUnavailable(LearningSourceReadError):
+    """The Learning read port cannot expose this source in its authorized snapshot."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        field: Literal["source_reads", "source_locator", "questions"] | None = None,
+    ) -> None:
+        super().__init__(message, code="source_unavailable_in_snapshot", field=field)

@@ -1,0 +1,28 @@
+{
+  "observations": [
+    {
+      "elapsed_seconds": 6.071000825613737e-06,
+      "error_code": -185,
+      "index": 0,
+      "poll_before": false
+    },
+    {
+      "elapsed_seconds": 1.5007845719992474,
+      "error_code": -185,
+      "index": 1,
+      "poll_before": false
+    },
+    {
+      "elapsed_seconds": 3.001949990999492,
+      "error_code": 16,
+      "index": 2,
+      "poll_before": false
+    },
+    {
+      "committed": -1001,
+      "elapsed_seconds": 3.677665863000584,
+      "index": 3,
+      "poll_before": true
+    }
+  ]
+}

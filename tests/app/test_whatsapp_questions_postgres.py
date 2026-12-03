@@ -124,7 +124,7 @@ def test_postgres_link_product_submission_outbox_and_replay(
         clock=lambda: NOW,
         question_bridge=bridge,
     )
-    first = inbound("a", "@ask-fyralis What is blocking F-77?")
+    first = inbound("a", "What is blocking F-77?")
     wire = first.model_dump_json().encode()
     delivery = RawDeliveryV1(
         stream_name=WHATSAPP_INBOUND_TOPIC_V1,
@@ -162,7 +162,7 @@ def test_postgres_link_product_submission_outbox_and_replay(
     assert publisher.outputs[-1][0].kind is NormalizationOutputKindV1.CONTROL
 
     for event, text, outcome in (
-        ("b", "hello", "CONTROL_COMPLETE"),
+        ("b", "   ", "WORK_STORED_PENDING_EXECUTION"),
         ("c", "@ask-fyralis", "WORK_STORED_PENDING_EXECUTION"),
         ("d", "@ask-fyralis " + "x" * 4_001, "WORK_STORED_PENDING_EXECUTION"),
     ):
@@ -189,7 +189,7 @@ def test_postgres_link_product_submission_outbox_and_replay(
                WHERE status='reply_published')
             """
         ).fetchone()
-        assert counts == (3, 1, 3)
+        assert counts == (4, 1, 4)
         copied_inbound = connection.execute(
             """
             SELECT count(*) FROM information_schema.columns
@@ -203,7 +203,7 @@ def test_postgres_link_product_submission_outbox_and_replay(
     replay = links.receive(
         first,
         delivery.model_copy(update={"offset": 100}),
-        parse_whatsapp_ask_command_v1(first.text or ""),
+        bridge.accepts(first),
         principal,
     )
     assert replay["status"] == "reply_published"

@@ -24,12 +24,15 @@ class _TrajectoryCursor:
     def __init__(self, rows: tuple[dict[str, Any], ...]) -> None:
         self._rows = rows
         self._ordinal = -1
+        self._metadata = False
 
-    def execute(self, _query: str, _parameters: object) -> None:
-        self._ordinal += 1
+    def execute(self, query: str, _parameters: object) -> None:
+        self._metadata = query.startswith("SELECT evidence_id, source_created_at")
+        if not self._metadata:
+            self._ordinal += 1
 
     def fetchall(self) -> list[dict[str, Any]]:
-        return [self._rows[self._ordinal]]
+        return [] if self._metadata else [self._rows[self._ordinal]]
 
 
 def test_history_container_identity_preserves_legacy_receipt_replay(monkeypatch: Any) -> None:

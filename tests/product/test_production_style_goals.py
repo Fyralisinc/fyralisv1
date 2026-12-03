@@ -240,7 +240,7 @@ def test_final_goal_setup_reassesses_late_native_work_and_preserves_origins(
     original_work = frame.model_dump_json()
     assert all(
         runtime.goal_gaps.get(p, goal_id, include_connections=False).current_gap.freshness
-        == "unavailable"
+        == "stale"
         for goal_id in initial["goal_ids"].values()
     )
 
@@ -360,13 +360,16 @@ def test_explicit_gap_history_preserves_current_gate_and_complete_read_authority
     assessment_id = current.current_gap.assessment_id
     saved = runtime.goal_gaps._store.get_assessment(p, assessment_id)
     commit_evidence(
-        runtime.evidence, tenant, source="audit-update", item="1",
+        runtime.evidence,
+        tenant,
+        source="audit-update",
+        item="1",
         content="A new local source arrived.",
     )
     calls = runtime.semantic_loop._model.responses
     assert (
         runtime.goal_gaps.get(p, goal_id, include_connections=False).current_gap.freshness
-        == "unavailable"
+        == "stale"
     )
     historical = runtime.goal_gaps.history(p, goal_id, limit=1).assessments
     assert historical[0].assessment_id == assessment_id
@@ -382,7 +385,8 @@ def test_explicit_gap_history_preserves_current_gate_and_complete_read_authority
 
     # A saved Question includes inputs beyond the Goal declaration's own source.
     source_id = next(
-        e for e in saved.released.receipt.evidence_ids
+        e
+        for e in saved.released.receipt.evidence_ids
         if e not in current.goal.supporting_evidence_ids
     )
     with connection_factory() as connection:
@@ -392,7 +396,8 @@ def test_explicit_gap_history_preserves_current_gate_and_complete_read_authority
         ).fetchone()[0]
         connection.execute(
             "UPDATE evidence.items SET access_compartments=ARRAY['history-not-permitted'] "
-            "WHERE tenant_id=%s AND evidence_id=%s", (str(tenant), str(source_id)),
+            "WHERE tenant_id=%s AND evidence_id=%s",
+            (str(tenant), str(source_id)),
         )
     assert runtime.goal_gaps.history(p, goal_id, limit=1).assessments == ()
     with connection_factory() as connection:
@@ -404,6 +409,6 @@ def test_explicit_gap_history_preserves_current_gate_and_complete_read_authority
     assert runtime.goal_gaps.history(p, goal_id, limit=1).assessments == historical
     assert (
         runtime.goal_gaps.get(p, goal_id, include_connections=False).current_gap.freshness
-        == "unavailable"
+        == "stale"
     )
     assert runtime.semantic_loop._model.responses == calls

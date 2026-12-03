@@ -8,33 +8,70 @@ from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import RunId
 from fyralis.retrieval import RetrievalHandleError
 from fyralis.semantic_loop import (
-    AnswerCall, AnswerSegment, SemanticExecutionConfig, SemanticTurnResponse,
+    AnswerCall,
+    AnswerSegment,
+    SemanticExecutionConfig,
+    SemanticTurnResponse,
 )
 from tests.retrieval.conftest import commit_evidence, principal
 
 
-@pytest.mark.parametrize("case", ["ordinary", "missing", "ambiguous", "bounded"])
+@pytest.mark.parametrize(
+    "case", ["ordinary", "missing", "ambiguous", "bounded", "invalid_reference"]
+)
 def test_explicit_product_source_corrects_reads_releases_replays_and_reauthorizes(
-    connection_factory, tenant, monkeypatch, case,
+    connection_factory,
+    tenant,
+    monkeypatch,
+    case,
 ):
     ledger = EvidenceLedger(connection_factory)
     root = "jira://offline/DEMO-112"
     originals = [
-        commit_evidence(ledger, tenant, source="issues", item="root", locator=root,
-                        content="The change was proposed; measured savings remain unverified."),
-        commit_evidence(ledger, tenant, source="issues", item="comment",
-                        locator=root + "/comment/one", content="Apply the prerequisite first."),
+        commit_evidence(
+            ledger,
+            tenant,
+            source="issues",
+            item="root",
+            locator=root,
+            content="The change was proposed; measured savings remain unverified.",
+        ),
+        commit_evidence(
+            ledger,
+            tenant,
+            source="issues",
+            item="comment",
+            locator=root + "/comment/one",
+            content="Apply the prerequisite first.",
+        ),
     ]
-    commit_evidence(ledger, tenant, source="issues", item="noise",
-                    locator="jira://offline/DEMO-113",
-                    content="Done; staging cost savings cost reduction." * 50)
+    commit_evidence(
+        ledger,
+        tenant,
+        source="issues",
+        item="noise",
+        locator="jira://offline/DEMO-113",
+        content="Done; staging cost savings cost reduction." * 50,
+    )
     if case == "ambiguous":
-        commit_evidence(ledger, tenant, source="other-instance", item="root",
-                        locator="jira://other/DEMO-112", content="Another instance's issue.")
+        commit_evidence(
+            ledger,
+            tenant,
+            source="other-instance",
+            item="root",
+            locator="jira://other/DEMO-112",
+            content="Another instance's issue.",
+        )
     if case == "bounded":
         for i in range(12):
-            commit_evidence(ledger, tenant, source="issues", item=f"comment-{i}",
-                            locator=root + f"/comment/{i}", content="Later report " * 40)
+            commit_evidence(
+                ledger,
+                tenant,
+                source="issues",
+                item=f"comment-{i}",
+                locator=root + f"/comment/{i}",
+                content="Later report " * 40,
+            )
 
     class Provider:
         calls = 0
@@ -49,30 +86,50 @@ def test_explicit_product_source_corrects_reads_releases_replays_and_reauthorize
                 assert len(sources) <= 10
                 assert turn.context.retrieval_coverage.truncated
             else:
-                assert {e.content for e in sources} == {
-                    e.candidate.content for e in originals
-                }
+                assert {e.content for e in sources} == {e.candidate.content for e in originals}
             original = next(e for e in sources if e.source_locator == root)
-            return SemanticTurnResponse(calls=(AnswerCall(segments=(AnswerSegment(
-                text=original.content, factual=True, citation_handles=(original.handle,),
-            ),), coverage_statement="The explicitly requested authorized source only."),))
+            return SemanticTurnResponse(
+                calls=(
+                    AnswerCall(
+                        segments=(
+                            AnswerSegment(
+                                text=original.content,
+                                factual=True,
+                                citation_handles=(original.handle,),
+                            ),
+                        ),
+                        coverage_statement="The explicitly requested authorized source only.",
+                    ),
+                )
+            )
 
     provider = Provider()
     app = compose_runtime(connection_factory, provider)
     viewer = principal(tenant)
     question = "For DEMO-112, are the proposed changes and measured savings verified?"
     request = QuestionRequest(
-        tenant_id=tenant, principal=viewer, question_run_id=RunId("explicit-user-source"),
+        tenant_id=tenant,
+        principal=viewer,
+        question_run_id=RunId("explicit-user-source"),
         question=question,
-        config=SemanticExecutionConfig(product_question=True, max_search_rounds=0,
-                                       bootstrap_max_characters=8_000),
+        config=SemanticExecutionConfig(
+            product_question=True, max_search_rounds=0, bootstrap_max_characters=8_000
+        ),
     )
-    if case in {"missing", "ambiguous"}:
-        mistaken = request.model_copy(update={
-            "question_run_id": RunId("mistaken-user-source"),
-            "question": "For DEMO-999, what was verified?" if case == "missing" else question,
-        })
-        with pytest.raises(QuestionNotAnswered, match="available|ambiguous"):
+    if case in {"missing", "ambiguous", "invalid_reference"}:
+        mistaken = request.model_copy(
+            update={
+                "question_run_id": RunId("mistaken-user-source"),
+                "question": (
+                    "For DEMO-999, what was verified?"
+                    if case == "missing"
+                    else "For JIRA://offline/DEMO-112, what was verified?"
+                    if case == "invalid_reference"
+                    else question
+                ),
+            }
+        )
+        with pytest.raises(QuestionNotAnswered, match=r"available|ambiguous|exact locator"):
             app.answering.ask_with_receipt(mistaken)
         assert provider.calls == 0
         # An explicit corrected key/locator completes; a rejection alone is insufficient.
@@ -96,12 +153,18 @@ def test_explicit_product_source_corrects_reads_releases_replays_and_reauthorize
     if case != "bounded":
         assert {e.evidence_id for e in originals} <= set(released.receipt.evidence_ids)
         with connection_factory() as connection:
-            connection.execute("UPDATE evidence.items SET access_compartments=ARRAY['private'] "
-                               "WHERE evidence_id=%s", (str(originals[1].evidence_id),))
+            connection.execute(
+                "UPDATE evidence.items SET access_compartments=ARRAY['private'] "
+                "WHERE evidence_id=%s",
+                (str(originals[1].evidence_id),),
+            )
         with pytest.raises((QuestionCoverageChanged, QuestionNotAnswered, RetrievalHandleError)):
             app.answering.reauthorize(viewer, released)
         with connection_factory() as connection:
-            connection.execute("UPDATE evidence.items SET access_compartments=ARRAY[]::text[] "
-                               "WHERE evidence_id=%s", (str(originals[1].evidence_id),))
+            connection.execute(
+                "UPDATE evidence.items SET access_compartments=ARRAY[]::text[] "
+                "WHERE evidence_id=%s",
+                (str(originals[1].evidence_id),),
+            )
         compose_runtime(connection_factory, provider).answering.reauthorize(viewer, released)
         assert provider.calls == 1

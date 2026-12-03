@@ -13,6 +13,7 @@ from datetime import UTC, datetime
 import psycopg
 from psycopg import sql
 
+from fyralis.semantic_loop import learning_compat
 from fyralis_evaluation.companyyear import CorpusExecutionState
 from scripts import run_changing_company_story as story
 from scripts.background_learning_checkpoints import execute_checkpoint
@@ -166,7 +167,8 @@ def main():
         )
         learning = executor.application.scientific_learning_loop
         worker = _worker_principal_from_state(current)
-        frontier = learning.run_frontier_once(
+        frontier = learning_compat.run_frontier_once(
+            learning,
             ScientificLearningFrontierRequest(
                 tenant_id=current.tenant_id,
                 learning_run_id=RunId(event["details"]["learning_run_id"]),
@@ -175,7 +177,7 @@ def main():
                 ),
                 observed_through_sequence=event["details"].get("observed_through_sequence"),
                 principal=worker,
-            )
+            ),
         )
         assert frontier.replayed and frontier.seed_ids
         snapshot_event = next(
@@ -192,7 +194,8 @@ def main():
             )
         )
         for seed_id in frontier.seed_ids:
-            outcome = learning.run_next_seed(
+            outcome = learning_compat.run_next_seed(
+                learning,
                 ScientificLearningSeedRequest(
                     tenant_id=current.tenant_id,
                     learning_scope=event["details"].get(
@@ -203,7 +206,7 @@ def main():
                     snapshot=learning_snapshot,
                     seed_id=seed_id,
                     fallback_owner_object_id=(None if "job_id" in event["details"] else owner),
-                )
+                ),
             )
             assert outcome is not None and outcome.replayed
         assert model.calls == before

@@ -1,0 +1,22 @@
+{
+  "completed": true,
+  "physical_calls": 0,
+  "original_run": "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/media-elicitation-20261111/provider-free-driver/episode-01",
+  "database": {
+    "database": "fyralis_human_live_891d94ce3fe0",
+    "oid": 651300739,
+    "label": "fresh synthetic media episode; no company DB copy",
+    "source": "fresh empty synthetic database"
+  },
+  "purpose": "Authored correction of the same saved failed reply; no paid authority used",
+  "worker": {
+    "status": "completed",
+    "items": [
+      {
+        "evidence_id": "ev_a724722928928e886169b9d878061858",
+        "status": "complete"
+      }
+    ]
+  },
+  "cold_models_blocked": true
+}

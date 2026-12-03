@@ -6,9 +6,9 @@ from typing import Literal, Protocol
 
 from pydantic import Field
 
-from fyralis.foundation import Contract, EvidenceId, ObjectId
+from fyralis.foundation import Contract, EvidenceId, ObjectId, SourceInstanceId
 from fyralis.objects.payload import normalize_alias
-from fyralis.objects.types import Mention, ObjectKind
+from fyralis.objects.types import Mention, ObjectKind, SourceReferenceInput
 
 
 class IdentityPriorBinding(Contract):
@@ -39,6 +39,9 @@ class IdentityCandidate(Contract):
     name: str
     kind: ObjectKind
     aliases: tuple[str, ...] = ()
+    native_references: tuple[SourceReferenceInput, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
     evidence: tuple[IdentitySource, ...] = ()
 
 
@@ -49,6 +52,9 @@ class IdentityContext(Contract):
     candidate_coverage_complete: bool = True
     # Trusted preparation receipt: exact name/alias lookups, never global absence proof.
     checked_candidate_names: tuple[str, ...] = Field(default=(), exclude_if=lambda value: not value)
+    creation_policy: Literal["native-and-distinct-v1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @property
     def sources(self) -> tuple[IdentitySource, ...]:
@@ -69,12 +75,15 @@ class _IdentityDecision(Contract):
     support: tuple[IdentitySupport, ...] = ()
     reason: str = Field(min_length=1)
     author_fallback: bool = False
+    # Explicitly account for issued namesakes without making labels unique keys.
+    distinct_from: tuple[str, ...] = ()
 
 
 class IdentityProposal(_IdentityDecision):
     """Trusted canonical decision; offsets are calculated by code."""
 
     mention: Mention
+    distinct_from: tuple[str, ...] = Field(default=(), exclude_if=lambda value: not value)
 
 
 class IdentityMention(Contract):
@@ -110,7 +119,8 @@ class IdentityModel(Protocol):
 
 
 class IdentityValidationError(ValueError):
-    pass
+    occurrence_choices: tuple[dict[str, str], ...] = ()
+    occurrence_choices_truncated: bool = False
 
 
 def source_spans(source: str, fragment: str) -> tuple[tuple[int, int], ...]:
@@ -225,6 +235,124 @@ def _exact_support_quote(source: str, quote: str) -> str:
     return first.group(1)
 
 
+def _native_mention(
+    context: IdentityContext, mention: Mention, reference: SourceReferenceInput
+) -> bool:
+    """Recognize exact provider syntax, never a name or an unscoped public key."""
+    if str(reference.source_instance_id) != context.trigger.source_instance_id:
+        return False
+    value = reference.value
+    tokens: tuple[str, ...]
+    if reference.namespace == "jira.user.id":
+        tokens = (f"[~accountid:{value}]", f"[jira:user:{value}]")
+    elif reference.namespace == "jira.issue.key":
+        tokens = (value,)
+    elif reference.namespace == "slack.user.id":
+        tokens = (f"<@{value}>", f"[slack:user:{value}]")
+    else:
+        return False
+    for token in tokens:
+        for start, end in source_spans(context.trigger.text, token):
+            if (
+                start <= mention.start
+                and mention.end <= end
+                and (
+                    reference.namespace != "jira.issue.key"
+                    or (
+                        (start == 0 or not context.trigger.text[start - 1].isalnum())
+                        and (
+                            end == len(context.trigger.text)
+                            or not context.trigger.text[end].isalnum()
+                        )
+                    )
+                )
+            ):
+                return True
+    return False
+
+
+def new_native_reference(context: IdentityContext, mention: Mention) -> SourceReferenceInput | None:
+    """An exact contextual provider token, not native-header binding authority.
+
+    Cross-provider links require an explicit workspace mapping; a Slack source is
+    never silently made the namespace for Jira ticket identifiers.
+    """
+    source = context.trigger.source_instance_id
+    if source is None:
+        return None
+    attributes = dict(context.trigger.attributes)
+    if (
+        source.startswith("jira:")
+        or attributes.get("source_primary_reference_namespace", "").startswith("jira.")
+        or attributes.get("native_signal_type", "").startswith("jira.")
+    ):
+        account = re.fullmatch(r"\[(?:~accountid|jira:user):([^\]\s]+)\]", mention.text)
+        namespace, value = (
+            ("jira.user.id", account.group(1)) if account else ("jira.issue.key", mention.text)
+        )
+        if account or re.fullmatch(r"[A-Z][A-Z0-9]+-\d+", mention.text):
+            return SourceReferenceInput(
+                source_instance_id=SourceInstanceId(source), namespace=namespace, value=value
+            )
+    if (
+        source.startswith("slack:") or attributes.get("native_signal_type", "").startswith("slack.")
+    ) and (user := re.fullmatch(r"<@([A-Z0-9]+)>", mention.text)):
+        return SourceReferenceInput(
+            source_instance_id=SourceInstanceId(source),
+            namespace="slack.user.id",
+            value=user.group(1),
+        )
+    return None
+
+
+def _validate_creation(
+    context: IdentityContext, proposal: IdentityProposal, earlier: dict[str, IdentityProposal]
+) -> None:
+    """New policy only; saved pre-policy contexts retain their original protocol."""
+    if context.creation_policy is None:
+        return
+    native = [
+        c
+        for c in context.candidates
+        for ref in c.native_references
+        if _native_mention(context, proposal.mention, ref)
+    ]
+    if native:
+        raise IdentityValidationError(
+            "native identity already exists for this source occurrence; use match with its "
+            "issued candidate, or unresolved if the source is contradictory. Candidates: "
+            + repr([str(c.object_id) for c in native])
+        )
+    collisions = {
+        str(c.object_id)
+        for c in context.candidates
+        if c.kind == proposal.kind
+        and proposal.name
+        and normalize_alias(proposal.name)
+        in {normalize_alias(c.name), *(normalize_alias(a) for a in c.aliases)}
+    }
+    collisions.update(
+        key
+        for key, previous in earlier.items()
+        if previous.kind == proposal.kind
+        and previous.name
+        and proposal.name
+        and normalize_alias(previous.name) == normalize_alias(proposal.name)
+    )
+    supplied = set(proposal.distinct_from)
+    if not supplied <= {str(c.object_id) for c in context.candidates} | earlier.keys():
+        raise IdentityValidationError("distinct_from must contain issued identity candidates")
+    if not collisions <= supplied:
+        raise IdentityValidationError(
+            "creation must account for known matching labels: match if the same entity, "
+            "or use distinct_from with those candidate IDs and exact source support/reason "
+            "establishing a separate namesake; otherwise keep unresolved. Candidates: "
+            + repr(sorted(collisions))
+        )
+    if supplied and not any(s.evidence_id == context.trigger.evidence_id for s in proposal.support):
+        raise IdentityValidationError("distinct creation requires exact trigger support")
+
+
 def validate_identity_output(context: IdentityContext, output: IdentityOutput) -> IdentityOutput:
     sources: dict[EvidenceId, list[str]] = {}
     for source in context.sources:
@@ -249,6 +377,7 @@ def validate_identity_output(context: IdentityContext, output: IdentityOutput) -
     output = output.model_copy(update={"proposals": tuple(repaired)})
     candidates = {str(c.object_id): c for c in context.candidates}
     local = set()
+    earlier_creations: dict[str, IdentityProposal] = {}
     spans = set()
     for proposal_index, proposal in enumerate(output.proposals):
         mention = proposal.mention
@@ -287,6 +416,7 @@ def validate_identity_output(context: IdentityContext, output: IdentityOutput) -
         ):
             raise IdentityValidationError("plural author match requires explicit author fallback")
         if proposal.action == "create":
+            _validate_creation(context, proposal, earlier_creations)
             if not context.candidate_coverage_complete and (
                 not proposal.name
                 or normalize_alias(proposal.name) not in context.checked_candidate_names
@@ -308,7 +438,10 @@ def validate_identity_output(context: IdentityContext, output: IdentityOutput) -
             # create separate namesakes; source references and local IDs remain
             # the exact mechanical identity constraints.
             local.add(proposal.local_id)
+            earlier_creations[proposal.local_id] = proposal
         else:
+            if proposal.distinct_from:
+                raise IdentityValidationError("only create can distinguish a new namesake")
             if any(x is not None for x in (proposal.local_id, proposal.name, proposal.kind)):
                 raise IdentityValidationError("only create can define an identity")
             unissued = [t for t in proposal.targets if t not in candidates and t not in local]
@@ -353,6 +486,9 @@ Also return action (match/create/ambiguous/unresolved/not_entity), targets (issu
 handles or earlier local IDs such as N1/N2),
 local_id/name/kind
 (only for create; otherwise null), support [{evidence_id,quote}], and reason.
+For new same-label namesakes, distinct_from lists the issued candidate handles being
+distinguished, with exact source support and a reason establishing separate identity.
+Use distinct_from: [] otherwise. Exact source-native identifiers cannot create a second identity.
 Source handles are S1 for the trigger and S2 onward for context. Code automatically attaches
 mention.quote as trigger support; return support: [] unless ADDITIONAL source quotes are needed.
 Copy only issued short source/object handles. Never invent a handle. Repeated mentions of a newly

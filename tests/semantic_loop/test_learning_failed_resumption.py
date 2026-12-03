@@ -6,6 +6,7 @@ from psycopg.types.json import Jsonb
 from fyralis.app.learning_worker import BackgroundLearningWorker
 from fyralis.foundation import RunId
 from fyralis.retrieval import PostgresRetrieval
+from fyralis.semantic_loop import learning_compat
 from fyralis.semantic_loop.object_states import _access_scope_digest
 from fyralis.semantic_loop.scientific_learning import (
     ScientificLearningFrontierRequest,
@@ -35,14 +36,15 @@ def test_failed_job_releases_only_settled_unwritten_resumption(
         learning_scope="company",
         learning_run_id=RunId(job["job_id"]),
     )
-    first = loop.run_frontier_once(frontier)
-    outcome = loop.run_next_seed(
+    first = learning_compat.run_frontier_once(loop, frontier)
+    outcome = learning_compat.run_next_seed(
+        loop,
         seed.model_copy(
             update={
                 "learning_scope": "company",
                 "seed_id": first.seed_ids[0],
             }
-        )
+        ),
     )
     inquiry_id = outcome.investigation_ids[0]
     with connection_factory() as c:
@@ -77,7 +79,9 @@ def test_failed_job_releases_only_settled_unwritten_resumption(
         c.execute(
             "UPDATE semantic_runs.learning_checkpoints SET last_processed_learning_sequence=0"
         )
-    loop.run_frontier_once(frontier.model_copy(update={"learning_run_id": RunId("after-failure")}))
+    learning_compat.run_frontier_once(
+        loop, frontier.model_copy(update={"learning_run_id": RunId("after-failure")})
+    )
     inquiries = model.discovery_requests[-1].resumable_investigations
     assert (inquiry_id in {i.investigation_id for i in inquiries}) == (reservation == "failed")
     with connection_factory() as c:

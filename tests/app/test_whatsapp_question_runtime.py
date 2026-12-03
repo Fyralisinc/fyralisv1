@@ -2,7 +2,10 @@ from __future__ import annotations
 
 import pytest
 
-from fyralis.app.whatsapp_gateway_runtime import attach_environment_whatsapp_media_v1
+from fyralis.app.whatsapp_gateway_runtime import (
+    attach_environment_whatsapp_media_v1,
+    whatsapp_tenant_connection_factory,
+)
 from scripts.run_whatsapp_gateway_core import run_questions
 
 
@@ -53,5 +56,27 @@ def test_media_ask_composition_rejects_a_different_media_principal(
         monkeypatch.setenv(name, value)
     with pytest.raises(ValueError, match="one exact shared principal"):
         attach_environment_whatsapp_media_v1(
-            object(), object(), questions=object()  # type: ignore[arg-type]
+            object(),
+            object(),
+            questions=object(),  # type: ignore[arg-type]
         )
+
+
+def test_gateway_and_shared_question_runtime_keep_tenant_binding_across_transactions(
+    empty_postgres_database_url: str,
+) -> None:
+    connect = whatsapp_tenant_connection_factory(empty_postgres_database_url, "tenant-a")
+    with connect() as connection:
+        for _ in range(2):
+            with connection.transaction():
+                assert connection.execute(
+                    "SELECT current_setting('fyralis.tenant_id', true)"
+                ).fetchone() == ("tenant-a",)
+
+
+def test_question_runner_accepts_self_chat_authority_before_provider_setup(monkeypatch):
+    monkeypatch.setenv("FYRALIS_WHATSAPP_MODE", "self-chat")
+    monkeypatch.setenv("FYRALIS_WHATSAPP_ALLOWED_USERS", "15550000001")
+    monkeypatch.delenv("FYRALIS_WHATSAPP_ASK_PRINCIPAL_ID", raising=False)
+    with pytest.raises(ValueError, match="FYRALIS_WHATSAPP_ASK_PRINCIPAL_ID"):
+        run_questions()

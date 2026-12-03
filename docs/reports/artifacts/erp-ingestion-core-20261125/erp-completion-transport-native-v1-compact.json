@@ -1,0 +1,76 @@
+{
+  "actual_outage_seconds": 30.0328419030011,
+  "baseline_red": "/tmp/erp-completion-transport-red-v1.json",
+  "claim": "attribution-only-live2s-remains-open",
+  "drain_seconds": 2.963046740002028,
+  "full_receipt": "/tmp/erp-completion-transport-native-v1.json",
+  "infrastructure_receipt": "/tmp/erp-completion-transport-native-infra-v1.json",
+  "initial_completion_transport": [
+    {
+      "capture_id": "961cc3dff3b00383d39d4852ff0b3c89",
+      "central_completion_return_monotonic": 24512.615867025,
+      "company": "synthetic_company_a",
+      "completion_entries": 2,
+      "edge_ack_monotonic": 24512.657295896,
+      "maximum_completion_entries": 2,
+      "native_return_to_edge_ack_seconds": 0.04142887099806103,
+      "resource_id": "products:live"
+    },
+    {
+      "capture_id": "0069f52967e35e2b37f898d7daf88988",
+      "central_completion_return_monotonic": 24512.532792679,
+      "company": "synthetic_company_a",
+      "completion_entries": 2,
+      "edge_ack_monotonic": 24512.534899529,
+      "maximum_completion_entries": 2,
+      "native_return_to_edge_ack_seconds": 0.0021068499991088174,
+      "resource_id": "parties:live"
+    },
+    {
+      "capture_id": "9e5c066b66bb51201929d181c83127f6",
+      "central_completion_return_monotonic": 24512.612419824,
+      "company": "synthetic_company_b",
+      "completion_entries": 1,
+      "edge_ack_monotonic": 24512.613890746,
+      "maximum_completion_entries": 1,
+      "native_return_to_edge_ack_seconds": 0.0014709220013173763,
+      "resource_id": "products:live"
+    },
+    {
+      "capture_id": "26aa123a1aeeae734d9f76edb67d4866",
+      "central_completion_return_monotonic": 24512.734418061,
+      "company": "synthetic_company_b",
+      "completion_entries": 1,
+      "edge_ack_monotonic": 24512.735961039,
+      "maximum_completion_entries": 1,
+      "native_return_to_edge_ack_seconds": 0.0015429779996338766,
+      "resource_id": "parties:live"
+    }
+  ],
+  "native_complete_captures": 16,
+  "provider_health": {
+    "active": 0,
+    "barrier_open": true,
+    "initial_concurrency_barrier": 4,
+    "max_active_global": 4,
+    "max_active_per_company": {
+      "synthetic_company_a": 2,
+      "synthetic_company_b": 2
+    },
+    "provider_reads": 16,
+    "snapshot_catchup_seconds": 0.00013423800191958435
+  },
+  "schema_version": "erp-native-partial-edge-recovery-attribution-v1",
+  "selected_image_id": "sha256:1944024d87a19fb0befec5aedf9d3ccec99258849cbab829a15b99298cc16d01",
+  "source_pins": {
+    "deploy/local/erp-core/edge/entrypoint.py": "3cf166aec59829d553b6d98d5556b4e6e9fe1f6787ee5e289cfaf9db2df537bb",
+    "src/fyralis/connectors/erp_synthetic/acquisition.py": "001811954c4d83ad1080701636f005e57f0f8da96fc7a820023ec87a61b35d0a",
+    "src/fyralis/connectors/erp_synthetic/edge.py": "b861c6833b1dc8f7daec7c52993425fea6f057be99bd5906bdd9b167de29c4e6",
+    "src/fyralis/connectors/erp_synthetic/gateway.py": "2a8087cdca34b695a65a04a35060ce3c54809dfbb84b9e336cf3f2063928108d",
+    "tests/connectors/test_erp_private_network.py": "6a1ba711603da4d9a5b64a5135fe3781eb63c30d29430b3f51282f61c5a2cbfb",
+    "tests/support/erp_private_gateway_process.py": "2b8e270e669daab5a54644acaaaea26daea1d319d1d763f5ae3bdddd0f45be71",
+    "tests/support/erp_private_topology.py": "4af131cdd013d473a7331937b9aec92ea45eaeeaeaa260e5cd8b76a58d383341"
+  },
+  "status": "passed",
+  "transport_deferred_events": 0
+}

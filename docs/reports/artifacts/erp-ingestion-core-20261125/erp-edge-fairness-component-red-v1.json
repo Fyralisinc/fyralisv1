@@ -1,0 +1,21 @@
+{
+  "executed_junit": "/tmp/erp-edge-fairness-component-red-v1.xml",
+  "executed_log": "/tmp/erp-edge-fairness-component-red-v1.log",
+  "launcher_sha256": "3cf166aec59829d553b6d98d5556b4e6e9fe1f6787ee5e289cfaf9db2df537bb",
+  "observations": [
+    {
+      "completed_startup_spool": false,
+      "fresh_live_before_first_backfill": 4,
+      "required": 8
+    },
+    {
+      "completed_startup_spool": true,
+      "fresh_live_before_first_backfill": 2,
+      "required": 8
+    }
+  ],
+  "schema_version": "erp-edge-fresh-quota-component-red-v1",
+  "selected_baseline_image": "sha256:1944024d87a19fb0befec5aedf9d3ccec99258849cbab829a15b99298cc16d01",
+  "status": "failed",
+  "test_sha256": "7e1baf1c28691120019ef6c11c2ad672eca54aa61d3e140323b89ecbe48b0b60"
+}

@@ -77,21 +77,24 @@ def test_jira_selection_is_discovery_bound_disabled_then_explicitly_activated(
 ) -> None:
     inventory = _inventory(tmp_path / "inventory.json")
     selected = tmp_path / "selected"
-    assert run_jira_trial_handoff.main(
-        [
-            "configure",
-            "--inventory",
-            str(inventory),
-            "--project-id",
-            "10001",
-            "--tenant-id",
-            "tenant-synthetic",
-            "--account-email",
-            "owner@example.invalid",
-            "--output-directory",
-            str(selected),
-        ]
-    ) == 0
+    assert (
+        run_jira_trial_handoff.main(
+            [
+                "configure",
+                "--inventory",
+                str(inventory),
+                "--project-id",
+                "10001",
+                "--tenant-id",
+                "tenant-synthetic",
+                "--account-email",
+                "owner@example.invalid",
+                "--output-directory",
+                str(selected),
+            ]
+        )
+        == 0
+    )
     disabled_path = selected / "jira-installation.json"
     disabled = json.loads(disabled_path.read_text())
     assert disabled["enabled"] is False
@@ -101,19 +104,25 @@ def test_jira_selection_is_discovery_bound_disabled_then_explicitly_activated(
     assert stat.S_IMODE(disabled_path.stat().st_mode) == 0o600
 
     active = tmp_path / "active"
-    assert run_jira_trial_handoff.main(
-        ["activate", "--input", str(disabled_path), "--output-directory", str(active)]
-    ) == 78
-    assert run_jira_trial_handoff.main(
-        [
-            "activate",
-            "--input",
-            str(disabled_path),
-            "--output-directory",
-            str(active),
-            "--acknowledge-company-read",
-        ]
-    ) == 0
+    assert (
+        run_jira_trial_handoff.main(
+            ["activate", "--input", str(disabled_path), "--output-directory", str(active)]
+        )
+        == 78
+    )
+    assert (
+        run_jira_trial_handoff.main(
+            [
+                "activate",
+                "--input",
+                str(disabled_path),
+                "--output-directory",
+                str(active),
+                "--acknowledge-company-read",
+            ]
+        )
+        == 0
+    )
     assert json.loads((active / "jira-installation.json").read_text())["enabled"] is True
     assert "owner@example.invalid" not in capsys.readouterr().out
 
@@ -121,42 +130,48 @@ def test_jira_selection_is_discovery_bound_disabled_then_explicitly_activated(
 def test_jira_configuration_rejects_project_outside_discovery(tmp_path: Path) -> None:
     inventory = _inventory(tmp_path / "inventory.json")
 
-    assert run_jira_trial_handoff.main(
-        [
-            "configure",
-            "--inventory",
-            str(inventory),
-            "--project-id",
-            "99999",
-            "--tenant-id",
-            "tenant-synthetic",
-            "--account-email",
-            "owner@example.invalid",
-            "--output-directory",
-            str(tmp_path / "selected"),
-        ]
-    ) == 78
+    assert (
+        run_jira_trial_handoff.main(
+            [
+                "configure",
+                "--inventory",
+                str(inventory),
+                "--project-id",
+                "99999",
+                "--tenant-id",
+                "tenant-synthetic",
+                "--account-email",
+                "owner@example.invalid",
+                "--output-directory",
+                str(tmp_path / "selected"),
+            ]
+        )
+        == 78
+    )
     assert not (tmp_path / "selected" / "jira-installation.json").exists()
 
 
 def test_jira_configuration_rejects_an_email_not_used_for_discovery(tmp_path: Path) -> None:
     inventory = _inventory(tmp_path / "inventory.json")
 
-    assert run_jira_trial_handoff.main(
-        [
-            "configure",
-            "--inventory",
-            str(inventory),
-            "--project-id",
-            "10001",
-            "--tenant-id",
-            "tenant-synthetic",
-            "--account-email",
-            "different@example.invalid",
-            "--output-directory",
-            str(tmp_path / "selected"),
-        ]
-    ) == 78
+    assert (
+        run_jira_trial_handoff.main(
+            [
+                "configure",
+                "--inventory",
+                str(inventory),
+                "--project-id",
+                "10001",
+                "--tenant-id",
+                "tenant-synthetic",
+                "--account-email",
+                "different@example.invalid",
+                "--output-directory",
+                str(tmp_path / "selected"),
+            ]
+        )
+        == 78
+    )
     assert not (tmp_path / "selected" / "jira-installation.json").exists()
 
 
@@ -199,15 +214,18 @@ def test_jira_doctor_is_content_free_and_requires_encrypted_token(
     )
     monkeypatch.setenv("FYRALIS_TRIAL_VAULT_PASSPHRASE", passphrase)
 
-    assert run_jira_trial_handoff.main(
-        [
-            "doctor",
-            "--configuration",
-            str(active / "jira-installation.json"),
-            "--credential-vault",
-            str(vault),
-        ]
-    ) == 0
+    assert (
+        run_jira_trial_handoff.main(
+            [
+                "doctor",
+                "--configuration",
+                str(active / "jira-installation.json"),
+                "--credential-vault",
+                str(vault),
+            ]
+        )
+        == 0
+    )
     output = capsys.readouterr().out
     assert '"status":"ready"' in output
     assert token not in output
@@ -233,20 +251,23 @@ def test_jira_discovery_failure_is_redacted_at_the_cli_boundary(
             raise JiraAcquisitionError("safe synthetic discovery failure")
 
     monkeypatch.setattr(run_jira_trial_handoff, "JiraCloudDiscoveryClientV1", FailingClient)
-    assert run_jira_trial_handoff.main(
-        [
-            "discover",
-            "--site-url",
-            "https://synthetic.atlassian.net",
-            "--account-email",
-            "owner@example.invalid",
-            "--credential-vault",
-            str(vault),
-            "--output-directory",
-            str(tmp_path / "discovered"),
-            "--acknowledge-live-provider-read",
-        ]
-    ) == 78
+    assert (
+        run_jira_trial_handoff.main(
+            [
+                "discover",
+                "--site-url",
+                "https://synthetic.atlassian.net",
+                "--account-email",
+                "owner@example.invalid",
+                "--credential-vault",
+                str(vault),
+                "--output-directory",
+                str(tmp_path / "discovered"),
+                "--acknowledge-live-provider-read",
+            ]
+        )
+        == 78
+    )
     output = capsys.readouterr().out
     assert "failed safely" in output
     assert token not in output
@@ -305,9 +326,28 @@ def test_jira_provider_free_operator_sequence_reaches_scripted_think(
             == 78
         )
         assert requests == []
-        assert run_jira_trial_handoff.main(
+        assert (
+            run_jira_trial_handoff.main(
+                [
+                    "capture-normalize",
+                    "--configuration",
+                    str(configuration_path),
+                    "--credential-vault",
+                    str(vault),
+                    "--capture-root",
+                    str(capture_root),
+                    "--spool-root",
+                    str(spool_root),
+                    "--acknowledge-company-read",
+                ]
+            )
+            == 0
+        )
+
+    assert (
+        run_jira_trial_handoff.main(
             [
-                "capture-normalize",
+                "doctor",
                 "--configuration",
                 str(configuration_path),
                 "--credential-vault",
@@ -316,71 +356,67 @@ def test_jira_provider_free_operator_sequence_reaches_scripted_think(
                 str(capture_root),
                 "--spool-root",
                 str(spool_root),
-                "--acknowledge-company-read",
             ]
-        ) == 0
+        )
+        == 0
+    )
 
-    assert run_jira_trial_handoff.main(
-        [
-            "doctor",
-            "--configuration",
-            str(configuration_path),
-            "--credential-vault",
-            str(vault),
-            "--capture-root",
-            str(capture_root),
-            "--spool-root",
-            str(spool_root),
-        ]
-    ) == 0
-
-    assert run_jira_trial_handoff.main(
-        [
-            "import",
-            "--database-url-env",
-            "FYRALIS_TEST_DATABASE_URL",
-            "--capture-root",
-            str(capture_root),
-            "--spool-root",
-            str(spool_root),
-            "--output",
-            str(import_receipt),
-            "--assimilation-batch-size",
-            "2",
-        ]
-    ) == 0
-    assert run_jira_trial_handoff.main(
-        [
-            "think-preflight",
-            "--database-url-env",
-            "FYRALIS_TEST_DATABASE_URL",
-            "--import-receipt",
-            str(import_receipt),
-            "--import-receipt-sha256",
-            hashlib.sha256(import_receipt.read_bytes()).hexdigest(),
-            "--output",
-            str(preflight_receipt),
-            "--batch-size",
-            "2",
-            "--bootstrap-max-characters",
-            "25000",
-        ]
-    ) == 0
-    assert run_jira_trial_handoff.main(
-        [
-            "think-scripted",
-            "--database-url-env",
-            "FYRALIS_TEST_DATABASE_URL",
-            "--preflight-receipt",
-            str(preflight_receipt),
-            "--preflight-receipt-sha256",
-            hashlib.sha256(preflight_receipt.read_bytes()).hexdigest(),
-            "--output",
-            str(think_receipt),
-            "--batch-limit",
-            "1",
-        ]
-    ) == 0
+    assert (
+        run_jira_trial_handoff.main(
+            [
+                "import",
+                "--database-url-env",
+                "FYRALIS_TEST_DATABASE_URL",
+                "--capture-root",
+                str(capture_root),
+                "--spool-root",
+                str(spool_root),
+                "--output",
+                str(import_receipt),
+                "--assimilation-batch-size",
+                "2",
+            ]
+        )
+        == 0
+    )
+    assert (
+        run_jira_trial_handoff.main(
+            [
+                "think-preflight",
+                "--database-url-env",
+                "FYRALIS_TEST_DATABASE_URL",
+                "--import-receipt",
+                str(import_receipt),
+                "--import-receipt-sha256",
+                hashlib.sha256(import_receipt.read_bytes()).hexdigest(),
+                "--output",
+                str(preflight_receipt),
+                "--batch-size",
+                "2",
+                "--bootstrap-max-characters",
+                "25000",
+            ]
+        )
+        == 0
+    )
+    assert (
+        run_jira_trial_handoff.main(
+            [
+                "think-scripted",
+                "--database-url-env",
+                "FYRALIS_TEST_DATABASE_URL",
+                "--preflight-receipt",
+                str(preflight_receipt),
+                "--preflight-receipt-sha256",
+                hashlib.sha256(preflight_receipt.read_bytes()).hexdigest(),
+                "--output",
+                str(think_receipt),
+                "--batch-limit",
+                "1",
+            ]
+        )
+        == 0
+    )
 
     import_value = json.loads(import_receipt.read_text(encoding="utf-8"))
     preflight_value = json.loads(preflight_receipt.read_text(encoding="utf-8"))

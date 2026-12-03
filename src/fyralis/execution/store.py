@@ -1,6 +1,7 @@
 """Short PostgreSQL transitions; no database lock is held during external contact."""
 
 from collections.abc import Callable
+from contextlib import nullcontext
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any, cast
@@ -8,8 +9,15 @@ from typing import Any, cast
 from psycopg import Connection
 from psycopg.rows import dict_row
 
-from fyralis.execution.contracts import WorkFrame, WorkInput, WorkRequest
+from fyralis.execution.contracts import (
+    WorkControlCommandReceipt,
+    WorkFrame,
+    WorkInput,
+    WorkRequest,
+    interrupt_parallel_reads,
+)
 from fyralis.execution.maintenance import reassess_maintenance
+from fyralis.execution.runner import settle_exact_checks
 from fyralis.foundation import AccessLabel, PrincipalContext, can_read
 from fyralis.tools import canonical_json
 
@@ -31,6 +39,9 @@ class WorkLease:
 class PostgresWorkStore:
     def __init__(self, connect: Callable[[], Connection[Any]]):
         self.connect = connect
+        self.before_complete: (
+            Callable[[Connection[Any], PrincipalContext, WorkFrame], WorkFrame] | None
+        ) = None
 
     @staticmethod
     def key(principal: PrincipalContext, work_id: str) -> tuple[str, str, str]:
@@ -43,6 +54,7 @@ class PostgresWorkStore:
         work_id: str,
         *,
         lock: bool = False,
+        check_labels: bool = True,
     ) -> dict[str, Any]:
         with conn.cursor(row_factory=dict_row) as cursor:
             row = cursor.execute(
@@ -53,7 +65,9 @@ class PostgresWorkStore:
         if row is None:
             raise WorkNotFound("Work is unavailable")
         frame = WorkFrame.model_validate_json(row["frame_json"])
-        if any(not can_read(label, principal) for label in frame.labels):
+        if check_labels and any(
+            not can_read(label, principal) for label in frame.effective_labels()
+        ):
             raise PermissionError("Current access does not cover the work inputs")
         row["frame"] = frame
         return row
@@ -69,6 +83,16 @@ class PostgresWorkStore:
         fence: int | None = None,
         lease_until: datetime | None = None,
     ) -> WorkFrame:
+        if old["frame"].status != "completed":
+            frame = settle_exact_checks(frame)
+        if frame.status == "completed" and old["frame"].status != "completed":
+            if frame.request.goal_completion is not None and self.before_complete is None:
+                raise WorkConflict(
+                    "Goal completion requires the installed native finalization gate"
+                )
+            if self.before_complete is not None:
+                frame = self.before_complete(conn, principal, frame)
+        frame = WorkFrame.model_validate_json(frame.model_dump_json())
         frame = frame.model_copy(update={"version": old["version"] + 1})
         raw = frame.model_dump_json()
         key = self.key(principal, frame.request.command_id)
@@ -117,7 +141,12 @@ class PostgresWorkStore:
                     "VALUES (%s,%s,%s,1,'submitted',%s)",
                     (*key, frame.model_dump_json()),
                 )
-            row = self._load(conn, principal, request.command_id)
+            try:
+                row = self._load(conn, principal, request.command_id)
+            except WorkNotFound:
+                raise WorkConflict(
+                    "Goal execution is unavailable under this operator scope."
+                ) from None
             if row["intent_json"] != intent:
                 raise WorkConflict("Command already names different work or input closure")
             return cast(WorkFrame, row["frame"])
@@ -125,6 +154,35 @@ class PostgresWorkStore:
     def read(self, principal: PrincipalContext, work_id: str) -> WorkFrame:
         with self.connect() as conn:
             return cast(WorkFrame, self._load(conn, principal, work_id)["frame"])
+
+    def cancellation_context(self, principal: PrincipalContext, work_id: str) -> WorkFrame:
+        """Internal owner-only stop context; this is never a disclosure projection."""
+        with self.connect() as conn:
+            return cast(
+                WorkFrame, self._load(conn, principal, work_id, check_labels=False)["frame"]
+            )
+
+    def control_acknowledgement(
+        self, principal: PrincipalContext, work_id: str, command_id: str
+    ) -> WorkControlCommandReceipt:
+        with self.connect() as conn:
+            saved = conn.execute(
+                "SELECT intent_json,result_json FROM tool_execution.work_commands "
+                "WHERE tenant_id=%s AND principal_id=%s AND work_id=%s AND command_id=%s",
+                (*self.key(principal, work_id), command_id),
+            ).fetchone()
+        if saved is None:
+            raise WorkNotFound("Control acknowledgement is unavailable")
+        import json
+
+        return WorkControlCommandReceipt.model_validate(
+            {
+                "work_id": work_id,
+                "command_id": command_id,
+                "operation": json.loads(saved[0])["kind"],
+                "committed_version": WorkFrame.model_validate_json(saved[1]).version,
+            }
+        )
 
     def expire(self, principal: PrincipalContext, work_id: str, now: datetime) -> WorkFrame:
         with self.connect() as conn:
@@ -181,6 +239,10 @@ class PostgresWorkStore:
                 return None
             if row["lease_until"] is not None and row["lease_until"] > now:
                 return None
+            if row["lease_until"] is not None:
+                frame = interrupt_parallel_reads(
+                    frame, now, AccessLabel(tenant_id=principal.tenant_id)
+                )
             if frame.request.deadline <= now or frame.phase == "model_reserved":
                 frame = frame.model_copy(
                     update={
@@ -255,9 +317,11 @@ class PostgresWorkStore:
         command_id: str,
         expected_version: int,
         intent: dict[str, object],
+        *,
+        check_labels: bool = True,
     ) -> WorkFrame | None:
         with self.connect() as conn:
-            row = self._load(conn, principal, work_id)
+            row = self._load(conn, principal, work_id, check_labels=check_labels)
             saved = conn.execute(
                 "SELECT intent_json FROM tool_execution.work_commands "
                 "WHERE tenant_id=%s AND principal_id=%s AND work_id=%s AND command_id=%s",
@@ -277,10 +341,15 @@ class PostgresWorkStore:
         expected_version: int,
         intent: dict[str, object],
         change: Callable[[WorkFrame], WorkFrame],
+        *,
+        _connection: Connection[Any] | None = None,
+        _lease_until: datetime | None = None,
     ) -> WorkFrame:
         payload = canonical_json({"version": expected_version, **intent})
-        with self.connect() as conn:
-            row = self._load(conn, principal, work_id, lock=True)
+        with nullcontext(_connection) if _connection is not None else self.connect() as conn:
+            row = self._load(
+                conn, principal, work_id, lock=True, check_labels=intent.get("kind") != "cancel"
+            )
             key = self.key(principal, work_id)
             saved = conn.execute(
                 "SELECT intent_json,result_json FROM tool_execution.work_commands "
@@ -296,7 +365,13 @@ class PostgresWorkStore:
                 raise WorkConflict("Read the current work version before changing it")
             frame = change(row["frame"])
             frame = self._write(
-                conn, principal, row, frame, str(intent["kind"]), fence=row["fence"] + 1
+                conn,
+                principal,
+                row,
+                frame,
+                str(intent["kind"]),
+                fence=row["fence"] + 1,
+                lease_until=_lease_until,
             )
             conn.execute(
                 "INSERT INTO tool_execution.work_commands "

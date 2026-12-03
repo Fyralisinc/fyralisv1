@@ -1,0 +1,13 @@
+{
+  "cases_sha256": "5d9987224aafe5ac11169af14b8ba4344edfdfb20fe85860be2bcaae2ad1099a",
+  "rubric_sha256": "f93b3da743d5edac81a240ada5b3129e4f96622d2165e71654a82b475c08978f",
+  "prompt_freeze": {
+    "baseline": "14ace213a4ec802ac6c89be6ef85b774aa9f7bf3fba855978260a0389c62ad2a",
+    "candidate": "32904a330dec48daa0d78d5ce36c7c42ca214978590b278175a70d24f8c1be77",
+    "rule": "Frozen before creating transfer cases; no tuning after model outputs."
+  },
+  "alpen_originals": 549,
+  "alpen_state_entries": 10,
+  "alpen_threads": 67,
+  "custody": "Exact archived source content, locators, dates, authors and attributes; exact saved State statements and complete support closure. Fresh native identifiers/formation metadata; historical learning is not rerun or requalified."
+}

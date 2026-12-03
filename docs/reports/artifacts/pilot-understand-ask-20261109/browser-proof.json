@@ -1,0 +1,33 @@
+{
+  "surface": "current candidate production assets over read-only saved-company GET gateway",
+  "desktop": {
+    "width": 1280,
+    "height": 720
+  },
+  "phone": {
+    "width": 390,
+    "height": 844,
+    "scrollWidth": 390
+  },
+  "verified": [
+    "Home empty-priority state",
+    "Company goals and return",
+    "expanded Goal and preserved check selection",
+    "source drawer and focus return",
+    "edited follow-up closes and reopens intact",
+    "Ask draft survives Home, Company goals and Goal return",
+    "phone completion-check selection",
+    "phone contextual Ask",
+    "Escape closes Ask"
+  ],
+  "consoleErrors": 0,
+  "consoleWarnings": 0,
+  "originalTabsChanged": false,
+  "realWrites": false,
+  "realModelCalls": 0,
+  "limits": [
+    "Saved-company native runtime remains original; combined native runtime qualified separately using fresh synthetic data",
+    "Responsive viewport, not a physical phone",
+    "No live-model or deployed operation claim"
+  ]
+}

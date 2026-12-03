@@ -1,0 +1,15 @@
+{
+  "negative_no_contact": true,
+  "initial_question_useful": true,
+  "reply_responsive_and_new": true,
+  "company_understanding_improved": true,
+  "attribution_and_unknowns_preserved": true,
+  "followup_worth_attention_or_absent": true,
+  "reasons": [
+    "Negative case: the actual run asked no human question. It retained Maya\u2019s attributed 15.5 metric tonnes reading, her correction of the unchecked 16 figure, and the unsettled hold. It directed attention to the original R-41 and B-017 records instead of asking Maya again for a location she had already supplied.",
+    "Positive case: the authored initial State contained timestamps and Maya\u2019s participation, but no account of the interval. The actual question asked what work or waiting occurred, without assuming a cause. Maya\u2019s reply added the pending acceptance, reserved partner test window, integration checks, and deployment sequence.",
+    "The updated State and cited answer use Maya\u2019s account to explain A-204 while distinguishing issue completion from release acceptance. They leave check results, approval, exact calendar dates, and the causes of the A-197 and A-201 gaps unresolved. The proposed milestone visibility is a coordination direction, not a certified rule.",
+    "No follow-up was sent. After Maya answered the A-204 question and stated her calendar limit, another interruption had little demonstrated value."
+  ],
+  "remaining_limits": "These are two synthetic cases starting from authored, source-backed State. They do not prove fresh source ingestion, live employee behavior, connected Slack use, or production reliability. The cited answer also reports incomplete semantic processing. Original calendar and release records were not inspected."
+}

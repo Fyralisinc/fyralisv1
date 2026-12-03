@@ -8,37 +8,14 @@ from fyralis.execution.preparation_contracts import (
     PreparationTemplate,
     SlotValue,
     WorkStepBinding,
+    validate_step_requirements,
 )
+from fyralis.foundation import declared_schema_at
 from fyralis.tools import ToolDescription, ToolRef
 
 
 class PreparationSchemaValidation:
-    @staticmethod
-    def schema_at(schema: dict[str, Any], pointer: str) -> dict[str, Any]:
-        current = schema
-        for token in pointer.split("/")[1:] if pointer else ():
-            while "$ref" in current:
-                reference = str(current["$ref"])
-                if not reference.startswith("#/$defs/"):
-                    raise ValueError("Only local closed schema references are supported")
-                current = schema.get("$defs", {})[reference.removeprefix("#/$defs/")]
-            token = token.replace("~1", "/").replace("~0", "~")
-            if current.get("type") == "array":
-                if token != "0" and not (
-                    token and token[0] in "123456789" and token.isascii() and token.isdecimal()
-                ):
-                    raise ValueError("A preparation pointer requires a canonical array index")
-                current = current["items"]
-            else:
-                if token not in current.get("properties", {}):
-                    raise ValueError("A preparation pointer must name a declared schema field")
-                current = current["properties"][token]
-        while "$ref" in current:
-            reference = str(current["$ref"])
-            if not reference.startswith("#/$defs/"):
-                raise ValueError("Only local closed schema references are supported")
-            current = schema.get("$defs", {})[reference.removeprefix("#/$defs/")]
-        return current
+    schema_at = staticmethod(declared_schema_at)
 
     @classmethod
     def schema_compatible(
@@ -102,6 +79,14 @@ def validate_preparation(
     by_key = {step.key: step for step in steps}
     order = {step.key: index for index, step in enumerate(steps)}
     slots = {slot.key: slot for slot in template.slots}
+    validate_step_requirements(
+        template.step_requirements, steps, {check.key: check.tool for check in template.checks}
+    )
+    for rule in template.decision_requirements:
+        if not set((*rule.basis_steps, *rule.guarded_steps)) <= by_key.keys() or any(
+            order[b] >= order[g] for b in rule.basis_steps for g in rule.guarded_steps
+        ):
+            raise ValueError("Decisions require earlier admitted basis steps and guarded actions")
 
     def value_type(value: LiteralValue | SlotValue) -> str:
         if isinstance(value, LiteralValue):
@@ -146,6 +131,49 @@ def validate_preparation(
             ),
             check.expected,
         )
+        if check.exact_write is not None:
+            write = available.get(check.exact_write.write_tool)
+            writers = tuple(
+                step.key for step in steps if check.exact_write.write_tool in step.tools
+            )
+            if (
+                not check.resources
+                or write is None
+                or write.effect != "write"
+                or write.connection_id != tool.connection_id
+                or len(writers) != 1
+                or not any(
+                    check.tool in step.tools and order[step.key] > order[writers[0]]
+                    for step in steps
+                )
+            ):
+                raise ValueError(
+                    "Exact readback needs one preceding write and the same scoped account"
+                )
+            requirements = {r.step_key: r.depends_on for r in template.step_requirements}
+            prerequisites: dict[str, set[str]] = {}
+            for step in steps:
+                parents = requirements.get(step.key, ())
+                prerequisites[step.key] = set(parents).union(*(prerequisites[p] for p in parents))
+            if not any(
+                check.tool in step.tools and writers[0] in prerequisites[step.key] for step in steps
+            ):
+                raise ValueError("Exact readback must depend on its write step")
+            read_schema = json.loads(tool.output_schema_json)
+            for field in check.exact_write.fields:
+                write_schema = json.loads(
+                    write.input_schema_json
+                    if field.source == "arguments"
+                    else write.output_schema_json
+                )
+                expected = PreparationSchemaValidation.schema_at(write_schema, field.source_pointer)
+                observed = PreparationSchemaValidation.schema_at(
+                    read_schema, field.readback_pointer
+                )
+                if not PreparationSchemaValidation.schema_compatible(
+                    expected, observed, write_schema, read_schema
+                ):
+                    raise ValueError("Exact write and readback fields must have matching types")
     for handoff in template.handoffs:
         if (
             handoff.source_step not in by_key

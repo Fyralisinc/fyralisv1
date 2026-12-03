@@ -1,0 +1,1596 @@
+{
+  "base": "885412da7f24f3a1d5d04d2d3d40f297d85dec01",
+  "retained_ids": [
+    "publication-context-reuse",
+    "shared-turn-fresh-parity",
+    "goal-pre-resolution-reuse",
+    "document-search-preservation",
+    "failed-preparation-no-coverage",
+    "transaction-failure-delivery",
+    "owner-only-discovery",
+    "bounded-related-hydration",
+    "shared-question-corpus",
+    "provider-free-test-transport",
+    "safe-embedding-diagnostic",
+    "document-continuation",
+    "authorized-eof-feedback",
+    "native-goal-query-allowance",
+    "native-goal-text-pages",
+    "host-owned-goal-continuation",
+    "empty-nondirect-scope",
+    "goal-basis-original-read",
+    "normal-search-exhaustion",
+    "per-need-relevance",
+    "incremental-context-advancement",
+    "lexical-common-preparation",
+    "native-staging-composed-work",
+    "source-shaped-goal-participation",
+    "goal-read-citation-flow",
+    "notion-source-section-discovery",
+    "search-budget-envelope",
+    "learning-operation-owned-correction",
+    "learning-publication-prerequisites",
+    "generic-state-wire-roundtrip",
+    "operation-lifecycle-aggregate",
+    "acknowledged-learning-publication",
+    "native-review-short-goal-references",
+    "current-reference-binding",
+    "explicit-state-lookup-handoff",
+    "native-read-identity-publication-work",
+    "native-review-state-impact",
+    "author-only-core-assimilation",
+    "scoped-goal-and-context-work",
+    "atomic-author-host-owned-references",
+    "single-admission-and-draft-identity",
+    "single-score-and-history-read-work",
+    "transactional-read-revisions",
+    "incremental-batch-workspace",
+    "exact-sparse-preparation",
+    "partial-state-completeness-and-conflict-metadata",
+    "single-final-state-selection-and-selected-hydration",
+    "keyed-belief-delivery",
+    "single-bootstrap-assimilation-preparation",
+    "pure-state-routing-feature-invariance",
+    "exact-authored-context-and-checked-original-acquisition",
+    "learning-pass-unique-input-work",
+    "learning-audit-closure",
+    "host-owned-model-bookkeeping",
+    "model-host-bookkeeping-ownership",
+    "existing-binding-and-read-work",
+    "assimilation-boundary-correction-laws",
+    "goal-callback-and-source-work",
+    "assimilation-selective-state-originals",
+    "assimilation-known-source-review-recovery",
+    "native-goal-context-pagination",
+    "company-harness-product-integration",
+    "learning-known-reference-continuity",
+    "learning-cross-cycle-core-closure",
+    "learning-provider-callback-phase-continuity",
+    "company-learning-intent-conformance",
+    "goal-native-identity-continuity",
+    "learning-complete-operation-reuse",
+    "product-original-source-input-boundary",
+    "goal-proposal-scoped-inquiry-bookkeeping",
+    "native-goal-read-ownership",
+    "native-host-operation-work",
+    "product-comparison-packet-delivery",
+    "product-context-budget-discoverability",
+    "pilot-native-interaction-qualification",
+    "original-source-choice-discoverability",
+    "goal-budget-hold-saved-recovery",
+    "product-followup-exact-source-references",
+    "goal-source-batch-delivery",
+    "goal-flow-core-continuity",
+    "goal-host-work-owned-boundaries",
+    "goal-dominant-host-work",
+    "goal-current-coverage-work",
+    "goal-saved-next-denial",
+    "ask-material-coverage-identity-support",
+    "single-original-budget-correction",
+    "goal-completed-chat-history-recovery",
+    "assimilation-learning-graceful-settlement",
+    "assimilation-goal-reference-correction",
+    "learning-reference-repair-shape",
+    "learning-inquiry-input-operation-reuse",
+    "active-path-lifecycle-and-learning-delivery",
+    "learning-complete-authorization-batching",
+    "semantic-contract-ownership",
+    "learning-complete-host-performance-qualification",
+    "learning-provider-inquiry-complete-operation-batching",
+    "learning-verified-receipt-and-source-work",
+    "structural-host-work-owner-bounds",
+    "learning-host-contact-checkpoint-and-page-reuse",
+    "validated-provider-completion-and-native-fault-settlement",
+    "pilot-native-document-replay",
+    "pilot-native-jira-actor-bindings",
+    "pilot-stale-report-preserves-message-basis",
+    "pilot-source-oauth-projection-correction",
+    "pilot-combined-migration-artifact",
+    "native-simulated-source-founder-recovery"
+  ],
+  "incoming_evidence_unchanged": true,
+  "assertion_changes": [
+    {
+      "path": "tests/app/test_assimilation_first_attempt.py",
+      "removed_or_replaced": [],
+      "added": []
+    },
+    {
+      "path": "tests/app/test_author_only_assimilation.py",
+      "removed_or_replaced": [
+        "saved['request']['native_author_contract'] == 'native-subject-state-v6-source-claim-precision'"
+      ],
+      "added": [
+        "saved['request']['native_author_contract'] == 'native-subject-state-v7-source-support-assessment'"
+      ]
+    },
+    {
+      "path": "tests/app/test_catalog_state_lookup_flow.py",
+      "removed_or_replaced": [],
+      "added": []
+    },
+    {
+      "path": "tests/app/test_current_command.py",
+      "removed_or_replaced": [],
+      "added": []
+    },
+    {
+      "path": "tests/app/test_exact_state_question_recovery.py",
+      "removed_or_replaced": [],
+      "added": []
+    },
+    {
+      "path": "tests/app/test_goal_read_citation_flow.py",
+      "removed_or_replaced": [],
+      "added": []
+    },
+    {
+      "path": "tests/app/test_host_owned_author_version.py",
+      "removed_or_replaced": [
+        "VERSION == 'native-subject-state-v6-source-claim-precision'"
+      ],
+      "added": [
+        "VERSION == 'native-subject-state-v7-source-support-assessment'"
+      ]
+    },
+    {
+      "path": "tests/app/test_identity_occurrence_choices.py",
+      "removed_or_replaced": [],
+      "added": []
+    },
+    {
+      "path": "tests/app/test_late_required_review_recovery.py",
+      "removed_or_replaced": [],
+      "added": []
+    },
+    {
+      "path": "tests/app/test_lookup_name_scope.py",
+      "removed_or_replaced": [],
+      "added": []
+    },
+    {
+      "path": "tests/app/test_native_author_contract.py",
+      "removed_or_replaced": [
+        "VERSION == 'native-subject-state-v6-source-claim-precision'"
+      ],
+      "added": [
+        "VERSION == 'native-subject-state-v7-source-support-assessment'"
+      ]
+    },
+    {
+      "path": "tests/app/test_native_goal_withdrawal.py",
+      "removed_or_replaced": [],
+      "added": []
+    },
+    {
+      "path": "tests/app/test_native_lookup_scope_recovery.py",
+      "removed_or_replaced": [],
+      "added": []
+    },
+    {
+      "path": "tests/app/test_native_recovery_core.py",
+      "removed_or_replaced": [],
+      "added": []
+    },
+    {
+      "path": "tests/app/test_native_required_review_contract.py",
+      "removed_or_replaced": [],
+      "added": []
+    },
+    {
+      "path": "tests/app/test_native_staging_full_flow.py",
+      "removed_or_replaced": [],
+      "added": []
+    },
+    {
+      "path": "tests/app/test_participation_scope.py",
+      "removed_or_replaced": [],
+      "added": []
+    },
+    {
+      "path": "tests/app/test_participation_source_adjudication.py",
+      "removed_or_replaced": [],
+      "added": []
+    },
+    {
+      "path": "tests/app/test_review_only_source_reads.py",
+      "removed_or_replaced": [],
+      "added": []
+    },
+    {
+      "path": "tests/app/test_scoped_goal_native_flow.py",
+      "removed_or_replaced": [],
+      "added": []
+    },
+    {
+      "path": "tests/app/test_shared_state_readiness.py",
+      "removed_or_replaced": [],
+      "added": []
+    },
+    {
+      "path": "tests/app/test_source_review_native_recovery.py",
+      "removed_or_replaced": [
+        "approved['settled']"
+      ],
+      "added": [
+        "not approved['settled'] and approved['source_support_required']",
+        "session._source_review['approved']"
+      ]
+    },
+    {
+      "path": "tests/capabilities/test_human_inquiry_loop.py",
+      "removed_or_replaced": [],
+      "added": []
+    },
+    {
+      "path": "tests/providers/test_acquisition_continuation.py",
+      "removed_or_replaced": [],
+      "added": []
+    },
+    {
+      "path": "tests/providers/test_assimilation_historical_schema.py",
+      "removed_or_replaced": [],
+      "added": []
+    },
+    {
+      "path": "tests/providers/test_assimilation_intent_ownership.py",
+      "removed_or_replaced": [],
+      "added": []
+    },
+    {
+      "path": "tests/providers/test_assimilation_last_settled.py",
+      "removed_or_replaced": [],
+      "added": []
+    },
+    {
+      "path": "tests/providers/test_atomic_joint_contract.py",
+      "removed_or_replaced": [],
+      "added": [
+        "checkpoints[-1]['source_support_assessments']",
+        "saved == {k: v for k, v in checkpoints[-1].items() if k != 'source_support_assessments'}"
+      ]
+    },
+    {
+      "path": "tests/providers/test_author_short_references.py",
+      "removed_or_replaced": [],
+      "added": []
+    },
+    {
+      "path": "tests/providers/test_common_sibling_prechecks.py",
+      "removed_or_replaced": [],
+      "added": []
+    },
+    {
+      "path": "tests/providers/test_common_state_precheck_laws.py",
+      "removed_or_replaced": [],
+      "added": []
+    },
+    {
+      "path": "tests/providers/test_goal_participation_source_prerequisite.py",
+      "removed_or_replaced": [],
+      "added": []
+    },
+    {
+      "path": "tests/providers/test_lookup_only_assimilation.py",
+      "removed_or_replaced": [],
+      "added": []
+    },
+    {
+      "path": "tests/providers/test_native_staging_consistency.py",
+      "removed_or_replaced": [],
+      "added": []
+    },
+    {
+      "path": "tests/providers/test_native_structural_corrections.py",
+      "removed_or_replaced": [],
+      "added": []
+    },
+    {
+      "path": "tests/providers/test_shared_identity_core.py",
+      "removed_or_replaced": [],
+      "added": [
+        "staged.structured_content['settled']"
+      ]
+    },
+    {
+      "path": "tests/providers/test_state_review_diagnostics.py",
+      "removed_or_replaced": [],
+      "added": []
+    },
+    {
+      "path": "tests/providers/test_state_review_native.py",
+      "removed_or_replaced": [
+        "set(wire['properties']) == {'updates', 'additions', 'removals', 'candidate'}",
+        "staged.structured_content['identity_result']['state_ready']"
+      ],
+      "added": [
+        "initial.structured_content['identity_result']['state_ready']",
+        "retained.structured_content['requires_validation']",
+        "set(wire['properties']) == {'updates', 'additions', 'removals', 'candidate', 'support_checks'}"
+      ]
+    },
+    {
+      "path": "tests/providers/test_state_source_review.py",
+      "removed_or_replaced": [],
+      "added": []
+    },
+    {
+      "path": "tests/providers/test_subject_discovery.py",
+      "removed_or_replaced": [],
+      "added": []
+    },
+    {
+      "path": "tests/providers/test_submission_compatibility.py",
+      "removed_or_replaced": [],
+      "added": []
+    },
+    {
+      "path": "tests/support/draft_edit_choices.py",
+      "removed_or_replaced": [],
+      "added": [
+        "checked.structured_content.get('status') != 'rejected'",
+        "not checked.is_error"
+      ]
+    }
+  ],
+  "refreshed_witnesses": [
+    {
+      "guarantee": "document-continuation",
+      "target": "tests/providers/test_acquisition_continuation.py::test_author_registers_document_and_goal_original_reads_before_native_staging",
+      "old": "b76c6bde84ca9ff16b22000f4eb7af0f193840fced113aa2c3c835ebc9d79f2d",
+      "new": "d0ffe9d5a840b4d2e3321dea310d8b347ad8cb2dd114e481f7f53a7a58b1b757"
+    },
+    {
+      "guarantee": "goal-basis-original-read",
+      "target": "tests/providers/test_acquisition_continuation.py::test_author_registers_document_and_goal_original_reads_before_native_staging",
+      "old": "b76c6bde84ca9ff16b22000f4eb7af0f193840fced113aa2c3c835ebc9d79f2d",
+      "new": "d0ffe9d5a840b4d2e3321dea310d8b347ad8cb2dd114e481f7f53a7a58b1b757"
+    },
+    {
+      "guarantee": "native-staging-composed-work",
+      "target": "tests/app/test_native_staging_full_flow.py::test_native_stage_amend_publication_and_cold_replay_bound_total_work",
+      "old": "847932674b77f75f6dd48c42e9a5d0b2f09e26f5e62a4c1f9e6e32f6ec31ad51",
+      "new": "01794114ef2ce1461a0323a3d351746468a2196e17cc8f1f70f56efeb376f971"
+    },
+    {
+      "guarantee": "goal-read-citation-flow",
+      "target": "tests/app/test_goal_read_citation_flow.py::test_original_read_is_citable_through_native_writers_correction_and_cold_recovery",
+      "old": "cde8101b59cc8dda4bc4cab797f3c5ac4dbd5f277539a7a53dfc9bda18cd329f",
+      "new": "fca1894e168d1bc1921907a076aa41c62eee73e83a167999f299ef2bc69662be"
+    },
+    {
+      "guarantee": "current-reference-binding",
+      "target": "tests/app/test_participation_source_adjudication.py::test_source_adjudicated_role_correction_retains_identity_uncertainty_and_cold_replays",
+      "old": "667b9c2f4c24cec9677586fdf9f12034daf15873e3bd80c324b20405ddd1c27b",
+      "new": "0cf4cb7177c29cfde5fd8d986bf130c2f2eb3dbed792393c74fd8578e88571a4"
+    },
+    {
+      "guarantee": "explicit-state-lookup-handoff",
+      "target": "tests/app/test_catalog_state_lookup_flow.py::test_catalog_owner_lookup_preserves_account_under_protected_overflow_and_cold_replays",
+      "old": "651f468e7bc98a6091a0b91984678b9342ebf51c4bd78412530fa6f6d96bca94",
+      "new": "501a2c600363451610c93688886a194daf37d8fd5ad17b1e518df71e3658e625"
+    },
+    {
+      "guarantee": "native-read-identity-publication-work",
+      "target": "tests/app/test_native_staging_full_flow.py::test_native_stage_amend_publication_and_cold_replay_bound_total_work",
+      "old": "847932674b77f75f6dd48c42e9a5d0b2f09e26f5e62a4c1f9e6e32f6ec31ad51",
+      "new": "01794114ef2ce1461a0323a3d351746468a2196e17cc8f1f70f56efeb376f971"
+    },
+    {
+      "guarantee": "native-read-identity-publication-work",
+      "target": "tests/app/test_review_only_source_reads.py::test_native_author_original_reads_reauthorize_without_a_reviewer",
+      "old": "62e4d864794031516327a28d3513f804453eb65636434903032fa9e5b21144dc",
+      "new": "b4930fc7421bf89171341553f45481fdaece790a9218edfa06db8ea4b1625801"
+    },
+    {
+      "guarantee": "author-only-core-assimilation",
+      "target": "tests/app/test_author_only_assimilation.py::test_native_author_only_publication_and_cold_replay",
+      "old": "f2aaddbd0192a6c89f476c01c38c7459bbc82c14a655a5e9233ad2fbcf5c0e3c",
+      "new": "4a900487f31fe6f468d5c04665f8fd1aedcf295c0ab7b91d66c3c57e64d44856"
+    },
+    {
+      "guarantee": "author-only-core-assimilation",
+      "setup": {
+        "path": "tests/app/test_author_only_assimilation.py",
+        "symbol": "OneNativeAuthor",
+        "body_sha256": "8486cf9fd85c36efbb825ea2deae73d0a48b8b343441c2900264836705993a72"
+      },
+      "new": "f140d525f64efc663444a35a0a5098da75242635454342b50efa004275018699"
+    },
+    {
+      "guarantee": "author-only-core-assimilation",
+      "setup": {
+        "path": "tests/app/test_author_only_assimilation.py",
+        "symbol": "OneNativeAuthor",
+        "body_sha256": "8486cf9fd85c36efbb825ea2deae73d0a48b8b343441c2900264836705993a72"
+      },
+      "new": "f140d525f64efc663444a35a0a5098da75242635454342b50efa004275018699"
+    },
+    {
+      "guarantee": "author-only-core-assimilation",
+      "setup": {
+        "path": "tests/app/test_author_only_assimilation.py",
+        "symbol": "OneNativeAuthor",
+        "body_sha256": "8486cf9fd85c36efbb825ea2deae73d0a48b8b343441c2900264836705993a72"
+      },
+      "new": "f140d525f64efc663444a35a0a5098da75242635454342b50efa004275018699"
+    },
+    {
+      "guarantee": "scoped-goal-and-context-work",
+      "target": "tests/app/test_native_recovery_core.py::test_three_goal_correction_publishes_and_fresh_forbidden_provider_replays",
+      "old": "5d503981c5fe8fa9dab32cfdb4e420bf72f68a8dd29f937898a0508a4d377917",
+      "new": "6e61f06b8d4c2977ebc95186f1a63de9a712f78f9a88487c4613555011cf3529"
+    },
+    {
+      "guarantee": "scoped-goal-and-context-work",
+      "target": "tests/app/test_native_recovery_core.py::test_late_identity_context_corrects_in_same_native_author_and_replays",
+      "old": "bc56babaa94615c75b267eba86383eb15047ccb0e56fe387dfecbba698824cbf",
+      "new": "92716944e9a2302dcdd075c588ed194d08aff557feeea23216132047abe5b171"
+    },
+    {
+      "guarantee": "scoped-goal-and-context-work",
+      "target": "tests/app/test_native_goal_withdrawal.py::test_selected_goal_withdrawal_keeps_state_and_supported_goal_through_cold_replay",
+      "old": "c9655776689f62d0d46497b5ebe71ce26418f24fcfc25e4c9b7ddaa59b0286d6",
+      "new": "1ed81d0e4300757bea9a9db87ee4f566d207c3ae81ede9f1bd5fde8ba5dad66f"
+    },
+    {
+      "guarantee": "scoped-goal-and-context-work",
+      "target": "tests/app/test_current_command.py::test_current_atomic_cli_wire_publishes_identity_state_goal_and_replays",
+      "old": "1790790a30542fc1dad071d2089934a4e1d6f53d57f2e52555e28c5fc4d3ca7b",
+      "new": "369ef8db398706bf03c195743719fdb888017d59e1cc80c49f80ada7bc868f9c"
+    },
+    {
+      "guarantee": "scoped-goal-and-context-work",
+      "target": "tests/app/test_native_staging_full_flow.py::test_native_stage_amend_publication_and_cold_replay_bound_total_work",
+      "old": "847932674b77f75f6dd48c42e9a5d0b2f09e26f5e62a4c1f9e6e32f6ec31ad51",
+      "new": "01794114ef2ce1461a0323a3d351746468a2196e17cc8f1f70f56efeb376f971"
+    },
+    {
+      "guarantee": "scoped-goal-and-context-work",
+      "target": "tests/app/test_scoped_goal_native_flow.py::test_native_scoped_current_lookup_reads_basis_before_first_stage_and_cold_replays",
+      "old": "ec0aab5258f4267c9c75a4a4e2a6006f3627b6fb11daec82eaf901db0120d860",
+      "new": "ec7a51ce3637de8b2194b7566deabb7cb50f255984d3f7f6404412944062d9ca"
+    },
+    {
+      "guarantee": "atomic-author-host-owned-references",
+      "target": "tests/providers/test_author_short_references.py::test_unknown_mcp_choice_never_reaches_staging_and_host_digest_stays_canonical",
+      "old": "409dd7aec253a9ae0f60c6fd0711602c9ab584191eaabbd680023cff5f0e5c94",
+      "new": "6727c085b8d90a94678f28101c720228d31a2d0b9abd894b3067d67116f0c916"
+    },
+    {
+      "guarantee": "atomic-author-host-owned-references",
+      "target": "tests/providers/test_author_short_references.py::test_actual_atomic_author_prompt_schema_tools_and_terminal_use_one_map",
+      "old": "fb111f7df9f4ae1ecc761f8531c68613996587668b10eb379fe3b9eb7259e6f6",
+      "new": "15e1165ead213a55a25624553cdb7298a54fcaa8cccf22626e28302d296da6a0"
+    },
+    {
+      "guarantee": "atomic-author-host-owned-references",
+      "target": "tests/providers/test_author_short_references.py::test_dynamic_mcp_context_issues_choices_without_issuing_rejected_proposal_ids",
+      "old": "2ad7d687820b93a73b0e8accaf362c133e324d9ddd13308b9b64457dc7b59b23",
+      "new": "32f26e0ccc98eb9df385c52f09fceed3d01c09b3b6eab21c95068aa0cafcc493"
+    },
+    {
+      "guarantee": "atomic-author-host-owned-references",
+      "target": "tests/providers/test_atomic_joint_contract.py::test_atomic_saved_checkpoint_recovers_through_native_read_and_empty_amendment",
+      "old": "a8ad03d8342666d546a0a08a29235078a70bf554a5090452d54e5a367a2d2e19",
+      "new": "ecf5cfaaf0ec5b1dc6a9cd97100a6fec4b1bb4462e894fdc17d97bd6bd857363"
+    },
+    {
+      "guarantee": "atomic-author-host-owned-references",
+      "target": "tests/app/test_author_only_assimilation.py::test_native_author_only_publication_and_cold_replay",
+      "old": "f2aaddbd0192a6c89f476c01c38c7459bbc82c14a655a5e9233ad2fbcf5c0e3c",
+      "new": "4a900487f31fe6f468d5c04665f8fd1aedcf295c0ab7b91d66c3c57e64d44856"
+    },
+    {
+      "guarantee": "atomic-author-host-owned-references",
+      "setup": {
+        "path": "tests/app/test_author_only_assimilation.py",
+        "symbol": "OneNativeAuthor",
+        "body_sha256": "8486cf9fd85c36efbb825ea2deae73d0a48b8b343441c2900264836705993a72"
+      },
+      "new": "f140d525f64efc663444a35a0a5098da75242635454342b50efa004275018699"
+    },
+    {
+      "guarantee": "single-admission-and-draft-identity",
+      "target": "tests/providers/test_native_staging_consistency.py::test_native_bad_evidence_corrects_before_validator_and_late_read_preserves_ack",
+      "old": "cf5cc321d47f4cb8c01e928abb65c840d1b4ab5bd4c025b6dffa7683c002b6fb",
+      "new": "7eb7b2168d1ea82f7e22ce1d53d0fb8e415058bd2fe25ef6246164393bfc1be9"
+    },
+    {
+      "guarantee": "single-admission-and-draft-identity",
+      "target": "tests/app/test_native_staging_full_flow.py::test_native_stage_amend_publication_and_cold_replay_bound_total_work",
+      "old": "847932674b77f75f6dd48c42e9a5d0b2f09e26f5e62a4c1f9e6e32f6ec31ad51",
+      "new": "01794114ef2ce1461a0323a3d351746468a2196e17cc8f1f70f56efeb376f971"
+    },
+    {
+      "guarantee": "single-admission-and-draft-identity",
+      "target": "tests/app/test_author_only_assimilation.py::test_native_author_only_publication_and_cold_replay",
+      "old": "f2aaddbd0192a6c89f476c01c38c7459bbc82c14a655a5e9233ad2fbcf5c0e3c",
+      "new": "4a900487f31fe6f468d5c04665f8fd1aedcf295c0ab7b91d66c3c57e64d44856"
+    },
+    {
+      "guarantee": "incremental-batch-workspace",
+      "target": "tests/app/test_native_staging_full_flow.py::test_native_stage_amend_publication_and_cold_replay_bound_total_work",
+      "old": "847932674b77f75f6dd48c42e9a5d0b2f09e26f5e62a4c1f9e6e32f6ec31ad51",
+      "new": "01794114ef2ce1461a0323a3d351746468a2196e17cc8f1f70f56efeb376f971"
+    },
+    {
+      "guarantee": "single-final-state-selection-and-selected-hydration",
+      "target": "tests/app/test_native_staging_full_flow.py::test_native_stage_amend_publication_and_cold_replay_bound_total_work",
+      "old": "847932674b77f75f6dd48c42e9a5d0b2f09e26f5e62a4c1f9e6e32f6ec31ad51",
+      "new": "01794114ef2ce1461a0323a3d351746468a2196e17cc8f1f70f56efeb376f971"
+    },
+    {
+      "guarantee": "exact-authored-context-and-checked-original-acquisition",
+      "target": "tests/app/test_native_staging_full_flow.py::test_native_stage_amend_publication_and_cold_replay_bound_total_work[compact_search]",
+      "old": "847932674b77f75f6dd48c42e9a5d0b2f09e26f5e62a4c1f9e6e32f6ec31ad51",
+      "new": "01794114ef2ce1461a0323a3d351746468a2196e17cc8f1f70f56efeb376f971"
+    },
+    {
+      "guarantee": "exact-authored-context-and-checked-original-acquisition",
+      "setup": {
+        "path": "tests/app/test_native_staging_full_flow.py",
+        "symbol": "test_native_stage_amend_publication_and_cold_replay_bound_total_work",
+        "body_sha256": "847932674b77f75f6dd48c42e9a5d0b2f09e26f5e62a4c1f9e6e32f6ec31ad51"
+      },
+      "new": "01794114ef2ce1461a0323a3d351746468a2196e17cc8f1f70f56efeb376f971"
+    },
+    {
+      "guarantee": "exact-authored-context-and-checked-original-acquisition",
+      "setup": {
+        "path": "tests/app/test_native_staging_full_flow.py",
+        "symbol": "test_native_stage_amend_publication_and_cold_replay_bound_total_work",
+        "body_sha256": "847932674b77f75f6dd48c42e9a5d0b2f09e26f5e62a4c1f9e6e32f6ec31ad51"
+      },
+      "new": "01794114ef2ce1461a0323a3d351746468a2196e17cc8f1f70f56efeb376f971"
+    },
+    {
+      "guarantee": "exact-authored-context-and-checked-original-acquisition",
+      "target": "tests/app/test_native_lookup_scope_recovery.py::test_native_named_state_scope_reaches_goal_inquiry_original_and_cold_recovery",
+      "old": "7b3b94af358cd0e57a2e80ab041be987f43ba76ad7265162a7ef1bcd9634cb16",
+      "new": "6de20d9f89c7a071f4b29ea36cde9e7a991ccd0dab97b84d649f322f760d8027"
+    },
+    {
+      "guarantee": "host-owned-model-bookkeeping",
+      "target": "tests/app/test_identity_occurrence_choices.py::test_native_ambiguous_mention_choices_correct_publish_and_cold_replay",
+      "old": "b9a204fe2c1267d77a6e08de773fde062f74af0271a5f7af282d2d2467df2ea3",
+      "new": "ed22169b948ffe8ac673e3d638ee6fc687833aee0b3b1eca22edf23b5c45594f"
+    },
+    {
+      "guarantee": "host-owned-model-bookkeeping",
+      "target": "tests/app/test_exact_state_question_recovery.py::test_native_exact_question_repairs_same_entry_and_cold_publication_preserves_siblings",
+      "old": "becefbdfe5a7d81b1d63dc3b53277c5f17af22cdb60ac5e28e7c0729d4dc3956",
+      "new": "361fc7b149e3f832d2a37a43ccbca83e296911f48fd3cb01a672b1801405a4ee"
+    },
+    {
+      "guarantee": "host-owned-model-bookkeeping",
+      "target": "tests/app/test_host_owned_author_version.py::test_previous_v35_native_v4_replays_complete_but_preserves_pending_old_wire",
+      "old": "27fdee81f429fe4c9e1161b3936616d5a500277cf7a551b0b898b83d98bed8aa",
+      "new": "1095e31fc36b4ea3de6b5fbd22d336f37dbe21dac8aad8c973b4ae6d6f28b000"
+    },
+    {
+      "guarantee": "host-owned-model-bookkeeping",
+      "target": "tests/app/test_host_owned_author_version.py::test_current_author_policy_names_the_host_owned_wire_boundary",
+      "old": "95764d49b93c44579e4651da5af7b47ee29ab5775ac9ea2f9a576f5a30dd88da",
+      "new": "cf0f3a00f42afc331163298c784a203ef28d62f966f7966b8be990710c6c4823"
+    },
+    {
+      "guarantee": "assimilation-boundary-correction-laws",
+      "target": "tests/providers/test_common_state_precheck_laws.py::test_actual_native_common_root_corrects_rejected_state_and_returns_canonical_output",
+      "old": "f6f2c50b0e96969ded4bd863d454b1187b9082b8b0906fb81aaf361362ad767b",
+      "new": "4cf8c64605478dfdc0fac553da2f27eebd9318e75461ce285a33fca54a5ad598"
+    },
+    {
+      "guarantee": "assimilation-boundary-correction-laws",
+      "target": "tests/providers/test_common_sibling_prechecks.py::test_common_native_sibling_rejection_corrects_then_completes_without_losing_state",
+      "old": "86f9fdb1066ba342d35892da39c1155d15f222483e193f3b37eb896e53582fbf",
+      "new": "277ba15e64ed638ac9b56d7015c9cc5030fae409dcb0bced1612fa88900c81eb"
+    },
+    {
+      "guarantee": "assimilation-boundary-correction-laws",
+      "target": "tests/providers/test_assimilation_last_settled.py::test_registered_native_restore_choice_recovers_without_paths_or_model_digests",
+      "old": "63d2e1d9a414e60b98edf322b81252cc1098e7a686392564236e801f453aa8d4",
+      "new": "1692369db427aae6ee5ae50bcc436a39ff7057c7e967b9ade16eb1766100d335"
+    },
+    {
+      "guarantee": "assimilation-boundary-correction-laws",
+      "target": "tests/providers/test_assimilation_historical_schema.py::test_registered_native_amendment_cannot_switch_into_a_historical_generation_wrapper",
+      "old": "ec8b114e3e794a37e2f4dcea44dd4a7112ee5ec407807eb934d0cc1570b88f49",
+      "new": "ac35f12760078fc50003ea15c833ead98dfea094b0ad8ffeb7e552eba4bee0ab"
+    },
+    {
+      "guarantee": "assimilation-boundary-correction-laws",
+      "target": "tests/providers/test_assimilation_historical_schema.py::test_restored_historical_candidate_uses_canonical_schema_without_rewriting_saved_bytes",
+      "old": "0323cacf8719b1ca1c3d96a2a0de9a505f8e6c9b21b807c0eb67f1e6ac6763d7",
+      "new": "e333aea9911dd2dddabd4ae7ae6e57db3995ca16c1360eab6fbb6ff81e76fcdc"
+    },
+    {
+      "guarantee": "assimilation-boundary-correction-laws",
+      "target": "tests/providers/test_lookup_only_assimilation.py::test_sdk_lookup_only_issues_goal_corrects_and_finishes_current_ordinary_schema",
+      "old": "adb43d197cd983b05f682e8444195d58beb8b8b0d8ece8615ef83af89d89dd60",
+      "new": "3db436af48f7ec4aedcb7a769a895e9676165d5610a4734dae7e01c4bea74993"
+    },
+    {
+      "guarantee": "assimilation-boundary-correction-laws",
+      "target": "tests/app/test_native_required_review_contract.py::test_required_review_sdk_correction_publication_and_fresh_process_replay",
+      "old": "e081b5456e1143ffcbc25b5877037636b09a06665b86b87afff09551c633b6e8",
+      "new": "3f899abc11ebf558f24de704243f4b2045d791f3879fb2db73f2685367b0a920"
+    },
+    {
+      "guarantee": "assimilation-boundary-correction-laws",
+      "target": "tests/app/test_late_required_review_recovery.py::test_late_identity_required_review_uses_retained_full_author_then_publishes_and_cold_replays",
+      "old": "ca1a2b95ccaef0e9af8649ba3e87d39e8bf49b88464e9db4245e72b996a500e6",
+      "new": "11240b7ba66807376649a0fb90aeb161593abc5ee1bfb087e779be94aabdcb8a"
+    },
+    {
+      "guarantee": "assimilation-boundary-correction-laws",
+      "target": "tests/app/test_lookup_name_scope.py::test_native_broad_then_new_exact_name_reads_state_after_rollback_and_publishes",
+      "old": "697b578c83ee4bd6e534d62caaef515977163c000c56ea357d799368ac8ad6de",
+      "new": "9f76838ced4497ba0f6f1250252feee5f10be2eacfa6cad0fbbfb93ee7adb3fd"
+    },
+    {
+      "guarantee": "assimilation-known-source-review-recovery",
+      "target": "tests/providers/test_state_source_review.py::test_actual_mcp_correction_needs_host_review_without_exposing_approval_tool",
+      "old": "2882268c0d6a0f1df2522cebe81c76b98de5ba23c0fc21699698a339f5053a63",
+      "new": "6bf920021c5cbedc12f9e06b4b4922c6e1fe8481971e7f95119bad9d474f103b"
+    },
+    {
+      "guarantee": "assimilation-known-source-review-recovery",
+      "target": "tests/app/test_source_review_native_recovery.py::test_source_review_sdk_correction_publication_and_cold_recovery",
+      "old": "bea656c46bfcb86d85f5aa0224d831f6cdfabd0ca900aaaf23e90dd8fcda6c34",
+      "new": "38a7a073402985b9579df59d0f095d42c6c4594462a160e4df80b535bba00b1b"
+    },
+    {
+      "guarantee": "assimilation-goal-reference-correction",
+      "target": "tests/app/test_assimilation_first_attempt.py::test_lookup_choice_first_submission_publishes_state_goal_and_replays",
+      "old": "c6e00bfd38c7e4ae45fe4eceb48230213b252805166e3ee84a996ad0fc01e444",
+      "new": "cf8fbc8031f6323b2a0c9b281cc06b797d31ddff281b62249478d96081db9164"
+    },
+    {
+      "guarantee": "semantic-contract-ownership",
+      "target": "tests/providers/test_assimilation_intent_ownership.py::test_typed_native_correction_preserves_siblings_and_current_authority",
+      "old": "d95cd3bbf3c20bd24367a8090b7bb0a5ac121d34805b6575de011e593cb19c72",
+      "new": "29c2eb3eacc56cdc477f2b5e4d111e85814a2233ff7899323315ccb266547d08"
+    }
+  ],
+  "refreshed_inputs": [
+    {
+      "path": "tests/app/test_goal_read_citation_flow.py",
+      "old": "85fd88f926d49043ffd8d120a5ed88db9740db264b2fdf2cc97908b2bbebaf02",
+      "new": "5ba9739f0ebf99b27c59321081853e6b7c963097b1d4e191bf303703caed932e",
+      "guarantees": [
+        "goal-read-citation-flow"
+      ]
+    },
+    {
+      "path": "tests/app/test_participation_source_adjudication.py",
+      "old": "4f4c41feda4a18f45d3e1015a96bb8a6927e4aa110804d3a2b32575fa70cb9f4",
+      "new": "d02fcfd18d260223a100ab41201e9b082e186d1f2a568c32337e934d83a0c162",
+      "guarantees": [
+        "current-reference-binding"
+      ]
+    },
+    {
+      "path": "tests/app/test_catalog_state_lookup_flow.py",
+      "old": "40a59785f449ae29e8a8098863e19b797c057c84bc72b9706034d6dac28c716c",
+      "new": "99b60bd82b1628a317668b7b339bd658f533a0c5379653a96d38b69cb3592055",
+      "guarantees": [
+        "explicit-state-lookup-handoff",
+        "native-host-operation-work",
+        "native-host-operation-work",
+        "native-host-operation-work"
+      ]
+    },
+    {
+      "path": "tests/app/test_native_staging_full_flow.py",
+      "old": "59d7dc5d46f58143b4c1e97086505493368ac334f252a4b5833478af1dd05c08",
+      "new": "e419c296e5bc71935c8038f5770318e1adcd80f66f07402f0b58b8fbf4492a5d",
+      "guarantees": [
+        "native-read-identity-publication-work"
+      ]
+    },
+    {
+      "path": "tests/app/test_review_only_source_reads.py",
+      "old": "121619db1f9e326a1a89188be180af660840e0ac1156f2b46fa3a09541043078",
+      "new": "74be5bc429d6d9b64d1a300259436d4d4820cf090b6352f15118e76106b823e4",
+      "guarantees": [
+        "native-read-identity-publication-work"
+      ]
+    },
+    {
+      "path": "tests/app/test_identity_occurrence_choices.py",
+      "old": "de83d19f7f1bc57b6bcada7dc1a414a091348af0adcd1c66a589c19908ef1f68",
+      "new": "4fb51ea1fcdc353736b9c087b75272b0e909ae0de1ae289817342e1adb739102",
+      "guarantees": [
+        "host-owned-model-bookkeeping",
+        "host-owned-model-bookkeeping"
+      ]
+    },
+    {
+      "path": "tests/app/test_exact_state_question_recovery.py",
+      "old": "0d8c41e1aeb0c0fe2bf4d148d6b00e63535774102b16dda4bf8fc3f34c2286c1",
+      "new": "30429c888ef0db8d2efaac91439f3f67265aae494ce5f1ad730371b9e04e107d",
+      "guarantees": [
+        "host-owned-model-bookkeeping"
+      ]
+    },
+    {
+      "path": "tests/app/test_host_owned_author_version.py",
+      "old": "1d33ffdd207bcc6037c317348b3d8b5be2e38a208bc57e3910d0495cb2e308f9",
+      "new": "af04fe5eafa0b46bc1c3363694feee3d72c52586ae814273e522fe81bb6d8660",
+      "guarantees": [
+        "host-owned-model-bookkeeping",
+        "host-owned-model-bookkeeping"
+      ]
+    },
+    {
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "cf8d517364ca6130444913ccb655f8345085b4772238b41d2e0e263f36b48beb",
+      "new": "d5fd0bbc68d4e012a84844e1676a22d4e4829e22c272238153edb5696ee76e64",
+      "guarantees": [
+        "model-host-bookkeeping-ownership",
+        "learning-cross-cycle-core-closure",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "goal-native-identity-continuity",
+        "goal-native-identity-continuity",
+        "goal-native-identity-continuity",
+        "goal-native-identity-continuity",
+        "goal-native-identity-continuity",
+        "goal-native-identity-continuity",
+        "goal-native-identity-continuity",
+        "goal-native-identity-continuity",
+        "goal-native-identity-continuity",
+        "goal-native-identity-continuity",
+        "learning-complete-operation-reuse",
+        "learning-complete-operation-reuse",
+        "learning-complete-operation-reuse",
+        "learning-complete-operation-reuse",
+        "learning-complete-operation-reuse",
+        "learning-complete-operation-reuse",
+        "learning-complete-operation-reuse",
+        "learning-complete-operation-reuse",
+        "learning-complete-operation-reuse",
+        "learning-complete-operation-reuse",
+        "native-goal-read-ownership",
+        "native-goal-read-ownership",
+        "native-goal-read-ownership",
+        "native-goal-read-ownership",
+        "native-goal-read-ownership",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-host-work-owned-boundaries",
+        "goal-host-work-owned-boundaries",
+        "goal-host-work-owned-boundaries",
+        "goal-host-work-owned-boundaries",
+        "goal-host-work-owned-boundaries",
+        "goal-host-work-owned-boundaries",
+        "goal-host-work-owned-boundaries",
+        "goal-host-work-owned-boundaries",
+        "goal-host-work-owned-boundaries",
+        "assimilation-learning-graceful-settlement",
+        "assimilation-learning-graceful-settlement",
+        "assimilation-learning-graceful-settlement",
+        "assimilation-learning-graceful-settlement",
+        "assimilation-learning-graceful-settlement",
+        "assimilation-learning-graceful-settlement",
+        "assimilation-learning-graceful-settlement",
+        "assimilation-learning-graceful-settlement",
+        "assimilation-learning-graceful-settlement",
+        "assimilation-learning-graceful-settlement",
+        "assimilation-learning-graceful-settlement",
+        "assimilation-learning-graceful-settlement",
+        "assimilation-learning-graceful-settlement",
+        "assimilation-learning-graceful-settlement",
+        "assimilation-learning-graceful-settlement",
+        "active-path-lifecycle-and-learning-delivery",
+        "active-path-lifecycle-and-learning-delivery",
+        "active-path-lifecycle-and-learning-delivery",
+        "active-path-lifecycle-and-learning-delivery",
+        "active-path-lifecycle-and-learning-delivery",
+        "active-path-lifecycle-and-learning-delivery",
+        "active-path-lifecycle-and-learning-delivery",
+        "active-path-lifecycle-and-learning-delivery",
+        "semantic-contract-ownership",
+        "semantic-contract-ownership",
+        "structural-host-work-owner-bounds",
+        "structural-host-work-owner-bounds",
+        "structural-host-work-owner-bounds",
+        "structural-host-work-owner-bounds",
+        "structural-host-work-owner-bounds",
+        "structural-host-work-owner-bounds",
+        "structural-host-work-owner-bounds",
+        "learning-host-contact-checkpoint-and-page-reuse",
+        "learning-host-contact-checkpoint-and-page-reuse",
+        "learning-host-contact-checkpoint-and-page-reuse",
+        "learning-host-contact-checkpoint-and-page-reuse",
+        "learning-host-contact-checkpoint-and-page-reuse"
+      ]
+    },
+    {
+      "path": "src/fyralis/providers/codex_search_mcp.py",
+      "old": "2d852b5d3ee64e4bb2eee784fe123e13a559cde901302382be81d79c779db678",
+      "new": "53f3a4bb309df6674267d447595b15bd765f4206e76ef7aec30e51798d229a26",
+      "guarantees": [
+        "model-host-bookkeeping-ownership",
+        "learning-cross-cycle-core-closure",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "native-goal-read-ownership",
+        "native-goal-read-ownership",
+        "native-goal-read-ownership",
+        "native-goal-read-ownership",
+        "native-goal-read-ownership",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "goal-flow-core-continuity",
+        "active-path-lifecycle-and-learning-delivery",
+        "active-path-lifecycle-and-learning-delivery",
+        "active-path-lifecycle-and-learning-delivery",
+        "active-path-lifecycle-and-learning-delivery",
+        "active-path-lifecycle-and-learning-delivery",
+        "active-path-lifecycle-and-learning-delivery",
+        "active-path-lifecycle-and-learning-delivery",
+        "active-path-lifecycle-and-learning-delivery",
+        "active-path-lifecycle-and-learning-delivery",
+        "active-path-lifecycle-and-learning-delivery",
+        "active-path-lifecycle-and-learning-delivery",
+        "active-path-lifecycle-and-learning-delivery",
+        "semantic-contract-ownership",
+        "semantic-contract-ownership",
+        "semantic-contract-ownership",
+        "semantic-contract-ownership",
+        "learning-host-contact-checkpoint-and-page-reuse",
+        "learning-host-contact-checkpoint-and-page-reuse",
+        "validated-provider-completion-and-native-fault-settlement",
+        "validated-provider-completion-and-native-fault-settlement",
+        "validated-provider-completion-and-native-fault-settlement",
+        "validated-provider-completion-and-native-fault-settlement",
+        "validated-provider-completion-and-native-fault-settlement",
+        "validated-provider-completion-and-native-fault-settlement",
+        "validated-provider-completion-and-native-fault-settlement"
+      ]
+    },
+    {
+      "path": "tests/providers/test_common_state_precheck_laws.py",
+      "old": "ee1991104d60f696b56f13906ab6af9fa6ab26df2204468eecf6359e5ecbce36",
+      "new": "90dc914856825fbd06de1edafc75d45faf49d54ffda1daada3e98c3bf46727b1",
+      "guarantees": [
+        "assimilation-boundary-correction-laws",
+        "assimilation-boundary-correction-laws"
+      ]
+    },
+    {
+      "path": "tests/providers/test_common_sibling_prechecks.py",
+      "old": "0972b45d8d36dc029c5459a7a7a49e22cea6337cb73d0eff6b425e7c85d564ce",
+      "new": "373a4a52a7f6411a80a9ea0008d480cc79e0f1a86fe1ed0b232864f31aba999f",
+      "guarantees": [
+        "assimilation-boundary-correction-laws",
+        "assimilation-boundary-correction-laws",
+        "assimilation-boundary-correction-laws",
+        "assimilation-goal-reference-correction"
+      ]
+    },
+    {
+      "path": "tests/providers/test_assimilation_last_settled.py",
+      "old": "4fc80712443d13ddcd41e0bc8a035eca4931ecd6081803c0267d0d6c43e36d9e",
+      "new": "adba6e93e21f3b2267974b97084f4429a9ff230fe6f9ac1488299b83747dffbb",
+      "guarantees": [
+        "assimilation-boundary-correction-laws",
+        "assimilation-boundary-correction-laws",
+        "assimilation-boundary-correction-laws",
+        "assimilation-boundary-correction-laws"
+      ]
+    },
+    {
+      "path": "tests/providers/test_assimilation_historical_schema.py",
+      "old": "4e808c13efa29e4150bd186ab84ed98da5ef9ac5e9888662afa6fa5ab011d1fb",
+      "new": "98d11284985a4e1c5bc7ec0766d55f99f4307085569ba6d205ffe1ec53aca4d9",
+      "guarantees": [
+        "assimilation-boundary-correction-laws",
+        "assimilation-boundary-correction-laws",
+        "assimilation-boundary-correction-laws"
+      ]
+    },
+    {
+      "path": "tests/providers/test_lookup_only_assimilation.py",
+      "old": "b4fe33ed352c5b101fadffdb2876fd3a7e97323c51c5d2e2ebfda7a1213cda13",
+      "new": "7e0cdee600e1ae1299384953610afe28b3c8378886258f1f385ca5bbd77928f4",
+      "guarantees": [
+        "assimilation-boundary-correction-laws"
+      ]
+    },
+    {
+      "path": "tests/app/test_native_required_review_contract.py",
+      "old": "6108425c04ef9e24ff509418b061d6575d533a69e6aa904f45ab082f542484c2",
+      "new": "c59b7995d8d6f936f3b6a1a2df6841f8632e5ae98c4b827a74adae57b2279281",
+      "guarantees": [
+        "assimilation-boundary-correction-laws"
+      ]
+    },
+    {
+      "path": "tests/app/test_late_required_review_recovery.py",
+      "old": "8080249fd8ec75c72738c8c76918d97812a292c8a2c7242431b72ae9d1fb1c32",
+      "new": "7870d889e77083a776ba7365baee771df2ad80a50454aebd31251820bb8b3989",
+      "guarantees": [
+        "assimilation-boundary-correction-laws"
+      ]
+    },
+    {
+      "path": "tests/app/test_lookup_name_scope.py",
+      "old": "047cad229dc954bc901a33b6611447bc8fc5aa061f7c052f645e62b9e46f6656",
+      "new": "416d71582f23bc66cefb2e6ace8c0b6e1a772b4648d7895f5d5a332a1c95ccb3",
+      "guarantees": [
+        "assimilation-boundary-correction-laws",
+        "assimilation-boundary-correction-laws"
+      ]
+    },
+    {
+      "path": "tests/providers/test_state_source_review.py",
+      "old": "fdb121aa76c2f61f7fa7bb65d20103cd0472f4db713e094efde1969284b00c77",
+      "new": "d9fd802a71476b7c3bce05ac679149bacfa6df3d96ef9efb8ee4a3bef7887ba9",
+      "guarantees": [
+        "assimilation-known-source-review-recovery",
+        "assimilation-known-source-review-recovery",
+        "assimilation-known-source-review-recovery",
+        "assimilation-known-source-review-recovery",
+        "assimilation-known-source-review-recovery",
+        "assimilation-known-source-review-recovery",
+        "assimilation-known-source-review-recovery",
+        "assimilation-known-source-review-recovery",
+        "assimilation-known-source-review-recovery"
+      ]
+    },
+    {
+      "path": "tests/app/test_source_review_native_recovery.py",
+      "old": "ace884ef32314a6ba1dd408aeabe57104a82beaac9e73159748c349079001155",
+      "new": "4c907023e9ca97c04f15e0112338e69631e75dcd332db6de2a344a58cdcd4fd6",
+      "guarantees": [
+        "assimilation-known-source-review-recovery",
+        "assimilation-known-source-review-recovery",
+        "assimilation-known-source-review-recovery",
+        "assimilation-known-source-review-recovery"
+      ]
+    },
+    {
+      "path": "Makefile",
+      "old": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e",
+      "new": "ce4bf9ba431c9e56ed3737fed236127b573b418c3d451acd339058bac3adab93",
+      "guarantees": [
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-callback-phase-continuity",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "company-learning-intent-conformance",
+        "goal-native-identity-continuity",
+        "goal-native-identity-continuity",
+        "goal-native-identity-continuity",
+        "goal-native-identity-continuity",
+        "goal-native-identity-continuity",
+        "goal-native-identity-continuity",
+        "goal-native-identity-continuity",
+        "goal-native-identity-continuity",
+        "goal-native-identity-continuity",
+        "goal-native-identity-continuity",
+        "learning-complete-operation-reuse",
+        "learning-complete-operation-reuse",
+        "learning-complete-operation-reuse",
+        "learning-complete-operation-reuse",
+        "learning-complete-operation-reuse",
+        "learning-complete-operation-reuse",
+        "learning-complete-operation-reuse",
+        "learning-complete-operation-reuse",
+        "learning-complete-operation-reuse",
+        "learning-complete-operation-reuse",
+        "product-comparison-packet-delivery",
+        "product-comparison-packet-delivery",
+        "product-context-budget-discoverability",
+        "product-context-budget-discoverability",
+        "product-context-budget-discoverability",
+        "product-context-budget-discoverability",
+        "pilot-native-interaction-qualification",
+        "pilot-native-interaction-qualification",
+        "pilot-native-interaction-qualification",
+        "pilot-native-interaction-qualification",
+        "pilot-native-interaction-qualification",
+        "pilot-native-interaction-qualification",
+        "pilot-native-interaction-qualification",
+        "pilot-native-interaction-qualification",
+        "pilot-native-interaction-qualification",
+        "pilot-native-interaction-qualification",
+        "pilot-native-interaction-qualification",
+        "pilot-native-interaction-qualification",
+        "ask-material-coverage-identity-support",
+        "ask-material-coverage-identity-support",
+        "ask-material-coverage-identity-support",
+        "ask-material-coverage-identity-support",
+        "learning-complete-authorization-batching",
+        "learning-complete-authorization-batching",
+        "learning-complete-authorization-batching",
+        "learning-complete-authorization-batching",
+        "learning-complete-authorization-batching",
+        "learning-complete-host-performance-qualification",
+        "learning-complete-host-performance-qualification",
+        "learning-complete-host-performance-qualification",
+        "learning-complete-host-performance-qualification",
+        "learning-complete-host-performance-qualification",
+        "learning-complete-host-performance-qualification",
+        "learning-complete-host-performance-qualification",
+        "learning-complete-host-performance-qualification",
+        "learning-complete-host-performance-qualification",
+        "learning-provider-inquiry-complete-operation-batching",
+        "learning-provider-inquiry-complete-operation-batching",
+        "learning-provider-inquiry-complete-operation-batching",
+        "learning-verified-receipt-and-source-work",
+        "learning-verified-receipt-and-source-work",
+        "learning-verified-receipt-and-source-work",
+        "learning-verified-receipt-and-source-work",
+        "learning-verified-receipt-and-source-work",
+        "learning-verified-receipt-and-source-work",
+        "learning-verified-receipt-and-source-work",
+        "learning-verified-receipt-and-source-work",
+        "learning-verified-receipt-and-source-work",
+        "learning-verified-receipt-and-source-work",
+        "learning-verified-receipt-and-source-work",
+        "learning-verified-receipt-and-source-work",
+        "learning-verified-receipt-and-source-work",
+        "learning-verified-receipt-and-source-work",
+        "learning-verified-receipt-and-source-work",
+        "learning-verified-receipt-and-source-work",
+        "structural-host-work-owner-bounds",
+        "structural-host-work-owner-bounds",
+        "structural-host-work-owner-bounds",
+        "structural-host-work-owner-bounds",
+        "structural-host-work-owner-bounds",
+        "structural-host-work-owner-bounds",
+        "structural-host-work-owner-bounds",
+        "structural-host-work-owner-bounds",
+        "structural-host-work-owner-bounds",
+        "structural-host-work-owner-bounds",
+        "structural-host-work-owner-bounds",
+        "structural-host-work-owner-bounds",
+        "structural-host-work-owner-bounds",
+        "structural-host-work-owner-bounds",
+        "structural-host-work-owner-bounds",
+        "structural-host-work-owner-bounds",
+        "structural-host-work-owner-bounds",
+        "structural-host-work-owner-bounds",
+        "structural-host-work-owner-bounds",
+        "structural-host-work-owner-bounds",
+        "structural-host-work-owner-bounds",
+        "structural-host-work-owner-bounds",
+        "structural-host-work-owner-bounds",
+        "structural-host-work-owner-bounds",
+        "learning-host-contact-checkpoint-and-page-reuse",
+        "learning-host-contact-checkpoint-and-page-reuse"
+      ]
+    },
+    {
+      "path": "src/fyralis/providers/state_review_session.py",
+      "old": "9d1bece89fdbe27c9d5b9ea19e42ebdfb74b55d56045b709690620e2be5179f6",
+      "new": "48fddbf257cc72749fc44b60d37fd73b17e44f5487776361b8248a312b4a6dff",
+      "guarantees": [
+        "assimilation-goal-reference-correction",
+        "semantic-contract-ownership"
+      ]
+    },
+    {
+      "path": "architecture/runtime_paths.json",
+      "old": "072c45336a4e9f1170ab46ecb4b3df058352151342c0a0223e68cadbf28fec28",
+      "new": "c581f7c5252e665afcc5f6ae631b5a66da5fca01d0f78d7a65324b61c5ebf982",
+      "guarantees": [
+        "active-path-lifecycle-and-learning-delivery",
+        "active-path-lifecycle-and-learning-delivery",
+        "active-path-lifecycle-and-learning-delivery",
+        "active-path-lifecycle-and-learning-delivery",
+        "active-path-lifecycle-and-learning-delivery",
+        "active-path-lifecycle-and-learning-delivery",
+        "active-path-lifecycle-and-learning-delivery",
+        "active-path-lifecycle-and-learning-delivery",
+        "active-path-lifecycle-and-learning-delivery",
+        "active-path-lifecycle-and-learning-delivery",
+        "active-path-lifecycle-and-learning-delivery",
+        "active-path-lifecycle-and-learning-delivery",
+        "semantic-contract-ownership",
+        "semantic-contract-ownership",
+        "semantic-contract-ownership",
+        "semantic-contract-ownership",
+        "semantic-contract-ownership",
+        "semantic-contract-ownership",
+        "semantic-contract-ownership"
+      ]
+    },
+    {
+      "path": "tests/providers/test_assimilation_intent_ownership.py",
+      "old": "3d67a53ae3135abf7b8559d1ee42e9c5eeef2b869757e70cb2182f931b01e47a",
+      "new": "bb72ea852ab238167d2fc9cf6095fbe4dc98c70b8cceb1f84c275e350efe0e7a",
+      "guarantees": [
+        "semantic-contract-ownership"
+      ]
+    },
+    {
+      "path": "src/fyralis/app/shared_identity_batch.py",
+      "old": "c2d70748aac46bbe6c2a65cad17fdc477e1a7899124ae45e79c17be4b89c3fc8",
+      "new": "906765b8ea352a12c27d7a1582253510101d6bce206bef75c5b9e4e414e53fa8",
+      "guarantees": [
+        "semantic-contract-ownership",
+        "structural-host-work-owner-bounds",
+        "structural-host-work-owner-bounds",
+        "structural-host-work-owner-bounds",
+        "structural-host-work-owner-bounds",
+        "structural-host-work-owner-bounds",
+        "structural-host-work-owner-bounds",
+        "structural-host-work-owner-bounds"
+      ]
+    }
+  ],
+  "mapping": {
+    "positive_fixture_handshake": "Explicit authored supported assessments through actual native tools; original semantic, authorization, transaction, sibling and replay assertions remain. No production auto-approval.",
+    "version": "Current fresh author v6 assertions become v7; completed v6 historical adapter is added to previous versions. Old incoming evidence remains exact.",
+    "direct_terminal": "A direct terminal is retained unpublished; bounded existing native repair assesses it before completion. Dedicated new regression covers hold then confirmation.",
+    "host_source_review": "Host-only approval still exact and unforgeable. It cannot substitute for current author support assessment; explicit supported amendment must settle afterward.",
+    "recovery_metadata": "All original canonical/reviewed payload and feedback equality remains. Historical checkpoints gain only new unpublished support assessment metadata after current validation.",
+    "initial_identity_result": "Identity result is asserted on initial staging before separate support acknowledgment. One identity apply and original canonical validation count remain.",
+    "HumanLearning": "Reuse neutral-question fixture parameters and detect actual inquiry-answer source locators rather than any source read; full native loop now starts from voluntary report.",
+    "validation_reuse": "Support-only acknowledgment reuses only exact payload/request/trusted-review in-session. Normal amendments, source/context changes, host review and recovery validate afresh; no cache persisted."
+  },
+  "checker_addition": {
+    "path": "scripts/check_consolidation_preservation.py",
+    "change": "Add only native-state-source-assessment to non-removable requirement IDs; checker behavior and old obligations retained.",
+    "old_sha256": [
+      "d6bc40676c0e668395ae0526fe7c63ac180875c4dcfe43a48251c42bbe1a7841"
+    ],
+    "new_sha256": "14fc0ed92b016d4b37305a21543ea3a90ee9ceac0b625bde5689655813f05937"
+  },
+  "final_inquiry_coverage": {
+    "change": "Assess explicit opening question/materiality/resolution need and continuation/resolution reason/working-state/next-needed, including source-membership and neutral correction. No existing obligation or assertion removed.",
+    "native_fixture": "tests/providers/test_dynamic_investigation_schema.py",
+    "assertions_removed": [],
+    "new_requirement_targets": [
+      "tests/providers/test_state_source_support.py::test_saved_bad_scope_requires_assessment_then_qualified_amendment_completes",
+      "tests/providers/test_state_source_support.py::test_assessment_reuses_only_exact_current_validation_and_preserves_sibling",
+      "tests/capabilities/test_source_support_loop.py::test_guarded_native_intake_neutral_inquiry_reply_correction_and_cold_read",
+      "tests/providers/test_state_source_support.py::test_opened_inquiry_premise_is_qualified_before_typed_finalization",
+      "tests/providers/test_dynamic_investigation_schema.py::test_frozen_native_schema_accepts_later_inquiry_and_final_parser_checks_identity"
+    ],
+    "reviewed_input_updates": [
+      {
+        "path": "Makefile",
+        "old": "ce4bf9ba431c9e56ed3737fed236127b573b418c3d451acd339058bac3adab93",
+        "new": "0eb171c682af46edb05739a9a67b468b1a4e45526fc5cd711b848194f6d00f03",
+        "guarantees": [
+          "learning-provider-callback-phase-continuity",
+          "learning-provider-callback-phase-continuity",
+          "learning-provider-callback-phase-continuity",
+          "learning-provider-callback-phase-continuity",
+          "learning-provider-callback-phase-continuity",
+          "learning-provider-callback-phase-continuity",
+          "learning-provider-callback-phase-continuity",
+          "learning-provider-callback-phase-continuity",
+          "learning-provider-callback-phase-continuity",
+          "learning-provider-callback-phase-continuity",
+          "learning-provider-callback-phase-continuity",
+          "learning-provider-callback-phase-continuity",
+          "learning-provider-callback-phase-continuity",
+          "learning-provider-callback-phase-continuity",
+          "learning-provider-callback-phase-continuity",
+          "learning-provider-callback-phase-continuity",
+          "learning-provider-callback-phase-continuity",
+          "learning-provider-callback-phase-continuity",
+          "learning-provider-callback-phase-continuity",
+          "learning-provider-callback-phase-continuity",
+          "learning-provider-callback-phase-continuity",
+          "learning-provider-callback-phase-continuity",
+          "learning-provider-callback-phase-continuity",
+          "learning-provider-callback-phase-continuity",
+          "learning-provider-callback-phase-continuity",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "company-learning-intent-conformance",
+          "goal-native-identity-continuity",
+          "goal-native-identity-continuity",
+          "goal-native-identity-continuity",
+          "goal-native-identity-continuity",
+          "goal-native-identity-continuity",
+          "goal-native-identity-continuity",
+          "goal-native-identity-continuity",
+          "goal-native-identity-continuity",
+          "goal-native-identity-continuity",
+          "goal-native-identity-continuity",
+          "learning-complete-operation-reuse",
+          "learning-complete-operation-reuse",
+          "learning-complete-operation-reuse",
+          "learning-complete-operation-reuse",
+          "learning-complete-operation-reuse",
+          "learning-complete-operation-reuse",
+          "learning-complete-operation-reuse",
+          "learning-complete-operation-reuse",
+          "learning-complete-operation-reuse",
+          "learning-complete-operation-reuse",
+          "product-comparison-packet-delivery",
+          "product-comparison-packet-delivery",
+          "product-context-budget-discoverability",
+          "product-context-budget-discoverability",
+          "product-context-budget-discoverability",
+          "product-context-budget-discoverability",
+          "pilot-native-interaction-qualification",
+          "pilot-native-interaction-qualification",
+          "pilot-native-interaction-qualification",
+          "pilot-native-interaction-qualification",
+          "pilot-native-interaction-qualification",
+          "pilot-native-interaction-qualification",
+          "pilot-native-interaction-qualification",
+          "pilot-native-interaction-qualification",
+          "pilot-native-interaction-qualification",
+          "pilot-native-interaction-qualification",
+          "pilot-native-interaction-qualification",
+          "pilot-native-interaction-qualification",
+          "ask-material-coverage-identity-support",
+          "ask-material-coverage-identity-support",
+          "ask-material-coverage-identity-support",
+          "ask-material-coverage-identity-support",
+          "learning-complete-authorization-batching",
+          "learning-complete-authorization-batching",
+          "learning-complete-authorization-batching",
+          "learning-complete-authorization-batching",
+          "learning-complete-authorization-batching",
+          "learning-complete-host-performance-qualification",
+          "learning-complete-host-performance-qualification",
+          "learning-complete-host-performance-qualification",
+          "learning-complete-host-performance-qualification",
+          "learning-complete-host-performance-qualification",
+          "learning-complete-host-performance-qualification",
+          "learning-complete-host-performance-qualification",
+          "learning-complete-host-performance-qualification",
+          "learning-complete-host-performance-qualification",
+          "learning-provider-inquiry-complete-operation-batching",
+          "learning-provider-inquiry-complete-operation-batching",
+          "learning-provider-inquiry-complete-operation-batching",
+          "learning-verified-receipt-and-source-work",
+          "learning-verified-receipt-and-source-work",
+          "learning-verified-receipt-and-source-work",
+          "learning-verified-receipt-and-source-work",
+          "learning-verified-receipt-and-source-work",
+          "learning-verified-receipt-and-source-work",
+          "learning-verified-receipt-and-source-work",
+          "learning-verified-receipt-and-source-work",
+          "learning-verified-receipt-and-source-work",
+          "learning-verified-receipt-and-source-work",
+          "learning-verified-receipt-and-source-work",
+          "learning-verified-receipt-and-source-work",
+          "learning-verified-receipt-and-source-work",
+          "learning-verified-receipt-and-source-work",
+          "learning-verified-receipt-and-source-work",
+          "learning-verified-receipt-and-source-work",
+          "structural-host-work-owner-bounds",
+          "structural-host-work-owner-bounds",
+          "structural-host-work-owner-bounds",
+          "structural-host-work-owner-bounds",
+          "structural-host-work-owner-bounds",
+          "structural-host-work-owner-bounds",
+          "structural-host-work-owner-bounds",
+          "structural-host-work-owner-bounds",
+          "structural-host-work-owner-bounds",
+          "structural-host-work-owner-bounds",
+          "structural-host-work-owner-bounds",
+          "structural-host-work-owner-bounds",
+          "structural-host-work-owner-bounds",
+          "structural-host-work-owner-bounds",
+          "structural-host-work-owner-bounds",
+          "structural-host-work-owner-bounds",
+          "structural-host-work-owner-bounds",
+          "structural-host-work-owner-bounds",
+          "structural-host-work-owner-bounds",
+          "structural-host-work-owner-bounds",
+          "structural-host-work-owner-bounds",
+          "structural-host-work-owner-bounds",
+          "structural-host-work-owner-bounds",
+          "structural-host-work-owner-bounds",
+          "learning-host-contact-checkpoint-and-page-reuse",
+          "learning-host-contact-checkpoint-and-page-reuse"
+        ]
+      }
+    ],
+    "native_fixture_assertions": "Retain all original assertions, plus pending support assessment before continuation and resolution settlement."
+  },
+  "shared_fixture_correction": {
+    "path": "tests/capabilities/test_human_inquiry_loop.py",
+    "requirement": "Distinguish the initial voluntary report from a reply, while preserving an already established follow-up next step after later reports.",
+    "original_assertion_retained": "shared[0].status == \"open\" and \"compatibility\" in shared[0].next_needed",
+    "old_inputs": [
+      {
+        "guarantee": "native-state-source-assessment",
+        "old": "a0393ea67a73299f53765a3dc313b19855fed4a73ec60e01dc4cd29fa21bea58"
+      }
+    ],
+    "new_sha256": "10b84253c4f59d14034465fd8535df38b6a7becc09fc32ef20c865a3f0403ec1"
+  }
+}

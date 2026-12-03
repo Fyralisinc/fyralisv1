@@ -234,12 +234,31 @@ def test_native_shared_prompt_exposes_selector_schema_without_model_call(
             assert "Initial exact candidates are incomplete hints" in prompt
             assert "a clear new introduction does not require a preliminary lookup" in prompt
             assert "Copy a short unique trigger quote" not in prompt
-            identity = schema["properties"]["result"]["anyOf"][0]["properties"]["identity_batch"][
-                "anyOf"
-            ][0]
-            mention = schema["$defs"]["IdentityWireMention"]
+            # The terminal only selects a staged draft; authoring shape is issued
+            # in the native submission schema embedded in the actual model prompt.
+            native = json.loads(
+                prompt.split("NATIVE_STAGE_SUBMISSION_SCHEMA_JSON_BEGIN\n")[1].split(
+                    "\nNATIVE_STAGE_SUBMISSION_SCHEMA_JSON_END"
+                )[0]
+            )
+
+            def definitions(value):
+                if isinstance(value, dict):
+                    yield value
+                    for child in value.values():
+                        yield from definitions(child)
+                elif isinstance(value, list):
+                    for child in value:
+                        yield from definitions(child)
+
+            identity = next(
+                v for v in definitions(native) if v.get("title") == "IdentityWireBatchDecisions"
+            )
+            mention = next(
+                v for v in definitions(native) if v.get("title") == "IdentityWireMention"
+            )
             assert identity["title"] == "IdentityWireBatchDecisions"
-            assert set(mention["properties"]) == {"text", "passage", "occurrence"}
+            assert set(mention["properties"]) == {"text", "passage", "choice"}
             raise Inspected()
 
     with pytest.raises(Inspected):
@@ -595,6 +614,8 @@ def test_actual_mcp_batch_rejection_and_correction_preserve_prefix(connection_fa
     )
 
     class Model(TwoSources):
+        supports_identity_selectors = True
+
         def reconcile_identity_batch(self, request, sources, search, apply, lookup, turn):
             def via_mcp(value):
                 with CodexSearchMcpServer(
@@ -615,7 +636,12 @@ def test_actual_mcp_batch_rejection_and_correction_preserve_prefix(connection_fa
                                 for proposal in row["decisions"]["proposals"]:
                                     proposal["mention"] = {
                                         "text": proposal["mention"]["text"],
-                                        "occurrence": 1,
+                                        "passage": next(
+                                            card["passages"][0]["handle"]
+                                            for card in sources
+                                            if card["source"] == row["source"]
+                                        ),
+                                        "choice": None,
                                     }
                             bad = json.loads(json.dumps(rows))
                             bad[1]["decisions"]["proposals"][0]["targets"] = ["S9/N1"]

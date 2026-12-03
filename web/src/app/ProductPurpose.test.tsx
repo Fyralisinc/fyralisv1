@@ -1,3 +1,5 @@
+import { findAskSurface } from "../test/askSurface";
+import { GoalConversationDock } from "../test/GoalConversationDock";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   fireEvent,
@@ -35,13 +37,14 @@ function renderProduct(node: ReactNode) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
-  return render(node, {
+  const view = render(node, {
     wrapper: ({ children }) => (
       <QueryClientProvider client={client}>
         <GoalDraftProvider>{children}</GoalDraftProvider>
       </QueryClientProvider>
     ),
   });
+  return { ...view, client };
 }
 function app() {
   const preview = createPreviewApi();
@@ -62,7 +65,7 @@ function app() {
   };
 }
 
-function requestsApp() {
+function requestsApp(roles = ["request"]) {
   const context = app();
   const { preview, fetch } = context;
   fetch.mockImplementation(async (input, init) => {
@@ -75,7 +78,7 @@ function requestsApp() {
       return json({
         actor_object_id: "synthetic-alex",
         actor_name: "Alex Morgan",
-        roles: ["request"],
+        roles,
         items: [],
       });
     if (path === "/api/capabilities") return json({ items: [] });
@@ -140,21 +143,23 @@ it("separates original Goal sources from every recorded assessment source and op
   await user.click(await screen.findByRole("button", { name: "All goals" }));
   await user.click(
     await screen.findByRole("button", {
-      name: "Open Launch Atlas for enterprise customers",
+      name: /^Open (?:goal: )?Launch Atlas for enterprise customers$/,
     }),
   );
   await screen.findByRole("button", {
     name: /^Required for\s*Turn enterprise trials into customers/,
   });
-  await user.click(screen.getByText("Goal record & sources"));
+  await user.click(screen.getByText("How we know"));
   const originals = screen.getByRole("region", {
     name: "Original Goal sources",
   });
   expect(within(originals).getAllByRole("button")).toHaveLength(1);
-  const assessment = screen.getByRole("region", { name: "Assessment sources" });
+  const assessment = screen.getByRole("region", {
+    name: "Full saved assessment",
+  });
   await user.click(
     within(assessment).getByRole("button", {
-      name: "Read assessment source 4 ↗",
+      name: "Source 4",
     }),
   );
   const source = await screen.findByRole("dialog", { name: "Original source" });
@@ -173,8 +178,7 @@ it("separates original Goal sources from every recorded assessment source and op
   );
   const buttons = within(assessment).getAllByRole("button");
   expect(buttons).toHaveLength(7);
-  for (const [index, button] of buttons.entries()) {
-    if (index === 3) continue;
+  for (const button of buttons) {
     await user.click(button);
     const opened = await screen.findByRole("dialog", {
       name: "Original source",
@@ -209,19 +213,23 @@ it("keeps required Goal navigation once with its relationship meaning", async ()
   await user.click(await screen.findByRole("button", { name: "All goals" }));
   await user.click(
     await screen.findByRole("button", {
-      name: "Open Launch Atlas for enterprise customers",
+      name: /^Open (?:goal: )?Launch Atlas for enterprise customers$/,
     }),
   );
   const related = await screen.findByRole("button", {
     name: /^Required for\s*Turn enterprise trials into customers/,
   });
+  const toolbar = document.querySelector(".goal-quick-actions")!;
+  expect(within(toolbar as HTMLElement).getAllByRole("button")).toHaveLength(1);
   expect(
-    document.querySelectorAll(".goal-quick-actions > button"),
-  ).toHaveLength(0);
+    within(toolbar as HTMLElement).getByRole("button", {
+      name: "Conversations",
+    }),
+  ).toBeVisible();
   expect(related).toHaveAccessibleName(
     "Required for Turn enterprise trials into customers",
   );
-  await user.click(screen.getByText("Goal record & sources"));
+  await user.click(screen.getByText("How we know"));
   expect(document.querySelector(".goal-brief-meta")).toHaveTextContent(
     "Required for Turn enterprise trials into customers",
   );
@@ -242,7 +250,7 @@ it("opens a focused follow-up instead of an empty assessment disclosure and pres
   vi.stubGlobal("fetch", fetch);
   const user = userEvent.setup();
   renderProduct(
-    <GoalConversation
+    <GoalConversationDock
       goal={focus.goal}
       gap={focus.gap}
       canAsk
@@ -250,9 +258,9 @@ it("opens a focused follow-up instead of an empty assessment disclosure and pres
       onRefresh={vi.fn()}
     />,
   );
-  await user.click(screen.getByRole("button", { name: "Ask a follow-up" }));
+  await user.click(screen.getByRole("button", { name: "Ask Fyralis" }));
   const input = screen.getByRole("textbox", {
-    name: "Follow up about this goal",
+    name: "Ask Fyralis",
   });
   expect(input).toHaveFocus();
   expect(
@@ -260,14 +268,18 @@ it("opens a focused follow-up instead of an empty assessment disclosure and pres
   ).toBeVisible();
   expect(screen.queryByText(/More context/)).toBeNull();
   await user.type(input, "Keep my question for Noah.");
-  await user.click(screen.getByRole("button", { name: "Close conversation" }));
-  await user.click(screen.getByRole("button", { name: "Ask a follow-up" }));
+  await user.click(screen.getByRole("button", { name: "Close Ask Fyralis" }));
+  await user.click(screen.getByRole("button", { name: "Ask Fyralis" }));
   const resumed = screen.getByRole("textbox", {
-    name: "Follow up about this goal",
+    name: "Ask Fyralis",
   });
   expect(resumed).toHaveValue("Keep my question for Noah.");
   expect(resumed).toHaveFocus();
-  expect(fetch).not.toHaveBeenCalled();
+  expect(
+    fetch.mock.calls.every(
+      ([, init]) => !init?.method || init.method === "GET",
+    ),
+  ).toBe(true);
 });
 
 it("keeps real assessment detail readable before the follow-up field", async () => {
@@ -284,35 +296,17 @@ it("keeps real assessment detail readable before the follow-up field", async () 
       onRefresh={vi.fn()}
     />,
   );
-  const open = screen.getByRole("button", { name: "Read assessment detail" });
+  const open = screen.getByText("How we know", { exact: true });
   await user.click(open);
   expect(screen.getByText(focus.gap.text)).toBeVisible();
   expect(open).toHaveFocus();
-});
-
-it("names provider agreements Work requests and keeps them available without Work execution", async () => {
-  const { user, start } = requestsApp();
-  start();
-  await user.click(
-    await screen.findByRole("button", { name: "Work requests" }),
-  );
-  expect(
-    await screen.findByRole("heading", { name: "Work requests", level: 1 }),
-  ).toBeVisible();
-  expect(
-    screen.getByText(
-      "Agree on what will be delivered and how you’ll accept it.",
-    ),
-  ).toBeVisible();
-  expect(screen.queryByRole("button", { name: "Work" })).toBeNull();
-  expect(window.location.search).toBe("?view=requests");
 });
 
 it("preserves a private work-request form across main-view navigation", async () => {
   const { user, start } = requestsApp();
   start();
   await user.click(
-    await screen.findByRole("button", { name: "Work requests" }),
+    await screen.findByRole("button", { name: "Delivery requests" }),
   );
   await screen.findByText("No requests yet.");
   await user.click(screen.getByRole("button", { name: "New request" }));
@@ -321,7 +315,7 @@ it("preserves a private work-request form across main-view navigation", async ()
     "Prepare the private board packet.",
   );
   await user.click(screen.getByRole("button", { name: "Home" }));
-  await user.click(screen.getByRole("button", { name: "Work requests" }));
+  await user.click(screen.getByRole("button", { name: "Delivery requests" }));
   expect(
     screen.getByRole("textbox", { name: "Requested outcome" }),
   ).toHaveValue("Prepare the private board packet.");
@@ -331,7 +325,7 @@ it("shows one foreground Ask answer and returns to the work-request draft", asyn
   const { user, start, fetch } = requestsApp();
   start();
   await user.click(
-    await screen.findByRole("button", { name: "Work requests" }),
+    await screen.findByRole("button", { name: "Delivery requests" }),
   );
   await screen.findByText("No requests yet.");
   await user.click(screen.getByRole("button", { name: "New request" }));
@@ -349,18 +343,15 @@ it("shows one foreground Ask answer and returns to the work-request draft", asyn
     screen.getByRole("textbox", { name: "Ask Fyralis" }),
     "Tell me about Atlas.{Enter}",
   );
-  const answer = await screen.findByRole("main", { name: "Ask result" });
-  await within(answer).findByRole("heading", {
-    level: 1,
-    name: "Tell me about Atlas.",
+  const answer = await findAskSurface();
+  await within(answer).findByText("Tell me about Atlas.", {
+    selector: ".conversation-question",
   });
   expect(requests).not.toBeVisible();
-  expect(
-    within(answer).getByRole("button", { name: "Back from Ask result" }),
-  ).toHaveTextContent("Work requests");
-  await user.click(
-    within(answer).getByRole("button", { name: "Back from Ask result" }),
+  expect(within(answer).getByRole("button", { name: /^← / })).toHaveTextContent(
+    "Your company",
   );
+  await user.click(within(answer).getByRole("button", { name: /^← / }));
   expect(requests).toBeVisible();
   expect(
     screen.getByRole("textbox", { name: "Requested outcome" }),
@@ -407,7 +398,7 @@ it("retains private writing when Ask becomes unavailable and makes it usable aga
   focus.gap.text = focus.gap.brief!.position;
   focus.gap.answer!.segments = [];
   const element = (canAsk: boolean) => (
-    <GoalConversation
+    <GoalConversationDock
       goal={focus.goal}
       gap={focus.gap}
       canAsk={canAsk}
@@ -417,24 +408,185 @@ it("retains private writing when Ask becomes unavailable and makes it usable aga
   );
   const view = renderProduct(element(true));
   const user = userEvent.setup();
-  await user.click(screen.getByRole("button", { name: "Ask a follow-up" }));
+  await user.click(screen.getByRole("button", { name: "Ask Fyralis" }));
   await user.type(screen.getByRole("textbox"), "Keep this thought.");
   view.rerender(element(false));
   expect(screen.getByRole("textbox")).toHaveValue("Keep this thought.");
   expect(screen.getByRole("textbox")).toBeDisabled();
-  await user.click(screen.getByRole("button", { name: "Close conversation" }));
-  await user.click(screen.getByRole("button", { name: "Read conversation" }));
+  await user.click(screen.getByRole("button", { name: "Close Ask Fyralis" }));
+  await user.click(screen.getByRole("button", { name: "Ask Fyralis" }));
   expect(screen.getByRole("textbox")).toHaveValue("Keep this thought.");
   view.rerender(element(true));
   expect(screen.getByRole("textbox")).toBeEnabled();
   expect(screen.getByRole("button", { name: "Send follow-up" })).toBeEnabled();
 });
 
+it("preserves a prepared handoff for an accept-only actor and requires restored request access before creation", async () => {
+  const roles = ["accept"];
+  const { user, fetch, start } = requestsApp(roles);
+  start();
+  await user.click(
+    await screen.findByRole("button", {
+      name: /^Open (?:goal: )?Keep Acme’s renewal on track$/,
+    }),
+  );
+  await user.click(
+    await screen.findByRole("button", { name: /Review blocker: Review Maya/ }),
+  );
+  await user.click(
+    screen.getByRole("button", { name: "Prepare work request" }),
+  );
+  expect(
+    await screen.findByText(/Creating a request requires request permission/),
+  ).toBeVisible();
+  expect(screen.getByRole("button", { name: "New request" })).toBeDisabled();
+  expect(screen.queryByRole("button", { name: "Review request" })).toBeNull();
+  expect(
+    fetch.mock.calls.filter(
+      ([url, init]) =>
+        String(url).startsWith("/api/capability-requests") &&
+        init?.method === "POST",
+    ),
+  ).toHaveLength(0);
+  roles.push("request");
+  await user.click(screen.getByRole("button", { name: "Check access again" }));
+  expect(
+    await screen.findByRole("textbox", { name: "Requested outcome" }),
+  ).toHaveValue(
+    "Review Maya’s recovery commitments before the October 20 renewal call.",
+  );
+  expect(screen.getByRole("button", { name: "Review request" })).toBeVisible();
+});
+
+it("keeps private writing visible and focused while background access is checked", async () => {
+  const { user, fetch, start } = requestsApp();
+  const { client } = start();
+  await user.click(
+    await screen.findByRole("button", { name: "Delivery requests" }),
+  );
+  await screen.findByText("No requests yet.");
+  await user.click(screen.getByRole("button", { name: "New request" }));
+  const input = screen.getByRole("textbox", { name: "Requested outcome" });
+  fireEvent.change(input, {
+    target: { value: "Keep this private specification. 東京" },
+  });
+  input.focus();
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const base = fetch.getMockImplementation()!;
+  fetch.mockImplementation(async (url, init) => {
+    if (
+      new URL(String(url), location.origin).pathname ===
+      "/api/capability-requests"
+    )
+      await held;
+    return base(url, init);
+  });
+  const refresh = client.invalidateQueries({ queryKey: ["operations"] });
+  await waitFor(() =>
+    expect(
+      screen.getByRole("button", { name: "Review request" }),
+    ).toBeDisabled(),
+  );
+  expect(input).toBeVisible();
+  expect(input).toHaveFocus();
+  expect(input).toHaveValue("Keep this private specification. 東京");
+  release();
+  await refresh;
+  await waitFor(() =>
+    expect(
+      screen.getByRole("button", { name: "Review request" }),
+    ).toBeEnabled(),
+  );
+  expect(input).toHaveFocus();
+  expect(
+    fetch.mock.calls.filter(([, init]) => init?.method === "POST"),
+  ).toHaveLength(0);
+});
+
+it("prepares work from the exact goal and protects an existing request draft on a second handoff", async () => {
+  const { user, fetch, start } = requestsApp();
+  start();
+  await user.click(
+    await screen.findByRole("button", {
+      name: /^Open (?:goal: )?Keep Acme’s renewal on track$/,
+    }),
+  );
+  await user.click(
+    await screen.findByRole("button", { name: /Review blocker: Review Maya/ }),
+  );
+  await user.click(
+    await screen.findByRole("button", { name: "Prepare work request" }),
+  );
+  const outcome = await screen.findByRole("textbox", {
+    name: "Requested outcome",
+  });
+  expect(outcome).toHaveValue(
+    "Review Maya’s recovery commitments before the October 20 renewal call.",
+  );
+  await user.click(screen.getByText("Delivery details", { exact: true }));
+  expect(
+    (
+      screen.getByRole("textbox", {
+        name: "Specification",
+      }) as HTMLTextAreaElement
+    ).value,
+  ).toContain("Keep Acme’s renewal on track");
+  expect(
+    (
+      screen.getByRole("textbox", {
+        name: "Specification",
+      }) as HTMLTextAreaElement
+    ).value,
+  ).toContain("\n\n");
+  fireEvent.change(outcome, {
+    target: { value: "Keep my exact private request." },
+  });
+  await user.click(screen.getByRole("button", { name: "Return to goal" }));
+  await screen.findByRole("main", { name: "Goal detail" });
+  expect(
+    screen.getByRole("button", { name: "Back to work requests" }),
+  ).toBeVisible();
+  await user.click(
+    await screen.findByRole("button", { name: /Review blocker: Review Maya/ }),
+  );
+  await user.click(
+    screen.getByRole("button", { name: "Prepare work request" }),
+  );
+  await user.click(await screen.findByRole("button", { name: "Keep editing" }));
+  expect(
+    screen.getByRole("textbox", { name: "Requested outcome" }),
+  ).toHaveValue("Keep my exact private request.");
+  expect(
+    fetch.mock.calls.filter(([, init]) => init?.method === "POST"),
+  ).toHaveLength(0);
+});
+
+it("names provider agreements Delivery requests and keeps them available without Work execution", async () => {
+  const { user, start } = requestsApp();
+  start();
+  await user.click(
+    await screen.findByRole("button", { name: "Delivery requests" }),
+  );
+  expect(
+    await screen.findByRole("heading", { name: "Delivery requests", level: 1 }),
+  ).toBeVisible();
+  expect(
+    screen.getByText(
+      "Agree on what will be delivered and how you’ll accept it.",
+    ),
+  ).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Work" })).toBeNull();
+  expect(window.location.search).toBe("?view=requests");
+});
+
 it("protects private Work-request writing from refresh and sign-out while keeping it usable", async () => {
   const { user, fetch, start } = requestsApp();
   start();
   await user.click(
-    await screen.findByRole("button", { name: "Work requests" }),
+    await screen.findByRole("button", { name: "Delivery requests" }),
   );
   await screen.findByText("No requests yet.");
   await user.click(screen.getByRole("button", { name: "New request" }));
@@ -487,7 +639,7 @@ it("keeps request writing when a provider switch is corrected, then allows expli
   });
   start();
   await user.click(
-    await screen.findByRole("button", { name: "Work requests" }),
+    await screen.findByRole("button", { name: "Delivery requests" }),
   );
   await screen.findByText("No requests yet.");
   await user.click(screen.getByRole("button", { name: "New request" }));
@@ -603,7 +755,7 @@ it("fences request editing while saving and clears protection only after success
   });
   start();
   await user.click(
-    await screen.findByRole("button", { name: "Work requests" }),
+    await screen.findByRole("button", { name: "Delivery requests" }),
   );
   await screen.findByText("No requests yet.");
   await user.click(screen.getByRole("button", { name: "New request" }));
@@ -611,6 +763,7 @@ it("fences request editing while saving and clears protection only after success
     screen.getByRole("combobox", { name: "Capability" }),
     "packet",
   );
+  await user.click(screen.getByText("Delivery details", { exact: true }));
   for (const [label, text] of [
     ["Requested outcome", "Prepare the board packet."],
     ["Exact unit", "packet"],
@@ -621,6 +774,11 @@ it("fences request editing while saving and clears protection only after success
     await user.type(screen.getByRole("textbox", { name: label }), text);
   await user.type(screen.getByRole("spinbutton", { name: "Quantity" }), "1");
   const outcome = screen.getByRole("textbox", { name: "Requested outcome" });
+  await user.click(screen.getByRole("button", { name: "Review request" }));
+  expect(submitted).toBeUndefined();
+  expect(
+    screen.getByRole("region", { name: "Review work request" }),
+  ).toHaveTextContent("Prepare the board packet.");
   await user.click(screen.getByRole("button", { name: "Create request" }));
   expect(outcome).toBeDisabled();
   await user.type(outcome, " A newer edit");
@@ -628,11 +786,18 @@ it("fences request editing while saving and clears protection only after success
   expect(submitted.terms.outcome).toBe("Prepare the board packet.");
   release();
   await screen.findByRole("heading", { name: "Prepare the board packet." });
-  const unload = new Event("beforeunload", { cancelable: true });
-  window.dispatchEvent(unload);
-  expect(unload.defaultPrevented).toBe(false);
+  await waitFor(() =>
+    expect(
+      screen.getByRole("heading", { name: "Prepare the board packet." }),
+    ).toHaveFocus(),
+  );
+  await waitFor(() => {
+    const unload = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(unload);
+    expect(unload.defaultPrevented).toBe(false);
+  });
   await user.click(
-    screen.getByText("Add information from a person or record", {
+    await screen.findByText("Add information from a person or record", {
       exact: true,
     }),
   );

@@ -68,9 +68,7 @@ def test_canary_limits_render_from_verified_review_without_full_capture_claim():
         partial_inline_reference_kinds=("relation",),
         hosted_file_metadata_count=1,
     )
-    page = app_with_summary(None, review=review).handle(
-        "GET", "/", {}, b"", csrf_token="operator"
-    )
+    page = app_with_summary(None, review=review).handle("GET", "/", {}, b"", csrf_token="operator")
     assert page.status == 200
     for limit in review.preview_limits:
         assert html.escape(limit).encode() in page.body

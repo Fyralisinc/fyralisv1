@@ -9,12 +9,14 @@ from urllib.request import Request, urlopen
 
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, ValidationError
 
+from fyralis.foundation import RedactedProviderError
+
 _ENDPOINT = "https://api.openai.com/v1/embeddings"
 _MODEL = "text-embedding-3-small"
 _DIMENSIONS = 512
 
 
-class OpenAIEmbeddingError(RuntimeError):
+class OpenAIEmbeddingError(RedactedProviderError):
     """A redacted provider failure; never includes request text or credentials."""
 
 

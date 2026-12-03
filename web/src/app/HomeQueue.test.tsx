@@ -1,8 +1,10 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { renderProduct as render } from "../test/render";
 import { fixtureFocus, fixtureWaiting } from "../data/fixture";
+import { GoalBrief } from "./GoalBrief";
+import { GoalDraftProvider } from "./GoalDrafts";
 import { HomeGoalCard } from "./HomeGoalCard";
 import type { HomeAgendaEntry } from "./homeAttention";
 
@@ -38,42 +40,63 @@ it("keeps one primary action and all independent same-worded requests accessible
     },
   };
   const onOpenDecision = vi.fn();
-  const onFollowUp = vi.fn();
+  const onOpenGoal = vi.fn();
   const view = render(
-    <HomeGoalCard
-      entry={entry}
-      onOpenDecision={onOpenDecision}
-      onOpenGoal={vi.fn()}
-      onFollowUp={onFollowUp}
-    />,
+    <GoalDraftProvider>
+      <HomeGoalCard entry={entry} onOpenGoal={onOpenGoal} />
+    </GoalDraftProvider>,
   );
-  expect(
-    view.container.querySelectorAll(".home-primary-step .home-request-action"),
-  ).toHaveLength(1);
-  for (const button of screen.queryAllByRole("button", {
-    name: "Review confirmation: Confirm the current review.",
-  })) {
-    expect(button).not.toBeVisible();
-  }
+  expect(screen.getAllByRole("button")).toHaveLength(1);
+  expect(screen.getByText("3 requests")).toBeVisible();
   const user = userEvent.setup();
+  await user.click(
+    screen.getByRole("button", {
+      name: `Open goal: ${focus.goal.desired_state}`,
+    }),
+  );
+  expect(onOpenGoal).toHaveBeenCalledWith(focus.goal.goal_id, {
+    kind: "decision",
+    id: fixtureWaiting[0].item_id,
+  });
+  focus.gap = {
+    ...focus.gap,
+    freshness: "current",
+    conditions: checks.map((check, index) => ({
+      ...check,
+      interventions: [interventions[index]],
+    })),
+  };
+  view.rerender(
+    <GoalDraftProvider>
+      <GoalBrief
+        goal={focus.goal}
+        focus={focus}
+        personId="founder"
+        loading={false}
+        failed={false}
+        waiting={entry.requests}
+        onRetry={vi.fn()}
+        onOpenEvidence={vi.fn()}
+        onOpenDecision={onOpenDecision}
+      />
+    </GoalDraftProvider>,
+  );
   await user.click(
     screen.getByRole("button", {
       name: `Review decision: ${fixtureWaiting[0].title}`,
     }),
   );
   expect(onOpenDecision).toHaveBeenCalledWith(fixtureWaiting[0].item_id);
-  await user.click(screen.getByText(/Other requests/));
   const replies = screen.getAllByRole("button", {
     name: "Review confirmation: Confirm the current review.",
   });
   expect(replies).toHaveLength(checks.length);
   for (let i = 0; i < replies.length; i++) {
     await user.click(replies[i]);
-    expect(onFollowUp).toHaveBeenNthCalledWith(
-      i + 1,
+    expect(screen.getByLabelText("What to check")).toHaveValue(
       checks[i].condition_id,
-      0,
     );
+    await user.click(screen.getByRole("button", { name: "Close follow-up" }));
   }
 });
 
@@ -100,24 +123,38 @@ it("retains an independent next suggestion beside a decision without a second pr
     },
   };
   const onOpenGoal = vi.fn();
-  const view = render(
-    <HomeGoalCard
-      entry={entry}
+  const view = render(<HomeGoalCard entry={entry} onOpenGoal={onOpenGoal} />);
+  expect(screen.getAllByRole("button")).toHaveLength(1);
+  await userEvent.setup().click(
+    screen.getByRole("button", {
+      name: `Open goal: ${focus.goal.desired_state}`,
+    }),
+  );
+  expect(onOpenGoal).toHaveBeenCalledWith(focus.goal.goal_id, {
+    kind: "decision",
+    id: fixtureWaiting[0].item_id,
+  });
+  focus.gap = { ...focus.gap, freshness: "current" };
+  view.rerender(
+    <GoalBrief
+      goal={focus.goal}
+      focus={focus}
+      personalNext={entry.action!.next}
+      loading={false}
+      failed={false}
+      waiting={entry.requests}
+      onRetry={vi.fn()}
+      onOpenEvidence={vi.fn()}
       onOpenDecision={vi.fn()}
-      onOpenGoal={onOpenGoal}
-      onFollowUp={vi.fn()}
     />,
   );
   expect(
-    view.container.querySelectorAll(".home-primary-step .home-request-action"),
-  ).toHaveLength(1);
-  const next = view.container.querySelector<HTMLButtonElement>(
-    'button[aria-label="Review next move: Review the separate recovery plan."]',
-  )!;
-  expect(next).not.toBeNull();
-  expect(next).not.toBeVisible();
-  await userEvent.setup().click(screen.getByText(/More for this goal/));
+    screen.getByRole("button", {
+      name: `Review decision: ${fixtureWaiting[0].title}`,
+    }),
+  ).toBeVisible();
+  expect(
+    screen.getByRole("region", { name: "Suggested next action for this goal" }),
+  ).toBeVisible();
   expect(screen.getByText("Review the separate recovery plan.")).toBeVisible();
-  await userEvent.setup().click(next);
-  expect(onOpenGoal).toHaveBeenCalledWith(focus.goal.goal_id);
 });

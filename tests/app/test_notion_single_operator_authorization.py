@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from datetime import UTC, datetime
+import hashlib
+import json
+from datetime import UTC, datetime, timedelta, timezone
 from types import SimpleNamespace
 from typing import Any, cast
 
@@ -274,3 +276,59 @@ def test_pause_or_generation_change_revokes_loaded_assignment(connection_factory
     )
     with pytest.raises(NotionSingleOperatorAuthorizationUnavailable):
         store.load_page(authority, "page-atlas")
+
+
+def test_authorization_receipt_reloads_across_timezones_and_rejects_tampering(connection_factory):
+    authority = _pages()
+    _register(connection_factory, authority)
+    assignment = _assignment(authority, resource_id="page-atlas")
+    western = assignment.model_copy(
+        update={"observed_at": assignment.observed_at.astimezone(timezone(timedelta(hours=-8)))}
+    )
+
+    def store(zone):
+        def connect():
+            connection = connection_factory()
+            connection.execute("SELECT set_config('TimeZone', %s, false)", (zone,))
+            connection.commit()
+            return connection
+
+        return PostgresNotionSingleOperatorAuthorizationStore(connect)
+
+    def legacy_digest(value):
+        body = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+        return hashlib.sha256(body).hexdigest()
+
+    utc, nepal = store("UTC"), store("Asia/Kathmandu")
+    nepal.record(western, authority=authority)
+    canonical = legacy_digest(assignment.model_dump(mode="json"))
+    assert utc.load_page(authority, "page-atlas") == nepal.load_page(authority, "page-atlas")
+    with connection_factory() as connection:
+        assert connection.execute(
+            "SELECT authorization_digest FROM connector_runtime.notion_single_operator_authorizations"
+        ).fetchone() == (canonical,)
+
+    # The pre-consolidation writer hashed the original offset and stored only a timestamptz.
+    original = western.model_dump(mode="json")
+    historical = legacy_digest(original)
+    with connection_factory() as connection:
+        connection.execute(
+            "UPDATE connector_runtime.notion_single_operator_authorizations SET authorization_digest=%s",
+            (historical,),
+        )
+    for reader in (utc, nepal):
+        reader.record(assignment, authority=authority)
+        entitlement, principal = reader.load_page(authority, "page-atlas")
+        assert principal.principal_id == assignment.principal_id
+        assert entitlement.source_acl_version == "notion-single-operator-v1:" + legacy_digest(
+            {"authorization": original, "required_compartments": ["notion.page:page-atlas"]}
+        )
+    with connection_factory() as connection:
+        assert connection.execute(
+            "SELECT authorization_digest FROM connector_runtime.notion_single_operator_authorizations"
+        ).fetchone() == (historical,)
+        connection.execute(
+            "UPDATE connector_runtime.notion_single_operator_authorizations SET policy_version=2"
+        )
+    with pytest.raises(NotionSingleOperatorAuthorizationConflict, match="digest"):
+        nepal.load_page(authority, "page-atlas")

@@ -1,0 +1,42 @@
+{
+  "status": 200,
+  "body": {
+    "conversation_id": "product-ask:slack-units-unseen",
+    "status": "completed",
+    "mode": "quick_answer",
+    "query": "For CloudForge, what changed in the capacity account? Give the earlier and corrected numbers and what each counted, what remains unknown, and deployment status.",
+    "goal_id": null,
+    "answer": "CloudForge capacity note: the first account said '8 workers', unchecked. It did not specify whether workers meant people or software processes. The explicit correction replaces the capacity estimate with 6 measured worker processes. It does not clarify what the earlier word meant or establish a staffing count. Production deployment is not recorded. [Evidence ev_fea6f33250c4c083ea0be8d1efad4979]\nCanonical semantic processing is incomplete; this answer may omit information from visible Evidence. Visible Evidence has unsettled or failed semantic processing; canonical Memory derived from it may be incomplete. The answer is limited to visible sources through Evidence watermark 11 and semantic watermark 0. Coverage limitations: reconciliation coverage is incomplete.",
+    "segments": [
+      {
+        "text": "CloudForge capacity note: the first account said '8 workers', unchecked. It did not specify whether workers meant people or software processes. The explicit correction replaces the capacity estimate with 6 measured worker processes. It does not clarify what the earlier word meant or establish a staffing count. Production deployment is not recorded.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_34947742266df2e31adfbb67"
+            },
+            "evidence_id": "ev_fea6f33250c4c083ea0be8d1efad4979",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "synthetic://plant-paper/unseen-capacity/r1"
+          }
+        ]
+      }
+    ],
+    "coverage_statement": "Canonical semantic processing is incomplete; this answer may omit information from visible Evidence. Visible Evidence has unsettled or failed semantic processing; canonical Memory derived from it may be incomplete. The answer is limited to visible sources through Evidence watermark 11 and semantic watermark 0. Coverage limitations: reconciliation coverage is incomplete.",
+    "matched_question": null,
+    "state_entry_version_id": null,
+    "answer_origin": "synthesis",
+    "semantic_calls": 1,
+    "searches": 0,
+    "replayed": false,
+    "elapsed_ms": 8329.314957998577
+  }
+}

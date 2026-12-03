@@ -1,0 +1,73 @@
+[
+  {
+    "agent": "synthetic_company_a",
+    "events": [
+      {
+        "event": "job_started",
+        "monotonic": 19533.223867008,
+        "process_peak_rss_kib": 43944,
+        "resource_id": "parties",
+        "spool": {
+          "bytes": 0,
+          "items": 0,
+          "oldest_item_age_seconds": 0.0
+        }
+      },
+      {
+        "event": "reserved",
+        "monotonic": 19533.301391967,
+        "process_peak_rss_kib": 45452,
+        "resource_id": "parties",
+        "spool": {
+          "bytes": 887,
+          "items": 1,
+          "oldest_item_age_seconds": 0.0001728534698486328
+        }
+      },
+      {
+        "event": "authorized",
+        "monotonic": 19533.373663152,
+        "process_peak_rss_kib": 45452,
+        "resource_id": "parties",
+        "spool": {
+          "bytes": 887,
+          "items": 1,
+          "oldest_item_age_seconds": 0.0724782943725586
+        }
+      },
+      {
+        "event": "provider_admitted",
+        "monotonic": 19533.374180124,
+        "process_peak_rss_kib": 45452,
+        "resource_id": "parties",
+        "spool": {
+          "bytes": 887,
+          "items": 1,
+          "oldest_item_age_seconds": 0.07294297218322754
+        }
+      },
+      {
+        "event": "spooled",
+        "monotonic": 19533.384790183,
+        "process_peak_rss_kib": 45452,
+        "resource_id": "parties",
+        "spool": {
+          "bytes": 2547,
+          "items": 1,
+          "oldest_item_age_seconds": 0.00026798248291015625
+        }
+      },
+      {
+        "event": "acknowledged",
+        "monotonic": 19533.661495694,
+        "process_peak_rss_kib": 45580,
+        "resource_id": "parties",
+        "spool": {
+          "bytes": 0,
+          "items": 0,
+          "oldest_item_age_seconds": 0.0
+        }
+      }
+    ]
+  }
+]

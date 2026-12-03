@@ -1,0 +1,71 @@
+{
+  "method": "Manual source-based comparison of actual State operations, original records, before/after meanings and final saved answers. No reviewer model, keyword pass/fail scorer or coached semantic retry.",
+  "overall": {
+    "reconciliation_targeted_cases_pass": true,
+    "critical_conditions_and_decisions_survive": true,
+    "autonomous_close_observed": false,
+    "scripted_native_close_passes": true,
+    "all_prior_versions_exact": true,
+    "no_repetitive_invalid_source_lookup_observed": true,
+    "alpen_concision_pass": false,
+    "real_employee_inquiry_value_validated": false,
+    "production_qualified": false
+  },
+  "alpen": {
+    "operations": {
+      "revise": 2,
+      "add": 0,
+      "close": 0
+    },
+    "prior_read_recovered": true,
+    "improvement": "The July answer now preserves the attributed manual VK/database-upgrade blocker, relative deployment context and conditional automation proposal; recovery preserves the equivalent-limiter ticket as a report rather than implementation. Both are revisions of existing questions and both new versions are selected by Ask.",
+    "retained": [
+      "Reported dependency tag-pinning direction distinct from unsettled broad release policy",
+      "All 52 reset tasks require review/merge of PR 2273, with about-six-at-a-time alternative",
+      "Dry-run/review before force, scale-down/up sequence, monitoring and fresh failed-task keys",
+      "Reported proofs/SAU outcome without release-merge or deployment confirmation",
+      "Branch readiness and bounded CI progress without inferring use/deployment",
+      "September 15 front-port/draft-process proposal with Engineering branch choice open",
+      "Existing rationale, materially different attributed views and historical progression retained in the revised complete answer"
+    ],
+    "unsupported_promotion_found": false,
+    "final_words": 1481,
+    "readability": "Fails concision. Reconciliation adds missing meaning to broad historical answers; complete-State selection still copies those long answers. Correct versioning does not itself create narrower maintained questions."
+  },
+  "steel": {
+    "operations": {
+      "revise": 1,
+      "add": 1,
+      "close": 0
+    },
+    "retained": [
+      "K3 supersedes K2 for F7; independent October K2 bench-test history remains",
+      "Tensile report AND supervisor handoff required for external dispatch; no handoff permits internal rework only",
+      "Bulk restart interlock prerequisite and two-job alternative; three pilot batches is not all heats",
+      "H61 clearance remains attributed, with no proof of prerequisite completion or shipment"
+    ],
+    "unsupported_promotion_found": false,
+    "final_words": 135,
+    "internal_inquiry": "One neutral inquiry asks about H61 clearance scope and dispatch prerequisites. It names a specific material eligibility consequence and makes no false assertion of shipment. It is an internal investigation, not a delivered employee question. Actual firsthand usefulness is unvalidated; future execution must search records and retain ordinary inquiry admission/spending authority."
+  },
+  "digital": {
+    "operations": {
+      "revise": 1,
+      "add": 0,
+      "close": 0
+    },
+    "retained": [
+      "Decided per-tenant bundles despite earlier central-endpoint proposal and open broader policy",
+      "Tenant encryption key AND contractual permission for export",
+      "At most three manual requeues, each after receipt reconciliation AND operator acknowledgment",
+      "Unmatched receipts remain quarantined",
+      "Two test accounts versus later two pilot customers, without general rollout",
+      "Runbook published with no invented customer-approval condition",
+      "Distinct October experiment remains current historical knowledge; superseded once-only wording remains immutable history"
+    ],
+    "unsupported_promotion_found": false,
+    "final_words": 107
+  },
+  "bounds": "One run per case, fixed model/profile/data/limits; only three episodes, not a reliability estimate. Original Alpen sources/State are reconstructed through supported native interfaces with fresh session/formation metadata. No original production session resumed.",
+  "staging": "Source-support admission initially remained unsettled and required normal within-contact assessment/amendment. Every case settled and published. CLI tool statuses show no failed call or bad-reference retry; this is not a claim that every initial support assessment was complete."
+}

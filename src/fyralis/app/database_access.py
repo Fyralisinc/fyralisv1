@@ -25,7 +25,7 @@ DATABASE_ROLE_NAMES = (
     "code-index",
     "source-runtime",
 )
-_EXPECTED_POLICY_DIGEST = "dcc7e1c734e9e60b647158e4d610af32977813ef591fab85e826266c38f8bb66"
+_EXPECTED_POLICY_DIGEST = "cd0eb991aab32c67a052326fe20192aecd0fc6d03125d2701ef976264cae5866"
 _POLICY_FIELDS = {"schema_version", "schemas", "objects", "functions", "principals"}
 _PRINCIPAL_FIELDS = {
     "database",
@@ -153,8 +153,17 @@ def load_database_access_policy(path: Path | None = None) -> dict[str, Any]:
     function_inventory: list[tuple[str, str, str]] = []
     for raw_function in functions:
         item = _object(raw_function, context="database function")
-        if set(item) != {"schema", "name", "arguments"}:
+        if set(item) not in (
+            {"schema", "name", "arguments"},
+            {"schema", "name", "arguments", "security_definer_sha256"},
+        ):
             raise ValueError("database function fields are not exact")
+        if "security_definer_sha256" in item and not re.fullmatch(
+            r"[0-9a-f]{64}", str(item["security_definer_sha256"])
+        ):
+            raise ValueError(
+                "database security-definer function requires its exact definition digest"
+            )
         if (
             item["schema"] not in schemas
             or not isinstance(item["name"], str)
@@ -316,7 +325,9 @@ def _specified_principal_policy() -> dict[str, object]:
             "table_overrides": {
                 "connector_runtime.notion_capture_staging": ["SELECT"],
                 "connector_runtime.notion_resource_coverage_current": [
-                    "SELECT", "INSERT", "UPDATE"
+                    "SELECT",
+                    "INSERT",
+                    "UPDATE",
                 ],
                 "connector_runtime.ingestion_installations": ["SELECT"],
                 "connector_runtime.notion_installation_authorities": ["SELECT"],
@@ -348,6 +359,7 @@ def _specified_principal_policy() -> dict[str, object]:
                 "objects.evidence_object_postings": ["SELECT", "INSERT", "UPDATE"],
                 "objects.identity_definition_support": ["SELECT"],
                 "objects.identity_reference_support": ["SELECT"],
+                "objects.native_identity_support": ["SELECT"],
                 "objects.contextual_binding_support": ["SELECT"],
                 "objects.object_aliases": ["SELECT"],
                 "objects.object_command_receipts": ["SELECT", "INSERT"],
@@ -455,6 +467,7 @@ def _specified_principal_policy() -> dict[str, object]:
         for table in native_reads:
             if table.split(".")[0] not in principal["tables"]:
                 principal["table_overrides"].setdefault(table, ["SELECT"])
+        principal["table_overrides"].setdefault("connector_runtime.ingestion_resources", ["SELECT"])
     identity = cast(dict[str, Any], policies["identity-repair-redrive"])["table_overrides"]
     policies["assimilation"] = deepcopy(policies["assimilation"])
     for name in ("document-projection", "assimilation"):
@@ -474,6 +487,7 @@ def _specified_principal_policy() -> dict[str, object]:
     ):
         assimilation[table] = ["SELECT"]
     identity["evidence.source_descriptors"] = ["SELECT", "INSERT"]
+    identity["connector_runtime.ingestion_resources"] = ["SELECT"]
     identity["connector_runtime.github_installation_authorities"] = ["SELECT"]
     identity["connector_runtime.jira_installation_authorities"] = ["SELECT"]
     identity["connector_runtime.slack_installation_authorities"] = ["SELECT"]
@@ -486,6 +500,7 @@ def _specified_principal_policy() -> dict[str, object]:
     identity["objects.object_source_refs"] = ["SELECT", "INSERT"]
     identity["objects.identity_definition_support"] = ["SELECT"]
     identity["objects.identity_reference_support"] = ["SELECT"]
+    identity["objects.native_identity_support"] = ["SELECT"]
     identity["objects.identity_alias_support"] = ["SELECT"]
     identity["objects.contextual_binding_support"] = ["SELECT"]
     for table in (
@@ -539,23 +554,15 @@ def _specified_principal_policy() -> dict[str, object]:
         "database": ["CONNECT"],
         "tables": {},
         "table_overrides": {
-            "connector_runtime.current_google_calendar_lifecycle": [
-                "SELECT", "INSERT", "UPDATE"
-            ],
+            "connector_runtime.current_google_calendar_lifecycle": ["SELECT", "INSERT", "UPDATE"],
             "connector_runtime.google_calendar_lifecycle_revisions": ["SELECT", "INSERT"],
             "connector_runtime.current_gmail_mailbox_state": ["SELECT", "INSERT", "UPDATE"],
             "connector_runtime.gmail_mailbox_state_revisions": ["SELECT", "INSERT"],
             "connector_runtime.google_drive_root_custody": ["SELECT", "INSERT"],
-            "connector_runtime.current_google_drive_root_custody": [
-                "SELECT", "INSERT", "UPDATE"
-            ],
+            "connector_runtime.current_google_drive_root_custody": ["SELECT", "INSERT", "UPDATE"],
             "connector_runtime.google_drive_document_state": ["SELECT", "INSERT"],
-            "connector_runtime.current_google_drive_document_state": [
-                "SELECT", "INSERT", "UPDATE"
-            ],
-            "connector_runtime.google_drive_initial_hydration_work": [
-                "SELECT", "INSERT", "UPDATE"
-            ],
+            "connector_runtime.current_google_drive_document_state": ["SELECT", "INSERT", "UPDATE"],
+            "connector_runtime.google_drive_initial_hydration_work": ["SELECT", "INSERT", "UPDATE"],
             "connector_runtime.notion_capture_staging": ["SELECT", "INSERT", "DELETE"],
             "connector_runtime.notion_resource_coverage_current": ["SELECT"],
             "connector_runtime.ingestion_installations": ["SELECT", "INSERT", "UPDATE"],
@@ -563,7 +570,10 @@ def _specified_principal_policy() -> dict[str, object]:
             "connector_runtime.ingestion_resources": ["SELECT", "INSERT", "UPDATE"],
             "connector_runtime.jira_installation_authorities": ["SELECT", "INSERT"],
             "connector_runtime.jira_source_onboarding_contexts": [
-                "SELECT", "INSERT", "UPDATE", "DELETE"
+                "SELECT",
+                "INSERT",
+                "UPDATE",
+                "DELETE",
             ],
             "connector_runtime.miro_runtime_checkpoints": ["SELECT", "INSERT", "UPDATE"],
             "connector_runtime.miro_capture_checkpoints": ["SELECT", "INSERT", "UPDATE"],
@@ -582,27 +592,48 @@ def _specified_principal_policy() -> dict[str, object]:
         "search_path": ["pg_catalog"],
     }
     for role in (
-        "document-projection", "evidence-coordinator", "identity-repair-redrive",
-        "assimilation", "reconciliation",
+        "document-projection",
+        "evidence-coordinator",
+        "identity-repair-redrive",
+        "assimilation",
+        "reconciliation",
     ):
         selected_principal = policies[role]
         assert isinstance(selected_principal, dict)
-        selected_principal["table_overrides"]["connector_runtime.fireflies_transcript_custody"] = ["SELECT"]
+        selected_principal["table_overrides"]["connector_runtime.fireflies_transcript_custody"] = [
+            "SELECT"
+        ]
     for role in (
-        "evidence-coordinator", "identity-repair-redrive", "assimilation", "reconciliation",
+        "evidence-coordinator",
+        "identity-repair-redrive",
+        "assimilation",
+        "reconciliation",
     ):
         selected_principal = policies[role]
         assert isinstance(selected_principal, dict)
         selected_principal["table_overrides"]["connector_runtime.raw_capture_attempts"] = ["SELECT"]
-        selected_principal["table_overrides"]["connector_runtime.figma_folder_inventory_heads"] = ["SELECT"]
+        selected_principal["table_overrides"]["connector_runtime.figma_folder_inventory_heads"] = [
+            "SELECT"
+        ]
     source_runtime = policies["source-runtime"]
     assert isinstance(source_runtime, dict)
-    source_runtime["table_overrides"]["connector_runtime.fireflies_transcript_custody"] = ["SELECT", "INSERT", "UPDATE"]
+    source_runtime["table_overrides"]["connector_runtime.fireflies_transcript_custody"] = [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+    ]
     source_runtime["table_overrides"]["connector_runtime.figma_folder_inventory_heads"] = ["SELECT"]
-    source_runtime["table_overrides"]["connector_runtime.grafana_webhook_replay_claims"] = ["SELECT", "INSERT"]
+    source_runtime["table_overrides"]["connector_runtime.grafana_webhook_replay_claims"] = [
+        "SELECT",
+        "INSERT",
+    ]
     evidence_owner = policies["evidence-coordinator"]
     assert isinstance(evidence_owner, dict)
-    evidence_owner["table_overrides"]["connector_runtime.figma_folder_inventory_heads"] = ["SELECT", "INSERT", "UPDATE"]
+    evidence_owner["table_overrides"]["connector_runtime.figma_folder_inventory_heads"] = [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+    ]
     return policies
 
 
@@ -630,10 +661,16 @@ def validate_database_object_inventory(
 
 def validate_database_function_inventory(
     policy: dict[str, Any],
-    actual: tuple[tuple[str, str, str, bool], ...],
+    actual: tuple[tuple[str, str, str, str | bool], ...],
 ) -> tuple[str, ...]:
     expected = tuple(
-        (item["schema"], item["name"], item["arguments"], False) for item in policy["functions"]
+        (
+            item["schema"],
+            item["name"],
+            item["arguments"],
+            item.get("security_definer_sha256", False),
+        )
+        for item in policy["functions"]
     )
     violations: list[str] = []
     if len(actual) != len(set(actual)):
@@ -678,11 +715,14 @@ def database_function_inventory(
     connection: Connection[tuple[object, ...]],
     *,
     schemas: tuple[str, ...] | None = None,
-) -> tuple[tuple[str, str, str, bool], ...]:
+) -> tuple[tuple[str, str, str, str | bool], ...]:
     selected_schemas = schemas or tuple(load_database_access_policy()["schemas"])
     rows = connection.execute(
         """
-        SELECT n.nspname, p.proname, pg_get_function_identity_arguments(p.oid), p.prosecdef
+        SELECT n.nspname, p.proname, pg_get_function_identity_arguments(p.oid),
+               CASE WHEN p.prosecdef THEN
+                   encode(sha256(convert_to(pg_get_functiondef(p.oid), 'UTF8')), 'hex')
+               END
         FROM pg_proc p
         JOIN pg_namespace n ON n.oid = p.pronamespace
         WHERE n.nspname = ANY(%s)
@@ -690,7 +730,9 @@ def database_function_inventory(
         """,
         (list(selected_schemas),),
     ).fetchall()
-    return tuple((str(row[0]), str(row[1]), str(row[2]), bool(row[3])) for row in rows)
+    return tuple(
+        (str(row[0]), str(row[1]), str(row[2]), str(row[3]) if row[3] else False) for row in rows
+    )
 
 
 def _validate_role_mapping(role_names: dict[str, str]) -> None:
@@ -722,9 +764,9 @@ def _object_privileges(
     return tuple(privileges)
 
 
-def _function_privileges(principal: dict[str, Any], *, schema: str) -> tuple[str, ...]:
+def _function_privileges(principal: dict[str, Any], *, schema: str, name: str) -> tuple[str, ...]:
     policy = cast(dict[str, list[str]], principal["functions"])
-    return tuple(policy.get(schema, policy.get("*", [])))
+    return tuple(policy.get(f"{schema}.{name}", policy.get(schema, policy.get("*", []))))
 
 
 def _function_identifier(schema: str, name: str, arguments: str) -> sql.Composed:
@@ -1149,7 +1191,11 @@ def _inspect_database_access_policy(
                 for object_schema, object_name, kind in inventory
                 if object_schema == schema_name
             )
-            has_function_grant = bool(_function_privileges(principal, schema=schema_name))
+            has_function_grant = any(
+                _function_privileges(principal, schema=schema_name, name=entry["name"])
+                for entry in policy["functions"]
+                if entry["schema"] == schema_name
+            )
             expected_usage = (
                 principal_name == "migrator" or has_relation_grant or has_function_grant
             )
@@ -1214,7 +1260,7 @@ def _inspect_database_access_policy(
         )
         for schema_name, name, arguments in expected_functions:
             expected_execute = principal_name == "migrator" or bool(
-                _function_privileges(principal, schema=schema_name)
+                _function_privileges(principal, schema=schema_name, name=name)
             )
             function_oid = _function_oid(
                 connection,
@@ -1359,7 +1405,11 @@ def apply_database_access_policy(
                     for object_schema, object_name, kind in inventory
                     if object_schema == schema_name
                 )
-                if has_object_grant:
+                if has_object_grant or any(
+                    _function_privileges(principal, schema=schema_name, name=entry["name"])
+                    for entry in policy["functions"]
+                    if entry["schema"] == schema_name
+                ):
                     connection.execute(
                         sql.SQL("GRANT USAGE ON SCHEMA {} TO {}").format(
                             schema_identifier,
@@ -1452,7 +1502,9 @@ def apply_database_access_policy(
                 function_privileges = (
                     ("EXECUTE",)
                     if principal_name == "migrator"
-                    else _function_privileges(principal, schema=function["schema"])
+                    else _function_privileges(
+                        principal, schema=function["schema"], name=function["name"]
+                    )
                 )
                 if function_privileges:
                     connection.execute(

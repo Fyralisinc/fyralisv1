@@ -48,7 +48,7 @@ describe("attention uses saved facts and leads to action", () => {
     await waitFor(() =>
       expect(
         within(region).getAllByRole("button", {
-          name: /^Review decision(?::| →)/,
+          name: /^Open decision:/,
         })[3],
       ).toHaveFocus(),
     );
@@ -118,7 +118,7 @@ describe("attention uses saved facts and leads to action", () => {
     expect(new URLSearchParams(location.search).get("filter")).toBe("blocked");
     await user.click(
       cards.getByRole("button", {
-        name: "Open Atlas is live for enterprise customers",
+        name: /^Open (?:goal: )?Atlas is live for enterprise customers$/,
       }),
     );
     expect(handlers.onOpenGoal).toHaveBeenCalledWith("atlas");
@@ -135,7 +135,6 @@ describe("attention uses saved facts and leads to action", () => {
     const retry = vi.fn();
     const props = {
       ...handlers,
-      onOpenSource: handlers.onOpenEvidence,
       onBrowseCompany: vi.fn(),
       loading: true,
       failed: false,
@@ -158,10 +157,10 @@ describe("attention uses saved facts and leads to action", () => {
         screen.getByRole("region", { name: "Decisions requested from you" }),
       ).toHaveFocus(),
     );
-    expect(screen.getByText(fixtureWaiting[0].required_input)).toBeVisible();
+    expect(screen.getByText(fixtureWaiting[0].title)).toBeVisible();
     await userEvent
       .setup()
-      .click(screen.getByRole("button", { name: /^Review decision(?::| →)/ }));
+      .click(screen.getByRole("button", { name: /^Open decision:/ }));
     expect(handlers.onOpenDecision).toHaveBeenCalledWith(
       fixtureWaiting[0].item_id,
     );
@@ -179,16 +178,26 @@ describe("attention uses saved facts and leads to action", () => {
       />,
     );
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: "Review blocker →" }));
+    const review = within(
+      screen.getByRole("article", { name: "Legal approval" }),
+    )
+      .getByText("Legal approval", { exact: true })
+      .closest("summary")!;
+    await user.click(screen.getByRole("button", { name: "1 blocked" }));
     const checks = screen.getByRole("region", { name: "Path to completion" });
-    await waitFor(() => expect(checks).toHaveFocus());
+    await waitFor(() => expect(review).toHaveFocus());
+    expect(review.closest("details")).toHaveAttribute("open");
     expect(within(checks).getAllByRole("listitem")[0]).toHaveTextContent(
       "Legal approval",
     );
-    // A blocker alone does not assign a follow-up to this viewer.
+    // A private draft is optional; a blocker does not assign work to this viewer.
     expect(
-      screen.queryByRole("button", { name: "Follow up on Legal approval" }),
-    ).not.toBeInTheDocument();
-    expect(screen.getByText("No request for you is recorded")).toBeVisible();
+      screen.getByRole("button", {
+        name: "Draft follow-up for Legal approval",
+      }),
+    ).toBeVisible();
+    expect(
+      screen.getByText("No input requested from you in this assessment."),
+    ).toBeVisible();
   });
 });

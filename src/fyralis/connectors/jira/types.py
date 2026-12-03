@@ -73,9 +73,7 @@ def jira_cloud_http_route(
 ) -> tuple[str, str]:
     """Return a strict HTTP origin plus the Jira OAuth gateway path prefix, if present."""
 
-    normalized = validate_jira_cloud_discovery_base_url(
-        value, site_url=site_url, cloud_id=cloud_id
-    )
+    normalized = validate_jira_cloud_discovery_base_url(value, site_url=site_url, cloud_id=cloud_id)
     parsed = urlsplit(normalized)
     if parsed.hostname == "api.atlassian.com":
         return "https://api.atlassian.com", parsed.path.rstrip("/")
@@ -90,9 +88,9 @@ class JiraAuthModeV1(StrEnum):
 class JiraCloudDiscoveryConfigV1(Contract):
     base_url: NonBlank
     site_url: NonBlank
-    cloud_id: Annotated[
-        str, Field(min_length=1, max_length=256, pattern=r"^[A-Za-z0-9-]+$")
-    ] = "legacy-basic"
+    cloud_id: Annotated[str, Field(min_length=1, max_length=256, pattern=r"^[A-Za-z0-9-]+$")] = (
+        "legacy-basic"
+    )
     account_email: Annotated[str, Field(pattern=r"^[^\s:@]+@[^\s:@]+$")] | None = None
     auth_mode: JiraAuthModeV1 = JiraAuthModeV1.BASIC_API_TOKEN
     http_limits: SourceHttpLimitsV1
@@ -228,15 +226,13 @@ class JiraInstallationConfigV1(Contract):
     installation_generation: PositiveInteger
     enabled: bool = False
     base_url: NonBlank
-    cloud_id: Annotated[
-        str, Field(min_length=1, max_length=256, pattern=r"^[A-Za-z0-9-]+$")
-    ] = "legacy-basic"
+    cloud_id: Annotated[str, Field(min_length=1, max_length=256, pattern=r"^[A-Za-z0-9-]+$")] = (
+        "legacy-basic"
+    )
     account_email: Annotated[str, Field(pattern=r"^[^\s:@]+@[^\s:@]+$")] | None = None
     auth_mode: JiraAuthModeV1
     credential_reference: JiraSecretReferenceV1
-    allowed_project_ids: Annotated[
-        frozenset[JiraProjectId], Field(min_length=1, max_length=10_000)
-    ]
+    allowed_project_ids: Annotated[frozenset[JiraProjectId], Field(min_length=1, max_length=10_000)]
     limits: JiraAcquisitionLimitsV1
 
     @field_validator("tenant_id", "source_instance_id", "connector_installation_id")
@@ -268,9 +264,7 @@ class JiraInstallationConfigV1(Contract):
                 or self.auth_mode is not JiraAuthModeV1.OAUTH_BEARER
                 or self.cloud_id == "legacy-basic"
             ):
-                raise ValueError(
-                    "Jira Cloud acquisition requires OAuth and an explicit cloud ID"
-                )
+                raise ValueError("Jira Cloud acquisition requires OAuth and an explicit cloud ID")
             return self
         if parsed.port is None:
             raise ValueError("local Jira base URL must include an explicit port")

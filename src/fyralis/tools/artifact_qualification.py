@@ -12,6 +12,7 @@ from fyralis.foundation import Contract, PrincipalContext
 from fyralis.tools.artifacts import ArtifactOutput, ArtifactRef, ArtifactStore
 from fyralis.tools.contracts import ToolRef, ToolResource
 from fyralis.tools.dispatch import ToolBinding, ToolContext, ToolRejected, canonical_json
+from fyralis.tools.reconciliation import confirmed_readback
 from fyralis.tools.tabular import TabularFixture, TabularFunction, evaluate_tabular, qualify_tabular
 
 
@@ -442,7 +443,7 @@ def qualification_bindings(
             out,
             resolve,
             fn,
-            reconcile,
+            confirmed_readback(reconcile),
             authorize_output,
             current,
         )

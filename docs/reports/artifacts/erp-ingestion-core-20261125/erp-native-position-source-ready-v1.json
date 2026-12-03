@@ -1,0 +1,78 @@
+{
+  "claim": "native-postgres-components-full-edge-2s-open",
+  "combined_proof": {
+    "positions": [
+      {
+        "combined": {
+          "connections": 1,
+          "selects": 2
+        },
+        "lane": "live",
+        "old_pair": {
+          "connections": 2,
+          "selects": 4
+        }
+      },
+      {
+        "combined": {
+          "connections": 1,
+          "selects": 2
+        },
+        "lane": "backfill",
+        "old_pair": {
+          "connections": 2,
+          "selects": 4
+        }
+      }
+    ],
+    "schema_version": "erp-native-leased-position-combined-v1",
+    "status": "passed"
+  },
+  "edge_probe": {
+    "central_dependencies_absent": {
+      "boto3": true,
+      "confluent_kafka": true,
+      "psycopg": true
+    },
+    "central_environment_absent": true,
+    "entrypoint_sha256": "9d53a475af725c8e5cd4348a2da6411db3780ffaae0205f9855fa9590c8f2673",
+    "runtime": "3.11.16",
+    "source_hashes": {
+      "fyralis/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "fyralis/connectors/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "fyralis/connectors/erp_synthetic/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "fyralis/connectors/erp_synthetic/assignment.py": "d507c31afe769a00e47941412d2766bd1cd422f6531c5b8513ed1a222cadc340",
+      "fyralis/connectors/erp_synthetic/edge.py": "b861c6833b1dc8f7daec7c52993425fea6f057be99bd5906bdd9b167de29c4e6",
+      "fyralis/connectors/erp_synthetic/spool.py": "b59cebc1426ddc90f3472a8840b8637e5b5022a4695375b54be6ba653aed48c8",
+      "fyralis/connectors/erp_synthetic/synthetic.py": "5a4e83ffb249079344ef959555581b627c239d459ea1a3e39bb6d39bbfadc1fe",
+      "fyralis/connectors/erp_synthetic/types.py": "6f25de891828d15f1fdd3ca961c659f28f2b09fa5839a068a67b229ba060b0c4",
+      "fyralis/foundation/__init__.py": "00aa2992f0b1d0d1605958ec3d68a64d76537e586aa5328e1c544d82c783b876",
+      "fyralis/foundation/access.py": "bf192295a4fe91b543f317047981a22bddb20debc4e9c07ebbbc7a3a5e3a600e",
+      "fyralis/foundation/bearer.py": "972dcbe136f0b462b83543262a9db68533bfa110734357912732d78e94c5b4f2",
+      "fyralis/foundation/clock.py": "14cb30228b8ec8cff04e8eb88b7db922246f6aa539029c96160801d2891815f9",
+      "fyralis/foundation/contract.py": "d509ccc5526f31435ef3400893c73f0fc791606921227367d65574017693b7c2",
+      "fyralis/foundation/errors.py": "c28da19917bb2d3b8b6a02edff1372becaf83476cbafa31b11b195d2feac0b6e",
+      "fyralis/foundation/goal_limits.py": "d639e47f77b9fd0f24b2d0dd422922ae09c56357c6ca6346e757db73d632adb9",
+      "fyralis/foundation/ids.py": "9d4582042137d88492a2064eefd20928427dae3db1b64a75d1d156b0729df8eb",
+      "fyralis/foundation/pursuit_allowance.py": "8fe6bbc55e15a24d945764df979e993ba5e1000618ff1b515a0bdb0bd5c30397",
+      "fyralis/foundation/schema_fields.py": "54350438e096d8d2d5f754e25eebd0a17c4c19aaa73276940599ba96e4b88843",
+      "fyralis/foundation/usage.py": "a4e214ab77827c7b81cc380bbcc9c8056549fdf7828eb4f31387f461db0f2a3b"
+    }
+  },
+  "infrastructure_receipt": "/tmp/erp-native-position-green-infra-v1.json",
+  "native_baseline_receipt": "/tmp/erp-native-position-baseline-v1.json",
+  "native_green_junit": "/tmp/erp-native-position-green-v1.xml",
+  "owned_resources_retired": true,
+  "runtime_selection": {
+    "effort": "medium",
+    "model": "gpt-6.1-sol"
+  },
+  "schema_version": "erp-native-position-reconstruction-source-ready-v1",
+  "selected_image_id": "sha256:158a3e26601aeadda7430652d279ad69588c2d5089fe66f938d0136fa0df824e",
+  "source_pins": {
+    "src/fyralis/connectors/erp_synthetic/acquisition.py": "26f517939a36840fac58edce72403b01b5596f3dc8cdf58fd22eafe907c6de78",
+    "src/fyralis/connectors/erp_synthetic/gateway.py": "f7ee02e3bdbfc623b2ad5b454d714355a2d022d6f062c65aed12994a7e46cf35",
+    "src/fyralis/connectors/runtime/acquisition.py": "a158704d3990b13d76f8c893fd6ec1f8570b37029e44c9439c02cf8a9c52e34a",
+    "tests/connectors/test_erp_acquisition_postgres.py": "10999d4e069bbb4254a0b7fea8eca88089bac919a5bbcf071c55cc985032719a"
+  }
+}

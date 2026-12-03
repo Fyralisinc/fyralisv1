@@ -1,0 +1,45 @@
+{
+  "note": "One source_reads request used bare issue IDs and was rejected; the next call used source_reads=[] and completed within the same CLI conversation. No source/authority guard was weakened.",
+  "arguments": [
+    {
+      "arguments": {
+        "expand": false,
+        "questions": [
+          "Find original release or tracker records for Alpen A-197, A-201, and A-204, including dated comments or partner calendar records, to compare work between issue completion and deployment.",
+          "Find evidence that A-197 or A-201 used the same reserved partner test environment and acceptance sequence as Maya reports for A-204, or a different cause of their intervals."
+        ],
+        "rationale": "A-204 may reflect a shared release handoff or an episode-specific partner environment wait. The original records for the other releases could distinguish these explanations and verify timing; the existing State reports only the intervals.",
+        "seed_id": "Q1",
+        "source_reads": [
+          "A-197",
+          "A-201",
+          "A-204"
+        ]
+      },
+      "event": "learning_tool_arguments",
+      "learning_run_id": "capability-review:e3c2babbb769e477a042f57f662b88bf",
+      "mcp_session_id": "mcp_a334da4a063f5017c526e155",
+      "observed_at": "2026-11-12T10:17:04.570437+00:00",
+      "tool": "search_state_history",
+      "tool_call_ordinal": 3
+    },
+    {
+      "arguments": {
+        "expand": false,
+        "questions": [
+          "What do accessible original Alpen A-197 and A-201 release records say happened between issue completion and deployment?",
+          "Does any original Alpen A-204 release or calendar record corroborate the reserved Thursday partner test window, integration checks, acceptance timing, or calendar dates?"
+        ],
+        "rationale": "Maya's account supports a partner-environment wait for A-204, while the two earlier intervals could share that handoff or have different conditions. These original records would distinguish the explanations.",
+        "seed_id": "Q1",
+        "source_reads": []
+      },
+      "event": "learning_tool_arguments",
+      "learning_run_id": "capability-review:e3c2babbb769e477a042f57f662b88bf",
+      "mcp_session_id": "mcp_a334da4a063f5017c526e155",
+      "observed_at": "2026-11-12T10:17:11.187996+00:00",
+      "tool": "search_state_history",
+      "tool_call_ordinal": 4
+    }
+  ]
+}

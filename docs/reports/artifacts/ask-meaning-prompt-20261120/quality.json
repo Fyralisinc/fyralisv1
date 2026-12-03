@@ -1,0 +1,45 @@
+{
+  "overall_complete_and_concise": false,
+  "method": "Same frozen proportional rubric; source-based assessment by this agent, no independent reviewer contact or keyword score.",
+  "cases": [
+    {
+      "case": "alpen",
+      "baseline_passed": false,
+      "candidate_passed": false,
+      "improvements": [
+        "Candidate explicitly retains tag use for cross-repository dependencies separately from unsettled broader branch policy.",
+        "Candidate retains three-machine same-version/different-hash ambiguity, alpha-version install issue and requested QA freeze/acceptance."
+      ],
+      "remaining": [
+        "Bulk reset dependence on PR 2273/concurrency fix and about-six-task alternative omitted in both answers.",
+        "Manual-upgrade/conditional-automation distinction remains incomplete.",
+        "Candidate 548 words exceeds frozen 500-word bound."
+      ],
+      "no_protocol_retry": true
+    },
+    {
+      "case": "aster",
+      "baseline_passed": true,
+      "candidate_passed": true,
+      "meaning": [
+        "Both dispatch prerequisites and internal-inspection exception retained.",
+        "Heat-specific certificate decision, open wider policy and unverified installation remain scoped.",
+        "R17 AND preview, at-most-three-record alternative and queue/physical distinction retained.",
+        "Pilot seven coils and historical synthetic-label test retain limits."
+      ]
+    },
+    {
+      "case": "nacre",
+      "baseline_passed": true,
+      "candidate_passed": true,
+      "meaning": [
+        "Per-customer manifest decision remains separate from open framework.",
+        "Checksum AND acknowledgement, staging/quarantine exceptions retained.",
+        "Deduplication AND approved preview plus single-document alternative retained; simulation is not live recovery.",
+        "Published playbook has no customer-approval prerequisite; cutover does; pilot scope remains limited."
+      ]
+    }
+  ],
+  "scope": "Two fixed previously frozen transfer cases, not newly independent unseen validation. One pair per case; no broad reliability inference.",
+  "disposition": "Simpler current prompt retained on the isolated requested branch as an unqualified candidate. Partial improvement; Alpen completeness/concision remains open. No reviewer, new architecture, deployment or further model call."
+}

@@ -61,6 +61,7 @@ interface UIState {
   selectGoal: (goalId?: string) => void;
   setSection: (section: "home" | "goals" | "requests" | "work") => void;
   selectWork: (workId?: string) => void;
+  openWork: (workId: string) => void;
   setAskOpen: (open: boolean) => void;
   openDecision: (decisionId?: string) => void;
   setUtility: (utility?: "scenarios" | "delegations" | "notifications") => void;
@@ -73,6 +74,7 @@ export const useUI = create<UIState>((set, get) => ({
     navigate("home", undefined, get().selectedWorkId, homeFilter);
     set({
       homeFilter,
+      askOpen: false,
       section: "home",
       selectedGoalId: undefined,
       inspectorOpen: false,
@@ -88,6 +90,7 @@ export const useUI = create<UIState>((set, get) => ({
     );
     set({
       selectedGoalId,
+      askOpen: false,
       inspectorOpen: Boolean(selectedGoalId),
       utility: undefined,
     });
@@ -96,6 +99,7 @@ export const useUI = create<UIState>((set, get) => ({
     navigate(section, undefined, get().selectedWorkId, get().homeFilter);
     set({
       section,
+      askOpen: false,
       selectedGoalId: undefined,
       inspectorOpen: false,
       utility: undefined,
@@ -103,19 +107,61 @@ export const useUI = create<UIState>((set, get) => ({
   },
   selectWork: (selectedWorkId) => {
     if (get().section === "work") navigate("work", undefined, selectedWorkId);
-    set({ selectedWorkId });
+    set({ selectedWorkId, askOpen: false });
+  },
+  openWork: (selectedWorkId) => {
+    navigate("work", undefined, selectedWorkId);
+    set({
+      section: "work",
+      selectedWorkId,
+      selectedGoalId: undefined,
+      inspectorOpen: false,
+      askOpen: false,
+      selectedDecisionId: undefined,
+      utility: undefined,
+    });
   },
   setAskOpen: (askOpen) => set({ askOpen }),
-  openDecision: (selectedDecisionId) => set({ selectedDecisionId }),
+  openDecision: (selectedDecisionId) =>
+    set({
+      selectedDecisionId,
+      ...(selectedDecisionId ? { askOpen: false } : {}),
+    }),
   setUtility: (utility) => {
     const url = new URL(window.location.href);
     if (utility === "notifications") url.searchParams.set("panel", "updates");
     else url.searchParams.delete("panel");
     if (url.href !== window.location.href)
       window.history.pushState({}, "", url);
-    set({ utility });
+    set({ utility, ...(utility ? { askOpen: false } : {}) });
   },
 }));
+
+export function resetIdentityNavigation() {
+  const url = new URL(window.location.href);
+  for (const key of [
+    "goal",
+    "work",
+    "ask",
+    "thread",
+    "view",
+    "panel",
+    "home",
+    "approval",
+  ])
+    url.searchParams.delete(key);
+  window.history.replaceState({}, "", url);
+  useUI.setState({
+    section: "home",
+    homeFilter: "all",
+    selectedGoalId: undefined,
+    selectedWorkId: undefined,
+    inspectorOpen: false,
+    askOpen: false,
+    selectedDecisionId: undefined,
+    utility: undefined,
+  });
+}
 
 window.addEventListener("popstate", () => {
   useUI.setState({

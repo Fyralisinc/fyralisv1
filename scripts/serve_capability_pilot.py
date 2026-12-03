@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Serve one explicitly configured provider and named operators under one browser origin.
 
-No company onboarding, automatic continuation, external messaging or actuators.
+No company onboarding, intake continuation, external messaging or actuators.
 Configuration contains secret FILE paths; operator secrets never enter a model request.
 """
 
@@ -29,7 +29,6 @@ from fyralis.semantic_loop import (
     SemanticExecutionConfig,
 )
 from fyralis.semantic_loop.capability_operations import Role
-from scripts.browser_origin import https_origin
 from scripts.serve_company_preview import AskCalls, assert_preview_schema, preview_host
 
 
@@ -39,6 +38,7 @@ class Operator(Contract):
     roles: frozenset[Role]
     resource_object_ids: frozenset[ObjectId] = frozenset()
     secret_file: Path
+    manage_runtime_settings: bool = False
 
 
 class Pilot(Contract):
@@ -75,23 +75,45 @@ def main() -> None:
     parser.add_argument("--max-calls", type=int, required=True)
     parser.add_argument("--port", type=int, default=5176)
     parser.add_argument("--hostname", choices=("127.0.0.1", "localhost"), default="127.0.0.1")
-    parser.add_argument(
-        "--origin", type=https_origin,
-        help="Public HTTPS origin behind a local reverse proxy; enables Secure cookies",
-    )
     parser.add_argument("--model", default="gpt-6.1-sol")
     parser.add_argument("--reasoning-effort", default="high")
     parser.add_argument("--timeout-seconds", type=float, default=300)
+    parser.add_argument("--runtime-settings", type=Path)
+    parser.add_argument("--authorize-automation", action="store_true")
     args = parser.parse_args()
-    origin = args.origin or f"http://{args.hostname}:{args.port}"
     if args.max_calls <= 0 or args.timeout_seconds <= 0:
         parser.error("Use a positive, explicit call limit and timeout")
     config_bytes = args.config.read_bytes()
     config = Pilot.model_validate_json(config_bytes)
     grants = policies(config)
+    runtime_settings = None
+    active_settings = None
+    if args.runtime_settings is not None:
+        from fyralis.app.runtime_settings import RuntimeSettingsService
+
+        managers = tuple(o.principal for o in config.operators if o.manage_runtime_settings)
+        runtime_settings = RuntimeSettingsService(
+            args.runtime_settings,
+            config.learning_principal.tenant_id,
+            lambda principal: principal in managers,
+        )
+        active_settings = runtime_settings.active.settings
+    if args.authorize_automation and active_settings is None:
+        parser.error("Automatic work requires explicit --runtime-settings")
     secrets = tuple(SecretStr(o.secret_file.read_text().strip()) for o in config.operators)
     # Constructor validates credentials before admitting any sessions or inference.
-    calls = AskCalls(args.receipts, calls=args.max_calls)
+    calls = AskCalls(
+        args.receipts,
+        calls=args.max_calls,
+        **(
+            {
+                "input_bytes": active_settings.provider.input_bytes,
+                "input_tokens": active_settings.provider.input_tokens,
+            }
+            if active_settings
+            else {}
+        ),
+    )
 
     def connect() -> psycopg.Connection[tuple[Any, ...]]:
         return psycopg.connect(
@@ -104,13 +126,25 @@ def main() -> None:
         CodexCliConfig(
             model=args.model,
             reasoning_effort=args.reasoning_effort,
-            timeout_seconds=args.timeout_seconds,
+            timeout_seconds=active_settings.provider.timeout_seconds
+            if active_settings
+            else args.timeout_seconds,
+            **(
+                {
+                    "native_context_characters": active_settings.provider.native_context_characters,
+                    "native_tool_calls": active_settings.provider.native_tool_calls,
+                    "response_bytes": active_settings.provider.response_bytes,
+                }
+                if active_settings
+                else {}
+            ),
         ),
         runner=calls.invoke,
         tool_runner=calls.invoke,
         mcp_event_sink=calls.event,
         mcp_tool_result_sink=calls.event,
     )
+    automatic = None
     try:
         with connect() as c:
             assert_preview_schema(c)
@@ -136,6 +170,7 @@ def main() -> None:
         runtime = compose_runtime(
             connect,
             provider,
+            runtime_settings=runtime_settings,
             scientific_learning_model=provider,
             identity_model=provider,
             capability_operation_authorizer=authorize,
@@ -148,6 +183,22 @@ def main() -> None:
                 protocol_version=INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
             ),
         )
+        if runtime_settings is not None:
+            runtime_settings.automation_status = lambda: {
+                "status": "disabled" if not active_settings.automation.enabled else "not_authorized"
+            }
+        if args.authorize_automation and active_settings.automation.enabled:
+            from fyralis.app.pilot_worker import PilotAutomationLoop
+
+            automatic = PilotAutomationLoop(
+                runtime,
+                config.learning_principal,
+                active_settings.automation,
+                authorized=True,
+                record=lambda value: calls.save("automation-status.json", value),
+            )
+            runtime_settings.automation_status = lambda: automatic.last
+            automatic.start()
         profiles = tuple(
             (
                 secret,
@@ -155,8 +206,8 @@ def main() -> None:
                     runtime,
                     bearer_secret=secret,
                     policy=policy,
-                    origin=origin,
-                    secure_cookie=args.origin is not None,
+                    origin=f"http://{args.hostname}:{args.port}",
+                    secure_cookie=False,
                     operation_availability={"ask": False},
                 ),
             )
@@ -179,9 +230,16 @@ def main() -> None:
                 ],
                 "model": args.model,
                 "reasoning": args.reasoning_effort,
-                "timeout_seconds": args.timeout_seconds,
-                "origin": origin,
-                "scope": "human-operated pilot; no actuator",
+                "timeout_seconds": provider.config.timeout_seconds,
+                **(
+                    {"runtime_settings": runtime_settings.active.model_dump(mode="json")}
+                    if runtime_settings
+                    else {}
+                ),
+                "origin": f"http://{args.hostname}:{args.port}",
+                "scope": "bounded automatic Learning; no intake or actuator"
+                if automatic is not None
+                else "human-operated pilot; no actuator",
             },
         )
         uvicorn.run(
@@ -194,6 +252,12 @@ def main() -> None:
             log_level="warning",
         )
     finally:
+        if automatic is not None:
+            automatic.close(
+                timeout=provider.config.timeout_seconds
+                * active_settings.automation.learning_max_passes_per_cycle
+                + 30
+            )
         calls.close()
 
 

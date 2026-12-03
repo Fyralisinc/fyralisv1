@@ -1,0 +1,374 @@
+{
+  "passed": false,
+  "mechanical_complete": false,
+  "semantic_value_passed": false,
+  "report": "ev_ba8e9ba2b9fa7e4390c236020deb0ade",
+  "usage": {
+    "physical_calls": 9,
+    "prompt_bytes": 444576,
+    "response_schema_bytes": 4196,
+    "mcp_response_bytes": 0,
+    "output_bytes": 3709,
+    "reported_turns": 9,
+    "input_tokens": 1372535,
+    "cached_input_tokens": 1057792,
+    "output_tokens": 15349,
+    "reasoning_output_tokens": 3087,
+    "reserved_input_tokens": 0,
+    "reported_input_calls": 9,
+    "in_flight_calls": 0,
+    "unknown_input_calls": 0
+  },
+  "elapsed_seconds": 379.8995327500161,
+  "primary_question": {
+    "question_id": "capability-review:6bc44c5e31b857f8bb28029a1ae89c4f:seed:1:b879c3681530",
+    "investigation_id": "inv_d6cb17777c4e1b4d32da8da414632324",
+    "question": "You mentioned that a run shown complete on the Packing Line 2 output sheet can still be unready for the next shift. Is there a particular run or shift you had in mind that we could check, or should I correct my reading of your report?",
+    "resolution_need": "Identify or rule out an identifiable Packing Line 2 run behind Maya's reported completion/readiness mismatch; if identified, compare its output-sheet mark with maintenance and handover accounts to establish remaining work and who made the readiness decision.",
+    "human_question": {
+      "question": "You mentioned that a run shown complete on the Packing Line 2 output sheet can still be unready for the next shift. Is there a particular run or shift you had in mind that we could check, or should I correct my reading of your report?",
+      "condition": "Identify or rule out an identifiable Packing Line 2 run behind Maya's reported completion/readiness mismatch; if identified, compare its output-sheet mark with maintenance and handover accounts to establish remaining work and who made the readiness decision.",
+      "recipient_object_id": "obj_05581965663a8835f534abde84955af1",
+      "routing_reason": "Maya made the attributed report and can identify or correct the occurrence without being asked to accept an assumed run, cause or decision maker.",
+      "routing_observations": [
+        {
+          "entry_version_id": "olstev_5bf9ead884848a4ccf1f169a3e71699b",
+          "quote": "Maya reports that a packing run marked complete on the output sheet sometimes is not ready for the next shift."
+        }
+      ]
+    }
+  },
+  "before": {
+    "entries": [
+      {
+        "subject": "Maya",
+        "dimension": "How does Maya prepare shift handover for Packing Line 2?",
+        "statement": "Maya reports that she prepares the shift handover for Packing Line 2 by reading the output sheet and maintenance board, then speaking with the outgoing operator. This is her account of her practice; the source does not establish a documented or approved procedure.",
+        "formation": "observed",
+        "basis_evidence_ids": [
+          "ev_ba8e9ba2b9fa7e4390c236020deb0ade"
+        ]
+      },
+      {
+        "subject": "Packing Line 2",
+        "dimension": "What does output-sheet completion establish about next-shift readiness for Packing Line 2?",
+        "statement": "Maya reports that a packing run marked complete on the output sheet sometimes is not ready for the next shift. She says the sheet does not record what is still needed or who makes the readiness decision. She does not identify a particular run or decision maker in this report.",
+        "formation": "observed",
+        "basis_evidence_ids": [
+          "ev_ba8e9ba2b9fa7e4390c236020deb0ade"
+        ]
+      }
+    ],
+    "inquiry": [
+      {
+        "investigation_id": "inv_d6cb17777c4e1b4d32da8da414632324",
+        "status": "open",
+        "question": "For which Packing Line 2 runs did output-sheet completion differ from next-shift readiness, what remained to be done, and who determined readiness in those cases?",
+        "working_state": "Working explanation (provisional):\nMaya's authenticated employee report (fyralis://goal-feedback/human-feedback:83f3f3b93c50790e1842d23fc3a6c746, recorded 2026-11-10) contains two separate claims. She reports that, for Packing Line 2 shift handover, she reads the output sheet and maintenance board and then speaks with the outgoing operator. This supports a bounded description of her own reported handover practice. It is not evidence of a procedure record, approval, repeated verified performance, or a readiness decision. Separately, she reports that a packing run marked complete on the output sheet sometimes is not ready for the next shift; she says the sheet does not record what remains or who decides readiness. The source does not identify a run, date, maintenance item, decision maker, or whether the described handover coincided with any mismatch. The possible accounts include a distinction between output completion and readiness, an item visible elsewhere in handover material, or a status change after marking; none can be assigned to an actual occurrence from this report. A focused search for output sheets, handover accounts and maintenance records returned only Maya's report under the frozen snapshot. That bounded retrieval does not establish that no such records exist outside accessible material. The consequential unresolved question is which actual run Maya meant, what remained, and how readiness was decided. First ask Maya to identify or correct the occurrence; then compare the identified run's output sheet, maintenance board and firsthand handover account, if available. Until then, keep the mismatch attributed and do not infer an established rule, procedure, approval or specific decision maker. The useful operating map ends at Maya's reported review and conversation; it does not claim the next shift was ready or any company-wide protocol.\n\nPublication assessment:\nThe report suggests output-sheet completion may diverge from next-shift readiness, which changes how a completion mark should be interpreted during Packing Line 2 handover. Maya's separate handover description suggests additional information sources but does not link them to an affected run or prove why readiness differed. The focused source search returned only this report, so the actual occurrence, remaining work and decision maker remain unknown. An identified run would distinguish an unrecorded remaining task, a different use of 'complete', or a later status change; the current account supports none as a rule. The existing inquiry remains open, while Maya's attributed handover practice has been recorded separately.\n\nRead coverage (bounded):\nAssessment uses the two complete issued State observations and the single retrieved employee report within the frozen snapshot; it does not establish exhaustive access to operational sheets or maintenance records.\nNo specific run, procedure record, approval or readiness decision was retrieved.",
+        "next_needed": "Identify or rule out an identifiable Packing Line 2 run behind Maya's reported completion/readiness mismatch; if identified, compare its output-sheet mark with maintenance and handover accounts to establish remaining work and who made the readiness decision."
+      }
+    ]
+  },
+  "employee": {
+    "answer": "I had last Tuesday\u2019s grade change in mind, though I don\u2019t have a run number or shift to give you. We caught a label mismatch in conversation, and it wasn\u2019t on the Packing Line 2 output sheet. So your reading of \u201ccomplete\u201d as the target quantity being recorded is right; my point was that, after a grade change, I wait for Noor to reconcile the label with the approved order before handover. I didn\u2019t mean this applies to every run.",
+    "limits": "These are my first-hand observations. I don\u2019t know whether that handover step is approved company procedure or whether it improved measured output."
+  },
+  "reply": "ev_353b9004c02975b1f6e0bb6710e8c845",
+  "after_reply": {
+    "entries": [
+      {
+        "subject": "Maya",
+        "dimension": "How does Maya prepare shift handover for Packing Line 2?",
+        "statement": "Maya reports that she prepares Packing Line 2 shift handover by reading the output sheet and maintenance board, then speaking with the outgoing operator. For the grade-change example she had in mind from last Tuesday, she says she waits for Noor to reconcile a label with the approved order before handover. This is Maya's account of her practice in that situation; it does not establish a documented or approved procedure or a step required for every run.",
+        "formation": "observed",
+        "basis_evidence_ids": [
+          "ev_353b9004c02975b1f6e0bb6710e8c845"
+        ]
+      },
+      {
+        "subject": "Packing Line 2",
+        "dimension": "What does output-sheet completion establish about next-shift readiness for Packing Line 2?",
+        "statement": "Maya reports that a Packing Line 2 packing run marked complete on the output sheet can still be unready for the next shift. She clarifies that 'complete' means the target quantity was recorded, not that handover readiness was established. In the grade-change example she had in mind from last Tuesday, a label mismatch was caught in conversation and was absent from the output sheet; she says she waits for Noor to reconcile the label with the approved order before handover. She does not have the run number or shift, and says this does not apply to every run. Her earlier report says the sheet does not record what remains to be done or who makes the readiness decision; this answer identifies a reconciliation step, but does not establish who made a readiness decision for that unidentified run.",
+        "formation": "observed",
+        "basis_evidence_ids": [
+          "ev_353b9004c02975b1f6e0bb6710e8c845"
+        ]
+      }
+    ],
+    "inquiry": [
+      {
+        "investigation_id": "inv_d6cb17777c4e1b4d32da8da414632324",
+        "status": "open",
+        "question": "For which Packing Line 2 runs did output-sheet completion differ from next-shift readiness, what remained to be done, and who determined readiness in those cases?",
+        "working_state": "Working explanation (provisional):\nMaya reports that her Packing Line 2 handover begins with the output sheet and maintenance board and a conversation with the outgoing operator. She further reports a conditional grade-change practice: when a label needs reconciling with an approved order, she waits for Noor before handover; she says this is not every run. Her report distinguishes a completed target quantity on the output sheet from readiness, and says a conversational label mismatch was not on the sheet. The earlier account said the sheet did not record remaining work or the decision maker; the new account supplies a possible remaining reconciliation step but not the actual readiness decision. The run and shift remain unidentified, so the mismatch cannot yet be matched to an order, sheet, maintenance or handover record. Search over the available frozen source scope returned only Maya's two reports and no independent matching run, procedure or approval record. Her employee report supports a bounded operating map, not a documented or approved company procedure. The label hold is a conditional part of her reported practice, not evidence Noor completed the reconciliation or that handover took place. The key next step is an identifier or other trace for the occurrence, followed by comparison of records and firsthand accounts; a person can correct the example if it was a different run. There is no separate scientific conclusion from a single unresolved example.\n\nPublication assessment:\nThe reply adds a concrete conditional reconciliation step and clarifies that the output-sheet mark records target quantity, but it leaves the example's identity and actual readiness decision unresolved. The report could reflect one grade-change hold or a broader completion/readiness gap; without a matched occurrence neither explanation can be promoted to a verified run history. Search in the frozen available sources found only Maya's two reports, with no independent order, output sheet, procedure or approval. Identifying or correcting the example could change which work remained and whose decision mattered. The reported handover practice was mapped separately with its source conditions.",
+        "next_needed": "Ask Maya whether she can identify or correct the run and shift for the grade-change example, using an approved order or another trace if available. If identifiable, compare the output sheet, order, maintenance and handover records or firsthand accounts to determine whether the label mismatch occurred, what remained before handover, and who made any readiness decision; if not, retain the attributed account without assigning it to a run."
+      }
+    ]
+  },
+  "first_followup": {
+    "question_id": "capability-review:c6334a3711f65304e850114012382552:seed:1:3f7171e02cee",
+    "investigation_id": "inv_d6cb17777c4e1b4d32da8da414632324",
+    "question": "Can you identify the run or shift for the grade-change example you described, perhaps from its approved order, or correct which occurrence you meant?",
+    "resolution_need": "Ask Maya whether she can identify or correct the run and shift for the grade-change example, using an approved order or another trace if available. If identifiable, compare the output sheet, order, maintenance and handover records or firsthand accounts to determine whether the label mismatch occurred, what remained before handover, and who made any readiness decision; if not, retain the attributed account without assigning it to a run.",
+    "human_question": {
+      "question": "Can you identify the run or shift for the grade-change example you described, perhaps from its approved order, or correct which occurrence you meant?",
+      "condition": "Ask Maya whether she can identify or correct the run and shift for the grade-change example, using an approved order or another trace if available. If identifiable, compare the output sheet, order, maintenance and handover records or firsthand accounts to determine whether the label mismatch occurred, what remained before handover, and who made any readiness decision; if not, retain the attributed account without assigning it to a run.",
+      "recipient_object_id": "obj_05581965663a8835f534abde84955af1",
+      "routing_reason": "Maya gave the grade-change account and explicitly said she lacked the run number or shift; she is the direct source who may identify or correct the occurrence.",
+      "routing_observations": [
+        {
+          "entry_version_id": "olstev_092bce6a82701d8520fb58b51aa2dc7c",
+          "quote": "She does not have the run number or shift, and says this does not apply to every run."
+        },
+        {
+          "entry_version_id": "olstev_e4b098e88c5d5b77271732f22057da1f",
+          "quote": "For the grade-change example she had in mind from last Tuesday, she says she waits for Noor to reconcile a label with the approved order before handover."
+        }
+      ]
+    }
+  },
+  "after_reply_answer": {
+    "tenant_id": "synthetic-contextual-walkthrough",
+    "question_run_id": "precision-after-reply",
+    "question": "What do we understand about packing completion and handover, which occurrence supports it, and what is reported versus documented or approved?",
+    "segments": [
+      {
+        "text": "Maya reports that Packing Line 2 handover involves reading the output sheet and maintenance board, then speaking with the outgoing operator. An output-sheet mark of \u201ccomplete\u201d records the target quantity; it does not itself establish readiness for the next shift. Her example is a grade change last Tuesday: she says a label mismatch surfaced in conversation, was absent from the sheet, and led her to wait for Noor to reconcile the label with the approved order before handover. She cannot identify the run or shift and says this step does not apply to every run. This is Maya\u2019s reported practice, not an established documented or approved procedure. The reports do not establish that Noor completed the reconciliation, that handover occurred, or who made the readiness decision for that run.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_b1cf4a19526eaa501d451111"
+            },
+            "evidence_id": "ev_353b9004c02975b1f6e0bb6710e8c845",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fyralis://inquiry-answers/capability-answer:d816131671996ed7e9a925fbaa3f0941"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_b5dd712dc3db18dcb5042ede"
+            },
+            "evidence_id": "ev_ba8e9ba2b9fa7e4390c236020deb0ade",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fyralis://goal-feedback/human-feedback:83f3f3b93c50790e1842d23fc3a6c746"
+          }
+        ]
+      }
+    ],
+    "coverage_statement": "No known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 2 and semantic watermark 0.",
+    "rendered_text": "Maya reports that Packing Line 2 handover involves reading the output sheet and maintenance board, then speaking with the outgoing operator. An output-sheet mark of \u201ccomplete\u201d records the target quantity; it does not itself establish readiness for the next shift. Her example is a grade change last Tuesday: she says a label mismatch surfaced in conversation, was absent from the sheet, and led her to wait for Noor to reconcile the label with the approved order before handover. She cannot identify the run or shift and says this step does not apply to every run. This is Maya\u2019s reported practice, not an established documented or approved procedure. The reports do not establish that Noor completed the reconciliation, that handover occurred, or who made the readiness decision for that run. [Evidence ev_353b9004c02975b1f6e0bb6710e8c845] [Evidence ev_ba8e9ba2b9fa7e4390c236020deb0ade]\nNo known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 2 and semantic watermark 0.",
+    "snapshot": {
+      "scope_id": "precision-after-reply",
+      "frozen_at": "2026-11-10T17:45:00+05:45",
+      "evidence_cutoff_sequence": 2,
+      "semantic_cutoff_version": 0,
+      "object_cutoff_version": 6,
+      "binding_cutoff_sequence": 3,
+      "document_catalog_version": 0,
+      "document_entitlement_version": 0,
+      "access_policy_version": 1,
+      "access_scope_digest": "41253b644f7d586e51592c2c493a7840da1715fb4abd2312377c5738f68f6711",
+      "compiler_version": "deterministic-query-v7",
+      "program_version": "retrieval-algebra-v3",
+      "fusion_version": "integer-rrf-v5",
+      "candidate_backend": null,
+      "candidate_backend_omission": null
+    },
+    "resolved_object_names": [
+      "Maya",
+      "Noor",
+      "Packing Line 2"
+    ],
+    "semantic_calls": 1,
+    "searches": 0,
+    "replayed": false
+  },
+  "correction": "ev_5840184e015e1eec6fd595955a914bad",
+  "after_correction": {
+    "entries": [
+      {
+        "subject": "Maya",
+        "dimension": "How does Maya prepare shift handover for Packing Line 2?",
+        "statement": "Maya reports that she prepares Packing Line 2 shift handover by reading the output sheet and maintenance board, then speaking with the outgoing operator. She corrected her earlier Tuesday grade-change example: the label mismatch and Noor's reconciliation concerned Packing Line 3 run R17, not Packing Line 2. Her account does not establish a documented or approved procedure or a check required for every run.",
+        "formation": "observed",
+        "basis_evidence_ids": [
+          "ev_5840184e015e1eec6fd595955a914bad"
+        ]
+      },
+      {
+        "subject": "Packing Line 2",
+        "dimension": "What does output-sheet completion establish about next-shift readiness for Packing Line 2?",
+        "statement": "Maya reports that a Packing Line 2 packing run marked complete on the output sheet can still be unready for the next shift. She says 'complete' means the target quantity was recorded, not that handover readiness was established, and that the sheet does not record what remains to be done or who makes the readiness decision. Her earlier Tuesday label-mismatch example was corrected to Packing Line 3 run R17, so it does not identify a Packing Line 2 run or establish a Packing Line 2 reconciliation step. Which Packing Line 2 runs had the reported completion/readiness gap, what remained, and who decided readiness remain unidentified.",
+        "formation": "observed",
+        "basis_evidence_ids": [
+          "ev_5840184e015e1eec6fd595955a914bad"
+        ]
+      },
+      {
+        "subject": "Packing Line 3",
+        "dimension": "What happened in the reported Packing Line 3 run R17 grade-change handover?",
+        "statement": "After checking her shift notebook, Maya corrected her Tuesday label-mismatch example to Packing Line 3 run R17. She reports that Noor reconciled the label against the approved order before Maya handed over. The notebook does not establish whether R17 was marked Complete on the output sheet or whether Noor made a formal readiness call. Maya describes the grade-change check as their practice in that instance; she has not located a procedure record or verified company approval, and cannot claim it was universal or caused better output.",
+        "formation": "observed",
+        "basis_evidence_ids": [
+          "ev_5840184e015e1eec6fd595955a914bad"
+        ]
+      }
+    ],
+    "inquiry": [
+      {
+        "investigation_id": "inv_d6cb17777c4e1b4d32da8da414632324",
+        "status": "open",
+        "question": "For which Packing Line 2 runs did output-sheet completion differ from next-shift readiness, what remained to be done, and who determined readiness in those cases?",
+        "working_state": "Working explanation (provisional):\nMaya's original report says she prepares Packing Line 2 handover by reading the output sheet and maintenance board, then speaking with the outgoing operator. She separately reports that a Packing Line 2 run marked Complete may still be unready; Complete records target quantity, while the sheet omits remaining work and the readiness decision maker. An intermediate answer described a Tuesday grade-change label mismatch without a run number, which was mistakenly attached to Packing Line 2. After checking her shift notebook, Maya identified it as Packing Line 3 run R17. She reports Noor reconciled the label with the approved order before Maya handed over. This supports a bounded, attributed R17 practice and handover episode, not a Packing Line 2 reconciliation step, documented procedure, approval, universal rule, formal readiness call, Complete output-sheet mark, or causal output benefit. The source search returned Maya's original report and two answers but no identified Packing Line 2 run or corroborating output, maintenance or handover record. A separate Packing Line 2 occurrence may still underlie her broader report; R17 cannot be used as that occurrence. The consequential inquiry remains which Packing Line 2 run she meant, what remained, and who decided readiness. First ask Maya to identify or correct the occurrence, then compare the identified run's sheet and handover/maintenance evidence. The existing Packing Line 2 capability needs its R17-dependent condition, step and handoff removed while retaining Maya's attributed record review and operator conversation. A separate Packing Line 3 capability can record the reported R17 reconciliation and handover, scoped to that instance and without policy status.\n\nPublication assessment:\nThe correction materially changes the open inquiry: R17 now supports a separate, attributed Packing Line 3 handover account, while the Packing Line 2 completion/readiness occurrence remains unidentified. Source search found the original Packing Line 2 report and both follow-up answers, with no named Packing Line 2 run or readiness record. This does not defeat Maya's broader report, but it removes the only purported case detail; the next useful step is to identify or correct the occurrence before treating any run, remaining work or decision maker as established.\n\nRead coverage (bounded):\nThe account uses the complete issued State clauses and a focused source search over the available original report and follow-up answers; no specific Packing Line 2 run records were identified, so no claim is made about which run, remaining work, decision maker or company-wide procedure.",
+        "next_needed": "Identify which Packing Line 2 run or runs Maya meant in her separate output-sheet Complete versus next-shift readiness report; for any identified run, compare the output-sheet mark with handover and maintenance evidence to establish remaining work and who determined readiness."
+      }
+    ]
+  },
+  "final_followup": {
+    "question_id": "capability-review:45f1644aade6b9653b132861c89a44d3:seed:1:91b14518d505",
+    "investigation_id": "inv_d6cb17777c4e1b4d32da8da414632324",
+    "question": "In your separate report that a Packing Line 2 run could be marked Complete yet be unready for the next shift, which run or shift did you mean, if you can identify it? Please correct the line or occurrence if that report referred to something else.",
+    "resolution_need": "Identify which Packing Line 2 run or runs Maya meant in her separate output-sheet Complete versus next-shift readiness report; for any identified run, compare the output-sheet mark with handover and maintenance evidence to establish remaining work and who determined readiness.",
+    "human_question": {
+      "question": "In your separate report that a Packing Line 2 run could be marked Complete yet be unready for the next shift, which run or shift did you mean, if you can identify it? Please correct the line or occurrence if that report referred to something else.",
+      "condition": "Identify which Packing Line 2 run or runs Maya meant in her separate output-sheet Complete versus next-shift readiness report; for any identified run, compare the output-sheet mark with handover and maintenance evidence to establish remaining work and who determined readiness.",
+      "recipient_object_id": "obj_05581965663a8835f534abde84955af1",
+      "routing_reason": "Maya made the Packing Line 2 completion/readiness report and later checked her notebook to correct the distinct Tuesday grade-change example. She is the firsthand source most able to identify or correct what occurrence her separate report referred to.",
+      "routing_observations": [
+        {
+          "entry_version_id": "olstev_385af7f9d17057ab67b83c704131c9e2",
+          "quote": "Maya reports that a Packing Line 2 packing run marked complete on the output sheet can still be unready for the next shift."
+        },
+        {
+          "entry_version_id": "olstev_4427b044dc60c66d04f547464fa2dae2",
+          "quote": "Maya reports that she prepares Packing Line 2 shift handover by reading the output sheet and maintenance board, then speaking with the outgoing operator."
+        }
+      ]
+    }
+  },
+  "after_correction_answer": {
+    "tenant_id": "synthetic-contextual-walkthrough",
+    "question_run_id": "precision-after-correction",
+    "question": "What do we understand about packing completion and handover, which occurrence supports it, and what is reported versus documented or approved?",
+    "segments": [
+      {
+        "text": "Maya reports that she prepares Packing Line 2 handover by reading the output sheet and maintenance board, then speaking with the outgoing operator. She says a run marked Complete records the target quantity but can still be unready for the next shift; the sheet does not show what remains or who decides readiness. The specific Packing Line 2 run or runs, remaining work, and decision maker are unidentified.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_93e51749a3ace64830a16801"
+            },
+            "evidence_id": "ev_353b9004c02975b1f6e0bb6710e8c845",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fyralis://inquiry-answers/capability-answer:d816131671996ed7e9a925fbaa3f0941"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_7e6463dd20e2fd215797439a"
+            },
+            "evidence_id": "ev_5840184e015e1eec6fd595955a914bad",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fyralis://inquiry-answers/capability-answer:8effc3d7951149faf8b8e2ca0a7d1174"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_57d53f419c4a65c7433cf6fe"
+            },
+            "evidence_id": "ev_ba8e9ba2b9fa7e4390c236020deb0ade",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fyralis://goal-feedback/human-feedback:83f3f3b93c50790e1842d23fc3a6c746"
+          }
+        ]
+      },
+      {
+        "text": "The identified occurrence is Tuesday\u2019s grade-change handover on Packing Line 3, run R17. After checking her notebook, Maya corrected her earlier Line 2 attribution and reported that Noor reconciled a label mismatch against the approved order before Maya handed over. The notebook does not establish that R17 was marked Complete or that Noor made a formal readiness decision. Maya reports the check as their practice in that instance; she has not located a procedure record or verified company approval. It is therefore an attributed, instance-specific account, not an established universal rule or a documented or approved procedure.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_7e6463dd20e2fd215797439a"
+            },
+            "evidence_id": "ev_5840184e015e1eec6fd595955a914bad",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fyralis://inquiry-answers/capability-answer:8effc3d7951149faf8b8e2ca0a7d1174"
+          }
+        ]
+      }
+    ],
+    "coverage_statement": "No known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 3 and semantic watermark 0.",
+    "rendered_text": "Maya reports that she prepares Packing Line 2 handover by reading the output sheet and maintenance board, then speaking with the outgoing operator. She says a run marked Complete records the target quantity but can still be unready for the next shift; the sheet does not show what remains or who decides readiness. The specific Packing Line 2 run or runs, remaining work, and decision maker are unidentified. [Evidence ev_353b9004c02975b1f6e0bb6710e8c845] [Evidence ev_5840184e015e1eec6fd595955a914bad] [Evidence ev_ba8e9ba2b9fa7e4390c236020deb0ade]\nThe identified occurrence is Tuesday\u2019s grade-change handover on Packing Line 3, run R17. After checking her notebook, Maya corrected her earlier Line 2 attribution and reported that Noor reconciled a label mismatch against the approved order before Maya handed over. The notebook does not establish that R17 was marked Complete or that Noor made a formal readiness decision. Maya reports the check as their practice in that instance; she has not located a procedure record or verified company approval. It is therefore an attributed, instance-specific account, not an established universal rule or a documented or approved procedure. [Evidence ev_5840184e015e1eec6fd595955a914bad]\nNo known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 3 and semantic watermark 0.",
+    "snapshot": {
+      "scope_id": "precision-after-correction",
+      "frozen_at": "2026-11-10T17:45:00+05:45",
+      "evidence_cutoff_sequence": 3,
+      "semantic_cutoff_version": 0,
+      "object_cutoff_version": 7,
+      "binding_cutoff_sequence": 6,
+      "document_catalog_version": 0,
+      "document_entitlement_version": 0,
+      "access_policy_version": 1,
+      "access_scope_digest": "41253b644f7d586e51592c2c493a7840da1715fb4abd2312377c5738f68f6711",
+      "compiler_version": "deterministic-query-v7",
+      "program_version": "retrieval-algebra-v3",
+      "fusion_version": "integer-rrf-v5",
+      "candidate_backend": null,
+      "candidate_backend_omission": null
+    },
+    "resolved_object_names": [
+      "Maya",
+      "Noor",
+      "Packing Line 2",
+      "Packing Line 3"
+    ],
+    "semantic_calls": 1,
+    "searches": 0,
+    "replayed": false
+  },
+  "failure": {
+    "type": "AssertionError",
+    "message": "Traceback (most recent call last):\n  File \"/Users/rachinkalakheti/fyralis-inquiry-precision-live-20261110-01/driver.py\", line 241, in <module>\n    elif args.cold_input: cold(args.cold_input)\n                          ^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/rachinkalakheti/fyralis-inquiry-precision-live-20261110-01/driver.py\", line 97, in cold\n    saved = ReleasedQuestionAnswer.model_validate(release)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/pydantic/main.py\", line 732, in model_validate\n    return cls.__pydantic_validator__.validate_python(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\npydantic_core._pydantic_core.ValidationError: 24 validation errors for ReleasedQuestionAnswer\nanswer.segments\n  Input should be a valid tuple [type=tuple_type, input_value=[{'text': 'Maya reports t...90e1842d23fc3a6c746'}]}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\nanswer.snapshot.frozen_at\n  Input should be a valid datetime [type=datetime_type, input_value='2026-11-10T17:45:00+05:45', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/datetime_type\nanswer.resolved_object_names\n  Input should be a valid tuple [type=tuple_type, input_value=['Maya', 'Noor', 'Packing Line 2'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\nreceipt.request.principal.compartments\n  Input should be a valid frozenset [type=frozen_set_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/frozen_set_type\nreceipt.request.snapshot.frozen_at\n  Input should be a valid datetime [type=datetime_type, input_value='2026-11-10T17:45:00+05:45', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/datetime_type\nreceipt.inputs.exposure.snapshot.frozen_at\n  Input should be a valid datetime [type=datetime_type, input_value='2026-11-10T17:45:00+05:45', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/datetime_type\nreceipt.inputs.exposure.evidence\n  Input should be a valid tuple [type=tuple_type, input_value=[{'handle': {'kind': 'evi...7e4390c236020deb0ade']}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\nreceipt.inputs.exposure.objects\n  Input should be a valid tuple [type=tuple_type, input_value=[{'handle': {'kind': 'obj...fc01c916a0bead5a8d2c8'}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\nreceipt.inputs.exposure.propositions\n  Input should be a valid tuple [type=tuple_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\nreceipt.inputs.exposure.current_binding_ids\n  Input should be a valid tuple [type=tuple_type, input_value=['bind_1bad48eef650ef0eeb...eb0633530e6c224a5c3723'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\nreceipt.inputs.contexts\n  Input should be a valid tuple [type=tuple_type, input_value=[{'tenant_id': 'synthetic...12dc3db18dcb5042ede'}]}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\nreceipt.inputs.inquiries\n  Input should be a valid tuple [type=tuple_type, input_value=[{'investigation_id': 'in...c01c916a0bead5a8d2c8']}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\nreceipt.inputs.evidence_ids\n  Input should be a valid tuple [type=tuple_type, input_value=['ev_353b9004c02975b1f6e0...fa7e4390c236020deb0ade'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\nreceipt.inputs.object_ids\n  Input should be a valid tuple [type=tuple_type, input_value=['obj_05581965663a8835f53...afc01c916a0bead5a8d2c8'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\nreceipt.inputs.state_entry_ids\n  Input should be a valid tuple [type=tuple_type, input_value=['olstev_092bce6a82701d85...5d5b77271732f22057da1f'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\nreceipt.bootstrap.mode\n  Input should be an instance of BootstrapMode [type=is_instance_of, input_value='answer', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of\nreceipt.bootstrap.snapshot.frozen_at\n  Input should be a valid datetime [type=datetime_type, input_value='2026-11-10T17:45:00+05:45', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/datetime_type\nreceipt.bootstrap.trigger_evidence_ids\n  Input should be a valid tuple [type=tuple_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\nreceipt.bootstrap.object_ids\n  Input should be a valid tuple [type=tuple_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\nreceipt.bootstrap.directly_affected_proposition_ids\n  Input should be a valid tuple [type=tuple_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\nreceipt.bootstrap.reconciliation_coverage.pending_target_ids\n  Input should be a valid tuple [type=tuple_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\nreceipt.coverage.pending_target_ids\n  Input should be a valid tuple [type=tuple_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\nreceipt.goal_history\n  Input should be a valid tuple [type=tuple_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\nreceipt.goal_processing_warnings\n  Input should be a valid tuple [type=tuple_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/tuple_type\n"
+  }
+}

@@ -6,8 +6,14 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from fyralis.evidence import Evidence, EvidenceLedger
-from fyralis.execution import ReviewObservation, WorkFrame, WorkInput, WorkService
-from fyralis.execution.outcomes import MaintainedOutcome, OutcomeAssessment
+from fyralis.execution import (
+    MaintainedOutcome,
+    OutcomeAssessment,
+    ReviewObservation,
+    WorkFrame,
+    WorkInput,
+    WorkService,
+)
 from fyralis.foundation import AccessLabel, EvidenceId, PrincipalContext, SourceInstanceId
 
 

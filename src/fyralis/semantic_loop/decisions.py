@@ -24,6 +24,9 @@ class Decision(Contract):
     question: Annotated[str, Field(min_length=1, max_length=4000)]
     blocking_reason: Annotated[str, Field(min_length=1, max_length=4000)]
     authority_binding_id: Annotated[str, Field(min_length=1, max_length=200)]
+    authority_binding_version: Annotated[int, Field(ge=1)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     required_scope: DecisionScope
     related_goal_ids: Annotated[tuple[str, ...], Field(min_length=1, max_length=32)]
     constraints: Annotated[tuple[str, ...], Field(max_length=32)] = ()
@@ -85,6 +88,10 @@ def waiting_on_user(
         decision.status != "open"
         or decision.authority_binding_id != authority.binding_id
         or decision.required_scope != authority.scope
+        or (
+            decision.authority_binding_version is not None
+            and decision.authority_binding_version != getattr(authority, "version", None)
+        )
         or not authority_is_active(authority, at=created_at)
         or not set(decision.related_goal_ids).issubset(authority.target_goal_ids)
     ):

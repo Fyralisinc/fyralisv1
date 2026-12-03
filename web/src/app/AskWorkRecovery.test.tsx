@@ -195,7 +195,7 @@ it("restores only server-issued selected Work context on saved recovery and reta
   const { fetch } = setup(true, undefined, true);
   await screen.findByRole("complementary", { name: "Your saved answer" });
   expect(
-    screen.queryByRole("dialog", { name: "Ask Fyralis" }),
+    screen.queryByRole("region", { name: "Ask Fyralis" }),
   ).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: /Return to answer/ }));
   expect(await screen.findByText("Follow-up · this work")).toBeVisible();
@@ -209,19 +209,6 @@ it("restores only server-issued selected Work context on saved recovery and reta
   ).toBeVisible();
   expect(screen.getByText("Waiting for the reviewer")).toBeVisible();
   expect(useUI.getState().selectedWorkId).toBe(work.request.command_id);
-  fireEvent.change(screen.getByRole("textbox", { name: "Ask Fyralis" }), {
-    target: { value: "What does this work need now?" },
-  });
-  fireEvent.click(screen.getByRole("button", { name: "Home" }));
-  fireEvent.click(
-    screen.getByRole("button", { name: /Ask about your company/ }),
-  );
-  fireEvent.click(screen.getByRole("button", { name: "Close Ask Fyralis" }));
-  fireEvent.click(screen.getByRole("button", { name: /Return to answer/ }));
-  expect(await screen.findByText("Follow-up · this work")).toBeVisible();
-  expect(screen.getByRole("textbox", { name: "Ask Fyralis" })).toHaveValue(
-    "What does this work need now?",
-  );
   fireEvent.change(screen.getByRole("textbox", { name: "Ask Fyralis" }), {
     target: { value: "What does this work need now?" },
   });

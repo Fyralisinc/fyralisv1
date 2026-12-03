@@ -1,0 +1,6 @@
+{
+  "expected_failure": true,
+  "private_log": "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/source-read-contract-20261112/baseline-02.log",
+  "sha256": "556362de2a063326d228b8458432ac6a4184708ee4500d79ff309338e295c034",
+  "observed": "The actual native MCP call accepts A-197 but supplies generic tool text and no structured correction; the lifecycle regression fails before corrected discovery."
+}

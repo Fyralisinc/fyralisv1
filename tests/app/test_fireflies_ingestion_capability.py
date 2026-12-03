@@ -91,8 +91,7 @@ def test_fireflies_v3_raw_record_reaches_document_projection_worker(
     outputs = capability.raw_normalizer.normalizer(message, raw, raw_delivery)
     assert len(outputs) == 2
     assert all(
-        deserialize_normalized_envelope(output.payload).normalized_at == NOW
-        for output in outputs
+        deserialize_normalized_envelope(output.payload).normalized_at == NOW for output in outputs
     )
 
     commits: list[DurableDeliveryReceiptV1] = []

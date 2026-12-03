@@ -1,3 +1,5 @@
+import { ProductIcon } from "./ProductIcon";
+import { ArtifactDownload } from "./ArtifactDownload";
 import { useEffect, useRef, useState, type SetStateAction } from "react";
 import { ApiError, currentSessionVersion } from "../api/client";
 import {
@@ -7,8 +9,9 @@ import {
   type WorkflowProjection,
   type WorkflowSource,
 } from "../api/workflows";
-import { artifactDownload, workApi, type ArtifactRef } from "../api/work";
+import { workApi, type ArtifactRef } from "../api/work";
 import { WorkReceipt } from "./WorkReceipt";
+import { PreparationFields } from "./PreparationFields";
 import { useGoalDraft } from "./GoalDrafts";
 import "../design/workflow-review.css";
 
@@ -728,17 +731,33 @@ export function WorkflowReview({
   const completedOneOff =
     workflow.phase === "cancelled" &&
     workflow.trial_work?.status === "completed";
-  const phaseMessage = completedOneOff
-    ? "Your completed work is kept. Teaching has ended."
-    : workflow.phase === "save_review"
-      ? "Review the completed result, then decide whether to reuse this method."
-      : workflow.phase === "reusable"
-        ? "This method is saved for the future scope you approved."
-        : workflow.phase === "trial"
-          ? savedWorkStatus === "completed"
-            ? "The saved method completed this case."
-            : "Fyralis is following the reviewed plan. You can return while it runs."
-          : workflow.message;
+  const startingTrial =
+    workflow.phase === "trial" &&
+    !!draft &&
+    !!workflow.trial_work_id &&
+    !workflow.trial_work;
+  const proposalCorrection =
+    workflow.phase === "blocked" &&
+    workflow.feedback.some(
+      (item) =>
+        item.code === "proposal_failed" &&
+        /validation error|Correct the workflow proposal:/i.test(item.message),
+    );
+  const phaseMessage = proposalCorrection
+    ? "Fyralis needs to revise this plan. Your request and files are saved."
+    : completedOneOff
+      ? "Your completed work is kept. Teaching has ended."
+      : workflow.phase === "save_review"
+        ? "Review the completed result, then decide whether to reuse this method."
+        : workflow.phase === "reusable"
+          ? "This method is saved for the future scope you approved."
+          : workflow.phase === "trial"
+            ? startingTrial
+              ? "Your approval is saved. Continue starting this work."
+              : savedWorkStatus === "completed"
+                ? "The saved method completed this case."
+                : "Fyralis is following the reviewed plan. You can return while it runs."
+            : workflow.message;
   // The sealed native boundary repeats exactly these same declared actions. The
   // review already shows all of them; retain the original in full details/custody.
   const declaredBoundary = draft
@@ -785,10 +804,14 @@ export function WorkflowReview({
       )}
       {workflow.phase === "trial" && draft && (
         <button
-          disabled={!canEdit || workflow.trial_work?.status !== "completed"}
+          disabled={
+            startingTrial
+              ? !canContinue
+              : !canEdit || workflow.trial_work?.status !== "completed"
+          }
           onClick={() => command("advance")}
         >
-          Check the result
+          {startingTrial ? "Continue starting this work" : "Check the result"}
         </button>
       )}
       {(["verification", "promotion"] as string[]).includes(workflow.phase) && (
@@ -801,15 +824,11 @@ export function WorkflowReview({
       )}
       {workflow.phase === "blocked" && (
         <button
-          disabled={
-            !(
-              canEdit ||
-              (canContinue && workflow.selection_only && workflow.method)
-            )
-          }
+          className={proposalCorrection ? "workflow-primary" : undefined}
+          disabled={!(canEdit || (canContinue && workflow.selection_only))}
           onClick={() => command("advance")}
         >
-          Recover the recorded step
+          {proposalCorrection ? "Revise the plan" : "Recover the recorded step"}
         </button>
       )}
       {!(["drafting", "cancelled", "promotion"] as string[]).includes(
@@ -989,9 +1008,9 @@ export function WorkflowReview({
                 {examplePreview.file.artifact_id} · revision{" "}
                 {examplePreview.file.logical_revision}
               </h4>
-              <a href={artifactDownload(examplePreview.file)} download>
+              <ArtifactDownload file={examplePreview.file}>
                 Download original file
-              </a>
+              </ArtifactDownload>
               <pre>{examplePreview.text}</pre>
               {examplePreview.incomplete && (
                 <p>
@@ -1189,7 +1208,23 @@ export function WorkflowReview({
           <strong>{question}</strong>
         </p>
       )}
-      {!workflow.trial_work && correctionForm}
+      {!workflow.trial_work && workflow.preparation_feedback?.inputs ? (
+        <PreparationFields
+          feedback={workflow.preparation_feedback}
+          disabled={!canAnswer || disabled}
+          draft={message}
+          onDraft={setMessage}
+          onSubmit={(values) =>
+            command(
+              "answer",
+              { message: "Use the supplied case inputs.", values },
+              true,
+            )
+          }
+        />
+      ) : (
+        !workflow.trial_work && correctionForm
+      )}
       {workflow.trial_work && (
         <WorkReceipt
           key={workflow.trial_work.request.command_id}
@@ -1317,7 +1352,8 @@ export function WorkflowReview({
                         className="source-open"
                         onClick={() => onOpenEvidence(source.reference)}
                       >
-                        Read source {index + 1} ↗
+                        Read source {index + 1}{" "}
+                        <ProductIcon name="external" size={16} />
                       </button>
                     )}
                     {source.passage && (

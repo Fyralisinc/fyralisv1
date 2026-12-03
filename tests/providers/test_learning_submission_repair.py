@@ -26,6 +26,17 @@ def test_real_failed_inputs_get_bounded_format_correction(connection_factory, in
     f.search(("rollback release readiness",))
     calls = captured()
     final = calls[-1]["arguments"]
+    # Keep failed historical calls untouched; the corrected submission uses today's
+    # advertised wire, which makes these nullable/default fields explicit.
+    final["result"].setdefault("search_questions", [])
+    for field in (
+        "capability",
+        "novelty_reason",
+        "reuse_investigation_id",
+        "target_entry_version_id",
+    ):
+        final["result"]["proposal"].setdefault(field, None)
+    final["result"]["proposal"].setdefault("retire", False)
     malformed = calls[0]["arguments"]
     if scenario == "placeholder":
         malformed = next(

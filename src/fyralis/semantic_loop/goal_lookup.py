@@ -20,8 +20,7 @@ if TYPE_CHECKING:
     from fyralis.semantic_loop.goal_store import PostgresGoalStore
     from fyralis.semantic_loop.types import SemanticRunRequest
 
-MAX_GOAL_LOOKUPS = 8
-MAX_GOAL_LOOKUP_CHARACTERS = 64000
+MAX_STAGED_GOAL_LOOKUPS = 8
 
 
 class GoalLookupReceipt(Contract):
@@ -37,6 +36,18 @@ class GoalLookupReceipt(Contract):
     complete: bool = False
 
 
+def bind_goal_continuation(
+    call: GoalLookupCall, receipts: tuple[GoalLookupReceipt, ...]
+) -> GoalLookupCall:
+    """A delivered continuation owns its scope; caller filters cannot reinterpret it."""
+    if call.cursor is None:
+        return call
+    previous = next((r for r in receipts if r.next_cursor == call.cursor), None)
+    if previous is None:
+        raise ValueError("goal_lookup_cursor_not_issued")
+    return previous.call.model_copy(update={"cursor": call.cursor})
+
+
 def lookup_goal_page(
     store: PostgresGoalStore,
     request: SemanticRunRequest,
@@ -50,8 +61,7 @@ def lookup_goal_page(
 ) -> GoalLookupReceipt:
     from fyralis.semantic_loop.goal_admission import goal_contexts, goal_handle
 
-    if len(receipts) >= MAX_GOAL_LOOKUPS:
-        raise ValueError("goal_lookup_budget_exhausted")
+    call = bind_goal_continuation(call, receipts)
     objects = {item.handle: item.object_id for item in exposure.objects}
     objects.update({item.handle: item.object_id for item in issued_state_objects})
     if any(
@@ -62,10 +72,7 @@ def lookup_goal_page(
     prefix_complete = True
     if call.cursor is not None:
         previous = next((r for r in receipts if r.next_cursor == call.cursor), None)
-        if previous is None or previous.call.model_copy(update={"cursor": None}) != call.model_copy(
-            update={"cursor": None}
-        ):
-            raise ValueError("goal_lookup_cursor_not_issued_for_scope")
+        assert previous is not None  # Bound before reauthorizing its saved scope.
         after = previous.next_goal_id
         prefix_complete = previous.access_complete
     if call.goal is not None:
@@ -104,6 +111,8 @@ def lookup_goal_page(
             publication_sequence=catalog.publication_sequence,
             after_goal_id=after,
             limit=call.limit,
+            query=call.query,
+            status=call.status,
         )
         issued = goal_contexts(page.snapshot, request, set(objects))
         access_complete = (
@@ -132,11 +141,6 @@ def lookup_goal_page(
             next_cursor=next_cursor,
             complete=page.next_goal_id is None and access_complete,
         )
-    characters = sum(
-        len(v.desired_state) for r in (*receipts, result) for v in (*r.snapshot.goals, *r.history)
-    )
-    if characters > MAX_GOAL_LOOKUP_CHARACTERS:
-        raise ValueError("goal_lookup_character_budget_exhausted")
     return result
 
 
@@ -178,6 +182,8 @@ def verify_goal_lookup_receipt(
             publication_sequence=receipt.snapshot.publication_sequence,
             after_goal_id=receipt.after_goal_id,
             limit=receipt.call.limit,
+            query=receipt.call.query,
+            status=receipt.call.status,
         )
         if page.snapshot != receipt.snapshot or page.next_goal_id != receipt.next_goal_id:
             raise GoalStoreConflict("goal_lookup_page_access_changed")
@@ -193,11 +199,9 @@ def merge_goal_lookup(catalog: GoalSnapshot, receipt: GoalLookupReceipt) -> Goal
     # Reading a subset of an already complete catalog does not hide its other
     # owners. In particular, restoring a lookup after identity scope expansion
     # must not demand redundant empty lookups for freshly created owners.
-    covered = (
-        set(receipt.snapshot.object_ids) <= set(catalog.object_ids)
-        and set(receipt.snapshot.owner_object_ids)
-        <= set((*catalog.object_ids, *catalog.owner_object_ids))
-    )
+    covered = set(receipt.snapshot.object_ids) <= set(catalog.object_ids) and set(
+        receipt.snapshot.owner_object_ids
+    ) <= set((*catalog.object_ids, *catalog.owner_object_ids))
     return catalog.model_copy(
         update={
             "goals": tuple(sorted(versions.values(), key=lambda v: v.goal_id)),
@@ -230,12 +234,16 @@ def goal_lookup_result(
     return {
         "goals": [item.model_dump(mode="json") for item in current],
         "history": [item.model_dump(mode="json") for item in history],
+        **(
+            {"filters": {"query": receipt.call.query, "status": receipt.call.status}}
+            if receipt.call.query or receipt.call.status is not None
+            else {}
+        ),
         "complete": receipt.complete
         and len(current) == len(receipt.snapshot.goals)
         and len(history) == len(receipt.history),
         "next_cursor": receipt.next_cursor,
         "publication_sequence": receipt.snapshot.publication_sequence,
-        "remaining_lookups": MAX_GOAL_LOOKUPS - receipt.ordinal,
         "authority": (
             "Goal orientation only; history handles cannot authorize mutation. "
             "Cite original Evidence."

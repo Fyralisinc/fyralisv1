@@ -18,25 +18,29 @@ from fyralis.app.source_connection_lifecycle import (
 )
 from fyralis.app.source_onboarding import TrialOnboardingError, write_private_contract
 from fyralis.app.source_onboarding_credential_bridge import SourceOnboardingCredentialBridgeV1
-from fyralis.connectors.gmail.client import (
-    _exact_fields,
-    _nonblank_string,
-    _nonnegative_integer,
-    _references,
-)
-from fyralis.connectors.gmail.types import (
+from fyralis.connectors import (
     GMAIL_READONLY_SCOPE,
+    GOOGLE_DIRECTORY_USER_READONLY_SCOPE,
     GmailAuthorizationModeV1,
     GmailInstallationConfigV1,
     GmailProfileV1,
-)
-from fyralis.connectors.google_workspace.composition import google_workspace_directory_dwd_client_v1
-from fyralis.connectors.google_workspace.dwd import (
-    GOOGLE_DIRECTORY_USER_READONLY_SCOPE,
     GoogleWorkspaceDwdAuthorityV1,
     GoogleWorkspaceDwdTokenIssuerV1,
+    SourceHttpClient,
+    google_workspace_directory_dwd_client_v1,
 )
-from fyralis.connectors.http import SourceHttpClient
+from fyralis.connectors import (
+    gmail_exact_fields as _exact_fields,
+)
+from fyralis.connectors import (
+    gmail_message_references as _references,
+)
+from fyralis.connectors import (
+    gmail_nonblank_string as _nonblank_string,
+)
+from fyralis.connectors import (
+    gmail_nonnegative_integer as _nonnegative_integer,
+)
 
 
 def probe_disabled_gmail_dwd_v1(

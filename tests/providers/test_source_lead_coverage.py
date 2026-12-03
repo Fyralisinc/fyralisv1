@@ -7,7 +7,8 @@ def test_known_unread_facet_survives_the_last_search():
     entry = SimpleNamespace(
         entry_version_id="facet",
         dimension="Who proposed the deployment sequence?",
-        statement="Recorded preparation. " * 30 + "The sequence includes finance and distribution constraints.",
+        statement="Recorded preparation. " * 30
+        + "The sequence includes finance and distribution constraints.",
         supporting_evidence_handles=(
             SimpleNamespace(token="read"),
             SimpleNamespace(token="missing"),

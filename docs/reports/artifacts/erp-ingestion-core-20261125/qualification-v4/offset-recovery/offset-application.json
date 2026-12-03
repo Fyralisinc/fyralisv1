@@ -1,0 +1,1254 @@
+{
+  "canonical_commit_before_offset_recovered": true,
+  "canonical_material_digest": "9b56b522a5483a1afb40c9dfa43a57fc0d51ac06a3ee7ddfc6681113b4d6c762",
+  "canonical_material_rows": {
+    "access": [
+      [
+        "synthetic_company_a",
+        "erp_synthetic:synthetic_company_a",
+        "installation",
+        "connector.installation.id",
+        "fabricated-installation-synthetic_company_a",
+        1,
+        "allowed",
+        [
+          "erp_synthetic.company:synthetic_company_a"
+        ]
+      ],
+      [
+        "synthetic_company_a",
+        "erp_synthetic:synthetic_company_a",
+        "item",
+        "source.item.key",
+        "synthetic_company_a/inventory_movements/inventory_movements-0001",
+        1,
+        "allowed",
+        [
+          "erp_synthetic.company:synthetic_company_a"
+        ]
+      ],
+      [
+        "synthetic_company_a",
+        "erp_synthetic:synthetic_company_a",
+        "item",
+        "source.item.key",
+        "synthetic_company_a/inventory_movements/inventory_movements-0002",
+        1,
+        "allowed",
+        [
+          "erp_synthetic.company:synthetic_company_a"
+        ]
+      ],
+      [
+        "synthetic_company_a",
+        "erp_synthetic:synthetic_company_a",
+        "item",
+        "source.item.key",
+        "synthetic_company_a/invoices/invoices-0001",
+        2,
+        "allowed",
+        [
+          "erp_synthetic.company:synthetic_company_a"
+        ]
+      ],
+      [
+        "synthetic_company_a",
+        "erp_synthetic:synthetic_company_a",
+        "item",
+        "source.item.key",
+        "synthetic_company_a/invoices/invoices-0002",
+        1,
+        "allowed",
+        [
+          "erp_synthetic.company:synthetic_company_a"
+        ]
+      ],
+      [
+        "synthetic_company_a",
+        "erp_synthetic:synthetic_company_a",
+        "item",
+        "source.item.key",
+        "synthetic_company_a/parties/parties-0001",
+        3,
+        "revoked",
+        []
+      ],
+      [
+        "synthetic_company_a",
+        "erp_synthetic:synthetic_company_a",
+        "item",
+        "source.item.key",
+        "synthetic_company_a/parties/parties-0002",
+        1,
+        "allowed",
+        [
+          "erp_synthetic.company:synthetic_company_a"
+        ]
+      ],
+      [
+        "synthetic_company_a",
+        "erp_synthetic:synthetic_company_a",
+        "item",
+        "source.item.key",
+        "synthetic_company_a/products/products-0001",
+        1,
+        "allowed",
+        [
+          "erp_synthetic.company:synthetic_company_a"
+        ]
+      ],
+      [
+        "synthetic_company_a",
+        "erp_synthetic:synthetic_company_a",
+        "item",
+        "source.item.key",
+        "synthetic_company_a/products/products-0002",
+        1,
+        "allowed",
+        [
+          "erp_synthetic.company:synthetic_company_a"
+        ]
+      ],
+      [
+        "synthetic_company_a",
+        "erp_synthetic:synthetic_company_a",
+        "primary",
+        "erp_synthetic.resource.identity.v1",
+        "synthetic_company_a/inventory_movements",
+        1,
+        "allowed",
+        [
+          "erp_synthetic.company:synthetic_company_a"
+        ]
+      ],
+      [
+        "synthetic_company_a",
+        "erp_synthetic:synthetic_company_a",
+        "primary",
+        "erp_synthetic.resource.identity.v1",
+        "synthetic_company_a/invoices",
+        1,
+        "allowed",
+        [
+          "erp_synthetic.company:synthetic_company_a"
+        ]
+      ],
+      [
+        "synthetic_company_a",
+        "erp_synthetic:synthetic_company_a",
+        "primary",
+        "erp_synthetic.resource.identity.v1",
+        "synthetic_company_a/parties",
+        1,
+        "allowed",
+        [
+          "erp_synthetic.company:synthetic_company_a"
+        ]
+      ],
+      [
+        "synthetic_company_a",
+        "erp_synthetic:synthetic_company_a",
+        "primary",
+        "erp_synthetic.resource.identity.v1",
+        "synthetic_company_a/products",
+        1,
+        "allowed",
+        [
+          "erp_synthetic.company:synthetic_company_a"
+        ]
+      ],
+      [
+        "synthetic_company_b",
+        "erp_synthetic:synthetic_company_b",
+        "installation",
+        "connector.installation.id",
+        "fabricated-installation-synthetic_company_b",
+        1,
+        "allowed",
+        [
+          "erp_synthetic.company:synthetic_company_b"
+        ]
+      ],
+      [
+        "synthetic_company_b",
+        "erp_synthetic:synthetic_company_b",
+        "item",
+        "source.item.key",
+        "synthetic_company_b/inventory_movements/inventory_movements-0001",
+        1,
+        "allowed",
+        [
+          "erp_synthetic.company:synthetic_company_b"
+        ]
+      ],
+      [
+        "synthetic_company_b",
+        "erp_synthetic:synthetic_company_b",
+        "item",
+        "source.item.key",
+        "synthetic_company_b/inventory_movements/inventory_movements-0002",
+        1,
+        "allowed",
+        [
+          "erp_synthetic.company:synthetic_company_b"
+        ]
+      ],
+      [
+        "synthetic_company_b",
+        "erp_synthetic:synthetic_company_b",
+        "item",
+        "source.item.key",
+        "synthetic_company_b/invoices/invoices-0001",
+        2,
+        "allowed",
+        [
+          "erp_synthetic.company:synthetic_company_b"
+        ]
+      ],
+      [
+        "synthetic_company_b",
+        "erp_synthetic:synthetic_company_b",
+        "item",
+        "source.item.key",
+        "synthetic_company_b/invoices/invoices-0002",
+        1,
+        "allowed",
+        [
+          "erp_synthetic.company:synthetic_company_b"
+        ]
+      ],
+      [
+        "synthetic_company_b",
+        "erp_synthetic:synthetic_company_b",
+        "item",
+        "source.item.key",
+        "synthetic_company_b/parties/parties-0001",
+        3,
+        "revoked",
+        []
+      ],
+      [
+        "synthetic_company_b",
+        "erp_synthetic:synthetic_company_b",
+        "item",
+        "source.item.key",
+        "synthetic_company_b/parties/parties-0002",
+        1,
+        "allowed",
+        [
+          "erp_synthetic.company:synthetic_company_b"
+        ]
+      ],
+      [
+        "synthetic_company_b",
+        "erp_synthetic:synthetic_company_b",
+        "item",
+        "source.item.key",
+        "synthetic_company_b/products/products-0001",
+        1,
+        "allowed",
+        [
+          "erp_synthetic.company:synthetic_company_b"
+        ]
+      ],
+      [
+        "synthetic_company_b",
+        "erp_synthetic:synthetic_company_b",
+        "item",
+        "source.item.key",
+        "synthetic_company_b/products/products-0002",
+        1,
+        "allowed",
+        [
+          "erp_synthetic.company:synthetic_company_b"
+        ]
+      ],
+      [
+        "synthetic_company_b",
+        "erp_synthetic:synthetic_company_b",
+        "primary",
+        "erp_synthetic.resource.identity.v1",
+        "synthetic_company_b/inventory_movements",
+        1,
+        "allowed",
+        [
+          "erp_synthetic.company:synthetic_company_b"
+        ]
+      ],
+      [
+        "synthetic_company_b",
+        "erp_synthetic:synthetic_company_b",
+        "primary",
+        "erp_synthetic.resource.identity.v1",
+        "synthetic_company_b/invoices",
+        1,
+        "allowed",
+        [
+          "erp_synthetic.company:synthetic_company_b"
+        ]
+      ],
+      [
+        "synthetic_company_b",
+        "erp_synthetic:synthetic_company_b",
+        "primary",
+        "erp_synthetic.resource.identity.v1",
+        "synthetic_company_b/parties",
+        1,
+        "allowed",
+        [
+          "erp_synthetic.company:synthetic_company_b"
+        ]
+      ],
+      [
+        "synthetic_company_b",
+        "erp_synthetic:synthetic_company_b",
+        "primary",
+        "erp_synthetic.resource.identity.v1",
+        "synthetic_company_b/products",
+        1,
+        "allowed",
+        [
+          "erp_synthetic.company:synthetic_company_b"
+        ]
+      ]
+    ],
+    "installations": [
+      [
+        "synthetic_company_a",
+        "erp_synthetic:synthetic_company_a",
+        "fabricated-installation-synthetic_company_a",
+        1,
+        1,
+        true
+      ],
+      [
+        "synthetic_company_b",
+        "erp_synthetic:synthetic_company_b",
+        "fabricated-installation-synthetic_company_b",
+        1,
+        1,
+        true
+      ]
+    ],
+    "lifecycle": [
+      [
+        "synthetic_company_a",
+        "erp_synthetic:synthetic_company_a",
+        "synthetic_company_a/inventory_movements/inventory_movements-0001",
+        1,
+        "active",
+        null,
+        null
+      ],
+      [
+        "synthetic_company_a",
+        "erp_synthetic:synthetic_company_a",
+        "synthetic_company_a/inventory_movements/inventory_movements-0002",
+        1,
+        "active",
+        null,
+        null
+      ],
+      [
+        "synthetic_company_a",
+        "erp_synthetic:synthetic_company_a",
+        "synthetic_company_a/invoices/invoices-0001",
+        2,
+        "active",
+        null,
+        null
+      ],
+      [
+        "synthetic_company_a",
+        "erp_synthetic:synthetic_company_a",
+        "synthetic_company_a/invoices/invoices-0002",
+        3,
+        "retracted",
+        null,
+        null
+      ],
+      [
+        "synthetic_company_a",
+        "erp_synthetic:synthetic_company_a",
+        "synthetic_company_a/parties/parties-0001",
+        1,
+        "active",
+        null,
+        null
+      ],
+      [
+        "synthetic_company_a",
+        "erp_synthetic:synthetic_company_a",
+        "synthetic_company_a/parties/parties-0002",
+        1,
+        "active",
+        null,
+        null
+      ],
+      [
+        "synthetic_company_a",
+        "erp_synthetic:synthetic_company_a",
+        "synthetic_company_a/products/products-0001",
+        1,
+        "active",
+        null,
+        null
+      ],
+      [
+        "synthetic_company_a",
+        "erp_synthetic:synthetic_company_a",
+        "synthetic_company_a/products/products-0002",
+        3,
+        "deleted",
+        null,
+        null
+      ],
+      [
+        "synthetic_company_b",
+        "erp_synthetic:synthetic_company_b",
+        "synthetic_company_b/inventory_movements/inventory_movements-0001",
+        1,
+        "active",
+        null,
+        null
+      ],
+      [
+        "synthetic_company_b",
+        "erp_synthetic:synthetic_company_b",
+        "synthetic_company_b/inventory_movements/inventory_movements-0002",
+        1,
+        "active",
+        null,
+        null
+      ],
+      [
+        "synthetic_company_b",
+        "erp_synthetic:synthetic_company_b",
+        "synthetic_company_b/invoices/invoices-0001",
+        2,
+        "active",
+        null,
+        null
+      ],
+      [
+        "synthetic_company_b",
+        "erp_synthetic:synthetic_company_b",
+        "synthetic_company_b/invoices/invoices-0002",
+        3,
+        "retracted",
+        null,
+        null
+      ],
+      [
+        "synthetic_company_b",
+        "erp_synthetic:synthetic_company_b",
+        "synthetic_company_b/parties/parties-0001",
+        1,
+        "active",
+        null,
+        null
+      ],
+      [
+        "synthetic_company_b",
+        "erp_synthetic:synthetic_company_b",
+        "synthetic_company_b/parties/parties-0002",
+        1,
+        "active",
+        null,
+        null
+      ],
+      [
+        "synthetic_company_b",
+        "erp_synthetic:synthetic_company_b",
+        "synthetic_company_b/products/products-0001",
+        1,
+        "active",
+        null,
+        null
+      ],
+      [
+        "synthetic_company_b",
+        "erp_synthetic:synthetic_company_b",
+        "synthetic_company_b/products/products-0002",
+        3,
+        "deleted",
+        null,
+        null
+      ]
+    ],
+    "primary": [
+      [
+        "synthetic_company_a",
+        "erp_synthetic:synthetic_company_a",
+        "erp_synthetic.resource.identity.v1",
+        "synthetic_company_a/inventory_movements",
+        1,
+        "active"
+      ],
+      [
+        "synthetic_company_a",
+        "erp_synthetic:synthetic_company_a",
+        "erp_synthetic.resource.identity.v1",
+        "synthetic_company_a/invoices",
+        1,
+        "active"
+      ],
+      [
+        "synthetic_company_a",
+        "erp_synthetic:synthetic_company_a",
+        "erp_synthetic.resource.identity.v1",
+        "synthetic_company_a/parties",
+        1,
+        "active"
+      ],
+      [
+        "synthetic_company_a",
+        "erp_synthetic:synthetic_company_a",
+        "erp_synthetic.resource.identity.v1",
+        "synthetic_company_a/products",
+        1,
+        "active"
+      ],
+      [
+        "synthetic_company_b",
+        "erp_synthetic:synthetic_company_b",
+        "erp_synthetic.resource.identity.v1",
+        "synthetic_company_b/inventory_movements",
+        1,
+        "active"
+      ],
+      [
+        "synthetic_company_b",
+        "erp_synthetic:synthetic_company_b",
+        "erp_synthetic.resource.identity.v1",
+        "synthetic_company_b/invoices",
+        1,
+        "active"
+      ],
+      [
+        "synthetic_company_b",
+        "erp_synthetic:synthetic_company_b",
+        "erp_synthetic.resource.identity.v1",
+        "synthetic_company_b/parties",
+        1,
+        "active"
+      ],
+      [
+        "synthetic_company_b",
+        "erp_synthetic:synthetic_company_b",
+        "erp_synthetic.resource.identity.v1",
+        "synthetic_company_b/products",
+        1,
+        "active"
+      ]
+    ],
+    "snapshots": [
+      [
+        "synthetic_company_a",
+        "erp_synthetic:synthetic_company_a",
+        1,
+        "synthetic_company_a/inventory_movements/inventory_movements-0001",
+        "1",
+        null,
+        1,
+        "document",
+        "{\"movement_reason\":\"receipt\",\"product_id\":\"products-0001\",\"quantity_delta\":1,\"record_id\":\"inventory_movements-0001\",\"warehouse_code\":\"FAB-WH-1\"}",
+        null,
+        "2026-11-25 00:00:01+00",
+        null,
+        "synthetic-erp://synthetic_company_a/inventory_movements/inventory_movements-0001",
+        [
+          "erp_synthetic.company:synthetic_company_a"
+        ],
+        [
+          [
+            "erp_synthetic_resource",
+            "inventory_movements"
+          ]
+        ],
+        "2c6c49b8a0e33d87f613544d8461a843cc7a31155b54251c0a491665e74f0da4",
+        false
+      ],
+      [
+        "synthetic_company_a",
+        "erp_synthetic:synthetic_company_a",
+        1,
+        "synthetic_company_a/inventory_movements/inventory_movements-0002",
+        "1",
+        null,
+        1,
+        "document",
+        "{\"movement_reason\":\"receipt\",\"product_id\":\"products-0001\",\"quantity_delta\":2,\"record_id\":\"inventory_movements-0002\",\"warehouse_code\":\"FAB-WH-1\"}",
+        null,
+        "2026-11-25 00:00:01+00",
+        null,
+        "synthetic-erp://synthetic_company_a/inventory_movements/inventory_movements-0002",
+        [
+          "erp_synthetic.company:synthetic_company_a"
+        ],
+        [
+          [
+            "erp_synthetic_resource",
+            "inventory_movements"
+          ]
+        ],
+        "4870df91cb8f6d6247cc609927c3f08595b3bfdb2fab07b18a5a329d091832c3",
+        false
+      ],
+      [
+        "synthetic_company_a",
+        "erp_synthetic:synthetic_company_a",
+        1,
+        "synthetic_company_a/invoices/invoices-0001",
+        "1",
+        null,
+        1,
+        "document",
+        "{\"currency\":\"USD\",\"invoice_number\":\"FAB-INV-0001\",\"invoice_state\":\"issued\",\"party_id\":\"parties-0001\",\"record_id\":\"invoices-0001\",\"total_minor_units\":100}",
+        null,
+        "2026-11-25 00:00:01+00",
+        null,
+        "synthetic-erp://synthetic_company_a/invoices/invoices-0001",
+        [
+          "erp_synthetic.company:synthetic_company_a"
+        ],
+        [
+          [
+            "erp_synthetic_resource",
+            "invoices"
+          ]
+        ],
+        "51ba6122dfe24816fbb0818ddd2573bc3f9f088e4db097c8389e1dbca93fcdd5",
+        false
+      ],
+      [
+        "synthetic_company_a",
+        "erp_synthetic:synthetic_company_a",
+        1,
+        "synthetic_company_a/invoices/invoices-0001",
+        "2",
+        null,
+        2,
+        "document",
+        "{\"currency\":\"USD\",\"invoice_number\":\"FAB-INV-0001\",\"invoice_state\":\"issued\",\"party_id\":\"parties-0001\",\"record_id\":\"invoices-0001\",\"total_minor_units\":150}",
+        null,
+        "2026-11-25 00:00:02+00",
+        null,
+        "synthetic-erp://synthetic_company_a/invoices/invoices-0001",
+        [
+          "erp_synthetic.company:synthetic_company_a"
+        ],
+        [
+          [
+            "erp_synthetic_resource",
+            "invoices"
+          ]
+        ],
+        "e560227135884f756d1073de2d76168770d77ab2030721d28e64863f0f019dba",
+        false
+      ],
+      [
+        "synthetic_company_a",
+        "erp_synthetic:synthetic_company_a",
+        1,
+        "synthetic_company_a/invoices/invoices-0002",
+        "1",
+        null,
+        1,
+        "document",
+        "{\"currency\":\"USD\",\"invoice_number\":\"FAB-INV-0002\",\"invoice_state\":\"issued\",\"party_id\":\"parties-0001\",\"record_id\":\"invoices-0002\",\"total_minor_units\":200}",
+        null,
+        "2026-11-25 00:00:01+00",
+        null,
+        "synthetic-erp://synthetic_company_a/invoices/invoices-0002",
+        [
+          "erp_synthetic.company:synthetic_company_a"
+        ],
+        [
+          [
+            "erp_synthetic_resource",
+            "invoices"
+          ]
+        ],
+        "9fd441ca7b01331757a807e3046d9594aec5729585816c61c4897db767f5a483",
+        false
+      ],
+      [
+        "synthetic_company_a",
+        "erp_synthetic:synthetic_company_a",
+        1,
+        "synthetic_company_a/parties/parties-0001",
+        "1",
+        null,
+        1,
+        "document",
+        "{\"access_state\":\"restricted\",\"party_name\":\"Fabricated Party 0001\",\"party_role\":\"customer\",\"record_id\":\"parties-0001\"}",
+        null,
+        "2026-11-25 00:00:01+00",
+        null,
+        "synthetic-erp://synthetic_company_a/parties/parties-0001",
+        [
+          "erp_synthetic.company:synthetic_company_a"
+        ],
+        [
+          [
+            "erp_synthetic_resource",
+            "parties"
+          ]
+        ],
+        "61115aa67f3fbdc3241dc29fc43539bbca755a6c0e46d03031e06de2a7c90166",
+        false
+      ],
+      [
+        "synthetic_company_a",
+        "erp_synthetic:synthetic_company_a",
+        1,
+        "synthetic_company_a/parties/parties-0002",
+        "1",
+        null,
+        1,
+        "document",
+        "{\"access_state\":\"restricted\",\"party_name\":\"Fabricated Party 0002\",\"party_role\":\"customer\",\"record_id\":\"parties-0002\"}",
+        null,
+        "2026-11-25 00:00:01+00",
+        null,
+        "synthetic-erp://synthetic_company_a/parties/parties-0002",
+        [
+          "erp_synthetic.company:synthetic_company_a"
+        ],
+        [
+          [
+            "erp_synthetic_resource",
+            "parties"
+          ]
+        ],
+        "eddcbf0839ef35a60c6e4ef1cd25188350923f57ea92fcb8fde40bb5a6f6c739",
+        false
+      ],
+      [
+        "synthetic_company_a",
+        "erp_synthetic:synthetic_company_a",
+        1,
+        "synthetic_company_a/products/products-0001",
+        "1",
+        null,
+        1,
+        "document",
+        "{\"product_name\":\"Fabricated Product 0001\",\"record_id\":\"products-0001\",\"sku\":\"FAB-0001\",\"unit\":\"piece\"}",
+        null,
+        "2026-11-25 00:00:01+00",
+        null,
+        "synthetic-erp://synthetic_company_a/products/products-0001",
+        [
+          "erp_synthetic.company:synthetic_company_a"
+        ],
+        [
+          [
+            "erp_synthetic_resource",
+            "products"
+          ]
+        ],
+        "57c73fcdc219b50f1605dd95828824f80bf7bdf4a685b54306c5197ea1018844",
+        false
+      ],
+      [
+        "synthetic_company_a",
+        "erp_synthetic:synthetic_company_a",
+        1,
+        "synthetic_company_a/products/products-0002",
+        "1",
+        null,
+        1,
+        "document",
+        "{\"product_name\":\"Fabricated Product 0002\",\"record_id\":\"products-0002\",\"sku\":\"FAB-0002\",\"unit\":\"piece\"}",
+        null,
+        "2026-11-25 00:00:01+00",
+        null,
+        "synthetic-erp://synthetic_company_a/products/products-0002",
+        [
+          "erp_synthetic.company:synthetic_company_a"
+        ],
+        [
+          [
+            "erp_synthetic_resource",
+            "products"
+          ]
+        ],
+        "c446fcc1f4e69f34a3fe20733082cd1246b775f60a8d82f20a0407cacd28c998",
+        false
+      ],
+      [
+        "synthetic_company_b",
+        "erp_synthetic:synthetic_company_b",
+        1,
+        "synthetic_company_b/inventory_movements/inventory_movements-0001",
+        "1",
+        null,
+        1,
+        "document",
+        "{\"movement_reason\":\"receipt\",\"product_id\":\"products-0001\",\"quantity_delta\":1,\"record_id\":\"inventory_movements-0001\",\"warehouse_code\":\"FAB-WH-1\"}",
+        null,
+        "2026-11-25 00:00:01+00",
+        null,
+        "synthetic-erp://synthetic_company_b/inventory_movements/inventory_movements-0001",
+        [
+          "erp_synthetic.company:synthetic_company_b"
+        ],
+        [
+          [
+            "erp_synthetic_resource",
+            "inventory_movements"
+          ]
+        ],
+        "73deba35e5ecd3538c12d3d322b30bd637e0f9331e7746473c456c8bcba0b334",
+        false
+      ],
+      [
+        "synthetic_company_b",
+        "erp_synthetic:synthetic_company_b",
+        1,
+        "synthetic_company_b/inventory_movements/inventory_movements-0002",
+        "1",
+        null,
+        1,
+        "document",
+        "{\"movement_reason\":\"receipt\",\"product_id\":\"products-0001\",\"quantity_delta\":2,\"record_id\":\"inventory_movements-0002\",\"warehouse_code\":\"FAB-WH-1\"}",
+        null,
+        "2026-11-25 00:00:01+00",
+        null,
+        "synthetic-erp://synthetic_company_b/inventory_movements/inventory_movements-0002",
+        [
+          "erp_synthetic.company:synthetic_company_b"
+        ],
+        [
+          [
+            "erp_synthetic_resource",
+            "inventory_movements"
+          ]
+        ],
+        "f40bc12bd2e19fcdfae19500f0229ba7e4e5cc8e6e1e2f7a02bb6ae1e868739f",
+        false
+      ],
+      [
+        "synthetic_company_b",
+        "erp_synthetic:synthetic_company_b",
+        1,
+        "synthetic_company_b/invoices/invoices-0001",
+        "1",
+        null,
+        1,
+        "document",
+        "{\"currency\":\"USD\",\"invoice_number\":\"FAB-INV-0001\",\"invoice_state\":\"issued\",\"party_id\":\"parties-0001\",\"record_id\":\"invoices-0001\",\"total_minor_units\":100}",
+        null,
+        "2026-11-25 00:00:01+00",
+        null,
+        "synthetic-erp://synthetic_company_b/invoices/invoices-0001",
+        [
+          "erp_synthetic.company:synthetic_company_b"
+        ],
+        [
+          [
+            "erp_synthetic_resource",
+            "invoices"
+          ]
+        ],
+        "e7797292baf998e86c87c1bcb6aa7ea9936bcc00b69206129f36cc5a69f8426c",
+        false
+      ],
+      [
+        "synthetic_company_b",
+        "erp_synthetic:synthetic_company_b",
+        1,
+        "synthetic_company_b/invoices/invoices-0001",
+        "2",
+        null,
+        2,
+        "document",
+        "{\"currency\":\"USD\",\"invoice_number\":\"FAB-INV-0001\",\"invoice_state\":\"issued\",\"party_id\":\"parties-0001\",\"record_id\":\"invoices-0001\",\"total_minor_units\":150}",
+        null,
+        "2026-11-25 00:00:02+00",
+        null,
+        "synthetic-erp://synthetic_company_b/invoices/invoices-0001",
+        [
+          "erp_synthetic.company:synthetic_company_b"
+        ],
+        [
+          [
+            "erp_synthetic_resource",
+            "invoices"
+          ]
+        ],
+        "b81c88047dd1568aba005353bfba64b2ea26a8c99c77937ed91b418266fa361e",
+        false
+      ],
+      [
+        "synthetic_company_b",
+        "erp_synthetic:synthetic_company_b",
+        1,
+        "synthetic_company_b/invoices/invoices-0002",
+        "1",
+        null,
+        1,
+        "document",
+        "{\"currency\":\"USD\",\"invoice_number\":\"FAB-INV-0002\",\"invoice_state\":\"issued\",\"party_id\":\"parties-0001\",\"record_id\":\"invoices-0002\",\"total_minor_units\":200}",
+        null,
+        "2026-11-25 00:00:01+00",
+        null,
+        "synthetic-erp://synthetic_company_b/invoices/invoices-0002",
+        [
+          "erp_synthetic.company:synthetic_company_b"
+        ],
+        [
+          [
+            "erp_synthetic_resource",
+            "invoices"
+          ]
+        ],
+        "76d27d7e51a77ae4ba0607712ab4da8360b074ebcdc0de1f9c7bfd17136434ac",
+        false
+      ],
+      [
+        "synthetic_company_b",
+        "erp_synthetic:synthetic_company_b",
+        1,
+        "synthetic_company_b/parties/parties-0001",
+        "1",
+        null,
+        1,
+        "document",
+        "{\"access_state\":\"restricted\",\"party_name\":\"Fabricated Party 0001\",\"party_role\":\"customer\",\"record_id\":\"parties-0001\"}",
+        null,
+        "2026-11-25 00:00:01+00",
+        null,
+        "synthetic-erp://synthetic_company_b/parties/parties-0001",
+        [
+          "erp_synthetic.company:synthetic_company_b"
+        ],
+        [
+          [
+            "erp_synthetic_resource",
+            "parties"
+          ]
+        ],
+        "0fa88628cd3ab4e1d97e50c8c26e40ada5f633024637cc42f6f5dca743b33bac",
+        false
+      ],
+      [
+        "synthetic_company_b",
+        "erp_synthetic:synthetic_company_b",
+        1,
+        "synthetic_company_b/parties/parties-0002",
+        "1",
+        null,
+        1,
+        "document",
+        "{\"access_state\":\"restricted\",\"party_name\":\"Fabricated Party 0002\",\"party_role\":\"customer\",\"record_id\":\"parties-0002\"}",
+        null,
+        "2026-11-25 00:00:01+00",
+        null,
+        "synthetic-erp://synthetic_company_b/parties/parties-0002",
+        [
+          "erp_synthetic.company:synthetic_company_b"
+        ],
+        [
+          [
+            "erp_synthetic_resource",
+            "parties"
+          ]
+        ],
+        "e91d2bfced2df30b2750e797bc506c32dbb027fa8a88bea4ffb7e8afdd0fc5e7",
+        false
+      ],
+      [
+        "synthetic_company_b",
+        "erp_synthetic:synthetic_company_b",
+        1,
+        "synthetic_company_b/products/products-0001",
+        "1",
+        null,
+        1,
+        "document",
+        "{\"product_name\":\"Fabricated Product 0001\",\"record_id\":\"products-0001\",\"sku\":\"FAB-0001\",\"unit\":\"piece\"}",
+        null,
+        "2026-11-25 00:00:01+00",
+        null,
+        "synthetic-erp://synthetic_company_b/products/products-0001",
+        [
+          "erp_synthetic.company:synthetic_company_b"
+        ],
+        [
+          [
+            "erp_synthetic_resource",
+            "products"
+          ]
+        ],
+        "e74bea517e77ca40e47ec94a8b09c10197ad710552ae72626ce0c1eca0599d93",
+        false
+      ],
+      [
+        "synthetic_company_b",
+        "erp_synthetic:synthetic_company_b",
+        1,
+        "synthetic_company_b/products/products-0002",
+        "1",
+        null,
+        1,
+        "document",
+        "{\"product_name\":\"Fabricated Product 0002\",\"record_id\":\"products-0002\",\"sku\":\"FAB-0002\",\"unit\":\"piece\"}",
+        null,
+        "2026-11-25 00:00:01+00",
+        null,
+        "synthetic-erp://synthetic_company_b/products/products-0002",
+        [
+          "erp_synthetic.company:synthetic_company_b"
+        ],
+        [
+          [
+            "erp_synthetic_resource",
+            "products"
+          ]
+        ],
+        "ff74502473c65902c30123f1a072882c7c6fcb6b3ceff7ce4d3c487701790db1",
+        false
+      ]
+    ]
+  },
+  "controls": 2,
+  "dlqs": 2,
+  "final_broker_group_positions": [
+    {
+      "committed": 11,
+      "high": 11,
+      "partition": 0,
+      "topic": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "committed": 6,
+      "high": 6,
+      "partition": 1,
+      "topic": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "committed": 11,
+      "high": 11,
+      "partition": 2,
+      "topic": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "committed": 10,
+      "high": 10,
+      "partition": 0,
+      "topic": "fyralis.v1.normalized.erp_synthetic"
+    },
+    {
+      "committed": 5,
+      "high": 5,
+      "partition": 1,
+      "topic": "fyralis.v1.normalized.erp_synthetic"
+    },
+    {
+      "committed": 10,
+      "high": 10,
+      "partition": 2,
+      "topic": "fyralis.v1.normalized.erp_synthetic"
+    },
+    {
+      "committed": -1001,
+      "high": 0,
+      "partition": 0,
+      "topic": "fyralis.v1.control.erp_synthetic"
+    },
+    {
+      "committed": 2,
+      "high": 2,
+      "partition": 1,
+      "topic": "fyralis.v1.control.erp_synthetic"
+    },
+    {
+      "committed": -1001,
+      "high": 0,
+      "partition": 2,
+      "topic": "fyralis.v1.control.erp_synthetic"
+    }
+  ],
+  "full_lineage_replay": [
+    {
+      "capture_id": "2f1645dc0bee5c70f132d3426c45f79a",
+      "output_sha256": "582a96c90d93bde76dfd421e6a3c32cd380c7ffed1b816e633eed69150056955",
+      "raw_offset": 0,
+      "raw_partition": 1
+    },
+    {
+      "capture_id": "9e5d53c4e481bfa09cb765bc69e6ba9c",
+      "output_sha256": "83801310bbcfb1aafee4bd88eeca8f7532c258f5b103caa74ec617a83f239c34",
+      "raw_offset": 1,
+      "raw_partition": 1
+    },
+    {
+      "capture_id": "fd222c31723c14c06653b327ba3a6b46",
+      "output_sha256": "090b227dcc7245ab65a91ba0eedd78391c6d9ae83ffdcdb2982353c340701d47",
+      "raw_offset": 2,
+      "raw_partition": 1
+    },
+    {
+      "capture_id": "e422ce73d80f0b3f28a317b6777a9593",
+      "output_sha256": "9eafaf62e6628e13a4ffc9a68b9f022804b4c8cdb3315853d2375b641bb1166f",
+      "raw_offset": 0,
+      "raw_partition": 0
+    },
+    {
+      "capture_id": "3f816044d63580dec3c825c79a36633a",
+      "output_sha256": "6d1d8bacfa69a6dde293036ad237fbc6963f06348236558ca42b1d4ed33c3bf4",
+      "raw_offset": 1,
+      "raw_partition": 0
+    },
+    {
+      "capture_id": "e958975962ca8f34aa64c58ab337310e",
+      "output_sha256": "9e69324eeb25e3f2cc88c5025fc769929a9830fb1062dff660d74c561295bde9",
+      "raw_offset": 2,
+      "raw_partition": 0
+    },
+    {
+      "capture_id": "6e0f41212182ce322b9ed529d66aaa1c",
+      "output_sha256": "5071f214aee6d33ffb3d1837e000f1d36386a592c1179765af57195c0485c096",
+      "raw_offset": 3,
+      "raw_partition": 0
+    },
+    {
+      "capture_id": "7887df61b999b4cd71c04a277cad7fea",
+      "output_sha256": "50ac9c6bd14157d0e9a5e5eb98f632b62184b0f1e1aa40088a99b34e7aae3e16",
+      "raw_offset": 4,
+      "raw_partition": 0
+    },
+    {
+      "capture_id": "26a85e42eca344592dedb9c94c4e1e9f",
+      "output_sha256": "256183e50a730108ae64a1a3b7ab19e4c0ad9f8bf225f95d7141ad89d7f0ae49",
+      "raw_offset": 0,
+      "raw_partition": 2
+    },
+    {
+      "capture_id": "2aab3a87ca6d58691c580f78cf555f9c",
+      "output_sha256": "0f3a882adae8c8af4740e938d576823747f95dcf5962876e7b8fb150e6c976e0",
+      "raw_offset": 1,
+      "raw_partition": 2
+    },
+    {
+      "capture_id": "6ea049dec521928590ffdfc77b1ec86c",
+      "output_sha256": "cbe68f6e2cc038ce314af0d86286bec8b4b171343f874c3bd3ef968d74e57c24",
+      "raw_offset": 2,
+      "raw_partition": 2
+    },
+    {
+      "capture_id": "e50c421c6c555d3505684501974f5dea",
+      "output_sha256": "507d27a22f9cc02dae635bc06a987d04b8c72fc98bd79cc7e8e27c9d26deb1e3",
+      "raw_offset": 5,
+      "raw_partition": 0
+    },
+    {
+      "capture_id": "ab86cfffc083c4bd55dca1d4c7c6f576",
+      "output_sha256": "4cf13bd9d2cd55d42224ea73c1e86608e8a0ac6004b0a86b3cd40453e9e61365",
+      "raw_offset": 6,
+      "raw_partition": 0
+    },
+    {
+      "capture_id": "7c502428e8a1bbd5a9441d68520cc5fa",
+      "output_sha256": "6273ab73987d30c6928896f4a1ccce502544f935d028c4c0f1414186c975ba88",
+      "raw_offset": 7,
+      "raw_partition": 0
+    },
+    {
+      "capture_id": "0ff56fabee1e25fdc610f4de75e45b63",
+      "output_sha256": "30a93ec3ce0c98e5def15e18d40258c99c235d144c0c22eb52a520fb9a013589",
+      "raw_offset": 3,
+      "raw_partition": 1
+    },
+    {
+      "capture_id": "4fe8b5239d347f75a74d98c1b5e1f208",
+      "output_sha256": "165cb5dcbb1d57dc11340be7130ee7fa09a68c7028b0f5d9ac061b29d4005c7b",
+      "raw_offset": 4,
+      "raw_partition": 1
+    },
+    {
+      "capture_id": "53a587a1462a51c8e92611ee533321d3",
+      "output_sha256": "1a8473dc43a271c3b01335198d250426bdc30364b09d85228d6a77f88900e88a",
+      "raw_offset": 5,
+      "raw_partition": 1
+    },
+    {
+      "capture_id": "15d72703fc5de692a9d6c34ac41e5776",
+      "output_sha256": "8d311753de9a0b2a0132a6d84b20d13c939de91d6534c1097d76c35f33237407",
+      "raw_offset": 3,
+      "raw_partition": 2
+    },
+    {
+      "capture_id": "5e28d58fcb2bfa6972055dd196e62ec4",
+      "output_sha256": "20540da4b918ec1112ad3ccf4be8a3a4735ba3f374232038b2e03b66262a41ee",
+      "raw_offset": 4,
+      "raw_partition": 2
+    },
+    {
+      "capture_id": "e27aab052997b056282fed11eae6fc07",
+      "output_sha256": "d9ffb1281715401c5b4658b2333a0d38b6b335f9fe86afd14cbbb9ecb13b7fd0",
+      "raw_offset": 5,
+      "raw_partition": 2
+    },
+    {
+      "capture_id": "9719c1bc711e6f881053d0825d1d5413",
+      "output_sha256": "c19900fe3573ceea1eaa366f026cde1086edc81f8746637376dd8fc668ba0d36",
+      "raw_offset": 6,
+      "raw_partition": 2
+    },
+    {
+      "capture_id": "4ae5663cdb120704d2b05120357aafbb",
+      "output_sha256": "592bf432956e894e483af18c99f856627d8f03024e8239813767d33e8a542e90",
+      "raw_offset": 7,
+      "raw_partition": 2
+    },
+    {
+      "capture_id": "45917bf6966dd323c15598e86dbb2734",
+      "output_sha256": "f62b7cf8791b4fdd8b74e04f1a50b00d2872505b5344612f88a00abb87116dbd",
+      "raw_offset": 8,
+      "raw_partition": 0
+    },
+    {
+      "capture_id": "976575fa1b9cad47c37d1c932ed256dd",
+      "output_sha256": "d870881b908133bb3dbb126351ac95b4324275524a0ce6efa60aace488842dcd",
+      "raw_offset": 9,
+      "raw_partition": 0
+    },
+    {
+      "capture_id": "c9bd6e4fc1fc4d2b09de535eb8091468",
+      "output_sha256": "576319a3d030cb419bbaca3884854e74f73c0112f58cb5c39f27601c93fc4cf6",
+      "raw_offset": 10,
+      "raw_partition": 0
+    },
+    {
+      "capture_id": "3a6929e4532f98f0f9f4852a63900196",
+      "output_sha256": "1bebc622e2b21f391423bd4c22adbc810e99399e69baa70480343534d97f7c1d",
+      "raw_offset": 8,
+      "raw_partition": 2
+    },
+    {
+      "capture_id": "2f91e453484279b776222d9e65bc0e14",
+      "output_sha256": "1307fbe9ec62ac7c01eae17cc58235d72838d163e10a2457b64ecb65b5675248",
+      "raw_offset": 9,
+      "raw_partition": 2
+    },
+    {
+      "capture_id": "39b27225df4741ab29814935c072186c",
+      "output_sha256": "e4deeb3c4c2c09264b81ab84c6b9a7561167a55eeb40d955e8b979e573eb17e9",
+      "raw_offset": 10,
+      "raw_partition": 2
+    }
+  ],
+  "models_called": 0,
+  "normalized_outputs": 24,
+  "provider_reads": 28,
+  "qualification_boundary": "durable canonical custody pending grounding; release tested separately with completed-grounding fixture",
+  "raw_pages": 28,
+  "raw_publish_before_offset_recovered": true,
+  "schema_version": "erp-phase2-native-v1",
+  "semantic_manifest_sha256": "17c93588d9b7cacf14a278eedc1e3fcdbbf3686a184bae69d1bb4a60cba5790e",
+  "snapshot_items": 16,
+  "snapshot_revisions": 18
+}

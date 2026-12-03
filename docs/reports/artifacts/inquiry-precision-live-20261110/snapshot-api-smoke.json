@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "model_contacts": 0,
+  "capture": {
+    "entries": [
+      {
+        "subject": "CementCo",
+        "dimension": "snapshot-smoke",
+        "statement": "CementCo: Maya reports a handover question.",
+        "formation": "observed",
+        "basis_evidence_ids": [
+          "ev_af67fac38df0d0efb56f6bf3164f4dcf"
+        ]
+      }
+    ],
+    "inquiry": [
+      {
+        "investigation_id": "not-an-issued-inquiry",
+        "status": "unavailable",
+        "question": null,
+        "working_state": null,
+        "next_needed": null
+      }
+    ]
+  }
+}

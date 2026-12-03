@@ -39,7 +39,7 @@ describe("founder orientation, intervention and closure", () => {
     );
     await user.click(
       await screen.findByRole("button", {
-        name: "Open $10M ARR by December 2027",
+        name: /^Open (?:goal: )?\$10M ARR by December 2027$/,
       }),
     );
     await user.click(
@@ -107,7 +107,12 @@ describe("founder orientation, intervention and closure", () => {
       </QueryClientProvider>,
     );
     const request =
-      "Review details: Review Maya’s recovery commitments before the October 20 renewal call.";
+      "Review blocker: Review Maya’s recovery commitments before the October 20 renewal call.";
+    await user.click(
+      await screen.findByRole("button", {
+        name: /^Open (?:goal: )?Keep Acme’s renewal on track$/,
+      }),
+    );
     await user.click(await screen.findByRole("button", { name: request }));
     await user.click(screen.getByText("Draft a message"));
     await user.click(screen.getByText("Change check or add a name"));
@@ -126,6 +131,11 @@ describe("founder orientation, intervention and closure", () => {
       await screen.findByRole("main", { name: "Your company goals" }),
     ).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Home" }));
+    await user.click(
+      await screen.findByRole("button", {
+        name: /^Open (?:goal: )?Keep Acme’s renewal on track$/,
+      }),
+    );
     await user.click(await screen.findByRole("button", { name: request }));
     expect(screen.getByLabelText("Who would you like to ask?")).toHaveValue(
       "Maya",
@@ -191,13 +201,17 @@ describe("founder orientation, intervention and closure", () => {
     expect(
       screen.queryByRole("button", { name: "Open question" }),
     ).not.toBeInTheDocument();
-    await user.click(screen.getByText("Explore next steps for this goal"));
+    expect(
+      screen.getByRole("region", {
+        name: "Suggested next action for this goal",
+      }),
+    ).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Review next step" }));
     await user.click(screen.getByRole("button", { name: "Open question" }));
     expect(accept).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     await user.click(screen.getByRole("button", { name: "Open question" }));
-    await user.click(screen.getByRole("button", { name: "Confirm step" }));
+    await user.click(screen.getByRole("button", { name: "Open question" }));
     expect(accept).toHaveBeenCalledOnce();
     view.rerender(
       <GoalBrief
@@ -286,7 +300,7 @@ describe("founder orientation, intervention and closure", () => {
     await user.click(screen.getByRole("button", { name: "Goal updates" }));
     expect(await screen.findAllByRole("article")).toHaveLength(1);
     expect(screen.getByText(/500 recorded updates/)).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Open goal →" }));
+    await user.click(screen.getByRole("button", { name: "Open goal" }));
     expect(open).toHaveBeenCalledWith(original.goal_id);
     await user.click(screen.getByRole("button", { name: "Mark latest read" }));
     expect(read).toHaveBeenCalledOnce();

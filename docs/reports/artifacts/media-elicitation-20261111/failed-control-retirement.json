@@ -1,0 +1,13 @@
+{
+  "databases": [
+    {
+      "database": "fyralis_human_live_891d94ce3fe0",
+      "oid": 651300739,
+      "label": "fresh synthetic media episode; no company DB copy",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    }
+  ],
+  "free_bytes": 17630928896
+}

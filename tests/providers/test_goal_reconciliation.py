@@ -425,7 +425,7 @@ def test_shared_goal_review_stages_after_identity_exposes_existing_goal(monkeypa
         callbacks["identity_batch_tools"]["apply"](None)
         packet = callbacks["state_review_tools"]["stage"](terminal)
         assert packet["settled"]
-        value = {"result": {"reviewed_draft": packet["draft_digest"]}}
+        value = {"result": {"done": True}}
         schema = json.loads(Path(command[command.index("--output-schema") + 1]).read_text())
         jsonschema.validate(value, schema)
         Path(command[command.index("--output-last-message") + 1]).write_text(json.dumps(value))
@@ -524,7 +524,7 @@ def test_ordinary_goal_lookup_is_read_only_issued_and_exclusive():
     query.update(owner=None, goal="goal-existing")
     assert compile_reconciliation(req, parsed(req, payload)).calls[0].goal == req.goals[0].handle
     query["goal"] = "unissued-goal-id"
-    with pytest.raises(KeyError):
+    with pytest.raises(ValueError, match="use a currently issued Goal handle"):
         parsed(req, payload)
     with pytest.raises(ValueError, match="only call"):
         SemanticTurnResponse(calls=(GoalLookupCall(owner=ALICE), GoalLookupCall(owner=ALICE)))
@@ -566,7 +566,7 @@ def test_native_lookup_binds_token_arguments_before_host_callback(monkeypatch, s
         ) == {"complete": True}
         # The live native client naturally omits null and default lookup fields.
         assert callback({"owner": issued.token, "limit": 32}) == {"complete": True}
-        with pytest.raises(KeyError):
+        with pytest.raises(ValueError, match="use a currently issued Object handle"):
             callback(
                 {"owner": "unissued", "objects": [], "goal": None, "cursor": None, "limit": 16}
             )
@@ -792,7 +792,9 @@ def test_goal_enabled_native_review_cannot_bypass_staging_even_without_updates()
     schema = terminal_schema(_belief_reconciliation_output_schema(req), require_review=True)
     with pytest.raises(jsonschema.ValidationError):
         jsonschema.validate(payload, schema)
-    jsonschema.validate({"result": {"reviewed_draft": "issued-digest"}}, schema)
+    jsonschema.validate({"result": {"done": True}}, schema)
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate({"result": {"reviewed_draft": "issued-digest"}}, schema)
     session = StateReviewSession(lambda: req, ordinary=True)
     with pytest.raises(ValueError, match="requires staging"):
         session.finalize(payload)

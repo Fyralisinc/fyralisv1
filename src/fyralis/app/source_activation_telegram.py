@@ -15,17 +15,18 @@ from fyralis.app.source_native_runner import (
     durable_cycle_complete_probe_v1,
 )
 from fyralis.app.telegram_native_authority import telegram_native_chat_authority_v1
-from fyralis.connectors.runtime import PostgresAcquisitionState, RawBroker
-from fyralis.connectors.telegram import (
+from fyralis.connectors import (
+    PostgresAcquisitionState,
+    RawBroker,
     TelegramAcquisitionClientV1,
     TelegramAcquisitionError,
     TelegramGovernedAcquisitionWorker,
     TelegramInstallationConfigV1,
     TelegramProcessTransportV1,
+    TelegramRawCustody,
     telegram_acquisition_installation_v1,
     telegram_live_resources_v1,
 )
-from fyralis.connectors.telegram.governed import TelegramRawCustody
 
 LoadTelegramConfigurationV1 = Callable[[], TelegramInstallationConfigV1 | None]
 LoadTelegramLifecycleV1 = Callable[

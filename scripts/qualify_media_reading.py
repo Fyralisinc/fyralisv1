@@ -12,32 +12,43 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 TESTS = (
     "tests/connectors/test_media_reading_core.py",
+    "tests/connectors/test_media_document_flow.py",
+    "tests/connectors/test_media_probe.py",
     "tests/providers/test_codex_media.py",
     "tests/connectors/test_local_speech.py",
 )
-RUNTIME = (
-    "src/fyralis/ingestion/media.py",
-    "src/fyralis/connectors/media.py",
-    "src/fyralis/app/media_reading.py",
-    "src/fyralis/providers/codex_media.py",
-    "src/fyralis/providers/local_speech.py",
-)
-CHECKS = ("native_core", "typing", "lint")
+CHECKS = ("native_core", "contracts", "architecture", "typing", "lint", "preservation")
 
 
 def source_files(root: Path) -> dict[str, str]:
-    paths = {
+    paths = set()
+    for directory in ("src/fyralis", "migrations"):
+        paths.update(
+            p
+            for p in (root / directory).rglob("*")
+            if p.is_file() and "__pycache__" not in p.parts and p.suffix in {".py", ".sql", ".json"}
+        )
+    paths.update(
         root / name
         for name in (
-            *RUNTIME,
             *TESTS,
             "tests/conftest.py",
             "pyproject.toml",
             "uv.lock",
             "scripts/qualify_media_reading.py",
+            "scripts/run_media_reading_probe.py",
+            "scripts/run_local_speech_probe.py",
             "scripts/prepare_local_speech.py",
+            "scripts/prepare_media_reading_fixtures.py",
+            "scripts/migrate.py",
+            "scripts/check_architecture.py",
+            "scripts/check_contract_snapshot.py",
+            "scripts/check_consolidation_preservation.py",
+            "scripts/consolidation_guarantees.json",
+            "architecture/public_api_snapshot.json",
+            "architecture/dependencies.json",
         )
-    }
+    )
     return {
         str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(paths)
     }
@@ -77,9 +88,18 @@ def main() -> int:
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     before = source_files(ROOT)
-    targets = list(RUNTIME)
+    targets = [
+        "src/fyralis/ingestion/media.py",
+        "src/fyralis/connectors/media.py",
+        "src/fyralis/app/media_reading.py",
+        "src/fyralis/providers/codex_media.py",
+        "src/fyralis/providers/local_speech.py",
+    ]
     commands = {
         "native_core": [sys.executable, "-m", "pytest", *TESTS],
+        "contracts": [sys.executable, "scripts/check_contract_snapshot.py"],
+        "architecture": [sys.executable, "scripts/check_architecture.py"],
+        "preservation": [sys.executable, "scripts/check_consolidation_preservation.py"],
         "typing": [sys.executable, "-m", "mypy", *targets, "--follow-imports=silent"],
         "lint": [
             sys.executable,
@@ -89,7 +109,10 @@ def main() -> int:
             *targets,
             *TESTS,
             "scripts/qualify_media_reading.py",
+            "scripts/run_media_reading_probe.py",
+            "scripts/run_local_speech_probe.py",
             "scripts/prepare_local_speech.py",
+            "scripts/prepare_media_reading_fixtures.py",
         ],
     }
     checks, logs = {}, {}

@@ -301,6 +301,7 @@ class DocumentConnectorRunner:
         try:
             occurrence_count = 0
             entitlement_count = 0
+            seen_cursors = {fetch_cursor}
             while True:
                 page = self._connector.fetch(
                     tenant_id,
@@ -321,6 +322,13 @@ class DocumentConnectorRunner:
                         gap_detected=True,
                         full_resync=full_resync,
                     )
+                if page.has_more:
+                    if page.next_cursor in seen_cursors:
+                        raise ValueError(
+                            "document connector repeated a pagination cursor; "
+                            "return a new continuation or a terminal page"
+                        )
+                    seen_cursors.add(page.next_cursor)
                 self._process_page(tenant_id, page)
                 occurrence_count += len(page.occurrences)
                 entitlement_count += len(page.entitlement_updates)
@@ -335,8 +343,13 @@ class DocumentConnectorRunner:
                 occurrence_count=occurrence_count,
                 entitlement_count=entitlement_count,
             )
-        except Exception as error:
-            self._checkpoints.fail(checkpoint, attempt_id, type(error).__name__)
+        except BaseException as error:
+            try:
+                self._checkpoints.fail(checkpoint, attempt_id, type(error).__name__)
+            except BaseException as receipt_error:
+                error.add_note(
+                    "Document failure receipt also failed: " + type(receipt_error).__name__
+                )
             raise
         return DocumentSyncResult(
             tenant_id=tenant_id,
@@ -361,7 +374,12 @@ class DocumentConnectorRunner:
             normalized = normalize_document(occurrence, prior_sections=prior)
             self._writer.append_document_revision(
                 normalized,
-                _command_id("revision", occurrence.document_key, occurrence.revision_key),
+                _command_id(
+                    "revision",
+                    occurrence.source_instance_id,
+                    occurrence.document_key,
+                    occurrence.revision_key,
+                ),
             )
         for update in page.entitlement_updates:
             self._validate_update(tenant_id, update)
@@ -370,7 +388,15 @@ class DocumentConnectorRunner:
                 update.source_instance_id,
                 update.document_key,
                 update.entitlement,
-                _command_id("entitlement", update.document_key, update.change_key),
+                _command_id(
+                    "entitlement",
+                    update.source_instance_id,
+                    update.document_key,
+                    update.change_key,
+                ),
+                legacy_command_id=_legacy_command_id(
+                    "entitlement", update.document_key, update.change_key
+                ),
             )
 
     def _validate_occurrence(
@@ -419,7 +445,19 @@ class SyntheticDocumentConnector:
         return self._pages.get(cursor, DocumentPollPage(next_cursor=cursor))
 
 
-def _command_id(kind: str, document_key: str, change_key: str) -> str:
+def _command_id(
+    kind: str, source_instance_id: SourceInstanceId, document_key: str, change_key: str
+) -> str:
+    payload = json.dumps(
+        [kind, str(source_instance_id), document_key, change_key],
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
+    return f"document-{kind}-v2-{hashlib.sha256(payload.encode()).hexdigest()[:32]}"
+
+
+def _legacy_command_id(kind: str, document_key: str, change_key: str) -> str:
+    """Read-only lookup identity for retained receipts; never emitted for new writes."""
     payload = json.dumps(
         [kind, document_key, change_key],
         ensure_ascii=False,

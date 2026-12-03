@@ -1,0 +1,18 @@
+{
+  "branch": "codex/multimodal-ingestion-20261111",
+  "native_proof_sha256": "5b2e6c24f89a5af2c42a09b7cb80a55bd9ca2d7c5a6148fee5ac5529e9ebd631",
+  "native_checks": "53 focused checks plus contracts/architecture/typing/lint/preservation passed",
+  "model": "Systran/faster-whisper-small",
+  "revision": "536b0662742c02347bc0e980a01041f333bce120",
+  "runtime": "faster-whisper 1.2.1 / CTranslate2 4.9.0 CPU int8 / PyAV 16.1.0",
+  "failed_setup_attempts": 1,
+  "failed_setup_reason": "PyAV 19 removed metadata_errors; reproduced deterministic decode failure before inference; original attempt retains only generic failure",
+  "successful_local_transcriptions": 2,
+  "audio_seconds": 24.39475,
+  "elapsed_seconds": 9.979497916065156,
+  "provider_contacts": 0,
+  "provider_tokens_applicable": false,
+  "old_paid_allowances_and_pauses": "closed/untouched",
+  "reading_core_fidelity_gate": "Still held: plant name/line transcription precision and mixed-PDF live fidelity are not qualified",
+  "production_ingestion_and_company_loop_executed": false
+}

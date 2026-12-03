@@ -1,0 +1,9 @@
+{
+  "completed_at": "2026-11-06T15:50:17.831695+00:00",
+  "deliveries": 2601,
+  "foreign_deliveries_skipped": 93,
+  "ignored_deliveries": 2101,
+  "not_ready_triggers": 36,
+  "projected_documents": 124,
+  "schema_version": "notion-native-live-aggregate-v1"
+}

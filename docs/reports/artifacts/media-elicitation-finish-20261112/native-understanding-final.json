@@ -1,0 +1,575 @@
+{
+  "investigations": [
+    {
+      "status": "open",
+      "question": "What quantity and exact unit did the receiving note record for bill B-017, and what are the bill's approval and payment dispositions?",
+      "closed_at": null,
+      "tenant_id": "synthetic-media-company-episode",
+      "created_at": "2026-11-12T13:05:19.626267+05:45",
+      "materiality": "The reported hold depends on a possible delivered-versus-billed mismatch, while heard 16 tons and billed 17 tonnes have unconfirmed comparability; disposition also depends on approval evidence.",
+      "next_needed": "Locate and inspect original receiving note R-41 for B-017 to verify its recorded quantity and exact unit, then obtain the reconciliation and separate approval and payment records or explicit status confirmations; identify the person rendered 'Nor' only if their role bears on that disposition.",
+      "close_reason": null,
+      "closed_by_run": null,
+      "working_state": "Working explanation (provisional):\nMaya reports responsibility for checking supplier bills against delivery records and identifies B-017 as the pending bill. The photo and PDF are two renderings of one bill, not independent corroboration. The bill machine reading shows 17 tonnes, requests separate approval and does not state payment. The voice machine reading earlier rendered '16 tons' and 'Nor' with no flagged unclear segment, but names, numbers and units remained fallible. Maya's later firsthand response says she checked R-41 in the receiving binder after the voice note; she reports it records 15.5 metric tonnes for B-017, expressly corrects her earlier 16 figure, and says the discrepancy remains unsettled and the bill on hold. The R-41 original is not supplied. Her action supports an episode of receiving-note inspection within the reported bill-checking work; it does not prove the conditional comparison by the person rendered 'Nor', a completed reconciliation, approval, or payment. The reported practice is not a documented or approved procedure. A focused search returned the same voice reading, bill reading and Maya reports, but no original R-41 or separate approval/payment record; retrieval was truncated, so absence is limited to returned records. Next evidence should be R-41 itself, then reconciliation and separate disposition records. Asking Maya again for the original she says she cannot supply would repeat the failed request; a binder custodian or record locator is the better next evidence step. A narrow follow-up could ask who can retrieve the binder note, but no human question is essential if routing is unsupported. Existing bill-check capability has two inline steps; the receiving-note read has no independent supported output or authority boundary beyond this check, so no sub-capability is warranted.\n\nPublication assessment:\nThe firsthand reply materially advances the existing B-017 inquiry: Maya reports inspecting R-41 and expressly corrects the earlier heard 16 figure to a reported 15.5 metric tonnes. This is stronger than the fallible voice reading but remains an attributed account of an uninspected document. The 17 tonnes bill reading and her report of an unsettled hold support continued reconciliation; neither establishes the original R-41 entry or separate approval and payment dispositions. Focused source Search returned the same media readings and reports, not the original note or separate disposition record, and was truncated. The inquiry still matters to B-017's held bill. The next distinguishing evidence is the original note and disposition records, with Maya able to give a binder locator. The person rendered 'Nor' remains unverified and is not assumed to approve.\n\nRead coverage (bounded):\nThe effect relies on complete issued State clauses and the returned focused source search, which was truncated; it does not assert corpus-wide absence of R-41 or separate disposition records.",
+      "created_by_run": "assimilation-batch:95ad39cfb417328d20fef914cc8d993b:1",
+      "progress_count": 3,
+      "last_effect_run": "capability-review:31d0eac3ac516f3c412cfe5c5b6d14ca:seed:1:cb1fd6790ff1",
+      "resolution_need": "Inspect the receiving note or obtain Maya's targeted confirmation of the original received quantity and unit, identify who compares it with B-017, and obtain separate approval and payment records or explicit status confirmation. Keep the machine-rendered name 'Nor' unverified until identified.",
+      "search_document": "'-017':14 'and':3,15,22 'approval':21 'are':17 'b':13 'bill':12,19 'did':6 'dispositions':24 'exact':4 'for':11 'note':9 'payment':23 'quantity':2 'receiving':8 'record':10 's':20 'the':7,18 'unit':5 'what':1,16",
+      "close_durability": null,
+      "creation_ordinal": 1,
+      "focus_object_ids": [
+        "obj_9a1af81dec90e9647dcfdb23d2592690"
+      ],
+      "input_object_ids": [],
+      "investigation_id": "inv_61a1ba8ae5c0bce44f6fd956bfd533ed",
+      "no_progress_count": 0,
+      "input_evidence_ids": [],
+      "last_effect_digest": "f8c83a513aaca00137fbf10c3eb01418fc1a86295e664c6ab5219ecc25d3ff15",
+      "state_evidence_ids": [
+        "ev_0bded65afb6f1ca96e55064c84913f07",
+        "ev_197ba21c8dd443a8e2bfec6192a0507f",
+        "ev_458989d2c8eae6643870460f7226ceae",
+        "ev_58a835cb1d043858188041b1ebd187dd",
+        "ev_67cce2cfb937a42ef3c61b129ab77a69",
+        "ev_67e1c538ccdddbc61c1cdc5b6d82146d",
+        "ev_7a467a569773036acbf893b54fb976ef",
+        "ev_a724722928928e886169b9d878061858",
+        "ev_d5e86fb4a4d1936f001dcba0791bcedb",
+        "ev_f8978617709a194b13e6fc302ad3127c"
+      ],
+      "access_compartments": [],
+      "last_effect_ordinal": 1,
+      "normalized_question": "what quantity and exact unit did the receiving note record for bill b-017, and what are the bill's approval and payment dispositions?",
+      "last_effect_disposition": "keep_open",
+      "created_evidence_sequence": 9,
+      "frontier_contract_version": 2,
+      "state_access_compartments": [],
+      "resolution_search_document": "'-017':24 'and':16,25,29 'approval':28 'b':23 'compares':20 'confirmation':10,35 'explicit':33 'identified':45 'identify':18 'inspect':1 'it':21 'keep':36 'machine':39 'machine-rendered':38 'maya':7 'name':41 'nor':42 'note':4 'obtain':6,26 'of':11 'or':5,32 'original':13 'payment':30 'quantity':15 'received':14 'receiving':3 'records':31 'rendered':40 's':8 'separate':27 'status':34 'targeted':9 'the':2,12,37 'unit':17 'until':44 'unverified':43 'who':19 'with':22",
+      "represented_by_proposition_id": null,
+      "last_matched_evidence_sequence": 10,
+      "superseded_by_investigation_id": null,
+      "expires_after_evidence_sequence": 5010,
+      "last_progress_evidence_sequence": 10,
+      "last_evaluated_evidence_sequence": 10
+    }
+  ],
+  "object_local_state_entry_versions": [
+    {
+      "entry_id": "olste_12830554e3144942bbdae627b6dd044c",
+      "dimension": "What supplier-bill checking responsibility does Maya report?",
+      "lifecycle": "continuous",
+      "object_id": "obj_64cb334e651df7cb31aea76170a72867",
+      "operation": "add",
+      "statement": "Maya reports that she handles supplier-bill checks against delivery records at CementCo and identifies her voice note as explaining the pending check for bill B-017. She says the photo and PDF show the same bill, not independent corroboration, and asks that what she heard be kept separate from what the documents show.",
+      "tenant_id": "synthetic-media-company-episode",
+      "capability": null,
+      "created_at": "2026-11-12T13:05:19.632731+05:45",
+      "close_reason": null,
+      "support_mode": "replace",
+      "entry_version": 1,
+      "formation_mode": "observed",
+      "entry_version_id": "olstev_c207052185c3648a92d568a91b9d47b8",
+      "close_disposition": null,
+      "learning_sequence": 1,
+      "operation_ordinal": 1,
+      "basis_evidence_ids": [
+        "ev_d5e86fb4a4d1936f001dcba0791bcedb"
+      ],
+      "access_scope_digest": "3dc6affb527b3bc7c69314524e03952172c456b52ed7d4cefad73603fa9f46d9",
+      "formation_effect_id": "olse_61a1ba8ae5c0bce44f6fd956bfd533ed",
+      "grounded_object_ids": [
+        "obj_64cb334e651df7cb31aea76170a72867",
+        "obj_9a1af81dec90e9647dcfdb23d2592690",
+        "obj_f980f6e8f19023c0570d7064b1e16257"
+      ],
+      "entry_version_digest": "4ae179327d380ff9761a5796aca75c9ae445340fc8a7aaa803e13c83f5250956",
+      "contextual_object_ids": [
+        "obj_f980f6e8f19023c0570d7064b1e16257"
+      ],
+      "predecessor_version_id": null,
+      "content_search_document": "'-017':37 'ask':52 'b':36 'bill':4,17,35,47 'cementco':23 'check':5,18,33 'corrobor':50 'deliveri':20 'document':63 'explain':30 'handl':14 'heard':56 'identifi':25 'independ':49 'kept':58 'maya':8,10 'note':28 'pdf':43 'pend':32 'photo':41 'record':21 'report':9,11 'respons':6 'say':39 'separ':59 'show':44,64 'supplier':3,16 'supplier-bil':2,15 'voic':27",
+      "learning_receipt_digest": null,
+      "basis_state_entry_version_ids": []
+    },
+    {
+      "entry_id": "olste_5dd56a708b058d25c00e1d1e576845cb",
+      "dimension": "What does supplier bill B-017 record?",
+      "lifecycle": "continuous",
+      "object_id": "obj_9a1af81dec90e9647dcfdb23d2592690",
+      "operation": "add",
+      "statement": "A machine reading of the same bill in Maya's photo and PDF shows Bill B-017 dated 2026-11-08 from Quarry Materials, with limestone quantity 17 tonnes, rate USD 40 and amount USD 680, freight 1 trip at USD 90, and total USD 770. It shows a delivery-date alteration from 12 Nov to 14 Nov, without a year or identified editor; the rate's per-unit basis is unstated. It says to receive approval separately and does not state payment status. These are document readings, not proof of receipt, approval or payment.",
+      "tenant_id": "synthetic-media-company-episode",
+      "capability": null,
+      "created_at": "2026-11-12T13:05:19.632731+05:45",
+      "close_reason": null,
+      "support_mode": "replace",
+      "entry_version": 1,
+      "formation_mode": "observed",
+      "entry_version_id": "olstev_79c45c5030057aa9730c161c7b89cfc8",
+      "close_disposition": null,
+      "learning_sequence": 2,
+      "operation_ordinal": 1,
+      "basis_evidence_ids": [
+        "ev_67cce2cfb937a42ef3c61b129ab77a69",
+        "ev_0bded65afb6f1ca96e55064c84913f07",
+        "ev_67e1c538ccdddbc61c1cdc5b6d82146d",
+        "ev_f8978617709a194b13e6fc302ad3127c",
+        "ev_d5e86fb4a4d1936f001dcba0791bcedb"
+      ],
+      "access_scope_digest": "3dc6affb527b3bc7c69314524e03952172c456b52ed7d4cefad73603fa9f46d9",
+      "formation_effect_id": "olse_d199e19a29ccc2c4e0429471c668d873",
+      "grounded_object_ids": [
+        "obj_64cb334e651df7cb31aea76170a72867",
+        "obj_9a1af81dec90e9647dcfdb23d2592690"
+      ],
+      "entry_version_digest": "b56e1fd8b342f741ace3e9e553c4987f1ac987034bb4537616c92a10ee51c49b",
+      "contextual_object_ids": [],
+      "predecessor_version_id": null,
+      "content_search_document": "'-017':6,24 '-08':28 '-11':27 '1':45 '12':62 '14':65 '17':35 '2026':26 '40':39 '680':43 '770':53 '90':49 'alter':60 'amount':41 'approv':86,102 'b':5,23 'basi':79 'bill':4,14,22 'date':25,59 'deliveri':58 'delivery-d':57 'document':96 'editor':72 'freight':44 'identifi':71 'limeston':33 'machin':9 'materi':31 'maya':16 'nov':63,66 'payment':92,104 'pdf':20 'per':77 'per-unit':76 'photo':18 'proof':99 'quantiti':34 'quarri':30 'rate':37,74 'read':10,97 'receipt':101 'receiv':85 'record':7 'say':83 'separ':87 'show':21,55 'state':91 'status':93 'supplier':3 'tonn':36 'total':51 'trip':46 'unit':78 'unstat':81 'usd':38,42,48,52 'without':67 'year':69",
+      "learning_receipt_digest": null,
+      "basis_state_entry_version_ids": []
+    },
+    {
+      "entry_id": "olste_43b88682f7a8966a20f9b77b57590cf7",
+      "dimension": "What is the reported reconciliation status of supplier bill B-017?",
+      "lifecycle": "continuous",
+      "object_id": "obj_9a1af81dec90e9647dcfdb23d2592690",
+      "operation": "add",
+      "statement": "Maya says her voice note explains the pending check for this bill. Its fallible machine reading says the bill is on hold because the delivered amount may differ from the billed amount; the speaker heard 16 tons arrived but had not checked the receiving note. The note says a person rendered as 'Nor' compares the receiving note with a bill when quantities differ; that name and the person's approval authority are unconfirmed. The speaker did not know whether the bill had been paid. The heard '16 tons' cannot yet be compared as the same unit as the bill's 17 tonnes; actual receipt, quantity and unit need the receiving note or targeted confirmation.",
+      "tenant_id": "synthetic-media-company-episode",
+      "capability": null,
+      "created_at": "2026-11-12T13:05:19.632731+05:45",
+      "close_reason": null,
+      "support_mode": "replace",
+      "entry_version": 1,
+      "formation_mode": "observed",
+      "entry_version_id": "olstev_d4c1172e2888207fc42d5b62a835974e",
+      "close_disposition": null,
+      "learning_sequence": 3,
+      "operation_ordinal": 2,
+      "basis_evidence_ids": [
+        "ev_58a835cb1d043858188041b1ebd187dd",
+        "ev_67cce2cfb937a42ef3c61b129ab77a69",
+        "ev_d5e86fb4a4d1936f001dcba0791bcedb"
+      ],
+      "access_scope_digest": "3dc6affb527b3bc7c69314524e03952172c456b52ed7d4cefad73603fa9f46d9",
+      "formation_effect_id": "olse_d199e19a29ccc2c4e0429471c668d873",
+      "grounded_object_ids": [
+        "obj_64cb334e651df7cb31aea76170a72867"
+      ],
+      "entry_version_digest": "026339e6dc2ad3c8573ccf16c5308bc8fc103799c327ab5d29b53b653567dfc2",
+      "contextual_object_ids": [
+        "obj_64cb334e651df7cb31aea76170a72867"
+      ],
+      "predecessor_version_id": null,
+      "content_search_document": "'-017':11 '16':47,98 '17':112 'actual':114 'amount':37,43 'approv':81 'arriv':49 'author':82 'b':10 'bill':9,23,30,42,71,92,110 'cannot':100 'check':20,53 'compar':65,103 'confirm':125 'deliv':36 'differ':39,74 'explain':17 'fallibl':25 'heard':46,97 'hold':33 'know':89 'machin':26 'may':38 'maya':12 'name':76 'need':119 'note':16,56,58,68,122 'paid':95 'pend':19 'person':61,79 'quantiti':73,116 'read':27 'receipt':115 'receiv':55,67,121 'reconcili':5 'render':62 'report':4 'say':13,28,59 'speaker':45,86 'status':6 'supplier':8 'target':124 'ton':48,99 'tonn':113 'unconfirm':84 'unit':107,118 'voic':15 'whether':90 'yet':101",
+      "learning_receipt_digest": null,
+      "basis_state_entry_version_ids": []
+    },
+    {
+      "entry_id": "olste_43b88682f7a8966a20f9b77b57590cf7",
+      "dimension": "What is the reported reconciliation status of supplier bill B-017?",
+      "lifecycle": "continuous",
+      "object_id": "obj_9a1af81dec90e9647dcfdb23d2592690",
+      "operation": "revise",
+      "statement": "Maya identifies her voice note as the pending check for B-017. Its fallible machine reading said the bill was on hold because delivered quantity may differ from billed quantity and rendered the speaker as having heard '16 tons' before checking the receiving note. Maya later says she checked receiving note R-41 in the receiving binder, corrects that earlier '16' figure, and reports that R-41 records 15.5 metric tonnes for B-017. She can point to R-41 but cannot supply the original, so its entry remains her firsthand report rather than an inspected document. The bill's machine reading shows 17 tonnes; the quantity difference remains unsettled and Maya says B-017 remains on hold. The voice reading also says a person rendered 'Nor' compares the receiving note with a bill when quantities differ; that name and approval authority remain unconfirmed. The speaker did not know whether the bill had been paid. Approval and payment dispositions remain unconfirmed.",
+      "tenant_id": "synthetic-media-company-episode",
+      "capability": null,
+      "created_at": "2026-11-12T14:32:17.746323+05:45",
+      "close_reason": null,
+      "support_mode": "extend",
+      "entry_version": 2,
+      "formation_mode": "observed",
+      "entry_version_id": "olstev_db6d621df8a61baed273b3b6dc85444c",
+      "close_disposition": null,
+      "learning_sequence": 4,
+      "operation_ordinal": 1,
+      "basis_evidence_ids": [
+        "ev_a724722928928e886169b9d878061858"
+      ],
+      "access_scope_digest": "3dc6affb527b3bc7c69314524e03952172c456b52ed7d4cefad73603fa9f46d9",
+      "formation_effect_id": "olse_fc198e636ff04a561cdfc1ee867b75ed",
+      "grounded_object_ids": [
+        "obj_15fca2eaff5b637f4e3cfacf265a475f",
+        "obj_64cb334e651df7cb31aea76170a72867"
+      ],
+      "entry_version_digest": "3ac0e10914bc987d35dab78142aef53ef3e4313dddb70c5e2a14c9bfd6b1dc0b",
+      "contextual_object_ids": [
+        "obj_64cb334e651df7cb31aea76170a72867"
+      ],
+      "predecessor_version_id": "olstev_d4c1172e2888207fc42d5b62a835974e",
+      "content_search_document": "'-017':11,23,85,126 '-41':64,78,91 '15.5':80 '16':49,72 '17':115 'also':133 'approv':152,167 'author':153 'b':10,22,84,125 'bill':9,30,40,110,145,163 'binder':68 'cannot':93 'check':20,52,60 'compar':139 'correct':69 'deliv':35 'differ':38,119,148 'disposit':170 'document':108 'earlier':71 'entri':99 'fallibl':25 'figur':73 'firsthand':102 'heard':48 'hold':33,129 'identifi':13 'inspect':107 'know':160 'later':57 'machin':26,112 'may':37 'maya':12,56,123 'metric':81 'name':150 'note':16,55,62,142 'origin':96 'paid':166 'payment':169 'pend':19 'person':136 'point':88 'quantiti':36,41,118,147 'r':63,77,90 'rather':104 'read':27,113,132 'receiv':54,61,67,141 'reconcili':5 'record':79 'remain':100,120,127,154,171 'render':43,137 'report':4,75,103 'said':28 'say':58,124,134 'show':114 'speaker':45,157 'status':6 'suppli':94 'supplier':8 'ton':50 'tonn':82,116 'unconfirm':155,172 'unsettl':121 'voic':15,131 'whether':161",
+      "learning_receipt_digest": null,
+      "basis_state_entry_version_ids": []
+    }
+  ],
+  "human_requests": [
+    {
+      "state": "answered",
+      "frontier": {
+        "principal": {
+          "tenant_id": "synthetic-media-company-episode",
+          "compartments": [],
+          "principal_id": "processor",
+          "policy_version": 1
+        },
+        "tenant_id": "synthetic-media-company-episode",
+        "human_need": {
+          "materiality": "A voluntary report may correct a belief, reveal a constraint or identify a useful direction.",
+          "focus_object_ids": [
+            "obj_64cb334e651df7cb31aea76170a72867",
+            "obj_9a1af81dec90e9647dcfdb23d2592690",
+            "obj_f980f6e8f19023c0570d7064b1e16257"
+          ],
+          "requested_outcome": "Understand what this attributed observation changes about company work.",
+          "answer_evidence_id": "ev_d5e86fb4a4d1936f001dcba0791bcedb",
+          "answer_evidence_ids": [
+            "ev_d5e86fb4a4d1936f001dcba0791bcedb",
+            "ev_58a835cb1d043858188041b1ebd187dd",
+            "ev_67e1c538ccdddbc61c1cdc5b6d82146d",
+            "ev_67cce2cfb937a42ef3c61b129ab77a69",
+            "ev_0bded65afb6f1ca96e55064c84913f07",
+            "ev_458989d2c8eae6643870460f7226ceae",
+            "ev_f8978617709a194b13e6fc302ad3127c",
+            "ev_7a467a569773036acbf893b54fb976ef",
+            "ev_197ba21c8dd443a8e2bfec6192a0507f"
+          ],
+          "report_owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+          "source_entry_version_ids": [
+            "olstev_79c45c5030057aa9730c161c7b89cfc8",
+            "olstev_c207052185c3648a92d568a91b9d47b8",
+            "olstev_d4c1172e2888207fc42d5b62a835974e"
+          ]
+        },
+        "learning_scope": "company",
+        "learning_run_id": "capability-review:fc660048f8f3729ac785b58efbc130c0",
+        "capability_snapshot": {
+          "scope_id": "capability-review:fc660048f8f3729ac785b58efbc130c0",
+          "frozen_at": "2026-11-12T14:29:10.638134+05:45",
+          "fusion_version": "integer-rrf-v5",
+          "program_version": "retrieval-algebra-v3",
+          "compiler_version": "deterministic-query-v7",
+          "candidate_backend": null,
+          "access_scope_digest": "3dc6affb527b3bc7c69314524e03952172c456b52ed7d4cefad73603fa9f46d9",
+          "access_policy_version": 1,
+          "object_cutoff_version": 4,
+          "binding_cutoff_sequence": 7,
+          "semantic_cutoff_version": 0,
+          "document_catalog_version": 3,
+          "evidence_cutoff_sequence": 9,
+          "candidate_backend_omission": null,
+          "document_entitlement_version": 3
+        },
+        "max_meaningful_transitions": 64,
+        "min_meaningful_transitions": 1
+      },
+      "revision": 2,
+      "tenant_id": "synthetic-media-company-episode",
+      "created_at": "2026-11-12T14:30:45.888724+05:45",
+      "question_id": "capability-review:fc660048f8f3729ac785b58efbc130c0:seed:1:8ec3b26fce55",
+      "seed_request": {
+        "seed_id": null,
+        "snapshot": {
+          "scope_id": "capability-review:fc660048f8f3729ac785b58efbc130c0",
+          "frozen_at": "2026-11-12T14:29:10.638134+05:45",
+          "fusion_version": "integer-rrf-v5",
+          "program_version": "retrieval-algebra-v3",
+          "compiler_version": "deterministic-query-v7",
+          "candidate_backend": null,
+          "access_scope_digest": "3dc6affb527b3bc7c69314524e03952172c456b52ed7d4cefad73603fa9f46d9",
+          "access_policy_version": 1,
+          "object_cutoff_version": 4,
+          "binding_cutoff_sequence": 7,
+          "semantic_cutoff_version": 0,
+          "document_catalog_version": 3,
+          "evidence_cutoff_sequence": 9,
+          "candidate_backend_omission": null,
+          "document_entitlement_version": 3
+        },
+        "principal": {
+          "tenant_id": "synthetic-media-company-episode",
+          "compartments": [],
+          "principal_id": "processor",
+          "policy_version": 1
+        },
+        "tenant_id": "synthetic-media-company-episode",
+        "learning_scope": "company",
+        "fallback_owner_object_id": null
+      },
+      "question_text": "You said B-017's check was pending. Can you share the receiving note showing the original quantity and unit, or point me to it?",
+      "learning_run_id": "capability-review:fc660048f8f3729ac785b58efbc130c0",
+      "investigation_id": "inv_61a1ba8ae5c0bce44f6fd956bfd533ed",
+      "next_eligible_at": "2026-11-12T14:30:45.888724+05:45",
+      "recipient_object_id": "obj_64cb334e651df7cb31aea76170a72867"
+    },
+    {
+      "state": "open",
+      "frontier": {
+        "principal": {
+          "tenant_id": "synthetic-media-company-episode",
+          "compartments": [],
+          "principal_id": "processor",
+          "policy_version": 1
+        },
+        "tenant_id": "synthetic-media-company-episode",
+        "human_need": {
+          "materiality": "A voluntary report may correct a belief, reveal a constraint or identify a useful direction.",
+          "focus_object_ids": [
+            "obj_64cb334e651df7cb31aea76170a72867",
+            "obj_9a1af81dec90e9647dcfdb23d2592690",
+            "obj_f980f6e8f19023c0570d7064b1e16257"
+          ],
+          "answered_question": "You said B-017's check was pending. Can you share the receiving note showing the original quantity and unit, or point me to it?",
+          "requested_outcome": "Understand what this attributed observation changes about company work.",
+          "answer_evidence_id": "ev_a724722928928e886169b9d878061858",
+          "report_owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+          "resume_investigation_id": "inv_61a1ba8ae5c0bce44f6fd956bfd533ed",
+          "source_entry_version_ids": [
+            "olstev_79c45c5030057aa9730c161c7b89cfc8",
+            "olstev_c207052185c3648a92d568a91b9d47b8",
+            "olstev_d4c1172e2888207fc42d5b62a835974e"
+          ]
+        },
+        "learning_scope": "company",
+        "learning_run_id": "capability-review:31d0eac3ac516f3c412cfe5c5b6d14ca",
+        "capability_snapshot": {
+          "scope_id": "capability-review:31d0eac3ac516f3c412cfe5c5b6d14ca",
+          "frozen_at": "2026-11-12T14:32:17.784632+05:45",
+          "fusion_version": "integer-rrf-v5",
+          "program_version": "retrieval-algebra-v3",
+          "compiler_version": "deterministic-query-v7",
+          "candidate_backend": null,
+          "access_scope_digest": "3dc6affb527b3bc7c69314524e03952172c456b52ed7d4cefad73603fa9f46d9",
+          "access_policy_version": 1,
+          "object_cutoff_version": 6,
+          "binding_cutoff_sequence": 8,
+          "semantic_cutoff_version": 0,
+          "document_catalog_version": 3,
+          "evidence_cutoff_sequence": 10,
+          "candidate_backend_omission": null,
+          "document_entitlement_version": 3
+        },
+        "max_meaningful_transitions": 64,
+        "min_meaningful_transitions": 1
+      },
+      "revision": 1,
+      "tenant_id": "synthetic-media-company-episode",
+      "created_at": "2026-11-12T14:34:23.787018+05:45",
+      "question_id": "capability-review:31d0eac3ac516f3c412cfe5c5b6d14ca:seed:1:cb1fd6790ff1",
+      "seed_request": {
+        "seed_id": null,
+        "snapshot": {
+          "scope_id": "capability-review:31d0eac3ac516f3c412cfe5c5b6d14ca",
+          "frozen_at": "2026-11-12T14:32:17.784632+05:45",
+          "fusion_version": "integer-rrf-v5",
+          "program_version": "retrieval-algebra-v3",
+          "compiler_version": "deterministic-query-v7",
+          "candidate_backend": null,
+          "access_scope_digest": "3dc6affb527b3bc7c69314524e03952172c456b52ed7d4cefad73603fa9f46d9",
+          "access_policy_version": 1,
+          "object_cutoff_version": 6,
+          "binding_cutoff_sequence": 8,
+          "semantic_cutoff_version": 0,
+          "document_catalog_version": 3,
+          "evidence_cutoff_sequence": 10,
+          "candidate_backend_omission": null,
+          "document_entitlement_version": 3
+        },
+        "principal": {
+          "tenant_id": "synthetic-media-company-episode",
+          "compartments": [],
+          "principal_id": "processor",
+          "policy_version": 1
+        },
+        "tenant_id": "synthetic-media-company-episode",
+        "learning_scope": "company",
+        "fallback_owner_object_id": null
+      },
+      "question_text": "You said R-41 in the receiving binder records 15.5 metric tonnes. Where exactly can we find that note?",
+      "learning_run_id": "capability-review:31d0eac3ac516f3c412cfe5c5b6d14ca",
+      "investigation_id": "inv_61a1ba8ae5c0bce44f6fd956bfd533ed",
+      "next_eligible_at": "2026-11-12T14:34:23.787018+05:45",
+      "recipient_object_id": "obj_64cb334e651df7cb31aea76170a72867"
+    }
+  ],
+  "human_request_events": [
+    {
+      "action": "media_report",
+      "result": {
+        "result": {
+          "outcomes": [
+            {
+              "reason": "Working explanation (provisional):\nMaya reports that she handles supplier-bill checks against delivery records at CementCo and identifies the voice note as the pending check for B-017. Her photo and PDF show the same bill, so they are not independent corroboration. The machine reading of that bill shows 17 tonnes of limestone and says approval is to be received separately; it gives no payment status. Its delivery-date alteration has no year or identified editor. The separate fallible machine voice-note reading says B-017 was on hold because a delivered amount may differ from the billed amount. It renders the speaker as having heard 16 tons arrived but not yet having checked the receiving note. '16 tons' remains the exact reported rendering and cannot be equated with 17 tonnes. The name rendered 'Nor', the actual comparison, and approval authority remain unverified. This is an attributed episode of pending work, not an established company procedure or proof that the comparison, approval or payment occurred. Two plausible accounts remain: an actual receipt variance, or a mistaken/ambiguous quantity or unit in the fallible voice reading. The receiving note would discriminate them; a separate approval and payment record would settle those dispositions. Search of the available source snapshot returned the same source family and no such separate record, with ranked retrieval truncation, so absence from company records is not established. The supported partial operating map is Maya's reported bill-versus-delivery checking role and the reported exception path to compare a receiving note. No general reliability or approved policy is inferred.\n\nPublication assessment:\nThe reported pending B-017 check and bill reading leave a consequential reconciliation decision unresolved. An actual receipt difference and a misheard or differently specified quantity/unit remain plausible; the receiving note is the discriminating record. Separate approval and payment dispositions remain unknown because the bill only calls for separate approval and the speaker did not know payment status. The bounded search returned the same bill sources and voice reading, without a receiving note or disposition record; retrieval truncation prevents an absence claim. The supported operating map was published separately as attributed practice, without promoting it to a documented or approved procedure.\n\nRead coverage (bounded):\nConclusion is bounded to the three issued observed State entries and returned source snapshot; ranked search was truncated and does not establish absence of receiving, approval or payment records elsewhere.",
+              "seed_id": "capability-review:fc660048f8f3729ac785b58efbc130c0:seed:1:8ec3b26fce55",
+              "replayed": true,
+              "tenant_id": "synthetic-media-company-episode",
+              "disposition": "investigation",
+              "state_write": null,
+              "completed_at": "2026-11-12T08:45:42.972408Z",
+              "search_count": 1,
+              "provider_calls": 0,
+              "admission_receipt": null,
+              "capability_writes": [
+                {
+                  "version": 1,
+                  "capability_id": "capability:44d2bcb32ca70919392ec821e00c72ca3901b9cc"
+                }
+              ],
+              "investigation_ids": [
+                "inv_61a1ba8ae5c0bce44f6fd956bfd533ed"
+              ]
+            }
+          ],
+          "replayed": false,
+          "learning_run_id": "capability-review:fc660048f8f3729ac785b58efbc130c0",
+          "provider_sessions": 1
+        },
+        "question": "You said B-017's check was pending. Can you share the receiving note showing the original quantity and unit, or point me to it?",
+        "assessment": null,
+        "question_id": "capability-review:fc660048f8f3729ac785b58efbc130c0:seed:1:8ec3b26fce55",
+        "human_question": {
+          "question": "You said B-017's check was pending. Can you share the receiving note showing the original quantity and unit, or point me to it?",
+          "condition": "Obtain B-017's original receiving note with the received quantity and exact unit, or a targeted firsthand confirmation of that original entry.",
+          "routing_reason": "Maya says she handles supplier-bill checks against delivery records and identifies B-017 as her pending check, so she can locate or correct the relevant receiving record.",
+          "recipient_object_id": "obj_64cb334e651df7cb31aea76170a72867",
+          "routing_observations": [
+            {
+              "quote": "Maya reports that she handles supplier-bill checks against delivery records at CementCo and identifies her voice note as explaining the pending check for bill B-017.",
+              "entry_version_id": "olstev_c207052185c3648a92d568a91b9d47b8"
+            }
+          ]
+        },
+        "learning_run_id": "capability-review:fc660048f8f3729ac785b58efbc130c0",
+        "resolution_need": "Obtain B-017's original receiving note with the received quantity and exact unit, or a targeted firsthand confirmation of that original entry.",
+        "investigation_id": "inv_61a1ba8ae5c0bce44f6fd956bfd533ed"
+      },
+      "payload": {
+        "kind": "report",
+        "caption": "CementCo: I am Maya and handle supplier-bill checks against delivery records. My voice note explains the pending check for this supplier bill B-017. The photo and PDF show the same bill, not independent corroboration. Please keep what I heard separate from what the documents actually show.",
+        "command_id": "original-media",
+        "upload_ids": [
+          "original-media-0",
+          "original-media-1",
+          "original-media-2"
+        ],
+        "occurred_at": null,
+        "question_id": null,
+        "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+        "expected_revision": null,
+        "subject_object_ids": [],
+        "corrects_evidence_id": null,
+        "corrects_submission_id": null
+      },
+      "tenant_id": "synthetic-media-company-episode",
+      "command_id": "media:original-media",
+      "created_at": "2026-11-12T13:01:45.289678+05:45",
+      "evidence_id": "ev_d5e86fb4a4d1936f001dcba0791bcedb",
+      "media_state": "published",
+      "question_id": null,
+      "principal_id": "maya",
+      "media_context": {
+        "grant": {
+          "actor_object_id": "obj_64cb334e651df7cb31aea76170a72867",
+          "required_compartments": []
+        },
+        "question": null,
+        "processor": {
+          "tenant_id": "synthetic-media-company-episode",
+          "compartments": [],
+          "principal_id": "processor",
+          "policy_version": 1
+        },
+        "submitter": {
+          "tenant_id": "synthetic-media-company-episode",
+          "compartments": [],
+          "principal_id": "maya",
+          "policy_version": 1
+        },
+        "actor_object_id": "obj_64cb334e651df7cb31aea76170a72867",
+        "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+        "corrects_evidence_id": null
+      },
+      "payload_digest": "ba8e61a38f58ef0166fa23c3529409f81af2872a8efb63c0443da9b0405f8c47",
+      "processing_state": "complete",
+      "media_evidence_ids": [
+        "ev_d5e86fb4a4d1936f001dcba0791bcedb",
+        "ev_58a835cb1d043858188041b1ebd187dd",
+        "ev_67e1c538ccdddbc61c1cdc5b6d82146d",
+        "ev_67cce2cfb937a42ef3c61b129ab77a69",
+        "ev_0bded65afb6f1ca96e55064c84913f07",
+        "ev_458989d2c8eae6643870460f7226ceae",
+        "ev_f8978617709a194b13e6fc302ad3127c",
+        "ev_7a467a569773036acbf893b54fb976ef",
+        "ev_197ba21c8dd443a8e2bfec6192a0507f"
+      ]
+    },
+    {
+      "action": "answer",
+      "result": {
+        "result": {
+          "outcomes": [
+            {
+              "reason": "Working explanation (provisional):\nMaya reports responsibility for checking supplier bills against delivery records and identifies B-017 as the pending bill. The photo and PDF are two renderings of one bill, not independent corroboration. The bill machine reading shows 17 tonnes, requests separate approval and does not state payment. The voice machine reading earlier rendered '16 tons' and 'Nor' with no flagged unclear segment, but names, numbers and units remained fallible. Maya's later firsthand response says she checked R-41 in the receiving binder after the voice note; she reports it records 15.5 metric tonnes for B-017, expressly corrects her earlier 16 figure, and says the discrepancy remains unsettled and the bill on hold. The R-41 original is not supplied. Her action supports an episode of receiving-note inspection within the reported bill-checking work; it does not prove the conditional comparison by the person rendered 'Nor', a completed reconciliation, approval, or payment. The reported practice is not a documented or approved procedure. A focused search returned the same voice reading, bill reading and Maya reports, but no original R-41 or separate approval/payment record; retrieval was truncated, so absence is limited to returned records. Next evidence should be R-41 itself, then reconciliation and separate disposition records. Asking Maya again for the original she says she cannot supply would repeat the failed request; a binder custodian or record locator is the better next evidence step. A narrow follow-up could ask who can retrieve the binder note, but no human question is essential if routing is unsupported. Existing bill-check capability has two inline steps; the receiving-note read has no independent supported output or authority boundary beyond this check, so no sub-capability is warranted.\n\nPublication assessment:\nThe firsthand reply materially advances the existing B-017 inquiry: Maya reports inspecting R-41 and expressly corrects the earlier heard 16 figure to a reported 15.5 metric tonnes. This is stronger than the fallible voice reading but remains an attributed account of an uninspected document. The 17 tonnes bill reading and her report of an unsettled hold support continued reconciliation; neither establishes the original R-41 entry or separate approval and payment dispositions. Focused source Search returned the same media readings and reports, not the original note or separate disposition record, and was truncated. The inquiry still matters to B-017's held bill. The next distinguishing evidence is the original note and disposition records, with Maya able to give a binder locator. The person rendered 'Nor' remains unverified and is not assumed to approve.\n\nRead coverage (bounded):\nThe effect relies on complete issued State clauses and the returned focused source search, which was truncated; it does not assert corpus-wide absence of R-41 or separate disposition records.",
+              "seed_id": "capability-review:31d0eac3ac516f3c412cfe5c5b6d14ca:seed:1:cb1fd6790ff1",
+              "replayed": true,
+              "tenant_id": "synthetic-media-company-episode",
+              "disposition": "investigation",
+              "state_write": null,
+              "completed_at": "2026-11-12T08:49:20.156652Z",
+              "search_count": 1,
+              "provider_calls": 0,
+              "admission_receipt": null,
+              "capability_writes": [
+                {
+                  "version": 2,
+                  "capability_id": "capability:44d2bcb32ca70919392ec821e00c72ca3901b9cc"
+                }
+              ],
+              "investigation_ids": [
+                "inv_61a1ba8ae5c0bce44f6fd956bfd533ed"
+              ]
+            }
+          ],
+          "replayed": false,
+          "learning_run_id": "capability-review:31d0eac3ac516f3c412cfe5c5b6d14ca",
+          "provider_sessions": 1
+        },
+        "question": "You said R-41 in the receiving binder records 15.5 metric tonnes. Where exactly can we find that note?",
+        "assessment": null,
+        "question_id": "capability-review:31d0eac3ac516f3c412cfe5c5b6d14ca:seed:1:cb1fd6790ff1",
+        "human_question": {
+          "question": "You said R-41 in the receiving binder records 15.5 metric tonnes. Where exactly can we find that note?",
+          "condition": "Locate and inspect original receiving note R-41 for B-017 to verify its recorded quantity and exact unit, then obtain the reconciliation and separate approval and payment records or explicit status confirmations; identify the person rendered 'Nor' only if their role bears on that disposition.",
+          "routing_reason": "Maya reports firsthand that she checked R-41 in the receiving binder and can point to it; asking for its exact location advances inspection without asking her to supply a copy she said she cannot provide.",
+          "recipient_object_id": "obj_64cb334e651df7cb31aea76170a72867",
+          "routing_observations": [
+            {
+              "quote": "Maya later says she checked receiving note R-41 in the receiving binder, corrects that earlier '16' figure, and reports that R-41 records 15.5 metric tonnes for B-017. She can point to R-41 but cannot supply the original, so its entry remains her firsthand report rather than an inspected document.",
+              "entry_version_id": "olstev_db6d621df8a61baed273b3b6dc85444c"
+            }
+          ]
+        },
+        "learning_run_id": "capability-review:31d0eac3ac516f3c412cfe5c5b6d14ca",
+        "resolution_need": "Locate and inspect original receiving note R-41 for B-017 to verify its recorded quantity and exact unit, then obtain the reconciliation and separate approval and payment records or explicit status confirmations; identify the person rendered 'Nor' only if their role bears on that disposition.",
+        "investigation_id": "inv_61a1ba8ae5c0bce44f6fd956bfd533ed"
+      },
+      "payload": {
+        "command_id": "elicited-reply",
+        "question_id": "capability-review:fc660048f8f3729ac785b58efbc130c0:seed:1:8ec3b26fce55",
+        "response_text": "I checked receiving note R-41 in the receiving binder after my voice note. It records 15.5 metric tonnes for B-017. I need to correct my earlier \u201c16\u201d figure; I hadn\u2019t checked it. I can point you to R-41, but I can\u2019t supply the original. The quantity difference is still unsettled, and B-017 remains on hold."
+      },
+      "tenant_id": "synthetic-media-company-episode",
+      "command_id": "answer:elicited-reply",
+      "created_at": "2026-11-12T14:30:59.399108+05:45",
+      "evidence_id": "ev_a724722928928e886169b9d878061858",
+      "media_state": null,
+      "question_id": "capability-review:fc660048f8f3729ac785b58efbc130c0:seed:1:8ec3b26fce55",
+      "principal_id": "maya",
+      "media_context": null,
+      "payload_digest": "16751d21ff9ce1c10a7bd313352697ec14291adf64fe5c6965e413f49d4f643d",
+      "processing_state": "complete",
+      "media_evidence_ids": []
+    }
+  ]
+}

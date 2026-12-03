@@ -22,6 +22,8 @@ _SOURCES = (
     "ashby",
     "aws",
     "discord",
+    "erp_synthetic",
+    "sap_b1",
     "figma",
     "fireflies",
     "grafana",
@@ -43,6 +45,8 @@ _SOURCE_STAGES = {
     "ashby": frozenset(_STAGES),
     "aws": frozenset(_STAGES),
     "discord": frozenset(_STAGES),
+    "erp_synthetic": frozenset(_STAGES),
+    "sap_b1": frozenset(_STAGES),
     "figma": frozenset(_STAGES),
     "fireflies": frozenset(_STAGES),
     "grafana": frozenset(_STAGES),
@@ -428,7 +432,16 @@ class KafkaConfirmedPublisher:
             or not isinstance(offset, int)
             or offset < 0
         ):
-            raise KafkaAdapterError("Kafka delivery metadata does not match the request")
+            raise KafkaAdapterError(
+                "Kafka delivery metadata does not match the request "
+                f"(topic_matches={topic == stream_name}, "
+                f"key_matches={key == message_key.encode('ascii')}, "
+                f"key_is_bytes={isinstance(key, bytes)}, "
+                f"partition_is_int={isinstance(partition, int)}, "
+                f"partition_negative={isinstance(partition, int) and partition < 0}, "
+                f"offset_is_int={isinstance(offset, int)}, "
+                f"offset_negative={isinstance(offset, int) and offset < 0})"
+            )
         return topic, partition, offset, hashlib.sha256(message).hexdigest()
 
     def metrics(self) -> KafkaPublisherMetricsV1:
@@ -452,10 +465,17 @@ class KafkaConfirmedPublisher:
 
 
 class KafkaNormalizationBroker:
-    def __init__(self, publisher: KafkaConfirmedPublisher) -> None:
+    def __init__(
+        self, publisher: KafkaConfirmedPublisher, *, partition_key: str | None = None
+    ) -> None:
         self._publisher = publisher
+        self._partition_key = partition_key
 
     def publish_confirmed(self, output: NormalizationOutputV1) -> NormalizationPublishReceiptV1:
+        if self._partition_key is not None:
+            return self._publisher.publish_output_confirmed(
+                output, partition_key=self._partition_key
+            )
         return self._publisher.publish_output_confirmed(output)
 
 
@@ -751,8 +771,22 @@ def provision_ingestion_topics_v1(
     sasl_password: str | None = None,
     admin: Any | None = None,
 ) -> tuple[str, ...]:
+    # Inventory, creation and usable-leader verification share the existing budget.
+    deadline = time.monotonic() + configuration.admin_timeout_seconds
+
+    def remaining() -> float:
+        seconds = deadline - time.monotonic()
+        if seconds <= 0:
+            raise KafkaAdapterError("Kafka topic readiness deadline elapsed") from None
+        return seconds
+
     try:
-        from confluent_kafka.admin import AdminClient, NewTopic  # type: ignore[attr-defined]
+        from confluent_kafka import KafkaError, KafkaException, TopicPartition
+        from confluent_kafka.admin import (  # type: ignore[attr-defined]
+            AdminClient,
+            NewTopic,
+            OffsetSpec,
+        )
     except ImportError as error:  # pragma: no cover - packaging boundary
         raise KafkaAdapterError("Kafka runtime dependency is unavailable") from error
     if admin is None:
@@ -761,7 +795,7 @@ def provision_ingestion_topics_v1(
         )
     expected = all_ingestion_topics_v1()
     try:
-        metadata = admin.list_topics(timeout=configuration.admin_timeout_seconds)
+        metadata = admin.list_topics(timeout=remaining())
     except Exception as error:
         raise KafkaAdapterError("Kafka topic inventory failed") from error
     existing = set(metadata.topics)
@@ -780,14 +814,14 @@ def provision_ingestion_topics_v1(
         ]
         try:
             futures = admin.create_topics(
-                specifications, operation_timeout=configuration.admin_timeout_seconds
+                specifications, operation_timeout=remaining(), request_timeout=remaining()
             )
             for topic in missing:
-                futures[topic].result(configuration.admin_timeout_seconds)
+                futures[topic].result(remaining())
         except Exception as error:
             raise KafkaAdapterError("Kafka topic provisioning failed") from error
     try:
-        final_metadata = admin.list_topics(timeout=configuration.admin_timeout_seconds)
+        final_metadata = admin.list_topics(timeout=remaining())
     except Exception as error:
         raise KafkaAdapterError("Kafka topic verification failed") from error
     final = set(final_metadata.topics)
@@ -796,10 +830,16 @@ def provision_ingestion_topics_v1(
         raise KafkaTopicDrift("Kafka ingestion topic manifest drift")
     for topic in expected:
         topic_metadata = final_metadata.topics[topic]
+        if getattr(topic_metadata, "error", None) is not None:
+            raise KafkaTopicDrift("Kafka ingestion topic metadata is unavailable")
         partitions = getattr(topic_metadata, "partitions", None)
-        if partitions is not None and len(partitions) != configuration.topic_partitions:
+        if partitions is not None and set(partitions) != set(range(configuration.topic_partitions)):
             raise KafkaTopicDrift("Kafka ingestion topic partition drift")
         if partitions is not None:
+            if any(
+                getattr(partition, "error", None) is not None for partition in partitions.values()
+            ):
+                raise KafkaTopicDrift("Kafka ingestion partition metadata is unavailable")
             replica_counts = {
                 len(partition.replicas)
                 for partition in partitions.values()
@@ -807,4 +847,43 @@ def provision_ingestion_topics_v1(
             }
             if replica_counts and replica_counts != {configuration.topic_replication_factor}:
                 raise KafkaTopicDrift("Kafka ingestion topic replication drift")
+    pending = {
+        TopicPartition(topic, partition): cast(Any, OffsetSpec).latest()
+        for topic in expected
+        for partition in range(configuration.topic_partitions)
+    }
+    while pending:
+        timeout = remaining()
+        try:
+            futures = admin.list_offsets(pending, request_timeout=timeout)
+        except Exception:
+            raise KafkaAdapterError("Kafka topic usable-offset verification failed") from None
+        if set(futures) != set(pending):
+            raise KafkaAdapterError("Kafka topic usable-offset partition mismatch") from None
+        retry = {}
+        for partition, future in futures.items():
+            timeout = remaining()
+            try:
+                result = future.result(timeout)
+            except KafkaException as error:
+                value = error.args[0] if error.args else None
+                if isinstance(value, KafkaError) and value.code() in {
+                    KafkaError.NOT_LEADER_FOR_PARTITION,
+                    KafkaError.UNKNOWN_LEADER_EPOCH,
+                }:
+                    retry[partition] = pending[partition]
+                    continue
+                code = value.code() if isinstance(value, KafkaError) else None
+                raise KafkaAdapterError(
+                    f"Kafka topic usable-offset verification failed (error_code={code})"
+                ) from None
+            except Exception:
+                raise KafkaAdapterError("Kafka topic usable-offset verification failed") from None
+            offset = getattr(result, "offset", None)
+            if not isinstance(offset, int) or offset < 0:
+                raise KafkaAdapterError("Kafka topic usable-offset metadata is invalid") from None
+        pending = retry
+        if pending:
+            time.sleep(min(0.05, remaining()))
+    remaining()
     return expected

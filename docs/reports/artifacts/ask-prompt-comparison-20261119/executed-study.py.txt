@@ -1,0 +1,194 @@
+"""Finite prompt-only paired experiment through current Product Ask, no reviewer."""
+import argparse, asyncio, hashlib, json, os, shutil, subprocess, sys, time
+from datetime import UTC, datetime
+from pathlib import Path
+from unittest.mock import patch
+import psycopg
+from fyralis.app import compose_runtime
+from fyralis.app.human_inquiry_qualification import source_files
+from fyralis.evidence import EvidenceCandidate,EvidenceKind,RevisionCapability,SourceDescriptor
+from fyralis.foundation import AccessLabel,EvidenceId,FrozenClock,ObjectId,PrincipalContext,PrincipalId,RunId,TenantId
+from fyralis.objects import ObjectKind
+from fyralis.product.ask import ProductAskHttpApp
+from fyralis.providers.codex_transport import CodexCliConfig
+from fyralis.providers.product_ask_cli import ProductAskCliProvider
+from fyralis.retrieval import BootstrapMode,BootstrapRequest
+from fyralis.semantic_loop import (ObjectLocalStateFormationContext,RunCapability,RunMode,SemanticRunRequest,make_object_local_state_entry_mutation,make_object_local_state_entry_effect)
+from scripts.run_human_inquiry_live import Database,SEMANTIC,save
+from scripts.serve_company_preview import AskCalls,NoModel
+from tests.product.test_unified_ask import request
+from tests.retrieval.conftest import bind_objects,register_object
+import fyralis.providers.product_ask_cli as author
+R=Path(__file__).resolve().parent; ROOT=R.parents[1]
+LIMITS=dict(calls=12,calls_per_answer=2,wall_seconds=900,input_tokens=1_000_000,input_bytes=10_000_000)
+PROFILE=dict(model='gpt-6-sol',reasoning_effort='medium',timeout_seconds=180)
+NOW=datetime(2026,11,19,12,tzinfo=UTC)
+def load(p):return json.loads(p.read_text())
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def digest(x):return hashlib.sha256(json.dumps(x,sort_keys=True,default=str).encode()).hexdigest()
+def who(case):return PrincipalContext(tenant_id=TenantId('ask-prompt-'+case['key']),principal_id=PrincipalId('comparison-reader'),policy_version=1)
+def compose(connect,model):return compose_runtime(connect,model,identity_model=NoModel(),scientific_learning_model=NoModel(),clock=FrozenClock(NOW),semantic_config=SEMANTIC.model_copy(update={'provider_id':'codex-cli','model_version':PROFILE['model']}))
+def protected():
+ for p,h in load(ROOT/'.fyralis-local/source-read-live-20261112/closure.json')['protected_run_files'].items():
+  assert sha(ROOT/p)==h, 'Historical evidence changed: '+p
+
+def signature():
+ return dict(source_files=source_files(ROOT),limits=LIMITS,profile=PROFILE,files={p.name:sha(p) for p in (Path(__file__),R/'cold.py',R/'cases.json',R/'rubric.json',R/'inputs-freeze.json',R/'prompt-freeze.json',R/'baseline-guidance.txt',R/'candidate-guidance.txt',R/'native-gate.log')})
+
+def gate():
+ if (R/'closed.json').exists():raise PermissionError('Study closed')
+ p=load(R/'preflight.json');a=load(R/'authority.json')
+ if p.get('passed') is not True or p.get('signature')!=signature() or not all(p['checks'].values()):raise PermissionError('Fresh complete source-bound native proof required')
+ if a.get('authorized') is not True or a.get('signature')!=signature():raise PermissionError('Exact fresh authority required')
+ protected()
+
+def restore(connect,case):
+ app=compose(connect,NoModel());v=who(case);tenant=v.tenant_id
+ owners={s['owner']:register_object(app.objects,tenant,s['owner'],'owner:'+s['owner'],kind=ObjectKind(s['kind'])) for s in case['states']}
+ source='frozen-records';app.evidence.register_source(SourceDescriptor(tenant_id=tenant,source_instance_id=source,descriptor_version=1,source_type='archived-original',semantic_role='Frozen existing source record',authority_notes='Attributed record; no inference of unreported execution',freshness_notes='Historical dates retained',revision_capability=RevisionCapability.IMMUTABLE_EVENT))
+ evidence={}
+ for r in case['records']:
+  e=app.evidence.append(EvidenceCandidate(tenant_id=tenant,source_instance_id=source,source_item_key=r['key'],revision_key='frozen-original',kind=EvidenceKind(r['kind']),content=r['content'],source_locator=r['locator'],author_locator=r['author'],source_created_at=datetime.fromisoformat(r['created']) if r['created'] else None,source_updated_at=datetime.fromisoformat(r['updated']) if r['updated'] else None,access=AccessLabel(tenant_id=tenant),attributes=tuple(tuple(x) for x in r['attributes'])),'record:'+r['key']).evidence
+  evidence[r['key']]=e
+  # Context associations come from the saved State support, not new model inference.
+  linked=tuple({s['owner']:owners[s['owner']] for s in case['states'] if r['key'] in s['support'] and owners[s['owner']].canonical_name in r['content']}.values())
+  bind_objects(app.objects,e,linked,v)
+ for n,s in enumerate(case['states']):
+  owner=owners[s['owner']];sources=tuple(evidence[k].evidence_id for k in s['support']);run=RunId('restore-'+str(n))
+  ctx=app.retrieval.bootstrap(tenant,v,BootstrapRequest(mode=BootstrapMode.ASSIMILATION,scope_id=run,trigger_evidence_id=sources[0],object_ids=(owner.object_id,)))
+  app.journal.begin_or_load(SemanticRunRequest(tenant_id=tenant,semantic_run_id=run,principal=v,mode=RunMode.ASSIMILATE,capabilities=frozenset({RunCapability.OBJECT_STATE}),context=ctx))
+  target=app.object_states.load(tenant,v,ctx.snapshot,(owner.object_id,)).targets[0];head=target.current;entry='frozen-'+str(n)
+  mutation=make_object_local_state_entry_mutation(operation_ordinal=1,operation='add',dimension=s['dimension'],entry_id=entry,entry_version=1,entry_version_id=entry+'-v1',statement=s['statement'],basis_evidence_ids=sources,grounded_object_ids=(),predecessor_version_id=None,close_disposition=None,close_reason=None)
+  effect=make_object_local_state_entry_effect(effect_ordinal=1,object_id=owner.object_id,expected_object_version=target.object_version,expected_state_version=head.state_version if head else 0,expected_prior_effect_digest=head.effect_digest if head else None,supporting_evidence_ids=sources,grounded_object_ids=(owner.object_id,),entry_mutations=(mutation,),active_entry_version_ids=(*(head.active_entry_version_ids if head else ()),entry+'-v1'),access_scope_digest=ctx.snapshot.access_scope_digest,formation_context=ObjectLocalStateFormationContext(turn_request_digest='1'*64,model_evidence_ids=sources,trigger_evidence_ids=sources))
+  app.object_states.apply_effects(tenant,run,v,(effect,))
+ # Every selected Slack thread is complete in the fixture; originals are exact.
+ expected={r['key']:r for r in case['records']}
+ for key,e in evidence.items():
+  actual=app.evidence.get(tenant,e.evidence_id,v);assert actual and actual.candidate.content==expected[key]['content'];assert actual.candidate.source_locator==expected[key]['locator']
+ for thread in case.get('complete_threads',[]):assert set(thread['original_ids'])<=evidence.keys()
+ return dict(records=len(evidence),states=len(case['states']),threads=len(case.get('complete_threads',[])),record_digest=digest(case['records']),state_digest=digest(case['states']),new_learning=False)
+
+def meaning(connect,case):
+ with connect() as c:
+  return digest(c.execute("SELECT to_jsonb(t)::text FROM semantic_runs.object_local_state_entry_versions t ORDER BY entry_version_id").fetchall())
+
+def decode(prompt):
+ assert 'QUESTION_RECORDS_JSON\n' in prompt and 'SEMANTIC_TURN_REQUEST_JSON_BEGIN' not in prompt
+ return json.JSONDecoder().raw_decode(prompt.split('QUESTION_RECORDS_JSON\n',1)[1])[0]
+
+def validate(command,prompt,case,variant):
+ schema=load(Path(command[command.index('--output-schema')+1]));assert '"conditions"' in json.dumps(schema)
+ guide=(R/(variant+'-guidance.txt')).read_text();assert guide in prompt
+ wire=decode(prompt);entries=[e for t in wire.get('object_local_states',[]) for e in t['entries']]
+ assert {s['statement'] for s in case['states']}=={e['statement'] for e in entries}, 'All frozen current State must be delivered, without alteration'
+ assert len(entries)==len(case['states'])
+ return wire,schema
+
+def cold(name,case,result,directory):
+ p=directory/'cold-input.json';save(p,dict(database=name,principal=who(case).model_dump(mode='json'),request_id=result['conversation_id'],expected=result['segments']))
+ r=subprocess.run([sys.executable,str(R/'cold.py'),str(p)],capture_output=True,text=True,timeout=45,env=os.environ|{'PYTHONPATH':'src:.'})
+ save(directory/'cold-result.json',dict(exit_code=r.returncode,stdout=r.stdout,stderr=r.stderr));assert r.returncode==0,r.stderr
+
+async def workflow(connect,case,model,directory):
+ app=compose(connect,model);v=who(case);before=meaning(connect,case)
+ http=ProductAskHttpApp(app.answering,authenticate=lambda _:v)
+ status,result=await request(http,(),'/ask','POST',dict(request_id='fixed-paired-'+case['key'],question=case['question'],mode='quick_answer'))
+ if status==202:status,result=await request(http,(),'/ask/'+result['conversation_id']+'/events')
+ save(directory/'http-answer.json',dict(status=status,body=result))
+ assert status==200 and result.get('status')=='completed',result
+ row=app.answering.product_requests.read(v,result['conversation_id']);save(directory/'request-row.json',row)
+ assert row['question_request']['config']['prompt_version']=='product-ask-v35-qualified-findings'
+ status,again=await request(http,(),'/ask/'+result['conversation_id']);assert status==200 and again['segments']==result['segments']
+ assert before==meaning(connect,case),'Ask must not change saved company understanding'
+ with connect() as c: name=c.info.dbname
+ cold(name,case,result,directory)
+ return result
+
+class InspectProvider(ProductAskCliProvider):
+ def preflight(self,turn):
+  assert turn.max_input_characters is not None
+  return super().preflight(turn)
+
+
+def exercise(live=False):
+ output=R/('live' if live else 'native-'+str(len(list(R.glob('native-*'))) + 1));output.mkdir(exist_ok=False);db=Database(output/'db');cases=load(R/'cases.json');completed=False;receipt={'completed':False,'provider_contacts':0};calls=None;started=None
+ try:
+  # Fresh small owned fixtures, never a full copy of active company data.
+  bases={}
+  for case in cases:
+   name,connect=db.create('Frozen '+case['key']+' Ask fixture; restore existing records/State only')
+   receipt[case['key']]=restore(connect,case);bases[case['key']]=name
+  if live:
+   gate();started=time.monotonic();calls=AskCalls(output/'calls',calls=LIMITS['calls'],input_tokens=LIMITS['input_tokens'],input_bytes=LIMITS['input_bytes'])
+  inputs={};correction_seen=False
+  for index,case in enumerate(cases):
+   # Counterbalance order without choosing it after seeing an answer.
+   variants=('baseline','candidate') if index%2==0 else ('candidate','baseline')
+   for variant in variants:
+    out=output/(case['key']+'-'+variant);out.mkdir();name,connect=db.create('Identical frozen '+case['key']+' arm '+variant,template=bases[case['key']]);attempts=[];before_calls=calls.budget.snapshot()['physical_calls'] if calls else 0
+    def dispatch(command,prompt,workspace,timeout,environment=None,abort=None):
+     nonlocal correction_seen
+     wire,schema=validate(command,prompt,case,variant);attempts.append(wire);save(out/('input-'+str(len(attempts))+'.json'),dict(wire=wire,schema=schema,prompt_sha256=hashlib.sha256(prompt.encode()).hexdigest()))
+     if len(attempts)==1:inputs[(case['key'],variant)]=(wire,schema)
+     assert len(attempts)<=LIMITS['calls_per_answer'],'Matched per-answer contact cap'
+     if live:
+      gate();assert calls.budget.snapshot()['physical_calls']-before_calls<LIMITS['calls_per_answer']
+      remaining=LIMITS['wall_seconds']-(time.monotonic()-started)
+      if remaining<=0:raise TimeoutError('Aggregate dispatch window closed')
+      def stop():
+       if abort:abort()
+       if time.monotonic()-started>=LIMITS['wall_seconds']:raise TimeoutError('Aggregate deadline')
+      return calls.invoke(command,prompt,workspace,min(timeout,remaining),environment,stop)
+     entries=[e for t in wire['object_local_states'] for e in t['entries']]
+     if case['key']=='alpen' and len(attempts)==1:
+      segments=[dict(text='Old wire is rejected.',factual=True,basis=[entries[0]['entry_version_id']])]
+     else:
+      if case['key']=='alpen':assert wire['protocol_issues'];correction_seen=True
+      segments=[dict(claim=e['statement'],conditions=[],uncertainty=[],factual=True,basis=[e['entry_version_id']]) for e in entries]
+     Path(command[command.index('--output-last-message')+1]).write_text(json.dumps({'calls':[dict(tool='answer',segments=segments,coverage_statement='Authored mechanics only; not autonomous meaning proof.')]}))
+     return subprocess.CompletedProcess(command,0,'','')
+    def preflight(stage):
+     assert stage=='product-question'
+     if live:gate();calls.stage_preflight(stage)
+    model=InspectProvider(CodexCliConfig(**PROFILE),runner=dispatch,tool_runner=dispatch,stage_preflight=preflight if live else None,mcp_event_sink=calls.event if live else None,mcp_tool_result_sink=calls.event if live else None)
+    with patch.object(author,'FINDING_GUIDANCE',(R/(variant+'-guidance.txt')).read_text()):
+     result=asyncio.run(workflow(connect,case,model,out))
+    assert attempts,'Actual author path required'
+    print(('LIVE' if live else 'NATIVE')+' '+case['key']+' '+variant+' completed '+str(len(attempts))+' author contacts',flush=True)
+   left=inputs[(case['key'],'baseline')];right=inputs[(case['key'],'candidate')]
+   assert left==right,'Only prompt guidance may differ: records, schema and effective question context must match'
+  completed=True;receipt.update(completed=True,paired_inputs_identical=True,normal_and_correction_native=correction_seen if not live else None)
+ finally:
+  if calls:
+   calls.save_budget();receipt['usage']=calls.budget.snapshot();receipt['elapsed_seconds']=time.monotonic()-started;calls.close();save(R/'closed.json',dict(closed=True,new_authority_required=True,usage=receipt['usage']))
+  # All owned fixtures are disposable; preserve model/tool/answer records and DB facts first.
+  db.retire();receipt['database_retirement']=load(output/'db/database-retirement.json') if (output/'db/database-retirement.json').exists() else None
+  with psycopg.connect('dbname=postgres') as c:assert not any(c.execute('select 1 from pg_database where datname=%s',(x['database'],)).fetchone() for x in db.owned)
+  receipt['all_owned_databases_absent']=True;receipt['free_bytes']=shutil.disk_usage(ROOT).free
+  save(output/'receipt.json',receipt);protected()
+ return receipt
+
+def native():
+ from tests.conftest import _provider_free_popen
+ text=(R/'native-gate.log').read_text();assert '[100%]' in text and 'failed' not in text.lower() and 'Error' not in text, 'Named current native gate must pass'
+ sig=signature()
+ with patch('subprocess.Popen',_provider_free_popen(subprocess.Popen)):result=exercise(False)
+ assert sig==signature()
+ proof=dict(passed=True,provider_contacts=0,signature=sig,checks=dict(actual_product=True,all_frozen_state_delivered=True,identical_paired_inputs=True,correction_save_cold=result['normal_and_correction_native'],owned_databases_retired=result['all_owned_databases_absent']))
+ save(R/'preflight.json',proof)
+ # Test the actual runner gate refuses missing, failed, stale and foreign proof.
+ authority=dict(authorized=True,signature=sig,user_instruction='Improve prompt and run a bounded real-model CLI comparison on Alpen and unseen cases; fixed model/records/limits, no reviewer. Fresh study only.');save(R/'authority.json',authority);gate()
+ try:
+  for bad in (None,{**proof,'passed':False},{**proof,'signature':{}},{**proof,'signature':{**sig,'profile':{'model':'foreign'}}}):
+   if bad is None:(R/'preflight.json').unlink()
+   else:save(R/'preflight.json',bad)
+   try:gate()
+   except (PermissionError,FileNotFoundError):pass
+   else:raise AssertionError('Runner dispatched without matching proof')
+ finally:save(R/'preflight.json',proof)
+ gate();print('Source-bound native pair gate PASS; no model contact',flush=True)
+
+if __name__=='__main__':
+ p=argparse.ArgumentParser();p.add_argument('--native',action='store_true');p.add_argument('--live',action='store_true');a=p.parse_args()
+ if a.native:native()
+ elif a.live:gate();exercise(True)

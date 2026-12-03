@@ -1,17 +1,20 @@
 .company-news-panel {
   width: min(800px, 100%);
-  background: #f6f7f2;
+  background: var(--paper);
 }
 .company-news-panel > h1 {
   margin: 0.5rem 0;
-  font-family: Georgia, serif;
-  font-size: 2.2rem;
-  font-weight: 400;
+  font-family: var(--font-body);
+  font-size: var(--type-page-title);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  color: var(--ink);
 }
 .feed-intro {
   margin: 0.25rem 0 1.4rem;
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: var(--type-reading);
   line-height: 1.6;
   max-width: 38rem;
 }
@@ -31,10 +34,11 @@
   min-width: 0;
   width: 100%;
   padding: 0.75rem 0.9rem;
-  border: 1px solid #d7dfd2;
+  border: 1px solid var(--line);
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface);
   font: inherit;
+  font-size: var(--type-reading);
 }
 .feed-search button {
   flex-shrink: 0;
@@ -46,31 +50,34 @@
   color: var(--muted);
   border-radius: 999px;
   padding: 0.5rem 0.85rem;
-  font-size: 0.85rem;
+  font-size: var(--type-control);
   cursor: pointer;
+  font-weight: 500;
+  line-height: 1.4;
+  min-height: 44px;
 }
 .feed-filters button[aria-pressed="true"] {
-  color: #294d3e;
-  background: #e5ece2;
-  border-color: #dae4d6;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: transparent;
 }
 .company-feed [role="feed"] {
   display: grid;
   gap: 1rem;
 }
 .feed-card {
-  background: #fff;
-  border: 1px solid #e1e6dc;
-  border-radius: 15px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
   padding: 1.4rem 1.6rem;
-  box-shadow: 0 2px 4px #28412904;
+  box-shadow: none;
 }
 .feed-meta {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 0.65rem;
-  font-size: 0.8rem;
+  font-size: var(--type-meta);
   color: var(--muted);
 }
 .feed-kind {
@@ -90,24 +97,26 @@
   padding: 0.15rem 0.4rem;
 }
 .feed-card h2 {
-  font-family: Georgia, serif;
-  font-weight: 400;
-  font-size: 1.35rem;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: var(--type-section-title);
   line-height: 1.4;
   margin: 0.65rem 0;
-  color: #293e2e;
+  color: var(--ink);
 }
 .feed-body {
+  max-width: 72ch;
   margin: 0.6rem 0;
-  font-size: 0.94rem;
-  line-height: 1.75;
-  color: #56634f;
+  font-size: var(--type-reading);
+  line-height: 1.65;
+  color: var(--ink);
   white-space: pre-line;
 }
 .feed-details {
-  font-size: 0.86rem;
-  color: #687561;
+  font-size: var(--type-reading);
+  color: var(--ink);
   margin: 0.65rem 0;
+  line-height: 1.65;
 }
 .feed-details summary,
 .feed-more-sources summary {
@@ -136,10 +145,11 @@
   border: 0;
   background: transparent;
   padding: 0.2rem 0;
-  color: #536c50;
+  color: var(--accent);
   font: inherit;
-  font-size: 0.8rem;
+  font-size: var(--type-control);
   cursor: pointer;
+  min-height: 44px;
 }
 .feed-actions .feed-goal {
   font-weight: 600;
@@ -153,10 +163,10 @@
   cursor: default;
 }
 .feed-more-sources {
-  font-size: 0.8rem;
+  font-size: var(--type-control);
 }
 .feed-related-goals {
-  font-size: 0.8rem;
+  font-size: var(--type-control);
 }
 .feed-related-goals summary {
   color: #536c50;
@@ -203,15 +213,24 @@
 @media (max-width: 600px) {
   .company-news-panel {
     padding: 1.25rem;
+    background: var(--paper);
   }
   .feed-card {
     padding: 1.1rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: none;
   }
   .feed-meta time {
     margin-left: 0;
   }
   .feed-card h2 {
-    font-size: 1.22rem;
+    font-size: var(--type-section-title);
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--ink);
+    font-family: var(--font-body);
   }
   .feed-actions {
     gap: 0.8rem;
@@ -219,8 +238,9 @@
 }
 .feed-goal-impacts {
   margin: 0.8rem 0;
-  font-size: 0.86rem;
-  color: #52634e;
+  font-size: var(--type-reading);
+  color: var(--ink);
+  line-height: 1.65;
 }
 .feed-goal-impacts > summary {
   cursor: pointer;

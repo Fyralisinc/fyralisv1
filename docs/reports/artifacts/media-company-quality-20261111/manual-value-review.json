@@ -1,0 +1,46 @@
+{
+  "reviewer": "coding assistant; manual source-to-output comparison, not independent employees or an extra model judge",
+  "overall": "Partial live qualification; full correction/cited-Ask/cold-replay loop not reached",
+  "inquiry": {
+    "grounded": true,
+    "recipient_rationale_supported": true,
+    "incident_location_assumed": false,
+    "initial_question_words": 50,
+    "value": "Asks for the missing episode bridge rather than guessing which line stopped.",
+    "limitations": "Prepared media reply does not identify the output-sheet episode. Follow-up substantially repeats the same question instead of asking for a concrete batch ID or photo. Real low-burden employee usefulness is not established."
+  },
+  "reading": {
+    "voice": "Useful meaning and explicit unknown line preserved; packing line too and Nor remain unflagged spelling errors. Names/numbers explicitly labeled unverified.",
+    "photo": "All table quantities/rates/amounts, USD770 total and crossed-out 12Nov -> 14Nov retained; payment unknown and delivery year unstated.",
+    "mixed_pdf": "Both pages read, including image-only bill on page2; source text and changed date retained. Photo/PDF treated as duplicate views."
+  },
+  "understanding_gain": [
+    "Recorded an unidentified stopped-batch account without assigning Line2.",
+    "Added a grade-change label/order check as a reported practice, with exact person, approval, run and performance still unknown.",
+    "Kept handover, output-sheet episode, incident and bill separate; no invented causal link or bill-as-payment proof."
+  ],
+  "correction": {
+    "captured_and_published": true,
+    "native_reassessment_complete": false,
+    "Line4_or_Noor_present_in_final_state": false
+  },
+  "unexecuted": [
+    "real-model correction reassessment",
+    "real-model cited Ask",
+    "model-disabled cold replay of this live case"
+  ],
+  "bounds": {
+    "contacts": 6,
+    "max_contacts": 8,
+    "elapsed_seconds": 359.6111271250993,
+    "max_seconds": 1200,
+    "reported_input_tokens": 1367202,
+    "stop_threshold": 1000000,
+    "threshold_overshoot": 367202,
+    "cached_input_tokens": 1135360,
+    "unreported_or_inflight_calls": 0,
+    "closed": true
+  },
+  "runtime_fix": "Text-only usage snapshots omit the unused zero media-byte counter. Historical exact trace unchanged; actual media accounting remains charged/reloadable; 36 focused checks and full source-bound admission pass.",
+  "scope": "Controlled initial State plus fixed synthetic media and a sealed simulated employee correction. Real models after the initial fixture. No real company data, Slack workspace or physical phone. Current synthetic Slack/browser mechanics reuse existing matching proof."
+}

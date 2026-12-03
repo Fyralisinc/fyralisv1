@@ -1,0 +1,13 @@
+{
+  "source_commit": "b70ff88a",
+  "command": [
+    "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "--tb=short",
+    "tests/providers/test_interpretation_baseline_search.py::test_native_belief_search_uses_fresh_issued_evidence_and_rejects_fabrication[False]"
+  ],
+  "exit_code": 1,
+  "output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_ test_native_belief_search_uses_fresh_issued_evidence_and_rejects_fabrication[False] _\nsrc/fyralis/providers/codex_cli.py:2402: in reconcile_beliefs_with_search\n    review_session.finalize(json.loads(response_bytes))\nsrc/fyralis/providers/state_review_session.py:1274: in finalize\n    raise ValueError(\"A source-support or admission correction is pending; \"\nE   ValueError: A source-support or admission correction is pending; read_state_draft and amend the retained candidate\n\nThe above exception was the direct cause of the following exception:\ntests/providers/test_interpretation_baseline_search.py:126: in test_native_belief_search_uses_fresh_issued_evidence_and_rejects_fabrication\n    result = model.deliberate_with_search(turn, execute, lambda: latest)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/fyralis/semantic_loop/belief_reconciliation.py:683: in deliberate_with_search\n    output = method(request, execute_search, current_turn, **callbacks)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/fyralis/providers/codex_cli.py:2409: in reconcile_beliefs_with_search\n    raise CodexCliProtocolError(\nE   fyralis.providers.codex_transport.CodexCliProtocolError: Native belief reconciliation returned an invalid or unissued reference\n=========================== short test summary info ============================\nFAILED tests/providers/test_interpretation_baseline_search.py::test_native_belief_search_uses_fresh_issued_evidence_and_rejects_fabrication[False]\n"
+}

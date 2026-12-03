@@ -35,6 +35,7 @@ from fyralis.semantic_loop.scientific_learning import (
 )
 from tests.retrieval.conftest import bind_objects, commit_evidence
 from tests.semantic_loop.test_coherent_company_loop import _append_completed_cases
+from tests.support.learning_authored_replay import current_authored_arguments
 from tests.support.observed_states import (
     _append_connected_observed_states,
     _seed_connected_observed_states,
@@ -261,6 +262,7 @@ def test_initial_account_reaches_resumed_question_and_progress_survives_restart(
     discovery = None
     sessions = 0
     completed_native_drivers = []
+    prepared_questions = {}
 
     def runner(command, prompt, workspace, timeout, environment, abort=None):
         nonlocal sessions
@@ -281,15 +283,20 @@ def test_initial_account_reaches_resumed_question_and_progress_survives_restart(
                 await session.initialize()
                 selected = await session.call_tool(
                     "select_learning_questions",
-                    {
-                        "result": handles.issue(
-                            second_model.discover_learning(discovery).model_dump(mode="json")
-                        )
-                    },
+                    current_authored_arguments(
+                        "select_learning_questions",
+                        {
+                            "result": handles.issue(
+                                second_model.discover_learning(discovery).model_dump(mode="json")
+                            )
+                        },
+                    ),
                 )
                 assert not selected.is_error, selected
                 assert "seed_ids" in selected.structured_content, selected.structured_content
                 seed_id = selected.structured_content["seed_ids"][0]
+                assert len(prepared_questions) == 1
+                canonical_seed_id = next(iter(prepared_questions))
                 initial = selected.structured_content["prepared_question"]["inquiry"]
                 assert initial["working_state"] == initial_reason
                 assert initial["next_needed"] == next_evidence
@@ -298,7 +305,9 @@ def test_initial_account_reaches_resumed_question_and_progress_survives_restart(
                 )
                 assert not prepared.is_error, prepared
                 assert prepared.structured_content["inquiry"] == initial
-                _, current = second_loop._load_learning_conversation(second_requests[1], seed_id)
+                _, current = second_loop._load_learning_conversation(
+                    second_requests[1], canonical_seed_id
+                )
                 entry_ids = sorted(
                     {
                         entry.entry_version_id
@@ -322,7 +331,9 @@ def test_initial_account_reaches_resumed_question_and_progress_survives_restart(
                     {"seed_id": seed_id, "explanation": updated_explanation},
                 )
                 assert not checkpoint.is_error, checkpoint
-                _, current = second_loop._load_learning_conversation(second_requests[1], seed_id)
+                _, current = second_loop._load_learning_conversation(
+                    second_requests[1], canonical_seed_id
+                )
                 output = second_model.test_learning_hypothesis(current)
                 effect = handles.issue(native_effect(output, current))
                 observation = effect["observations"][0]
@@ -336,7 +347,9 @@ def test_initial_account_reaches_resumed_question_and_progress_survives_restart(
                 assert feedback["remaining_repairs"] == 1
                 assert feedback["quote_issues"][0]["path"] == "/observations/0/quote"
                 assert feedback["quote_issues"][0]["source_statement"] == actual_quote
-                _, retained = second_loop._load_learning_conversation(second_requests[1], seed_id)
+                _, retained = second_loop._load_learning_conversation(
+                    second_requests[1], canonical_seed_id
+                )
                 assert retained.working_explanation == updated_explanation
                 with connection_factory() as connection:
                     assert connection.execute(
@@ -370,7 +383,13 @@ def test_initial_account_reaches_resumed_question_and_progress_survives_restart(
         assert inquiry_id in {item.investigation_id for item in request.resumable_investigations}, (
             "The existing inquiry was not issued to Learning for resumption"
         )
-        provider.run_learning_pass_with_tools(request, select, prepare)
+
+        def prepare_selected(canonical_seed_id):
+            question = prepare(canonical_seed_id)
+            prepared_questions[canonical_seed_id] = question
+            return question
+
+        provider.run_learning_pass_with_tools(request, select, prepare_selected)
 
     second_model.run_learning_pass_with_tools = drive
     second = second_loop.run_pass_with_tools(*second_requests)

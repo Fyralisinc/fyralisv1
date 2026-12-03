@@ -1,0 +1,250 @@
+[
+  {
+    "upload_id": "original-media-0",
+    "occurrence": {
+      "title": "bill-voice.wav",
+      "access": {
+        "tenant_id": "synthetic-media-company-episode",
+        "required_compartments": []
+      },
+      "media_key": "maya:original-media-0",
+      "tenant_id": "synthetic-media-company-episode",
+      "inspection": {
+        "kind": "audio",
+        "extension": "wav",
+        "mime_type": "audio/wav",
+        "unit_count": 1,
+        "audio_seconds": 18.853375000000014,
+        "content_digest": "5b71bfb009b8d47a5f5d8ede2aaf3b5e9924b8fd2beec99a10f6cd905fe44640",
+        "content_length": 603352
+      },
+      "captured_at": "2026-11-12T06:18:38.908747Z",
+      "entitlement": {
+        "capability": "coarse_organization",
+        "observed_at": "2026-11-12T06:18:38.908747Z",
+        "tenant_visible": true,
+        "allowed_group_ids": [],
+        "source_acl_version": null,
+        "allowed_principal_ids": []
+      },
+      "parent_locator": null,
+      "raw_object_key": "raw/v3/2156c1d2dc92a57398df72bbc957beba767c5cf2acd01b3286275b13d08d00b4",
+      "source_locator": "fyralis://media/uploads/original-media-0/original",
+      "source_revision": "5b71bfb009b8d47a5f5d8ede2aaf3b5e9924b8fd2beec99a10f6cd905fe44640",
+      "uploader_locator": "principal:maya",
+      "source_created_at": null,
+      "source_instance_id": "fyralis:human-media:v1"
+    },
+    "interpretation": {
+      "units": [
+        {
+          "coverage": "limited",
+          "position": {
+            "kind": "whole",
+            "page": null
+          },
+          "fragments": [
+            {
+              "kind": "text",
+              "text": "I handle supplier bills. Bill B017 is on hold because the delivered amount may differ from the billed amount. I heard 16 tons arrived, but I have not checked the receiving note. Nor compares that note with a bill when quantities differ. I do not know if Nor can approve it or whether it was paid."
+            }
+          ],
+          "limitations": [
+            "Local machine transcript in detected language en; names, numbers, speaker identity and timing are unverified. Uploader/work context does not establish speaker or incident scope.",
+            "0 segments marked unclear; confidence does not guarantee accuracy."
+          ]
+        }
+      ],
+      "usage": {
+        "model": "local:Systran/faster-whisper-small@536b0662742c02347bc0e980a01041f333bce120",
+        "pdf_pages": 0,
+        "request_id": null,
+        "image_count": 0,
+        "input_tokens": 0,
+        "audio_seconds": 18.853375000000014,
+        "output_tokens": 0,
+        "reported_model": null
+      },
+      "processor": "local-faster-whisper-v1",
+      "profile_digest": "4347867ad6f611232ef4a882a66713d776564dc3e5aabe8307be765f5b51c66d",
+      "occurrence_digest": "54def4bde52f9fc79077de4433e4eb35a490e5130046d026f648fe95a476333f"
+    }
+  },
+  {
+    "upload_id": "original-media-2",
+    "occurrence": {
+      "title": "mixed-bill.pdf",
+      "access": {
+        "tenant_id": "synthetic-media-company-episode",
+        "required_compartments": []
+      },
+      "media_key": "maya:original-media-2",
+      "tenant_id": "synthetic-media-company-episode",
+      "inspection": {
+        "kind": "pdf",
+        "extension": "pdf",
+        "mime_type": "application/pdf",
+        "unit_count": 2,
+        "audio_seconds": null,
+        "content_digest": "1eab5f0213592f5cea6eac456310d685bb8f6b5599fc41e492ba37d40fc3df10",
+        "content_length": 57475
+      },
+      "captured_at": "2026-11-12T06:18:38.957502Z",
+      "entitlement": {
+        "capability": "coarse_organization",
+        "observed_at": "2026-11-12T06:18:38.957502Z",
+        "tenant_visible": true,
+        "allowed_group_ids": [],
+        "source_acl_version": null,
+        "allowed_principal_ids": []
+      },
+      "parent_locator": null,
+      "raw_object_key": "raw/v3/3aa44c3cb3545d4fca33d0921ac9df3f782afa80e8b05ba50d4501a8c25b4409",
+      "source_locator": "fyralis://media/uploads/original-media-2/original",
+      "source_revision": "1eab5f0213592f5cea6eac456310d685bb8f6b5599fc41e492ba37d40fc3df10",
+      "uploader_locator": "principal:maya",
+      "source_created_at": null,
+      "source_instance_id": "fyralis:human-media:v1"
+    },
+    "interpretation": {
+      "units": [
+        {
+          "coverage": "complete",
+          "position": {
+            "kind": "page",
+            "page": 1
+          },
+          "fragments": [
+            {
+              "kind": "text",
+              "text": "Synthetic handover: header page only\nThe next page contains the bill image."
+            }
+          ],
+          "limitations": []
+        },
+        {
+          "coverage": "complete",
+          "position": {
+            "kind": "page",
+            "page": 2
+          },
+          "fragments": [
+            {
+              "kind": "text",
+              "text": "SYNTHETIC BILL - Quarry Materials\nBill B-017    2026-11-08"
+            },
+            {
+              "kind": "table",
+              "text": "Item | Quantity | Rate | Amount\nLimestone | 17 tonnes | USD 40 | USD 680\nFreight | 1 trip | USD 90 | USD 90\nTotal | | | USD 770"
+            },
+            {
+              "kind": "text",
+              "text": "Payment status: not stated\nReceive approval separately"
+            },
+            {
+              "kind": "observation",
+              "text": "Delivery date: \u201c12 Nov\u201d is struck through, with an arrow pointing to \u201c14 Nov\u201d."
+            }
+          ],
+          "limitations": [
+            "No year is printed alongside the delivery-date correction.",
+            "The page does not show evidence of receipt, payment, or approval."
+          ]
+        }
+      ],
+      "usage": {
+        "model": "gpt-6-sol",
+        "pdf_pages": 2,
+        "request_id": "01a1ce68-e707-7182-b92f-6add73ddd590",
+        "image_count": 0,
+        "input_tokens": 16832,
+        "audio_seconds": 0.0,
+        "output_tokens": 345,
+        "reported_model": "gpt-6-sol"
+      },
+      "processor": "codex-cli-media-v1",
+      "profile_digest": "c26c32d7bb07866fa70d520d794f769644a590469376a332acca20383ca007fd",
+      "occurrence_digest": "a11b4bc81652ec5ba26ae4a2496d25e2967fad96d0b2c9da80260159dac83a28"
+    }
+  },
+  {
+    "upload_id": "original-media-1",
+    "occurrence": {
+      "title": "bill-photo.png",
+      "access": {
+        "tenant_id": "synthetic-media-company-episode",
+        "required_compartments": []
+      },
+      "media_key": "maya:original-media-1",
+      "tenant_id": "synthetic-media-company-episode",
+      "inspection": {
+        "kind": "image",
+        "extension": "png",
+        "mime_type": "image/png",
+        "unit_count": 1,
+        "audio_seconds": null,
+        "content_digest": "9fa49f4bd3420a6d55c40fb5c826e2f9290e0b03a7d85c166d01970dba729f65",
+        "content_length": 183595
+      },
+      "captured_at": "2026-11-12T06:18:38.934577Z",
+      "entitlement": {
+        "capability": "coarse_organization",
+        "observed_at": "2026-11-12T06:18:38.934577Z",
+        "tenant_visible": true,
+        "allowed_group_ids": [],
+        "source_acl_version": null,
+        "allowed_principal_ids": []
+      },
+      "parent_locator": null,
+      "raw_object_key": "raw/v3/6a37529d299b3d0d66c7511a1968b78ac2eeecfc78cacc0619df38d26c932f8b",
+      "source_locator": "fyralis://media/uploads/original-media-1/original",
+      "source_revision": "9fa49f4bd3420a6d55c40fb5c826e2f9290e0b03a7d85c166d01970dba729f65",
+      "uploader_locator": "principal:maya",
+      "source_created_at": null,
+      "source_instance_id": "fyralis:human-media:v1"
+    },
+    "interpretation": {
+      "units": [
+        {
+          "coverage": "complete",
+          "position": {
+            "kind": "whole",
+            "page": null
+          },
+          "fragments": [
+            {
+              "kind": "text",
+              "text": "SYNTHETIC BILL - Quarry Materials\nBill B-017\nPrinted bill date: 2026-11-08"
+            },
+            {
+              "kind": "table",
+              "text": "Item | Quantity | Rate | Amount\nLimestone | 17 tonnes | USD 40 | USD 680\nFreight | 1 trip | USD 90 | USD 90\nTotal | | | USD 770"
+            },
+            {
+              "kind": "text",
+              "text": "Payment status: not stated\nReceive approval separately\nDelivery date: 12 Nov \u2192 14 Nov"
+            },
+            {
+              "kind": "observation",
+              "text": "In the delivery-date line, \u201c12 Nov\u201d is struck through and an arrow points to \u201c14 Nov\u201d. The document does not show receipt, payment, or approval."
+            }
+          ],
+          "limitations": []
+        }
+      ],
+      "usage": {
+        "model": "gpt-6-sol",
+        "pdf_pages": 0,
+        "request_id": "01a1ce68-b96d-7d11-9044-aefc7667dead",
+        "image_count": 1,
+        "input_tokens": 15267,
+        "audio_seconds": 0.0,
+        "output_tokens": 342,
+        "reported_model": "gpt-6-sol"
+      },
+      "processor": "codex-cli-media-v1",
+      "profile_digest": "c26c32d7bb07866fa70d520d794f769644a590469376a332acca20383ca007fd",
+      "occurrence_digest": "728a5d906be93a8911327f0053670b6e3f28a53a59b599e147ab9c35eecf3336"
+    }
+  }
+]

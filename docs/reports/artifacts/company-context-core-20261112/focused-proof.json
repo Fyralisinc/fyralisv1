@@ -1,0 +1,188 @@
+{
+  "kind": "focused-provider-free-mechanics",
+  "dispatch_proof": false,
+  "base_revision": "490bc88a",
+  "branch": "codex/multimodal-ingestion-20261111",
+  "live_model_contacts": 0,
+  "prompt_version": "scientific-learning-prompt-v82",
+  "checks": [
+    {
+      "name": "focused_native_lifecycle",
+      "command": "PYTHONPATH=.:src .venv/bin/python -m pytest tests/support/test_alpen_inquiry_inputs.py tests/retrieval/test_conversation_reads.py tests/retrieval/test_complete_source_reads.py tests/retrieval/test_source_scope_identity.py tests/retrieval/test_source_page_issuance.py tests/retrieval/test_source_lookup_work.py tests/semantic_loop/test_learning_conversation_reads.py tests/semantic_loop/test_learning_complete_reads.py tests/semantic_loop/test_learning_explanation_freshness.py tests/capabilities/test_source_inquiry_continuity.py tests/app/test_human_requests.py tests/capabilities/test_human_question_value_loop.py tests/capabilities/test_human_loop_conformance.py tests/providers/test_learning_native_host_fault_contract.py tests/providers/test_learning_capability_material_handoff.py tests/providers/test_learning_selection_preparation.py -q --tb=short",
+      "passed": true,
+      "log": "final-focused.log",
+      "note": "Later test additions and final tool-instruction wording are covered by the scoped follow-on runs.",
+      "output": "........................................................................ [100%]",
+      "log_sha256": "b701e7dd8d0f0fd498c8169c56e853fee0a80dbdcc9c7fda669fb3106e46d96b"
+    },
+    {
+      "name": "both_learning_mcp_entry_points",
+      "command": "PYTHONPATH=.:src .venv/bin/python -m pytest tests/semantic_loop/test_learning_conversation_reads.py -o addopts= -q --tb=short",
+      "passed": true,
+      "log": "dual-source-tools.log",
+      "output": "..                                                                       [100%]\n2 passed in 5.57s",
+      "log_sha256": "f2f74c3afba41b71f0c2fe7990fe180955aba116b6a35fd194515a288bb81ec1"
+    },
+    {
+      "name": "final_current_source_continuity",
+      "command": "PYTHONPATH=.:src .venv/bin/python -m pytest tests/capabilities/test_source_inquiry_continuity.py -o addopts= -q --tb=short",
+      "passed": true,
+      "log": "continuity-final.log",
+      "output": "..                                                                       [100%]\n2 passed in 7.60s",
+      "log_sha256": "d8177446cf73f740cf35cec3fab8a79778d1397ecd032a9f54c4cb2fa138b22e"
+    },
+    {
+      "name": "native_slack_deletion",
+      "command": "PYTHONPATH=.:src .venv/bin/python -m pytest tests/retrieval/test_conversation_reads.py::test_conversation_rechecks_native_slack_deletion -o addopts= -q --tb=short",
+      "passed": true,
+      "log": "governed-deletion.log",
+      "output": ".                                                                        [100%]\n1 passed in 1.44s",
+      "log_sha256": "085dada2b2c5a90ce399916da6dc34971c34b4b159f7d20c9fb7e89aced93830"
+    },
+    {
+      "name": "contact_and_page_typing",
+      "command": "PYTHONPATH=.:src .venv/bin/python -m mypy src/fyralis/app/human_requests.py src/fyralis/app/capability_inquiries.py src/fyralis/retrieval/types.py",
+      "passed": true,
+      "log": "typing.log",
+      "output": "Success: no issues found in 3 source files",
+      "log_sha256": "8228fcc5ce46d42d01caf3cd941f4e9c5f2bcc372bb5b147a2f0572d2dd675a8"
+    },
+    {
+      "name": "final_rendered_policy_and_both_tools",
+      "command": "PYTHONPATH=.:src .venv/bin/python -m pytest tests/semantic_loop/test_learning_conversation_reads.py tests/providers/test_learning_selection_preparation.py tests/providers/test_learning_instruction_owner.py -o addopts='' -q --tb=short",
+      "passed": true,
+      "log": "final-prompt-tools.log",
+      "output": ".................                                                        [100%]\n17 passed in 4.93s",
+      "log_sha256": "8402410c8bf6750243f4245b866b18e01a30aaaceae4100f0157cd169e628998"
+    }
+  ],
+  "source_files": {
+    "architecture/public_api_snapshot.json": "155d5e891db0f368821388e8551fcac8ea4e9219abb7db9181adf982148c10fa",
+    "scripts/consolidation_guarantees.json": "abfdc169d3fc228a57cfb2c925d8cb133e3a9267616f17efe9d68152bcae6d13",
+    "scripts/qualify_human_inquiries.py": "78793955fdc8f7533338fe2ae080cc8ab3d2cc6d368dd97f45d4925f9440d1e0",
+    "scripts/run_alpen_human_inquiry.py": "4d81b42fe18404e064fe99e156619912746b600e20baec9cd13a75616f2ff37a",
+    "scripts/support/alpen_inquiry_inputs.py": "43f97af354240dfd30357a19f2d1b26c99fcbc9fb5305a0830918cbd2ccf4500",
+    "src/fyralis/app/capability_inquiries.py": "90b1789527cbfc286fd93a1981f23365c20b37842a139f9d0d5257a0efaa0cc0",
+    "src/fyralis/app/human_inquiry_qualification.py": "cdf5dfa3648f6257c18433eae295a7ac1af4457e07f24ff3abb8124437f40b26",
+    "src/fyralis/app/human_requests.py": "b0f91d4dfdd8fb198e823beace24274c1af9342060757ee92e567656c5056bd4",
+    "src/fyralis/providers/codex_cli.py": "612fdb62b211320f771cdee4b92526e18d7ef968d651f6f43b10f6e913579fb2",
+    "src/fyralis/providers/codex_search_mcp.py": "84812bf5be3e6ee9b943bfbf81000d81d86465eb49508181be70249e137d693d",
+    "src/fyralis/retrieval/postgres.py": "12e322efe1e0ea3bd8d7119ed0712600e07be5783b61863f88db5dc43dac4dc7",
+    "src/fyralis/retrieval/types.py": "014b4f8ce7c2313eee9e0b9c123057ad118d58a8c933fe1b3cff72ece3f8e719",
+    "src/fyralis/semantic_loop/scientific_learning.py": "8e3db115dd06ab61493d5188772dcaed24b22136e2658613de65ebb3c59478a5",
+    "tests/capabilities/test_source_inquiry_continuity.py": "ae85a828f581759608096619e9959c9f5b2074a09a1e9f6ebc6ef72510491957",
+    "tests/retrieval/test_conversation_reads.py": "1c4d90b8f6d170a54f30017aa6abe3b3849ade1f2deb0a1cd94df61488fb2d5e",
+    "tests/semantic_loop/test_learning_conversation_reads.py": "294bc84b0728961229fa194d89c1d47387b670c2fff6764ac46937d45a6628c1",
+    "tests/support/test_alpen_inquiry_inputs.py": "65c763ad0e3b8dfa74b184267101d8245965df817598f893d1d97997b510accf"
+  },
+  "lint": {
+    "files": {
+      "scripts/qualify_human_inquiries.py": {
+        "preexisting": 0,
+        "current": 0,
+        "introduced": 0
+      },
+      "scripts/run_alpen_human_inquiry.py": {
+        "preexisting": 20,
+        "current": 19,
+        "introduced": 0
+      },
+      "src/fyralis/app/capability_inquiries.py": {
+        "preexisting": 14,
+        "current": 14,
+        "introduced": 0
+      },
+      "src/fyralis/app/human_inquiry_qualification.py": {
+        "preexisting": 0,
+        "current": 0,
+        "introduced": 0
+      },
+      "src/fyralis/app/human_requests.py": {
+        "preexisting": 0,
+        "current": 0,
+        "introduced": 0
+      },
+      "src/fyralis/providers/codex_cli.py": {
+        "preexisting": 0,
+        "current": 0,
+        "introduced": 0
+      },
+      "src/fyralis/providers/codex_search_mcp.py": {
+        "preexisting": 0,
+        "current": 0,
+        "introduced": 0
+      },
+      "src/fyralis/retrieval/postgres.py": {
+        "preexisting": 0,
+        "current": 0,
+        "introduced": 0
+      },
+      "src/fyralis/retrieval/types.py": {
+        "preexisting": 0,
+        "current": 0,
+        "introduced": 0
+      },
+      "src/fyralis/semantic_loop/scientific_learning.py": {
+        "preexisting": 5,
+        "current": 5,
+        "introduced": 0
+      },
+      "scripts/support/alpen_inquiry_inputs.py": {
+        "preexisting": 0,
+        "current": 0,
+        "introduced": 0
+      },
+      "tests/support/test_alpen_inquiry_inputs.py": {
+        "preexisting": 0,
+        "current": 0,
+        "introduced": 0
+      },
+      "tests/retrieval/test_conversation_reads.py": {
+        "preexisting": 0,
+        "current": 0,
+        "introduced": 0
+      },
+      "tests/semantic_loop/test_learning_conversation_reads.py": {
+        "preexisting": 0,
+        "current": 0,
+        "introduced": 0
+      },
+      "tests/capabilities/test_source_inquiry_continuity.py": {
+        "preexisting": 0,
+        "current": 0,
+        "introduced": 0
+      }
+    },
+    "introduced": []
+  },
+  "broader_runtime_typing": {
+    "passed": false,
+    "preexisting_only": true,
+    "current": "src/fyralis/providers/codex_search_mcp.py:2565: error: \"object\" has no attribute \"get\"  [attr-defined]\nFound 1 error in 1 file (checked 4 source files)",
+    "baseline_shadow": "src/fyralis/providers/codex_search_mcp.py:2559: error: \"object\" has no attribute \"get\"  [attr-defined]\nFound 1 error in 1 file (checked 4 source files)",
+    "unchanged_expression": "(result.get(\"prepared_question\") or {}).get(\"seed_id\")"
+  },
+  "full_native_and_audit_dispatch_proof": "Not refreshed. Previous full proofs stale; no new dispatch authorized.",
+  "static_checks": {
+    "preservation": {
+      "passed": true,
+      "command": "make consolidation-check",
+      "output": "python3 scripts/check_active_paths.py\nActive paths: 33 provider entries, 44 MCP registrations and 40 composition roots classified and checked\npython3 scripts/check_consolidation_preservation.py\nCurrent Makefile pytest targets and focused implementation/assertion mappings exist.\nThis static check does not execute those tests or prove semantic/performance parity."
+    },
+    "contracts": {
+      "passed": true,
+      "command": ".venv/bin/python scripts/check_contract_snapshot.py",
+      "output": "contracts: PASS"
+    },
+    "architecture": {
+      "passed": true,
+      "command": ".venv/bin/python scripts/check_architecture.py",
+      "output": "architecture: PASS"
+    },
+    "scoped_diff": {
+      "passed": true,
+      "command": "git diff --check",
+      "output": ""
+    }
+  }
+}

@@ -47,6 +47,43 @@ def revoke(ledger, tenant):
     )
 
 
+def test_failed_review_diagnostics_reauthorize_private_input_and_restore_without_provider(
+    scenario, connection_factory
+):
+    seed_pair(scenario)
+    tenant, viewer, *_ = scenario
+    ledger, _ = private_source(connection_factory, tenant, viewer)
+
+    class Failing:
+        calls = 0
+
+        def review_goals(self, session):
+            self.calls += 1
+            assert any(
+                "cobalt" in s["text"] for s in session.search_context("G1", "cobalt")["sources"]
+            )
+            raise ValueError("Injected failure after private acquisition")
+
+    model = Failing()
+    service = GoalReviewService(connection_factory, model=model, authorizer=lambda p, g: True)
+    with pytest.raises(ValueError, match="private acquisition"):
+        service.review(viewer, "failed-private-input")
+    held = service.run_once(viewer)
+    assert held["diagnostics"]["delivered_sources"]
+    revoke(ledger, tenant)
+    with pytest.raises(PermissionError, match="Evidence access"):
+        service.run_once(viewer)
+    ledger.append_document_entitlement(
+        tenant,
+        SourceInstanceId("knowledge-docs"),
+        "annual-plan",
+        _entitlement(str(viewer.principal_id), observed_at=datetime(2026, 10, 14, tzinfo=UTC)),
+        "failed-review-restored",
+    )
+    assert service.run_once(viewer) == held
+    assert model.calls == 1  # Permission restoration never resumes the held model work.
+
+
 def test_uncited_original_input_revocation_hides_connections_and_prevents_merge(
     scenario, connection_factory
 ):

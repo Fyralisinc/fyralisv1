@@ -179,6 +179,23 @@ def test_publish_replay_alias_receipt_and_history(gap):
     assert store.pending(principal) == ()
 
 
+def test_pursuit_refreshes_keep_exact_command_ownership(gap):
+    store, goal, principal, _, _ = gap
+    first = store.enqueue(principal, goal, "pursuit:admission-one:assessment")
+    manual = store.enqueue(principal, goal, "external:refresh-for-operator")
+    automatic = store.enqueue(principal, goal, "automatic:refresh-after-evidence")
+    second = store.enqueue(principal, goal, "pursuit:admission-two:assessment")
+    assert automatic.canonical_refresh_id == manual.refresh_id
+    assert len({first.refresh_id, second.refresh_id, manual.refresh_id}) == 3
+    assert first.refresh_id == first.canonical_refresh_id
+    assert second.refresh_id == second.canonical_refresh_id
+    assert store.enqueue(principal, goal, second.command_id) == second
+    assert store.pending(principal) == (manual,)
+    lease = store.claim(principal, second.refresh_id)
+    assert lease is not None and lease.refresh_id == second.refresh_id
+    assert store.claim(principal, manual.refresh_id) is None
+
+
 def test_new_dirty_generation_preserves_pending_and_obsolete_history(gap):
     store, goal, principal, freeze, _ = gap
     refresh, lease, _, released = freeze()

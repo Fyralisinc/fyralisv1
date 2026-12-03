@@ -92,6 +92,9 @@ def test_current_explicit_rule_audience_promotes_without_exposing_custody_fence(
     adapted, work_id, route_id, evidence_id, ledger = _seed(connection_factory, configuration)
     principal = _principal("operations")
     assert ledger.get(TenantId("tenant-synthetic"), evidence_id, principal) is None
+    assert (
+        ledger.visible_ids(TenantId("tenant-synthetic"), (evidence_id,), principal) == frozenset()
+    )
     assert ledger.through_sequence(TenantId("tenant-synthetic"), 100, principal) == ()
     GrafanaAuthorizationProjectorV1(connection_factory, clock=FrozenClock(NOW)).apply(
         configuration, adapted, authority_version=1
@@ -110,6 +113,20 @@ def test_current_explicit_rule_audience_promotes_without_exposing_custody_fence(
     )
     visible = ledger.get(TenantId("tenant-synthetic"), evidence_id, principal)
     assert visible is not None
+    assert ledger.visible_ids(TenantId("tenant-synthetic"), (evidence_id,), principal) == frozenset(
+        {evidence_id}
+    )
+    for denied in (
+        _principal("other"),
+        principal.model_copy(update={"principal_id": "other-reader"}),
+        principal.model_copy(update={"policy_version": 2}),
+    ):
+        assert (
+            ledger.visible_ids(TenantId("tenant-synthetic"), (evidence_id,), denied) == frozenset()
+        )
+        assert ledger.get(TenantId("tenant-synthetic"), evidence_id, denied) is None
+        assert ledger.get_many(TenantId("tenant-synthetic"), (evidence_id,), denied) == ()
+        assert ledger.through_sequence(TenantId("tenant-synthetic"), 100, denied) == ()
     assert [
         item.evidence_id
         for item in ledger.through_sequence(TenantId("tenant-synthetic"), 100, principal)
@@ -202,6 +219,10 @@ def test_narrowing_deselection_disconnect_and_generation_change_revoke_ready(
             principal=operations,
         )
         assert ledger.get(TenantId("tenant-synthetic"), evidence_id, operations) is None
+        assert (
+            ledger.visible_ids(TenantId("tenant-synthetic"), (evidence_id,), operations)
+            == frozenset()
+        )
         assert ledger.through_sequence(TenantId("tenant-synthetic"), 100, operations) == ()
         version += 1
         if not restore_same_generation:
