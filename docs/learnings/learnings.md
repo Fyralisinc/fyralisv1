@@ -1,5 +1,13 @@
 # Engineering learnings
 
+## LRN-20261203-FAILURE-OUTBOX — Durable failure acknowledgement is part of recovery
+
+A mock publisher accepting an error reply does not prove that native job receipt constraints allow
+its completion. Pre-Evidence failures cannot transition into a state requiring successful Evidence.
+Use a distinct completed-failure state, preserve success/authority constraints, prove durable receipt,
+non-reclaim, false-success rejection and a corrected new attachment completing afterward. Internal
+control replay must reuse edge delivery identity and never imply resending an ambiguous/sent reply.
+
 ## LRN-20261203-MEDIA-PREFLIGHT — Enabled jobs need an executable visual configuration
 
 A transcription-only placeholder can survive Ask/voice activation: successful speech says nothing

@@ -1,5 +1,49 @@
 # Implementation journey
 
+## 2026-12-03 — Failed media delivery receipt no longer requires successful Evidence
+
+Current position: resent image reached durable received custody but core stopped on its predecessor's
+already provider-confirmed failure reply. published() unconditionally transitioned terminal_failed
+to reply_published, whose success constraints require Evidence/interpretation even for pre-Evidence
+failures. The earlier provider-exception containment proved scripted publication but missed the
+native durable acknowledgement. Preserve that failed transaction and original sent receipt.
+
+Requirement -> affected paths -> proof: media job state/claim/published SQL, native schema checks,
+Kafka control publication, edge delivery idempotency and next queued attachment. Forward-only
+idempotent migration062adds terminal_reply_published with failure-category and unavailable/unsupported
+reply requirements. Existing success Evidence/interpretation checks remain unchanged. Only a prior
+terminal_failed row receives terminal state during publication; claim excludes both completed states.
+Normal successful rows retain reply_published and all authorization/publication gates. No existing
+migration edited, old rows/providers/sends overwritten, budget refunded or inference retried.
+
+Native proof covers unsupported-video and Codex preflight failure, exact durable terminal control
+receipt, no repeated claim, idempotent migration replay, false-success rejection and explicit
+corrected new image capture/interpretation/Evidence/stored-reading/control completion. A normal
+self-chat media Ask success/crash-recovery path also passed for the preserved success boundary.
+The initial correction fixture exhausted its one-read synthetic budget; it now declares2slots for
+the explicit failed+corrected reads before execution. No runtime allowance was changed. Final2native
+failure/correction tests also prove repeated durable receipt acknowledgement is idempotent. This
+supersedes scripted-only failure containment claims; component counts alone did not discharge the
+missing native transaction. Add no model provider, dependency, runtime flag, UI or parallel queue.
+No automatic retry of original interpretation or ambiguous provider send is authorized. Existing
+queued resent image can proceed after migrated recovery under unchanged approved budgets.
+
+Lifecycle: add migration062/manifest entry, modify existing media claim and receipt transition,
+extend existing native tests. Preserve original queued image, terminal predecessor and confirmed
+provider receipt. Native recovery may re-publish the exact internal control; existing edge custody
+must suppress a second provider send. Actual new visual/Ask/delivery remains a separate live gate
+until observed. Learnings records complete failure-outbox closure; decisions/todo have no new
+architecture or explicitly agreed deferral. No company DB copy or new allowance.
+
+Live closeout: migration062was applied through the full283-file native migration bundle on the
+existing DB. Prior failure advanced to terminal_reply_published; the queued resent image then
+completed real visual interpretation, exact stored Evidence -> Product Ask context, canonical
+answer and confirmed WhatsApp send. Answer states37units and cites only the new image Evidence.
+Private05-image-success-receipt.json and manifest record exact event/source/request/send custody;
+user receipt confirmation remains pending. No user resend or second provider send of the old
+failure was needed. This bounded PNG-caption success does not close no-caption summary scope,
+voice transcription fidelity, JPEG/WebP/PDF or production qualification. Full live matrix remains open.
+
 ## 2026-12-03 — Image failure reveals stale visual-model configuration and worker crash
 
 Current position: live image entered durable custody and reserved1/8visual slots, but the local

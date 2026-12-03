@@ -41,3 +41,13 @@ successor and use only as needed. Twelve prepared cases and expected facts remai
 all-media-live-20261203 manifest. Re-pairing needs a user scan; real sends and canonical delivery
 chains remain pending until observed. Native terminal predecessor repair must allocate a successor
 without unrevoking/reusing old credentials, preserve revoked_at and reject duplicate successors.
+
+## Terminal reply custody repair
+
+Observed real failure: control was sent, but marking a pre-Evidence failed job reply_published hit
+success Evidence constraints, stopping the next image. Migration062adds a distinct completed-failure
+state requiring typed failure metadata; preserve all existing success checks and historical SQL.
+Native gates must prove durable acknowledgement, no re-claim, denied false success, corrected new
+image completion and normal Ask preservation. Recovery of the already sent failure may replay its
+internal control identity only; edge custody prevents another provider send. Existing resent image
+is already queued and needs no new user send. Approved model budgets remain unchanged.

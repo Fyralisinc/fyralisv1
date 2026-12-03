@@ -117,7 +117,8 @@
         "connector_runtime/058_erp_synthetic_current_authority.sql",
         "connector_runtime/059_sap_b1_current_authority.sql",
         "connector_runtime/060_sap_b1_capture_condition.sql",
-        "connector_runtime/061_whatsapp_voice_questions.sql"
+        "connector_runtime/061_whatsapp_voice_questions.sql",
+        "connector_runtime/062_whatsapp_terminal_reply_receipts.sql"
       ]
     },
     {

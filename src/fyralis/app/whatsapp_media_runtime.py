@@ -209,7 +209,7 @@ class WhatsAppMediaJobStoreV1:
               JOIN connector_runtime.whatsapp_gateway_messages msg USING
                 (tenant_id,installation_id,installation_generation,event_id)
               WHERE job.tenant_id=%s AND job.installation_id=%s AND job.installation_generation=%s
-                AND job.state NOT IN ('reply_published')
+                AND job.state NOT IN ('reply_published','terminal_reply_published')
                 AND (job.lease_expires_at IS NULL OR job.lease_expires_at < clock_timestamp())
               ORDER BY job.created_at FOR UPDATE OF job SKIP LOCKED LIMIT 1""",
                 (self.tenant_id, self.installation_id, self.generation),
@@ -395,7 +395,10 @@ class WhatsAppMediaJobStoreV1:
                 "SELECT set_config('fyralis.tenant_id', %s, true)", (self.tenant_id,)
             )
             result = connection.execute(
-                """UPDATE connector_runtime.whatsapp_media_jobs SET state='reply_published',
+                """UPDATE connector_runtime.whatsapp_media_jobs
+              SET state=CASE WHEN state IN ('terminal_failed','terminal_reply_published')
+                        THEN 'terminal_reply_published'
+                        ELSE 'reply_published' END,
               reply_topic=%s,reply_partition=%s,reply_offset=%s,lease_owner=NULL,lease_expires_at=NULL,
               updated_at=clock_timestamp() WHERE tenant_id=%s AND installation_id=%s
               AND installation_generation=%s AND event_id=%s AND reply_payload=%s""",

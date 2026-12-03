@@ -367,3 +367,158 @@ def test_media_job_recovers_to_authorized_stored_evidence_reply(
             (tenant, "company-whatsapp"),
         ).fetchone()
     assert allowance == (3, 1)
+
+
+@pytest.mark.postgres
+@pytest.mark.parametrize("kind", ("video", "preflight"))
+def test_pre_evidence_failure_publishes_and_does_not_starve_next_job(connection_factory, kind):
+    from psycopg.errors import CheckViolation
+
+    from fyralis.providers.codex_media import CodexMediaUnsupportedInput
+    from tests.app.test_whatsapp_media_ask_provider_free import Publisher
+    from tests.app.test_whatsapp_media_runtime import inbound
+
+    content = _png()
+    message = inbound(content, kind="video" if kind == "video" else "file")
+    principal = PrincipalContext(
+        tenant_id=TenantId(message.tenant_id), principal_id=PrincipalId("reader"), policy_version=1
+    )
+    jobs = WhatsAppMediaJobStoreV1(
+        connection_factory,
+        tenant_id=message.tenant_id,
+        installation_id=message.installation_id,
+        generation=1,
+    )
+    gateway = WhatsAppGatewayStoreV1(connection_factory, tenant_id=message.tenant_id)
+
+    def admit(item):
+        delivery = RawDeliveryV1(
+            stream_name=WHATSAPP_INBOUND_TOPIC_V1,
+            partition=0,
+            offset=1,
+            message=item.model_dump_json().encode(),
+        )
+        gateway.prepare(item, delivery)
+        WhatsAppMediaBridgeV1(jobs, principal).accept(item, delivery)
+
+    admit(message)
+
+    class Objects:
+        def read_verified(self, _message):
+            return content
+
+    class Reader:
+        calls = 0
+
+        def read(self, *_args):
+            self.calls += 1
+            raise CodexMediaUnsupportedInput("model preflight rejected")
+
+    reader, publisher = Reader(), Publisher()
+
+    def corrected_read(occurrence, _content):
+        return MediaInterpretation(
+            occurrence_digest=occurrence.digest,
+            profile_digest="d" * 64,
+            processor="scripted-correction",
+            usage=MediaUsage(
+                request_id="corrected",
+                model="scripted",
+                reported_model="scripted",
+                input_tokens=0,
+                output_tokens=0,
+                audio_seconds=0,
+                image_count=1,
+                pdf_pages=0,
+            ),
+            units=(
+                MediaUnitReading(
+                    position=MediaPosition(kind="whole"),
+                    coverage="complete",
+                    limitations=(),
+                    fragments=(MediaFragment(kind="text", text="Corrected image shows 37 units."),),
+                ),
+            ),
+        )
+
+    def worker():
+        return WhatsAppMediaWorkerV1(
+            jobs,
+            Objects(),
+            InMemoryRawObjectStore(),
+            reader,
+            EvidenceLedger(connection_factory),
+            publisher,
+            principal,
+            lambda: NOW,
+            max_visual_calls=2,
+        )
+
+    assert worker().run_once()
+    if kind == "preflight":
+        assert worker().run_once()
+    assert worker().run_once()  # terminal failure -> durable published failure receipt
+    assert worker().run_once() is False
+    assert len(publisher.outputs) == 1 and reader.calls == (1 if kind == "preflight" else 0)
+    from fyralis.app.whatsapp_media import WhatsAppGatewayMediaReplyV1
+
+    output = publisher.outputs[0][0]
+    reply = WhatsAppGatewayMediaReplyV1.model_validate_json(output.payload)
+    receipt = NormalizationPublishReceiptV1(
+        stream_name=output.stream_name,
+        partition=0,
+        offset=1,
+        kind=output.kind,
+        message_key=output.message_key,
+        message_digest=hashlib.sha256(output.payload).hexdigest(),
+    )
+    jobs.published(reply, receipt)  # repeated durable acknowledgement is idempotent
+    with connection_factory() as c:
+        c.execute("SELECT set_config('fyralis.tenant_id',%s,true)", (message.tenant_id,))
+        row = c.execute(
+            "SELECT state,evidence_ids,reply_offset FROM connector_runtime.whatsapp_media_jobs WHERE event_id=%s",
+            (message.event_id,),
+        ).fetchone()
+        assert row[0] == "terminal_reply_published" and row[1] == [] and row[2] is not None
+        migration = Path(
+            "migrations/connector_runtime/062_whatsapp_terminal_reply_receipts.sql"
+        ).read_text()
+        c.execute(migration)
+        c.execute(migration)
+    with pytest.raises(CheckViolation), connection_factory() as c:
+        c.execute("SELECT set_config('fyralis.tenant_id',%s,true)", (message.tenant_id,))
+        c.execute(
+            "UPDATE connector_runtime.whatsapp_media_jobs SET state='reply_published' WHERE event_id=%s",
+            (message.event_id,),
+        )
+    # Explicitly corrected new event completes ordinary media capture/publication/reply natively.
+    corrected = message.model_copy(
+        update={"event_id": "c" * 64, "provider_message_id": "corrected", "message_kind": "file"}
+    )
+    corrected = corrected.model_copy(
+        update={
+            "media": corrected.media.model_copy(
+                update={
+                    "object_key": corrected.media.object_key.replace(
+                        message.event_id, corrected.event_id
+                    )
+                }
+            )
+        }
+    )
+    reader.read = corrected_read
+    admit(corrected)
+    for _ in range(5):
+        assert worker().run_once()
+    assert worker().run_once() is False
+    assert len(publisher.outputs) == 2
+    assert "37 units" in publisher.outputs[-1][0].payload.decode()
+    with connection_factory() as c:
+        c.execute("SELECT set_config('fyralis.tenant_id',%s,true)", (message.tenant_id,))
+        assert (
+            c.execute(
+                "SELECT state FROM connector_runtime.whatsapp_media_jobs WHERE event_id=%s",
+                (corrected.event_id,),
+            ).fetchone()[0]
+            == "reply_published"
+        )
