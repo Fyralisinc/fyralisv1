@@ -1,5 +1,17 @@
 # Explicitly deferred work
 
+## 2026-12-03 — Approved Slack image promotion and live/cold correction completed
+
+COMPLETED the previously pending single-Evidence promotion, next actual Slack control completion
+and cold successor/raw-custody/broker/native-ack chain. The candidate is active; its pending-review
+cleanup status is superseded. Preserve v53 (other consumers/rollback), candidate and all historical
+quarantines/raw/canonical receipts. Source states, Secrets, limits and other specs remain exact.
+No owned database/copy/observer is created. OPEN full historical capture disposition/restoration,
+nonempty current snapshot/serving, representative freshness/retention/load/restore, exact release
+and external qualification. Complete GitHub publication/read/restart and sustained memory remain
+open at unchanged 2 CPU/2 GiB, Think/release disabled. No general failure-incidence claim follows.
+[Live proof, lifecycle and narrow scope](../reports/fresh-slack-decoder-promotion-20261203.md).
+
 ## 2026-12-03 — Current-log scope applied/cold-checked; Slack decoder promotion pending
 
 COMPLETED explicit namespace choice/application, six consumer replacements, preserved historical

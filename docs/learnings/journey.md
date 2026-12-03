@@ -1,5 +1,21 @@
 # Implementation journey
 
+## Current position — 2026-12-03 — Fresh Slack decoder promoted; live correction and cold chain pass
+
+Approved image-only Evidence promotion is active with exact native image/module pins. All nine
+Fresh deployments are Ready; new successor has zero role restarts. Scheduled Slack empty-page
+controls now complete through verified raw bytes/message/key, normalization/control digest, durable
+receipt and both native acknowledgments, before and after same-image cold restart. All pinned
+historical rows, Secret/ConfigMap data, source states, limits and other specs remain; old quarantines
+are not rewritten. Current scope has 2 Slack completes,
+10 retained quarantines and
+12 Jira completes at 10:28:47 UTC. No new repository app code,
+source consent/reconnection, receipt scope, schema/migration or resource change. No owned DB/copy/
+observer introduced. At 10:28:56 GitHub target cache is 30,294/85,181, zero published vectors;
+zero OOM/restarts at 10:28:44, unchanged 2 CPU/2 GiB and all 56 Think/release flags false.
+Historical/full-source/capacity/external release qualification remains open.
+[Requirement, paths, live/cold proof and remaining limits](../reports/fresh-slack-decoder-promotion-20261203.md).
+
 ## Current position — 2026-12-03 — Fresh current-log recovery applied; Slack artifact gap isolated
 
 Approved single-field namespace change and six consumer rollouts preserve all pinned historical
@@ -39714,3 +39730,11 @@ queued bytes with deployed and checkout validators. Prepare only the missing exi
 exact active base; provider-free native artifact proof passes, no production image promotion.
 Preserve failed build and ID-representation checks; retire both owned synthetic databases.
 [Proof and remaining gates](../reports/fresh-current-log-recovery-20261203.md)
+
+## 2026-12-03 — Complete approved single-role Slack decoder deployment correction
+
+Promoted the prequalified narrow image with field/spec/source and historical-row preservation.
+Actual next scheduled capture completes the formerly rejected protocol; full custody/broker/ack
+chain repeats after a cold successor. Preserve original quarantines and all failed/pending proof.
+Unchanged component/artifact gates reused; no source writes or paused-run resumption.
+[Executed operation and remaining production gates](../reports/fresh-slack-decoder-promotion-20261203.md)

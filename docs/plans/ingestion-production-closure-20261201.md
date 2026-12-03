@@ -149,3 +149,10 @@ Human-approved one-field/six-consumer recovery applied with immutable historical
 current receipts and accepted Jira successor after cold restart. Slack decoder drift remains in
 the active image; a minimal exact-base local candidate is qualified but unpromoted. [Actual proof and single-role proposal](../reports/fresh-current-log-recovery-20261203.md).
 Historical restoration, new live canonical snapshot qualification and capacity/recovery remain open.
+
+## December 3 — Approved single-role Slack promotion completed
+
+The exact-base decoder candidate is active only in Fresh Evidence. New scheduled Slack controls
+pass full raw/control custody, broker/native acknowledgment and cold successor proof;
+original quarantines, source states and limits remain. [Executed proof and remaining scope](../reports/fresh-slack-decoder-promotion-20261203.md).
+No historical restoration, nonempty whole-source, performance or production readiness claim follows.
