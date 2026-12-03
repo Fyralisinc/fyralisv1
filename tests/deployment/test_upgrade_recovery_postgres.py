@@ -23,6 +23,7 @@ from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import FrozenClock, TenantId
 from scripts.rehearse_deployment_recovery import (
     APPLICATION_SCHEMAS,
+    DATABASE_IMAGES_BY_VECTOR_VERSION,
     ArtifactEvidence,
     PostgresConnectionSettings,
     RecoveryReceipt,
@@ -63,6 +64,7 @@ def _recovery_databases() -> Iterator[
     target_database = f"fyralis_recovery_target_{suffix}"
     roles = {role: f"fyralis_{role.replace('-', '_')}_{suffix}" for role in DATABASE_ROLE_NAMES}
     passwords = {role: uuid.uuid4().hex for role in DATABASE_ROLE_NAMES}
+    owned_oids: dict[str, int] = {}
     with psycopg.connect(admin_url, autocommit=True) as admin:
         address = admin.info.host
         port = admin.info.port
@@ -75,6 +77,9 @@ def _recovery_databases() -> Iterator[
             )
         for database in (source_database, target_database):
             admin.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(database)))
+            owned_oids[database] = admin.execute(
+                "SELECT oid FROM pg_database WHERE datname=%s", (database,)
+            ).fetchone()[0]
             database_url = f"{admin_url.rsplit('/', 1)[0]}/{database}"
             with psycopg.connect(database_url, autocommit=True) as connection:
                 connection.execute("CREATE EXTENSION vector")
@@ -90,8 +95,22 @@ def _recovery_databases() -> Iterator[
     finally:
         with psycopg.connect(admin_url, autocommit=True) as admin:
             for database in (source_database, target_database):
-                admin.execute(
-                    sql.SQL("DROP DATABASE {} WITH (FORCE)").format(sql.Identifier(database))
+                current = admin.execute(
+                    "SELECT oid FROM pg_database WHERE datname=%s", (database,)
+                ).fetchone()
+                if current != (owned_oids[database],):
+                    raise RuntimeError("Recovery database identity changed; preserve it")
+                clients = admin.execute(
+                    "SELECT count(*) FROM pg_stat_activity WHERE datid=%s", (current[0],)
+                ).fetchone()[0]
+                if clients:
+                    raise RuntimeError("Recovery database has active clients; preserve it")
+                admin.execute(sql.SQL("DROP DATABASE {}").format(sql.Identifier(database)))
+                assert (
+                    admin.execute(
+                        "SELECT oid FROM pg_database WHERE datname=%s", (database,)
+                    ).fetchone()
+                    is None
                 )
             for role in roles.values():
                 admin.execute(sql.SQL("DROP ROLE IF EXISTS {}").format(sql.Identifier(role)))
@@ -200,11 +219,21 @@ def test_snapshot_backup_fresh_restore_and_exact_state_receipt(tmp_path: Path) -
         )
         toc = archive_toc(pg_restore, dump)
 
+        other_version = "0.8.6" if source_snapshot.vector_version == "0.8.7" else "0.8.7"
+        with pytest.raises(RuntimeError, match="fresh restore target does not provide"):
+            run_restore(
+                pg_restore=pg_restore,
+                dump=dump,
+                expected_archive_digest=dump_digest,
+                target=migrator_target,
+                expected_vector_version=other_version,
+            )
         run_restore(
             pg_restore=pg_restore,
             dump=dump,
             expected_archive_digest=dump_digest,
             target=migrator_target,
+            expected_vector_version=source_snapshot.vector_version,
         )
         with pytest.raises(RuntimeError, match="already contains"):
             run_restore(
@@ -267,10 +296,7 @@ def test_snapshot_backup_fresh_restore_and_exact_state_receipt(tmp_path: Path) -
             schemas=APPLICATION_SCHEMAS,
             pg_dump=pg_dump,
             pg_restore=pg_restore,
-            database_image=(
-                "pgvector/pgvector:0.8.6-pg16-bookworm@"
-                "sha256:eac621400b7b7ff52493883e41e930e3d104695fea5b68cc0c42370cf7880067"
-            ),
+            database_image=DATABASE_IMAGES_BY_VECTOR_VERSION[source_snapshot.vector_version],
             access_policy=POLICY,
         )
         assert receipt.backup.pg_dump_version == pg_dump_version

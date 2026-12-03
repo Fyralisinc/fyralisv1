@@ -165,3 +165,13 @@ preserving 263 quarantines and leaving physical historical restoration separate.
 rotation is attributed to durable/mounted version 12 and a post-refresh custody/ack chain.
 [Executed proof and remaining production gates](../reports/fresh-historical-disposition-and-refresh-20261203.md).
 No runtime/policy/source changes; backfill/retention and recovery qualification remain open.
+
+## December 3 — Recovery runtime pin and native backup boundary
+
+Exact current 0.8.7 pin is admitted with historical 0.8.6 receipts intact; 16 scoped component
+checks pass. Native synthetic backup fails closed on RLS-protected Gmail state despite SELECT
+and passing ACL inspection. Both synthetic DBs/roles retire with exact OID/client/final-catalog
+proof; partial dump remains evidence. No live grants/RLS/runtime/source changes. Native restore,
+explicit correction and consistent full recovery remain OPEN. Next inventory must cover all RLS
+producers and backup principal bindings, not just the first failing table.
+[Requirement, changed paths and preserved failure](../reports/recovery-runtime-pin-and-native-blocker-20261203.md).

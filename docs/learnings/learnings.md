@@ -1,5 +1,14 @@
 # Engineering learnings
 
+## LRN-20261203-BACKUP-RLS — SELECT grants do not prove a complete native backup
+
+An ACL inventory can pass while pg_dump rejects COPY under RLS, including an empty table.
+Run the native backup with its actual non-owner principal before claiming recovery; ordinary
+SELECT/digest queries may silently filter rows. Preserve the failed archive and verify exact
+owned-DB cleanup. A successful backup must prove full intended multi-tenant coverage while
+ordinary runtime roles remain fenced; disabling RLS or adding BYPASSRLS is not that proof.
+
+
 ## LRN-20261203-DISPOSITION-SETS — Raw existence and terminal success are separate questions
 
 Start with one frozen-producer reconstruction, then require complete input/output and terminal

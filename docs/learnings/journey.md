@@ -1,5 +1,17 @@
 # Implementation journey
 
+## Current position — 2026-12-03 — Recovery pin repaired; native backup blocked by RLS
+
+Recovery tooling now admits the exact observed 0.8.7 image while preserving 0.8.6 receipts and
+rejecting version/image mismatches. Sixteen scoped component checks pass. Actual synthetic
+PostgreSQL backup fails closed at RLS-protected Gmail state COPY before restore; no grant/RLS
+change or successful-native-recovery claim. Exact-OID/no-client cleanup and final catalog equality
+retire both synthetic DBs/roles; preserve partial archive/failure evidence. At 11:55:52 GitHub is
+35,494/85,181 target inputs cached, zero vectors; zero OOM/restarts observed at 11:55:42 with
+2 CPU/2 GiB and all 56 Think/release flags false. Fresh 9/9 Ready; native Jira v13 matches both
+mounts, Slack 19 complete/same 10 quarantines. Full indexing/recovery/production gates remain open.
+[Changed paths, executed failure and limits](../reports/recovery-runtime-pin-and-native-blocker-20261203.md).
+
 ## Current position — 2026-12-03 — Fresh historical dispositions accounted; native Jira refresh observed
 
 Read-only native reconstruction accounts for all 381 pre-December-3 captures / 383 outputs with
@@ -39761,3 +39773,11 @@ all quarantines and current-authority fences. Verify actual producer pins, not j
 An old frozen-Secret check catches the automatic Jira successor; durable version/mounted digest
 and post-refresh delivery attribute it without changing credentials or old proof. No runtime fix
 or historical redrive is made. [Executed checks and remaining scope](../reports/fresh-historical-disposition-and-refresh-20261203.md)
+
+## 2026-12-03 — Bind recovery tooling to the current pin and preserve native RLS failure
+
+Added exact 0.8.7 admission with historical 0.8.6 receipt support, target version checks, exact
+migration inventory assertions and safe synthetic cleanup. Component gate passes; native backup
+reveals RLS denial despite SELECT grants. No bypass or source/runtime change. Preserve the native
+partial archive and exact cleanup receipt; full backup/restore remains open. See the
+[requirement and proof report](../reports/recovery-runtime-pin-and-native-blocker-20261203.md).

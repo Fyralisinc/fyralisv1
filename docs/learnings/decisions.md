@@ -1,5 +1,14 @@
 # Decision record
 
+## 2026-12-03 — Explicit current database pin without retiring historical recovery receipts
+
+Disposable recovery tooling accepts only the original 0.8.6 image and the exact observed current
+0.8.7 image. Receipts bind image to source version and require exact restored capabilities;
+0.8.7 restore explicitly supplies the captured version. Preserve the v1 wire and 0.8.6 default
+for existing callers/evidence. No automatic version acceptance or live image promotion. Native
+RLS backup failure remains a separate, unresolved authorization boundary; this choice grants no
+new database/source authority. [Exact pins and proof](../reports/recovery-runtime-pin-and-native-blocker-20261203.md).
+
 ## 2026-12-03 — Explicit Fresh current-log receipt namespace after history discontinuity
 
 The human approved the prepared one-field change to

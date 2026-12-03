@@ -280,7 +280,13 @@ def test_artifact_evidence_is_derived_from_exact_manifest_and_wheel(tmp_path: Pa
     assert evidence.wheel_digest == hashlib.sha256(wheel.read_bytes()).hexdigest()
     assert evidence.database_access_policy_digest == hashlib.sha256(POLICY.read_bytes()).hexdigest()
     assert evidence.migration_set_digest == bundle.migration_set_digest
-    assert len(inventory) == 276
+    assert inventory == tuple(
+        sorted(
+            (component.name, migration, bundle.file_digests[migration])
+            for component in bundle.components
+            for migration in component.migrations
+        )
+    )
 
     wheel.write_bytes(wheel.read_bytes() + b"tampered")
     with pytest.raises(RuntimeError, match="wheel digest"):
@@ -357,7 +363,13 @@ def test_artifact_loader_inspects_the_same_wheel_bytes_it_hashes(
     evidence, inventory = load_artifact_evidence(manifest_path, wheel)
 
     assert evidence.wheel_digest == hashlib.sha256(original_wheel).hexdigest()
-    assert len(inventory) == 276
+    assert inventory == tuple(
+        sorted(
+            (component.name, migration, bundle.file_digests[migration])
+            for component in bundle.components
+            for migration in component.migrations
+        )
+    )
     assert wheel.read_bytes() == b"replacement after captured read"
 
 
@@ -420,6 +432,28 @@ def test_backup_evidence_rejects_boolean_or_untyped_archive_size(tmp_path: Path)
         raw["archive_size_bytes"] = invalid
         with pytest.raises(ValueError, match="archive size"):
             BackupEvidence.from_dict(raw)
+
+
+@pytest.mark.parametrize("version", ["0.8.6", "0.8.7"])
+def test_recovery_receipt_binds_source_target_and_exact_image_version(
+    tmp_path: Path, version: str
+) -> None:
+    receipt, _dump = _receipt(tmp_path)
+    snapshot = replace(receipt.source_database, vector_version=version)
+    corrected = replace(
+        receipt,
+        source_database=snapshot,
+        restored_database=snapshot,
+        database_image=recovery.DATABASE_IMAGES_BY_VECTOR_VERSION[version],
+    )
+    assert RecoveryReceipt.from_bytes(corrected.canonical_bytes()) == corrected
+    other = "0.8.6" if version == "0.8.7" else "0.8.7"
+    with pytest.raises(ValueError, match="image does not match"):
+        replace(corrected, database_image=recovery.DATABASE_IMAGES_BY_VECTOR_VERSION[other])
+    with pytest.raises(ValueError, match="runtime capabilities differ"):
+        replace(corrected, restored_database=replace(snapshot, vector_version=other))
+    with pytest.raises(ValueError, match="pinned pgvector"):
+        replace(snapshot, vector_version="0.8.8")
 
 
 def test_receipt_builder_derives_toc_and_tool_identity_from_the_dump(

@@ -44,6 +44,13 @@ PINNED_DATABASE_IMAGE = (
     "pgvector/pgvector:0.8.6-pg16-bookworm@"
     "sha256:eac621400b7b7ff52493883e41e930e3d104695fea5b68cc0c42370cf7880067"
 )
+DATABASE_IMAGES_BY_VECTOR_VERSION = {
+    "0.8.6": PINNED_DATABASE_IMAGE,
+    "0.8.7": (
+        "pgvector/pgvector:pg16@"
+        "sha256:0dd3149a06e4579a0d70d8fef9945636cd514005e7237deb27f9b67886f8dc4f"
+    ),
+}
 MigrationInventory = tuple[tuple[str, str, str], ...]
 
 _HEX_32 = re.compile(r"[a-f0-9]{32}")
@@ -434,8 +441,8 @@ class DatabaseSnapshot:
             raise ValueError("recovery snapshot requires PostgreSQL major version 16")
         if not self.postgres_server_version.startswith("16."):
             raise ValueError("recovery snapshot PostgreSQL version is invalid")
-        if self.vector_version != "0.8.6":
-            raise ValueError("recovery snapshot requires pgvector 0.8.6")
+        if self.vector_version not in DATABASE_IMAGES_BY_VECTOR_VERSION:
+            raise ValueError("recovery snapshot requires a pinned pgvector version")
         for name in (
             "migration_inventory_digest",
             "schema_digest",
@@ -619,8 +626,13 @@ class RecoveryReceipt:
             raise ValueError("recovery receipt scope is invalid")
         if self.compatibility != "exact_no_schema_delta":
             raise ValueError("recovery receipt has no reviewed schema compatibility relation")
-        if self.database_image != PINNED_DATABASE_IMAGE:
-            raise ValueError("recovery database image is not the pinned PostgreSQL 16 image")
+        if (
+            self.database_image
+            != DATABASE_IMAGES_BY_VECTOR_VERSION[self.source_database.vector_version]
+        ):
+            raise ValueError(
+                "recovery database image does not match the pinned source pgvector version"
+            )
         if self.access_policy_schema_version != "fyralis-database-access-policy-v1":
             raise ValueError("recovery access policy version is unsupported")
         _require_hex(self.access_policy_digest, context="recovery access-policy digest")
@@ -1067,7 +1079,11 @@ def capture_database_snapshot(
     )
 
 
-def assert_fresh_restore_target(connection: Connection[tuple[object, ...]]) -> None:
+def assert_fresh_restore_target(
+    connection: Connection[tuple[object, ...]], *, expected_vector_version: str = "0.8.6"
+) -> None:
+    if expected_vector_version not in DATABASE_IMAGES_BY_VECTOR_VERSION:
+        raise ValueError("restore requires a pinned pgvector version")
     rows = connection.execute(
         "SELECT nspname FROM pg_namespace WHERE nspname = ANY(%s) ORDER BY nspname",
         (list(APPLICATION_SCHEMAS),),
@@ -1077,8 +1093,10 @@ def assert_fresh_restore_target(connection: Connection[tuple[object, ...]]) -> N
     vector = connection.execute(
         "SELECT extversion FROM pg_extension WHERE extname = 'vector'"
     ).fetchone()
-    if vector is None or str(vector[0]) != "0.8.6":
-        raise RuntimeError("fresh restore target does not provide pgvector 0.8.6")
+    if vector is None or str(vector[0]) != expected_vector_version:
+        raise RuntimeError(
+            "fresh restore target does not provide pgvector " + expected_vector_version
+        )
 
 
 def verified_tool(path: Path, *, expected_name: str) -> tuple[Path, str, str]:
@@ -1246,6 +1264,7 @@ def run_restore(
     dump: Path,
     expected_archive_digest: str,
     target: PostgresConnectionSettings,
+    expected_vector_version: str = "0.8.6",
 ) -> None:
     import subprocess
 
@@ -1257,7 +1276,7 @@ def run_restore(
         raise RuntimeError("backup archive digest changed before restore")
     _archive_toc_bytes(pg_restore, content)
     with psycopg.connect(**target.connect_keywords()) as connection:
-        assert_fresh_restore_target(connection)
+        assert_fresh_restore_target(connection, expected_vector_version=expected_vector_version)
     result = subprocess.run(
         restore_command(pg_restore),
         input=content,

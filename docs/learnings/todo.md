@@ -1,5 +1,16 @@
 # Explicitly deferred work
 
+## 2026-12-03 — Recovery pin component completed; native RLS backup remains open
+
+COMPLETED exact current 0.8.7 image/version admission with historical 0.8.6 support and scoped
+component checks. Native synthetic backup fails at RLS-protected Gmail state despite SELECT;
+restore/correction has not run. Next required boundary is explicit backup principal access across
+all affected RLS tables, preserving ordinary tenant fences; do not use BYPASSRLS or change live
+grants to evade this failure. Both owned synthetic DBs/roles are absent; retain partial archive
+and failure receipts. No original copies/runtime changes. Full consistent recovery/RPO/RTO,
+retention/history and indexing completion stay OPEN. This records an observed blocker, not an
+agreement to abandon its repair. [Proof and scope](../reports/recovery-runtime-pin-and-native-blocker-20261203.md).
+
 ## 2026-12-03 — Fresh historical disposition audit completed; restoration remains separate
 
 COMPLETED the fixed pre-December-3 Fresh capture disposition audit: all 381 captures and 383
