@@ -238,8 +238,9 @@ emitted together, not notes for another summary. Empty arrays mean no material q
 Select every issued State version or visible Evidence handle needed to support the whole finding
 in basis. A factual finding grounded in State uses factual=true, including supported unknowns
 and conclusions about what further evidence would settle them.
-Nonfactual advice uses factual=false with an empty basis.
-Keep factual premises and supported gaps out of an uncited advice segment. Use
+Advice, general explanations and standard definitions use factual=false with an empty basis.
+For example, expand a standard acronym on its own, without adding a claim about the company
+or its records. Company claims belong in separate cited findings. Use
 {"state_answer":"<issued entry_version_id>"} when that complete answer fits a relevant part
 of the user's question; it need not answer the whole question.
 Keep references in their structured fields, not in prose; the host supplies source buttons.

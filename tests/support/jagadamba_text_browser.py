@@ -167,7 +167,13 @@ class InvoiceTextJourney(InvoiceJourney):
         corrected = self.ask("text-rerun-b", "Can we check that against the same invoice again?")[
             "workflow"
         ]
+        if not corrected["qualification_trial_id"]:
+            assert corrected["qualification_expectation"] == expectation
+            corrected = self.ask(
+                "text-confirm-rerun-b", "Please run the independent check again."
+            )["workflow"]
         assert corrected["qualification_expectation"] == expectation
+        assert corrected["qualification_trial_id"], corrected
         assert corrected["qualification_trial_id"] != bad["qualification_trial_id"]
         self.report("b-reviewed", self.completed(corrected["qualification_trial_id"]))
         self.phase(

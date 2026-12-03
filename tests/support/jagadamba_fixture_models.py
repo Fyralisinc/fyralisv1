@@ -300,7 +300,7 @@ class Author:
                 "show only lines already overdue"
             ): "revise",
             "yes, please": "confirm",
-            "can we check that against the same invoice again?": "rerun",
+            "please run the independent check again": "rerun",
             "save this method for future invoices": "save",
             "save this for next time": "save",
         }
@@ -332,7 +332,10 @@ class Author:
                 invoice=None,
                 reply="I read the ERP export for the second invoice. The test is waiting for you.",
             )
-        if "what should" in text or "what we should" in text or "should we" in text:
+        if (
+            text == "can we check that against the same invoice again?"
+            or any(phrase in text for phrase in ("what should", "what we should", "should we"))
+        ):
             available = context["available"]
             assert available, context
             return InvoiceConversationIntent(

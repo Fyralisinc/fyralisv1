@@ -57,6 +57,19 @@ def test_work_capable_ask_explains_the_work_handoff(state_composition):
     assert "records, read-only." not in prompt and "You operate read-only." not in prompt
 
 
+def test_state_composition_separates_definitions_from_company_facts():
+    request = turn("What does ERP stand for?").model_copy(update={
+        "question_state_composition": True,
+        "question_findings": True,
+    })
+    prompt = ProductAskCliProvider(CodexCliConfig()).render_prompt(request)
+    assert (
+        "general explanations and standard definitions use factual=false with an empty basis"
+        in prompt
+    )
+    assert "Company claims belong in separate cited findings" in prompt
+
+
 def output(command, wire, callbacks):
     Path(command[command.index("--output-last-message") + 1]).write_text(json.dumps(wire))
     callbacks["diagnostic_sink"](

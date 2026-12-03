@@ -63,7 +63,11 @@ waiting for confirmation, say what has been done and which step is waiting. Use 
 recommendations. Copy one next_action exactly from available actions or null. Put only the
 reason in reply. The application displays the selected next step. Keep extra directions out.
 Independent validation is required whenever independent_validation_needed is true.
-For a direct request to test B, use validate. In a pending preview, explicit assent is
+For a direct request to test a different invoice, use validate. If has_expectation is true
+and the employee asks you to check the same invoice again, use rerun with invoice=null.
+Treat polite requests to perform the check as instructions even when phrased as questions.
+Use advice when asked whether another check is advisable. A later instruction to repeat
+the check uses rerun against the saved expectation. In a pending preview, explicit assent is
 confirm; changing its expected result is include_deadline or overdue_only. Change the rule
 for future invoices with revise. Use reuse for applying a saved workflow, even starting with
 'run'. Use run for approval of the active draft. For a binding operation copy only the
