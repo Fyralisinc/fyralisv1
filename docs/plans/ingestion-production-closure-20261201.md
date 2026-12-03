@@ -219,3 +219,14 @@ All owned native bucket versions/buckets/workspaces retire, original data untouc
 is not promoted to the pinned active worker. Full indexing/exact promotion/coordinated recovery/
 RPO/RTO remain OPEN. At15:31:38 cache49,318/85,181, zero vectors; fixed2CPU/2GiB and Think/release
 remain disabled. [Requirement, global readers and proof](../reports/object-stream-and-restore-20261203.md).
+
+## December3 — Actual schema alignment and candidate prefix mechanics
+
+Read-only original catalogs identify228/245 deployed prefixes versus279 candidate, no checksum
+conflict/unknown migration. Stage wheel/requirements from clean fe34da3e with pinned tools and
+exact packaged279 migrations/access policy/all864 Python bytes. No full image/model/scan build.
+Two native synthetic prefix upgrades and279→279 restores pass, preserving every prior Evidence/
+outbox field with the exact declared generated search addition; all owned DBs/roles retire.
+No live data/schema/grant/image change. Real data-volume/runtime upgrade, exact release,
+coordinated recovery and RPO/RTO stay OPEN. At16:15:15 cache51,670/85,181, zero vectors, unchanged
+worker limits and disabled Think/release. [Concrete artifacts and proof](../reports/runtime-alignment-and-prefix-upgrade-20261203.md).

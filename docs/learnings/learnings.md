@@ -1,5 +1,15 @@
 # Engineering learnings
 
+## LRN-20261203-PREFIX-UPGRADE — Compare registered prefixes and preserve fields deliberately
+
+A passing fresh-schema backup cannot qualify deployed databases at older, non-identical component
+prefixes. Bind actual applied checksums/counts before a synthetic upgrade, not a guessed latest
+image or bootstrap DB name. Preserve all prior row fields and require exact reviewed additions:
+a generated search document changes whole-row JSON without changing old facts, but ignoring all
+new/changed fields would discard the guarantee. Verify its declared expression, idempotent upgrade
+and subsequent exact-schema restore. Synthetic success does not bound real backfill/index cost.
+
+
 ## LRN-20261203-RESPONSE-OWNER — Begin cleanup scope before validating received headers
 
 A bounded read/late finally is insufficient if an acquired response is rejected before that block.

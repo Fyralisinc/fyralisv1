@@ -1,5 +1,18 @@
 # Implementation journey
 
+## Current position — 2026-12-03 — Runtime drift mapped; wheel staged and prefix upgrade/restore pass
+
+Actual deployed schemas have228 GitHub /245 Fresh+Slack migrations versus279 candidate, with
+zero unknown/changed checksums and no backup-only policies. No live migration/grant change.
+Wheel/locked requirements staged at clean fe34da3e using isolated pinned uv0.12.9;279 migrations,
+access policy and all864 packaged Python module bytes match. Not an image/scan/signed release.
+Two native synthetic prefix cases pass: forward migration/idempotence, all prior Evidence/outbox
+fields preserved plus exact generated search field, current backup policy and279→279 restore.
+All owned DBs/roles retire; first assertion failure and artifacts retained. At16:15:15 GitHub
+cache51,670/85,181, zero vectors; zero OOM/restarts observed16:15:07, fixed2CPU/2GiB and all56
+Think/release flags false. Real data/volume/runtime/coordinated recovery and full indexing stay open.
+[Requirement, inventories, artifacts and exact proof](../reports/runtime-alignment-and-prefix-upgrade-20261203.md).
+
 ## Current position — 2026-12-03 — Object reader lifetime fixed; native raw/code restore passes
 
 Code S3 responses now close explicitly and raw GET header rejection stays inside the close scope.
@@ -39863,3 +39876,11 @@ Applied the existing raw-reader ownership pattern to code reads and widened raw 
 response-length validation. Shared API regression and real native stream/custody/materialization
 proof pass, with fault and authority controls retained. No new runtime architecture or deployment.
 Owned native buckets/workspaces retired after compact receipts. [Exact proof](../reports/object-stream-and-restore-20261203.md).
+
+## 2026-12-03 — Connect deployed schema prefixes to candidate migration mechanics
+
+Read original catalogs without company payload access; stage verified wheel/requirements without
+another model process. Reconstruct two metadata-bound SQL prefixes in owned synthetic DBs,
+preserve every prior Evidence/outbox field through the reviewed generated-column addition, then
+back up/restore exactly. No app/migration file or live runtime changed; no original data copy.
+[Proof, custody and unqualified real-volume rollout](../reports/runtime-alignment-and-prefix-upgrade-20261203.md).

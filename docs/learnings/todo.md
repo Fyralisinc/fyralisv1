@@ -1,5 +1,18 @@
 # Explicitly deferred work
 
+## 2026-12-03 — Deployed-prefix audit, wheel staging and synthetic upgrade/restore completed
+
+COMPLETED read-only actual catalog alignment (GitHub228, collaboration245 vs candidate279),
+clean fe34da3e wheel/requirements staging and two native SQL-prefix upgrade/idempotence/exact-
+restore cases. All prior Evidence/outbox fields remain; only the reviewed generated search field
+is added and checked. Zero original data copies or live schema/grant/image changes. All owned
+DBs/roles retire; failures and compact receipts preserved. Release qualification retains the owned
+wheel/tool stage for image qualification; retire only on qualified replacement/explicit supersession,
+keeping provenance. Keep captured-prefix fixtures as upgrade witnesses until explicitly retired
+with mapped behavior coverage. OPEN real deployed-data/volume/old-new-runtime migration,
+frozen image/scan/signing/composition and coordinated restore/stale authority/history/retention/
+RPO/RTO; full indexing remains open. [Artifacts and limits](../reports/runtime-alignment-and-prefix-upgrade-20261203.md).
+
 ## 2026-12-03 — Object response lifetime source fix and native restore completed
 
 COMPLETED both observed SDK response cleanup gaps: code reads and raw header-rejection path.

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import shutil
 import time
@@ -508,3 +509,159 @@ def test_schema_digest_includes_sequence_definition() -> None:
 
         assert changed.schema_digest != original.schema_digest
         assert changed.logical_state_digest == original.logical_state_digest
+
+
+@pytest.mark.postgres
+@pytest.mark.parametrize("profile", ["github-228", "collaboration-245"])
+def test_deployed_migration_prefix_upgrades_and_restores_synthetic_evidence(
+    tmp_path: Path, profile: str
+) -> None:
+    """Rehearse verified SQL prefixes, not copies of live data or historical runtime images."""
+    spec = json.loads(
+        (ROOT / "tests/deployment/fixtures/ingestion-deployed-prefixes-20261203.json").read_text()
+    )["profiles"][profile]
+    current = load_migration_bundle()
+    baseline = tmp_path / "baseline-migrations"
+    baseline.mkdir()
+    manifest = []
+    inventory = []
+    for component in current.components:
+        paths = component.migrations[: spec["component_prefix_counts"][component.name]]
+        manifest.append({"name": component.name, "migrations": list(paths)})
+        for relative in paths:
+            data = current.root.joinpath(*relative.split("/")).read_bytes()
+            assert hashlib.sha256(data).hexdigest() == current.file_digests[relative]
+            target = baseline / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+            inventory.append((component.name, relative, current.file_digests[relative]))
+    assert len(inventory) == spec["migration_count"]
+    assert migration_inventory_digest(tuple(sorted(inventory))) == spec["inventory_digest"]
+    (baseline / "manifest.json").write_text(json.dumps({"components": manifest}))
+    previous = load_migration_bundle(baseline)
+    with _recovery_databases() as (source_url, target_url, roles, passwords, host, port):
+        source = PostgresConnectionSettings(
+            host=host,
+            port=port,
+            database=source_url.rsplit("/", 1)[1],
+            user=roles["migrator"],
+            password=passwords["migrator"],
+        )
+        target = PostgresConnectionSettings(
+            host=host,
+            port=port,
+            database=target_url.rsplit("/", 1)[1],
+            user=roles["migrator"],
+            password=passwords["migrator"],
+        )
+        with psycopg.connect(**source.connect_keywords(), autocommit=True) as connection:
+            apply_migrations(connection, bundle=previous)
+        ledger = EvidenceLedger(
+            lambda: psycopg.connect(**source.connect_keywords()),
+            clock=FrozenClock(datetime(2026, 9, 3, 12, tzinfo=UTC)),
+        )
+        tenant = TenantId("tenant-prefix-proof")
+        ledger.register_source(source_descriptor(tenant, "prefix-source"))
+        append = ledger.append(
+            candidate(
+                tenant,
+                "prefix-source",
+                "item-1",
+                "revision-1",
+                order=1,
+                content="Synthetic pre-upgrade Evidence",
+            ),
+            "prefix-command",
+        )
+        with psycopg.connect(source_url, autocommit=True) as admin:
+            before = {
+                table: admin.execute(
+                    sql.SQL(
+                        "SELECT to_jsonb(snapshot_row)::text FROM {} AS snapshot_row ORDER BY to_jsonb(snapshot_row)::text"
+                    ).format(sql.Identifier("evidence", table))
+                ).fetchall()
+                for table in ("items", "route_outbox")
+            }
+            with pytest.raises(RuntimeError, match="inventory"):
+                apply_database_access_policy(admin, roles)
+        with psycopg.connect(**source.connect_keywords(), autocommit=True) as connection:
+            apply_migrations(connection, bundle=current)
+            apply_migrations(connection, bundle=current)
+        with psycopg.connect(source_url, autocommit=True) as admin:
+            for table, rows in before.items():
+                assert len(rows) == 1
+                after = admin.execute(
+                    sql.SQL(
+                        "SELECT to_jsonb(snapshot_row)::text FROM {} AS snapshot_row ORDER BY to_jsonb(snapshot_row)::text"
+                    ).format(sql.Identifier("evidence", table))
+                ).fetchall()
+                assert len(after) == len(rows)
+                for (old_json,), (new_json,) in zip(rows, after, strict=True):
+                    old, new = json.loads(old_json), json.loads(new_json)
+                    added = {"content_search_document"} if table == "items" else set()
+                    assert set(new) - set(old) == added
+                    assert {key: new[key] for key in old} == old
+            assert admin.execute(
+                "SELECT bool_and(content_search_document = to_tsvector('simple'::regconfig, content)) "
+                "FROM evidence.items"
+            ).fetchone() == (True,)
+            apply_database_access_policy(admin, roles)
+            assert inspect_database_access_policy(admin, roles) == ()
+        backup_source = PostgresConnectionSettings(
+            host=host,
+            port=port,
+            database=source.database,
+            user=roles["backup"],
+            password=passwords["backup"],
+        )
+        pg_dump, _, _ = verified_tool(
+            Path(shutil.which("pg_dump") or "/missing/pg_dump"), expected_name="pg_dump"
+        )
+        pg_restore, _, _ = verified_tool(
+            Path(shutil.which("pg_restore") or "/missing/pg_restore"), expected_name="pg_restore"
+        )
+        dump = tmp_path / "upgraded.dump"
+        snapshot, upgraded_inventory, digest = run_snapshot_backup(
+            pg_dump=pg_dump, dump=dump, source=backup_source
+        )
+        assert len(upgraded_inventory) == current.migration_count
+        run_restore(
+            pg_restore=pg_restore,
+            dump=dump,
+            expected_archive_digest=digest,
+            target=target,
+            expected_vector_version=snapshot.vector_version,
+        )
+        with psycopg.connect(target_url, autocommit=True) as admin:
+            apply_database_access_policy(admin, roles)
+            assert inspect_database_access_policy(admin, roles) == ()
+            assert admin.execute("SELECT evidence_id,content FROM evidence.items").fetchall() == [
+                (str(append.evidence.evidence_id), "Synthetic pre-upgrade Evidence")
+            ]
+        # Match the source's inspected observer/search_path for exact schema rendering.
+        with psycopg.connect(
+            host=host,
+            port=port,
+            dbname=target.database,
+            user=roles["backup"],
+            password=passwords["backup"],
+        ) as reader:
+            restored, restored_inventory = capture_database_snapshot(reader)
+            assert restored == snapshot and restored_inventory == upgraded_inventory
+        (tmp_path / "prefix-result.json").write_text(
+            json.dumps(
+                {
+                    "profile": profile,
+                    "baseline_inventory_digest": spec["inventory_digest"],
+                    "upgraded_migration_count": len(upgraded_inventory),
+                    "upgraded_migration_digest": snapshot.migration_inventory_digest,
+                    "archive_sha256": digest,
+                    "existing_evidence_and_outbox_fields_unchanged": True,
+                    "generated_search_document_verified": True,
+                    "restored_snapshot_equal": True,
+                    "scope": "synthetic prefix upgrade only; no live-data or old-runtime qualification",
+                },
+                indent=2,
+            )
+            + "\n"
+        )
