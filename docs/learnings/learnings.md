@@ -1,5 +1,16 @@
 # Engineering learnings
 
+## LRN-20261203-HEADER-EOF — Socket closure does not prove header rejection
+
+The shared deadline/cap bounded resources but did not prevent incomplete-header dispatch: Python's
+HTTP parser treats EOF as a terminator, including EOF produced by the deadline itself. Native
+callback assertions exposed this after a first reuse candidate appeared to fix connection bounds.
+Require an actual blank header terminator before dispatch, preserving standard parsing/buffering.
+Keep early half-close and trickled-expiry witnesses for every native builder, plus corrected native
+bootstrap/configuration/custody success and authorization denials. A structurally shared server
+without producer coverage is not enough. Preserve stale/unauthorized fixtures unchanged and use
+a supported current profile for positive proof; do not weaken authorization to make a fixture pass.
+
 ## LRN-20261203-RETAINED-OBJECTS — Measure allocation multiplicity and batch lifetimes
 
 Streaming cached JSON and graph hashes did not bound the reconstructed graph: each repeated edge

@@ -1,5 +1,15 @@
 # Decision record
 
+## 2026-12-03 — Require actual header termination before native ingestion dispatch
+
+Socket expiry alone cannot establish complete input: the standard HTTP parser accepts header EOF
+and can dispatch after shutdown. Keep its version/error/header-limit parser, observe its header
+read termination in one shared handler base and reject missing blank termination before any of
+the six native ingestion builders dispatches. Restore the ordinary buffered body reader after
+parsing. Health/trial/standalone Telegram reuse the existing bounded server; complete input cancels
+only the admission timer, preserving controller/readiness/TLS/provider operation budgets. No new
+resource flag, compatibility mode or replacement authority/publication owner is introduced.
+
 ## 2026-12-03 — Bound graph reference and canonical-input retention at their owners
 
 The current-default memory trace identifies repeated frozen nested node references in cached decode

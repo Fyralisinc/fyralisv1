@@ -216,6 +216,12 @@ def test_loopback_http_supports_click_connect_without_leaking_login_secret_in_st
 
 
 def test_activation_callback_writes_only_the_reference_based_installation(tmp_path: Path) -> None:
+    import socket
+    from http.client import HTTPConnection, HTTPResponse
+    from threading import Thread
+
+    from fyralis.app.telegram_onboarding_http import build_telegram_onboarding_server
+
     process = _Process(
         _ready(),
         _fixture("account.json"),
@@ -235,9 +241,46 @@ def test_activation_callback_writes_only_the_reference_based_installation(tmp_pa
         "telegram_terms_acknowledged=yes"
     ).encode()
 
-    response = app.handle("POST", "/telegram/activate", form)
-
-    assert response.status == 303
+    with socket.socket() as reservation:
+        reservation.bind(("127.0.0.1", 0))
+        port = reservation.getsockname()[1]
+    server = build_telegram_onboarding_server(app, host="127.0.0.1", port=port)
+    thread = Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    before = tuple(process.requests)
+    try:
+        with socket.create_connection(server.server_address, timeout=2) as partial:
+            partial.sendall(
+                f"POST /telegram/activate HTTP/1.0\r\nContent-Length: {len(form) + 3}\r\n\r\n".encode()
+                + form
+            )
+            partial.shutdown(socket.SHUT_WR)
+            response = HTTPResponse(partial)
+            response.begin()
+            assert response.status == 400
+            assert b"resend the complete request" in response.read()
+        assert not output.exists() and tuple(process.requests) == before
+        corrected = HTTPConnection(*server.server_address, timeout=2)
+        try:
+            corrected.request(
+                "POST",
+                "/telegram/activate",
+                form.replace(service.csrf_token.encode(), b"wrong-csrf"),
+            )
+            denied = corrected.getresponse()
+            assert denied.status == 400
+            denied.read()
+            assert not output.exists() and tuple(process.requests) == before
+            corrected.request("POST", "/telegram/activate", form)
+            response = corrected.getresponse()
+            assert response.status == 303
+            response.read()
+        finally:
+            corrected.close()
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
     assert output.stat().st_mode & 0o777 == 0o600
     raw = output.read_text()
     assert '"enabled":true' in raw

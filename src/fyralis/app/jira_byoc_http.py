@@ -6,10 +6,13 @@ import ipaddress
 import json
 import ssl
 from collections.abc import Mapping
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
-from fyralis.app.bounded_ingestion_http import BoundedIngestionHttpServer
+from fyralis.app.bounded_ingestion_http import (
+    BoundedIngestionHttpServer,
+    CompleteHeadersRequestHandler,
+)
 from fyralis.app.jira_byoc_broker import JiraBrokerError, JiraByocBroker
 
 
@@ -103,7 +106,7 @@ def jira_broker_http_server(
     if not ipaddress.ip_address(address[0]).is_loopback and tls_context is None:
         raise ValueError("Nonloopback authorization service requires TLS")
 
-    class Handler(BaseHTTPRequestHandler):
+    class Handler(CompleteHeadersRequestHandler):
         def do_GET(self) -> None:
             self._handle()
 

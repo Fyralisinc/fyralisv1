@@ -1,5 +1,17 @@
 # Explicitly deferred work
 
+## 2026-12-03 — Native listener admission closed provider-free; rollout and full indexing open
+
+COMPLETED remaining native health/trial/Telegram connection/body admission and shared complete-
+header rejection across all six ingestion builders, including native correction/configuration and
+broker/Notion custody/recovery proof. Candidate is not deployed; private HTTPS/model forwarding
+servers, external edge/load and exact release receive no qualification. Original unrelated failing
+fixtures/import cases remain preserved and unqualified in the report. No temporary compatibility
+path, test server, observer or owned fixture database remains. Current managed attempt 11 advances
+at unchanged 2 CPU/2 GiB with Think/release disabled and zero OOM/restart at 06:54:45 UTC, with
+reclaim pressure. OPEN complete current-default publication/input-vector/native-read/final-restart
+and sustained qualification; 15,038/85,181 current inputs cached at 06:53:41, zero vectors published.
+
 ## 2026-12-03 — Memory ownership repair implemented; complete native qualification open
 
 COMPLETED allocation attribution, RED/positive reference/text/source lifetime gates, scoped native

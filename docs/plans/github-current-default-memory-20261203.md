@@ -89,3 +89,14 @@ native weak-reference cases must fail first, then prove source owners dead befor
 and exact file metadata retained. Rerun the directly affected native profile/build/recovery paths.
 Repeat the same full-graph largest-input diagnostic, with an explicit private handoff before model
 composition because workspace is emptyDir, then restore one managed candidate if pressure-free.
+
+## Recorded handoff clarification
+
+The proposed pressure-free diagnostic promotion condition above did not pass: v3 also records
+reclaim pressure, with materially different file-cache charges and no immediate RSS drop after
+raw ownership release. Preserve that result. The actual local managed handoff restores one v3
+owner for continued bounded qualification, not a pressure-free or complete-operation promotion.
+Zero OOM/restart through publication/read/restart remains the unchanged complete acceptance gate.
+The detailed failure/allocator/cgroup/handoff evidence is in
+[the memory report](../reports/github-current-default-memory-20261203.md); later observed managed
+progress is recorded in [the listener closeout](../reports/ingestion-listener-admission-20261203.md).

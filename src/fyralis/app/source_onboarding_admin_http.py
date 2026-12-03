@@ -16,13 +16,16 @@ import time
 from collections.abc import Callable, Mapping
 from contextlib import ExitStack
 from dataclasses import dataclass, field
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import ThreadingHTTPServer
 from typing import Protocol
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
 from pydantic import SecretStr
 
-from fyralis.app.bounded_ingestion_http import BoundedIngestionHttpServer
+from fyralis.app.bounded_ingestion_http import (
+    BoundedIngestionHttpServer,
+    CompleteHeadersRequestHandler,
+)
 from fyralis.app.source_admin_password import SourceAdminPasswordVerifier
 from fyralis.app.source_onboarding_styles import SOURCE_ONBOARDING_CSS
 from fyralis.app.source_sync_progress import SourceSyncProgress
@@ -912,7 +915,7 @@ def build_source_onboarding_admin_server(
     if not 0 <= port <= 65_535:
         raise ValueError("source onboarding admin port is invalid")
 
-    class Handler(BaseHTTPRequestHandler):
+    class Handler(CompleteHeadersRequestHandler):
         def do_GET(self) -> None:
             self._respond(b"")
 

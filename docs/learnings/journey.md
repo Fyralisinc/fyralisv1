@@ -1,5 +1,21 @@
 # Implementation journey
 
+## Current position — 2026-12-03 — Complete native HTTP admission; indexing continues
+
+All six native ingestion builders now reject missing header termination through one shared handler.
+Health/trial/standalone Telegram reuse the existing 8-handler/10-second owner; partial forms cannot
+reach controller publication. Native trial bootstrap/body correction writes/replays disabled private
+configuration; Telegram correction preserves CSRF/protocol state and writes reference-only output.
+123 distinct successful socket/component cases and 4 native PostgreSQL custody/recovery cases
+execute; two unrelated TLS-import cases and the unchanged legacy private-DM fixture remain visible
+as failures, not passing proof. Static preservation, Ruff/format/mypy pass. No deployment or model
+image change. At 06:53:41 UTC exact current target cache is 15,038/85,181, with 70,143 missing and
+zero published vectors; same managed attempt 11/Pod is Ready at 06:54:45, zero restart/OOM with
+reclaim pressure. All 56 Think/release flags false, 2 CPU/2 GiB unchanged; all 12 retired views deny.
+Owned fixture databases/roles retire; no observer or compatibility path remains. Full publication/
+vector-read/restart, sustained memory and exact release remain OPEN. See
+[listener proof and gaps](../reports/ingestion-listener-admission-20261203.md).
+
 ## Current position — 2026-12-03 — Indexing allocations bounded; managed candidate restored
 
 Native baseline fails before its first model checkpoint. Cache decode/rebind now share exact frozen
@@ -39558,3 +39574,12 @@ model calls cross the original failure and all observed input maxima; full quali
 open. Restored the managed owner with exact two-module image/source pins and preserved 936 new
 cached vectors at the exact-target progress snapshot. Retired only owned diagnostic runtime objects; source data and all failure/
 correction receipts stay. [Requirement, paths, proof and gaps](../reports/github-current-default-memory-20261203.md)
+
+## 2026-12-03 — Close native listener framing and retain bounded indexing progress
+
+Connection/body reuse exposed permissive header EOF dispatch. One shared header law now covers
+all six native ingestion builders, with actual corrected bootstrap/configuration/custody proof.
+Original failed approaches, unrelated test failures and skipped-then-corrected native setup stay
+visible. The live v3 model owner is unchanged and continues attempt 11 without OOM/restart in the
+observed interval; full publication/restart and production claims stay open.
+[Lifecycle, exact proof and remaining gaps](../reports/ingestion-listener-admission-20261203.md)

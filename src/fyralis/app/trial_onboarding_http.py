@@ -4,12 +4,16 @@ import secrets
 import threading
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import ThreadingHTTPServer
 from typing import Protocol
 from urllib.parse import parse_qs, urlsplit
 
 from pydantic import SecretStr
 
+from fyralis.app.bounded_ingestion_http import (
+    BoundedIngestionHttpServer,
+    CompleteHeadersRequestHandler,
+)
 from fyralis.app.source_onboarding import TrialOnboardingError
 from fyralis.app.trial_onboarding import (
     TrialOnboardingSaveResultV1,
@@ -354,7 +358,7 @@ def build_trial_onboarding_server(
     if not address.is_loopback:
         raise ValueError("trial onboarding must bind to a literal loopback IP")
 
-    class Handler(BaseHTTPRequestHandler):
+    class Handler(CompleteHeadersRequestHandler):
         def do_GET(self) -> None:
             self._respond(b"")
 
@@ -367,9 +371,14 @@ def build_trial_onboarding_server(
             if length > 1_048_576:
                 self.send_error(413)
                 return
-            self._respond(self.rfile.read(length))
+            body = self.rfile.read(length)
+            if len(body) != length:
+                self.send_error(400, "incomplete request body; resend the complete request")
+                return
+            self._respond(body)
 
         def _respond(self, body: bytes) -> None:
+            server.finish_admission()
             response = application.handle(self.command, self.path, dict(self.headers), body)
             self.send_response(response.status)
             for name, value in response.headers.items():
@@ -381,8 +390,7 @@ def build_trial_onboarding_server(
         def log_message(self, format: str, *args: object) -> None:
             return
 
-    server = ThreadingHTTPServer((host, port), Handler)
-    server.daemon_threads = True
+    server = BoundedIngestionHttpServer((host, port), Handler, None)
     return server
 
 

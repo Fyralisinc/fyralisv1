@@ -2,10 +2,13 @@ import ipaddress
 import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import ThreadingHTTPServer
 from types import MappingProxyType
 
-from fyralis.app.bounded_ingestion_http import BoundedIngestionHttpServer
+from fyralis.app.bounded_ingestion_http import (
+    BoundedIngestionHttpServer,
+    CompleteHeadersRequestHandler,
+)
 
 
 @dataclass(frozen=True)
@@ -194,7 +197,7 @@ def build_webhook_ingress_server_v1(
     if not 0 <= port <= 65_535:
         raise ValueError("webhook ingress port is invalid")
 
-    class Handler(BaseHTTPRequestHandler):
+    class Handler(CompleteHeadersRequestHandler):
         def do_POST(self) -> None:
             headers = self._headers()
             if headers is None:

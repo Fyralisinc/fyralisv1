@@ -427,6 +427,13 @@ test-unit:
 test-ingestion-http-admission: consolidation-check
 	PYTHONPATH=src:. uv run pytest -q \
 	  tests/app/test_source_onboarding_admin_http.py \
+	  tests/app/test_remaining_listener_admission.py \
+	  tests/app/test_github_code_health.py::test_running_code_health_distinguishes_dependencies_shutdown_and_safe_errors \
+	  tests/app/test_telegram_onboarding.py \
+	  tests/app/test_trial_onboarding_http.py::test_operator_bootstrap_is_one_time_and_ui_escapes_provider_names \
+	  tests/app/test_trial_onboarding_http.py::test_authenticated_start_callback_and_origin_checked_selection \
+	  tests/app/test_trial_onboarding_http.py::test_onboarding_server_is_loopback_only \
+	  tests/app/test_trial_onboarding_http.py::test_native_partial_selection_corrects_to_private_disabled_configuration \
 	  tests/app/test_source_onboarding_runtime.py::test_cli_closes_server_on_interrupt \
 	  tests/app/test_jira_byoc_http.py \
 	  tests/app/test_jira_byoc_service.py \
