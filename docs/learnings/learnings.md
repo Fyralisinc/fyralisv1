@@ -1,5 +1,14 @@
 # Engineering learnings
 
+## LRN-20261203-MEDIA-PREFLIGHT — Enabled jobs need an executable visual configuration
+
+A transcription-only placeholder can survive Ask/voice activation: successful speech says nothing
+about visual-model readiness. Validate chosen visual model/modalities before declaring images/PDFs
+ready. Provider preflight errors must stage a bounded actionable terminal reply rather than kill
+intake. Preserve reservations and interrupted-event custody; no blind retry or usage refund follows
+from a generic provider failure. Separate transport success, exact transcription fidelity and
+attachment-only answer scope when recording live passes.
+
 ## LRN-20261203-TERMINAL-REPAIR — Revocation must permit an authorized successor
 
 Terminal credential fencing must prohibit reactivating that generation without stranding native

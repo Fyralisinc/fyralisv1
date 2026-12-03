@@ -1,5 +1,39 @@
 # Implementation journey
 
+## 2026-12-03 — Image failure reveals stale visual-model configuration and worker crash
+
+Current position: live image entered durable custody and reserved1/8visual slots, but the local
+runtime still configured disabled-no-visual-provider from the original transcription-only setup.
+Codex catalog preflight rejected it before inference. The uncaught CodexMediaUnsupportedInput
+stopped the core; no image interpretation, Evidence, Ask or image reply was produced. This is a
+configuration/containment failure, not an image-reading quality result. Preserve the interpreting
+job and original logs. Ask usage remained5in successor ledger when traced; no repair model calls.
+
+Requirement -> paths -> proof: runtime media config, Codex modality preflight, media run_once error
+boundary, terminal reply outbox/recovery and ongoing intake. Correct private visual model to
+approved gpt-6.1-sol/medium with existing Codex auth; retain8ceiling and the already reserved slot.
+Catch bounded CodexCliProviderError in the existing worker, stage a generic actionable media-provider
+failure and do not automatically repeat the reading. The existing interrupted-state recovery
+handles the original interpreting job on restart without inference.9focused media runtime checks
+pass, including explicit provider preflight error -> terminal reply -> actual control publication
+without retry, plus existing authority, object-digest and interrupted-usage guards. Ruff passes.
+No new schema/migration/dependency/config key/flag, new provider or allowance increase. The provider
+error branch keeps existing provider-usage markers instead of falsely refunding ambiguous usage.
+
+Audio case04had meanwhile delivered a completed answer but failed semantic quality: stored local
+speech read 'lumen for1A8' and automatic summary included unrelated prior recordings. Exact input
+Evidence was bound to Ask, so that finding concerns answer scope, not lost custody. Case03is now
+qualified only for mechanics/delivery, not exact phrase fidelity. Private manifest/failure receipts
+record both findings; do not count those cases as full passes. Fixing those quality findings and
+full image/PDF delivery remains open; no success is claimed from scripted containment checks.
+
+Lifecycle: modified only the provider-error owner plus focused regression; private env snapshot
+and failure receipt preserve the stale configuration. Restarted the failed core using the same
+approved medium/visual budgets; existing user-queued events may proceed, with no background
+Learning/assimilation worker. Original image needs a new corrected send; no committed request or
+ambiguous provider send was replayed. Decisions/todo need no new material choice/agreed deferral.
+Learnings records provider-free composition checks before declaring a live reader ready.
+
 ## 2026-12-03 — Missing live reply traced to pre-custody ingress, not model failure
 
 Current position: after generation2 pairing, the user reported no reply. Read-only checks found

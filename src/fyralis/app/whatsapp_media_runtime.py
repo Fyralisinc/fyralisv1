@@ -56,6 +56,7 @@ from fyralis.evidence import (
 from fyralis.foundation import AccessLabel, EvidenceId, PrincipalContext, SourceInstanceId, TenantId
 from fyralis.ingestion import MediaInterpretation, MediaOccurrence
 from fyralis.product.questions import ProductQuestionCoordinator
+from fyralis.providers.codex_transport import CodexCliProviderError
 
 ConnectionFactory = Callable[[], Connection[tuple[Any, ...]]]
 WhatsAppMediaControlReplyV1 = WhatsAppGatewayMediaReplyV1 | WhatsAppGatewayReplyV1
@@ -491,6 +492,23 @@ class WhatsAppMediaWorkerV1:
                 reply_payload=reply.model_dump(mode="json"),
                 failure_category="invalid_processor_output",
                 provider_usage_may_have_occurred=error.usage is not None,
+            )
+        except CodexCliProviderError:
+            # A provider failure must not kill intake or blindly repeat a contacted reading.
+            reply = self._reply(
+                message,
+                "unavailable",
+                "unknown",
+                (),
+                "Fyralis couldn't complete the media reading. Please resend the attachment "
+                "after the operator checks the media provider configuration.",
+            )
+            self.store.advance(
+                message.event_id,
+                self.owner,
+                "terminal_failed",
+                reply_payload=reply.model_dump(mode="json"),
+                failure_category="media_provider_unavailable",
             )
         except ValueError:
             if row["state"] in {"reply_prepared", "terminal_failed"}:
