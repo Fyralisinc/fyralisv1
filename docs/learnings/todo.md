@@ -1,5 +1,17 @@
 # Explicitly deferred work
 
+## 2026-12-04 — Real local SDK transport and process-death core completed
+
+COMPLETED real S3/Kafka/SQL recovery with missing-object feedback/correction, independent durable
+canonical observation, owned SIGKILL before ACK and fresh-process exact replay/next-offset commit.
+Target SQL stays exact after replay; original source SQL/raw/log and existing receipts preserved.
+All owned DBs/roles/buckets/topics/groups/private configs/processes retire; no shared service or
+live source/runtime changes. OPEN full managed V3 manifest transport integration, credential
+refresh, shared service/host restart, one all-store authority/key restore, historic broker history,
+representative workload/history/retention/RPO/RTO and exact release. At05:44:16 GitHub cache
+62,510/85,181,zero vectors; full publication/read/restart stays open. No new postponement agreement.
+[Requirement, executed owners and exact limits](../reports/real-transport-restart-recovery-20261204.md).
+
 ## 2026-12-04 — Selected managed polling/canonical recovery completed
 
 COMPLETED two native direct-OAuth/BYOC-format Jira poll/raw/Evidence/READY/read/claim SQL-restore

@@ -1,5 +1,14 @@
 # Engineering learnings
 
+## LRN-20261204-PROCESS-ACK — Observe the durable boundary before killing the worker
+
+A new client or clean reconstruction does not prove process-death recovery. Fsync a phase receipt
+only after native canonical commit, independently inspect SQL and unset Kafka offset, terminate
+only the owned process, then recover through fresh real clients and compare the complete SQL
+snapshot before/after ACK. Missing raw custody must correct before publication, never be replaced
+by broker/SQL success. Keep nonce SDK topics distinct from managed manifest-topic qualification;
+do not mutate existing application topics to make an isolation test look like deployed coverage.
+
 ## LRN-20261204-POLL-RESTORE — Bind restored checkpoints to native lane and authority behavior
 
 The managed Jira scheduler prioritizes eligible live work; a historical page can violate its

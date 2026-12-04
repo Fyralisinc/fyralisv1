@@ -1,5 +1,17 @@
 # Implementation journey
 
+## Current position — 2026-12-04 — Real local transport and owned-process crash recovery pass
+
+Actual Kafka/S3/SQL proof now rejects missing raw custody without ACK, corrects it, observes a
+nonowner canonical commit independently, SIGKILLs only its owned worker before ACK and recovers
+in a fresh process. Same record/SQL outcome replays exactly; actual group next offset1 is read
+independently and complete target SQL stays unchanged. Original source SQL/raw/log remain exact.
+Both runs' owned DBs/roles/buckets/topics/groups/configs/processes retire. No live runtime change.
+At05:44:16 GitHub cache62,510/85,181,zero vectors; pinned2CPU/2GiB worker Ready,disabled Think/
+release,12 retired views denied and all24 approved Deployments Ready. SDK nonce topics isolate
+application data; full managed manifest transports, service restart/all-store/scale and full
+indexing remain open. [Native paths, exact proof and limits](../reports/real-transport-restart-recovery-20261204.md).
+
 ## Current position — 2026-12-04 — Managed Jira polling/canonical SQL recovery passes
 
 Actual environment polling/raw/Evidence compositions now have two native direct-OAuth/BYOC
@@ -39969,3 +39981,11 @@ and transports, and exact native SQL recovery. Both credential branches preserve
 and continue the saved child; cold/warm pause fences work without readiness demotion. Explicit
 resume and claim succeed, changed-position ACK rejects. All owned resources retire; live-cutoff
 fixture failure remains. [Qualified boundaries and open production gates](../reports/managed-poll-canonical-recovery-20261204.md).
+
+## 2026-12-04 — Proved real transport recovery across an abrupt process boundary
+
+Reuse actual local S3/Kafka/SQL and canonical writer with nonce-owned stores. Missing raw gets
+correction before publication; independently observed canonical commit precedes the owned SIGKILL.
+A fresh worker replays the same outcome and commits offset1 without changing target SQL. Preserve
+all compact receipts; retire only owned fixtures after custody. No shared service/source/worker
+changes. [Evidence and still-open managed/production boundaries](../reports/real-transport-restart-recovery-20261204.md).

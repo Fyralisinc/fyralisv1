@@ -273,3 +273,14 @@ evidence remain; all owned fixtures retire. No live/runtime change. Synthetic tr
 unexpired leases do not close real provider/transport/refresh/process restart/all-store/scale gates.
 At05:29:07 cache61,526/85,181,zero vectors, unchanged2CPU/2GiB and disabled Think/release; full
 indexing remains open. [Requirement, active owners and proof](../reports/managed-poll-canonical-recovery-20261204.md).
+
+## December4 — Real local transport and owned process restart
+
+One native SDK-level S3/Kafka/SQL gate passes missing-object correction, independently observed
+nonowner canonical commit, owned SIGKILL before ACK and exact fresh-process replay/offset1 commit.
+Complete target SQL stays unchanged; original source data and receipts remain. All owned test
+stores/configs/processes retire; shared services/model worker stay untouched. Nonce SDK topics
+isolate existing application topics, so managed manifest transport integration/service restart/
+credential refresh/all-store/representative production recovery remain open. At05:44:16 target
+cache62,510/85,181,zero vectors, unchanged2CPU/2GiB and disabled Think/release; full indexing open.
+[Requirement, native proof and scope](../reports/real-transport-restart-recovery-20261204.md).
