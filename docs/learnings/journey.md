@@ -1,5 +1,19 @@
 # Implementation journey
 
+## Current position — 2026-12-04 — Managed manifest transport and shared-service restart pass
+
+Actual Jira V3 polling/raw/Evidence compositions now use real PostgreSQL/S3/Kafka fixtures and
+fixed manifest topics. Missing custody durably parks in DLQ; explicit exact-version correction and
+native generation-fenced redrive publish/ground/read successfully without recommitting raw.
+Quiesced restart of all three owned shared services preserves exact SQL, object versions/bytes/
+metadata, log records/policies and commits; fresh clients, pause/resume and saved child continuation
+pass. Final exact candidate1 case/zero skips; failed expectation preserved. All nine owned services/
+volumes/private fixtures retire, original services/data/receipts remain. No live runtime change.
+At08:04:23 GitHub cache72,590/85,181,zero vectors; pinned2CPU/2GiB worker Ready,zero observed
+new-pod OOM/restarts,56 disabled Think/release flags and all24 deployments Ready. Abrupt fleet,
+all-store credential/current-authority, representative recovery and full indexing remain open.
+[Requirement, owners, executed proof and limits](../reports/managed-transport-service-restart-20261204.md).
+
 ## Current position — 2026-12-04 — Real local transport and owned-process crash recovery pass
 
 Actual Kafka/S3/SQL proof now rejects missing raw custody without ACK, corrects it, observes a
@@ -39989,3 +40003,10 @@ correction before publication; independently observed canonical commit precedes 
 A fresh worker replays the same outcome and commits offset1 without changing target SQL. Preserve
 all compact receipts; retire only owned fixtures after custody. No shared service/source/worker
 changes. [Evidence and still-open managed/production boundaries](../reports/real-transport-restart-recovery-20261204.md).
+
+## 2026-12-04 — Managed transport/shared-service proof closeout
+
+Completed the exact opt-in native manifest integration and quiesced owned PostgreSQL/S3/Kafka
+restart witness. Native DLQ/redrive semantics replace a failed fixture assumption; no production
+implementation changed. Compact failure custody precedes all owned resource retirement. Detailed
+requirement/path/proof/gap accounting is in the managed service restart report above.

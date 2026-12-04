@@ -1,5 +1,16 @@
 # Explicitly deferred work
 
+## 2026-12-04 — Selected managed manifest and shared-service restart core completed
+
+COMPLETED actual Jira V3 role roots with real manifest Kafka/S3/SQL, durable missing-custody DLQ,
+explicit restored-version/generation-fenced redrive, canonical/READY delivery, exact quiesced shared
+service restart and fresh-client pause/resume child-checkpoint continuation. All nine owned service
+containers/volumes/private fixtures retire after compact custody. No live change. OPEN abrupt
+shared fleet recovery, real provider refresh/all profiles, one all-store key/credential/current-
+authority restore, representative history/retention/freshness/RPO/RTO and exact release/external
+qualification. GitHub cache72,590/85,181,zero vectors at08:04:23; full indexing remains open.
+No new postponement agreement. [Executed owners, proof and boundaries](../reports/managed-transport-service-restart-20261204.md).
+
 ## 2026-12-04 — Real local SDK transport and process-death core completed
 
 COMPLETED real S3/Kafka/SQL recovery with missing-object feedback/correction, independent durable

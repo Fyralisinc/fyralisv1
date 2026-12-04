@@ -284,3 +284,17 @@ isolate existing application topics, so managed manifest transport integration/s
 credential refresh/all-store/representative production recovery remain open. At05:44:16 target
 cache62,510/85,181,zero vectors, unchanged2CPU/2GiB and disabled Think/release; full indexing open.
 [Requirement, native proof and scope](../reports/real-transport-restart-recovery-20261204.md).
+
+### December4 managed manifest integration and shared-service restart
+
+The exact opt-in gate in `tests/deployment/test_managed_transport_service_restart.py` passes with
+actual Jira V3 poll/raw/Evidence role roots and real SQL/S3/Kafka. Owned empty services protect
+existing fixed-topic logs; confirmed DLQ → exact retained-version correction → fenced native
+redrive → canonical/READY/read delivery passes. Full SQL/object versions/bytes/metadata and Kafka
+records/policies/commits survive quiesced restart of all three shared fixtures. Fresh clients still
+fence pause; explicit resume continues the saved child checkpoint. Final1 case/zero skips; no live
+implementation promotion. All nine owned containers/volumes/private fixtures retire with compact
+failure custody. Phase4 remains active: abrupt fleet/all-store key/credential/current-authority,
+representative workload/history/retention/freshness/RPO/RTO remain open. At08:04:23 target cache
+72,590/85,181,zero vectors; unchanged2CPU/2GiB,disabled Think/release and all24 deployments Ready.
+[Requirement, actual owners, proof and remaining limits](../reports/managed-transport-service-restart-20261204.md).

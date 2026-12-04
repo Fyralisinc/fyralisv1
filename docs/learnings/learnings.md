@@ -1,5 +1,16 @@
 # Engineering learnings
 
+## LRN-20261204-MANIFEST-RECOVERY — Preserve the native parking and correction boundary
+
+SDK nonce-topic success does not qualify strict managed manifest adapters. Use empty owned
+services to exercise those topics without adding synthetic records to existing application logs.
+A normalizer's raw ACK may follow confirmed durable DLQ publication, while canonical publication
+remains absent. Prove its declared redrive contract, exact raw identity and generation fence, then
+successful native publication/grounding; do not demand exception propagation from a parking API.
+Compare full SQL, raw versions/bytes/metadata and Kafka records/policies/commits across the actual
+shared restart. Preserve failed fixture assumptions and compact custody before retiring resources.
+Quiesced restart, process death, full-store restoration and production RTO stay separate claims.
+
 ## LRN-20261204-PROCESS-ACK — Observe the durable boundary before killing the worker
 
 A new client or clean reconstruction does not prove process-death recovery. Fsync a phase receipt
