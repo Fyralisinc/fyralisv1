@@ -216,12 +216,13 @@
     "workflow_authoring": {
       "status": "supported_optional",
       "owner": "company Work installation maintainers",
-      "description": "Workflow proposal, saved-method selection and Jagadamba Ask intent interpretation when a reviewed Work installation supplies the authoring model. The host owns approval and execution. Disabled in the retained Learning pilot.",
+      "description": "Workflow and staff subscription proposals, saved-method selection and Jagadamba Ask intent interpretation when a reviewed Work installation supplies the authoring model. The host owns approval and execution. Disabled in the retained Learning pilot.",
       "methods": [],
       "proof": [
         "tests/providers/test_workflow_authoring.py",
         "tests/execution/test_workflow_authoring_native.py",
-        "tests/execution/test_workflow_authoring_service.py"
+        "tests/execution/test_workflow_authoring_service.py",
+        "tests/product/test_staff_workflow_ask.py"
       ],
       "gap": "Static classification does not qualify live authoring or Work execution"
     },
@@ -251,6 +252,7 @@
     "CodexCliProvider.deliberate": "generic_semantic_turn",
     "CodexCliProvider.deliberate_with_search": "generic_semantic_turn",
     "CodexCliProvider.interpret_ask_turn": "product_ask_cli",
+    "CodexCliProvider.propose_staff_subscription": "workflow_authoring",
     "CodexCliProvider.draft_management_brief": "product_ask_cli",
     "CodexCliProvider.review_goals": "goal_review",
     "CodexCliProvider.review_identities": "identity_review",
