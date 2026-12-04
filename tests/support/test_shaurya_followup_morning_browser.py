@@ -269,6 +269,7 @@ def journey(browser, host, signed, clock):
         "tuesday-ceo-phone-header",
         {"do": "size", "width": 390, "height": 844},
         {"do": "login"},
+        {"do": "signed-response", "method": "GET", "path": ATTENTION},
         {"do": "visible", **header_link},
         {"do": "in-viewport", **header_link},
         fresh_session=True,

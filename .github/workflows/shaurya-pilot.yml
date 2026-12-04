@@ -41,7 +41,11 @@ jobs:
           VITE_FYRALIS_RELEASE_ID="$GITHUB_SHA" npm --prefix web run build
       - name: Exercise signed roles, handoffs and renewed questions
         run: |
-          uv run --frozen pytest -q tests/product/test_record_followups_http.py tests/product/test_shaurya_attention.py tests/product/test_staff_workflow_source_followup.py
+          uv run --frozen pytest -q \
+            tests/product/test_record_followups_http.py \
+            tests/product/test_shaurya_attention.py \
+            tests/product/test_staff_workflow_source_followup.py \
+            tests/product/test_staff_workflow_ask.py::test_signed_natural_ask_previews_installed_workflow_after_source_correction
       - name: Rehearse the overnight handoff in Chrome
         run: |
           npm install --prefix "$RUNNER_TEMP/pilot-browser" --ignore-scripts --no-audit --no-fund playwright@1.65.1
@@ -62,3 +66,20 @@ jobs:
           name: shaurya-signed-handoff
           path: ${{ runner.temp }}/handoff/result.json
           if-no-files-found: error
+
+      - name: Capture the failing screen and signed request outcomes
+        if: failure()
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path(os.environ["RUNNER_TEMP"]) / "handoff"
+          for path in sorted((root / "results").glob("*.json")):
+              result = json.loads(path.read_text())
+              if result.get("ok") is False:
+                  keys = ("role", "session", "completed", "error", "body", "network", "errors")
+                  print(json.dumps({key: result.get(key) for key in keys}, indent=2))
+          PY
