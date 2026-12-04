@@ -1,5 +1,18 @@
 # Explicitly deferred work
 
+## 2026-12-04 — Selected managed Jira restore/correction completed
+
+COMPLETED native SQL/broker/key/mount/artifact restore with actual source-runtime nonowner writes,
+explicit fenced old-grant denial, reconnect/consent, delayed Secret feedback/correction, reviewed
+activation and fresh-process read-only recovery without Secret rewrite. Predecessor receipt
+prefix and original SQL/ciphertext remain exact. All owned DBs/roles/private fixtures retire;
+grant-phase and full-default config fixture failures remain. No live deployment/source changes.
+OPEN unfenced rollback detection, copied bearer/provider revocation, production keys/enrollment,
+managed polling/canonical read/outbox recovery, other profiles, one coordinated all-store drill,
+representative history/load/retention/RPO/RTO and exact release. GitHub cache59,230/85,181,zero
+vectors at04:56:30; full publication/read/restart remains open. No new postponement agreement.
+[Requirement, owners, proof and limits](../reports/managed-credential-recovery-20261204.md).
+
 ## 2026-12-04 — Joint native storage recovery core completed
 
 COMPLETED one fictional native SQL/S3/Kafka restore with exact source/restored state, raw

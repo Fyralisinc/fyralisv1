@@ -250,3 +250,15 @@ No live runtime/schema/source change. Real managed/key/credential/stale-authorit
 representative-load/RPO/RTO gates remain open; this is not full coordinated production recovery.
 At04:21:54 target cache56,942/85,181,zero vectors, unchanged2CPU/2GiB and disabled Think/release.
 [Requirement, native owners and limits](../reports/joint-storage-recovery-20261204.md).
+
+## December4 — Selected managed credential and stale-authority recovery
+
+Jira BYOC now has native SQL/encrypted-broker/key/mount/artifact restore/correction proof beyond
+its earlier broker-only gate. Actual nonowner managed writes, mismatched authority/projection
+rejection, fenced refresh, explicit reconnect/consent, delayed mount correction, reviewed activation
+and fresh-process read-only recovery pass. Original SQL/ciphertext and predecessor receipt prefix
+remain; all owned stores retire. No live source/runtime or permission changes. Unfenced rollback,
+copied bearer revocation, polling/canonical read guards, other profiles, one all-store drill and
+representative production recovery remain open. At04:56:30 GitHub cache59,230/85,181,zero vectors,
+unchanged2CPU/2GiB and disabled Think/release; full indexing remains open.
+[Requirement, native owners, preserved failures and limits](../reports/managed-credential-recovery-20261204.md).

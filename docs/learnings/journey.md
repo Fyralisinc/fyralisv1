@@ -1,5 +1,19 @@
 # Implementation journey
 
+## Current position — 2026-12-04 — Managed Jira fenced restore and fresh-process recovery pass
+
+One isolated native gate now covers SQL/encrypted-broker/mount/artifact restore through explicit
+reconnect, consent, delayed-projection feedback/correction, reviewed activation and cold recovery.
+Managed writes use nonowner source-runtime; fresh-process recovery uses read-only SQL and blocked
+Secret writes. Wrong key/artifact/mount, old broker grant and predecessor bridge still reject;
+original SQL/ciphertext and receipt prefixes remain. Preserve grant-phase/config-dump fixture
+failures; final exact candidate passes. All owned DBs/roles/private fixtures retire. No live change.
+At04:56:30 GitHub cache59,230/85,181,zero vectors; pinned2CPU/2GiB worker Ready, disabled
+Think/release,12 retired views denied and all24 approved Deployments Ready. Unfenced rollback,
+copied bearer revocation, managed polling/canonical reads, all-store/other-source/production
+qualification and full indexing remain open.
+[Owners, exact native proof, custody and limits](../reports/managed-credential-recovery-20261204.md).
+
 ## Current position — 2026-12-04 — Joint synthetic storage recovery and canonical replay pass
 
 Added one native SQL/S3/Kafka recovery witness using fictional Jira data and isolated owned
@@ -39926,3 +39940,11 @@ missing raw dependency and exact post-replay acknowledgment without changing liv
 Retain mount-order wrapper failure; full-field sorted identity custody and final absence pass.
 No model/provider calls or original data copies. Full production/managed credential recovery and
 indexing remain open. [Executed proof](../reports/joint-storage-recovery-20261204.md).
+
+## 2026-12-04 — Qualified selected managed credential recovery beyond the broker
+
+Reuse native SQL restore, versioned mounts, encrypted broker fence and actual Jira composition
+for explicit successor correction. Final proof includes actual nonowner managed writes and a
+fresh process with read-only SQL/Secret writes blocked. Keep both failed fixture assumptions and
+all original source data/receipts. All owned test stores retire; no live credential or runtime change.
+[Executed selected-profile proof and open production boundaries](../reports/managed-credential-recovery-20261204.md).

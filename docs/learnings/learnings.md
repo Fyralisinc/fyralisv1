@@ -1,5 +1,15 @@
 # Engineering learnings
 
+## LRN-20261204-MANAGED-RESTORE — Qualify the consumer of a restored grant
+
+Broker fencing alone does not cover SQL generation/version state, reviewed artifacts or mounted
+credentials. Prove each mismatch before exchange, explicit successor correction and cold native
+success under the real nonowner principal. Read-only fresh-process recovery with Secret writes
+blocked distinguishes durable reconstruction from a warm cache. Preserve revoked-then-replaced
+grant semantics across consent; do not weaken the fence to fit a fixture. Full-default config
+dumps can introduce forbidden credential-mode fields; round-trip the actual explicit config.
+Unfenced rollback and already copied provider bearers remain separate operational boundaries.
+
 ## LRN-20261204-JOINT-RESTORE — Replay across stores before qualifying their combination
 
 An exact SQL restore and exact broker replay can coexist with a missing raw dependency. Prove
