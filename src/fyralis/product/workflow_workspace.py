@@ -34,6 +34,7 @@ from fyralis.product.workflow_workspace_domains import (
     DomainProjection,
     DomainRecord,
     build_workflow_domain,
+    find_workflow_record,
     read_preset_observations,
 )
 from fyralis.tools import ArtifactRef, ToolRejected, canonical_json
@@ -515,6 +516,10 @@ class WorkflowWorkspace:
             record = next((
                 row for row in domain.records if case_id in (row.id, row.source_record_id)
             ), None)
+            if record is None:
+                record = find_workflow_record(
+                    kind, observations, case_id, as_of=now, scope_id=scope_id,
+                )
         native_id = record.native_case_id if record else case_id
         chosen = next((row for row in projected if row.case_id == native_id), None)
         if case_id is not None and chosen is None and record is None:

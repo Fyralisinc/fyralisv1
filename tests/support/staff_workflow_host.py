@@ -122,6 +122,7 @@ class StaffWorkflowHost:
     async def session(
         self, role, *, shaurya_workspace: bool = False, analytics_access=None,
         workflow_analytics_scopes=None, runtime=None, importer_setups=None,
+        shaurya_follow_up_issuer: bool = False,
     ):
         secret = SecretStr("synthetic-staff-testing-credential-only-" + role)
         policy = self.policies[role]
@@ -133,6 +134,7 @@ class StaffWorkflowHost:
             secure_cookie=False,
             require_session_context=True,
             shaurya_workspace=shaurya_workspace,
+            shaurya_follow_up_issuer=shaurya_follow_up_issuer,
             analytics_access=analytics_access,
             workflow_analytics_scopes=workflow_analytics_scopes,
             importer_setups=importer_setups,
@@ -206,6 +208,7 @@ def mount_staff_workflow_host(
     owner="operator",
     company_name="Jagadamba Steel",
     staff_channel: StaffChannel = "simulated_whatsapp",
+    staff_display_names: dict[str, str] | None = None,
     case_planner=None,
     staff_workflow_presets: dict[str, StaffPresetInputs] | None = None,
 ) -> StaffWorkflowHost:
@@ -221,7 +224,10 @@ def mount_staff_workflow_host(
         expiry_file.write_text((clock.now() + timedelta(days=90)).isoformat())
     deadline = datetime.fromisoformat(expiry_file.read_text())
     members = frozenset((owner, *staff))
-    mailbox = StaffQuestions(connect, str(TENANT), members, channel=staff_channel)
+    mailbox = StaffQuestions(
+        connect, str(TENANT), members, channel=staff_channel, display_names=staff_display_names,
+        clock=clock,
+    )
     principals = {
         name: PrincipalContext(tenant_id=TENANT, principal_id=PrincipalId(name), policy_version=1)
         for name in (*sorted(members), IMPORTER)

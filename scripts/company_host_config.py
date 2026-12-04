@@ -25,9 +25,14 @@ class CompanyOperator(Contract):
     policy: GoalHostPolicy
     secret_file: Path
     shaurya_morning_brief: bool = Field(default=False, exclude_if=lambda value: not value)
+    shaurya_follow_up_issuer: bool = Field(default=False, exclude_if=lambda value: not value)
     work_config: Path | None = Field(default=None, exclude_if=lambda value: value is None)
     invoice_access: Literal["read", "import"] | None = Field(
         default=None, exclude_if=lambda value: value is None
+    )
+    staff_display_name: str | None = Field(
+        default=None, min_length=1, max_length=200, pattern=r"\S",
+        exclude_if=lambda value: value is None,
     )
     web_staff_questions: bool = Field(default=False, exclude_if=lambda value: not value)
     simulated_staff_questions: bool = Field(default=False, exclude_if=lambda value: not value)
@@ -111,6 +116,14 @@ class CompanyOperators(Contract):
         except (ValueError, ZoneInfoNotFoundError) as error:
             raise ValueError("Choose an IANA reporting timezone") from error
         return value
+
+    def staff_display_names(self) -> dict[str, str]:
+        return {
+            str(operator.policy.principal.principal_id): name
+            for operator in self.operators
+            if operator.web_staff_questions
+            and (name := operator.staff_display_name or operator.commitment_name)
+        }
 
     workflow_knowledge_principal: str | None = Field(
         default=None, exclude_if=lambda value: value is None

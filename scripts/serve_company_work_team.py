@@ -413,7 +413,10 @@ def main() -> None:
                 if op.staff_channel == channel
             )
             if members:
-                mailboxes[channel] = StaffQuestions(pool.connection, args.tenant, members, channel=channel)
+                mailboxes[channel] = StaffQuestions(
+                    pool.connection, args.tenant, members, channel=channel,
+                    display_names=roster.staff_display_names() if channel == "web" else None,
+                )
         profiles = []
         for (operator, secret), reviewed_config in zip(operators, configurations, strict=True):
             policy = operator.policy
@@ -501,6 +504,7 @@ def main() -> None:
                         require_session_context=True,
                         shaurya_workspace=roster.shaurya_workspace,
                         shaurya_morning_brief=operator.shaurya_morning_brief,
+                        shaurya_follow_up_issuer=operator.shaurya_follow_up_issuer,
                         reporting_timezone=roster.reporting_timezone,
                         workflow_analytics_scopes=operator.workflow_analytics_scopes,
                         importer_setups=importer_setups.get(policy.principal.principal_id),

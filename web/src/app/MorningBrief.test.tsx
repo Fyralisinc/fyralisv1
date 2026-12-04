@@ -437,7 +437,7 @@ it.each([false, true])(
       active ? "NPR 75,000" : "NPR 275,000",
     );
     const note = screen.queryByText(
-      "No active collections follow-up on this invoice.",
+      "Outside automatic collections follow-up.",
     );
     if (active) expect(note).toBeNull();
     else expect(note).toBeVisible();
@@ -515,6 +515,7 @@ it("identifies the exact yard and cutoff in the visible evidence gap", async () 
   );
   const user = userEvent.setup();
   const { onNavigate } = mount("signed-executive");
+  expect(await screen.findByRole("link", { name: "Missing evidence" })).toBeVisible();
   const region = screen.getByRole("region", { name: "Visibility limits" });
   expect(
     await within(region).findByText("Rewa · D8 — Stock difference is unknown."),
@@ -565,4 +566,22 @@ it("limits parallel installation reads and aborts them when the brief is left", 
     expect(started.every((signal) => signal.aborted)).toBe(true),
   );
   expect(started).toHaveLength(3);
+});
+
+it("lets the CEO reopen an accepted request from the brief", async () => {
+  vi.stubGlobal("fetch", vi.fn(async (raw: string) => {
+    const path = new URL(raw, "http://localhost").pathname;
+    if (path === indexPath) return Response.json({ workflows: [] });
+    if (path === attentionPath) return Response.json({ items: [{
+      ...pendingDecision, item_id: "accepted-71", title: "Reed · F-71",
+      detail: "Accepted by Sales", state: "follow_up_accepted",
+      target: { kind: "record_follow_up", workflow: "collections", follow_up_id: "request-71", due_date: "2026-12-10", direction: "sent" },
+    }] });
+    return Response.json({}, { status: 404 });
+  }));
+  const { onNavigate } = mount("signed-executive");
+  const section = await screen.findByRole("region", { name: "Follow-ups you requested" });
+  expect(within(section).getByText("Accepted by Sales")).toBeVisible();
+  await userEvent.click(within(section).getByRole("link", { name: "Reed · F-71" }));
+  expect(onNavigate).toHaveBeenCalledWith({ section: "alerts", followUpId: "request-71" });
 });

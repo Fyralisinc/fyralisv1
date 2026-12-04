@@ -380,6 +380,11 @@ export function MorningBrief({
       ? [{ ...item, decisionId: item.target.decision_id }]
       : [],
   );
+  const sentFollowUps = addressedItems.flatMap((item) =>
+    item.target.kind === "record_follow_up" && item.target.direction === "sent"
+      ? [{ ...item, followUpId: item.target.follow_up_id }]
+      : [],
+  );
   const personalRequests = addressedItems.filter(
     ({ state, target }) =>
       state === "unresolved" &&
@@ -492,7 +497,7 @@ export function MorningBrief({
                 document.getElementById(`${heading}-limits`)?.focus();
               }}
             >
-              Visibility
+              Missing evidence
               <ProductIcon name="forward" size={16} />
             </a>
           )}
@@ -649,6 +654,24 @@ export function MorningBrief({
               </>
             )}
           </section>
+          {sentFollowUps.length > 0 && (
+            <section aria-labelledby={`${heading}-sent`}>
+              <h2 id={`${heading}-sent`}>Follow-ups you requested</h2>
+              <ul className="morning-brief-decisions">
+                {sentFollowUps.slice(0, 3).map((item) => (
+                  <li key={item.item_id}>
+                    <BriefLink location={{ section: "alerts", followUpId: item.followUpId }} onNavigate={onNavigate}>
+                      {item.title}
+                    </BriefLink>
+                    <p>{item.detail}</p>
+                  </li>
+                ))}
+              </ul>
+              {sentFollowUps.length > 3 && (
+                <BriefLink location={{ section: "alerts" }} onNavigate={onNavigate}>See all follow-ups</BriefLink>
+              )}
+            </section>
+          )}
           {featured.length > 0 && (
             <section aria-labelledby={`${heading}-position`}>
               <h2 id={`${heading}-position`}>Reviewed position</h2>
@@ -694,7 +717,7 @@ export function MorningBrief({
                           </BriefLink>
                           {largestHasNoActiveFollowUp && (
                             <small>
-                              No active collections follow-up on this invoice.
+                              Outside automatic collections follow-up.
                             </small>
                           )}
                         </dd>

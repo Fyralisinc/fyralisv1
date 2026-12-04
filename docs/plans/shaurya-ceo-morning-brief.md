@@ -35,3 +35,12 @@ The original home required the reader to visit each workflow to prepare the meet
 Two fresh readers then distinguished the 17 arrived bags, three cleared without recorded arrival and 27 awaiting clearance. The sales count now names its historical review period. If the shared Company updates panel cannot read company and goal records for this account, it explains the access limit.
 
 The signed Chrome journey exercised a corrected payment, a stale source, revoked and restored access, Sales isolation, an addressed decision, its original and the return path on a phone. Two independent Chrome sessions also opened the same brief concurrently. The sample role permissions, source inputs and ranking thresholds need validation with Shaurya before customer use.
+
+## Ownership from the original record
+
+The CEO study exposed a break between identifying a material problem and getting someone to own it. On the standard morning, Reed has NPR 275,000 overdue outside the automatic collections queue. Rewa has a ledger entry and no physical count at cutoff D8. Each is a place where the CEO can request follow-up.
+
+1. Resolve the selected record through the signed workflow and its current source revision. Offer the CEO a choice of staff in the installed web roster, a due date in the company calendar and an optional instruction. A first click on a reviewed record survives a slow permission check. The form opens after the server confirms the available owners.
+2. Store one request against the business record. Show it immediately on the record and in the named owner’s inbox. Reading leaves it awaiting acceptance.
+3. On explicit acceptance by that owner, record the server time and show it to the CEO on the record and in the inbox. The brief and workflow link back to the request. The accepting employee can post a dated update there. The CEO can read the attributed update alongside the acceptance and return to the source.
+4. Exercise both records with separate signed accounts. Check date correction, retries, reopening and permission changes. In the usability trial, give a fresh CEO and employee a business objective and watch them work from their respective home screens.

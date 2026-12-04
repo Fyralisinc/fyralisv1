@@ -1,13 +1,16 @@
 """Addressed staff questions in the signed web inbox or the isolated simulator."""
 
 import hashlib
+from collections import Counter
+from collections.abc import Mapping
 from contextlib import contextmanager
 from typing import Annotated, Literal
 
+from psycopg import sql
 from psycopg.rows import dict_row
 from pydantic import AwareDatetime, Field
 
-from fyralis.foundation import Contract, PrincipalContext
+from fyralis.foundation import Clock, Contract, PrincipalContext
 from fyralis.tools import canonical_json
 
 Key = Annotated[str, Field(min_length=1, max_length=200, pattern=r"\S")]
@@ -62,11 +65,39 @@ class StaffQuestions:
         members: frozenset[str],
         *,
         channel: StaffChannel = "simulated_whatsapp",
+        display_names: Mapping[str, str] | None = None,
+        clock: Clock | None = None,
     ):
         if channel not in _CHANNEL_PREFIX:
             raise ValueError("Choose an installed staff question channel.")
         self.connect, self.tenant, self.members = connect, tenant, members
         self.channel = channel
+        self.clock = clock
+        names = dict(display_names or {})
+        if names.keys() - members or any(
+            not name.strip() or len(name) > 200 for name in names.values()
+        ):
+            raise ValueError("Choose a short staff display name for each configured roster member.")
+        labels = {
+            member: names.get(member, member.replace("-", " ").replace("_", " ").title()).strip()
+            for member in members
+        }
+        counts = Counter(label.casefold() for label in labels.values())
+        self._display_names = {
+            member: label if counts[label.casefold()] == 1 else f"{label} ({member})"
+            for member, label in labels.items()
+        }
+
+    def display_name(self, actor: str) -> str:
+        return self._display_names.get(actor, actor.replace("-", " ").replace("_", " ").title())
+
+    def _timestamp(self) -> sql.Composable:
+        if self.clock is None:
+            return sql.SQL("DEFAULT")
+        value = self.clock.now()
+        if value.utcoffset() is None:
+            raise ValueError("A staff inbox timestamp must include its timezone.")
+        return sql.Literal(value)
 
     def resource_id(self, recipient: str) -> str:
         return staff_channel_resource(self.channel, recipient)
@@ -104,9 +135,12 @@ class StaffQuestions:
         qid = self.question_id(principal, request.command_id)
         with self._db(principal) as cur:
             cur.execute(
-                """INSERT INTO tool_execution.staff_questions
-                       (tenant_id, channel, question_id, owner_id, recipient, case_id, question)
-                   VALUES (%s,%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING""",
+                sql.SQL("""INSERT INTO tool_execution.staff_questions
+                       (tenant_id, channel, question_id, owner_id, recipient, case_id,
+                        question, sent_at)
+                   VALUES (%s,%s,%s,%s,%s,%s,%s,{}) ON CONFLICT DO NOTHING""").format(
+                    self._timestamp()
+                ),
                 (
                     self.tenant,
                     self.channel,
@@ -177,9 +211,11 @@ class StaffQuestions:
             if self._question(cur, question_id).recipient != actor:
                 raise PermissionError("Only the addressed employee can reply.")
             cur.execute(
-                """INSERT INTO tool_execution.staff_question_replies
-                       (tenant_id, channel, question_id, actor, message_id, text)
-                   VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING""",
+                sql.SQL("""INSERT INTO tool_execution.staff_question_replies
+                       (tenant_id, channel, question_id, actor, message_id, text, received_at)
+                   VALUES (%s,%s,%s,%s,%s,%s,{}) ON CONFLICT DO NOTHING""").format(
+                    self._timestamp()
+                ),
                 (self.tenant, self.channel, question_id, actor, message.message_id, message.text),
             )
             cur.execute(

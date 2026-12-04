@@ -2283,6 +2283,7 @@ function ProductApp() {
     onOpenWork: openWork,
     onOpenCase: openStaffCase,
     onOpenInbox: openInbox,
+    onOpenFollowUp: (followUpId: string) => navigateWorkspace({ section: "alerts", followUpId }),
   };
   const workflowLocation = ui.workflow && {
     section: "workflow" as const, workflow: ui.workflow, subscriptionId: ui.workflowSubscriptionId, tab: ui.workflowTab,
@@ -3252,7 +3253,8 @@ function ProductApp() {
       )}
       {shaurya && !ui.utility && !showingAnswer && (!conversationEntry || conversationEntry.composeOnly) && (
         ui.section === "alerts" ? <div className="shaurya-page shaurya-route-page" tabIndex={-1}>
-          <ShauryaInbox {...inboxProps} questionId={params.get("question") || undefined} />
+          <ShauryaInbox {...inboxProps} questionId={params.get("question") || undefined}
+            followUpId={params.get("followUp") || undefined} />
         </div> : ui.section === "workflow" ? <div className="shaurya-page shaurya-route-page" tabIndex={-1}>
           {returnToBrief && <a className="shaurya-brief-return" href={workspaceHref(workspaceFrontDoor)}
             onClick={(event) => {
@@ -3271,6 +3273,8 @@ function ProductApp() {
             <WorkflowWorkspace key={workflowLocation.workflow} identity={inboxProps.identity} kind={workflowLocation.workflow}
               pageTitle={workspaceWorkflowTitle(workflowLocation.workflow, workflowIndexEntry.management_delegation_available)}
               actorId={session.data?.actor_object_id ?? undefined}
+              onOpenFollowUp={inboxProps.onOpenFollowUp}
+              canRequestFollowUp={session.data?.operations?.shaurya_follow_up_issuer === true}
               subscriptionId={ui.workflowSubscriptionId} caseId={ui.workflowCaseId} tab={ui.workflowTab}
               onSelectSubscription={(subscriptionId) => navigateWorkspace({ ...workflowLocation, subscriptionId, tab: ui.workflowTab })}
               onSelectTab={(tab) => navigateWorkspace({ ...workflowLocation, tab })}
@@ -3430,10 +3434,10 @@ function ProductApp() {
               <StaffCases key={staffIdentity} identity={staffIdentity} />
             )}
             {canUseStaffInbox && ui.section === "work" && !ui.selectedWorkId && (
-              <StaffQuestions key={staffIdentity} identity={staffIdentity} />
+              <StaffQuestions key={staffIdentity} identity={staffIdentity} reportingTimezone={session.data?.reporting_timezone} />
             )}
             {canUseWebStaffInbox && ui.section === "work" && !ui.selectedWorkId && (
-              <StaffQuestions key={`web:${staffIdentity}`} identity={staffIdentity} channel="web" />
+              <StaffQuestions key={`web:${staffIdentity}`} identity={staffIdentity} channel="web" reportingTimezone={session.data?.reporting_timezone} />
             )}
             {canTrackCommitments && ui.section === "work" && !ui.selectedWorkId && (
               <CommitmentQueue key={session.data?.actor_object_id ?? "signedout"}

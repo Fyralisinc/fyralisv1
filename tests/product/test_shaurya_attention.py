@@ -2,7 +2,7 @@
 
 import asyncio
 import json
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 import pytest
 from psycopg_pool import ConnectionPool
@@ -137,3 +137,69 @@ def test_attention_waits_for_native_work_continuation(postgres_database_url, tmp
     ) as pool:
         pool.wait(timeout=15)
         asyncio.run(journey(pool.connection))
+
+
+def test_manual_inbox_read_is_separate_from_acceptance_for_each_participant():
+    from types import SimpleNamespace
+
+    from fyralis.product.workspace_attention import WorkspaceAttention
+
+    row = SimpleNamespace(
+        id="follow-up-42",
+        workflow="collections",
+        owner_id="sales",
+        latest_update_id=None,
+        updated_at=None,
+        owner_label="Sales",
+        requester_id="ceo",
+        requester_label="CEO",
+        due_date=date(2026, 12, 9),
+        record_label="INV-84 / 8 Dec cutoff",
+        accepted_at=None,
+        requested_at=datetime(2026, 12, 8, tzinfo=UTC),
+        status="requested",
+    )
+
+    def authorized_rows(principal):
+        return (row,) if principal.principal_id in {"sales", "ceo"} else ()
+
+    inbox = WorkspaceAttention(
+        connect=None,
+        decisions=None,
+        work=None,
+        staff_questions=None,
+        actor_object_id=None,
+        record_followups=authorized_rows,
+    )
+    sales = SimpleNamespace(principal_id="sales")
+    ceo = SimpleNamespace(principal_id="ceo")
+    (received,) = inbox._items(sales)
+    (sent,) = inbox._items(ceo)
+    assert received.target.model_dump(mode="json") == {
+        "kind": "record_follow_up",
+        "workflow": "collections",
+        "direction": "received",
+        "follow_up_id": row.id,
+        "due_date": "2026-12-09",
+    }
+    assert sent.target.direction == "sent" and sent.state == "follow_up_requested"
+    assert "Sales" in sent.detail and "CEO" in received.detail
+    row.status = "accepted"
+    (acknowledged,) = inbox._items(ceo)
+    (kept,) = inbox._items(sales)
+    assert acknowledged.item_id != sent.item_id
+    assert acknowledged.state == kept.state == "follow_up_accepted"
+    assert kept.item_id == received.item_id
+    assert inbox._items(SimpleNamespace(principal_id="other")) == ()
+
+    row.latest_update_id = "note-1"
+    row.updated_at = datetime(2026, 12, 9, tzinfo=UTC)
+    (first_note,) = inbox._items(ceo)
+    assert first_note.state == "follow_up_updated" and first_note.unread
+    assert first_note.detail == "Update from Sales"
+    assert first_note.item_id != acknowledged.item_id
+    assert first_note.target.latest_update_id == "note-1"
+    row.latest_update_id = "note-2"
+    (next_note,) = inbox._items(ceo)
+    assert next_note.item_id != first_note.item_id
+    assert inbox._items(sales)[0].item_id == received.item_id

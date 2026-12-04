@@ -237,3 +237,31 @@ def test_workspace_configuration_validates_local_date_and_analytics_grants(tmp_p
         CompanyOperators.model_validate_json(
             json.dumps({**roster, "reporting_timezone": "Mars/Plant"})
         )
+
+
+
+def test_signed_web_roster_display_names_are_separate_from_identity(tmp_path):
+    from fyralis.app.staff_questions import StaffQuestions
+
+    def member(actor, **fields):
+        return CompanyOperator(
+            policy=GoalHostPolicy(principal=PrincipalContext(
+                tenant_id="team", principal_id=actor, policy_version=1,
+            )),
+            secret_file=tmp_path / "unused", **fields,
+        )
+
+    roster = CompanyOperators(operators=(
+        member("sales-east", staff_display_name="Rina Karki", web_staff_questions=True),
+        member("sales-west", commitment_name="Rina Karki", web_staff_questions=True),
+        member("stores", web_staff_questions=True),
+        member("other", commitment_name="Hidden name"),
+    ))
+    names = roster.staff_display_names()
+    assert names == {"sales-east": "Rina Karki", "sales-west": "Rina Karki"}
+    web = StaffQuestions(None, "team", frozenset({"sales-east", "sales-west", "stores"}),
+                         channel="web", display_names=names)
+    assert web.display_name("sales-east") == "Rina Karki (sales-east)"
+    assert web.display_name("sales-west") == "Rina Karki (sales-west)"
+    assert web.display_name("stores") == "Stores"
+    assert web.actor(roster.operators[0].policy.principal) == "sales-east"

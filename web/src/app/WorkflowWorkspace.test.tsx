@@ -1172,3 +1172,287 @@ it.each([
     expect(fetch).toHaveBeenCalledOnce();
   },
 );
+
+it.each(["collections", "daily"] as const)(
+  "issues a %s record follow-up and rereads the owner's acceptance",
+  async (workflow) => {
+    const native = workflow === "collections";
+    const caseId = native ? entry.case_id : "source-row:yard-west";
+    const recordLabel = native ? "INV-032" : "Rewa Yard";
+    const record = {
+      workflow,
+      subscription_id: page.subscription_id,
+      case_id: caseId,
+    };
+    const issued = {
+      ...record,
+      id: "fu-32",
+      record_label: recordLabel,
+      owner_id: "collector",
+      owner_label: "Kiran Shrestha",
+      requester_id: "finance",
+      requester_label: "CEO",
+      due_date: "2026-12-10",
+      instruction: "Confirm the figures",
+      requested_at: time,
+      accepted_at: null as string | null,
+      status: "requested",
+      can_accept: false,
+    };
+    let receipt: typeof issued | null = null;
+    const writes: Record<string, unknown>[] = [];
+    let denied = false;
+    let loadOwners!: () => void;
+    const waitingForOwners = new Promise<void>((resolve) => { loadOwners = resolve; });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (raw: string, init: RequestInit) => {
+        const url = new URL(raw, "http://localhost");
+        if (url.pathname === "/api/workspace/follow-ups/record") {
+          if (init.method === "POST") {
+            const body = JSON.parse(String(init.body));
+            writes.push(body);
+            if (writes.length === 1)
+              return Response.json(
+                { error: "invalid_due_date" },
+                { status: 422 },
+              );
+            receipt = issued;
+            return Response.json(receipt);
+          }
+          expect(Object.fromEntries(url.searchParams)).toEqual(record);
+          await waitingForOwners;
+          if (denied)
+            return Response.json({ error: "denied" }, { status: 403 });
+          return Response.json({
+            eligible: true,
+            owners: [{ id: "collector", label: "Kiran Shrestha" }],
+            follow_up: receipt,
+            snapshot_id: "case-snapshot",
+          });
+        }
+        expect(url.pathname).toBe(root + "/workspace/" + workflow);
+        return Response.json({
+          ...page,
+          kind: workflow,
+          coverage: native ? "current" : "unknown",
+          snapshot_id: "case-snapshot",
+          selection_id: caseId,
+          selected_case: native ? entry : null,
+          selected_record: {
+            id: caseId,
+            native_case_id: native ? caseId : null,
+            source_record_id: "source-row:yard-west",
+            key: [recordLabel],
+            label: recordLabel,
+            status: "unknown",
+            in_current_cohort: true,
+            reason: null,
+            work_ids: [],
+            reports: [],
+            cells: [],
+            source_refs: [{ resource_id: "stock", artifact_id: "stock.csv", logical_revision: 1,
+              evidence_id: "stock-source", row_numbers: [3] }],
+          },
+        });
+      }),
+    );
+    const user = userEvent.setup();
+    const onOpenFollowUp = vi.fn();
+    const options = {
+      onOpenFollowUp,
+      canRequestFollowUp: true,
+      kind: workflow,
+      caseId,
+      subscriptionId: page.subscription_id,
+    };
+    const mounted = mount(options);
+    await user.click(
+      await screen.findByRole("button", { name: "Request follow-up" }),
+    );
+    expect(screen.getByText("Checking follow-up availability…")).toBeVisible();
+    expect(screen.queryByRole("combobox", { name: "Owner" })).toBeNull();
+    expect(writes).toHaveLength(0);
+    loadOwners();
+    const ownerSelect = await screen.findByRole<HTMLSelectElement>("combobox", { name: "Owner" });
+    expect(ownerSelect).toHaveFocus();
+    if (native) {
+      expect(Array.from(ownerSelect.labels ?? [], label => label.textContent)).toEqual(["Owner"]);
+    }
+    await user.selectOptions(screen.getByLabelText("Owner", { exact: true }), screen.getByRole("option", { name: "Kiran Shrestha" }));
+    const due = screen.getByLabelText("Due date");
+    fireEvent.change(due, { target: { value: "2026-12-09" } });
+    await user.type(
+      screen.getByLabelText(/instruction/i),
+      "Confirm the figures",
+    );
+    await user.click(screen.getByRole("button", { name: "Send request" }));
+    await screen.findByRole("alert");
+    expect(screen.getByLabelText("Owner")).toHaveValue("collector");
+    fireEvent.change(due, { target: { value: "2026-12-10" } });
+    await user.click(screen.getByRole("button", { name: "Send request" }));
+    expect(await screen.findByText(/awaiting acceptance/i)).toBeVisible();
+    const pendingLink = screen.getByRole("link", { name: "View follow-up" });
+    expect(new URL(pendingLink.getAttribute("href")!).searchParams.get("followUp")).toBe(issued.id);
+    await user.click(pendingLink);
+    expect(onOpenFollowUp).toHaveBeenLastCalledWith(issued.id);
+    expect(writes[1]).toEqual({
+      ...record,
+      owner_id: "collector",
+      due_date: "2026-12-10",
+      instruction: issued.instruction,
+      snapshot_id: "case-snapshot",
+      command_id: expect.any(String),
+    });
+    expect(
+      screen.queryByRole("button", { name: "Request follow-up" }),
+    ).toBeNull();
+    mounted.unmount();
+    mount(options);
+    expect(await screen.findByText(/awaiting acceptance/i)).toBeVisible();
+    receipt = {
+      ...issued,
+      accepted_at: "2026-12-09T02:00:00Z",
+      status: "accepted",
+    };
+    await user.click(screen.getByRole("button", { name: "Refresh" }));
+    expect(
+      await screen.findByText(/accepted by kiran shrestha/i),
+    ).toBeVisible();
+    expect(
+      document.querySelector('time[datetime="2026-12-09T02:00:00Z"]'),
+    ).toBeVisible();
+    await user.click(screen.getByRole("link", { name: "View follow-up" }));
+    expect(onOpenFollowUp).toHaveBeenCalledTimes(2);
+    expect(onOpenFollowUp).toHaveBeenLastCalledWith(issued.id);
+    denied = true;
+    await user.click(screen.getByRole("button", { name: "Refresh" }));
+    await waitFor(() =>
+      expect(screen.queryByText(/accepted by kiran shrestha/i)).toBeNull(),
+    );
+    expect(writes).toHaveLength(2);
+  },
+);
+
+it("reopens an accepted request directly from the workflow Follow-ups tab when no cases are flagged", async () => {
+  const onOpenFollowUp = vi.fn();
+  const item = {
+    item_id: "fu-event",
+    state: "follow_up_accepted",
+    title: "Reed Cement · F-71",
+    target: {
+      kind: "record_follow_up",
+      follow_up_id: "fu-71",
+      workflow: "collections",
+      direction: "sent",
+      due_date: "2026-12-10",
+    },
+    detail: "Accepted by Kiran Shrestha",
+    due_at: null,
+    unread: true,
+  };
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (raw: string) =>
+      new URL(raw, "http://localhost").pathname === "/api/workspace/attention"
+        ? Response.json({
+            items: [
+              item,
+              {
+                ...item,
+                item_id: "different",
+                title: "Rewa Yard",
+                target: { ...item.target, workflow: "daily" },
+              },
+            ],
+          })
+        : Response.json({ ...page, cases: [], active_case_ids: [] }),
+    ),
+  );
+  const user = userEvent.setup();
+  mount({ onOpenFollowUp });
+  const list = await screen.findByRole("region", {
+    name: "Follow-up requests",
+  });
+  expect(within(list).getByText(/accepted by kiran/i)).toBeVisible();
+  expect(within(list).queryByText("Rewa Yard")).toBeNull();
+  const link = within(list).getByRole("link", { name: /Reed Cement/ });
+  expect(new URL(link.getAttribute("href")!).searchParams.get("followUp")).toBe(
+    "fu-71",
+  );
+  await user.click(link);
+  expect(onOpenFollowUp).toHaveBeenCalledWith("fu-71");
+  expect(screen.queryByText(/no open follow-ups/i)).toBeNull();
+});
+
+it("refreshes the signed record when its follow-up context has changed", async () => {
+  let snapshotReads = 0;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (raw: string) => {
+      if (raw.startsWith("/api/workspace/follow-ups/record")) {
+        if (snapshotReads === 1)
+          return Response.json(
+            { error: "follow_up_conflict" },
+            { status: 409 },
+          );
+        return Response.json({
+          eligible: true,
+          owners: [{ id: "collector", label: "Kiran" }],
+          follow_up: null,
+          snapshot_id: "fresh",
+        });
+      }
+      snapshotReads += 1;
+      return Response.json({
+        ...page,
+        selection_id: entry.case_id,
+        selected_case: entry,
+        snapshot_id: snapshotReads === 1 ? "old" : "fresh",
+      });
+    }),
+  );
+  const user = userEvent.setup();
+  mount({
+    canRequestFollowUp: true,
+    caseId: entry.case_id,
+    subscriptionId: page.subscription_id,
+  });
+  const refresh = await screen.findByRole("button", { name: "Refresh record" });
+  expect(
+    screen.queryByRole("button", { name: "Request follow-up" }),
+  ).toBeNull();
+  await user.click(refresh);
+  expect(
+    await screen.findByRole("button", { name: "Request follow-up" }),
+  ).toBeVisible();
+  expect(snapshotReads).toBe(2);
+});
+
+it.each(["unknown", "matched"])("waits for server eligibility before opening the owner picker on a %s stock record", async (status) => {
+  const caseId = "source-row:yard-d8";
+  let finish!: () => void;
+  const waiting = new Promise<void>(resolve => { finish = resolve; });
+  const fetch = vi.fn(async (raw: string, init: RequestInit) => {
+    expect(init.method ?? "GET").toBe("GET");
+    if (raw.startsWith("/api/workspace/follow-ups/record")) {
+      await waiting;
+      return Response.json({eligible: false, owners: [], follow_up: null, snapshot_id: "snap"});
+    }
+    return Response.json({...page, kind: "daily", snapshot_id: "snap", selection_id: caseId,
+      selected_record: {id: caseId, native_case_id: null, source_record_id: caseId, key: ["Yard D8"], label: "Yard D8",
+        status, in_current_cohort: true, reason: null, work_ids: [], reports: [], cells: [],
+        source_refs: [{resource_id: "yard", artifact_id: "yard.csv", logical_revision: 1, evidence_id: "yard-1", row_numbers: [3]}]},
+    });
+  });
+  vi.stubGlobal("fetch", fetch);
+  const user = userEvent.setup();
+  mount({kind: "daily", caseId, subscriptionId: page.subscription_id, canRequestFollowUp: true});
+  await screen.findByRole("heading", {name: "Yard D8"});
+  if (status === "unknown") await user.click(screen.getByRole("button", {name: "Request follow-up"}));
+  else expect(screen.queryByRole("button", {name: "Request follow-up"})).toBeNull();
+  finish();
+  if (status === "unknown") expect(await screen.findByText("Follow-up unavailable for this record.")).toBeVisible();
+  expect(screen.queryByRole("combobox", {name: "Owner"})).toBeNull();
+  expect(screen.queryByRole("button", {name: "Send request"})).toBeNull();
+});

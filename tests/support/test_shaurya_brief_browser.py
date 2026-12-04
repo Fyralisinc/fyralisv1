@@ -55,9 +55,9 @@ REVISED_HEADLINE = "NPR 195,000 is still overdue"
 ALLOCATION_FILE = "bank-allocations.csv"
 
 
-def start_host(host, signed):
+def start_host(host, signed, *, roles=ROLES, assets=ASSETS, baseline=BASELINE, follow_ups=False):
     profiles = []
-    for role in ROLES:
+    for role in roles:
         secret = SecretStr(host.credentials[role].read_text())
         app = ProductGoalBrowserHttpApp(
             signed.runtime,
@@ -72,11 +72,12 @@ def start_host(host, signed):
             shaurya_workflow_home=True,
             staff_questions=signed.mailbox if role in signed.mailbox.members else None,
             operation_availability={"ask": False, "goal_create": False},
-            **({"shaurya_morning_brief": role == OPERATOR} if not BASELINE else {}),
+            **({"shaurya_morning_brief": role == OPERATOR} if not baseline else {}),
+            **({"shaurya_follow_up_issuer": role == OPERATOR} if follow_ups else {}),
         )
         profiles.append((secret, app))
-    product = profiles[0][1] if BASELINE else ProductOperatorRouter(tuple(profiles))
-    app = preview_host(product, ASSETS, work_writes=True)
+    product = profiles[0][1] if baseline else ProductOperatorRouter(tuple(profiles))
+    app = preview_host(product, assets, work_writes=True)
     host.server = uvicorn.Server(
         uvicorn.Config(app, host="127.0.0.1", log_level="warning", proxy_headers=False)
     )

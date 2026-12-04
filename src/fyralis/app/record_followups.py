@@ -1,0 +1,363 @@
+"""Explicit, addressed handoffs on reviewed business records in the signed staff inbox."""
+
+import hashlib
+from collections.abc import Callable
+from datetime import UTC, date, datetime
+from typing import Annotated, Literal
+from zoneinfo import ZoneInfo
+
+from psycopg.types.json import Jsonb
+from pydantic import AwareDatetime, Field, StringConstraints, field_validator
+
+from fyralis.app.staff_questions import Key, StaffQuestions
+from fyralis.execution.operating_inputs import StaffPresetName
+from fyralis.foundation import Contract, PrincipalContext
+from fyralis.tools import canonical_json
+
+
+class FollowUpSource(Contract):
+    resource_id: str
+    artifact_id: str
+    logical_revision: int
+    evidence_id: str | None
+    row_numbers: tuple[int, ...]
+
+
+class FollowUpRecord(Contract):
+    """The authorized source snapshot held for the issuer, never sent to the employee."""
+
+    workflow: StaffPresetName
+    subscription_id: Key
+    case_id: Key
+    record_key: Annotated[tuple[str, ...], Field(min_length=1)]
+    record_label: Annotated[str, Field(min_length=1, max_length=512, pattern=r"\S")]
+    snapshot_id: Key
+    source_refs: Annotated[tuple[FollowUpSource, ...], Field(min_length=1)]
+
+
+class IssueFollowUp(Contract):
+    command_id: Key
+    owner_id: Key
+    due_date: date
+    instruction: Annotated[str, Field(max_length=500)] | None = None
+
+    @field_validator("instruction", mode="before")
+    @classmethod
+    def trim_instruction(cls, value: object) -> object:
+        return (value.strip() or None) if isinstance(value, str) else value
+
+
+class FollowUpUpdateCommand(Contract):
+    command_id: Key
+    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)]
+
+
+class FollowUpUpdate(Contract):
+    update_id: Key
+    author_id: Key
+    text: str
+    posted_at: AwareDatetime
+
+
+class RecordFollowUp(Contract):
+    """Receipt shared by the issuer and the single employee named in the request."""
+
+    follow_up_id: Key
+    workflow: StaffPresetName
+    record_label: str
+    requested_by: Key
+    owner_id: Key
+    due_date: date
+    instruction: str | None
+    requested_at: AwareDatetime
+    accepted_at: AwareDatetime | None
+    status: Literal["requested", "accepted"]
+    latest_update_id: Key | None = None
+    updated_at: AwareDatetime | None = None
+
+
+class FollowUpConflict(ValueError):
+    """An existing record assignment or request ID is bound to different details."""
+
+
+_RECEIPT = """
+    SELECT r.follow_up_id, r.workflow, r.record_label, r.requested_by, r.owner_id, r.due_date,
+           r.instruction, r.requested_at, a.accepted_at,
+           latest.update_id AS latest_update_id, latest.posted_at AS updated_at,
+           CASE WHEN a.accepted_at IS NULL THEN 'requested' ELSE 'accepted' END AS status
+    FROM tool_execution.record_follow_ups r
+    LEFT JOIN tool_execution.record_follow_up_acceptances a USING (tenant_id, follow_up_id)
+    LEFT JOIN LATERAL (
+        SELECT u.update_id, u.posted_at FROM tool_execution.record_follow_up_updates u
+        WHERE u.tenant_id = r.tenant_id AND u.follow_up_id = r.follow_up_id
+        ORDER BY u.ordinal DESC LIMIT 1
+    ) latest ON true
+"""
+
+
+def _now() -> datetime:
+    return datetime.now(UTC)
+
+
+class RecordFollowUps:
+    """Issuance follows live record authorization in the calling product boundary."""
+
+    def __init__(
+        self,
+        mailbox: StaffQuestions,
+        *,
+        issuer: str | None,
+        reporting_timezone: str = "Asia/Kathmandu",
+        clock: Callable[[], datetime] = _now,
+    ):
+        if mailbox.channel != "web":
+            raise ValueError("Record follow-ups require the signed web staff inbox.")
+        if issuer is not None and issuer not in mailbox.members:
+            raise ValueError("The follow-up requester must belong to the signed staff roster.")
+        self.mailbox = mailbox
+        self.issuer = issuer
+        self.reporting_timezone = ZoneInfo(reporting_timezone)
+        self.clock = clock
+
+    def _requester(self, principal: PrincipalContext) -> str:
+        actor = self.mailbox.actor(principal)
+        if actor != self.issuer:
+            raise PermissionError("This employee cannot request follow-up on this record.")
+        return actor
+
+    def owners(self, principal: PrincipalContext) -> tuple[str, ...]:
+        actor = self._requester(principal)
+        return tuple(sorted(self.mailbox.members - {actor}))
+
+    def _id(
+        self, workflow: StaffPresetName, subscription_id: str, record_key: tuple[str, ...]
+    ) -> str:
+        key = [self.mailbox.tenant, workflow, subscription_id, list(record_key)]
+        return hashlib.sha256(canonical_json(key).encode()).hexdigest()
+
+    def _receipt(self, cur, fid: str, actor: str) -> RecordFollowUp | None:
+        cur.execute(
+            _RECEIPT
+            + """ WHERE r.tenant_id=%s AND r.follow_up_id=%s
+                              AND (r.owner_id=%s OR r.requested_by=%s)""",
+            (self.mailbox.tenant, fid, actor, actor if actor == self.issuer else None),
+        )
+        row = cur.fetchone()
+        return RecordFollowUp.model_validate(row) if row else None
+
+    def for_record(
+        self,
+        principal: PrincipalContext,
+        workflow: StaffPresetName,
+        subscription_id: str,
+        record_key: tuple[str, ...],
+    ) -> RecordFollowUp | None:
+        actor = self._requester(principal)
+        with self.mailbox._db(principal) as cur:
+            receipt = self._receipt(cur, self._id(workflow, subscription_id, record_key), actor)
+            return receipt if receipt and receipt.requested_by == actor else None
+
+    def issue(
+        self,
+        principal: PrincipalContext,
+        target: FollowUpRecord,
+        command: IssueFollowUp,
+    ) -> RecordFollowUp:
+        actor = self._requester(principal)
+        if command.owner_id == actor or command.owner_id not in self.mailbox.members:
+            raise PermissionError("Choose another employee from the signed staff roster.")
+        tenant = self.mailbox.tenant
+        fid = self._id(target.workflow, target.subscription_id, target.record_key)
+        now = self.clock()
+        if now.utcoffset() is None:
+            raise ValueError("Issuing a follow-up requires a timezone-aware clock.")
+        local_today = now.astimezone(self.reporting_timezone).date()
+        with self.mailbox._db(principal) as cur:
+            created = False
+            if command.due_date >= local_today:
+                cur.execute(
+                    """INSERT INTO tool_execution.record_follow_ups
+                           (tenant_id, follow_up_id, requested_by, owner_id, workflow, record_label,
+                            due_date, instruction, requested_at)
+                       VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                       ON CONFLICT DO NOTHING RETURNING follow_up_id""",
+                    (
+                        tenant,
+                        fid,
+                        actor,
+                        command.owner_id,
+                        target.workflow,
+                        target.record_label,
+                        command.due_date,
+                        command.instruction,
+                        now,
+                    ),
+                )
+                created = cur.fetchone() is not None
+
+            receipt = self._receipt(cur, fid, actor)
+            if not receipt:
+                if command.due_date < local_today:
+                    raise ValueError("Choose today or a later due date.")
+                raise FollowUpConflict("This record already has a follow-up.")
+            if (receipt.requested_by, receipt.owner_id, receipt.due_date, receipt.instruction) != (
+                actor,
+                command.owner_id,
+                command.due_date,
+                command.instruction,
+            ):
+                raise FollowUpConflict(
+                    "This record already has a follow-up with different details."
+                )
+
+            # Even an identical request from another tab reserves its command ID.
+            # A conflict here rolls back any new record inserted earlier in this transaction.
+            cur.execute(
+                """INSERT INTO tool_execution.record_follow_up_commands
+                       (tenant_id, requested_by, command_id, follow_up_id, basis)
+                   VALUES (%s,%s,%s,%s,%s)
+                   ON CONFLICT (tenant_id, requested_by, command_id) DO NOTHING""",
+                (
+                    tenant,
+                    actor,
+                    command.command_id,
+                    fid,
+                    Jsonb(target.model_dump(mode="json")) if created else None,
+                ),
+            )
+            cur.execute(
+                """SELECT follow_up_id FROM tool_execution.record_follow_up_commands
+                   WHERE tenant_id=%s AND requested_by=%s AND command_id=%s""",
+                (tenant, actor, command.command_id),
+            )
+            if cur.fetchone()["follow_up_id"] != fid:
+                raise FollowUpConflict("This request ID already belongs to another record.")
+            return receipt
+
+    def read(self, principal: PrincipalContext, follow_up_id: str) -> RecordFollowUp:
+        actor = self.mailbox.actor(principal)
+        with self.mailbox._db(principal) as cur:
+            receipt = self._receipt(cur, follow_up_id, actor)
+            if not receipt:
+                raise PermissionError("This follow-up is unavailable.")
+            return receipt
+
+    def basis(self, principal: PrincipalContext, follow_up_id: str) -> FollowUpRecord:
+        actor = self._requester(principal)
+        with self.mailbox._db(principal) as cur:
+            cur.execute(
+                """SELECT basis::text FROM tool_execution.record_follow_up_commands
+                   WHERE tenant_id=%s AND follow_up_id=%s AND requested_by=%s
+                         AND basis IS NOT NULL""",
+                (self.mailbox.tenant, follow_up_id, actor),
+            )
+            row = cur.fetchone()
+            if not row:
+                raise PermissionError("This follow-up is unavailable.")
+            return FollowUpRecord.model_validate_json(row["basis"])
+
+    def inbox(self, principal: PrincipalContext) -> tuple[RecordFollowUp, ...]:
+        actor = self.mailbox.actor(principal)
+        with self.mailbox._db(principal) as cur:
+            cur.execute(
+                _RECEIPT
+                + """ WHERE r.tenant_id=%s AND r.owner_id=%s
+                               ORDER BY a.accepted_at IS NOT NULL, r.due_date, r.follow_up_id""",
+                (self.mailbox.tenant, actor),
+            )
+            return tuple(RecordFollowUp.model_validate(row) for row in cur.fetchall())
+
+    def issued(self, principal: PrincipalContext) -> tuple[RecordFollowUp, ...]:
+        actor = self.mailbox.actor(principal)
+        if actor != self.issuer:
+            return ()
+        with self.mailbox._db(principal) as cur:
+            cur.execute(
+                _RECEIPT
+                + """ WHERE r.tenant_id=%s AND r.requested_by=%s
+                       ORDER BY COALESCE(latest.posted_at,a.accepted_at,r.requested_at) DESC,
+                                        r.follow_up_id""",
+                (self.mailbox.tenant, actor),
+            )
+            return tuple(RecordFollowUp.model_validate(row) for row in cur.fetchall())
+
+    def acknowledgements(self, principal: PrincipalContext) -> tuple[RecordFollowUp, ...]:
+        return tuple(
+            receipt for receipt in self.issued(principal) if receipt.accepted_at is not None
+        )
+
+    def accept(self, principal: PrincipalContext, follow_up_id: str) -> RecordFollowUp:
+        actor = self.mailbox.actor(principal)
+        with self.mailbox._db(principal) as cur:
+            cur.execute(
+                """INSERT INTO tool_execution.record_follow_up_acceptances
+                       (tenant_id, follow_up_id, accepted_by, accepted_at)
+                   SELECT r.tenant_id, r.follow_up_id, r.owner_id, greatest(r.requested_at,%s)
+                   FROM tool_execution.record_follow_ups r
+                   WHERE r.tenant_id=%s AND r.follow_up_id=%s AND r.owner_id=%s
+                   ON CONFLICT DO NOTHING""",
+                (self.clock(), self.mailbox.tenant, follow_up_id, actor),
+            )
+            receipt = self._receipt(cur, follow_up_id, actor)
+            if not receipt or receipt.owner_id != actor:
+                raise PermissionError("Only the employee assigned this follow-up can accept it.")
+            return receipt
+
+    def updates(self, principal: PrincipalContext, follow_up_id: str) -> tuple[FollowUpUpdate, ...]:
+        actor = self.mailbox.actor(principal)
+        with self.mailbox._db(principal) as cur:
+            if not self._receipt(cur, follow_up_id, actor):
+                raise PermissionError("This follow-up is unavailable.")
+            cur.execute(
+                """SELECT update_id, author_id, text, posted_at
+                   FROM (SELECT update_id, author_id, text, posted_at, ordinal
+                         FROM tool_execution.record_follow_up_updates
+                         WHERE tenant_id=%s AND follow_up_id=%s
+                         ORDER BY ordinal DESC LIMIT 50) recent
+                   ORDER BY ordinal""",
+                (self.mailbox.tenant, follow_up_id),
+            )
+            return tuple(FollowUpUpdate.model_validate(row) for row in cur.fetchall())
+
+    def add_update(
+        self,
+        principal: PrincipalContext,
+        follow_up_id: str,
+        command: FollowUpUpdateCommand,
+    ) -> FollowUpUpdate:
+        tenant = self.mailbox.tenant
+        actor = self.mailbox.actor(principal)
+        with self.mailbox._db(principal) as cur:
+            receipt = self._receipt(cur, follow_up_id, actor)
+            if not receipt or receipt.owner_id != actor:
+                raise PermissionError("Only the assigned owner can post an update.")
+            if receipt.accepted_at is None:
+                raise ValueError("Accept this follow-up before posting an update.")
+            update_id = hashlib.sha256(
+                canonical_json([tenant, actor, command.command_id]).encode()
+            ).hexdigest()
+            cur.execute(
+                """INSERT INTO tool_execution.record_follow_up_updates
+                       (tenant_id, follow_up_id, author_id, command_id, update_id, text, posted_at)
+                   VALUES (%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (tenant_id, author_id, command_id)
+                   DO NOTHING""",
+                (
+                    tenant,
+                    follow_up_id,
+                    actor,
+                    command.command_id,
+                    update_id,
+                    command.text,
+                    max(receipt.accepted_at, self.clock()),
+                ),
+            )
+            cur.execute(
+                """SELECT follow_up_id, update_id, author_id, text, posted_at
+                   FROM tool_execution.record_follow_up_updates
+                   WHERE tenant_id=%s AND author_id=%s AND command_id=%s""",
+                (tenant, actor, command.command_id),
+            )
+            row = cur.fetchone()
+            if row.pop("follow_up_id") != follow_up_id or row["text"] != command.text:
+                raise FollowUpConflict("This update was already sent with different details.")
+            return FollowUpUpdate.model_validate(row)

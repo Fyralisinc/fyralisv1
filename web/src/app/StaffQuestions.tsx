@@ -21,10 +21,12 @@ export function StaffQuestionThread({
   identity,
   id,
   channel = "simulated_whatsapp",
+  reportingTimezone,
 }: {
   identity: string;
   id: string;
   channel?: StaffQuestionChannel;
+  reportingTimezone?: string;
 }) {
   const path = inboxPath(channel) + "/" + encodeURIComponent(id);
   const client = useQueryClient();
@@ -63,6 +65,10 @@ export function StaffQuestionThread({
   }
   if (!thread.data) return <p role="status">Loading question…</p>;
   const question = thread.data.question;
+  const replyTime = reportingTimezone && new Intl.DateTimeFormat(undefined, {
+    year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
+    timeZone: reportingTimezone, timeZoneName: "short",
+  });
   return (
     <section aria-label="Question and replies">
       <h3>{question.question}</h3>
@@ -74,7 +80,7 @@ export function StaffQuestionThread({
           {question.replies.map((reply) => (
             <li key={reply.message_id}>
               <time dateTime={reply.received_at}>
-                {new Date(reply.received_at).toLocaleString()}
+                {replyTime ? replyTime.format(new Date(reply.received_at)) : new Date(reply.received_at).toLocaleString()}
               </time>
               <p>{reply.text}</p>
             </li>
@@ -124,9 +130,11 @@ export function StaffQuestionThread({
 export function StaffQuestions({
   identity,
   channel = "simulated_whatsapp",
+  reportingTimezone,
 }: {
   identity: string;
   channel?: StaffQuestionChannel;
+  reportingTimezone?: string;
 }) {
   const [selected, select] = useState<string>();
   const inbox = useQuery({
@@ -173,7 +181,7 @@ export function StaffQuestions({
         </ul>
       )}
       {selected && questions.some((item) => item.question_id === selected) && (
-        <StaffQuestionThread key={selected} identity={identity} id={selected} channel={channel} />
+        <StaffQuestionThread key={selected} identity={identity} id={selected} channel={channel} reportingTimezone={reportingTimezone} />
       )}
     </section>
   );

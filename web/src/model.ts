@@ -50,6 +50,7 @@ export type ProductOperation =
   | "shaurya_workspace"
   | "shaurya_workflow_home"
   | "shaurya_morning_brief"
+  | "shaurya_follow_up_issuer"
   | "commitment_tracking"
   | "commitment_review"
   | "work_read"

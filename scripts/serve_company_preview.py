@@ -750,6 +750,8 @@ def preview_host(
                 api_path == "/work" or api_path.startswith("/work/")
                 or api_path == "/artifacts" or api_path.startswith("/artifacts/")
                 or api_path == "/ask/commitments"
+                or api_path == "/workspace/follow-ups/record"
+                or re.fullmatch(r"/workspace/follow-ups/[0-9a-f]{64}/(?:accept|updates)", api_path)
                 or (len(route) == 4 and route[:2] == ["workspace", "attention"]
                     and bool(route[2]) and route[3] == "read")
                 or api_path == "/demonstrations" or api_path.startswith("/demonstrations/")
@@ -864,6 +866,7 @@ def preview_host(
                                 "work", "decision_commit", "work_navigation", "decisions_navigation",
                                 "commitment_tracking", "commitment_review", "simulated_staff_questions",
                                 "staff_case_subscriptions", "web_staff_questions",
+                                "shaurya_follow_up_issuer",
                             )
                         )
                     body["operations"] = {
@@ -1345,6 +1348,7 @@ def main() -> None:
                             release_id=release.release_id,
                             shaurya_workspace=roster.shaurya_workspace,
                             shaurya_morning_brief=operator.shaurya_morning_brief,
+                            shaurya_follow_up_issuer=operator.shaurya_follow_up_issuer,
                             reporting_timezone=roster.reporting_timezone,
                         ),
                     )

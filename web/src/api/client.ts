@@ -261,7 +261,11 @@ export async function request<T>(
     body.error === "analytics_needs_correction";
   const caseCorrection = response.status === 422 && path.startsWith("/work/staff-cases/") &&
     body.error === "case_subscription_needs_correction";
-  const correctionMessage = workflowCorrection || invoiceCorrection || analyticsCorrection || caseCorrection
+  const followUpCorrection = path === "/workspace/follow-ups/record" && (
+    (response.status === 422 && body.error === "invalid_follow_up") ||
+    (response.status === 409 && body.error === "follow_up_conflict")
+  );
+  const correctionMessage = workflowCorrection || invoiceCorrection || analyticsCorrection || caseCorrection || followUpCorrection
     ? typeof body.detail === "string" &&
       body.detail.trim().length > 0 &&
       body.detail.length <= 2000 &&
@@ -269,6 +273,8 @@ export async function request<T>(
         body.detail,
       )
       ? body.detail.trim()
+      : followUpCorrection
+        ? "Check the owner and due date, then try again."
       : caseCorrection
         ? "Check the selected source, matching fields and follow-up time, then try again."
       : invoiceCorrection

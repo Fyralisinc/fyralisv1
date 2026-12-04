@@ -20,6 +20,7 @@ import {
   recordReference,
 } from "./workflowTasks";
 import type { SourceContext } from "./SourceReading";
+import { RecordFollowUpPanel, WorkflowFollowUpRequests } from "./RecordFollowUpPanel";
 import { StaffCaseReview } from "./StaffCases";
 import {
   WorkflowMonitorActivity,
@@ -36,6 +37,8 @@ export type { WorkflowWorkspaceKind } from "../api/workflowWorkspace";
 export interface WorkflowWorkspaceProps {
   identity: string;
   actorId?: string;
+  canRequestFollowUp?: boolean;
+  onOpenFollowUp?: (id: string) => void;
   pageTitle?: string;
   kind: WorkflowWorkspaceKind;
   subscriptionId?: string | null;
@@ -266,6 +269,8 @@ function CaseStatus({ status }: { status: StaffWorkspaceCase["status"] }) {
 
 function CaseInspector({
   identity,
+  canRequestFollowUp,
+  onOpenFollowUp,
   data,
   entry,
   retainedRecord,
@@ -279,6 +284,8 @@ function CaseInspector({
   onReviewed,
 }: {
   identity: string;
+  canRequestFollowUp?: boolean;
+  onOpenFollowUp?: (id: string) => void;
   data: StaffWorkspace;
   entry: StaffWorkspaceCase;
   retainedRecord?: WorkspaceDomain["records"][number];
@@ -307,6 +314,16 @@ function CaseInspector({
   const exactRecord = data.selected_record;
   const task = workflowTasks[data.kind];
   const isCollections = data.kind === "collections";
+  // Offer to check an invoice or a visible evidence gap while the signed request context loads.
+  const showRequestWhileLoading = Boolean(
+    exactRecord?.in_current_cohort && !data.stale &&
+    data.monitor?.state !== "paused" && data.monitor?.state !== "disabled" &&
+    exactRecord.source_refs.some(ref => ref.evidence_id && ref.row_numbers.length) &&
+    (isCollections || exactRecord.reason || exactRecord.status === "unknown" ||
+      ["partial", "awaiting_clearance", "awaiting_acceptance", "approved_quantity_fulfilled", "missing_receipt"].includes(exactRecord.status) ||
+      (exactRecord.status === "mismatch" && exactRecord.cells.some(cell => cell.id === "awaiting_acceptance" && Number(cell.value) > 0)) ||
+      (exactRecord.status === "decline" && exactRecord.cells.some(cell => cell.id === "later_posted" && cell.value === null)))
+  );
   const paymentCalendar =
     isCollections && caseScope && exactRecord?.in_current_cohort
       ? data.domain?.views.find((view) => view.kind === "payment_calendar")
@@ -482,6 +499,21 @@ function CaseInspector({
         )}
       </header>
 
+      {canRequestFollowUp && subscriptionId && selectionId && snapshotId && (
+        <RecordFollowUpPanel
+          key={identity + ":" + selectionId}
+          identity={identity}
+          record={{ workflow: data.kind, subscription_id: subscriptionId, case_id: selectionId }}
+          snapshotId={snapshotId}
+          localDate={data.local_date}
+          timezone={data.reporting_timezone}
+          showRequestWhileLoading={showRequestWhileLoading}
+          stale={data.stale}
+          onOpenFollowUp={onOpenFollowUp}
+          onRefresh={onRefresh}
+        />
+      )}
+
       {coverageNotice && (
         <p
           className="workflow-workspace__notice workflow-workspace__notice--caution"
@@ -544,7 +576,7 @@ function CaseInspector({
             aria-label="Next follow-up"
           >
             <div>
-              <dt>Next owner</dt>
+              <dt>{canRequestFollowUp ? "Workflow contact" : "Next owner"}</dt>
               <dd>{entry.next_actor ?? "Unknown"}</dd>
             </div>
             <div>
@@ -1172,6 +1204,9 @@ export function WorkflowWorkspace(props: WorkflowWorkspaceProps) {
   };
   const refreshPage = () => {
     refresh();
+    if (tab === "overview" && props.onOpenFollowUp) {
+      void queryClient.invalidateQueries({ queryKey: ["workspace-attention", identity] });
+    }
     if (viewingAssignments || tab === "activity" || tab === "settings") {
       void queryClient.invalidateQueries({ queryKey: supportingQuery });
     }
@@ -1418,10 +1453,10 @@ export function WorkflowWorkspace(props: WorkflowWorkspaceProps) {
       ) : (
         <p className="workflow-workspace__empty">
           {data.coverage !== "current" || data.stale
-            ? "Current records are needed to check for follow-ups."
+            ? "Current records are needed to check which cases the monitor has flagged."
             : offset || data.next_offset != null
-              ? "No open follow-ups on this page."
-              : "No open follow-ups in the reviewed records."}
+              ? "The monitor has flagged no open cases on this page."
+              : "The monitor has flagged no open cases in these records."}
         </p>
       )}
       {pagination}
@@ -1612,7 +1647,14 @@ export function WorkflowWorkspace(props: WorkflowWorkspaceProps) {
           )}
         {data && selectedSubscriptionId && installed && (
           <>
-            {tab === "overview" && !hasAssignments && queueList}
+            {tab === "overview" && !hasAssignments && (
+              <>
+                {props.onOpenFollowUp && !caseId && (
+                  <WorkflowFollowUpRequests identity={identity} workflow={kind} onOpenFollowUp={props.onOpenFollowUp} />
+                )}
+                {queueList}
+              </>
+            )}
             {tab === "records" && (
               <div className="workflow-records">
                 {hasAssignments && queueList}
@@ -1718,6 +1760,8 @@ export function WorkflowWorkspace(props: WorkflowWorkspaceProps) {
             identity={identity}
             data={caseData}
             entry={entry}
+            canRequestFollowUp={props.canRequestFollowUp}
+            onOpenFollowUp={props.onOpenFollowUp}
             retainedRecord={retainedRecord}
             onClose={closeCase}
             onRefresh={refresh}

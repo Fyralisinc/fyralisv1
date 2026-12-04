@@ -68,3 +68,11 @@ it("can bookmark a record within the workflow's records view", () => {
   window.dispatchEvent(new PopStateEvent("popstate"));
   expect(useUI.getState()).toMatchObject({ workflowTab: "records", workflowCaseId: "invoice-17", workflowSubscriptionId: "finance-a" });
 });
+
+it("opens the addressed follow-up and clears it when the user returns to the inbox", () => {
+  window.history.replaceState({}, "", "/?view=alerts&question=old-question");
+  useUI.getState().openWorkspace({ section: "alerts", followUpId: "new-request" });
+  expect(window.location.search).toBe("?view=alerts&followUp=new-request");
+  useUI.getState().openWorkspace({ section: "alerts" });
+  expect(window.location.search).toBe("?view=alerts");
+});

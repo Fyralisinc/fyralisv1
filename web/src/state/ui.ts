@@ -29,7 +29,7 @@ const sectionViews = {
   brief: "morning-brief",
 } satisfies Record<ProductSection, string>;
 export const workspaceSourceParams = ["source", "sourceWorkflow", "sourceSubscription", "sourceSnapshot", "sourceCase", "sourceMetric", "sourceRecord", "sourceCoverage"] as const;
-const navigationKeys = ["goal", "work", "resource", "ask", "thread", "reply", "view", "panel", "home", "approval", "workflow", "subscription", "case", "setup", "mode", "question", "tab", ...workspaceSourceParams];
+const navigationKeys = ["goal", "work", "resource", "ask", "thread", "reply", "view", "panel", "home", "approval", "workflow", "subscription", "case", "setup", "mode", "question", "followUp", "tab", ...workspaceSourceParams];
 
 export type WorkspaceLocation = {
   section: ProductSection;
@@ -43,6 +43,7 @@ export type WorkspaceLocation = {
   replyId?: string;
   goalId?: string;
   questionId?: string;
+  followUpId?: string;
 };
 
 export function workspaceHref(location: WorkspaceLocation) {
@@ -59,6 +60,7 @@ export function workspaceHref(location: WorkspaceLocation) {
   if (location.replyId) url.searchParams.set("reply", location.replyId);
   if (location.goalId) url.searchParams.set("goal", location.goalId);
   if (location.questionId) url.searchParams.set("question", location.questionId);
+  if (location.section === "alerts" && location.followUpId) url.searchParams.set("followUp", location.followUpId);
   return url.href;
 }
 
@@ -112,7 +114,7 @@ function navigate(
 ) {
   const url = new URL(window.location.href);
   const currentView = url.searchParams.get("view");
-  for (const key of ["workflow", "subscription", "case", "setup", "mode", "question", "tab", ...workspaceSourceParams]) url.searchParams.delete(key);
+  for (const key of ["workflow", "subscription", "case", "setup", "mode", "question", "followUp", "tab", ...workspaceSourceParams]) url.searchParams.delete(key);
   if (currentView === "ask" || currentView === "workflow" || currentView === "alerts" || currentView === "notifications") {
     url.searchParams.delete("thread");
     url.searchParams.delete("reply");

@@ -102,3 +102,77 @@ button.shaurya-inbox-item {
     margin-inline-start: 8px;
   }
 }
+
+.shaurya-follow-up-detail {
+  margin-block-start: 18px;
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+.shaurya-follow-up-detail h2 {
+  margin: 4px 0 12px;
+}
+.shaurya-follow-up-kind,
+.shaurya-follow-up-detail dt {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--type-meta);
+}
+.shaurya-follow-up-detail dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+.shaurya-follow-up-detail dd {
+  margin: 3px 0 0;
+}
+.shaurya-follow-up-instruction {
+  white-space: pre-wrap;
+}
+.shaurya-follow-up-response {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  border-block-start: 1px solid var(--line);
+  padding-block: 16px 0;
+}
+.shaurya-follow-up-detail > button {
+  margin-block-start: 12px;
+}
+.shaurya-follow-up-detail button {
+  min-height: 44px;
+}
+
+.shaurya-follow-up-updates {
+  border-block-start: 1px solid var(--line);
+  margin-top: 20px;
+  padding-top: 16px;
+}
+.shaurya-follow-up-updates h3 {
+  margin: 0 0 12px;
+}
+.shaurya-follow-up-updates ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.shaurya-follow-up-updates li {
+  margin: 0 0 16px;
+}
+.shaurya-follow-up-updates li div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.shaurya-follow-up-updates li p {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+}
+.shaurya-follow-up-updates time,
+.shaurya-follow-up-audience {
+  color: var(--muted);
+  font-size: var(--type-meta);
+}

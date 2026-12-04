@@ -12,6 +12,7 @@ vi.mock("../api/client", async () => ({
 
 it("keeps an uncertain reply on its selected question, reuses its message ID, and accepts a correction", async () => {
   const base = "/work/staff-questions";
+  const receivedAt = "2026-12-07T03:17:00Z";
   const questions = ["I1", "I2"].map((invoice) => ({
     question_id: invoice,
     case_id: "collection-" + invoice,
@@ -32,7 +33,7 @@ it("keeps an uncertain reply on its selected question, reuses its message ID, an
       const body = JSON.parse(String(init.body));
       posted.push(body.message_id);
       if (!replies.some((reply) => reply.message_id === body.message_id))
-        replies.push({ ...body, received_at: "2026-12-01T08:30:00Z" });
+        replies.push({ ...body, received_at: receivedAt });
       if (posted.length === 1)
         throw new Error("Connection interrupted after receipt");
       return { reply: replies.at(-1) } as T;
@@ -44,7 +45,7 @@ it("keeps an uncertain reply on its selected question, reuses its message ID, an
   });
   render(
     <QueryClientProvider client={client}>
-      <StaffQuestions identity="sales" />
+      <StaffQuestions identity="sales" reportingTimezone="Asia/Kathmandu" />
     </QueryClientProvider>,
   );
   await user.click(
@@ -57,6 +58,8 @@ it("keeps an uncertain reply on its selected question, reuses its message ID, an
   expect(field).toHaveValue("Friday");
   await user.click(screen.getByRole("button", { name: "Send reply" }));
   expect(await screen.findByText("Friday", { selector: "li p" })).toBeVisible();
+  const stamp = document.querySelector(`time[datetime="${receivedAt}"]`);
+  expect(stamp).toHaveTextContent(/Dec 7, 2026.*9:02/);
   await user.type(field, "Correction, Monday");
   await user.click(screen.getByRole("button", { name: "Send reply" }));
   expect(

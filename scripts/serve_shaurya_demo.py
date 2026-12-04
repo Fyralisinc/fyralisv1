@@ -8,11 +8,11 @@ import secrets
 import signal
 import socket
 import tempfile
-from contextlib import contextmanager, suppress
-from datetime import UTC, datetime
+from contextlib import ExitStack, contextmanager, suppress
+from datetime import UTC, datetime, timedelta
 from functools import partial
 from pathlib import Path
-from time import sleep
+from time import monotonic, sleep
 
 import psycopg
 import uvicorn
@@ -24,7 +24,7 @@ from fyralis.app.database_scope import reset_pool_connection
 from fyralis.app.pilot_worker import PilotAutomationLoop
 from fyralis.app.runtime_settings import AutomationSettings
 from fyralis.app.staff_preset_runtime import StaffPresetInputs
-from fyralis.foundation import FrozenClock
+from fyralis.foundation import Clock, FrozenClock
 from fyralis.product import ProductGoalBrowserHttpApp
 from scripts.migrate import apply_migrations
 from scripts.serve_company_preview import NoModel, preview_host
@@ -35,6 +35,18 @@ BIND = "127.0.0.1"
 SOURCE = "company-records"
 OPERATOR = "finance-operator"
 STAFF = "sales"
+MORNING = datetime(2026, 12, 7, 3, 10, tzinfo=UTC)
+DEMO_STAFF_NAMES = {
+    OPERATOR: "Anil Karki (CEO)",
+    "commercial": "Nisha Paudel (Commercial)",
+    "dispatch": "Arun Gurung (Dispatch)",
+    "engineering": "Gita Rana (Engineering)",
+    "finance": "Kiran Joshi (Finance)",
+    "production": "Deepak Rai (Production)",
+    "receiving": "Puja Lama (Receiving)",
+    STAFF: "Rita Shah (Sales)",
+    "stores": "Mina Thapa (Stores)",
+}
 COMMANDS = {
     "collections": "Start collections",
     "orders": "Start orders",
@@ -92,18 +104,27 @@ def isolated_database(pg_socket: Path):
             retire_database(admin, database, identity)
 
 
-async def seed(connect, directory: Path, *, fresh: bool, morning: bool = False):
+class DemoMorningClock:
+    def __init__(self):
+        self.started = monotonic()
+
+    def now(self) -> datetime:
+        return MORNING + timedelta(seconds=monotonic() - self.started)
+
+
+async def seed(
+    connect, directory: Path, *, fresh: bool, morning: bool = False,
+    clock: Clock | None = None, staff_display_names: dict[str, str] | None = None,
+):
     cases = json.loads((ROOT / "tests/fixtures/staff_taught_workflows/six_cases.json").read_text())
     # The executive demo opens at 08:55 in Kathmandu before the morning meeting.
-    demo_time = (
-        datetime(2026, 12, 7, 3, 10, tzinfo=UTC)
-        if morning else datetime(2026, 12, 7, 10, tzinfo=UTC)
-    )
+    demo_time = MORNING if morning else datetime(2026, 12, 7, 10, tzinfo=UTC)
     no_model = NoModel()
     host = mount_staff_workflow_host(
         connect,
         directory,
-        clock=FrozenClock(demo_time),
+        clock=clock or FrozenClock(demo_time),
+        staff_display_names=staff_display_names,
         ask_model=no_model,
         work_model=no_model,
         author_model=no_model,
@@ -187,11 +208,22 @@ def prepare_sales_question(host, subscription_id):
 
 
 def run_preview(host, sockets, static_root, question_id, *, ceo: bool):
+    roles = [OPERATOR, STAFF]
+    listeners = list(sockets)
+    with ExitStack() as stack:
+        if ceo:
+            for role in sorted(set(host.mailbox.members) - set(roles)):
+                roles.append(role)
+                listeners.append(stack.enter_context(socket.create_server((BIND, 0))))
+        _serve_roles(host, listeners, roles, static_root, question_id, ceo=ceo)
+
+
+def _serve_roles(host, sockets, roles, static_root, question_id, *, ceo: bool):
     ports = [listener.getsockname()[1] for listener in sockets]
     release = static_root / "release-id.json"
     release_id = json.loads(release.read_text())["release_id"] if release.is_file() else None
     apps = {}
-    for port, role in zip(ports, (OPERATOR, STAFF), strict=True):
+    for port, role in zip(ports, roles, strict=True):
         product = ProductGoalBrowserHttpApp(
             host.runtime,
             bearer_secret=SecretStr(secrets.token_urlsafe(32)),
@@ -205,6 +237,7 @@ def run_preview(host, sockets, static_root, question_id, *, ceo: bool):
             shaurya_workspace=True,
             shaurya_workflow_home=True,
             shaurya_morning_brief=ceo and role == OPERATOR,
+            shaurya_follow_up_issuer=ceo and role == OPERATOR,
             operation_availability={"ask": role == OPERATOR, "goal_create": False},
         )
         apps[port] = preview_host(product, static_root, work_writes=True)
@@ -233,6 +266,8 @@ def run_preview(host, sockets, static_root, question_id, *, ceo: bool):
             f"&question={question_id}",
             flush=True,
         )
+        for port, role in zip(ports[2:], roles[2:], strict=True):
+            print(f"Synthetic {role} inbox       http://{BIND}:{port}/?view=alerts", flush=True)
         uvicorn.Server(
             uvicorn.Config(
                 app,
@@ -291,10 +326,13 @@ def main():
         ConnectionPool(conninfo, min_size=2, max_size=8, reset=reset_pool_connection) as pool,
     ):
         pool.wait(timeout=10)
+        executive = args.ceo or args.changed_morning
         host, sample = asyncio.run(
             seed(
                 pool.connection, Path(directory), fresh=args.fresh_collections,
-                morning=args.ceo or args.changed_morning,
+                morning=executive,
+                clock=DemoMorningClock() if executive else None,
+                staff_display_names=DEMO_STAFF_NAMES if executive else None,
             )
         )
         question_id = prepare_sales_question(host, sample)
@@ -303,7 +341,7 @@ def main():
 
             apply_morning_revisions(host, SOURCE)
         run_preview(
-            host, [finance, sales], static_root, question_id, ceo=args.ceo or args.changed_morning
+            host, [finance, sales], static_root, question_id, ceo=executive
         )
 
 

@@ -24,13 +24,24 @@ PYTHONPATH=.:src .venv/bin/python -m scripts.serve_shaurya_demo --ceo
 ```
 
 The operator link opens **Morning brief**. Open a case and its original row, then select **Back to
-morning brief**. The Sales link opens the addressed question.
+morning brief**. To hand off Reed’s invoice or Rewa’s missing stock count, open its record,
+select **Request follow-up**, choose an owner and due date, and send. Open that owner’s printed
+inbox URL in a second tab. Opening the request leaves it pending. Choose
+**Accept follow-up** to record ownership. The CEO can see the acceptance time on the original
+record or under **Follow-ups you requested** in the brief. After accepting, the owner can use
+**Post update** to report back. The CEO can read it under **View follow-up** or from the new
+inbox notice. Payment postings and inventory counts still come from their reviewed exports.
 
 To open a second morning, run the same command with `--changed-morning`. This imports six revised exports. A larger overdue invoice and unsigned shipment appear, two earlier exceptions recover, and the CEO has a dispatch review timing question. Each launch uses an independent synthetic database.
 
 For an authorized signed Shaurya team, set `shaurya_workspace` to `true` on the team roster and
 `shaurya_morning_brief` to `true` on each designated operator. The host uses the operator's existing
-workflow, decision, source and Ask permissions.
+workflow, decision, source and Ask permissions. Enable `shaurya_follow_up_issuer` for the designated
+requester and enable `web_staff_questions` for the requester and each intended recipient. Follow-up
+requests use the signed web inbox and its roster. Set each employee’s `staff_display_name`
+to a recognizable name and team. The local CEO demo supplies fictional names and runs its clock
+from 08:55 on December 7 in Kathmandu. Accepted requests, staff updates and question replies
+show the operating date and time for that shift.
 
 Pass `--fresh-collections` to start with the Collections exports present and its monitor inactive.
 From **Payment collections**, review the source mapping and recipients, then confirm activation.
@@ -57,3 +68,15 @@ Supply the demo's operator URL and the ID in the compiled `release-id.json`.
 ```sh
 node tests/support/packaged_pilot/browser/shaurya_brief_first_open.mjs http://127.0.0.1:5279 "$(node -p 'require("./web/dist/release-id.json").release_id')"
 ```
+
+The follow-up browser check runs against a release-labelled compiled build and a disposable database.
+Set `FYRALIS_SHAURYA_FOLLOWUP_ASSETS` to the build directory and
+`FYRALIS_SHAURYA_FOLLOWUP_RECEIPTS` to a new directory. With the same Playwright and Chrome
+settings, run the signed three-person handoff.
+
+```sh
+PYTHONPATH=.:src .venv/bin/python -m pytest -q tests/support/test_shaurya_followup_browser.py
+```
+
+The receipts include the issued requests, explicit acceptances, screen captures and compiled asset
+digests for both Reed’s invoice and Rewa’s missing count.

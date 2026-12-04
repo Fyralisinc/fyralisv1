@@ -1,5 +1,9 @@
 # Current implementation context
 
+## 2026-12-03 — Follow-up ownership on the source record
+
+A designated Shaurya operator can assign an invoice or missing-evidence record to a named employee with a due date. The signed inbox records when the employee accepts and lets them send a dated update. CEO and employee see the same request on return. The underlying invoice and inventory sources still govern the business figures. [Local demo and signed checks](../runbooks/shaurya-workspace-demo.md)
+
 ## 2026-12-03 — Shaurya CEO morning brief
 
 Designated operators can open a meeting agenda assembled from their signed workflow records. The brief links each exception to its case, distinguishes personal decisions from staff follow-ups, and shows material gaps such as a missing yard count. Both sample mornings are reproducible through the local demo. [Plan and five-minute exercise](../plans/shaurya-ceo-morning-brief.md) · [Run the demo](../runbooks/shaurya-workspace-demo.md)

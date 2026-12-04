@@ -5,6 +5,7 @@ import {
   workflowWorkspaceKind,
   type WorkflowWorkspaceKind,
 } from "../api/workflowWorkspace";
+import { FollowUpDate, RecordFollowUpDetail } from "./RecordFollowUpDetail";
 import { StaffQuestionThread } from "./StaffQuestions";
 import "../design/shaurya-inbox.css";
 
@@ -17,6 +18,14 @@ const targetSchema = z.discriminatedUnion("kind", [
     channel: z.enum(["simulated_whatsapp", "web"]),
   }),
   z.object({ kind: z.literal("work"), work_id: id }),
+  z.object({
+    kind: z.literal("record_follow_up"),
+    workflow: workflowWorkspaceKind,
+    follow_up_id: id,
+    latest_update_id: id.nullish(),
+    direction: z.enum(["received", "sent"]),
+    due_date: z.iso.date(),
+  }),
   z.object({
     kind: z.literal("case"),
     workflow: workflowWorkspaceKind,
@@ -32,7 +41,14 @@ const attentionSchema = z.object({
       title: z.string(),
       detail: z.string().nullable(),
       due_at: z.iso.datetime({ offset: true }).nullable(),
-      state: z.enum(["unresolved", "reply_received", "decision_recorded"]),
+      state: z.enum([
+        "unresolved",
+        "reply_received",
+        "decision_recorded",
+        "follow_up_requested",
+        "follow_up_accepted",
+        "follow_up_updated",
+      ]),
       unread: z.boolean(),
     }),
   ),
@@ -44,6 +60,8 @@ type Props = {
   identity: string;
   compact?: boolean;
   questionId?: string;
+  followUpId?: string;
+  onOpenFollowUp?: (id: string) => void;
   reportingTimezone?: string;
   webStaffQuestions?: boolean;
   simulatedStaffQuestions?: boolean;
@@ -75,8 +93,12 @@ const labels: Record<Item["target"]["kind"], string> = {
   staff_question: "Staff question",
   work: "Work",
   case: "Workflow follow-up",
+  record_follow_up: "Follow-up",
 };
 const statuses: Record<Item["state"], string> = {
+  follow_up_requested: "Awaiting acceptance",
+  follow_up_accepted: "Accepted",
+  follow_up_updated: "Staff update",
   unresolved: "Open",
   reply_received: "Reply received, Work pending",
   decision_recorded: "Decision recorded, Work pending",
@@ -86,6 +108,8 @@ export function ShauryaInbox({
   identity,
   compact = false,
   questionId,
+  followUpId,
+  onOpenFollowUp,
   reportingTimezone,
   webStaffQuestions,
   simulatedStaffQuestions,
@@ -145,10 +169,18 @@ export function ShauryaInbox({
     if (item.unread && !(read.isPending && read.variables === item.item_id))
       read.mutate(item.item_id);
   };
+  const followUpNotice = items.find(
+    (item) =>
+      item.target.kind === "record_follow_up" &&
+      item.target.follow_up_id === followUpId,
+  );
   const open = (item: Item) => {
-    markRead(item);
+    if (item.target.kind !== "record_follow_up") markRead(item);
     const target = item.target;
     switch (target.kind) {
+      case "record_follow_up":
+        onOpenFollowUp?.(target.follow_up_id);
+        break;
       case "decision":
         onOpenDecision(target.decision_id);
         break;
@@ -179,7 +211,8 @@ export function ShauryaInbox({
             Open inbox
           </button>
         ) : (
-          !questionId && (
+          !questionId &&
+          !followUpId && (
             <button
               type="button"
               disabled={inbox.isFetching}
@@ -190,12 +223,34 @@ export function ShauryaInbox({
           )
         )}
       </header>
-      {!compact && !questionId && (
+      {!compact && !questionId && !followUpId && (
         <p className="shaurya-inbox-scope">
-          Requests for you and follow-ups from workflows you monitor.
+          Requests for you, follow-ups you sent, and cases you monitor.
         </p>
       )}
-      {!compact && questionId ? (
+      {!compact && followUpId ? (
+        <div className="shaurya-question">
+          <button type="button" onClick={() => onOpenInbox()}>
+            Back to inbox
+          </button>
+          <RecordFollowUpDetail
+            key={identity + followUpId}
+            identity={identity}
+            followUpId={followUpId}
+            unreadNotice={
+              followUpNotice?.unread ? followUpNotice.item_id : undefined
+            }
+            noticeUpdateId={
+              followUpNotice?.target.kind === "record_follow_up"
+                ? (followUpNotice.target.latest_update_id ?? undefined)
+                : undefined
+            }
+            onRead={read.mutate}
+            reportingTimezone={reportingTimezone}
+            onOpenCase={onOpenCase}
+          />
+        </div>
+      ) : !compact && questionId ? (
         <div className="shaurya-question">
           <button type="button" onClick={() => onOpenInbox()}>
             Back to inbox
@@ -205,6 +260,7 @@ export function ShauryaInbox({
               key={channel + questionId}
               identity={identity}
               id={questionId}
+              reportingTimezone={reportingTimezone}
               channel={channel}
             />
           ) : inbox.isPending ? (
@@ -239,13 +295,23 @@ export function ShauryaInbox({
                     onClick={() => open(item)}
                   >
                     <span className="shaurya-inbox-item-status">
-                      {labels[item.target.kind]} · {statuses[item.state]}
+                      {item.target.kind === "record_follow_up"
+                        ? item.target.direction === "sent"
+                          ? "Follow-up you sent"
+                          : "Follow-up for you"
+                        : labels[item.target.kind]}{" "}
+                      · {statuses[item.state]}
                       {item.unread && (
                         <span className="shaurya-inbox-unread">Unread</span>
                       )}
                     </span>
                     <strong>{item.title}</strong>
                     {item.detail && <span>{item.detail}</span>}
+                    {item.target.kind === "record_follow_up" && (
+                      <span>
+                        Due <FollowUpDate value={item.target.due_date} />
+                      </span>
+                    )}
                     {item.due_at && (
                       <time dateTime={item.due_at}>
                         Due{" "}

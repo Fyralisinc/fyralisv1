@@ -459,6 +459,10 @@ def _ids(records: Iterable[DomainRecord]) -> tuple[str, ...]:
     return tuple(record.id for record in records)
 
 
+def _source_record_id(scope_id: str, key: tuple[str, ...]) -> str:
+    return "source-row:" + sha256(canonical_json([scope_id, key]).encode()).hexdigest()[:40]
+
+
 def _record(
     observation: DomainObservation,
     scope_id: str,
@@ -467,10 +471,7 @@ def _record(
 ) -> DomainRecord:
     case = observation.case
     native_id = case.case_id if case else None
-    source_id = (
-        "source-row:"
-        + sha256(canonical_json([scope_id, observation.key]).encode()).hexdigest()[:40]
-    )
+    source_id = _source_record_id(scope_id, observation.key)
     record_id = native_id or source_id
     primary = observation.measures[0]
     return DomainRecord(
@@ -604,6 +605,22 @@ def _pipeline_cells(lines: Sequence[DomainRecord]) -> tuple[DomainCell, ...]:
         )
         measures.append(_cell(field, label, _format(value) if value is not None else None, unit))
     return (count, *measures)
+
+
+def find_workflow_record(
+    kind: Preset, observations: Sequence[DomainObservation], selector: str, *,
+    as_of: datetime, scope_id: str,
+) -> DomainRecord | None:
+    """Open an exact authorized row even when its group falls outside the summary limit."""
+    for observation in observations:
+        if (
+            (observation.case is not None and selector == observation.case.case_id)
+            or selector == _source_record_id(scope_id, observation.key)
+        ):
+            return build_workflow_domain(
+                kind, (observation,), as_of=as_of, scope_id=scope_id,
+            ).records[0]
+    return None
 
 
 def build_workflow_domain(

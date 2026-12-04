@@ -3,6 +3,7 @@
 import asyncio
 import hashlib
 import re
+from datetime import date
 from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, Field
@@ -38,15 +39,32 @@ class CaseTarget(Contract):
     subscription_id: str
 
 
+class RecordFollowUpTarget(Contract):
+    kind: Literal["record_follow_up"] = "record_follow_up"
+    follow_up_id: str
+    workflow: StaffPresetName
+    direction: Literal["received", "sent"]
+    due_date: date
+    latest_update_id: str | None = Field(default=None, exclude_if=lambda value: value is None)
+
+
 class AttentionItem(Contract):
     item_id: str
     target: Annotated[
-        DecisionTarget | QuestionTarget | WorkTarget | CaseTarget, Field(discriminator="kind")
+        DecisionTarget | QuestionTarget | WorkTarget | CaseTarget | RecordFollowUpTarget,
+        Field(discriminator="kind"),
     ]
     title: str
     detail: str | None = None
     due_at: AwareDatetime | None = None
-    state: Literal["unresolved", "reply_received", "decision_recorded"] = "unresolved"
+    state: Literal[
+        "unresolved",
+        "reply_received",
+        "decision_recorded",
+        "follow_up_requested",
+        "follow_up_accepted",
+        "follow_up_updated",
+    ] = "unresolved"
     unread: bool = True
 
 
@@ -78,12 +96,14 @@ class WorkspaceAttention:
         work,
         workspace=None,
         web_staff_questions=None,
+        record_followups=None,
     ):
         self.connect = connect
         self.actor_object_id = actor_object_id
         self.decisions = decisions
         self.work = work
         self.workspace = workspace
+        self.record_followups = record_followups
         self.mailboxes = tuple(m for m in (web_staff_questions, staff_questions) if m is not None)
 
     def _questions(self, principal):
@@ -124,6 +144,49 @@ class WorkspaceAttention:
                         detail=f"From {q.owner_id}",
                         state="reply_received" if reply_ids else "unresolved",
                     )
+
+    def _follow_ups(self, principal):
+        if self.record_followups is None:
+            return
+        rows = sorted(
+            self.record_followups(principal),
+            key=lambda row: row.updated_at or row.accepted_at or row.requested_at,
+            reverse=True,
+        )
+        for row in rows:
+            received = row.owner_id == str(principal.principal_id)
+            direction = "received" if received else "sent"
+            accepted = row.status == "accepted"
+            latest_update = row.latest_update_id if not received else None
+            # Each new acknowledgement or update is unread for the requester.
+            # Keep the owner's original read receipt throughout the conversation.
+            event = "issued" if received or not accepted else "accepted"
+            state = "follow_up_accepted" if accepted else "follow_up_requested"
+            detail = f"Requested by {row.requester_label}"
+            if latest_update:
+                event = "update:" + latest_update
+                state = "follow_up_updated"
+                detail = f"Update from {row.owner_label}"
+            elif not received:
+                detail = (
+                    f"Accepted by {row.owner_label}"
+                    if accepted
+                    else f"Waiting for {row.owner_label}"
+                )
+            yield AttentionItem(
+                item_id=_item_id("record_follow_up", row.id, direction, event),
+                target=RecordFollowUpTarget(
+                    follow_up_id=row.id,
+                    workflow=row.workflow,
+                    direction=direction,
+                    due_date=row.due_date,
+                    latest_update_id=latest_update,
+                ),
+                title=row.record_label,
+                detail=detail,
+                state=state,
+                unread=received or accepted,
+            )
 
     def _cases(self, principal):
         if self.workspace is None:
@@ -239,6 +302,13 @@ class WorkspaceAttention:
                         detail=request.why,
                     )
                 )
+        follow_ups = tuple(self._follow_ups(principal))
+        items.extend(
+            item
+            for item in follow_ups
+            if item.state == "follow_up_requested" and item.target.direction == "received"
+        )
+        items.extend(item for item in follow_ups if item.target.direction == "sent")
         questions = tuple(self._questions(principal))
         items.extend(item for item in questions if item.state == "unresolved")
         work_ids = set()
@@ -250,6 +320,11 @@ class WorkspaceAttention:
             item
             for item, represented_work in self._cases(principal)
             if not work_ids.intersection(represented_work)
+        )
+        items.extend(
+            item
+            for item in follow_ups
+            if item.state == "follow_up_accepted" and item.target.direction == "received"
         )
         items.extend(item for item in questions if item.state == "reply_received")
         return tuple({item.item_id: item for item in items}.values())

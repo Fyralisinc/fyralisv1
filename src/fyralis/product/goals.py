@@ -2909,6 +2909,8 @@ class ProductGoalApiHttpApp:
         staff_questions: Any = None,
         case_planner: Any = None,
         shaurya_workspace: bool = False,
+        record_followups_enabled: bool = False,
+        shaurya_follow_up_issuer: bool = False,
         reporting_timezone: str = "Asia/Kathmandu",
         workflow_analytics_scopes: Mapping[str, WorkflowAnalyticsScope] | None = None,
         importer_setups: Mapping[str, Mapping[str, PresetSource]] | None = None,
@@ -3176,6 +3178,7 @@ class ProductGoalApiHttpApp:
         )
         self._workflow_workspace = None
         self._workspace_attention = None
+        self._record_followups = None
         if shaurya_workspace:
             from fyralis.product.management_delegation import management_delegation_available
             from fyralis.product.workflow_understanding import CaseUnderstandingReader
@@ -3204,7 +3207,22 @@ class ProductGoalApiHttpApp:
                     ),
                 ),
             )
+            if record_followups_enabled and staff_questions and staff_questions.channel == "web":
+                from fyralis.app.record_followups import RecordFollowUps
+                from fyralis.product.record_followups import WorkspaceFollowUps
+
+                issuer = (
+                    staff_questions.actor(policy.principal) if shaurya_follow_up_issuer else None
+                )
+                store = RecordFollowUps(
+                    staff_questions, issuer=issuer, reporting_timezone=reporting_timezone,
+                    **({"clock": installation.clock.now} if installation else {}),
+                )
+                self._record_followups = WorkspaceFollowUps(self._workflow_workspace, store)
             self._workspace_attention = WorkspaceAttention(
+                record_followups=(
+                    self._record_followups.attention if self._record_followups else None
+                ),
                 connect=runtime.connect,
                 actor_object_id=policy.actor_object_id,
                 decisions=runtime.decision_service,
@@ -3287,6 +3305,15 @@ class ProductGoalApiHttpApp:
     ) -> None:
         path = str(scope.get("path", ""))
         parts = path.strip("/").split("/")
+        if scope["type"] == "http" and parts[:2] == ["workspace", "follow-ups"]:
+            from fyralis.product.record_followups import follow_up_response
+
+            principal = self._legacy.authenticate({
+                key.decode("latin-1").lower(): value.decode("latin-1")
+                for key, value in scope.get("headers", ())
+            })
+            await follow_up_response(self._record_followups, principal, scope, receive, send)
+            return
         if scope["type"] == "http" and parts[:2] == ["workspace", "attention"]:
             if self._workspace_attention is None:
                 await ProductAskHttpApp._send(send, 404, {"error": "workspace_unavailable"})
@@ -3493,6 +3520,7 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
         shaurya_workspace: bool = False,
         shaurya_workflow_home: bool = False,
         shaurya_morning_brief: bool = False,
+        shaurya_follow_up_issuer: bool = False,
         reporting_timezone: str = "Asia/Kathmandu",
         workflow_analytics_scopes: Mapping[str, WorkflowAnalyticsScope] | None = None,
         importer_setups: Mapping[str, Mapping[str, PresetSource]] | None = None,
@@ -3513,6 +3541,17 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
                 operations["shaurya_workflow_home"] = True
             if shaurya_morning_brief:
                 operations["shaurya_morning_brief"] = True
+        record_followups_enabled = bool(
+            shaurya_workspace and require_session_context
+            and staff_questions and staff_questions.channel == "web"
+            and not getattr(runtime.work_installation, "saved_reads_only", False)
+        )
+        can_issue_followups = bool(
+            record_followups_enabled and shaurya_follow_up_issuer
+            and getattr(runtime.work_installation, "staff_cases", None)
+        )
+        if can_issue_followups:
+            operations["shaurya_follow_up_issuer"] = True
         if getattr(runtime.work_installation, "staff_cases", None) is not None:
             operations["staff_case_subscriptions"] = True
         if staff_questions is not None:
@@ -3570,6 +3609,8 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
                 staff_questions=staff_questions,
                 case_planner=case_planner,
                 shaurya_workspace=shaurya_workspace,
+                record_followups_enabled=record_followups_enabled,
+                shaurya_follow_up_issuer=can_issue_followups,
                 reporting_timezone=reporting_timezone,
                 workflow_analytics_scopes=workflow_analytics_scopes,
                 importer_setups=importer_setups,

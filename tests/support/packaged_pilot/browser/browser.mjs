@@ -213,6 +213,7 @@ for (const role of config.roles ?? ["operator", "reviewer"])
 
 function element(page, action) {
   const area = action.within ? page.locator(action.within).last() : page;
+  if (action.label) return area.getByLabel(action.label, { exact: action.exact ?? true });
   if (action.css) return area.locator(action.css);
   if (action.text !== undefined)
     return area.getByText(action.text, { exact: action.exact ?? true });
@@ -326,6 +327,15 @@ async function execute(session, action, role) {
         matches(),
         "The browser did not receive the submitted native command",
       );
+      return;
+    }
+    case "signed-response": {
+      const observed = () => session.network.some((row) =>
+        row.method === action.method && row.path === action.path &&
+        row.code === (action.code ?? 200) && row.responseBoundToRequest,
+      );
+      for (let i = 0; i < 250 && !observed(); ++i) await sleep(100);
+      assert(observed(), "Missing signed response: " + action.method + " " + action.path);
       return;
     }
     case "workflow-command": {
