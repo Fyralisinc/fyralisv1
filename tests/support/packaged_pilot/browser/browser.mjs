@@ -342,7 +342,8 @@ async function execute(session, action, role) {
         row.method === action.method && row.path === action.path &&
         row.code === (action.code ?? 200) && row.responseBoundToRequest,
       );
-      for (let i = 0; i < 250 && !observed(); ++i) await sleep(100);
+      const attempts = Math.ceil((action.timeout ?? 25000) / 100);
+      for (let i = 0; i < attempts && !observed(); ++i) await sleep(100);
       assert(observed(), "Missing signed response: " + action.method + " " + action.path);
       return;
     }

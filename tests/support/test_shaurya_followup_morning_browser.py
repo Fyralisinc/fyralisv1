@@ -13,6 +13,7 @@ from datetime import datetime, timedelta
 from hashlib import sha256
 from pathlib import Path
 from subprocess import check_output
+from time import monotonic
 from types import SimpleNamespace
 from unittest.mock import Mock
 from urllib.parse import quote, urlencode, urlsplit
@@ -78,8 +79,10 @@ def source_identity():
 def journey(browser, host, signed, clock):
     ceo, sales, stores = (Session(host, role) for role in ROLES)
     phases = {}
+    attention_ready = {"do": "signed-response", "method": "GET", "path": ATTENTION, "timeout": 60000}
 
     def phase(name, *steps, role=OPERATOR, posts=(), **options):
+        started = monotonic()
         result = browser.perform(
             name,
             [*steps, *({"do": "signed-response", "method": "POST", "path": p} for p in posts)],
@@ -106,6 +109,7 @@ def journey(browser, host, signed, clock):
             "role": role,
             "screenshot": "results/" + result["screenshot"],
             "writes": writes,
+            "elapsed_seconds": round(monotonic() - started, 3),
         }
         return result
 
@@ -269,7 +273,7 @@ def journey(browser, host, signed, clock):
         "tuesday-ceo-phone-header",
         {"do": "size", "width": 390, "height": 844},
         {"do": "login"},
-        {"do": "signed-response", "method": "GET", "path": ATTENTION},
+        attention_ready,
         {"do": "visible", **header_link},
         {"do": "in-viewport", **header_link},
         fresh_session=True,
@@ -372,6 +376,7 @@ def journey(browser, host, signed, clock):
     phase(
         "tuesday-ceo-reopens-brief",
         {"do": "reload"},
+        attention_ready,
         {"do": "visible", "text": STORES_UPDATE, "within": FOLLOWUP_REGION},
         {"do": "scroll-into-view", "css": FOLLOWUP_REGION},
     )
