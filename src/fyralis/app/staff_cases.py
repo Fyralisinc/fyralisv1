@@ -1013,7 +1013,7 @@ class StaffCaseService:
                 receipt = SentQuestion.model_validate_json(result.data_json)
                 if receipt.case_id != case.case_id:
                     continue
-                question = mailbox.read(p, receipt.native_id)
+                question = mailbox.view(p, receipt.native_id)
                 if (question.case_id, question.recipient, question.owner_id) != (
                     case.case_id,
                     receipt.recipient,

@@ -437,8 +437,17 @@ def _signed_collections_journey(
         await run_to_wait(host, reopened["work_ids"][-1])
         reopened_inbox, _ = await sales("GET", "/api/work/staff-questions")
         outreach = [q for q in reopened_inbox["questions"] if q["case_id"] == case_id]
-        assert len(outreach) == 3
-        assert sum("NPR 60." in q["question"] for q in outreach) == 2
+        history, _ = await owner("GET", f"{path}/{case_id}/questions")
+        questions = history["questions"]
+        assert len(questions) == 3
+        assert sum("NPR 60." in q["question"] for q in questions) == 2
+        (retired,) = [q for q in questions if q.get("closed")]
+        assert retired["question_id"] == next(
+            q["question_id"] for q in actual if "NPR 60." in q["question"]
+        )
+        assert {q["question_id"] for q in outreach} == {
+            q["question_id"] for q in questions if not q.get("closed")
+        }
         record_property("case_id", case_id)
         record_property(
             "source_revisions",

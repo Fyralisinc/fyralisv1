@@ -342,7 +342,7 @@ it("opens the exact case with keyboard, uses its own Ask snapshot and restores f
   expect(screen.queryByText("INV-032")).toBeNull();
 });
 
-it("opens the exact unanswered staff question without suggesting that a reply has arrived", async () => {
+it("shows the prior assignment as closed and only the current question as waiting", async () => {
   const subscription = `${root}/personal-flow`;
   const caseId = "dispatch-case";
   const route = `${root}/workspace/dispatch?subscription_id=personal-flow&case_id=${caseId}`;
@@ -370,6 +370,16 @@ it("opens the exact unanswered staff question without suggesting that a reply ha
     return Response.json({
       questions: [
         {
+          question_id: "q-prior-dispatch",
+          case_id: caseId,
+          owner_id: "finance",
+          recipient: "dispatch",
+          sent_at: time,
+          question: "Can you confirm the previous quantity?",
+          replies: [],
+          closed: true,
+        },
+        {
           question_id: "q-dispatch",
           case_id: caseId,
           owner_id: "finance",
@@ -394,6 +404,8 @@ it("opens the exact unanswered staff question without suggesting that a reply ha
   expect(
     await screen.findByText("Can you confirm the missing signed quantity?"),
   ).toBeVisible();
+  expect(screen.getByText("Can you confirm the previous quantity?")).toBeVisible();
+  expect(screen.getByText("This assignment has ended.")).toBeVisible();
   expect(screen.getByText("Waiting for a reply.")).toBeVisible();
   expect(
     screen.queryByRole("button", { name: "Record this reply" }),

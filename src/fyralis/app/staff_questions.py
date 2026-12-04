@@ -18,6 +18,32 @@ Message = Annotated[str, Field(min_length=1, max_length=2000, pattern=r"\S")]
 StaffChannel = Literal["simulated_whatsapp", "web"]
 _CHANNEL_PREFIX = {"simulated_whatsapp": "staff-sim:", "web": "staff-web:"}
 
+# The workflow scheduler owns cancellation. Match its saved native SEND result so a
+# different question for the same case or recipient keeps its independent lifecycle.
+_ISSUED_WORK = sql.SQL("""
+    FROM tool_execution.work w
+    WHERE w.tenant_id=q.tenant_id AND w.principal_id=q.owner_id
+      AND starts_with(q.case_id, 'staff-case:') AND starts_with(w.work_id, q.case_id || ':')
+      AND EXISTS (
+          SELECT 1 FROM jsonb_array_elements(w.frame_json::jsonb->'results') result
+          CROSS JOIN LATERAL (
+              SELECT CASE
+                  WHEN result->'tool'='{"tool_id":"staff.question.send","version":1}'::jsonb
+                       AND result->>'status'='completed'
+                  THEN (result->>'data_json')::jsonb
+              END AS receipt
+          ) sent
+          WHERE sent.receipt->>'native_id'=q.question_id
+            AND sent.receipt->>'case_id'=q.case_id
+            AND sent.receipt->>'owner_id'=q.owner_id
+            AND sent.receipt->>'recipient'=q.recipient
+            AND COALESCE(sent.receipt->>'channel', 'simulated_whatsapp')=q.channel
+      )
+""")
+_CLOSED = sql.SQL("EXISTS (SELECT 1 {} AND w.frame_json::jsonb->>'status'='cancelled')").format(
+    _ISSUED_WORK
+)
+
 
 def staff_channel_resource(channel: StaffChannel, recipient: str) -> str:
     return _CHANNEL_PREFIX[channel] + recipient
@@ -43,6 +69,14 @@ class StaffQuestion(Contract):
         default="simulated_whatsapp", exclude_if=lambda v: v == "simulated_whatsapp"
     )
     replies: tuple[StaffReply, ...] = ()
+
+
+class StaffQuestionView(StaffQuestion):
+    closed: bool = Field(default=False, exclude_if=lambda value: not value)
+
+
+class StaffQuestionClosed(Exception):
+    pass
 
 
 class QuestionCommand(Contract):
@@ -156,26 +190,30 @@ class StaffQuestions:
                 raise ValueError("This send command already identifies a different question.")
             return row
 
-    def _question(self, cur, qid):
+    def _question(self, cur, qid, *, view=False):
         cur.execute(
-            """SELECT question_id, owner_id, recipient, case_id, question, sent_at, channel
-               FROM tool_execution.staff_questions
-               WHERE tenant_id=%s AND channel=%s AND question_id=%s""",
+            sql.SQL("""SELECT question_id, owner_id, recipient, case_id, question, sent_at,
+                              channel{}
+                       FROM tool_execution.staff_questions q
+                       WHERE tenant_id=%s AND channel=%s AND question_id=%s""").format(
+                sql.SQL(", {} AS closed").format(_CLOSED) if view else sql.SQL("")
+            ),
             (self.tenant, self.channel, qid),
         )
         row = cur.fetchone()
         if row is None:
             raise PermissionError("This question is unavailable.")
-        return StaffQuestion.model_validate(row)
+        return (StaffQuestionView if view else StaffQuestion).model_validate(row)
 
     def inbox(self, principal):
         actor = self.actor(principal)
         with self._db(principal) as cur:
             cur.execute(
-                """SELECT question_id, owner_id, recipient, case_id, question, sent_at, channel
-                   FROM tool_execution.staff_questions
-                   WHERE tenant_id=%s AND channel=%s AND recipient=%s
-                   ORDER BY sent_at, question_id""",
+                sql.SQL("""SELECT question_id, owner_id, recipient, case_id, question, sent_at,
+                                  channel
+                           FROM tool_execution.staff_questions q
+                           WHERE tenant_id=%s AND channel=%s AND recipient=%s AND NOT {}
+                           ORDER BY sent_at, question_id""").format(_CLOSED),
                 (self.tenant, self.channel, actor),
             )
             return tuple(StaffQuestion.model_validate(row) for row in cur.fetchall())
@@ -187,15 +225,16 @@ class StaffQuestions:
         actor = self.actor(principal)
         with self._db(principal) as cur:
             cur.execute(
-                """SELECT q.question_id, q.owner_id, q.recipient, q.case_id, q.question,
-                          q.sent_at, q.channel,
-                          ARRAY(SELECT r.message_id FROM tool_execution.staff_question_replies r
-                                WHERE r.tenant_id=q.tenant_id AND r.channel=q.channel
-                                  AND r.question_id=q.question_id AND r.actor=q.recipient)
-                              AS reply_ids
-                   FROM tool_execution.staff_questions q
-                   WHERE q.tenant_id=%s AND q.channel=%s AND q.recipient=%s
-                   ORDER BY q.sent_at DESC, q.question_id""",
+                sql.SQL("""SELECT q.question_id, q.owner_id, q.recipient, q.case_id, q.question,
+                                  q.sent_at, q.channel,
+                                  ARRAY(SELECT r.message_id
+                                        FROM tool_execution.staff_question_replies r
+                                        WHERE r.tenant_id=q.tenant_id AND r.channel=q.channel
+                                          AND r.question_id=q.question_id AND r.actor=q.recipient)
+                                      AS reply_ids
+                           FROM tool_execution.staff_questions q
+                           WHERE q.tenant_id=%s AND q.channel=%s AND q.recipient=%s AND NOT {}
+                           ORDER BY q.sent_at DESC, q.question_id""").format(_CLOSED),
                 (self.tenant, self.channel, actor),
             )
             threads = []
@@ -210,14 +249,25 @@ class StaffQuestions:
         with self._db(principal) as cur:
             if self._question(cur, question_id).recipient != actor:
                 raise PermissionError("Only the addressed employee can reply.")
+            # Serialize a new reply against cancellation of the Work that sent this question.
             cur.execute(
-                sql.SQL("""INSERT INTO tool_execution.staff_question_replies
-                       (tenant_id, channel, question_id, actor, message_id, text, received_at)
-                   VALUES (%s,%s,%s,%s,%s,%s,{}) ON CONFLICT DO NOTHING""").format(
-                    self._timestamp()
-                ),
-                (self.tenant, self.channel, question_id, actor, message.message_id, message.text),
+                sql.SQL("""SELECT w.frame_json::jsonb->>'status' AS status FROM
+                           tool_execution.staff_questions q CROSS JOIN LATERAL (
+                               SELECT w.frame_json {} FOR SHARE OF w
+                           ) w WHERE q.tenant_id=%s AND q.channel=%s AND q.question_id=%s
+                             AND q.recipient=%s""").format(_ISSUED_WORK),
+                (self.tenant, self.channel, question_id, actor),
             )
+            closed = any(row["status"] == "cancelled" for row in cur.fetchall())
+            if not closed:
+                cur.execute(
+                    sql.SQL("""INSERT INTO tool_execution.staff_question_replies
+                           (tenant_id, channel, question_id, actor, message_id, text, received_at)
+                       VALUES (%s,%s,%s,%s,%s,%s,{}) ON CONFLICT DO NOTHING""").format(
+                        self._timestamp()
+                    ),
+                    (self.tenant, self.channel, question_id, actor, message_id, message.text),
+                )
             cur.execute(
                 """SELECT question_id, message_id, text, received_at, channel
                    FROM tool_execution.staff_question_replies
@@ -225,6 +275,8 @@ class StaffQuestions:
                 (self.tenant, self.channel, actor, message_id),
             )
             row = cur.fetchone()
+            if row is None:
+                raise StaffQuestionClosed("This question closed when its assignment ended.")
             if row.pop("question_id") != question_id or row["text"] != text:
                 raise ValueError(
                     "This message was already received with different content or correlation."
@@ -232,9 +284,15 @@ class StaffQuestions:
             return StaffReply.model_validate(row)
 
     def read(self, principal, question_id):
+        return self._read(principal, question_id, view=False)
+
+    def view(self, principal, question_id):
+        return self._read(principal, question_id, view=True)
+
+    def _read(self, principal, question_id, *, view):
         actor = self.actor(principal)
         with self._db(principal) as cur:
-            question = self._question(cur, question_id)
+            question = self._question(cur, question_id, view=view)
             if actor not in {question.owner_id, question.recipient}:
                 raise PermissionError("This question is unavailable.")
             cur.execute(
@@ -243,6 +301,6 @@ class StaffQuestions:
                    WHERE tenant_id=%s AND channel=%s AND question_id=%s ORDER BY ordinal""",
                 (self.tenant, self.channel, question_id),
             )
-            return StaffQuestion(
+            return type(question)(
                 **question.model_dump(exclude={"replies"}), replies=tuple(cur.fetchall())
             )

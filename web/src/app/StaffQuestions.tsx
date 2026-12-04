@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { request } from "../api/client";
+import { ApiError, request } from "../api/client";
 
 export type Question = {
   question_id: string;
@@ -9,6 +9,7 @@ export type Question = {
   recipient: string;
   question: string;
   sent_at: string;
+  closed?: boolean;
 };
 export type Reply = { message_id: string; text: string; received_at: string };
 export type StaffQuestionChannel = "simulated_whatsapp" | "web";
@@ -51,6 +52,13 @@ export function StaffQuestionThread({
       void thread.refetch();
       void client.invalidateQueries({ queryKey: ["workspace-attention"] });
     },
+    onError: (error) => {
+      if (error instanceof ApiError && error.code === "staff_question_closed") {
+        void thread.refetch();
+        void client.invalidateQueries({ queryKey: ["workspace-attention"] });
+        void client.invalidateQueries({ queryKey: ["staff-question-inbox", identity, channel] });
+      }
+    },
     retry: false,
   });
   if (thread.isError) {
@@ -65,6 +73,9 @@ export function StaffQuestionThread({
   }
   if (!thread.data) return <p role="status">Loading question…</p>;
   const question = thread.data.question;
+  const closed =
+    question.closed ||
+    (send.error instanceof ApiError && send.error.code === "staff_question_closed");
   const replyTime = reportingTimezone && new Intl.DateTimeFormat(undefined, {
     year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
     timeZone: reportingTimezone, timeZoneName: "short",
@@ -87,37 +98,41 @@ export function StaffQuestionThread({
           ))}
         </ol>
       )}
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          const message = text.trim();
-          if (!message || send.isPending) return;
-          if (pending.current?.text !== message)
-            pending.current = {
-              message_id: crypto.randomUUID(),
-              text: message,
-            };
-          send.mutate(pending.current);
-        }}
-      >
-        <label>
-          Your reply
-          <textarea
-            value={text}
-            required
-            maxLength={2000}
-            disabled={send.isPending}
-            onChange={(event) => {
-              setText(event.target.value);
-              send.reset();
-            }}
-          />
-        </label>
-        <button type="submit" disabled={!text.trim() || send.isPending}>
-          {send.isPending ? "Sending…" : "Send reply"}
-        </button>
-      </form>
-      {send.isError && (
+      {closed ? (
+        <p>This assignment has ended.</p>
+      ) : (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            const message = text.trim();
+            if (!message || send.isPending) return;
+            if (pending.current?.text !== message)
+              pending.current = {
+                message_id: crypto.randomUUID(),
+                text: message,
+              };
+            send.mutate(pending.current);
+          }}
+        >
+          <label>
+            Your reply
+            <textarea
+              value={text}
+              required
+              maxLength={2000}
+              disabled={send.isPending}
+              onChange={(event) => {
+                setText(event.target.value);
+                send.reset();
+              }}
+            />
+          </label>
+          <button type="submit" disabled={!text.trim() || send.isPending}>
+            {send.isPending ? "Sending…" : "Send reply"}
+          </button>
+        </form>
+      )}
+      {send.isError && !closed && (
         <p role="alert">
           Your reply could not be confirmed. Retry to check the same message.
         </p>

@@ -3,7 +3,7 @@
 import asyncio
 import re
 
-from fyralis.app.staff_questions import ReplyCommand
+from fyralis.app.staff_questions import ReplyCommand, StaffQuestionClosed
 from fyralis.product.ask import ProductAskHttpApp
 
 
@@ -30,7 +30,7 @@ async def staff_question_response(service, principal, scope, receive, send):
             payload = {"questions": [item.model_dump(mode="json") for item in items]}
         elif len(path) == 3 and re.fullmatch("[a-f0-9]{64}", path[2]):
             if method == "GET":
-                question = await asyncio.to_thread(service.read, principal, path[2])
+                question = await asyncio.to_thread(service.view, principal, path[2])
                 if service.channel == "web" and question.recipient != str(principal.principal_id):
                     raise PermissionError("Only the addressed employee can open this inbox item.")
                 payload = {"question": question.model_dump(mode="json")}
@@ -61,6 +61,9 @@ async def staff_question_response(service, principal, scope, receive, send):
             return
     except PermissionError:
         await respond(send, 403, {"error": "staff_question_unavailable"})
+        return
+    except StaffQuestionClosed as error:
+        await respond(send, 409, {"error": "staff_question_closed", "detail": str(error)})
         return
     except ValueError as error:
         await respond(send, 422, {"error": "invalid_staff_reply", "detail": str(error)[:500]})

@@ -440,13 +440,15 @@ function CaseDetail({
             <section key={question.question_id} aria-label={question.question}>
               <h4>{question.question}</h4>
               <p>Sent to {question.recipient}</p>
-              {question.replies.length > 0 ? (
+              {question.closed && <p>This assignment has ended.</p>}
+              {question.replies.length > 0 && (
                 <ol>
                   {question.replies.map((item) => (
                     <li key={item.message_id}>{item.text}</li>
                   ))}
                 </ol>
-              ) : (
+              )}
+              {!question.closed && question.replies.length === 0 && (
                 <p>Waiting for a reply.</p>
               )}
               {reply && !alreadyReviewed && entry.status === "open" && (
