@@ -1,5 +1,9 @@
 # Explicitly deferred work
 
+## 2026-12-04 — Full CI qualification for Shaurya
+
+The Shaurya pilot check exercises signed records, staff handoffs and the overnight browser journey. The repository-wide Current system workflow is also required for a full release verdict. After the provider inventory fix it reaches the consolidation evidence check. Requalify the affected guarantees against the intended source and review the outstanding lint, type, architecture and public-contract findings before a customer release. The isolated synthetic pilot can be rehearsed independently. [Pilot check](../../.github/workflows/shaurya-pilot.yml) · [Current system check](../../.github/workflows/current.yml)
+
 ## 2026-11-21 — Connected core pilot verification complete on R13
 
 The local synthetic case completed from Assimilation through Work approval, independent readback and canonical Goal closure with a real model on one package. Formal production activation and hosted operation remain outside this verification. [Backend proof](../reports/pilot-consolidation-20261120.md#november-21-r13-goal-selection-state-citations)

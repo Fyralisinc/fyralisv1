@@ -95,3 +95,7 @@ request and reads its dated update back as the CEO.
 ```sh
 PYTHONPATH=.:src .venv/bin/python -m pytest -q tests/support/test_shaurya_followup_morning_browser.py
 ```
+
+## GitHub pilot check
+
+Pushing to `codex/shaurya-workspace` runs **Shaurya pilot** alongside **Current system**. The pilot job builds the pushed commit, exercises the signed roles against PostgreSQL and opens the overnight handoff in Chrome. Its `shaurya-signed-handoff` artifact contains the browser receipt and the commit served. Check both workflow outcomes when reviewing a release.
