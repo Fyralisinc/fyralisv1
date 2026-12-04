@@ -1,0 +1,64 @@
+name: Shaurya pilot
+on:
+  push:
+    branches: [codex/shaurya-workspace]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  signed-handoff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s
+          --health-timeout 5s --health-retries 12
+    env:
+      FYRALIS_TEST_ADMIN_DSN: postgresql://postgres:postgres@localhost:5432/postgres
+      FYRALIS_CHROMIUM_CHANNEL: chrome
+      PYTHONPATH: src:.
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen --all-groups
+      - run: make active-paths-check
+      - run: npm ci --prefix web
+      - name: Verify workflow screens, inbox and morning brief
+        run: |
+          npm --prefix web test -- src/app/WorkflowWorkspace.test.tsx src/app/ShauryaInbox.test.tsx src/app/MorningBrief.test.tsx src/app/ShauryaShell.test.tsx
+          VITE_FYRALIS_RELEASE_ID="$GITHUB_SHA" npm --prefix web run build
+      - name: Exercise signed roles, handoffs and renewed questions
+        run: |
+          uv run --frozen pytest -q tests/product/test_record_followups_http.py tests/product/test_shaurya_attention.py tests/product/test_staff_workflow_source_followup.py
+      - name: Rehearse the overnight handoff in Chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pilot-browser" --ignore-scripts --no-audit --no-fund playwright@1.65.1
+          export FYRALIS_PLAYWRIGHT="$RUNNER_TEMP/pilot-browser/node_modules/playwright"
+          export FYRALIS_SHAURYA_FOLLOWUP_MORNING_RECEIPTS="$RUNNER_TEMP/handoff"
+          uv run --frozen pytest -q tests/support/test_shaurya_followup_morning_browser.py
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          receipt = json.loads((Path(os.environ["FYRALIS_SHAURYA_FOLLOWUP_MORNING_RECEIPTS"]) / "result.json").read_text())
+          assert receipt["source"]["git_head"] == receipt["release"] == os.environ["GITHUB_SHA"]
+          PY
+      - name: Save signed synthetic browser evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: shaurya-signed-handoff
+          path: ${{ runner.temp }}/handoff/result.json
+          if-no-files-found: error
