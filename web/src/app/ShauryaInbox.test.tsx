@@ -129,7 +129,7 @@ it("opens exact signed destinations and keeps an acknowledged staff reply visibl
   expect(
     screen.getByRole("heading", { name: "Needs my attention", level: 1 }),
   ).toBeVisible();
-  await user.click(screen.getByRole("button", { name: /^Case ·.* INV-001/ }));
+  await user.click(screen.getByRole("button", { name: /^Workflow follow-up ·.* INV-001/ }));
   expect(onOpenCase).toHaveBeenCalledWith(
     "collections",
     "case-exact",

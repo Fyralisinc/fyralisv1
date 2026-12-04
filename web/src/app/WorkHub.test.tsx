@@ -7,6 +7,7 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import userEvent from "@testing-library/user-event";
 import { api, ApiError } from "../api/client";
 import type { WorkFrame } from "../model";
 import { fileBase64, workApi, type ArtifactRef } from "../api/work";
@@ -55,6 +56,7 @@ vi.mock("../api/work", async (importOriginal) => ({
     invoke: vi.fn(),
     index: vi.fn(),
     head: vi.fn(),
+    preview: vi.fn(),
     upload: vi.fn(),
     capture: vi.fn(),
   },
@@ -732,4 +734,79 @@ it("keeps a selected job's created files separate from its sources and other wor
   expect(
     await within(files).findByText("supplier-report.csv · revision 1"),
   ).toBeVisible();
+});
+
+it("opens the exact workspace file from the keyboard and returns focus after previewing it", async () => {
+  vi.mocked(workApi.preview)
+    .mockResolvedValueOnce({
+      preview: {
+        text: "supplier,amount",
+        offset: 0,
+        next_offset: 17,
+        preview_complete: false,
+        processing_complete: true,
+      },
+    })
+    .mockResolvedValueOnce({
+      preview: {
+        text: "Mill,24",
+        offset: 17,
+        next_offset: null,
+        preview_complete: true,
+        processing_complete: true,
+      },
+    });
+  render(<WorkHub />);
+  await openResource("Files");
+  const user = userEvent.setup();
+  const opener = await screen.findByRole("button", {
+    name: "Preview supplier-report.csv revision 1",
+  });
+  const secondFile = screen.getByRole("button", {
+    name: "Preview frozen-measurements.json revision 1",
+  });
+  expect(secondFile).toBeVisible();
+  opener.focus();
+  await user.keyboard("[Enter]");
+  const title = await screen.findByRole("heading", {
+    name: "supplier-report.csv · revision 1",
+  });
+  expect(title).toHaveFocus();
+  expect(screen.getByText("supplier,amount")).toBeVisible();
+  await user.tab();
+  expect(screen.getByRole("button", { name: "Next preview page" })).toHaveFocus();
+  await user.keyboard("[Enter]");
+  expect(await screen.findByText("Mill,24")).toBeVisible();
+  expect(title).toHaveFocus();
+  expect(workApi.preview).toHaveBeenNthCalledWith(1, report, 0);
+  expect(workApi.preview).toHaveBeenNthCalledWith(2, report, 17);
+  await user.tab();
+  expect(screen.getByRole("button", { name: "Close preview" })).toHaveFocus();
+  await user.keyboard("[Enter]");
+  expect(title).not.toBeInTheDocument();
+  expect(opener).toHaveFocus();
+
+  type Result = Awaited<ReturnType<typeof workApi.preview>>;
+  let complete!: (result: Result) => void;
+  vi.mocked(workApi.preview).mockReturnValueOnce(
+    new Promise<Result>((resolve) => {
+      complete = resolve;
+    }),
+  );
+  await user.click(secondFile);
+  const refreshFiles = screen.getByRole("button", { name: "Refresh files" });
+  refreshFiles.focus();
+  await act(async () =>
+    complete({
+      preview: {
+        text: '{"measure": 12}',
+        offset: 0,
+        next_offset: null,
+        preview_complete: true,
+        processing_complete: true,
+      },
+    }),
+  );
+  expect(screen.getByText('{"measure": 12}')).toBeVisible();
+  expect(refreshFiles).toHaveFocus();
 });

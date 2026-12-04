@@ -18,16 +18,28 @@ const indexSchema = z.object({
   })),
 });
 
+type WorkspaceIndex = z.infer<typeof indexSchema>;
+
 export function canOpenWorkspaceEntry(workflow: z.infer<typeof indexSchema>["workflows"][number]) {
   return workflow.status === "available" || workflow.setup_available ||
     (workflow.kind === "management" && workflow.management_delegation_available === true);
+}
+
+function openableWorkflows(index?: WorkspaceIndex) {
+  return workflowWorkspaceKind.options.flatMap((kind) => {
+    const entry = index?.workflows.find((row) => row.kind === kind);
+    return entry && canOpenWorkspaceEntry(entry)
+      ? [{ ...entry, title: workspaceWorkflowTitle(kind, entry.management_delegation_available) }]
+      : [];
+  });
 }
 
 export function useShauryaIndex(enabled: boolean, identity: string) {
   return useQuery({
     queryKey: ["shaurya-workspace-index", identity],
     enabled,
-    queryFn: async () => indexSchema.parse(await request("/work/staff-cases/workspace")),
+    retry: false,
+    queryFn: async ({ signal }) => indexSchema.parse(await request("/work/staff-cases/workspace", { signal })),
   });
 }
 
@@ -37,6 +49,44 @@ function follow(event: MouseEvent<HTMLAnchorElement>, navigate: () => void) {
   const menu = event.currentTarget.closest("details");
   if (menu) menu.open = false;
   navigate();
+}
+
+const workflowDetails = {
+  collections: "Overdue invoices and payment promises",
+  orders: "Dealer demand, credit clearance and delivery",
+  lost_sales: "Sales declines and recovery",
+  dispatch: "Shipped and accepted quantities",
+  management: "Assignments and who needs to act",
+  daily: "Stock movements and warehouse counts",
+} satisfies Record<z.infer<typeof workflowWorkspaceKind>, string>;
+
+export function ShauryaWorkflowDirectory({ index, onNavigate, isHome }: {
+  index: ReturnType<typeof useShauryaIndex>;
+  onNavigate: (location: WorkspaceLocation) => void;
+  isHome: boolean;
+}) {
+  const id = useId();
+  const workflows = index.isSuccess ? openableWorkflows(index.data) : [];
+  return <section className="shaurya-workflow-directory" aria-labelledby={isHome ? undefined : id}>
+    {!isHome && <h2 id={id}>Workflows</h2>}
+    {index.isPending ? <p role="status">Loading workflows…</p> : index.isError ? <div role="alert">
+      <p>Workflows could not be loaded.</p>
+      <button type="button" onClick={() => void index.refetch()} disabled={index.isFetching}>Try again</button>
+    </div> : workflows.length ? <ul>
+      {workflows.map(({ kind, title, status, management_delegation_available }) => {
+        const location: WorkspaceLocation = { section: "workflow", workflow: kind };
+        const detail = status === "setup_required" ? "Ready to set up"
+          : kind === "management" && management_delegation_available === false ? "Electricity use and production"
+          : workflowDetails[kind];
+        return <li key={kind}><a href={workspaceHref(location)} aria-label={title} aria-describedby={`${id}-${kind}`}
+          onClick={(event) => follow(event, () => onNavigate(location))}>
+          <ProductIcon name={kind} />
+          <span><strong>{title}</strong><small id={`${id}-${kind}`}>{detail}</small></span>
+          <ProductIcon name="forward" size={16} />
+        </a></li>;
+      })}
+    </ul> : <p role="status">No workflows are available for this account.</p>}
+  </section>;
 }
 
 function Link({ location, current, onNavigate, children, icon, note, description }: {
@@ -70,24 +120,22 @@ function NavigationMenu({ label, children }: { label: string; children: ReactNod
   </details>;
 }
 
-export function ShauryaNavigation({ current, index, nativeLinks, onNavigate, onNewConversation, unread, navRef }: {
+export function ShauryaNavigation({ current, index, nativeLinks, onNavigate, onNewConversation, unread, navRef, workflowHome }: {
   current?: WorkspaceLocation;
-  index?: z.infer<typeof indexSchema>;
+  index?: WorkspaceIndex;
   nativeLinks: { section: WorkspaceLocation["section"]; label: string }[];
   onNavigate: (location: WorkspaceLocation) => void;
   onNewConversation?: () => void;
   unread?: number;
   navRef: Ref<HTMLElement>;
+  workflowHome: boolean;
 }) {
   const [filter, setFilter] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const id = useId();
   const menuToggle = useRef<HTMLButtonElement>(null);
-  const workflows = workflowWorkspaceKind.options.flatMap((kind) => {
-    const entry = index?.workflows.find((row) => row.kind === kind);
-    return entry && canOpenWorkspaceEntry(entry) ? [{ kind, title: workspaceWorkflowTitle(kind, entry.management_delegation_available) }] : [];
-  });
+  const workflows = openableWorkflows(index);
   const visibleWorkflows = workflows.filter(({ title }) => title.toLowerCase().includes(filter.trim().toLowerCase()));
   const navigate = (location: WorkspaceLocation) => {
     setMenuOpen(false);
@@ -110,7 +158,9 @@ export function ShauryaNavigation({ current, index, nativeLinks, onNavigate, onN
         setMenuOpen(false);
         onNewConversation();
       }}><ProductIcon name="plus" /><span className="shaurya-nav-label">New conversation</span></button>}
-      <Link location={{ section: "ask" }} icon="chat" current={current?.section === "ask"} onNavigate={navigate}>Ask</Link>
+      <Link location={{ section: "ask" }} icon={workflowHome ? "updates" : "chat"} current={current?.section === "ask"} onNavigate={navigate}>
+        {workflowHome ? "Workflows" : "Ask"}
+      </Link>
       <Link location={{ section: "alerts" }} icon="inbox" current={current?.section === "alerts"}
         description={unread ? `${id}-unread` : undefined}
         note={unread ? <><span className="shaurya-unread" aria-hidden="true">{unread}</span><span id={`${id}-unread`} className="shaurya-sr-only">{`${unread} unread`}</span></> : undefined}

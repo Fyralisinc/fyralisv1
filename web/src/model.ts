@@ -48,6 +48,7 @@ export type ProductOperation =
   | "web_staff_questions"
   | "staff_case_subscriptions"
   | "shaurya_workspace"
+  | "shaurya_workflow_home"
   | "commitment_tracking"
   | "commitment_review"
   | "work_read"

@@ -198,6 +198,7 @@ def run_preview(host, sockets, static_root, question_id):
             release_id=release_id,
             staff_questions=host.mailbox,
             shaurya_workspace=True,
+            shaurya_workflow_home=True,
             operation_availability={"ask": role == OPERATOR, "goal_create": False},
         )
         apps[port] = preview_host(product, static_root, work_writes=True)

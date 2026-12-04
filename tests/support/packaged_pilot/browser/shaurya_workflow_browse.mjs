@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Use the same Chrome/Playwright environment as the signed pilot browser journey.
-// Usage: node shaurya_workflow_browse.mjs LOCAL_DEMO_URL NEW_RECEIPT_DIR [--baseline]
+// Usage: node shaurya_workflow_browse.mjs LOCAL_DEMO_URL NEW_RECEIPT_DIR [--baseline|--source-reader]
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -12,7 +12,7 @@ const { chromium } = require(process.env.FYRALIS_PLAYWRIGHT ?? "playwright");
 const [demoUrl, receiptDirectory, mode] = process.argv.slice(2);
 const origin = new URL(demoUrl).origin;
 assert(["localhost", "127.0.0.1", "[::1]"].includes(new URL(origin).hostname));
-assert(!mode || mode === "--baseline");
+assert(!mode || ["--baseline", "--source-reader"].includes(mode));
 await mkdir(receiptDirectory, { mode: 0o700 });
 
 const workflows = [
@@ -280,6 +280,102 @@ async function checkInvoiceColumns(area, table) {
   }
 }
 
+async function checkElectricityColumns(page, table) {
+  const toggle = workflow(page).getByRole("checkbox", { name: "All columns" });
+  const amount = (value) => table.getByText(value, { exact: true });
+  for (const value of ["20 kWh/t", "22 kWh/t", "17,040 NPR"]) {
+    await checkVisible(amount(value));
+  }
+  await toggle.check();
+  for (const cell of [
+    table.getByRole("columnheader", { name: "Record", exact: true }),
+    button(table, "Larch"),
+  ]) {
+    assert.equal(
+      await cell.evaluate((element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        return new Set([...range.getClientRects()].map((rect) => rect.top)).size;
+      }),
+      1,
+      "The expanded electricity table must keep the record name readable",
+    );
+  }
+  for (const value of ["17,040 NPR", "6,160 NPR", "10,880 NPR"]) {
+    const cell = amount(value);
+    await cell.scrollIntoViewIfNeeded();
+    assert(
+      await cell.evaluate((element) => {
+        const bounds = element.getBoundingClientRect();
+        const region = element.closest(".workflow-workspace__table-scroll").getBoundingClientRect();
+        const root = document.documentElement;
+        return bounds.left >= region.left && bounds.right <= region.right && root.scrollWidth === root.clientWidth;
+      }),
+      "Each expanded amount must be reachable without widening the page",
+    );
+  }
+  await capture(page, "management-electricity-desktop");
+  await toggle.uncheck();
+  await button(table, "Larch").press("Enter");
+  await checkVisible(heading(recordDetail(page), "Larch", 1));
+  for (const value of ["6,160 NPR", "10,880 NPR"]) {
+    await checkVisible(recordDetail(page).getByText(value, { exact: true }).filter({ visible: true }));
+  }
+  await page.goBack();
+  await checkVisible(amount("17,040 NPR"));
+}
+
+async function checkPhoneRecord(page, workflowSpec, name, field, value) {
+  const area = workflow(page);
+  await tab(page, workflowSpec.records).click();
+  const table = area.getByRole("table", {
+    name: workflowSpec.table,
+    exact: true,
+  });
+  const record = button(table, name);
+  await checkVisible(record);
+  const row = table.getByRole("row").filter({ has: button(page, name) });
+  const toggle = area.getByRole("checkbox", { name: "All columns" });
+  const fieldLabel = row.getByText(field, { exact: true });
+  assert.equal(await fieldLabel.count(), 0);
+  await toggle.press("Space");
+  assert(await toggle.isChecked());
+  const cell = row.getByRole("cell").filter({
+    has: page.getByText(field, { exact: true }),
+  });
+  await checkVisible(fieldLabel);
+  await checkVisible(cell.getByText(value, { exact: true }));
+  assert(
+    await cell.evaluate((element) => {
+      const box = element.getBoundingClientRect();
+      const region = element.closest(".workflow-workspace__table-scroll");
+      return (
+        box.left >= 0 &&
+        box.right <= innerWidth &&
+        region.scrollWidth <= region.clientWidth
+      );
+    }),
+    "The labelled value must fit without horizontal scrolling",
+  );
+  assert(
+    await record.evaluate((element) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      return range.getClientRects().length <= 2;
+    }),
+    "The record name must remain readable",
+  );
+  await capture(page, workflowSpec.kind + "-records-mobile");
+  await toggle.press("Space");
+  assert.equal(await fieldLabel.count(), 0);
+  await record.press("Enter");
+  await checkVisible(
+    heading(recordDetail(page), name.replace(" / ", " · "), 1),
+  );
+  await page.goBack();
+  await checkVisible(record);
+}
+
 async function browse() {
   const page = await open(desktop);
   await page.goto(route("collections"));
@@ -373,7 +469,7 @@ async function browse() {
     const table = area.getByRole("table", { name: item.table, exact: true });
     await checkVisible(table.getByText(item.record, { exact: true }));
     if (item.kind === "management") {
-      await checkVisible(table.getByText("22 kWh/t", { exact: true }));
+      await checkElectricityColumns(page, table);
     }
     assert.equal(params(page).get("tab"), "records");
     if (item.kind === "collections") {
@@ -391,10 +487,13 @@ async function browse() {
       assert.equal(params(page).get("tab"), "settings");
       await tab(page, "Assignments").click();
       await button(area, "Delegate work").click();
-      await checkVisible(
-        page.getByText("Assign work to Fyralis", { exact: true }),
-      );
-      await checkVisible(button(page, "Start work"));
+      const assignmentTitle = page.getByText(/^(Assign work to Fyralis|Draft an assignment)$/);
+      const startWork = button(page, "Start work");
+      await checkVisible(assignmentTitle);
+      await checkVisible(startWork);
+      if (await assignmentTitle.innerText() === "Draft an assignment") {
+        assert(await startWork.isDisabled());
+      }
       await button(page, "Close Ask Fyralis").click();
       await checkVisible(heading(area, "Your assignments", 2));
     }
@@ -513,6 +612,16 @@ async function browse() {
       await checkVisible(button(phoneArea, "Delegate work"));
     }
     await capture(phone, item.kind + "-mobile");
+    if (item.kind === "lost_sales") {
+      await checkPhoneRecord(
+        phone, item, "Aster / South", "Later posted volume", "40 tonnes",
+      );
+    }
+    if (item.kind === "daily") {
+      await checkPhoneRecord(
+        phone, item, "Rewa / D9", "Comparison tolerance", "0 tonnes",
+      );
+    }
   }
   await phone.context().close();
   assert.equal(
@@ -546,8 +655,148 @@ async function openOriginal(page) {
   assert(!(await dialog.innerText()).includes("bill: F-72"));
 }
 
+async function checkSourceReader() {
+  const viewport = { width: 756, height: 469 };
+  const page = await open(viewport);
+  const area = workflow(page);
+  const dialog = page.getByRole("dialog", { name: "Original source" });
+  const close = button(dialog, "Close source");
+  const sourceRead = (response) =>
+    new URL(response.url()).pathname.includes("/evidence/");
+  await page.goto(route("dispatch"));
+  await identifyAssets(page);
+  await link(area, "W52 · 4").click();
+  await area.getByText("Sources", { exact: true }).click();
+  const opener = button(area, "Open receiver-notes.csv");
+  const [response] = await Promise.all([
+    page.waitForResponse(sourceRead),
+    opener.click(),
+  ]);
+  assert.equal(response.status(), 200);
+  const source = await response.json();
+  assert.match(source.content, /Row 2\nshipment: W52[\s\S]*accepted: 98/);
+  assert.match(source.content, /Row 3\nshipment: W52[\s\S]*accepted: 67/);
+  const sourceUrl = page.url();
+  await checkVisible(dialog.getByText(/shipment: W52/).first());
+  await page.screenshot({ path: path.join(receiptDirectory, "receiver.png") });
+  await checkVisible(heading(dialog, "receiver-notes.csv", 2));
+  await checkVisible(dialog.getByText("Accepted revision 1", { exact: true }));
+  assert.equal(
+    await dialog.getByText(/should be checked against it and newer evidence/).count(),
+    0,
+    "A current accepted original should not prompt the reader to look for a newer version",
+  );
+  const rows = dialog.getByRole("region", { name: "Cited rows" });
+  assert.equal(
+    await rows.innerText(),
+    source.content.split("\n\n").slice(1).join("\n\n"),
+    "The visible records must be the complete signed passage",
+  );
+  assert(
+    await rows.evaluate((region) => {
+      const range = document.createRange();
+      const text = region.querySelector("p").firstChild;
+      range.setStart(text, text.textContent.indexOf("accepted: 98"));
+      range.setEnd(text, text.textContent.indexOf("accepted: 98") + "accepted: 98".length);
+      const { left, top, bottom, width } = range.getBoundingClientRect();
+      return top >= 0 && bottom <= innerHeight &&
+        region.contains(document.elementFromPoint(left + width / 2, (top + bottom) / 2));
+    }),
+    "The first cited acceptance must be visible and unobstructed before scrolling",
+  );
+  assert(await close.evaluate((control) => control === document.activeElement));
+  assert.equal(await dialog.evaluate((panel) => panel.scrollTop), 0);
+  await page.mouse.move(22, viewport.height - 70);
+  await page.mouse.wheel(0, 800);
+  await page.waitForFunction(() => document.querySelector(".source-drawer").scrollTop > 0);
+  assert(await close.evaluate((control) => control.getBoundingClientRect().top >= 0));
+  const custody = dialog.getByText("Source details", { exact: true });
+  await custody.click();
+  await checkVisible(dialog.getByText(source.source_locator, { exact: true }));
+  await checkVisible(dialog.getByText(source.evidence_id, { exact: true }));
+  await dialog.getByText("Exact original text", { exact: true }).click();
+  assert.equal(await dialog.locator("details.source-exact pre").innerText(), source.content);
+  await dialog.getByText("Search original text", { exact: true }).click();
+  const search = dialog.getByRole("searchbox", { name: "Find in this source" });
+  await search.fill("accepted: 67");
+  await checkVisible(dialog.getByText("1 matching passage", { exact: true }));
+  const matches = dialog.getByRole("region", { name: "Matching original passages" });
+  assert.match(await matches.innerText(), /Row 3/);
+  assert.doesNotMatch(await matches.innerText(), /Row 2/);
+  await search.clear();
+  await checkVisible(search);
+  await search.fill("accepted: 98");
+  assert.match(await matches.innerText(), /Row 2/);
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+  await page.waitForURL((url) => !url.searchParams.has("source"));
+  assert(await opener.evaluate((control) => control === document.activeElement));
+
+  // A changed selector must fail the signed read before exposing any remembered rows.
+  const deniedUrl = new URL(sourceUrl);
+  deniedUrl.searchParams.set("source", "ev_unavailable");
+  const [denied] = await Promise.all([
+    page.waitForResponse(sourceRead),
+    page.goto(deniedUrl.href),
+  ]);
+  assert([403, 404].includes(denied.status()), `Unexpected denial status ${denied.status()}`);
+  await checkVisible(dialog.getByRole("alert"));
+  assert.equal(await dialog.getByRole("region", { name: "Cited rows" }).count(), 0);
+  await close.click();
+  await page.waitForURL((url) => !url.searchParams.has("source"));
+
+  const staleUrl = new URL(sourceUrl);
+  const snapshot = staleUrl.searchParams.get("sourceSnapshot");
+  staleUrl.searchParams.set("sourceSnapshot", snapshot.replace(/^./, snapshot[0] === "0" ? "1" : "0"));
+  const [stale] = await Promise.all([
+    page.waitForResponse(sourceRead),
+    page.goto(staleUrl.href),
+  ]);
+  assert.equal(stale.status(), 409);
+  await checkVisible(dialog.getByRole("alert").filter({ hasText: "This source version changed." }));
+  assert.equal(await rows.count(), 0);
+  await close.click();
+  await page.waitForURL((url) => !url.searchParams.has("source"));
+  await area.getByText("Sources", { exact: true }).click();
+  const [reopened] = await Promise.all([
+    page.waitForResponse(sourceRead),
+    opener.click(),
+  ]);
+  assert.equal(reopened.status(), 200);
+  await checkVisible(rows);
+  assert.equal(await rows.innerText(), source.content.split("\n\n").slice(1).join("\n\n"));
+  await close.click();
+  await dialog.waitFor({ state: "hidden" });
+
+  await page.goto(route("dispatch") + "&tab=settings");
+  await area.getByText("Coverage details", { exact: true }).click();
+  const [coverage] = await Promise.all([
+    page.waitForResponse(sourceRead),
+    button(area, "View receiver-notes.csv details").click(),
+  ]);
+  assert.equal(coverage.status(), 200);
+  await checkVisible(dialog.getByText("Open a case or record to see the original rows it cites.", { exact: true }));
+  assert.equal(await dialog.getByRole("region", { name: "Cited rows" }).count(), 0);
+  await close.click();
+  await dialog.waitFor({ state: "hidden" });
+  assert.equal(result.writeAttempts.length, 0);
+  assert(
+    result.signedReads.some((pathname) => pathname === new URL(response.url()).pathname),
+    "The reader must use the signed case evidence endpoint",
+  );
+  result.evidence.sourceReader = {
+    viewport,
+    signedOriginal: new URL(response.url()).pathname,
+    deniedStatus: denied.status(),
+    staleStatus: stale.status(),
+    reopenedStatus: reopened.status(),
+    signedCoverage: new URL(coverage.url()).pathname,
+  };
+}
+
 try {
-  await (mode ? baseline() : browse());
+  if (mode === "--source-reader") await checkSourceReader();
+  else await (mode ? baseline() : browse());
   assert.deepEqual(result.pageErrors, []);
   assert.deepEqual(result.failedResponses, []);
   result.passed = true;

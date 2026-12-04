@@ -9,6 +9,7 @@ import pytest
 
 from fyralis.app.jagadamba_staff_presets import PRESETS
 from fyralis.app.staff_cases import StaffCase, StaffCaseProgress
+from fyralis.app.staff_preset_runtime import preset_measurement_checks
 from fyralis.app.work_artifacts import WorkArtifactService
 from fyralis.connectors.operations.local_formats import CSV
 from fyralis.connectors.operations.workflow_records import evaluate_records
@@ -50,18 +51,15 @@ def domain(tmp_path):
                 expected_revision=revision,
             )
         preset = PRESETS[name]
-        primary, opening, settlement, supplemental = preset.checks(refs)
+        _, opening, settlement, _ = preset.checks(refs)
         results = tuple(evaluate_records(store, P, rule) for rule in (opening, settlement))
-        labels = (preset.primary_label, *preset.measurement_labels)
-        checks = (primary, *supplemental)
-        if primary != settlement:
-            labels += ("Later posted volume gap to the recovery threshold (tonnes)",)
-            checks += (settlement,)
         service = SimpleNamespace(
             presets=SimpleNamespace(
-                measurements=lambda p, spec, results: tuple(
+                measurements=lambda p, spec, results, *, for_workspace: tuple(
                     (label, evaluate_records(store, p, rule))
-                    for label, rule in zip(labels, checks, strict=True)
+                    for label, rule in preset_measurement_checks(
+                        name, refs, for_workspace=for_workspace
+                    )
                 )
             )
         )
@@ -186,6 +184,41 @@ def test_sales_keeps_review_comparison_distinct_from_later_postings(domain):
     assert fields(recovered)["later_posted"] == "64"
     assert fields(recovered)["later_contribution"] == "1712"
     assert original.status == "decline" and recovered.status == "recovered"
+
+
+def test_sales_floor_uses_exact_weighted_baseline_and_requires_six_periods(domain):
+    history = "outlet-months.csv"
+    trading = "later-trading.csv"
+    with_precision = ("Precision", "North")
+    incomplete = ("Incomplete", "North")
+    no_review = ("No review", "North")
+    added = [
+        (history, [*key, str(period), tonnes, "0", "sales", "baseline"])
+        for key, volumes in (
+            (with_precision, ["1", "0", "0", "0", "0", "0"]),
+            (incomplete, ["1"] * 5),
+            (no_review, ["2"] * 6),
+        )
+        for period, tonnes in enumerate(volumes, 1)
+    ]
+    added.extend(
+        (history, [*key, "7", "0", "0", "sales", "review"])
+        for key in (with_precision, incomplete)
+    )
+    added.extend(
+        (trading, [*key, str(posting), "0.125", "0", "8"])
+        for posting, key in enumerate((with_precision, incomplete), 4)
+    )
+    view = domain("lost_sales", added=added)
+    exact = find(view, with_precision)
+    assert fields(exact)["baseline_volume"] == "0.1666666666666666666666666666666667"
+    assert fields(exact)["recovery_threshold"] == "0.125"
+    assert fields(exact)["later_posted"] == "0.125" and exact.status == "recovered"
+    uncovered = find(view, incomplete)
+    assert uncovered.status == "unknown" and fields(uncovered)["recovery_threshold"] is None
+    unreviewed = find(view, no_review)
+    assert unreviewed.status == "unknown" and fields(unreviewed)["review_volume"] is None
+    assert fields(unreviewed)["recovery_threshold"] == "1.5"
 
 
 def test_dispatch_distinguishes_unloaded_signed_accepted_and_missing_receipt(domain):

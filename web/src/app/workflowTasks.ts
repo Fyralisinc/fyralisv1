@@ -9,6 +9,7 @@ interface WorkflowTask {
   subject: string;
   measure: string;
   cell: string;
+  caseFigures?: string[];
 }
 
 export const workflowTasks: Record<WorkspaceWorkflow, WorkflowTask> = {
@@ -30,6 +31,7 @@ export const workflowTasks: Record<WorkspaceWorkflow, WorkflowTask> = {
     subject: "Dealer and order",
     measure: "Unfilled demand",
     cell: "remaining_demand",
+    caseFigures: ["requested", "cleared", "accepted"],
   },
   lost_sales: {
     ask: "Ask about sales",
@@ -39,6 +41,7 @@ export const workflowTasks: Record<WorkspaceWorkflow, WorkflowTask> = {
     subject: "Dealer and territory",
     measure: "Drop from baseline",
     cell: "volume_decline",
+    caseFigures: ["baseline_volume", "review_volume", "later_posted"],
   },
   dispatch: {
     ask: "Ask about deliveries",
@@ -49,6 +52,7 @@ export const workflowTasks: Record<WorkspaceWorkflow, WorkflowTask> = {
     subject: "Shipment and line",
     measure: "Awaiting receipt",
     cell: "awaiting_acceptance",
+    caseFigures: ["shipped", "unloaded", "accepted"],
   },
   management: {
     ask: "Ask about electricity",
@@ -58,6 +62,12 @@ export const workflowTasks: Record<WorkspaceWorkflow, WorkflowTask> = {
     subject: "Site",
     measure: "Electricity per tonne",
     cell: "current_intensity",
+    caseFigures: [
+      "prior_intensity",
+      "billed_change",
+      "tariff_effect",
+      "remaining_bill_change",
+    ],
   },
   daily: {
     ask: "Ask about stock",
@@ -68,6 +78,7 @@ export const workflowTasks: Record<WorkspaceWorkflow, WorkflowTask> = {
     subject: "Yard and cutoff",
     measure: "Stock difference",
     cell: "ledger_less_count",
+    caseFigures: ["expected_ledger", "reported_count"],
   },
 };
 
@@ -98,6 +109,6 @@ export const recordViewColumns: Record<
   order_pipeline: ["requested", "accepted"],
   sales_comparison: ["baseline_volume", "review_volume"],
   movement_table: ["shipped", "accepted"],
-  electricity_comparison: ["prior_intensity", "current_intensity"],
+  electricity_comparison: ["prior_intensity", "current_intensity", "billed_change"],
   reconciliation_matrix: ["expected_ledger", "reported_count"],
 };

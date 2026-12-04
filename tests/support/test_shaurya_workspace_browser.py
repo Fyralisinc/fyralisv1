@@ -123,12 +123,7 @@ def open_original(button):
     return (
         click(button),
         role_visible("dialog", "Original source"),
-        {
-            "do": "visible",
-            "css": ".source-drawer .source-exact > summary",
-            "timeout": 45000,
-        },
-        {"do": "click", "text": "Exact original text", "within": ".source-drawer"},
+        role_visible("heading", "fresh-aged-bills.csv", within=".source-drawer"),
         contains("bill: F-73"),
     )
 
@@ -239,12 +234,12 @@ def journey(browser, host, signed, native, ask, receipts):
         "finance-entry",
         {"do": "login"},
         role_visible("textbox", "Ask Fyralis"),
-        role_visible("link", COLLECTIONS_TITLE),
+        role_visible("link", COLLECTIONS_TITLE, within=".shaurya-workflow-directory"),
         same_width=True,
     )
     phase(
         "collections-route",
-        click_link(COLLECTIONS_TITLE),
+        {**click_link(COLLECTIONS_TITLE), "within": ".shaurya-workflow-directory"},
         click("Review setup"),
         contains("Correction needed"),
         contains("Ask a source importer"),
@@ -302,6 +297,8 @@ def journey(browser, host, signed, native, ask, receipts):
         {"do": "identity", "params": {"case": case_id, "subscription": subscription}},
         role_visible("heading", case_title),
         contains("235,000 NPR"),
+        contains("No payment promise recorded"),
+        role_visible("button", "Staff questions and replies"),
     )
     selected = exact_case(finance, case_id, subscription)["selected_case"]
     assert selected["next_actor"] == "sales" and selected["evidence"]
@@ -377,7 +374,7 @@ def journey(browser, host, signed, native, ask, receipts):
         "finance-reviews-reported-promise",
         open_path(case_url),
         role_visible("heading", case_title),
-        click("Review staff reply"),
+        click("Staff questions and replies"),
         {
             "do": "visible",
             "css": "#workflow-case-inspector input[type=datetime-local]",

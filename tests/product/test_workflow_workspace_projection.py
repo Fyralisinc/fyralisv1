@@ -235,3 +235,72 @@ def test_signed_workspace_reopens_the_same_case_after_accepted_source_revision(
                         reset=reset_pool_connection) as pool:
         pool.wait(timeout=15)
         asyncio.run(journey(pool.connection))
+
+
+def test_partial_workflow_coverage_allows_only_the_selected_current_count_rows(
+    postgres_database_url, tmp_path,
+):
+    async def journey(connect):
+        example = _CASES["daily"]
+        model = NoModel()
+        host = mount_staff_workflow_host(
+            connect, tmp_path, clock=FrozenClock(datetime(2026, 12, 7, 10, tzinfo=UTC)),
+            ask_model=model, work_model=model, author_model=model, sources=("company-records",),
+            staff=tuple(example["staff"]),
+            staff_workflow_presets={"daily": StaffPresetInputs.model_validate({
+                "sources": {file: {"resource_id": "company-records", "artifact_id": file}
+                            for file in example["fresh"]},
+                "staff": {role: role for role in example["business_checks"]["required_roles"]},
+            })},
+        )
+        for name, table in example["fresh"].items():
+            host.source("company-records", name, records(table))
+        owner = await host.session(host.owner, shaurya_workspace=True)
+        other = await host.session(example["staff"][0], shaurya_workspace=True)
+        preview = (await _start(owner, "daily"))["staff_case_preview"]
+        activated, _ = await owner("POST", "/api/work/staff-cases/confirm", {"token": preview["token"]})
+        sid = activated["subscription_id"]
+        host.work.staff_cases.poll(host.principals[host.owner])
+        base = "/api/work/staff-cases/workspace/daily"
+        overview, _ = await owner("GET", base + "?" + urlencode({"subscription_id": sid}))
+        record = next(row for row in overview["domain"]["records"] if row["key"] == ["Rewa", "D9"])
+        for selector in (record["source_record_id"], record["native_case_id"]):
+            assert selector
+            selected = urlencode({"subscription_id": sid, "case_id": selector})
+            detail, _ = await owner("GET", base + "?" + selected)
+            assert not detail["stale"] and detail["coverage"] == "unknown"
+            source = next(ref for ref in detail["selected_record"]["source_refs"]
+                          if ref["artifact_id"] == "physical-survey.csv")
+            assert source["row_numbers"] == [2]
+            query = urlencode({"subscription_id": sid, "snapshot_id": detail["snapshot_id"]})
+            path = f'{base}/cases/{selector}/evidence/{source["evidence_id"]}?{query}'
+            original, _ = await owner("GET", path)
+            assert all(text in original["content"] for text in ("Row 2", "Rewa", "C8", "363"))
+            assert "Other" not in original["content"] and "C9" not in original["content"]
+            await other("GET", path, status=403)
+            await owner("GET", path.replace(detail["snapshot_id"], "expired"), status=409)
+            await owner("GET", path.replace(source["evidence_id"], "unlinked"), status=404)
+            await owner("GET", f'{base}/coverage/evidence/{source["evidence_id"]}?{query}', status=409)
+            with pytest.raises(ReviewPending):
+                WorkflowWorkspace(host.work.staff_cases).resolve_ask(
+                    host.principals[host.owner], sid, detail["snapshot_id"], selector,
+                )
+
+        updated_rows = records(example["fresh"]["physical-survey.csv"])
+        updated_rows[0]["counted_tonnes"] = "364"
+        replacement = host.source("company-records", "physical-survey.csv", updated_rows, expected_revision=1)
+        await owner("GET", path, status=409)
+        host.work.staff_cases.poll(host.principals[host.owner])
+        reread, _ = await owner("GET", base + "?" + selected)
+        assert not reread["stale"] and reread["coverage"] == "unknown"
+        latest = urlencode({"subscription_id": sid, "snapshot_id": reread["snapshot_id"]})
+        current_source, _ = await owner(
+            "GET", f"{base}/cases/{selector}/evidence/{replacement.evidence_id}?{latest}",
+        )
+        assert "Accepted revision 2" in current_source["content"]
+        assert "364" in current_source["content"] and "C9" not in current_source["content"]
+
+    with ConnectionPool(postgres_database_url, min_size=1, max_size=6,
+                        reset=reset_pool_connection) as pool:
+        pool.wait(timeout=15)
+        asyncio.run(journey(pool.connection))

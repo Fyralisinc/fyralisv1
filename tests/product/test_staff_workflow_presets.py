@@ -16,6 +16,7 @@ from fyralis.app.database_scope import reset_pool_connection
 from fyralis.app.staff_preset_runtime import StaffPresetInputs
 from fyralis.foundation import FrozenClock
 from fyralis.product.staff_cases import StaffCasePreview
+from fyralis.product.workflow_workspace import WorkflowWorkspaceDetail
 from fyralis.tools import ArtifactRef
 from tests.support.staff_workflow_host import IMPORTER, mount_staff_workflow_host
 from tests.support.staff_workflow_qualification_checks import measured_rows
@@ -188,6 +189,36 @@ async def _case_snapshot(host, owner, path, case, originals):
         unwanted.intersection(item["key"]) for item in response["cases"] if item["status"] == "open"
     )
     return row
+
+
+async def _sales_workspace_record(workspace, path, case_id, *, later, status):
+    body, _ = await workspace("GET", path)
+    detail = WorkflowWorkspaceDetail.model_validate_json(json.dumps(body))
+    assert detail.coverage == "current"
+    record = detail.selected_record
+    assert record is not None and record.native_case_id == case_id and record.status == status
+    cells = {cell.id: cell for cell in record.cells}
+    floor = cells["recovery_threshold"]
+    assert (floor.label, floor.value, floor.unit) == (
+        "Recovery floor (75% of baseline)",
+        "63",
+        "tonnes",
+    )
+    assert cells["baseline_volume"].value == "84"
+    assert cells["review_volume"].value == "51"
+    assert cells["volume_decline"].value == "33"
+    assert cells["later_posted"].value == later
+    assert detail.selected_case is not None
+    native = {measure.label: measure.value for measure in detail.selected_case.measures}
+    assert native["Sales volume gap to the recovery threshold (tonnes)"] == "12"
+    assert Decimal(native["Later posted volume gap to the recovery threshold (tonnes)"]) == (
+        Decimal(63) - Decimal(later)
+    )
+    history = next(
+        ref for ref in record.source_refs if ref.artifact_id == "fresh-outlet-months.csv"
+    )
+    assert history.logical_revision == 1 and history.evidence_id
+    assert history.row_numbers == tuple(range(2, 9))
 
 
 @pytest.mark.parametrize("name", _COMMANDS)
@@ -368,6 +399,15 @@ def test_installed_staff_workflow_uses_signed_review_and_current_evidence(
         assert Decimal(first["value"]) == Decimal(
             case["mechanics"].get("monitored_values", [case["mechanics"]["fresh_value"]])[0]
         )
+        if name == "lost_sales":
+            workspace = await host.session(host.owner, shaurya_workspace=True)
+            sales_base = plan_path + "/workspace/lost_sales"
+            sales_path = f"{sales_base}?subscription_id={sid}&case_id={first['case_id']}"
+            employee = await host.session(case["staff"][0], shaurya_workspace=True)
+            await employee("GET", sales_path, status=403)
+            await _sales_workspace_record(
+                workspace, sales_path, first["case_id"], later="0", status="decline"
+            )
         key_path = path + "/" + first["case_id"]
         if name == "collections":
             assert first["work_ids"] == [reservation.command_id]
@@ -450,6 +490,14 @@ def test_installed_staff_workflow_uses_signed_review_and_current_evidence(
             want = "verified" if i == 2 and name in {"dispatch", "daily", "lost_sales"} else "open"
             assert updated["status"] == want
             assert await _case_snapshot(host, owner, path, case, originals) == updated
+            if name == "lost_sales":
+                await _sales_workspace_record(
+                    workspace,
+                    sales_path,
+                    updated["case_id"],
+                    later=updated["settlement"]["operands"][1],
+                    status="recovered" if want == "verified" else "decline",
+                )
             if name in {"orders", "dispatch"}:
                 physical = case["mechanics"]["physical_history"][i]
                 demand, released, accepted = map(Decimal, updated["settlement"]["operands"])

@@ -7,6 +7,7 @@ from pydantic import SecretStr
 from fyralis.app import GoalHostPolicy, compose_runtime
 from fyralis.foundation import PrincipalContext
 from fyralis.product import ProductGoalBrowserHttpApp
+from fyralis.product.session import BrowserSessionView
 from scripts.company_host_config import CompanyOperator, CompanyOperators
 from scripts.serve_company_preview import preview_host
 from tests.goals.test_goal_runtime import GoalProvider
@@ -22,7 +23,13 @@ def test_workspace_opt_in_is_presentation_only(connection_factory, tmp_path):
     )
     runtime = compose_runtime(connection_factory, GoalProvider())
     member = CompanyOperator(policy=policy, secret_file=tmp_path / "unused")
-    for enabled in (True, False):
+    for enabled, direct_local, workflow_home in (
+        (True, False, False),
+        (True, False, True),
+        (True, True, False),
+        (True, True, True),
+        (False, True, True),
+    ):
         roster = CompanyOperators.model_validate(
             {
                 "operators": (member,),
@@ -36,7 +43,9 @@ def test_workspace_opt_in_is_presentation_only(connection_factory, tmp_path):
                 bearer_secret=SecretStr(SECRET),
                 origin=ORIGIN,
                 secure_cookie=False,
+                direct_local_access=direct_local,
                 shaurya_workspace=roster.shaurya_workspace,
+                shaurya_workflow_home=workflow_home,
                 operation_availability={"ask": False},
             ),
             tmp_path,
@@ -48,14 +57,22 @@ def test_workspace_opt_in_is_presentation_only(connection_factory, tmp_path):
             headers=((b"origin", ORIGIN.encode()), (b"authorization", f"Bearer {SECRET}".encode())),
         )
         assert status == 201
-        session = json.loads(raw)
-        assert session.get("company_name") == (policy.company_name if enabled else None)
-        assert session.get("reporting_timezone") == ("Asia/Kathmandu" if enabled else None)
-        operations = session["operations"]
+        session = BrowserSessionView.model_validate_json(raw)
+        assert session.company_name == (policy.company_name if enabled else None)
+        assert session.reporting_timezone == ("Asia/Kathmandu" if enabled else None)
+        operations = session.operations
         assert bool(operations.get("shaurya_workspace")) is enabled
+        assert bool(operations.get("shaurya_workflow_home")) is (
+            enabled and direct_local and workflow_home
+        )
         assert not operations.get("ask")
         assert not operations.get("staff_case_subscriptions")
         cookie = headers["set-cookie"].split(";", 1)[0].encode()
+        status, _, renewed = invoke(
+            app, method="GET", path="/api/session", headers=((b"cookie", cookie),)
+        )
+        assert status == 200
+        assert BrowserSessionView.model_validate_json(renewed).operations == operations
         status, _, index_body = invoke(
             app,
             method="GET",

@@ -840,7 +840,10 @@ def preview_host(
                         b"".join(message.get("body", b"") for message in messages[1:])
                     )
                     operations = body.get("operations", {})
-                    permitted = {"ask", "understanding", "human_attention", "invoices", "shaurya_workspace"}
+                    permitted = {
+                        "ask", "understanding", "human_attention", "invoices",
+                        "shaurya_workspace", "shaurya_workflow_home",
+                    }
                     if invoice_writes:
                         permitted.update(("invoice_import", "invoice_review", "invoice_reconcile"))
                     permitted.update(("analytics", "management_brief"))

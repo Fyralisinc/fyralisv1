@@ -8,6 +8,30 @@ export interface SourceContext {
   humanReport?: boolean;
   workflowEvidence?: WorkflowEvidenceScope;
 }
+
+export function workflowOriginal(
+  source: EvidenceSource,
+  scope?: WorkflowEvidenceScope,
+) {
+  if (
+    !scope ||
+    (!scope.coverage && scope.caseId === undefined) ||
+    !source.source_locator.startsWith("workspace-artifact:")
+  )
+    return undefined;
+  // The signed case and coverage reads send the accepted artifact and revision
+  // before the permitted rows (or the reason no rows were returned).
+  const headerEnd = source.content.indexOf("\n\n");
+  if (headerEnd < 0) return undefined;
+  const header = /^([^\n]+)\n(Accepted revision [0-9]+)$/.exec(source.content.slice(0, headerEnd));
+  if (!header) return undefined;
+  return {
+    artifact: header[1],
+    revision: header[2],
+    body: source.content.slice(headerEnd + 2),
+  };
+}
+
 export function matchingSourcePassages(text: string, query: string) {
   const needle = query.trim().toLocaleLowerCase();
   return needle
@@ -26,7 +50,7 @@ export function SourceFinder({
   text: string;
   query: string;
   onQuery: (query: string) => void;
-  children: ReactNode;
+  children?: ReactNode;
 }) {
   const needle = query.trim().toLocaleLowerCase();
   const matches = matchingSourcePassages(text, query);

@@ -74,7 +74,7 @@ const labels: Record<Item["target"]["kind"], string> = {
   decision: "Decision",
   staff_question: "Staff question",
   work: "Work",
-  case: "Case",
+  case: "Workflow follow-up",
 };
 const statuses: Record<Item["state"], string> = {
   unresolved: "Open",
@@ -192,7 +192,7 @@ export function ShauryaInbox({
       </header>
       {!compact && !questionId && (
         <p className="shaurya-inbox-scope">
-          Requests addressed to you and cases in your workflows.
+          Requests for you and follow-ups from workflows you monitor.
         </p>
       )}
       {!compact && questionId ? (

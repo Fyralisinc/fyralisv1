@@ -14,6 +14,7 @@ export type DraftRecovery = {
     | "goal-edit"
     | "goal-create"
     | "ask"
+    | "assignment"
     | "goal-conversation"
     | "work"
     | "work-hub"
@@ -25,6 +26,12 @@ export type DraftRecovery = {
   assessmentId?: string;
   versionId?: string;
 };
+export const assignmentDraftKey = "ask:assignment:draft";
+export const assignmentDraftRecovery = (content: string): DraftRecovery => ({
+  title: "Assignment draft",
+  resume: "assignment",
+  content,
+});
 export type PrivateDraftEntry = {
   revision?: number;
   value: unknown;

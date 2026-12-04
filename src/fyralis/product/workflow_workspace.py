@@ -701,7 +701,9 @@ class WorkflowWorkspace:
 
     def case_evidence(self, principal, kind, sid, snapshot_id, case_id, evidence_id):
         detail, refs = self._detail(principal, kind, sid, case_id)
-        if detail.coverage != "current" or detail.snapshot_id != snapshot_id:
+        if detail.stale or detail.snapshot_id != snapshot_id or (
+            detail.coverage != "current" and (case_id is None or detail.selected_record is None)
+        ):
             raise ReviewPending("This case snapshot changed. Open the current records.")
         ref = next((ref for ref in refs if ref.evidence_id == evidence_id), None)
         if case_id is None and ref is not None:
@@ -710,7 +712,7 @@ class WorkflowWorkspace:
         case = detail.selected_case
         record = detail.selected_record
         row_groups = []
-        if ref is not None and case is not None:
+        if ref is not None and case is not None and detail.coverage == "current":
             row_groups.extend(
                 item.rows for item in case.evidence
                 if (item.evidence_id, item.revision) == (evidence_id, ref.logical_revision)
@@ -718,12 +720,13 @@ class WorkflowWorkspace:
         if ref is not None and record is not None:
             row_groups.extend(
                 item.row_numbers for item in record.source_refs
-                if (item.resource_id, item.artifact_id, item.logical_revision, item.evidence_id)
+                if (item.row_numbers or detail.coverage == "current")
+                and (item.resource_id, item.artifact_id, item.logical_revision, item.evidence_id)
                 == (ref.resource_id, ref.artifact_id, ref.logical_revision, evidence_id)
             )
         if ref is not None and row_groups:
             return self._accepted_original(principal, ref, frozenset().union(*row_groups))
-        if case is not None:
+        if case is not None and detail.coverage == "current":
             return read_workflow_case_evidence(self.understanding, principal, case, evidence_id)
         raise LookupError("This workflow evidence is unavailable.")
 

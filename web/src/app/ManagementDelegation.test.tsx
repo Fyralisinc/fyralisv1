@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import { createPreviewApi } from "../preview/api";
@@ -191,19 +191,27 @@ it("keeps partial assignment results honest and loads the next authorized page",
   ).toBeVisible();
 });
 
-it("submits an instruction from the Management route through the existing Start work composer", async () => {
-  window.history.replaceState({}, "", "/?view=workflow&workflow=management");
+it.each([
+  { demo: false, fromCase: false },
+  { demo: true, fromCase: false },
+  { demo: true, fromCase: true },
+])("recovers the exact Management assignment with its original intent (demo: $demo, from case: $fromCase)", async ({ demo, fromCase }) => {
+  const subscriptionId = "electricity";
+  const caseId = "electricity-larch";
+  const workspaceUrl = "/?view=workflow&workflow=management";
+  const caseUrl = `${workspaceUrl}&subscription=${subscriptionId}&case=${caseId}`;
+  window.history.replaceState({}, "", fromCase ? caseUrl : workspaceUrl);
   window.dispatchEvent(new PopStateEvent("popstate"));
   const preview = createPreviewApi();
   preview.delay(0);
   const workflow = {
     kind: "management",
     label: "Management delegation",
-    status: "unavailable",
+    status: fromCase ? "available" : "unavailable",
     scope_label: "Personal assignments",
     setup_available: false,
     management_delegation_available: true,
-    subscriptions: [],
+    subscriptions: fromCase ? [{ subscription_id: subscriptionId, status: "active" }] : [],
   };
   const fetch = vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
     const pathname = new URL(String(url), "http://localhost").pathname;
@@ -217,6 +225,7 @@ it("submits an instruction from the Management route through the existing Start 
           shaurya_workspace: true,
           ask: true,
           work: true,
+          ...(demo ? { shaurya_workflow_home: true } : {}),
         },
       });
     }
@@ -225,8 +234,8 @@ it("submits an instruction from the Management route through the existing Start 
     if (pathname === "/api/work/staff-cases/workspace/management")
       return Response.json({
         ...workflow,
-        subscription_id: null,
-        snapshot_id: null,
+        subscription_id: fromCase ? subscriptionId : null,
+        snapshot_id: fromCase ? "larch-snapshot" : null,
         as_of: null,
         source_revision: null,
         stale: false,
@@ -234,9 +243,23 @@ it("submits an instruction from the Management route through the existing Start 
         sources: [],
         active_case_ids: [],
         cases: [],
-        selected_case: null,
+        selected_case: fromCase ? {
+          case_id: caseId,
+          key: ["Larch"],
+          status: "open",
+          due_at: null,
+          work_ids: ["larch-existing-work"],
+          work_links: [{ work_id: "larch-existing-work" }],
+          evidence: [],
+          reports: [],
+          measures: [],
+          next_actor: null,
+          reply_review_available: false,
+          reply_waiting_for_source_refresh: false,
+          understanding: null,
+        } : null,
         selected_record: null,
-        selection_id: null,
+        selection_id: fromCase ? caseId : null,
         offset: 0,
         next_offset: null,
         domain: null,
@@ -266,7 +289,7 @@ it("submits an instruction from the Management route through the existing Start 
     },
   );
   const user = userEvent.setup();
-  render(
+  const openApp = () => render(
     <QueryClientProvider
       client={
         new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -275,22 +298,29 @@ it("submits an instruction from the Management route through the existing Start 
       <App />
     </QueryClientProvider>,
   );
+  let app = openApp();
   try {
-    expect(await screen.findByText("No assignments yet.")).toBeVisible();
-    const reads = () =>
-      fetch.mock.calls.filter(
-        ([url]) => String(url) === "/api/work/management-delegations",
-      ).length;
-    const originalReads = reads();
-    await user.click(screen.getByRole("button", { name: "Refresh" }));
-    await waitFor(() => expect(reads()).toBeGreaterThan(originalReads));
-    expect(
-      screen.getByText("Select Delegate work to give Fyralis an assignment."),
-    ).toBeVisible();
-    await user.click(
-      await screen.findByRole("button", { name: "Delegate work" }),
-    );
-    expect(screen.getByText("Assign work to Fyralis")).toBeVisible();
+    if (fromCase) {
+      const inspector = within(await screen.findByRole("region", { name: "Larch" }));
+      expect(inspector.getByRole("button", { name: "View existing work" })).toBeVisible();
+      await user.click(inspector.getByRole("button", { name: "Draft assignment" }));
+    } else {
+      expect(await screen.findByText("No assignments yet.")).toBeVisible();
+      const reads = () =>
+        fetch.mock.calls.filter(
+          ([url]) => String(url) === "/api/work/management-delegations",
+        ).length;
+      const originalReads = reads();
+      await user.click(screen.getByRole("button", { name: "Refresh" }));
+      await waitFor(() => expect(reads()).toBeGreaterThan(originalReads));
+      expect(
+        screen.getByText("Select Delegate work to give Fyralis an assignment."),
+      ).toBeVisible();
+      await user.click(
+        await screen.findByRole("button", { name: "Delegate work" }),
+      );
+    }
+    expect(screen.getByText(demo ? "Draft an assignment" : "Assign work to Fyralis")).toBeVisible();
     expect(
       fetch.mock.calls.some(
         ([url, init]) => String(url) === "/api/ask" && init?.method === "POST",
@@ -301,6 +331,37 @@ it("submits an instruction from the Management route through the existing Start 
     fireEvent.change(screen.getByRole("textbox", { name: "Ask Fyralis" }), {
       target: { value: text },
     });
+    await user.click(screen.getByRole("button", { name: "Close Ask Fyralis" }));
+    if (!demo) {
+      await user.click(screen.getByRole("link", { name: "Fyralis home" }));
+      expect(await screen.findByRole("textbox", { name: "Ask Fyralis" })).toHaveValue("");
+    }
+    let unsent = screen.getByRole("button", { name: "Unsent writing" });
+    await user.click(unsent);
+    const showAssignment = () => within(screen.getByRole("dialog", { name: "Unsent writing" }));
+    expect(showAssignment().getByRole("heading", { name: "Assignment draft" })).toBeVisible();
+    await user.click(showAssignment().getByRole("button", { name: "Resume assignment" }));
+    expect(screen.getByRole("textbox", { name: "Ask Fyralis" })).toHaveValue(text);
+    if (demo) {
+      expect(screen.getByRole("button", { name: "Start work" })).toBeDisabled();
+      await screen.findByText("Assignment draft saved.");
+      app.unmount();
+      window.history.replaceState({}, "", "/");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+      app = openApp();
+      await screen.findByRole("button", { name: "Unsent writing" });
+      const more = await screen.findByText("More", { exact: true });
+      const mobileMenu = more.closest("details")!;
+      await user.click(more);
+      unsent = within(mobileMenu).getByRole("button", { name: "Unsent writing" });
+      await user.click(unsent);
+      expect(showAssignment().getByRole("heading", { name: "Assignment draft" })).toBeVisible();
+      await user.click(showAssignment().getByRole("button", { name: "Resume assignment" }));
+      expect(screen.getByRole("textbox", { name: "Ask Fyralis" })).toHaveValue(text);
+      expect(screen.getByRole("button", { name: "Start work" })).toBeDisabled();
+      expect(fetch.mock.calls.some(([url, init]) => String(url) === "/api/ask" && init?.method === "POST")).toBe(false);
+      return;
+    }
     await user.click(screen.getByRole("button", { name: "Start work" }));
     await waitFor(() => {
       const sent = fetch.mock.calls.find(
@@ -313,6 +374,8 @@ it("submits an instruction from the Management route through the existing Start 
       });
     });
   } finally {
+    app.unmount();
+    localStorage.clear();
     window.history.replaceState({}, "", "/");
   }
 });

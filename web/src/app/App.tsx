@@ -9,7 +9,7 @@ import { StaffQuestions } from "./StaffQuestions";
 import { CommitmentQueue } from "./CommitmentQueue";
 import { InvoicePilot } from "./InvoicePilot";
 import { AnalyticsWorkspace } from "./AnalyticsWorkspace";
-import { canOpenWorkspaceEntry, ShauryaNavigation, useShauryaIndex } from "./ShauryaNavigation";
+import { canOpenWorkspaceEntry, ShauryaNavigation, ShauryaWorkflowDirectory, useShauryaIndex } from "./ShauryaNavigation";
 import { WorkflowWorkspace } from "./WorkflowWorkspace";
 import { ShauryaInbox, useWorkspaceAttention } from "./ShauryaInbox";
 import { StaffPresetSetup } from "./StaffPresetSetup";
@@ -78,9 +78,10 @@ import {
   useGoalDraft,
   useUnsavedGoalDrafts,
   useDraftRecovery,
+  useWritingPersistence,
 } from "./GoalDrafts";
 import { DraftRecovery } from "./DraftRecovery";
-import type { DraftRecovery as PrivateDraftRecovery } from "./goalReplies";
+import { assignmentDraftKey, assignmentDraftRecovery, type DraftRecovery as PrivateDraftRecovery } from "./goalReplies";
 import { GoalBrief } from "./GoalBrief";
 import type { GoalExplainRequest } from "./GoalExplainButton";
 import { ProductIcon, FyralisMark } from "./ProductIcon";
@@ -98,6 +99,7 @@ import {
   matchingSourcePassages,
   SourceFinder,
   sourceReading,
+  workflowOriginal,
   type SourceContext,
 } from "./SourceReading";
 import { AnswerSources, CitedAnswer } from "./CitedAnswer";
@@ -193,7 +195,11 @@ export function App() {
     return () => window.removeEventListener("fyralis:signed-out", reset);
   }, []);
   return (
-    <GoalDraftProvider key={owner ?? "signed-out"} owner={owner ?? undefined} scope={session.isSuccess ? sessionIdentity(session.data) : null}>
+    <GoalDraftProvider key={owner ?? "signed-out"} owner={owner ?? undefined}
+      scope={session.isSuccess ? sessionIdentity(session.data) : null}
+      persistAssignment={session.isSuccess && session.data.operations?.shaurya_workspace === true &&
+        session.data.operations.shaurya_workflow_home === true && session.data.operations.work === true &&
+        session.data.operations.ask === true}>
       <SessionGate previousIdentity={owner} />
     </GoalDraftProvider>
   );
@@ -358,6 +364,7 @@ function ProductApp() {
   const [conversationReturn,setConversationReturn] = useState<ConversationEntry>();
   const session = useSession();
   const shaurya = session.isSuccess && session.data.operations?.shaurya_workspace === true;
+  const workflowHome = shaurya && session.data.operations?.shaurya_workflow_home === true;
   const [conversationEntry, setConversationEntry] = useState(() => conversationAtLocation(shaurya));
   const activeEntryKey=useRef(conversationEntry?.key);activeEntryKey.current=conversationEntry?.key;
   const conversationOpener = useRef<HTMLElement | null>(null);
@@ -482,6 +489,7 @@ function ProductApp() {
   }>({});
   const writes = useOperation("company_write");
   const canAsk = useOperation("ask");
+  const canUseModelAsk = canAsk && !workflowHome;
   const canRefresh = useOperation("assessment_refresh");
   const canNext = useOperation("next_resolve");
   const canAcceptNext = useOperation("next_accept");
@@ -610,6 +618,13 @@ function ProductApp() {
   }, [shaurya]);
   const source = useEvidence(sourceId, sourceContext?.workflowEvidence);
   const sourceView = source.data ? sourceReading(source.data, sourceContext?.humanReport) : undefined;
+  const acceptedOriginal = source.data ? workflowOriginal(source.data, sourceContext?.workflowEvidence) : undefined;
+  const sourceClaim = sourceContext?.claim && (
+    <details className="source-claim" open={!acceptedOriginal}>
+      <summary>Claim being checked</summary>
+      <p>{sourceContext.claim}</p>
+    </details>
+  );
   const [reviewedChoice, setChoiceToConfirm] = useState<{
     option: DecisionOption;
     decision: NonNullable<typeof decision.data>;
@@ -856,7 +871,9 @@ function ProductApp() {
     : askScopeOverride === undefined
       ? ui.selectedGoalId
       : (askScopeOverride ?? undefined);
-  const questionScope = askWorkId
+  const [askEntryMode, setAskEntryMode] = useState<"global" | "goal" | "assignment" | "workflow">("global");
+  const editingAssignment = ui.askOpen && askEntryMode === "assignment";
+  const questionScope = editingAssignment ? "assignment" : askWorkId
     ? `work:${askWorkId}`
     : askGoalId
       ? `goal:${askGoalId}`
@@ -885,7 +902,8 @@ function ProductApp() {
     setConversationEntry(conversationAtLocation(true));
     const changedPage = location.section !== ui.section || location.workflow !== ui.workflow ||
       Boolean(location.setup) !== Boolean(ui.workflowSetup);
-    if (changedPage && (location.section === "workflow" || location.section === "alerts") && !location.caseId) {
+    if (changedPage && (location.section === "workflow" || location.section === "alerts" ||
+      (location.section === "ask" && workflowHome && !location.history && !location.threadId)) && !location.caseId) {
       requestAnimationFrame(() => document.querySelector<HTMLElement>(".shaurya-route-page")?.focus({ preventScroll: true }));
     }
   };
@@ -914,7 +932,6 @@ function ProductApp() {
     version: string;
     available: boolean;
   }>();
-  const [askEntryMode, setAskEntryMode] = useState<"global" | "goal" | "assignment" | "workflow">("global");
   const [goalAskHost, setGoalAskHost] = useState<HTMLDivElement | null>(null);
   const [goalAskSelection, setGoalAskSelection] = useState<{
     id: string;
@@ -923,6 +940,7 @@ function ProductApp() {
     version: string;
   }>();
   const openDefaultAsk = (event?: {currentTarget: HTMLElement}) => {
+    if (workflowHome) return;
     if (conversationEntry) {
       document.querySelector<HTMLTextAreaElement>('.ask-conversation textarea')?.focus();
       return;
@@ -1012,11 +1030,11 @@ function ProductApp() {
     ui.setAskOpen(true);
   };
   useEffect(() => {
-    if (askLanding && canAsk && !conversationEntry && !ui.selectedDecisionId && !sourceId)
+    if (askLanding && canUseModelAsk && !conversationEntry && !ui.selectedDecisionId && !sourceId)
       openDefaultAsk();
-  }, [askLanding, canAsk, conversationEntry, ui.selectedDecisionId, sourceId]);
+  }, [askLanding, canUseModelAsk, conversationEntry, ui.selectedDecisionId, sourceId]);
   const openWorkspaceAsk = (scope: WorkspaceAskScope, label: string) => {
-    if (!canAsk) return;
+    if (!canUseModelAsk) return;
     const key = threadScopeKey(undefined, scope);
     const held = !activeThreads.current.has(key) ? privateWriting.entries.find(([draftKey, entry]) =>
       draftKey.endsWith(":draft") && entry.recovery?.threadId && entry.recovery.workspace && threadScopeKey(undefined, entry.recovery.workspace) === key
@@ -1063,10 +1081,10 @@ function ProductApp() {
     return goal ? goalTitle(goal) : "this goal";
   };
   const [question, setQuestion] = useGoalDraft(
-    `ask:${questionScope}:draft`,
+    editingAssignment ? assignmentDraftKey : `ask:${questionScope}:draft`,
     "",
     (value) => Boolean(value.trim()),
-    (value) => ({
+    (value) => editingAssignment ? assignmentDraftRecovery(value) : ({
       title: askWorkId
         ? "Ask · selected work"
         : askGoalId
@@ -1078,6 +1096,7 @@ function ProductApp() {
       content: value,
     }),
   );
+  const assignmentPersistence = useWritingPersistence(assignmentDraftKey);
   const [readingContext, setReadingContext] = useGoalDraft<
     ReadingContext | undefined
   >(`ask:${questionScope}:context`, undefined);
@@ -1141,7 +1160,6 @@ function ProductApp() {
   const openExplicitWorkAsk = () => {
     setAskWorkId(undefined);
     setAskScopeOverride(null);
-    setReadingContext(undefined);
     setAskEntryMode("assignment");
     ui.setAskOpen(true);
   };
@@ -1381,9 +1399,11 @@ function ProductApp() {
       !sourceDialogRef.current
     )
       return;
+    const search = sourceDialogRef.current.querySelector<HTMLDetailsElement>(".source-original-search");
+    if (sourceQuery && search) search.open = true;
     sourceDialogRef.current.scrollTop = sourceRestore.current;
     sourceRestore.current = undefined;
-  }, [sourceId, source.data, source.isError]);
+  }, [sourceId, source.data, source.isError, sourceQuery]);
   useLayoutEffect(() => {
     if (!choiceToConfirm || !decisionVisible) return;
     const review = decisionConfirmationRef.current;
@@ -1458,6 +1478,7 @@ function ProductApp() {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented) return;
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        if (workflowHome) return;
         event.preventDefault();
         // A visible modal keeps its writing and keyboard layer. Its own explicit Ask
         // handoff can carry the right source/context without opening a hidden composer.
@@ -1480,7 +1501,7 @@ function ProductApp() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [ui, sourceId, utilityChoice, displayedAnswer, exploringAnswer, conversationEntry]);
+  }, [ui, sourceId, utilityChoice, displayedAnswer, exploringAnswer, conversationEntry, workflowHome]);
   const personalProjection = personalCompany(personal.data);
   const goals = [
     ...new Map(
@@ -1885,7 +1906,7 @@ function ProductApp() {
     ...new Set(selected?.source_evidence_ids ?? []),
   ];
   const renderAskComposer = (inline = false) => {
-    const assigning = !inline && askEntryMode === "assignment" && !readingContext;
+    const assigning = !inline && editingAssignment;
     const teaching = !inline && askEntryMode === "workflow" && !readingContext;
     const continuesConversation = Boolean(
       displayedAnswer && (inline || (!exploringAnswer && readingContext)),
@@ -1929,7 +1950,7 @@ function ProductApp() {
         onSubmit={(event) => {
           event.preventDefault();
           if (
-            canAsk &&
+            canUseModelAsk &&
             question.trim() &&
             question.length <= questionLimit &&
             !ask.isPending
@@ -2045,7 +2066,7 @@ function ProductApp() {
         )}
         <div className="ask-composer-heading">
           <strong>
-            {inline ? "Continue this conversation" : teaching ? "Add workflow" : assigning ? "Assign work to Fyralis" : "Ask Fyralis"}
+            {inline ? "Continue this conversation" : teaching ? "Add workflow" : assigning ? (workflowHome ? "Draft an assignment" : "Assign work to Fyralis") : "Ask Fyralis"}
           </strong>
           <p className="ask-scope">
             {inline ? "Follow-up · " : assigning || teaching ? "Workspace · " : "Asking about: "}
@@ -2064,6 +2085,14 @@ function ProductApp() {
               Describe what you want delivered and any limits that matter.
             </p>
           )}
+          {assigning && workflowHome && (question.trim() || assignmentPersistence.status?.state === "failed") && <p role="status" className="ask-scope">
+            {assignmentPersistence.status?.state === "conflict"
+              ? "This draft changed in another tab. Copy this text before reopening the saved draft."
+              : assignmentPersistence.status?.state === "failed"
+                ? <>{question.trim() ? "Assignment draft hasn’t saved." : "Assignment draft couldn’t be loaded."}{" "}
+                  <button type="button" onClick={() => assignmentPersistence.retry()}>Try again</button></>
+                : assignmentPersistence.saved ? "Assignment draft saved." : "Saving assignment draft…"}
+          </p>}
         </div>
         {ask.data &&
           exploringAnswer &&
@@ -2149,10 +2178,11 @@ function ProductApp() {
                 : `${questionLimit - question.length} characters remaining with this context.`}
             </p>
           )}
-          {!canAsk && (
+          {!canUseModelAsk && (
             <p role="status">
-              Ask is unavailable in this workspace. Saved goals and sources
-              remain available.
+              {workflowHome && assigning
+                ? "You can save a draft here. Submitting an assignment requires model access."
+                : "Ask is unavailable in this workspace. Saved goals and sources remain available."}
             </p>
           )}
           <div className="ask-mode-shortcuts">
@@ -2160,14 +2190,14 @@ function ProductApp() {
               className="ask-composer-hint"
               id={inline ? "ask-followup-hint" : "ask-entry-hint"}
             >
-              Enter to send · Shift + Enter for a new line
+              {canUseModelAsk ? "Enter to send · Shift + Enter for a new line" : "Shift + Enter for a new line"}
             </p>
             <button
               type="submit"
               aria-label={teaching ? "Draft workflow" : assigning ? "Start work" : "Send to Fyralis"}
               className="primary"
               disabled={
-                !canAsk ||
+                !canUseModelAsk ||
                 !question.trim() ||
                 question.length > questionLimit ||
                 ask.isPending
@@ -2236,11 +2266,12 @@ function ProductApp() {
   };
   const conversationContent = conversationEntry && <AskConversation key={conversationEntry.key} entry={conversationEntry}
     onConversationStarted={() => setConversationEntry((current) => current?.key === conversationEntry.key ? { ...current, composeOnly: false } : current)}
-    canAsk={canAsk}
+    canAsk={canUseModelAsk || (canAsk && Boolean(conversationEntry.context?.invoice || conversationEntry.context?.analytics))}
+    allowNewConversation={!workflowHome}
     onOpenHistory={shaurya ? () => navigateWorkspace({ section: "ask", history: true }) : undefined}
     onHistoryThreadOpen={shaurya ? (threadId, replyId) => navigateWorkspace({ section: "ask", threadId, replyId }) : undefined}
-    onOpenNewConversation={shaurya && askLanding ? openNewWorkspaceConversation : undefined}
-    onRemoveWorkspaceScope={shaurya ? openNewWorkspaceConversation : undefined}
+    onOpenNewConversation={shaurya && askLanding && canUseModelAsk ? openNewWorkspaceConversation : undefined}
+    onRemoveWorkspaceScope={shaurya && !workflowHome ? openNewWorkspaceConversation : undefined}
     onBookmarkAcceptedThread={shaurya ? bookmarkAcceptedWorkspaceThread : undefined}
     recentConversation={conversationEntry.history && conversationReturn ? {
       threadId: conversationReturn.threadId,
@@ -2313,7 +2344,8 @@ function ProductApp() {
           unread={workspaceAttention.isSuccess ? workspaceAttention.data.items.filter((item) => item.unread).length : undefined}
           navRef={mainNavRef}
           onNavigate={navigateWorkspace}
-          onNewConversation={canAsk ? openNewWorkspaceConversation : undefined}
+          onNewConversation={canUseModelAsk ? openNewWorkspaceConversation : undefined}
+          workflowHome={workflowHome}
           nativeLinks={[
             { section: "home", label: "Home" },
             { section: "goals", label: "Company goals" },
@@ -2472,7 +2504,7 @@ function ProductApp() {
                 >
                   Company updates
                 </button>
-                {unsavedDrafts && (
+                {privateWriting.entries.length > 0 && (
                   <button onClick={() => setShowDrafts(true)}>
                     Unsent writing
                   </button>
@@ -2596,6 +2628,13 @@ function ProductApp() {
               ui.setAskOpen(true);
             }
           }}
+          onResumeAssignment={canAsk && canRunWork ? () => {
+            if (shaurya && workspaceIndexData?.workflows.some((entry) =>
+              entry.kind === "management" && entry.management_delegation_available)) {
+              if (ui.workflow !== "management") navigateWorkspace({ section: "workflow", workflow: "management" });
+            } else if (ui.section !== "work") openMainView("work");
+            openExplicitWorkAsk();
+          } : undefined}
           onResumeGoal={
             canRevise || canCreate
               ? (id) => {
@@ -3197,7 +3236,7 @@ function ProductApp() {
                 ...workflowLocation, subscriptionId: subscriptionId ?? workflowLocation.subscriptionId,
                 tab: ui.workflowTab, caseId: caseId ?? undefined,
               })}
-              onOpenAsk={canAsk ? openWorkspaceAsk : undefined}
+              onOpenAsk={canUseModelAsk ? openWorkspaceAsk : undefined}
               onOpenWork={openWork} onOpenEvidence={openSource}
               onOpenSetup={workflowIndexEntry.setup_available ? () => navigateWorkspace({ ...workflowLocation, setup: true }) : undefined}
               onStartWork={canRunWork && canAsk ? openExplicitWorkAsk : undefined}
@@ -3369,7 +3408,7 @@ function ProductApp() {
               }
               selectedWorkId={ui.selectedWorkId}
               resumeWritingRequest={privateWorkResume}
-              onAskAssignment={canAsk ? openAssignmentAsk : undefined}
+              onAskAssignment={canUseModelAsk ? openAssignmentAsk : undefined}
               onSelectWork={(id) => {
                 deferReply.current = true;
                 setExploringAnswer(true);
@@ -3380,7 +3419,7 @@ function ProductApp() {
                 useUI.getState().selectGoal(id);
               }}
               onOpenEvidence={openSource}
-              onAsk={canAsk ? (work, intent) => {
+              onAsk={canUseModelAsk ? (work, intent) => {
                 if (intent === "teaching") {
                   setAskWorkId(undefined);
                   setAskScopeOverride(null);
@@ -4489,7 +4528,7 @@ function ProductApp() {
       <footer
         className={`ask-dock${ui.askOpen ? " is-open" : ""}${ui.inspectorOpen && selected && !ui.utility ? " ask-dock-goal" : ""}`}
         data-motion={askInstant ? "instant" : "pointer"}
-        hidden={askLanding || (shaurya && ui.section === "workflow" && !ui.askOpen) || Boolean(conversationEntry) || (showingAnswer && !ui.askOpen)}
+        hidden={askLanding || ((workflowHome || (shaurya && ui.section === "workflow")) && !ui.askOpen) || Boolean(conversationEntry) || (showingAnswer && !ui.askOpen)}
       >
         <div className="ask-dock-inner">
           <div
@@ -4596,18 +4635,21 @@ function ProductApp() {
       </footer>
       </div>
       {shaurya ? <div className={inlineWorkspaceAsk ? "shaurya-page" : "shaurya-conversation-wrap"}>
-        <div className={inlineWorkspaceAsk ? "shaurya-ask-layout" : "shaurya-conversation-wrap"}
-          role={inlineWorkspaceAsk ? "main" : undefined} aria-label={inlineWorkspaceAsk ? "Ask workspace" : undefined}>
-          {inlineWorkspaceAsk && <h1>Ask Fyralis</h1>}
+        <div className={inlineWorkspaceAsk ? "shaurya-ask-layout shaurya-route-page" : "shaurya-conversation-wrap"}
+          tabIndex={inlineWorkspaceAsk ? -1 : undefined} role={inlineWorkspaceAsk ? "main" : undefined}
+          aria-label={inlineWorkspaceAsk ? (workflowHome ? "Workflows" : "Ask workspace") : undefined}>
+          {inlineWorkspaceAsk && (workflowHome ? <header className="shaurya-workflow-home-heading">
+            <div><h1>Workflows</h1><p>Open-ended Ask is unavailable in this demo.</p></div>
+            {canAsk && <a href={workspaceHref({ section: "ask", history: true })} onClick={(event) => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              event.preventDefault();
+              navigateWorkspace({ section: "ask", history: true });
+            }}><ProductIcon name="history" /> Conversations</a>}
+          </header> : <h1>Ask Fyralis</h1>)}
           {conversationContent}
-          {inlineWorkspaceAsk && !canAsk && <p>Ask is unavailable for your current session.</p>}
+          {inlineWorkspaceAsk && !workflowHome && !canAsk && <p>Ask is unavailable for your current session.</p>}
+          {inlineWorkspaceAsk && <ShauryaWorkflowDirectory index={workspaceIndex} onNavigate={navigateWorkspace} isHome={workflowHome} />}
           {inlineWorkspaceAsk && <ShauryaInbox {...inboxProps} compact />}
-          {inlineWorkspaceAsk && workspaceIndex.isError && <p role="alert">Workflows could not be loaded. {" "}
-            <button type="button" onClick={() => void workspaceIndex.refetch()}>Try again</button>
-          </p>}
-          {inlineWorkspaceAsk && workspaceIndexData && !workspaceIndexData.workflows.some(canOpenWorkspaceEntry) && (
-            <p className="shaurya-index-empty">No workflows are available for this account.</p>
-          )}
         </div>
       </div> : conversationContent}
       {decisionVisible && (
@@ -4950,7 +4992,7 @@ function ProductApp() {
           onClick={closeSource}
         >
           <section
-            className="source-drawer"
+            className={`source-drawer${sourceContext?.workflowEvidence ? " source-drawer--workflow" : ""}`}
             ref={sourceDialogRef}
             tabIndex={-1}
             role="dialog"
@@ -4959,6 +5001,12 @@ function ProductApp() {
             onClick={(event) => event.stopPropagation()}
           >
             <div className="source-drawer-head">
+              {acceptedOriginal && (
+                <div className="source-original-identity">
+                  <h2>{acceptedOriginal.artifact}</h2>
+                  <p>{acceptedOriginal.revision}</p>
+                </div>
+              )}
               <button aria-label="Close source" onClick={closeSource}>
                 <ProductIcon name="close" />
               </button>
@@ -4970,7 +5018,9 @@ function ProductApp() {
               <p className="local-error" role="alert">
                 {source.error instanceof ApiError && source.error.status === 403
                   ? "This source is not available with your current access."
-                  : "This source could not be loaded."}
+                  : sourceContext?.workflowEvidence && source.error instanceof ApiError && source.error.status === 409
+                    ? "This source version changed. Return to the record and refresh it to open the current source."
+                    : "This source could not be loaded."}
                 <button
                   onClick={() => {
                     const panel = sourceDialogRef.current;
@@ -4987,35 +5037,34 @@ function ProductApp() {
             )}
             {source.data && (
               <>
-                <h2>
-                  {sourceView?.ticket ??
-                    sourceContext?.title ??
-                    sourceView?.title}
-                </h2>
-                {sourceView?.ticket && (
-                  <p className="source-title">{sourceView.title}</p>
-                )}
-                <p className="source-date">
-                  {source.data.source_updated_at ||
-                  source.data.source_created_at
-                    ? `${source.data.source_updated_at ? "Updated" : "Created"} ${new Date(
-                        (source.data.source_updated_at ||
-                          source.data.source_created_at)!,
-                      ).toLocaleDateString(undefined, {
-                        month: "long",
-                        day: "numeric",
-                        year: "numeric",
-                      })}`
-                    : "Source dates not recorded"}
-                </p>
-                {sourceContext?.claim && (
-                  <details className="source-claim" open>
-                    <summary>Claim being checked</summary>
-                    <p>{sourceContext.claim}</p>
-                  </details>
+                {!acceptedOriginal && (
+                  <>
+                    <h2>
+                      {sourceView?.ticket ??
+                        sourceContext?.title ??
+                        sourceView?.title}
+                    </h2>
+                    {sourceView?.ticket && (
+                      <p className="source-title">{sourceView.title}</p>
+                    )}
+                    <p className="source-date">
+                      {source.data.source_updated_at ||
+                      source.data.source_created_at
+                        ? `${source.data.source_updated_at ? "Updated" : "Created"} ${new Date(
+                            (source.data.source_updated_at ||
+                              source.data.source_created_at)!,
+                          ).toLocaleDateString(undefined, {
+                            month: "long",
+                            day: "numeric",
+                            year: "numeric",
+                          })}`
+                        : "Source dates not recorded"}
+                    </p>
+                    {sourceClaim}
+                  </>
                 )}
                 <div
-                  className="source-content"
+                  className={acceptedOriginal ? "source-content source-original-content" : "source-content"}
                   data-ask-passage
                   onMouseUp={(event) => {
                     const passage = selectedPassage(
@@ -5033,16 +5082,25 @@ function ProductApp() {
                   }}
                   tabIndex={0}
                 >
-                  <SourceFinder
-                    text={source.data.content}
-                    query={sourceQuery}
-                    onQuery={setSourceQuery}
-                  >
-                    <SourceReading
-                      text={sourceView?.body ?? source.data.content}
-                    />
-                  </SourceFinder>
+                  {acceptedOriginal ? (
+                    <>
+                      {acceptedOriginal.body.startsWith("Row ") ? (
+                        <section aria-label="Cited rows">
+                          <p>{acceptedOriginal.body}</p>
+                        </section>
+                      ) : <p>{acceptedOriginal.body}</p>}
+                      <details className="source-original-search">
+                        <summary>Search original text</summary>
+                        <SourceFinder text={source.data.content} query={sourceQuery} onQuery={setSourceQuery} />
+                      </details>
+                    </>
+                  ) : (
+                    <SourceFinder text={source.data.content} query={sourceQuery} onQuery={setSourceQuery}>
+                      <SourceReading text={sourceView?.body ?? source.data.content} />
+                    </SourceFinder>
+                  )}
                 </div>
+                {acceptedOriginal && sourceClaim}
                 <details className="source-exact">
                   <summary>Exact original text</summary>
                   <pre>{source.data.content}</pre>
@@ -5080,12 +5138,14 @@ function ProductApp() {
                   </dl>
                 </details>
                 {source.data.source_locator.startsWith("fyralis://media/") && <MediaOriginal locator={source.data.source_locator} />}
-                <p className="home-scope-note">
-                  This is the recorded source passage. Interpretations elsewhere
-                  in the workspace should be checked against it and newer
-                  evidence.
-                </p>
-                {canAsk && (
+                {!acceptedOriginal && (
+                  <p className="home-scope-note">
+                    This is the recorded source passage. Interpretations elsewhere
+                    in the workspace should be checked against it and newer
+                    evidence.
+                  </p>
+                )}
+                {canUseModelAsk && (
                   <div className="source-conversation-actions">
                     {sourceSelection && (
                       <small>

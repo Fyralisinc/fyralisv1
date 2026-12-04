@@ -159,6 +159,7 @@ export function AskConversation({
   onBookmarkAcceptedThread,
   onOpenNewConversation,
   onRemoveWorkspaceScope,
+  allowNewConversation = true,
 }: {
   entry: ConversationEntry;
   onClose: () => void;
@@ -184,6 +185,7 @@ export function AskConversation({
   onBookmarkAcceptedThread?: (id: string) => void;
   onOpenNewConversation?: () => void;
   onRemoveWorkspaceScope?: () => void;
+  allowNewConversation?: boolean;
 }) {
   const [threads, setThreads] = useState<AskThreadSummary[]>([]);
   const [listLoading, setListLoading] = useState(false);
@@ -446,7 +448,7 @@ export function AskConversation({
           >
             Conversations
           </button>
-          <button onClick={onOpenNewConversation ?? (() => newThread(true))}>New conversation</button>
+          {allowNewConversation && <button onClick={onOpenNewConversation ?? (() => newThread(true))}>New conversation</button>}
         </div>
       </header>
       {error && (

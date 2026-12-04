@@ -398,7 +398,21 @@ export function WorkHub({
     ref: ArtifactRef;
     text: string;
     next: number | null;
+    opener: HTMLButtonElement;
+    focus: boolean;
   }>();
+  const previewTitle = useRef<HTMLHeadingElement>(null);
+  const previewRequest = useRef(0);
+  const clearPreview = () => {
+    ++previewRequest.current;
+    setPreview(undefined);
+  };
+  useEffect(() => {
+    const heading = previewTitle.current;
+    if (preview?.focus && heading && !heading.closest(".workspace-hidden")) {
+      heading.focus();
+    }
+  }, [preview]);
   const [errors, setErrors] = useState<Partial<Record<ErrorScope, string>>>({});
   const clearError = (scope: ErrorScope) =>
     setErrors((old) => ({ ...old, [scope]: "" }));
@@ -500,7 +514,7 @@ export function WorkHub({
     revealSelection.current = true;
     setSelected(id);
     setSelectedFrame(undefined);
-    setPreview(undefined);
+    clearPreview();
     setFileView("outputs");
     onSelectWork?.(id);
   };
@@ -545,7 +559,7 @@ export function WorkHub({
     setIndexed([]);
     setFileCursor(null);
     setFilesBusy(false);
-    setPreview(undefined);
+    clearPreview();
     setSelected("");
     onSelectWork?.("");
     setErrors({});
@@ -701,7 +715,7 @@ export function WorkHub({
       revealSelection.current = true;
       setSelected(id);
       setSelectedFrame(undefined);
-      setPreview(undefined);
+      clearPreview();
       setFileView("outputs");
     }
   }, [selectedWorkId]);
@@ -735,7 +749,7 @@ export function WorkHub({
     setIndexed([]);
     setFileCursor(null);
     setFilesBusy(false);
-    setPreview(undefined);
+    clearPreview();
     if (active && workspace && needsCatalog) void loadFiles(false, workspace);
     return () => {
       ++fileSequence.current;
@@ -869,16 +883,36 @@ export function WorkHub({
       if (current()) setBusy(false);
     }
   };
-  const showPreview = async (ref: ArtifactRef, offset = 0) => {
+  const showPreview = async (
+    ref: ArtifactRef,
+    trigger: HTMLButtonElement,
+    offset = 0,
+    opener = trigger,
+  ) => {
     clearError("files");
     const epoch = authorityEpoch.current;
+    const token = ++previewRequest.current;
+    const previousFocus = document.activeElement;
+    const current = () =>
+      alive.current &&
+      epoch === authorityEpoch.current &&
+      token === previewRequest.current &&
+      trigger.isConnected &&
+      !trigger.closest(".workspace-hidden");
     try {
       const { preview: view } = await workApi.preview(ref, offset);
-      if (alive.current && epoch === authorityEpoch.current)
-        setPreview({ ref, text: view.text, next: view.next_offset });
+      if (current()) {
+        setPreview({
+          ref,
+          text: view.text,
+          next: view.next_offset,
+          opener,
+          focus: document.activeElement === previousFocus,
+        });
+      }
     } catch (problem) {
-      if (!alive.current || epoch !== authorityEpoch.current) return;
-      setPreview(undefined);
+      if (!current()) return;
+      clearPreview();
       fail(problem, "files");
     }
   };
@@ -1290,7 +1324,7 @@ export function WorkHub({
                     aria-pressed={fileView === value}
                     onClick={() => {
                       setFileView(value);
-                      setPreview(undefined);
+                      clearPreview();
                     }}
                   >
                     {label}
@@ -1301,7 +1335,7 @@ export function WorkHub({
                     aria-pressed={fileView === "referenced"}
                     onClick={() => {
                       setFileView("referenced");
-                      setPreview(undefined);
+                      clearPreview();
                     }}
                   >
                     Other references
@@ -1320,7 +1354,13 @@ export function WorkHub({
                       {ref.artifact_id} · revision {ref.logical_revision}
                     </span>
                     <div className="work-file-actions">
-                      <button onClick={() => void showPreview(ref)}>
+                      <button
+                        type="button"
+                        aria-label={`Preview ${ref.artifact_id} revision ${ref.logical_revision}`}
+                        onClick={(event) =>
+                          void showPreview(ref, event.currentTarget)
+                        }
+                      >
                         Preview
                       </button>{" "}
                       <ArtifactDownload file={ref}>Download</ArtifactDownload>
@@ -1343,16 +1383,33 @@ export function WorkHub({
             )}
             {preview && (
               <div className="work-file-preview">
-                <h3>{preview.ref.artifact_id}</h3>
+                <h3 ref={previewTitle} tabIndex={-1}>
+                  {preview.ref.artifact_id} · revision{" "}
+                  {preview.ref.logical_revision}
+                </h3>
                 <pre>{preview.text}</pre>
                 {preview.next !== null && (
                   <button
-                    onClick={() => void showPreview(preview.ref, preview.next!)}
+                    type="button"
+                    onClick={(event) =>
+                      void showPreview(
+                        preview.ref,
+                        event.currentTarget,
+                        preview.next!,
+                        preview.opener,
+                      )
+                    }
                   >
                     Next preview page
                   </button>
                 )}
-                <button onClick={() => setPreview(undefined)}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    clearPreview();
+                    if (preview.opener.isConnected) preview.opener.focus();
+                  }}
+                >
                   Close preview
                 </button>
               </div>

@@ -46,6 +46,8 @@ if TYPE_CHECKING:
     from fyralis.app.company_work_installation import CompanyWorkInstallation
     from fyralis.app.staff_cases import StaffCaseService
 
+SALES_RECOVERY_FLOOR_LABEL = "Recovery floor (75% of baseline)"
+
 
 class PresetSource(Contract):
     resource_id: Key
@@ -71,6 +73,30 @@ def _case_check(rule: RecordCheck, key: tuple[str, ...]) -> RecordCheck:
             raise ValueError("The scheduled record key conflicts with a reviewed filter.")
         sources.append(source.model_copy(update={"where": {**source.where, **selected}}))
     return RecordCheck.model_validate({**rule.model_dump(), "sources": tuple(sources)})
+
+
+def preset_measurement_checks(
+    name: str, refs: Mapping[str, ArtifactRef], *, for_workspace: bool = False
+) -> tuple[tuple[str, RecordCheck], ...]:
+    preset = PRESETS[name]
+    primary, _, settlement, supplemental = preset.checks(refs)
+    labels = (preset.primary_label, *preset.measurement_labels)
+    rules = (primary, *supplemental)
+    if settlement != primary:
+        labels += ("Later posted volume gap to the recovery threshold (tonnes)",)
+        rules += (settlement,)
+    if for_workspace and name == "lost_sales":
+        # Evaluate the reviewed weight against the full-precision baseline before display rounding.
+        labels += (SALES_RECOVERY_FLOOR_LABEL,)
+        rules += (
+            RecordCheck(
+                sources=(settlement.sources[0],),
+                operation="sum",
+                comparison="ge",
+                threshold="0",
+            ),
+        )
+    return tuple(zip(labels, rules, strict=True))
 
 
 class StaffPresetRuntime:
@@ -262,6 +288,8 @@ class StaffPresetRuntime:
         p: PrincipalContext,
         spec: StaffCaseSubscription,
         results: tuple[RecordResult, RecordResult],
+        *,
+        for_workspace: bool = False,
     ) -> tuple[tuple[str, RecordResult], ...]:
         preset = self._definition(spec.authoring_id)
         refs = self._ref_map(
@@ -269,13 +297,10 @@ class StaffPresetRuntime:
             self._inputs(spec.authoring_id),
             tuple(ref for row in results for ref in row.sources),
         )
-        primary, _, settlement, supplemental = preset.checks(refs)
-        rules = (primary, *supplemental)
-        labels = (preset.primary_label, *preset.measurement_labels)
-        if settlement != primary:
-            labels += ("Later posted volume gap to the recovery threshold (tonnes)",)
-            rules += (settlement,)
-        command = RecordMeasurements(checks=rules)
+        checks = preset_measurement_checks(
+            spec.authoring_id.removeprefix(STAFF_PRESET_PREFIX), refs, for_workspace=for_workspace
+        )
+        command = RecordMeasurements(checks=tuple(rule for _, rule in checks))
         self.host.dispatcher.reauthorize(
             p,
             ToolInvocation(
@@ -287,7 +312,7 @@ class StaffPresetRuntime:
         )
         return tuple(
             (label, evaluate_records(self.host.artifacts, p, rule))
-            for label, rule in zip(labels, rules, strict=True)
+            for label, rule in checks
         )
 
     def recipe(self, p: PrincipalContext, command: PreparationCommand) -> PreparationRecipe:

@@ -434,3 +434,71 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+.workflow-record-table__label {
+  display: none;
+}
+
+@media (width > 720px) {
+  .workflow-record-table th:first-child {
+    min-inline-size: 8rem;
+    overflow-wrap: break-word;
+  }
+  .workflow-record-table__value {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 720px) {
+  .workflow-workspace .workflow-record-table,
+  .workflow-record-table tbody {
+    display: block;
+  }
+  .workflow-record-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .workflow-record-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding: 12px 0;
+  }
+  .workflow-record-table tbody tr + tr {
+    border-block-start: 1px solid var(--line);
+  }
+  .workflow-workspace .workflow-record-table tbody :is(th, td) {
+    padding: 0;
+    border: 0;
+    overflow-wrap: break-word;
+  }
+  .workflow-record-table tbody th:first-child {
+    position: static;
+    max-width: none;
+    background: transparent;
+    font-size: var(--type-reading);
+  }
+  .workflow-record-table tbody th .workflow-workspace__button {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .workflow-record-table tbody td {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) fit-content(45%);
+    align-items: baseline;
+    gap: 12px;
+  }
+  .workflow-record-table__label {
+    display: block;
+    color: var(--muted);
+  }
+  .workflow-record-table__value {
+    min-width: 0;
+    text-align: end;
+    font-weight: 550;
+  }
+}

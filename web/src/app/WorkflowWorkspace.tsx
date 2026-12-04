@@ -272,6 +272,7 @@ function CaseInspector({
   onClose,
   onOpenAsk,
   onOpenWork,
+  onStartWork,
   onOpenEvidence,
   onRefresh,
   refreshing,
@@ -284,6 +285,7 @@ function CaseInspector({
   onClose: () => void;
   onOpenAsk: WorkflowWorkspaceProps["onOpenAsk"];
   onOpenWork: WorkflowWorkspaceProps["onOpenWork"];
+  onStartWork?: WorkflowWorkspaceProps["onStartWork"];
   onOpenEvidence: WorkflowWorkspaceProps["onOpenEvidence"];
   onRefresh: () => void;
   refreshing: boolean;
@@ -297,39 +299,70 @@ function CaseInspector({
     snapshot_id: snapshotId,
     selection_id: selectionId,
   } = data;
-  const caseScope =
-    subscriptionId &&
-    snapshotId &&
-    selectionId &&
-    !data.stale &&
-    data.coverage === "current"
+  const sourceScope =
+    subscriptionId && snapshotId && selectionId && !data.stale
       ? { kind: data.kind, subscriptionId, snapshotId, caseId: selectionId }
       : undefined;
+  const caseScope = data.coverage === "current" ? sourceScope : undefined;
   const exactRecord = data.selected_record;
+  const task = workflowTasks[data.kind];
+  const isCollections = data.kind === "collections";
+  const paymentCalendar =
+    isCollections && caseScope && exactRecord?.in_current_cohort
+      ? data.domain?.views.find((view) => view.kind === "payment_calendar")
+      : undefined;
+  const reviewedPayments =
+    paymentCalendar?.rows.filter(
+      (row) => exactRecord && row.case_ids.includes(exactRecord.id),
+    ) ?? [];
   const measures = exactRecord?.cells.length
     ? exactRecord.cells
     : entry.measures;
-  const mainFigure =
-    exactRecord?.cells.find(
-      (cell) => cell.id === workflowTasks[data.kind].cell,
-    ) ?? measures[0];
-  const remainingPromise =
-    data.kind === "collections"
-      ? exactRecord?.cells.find(
-          (cell) => cell.id === "remaining_promise" && cell !== mainFigure,
-        )
-      : undefined;
+  const primaryFigure = exactRecord?.cells.find(
+    (cell) => cell.id === task.cell,
+  );
+  const mainFigure = primaryFigure ?? measures[0];
+  const comparisonFigures = !data.stale
+    ? (exactRecord?.cells.filter(
+        (cell) => cell !== mainFigure && task.caseFigures?.includes(cell.id),
+      ) ?? [])
+    : [];
+  const stockResolution =
+    data.kind === "daily" &&
+    !data.stale &&
+    !retainedRecord &&
+    exactRecord &&
+    primaryFigure?.value != null &&
+    ["shortage", "surplus", "matched"].includes(exactRecord.status)
+      ? friendlyStatus(exactRecord.status)
+      : null;
+  const remainingPromise = isCollections
+    ? exactRecord?.cells.find(
+        (cell) => cell.id === "remaining_promise" && cell !== mainFigure,
+      )
+    : undefined;
+  const noPaymentPromise =
+    paymentCalendar &&
+    reviewedPayments.length === 0 &&
+    remainingPromise?.value === null;
   const moreFigures = measures.filter(
-    (measure) => measure !== mainFigure && measure !== remainingPromise,
+    (measure) =>
+      measure !== mainFigure &&
+      measure !== remainingPromise &&
+      !comparisonFigures.some((figure) => figure === measure),
   );
   const evidence = new Map(
-    entry.evidence.map((source) => [
+    (data.coverage === "current" ? entry.evidence : []).map((source) => [
       `${source.evidence_id}:${source.revision}`,
       source,
     ]),
   );
   for (const source of exactRecord?.source_refs ?? []) {
-    if (!source.evidence_id) continue;
+    if (
+      !source.evidence_id ||
+      (!source.row_numbers.length && data.coverage !== "current")
+    )
+      continue;
     const key = `${source.evidence_id}:${source.logical_revision}`;
     const reference = evidence.get(key);
     evidence.set(key, {
@@ -346,11 +379,40 @@ function CaseInspector({
   );
   const canReview = Boolean(subscriptionId && entry.reply_review_available);
   const hasWork = entry.work_links.length > 0;
+  const isManagement = data.kind === "management";
+  const draftAssignment =
+    isManagement && data.management_delegation_available
+      ? onStartWork
+      : undefined;
+  const existingWorkLabel = isManagement ? "View existing work" : "Open work";
+  const staffActionFirst =
+    isCollections && canReview && Boolean(entry.next_actor);
+  const reviewButton = canReview && (
+    <button
+      type="button"
+      className={`workflow-workspace__button${staffActionFirst || !hasWork ? " workflow-workspace__button--primary" : ""}`}
+      aria-expanded={review === "open"}
+      aria-controls="workflow-case-reply"
+      onClick={() =>
+        setReview((current) => (current === "open" ? "closed" : "open"))
+      }
+    >
+      {isCollections ? "Staff questions and replies" : "Review staff reply"}
+    </button>
+  );
+  const exactCountAvailable =
+    data.kind === "daily" &&
+    exactRecord?.in_current_cohort &&
+    exactRecord.cells.some(
+      (cell) => cell.id === "reported_count" && cell.value !== null,
+    );
   const coverageNotice = data.stale
     ? "These figures may be out of date. Refresh to check for changes."
-    : data.coverage !== "current"
-      ? "Some source records are unavailable. Figures may be incomplete."
-      : null;
+    : data.coverage === "current"
+      ? null
+      : exactCountAvailable
+        ? "Some workflow sources are unavailable. The reported count below is available for this yard."
+        : "Some source records are unavailable. Figures may be incomplete.";
 
   useLayoutEffect(() => {
     heading.current?.focus();
@@ -422,7 +484,9 @@ function CaseInspector({
         </p>
       )}
 
-      <div className="workflow-case-reading__facts">
+      <div
+        className={`workflow-case-reading__facts${comparisonFigures.length > 0 ? " workflow-case-reading__facts--comparison" : ""}`}
+      >
         {mainFigure ? (
           <dl
             className="workflow-case-reading__figures"
@@ -434,20 +498,37 @@ function CaseInspector({
                   ? "Overdue invoice balance"
                   : mainFigure.label}
               </dt>
-              <dd>{exactValue(mainFigure.value, mainFigure.unit)}</dd>
+              <dd>
+                {exactValue(mainFigure.value, mainFigure.unit)}
+                {stockResolution && (
+                  <span className="workflow-case-reading__measure-state">
+                    {stockResolution}
+                  </span>
+                )}
+              </dd>
             </div>
             {remainingPromise && (
               <div>
                 <dt>
-                  {remainingPromise.label === "Unfulfilled reviewed promise"
-                    ? "Remaining reviewed promise"
-                    : remainingPromise.label}
+                  {noPaymentPromise
+                    ? "Payment promise"
+                    : remainingPromise.label === "Unfulfilled reviewed promise"
+                      ? "Remaining reviewed promise"
+                      : remainingPromise.label}
                 </dt>
                 <dd>
-                  {exactValue(remainingPromise.value, remainingPromise.unit)}
+                  {noPaymentPromise
+                    ? "No payment promise recorded"
+                    : exactValue(remainingPromise.value, remainingPromise.unit)}
                 </dd>
               </div>
             )}
+            {comparisonFigures.map((figure) => (
+              <div key={figure.id}>
+                <dt>{figure.label}</dt>
+                <dd>{exactValue(figure.value, figure.unit)}</dd>
+              </div>
+            ))}
           </dl>
         ) : (
           <p className="workflow-workspace__subtle">
@@ -464,7 +545,7 @@ function CaseInspector({
               <dd>{entry.next_actor ?? "Unknown"}</dd>
             </div>
             <div>
-              <dt>Follow-up due</dt>
+              <dt>{isCollections ? "Staff follow-up due" : "Follow-up due"}</dt>
               <dd>
                 {entry.due_at ? (
                   <Timestamp
@@ -489,38 +570,39 @@ function CaseInspector({
         </p>
       )}
 
-      {(hasWork || canReview || (onOpenAsk && caseScope)) && (
+      {(draftAssignment ||
+        hasWork ||
+        canReview ||
+        (onOpenAsk && caseScope)) && (
         <div className="workflow-workspace__actions workflow-case-reading__actions">
+          {draftAssignment && (
+            <button
+              type="button"
+              className="workflow-workspace__button workflow-workspace__button--primary"
+              onClick={draftAssignment}
+            >
+              Draft assignment
+            </button>
+          )}
+          {staffActionFirst && reviewButton}
           {entry.work_links.map(({ work_id }, index) => (
             <button
               type="button"
               key={work_id}
-              className={`workflow-workspace__button${index === 0 ? " workflow-workspace__button--primary" : ""}`}
+              className={`workflow-workspace__button${index === 0 && !staffActionFirst && !draftAssignment ? " workflow-workspace__button--primary" : ""}`}
               onClick={() => onOpenWork(work_id)}
             >
               {entry.work_links.length === 1
-                ? "Open work"
-                : `Open work ${index + 1}`}
+                ? existingWorkLabel
+                : `${existingWorkLabel} ${index + 1}`}
             </button>
           ))}
-          {canReview && (
-            <button
-              type="button"
-              className={`workflow-workspace__button${hasWork ? "" : " workflow-workspace__button--primary"}`}
-              aria-expanded={review === "open"}
-              aria-controls="workflow-case-reply"
-              onClick={() =>
-                setReview((current) => (current === "open" ? "closed" : "open"))
-              }
-            >
-              Review staff reply
-            </button>
-          )}
+          {!staffActionFirst && reviewButton}
           {onOpenAsk && caseScope && (
             <button
               type="button"
               className={
-                hasWork || canReview
+                draftAssignment || hasWork || canReview
                   ? "workflow-case-reading__quiet"
                   : "workflow-workspace__button workflow-workspace__button--primary"
               }
@@ -559,6 +641,38 @@ function CaseInspector({
       )}
 
       <div className="workflow-case-reading__support">
+        {reviewedPayments.length > 0 && (
+          <details className="workflow-case-reading__disclosure">
+            <summary>
+              Reviewed payment promises <ProductIcon name="chevron" size={17} />
+            </summary>
+            <ul className="workflow-workspace__list">
+              {reviewedPayments.map((term) => (
+                <li key={term.id}>
+                  <dl className="workflow-case-reading__figures">
+                    {term.cells.map((cell) => (
+                      <div key={cell.id}>
+                        <dt>{cell.label}</dt>
+                        <dd>
+                          {cell.id === "due" &&
+                          cell.value &&
+                          Number.isFinite(Date.parse(cell.value)) ? (
+                            <Timestamp
+                              value={cell.value}
+                              timezone={data.reporting_timezone}
+                            />
+                          ) : (
+                            exactValue(cell.value, cell.unit)
+                          )}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
         {moreFigures.length > 0 && (
           <details className="workflow-case-reading__disclosure">
             <summary>
@@ -587,7 +701,7 @@ function CaseInspector({
               />
             </p>
           )}
-          {evidence.size === 0 || !caseScope ? (
+          {evidence.size === 0 || !sourceScope ? (
             <p className="workflow-workspace__subtle">
               No accessible source is linked to this record.
             </p>
@@ -601,7 +715,7 @@ function CaseInspector({
                     onClick={() =>
                       onOpenEvidence(source.evidence_id, {
                         claim: title,
-                        workflowEvidence: caseScope,
+                        workflowEvidence: sourceScope,
                       })
                     }
                   >
@@ -852,33 +966,57 @@ function DomainOverview({
                 role="region"
                 aria-label={`${view.label} table`}
               >
-                <table aria-label={view.label}>
-                  <thead>
-                    <tr>
-                      <th scope="col">Record</th>
+                <table
+                  className="workflow-record-table"
+                  role="table"
+                  aria-label={view.label}
+                >
+                  <thead role="rowgroup">
+                    <tr role="row">
+                      <th scope="col" role="columnheader">Record</th>
                       {columns.map(([id, label]) => (
-                        <th scope="col" key={id}>
+                        <th scope="col" role="columnheader" key={id}>
                           {label}
                         </th>
                       ))}
-                      <th scope="col">Status</th>
+                      <th scope="col" role="columnheader">Status</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody role="rowgroup">
                     {view.rows.map((row) => (
-                      <tr key={row.id}>
-                        <th scope="row">{onRow(row.label, row.case_ids)}</th>
-                        {columns.map(([id]) => {
+                      <tr role="row" key={row.id}>
+                        <th scope="row" role="rowheader">
+                          {onRow(row.label, row.case_ids)}
+                        </th>
+                        {columns.map(([id, label]) => {
                           const cell = row.cells.find((item) => item.id === id);
                           return (
-                            <td key={id}>
-                              {cell
-                                ? exactValue(cell.value, cell.unit)
-                                : "Unknown"}
+                            <td role="cell" key={id}>
+                              <span
+                                className="workflow-record-table__label"
+                                aria-hidden="true"
+                              >
+                                {label}
+                              </span>
+                              <span className="workflow-record-table__value">
+                                {cell
+                                  ? exactValue(cell.value, cell.unit)
+                                  : "Unknown"}
+                              </span>
                             </td>
                           );
                         })}
-                        <td>{friendlyStatus(row.status)}</td>
+                        <td role="cell">
+                          <span
+                            className="workflow-record-table__label"
+                            aria-hidden="true"
+                          >
+                            Status
+                          </span>
+                          <span className="workflow-record-table__value">
+                            {friendlyStatus(row.status)}
+                          </span>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -952,14 +1090,18 @@ export function WorkflowWorkspace(props: WorkflowWorkspaceProps) {
   const [offsets, setOffsets] = useState([0]);
   const offset = offsets[offsets.length - 1];
   const prefix = ["workflow-workspace", identity, kind];
+  const pinnedCase = Boolean(caseId && subscriptionId);
+  const overviewKey = [...prefix, subscriptionId ?? null, offset];
   const overview = useQuery({
-    queryKey: [...prefix, subscriptionId ?? null, offset],
+    queryKey: overviewKey,
     queryFn: ({ signal }) =>
       readWorkflowWorkspace(kind, { subscriptionId, offset, signal }),
+    enabled: !pinnedCase,
     retry: false,
   });
   const data = overview.isSuccess ? overview.data : undefined;
   const selectedSubscriptionId = data?.subscription_id;
+  const caseSubscriptionId = subscriptionId ?? selectedSubscriptionId;
   const task = workflowTasks[kind];
   const hasAssignments =
     kind === "management" && Boolean(data?.management_delegation_available);
@@ -980,24 +1122,24 @@ export function WorkflowWorkspace(props: WorkflowWorkspaceProps) {
     ? ["management-delegations", assignmentOwner]
     : ["workflow-monitor", identity, selectedSubscriptionId];
   const supportingReads = useIsFetching({ queryKey: supportingQuery });
+  const caseKey = [...prefix, caseSubscriptionId ?? null, "case", caseId ?? null];
   const selected = useQuery({
-    queryKey: [
-      ...prefix,
-      selectedSubscriptionId ?? null,
-      "case",
-      caseId ?? null,
-    ],
+    queryKey: caseKey,
     queryFn: ({ signal }) =>
       readWorkflowWorkspace(kind, {
-        subscriptionId: selectedSubscriptionId,
+        subscriptionId: caseSubscriptionId,
         caseId,
         signal,
       }),
-    enabled: Boolean(caseId && selectedSubscriptionId && overview.isSuccess),
+    enabled: Boolean(
+      caseId && caseSubscriptionId && (pinnedCase || overview.isSuccess),
+    ),
+    staleTime: 0,
     retry: false,
   });
-  const title = data
-    ? workspaceWorkflowTitle(kind, data.management_delegation_available)
+  const activePage = pinnedCase && selected.isSuccess ? selected.data : data;
+  const title = activePage
+    ? workspaceWorkflowTitle(kind, activePage.management_delegation_available)
     : (props.pageTitle ?? workspaceWorkflowTitle(kind));
   const fallbackFocus = useRef<HTMLHeadingElement>(null);
   const caseTrigger = useRef<HTMLElement | null>(null);
@@ -1017,6 +1159,14 @@ export function WorkflowWorkspace(props: WorkflowWorkspaceProps) {
   }, [caseId]);
   const refresh = () =>
     void queryClient.invalidateQueries({ queryKey: prefix });
+  const refreshCase = async () => {
+    const queryKey = !pinnedCase && !overview.isSuccess ? overviewKey : caseKey;
+    const filters = { queryKey, exact: true, type: "active" as const };
+    // An initial fetch without cached data must be explicitly canceled before retrying it.
+    await queryClient.cancelQueries(filters);
+    if (pinnedCase) await queryClient.invalidateQueries(filters);
+    else refresh();
+  };
   const refreshPage = () => {
     refresh();
     if (viewingAssignments || tab === "activity" || tab === "settings") {
@@ -1037,7 +1187,7 @@ export function WorkflowWorkspace(props: WorkflowWorkspaceProps) {
     onSelectCase(id, selectedSubscriptionId ?? undefined);
   };
   const closeCase = () =>
-    onSelectCase(null, selectedSubscriptionId ?? undefined);
+    onSelectCase(null, caseSubscriptionId ?? undefined);
   const selectTab = (next: WorkflowTab) => {
     if (next === tab) return;
     if (props.onSelectTab) props.onSelectTab(next);
@@ -1055,11 +1205,28 @@ export function WorkflowWorkspace(props: WorkflowWorkspaceProps) {
     !data.stale &&
     data.coverage === "current";
   const versionsAgree =
-    selected.isSuccess &&
-    selected.data.source_revision === data?.source_revision &&
-    selected.data.stale === data.stale &&
-    selected.data.local_date === data.local_date;
-  const caseData = versionsAgree ? selected.data : undefined;
+    pinnedCase ||
+    (selected.isSuccess &&
+      data &&
+      selected.data.source_revision === data.source_revision &&
+      selected.data.stale === data.stale &&
+      selected.data.local_date === data.local_date);
+  const loadingCase =
+    (!pinnedCase && overview.isPending) ||
+    (selected.isFetching &&
+      (selected.isPending || !selected.isFetchedAfterMount));
+  const unavailableCase =
+    (!pinnedCase &&
+      (workspaceDenied(overview.error) ||
+        (overview.isSuccess && !caseSubscriptionId))) ||
+    workspaceDenied(selected.error);
+  const changedCase =
+    selected.error instanceof ApiError &&
+    selected.error.code === "case_subscription_changed";
+  const caseData =
+    selected.isSuccess && !loadingCase && versionsAgree
+      ? selected.data
+      : undefined;
   const retainedRecord =
     caseData && !caseData.selected_case
       ? (caseData.selected_record ?? undefined)
@@ -1145,7 +1312,7 @@ export function WorkflowWorkspace(props: WorkflowWorkspaceProps) {
       <h2>{task.queue}</h2>
       {followUps.length > 0 ? (
         <>
-          <div className="workflow-queue__columns" aria-hidden="true">
+          <div className="workflow-queue__columns">
             <span>{task.subject}</span>
             <span>{task.measure}</span>
             <span>Next follow-up</span>
@@ -1217,7 +1384,7 @@ export function WorkflowWorkspace(props: WorkflowWorkspaceProps) {
                       </span>
                       {item.due_at && (
                         <small>
-                          Due{" "}
+                          {kind === "collections" ? "Staff follow-up due" : "Follow-up due"}{" "}
                           <time
                             dateTime={item.due_at}
                             title={new Date(item.due_at).toLocaleString(
@@ -1542,18 +1709,21 @@ export function WorkflowWorkspace(props: WorkflowWorkspaceProps) {
         )}
       </div>
       {caseId &&
-        (entry && caseData && selectedSubscriptionId ? (
+        (entry && caseData && caseSubscriptionId ? (
           <CaseInspector
-            key={selectedSubscriptionId + entry.case_id}
+            key={caseSubscriptionId + entry.case_id}
             identity={identity}
             data={caseData}
             entry={entry}
             retainedRecord={retainedRecord}
             onClose={closeCase}
             onRefresh={refresh}
-            refreshing={overview.isFetching || selected.isFetching}
+            refreshing={
+              (!pinnedCase && overview.isFetching) || selected.isFetching
+            }
             onOpenAsk={onOpenAsk}
             onOpenWork={onOpenWork}
+            onStartWork={props.onStartWork}
             onOpenEvidence={onOpenEvidence}
             onReviewed={refresh}
           />
@@ -1564,14 +1734,11 @@ export function WorkflowWorkspace(props: WorkflowWorkspaceProps) {
           >
             <h1 id="workflow-case-state">{title}</h1>
             <p role="status">
-              {overview.isPending ||
-              (selected.isPending && selected.fetchStatus === "fetching")
-                ? "Loading case…"
-                : overview.isError ||
-                    !selectedSubscriptionId ||
-                    (selected.isError && workspaceDenied(selected.error))
-                  ? "This case is unavailable."
-                  : selected.isSuccess && !versionsAgree
+              {unavailableCase
+                ? "This case is unavailable."
+                : loadingCase
+                  ? "Loading case…"
+                  : changedCase || (selected.isSuccess && !versionsAgree)
                     ? "The records changed while opening this case. Refresh to see the current version."
                     : "This case could not be loaded."}
             </p>
@@ -1583,17 +1750,15 @@ export function WorkflowWorkspace(props: WorkflowWorkspaceProps) {
               >
                 Back to {title}
               </button>
-              {!overview.isPending &&
-                !workspaceDenied(overview.error) &&
-                !workspaceDenied(selected.error) && (
-                  <button
-                    type="button"
-                    className="workflow-workspace__button"
-                    onClick={refresh}
-                  >
-                    Refresh case
-                  </button>
-                )}
+              {!unavailableCase && (
+                <button
+                  type="button"
+                  className="workflow-workspace__button"
+                  onClick={() => void refreshCase()}
+                >
+                  Refresh case
+                </button>
+              )}
             </div>
           </section>
         ))}

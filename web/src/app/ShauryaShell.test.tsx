@@ -12,16 +12,20 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-function openApp(workspace = true, attentionAvailable = true) {
+function openApp(workspace = true, attentionAvailable = true, workflowHome = false,
+  fetchWorkflows?: () => Response | Promise<Response>) {
   const preview = createPreviewApi();
   preview.delay(0);
   const fetch = vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
     const response = await preview.fetch(url, init);
     if (workspace && String(url).endsWith("/session")) {
       const session = await response.json();
-      return Response.json({ ...session, company_name: "Shaurya Steel", operations: { ...session.operations, shaurya_workspace: true } });
+      return Response.json({ ...session, company_name: "Shaurya Steel", operations: {
+        ...session.operations, shaurya_workspace: true,
+        ...(workflowHome ? { shaurya_workflow_home: true } : {}),
+      } });
     }
-    if (String(url).endsWith("/work/staff-cases/workspace")) return Response.json({ workflows: [
+    if (String(url).endsWith("/work/staff-cases/workspace")) return fetchWorkflows ? fetchWorkflows() : Response.json({ workflows: [
       { kind: "collections", label: "Collections", status: "available", setup_available: false },
       { kind: "orders", label: "Dealer orders", status: "setup_required", setup_available: true },
       { kind: "management", label: "Management", status: "available", setup_available: false, management_delegation_available: false },
@@ -39,21 +43,69 @@ function openApp(workspace = true, attentionAvailable = true) {
   return { fetch, user: userEvent.setup() };
 }
 
+it("opens indexed workflows from the provider-free landing without sending an Ask", async () => {
+  const { user, fetch } = openApp(true, true, true);
+  const landing = await screen.findByRole("main", { name: "Workflows" });
+  expect(within(landing).getByRole("heading", { name: "Workflows" })).toBeVisible();
+  expect(within(landing).queryByRole("textbox", { name: "Ask Fyralis" })).toBeNull();
+  expect(within(landing).queryByRole("link", { name: "Dispatch & delivery" })).toBeNull();
+  const collections = await within(landing).findByRole("link", { name: "Payment collections" });
+  expect(within(landing).getByRole("link", { name: "Dealer orders" })).toBeVisible();
+  await user.click(collections);
+  expect(window.location.search).toBe("?view=workflow&workflow=collections");
+  act(() => window.history.back());
+  const reopened = await screen.findByRole("main", { name: "Workflows" });
+  await user.click(within(reopened).getByRole("link", { name: "Conversations" }));
+  expect(await screen.findByRole("heading", { name: "Conversations" })).toBeVisible();
+  expect(screen.queryByRole("button", { name: "New conversation" })).toBeNull();
+  expect(fetch.mock.calls.some(([url, init]) => String(url).endsWith("/ask") && init?.method === "POST")).toBe(false);
+});
+
+it("shows a slow, failed and recovered authorized workflow read without hiding the inbox", async () => {
+  let finishInitialRead!: (response: Response) => void;
+  const initialRead = new Promise<Response>((resolve) => { finishInitialRead = resolve; });
+  const fetchWorkflows = vi.fn()
+    .mockReturnValueOnce(initialRead)
+    .mockImplementationOnce(() => Response.json({ workflows: [
+      { kind: "collections", label: "Collections", status: "available", setup_available: false },
+    ] }));
+  const { user } = openApp(true, true, true, fetchWorkflows);
+  const landing = await screen.findByRole("main", { name: "Workflows" });
+  expect(within(landing).getByText("Loading workflows…")).toHaveAttribute("role", "status");
+  expect(within(landing).getByRole("button", { name: "Open inbox" })).toBeVisible();
+  finishInitialRead(Response.json({ error: "unavailable" }, { status: 503 }));
+  const error = await within(landing).findByRole("alert");
+  await user.click(within(error).getByRole("button", { name: "Try again" }));
+  await user.click(await within(landing).findByRole("link", { name: "Payment collections" }));
+  expect(window.location.search).toBe("?view=workflow&workflow=collections");
+  expect(fetchWorkflows).toHaveBeenCalledTimes(2);
+});
+
+it("keeps the inbox available for an account with no indexed workflows", async () => {
+  openApp(true, true, true, () => Response.json({ workflows: [] }));
+  const landing = within(await screen.findByRole("main", { name: "Workflows" }));
+  expect(await landing.findByText("No workflows are available for this account.")).toBeVisible();
+  expect(landing.getByRole("button", { name: "Open inbox" })).toBeVisible();
+});
+
 it("opens a native Ask composer for the opted-in session without submitting a question", async () => {
   const { user, fetch } = openApp();
   expect(await screen.findByRole("heading", { name: "Ask Fyralis" })).toBeVisible();
   expect(await screen.findByRole("textbox", { name: "Ask Fyralis" })).toBeVisible();
+  const directory = screen.getByRole("region", { name: "Workflows" });
+  expect(await within(directory).findByRole("link", { name: "Payment collections" })).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Workspace menu" }));
-  expect(screen.getByRole("link", { name: "Ask" })).toHaveAttribute("aria-current", "page");
+  const navigation = within(screen.getByRole("navigation", { name: "Main views" }));
+  expect(navigation.getByRole("link", { name: "Ask" })).toHaveAttribute("aria-current", "page");
   expect(screen.getByText("Shaurya Steel")).toBeVisible();
-  expect(await screen.findByRole("link", { name: "Site electricity" })).toBeVisible();
-  expect(await screen.findByRole("link", { name: "Payment collections" })).toBeVisible();
-  expect(screen.getByRole("link", { name: "Dealer orders" })).toBeVisible();
-  expect(screen.getByRole("link", { name: "Needs my attention" })).toHaveAccessibleDescription("1 unread");
-  await user.type(screen.getByRole("searchbox", { name: "Filter workflows" }), "order");
-  expect(screen.queryByRole("link", { name: "Payment collections" })).toBeNull();
-  expect(screen.getByRole("link", { name: "Dealer orders" })).toBeVisible();
-  expect(screen.queryByRole("link", { name: "Dispatch & delivery" })).toBeNull();
+  expect(await navigation.findByRole("link", { name: "Site electricity" })).toBeVisible();
+  expect(await navigation.findByRole("link", { name: "Payment collections" })).toBeVisible();
+  expect(navigation.getByRole("link", { name: "Dealer orders" })).toBeVisible();
+  expect(navigation.getByRole("link", { name: "Needs my attention" })).toHaveAccessibleDescription("1 unread");
+  await user.type(navigation.getByRole("searchbox", { name: "Filter workflows" }), "order");
+  expect(navigation.queryByRole("link", { name: "Payment collections" })).toBeNull();
+  expect(navigation.getByRole("link", { name: "Dealer orders" })).toBeVisible();
+  expect(navigation.queryByRole("link", { name: "Dispatch & delivery" })).toBeNull();
   expect(fetch.mock.calls.some(([url, init]) => String(url).endsWith("/ask") && init?.method === "POST")).toBe(false);
 });
 

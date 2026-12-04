@@ -21,6 +21,12 @@ A Finance operator opening Payment collections sees overdue invoices to follow u
 
 The page title matches its sidebar link. A single sentence explains the purpose. Reference tables, follow-up history and monitoring settings each have a named destination. Stale or incomplete records still show a warning on the affected page. A bookmarked invoice must reread the exact signed selection. Verify all six landing pages on desktop and phone, keyboard focus on return, a cold record link and the existing multi-role Collections correction and settlement journey.
 
+### First-use acceptance
+
+Give a first-time participant one business question per workflow. Start at the normal front door with an isolated signed session. Ask for the answer and its underlying entries, or an unsent instruction for Management. Record actions, wrong turns and the original actually inspected. Repeat on the corrected build with fresh participants and the same tasks.
+
+The local demonstration opens on the signed participant’s workflows because its model responder is disabled. Configured sessions retain Ask and direct workflow links. In the case reader, keep the amounts needed for the business decision visible together, show the original file and cited rows first, and keep staff deadlines separate from customer commitments. The signed authorization, accepted revisions and exact contributing rows govern every original the reader can open.
+
 ## Delivery order and ownership
 1. Establish the failing gate at each changed entry point. Bind activation, case access and alert membership to the signed principal and the explicitly selected installation. New reads should expose only current allowed records, source versions, monitor and data coverage; absent sources produce an actionable empty state. Keep derived totals and amounts exact. Retain the original posting, correction and replacement.
 2. Put Ask first for opted-in companies. Implement browser history, source and Work deep links, a responsive keyboard-accessible page, priority items before charts, and an exact-case inspector. Use typed, authorized conversational context across follow-ups and recovery. An expired context calls for a fresh read. Preserve private drafts.

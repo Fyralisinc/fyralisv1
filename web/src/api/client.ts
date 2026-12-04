@@ -24,6 +24,8 @@ import type {
 import { decodeSession, sessionIdentity } from "./session";
 import type { DraftRecovery } from "../app/goalReplies";
 
+export const assignmentDraftThreadPrefix = "assignment-draft:";
+
 export interface PrivateGoalWriting {
   key: string;
   goal_id: string;
@@ -799,7 +801,8 @@ export const api = {
     if (goalId) query.set('goal_id',goalId);
     if (cursor) query.set('cursor',cursor);
     if(olderCursor) query.set('older_cursor',olderCursor);
-    return request<{threads: AskThreadSummary[]; next_cursor: string | null; older_next_cursor?:string|null; older_answers?: {request_id:string;title:string;updated_at:string}[]}>(`/ask/threads?${query}`);
+    return request<{threads: AskThreadSummary[]; next_cursor: string | null; older_next_cursor?:string|null; older_answers?: {request_id:string;title:string;updated_at:string}[]}>(`/ask/threads?${query}`)
+      .then((listing) => ({ ...listing, threads: listing.threads.filter(({thread_id}) => !thread_id.startsWith(assignmentDraftThreadPrefix)) }));
   },
   readAskReply: (id:string) => request<AskResponse>(`/ask/${encodeURIComponent(id)}`),
   askThread: (id: string, before?: string) => request<AskThreadView>(`/ask/threads/${encodeURIComponent(id)}${before ? '?before='+encodeURIComponent(before) : ''}`),

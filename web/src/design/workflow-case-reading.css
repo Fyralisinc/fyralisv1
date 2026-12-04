@@ -78,6 +78,23 @@
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
 }
 
+.workflow-case-reading__facts--comparison {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.workflow-case-reading__facts--comparison .workflow-case-reading__follow-up {
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--line);
+  grid-template-columns: repeat(2, minmax(0, 14rem));
+}
+
+.workflow-case-reading__measure-state {
+  display: block;
+  color: var(--muted);
+  font-size: var(--type-meta);
+  font-weight: 500;
+}
+
 .workflow-case-reading :is(.workflow-case-reading__figures, .workflow-case-reading__follow-up) dt {
   margin-block-end: 4px;
   font-size: var(--type-meta);

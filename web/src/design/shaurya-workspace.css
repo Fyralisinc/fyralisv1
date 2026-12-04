@@ -136,6 +136,7 @@
   padding: clamp(20px, 6vh, 58px) clamp(16px, 4vw, 28px) 32px;
 }
 .shaurya-ask-layout > h1,
+.shaurya-workflow-home-heading h1,
 .shaurya-route-message > h1 {
   margin: 0 0 18px;
   font-size: var(--type-page-title);
@@ -152,8 +153,58 @@
 .shaurya-ask-layout .conversation-inline-header > div > svg,
 .shaurya-ask-layout .conversation-inline-header button[aria-label="Close Ask Fyralis"] { display: none; }
 .shaurya-ask-layout .conversation-inline-header > div > span { font-size: var(--type-control); }
-.shaurya-route-message p,
-.shaurya-index-empty { color: var(--muted); }
+.shaurya-route-message p { color: var(--muted); }
+.shaurya-workflow-home-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 20px;
+  margin-bottom: 24px;
+}
+.shaurya-workflow-home-heading h1 { margin-bottom: 6px; }
+.shaurya-workflow-home-heading p { margin: 0; color: var(--muted); }
+.shaurya-workflow-home-heading > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--accent);
+  font-size: var(--type-control);
+  font-weight: 550;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.shaurya-workflow-directory { margin-bottom: 24px; }
+.shaurya-workflow-directory h2 { margin: 0 0 10px; font-size: 1.125rem; font-weight: 600; }
+.shaurya-workflow-directory p { color: var(--muted); }
+.shaurya-workflow-directory button { min-height: 44px; }
+.shaurya-workflow-directory ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  column-gap: 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--line);
+}
+.shaurya-workflow-directory li { min-width: 0; border-block-end: 1px solid var(--line); }
+.shaurya-workflow-directory li > a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  min-height: 58px;
+  padding: 8px;
+  border-radius: 6px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.shaurya-workflow-directory li > a:hover { background: var(--surface-soft); }
+.shaurya-workflow-directory li > a > .product-icon { color: var(--accent); }
+.shaurya-workflow-directory strong { display: block; font-weight: 600; }
+.shaurya-workflow-directory small { display: block; color: var(--muted); font-size: var(--type-meta); }
 
 @media (min-width: 1280px) {
   .app-shell.shaurya-shell { --sidebar-width: 248px; position: relative; padding-inline-start: var(--sidebar-width); }

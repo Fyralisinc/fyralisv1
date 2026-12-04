@@ -3491,6 +3491,7 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
         staff_questions: Any = None,
         case_planner: Any = None,
         shaurya_workspace: bool = False,
+        shaurya_workflow_home: bool = False,
         reporting_timezone: str = "Asia/Kathmandu",
         workflow_analytics_scopes: Mapping[str, WorkflowAnalyticsScope] | None = None,
         importer_setups: Mapping[str, Mapping[str, PresetSource]] | None = None,
@@ -3507,6 +3508,8 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
             operations.update(ask=False, work=False, work_navigation=False)
         if shaurya_workspace:
             operations["shaurya_workspace"] = True
+            if direct_local_access and shaurya_workflow_home:
+                operations["shaurya_workflow_home"] = True
         if getattr(runtime.work_installation, "staff_cases", None) is not None:
             operations["staff_case_subscriptions"] = True
         if staff_questions is not None:

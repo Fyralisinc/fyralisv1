@@ -17,6 +17,7 @@ from fyralis.app.staff_cases import (
     StaffCaseSubscription,
     _observations,
 )
+from fyralis.app.staff_preset_runtime import SALES_RECOVERY_FLOOR_LABEL
 from fyralis.connectors.operations.workflow_records import RecordResult, RecordRow
 from fyralis.foundation import Contract, PrincipalContext
 from fyralis.tools import ArtifactRef, canonical_json
@@ -158,7 +159,7 @@ def read_preset_observations(
     """Join current authorized measurements and saved identities without changing native cases."""
     if service.presets is None:
         raise PermissionError("The installed workflow measurements are unavailable.")
-    measurements = service.presets.measurements(principal, spec, results)
+    measurements = service.presets.measurements(principal, spec, results, for_workspace=True)
     current = tuple(
         {row.key: CheckRow(row, result.sources) for row in result.rows}
         for result in (*results, *(result for _, result in measurements))
@@ -285,7 +286,7 @@ def _orders(observation: DomainObservation) -> tuple[Status, list[DomainCell]]:
 
 
 def _sales(observation: DomainObservation) -> tuple[Status, list[DomainCell]]:
-    primary, comparison, contribution, later = observation.measures
+    primary, comparison, contribution, later, floor = observation.measures
     status: Status = "unknown"
     if primary and primary.row.value is not None:
         if primary.row.status == "met":
@@ -298,9 +299,7 @@ def _sales(observation: DomainObservation) -> tuple[Status, list[DomainCell]]:
         _cell("baseline_volume", "Six-period mean volume", _operand(comparison, 0), "tonnes"),
         _cell("review_volume", "Recorded review volume", _operand(comparison, 1), "tonnes"),
         _cell("volume_decline", "Baseline less review volume", _value(comparison), "tonnes"),
-        _cell(
-            "recovery_threshold", "Recovery floor (75% of baseline)", _operand(primary, 0), "tonnes"
-        ),
+        _cell("recovery_threshold", SALES_RECOVERY_FLOOR_LABEL, _value(floor), "tonnes"),
         _cell("later_posted", "Later posted volume", _operand(later, 1), "tonnes"),
         _cell("later_contribution", "Later posted contribution", _value(contribution)),
     ]

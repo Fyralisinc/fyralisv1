@@ -216,7 +216,7 @@ export async function readWorkflowWorkspace(
     (selected &&
       selected.case_id !== selector &&
       selected.case_id !== record?.native_case_id) ||
-    (selector && !selected && !record)
+    (selector && (!value.subscription_id || (!selected && !record)))
   ) {
     throw new ApiError(502, "invalid_workflow_workspace");
   }
