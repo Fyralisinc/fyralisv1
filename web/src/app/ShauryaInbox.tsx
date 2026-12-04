@@ -10,6 +10,44 @@ import { StaffQuestionThread } from "./StaffQuestions";
 import "../design/shaurya-inbox.css";
 
 const id = z.string().min(1);
+const instant = z.iso.datetime({ offset: true });
+const amount = z.string().regex(/^\d+(?:\.\d+)?$/);
+const original = z.object({
+  evidence_id: id,
+  resource_id: id,
+  artifact_id: id,
+  logical_revision: z.int().positive(),
+  row_numbers: z.array(z.int().positive()).min(1),
+  subscription_id: id,
+  snapshot_id: id,
+  case_id: id,
+});
+const sentFollowUpSchema = z.object({
+  owner_label: id,
+  local_date: z.iso.date(),
+  days_overdue: z.int().nonnegative(),
+  accepted_at: instant.nullable(),
+  accepted_local_date: z.iso.date().nullable(),
+  reporting_timezone: id,
+  latest_update: z
+    .object({
+      id,
+      author_id: id,
+      author_label: id,
+      text: id,
+      posted_at: instant,
+    })
+    .nullable(),
+  finance: z
+    .object({
+      currency: z.literal("NPR"),
+      overdue_balance: amount,
+      net_posted_since_request: z.string().regex(/^-?\d+(?:\.\d+)?$/).nullable(),
+      bank_source: original,
+      balance_source: original,
+    })
+    .nullable(),
+});
 const targetSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("decision"), decision_id: id }),
   z.object({
@@ -40,7 +78,7 @@ const attentionSchema = z.object({
       target: targetSchema,
       title: z.string(),
       detail: z.string().nullable(),
-      due_at: z.iso.datetime({ offset: true }).nullable(),
+      due_at: instant.nullable(),
       state: z.enum([
         "unresolved",
         "reply_received",
@@ -50,12 +88,16 @@ const attentionSchema = z.object({
         "follow_up_updated",
       ]),
       unread: z.boolean(),
+      follow_up: sentFollowUpSchema.nullish(),
     }),
   ),
 });
 
 type Attention = z.infer<typeof attentionSchema>;
 type Item = Attention["items"][number];
+export type SentFollowUp = Omit<Item, "target"> & {
+  target: Extract<Item["target"], { kind: "record_follow_up" }>;
+};
 type Props = {
   identity: string;
   compact?: boolean;
@@ -85,6 +127,7 @@ export function useWorkspaceAttention(identity: string, enabled = true) {
       attentionSchema.parse(await request(path, { signal })),
     enabled,
     retry: false,
+    refetchOnMount: "always",
     refetchInterval: enabled ? 15_000 : false,
   });
 }

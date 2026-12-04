@@ -44,3 +44,25 @@ The CEO study exposed a break between identifying a material problem and getting
 2. Store one request against the business record. Show it immediately on the record and in the named owner’s inbox. Reading leaves it awaiting acceptance.
 3. On explicit acceptance by that owner, record the server time and show it to the CEO on the record and in the inbox. The brief and workflow link back to the request. The accepting employee can post a dated update there. The CEO can read the attributed update alongside the acceptance and return to the source.
 4. Exercise both records with separate signed accounts. Check date correction, retries, reopening and permission changes. In the usability trial, give a fresh CEO and employee a business objective and watch them work from their respective home screens.
+
+
+## The next morning
+
+Start from the CEO’s own requests. Rank unaccepted requests past their company-local due date
+before recent activity, even when only three requests fit in the brief. Show the original deadline,
+owner and elapsed calendar days. A late acceptance records when the owner took responsibility.
+Staff can give the CEO a revised expectation in their dated update. A shortcut to sent requests
+belongs above the meeting agenda on a phone. The header identifies the requests it is checking
+while the account’s signed inbox loads.
+
+For an invoice, compare the authorized net Finance postings at issue with the current reviewed
+net postings. Display that change, the current overdue balance and the employee’s latest report
+together. Link back to the current matched bank evidence. A staff callback can coexist with a
+partial payment. The receipt dates the original instruction so yesterday’s amount is recognizable.
+Missing or inaccessible evidence must not generate a financial claim.
+
+The signed acceptance scenario starts on Monday with Reed F‑71 at NPR 275,000 and Rewa D8 due
+that day. On Tuesday, a matched NPR 75,000 bank row arrives. A first-time CEO should identify
+the missed deadline and the remaining NPR 200,000 from the brief, and verify the bank row in one
+click. Stores should be able to accept on Tuesday and give a new update time. Use the
+[follow-up morning demo](../runbooks/shaurya-workspace-demo.md) to repeat the scenario.

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { ApiError } from "../api/client";
 import {
   acceptRecordFollowUp,
@@ -19,6 +19,33 @@ export function FollowUpDate({ value }: { value: string }) {
     <time dateTime={value}>
       {calendarDay.format(new Date(value + "T00:00:00Z"))}
     </time>
+  );
+}
+
+export function OriginalFollowUpInstruction({
+  record,
+  reportingTimezone,
+  className,
+}: {
+  record: Pick<RecordFollowUp, "instruction" | "requested_at">;
+  reportingTimezone?: string;
+  className: string;
+}) {
+  if (!record.instruction) return null;
+  const date = new Intl.DateTimeFormat(undefined, {
+    dateStyle: "medium",
+    timeZone: reportingTimezone,
+  });
+  return (
+    <p className={className}>
+      <strong>Original instruction</strong>
+      {" · "}
+      <time dateTime={record.requested_at}>
+        {date.format(new Date(record.requested_at))}
+      </time>
+      <br />
+      <span>{record.instruction}</span>
+    </p>
   );
 }
 
@@ -106,6 +133,7 @@ export function RecordFollowUpDetail({
     onError: checkAccess,
   });
   const [draft, setDraft] = useState("");
+  const timingHintId = useId();
   const pendingCommand = useRef<{ command_id: string; text: string } | null>(
     null,
   );
@@ -150,6 +178,10 @@ export function RecordFollowUpDetail({
     );
   }
   const record = item.data;
+  const localDate = record.accepted_at
+    ? record.accepted_local_date
+    : record.local_date;
+  const missedDeadline = localDate != null && record.due_date < localDate;
   const stamp = new Intl.DateTimeFormat(undefined, {
     day: "numeric",
     month: "short",
@@ -167,9 +199,6 @@ export function RecordFollowUpDetail({
     <article className="shaurya-follow-up-detail">
       <p className="shaurya-follow-up-kind">Follow-up request</p>
       <h2>{record.record_label}</h2>
-      {record.instruction && (
-        <p className="shaurya-follow-up-instruction">{record.instruction}</p>
-      )}
       <dl>
         <div>
           <dt>Requested by</dt>
@@ -180,7 +209,7 @@ export function RecordFollowUpDetail({
           <dd>{record.owner_label}</dd>
         </div>
         <div>
-          <dt>Due date</dt>
+          <dt>{missedDeadline ? "Original due date" : "Due date"}</dt>
           <dd>
             <FollowUpDate value={record.due_date} />
           </dd>
@@ -194,20 +223,39 @@ export function RecordFollowUpDetail({
           </dd>
         </div>
       </dl>
+      <OriginalFollowUpInstruction
+        record={record}
+        reportingTimezone={reportingTimezone}
+        className="shaurya-follow-up-instruction"
+      />
       <div className="shaurya-follow-up-response" aria-live="polite">
         {record.accepted_at ? (
           <>
-            <strong>Accepted by {record.owner_label}</strong>
+            <strong>
+              {missedDeadline ? "Accepted late by" : "Accepted by"}{" "}
+              {record.owner_label}
+            </strong>
             <time dateTime={record.accepted_at}>
               {stamp.format(new Date(record.accepted_at))}
             </time>
           </>
         ) : record.can_accept ? (
           <>
-            <span>
-              Accept to confirm you’ll follow up by{" "}
-              <FollowUpDate value={record.due_date} />.
-            </span>
+            {missedDeadline ? (
+              <span>
+                The deadline has passed. Accept the follow-up, then share when
+                to expect your next update.
+              </span>
+            ) : record.local_date ? (
+              <span>
+                Accept to confirm you’ll follow up by{" "}
+                <FollowUpDate value={record.due_date} />.
+              </span>
+            ) : (
+              <span>
+                Accept to confirm you’re taking ownership of this follow-up.
+              </span>
+            )}
             <button
               type="button"
               className="workflow-workspace__button workflow-workspace__button--primary"
@@ -218,7 +266,10 @@ export function RecordFollowUpDetail({
             </button>
           </>
         ) : (
-          <span>Waiting for {record.owner_label} to accept.</span>
+          <span>
+            {missedDeadline && "The deadline has passed. "}
+            Waiting for {record.owner_label} to accept.
+          </span>
         )}
         {accept.isError && !record.accepted_at && (
           <p role="alert">Acceptance couldn’t be confirmed. Try again.</p>
@@ -247,9 +298,15 @@ export function RecordFollowUpDetail({
           )}
           {record.can_update && (
             <form onSubmit={submit}>
+              {missedDeadline && (
+                <span id={timingHintId}>
+                  Include when you expect to give your next update.
+                </span>
+              )}
               <label>
                 Your update
                 <textarea
+                  aria-describedby={missedDeadline ? timingHintId : undefined}
                   value={draft}
                   required
                   maxLength={1000}

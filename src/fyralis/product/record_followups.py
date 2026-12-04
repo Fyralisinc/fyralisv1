@@ -2,27 +2,31 @@
 
 import asyncio
 import re
+from collections import defaultdict
 from datetime import date
-from decimal import Decimal
+from decimal import Decimal, localcontext
 from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, Field, ValidationError
 
 from fyralis.app.record_followups import (
     FollowUpConflict,
+    FollowUpFinanceOpening,
     FollowUpRecord,
     FollowUpSource,
+    FollowUpUpdate,
     FollowUpUpdateCommand,
     IssueFollowUp,
     RecordFollowUps,
+    VerifiedFollowUpSource,
 )
 from fyralis.app.staff_case_activation import ReviewPending
 from fyralis.execution.operating_inputs import StaffPresetName
-from fyralis.foundation import Contract, PrincipalContext
+from fyralis.foundation import Contract, EvidenceId, PrincipalContext
 from fyralis.product.ask import ProductAskHttpApp
 from fyralis.product.staff_cases import _workspace_query
 from fyralis.product.workflow_workspace import WorkflowWorkspace, WorkflowWorkspaceDetail
-from fyralis.product.workflow_workspace_domains import DomainRecord
+from fyralis.product.workflow_workspace_domains import DecimalText, DomainRecord
 from fyralis.tools import ToolRejected
 
 Key = Annotated[str, Field(min_length=1, max_length=200, pattern=r"\S")]
@@ -59,6 +63,8 @@ class FollowUpView(Contract):
     due_date: date
     requested_at: AwareDatetime
     accepted_at: AwareDatetime | None
+    local_date: date
+    accepted_local_date: date | None
     instruction: str | None
     status: Literal["requested", "accepted"]
     can_accept: bool
@@ -66,6 +72,31 @@ class FollowUpView(Contract):
     latest_update_id: str | None
     updated_at: AwareDatetime | None
     updates: Annotated[tuple[FollowUpUpdateView, ...], Field(max_length=50)]
+
+
+class FollowUpEvidence(VerifiedFollowUpSource):
+    subscription_id: str
+    snapshot_id: str
+    case_id: str
+
+
+class FollowUpFinance(Contract):
+    currency: Literal["NPR"]
+    overdue_balance: DecimalText
+    net_posted_since_request: DecimalText | None
+    bank_source: FollowUpEvidence
+    balance_source: FollowUpEvidence
+
+
+class FollowUpAttention(Contract):
+    owner_label: str
+    local_date: date
+    days_overdue: int = Field(ge=0)
+    accepted_at: AwareDatetime | None
+    accepted_local_date: date | None
+    reporting_timezone: str
+    latest_update: FollowUpUpdateView | None
+    finance: FollowUpFinance | None
 
 
 class FollowUpOwner(Contract):
@@ -109,6 +140,35 @@ def _eligible(detail: WorkflowWorkspaceDetail, record: DomainRecord) -> bool:
     return False
 
 
+def _bank_scope(source: FollowUpSource) -> tuple[str, str]:
+    return source.resource_id, source.artifact_id
+
+
+def _bank_revision(source: FollowUpSource) -> tuple[str, str, int, str | None]:
+    return (*_bank_scope(source), source.logical_revision, source.evidence_id)
+
+
+def _finance_values(
+    record: DomainRecord,
+) -> tuple[str, FollowUpSource, FollowUpFinanceOpening] | None:
+    if not record.in_current_cohort or len(record.source_refs) != 2:
+        return None
+    # Collections' reviewed primary check binds aged invoice first, matched NPR bank second.
+    aged, bank = (FollowUpSource.model_validate(ref.model_dump()) for ref in record.source_refs)
+    npr = {cell.id: cell.value for cell in record.cells if cell.unit == "NPR"}
+    balance, posted = npr.get("overdue_balance"), npr.get("net_posted")
+    if (
+        balance is None or posted is None
+        or not (aged.evidence_id and aged.row_numbers and bank.evidence_id and bank.row_numbers)
+    ):
+        return None
+    opening = FollowUpFinanceOpening(
+        currency="NPR", net_posted=posted,
+        bank_source=VerifiedFollowUpSource.model_validate(bank.model_dump()),
+    )
+    return balance, aged, opening
+
+
 class WorkspaceFollowUps:
     def __init__(self, workspace: WorkflowWorkspace, store: RecordFollowUps):
         self.workspace = workspace
@@ -132,55 +192,133 @@ class WorkspaceFollowUps:
             raise LookupError("This source record is unavailable.")
         return detail, record
 
-    def _issued_selection(self, principal, item, visible_by_subscription=None):
+    def _issued_selection(self, principal, item):
         basis = self.store.basis(principal, item.follow_up_id)
         selection = RecordSelection(
             workflow=basis.workflow,
             subscription_id=basis.subscription_id,
             case_id=basis.case_id,
         )
-        if visible_by_subscription is None:
-            _, record = self._record(principal, selection)
-            visible = record.key == basis.record_key
-        else:
-            # Read current row membership once per subscription during this inbox
-            # request. No source view or authorization survives the HTTP request.
-            scope = (selection.workflow, selection.subscription_id)
-            if scope not in visible_by_subscription:
-                overview = self.workspace.detail(
-                    principal,
-                    selection.workflow,
-                    subscription_id=selection.subscription_id,
-                )
-                visible_by_subscription[scope] = {
-                    (selector, record.key)
-                    for record in (
-                        overview.domain.records if overview.domain and not overview.stale else ()
-                    )
-                    if any(ref.evidence_id and ref.row_numbers for ref in record.source_refs)
-                    for selector in (record.id, record.source_record_id)
-                }
-            visible = (selection.case_id, basis.record_key) in visible_by_subscription[scope]
-            if not visible:
-                # The source row may still exist outside the bounded overview.
-                _, record = self._record(principal, selection)
-                visible = record.key == basis.record_key
-        if not visible:
+        _, record = self._record(principal, selection)
+        if record.key != basis.record_key:
             raise LookupError("This source record is unavailable.")
         return selection
 
-    def attention(self, principal: PrincipalContext) -> tuple[FollowUpView, ...]:
-        visible = [self._view(principal, item) for item in self.store.inbox(principal)]
-        current_rows = {}
-        for item in self.store.issued(principal):
+    def attention(
+        self, principal: PrincipalContext,
+    ) -> tuple[tuple[FollowUpView, FollowUpAttention | None], ...]:
+        today = self.store.local_date()
+        visible = [
+            (self._view(principal, item, local_date=today), None)
+            for item in self.store.inbox(principal)
+        ]
+        issued = self.store.issued_attention(principal)
+        scopes = defaultdict(set)
+        for _, basis, _ in issued:
+            scopes[basis.workflow, basis.subscription_id].add(basis.case_id)
+
+        current = {}
+        for (workflow, sid), selectors in scopes.items():
             try:
-                selection = self._issued_selection(principal, item, current_rows)
+                current[workflow, sid] = self.workspace.follow_up_records(
+                    principal, workflow, sid, selectors,
+                )
             except (PermissionError, LookupError, ReviewPending, ToolRejected):
                 continue
-            visible.append(self._view(principal, item, selection))
+        finance_source_ids = tuple(dict.fromkeys(
+            EvidenceId(ref.evidence_id)
+            for _, basis, _ in issued if basis.workflow == "collections"
+            and basis.case_id in current.get((basis.workflow, basis.subscription_id), {})
+            for ref in basis.source_refs if ref.evidence_id
+        ))
+        authorized = (
+            self.workspace.visible_follow_up_sources(principal, finance_source_ids)
+            if finance_source_ids else frozenset()
+        )
+        legacy = {}
+        for item, basis, update in issued:
+            selected = current.get((basis.workflow, basis.subscription_id), {}).get(basis.case_id)
+            if selected is None:
+                continue
+            record, snapshot_id = selected
+            if record.key != basis.record_key or not any(
+                ref.evidence_id and ref.row_numbers for ref in record.source_refs
+            ):
+                continue
+            view = self._view(principal, item, local_date=today)
+            finance = self._finance(principal, basis, record, snapshot_id, authorized, legacy)
+            visible.append((view, FollowUpAttention(
+                owner_label=view.owner_label,
+                local_date=today,
+                days_overdue=max(0, (today - item.due_date).days),
+                accepted_at=view.accepted_at,
+                accepted_local_date=view.accepted_local_date,
+                reporting_timezone=self.store.reporting_timezone.key,
+                latest_update=self._update_view(update) if update else None,
+                finance=finance,
+            )))
         return tuple(visible)
 
-    def _view(self, principal, item, selection=None, *, with_updates=False) -> FollowUpView:
+    def _finance(self, principal, basis, record, snapshot_id, authorized, legacy):
+        values = _finance_values(record) if basis.workflow == "collections" else None
+        if values is None:
+            return None
+        balance, aged, current = values
+        bank = current.bank_source
+        opening = basis.finance_opening
+        previous_bank = next((
+            ref for ref in basis.source_refs if _bank_scope(ref) == _bank_scope(bank)
+            and ref.evidence_id in authorized and ref.logical_revision <= bank.logical_revision
+        ), None)
+        previous_total = None
+        if previous_bank is not None:
+            if opening is not None and (
+                opening.bank_source.model_dump() == previous_bank.model_dump()
+            ):
+                previous_total = opening.net_posted
+            elif "finance_opening" not in basis.model_fields_set:
+                if previous_bank.model_dump() == bank.model_dump():
+                    previous_total = current.net_posted
+                else:
+                    scope = (basis.subscription_id, _bank_revision(previous_bank))
+                    if scope not in legacy:
+                        try:
+                            legacy[scope] = self.workspace.historical_collection_postings(
+                                principal, basis.subscription_id, previous_bank,
+                            )
+                        except (PermissionError, LookupError, ValueError, OSError, ToolRejected):
+                            legacy[scope] = {}
+                    original = legacy[scope].get(basis.record_key)
+                    if original and original.source_rows == (previous_bank.row_numbers,):
+                        previous_total = original.operands[0]
+
+        movement = None
+        if previous_total is not None:
+            with localcontext() as exact:
+                exact.prec = 512
+                movement = format(Decimal(current.net_posted) - Decimal(previous_total), "f")
+        scope = {"subscription_id": basis.subscription_id, "case_id": basis.case_id,
+                 "snapshot_id": snapshot_id}
+        return FollowUpFinance(
+            currency=current.currency,
+            overdue_balance=balance,
+            net_posted_since_request=movement,
+            bank_source=FollowUpEvidence(**bank.model_dump(), **scope),
+            balance_source=FollowUpEvidence(**aged.model_dump(), **scope),
+        )
+
+    def _update_view(self, update: FollowUpUpdate) -> FollowUpUpdateView:
+        return FollowUpUpdateView(
+            id=update.update_id,
+            author_id=update.author_id,
+            author_label=self.store.mailbox.display_name(update.author_id),
+            text=update.text,
+            posted_at=update.posted_at,
+        )
+
+    def _view(
+        self, principal, item, selection=None, *, with_updates=False, local_date=None,
+    ) -> FollowUpView:
         updates = (
             self.store.updates(principal, item.follow_up_id)
             if with_updates and item.latest_update_id is not None
@@ -199,22 +337,17 @@ class WorkspaceFollowUps:
             due_date=item.due_date,
             requested_at=item.requested_at,
             accepted_at=item.accepted_at,
+            local_date=self.store.local_date() if local_date is None else local_date,
+            accepted_local_date=(
+                self.store.local_date(item.accepted_at) if item.accepted_at else None
+            ),
             instruction=item.instruction,
             status=item.status,
             can_accept=str(principal.principal_id) == item.owner_id and item.status == "requested",
             can_update=str(principal.principal_id) == item.owner_id and item.status == "accepted",
             latest_update_id=updates[-1].update_id if updates else item.latest_update_id,
             updated_at=updates[-1].posted_at if updates else item.updated_at,
-            updates=tuple(
-                FollowUpUpdateView(
-                    id=update.update_id,
-                    author_id=update.author_id,
-                    author_label=self.store.mailbox.display_name(update.author_id),
-                    text=update.text,
-                    posted_at=update.posted_at,
-                )
-                for update in updates
-            ),
+            updates=tuple(self._update_view(update) for update in updates),
         )
 
     def context(self, principal, selection: RecordSelection) -> FollowUpContext:
@@ -244,6 +377,7 @@ class WorkspaceFollowUps:
             raise FollowUpConflict(
                 "The record changed or is paused. Reopen it to see the current position."
             )
+        opening_finance = _finance_values(record) if request.workflow == "collections" else None
         target = FollowUpRecord(
             workflow=request.workflow,
             subscription_id=request.subscription_id,
@@ -257,6 +391,7 @@ class WorkspaceFollowUps:
                 for ref in record.source_refs
                 if ref.evidence_id and ref.row_numbers
             ),
+            finance_opening=opening_finance[2] if opening_finance is not None else None,
         )
         command = IssueFollowUp.model_validate(
             request.model_dump(include=set(IssueFollowUp.model_fields))

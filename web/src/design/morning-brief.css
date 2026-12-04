@@ -44,6 +44,10 @@
   align-items: center;
   gap: 8px 16px;
 }
+.morning-brief-header-actions .morning-brief-follow-up-status {
+  margin: 0;
+  font-size: var(--type-control);
+}
 .morning-brief .morning-brief-jump {
   display: none;
 }
@@ -169,6 +173,25 @@
 }
 .morning-brief-decisions p {
   margin-top: 0;
+}
+.morning-brief-overdue {
+  color: var(--amber);
+}
+.morning-brief-follow-up-facts,
+.morning-brief-follow-up-report {
+  margin-top: 10px;
+}
+.morning-brief-follow-up-facts > p + p {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.morning-brief-follow-up-report > p + p {
+  display: -webkit-box;
+  margin-top: 2px;
+  overflow: hidden;
+  white-space: pre-wrap;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
 }
 .morning-brief-featured {
   display: grid;

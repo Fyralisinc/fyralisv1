@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import type { WorkflowEvidenceScope } from "../api/workflowEvidence";
 
 export const workResources = {
   files: "Files",
@@ -29,6 +30,29 @@ const sectionViews = {
   brief: "morning-brief",
 } satisfies Record<ProductSection, string>;
 export const workspaceSourceParams = ["source", "sourceWorkflow", "sourceSubscription", "sourceSnapshot", "sourceCase", "sourceMetric", "sourceRecord", "sourceCoverage"] as const;
+
+export function setWorkspaceSourceParams(
+  url: URL,
+  evidenceId: string,
+  scope?: WorkflowEvidenceScope,
+) {
+  const params = url.searchParams;
+  for (const key of workspaceSourceParams) params.delete(key);
+  params.set("source", evidenceId);
+  if (scope) {
+    params.set("sourceWorkflow", scope.kind);
+    params.set("sourceSubscription", scope.subscriptionId);
+    params.set("sourceSnapshot", scope.snapshotId);
+    if (scope.coverage) params.set("sourceCoverage", "1");
+    else if (scope.caseId !== undefined) params.set("sourceCase", scope.caseId);
+    else {
+      params.set("sourceMetric", scope.metricId);
+      params.set("sourceRecord", scope.recordId);
+    }
+  }
+  return url;
+}
+
 const navigationKeys = ["goal", "work", "resource", "ask", "thread", "reply", "view", "panel", "home", "approval", "workflow", "subscription", "case", "setup", "mode", "question", "followUp", "tab", ...workspaceSourceParams];
 
 export type WorkspaceLocation = {

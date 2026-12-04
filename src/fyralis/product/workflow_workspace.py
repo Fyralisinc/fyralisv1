@@ -11,12 +11,18 @@ from zoneinfo import ZoneInfo
 
 from pydantic import AwareDatetime
 
+from fyralis.app.record_followups import FollowUpSource
 from fyralis.app.staff_case_activation import ReviewPending
 from fyralis.app.staff_case_monitor import MonitorView, monitor_view
 from fyralis.app.staff_cases import STAFF_PRESET_PREFIX, StaffCase, StaffCaseService
 from fyralis.app.staff_question_work import SEND, SentQuestion
 from fyralis.connectors.operations.local_formats import CSV, read_table_with_rows
-from fyralis.connectors.operations.workflow_records import MEASURE_RECORDS, RecordMeasurementsResult
+from fyralis.connectors.operations.workflow_records import (
+    MEASURE_RECORDS,
+    RecordCheck,
+    RecordMeasurementsResult,
+    evaluate_records,
+)
 from fyralis.execution.operating_inputs import StaffPresetName
 from fyralis.foundation import Contract, EvidenceId, PrincipalContext
 from fyralis.product.workflow_understanding import (
@@ -34,7 +40,7 @@ from fyralis.product.workflow_workspace_domains import (
     DomainProjection,
     DomainRecord,
     build_workflow_domain,
-    find_workflow_record,
+    find_workflow_records,
     read_preset_observations,
 )
 from fyralis.tools import ArtifactRef, ToolRejected, canonical_json
@@ -387,10 +393,53 @@ class WorkflowWorkspace:
         case_id: str | None = None,
         offset: int = 0,
     ) -> WorkflowWorkspaceDetail:
-        detail, _ = self._detail(principal, kind, subscription_id, case_id, offset)
+        detail, _, _ = self._detail(principal, kind, subscription_id, case_id, offset)
         return detail
 
-    def _detail(self, principal, kind, subscription_id, case_id, offset=0):
+    def follow_up_records(
+        self, principal: PrincipalContext, kind: StaffPresetName, subscription_id: str,
+        selectors: set[str],
+    ) -> dict[str, tuple[DomainRecord, str]]:
+        """Use one current source comparison to sign the requested exact record routes."""
+        _, _, records = self._detail(
+            principal, kind, subscription_id, None, follow_up_selectors=selectors,
+        )
+        return records
+
+    def visible_follow_up_sources(
+        self, principal: PrincipalContext, source_ids: tuple[EvidenceId, ...],
+    ) -> frozenset[EvidenceId]:
+        return self._native().host.evidence.visible_ids(principal.tenant_id, source_ids, principal)
+
+    def historical_collection_postings(
+        self, principal: PrincipalContext, sid: str, source: FollowUpSource,
+    ) -> dict[tuple[str, ...], RecordRow]:
+        """Replay a legacy request's accepted bank revision with its reviewed NPR selector."""
+        service = self._native()
+        spec, _, _, _ = self._selected(principal, "collections", sid)
+        bank = spec.settlement.sources[1]
+        if (bank.source.resource_id, bank.source.artifact_id) != (
+            source.resource_id, source.artifact_id,
+        ):
+            return {}
+        ref = service.host.artifacts.reference(
+            principal, source.resource_id, source.artifact_id, source.logical_revision,
+        )
+        accepted = service._accepted(principal, ref)
+        if accepted.evidence_id != source.evidence_id:
+            return {}
+        result = evaluate_records(
+            service.host.artifacts, principal, RecordCheck(
+                sources=(bank.model_copy(update={"source": accepted}),),
+                operation="sum", comparison="ge", threshold="0",
+            ),
+        )
+        return {row.key: row for row in result.rows}
+
+    def _detail(
+        self, principal, kind, subscription_id, case_id, offset=0, *,
+        follow_up_selectors=frozenset(),
+    ):
         name = _kind(kind)
         if offset < 0:
             raise ValueError("Choose a nonnegative case offset.")
@@ -412,7 +461,7 @@ class WorkflowWorkspace:
         }
         if subscription_id is None:
             if len(entry.subscriptions) != 1:
-                return WorkflowWorkspaceDetail(**overview), ()
+                return WorkflowWorkspaceDetail(**overview), (), {}
             subscription_id = entry.subscriptions[0].subscription_id
             selected = self._selected(principal, name, subscription_id, with_cases=True)
         assert selected is not None
@@ -424,6 +473,7 @@ class WorkflowWorkspace:
             raise LookupError("This case is unavailable.")
         return self._snapshot(
             principal, name, subscription_id, spec, pin, entries, case_id, overview,
+            follow_up_selectors=follow_up_selectors,
         )
 
     def attention_cases(
@@ -457,7 +507,9 @@ class WorkflowWorkspace:
             ))
         return tuple(projected)
 
-    def _snapshot(self, principal, kind, sid, spec, pin, entries, case_id, overview):
+    def _snapshot(
+        self, principal, kind, sid, spec, pin, entries, case_id, overview, *, follow_up_selectors,
+    ):
         service = self._native()
         now = service.host.clock.now().astimezone(self.timezone)
         monitor = monitor_view(service, principal, sid)
@@ -511,38 +563,48 @@ class WorkflowWorkspace:
                 coverage = "unknown"
         analytics = self.analytics.summary(principal, sid, kind) if self.analytics else None
 
-        record = None
-        if case_id is not None and domain is not None:
-            record = next((
-                row for row in domain.records if case_id in (row.id, row.source_record_id)
-            ), None)
-            if record is None:
-                record = find_workflow_record(
-                    kind, observations, case_id, as_of=now, scope_id=scope_id,
-                )
-        native_id = record.native_case_id if record else case_id
-        chosen = next((row for row in projected if row.case_id == native_id), None)
+        selections = follow_up_selectors if case_id is None else {case_id}
+        records = {}
+        if selections and domain is not None:
+            records = {
+                selector: row for row in domain.records
+                for selector in (row.id, row.source_record_id) if selector in selections
+            }
+            missing = selections - records.keys()
+            if missing:
+                records.update(find_workflow_records(
+                    kind, observations, missing, as_of=now, scope_id=scope_id,
+                ))
+        cases_by_id = {row.case_id: row for row in projected}
+
+        def select_case(selector, selected_record):
+            native_id = selected_record.native_case_id if selected_record else selector
+            chosen = cases_by_id.get(native_id)
+            if chosen is not None and kind == "collections" and coverage == "current" and results:
+                selector = spec.opening.sources[0]
+                key = dict(zip(selector.keys, chosen.key, strict=True))
+                source = results[0].sources[0]
+                if (
+                    self.understanding is not None
+                    and chosen.evidence
+                    and source.resource_id == "erp-receivables"
+                    and {"dealer_id", "currency", "invoice_id"} <= key.keys()
+                ):
+                    chosen = WorkflowWorkspaceCase(
+                        **chosen.model_dump(exclude={"understanding"}),
+                        understanding=self.understanding(
+                            principal, dealer_id=key["dealer_id"], currency=key["currency"],
+                            invoice_id=key["invoice_id"], source=source,
+                        ),
+                    )
+            return chosen
+
+        record = records.get(case_id)
+        chosen = select_case(case_id, record) if case_id is not None else None
         if case_id is not None and chosen is None and record is None:
             if stale:
                 raise ReviewPending("The source record changed. Open the current records.")
             raise LookupError("This source record is unavailable.")
-        if chosen is not None and kind == "collections" and coverage == "current" and results:
-            selector = spec.opening.sources[0]
-            key = dict(zip(selector.keys, chosen.key, strict=True))
-            source = results[0].sources[0]
-            if (
-                self.understanding is not None
-                and chosen.evidence
-                and source.resource_id == "erp-receivables"
-                and {"dealer_id", "currency", "invoice_id"} <= key.keys()
-            ):
-                chosen = WorkflowWorkspaceCase(
-                    **chosen.model_dump(exclude={"understanding"}),
-                    understanding=self.understanding(
-                        principal, dealer_id=key["dealer_id"], currency=key["currency"],
-                        invoice_id=key["invoice_id"], source=source,
-                    ),
-                )
         if any(not service.host.artifacts.is_current(principal, ref) for ref in refs):
             raise ReviewPending("A source changed while opening this workspace. Read it again.")
 
@@ -554,22 +616,33 @@ class WorkflowWorkspace:
             for ref in refs if ref.evidence_id
         )
         source_revision = _digest(*(ref.model_dump(mode="json") for ref in refs)) if refs else None
-        snapshot_cases = projected if case_id is None else (chosen,) if chosen else ()
-        snapshot_domain = None
-        if record is not None:
-            snapshot_domain = record.model_dump(mode="json")
-        elif case_id is None and domain is not None:
-            snapshot_domain = domain.model_dump(
-                mode="json", exclude={"metrics": {"__all__": {"as_of"}}},
+
+        def sign_snapshot(selector, selected_record, selected_case):
+            snapshot_cases = (selected_case,) if selected_case else ()
+            snapshot_domain = None
+            if selected_record is not None:
+                snapshot_domain = selected_record.model_dump(mode="json")
+            elif selector is None:
+                snapshot_cases = projected
+                if domain is not None:
+                    snapshot_domain = domain.model_dump(
+                        mode="json", exclude={"metrics": {"__all__": {"as_of"}}},
+                    )
+            return _digest(
+                scope_id, principal.model_dump(mode="json"), selector, source_revision, coverage,
+                self.timezone.key, now.date().isoformat(),
+                int(now.timestamp()) // _CONTEXT_WINDOW_SECONDS, monitor.state, monitor.revision,
+                [row.model_dump(mode="json") for row in snapshot_cases],
+                snapshot_domain,
+                analytics.snapshot_id if analytics else None,
             )
-        snapshot_id = _digest(
-            scope_id, principal.model_dump(mode="json"), case_id, source_revision, coverage,
-            self.timezone.key, now.date().isoformat(),
-            int(now.timestamp()) // _CONTEXT_WINDOW_SECONDS, monitor.state, monitor.revision,
-            [row.model_dump(mode="json") for row in snapshot_cases],
-            snapshot_domain,
-            analytics.snapshot_id if analytics else None,
-        )
+
+        selected_records = {
+            selector: (selected_record, sign_snapshot(
+                selector, selected_record, select_case(selector, selected_record),
+            ))
+            for selector, selected_record in records.items() if selector in follow_up_selectors
+        }
         offset = overview["offset"]
         next_offset = offset + _PAGE_SIZE
         as_of = now if coverage == "current" else None
@@ -578,7 +651,7 @@ class WorkflowWorkspace:
         detail = WorkflowWorkspaceDetail(
             **overview,
             subscription_id=sid,
-            snapshot_id=snapshot_id,
+            snapshot_id=sign_snapshot(case_id, record, chosen),
             as_of=as_of,
             local_date=now.date(),
             source_revision=source_revision,
@@ -595,7 +668,7 @@ class WorkflowWorkspace:
             monitor=monitor,
             analytics=analytics,
         )
-        return detail, refs
+        return detail, refs, selected_records
 
     def _case_custody(self, principal, entry, frames, refs):
         service = self._native()
@@ -705,7 +778,7 @@ class WorkflowWorkspace:
         raise LookupError("This metric record operation is unavailable.")
 
     def case_evidence(self, principal, kind, sid, snapshot_id, case_id, evidence_id):
-        detail, refs = self._detail(principal, kind, sid, case_id)
+        detail, refs, _ = self._detail(principal, kind, sid, case_id)
         if detail.stale or detail.snapshot_id != snapshot_id or (
             detail.coverage != "current" and (case_id is None or detail.selected_record is None)
         ):

@@ -30,7 +30,7 @@ import type {
   WorkFrame,
   ProductSession,
 } from "../model";
-import { bindDecisionHistoryScope, decisionAtLocation, resetIdentityNavigation, useUI, workspaceHref, workspaceSourceParams, workspaceWorkflowTitle, type ProductSection, type WorkspaceLocation, type WorkspaceWorkflow } from "../state/ui";
+import { bindDecisionHistoryScope, decisionAtLocation, resetIdentityNavigation, setWorkspaceSourceParams, useUI, workspaceHref, workspaceSourceParams, workspaceWorkflowTitle, type ProductSection, type WorkspaceLocation, type WorkspaceWorkflow } from "../state/ui";
 import { workflowWorkspaceKind } from "../api/workflowWorkspace";
 import {
   ApiError,
@@ -448,9 +448,11 @@ function ProductApp() {
   const params = new URLSearchParams(window.location.search);
   const defaultWorkspace = route.section === "home" && !route.utility && !route.inspectorOpen &&
     !["view", "goal", "home", "work", "ask"].some((key) => params.has(key));
-  const briefRoute = route.section === "brief" || (morningBrief && defaultWorkspace &&
-    !["thread", "reply", "approval"].some((key) => params.has(key)) &&
-    (!params.has("source") || Boolean(decisionFromHistory)));
+  const briefRoute = route.section === "brief" || (morningBrief && (
+    params.get("view") === "morning-brief" ||
+    (defaultWorkspace && !["thread", "reply", "approval"].some((key) => params.has(key)) &&
+      (!params.has("source") || Boolean(decisionFromHistory)))
+  ));
   const ui = briefRoute ? { ...route, section: "brief" as const }
     : !shaurya && workspaceRoute ? { ...route, section: "home" as const } : route;
   const returnToBrief = morningBrief && ui.section === "workflow" &&
@@ -589,20 +591,9 @@ function ProductApp() {
   const openSource = (id: string, context?: SourceContext) => {
     if (shaurya) {
       const url = new URL(window.location.href);
-      for (const key of workspaceSourceParams) url.searchParams.delete(key);
-      url.searchParams.set("source", id);
-      const scope = context?.workflowEvidence;
-      if (scope) {
-        url.searchParams.set("sourceWorkflow", scope.kind);
-        url.searchParams.set("sourceSubscription", scope.subscriptionId);
-        url.searchParams.set("sourceSnapshot", scope.snapshotId);
-        if (scope.coverage) url.searchParams.set("sourceCoverage", "1");
-        else if (scope.caseId !== undefined) url.searchParams.set("sourceCase", scope.caseId);
-        else {
-          url.searchParams.set("sourceMetric", scope.metricId);
-          url.searchParams.set("sourceRecord", scope.recordId);
-        }
-      }
+      if (briefRoute && context?.workflowEvidence && !url.searchParams.has("view"))
+        url.searchParams.set("view", "morning-brief");
+      setWorkspaceSourceParams(url, id, context?.workflowEvidence);
       if (url.href !== window.location.href)
         window.history.pushState({ ...window.history.state, shauryaSource: true }, "", url);
     }
@@ -3244,7 +3235,7 @@ function ProductApp() {
         <main aria-label="Morning brief" className="shaurya-page shaurya-route-page" tabIndex={-1}>
           {morningBrief ? <MorningBrief identity={workspaceIdentity} actorId={session.data?.actor_object_id ?? undefined}
             index={workspaceIndex}
-            onNavigate={navigateWorkspace} onOpenDecision={openInboxDecision} />
+            onNavigate={navigateWorkspace} onOpenDecision={openInboxDecision} onOpenSource={openSource} />
             : <div className="shaurya-route-message">
               <h1>Morning brief</h1>
               <p>Morning brief is unavailable for this account.</p>

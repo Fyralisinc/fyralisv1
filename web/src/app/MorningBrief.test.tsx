@@ -83,6 +83,7 @@ const reviewedInvoiceMetric = {
 function mount(actorId?: string) {
   const onNavigate = vi.fn();
   const onOpenDecision = vi.fn();
+  const onOpenSource = vi.fn();
   function Route() {
     const index = useShauryaIndex(true, identity);
     return (
@@ -92,6 +93,7 @@ function mount(actorId?: string) {
         index={index}
         onNavigate={onNavigate}
         onOpenDecision={onOpenDecision}
+        onOpenSource={onOpenSource}
       />
     );
   }
@@ -104,7 +106,7 @@ function mount(actorId?: string) {
       <Route />
     </QueryClientProvider>,
   );
-  return { ...ui, onNavigate, onOpenDecision };
+  return { ...ui, onNavigate, onOpenDecision, onOpenSource };
 }
 
 afterEach(() => vi.unstubAllGlobals());
@@ -584,4 +586,244 @@ it("lets the CEO reopen an accepted request from the brief", async () => {
   expect(within(section).getByText("Accepted by Sales")).toBeVisible();
   await userEvent.click(within(section).getByRole("link", { name: "Reed · F-71" }));
   expect(onNavigate).toHaveBeenCalledWith({ section: "alerts", followUpId: "request-71" });
+});
+
+const matchedBank = {
+  evidence_id: "bank-evidence",
+  resource_id: "bank-postings",
+  artifact_id: "bank-export",
+  logical_revision: 2,
+  row_numbers: [7],
+  subscription_id: "flow-a",
+  snapshot_id: "flow-a-bank-revised",
+  case_id: "reed-71",
+};
+const reedFollowUp = {
+  item_id: "updated-reed",
+  target: {
+    kind: "record_follow_up",
+    workflow: "collections",
+    follow_up_id: "request-71",
+    latest_update_id: "rita-update",
+    due_date: "2026-12-09",
+    direction: "sent",
+  },
+  title: "Reed · F-71",
+  detail: "Update from Rita Shah (Sales)",
+  state: "follow_up_updated",
+  unread: true,
+  due_at: null,
+  follow_up: {
+    owner_label: "Rita Shah (Sales)",
+    local_date: "2026-12-08",
+    days_overdue: 0,
+    accepted_at: "2026-12-07T09:00:00+05:45",
+    accepted_local_date: "2026-12-07",
+    reporting_timezone: "Asia/Kathmandu",
+    latest_update: {
+      id: "rita-update",
+      author_id: "rita",
+      author_label: "Rita Shah (Sales)",
+      posted_at: "2026-12-07T18:30:00Z",
+      text: "The clerk promised a callback. No payment date or amount agreed.",
+    },
+    finance: {
+      currency: "NPR",
+      overdue_balance: "200000",
+      net_posted_since_request: "75000",
+      bank_source: matchedBank,
+      balance_source: { ...matchedBank, evidence_id: "aging-evidence" },
+    },
+  },
+};
+
+function stubFollowUpAttention(read: () => Response | Promise<Response>) {
+  vi.stubGlobal("fetch", vi.fn(async (raw: string) => {
+    const path = new URL(raw, "http://localhost").pathname;
+    if (path === indexPath) return Response.json({ workflows: [] });
+    expect(path).toBe(attentionPath);
+    return read();
+  }));
+}
+
+it("shows requested follow-ups loading at the front door and jumps to them once they arrive", async () => {
+  let finish!: (response: Response) => void;
+  const read = new Promise<Response>((resolve) => {
+    finish = resolve;
+  });
+  stubFollowUpAttention(() => read);
+  mount("signed-executive");
+
+  const title = screen.getByRole("heading", { name: "Morning brief" });
+  const header = within(title.closest("header")!);
+  expect(header.getByRole("status")).toHaveTextContent("Checking follow-ups you requested…");
+  expect(screen.getByText("Checking your decision inbox…")).toBeVisible();
+  expect(header.queryByRole("link", { name: "Follow-ups you requested" })).toBeNull();
+  expect(screen.queryByText("Reed · F-71")).toBeNull();
+  expect(screen.queryByText(/still overdue|day overdue/)).toBeNull();
+
+  finish(Response.json({ items: [pendingDecision, reedFollowUp] }));
+  const jump = await header.findByRole("link", { name: "Follow-ups you requested" });
+  expect(header.queryByRole("status")).toBeNull();
+  const heading = screen.getByRole("heading", { name: "Follow-ups you requested" });
+  expect(jump).toHaveAttribute("href", `#${heading.id}`);
+  await userEvent.click(jump);
+  expect(heading).toHaveFocus();
+  expect(screen.getByRole("button", { name: /Approve the revised limit/ })).toBeVisible();
+});
+
+it("prioritizes missed unaccepted requests before limiting the list and opens the matched bank original beside the staff report", async () => {
+  const awaitingCount = {
+    ...reedFollowUp,
+    item_id: "requested-count",
+    title: "Rewa D8",
+    detail: "Waiting for Mina Thapa (Stores)",
+    state: "follow_up_requested",
+    target: {
+      ...reedFollowUp.target,
+      workflow: "daily",
+      follow_up_id: "request-d8",
+      latest_update_id: null,
+      due_date: "2026-12-07",
+    },
+    follow_up: {
+      ...reedFollowUp.follow_up,
+      owner_label: "Mina Thapa (Stores)",
+      days_overdue: 1,
+      accepted_at: null,
+      accepted_local_date: null,
+      latest_update: null,
+      finance: null,
+    },
+  };
+  let lateAcceptance = false;
+  stubFollowUpAttention(() => Response.json({
+    items: [
+      {
+        ...reedFollowUp,
+        item_id: "received",
+        title: "A request made to me",
+        target: { ...reedFollowUp.target, direction: "received" },
+      },
+      reedFollowUp,
+      { ...reedFollowUp, item_id: "second", title: "Second request", follow_up: null },
+      { ...reedFollowUp, item_id: "third", title: "Third request", follow_up: null },
+      lateAcceptance
+        ? {
+            ...awaitingCount,
+            state: "follow_up_accepted",
+            follow_up: {
+              ...awaitingCount.follow_up,
+              accepted_at: "2026-12-08T03:15:00Z",
+              accepted_local_date: "2026-12-08",
+            },
+          }
+        : awaitingCount,
+    ],
+  }));
+  const user = userEvent.setup();
+  const { onOpenSource } = mount("signed-executive");
+  const section = await screen.findByRole("region", { name: "Follow-ups you requested" });
+  const [first, second] = within(section).getAllByRole("listitem");
+  expect(first).toHaveTextContent("Rewa D8");
+  expect(first).toHaveTextContent("Mina Thapa (Stores)");
+  expect(first).toHaveTextContent(/Due Dec 7, 2026.*1 day overdue.*Awaiting acceptance/);
+  expect(within(section).queryByText("A request made to me")).toBeNull();
+  expect(within(section).queryByText("Third request")).toBeNull();
+  expect(second).toHaveTextContent("NPR 75,000 net posted since the request");
+  expect(second).toHaveTextContent("NPR 200,000 still overdue");
+  expect(second).toHaveTextContent(/Staff report.*Rita Shah \(Sales\).*Dec 8, 2026/);
+  expect(second).toHaveTextContent("The clerk promised a callback. No payment date or amount agreed.");
+  const bank = within(second).getByRole("link", { name: "Open matched bank evidence for Reed · F-71" });
+  const url = new URL(bank.getAttribute("href")!);
+  expect(Object.fromEntries(url.searchParams)).toMatchObject({
+    view: "morning-brief",
+    source: "bank-evidence",
+    sourceWorkflow: "collections",
+    sourceSubscription: "flow-a",
+    sourceSnapshot: "flow-a-bank-revised",
+    sourceCase: "reed-71",
+  });
+  await user.click(bank);
+  expect(onOpenSource).toHaveBeenCalledWith("bank-evidence", {
+    workflowEvidence: {
+      kind: "collections",
+      subscriptionId: "flow-a",
+      snapshotId: "flow-a-bank-revised",
+      caseId: "reed-71",
+    },
+  });
+
+  lateAcceptance = true;
+  await user.click(screen.getByRole("button", { name: "Refresh brief" }));
+  const refreshed = await screen.findByRole("region", { name: "Follow-ups you requested" });
+  expect(within(refreshed).queryByText("Rewa D8")).toBeNull();
+  expect(within(refreshed).getByText("Third request")).toBeVisible();
+});
+
+it("keeps a late acceptance distinct while refreshing corrected, stale and withdrawn payment evidence", async () => {
+  let hasAccess = true;
+  const verified = reedFollowUp.follow_up.finance;
+  let finance: (Omit<typeof verified, "net_posted_since_request"> & {
+    net_posted_since_request: string | null;
+  }) | null = verified;
+  stubFollowUpAttention(() => !hasAccess
+    ? Response.json({}, { status: 403 })
+    : Response.json({
+        items: [{
+          ...reedFollowUp,
+          target: { ...reedFollowUp.target, due_date: "2026-12-06" },
+          follow_up: {
+            ...reedFollowUp.follow_up,
+            days_overdue: 2,
+            finance,
+          },
+        }],
+      }));
+  const user = userEvent.setup();
+  mount("signed-executive");
+  const region = () => screen.findByRole("region", { name: "Follow-ups you requested" });
+  expect(await region()).toHaveTextContent("Accepted late");
+  expect(await region()).toHaveTextContent("Due Dec 6, 2026");
+  expect(await region()).not.toHaveTextContent("Awaiting acceptance");
+
+  finance = {
+    ...verified,
+    overdue_balance: "280000.25",
+    net_posted_since_request: "-5000.25",
+    bank_source: { ...matchedBank, evidence_id: "corrected-bank-evidence" },
+  };
+  await user.click(screen.getByRole("button", { name: "Refresh brief" }));
+  const corrected = await region();
+  expect(corrected).toHaveTextContent("NPR 5,000.25 net reduction in postings since the request");
+  expect(corrected).toHaveTextContent("NPR 280,000.25 still overdue");
+  expect(within(corrected).getByRole("link", { name: /bank evidence/ })).toHaveAttribute(
+    "href", expect.stringContaining("source=corrected-bank-evidence"),
+  );
+
+  finance = { ...verified, net_posted_since_request: null };
+  await user.click(screen.getByRole("button", { name: "Refresh brief" }));
+  expect(await region()).toHaveTextContent("NPR 200,000 still overdue");
+  expect(await region()).toHaveTextContent("Change since the request unavailable");
+  expect(await region()).toHaveTextContent("The clerk promised a callback.");
+  expect(await region()).not.toHaveTextContent(/net (change|posted|reduction)/);
+
+  finance = null;
+  await user.click(screen.getByRole("button", { name: "Refresh brief" }));
+  expect(await region()).not.toHaveTextContent("NPR 75,000");
+  expect(await region()).not.toHaveTextContent("NPR 5,000.25");
+  expect(await region()).toHaveTextContent("The clerk promised a callback.");
+  expect(within(await region()).queryByRole("link", { name: /bank evidence/ })).toBeNull();
+
+  hasAccess = false;
+  await user.click(screen.getByRole("button", { name: "Refresh brief" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Decision inbox access is unavailable.");
+  expect(screen.queryByRole("region", { name: "Follow-ups you requested" })).toBeNull();
+  await user.click(screen.getByRole("link", { name: "Follow-ups unavailable" }));
+  expect(screen.getByRole("heading", { name: "Decisions for you" })).toHaveFocus();
+
+  hasAccess = true;
+  finance = verified;
+  await user.click(screen.getByRole("button", { name: "Retry decision inbox" }));
+  expect(await region()).toHaveTextContent("NPR 75,000 net posted since the request");
 });

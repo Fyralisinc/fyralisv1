@@ -1203,7 +1203,8 @@ it.each(["collections", "daily"] as const)(
     const writes: Record<string, unknown>[] = [];
     let denied = false;
     let loadOwners!: () => void;
-    const waitingForOwners = new Promise<void>((resolve) => { loadOwners = resolve; });
+    const waitingForContext = () => new Promise<void>((resolve) => { loadOwners = resolve; });
+    let contextReady = waitingForContext();
     vi.stubGlobal(
       "fetch",
       vi.fn(async (raw: string, init: RequestInit) => {
@@ -1221,7 +1222,7 @@ it.each(["collections", "daily"] as const)(
             return Response.json(receipt);
           }
           expect(Object.fromEntries(url.searchParams)).toEqual(record);
-          await waitingForOwners;
+          await contextReady;
           if (denied)
             return Response.json({ error: "denied" }, { status: 403 });
           return Response.json({
@@ -1267,9 +1268,9 @@ it.each(["collections", "daily"] as const)(
       subscriptionId: page.subscription_id,
     };
     const mounted = mount(options);
-    await user.click(
-      await screen.findByRole("button", { name: "Request follow-up" }),
-    );
+    const check = await screen.findByRole("button", { name: "Check follow-up" });
+    expect(screen.queryByRole("button", { name: "Request follow-up" })).toBeNull();
+    await user.click(check);
     expect(screen.getByText("Checking follow-up availability…")).toBeVisible();
     expect(screen.queryByRole("combobox", { name: "Owner" })).toBeNull();
     expect(writes).toHaveLength(0);
@@ -1279,6 +1280,8 @@ it.each(["collections", "daily"] as const)(
     if (native) {
       expect(Array.from(ownerSelect.labels ?? [], label => label.textContent)).toEqual(["Owner"]);
     }
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    await user.click(screen.getByRole("button", { name: "Request follow-up" }));
     await user.selectOptions(screen.getByLabelText("Owner", { exact: true }), screen.getByRole("option", { name: "Kiran Shrestha" }));
     const due = screen.getByLabelText("Due date");
     fireEvent.change(due, { target: { value: "2026-12-09" } });
@@ -1308,7 +1311,7 @@ it.each(["collections", "daily"] as const)(
       screen.queryByRole("button", { name: "Request follow-up" }),
     ).toBeNull();
     mounted.unmount();
-    mount(options);
+    const reopened = mount(options);
     expect(await screen.findByText(/awaiting acceptance/i)).toBeVisible();
     receipt = {
       ...issued,
@@ -1322,6 +1325,19 @@ it.each(["collections", "daily"] as const)(
     expect(
       document.querySelector('time[datetime="2026-12-09T02:00:00Z"]'),
     ).toBeVisible();
+    reopened.unmount();
+    contextReady = waitingForContext();
+    mount(options);
+    await user.click(await screen.findByRole("button", { name: "Check follow-up" }));
+    expect(screen.queryByRole("button", { name: "Request follow-up" })).toBeNull();
+    loadOwners();
+    const existing = within(await screen.findByRole("region", { name: "Requested follow-up" }));
+    expect(existing.getByRole("heading", { name: "Accepted by Kiran Shrestha" })).toBeVisible();
+    expect(screen.queryByRole("form", { name: "Request follow-up" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Request follow-up" })).toBeNull();
+    const original = existing.getByText("Original instruction").parentElement!;
+    expect(within(original).getByText(issued.instruction)).toBeVisible();
+    expect(original.querySelector(`time[datetime="${time}"]`)).toHaveTextContent(/Dec 8, 2026/);
     await user.click(screen.getByRole("link", { name: "View follow-up" }));
     expect(onOpenFollowUp).toHaveBeenCalledTimes(2);
     expect(onOpenFollowUp).toHaveBeenLastCalledWith(issued.id);
@@ -1449,8 +1465,8 @@ it.each(["unknown", "matched"])("waits for server eligibility before opening the
   const user = userEvent.setup();
   mount({kind: "daily", caseId, subscriptionId: page.subscription_id, canRequestFollowUp: true});
   await screen.findByRole("heading", {name: "Yard D8"});
-  if (status === "unknown") await user.click(screen.getByRole("button", {name: "Request follow-up"}));
-  else expect(screen.queryByRole("button", {name: "Request follow-up"})).toBeNull();
+  if (status === "unknown") await user.click(screen.getByRole("button", {name: "Check follow-up"}));
+  else expect(screen.queryByRole("button", {name: "Check follow-up"})).toBeNull();
   finish();
   if (status === "unknown") expect(await screen.findByText("Follow-up unavailable for this record.")).toBeVisible();
   expect(screen.queryByRole("combobox", {name: "Owner"})).toBeNull();

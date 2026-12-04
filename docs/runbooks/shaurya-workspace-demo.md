@@ -32,6 +32,12 @@ record or under **Follow-ups you requested** in the brief. After accepting, the 
 **Post update** to report back. The CEO can read it under **View follow-up** or from the new
 inbox notice. Payment postings and inventory counts still come from their reviewed exports.
 
+To try Tuesday’s follow-up meeting, run the demo with `--follow-up-morning`. Its Monday requests
+and Tuesday bank revision are separate signed records. In the CEO brief, check who missed the
+Rewa D8 deadline and open the posting on Reed F-71. The new NPR 75,000 allocation leaves
+NPR 200,000 overdue. In the Stores inbox, accept the D8 request and tell the CEO when to
+expect an update. The original deadline stays on the request.
+
 To open a second morning, run the same command with `--changed-morning`. This imports six revised exports. A larger overdue invoice and unsigned shipment appear, two earlier exceptions recover, and the CEO has a dispatch review timing question. Each launch uses an independent synthetic database.
 
 For an authorized signed Shaurya team, set `shaurya_workspace` to `true` on the team roster and
@@ -80,3 +86,12 @@ PYTHONPATH=.:src .venv/bin/python -m pytest -q tests/support/test_shaurya_follow
 
 The receipts include the issued requests, explicit acceptances, screen captures and compiled asset
 digests for both Reed’s invoice and Rewa’s missing count.
+
+To repeat the overnight handoff, set `FYRALIS_SHAURYA_FOLLOWUP_MORNING_RECEIPTS` to a fresh
+directory. Keep the same build, Playwright and Chrome settings. The check advances the sample
+company clock, opens the matched bank evidence from Tuesday’s brief, accepts the overdue Stores
+request and reads its dated update back as the CEO.
+
+```sh
+PYTHONPATH=.:src .venv/bin/python -m pytest -q tests/support/test_shaurya_followup_morning_browser.py
+```

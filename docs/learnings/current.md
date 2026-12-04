@@ -1,5 +1,9 @@
 # Current implementation context
 
+## 2026-12-04 — The morning after a CEO handoff
+
+The CEO brief shows overdue requests awaiting acceptance first. For a reviewed invoice it puts the change in matched Finance postings and the remaining overdue balance beside the employee’s dated report. Opening the bank original keeps the brief underneath. A late acceptance preserves the original due date and lets the employee give a new update time. [Try the Tuesday scenario](../runbooks/shaurya-workspace-demo.md)
+
 ## 2026-12-03 — Follow-up ownership on the source record
 
 A designated Shaurya operator can assign an invoice or missing-evidence record to a named employee with a due date. The signed inbox records when the employee accepts and lets them send a dated update. CEO and employee see the same request on return. The underlying invoice and inventory sources still govern the business figures. [Local demo and signed checks](../runbooks/shaurya-workspace-demo.md)

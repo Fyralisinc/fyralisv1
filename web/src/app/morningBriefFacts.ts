@@ -71,7 +71,7 @@ const countUnits = new Set([
   "tonnes",
 ]);
 
-function formatAmount(value: string, unit: string) {
+export function formatAmount(value: string, unit: string) {
   const match = decimal.exec(value);
   const digits = match
     ? `${match[1]}${BigInt(match[2]).toLocaleString("en-US")}${match[3] ?? ""}`

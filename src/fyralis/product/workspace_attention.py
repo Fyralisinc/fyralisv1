@@ -13,6 +13,7 @@ from fyralis.execution import WorkFrame
 from fyralis.execution.operating_inputs import StaffPresetName
 from fyralis.foundation import Contract, PrincipalContext
 from fyralis.product.ask import ProductAskHttpApp
+from fyralis.product.record_followups import FollowUpAttention
 from fyralis.tools import canonical_json
 
 
@@ -66,6 +67,9 @@ class AttentionItem(Contract):
         "follow_up_updated",
     ] = "unresolved"
     unread: bool = True
+    follow_up: FollowUpAttention | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
 
 
 class AttentionInbox(Contract):
@@ -150,10 +154,13 @@ class WorkspaceAttention:
             return
         rows = sorted(
             self.record_followups(principal),
-            key=lambda row: row.updated_at or row.accepted_at or row.requested_at,
+            key=lambda entry: (
+                entry[1].days_overdue if entry[1] and entry[0].status == "requested" else 0,
+                entry[0].updated_at or entry[0].accepted_at or entry[0].requested_at,
+            ),
             reverse=True,
         )
-        for row in rows:
+        for row, follow_up in rows:
             received = row.owner_id == str(principal.principal_id)
             direction = "received" if received else "sent"
             accepted = row.status == "accepted"
@@ -186,6 +193,7 @@ class WorkspaceAttention:
                 detail=detail,
                 state=state,
                 unread=received or accepted,
+                follow_up=follow_up,
             )
 
     def _cases(self, principal):

@@ -607,20 +607,24 @@ def _pipeline_cells(lines: Sequence[DomainRecord]) -> tuple[DomainCell, ...]:
     return (count, *measures)
 
 
-def find_workflow_record(
-    kind: Preset, observations: Sequence[DomainObservation], selector: str, *,
+def find_workflow_records(
+    kind: Preset, observations: Sequence[DomainObservation], selectors: set[str], *,
     as_of: datetime, scope_id: str,
-) -> DomainRecord | None:
-    """Open an exact authorized row even when its group falls outside the summary limit."""
+) -> dict[str, DomainRecord]:
+    """Open exact authorized rows even when their groups fall outside the summary limit."""
+    found = {}
     for observation in observations:
-        if (
-            (observation.case is not None and selector == observation.case.case_id)
-            or selector == _source_record_id(scope_id, observation.key)
-        ):
-            return build_workflow_domain(
+        matching = selectors & {_source_record_id(scope_id, observation.key)}
+        if observation.case and observation.case.case_id in selectors:
+            matching.add(observation.case.case_id)
+        if matching:
+            record = build_workflow_domain(
                 kind, (observation,), as_of=as_of, scope_id=scope_id,
             ).records[0]
-    return None
+            found.update(dict.fromkeys(matching, record))
+            if found.keys() == selectors:
+                break
+    return found
 
 
 def build_workflow_domain(

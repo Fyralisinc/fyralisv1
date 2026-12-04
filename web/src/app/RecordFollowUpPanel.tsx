@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { FollowUpDate } from "./RecordFollowUpDetail";
+import { FollowUpDate, OriginalFollowUpInstruction } from "./RecordFollowUpDetail";
 import { useWorkspaceAttention } from "./ShauryaInbox";
 import { workspaceHref } from "../state/ui";
 import { ApiError } from "../api/client";
@@ -211,7 +211,7 @@ export function RecordFollowUpPanel({
   const requestEntry = (
     <div className="record-follow-up">
       <button ref={trigger} type="button" className={primary} onClick={() => setOpen(true)} disabled={open}>
-        Request follow-up
+        {state ? "Request follow-up" : "Check follow-up"}
       </button>
       {open && <p className="record-follow-up__notice" role="status">Checking follow-up availability…</p>}
     </div>
@@ -249,11 +249,11 @@ export function RecordFollowUpPanel({
             </time>
           </p>
         )}
-        {existing.instruction && (
-          <p className="record-follow-up__instruction">
-            {existing.instruction}
-          </p>
-        )}
+        <OriginalFollowUpInstruction
+          record={existing}
+          reportingTimezone={timezone}
+          className="record-follow-up__instruction"
+        />
         <FollowUpLink
           className="record-follow-up__link"
           id={existing.id}

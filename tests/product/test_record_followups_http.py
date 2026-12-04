@@ -2,6 +2,7 @@
 
 import asyncio
 from datetime import UTC, datetime
+from types import SimpleNamespace
 from urllib.parse import urlencode
 
 from psycopg_pool import ConnectionPool
@@ -16,12 +17,12 @@ from tests.support.staff_workflow_host import IMPORTER, mount_staff_workflow_hos
 from tests.support.staff_workflow_qualification_journey import records
 
 
-def _host(connect, tmp_path, examples):
+def _host(connect, tmp_path, examples, *, clock=None):
     model = NoModel()
     return mount_staff_workflow_host(
         connect,
         tmp_path,
-        clock=FrozenClock(datetime(2026, 12, 7, 10, tzinfo=UTC)),
+        clock=clock or FrozenClock(datetime(2026, 12, 7, 10, tzinfo=UTC)),
         ask_model=model,
         work_model=model,
         author_model=model,
@@ -51,7 +52,8 @@ def _host(connect, tmp_path, examples):
 def test_record_followup_signed_lifecycle(postgres_database_url, tmp_path):
     async def journey(connect):
         examples = {kind: _CASES[kind] for kind in ("collections", "daily")}
-        host = _host(connect, tmp_path, examples)
+        business_time = datetime(2026, 12, 7, 10, tzinfo=UTC)
+        host = _host(connect, tmp_path, examples, clock=SimpleNamespace(now=lambda: business_time))
         for example in examples.values():
             for name, table in example["fresh"].items():
                 host.source("company-records", name, records(table))
@@ -84,7 +86,7 @@ def test_record_followup_signed_lifecycle(postgres_database_url, tmp_path):
             **route,
             "snapshot_id": context["snapshot_id"],
             "owner_id": "sales",
-            "due_date": "2026-12-08",
+            "due_date": "2026-12-09",
             "instruction": "Obtain a dated payment commitment.",
             "command_id": "Reed-invoice-request",
         }
@@ -154,7 +156,7 @@ def test_record_followup_signed_lifecycle(postgres_database_url, tmp_path):
         assert len(sent) == 1 and sent[0]["state"] == "follow_up_accepted" and sent[0]["unread"]
 
         update_url = detail_path + "/updates"
-        command = {"command_id": "sales-update", "text": "Dealer plans to pay on December 10."}
+        command = {"command_id": "sales-update", "text": "The clerk promised a Tuesday callback."}
         for actor in (ceo, other):
             await actor("POST", update_url, command, status=403)
         await owner("POST", update_url, command | {"text": "  "}, status=422)
@@ -174,7 +176,12 @@ def test_record_followup_signed_lifecycle(postgres_database_url, tmp_path):
         assert (
             len(unread) == 1 and unread[0]["unread"] and unread[0]["item_id"] != sent[0]["item_id"]
         )
-        assert command["text"] not in str(unread[0])
+        assert unread[0]["follow_up"]["latest_update"] == updated["updates"][0]
+        assert unread[0]["follow_up"]["local_date"] == "2026-12-07"
+        assert unread[0]["follow_up"]["owner_label"] == "Rina Karki · Sales"
+        assert unread[0]["follow_up"]["finance"]["overdue_balance"] == "275000"
+        assert unread[0]["follow_up"]["finance"]["net_posted_since_request"] == "0"
+        assert "follow_up" not in notices((await owner("GET", inbox_url))[0], item["id"])[0]
         await ceo("POST", inbox_url + "/" + unread[0]["item_id"] + "/read", {})
         await owner("POST", update_url, command, status=200)
         assert not notices((await ceo("GET", inbox_url))[0], item["id"])[0]["unread"]
@@ -217,11 +224,108 @@ def test_record_followup_signed_lifecycle(postgres_database_url, tmp_path):
             | {
                 "command_id": "ask-stores-for-count",
                 "owner_id": "stores",
+                "due_date": "2026-12-07",
                 "instruction": "Get the signed D8 count.",
                 "snapshot_id": stock_context["snapshot_id"],
             },
         )
         assert stock_item["record_label"] == "Rewa / D8"
+
+        # It is still Monday in UTC when Tuesday begins in the company calendar.
+        business_time = datetime(2026, 12, 7, 19, 15, tzinfo=UTC)
+        originals = examples["collections"]["fresh"]
+        aged = records(originals["aged-bills.csv"])
+        for invoice in aged:
+            invoice["days_late"] = str(int(invoice["days_late"]) + 1)
+        bank = records(originals["bank-allocations.csv"])
+        posting = bank[-1] | {"posting": "BANK-R71-0801", "allocated_rupees": "75000"}
+        usd = posting | {"posting": "FOREIGN-CURRENCY", "currency": "USD"}
+        host.source("company-records", "aged-bills.csv", aged, expected_revision=1)
+        host.source(
+            "company-records", "bank-allocations.csv", [*bank, posting, usd], expected_revision=1
+        )
+        acting = await host.session(
+            host.owner, shaurya_workspace=True, shaurya_follow_up_issuer=True
+        )
+        assert not notices((await acting("GET", inbox_url))[0], item["id"])
+        host.work.staff_cases.poll(principal := host.principals[host.owner])
+        early = (await acting("GET", inbox_url))[0]
+        waiting, reed = (notices(early, fid)[0] for fid in (stock_item["id"], item["id"]))
+        assert early["items"].index(waiting) < early["items"].index(reed)
+        assert waiting["state"] == "follow_up_requested"
+        assert waiting["target"]["due_date"] == "2026-12-07"
+        assert waiting["follow_up"]["days_overdue"] == 1
+        assert waiting["follow_up"]["local_date"] == "2026-12-08"
+        assert waiting["follow_up"]["finance"] is None
+        assert reed["follow_up"]["latest_update"] == updated["updates"][0]
+        money = reed["follow_up"]["finance"]
+        assert money["currency"] == "NPR"
+        assert money["net_posted_since_request"] == "75000"
+        assert money["overdue_balance"] == "200000"
+        assert money["balance_source"]["artifact_id"] == "aged-bills.csv"
+        source = money["bank_source"]
+        assert source["logical_revision"] == 2 and source["row_numbers"] == [6, 7]
+        evidence = (
+            f"{page}/cases/{source['case_id']}/evidence/{source['evidence_id']}?"
+            + urlencode(
+                {"subscription_id": source["subscription_id"], "snapshot_id": source["snapshot_id"]}
+            )
+        )
+        cited, _ = await acting("GET", evidence)
+        assert "BANK-R71-0801" in cited["content"] and "75000" in cited["content"]
+        assert "FOREIGN-CURRENCY" not in cited["content"] and "Cobalt" not in cited["content"]
+        await owner("GET", evidence, status=403)
+
+        stores = await host.session("stores", shaurya_workspace=True)
+        stock_detail = "/api/workspace/follow-ups/" + stock_item["id"]
+        pending_stock, _ = await stores("GET", stock_detail)
+        assert (
+            pending_stock["local_date"] == "2026-12-08"
+            and pending_stock["accepted_local_date"] is None
+        )
+        late_stock, _ = await stores("POST", stock_detail + "/accept", {})
+        assert (
+            late_stock["due_date"] == "2026-12-07"
+            and late_stock["accepted_local_date"] == "2026-12-08"
+        )
+        assert datetime.fromisoformat(late_stock["accepted_at"]) == business_time
+        assert (await stores("POST", stock_detail + "/accept", {}))[0] == late_stock
+        assert (await acting("GET", stock_detail))[0]["accepted_at"] == late_stock["accepted_at"]
+
+        # An existing request keeps its immutable Monday snapshot through a net reversal.
+        with connect() as db:
+            db.execute(
+                "UPDATE tool_execution.record_follow_up_commands "
+                "SET basis = basis - 'finance_opening' "
+                "WHERE follow_up_id=%s AND basis IS NOT NULL",
+                (item["id"],),
+            )
+        legacy, _ = await acting("GET", inbox_url)
+        assert notices(legacy, item["id"])[0]["follow_up"]["finance"] == money
+        reversal = posting | {"posting": "REVERSE-R71", "allocated_rupees": "-100000"}
+        host.source(
+            "company-records",
+            "bank-allocations.csv",
+            [*bank, posting, usd, reversal],
+            expected_revision=2,
+        )
+        await acting("GET", evidence, status=409)
+        host.work.staff_cases.poll(principal)
+        corrected, _ = await acting("GET", inbox_url)
+        negative = notices(corrected, item["id"])[0]["follow_up"]["finance"]
+        assert negative["net_posted_since_request"] == "-25000"
+        assert negative["overdue_balance"] == "300000"
+
+        # A source without an exact eligible allocation cannot prove even zero.
+        host.source(
+            "company-records", "bank-allocations.csv", [*bank[:-1], usd], expected_revision=3
+        )
+        host.work.staff_cases.poll(principal)
+        unverified, _ = await acting("GET", inbox_url)
+        unverified_reed = notices(unverified, item["id"])[0]["follow_up"]
+        assert unverified_reed["finance"] is None
+        assert unverified_reed["latest_update"] == updated["updates"][0]
+
         survey = records(examples["daily"]["fresh"]["physical-survey.csv"])
         survey.append({"yard": "Rewa", "cutoff": "D8", "survey": "C10", "counted_tonnes": "0"})
         host.source("company-records", "physical-survey.csv", survey, expected_revision=1)
@@ -231,18 +335,48 @@ def test_record_followup_signed_lifecycle(postgres_database_url, tmp_path):
 
         # The invoice can move beyond the 100-record overview when new aging
         # rows arrive. Its exact source route and the sent receipt still apply.
-        originals = examples["collections"]["fresh"]
-        for filename, prototype in [("aged-bills.csv", -1), ("bank-allocations.csv", -1)]:
+        for filename, prototype, revision in [
+            ("aged-bills.csv", -1, 2),
+            ("bank-allocations.csv", -1, 4),
+        ]:
             lines = records(originals[filename])
-            lines += [lines[prototype] | {"account": f"A-dealer-{i:03}"} for i in range(105)]
-            host.source("company-records", filename, lines, expected_revision=1)
+            additions = []
+            for i in range(105):
+                line = lines[prototype] | {"account": f"A-dealer-{i:03}"}
+                if "posting" in line:
+                    line["posting"] = f"A-dealer-posting-{i:03}"
+                additions.append(line)
+            lines += additions
+            host.source("company-records", filename, lines, expected_revision=revision)
         host.work.staff_cases.poll(principal := host.principals[host.owner])
         overview = (await ceo("GET", page + "?subscription_id=" + sid))[0]
         assert len(overview["domain"]["records"]) == 100
         assert row["id"] not in {r["id"] for r in overview["domain"]["records"]}
         assert (await ceo("GET", context_url))[0]["follow_up"]["id"] == item["id"]
         assert (await ceo("GET", detail_path))[0]["accepted_at"] == accepted["accepted_at"]
-        assert notices((await ceo("GET", inbox_url))[0], item["id"])
+        recovered = notices((await ceo("GET", inbox_url))[0], item["id"])[0]["follow_up"]
+        assert recovered["finance"]["net_posted_since_request"] == "0"
+        assert recovered["finance"]["overdue_balance"] == "275000"
+        final_source = recovered["finance"]["bank_source"]
+        final_evidence = (
+            f"{page}/cases/{final_source['case_id']}/evidence/{final_source['evidence_id']}?"
+            + urlencode({"subscription_id": sid, "snapshot_id": final_source["snapshot_id"]})
+        )
+        final_original, _ = await ceo("GET", final_evidence)
+        assert "Z7" in final_original["content"] and "A-dealer" not in final_original["content"]
+
+        # Simulate an earlier request which had no matched bank row at issuance.
+        with connect() as db:
+            db.execute(
+                """UPDATE tool_execution.record_follow_up_commands
+                   SET basis = jsonb_set(basis, '{source_refs}', jsonb_build_array(
+                       basis -> 'source_refs' -> 0))
+                   WHERE follow_up_id=%s AND basis IS NOT NULL""",
+                (item["id"],),
+            )
+        no_opening = notices((await ceo("GET", inbox_url))[0], item["id"])[0]["follow_up"]
+        assert no_opening["finance"]["net_posted_since_request"] is None
+        assert no_opening["finance"]["overdue_balance"] == "275000"
 
         # Existing source grants are checked again for the invoice route, the
         # receipt URL and the CEO inbox. The employee keeps the addressed note.
@@ -256,14 +390,16 @@ def test_record_followup_signed_lifecycle(postgres_database_url, tmp_path):
         narrowed = grant.model_copy(update={"resource_ids": frozenset()})
         authority.put_grant(issuer, narrowed, expected=grant)
         await ceo("GET", detail_path, status=403)
+        await ceo("GET", final_evidence, status=403)
         await ceo("GET", context_url, status=403)
         await ceo("POST", endpoint, issue, status=403)
         assert not notices((await ceo("GET", inbox_url))[0], item["id"])
-        assert (await owner("GET", detail_path))[0] == accepted
+        assert (await owner("GET", detail_path))[0] == accepted | {"local_date": "2026-12-08"}
         authority.put_grant(issuer, grant, expected=narrowed)
         assert (await ceo("GET", context_url))[0]["follow_up"]["accepted_at"] == accepted[
             "accepted_at"
         ]
+        assert (await ceo("GET", final_evidence))[0] == final_original
 
     with ConnectionPool(
         postgres_database_url, min_size=1, max_size=6, reset=reset_pool_connection

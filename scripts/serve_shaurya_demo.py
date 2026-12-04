@@ -106,10 +106,15 @@ def isolated_database(pg_socket: Path):
 
 class DemoMorningClock:
     def __init__(self):
+        self.start_of_shift = MORNING
+        self.started = monotonic()
+
+    def next_morning(self):
+        self.start_of_shift += timedelta(days=1)
         self.started = monotonic()
 
     def now(self) -> datetime:
-        return MORNING + timedelta(seconds=monotonic() - self.started)
+        return self.start_of_shift + timedelta(seconds=monotonic() - self.started)
 
 
 async def seed(
@@ -295,18 +300,21 @@ def main():
     parser.add_argument(
         "--ceo", action="store_true", help="Open the Morning brief for the synthetic operator"
     )
-    parser.add_argument(
+    scenario = parser.add_mutually_exclusive_group()
+    scenario.add_argument(
         "--changed-morning", action="store_true",
         help="Open the CEO brief after revised exports and an addressed dispatch review",
     )
-    parser.add_argument(
+    scenario.add_argument(
+        "--follow-up-morning", action="store_true",
+        help="Open Tuesday's CEO brief with an overdue request and a partial invoice payment",
+    )
+    scenario.add_argument(
         "--fresh-collections",
         action="store_true",
         help="Leave Collections ready for its first guided activation",
     )
     args = parser.parse_args()
-    if args.changed_morning and args.fresh_collections:
-        parser.error("--changed-morning needs all six active workflows")
     if not args.pg_socket.is_absolute() or "," in str(args.pg_socket):
         parser.error("Choose a single absolute local PostgreSQL Unix socket directory")
     static_root = args.assets.resolve()
@@ -326,12 +334,13 @@ def main():
         ConnectionPool(conninfo, min_size=2, max_size=8, reset=reset_pool_connection) as pool,
     ):
         pool.wait(timeout=10)
-        executive = args.ceo or args.changed_morning
+        executive = args.ceo or args.changed_morning or args.follow_up_morning
+        clock = DemoMorningClock() if executive else None
         host, sample = asyncio.run(
             seed(
                 pool.connection, Path(directory), fresh=args.fresh_collections,
                 morning=executive,
-                clock=DemoMorningClock() if executive else None,
+                clock=clock,
                 staff_display_names=DEMO_STAFF_NAMES if executive else None,
             )
         )
@@ -340,6 +349,15 @@ def main():
             from tests.support.shaurya_brief_morning import apply_morning_revisions
 
             apply_morning_revisions(host, SOURCE)
+        elif args.follow_up_morning:
+            from tests.support.shaurya_followup_morning import (
+                advance_follow_up_morning,
+                prepare_follow_up_requests,
+            )
+
+            asyncio.run(prepare_follow_up_requests(host))
+            clock.next_morning()
+            advance_follow_up_morning(host, SOURCE)
         run_preview(
             host, [finance, sales], static_root, question_id, ceo=executive
         )

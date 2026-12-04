@@ -17,8 +17,9 @@ afterEach(() => vi.unstubAllGlobals());
 
 function openApp(workspace = true, attentionAvailable = true, workflowHome = false,
   fetchWorkflows?: () => Response | Promise<Response>,
-  { morningBrief = false, sessionReady, addressedDecision = false }: {
+  { morningBrief = false, sessionReady, addressedDecision = false, followUp = false }: {
     morningBrief?: boolean; sessionReady?: Promise<void>; addressedDecision?: boolean;
+    followUp?: boolean;
   } = {}) {
   const preview = createPreviewApi();
   preview.delay(0);
@@ -48,7 +49,15 @@ function openApp(workspace = true, attentionAvailable = true, workflowHome = fal
         target: { kind: "decision", decision_id: fixtureDecision.decision_id },
         detail: fixtureDecision.blocking_reason, due_at: null, state: "unresolved", unread: true,
       }] : []),
+      ...(followUp ? [invoiceFollowUp] : []),
     ] }) : Response.json({ error: "unavailable" }, { status: 503 });
+    if (followUp && String(url) === bankEvidencePath)
+      return Response.json({
+        ...fixtureEvidence["atlas-legal-review"],
+        evidence_id: bankOriginal.evidence_id,
+        source_locator: "workspace-artifact:bank:bank-allocations.csv:2",
+        content: "bank-allocations.csv\nAccepted revision 2\n\nRow 7\nReed,F-71,BANK-R71-0801,75000,NPR",
+      });
     if (addressedDecision && String(url).endsWith("/decisions/" + fixtureDecision.decision_id))
       return Response.json(fixtureDecision);
     if (addressedDecision && String(url).endsWith("/evidence/atlas-legal-review"))
@@ -60,6 +69,50 @@ function openApp(workspace = true, attentionAvailable = true, workflowHome = fal
   render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><App /></QueryClientProvider>);
   return { fetch, user: userEvent.setup() };
 }
+
+const bankOriginal = {
+  evidence_id: "reed-bank-original",
+  resource_id: "bank",
+  artifact_id: "bank-allocations.csv",
+  logical_revision: 2,
+  row_numbers: [7],
+  subscription_id: "finance-collections",
+  snapshot_id: "finance-morning-two",
+  case_id: "reed-71",
+};
+const bankEvidencePath = "/api/work/staff-cases/workspace/collections/cases/reed-71/evidence/" +
+  "reed-bank-original?subscription_id=finance-collections&snapshot_id=finance-morning-two";
+const invoiceFollowUp = {
+  item_id: "reed-follow-up",
+  target: {
+    kind: "record_follow_up",
+    workflow: "collections",
+    direction: "sent",
+    follow_up_id: "request-71",
+    due_date: "2026-12-09",
+  },
+  title: "Reed / F-71",
+  detail: "Accepted by Rita Shah (Sales)",
+  due_at: null,
+  state: "follow_up_accepted",
+  unread: true,
+  follow_up: {
+    owner_label: "Rita Shah (Sales)",
+    local_date: "2026-12-08",
+    days_overdue: 0,
+    accepted_at: "2026-12-07T09:00:00+05:45",
+    accepted_local_date: "2026-12-07",
+    reporting_timezone: "Asia/Kathmandu",
+    latest_update: null,
+    finance: {
+      currency: "NPR",
+      overdue_balance: "200000",
+      net_posted_since_request: "75000",
+      bank_source: bankOriginal,
+      balance_source: { ...bankOriginal, evidence_id: "reed-aged-original" },
+    },
+  },
+};
 
 it("signs into the executive front door without flashing a legacy page, and returns from a workflow", async () => {
   let resolveSession!: () => void;
@@ -106,6 +159,35 @@ it("opens the executive bookmark and keeps Ask available for a configured sessio
   await user.click(screen.getByRole("link", { name: "Fyralis home" }));
   expect(window.location.search).toBe("?view=morning-brief");
   expect(await screen.findByRole("main", { name: "Morning brief" })).toBeVisible();
+});
+
+it("keeps the default executive brief under its original bank evidence and returns to the opener", async () => {
+  const { user, fetch } = openApp(true, true, true, undefined, { morningBrief: true, followUp: true });
+  const brief = await screen.findByRole("main", { name: "Morning brief" });
+  expect(window.location.search).toBe("");
+  const opener = await within(brief).findByRole("link", {
+    name: "Open matched bank evidence for Reed / F-71",
+  });
+  await user.click(opener);
+  const drawer = await screen.findByRole("dialog", { name: "Original source" });
+  await within(drawer).findByText(/BANK-R71-0801/, { selector: "p" });
+  expect(brief).toBeVisible();
+  expect(window.location.href).toBe(opener.getAttribute("href"));
+  expect(fetch.mock.calls.some(([url]) => url === bankEvidencePath)).toBe(true);
+  expect(screen.queryByRole("main", { name: "Workflows" })).toBeNull();
+
+  await user.click(within(drawer).getByRole("button", { name: "Close source" }));
+  await waitFor(() => expect(window.location.search).toBe(""));
+  expect(brief).toBeVisible();
+  expect(opener).toHaveFocus();
+
+  await user.keyboard("{Enter}");
+  await screen.findByRole("dialog", { name: "Original source" });
+  act(() => window.history.back());
+  await waitFor(() => expect(screen.queryByRole("dialog", { name: "Original source" })).toBeNull());
+  expect(window.location.search).toBe("");
+  expect(brief).toBeVisible();
+  expect(opener).toHaveFocus();
 });
 
 it("closes an executive decision original back to the same decision and restores each opener", async () => {

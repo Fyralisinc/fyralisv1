@@ -7,7 +7,14 @@ from typing import Annotated, Literal
 from zoneinfo import ZoneInfo
 
 from psycopg.types.json import Jsonb
-from pydantic import AwareDatetime, Field, StringConstraints, field_validator
+from pydantic import (
+    AwareDatetime,
+    Field,
+    PositiveInt,
+    StringConstraints,
+    field_validator,
+    model_validator,
+)
 
 from fyralis.app.staff_questions import Key, StaffQuestions
 from fyralis.execution.operating_inputs import StaffPresetName
@@ -23,6 +30,18 @@ class FollowUpSource(Contract):
     row_numbers: tuple[int, ...]
 
 
+class VerifiedFollowUpSource(FollowUpSource):
+    logical_revision: PositiveInt
+    evidence_id: Annotated[str, Field(min_length=1)]
+    row_numbers: Annotated[tuple[PositiveInt, ...], Field(min_length=1)]
+
+
+class FollowUpFinanceOpening(Contract):
+    currency: Literal["NPR"]
+    net_posted: Annotated[str, Field(pattern=r"^-?\d+(?:\.\d+)?$")]
+    bank_source: VerifiedFollowUpSource
+
+
 class FollowUpRecord(Contract):
     """The authorized source snapshot held for the issuer, never sent to the employee."""
 
@@ -33,6 +52,18 @@ class FollowUpRecord(Contract):
     record_label: Annotated[str, Field(min_length=1, max_length=512, pattern=r"\S")]
     snapshot_id: Key
     source_refs: Annotated[tuple[FollowUpSource, ...], Field(min_length=1)]
+    finance_opening: FollowUpFinanceOpening | None = None
+
+    @model_validator(mode="after")
+    def opening_belongs_to_record(self) -> "FollowUpRecord":
+        if self.finance_opening is not None and (
+            self.workflow != "collections"
+            or self.finance_opening.bank_source.model_dump() not in (
+                ref.model_dump() for ref in self.source_refs
+            )
+        ):
+            raise ValueError("Finance opening basis must match a recorded bank source.")
+        return self
 
 
 class IssueFollowUp(Contract):
@@ -80,19 +111,25 @@ class FollowUpConflict(ValueError):
     """An existing record assignment or request ID is bound to different details."""
 
 
-_RECEIPT = """
-    SELECT r.follow_up_id, r.workflow, r.record_label, r.requested_by, r.owner_id, r.due_date,
-           r.instruction, r.requested_at, a.accepted_at,
-           latest.update_id AS latest_update_id, latest.posted_at AS updated_at,
-           CASE WHEN a.accepted_at IS NULL THEN 'requested' ELSE 'accepted' END AS status
+_RECEIPT_FIELDS = """
+    r.follow_up_id, r.workflow, r.record_label, r.requested_by, r.owner_id, r.due_date,
+    r.instruction, r.requested_at, a.accepted_at,
+    latest.update_id AS latest_update_id, latest.posted_at AS updated_at,
+    CASE WHEN a.accepted_at IS NULL THEN 'requested' ELSE 'accepted' END AS status
+"""
+_RECEIPT_TABLES = """
     FROM tool_execution.record_follow_ups r
     LEFT JOIN tool_execution.record_follow_up_acceptances a USING (tenant_id, follow_up_id)
     LEFT JOIN LATERAL (
-        SELECT u.update_id, u.posted_at FROM tool_execution.record_follow_up_updates u
+        SELECT u.update_id, u.author_id, u.text, u.posted_at
+        FROM tool_execution.record_follow_up_updates u
         WHERE u.tenant_id = r.tenant_id AND u.follow_up_id = r.follow_up_id
         ORDER BY u.ordinal DESC LIMIT 1
     ) latest ON true
 """
+_RECEIPT = f"SELECT {_RECEIPT_FIELDS} {_RECEIPT_TABLES}"
+_ISSUED_ORDER = """ORDER BY COALESCE(latest.posted_at,a.accepted_at,r.requested_at) DESC,
+                           r.follow_up_id"""
 
 
 def _now() -> datetime:
@@ -128,6 +165,12 @@ class RecordFollowUps:
     def owners(self, principal: PrincipalContext) -> tuple[str, ...]:
         actor = self._requester(principal)
         return tuple(sorted(self.mailbox.members - {actor}))
+
+    def local_date(self, instant: datetime | None = None) -> date:
+        instant = self.clock() if instant is None else instant
+        if instant.utcoffset() is None:
+            raise ValueError("Follow-ups require a timezone-aware clock.")
+        return instant.astimezone(self.reporting_timezone).date()
 
     def _id(
         self, workflow: StaffPresetName, subscription_id: str, record_key: tuple[str, ...]
@@ -169,9 +212,7 @@ class RecordFollowUps:
         tenant = self.mailbox.tenant
         fid = self._id(target.workflow, target.subscription_id, target.record_key)
         now = self.clock()
-        if now.utcoffset() is None:
-            raise ValueError("Issuing a follow-up requires a timezone-aware clock.")
-        local_today = now.astimezone(self.reporting_timezone).date()
+        local_today = self.local_date(now)
         with self.mailbox._db(principal) as cur:
             created = False
             if command.due_date >= local_today:
@@ -273,13 +314,45 @@ class RecordFollowUps:
             return ()
         with self.mailbox._db(principal) as cur:
             cur.execute(
-                _RECEIPT
-                + """ WHERE r.tenant_id=%s AND r.requested_by=%s
-                       ORDER BY COALESCE(latest.posted_at,a.accepted_at,r.requested_at) DESC,
-                                        r.follow_up_id""",
+                _RECEIPT + " WHERE r.tenant_id=%s AND r.requested_by=%s " + _ISSUED_ORDER,
                 (self.mailbox.tenant, actor),
             )
             return tuple(RecordFollowUp.model_validate(row) for row in cur.fetchall())
+
+    def issued_attention(
+        self, principal: PrincipalContext
+    ) -> tuple[tuple[RecordFollowUp, FollowUpRecord, FollowUpUpdate | None], ...]:
+        actor = self.mailbox.actor(principal)
+        if actor != self.issuer:
+            return ()
+        with self.mailbox._db(principal) as cur:
+            cur.execute(
+                f"""SELECT {_RECEIPT_FIELDS}, cmd.basis::text, latest.author_id, latest.text
+                    {_RECEIPT_TABLES}
+                    JOIN tool_execution.record_follow_up_commands cmd
+                      USING (tenant_id, follow_up_id, requested_by)
+                    WHERE r.tenant_id=%s AND r.requested_by=%s AND cmd.basis IS NOT NULL
+                    {_ISSUED_ORDER}""",
+                (self.mailbox.tenant, actor),
+            )
+            attention = []
+            for row in cur.fetchall():
+                basis = FollowUpRecord.model_validate_json(row.pop("basis"))
+                author_id = row.pop("author_id")
+                update_text = row.pop("text")
+                receipt = RecordFollowUp.model_validate(row)
+                latest = (
+                    FollowUpUpdate(
+                        update_id=receipt.latest_update_id,
+                        author_id=author_id,
+                        text=update_text,
+                        posted_at=receipt.updated_at,
+                    )
+                    if receipt.latest_update_id is not None
+                    else None
+                )
+                attention.append((receipt, basis, latest))
+            return tuple(attention)
 
     def acknowledgements(self, principal: PrincipalContext) -> tuple[RecordFollowUp, ...]:
         return tuple(

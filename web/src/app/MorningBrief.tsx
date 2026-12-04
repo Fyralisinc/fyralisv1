@@ -8,15 +8,19 @@ import {
   type WorkflowWorkspaceKind,
 } from "../api/workflowWorkspace";
 import {
+  setWorkspaceSourceParams,
   workspaceHref,
   workspaceWorkflowTitle,
   type WorkspaceLocation,
 } from "../state/ui";
-import { useWorkspaceAttention } from "./ShauryaInbox";
+import { useWorkspaceAttention, type SentFollowUp } from "./ShauryaInbox";
 import type { useShauryaIndex } from "./ShauryaNavigation";
+import type { SourceContext } from "./SourceReading";
+import { FollowUpDate } from "./RecordFollowUpDetail";
 import { ProductIcon } from "./ProductIcon";
 import {
   buildMorningBrief,
+  formatAmount,
   type MorningBriefSignal,
 } from "./morningBriefFacts";
 import "../design/morning-brief.css";
@@ -27,6 +31,7 @@ type Props = {
   index: ReturnType<typeof useShauryaIndex>;
   onNavigate: (location: WorkspaceLocation) => void;
   onOpenDecision: (id: string) => void;
+  onOpenSource: (id: string, context?: SourceContext) => void;
 };
 type Index = NonNullable<Props["index"]["data"]>;
 type Installation = {
@@ -120,6 +125,41 @@ function stamp(value: string, timeZone?: string) {
   }).format(date);
 }
 
+function BriefAnchor({
+  href,
+  onOpen,
+  children,
+  label,
+}: {
+  href: string;
+  onOpen: () => void;
+  children: ReactNode;
+  label?: string;
+}) {
+  return (
+    <a
+      className="morning-brief-link"
+      href={href}
+      aria-label={label}
+      onClick={(event) => {
+        if (
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey
+        )
+          return;
+        event.preventDefault();
+        onOpen();
+      }}
+    >
+      {children}
+      <ProductIcon name="forward" size={16} />
+    </a>
+  );
+}
+
 function BriefLink({
   location,
   onNavigate,
@@ -132,26 +172,151 @@ function BriefLink({
   label?: string;
 }) {
   return (
-    <a
-      className="morning-brief-link"
+    <BriefAnchor
       href={workspaceHref(location)}
-      aria-label={label}
-      onClick={(event) => {
-        if (
-          event.button !== 0 ||
-          event.metaKey ||
-          event.ctrlKey ||
-          event.shiftKey ||
-          event.altKey
-        )
-          return;
-        event.preventDefault();
-        onNavigate(location);
-      }}
+      onOpen={() => onNavigate(location)}
+      label={label}
     >
       {children}
-      <ProductIcon name="forward" size={16} />
-    </a>
+    </BriefAnchor>
+  );
+}
+
+function unacceptedOverdue(item: SentFollowUp) {
+  return item.state === "follow_up_requested"
+    ? (item.follow_up?.days_overdue ?? 0)
+    : 0;
+}
+
+function FollowUpFinance({
+  finance,
+  title,
+  onOpenSource,
+}: {
+  finance: NonNullable<NonNullable<SentFollowUp["follow_up"]>["finance"]>;
+  title: string;
+  onOpenSource: Props["onOpenSource"];
+}) {
+  const { bank_source: original, currency } = finance;
+  const scope = {
+    kind: "collections",
+    subscriptionId: original.subscription_id,
+    snapshotId: original.snapshot_id,
+    caseId: original.case_id,
+  };
+  const path = setWorkspaceSourceParams(
+    new URL(workspaceHref({ section: "brief" })),
+    original.evidence_id,
+    scope,
+  );
+  const net = finance.net_posted_since_request;
+  let delta = "Change since the request unavailable";
+  if (net !== null) {
+    if (!/[1-9]/.test(net)) delta = "No net change in postings since the request";
+    else {
+      delta = net.startsWith("-")
+        ? `${formatAmount(net.slice(1), currency)} net reduction in postings since the request`
+        : `${formatAmount(net, currency)} net posted since the request`;
+    }
+  }
+  const overdue = /[1-9]/.test(finance.overdue_balance)
+    ? `${formatAmount(finance.overdue_balance, currency)} still overdue`
+    : "No balance overdue";
+  return (
+    <div className="morning-brief-follow-up-facts">
+      <p className="morning-brief-meta">Verified Finance records</p>
+      <p>
+        {delta} · {overdue}
+      </p>
+      <BriefAnchor
+        href={path.href}
+        label={`Open matched bank evidence for ${title}`}
+        onOpen={() =>
+          onOpenSource(original.evidence_id, { workflowEvidence: scope })
+        }
+      >
+        Open matched bank evidence
+      </BriefAnchor>
+    </div>
+  );
+}
+
+function FollowUpRow({
+  item,
+  onNavigate,
+  onOpenSource,
+}: {
+  item: SentFollowUp;
+  onNavigate: Props["onNavigate"];
+  onOpenSource: Props["onOpenSource"];
+}) {
+  const { target, follow_up: followUp } = item;
+  const awaiting = item.state === "follow_up_requested";
+  const overdue = unacceptedOverdue(item);
+  const acceptedLate =
+    followUp?.accepted_local_date && followUp.accepted_local_date > target.due_date;
+  const note =
+    followUp?.latest_update?.id === target.latest_update_id
+      ? followUp?.latest_update
+      : undefined;
+
+  return (
+    <li>
+      <BriefLink
+        location={{ section: "alerts", followUpId: target.follow_up_id }}
+        onNavigate={onNavigate}
+      >
+        {item.title}
+      </BriefLink>
+      {followUp ? (
+        <p>{followUp.owner_label}</p>
+      ) : (
+        item.detail && <p>{item.detail}</p>
+      )}
+      <p className="morning-brief-meta">
+        Due <FollowUpDate value={target.due_date} />
+        {overdue > 0 && (
+          <>
+            {" · "}
+            <strong className="morning-brief-overdue">
+              {overdue} {overdue === 1 ? "day" : "days"} overdue
+            </strong>
+          </>
+        )}
+        {followUp && (
+          <>
+            {" · "}
+            {awaiting ? "Awaiting acceptance" : acceptedLate ? "Accepted late" : "Accepted"}
+            {acceptedLate && followUp.accepted_at && (
+              <>
+                {" "}
+                <time dateTime={followUp.accepted_at}>
+                  {stamp(followUp.accepted_at, followUp.reporting_timezone)}
+                </time>
+              </>
+            )}
+          </>
+        )}
+      </p>
+      {target.workflow === "collections" && followUp?.finance && (
+        <FollowUpFinance
+          finance={followUp.finance}
+          title={item.title}
+          onOpenSource={onOpenSource}
+        />
+      )}
+      {note && (
+        <div className="morning-brief-follow-up-report">
+          <p className="morning-brief-meta">
+            Staff report · {note.author_label} ·{" "}
+            <time dateTime={note.posted_at}>
+              {stamp(note.posted_at, followUp?.reporting_timezone)}
+            </time>
+          </p>
+          <p>{note.text}</p>
+        </div>
+      )}
+    </li>
   );
 }
 
@@ -260,6 +425,7 @@ export function MorningBrief({
   index,
   onNavigate,
   onOpenDecision,
+  onOpenSource,
 }: Props) {
   const heading = useId();
   const client = useQueryClient();
@@ -372,7 +538,8 @@ export function MorningBrief({
   const checkingAttention =
     refreshing ||
     attention.isPending ||
-    (attention.isFetching && !attention.isFetchedAfterMount);
+    (attention.isFetching &&
+      (!attention.isFetchedAfterMount || attention.isError));
   const addressedItems =
     !checkingAttention && attention.isSuccess ? attention.data.items : [];
   const decisions = addressedItems.flatMap((item) =>
@@ -380,11 +547,13 @@ export function MorningBrief({
       ? [{ ...item, decisionId: item.target.decision_id }]
       : [],
   );
-  const sentFollowUps = addressedItems.flatMap((item) =>
-    item.target.kind === "record_follow_up" && item.target.direction === "sent"
-      ? [{ ...item, followUpId: item.target.follow_up_id }]
-      : [],
-  );
+  const sentFollowUps = addressedItems
+    .flatMap<SentFollowUp>((item) =>
+      item.target.kind === "record_follow_up" && item.target.direction === "sent"
+        ? [{ ...item, target: item.target }]
+        : [],
+    )
+    .sort((a, b) => unacceptedOverdue(b) - unacceptedOverdue(a));
   const personalRequests = addressedItems.filter(
     ({ state, target }) =>
       state === "unresolved" &&
@@ -459,6 +628,25 @@ export function MorningBrief({
           )}
         </div>
         <div className="morning-brief-header-actions">
+          {checkingAttention ? (
+            <p className="morning-brief-follow-up-status" role="status">
+              Checking follow-ups you requested…
+            </p>
+          ) : attention.isError ? (
+            <BriefAnchor
+              href={`#${heading}-decisions`}
+              onOpen={() => document.getElementById(`${heading}-decisions`)?.focus()}
+            >
+              Follow-ups unavailable
+            </BriefAnchor>
+          ) : sentFollowUps.length > 0 ? (
+            <BriefAnchor
+              href={`#${heading}-sent`}
+              onOpen={() => document.getElementById(`${heading}-sent`)?.focus()}
+            >
+              Follow-ups you requested
+            </BriefAnchor>
+          ) : null}
           {(decisions.length > 0 || personalRequests > 0) && (
             <a
               className="morning-brief-link morning-brief-jump"
@@ -656,15 +844,15 @@ export function MorningBrief({
           </section>
           {sentFollowUps.length > 0 && (
             <section aria-labelledby={`${heading}-sent`}>
-              <h2 id={`${heading}-sent`}>Follow-ups you requested</h2>
+              <h2 tabIndex={-1} id={`${heading}-sent`}>Follow-ups you requested</h2>
               <ul className="morning-brief-decisions">
                 {sentFollowUps.slice(0, 3).map((item) => (
-                  <li key={item.item_id}>
-                    <BriefLink location={{ section: "alerts", followUpId: item.followUpId }} onNavigate={onNavigate}>
-                      {item.title}
-                    </BriefLink>
-                    <p>{item.detail}</p>
-                  </li>
+                  <FollowUpRow
+                    key={item.item_id}
+                    item={item}
+                    onNavigate={onNavigate}
+                    onOpenSource={onOpenSource}
+                  />
                 ))}
               </ul>
               {sentFollowUps.length > 3 && (

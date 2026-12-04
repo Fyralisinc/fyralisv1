@@ -252,6 +252,14 @@ async function execute(session, action, role) {
       });
     case "click":
       return element(page, action).click();
+    case "scroll-into-view":
+      return element(page, action).scrollIntoViewIfNeeded();
+    case "in-viewport":
+      assert(await element(page, action).evaluate((node) => {
+        const rect = node.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0 && rect.top >= 0 && rect.bottom <= innerHeight;
+      }), "Expected control to be within the viewport");
+      return;
     case "first-offered": {
       for (let i = 0; i < 80; ++i) {
         for (const choice of action.choices) {

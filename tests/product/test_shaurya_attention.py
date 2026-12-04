@@ -161,7 +161,7 @@ def test_manual_inbox_read_is_separate_from_acceptance_for_each_participant():
     )
 
     def authorized_rows(principal):
-        return (row,) if principal.principal_id in {"sales", "ceo"} else ()
+        return ((row, None),) if principal.principal_id in {"sales", "ceo"} else ()
 
     inbox = WorkspaceAttention(
         connect=None,

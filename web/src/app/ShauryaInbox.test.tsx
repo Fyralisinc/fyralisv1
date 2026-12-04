@@ -168,10 +168,11 @@ it.each(["inbox", "direct link"])(
   async (entry) => {
     const id = "fu-exact";
     const title = "Janaki Cement · INV-8 · 30 Nov cutoff";
-    const whenAccepted = "2026-12-01T09:13:00Z";
+    const whenAccepted = "2026-12-02T09:13:00Z";
     let acceptedAt: string | null = null;
     let attempts = 0;
     let receipt = false;
+    let localDate = "2026-12-02";
     const detail = () => ({
       id,
       workflow: "collections",
@@ -183,6 +184,10 @@ it.each(["inbox", "direct link"])(
       requester_id: "ceo",
       requester_label: "Chief executive",
       due_date: "2026-12-02",
+      ...(entry === "inbox" && {
+        local_date: localDate,
+        accepted_local_date: acceptedAt ? "2026-12-02" : null,
+      }),
       requested_at: "2026-12-01T08:05:00Z",
       accepted_at: acceptedAt,
       status: acceptedAt ? "accepted" : "requested",
@@ -265,6 +270,12 @@ it.each(["inbox", "direct link"])(
     expect(screen.getByText("Sales manager")).toBeVisible();
     expect(screen.getByText("Chief executive")).toBeVisible();
     expect(document.querySelector('time[datetime="2026-12-02"]')).toBeVisible();
+    expect(
+      entry === "inbox"
+        ? screen.getByText(/Accept to confirm you’ll follow up by/)
+        : screen.getByText(/Accept to confirm you’re taking ownership/),
+    ).toBeVisible();
+    expect(screen.queryByText(/The deadline has passed/)).toBeNull();
     expect(receipt).toBe(true);
     expect(attempts).toBe(0);
     expect(
@@ -285,6 +296,7 @@ it.each(["inbox", "direct link"])(
     expect(
       screen.queryByRole("button", { name: "Accept follow-up" }),
     ).toBeNull();
+    localDate = "2026-12-03";
     await user.click(screen.getByRole("button", { name: "Back to inbox" }));
     await user.click(
       await screen.findByRole("button", { name: /Accepted.*Janaki/i }),
@@ -300,6 +312,7 @@ it("shows the CEO their sent requests, a fresh acceptance, and the authorized so
   const onOpenCase = vi.fn();
   const id = "fu-founder";
   const title = "Inventory · Rewa D8 · 30 Nov cutoff";
+  const instruction = "Check the 275 bags shown in yesterday’s ledger.";
   let accepted = false;
   let read = false;
   let resumeDetail!: () => void;
@@ -347,7 +360,7 @@ it("shows the CEO their sent requests, a fresh acceptance, and the authorized so
           accepted_at: accepted ? "2026-12-01T09:00:00Z" : null,
           status: accepted ? "accepted" : "requested",
           can_accept: false,
-          instruction: null,
+          instruction,
         } as T;
       }
       if (
@@ -403,6 +416,11 @@ it("shows the CEO their sent requests, a fresh acceptance, and the authorized so
   expect(read).toBe(false);
   resumeDetail();
   expect(await screen.findByText("Accepted by Dispatch lead")).toBeVisible();
+  const original = screen.getByText("Original instruction").parentElement!;
+  expect(within(original).getByText(instruction)).toBeVisible();
+  expect(
+    original.querySelector('time[datetime="2026-12-01T06:00:00Z"]'),
+  ).toBeVisible();
   expect(
     document.querySelector('time[datetime="2026-12-01T09:00:00Z"]'),
   ).toBeVisible();
@@ -416,13 +434,16 @@ it("shows the CEO their sent requests, a fresh acceptance, and the authorized so
   );
 });
 
-it("keeps an owner's update through retry, and shows the signed staff update to the CEO on the same request", async () => {
+it("accepts a missed deadline, then keeps the owner's next expected update through retry and CEO readback", async () => {
   const user = userEvent.setup();
   const recordId = "fu-progress";
   const message =
-    "The depot needs the signed weighbridge slip. Please confirm who has it.";
-  const postedAt = "2026-12-02T09:00:00Z";
+    "The dealer’s accountant is checking the transfer. I’ll confirm the reference by 11 am tomorrow.";
+  const dueDate = "2026-12-07";
+  const acceptedAt = "2026-12-07T18:25:00Z";
+  const postedAt = "2026-12-07T18:30:00Z";
   let actor = "sales";
+  let accepted = false;
   let read: string | null = null;
   const commands: Record<string, string>[] = [];
   const updates: {
@@ -442,12 +463,14 @@ it("keeps an owner's update through retry, and shows the signed staff update to 
     owner_label: "Sales manager",
     requester_id: "ceo",
     requester_label: "CEO",
-    due_date: "2026-12-03",
-    requested_at: "2026-12-01T06:00:00Z",
-    accepted_at: "2026-12-01T09:00:00Z",
-    status: "accepted",
-    can_accept: false,
-    can_update: actor === "sales",
+    due_date: dueDate,
+    local_date: "2026-12-08",
+    requested_at: "2026-12-07T06:00:00Z",
+    accepted_at: accepted ? acceptedAt : null,
+    accepted_local_date: accepted ? "2026-12-08" : null,
+    status: accepted ? "accepted" : "requested",
+    can_accept: actor === "sales" && !accepted,
+    can_update: actor === "sales" && accepted,
     instruction: "Check the dealer's payment.",
     updates: [...updates],
     latest_update_id: updates.at(-1)?.id ?? null,
@@ -467,7 +490,7 @@ it("keeps an owner's update through retry, and shows the signed staff update to 
                       workflow: "collections",
                       follow_up_id: recordId,
                       direction: "sent",
-                      due_date: "2026-12-03",
+                      due_date: dueDate,
                       latest_update_id: "note-1",
                     },
                     title: "Janaki / F-01",
@@ -484,6 +507,13 @@ it("keeps an owner's update through retry, and shows the signed staff update to 
         return { item_id: "latest-note", unread: false } as T;
       }
       if (path === "/workspace/follow-ups/" + recordId) return view() as T;
+      if (
+        path === "/workspace/follow-ups/" + recordId + "/accept" &&
+        init?.method === "POST"
+      ) {
+        accepted = true;
+        return view() as T;
+      }
       if (
         path === "/workspace/follow-ups/" + recordId + "/updates" &&
         init?.method === "POST"
@@ -511,6 +541,7 @@ it("keeps an owner's update through retry, and shows the signed staff update to 
       <ShauryaInbox
         identity={who}
         followUpId={id}
+        reportingTimezone="Asia/Kathmandu"
         onOpenFollowUp={select}
         onOpenCase={vi.fn()}
         onOpenDecision={vi.fn()}
@@ -526,7 +557,29 @@ it("keeps an owner's update through retry, and shows the signed staff update to 
   );
   const client = new QueryClient();
   const app = render(wrapper("sales", recordId));
+  const originalDueDate = () =>
+    screen
+      .getByText("Original due date")
+      .nextElementSibling?.querySelector("time");
+  const accept = await screen.findByRole("button", {
+    name: "Accept follow-up",
+  });
+  expect(originalDueDate()).toHaveAttribute("datetime", dueDate);
+  expect(screen.getByText(/The deadline has passed/)).toBeVisible();
+  expect(screen.queryByText(/confirm you’ll follow up by/)).toBeNull();
+  expect(accepted).toBe(false);
+  await user.click(accept);
+  expect(
+    await screen.findByText("Accepted late by Sales manager"),
+  ).toBeVisible();
+  expect(
+    document.querySelector(`time[datetime="${acceptedAt}"]`),
+  ).toHaveTextContent(/Dec 8, 2026/);
+  expect(originalDueDate()).toHaveAttribute("datetime", dueDate);
   const note = await screen.findByRole("textbox", { name: "Your update" });
+  expect(note).toHaveAccessibleDescription(
+    "Include when you expect to give your next update.",
+  );
   await user.type(note, message);
   await user.click(screen.getByRole("button", { name: "Post update" }));
   expect(await screen.findByRole("alert")).toBeVisible();
@@ -548,6 +601,8 @@ it("keeps an owner's update through retry, and shows the signed staff update to 
   expect(
     received.querySelector('time[datetime="' + postedAt + '"]'),
   ).toBeVisible();
+  expect(screen.getByText("Accepted late by Sales manager")).toBeVisible();
+  expect(originalDueDate()).toHaveAttribute("datetime", dueDate);
   expect(screen.queryByRole("textbox", { name: "Your update" })).toBeNull();
   expect(read).toBe("ceo");
 });
