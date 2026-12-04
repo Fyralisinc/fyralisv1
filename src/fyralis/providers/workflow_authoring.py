@@ -447,7 +447,7 @@ For installed staff question tools, preserve each requested contact and its dist
 reply, including every named role. Use one send and one read step per question. Give each read the
 same recipient as its send and transfer that send's /native_id to the read's /question_id. The read
 depends on its matching send. Bind granted staff_channel identities as target resources and supply
-the addressed employee ID (the part after 'staff-sim:') as the tool recipient. Use separate case
+the addressed employee ID (the part after 'staff-sim:' or 'staff-web:') as the tool recipient. Use separate case
 inputs for independently scheduled recipient and question values. A subsequent step that needs
 multiple replies must depend on each corresponding read. Preserve individual replies and their
 corrections, including separate amounts and dates when stated. Staff reports can inform action and

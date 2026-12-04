@@ -33,6 +33,7 @@ class ProductArtifactHttpApp:
         *,
         authenticate: Callable[[Mapping[str, str]], PrincipalContext | None],
         capture: Callable[[PrincipalContext, ArtifactRef], ArtifactRef] | None = None,
+        import_targets: frozenset[tuple[str, str]] | None = None,
         upload: Callable[[PrincipalContext, ArtifactUpload, bytes], ArtifactRef] | None = None,
         authorize_read: Callable[[PrincipalContext, str, Literal["index", "preview"]], bool]
         | None = None,
@@ -44,6 +45,7 @@ class ProductArtifactHttpApp:
             upload,
         )
         self.authorize_read = authorize_read
+        self.import_targets = import_targets
 
     async def _authorize_read(
         self, principal: PrincipalContext, resource: str, operation: Literal["index", "preview"]
@@ -92,6 +94,8 @@ class ProductArtifactHttpApp:
                     ref = await asyncio.to_thread(self.capture, principal, ref)
                 await reply(send, 201, {"artifact": ref.model_dump(mode="json")})
             elif path == "/artifacts" and method == "GET":
+                if self.import_targets is not None:
+                    raise PermissionError("Use the approved original in workflow setup")
                 query = parse_qs(scope.get("query_string", b"").decode())
                 resource = query.get("resource_id", [""])[0]
                 await self._authorize_read(principal, resource, "index")
@@ -109,6 +113,8 @@ class ProductArtifactHttpApp:
                 if len(parts) != 2:
                     raise ValueError("Use opaque resource and artifact identifiers")
                 resource, identifier = map(unquote, parts)
+                if self.import_targets is not None and (resource, identifier) not in self.import_targets:
+                    raise PermissionError("This file is outside the approved import destinations")
                 await self._authorize_read(principal, resource, "preview")
                 query = parse_qs(scope.get("query_string", b"").decode())
                 revision = int(query["revision"][0]) if "revision" in query else None

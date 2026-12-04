@@ -1,0 +1,104 @@
+.shaurya-inbox {
+  width: min(100%, 816px);
+  margin-inline: auto;
+  padding: clamp(20px, 5vh, 48px) clamp(16px, 4vw, 28px) 32px;
+}
+.shaurya-inbox-preview {
+  padding: 0;
+}
+.shaurya-inbox-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.shaurya-inbox-heading h1,
+.shaurya-inbox-heading h2 {
+  margin: 0;
+}
+.shaurya-inbox-heading h1 {
+  font-size: var(--type-page-title);
+  line-height: 1.2;
+}
+.shaurya-inbox-heading h2 {
+  font-size: 1.125rem;
+}
+.shaurya-inbox-scope {
+  margin: 0 0 14px;
+  color: var(--muted);
+}
+.shaurya-inbox-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--line);
+}
+.shaurya-inbox-items > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-block-end: 1px solid var(--line);
+}
+button.shaurya-inbox-item {
+  display: grid;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 12px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.shaurya-inbox-item:hover {
+  background: var(--surface-soft);
+}
+.shaurya-inbox-item > :not(strong),
+.shaurya-inbox-mark {
+  color: var(--muted);
+  font-size: var(--type-caption);
+}
+.shaurya-inbox-item-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.shaurya-inbox-unread {
+  color: var(--accent);
+  font-weight: 650;
+}
+.shaurya-inbox-mark,
+.shaurya-inbox-heading button,
+.shaurya-question > button {
+  min-height: 44px;
+}
+.shaurya-question form {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.shaurya-question label {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+}
+.shaurya-question textarea {
+  min-height: 96px;
+}
+@media (max-width: 520px) {
+  .shaurya-inbox-items > li {
+    display: grid;
+    justify-content: stretch;
+    gap: 0;
+  }
+  .shaurya-inbox-mark {
+    justify-self: start;
+    margin-inline-start: 8px;
+  }
+}

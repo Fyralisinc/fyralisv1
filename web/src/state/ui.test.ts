@@ -46,3 +46,17 @@ it("preserves Work selection when visiting the Home filter and returning", () =>
   useUI.getState().setSection("work");
   expect(window.location.search).toBe("?view=work&work=saved-work");
 });
+
+it("restores an exact workflow route and cleans its URL when opening native Work", () => {
+  window.history.replaceState({}, "", "/?view=workflow&workflow=collections&case=NPR%2FA-1&source=evidence-a&sourceSubscription=installation-a&sourceSnapshot=revision-a");
+  window.dispatchEvent(new PopStateEvent("popstate"));
+  expect(useUI.getState()).toMatchObject({ section: "workflow", workflow: "collections", workflowCaseId: "NPR/A-1" });
+  useUI.getState().openWork("assignment-original");
+  expect(window.location.search).toBe("?view=work&work=assignment-original");
+  window.history.replaceState({}, "", "/?view=workflow&workflow=collections&setup=1");
+  window.dispatchEvent(new PopStateEvent("popstate"));
+  expect(useUI.getState()).toMatchObject({ section: "workflow", workflow: "collections", workflowSetup: true });
+  useUI.getState().openWorkspace({ section: "workflow", workflow: "collections", subscriptionId: "installation-a", tab: "activity" });
+  expect(window.location.search).toBe("?view=workflow&workflow=collections&subscription=installation-a&tab=activity");
+  expect(useUI.getState()).toMatchObject({ workflowSubscriptionId: "installation-a", workflowTab: "activity", workflowSetup: false });
+});

@@ -48,7 +48,8 @@ from fyralis.app import (
     release_inputs,
     unique_inputs,
 )
-from fyralis.evidence import EvidenceLedger
+from fyralis.app.staff_preset_runtime import PresetSource
+from fyralis.evidence import Evidence, EvidenceLedger
 from fyralis.foundation import (
     Contract,
     EvidenceId,
@@ -68,6 +69,7 @@ from fyralis.product.demonstrations import ProductDemonstrationHttpApp
 from fyralis.product.feedback import ProductFeedbackHttpApp
 from fyralis.product.goal_work import ProductGoalWorkHttpApp
 from fyralis.product.session import BrowserIdentity, ProductBrowserSessionApp
+from fyralis.product.workflow_workspace_analytics import WorkflowAnalyticsScope
 from fyralis.product.work import ProductWorkHttpApp
 from fyralis.retrieval import PostgresRetrieval, RetrievalSnapshot, make_run_handle
 from fyralis.semantic_loop import (
@@ -156,6 +158,20 @@ class ProductEvidenceSource(Contract):
     source_created_at: str | None
     recorded_at: str
     source_updated_at: str | None = None
+
+    @classmethod
+    def from_evidence(cls, record: Evidence) -> "ProductEvidenceSource":
+        source = record.candidate
+        return cls(
+            evidence_id=str(record.evidence_id),
+            content=source.content,
+            kind=source.kind.value,
+            source_locator=source.source_locator,
+            source_item_key=source.source_item_key,
+            source_created_at=source.source_created_at.isoformat() if source.source_created_at else None,
+            recorded_at=record.recorded_at.isoformat(),
+            source_updated_at=source.source_updated_at.isoformat() if source.source_updated_at else None,
+        )
 
 
 class ProductCapability(Contract):
@@ -612,23 +628,7 @@ class ProductGoalService:
         self, principal: PrincipalContext, evidence_id: str
     ) -> ProductEvidenceSource | None:
         record = self._evidence.get(principal.tenant_id, EvidenceId(evidence_id), principal)
-        if record is None:
-            return None
-        source = record.candidate
-        return ProductEvidenceSource(
-            evidence_id=str(record.evidence_id),
-            content=source.content,
-            kind=source.kind.value,
-            source_locator=source.source_locator,
-            source_item_key=source.source_item_key,
-            source_created_at=(
-                source.source_created_at.isoformat() if source.source_created_at else None
-            ),
-            recorded_at=record.recorded_at.isoformat(),
-            source_updated_at=(
-                source.source_updated_at.isoformat() if source.source_updated_at else None
-            ),
-        )
+        return ProductEvidenceSource.from_evidence(record) if record is not None else None
 
     def index(
         self,
@@ -2899,6 +2899,7 @@ class ProductGoalApiHttpApp:
         bearer_secret: SecretStr,
         policy: GoalHostPolicy,
         ask_enabled: bool = True,
+        management_creation_enabled: bool = False,
         invoice_access: InvoiceAccess | None = None,
         invoice_review: Any = None,
         invoice_reconciliation: Any = None,
@@ -2908,6 +2909,9 @@ class ProductGoalApiHttpApp:
         staff_questions: Any = None,
         case_planner: Any = None,
         shaurya_workspace: bool = False,
+        reporting_timezone: str = "Asia/Kathmandu",
+        workflow_analytics_scopes: Mapping[str, WorkflowAnalyticsScope] | None = None,
+        importer_setups: Mapping[str, Mapping[str, PresetSource]] | None = None,
     ) -> None:
         self._legacy = GoalApiHttpApp(runtime, bearer_secret=bearer_secret, policy=policy)
         from fyralis.product.runtime_settings import ProductRuntimeSettingsHttpApp
@@ -2920,10 +2924,20 @@ class ProductGoalApiHttpApp:
         self._workflow_authoring = ProductWorkflowAuthoringHttpApp(
             runtime.workflow_authoring, authenticate=self._legacy.authenticate
         )
-        self._work = ProductWorkHttpApp(runtime.work, authenticate=self._legacy.authenticate)
+        importer_only = bool(getattr(runtime.work_installation, "import_targets", None))
+        self._work = ProductWorkHttpApp(
+            None if importer_only else runtime.work,
+            authenticate=self._legacy.authenticate,
+            management_requests=(
+                runtime.answering.product_requests if shaurya_workspace and not importer_only else None
+            ),
+            management_actor=policy.actor_object_id, management_workflow=runtime.workflow_authoring,
+            management_decisions=runtime.decision_service,
+        )
         installation = runtime.work_installation
         self._analytics = None
         self._management_ask = None
+        workflow_analytics = None
         analytics_reader = None
         analytics_preferences = None
         access = dict(analytics_access or {})
@@ -2944,6 +2958,13 @@ class ProductGoalApiHttpApp:
             def authorize_analytics(p: PrincipalContext, domain: AnalyticsDomain) -> None:
                 if p != policy.principal or domain not in access:
                     raise PermissionError("The selected analytics workspace is unavailable")
+
+            if shaurya_workspace and workflow_analytics_scopes:
+                from fyralis.product.workflow_workspace_analytics import WorkflowWorkspaceAnalytics
+
+                workflow_analytics = WorkflowWorkspaceAnalytics(
+                    service, scopes=workflow_analytics_scopes, authorize=authorize_analytics,
+                )
 
             def read_analytics(p: PrincipalContext, context: AnalyticsAskContext):
                 authorize_analytics(p, context.domain)
@@ -3065,6 +3086,7 @@ class ProductGoalApiHttpApp:
             installation.artifacts if installation else None,
             authenticate=self._legacy.authenticate,
             upload=upload,
+            import_targets=getattr(installation, "import_targets", None),
             capture=installation.capture if installation else None,
             authorize_read=installation.authorize_artifact_read if installation else None,
         )
@@ -3152,6 +3174,51 @@ class ProductGoalApiHttpApp:
             owner_object_ids=policy.clarification_owner_object_ids
             | policy.human_report_owner_object_ids,
         )
+        self._workflow_workspace = None
+        self._workspace_attention = None
+        if shaurya_workspace:
+            from fyralis.product.management_delegation import management_delegation_available
+            from fyralis.product.workflow_understanding import CaseUnderstandingReader
+            from fyralis.product.workflow_workspace import WorkflowWorkspace
+            from fyralis.product.workspace_attention import WorkspaceAttention
+
+            self._workflow_workspace = WorkflowWorkspace(
+                self._staff_cases,
+                analytics=workflow_analytics,
+                installation=installation,
+                importer_setups=importer_setups,
+                reporting_timezone=reporting_timezone,
+                management_available=lambda principal: management_delegation_available(
+                    principal,
+                    runtime.work,
+                    runtime.answering.product_requests,
+                    installation=installation,
+                    workflow=runtime.workflow_authoring,
+                    can_start=management_creation_enabled,
+                ),
+                understanding=CaseUnderstandingReader(
+                    runtime,
+                    read_owners=read_owners,
+                    report_owners=(
+                        policy.human_report_owner_object_ids | policy.clarification_owner_object_ids
+                    ),
+                ),
+            )
+            self._workspace_attention = WorkspaceAttention(
+                connect=runtime.connect,
+                actor_object_id=policy.actor_object_id,
+                decisions=runtime.decision_service,
+                work=runtime.work,
+                workspace=self._workflow_workspace,
+                staff_questions=(
+                    staff_questions
+                    if staff_questions and staff_questions.channel == "simulated_whatsapp"
+                    else None
+                ),
+                web_staff_questions=(
+                    staff_questions if staff_questions and staff_questions.channel == "web" else None
+                ),
+            )
         from fyralis.product.conversation import ProductConversation
 
         self._ask = ProductAskHttpApp(
@@ -3159,6 +3226,9 @@ class ProductGoalApiHttpApp:
             invoice_reader=InvoiceAnswerReader(installation.artifacts)
             if self._invoices is not None and installation is not None else None,
             analytics_reader=analytics_reader,
+            workspace_reader=(
+                self._workflow_workspace.resolve_ask if self._workflow_workspace else None
+            ),
             follow_up_preferences=analytics_preferences if not getattr(installation, "saved_reads_only", False) else None,
             staff_presets=staff_preset_activation,
             understanding_reader=lambda p, context: read_understanding(
@@ -3217,21 +3287,32 @@ class ProductGoalApiHttpApp:
     ) -> None:
         path = str(scope.get("path", ""))
         parts = path.strip("/").split("/")
+        if scope["type"] == "http" and parts[:2] == ["workspace", "attention"]:
+            if self._workspace_attention is None:
+                await ProductAskHttpApp._send(send, 404, {"error": "workspace_unavailable"})
+                return
+            from fyralis.product.workspace_attention import attention_response
+
+            principal = self._legacy.authenticate({
+                k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope.get("headers", ())
+            })
+            await attention_response(self._workspace_attention, principal, scope, receive, send)
+            return
         if scope["type"] == "http" and parts[:2] == ["work", "staff-cases"]:
             from fyralis.product.staff_cases import staff_case_response
 
             principal = self._legacy.authenticate({
                 k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope.get("headers", ())
             })
-            if parts[2:3] == ["workspace"] and not self._shaurya_workspace:
+            if len(parts) > 2 and parts[2] in {"workspace", "setup"} and not self._shaurya_workspace:
                 await ProductAskHttpApp._send(send, 404, {"error": "workspace_unavailable"})
                 return
             await staff_case_response(
                 self._staff_cases, self._staff_case_reviews, self._staff_case_planner,
-                principal, scope, receive, send,
+                principal, scope, receive, send, workspace=self._workflow_workspace,
             )
             return
-        if scope["type"] == "http" and parts[:2] == ["work", "staff-questions"]:
+        if scope["type"] == "http" and parts[:2] in (["work", "staff-questions"], ["work", "web-staff-questions"]):
             from fyralis.product.staff_questions import staff_question_response
 
             principal = self._legacy.authenticate({
@@ -3410,6 +3491,9 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
         staff_questions: Any = None,
         case_planner: Any = None,
         shaurya_workspace: bool = False,
+        reporting_timezone: str = "Asia/Kathmandu",
+        workflow_analytics_scopes: Mapping[str, WorkflowAnalyticsScope] | None = None,
+        importer_setups: Mapping[str, Mapping[str, PresetSource]] | None = None,
     ) -> None:
         operations, owner_options = product_availability(runtime, policy)
         if runtime.runtime_settings is not None:
@@ -3419,13 +3503,18 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
                 name: permitted and operation_availability.get(name, permitted)
                 for name, permitted in operations.items()
             }
+        if getattr(runtime.work_installation, "import_targets", None):
+            operations.update(ask=False, work=False, work_navigation=False)
         if shaurya_workspace:
             operations["shaurya_workspace"] = True
         if getattr(runtime.work_installation, "staff_cases", None) is not None:
             operations["staff_case_subscriptions"] = True
         if staff_questions is not None:
             staff_questions.actor(policy.principal)
-            operations.update(simulated_staff_questions=True, work_navigation=True)
+            channel_key = (
+                "web_staff_questions" if staff_questions.channel == "web" else "simulated_staff_questions"
+            )
+            operations.update({channel_key: True, "work_navigation": True})
         if commitment_tracking is not None:
             try:
                 member = commitment_tracking.member(policy.principal)
@@ -3463,7 +3552,11 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
                 )
         super().__init__(
             ProductGoalApiHttpApp(
-                runtime, bearer_secret=bearer_secret, policy=policy, ask_enabled=operations["ask"],
+                runtime,
+                bearer_secret=bearer_secret,
+                policy=policy,
+                ask_enabled=operations["ask"],
+                management_creation_enabled=operations["ask"] and operations["work"],
                 invoice_access=invoice_access, invoice_review=invoice_review,
                 invoice_reconciliation=invoice_reconciliation,
                 analytics_access=analytics_access, analytics_service=analytics_service,
@@ -3471,6 +3564,9 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
                 staff_questions=staff_questions,
                 case_planner=case_planner,
                 shaurya_workspace=shaurya_workspace,
+                reporting_timezone=reporting_timezone,
+                workflow_analytics_scopes=workflow_analytics_scopes,
+                importer_setups=importer_setups,
             ),
             bearer_secret=bearer_secret,
             origin=origin,
@@ -3478,6 +3574,7 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
             actor_object_id=None if policy.actor_object_id is None else str(policy.actor_object_id),
             operation_availability=operations,
             company_name=policy.company_name if shaurya_workspace else None,
+            reporting_timezone=reporting_timezone if shaurya_workspace else None,
             goal_owner_options=owner_options if operations["goal_create"] else (),
             direct_local_access=direct_local_access,
             capability_provider_options=capability_options,

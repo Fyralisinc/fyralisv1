@@ -8,15 +8,17 @@ from datetime import timedelta
 from types import SimpleNamespace
 
 import pytest
+from pydantic import SecretStr
 
 from fyralis.answering import goal_gap_store
-from fyralis.app import goal_gaps
+from fyralis.app import GoalHostPolicy, goal_gaps
 from fyralis.app.decisions import DecisionCommitRequest
 from fyralis.app.goal_pursuit import GoalPursuitCoordinator
 from fyralis.execution.goal_pursuit import GoalPursuitRestartAuthorization, PursuitAllowance
 from fyralis.execution.store import WorkConflict
 from fyralis.foundation import EvidenceId, PursuitDispatchDenied, RunId
 from fyralis.objects import ObjectKind
+from fyralis.product import ProductGoalApiHttpApp
 from fyralis.product.conversation import ProductConversation
 from fyralis.product.work import ProductWorkHttpApp
 from fyralis.product.work_assignments import AssignmentDetail
@@ -27,6 +29,7 @@ from fyralis.semantic_loop.types import MessageInterpretation, SemanticToolName
 from fyralis.tools import ToolRef
 from tests.execution.test_conversation_controls import Feedback, values
 from tests.execution.test_goal_completion import goal_company as goal_company
+from tests.product.test_goal_projections import TOKEN, invoke
 from tests.retrieval.conftest import commit_evidence, register_object
 from tests.support.goal_work_loop import APPLY, advance_until, install_world
 
@@ -118,7 +121,9 @@ def restart_for_assessment(host, service, p, old, *, model_limit=3, seconds=720)
     )
 
 
-def completed_approved_intervention(goal_company, tmp_path, *, reuse_plan=False, monkeypatch=None):
+def completed_approved_intervention(
+    goal_company, tmp_path, *, reuse_plan=False, monkeypatch=None, check_attention=False,
+):
     runtime, host, p, _, _, seed, _ = goal_company
     reviewer = register_object(
         runtime.objects,
@@ -198,21 +203,58 @@ def completed_approved_intervention(goal_company, tmp_path, *, reuse_plan=False,
     assert awaiting.status == "waiting", (awaiting.status, awaiting.message)
     frame = host.work.store.read(p, awaiting.work_id)
     decision = runtime.decision_service.get(p, frame.wait.native_decision_id)
-    runtime.decision_service.commit(
-        p,
-        decision.decision_id,
-        DecisionCommitRequest(
-            command_id="commit-actual-approval",
-            expected_version=decision.version,
-            chosen_option_id="approve",
-        ),
-        actor_object_id=reviewer.object_id,
+    command = DecisionCommitRequest(
+        command_id="commit-actual-approval",
+        expected_version=decision.version,
+        chosen_option_id="approve",
     )
+    if check_attention:
+        attention_path = "/workspace/attention"
+
+        def signed(actor):
+            return ProductGoalApiHttpApp(
+                runtime, bearer_secret=SecretStr(TOKEN), shaurya_workspace=True,
+                policy=GoalHostPolicy(principal=p, actor_object_id=actor),
+            )
+
+        product = signed(reviewer.object_id)
+        denied = signed(seed.actor.object_id)
+        status, inbox = invoke(product, path=attention_path)
+        assert status == 200
+        (item,) = inbox["items"]
+        assert item["target"] == {"kind": "decision", "decision_id": decision.decision_id}
+        assert item["unread"] and item["state"] == "unresolved"
+        assert invoke(denied, path=attention_path) == (200, {"items": []})
+        receipt_path = attention_path + "/" + item["item_id"] + "/read"
+        assert invoke(denied, path=receipt_path, method="POST")[0] == 404
+        assert invoke(product, path=receipt_path, method="POST")[0] == 200
+        decision_path = f"/decisions/{decision.decision_id}"
+        assert invoke(product, path=decision_path)[1]["status"] == "open"
+        assert invoke(
+            product, path=decision_path + "/commit", method="POST", body=command.model_dump(),
+        )[0] == 200
+        assert host.work.read_saved(p, awaiting.work_id).status == "waiting"
+        # A newly composed product reader sees the recorded choice and the same unresolved Work.
+        product = signed(reviewer.object_id)
+        (pending,) = invoke(product, path=attention_path)[1]["items"]
+        assert pending["item_id"] == item["item_id"]
+        assert not pending["unread"] and pending["state"] == "decision_recorded"
+    else:
+        runtime.decision_service.commit(
+            p, decision.decision_id, command, actor_object_id=reviewer.object_id,
+        )
     for _ in range(3):
         service.maintain_pursuits(lambda *_: p, limit=1)
     current = advance_until(service, p, state.pursuit_id, "observe")
     assert current.status == "active", (current.status, current.message)
+    if check_attention:
+        status, inbox = invoke(product, path=attention_path)
+        assert status == 200 and all(row["item_id"] != item["item_id"] for row in inbox["items"])
     return runtime, host, p, goal, service, current, model, effects, decision
+
+
+def test_attention_keeps_exact_company_decision_until_work_advances(goal_company, tmp_path):
+    completed_approved_intervention(goal_company, tmp_path, check_attention=True)
 
 
 def test_saved_plan_recovery_keeps_original_assignment_and_obtains_exact_approval(

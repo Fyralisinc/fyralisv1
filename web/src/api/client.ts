@@ -32,18 +32,26 @@ export interface PrivateGoalWriting {
   recovery: DraftRecovery | null;
 }
 import type { ReadingContext } from '../app/readingContext';
+export interface WorkspaceAskScope {
+  subscription_id: string;
+  snapshot_id: string;
+  case_id?: string;
+}
 export interface AskThreadSummary {
   thread_id: string;
   goal_id: string | null;
   title: string;
   updated_at: string;
   has_draft?: boolean;
+  workspace_scope?: WorkspaceAskScope;
 }
 export interface AskThreadView extends AskThreadSummary {
   origin_request_id?: string | null;
   latest_request_id?: string;
   latest_request_status?: AskResponse["status"];
   draft_context?: ReadingContext | null;
+  workspace_scope_expired?: boolean;
+  workspace_label?: string;
   earlier_cursor?: string | null;
   draft: string;
   draft_revision: number;
@@ -344,7 +352,9 @@ async function finishAsk(
     const saveReply = rememberReply && ownsPending();
     if (ownsPending()) sessionStorage.removeItem(key);
     if (answer.status === "failed")
-      throw new ApiError(422, "answer_unavailable");
+      throw answer.error === "workspace_scope_expired"
+        ? new ApiError(409, answer.error)
+        : new ApiError(422, "answer_unavailable");
     if (answer.status === "cancelled") throw new ApiError(409, "ask_cancelled");
     if (saveReply && bookmarkReply) saveAskRequest(answer.conversation_id);
     return answer;
@@ -713,6 +723,7 @@ export const api = {
         review_digest: string | null;
       };
       analytics_context?: import("../model").AnalyticsAskContext;
+      workspace_scope?: WorkspaceAskScope;
       message_context?: string;
       goal_version_id?: string;
       state_entry_version_id?: string;
@@ -793,10 +804,11 @@ export const api = {
   readAskReply: (id:string) => request<AskResponse>(`/ask/${encodeURIComponent(id)}`),
   askThread: (id: string, before?: string) => request<AskThreadView>(`/ask/threads/${encodeURIComponent(id)}${before ? '?before='+encodeURIComponent(before) : ''}`),
   askDraft: (id: string) => request<AskThreadView>(`/ask/threads/${encodeURIComponent(id)}?draft=1`),
-  saveAskDraft: (threadId: string, goalId: string | undefined, draft: string, revision: number, context?:ReadingContext,originRequestId?:string) =>
+  refreshAskWorkspace: (id: string) => request<WorkspaceAskScope>(`/ask/threads/${encodeURIComponent(id)}/scope`),
+  saveAskDraft: (threadId: string, goalId: string | undefined, draft: string, revision: number, context?:ReadingContext,originRequestId?:string,workspaceScope?:WorkspaceAskScope) =>
     request<{draft_revision: number}>('/ask/threads/draft',{
       method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({thread_id:threadId,goal_id:goalId,draft,revision,context:context ?? null,origin_request_id:originRequestId}),
+      body:JSON.stringify({thread_id:threadId,goal_id:goalId,draft,revision,context:context ?? null,origin_request_id:originRequestId,workspace_scope:workspaceScope}),
     }),
   privateGoalWriting: () => request<{drafts: PrivateGoalWriting[]}>('/ask/follow-up-drafts'),
   savePrivateGoalWriting: (writing: PrivateGoalWriting) => request<{revision:number}>('/ask/follow-up-drafts',{
@@ -805,7 +817,7 @@ export const api = {
   cancelAsk: async (pendingScope?: string, requestId?: string) => {
     const id = requestId ?? pendingAskRequest(pendingScope);
     if (id)
-      await request<AskResponse>(`/ask/${encodeURIComponent(id)}/cancel`, {
+      return request<AskResponse>(`/ask/${encodeURIComponent(id)}/cancel`, {
         method: "POST",
       });
   },

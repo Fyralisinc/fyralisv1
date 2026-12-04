@@ -1,8 +1,8 @@
-"""Two-way staff messaging on the isolated simulator. No external transport is installed."""
+"""Addressed staff questions in the signed web inbox or the isolated simulator."""
 
 import hashlib
 from contextlib import contextmanager
-from typing import Annotated
+from typing import Annotated, Literal
 
 from psycopg.rows import dict_row
 from pydantic import AwareDatetime, Field
@@ -12,12 +12,21 @@ from fyralis.tools import canonical_json
 
 Key = Annotated[str, Field(min_length=1, max_length=200, pattern=r"\S")]
 Message = Annotated[str, Field(min_length=1, max_length=2000, pattern=r"\S")]
+StaffChannel = Literal["simulated_whatsapp", "web"]
+_CHANNEL_PREFIX = {"simulated_whatsapp": "staff-sim:", "web": "staff-web:"}
+
+
+def staff_channel_resource(channel: StaffChannel, recipient: str) -> str:
+    return _CHANNEL_PREFIX[channel] + recipient
 
 
 class StaffReply(Contract):
     message_id: Key
     text: Message
     received_at: AwareDatetime
+    channel: StaffChannel = Field(
+        default="simulated_whatsapp", exclude_if=lambda v: v == "simulated_whatsapp"
+    )
 
 
 class StaffQuestion(Contract):
@@ -27,6 +36,9 @@ class StaffQuestion(Contract):
     recipient: Key
     question: Message
     sent_at: AwareDatetime
+    channel: StaffChannel = Field(
+        default="simulated_whatsapp", exclude_if=lambda v: v == "simulated_whatsapp"
+    )
     replies: tuple[StaffReply, ...] = ()
 
 
@@ -43,27 +55,43 @@ class ReplyCommand(Contract):
 
 
 class StaffQuestions:
-    def __init__(self, connect, tenant: str, members: frozenset[str]):
+    def __init__(
+        self,
+        connect,
+        tenant: str,
+        members: frozenset[str],
+        *,
+        channel: StaffChannel = "simulated_whatsapp",
+    ):
+        if channel not in _CHANNEL_PREFIX:
+            raise ValueError("Choose an installed staff question channel.")
         self.connect, self.tenant, self.members = connect, tenant, members
+        self.channel = channel
+
+    def resource_id(self, recipient: str) -> str:
+        return staff_channel_resource(self.channel, recipient)
 
     def actor(self, principal: PrincipalContext) -> str:
         actor = str(principal.principal_id)
         if str(principal.tenant_id) != self.tenant or actor not in self.members:
-            raise PermissionError("This employee is outside the simulated staff roster.")
+            raise PermissionError("This employee is outside the staff question roster.")
         return actor
 
     def question_id(self, principal: PrincipalContext, command_id: Key) -> str:
-        return hashlib.sha256(
-            canonical_json([self.tenant, self.actor(principal), command_id]).encode()
-        ).hexdigest()
+        identity = [self.tenant, self.actor(principal), command_id]
+        if self.channel == "web":
+            # Existing simulator receipts reference the original three-part identity.
+            identity.insert(0, self.channel)
+        return hashlib.sha256(canonical_json(identity).encode()).hexdigest()
 
     @contextmanager
     def _db(self, principal: PrincipalContext):
         with self.connect() as db, db.transaction(), db.cursor(row_factory=dict_row) as cur:
-            cur.execute("SELECT set_config('fyralis.tenant_id', %s, true)", (self.tenant,))
             cur.execute(
-                "SELECT set_config('fyralis.principal_id', %s, true)",
-                (str(principal.principal_id),),
+                "SELECT set_config('fyralis.tenant_id', %s, true), "
+                "set_config('fyralis.principal_id', %s, true), "
+                "set_config('fyralis.staff_channel', %s, true)",
+                (self.tenant, str(principal.principal_id), self.channel),
             )
             yield cur
 
@@ -72,14 +100,22 @@ class StaffQuestions:
             case_id=case_id, command_id=command_id, recipient=recipient, question=question
         )
         if request.recipient not in self.members:
-            raise PermissionError("Choose an employee in the simulated staff roster.")
+            raise PermissionError("Choose an employee in the staff question roster.")
         qid = self.question_id(principal, request.command_id)
         with self._db(principal) as cur:
             cur.execute(
                 """INSERT INTO tool_execution.staff_questions
-                       (tenant_id, question_id, owner_id, recipient, case_id, question)
-                   VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING""",
-                (self.tenant, qid, str(principal.principal_id), recipient, case_id, question),
+                       (tenant_id, channel, question_id, owner_id, recipient, case_id, question)
+                   VALUES (%s,%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING""",
+                (
+                    self.tenant,
+                    self.channel,
+                    qid,
+                    str(principal.principal_id),
+                    recipient,
+                    case_id,
+                    question,
+                ),
             )
             row = self._question(cur, qid)
             if (row.case_id, row.recipient, row.question) != (case_id, recipient, question):
@@ -88,9 +124,10 @@ class StaffQuestions:
 
     def _question(self, cur, qid):
         cur.execute(
-            """SELECT question_id, owner_id, recipient, case_id, question, sent_at
-               FROM tool_execution.staff_questions WHERE tenant_id=%s AND question_id=%s""",
-            (self.tenant, qid),
+            """SELECT question_id, owner_id, recipient, case_id, question, sent_at, channel
+               FROM tool_execution.staff_questions
+               WHERE tenant_id=%s AND channel=%s AND question_id=%s""",
+            (self.tenant, self.channel, qid),
         )
         row = cur.fetchone()
         if row is None:
@@ -101,12 +138,37 @@ class StaffQuestions:
         actor = self.actor(principal)
         with self._db(principal) as cur:
             cur.execute(
-                """SELECT question_id, owner_id, recipient, case_id, question, sent_at
-                   FROM tool_execution.staff_questions WHERE tenant_id=%s AND recipient=%s
+                """SELECT question_id, owner_id, recipient, case_id, question, sent_at, channel
+                   FROM tool_execution.staff_questions
+                   WHERE tenant_id=%s AND channel=%s AND recipient=%s
                    ORDER BY sent_at, question_id""",
-                (self.tenant, actor),
+                (self.tenant, self.channel, actor),
             )
             return tuple(StaffQuestion.model_validate(row) for row in cur.fetchall())
+
+    def attention_threads(
+        self, principal: PrincipalContext
+    ) -> tuple[tuple[StaffQuestion, tuple[str, ...]], ...]:
+        """Read recipient questions and reply identities without exposing response text."""
+        actor = self.actor(principal)
+        with self._db(principal) as cur:
+            cur.execute(
+                """SELECT q.question_id, q.owner_id, q.recipient, q.case_id, q.question,
+                          q.sent_at, q.channel,
+                          ARRAY(SELECT r.message_id FROM tool_execution.staff_question_replies r
+                                WHERE r.tenant_id=q.tenant_id AND r.channel=q.channel
+                                  AND r.question_id=q.question_id AND r.actor=q.recipient)
+                              AS reply_ids
+                   FROM tool_execution.staff_questions q
+                   WHERE q.tenant_id=%s AND q.channel=%s AND q.recipient=%s
+                   ORDER BY q.sent_at DESC, q.question_id""",
+                (self.tenant, self.channel, actor),
+            )
+            threads = []
+            for row in cur.fetchall():
+                reply_ids = tuple(row.pop("reply_ids"))
+                threads.append((StaffQuestion.model_validate(row), reply_ids))
+            return tuple(threads)
 
     def reply(self, principal, question_id, message_id, text):
         actor = self.actor(principal)
@@ -116,15 +178,15 @@ class StaffQuestions:
                 raise PermissionError("Only the addressed employee can reply.")
             cur.execute(
                 """INSERT INTO tool_execution.staff_question_replies
-                       (tenant_id, question_id, actor, message_id, text)
-                   VALUES (%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING""",
-                (self.tenant, question_id, actor, message.message_id, message.text),
+                       (tenant_id, channel, question_id, actor, message_id, text)
+                   VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING""",
+                (self.tenant, self.channel, question_id, actor, message.message_id, message.text),
             )
             cur.execute(
-                """SELECT question_id, message_id, text, received_at
+                """SELECT question_id, message_id, text, received_at, channel
                    FROM tool_execution.staff_question_replies
-                   WHERE tenant_id=%s AND actor=%s AND message_id=%s""",
-                (self.tenant, actor, message_id),
+                   WHERE tenant_id=%s AND channel=%s AND actor=%s AND message_id=%s""",
+                (self.tenant, self.channel, actor, message_id),
             )
             row = cur.fetchone()
             if row.pop("question_id") != question_id or row["text"] != text:
@@ -140,9 +202,10 @@ class StaffQuestions:
             if actor not in {question.owner_id, question.recipient}:
                 raise PermissionError("This question is unavailable.")
             cur.execute(
-                """SELECT message_id, text, received_at FROM tool_execution.staff_question_replies
-                   WHERE tenant_id=%s AND question_id=%s ORDER BY ordinal""",
-                (self.tenant, question_id),
+                """SELECT message_id, text, received_at, channel
+                   FROM tool_execution.staff_question_replies
+                   WHERE tenant_id=%s AND channel=%s AND question_id=%s ORDER BY ordinal""",
+                (self.tenant, self.channel, question_id),
             )
             return StaffQuestion(
                 **question.model_dump(exclude={"replies"}), replies=tuple(cur.fetchall())

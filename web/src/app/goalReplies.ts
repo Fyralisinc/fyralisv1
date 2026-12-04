@@ -1,10 +1,12 @@
 import type { GapRead, GoalSummary } from "../model";
+import type { WorkspaceAskScope } from "../api/client";
 
 export type DraftRecovery = {
   threadId?: string;
   title: string;
   content: string;
   goalId?: string;
+  workspace?: WorkspaceAskScope;
   workId?: string;
   conversationId?: string;
   workflowId?: string;

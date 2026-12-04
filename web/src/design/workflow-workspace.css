@@ -1,0 +1,344 @@
+.workflow-workspace {
+  width: min(100%, 76rem);
+  min-width: 0;
+  margin-inline: auto;
+  padding: 32px clamp(16px, 3vw, 40px) 48px;
+}
+.workflow-workspace :where(h1, h2, h3, p, dl, dd, ul) {
+  margin: 0;
+}
+.workflow-workspace :where(p, dd, li) {
+  overflow-wrap: anywhere;
+}
+.workflow-workspace__header,
+.workflow-workspace__section-head,
+.workflow-workspace__case-head,
+.workflow-workspace__actions,
+.workflow-workspace__tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.workflow-workspace__header,
+.workflow-workspace__section-head,
+.workflow-workspace__case-head {
+  justify-content: space-between;
+}
+.workflow-workspace__header {
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+.workflow-workspace__header h1 {
+  margin-bottom: 4px;
+}
+.workflow-workspace :where(.workflow-workspace__subtle, time, dt) {
+  color: var(--muted);
+  font-size: var(--type-meta);
+}
+.workflow-workspace__header p {
+  max-width: 65ch;
+  line-height: 1.5;
+}
+.workflow-workspace__button {
+  min-height: 44px;
+  padding: 7px 12px;
+  color: var(--accent);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 6px;
+  text-align: start;
+}
+.workflow-workspace__button:hover:not(:disabled),
+.workflow-workspace__tabs button:hover {
+  background: var(--surface-soft);
+}
+.workflow-workspace__button:disabled {
+  opacity: 0.65;
+}
+.workflow-workspace__button--primary {
+  color: var(--surface);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.workflow-workspace__button--primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+.workflow-workspace__coverage {
+  display: grid;
+  gap: 8px;
+  padding: 12px 0 0;
+  border-block-start: 1px solid var(--line);
+}
+.workflow-workspace__metadata {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 20px;
+  row-gap: 8px;
+}
+.workflow-workspace__metadata > div {
+  min-width: 0;
+  max-width: 100%;
+}
+.workflow-workspace__metadata dd {
+  display: block;
+  font-size: var(--type-control);
+}
+.workflow-workspace__tabs {
+  gap: 8px;
+  margin: 8px 0 24px;
+  border-bottom: 1px solid var(--line);
+}
+.workflow-workspace__tabs button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+}
+.workflow-workspace__tabs button[aria-current] {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+.workflow-workspace__notice {
+  padding: 16px;
+  background: var(--surface-soft);
+  border-radius: 6px;
+  line-height: 1.5;
+}
+.workflow-workspace__notice p + :is(button, p),
+.workflow-workspace__notice h2 + p {
+  margin-top: 8px;
+}
+.workflow-workspace__notice--caution {
+  background: var(--amber-soft);
+}
+.workflow-workspace__contents {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+  min-width: 0;
+}
+.workflow-workspace__contents > * {
+  min-width: 0;
+}
+.workflow-workspace__overview {
+  display: grid;
+  gap: 28px;
+  align-content: start;
+  min-width: 0;
+}
+.workflow-workspace__section {
+  min-width: 0;
+}
+.workflow-workspace__section-head {
+  margin-bottom: 12px;
+}
+.workflow-workspace__section > p {
+  line-height: 1.55;
+}
+.workflow-workspace__list {
+  list-style: none;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.workflow-workspace__list > li {
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+}
+.workflow-workspace__list > li > p {
+  margin-block-start: 4px;
+  line-height: 1.45;
+}
+.workflow-workspace__list--controls > li {
+  padding: 0;
+}
+.workflow-workspace__row {
+  width: 100%;
+  min-height: 58px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr) auto;
+  align-items: start;
+  gap: 12px;
+  padding: 12px 10px;
+  border: 0;
+  text-align: start;
+  background: transparent;
+  overflow-wrap: anywhere;
+}
+.workflow-workspace__row:hover,
+.workflow-workspace__row[aria-expanded="true"] {
+  background: var(--surface-soft);
+}
+.workflow-workspace__row-cell {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.workflow-workspace__row-cell strong {
+  font-size: var(--type-reading);
+}
+.workflow-workspace__state {
+  color: var(--muted);
+  font-size: var(--type-meta);
+}
+.workflow-workspace__state--verified {
+  color: var(--green);
+}
+.workflow-workspace__state--open,
+.workflow-workspace__state--unknown {
+  color: var(--amber);
+}
+.workflow-workspace__inspector {
+  display: grid;
+  gap: 24px;
+  padding: 20px;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.workflow-workspace__inspector h2 {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.workflow-workspace__inspector h3 {
+  margin-bottom: 8px;
+}
+.workflow-workspace__inspector > section > p {
+  line-height: 1.5;
+}
+.workflow-workspace__inspector :where(ul, dl) {
+  margin-top: 8px;
+}
+.workflow-workspace__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 12px;
+}
+.workflow-workspace__facts dd {
+  font-size: var(--type-control);
+  font-variant-numeric: tabular-nums;
+}
+.workflow-workspace__skeletons {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+.workflow-workspace__skeletons > span {
+  display: block;
+  min-height: 52px;
+  background: var(--paper-2);
+  border-radius: 4px;
+}
+.workflow-workspace details > summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+  color: var(--accent);
+  font-size: var(--type-control);
+}
+.workflow-workspace details > ul {
+  margin-bottom: 8px;
+}
+.workflow-workspace__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  gap: 8px 16px;
+  border-block: 1px solid var(--line);
+  padding-block: 12px;
+}
+.workflow-workspace__metric {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  text-align: start;
+}
+.workflow-workspace__metric strong {
+  font-variant-numeric: tabular-nums;
+  font-size: 1.375rem;
+  overflow-wrap: anywhere;
+}
+.workflow-workspace__table-scroll {
+  overflow: auto;
+  border-block: 1px solid var(--line);
+}
+.workflow-workspace table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--type-control);
+  font-variant-numeric: tabular-nums;
+}
+.workflow-workspace table :where(th, td) {
+  padding: 8px;
+  text-align: start;
+  border-bottom: 1px solid var(--line);
+}
+.workflow-workspace table th {
+  font-weight: 600;
+}
+.workflow-workspace table tbody tr:last-child :where(th, td) {
+  border-bottom: 0;
+}
+@media (min-width: 1080px) {
+  .workflow-workspace__contents--inspecting {
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem);
+  }
+  .workflow-workspace__contents--inspecting .workflow-workspace__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .workflow-workspace__contents--inspecting
+    .workflow-workspace__row-cell
+    + .workflow-workspace__row-cell {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 720px) {
+  .workflow-workspace {
+    padding-block-start: 20px;
+  }
+  .workflow-workspace__contents--inspecting > .workflow-workspace__overview {
+    display: none;
+  }
+  .workflow-workspace__inspector {
+    padding: 14px;
+  }
+  .workflow-workspace__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 10px;
+  }
+  .workflow-workspace__row-cell + .workflow-workspace__row-cell {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}
+.workflow-workspace__picker {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  margin-block: 12px;
+  color: var(--muted);
+  font-size: var(--type-control);
+}
+.workflow-workspace__picker select {
+  max-width: 100%;
+  min-height: 44px;
+  padding: 6px 8px;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+.workflow-workspace__subheading {
+  margin: 24px 0 12px;
+}
+.workflow-workspace__table-scroll th:first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  max-width: min(40vw, 15rem);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}

@@ -235,6 +235,44 @@ def test_jagadamba_inventory_keeps_shared_custody_and_excludes_other_sources(rel
     assert excluded <= set(source_files(release_tree))
 
 
+def test_jagadamba_source_includes_the_shaurya_web_workspace():
+    from scripts.company_release import source_files
+    from scripts.jagadamba_release import PROFILE_SOURCES
+
+    root = Path(__file__).resolve().parents[2]
+    selected = set(source_files(root, profile="jagadamba"))
+    assert {
+        "migrations/manifest.json",
+        "migrations/tool_execution/026_staff_case_monitor.sql",
+        "migrations/tool_execution/027_staff_question_channels.sql",
+        "scripts/company_host_config.py",
+        "scripts/serve_company_preview.py",
+        "scripts/serve_company_work_team.py",
+        "src/fyralis/app/staff_case_monitor.py",
+        "src/fyralis/app/staff_questions.py",
+        "src/fyralis/product/goals.py",
+        "src/fyralis/product/staff_cases.py",
+        "src/fyralis/product/workflow_workspace.py",
+        "web/src/api/workflowWorkspace.ts",
+        "web/src/app/ShauryaNavigation.tsx",
+        "web/src/app/WorkflowWorkspace.tsx",
+        "web/src/design/shaurya-workspace.css",
+        "web/src/design/workflow-workspace.css",
+    } <= selected
+    assert {
+        "scripts/serve_shaurya_demo.py",
+        "tests/support/test_shaurya_workspace_browser.py",
+        "web/src/app/WorkflowWorkspace.test.tsx",
+    }.isdisjoint(selected)
+    assert {
+        "src/fyralis/app/release_profile.py": "deploy/jagadamba/release_profile.py",
+        "services/whatsapp-gateway/src/release-profile.ts": (
+            "deploy/jagadamba/gateway-release-profile.ts"
+        ),
+    }.items() <= PROFILE_SOURCES.items()
+    assert set(PROFILE_SOURCES) <= selected
+
+
 def test_jagadamba_manifest_checks_archive_and_wheel_connector_inventory(release_tree):
     from zipfile import ZipFile
 

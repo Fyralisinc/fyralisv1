@@ -1,5 +1,9 @@
 # Implementation journey
 
+## 2026-12-03 — Restore responsive navigation with six installed workflows
+
+The signed six-installation index took 183 seconds in the loaded synthetic fixture and repeated full workflow reference discovery 12 times. Grouping signed owner subscriptions and monitor state reduced that to one discovery. Each reference check now loads its exact native mapping before rechecking live object, Evidence and binding custody. The fixture returned all six original IDs in 1.81 seconds, removed only Collections when its source grant was withdrawn, and restored the same subscription after the grant returned. Importer setup and addressed staff permissions remained scoped. The pinned local demo returned the index in 0.62 seconds and Collections detail in 1.75 seconds. These are local synthetic timing measurements. [Signed index gate](../../tests/product/test_workflow_workspace_index.py) [Exact reference checks](../../tests/product/test_staff_workflow_profile.py#L167)
+
 ## 2026-12-03 — Keep a staff correction and a changed business record distinct
 
 Multi-role tests exposed a late corrected employee reply that could strand another valid reply in the same Work. The worker now rechecks the authorized historical reply and reads the current one. A changed business record still invalidates the old Work evidence. Collections and Daily use the reviewed due time to start fresh Work on the same case. Dedicated importer testing also exposed a shared test host that concealed the need to grant exact originals separately. [Late-reply checks](../../tests/product/test_staff_workflow_late_reply.py) [Source-revision checks](../../tests/product/test_staff_workflow_source_followup.py) [Separate importer check](../../tests/product/test_staff_preset_setup.py)

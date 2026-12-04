@@ -2789,7 +2789,7 @@ treat an existing Object as new.
     def interpret_ask_turn(self, *, message: str, context: dict[str, Any]) -> "AskTurnIntent":
         from fyralis.providers.ask_turn import (
             ASK_FOLLOW_UP_GUIDANCE, ASK_STAFF_PRESET_GUIDANCE, ASK_TURN_GUIDANCE,
-            ASK_WORK_GUIDANCE, AskTurnIntent,
+            ASK_WORK_GUIDANCE, ASK_WORKSPACE_GUIDANCE, AskTurnIntent,
             FollowUpIntent,
             FollowUpDraftReading, FollowUpUpdateReading,
             ask_turn_schema, follow_up_draft_schema, requested_follow_up_draft,
@@ -2861,6 +2861,7 @@ treat an existing Object as new.
 
         raw = self._run_structured_stage(
             prompt=ASK_TURN_GUIDANCE + (ASK_WORK_GUIDANCE if "work" in context else "")
+            + (ASK_WORKSPACE_GUIDANCE if "selected_workspace" in context else "")
             + (ASK_STAFF_PRESET_GUIDANCE if context.get("staff_presets") else "")
             + (ASK_FOLLOW_UP_GUIDANCE if "follow_up" in context else "") + "\n" + json.dumps(
                 {"message": message, "context": context}, ensure_ascii=False

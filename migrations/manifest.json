@@ -313,7 +313,9 @@
         "tool_execution/022_jagadamba_financial_workflows.sql",
         "tool_execution/023_simulated_staff_questions.sql",
         "tool_execution/024_staff_case_subscriptions.sql",
-        "tool_execution/025_staff_case_activation_reviews.sql"
+        "tool_execution/025_staff_case_activation_reviews.sql",
+        "tool_execution/026_staff_case_monitor.sql",
+        "tool_execution/027_staff_question_channels.sql"
       ]
     },
     {

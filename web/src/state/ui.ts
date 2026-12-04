@@ -7,11 +7,60 @@ export const workResources = {
   tools: "Run a tool",
 } as const;
 export type WorkResource = keyof typeof workResources;
-export type ProductSection = "home" | "goals" | "requests" | "work" | "invoices" | "analytics";
+export const workspaceWorkflows = {
+  collections: "Collections",
+  orders: "Dealer orders",
+  lost_sales: "Dealer sales",
+  dispatch: "Dispatch",
+  management: "Management",
+  daily: "Daily reconciliation",
+} as const;
+export type WorkspaceWorkflow = keyof typeof workspaceWorkflows;
+export type WorkflowTab = "overview" | "activity" | "settings";
+type NativeSection = "home" | "goals" | "requests" | "work" | "invoices" | "analytics";
+export type ProductSection = NativeSection | "ask" | "workflow" | "alerts";
+
+const sectionViews = {
+  home: "home", goals: "company", requests: "requests", work: "work",
+  invoices: "invoices", analytics: "analytics", ask: "ask", workflow: "workflow", alerts: "alerts",
+} satisfies Record<ProductSection, string>;
+export const workspaceSourceParams = ["source", "sourceWorkflow", "sourceSubscription", "sourceSnapshot", "sourceCase", "sourceMetric", "sourceRecord"] as const;
+const navigationKeys = ["goal", "work", "resource", "ask", "thread", "reply", "view", "panel", "home", "approval", "workflow", "subscription", "case", "setup", "mode", "question", "tab", ...workspaceSourceParams];
+
+export type WorkspaceLocation = {
+  section: ProductSection;
+  workflow?: WorkspaceWorkflow;
+  subscriptionId?: string;
+  tab?: WorkflowTab;
+  caseId?: string;
+  setup?: boolean;
+  history?: boolean;
+  threadId?: string;
+  replyId?: string;
+  goalId?: string;
+  questionId?: string;
+};
+
+export function workspaceHref(location: WorkspaceLocation) {
+  const url = new URL(window.location.href);
+  for (const key of navigationKeys) url.searchParams.delete(key);
+  url.searchParams.set("view", sectionViews[location.section]);
+  if (location.workflow) url.searchParams.set("workflow", location.workflow);
+  if (location.subscriptionId) url.searchParams.set("subscription", location.subscriptionId);
+  if (location.tab && location.tab !== "overview") url.searchParams.set("tab", location.tab);
+  if (location.caseId) url.searchParams.set("case", location.caseId);
+  if (location.setup) url.searchParams.set("setup", "1");
+  if (location.history) url.searchParams.set("mode", "history");
+  if (location.threadId) url.searchParams.set("thread", location.threadId);
+  if (location.replyId) url.searchParams.set("reply", location.replyId);
+  if (location.goalId) url.searchParams.set("goal", location.goalId);
+  if (location.questionId) url.searchParams.set("question", location.questionId);
+  return url.href;
+}
 
 export function workResourceHref(resource?: WorkResource, workId?: string) {
   const url = new URL(window.location.href);
-  for (const key of ["goal", "panel", "home", "ask", "thread", "approval"]) url.searchParams.delete(key);
+  for (const key of navigationKeys) url.searchParams.delete(key);
   url.searchParams.set("view", "work");
   if (workId) url.searchParams.set("work", workId);
   else url.searchParams.delete("work");
@@ -22,22 +71,21 @@ export function workResourceHref(resource?: WorkResource, workId?: string) {
 
 function locationState() {
   const params = new URLSearchParams(window.location.search);
+  const view = params.get("view");
   const resource = params.get("resource");
+  const workflowKey = params.get("workflow");
+  const tab = params.get("tab");
   const selectedGoalId = params.get("goal") || undefined;
+  const section = view === "notifications" ? "alerts" : (Object.keys(sectionViews) as ProductSection[]).find((key) => sectionViews[key] === view) ?? "home";
+  const workflowTab: WorkflowTab = section === "workflow" && (tab === "activity" || tab === "settings") ? tab : "overview";
   return {
-    section:
-      params.get("view") === "work"
-        ? ("work" as const)
-        : params.get("view") === "requests"
-          ? ("requests" as const)
-          : params.get("view") === "invoices"
-            ? ("invoices" as const)
-            : params.get("view") === "analytics"
-              ? ("analytics" as const)
-              : params.get("view") === "company"
-                ? ("goals" as const)
-                : ("home" as const),
-    workResource: params.get("view") === "work" && resource && Object.hasOwn(workResources, resource) ? resource as WorkResource : undefined,
+    section,
+    workflow: section === "workflow" && workflowKey && Object.hasOwn(workspaceWorkflows, workflowKey) ? workflowKey as WorkspaceWorkflow : undefined,
+    workflowSubscriptionId: section === "workflow" ? params.get("subscription") || undefined : undefined,
+    workflowTab,
+    workflowCaseId: section === "workflow" ? params.get("case") || undefined : undefined,
+    workflowSetup: section === "workflow" && params.get("setup") === "1",
+    workResource: section === "work" && resource && Object.hasOwn(workResources, resource) ? resource as WorkResource : undefined,
     selectedGoalId,
     homeFilter:
       params.get("home") === "decisions"
@@ -59,16 +107,18 @@ function navigate(
   homeFilter: "all" | "decisions" = "all",
 ) {
   const url = new URL(window.location.href);
+  const currentView = url.searchParams.get("view");
+  for (const key of ["workflow", "subscription", "case", "setup", "mode", "question", "tab", ...workspaceSourceParams]) url.searchParams.delete(key);
+  if (currentView === "ask" || currentView === "workflow" || currentView === "alerts" || currentView === "notifications") {
+    url.searchParams.delete("thread");
+    url.searchParams.delete("reply");
+  }
   url.searchParams.delete("panel");
   url.searchParams.delete("resource");
   if (section === "home" && homeFilter === "decisions")
     url.searchParams.set("home", "decisions");
   else url.searchParams.delete("home");
-  if (section === "work") url.searchParams.set("view", "work");
-  else if (section === "requests") url.searchParams.set("view", "requests");
-  else if (section === "invoices") url.searchParams.set("view", "invoices");
-  else if (section === "analytics") url.searchParams.set("view", "analytics");
-  else if (section === "goals") url.searchParams.set("view", "company");
+  if (section !== "home" || currentView === "home") url.searchParams.set("view", sectionViews[section]);
   else url.searchParams.delete("view");
   if (section === "work" && workId) url.searchParams.set("work", workId);
   else url.searchParams.delete("work");
@@ -79,6 +129,12 @@ function navigate(
 
 interface UIState {
   section: ProductSection;
+  workflow?: WorkspaceWorkflow;
+  workflowSubscriptionId?: string;
+  workflowTab: WorkflowTab;
+  workflowCaseId?: string;
+  workflowSetup: boolean;
+  openWorkspace: (location: WorkspaceLocation) => void;
   homeFilter: "all" | "decisions";
   setHomeFilter: (filter: "all" | "decisions") => void;
   selectedGoalId?: string;
@@ -95,12 +151,17 @@ interface UIState {
   openWork: (workId: string) => void;
   setAskOpen: (open: boolean) => void;
   openDecision: (decisionId?: string) => void;
-  setUtility: (utility?: "scenarios" | "delegations" | "notifications") => void;
+  setUtility: (utility?: "scenarios" | "delegations" | "notifications", clearConversation?: boolean) => void;
 }
 
 export const useUI = create<UIState>((set, get) => ({
   ...locationState(),
   askOpen: false,
+  openWorkspace: (location) => {
+    const href = workspaceHref(location);
+    if (href !== window.location.href) window.history.pushState({}, "", href);
+    set({ ...locationState(), askOpen: false, selectedDecisionId: undefined });
+  },
   openWorkResource: (workResource, selectedWorkId) => {
     const href = workResourceHref(workResource, selectedWorkId);
     if (href !== window.location.href) window.history.pushState({}, "", href);
@@ -168,8 +229,9 @@ export const useUI = create<UIState>((set, get) => ({
       selectedDecisionId,
       ...(selectedDecisionId ? { askOpen: false } : {}),
     }),
-  setUtility: (utility) => {
+  setUtility: (utility, clearConversation) => {
     const url = new URL(window.location.href);
+    if (clearConversation) for (const key of ["mode", "thread", "reply", ...workspaceSourceParams]) url.searchParams.delete(key);
     if (utility === "notifications") url.searchParams.set("panel", "updates");
     else url.searchParams.delete("panel");
     if (url.href !== window.location.href)
@@ -180,16 +242,10 @@ export const useUI = create<UIState>((set, get) => ({
 
 export function resetIdentityNavigation() {
   const url = new URL(window.location.href);
-  for (const key of ["goal", "work", "resource", "ask", "thread", "view", "panel", "home", "approval"])
-    url.searchParams.delete(key);
+  for (const key of navigationKeys) url.searchParams.delete(key);
   window.history.replaceState({}, "", url);
   useUI.setState({
-    section: "home",
-    homeFilter: "all",
-    selectedGoalId: undefined,
-    selectedWorkId: undefined,
-    workResource: undefined,
-    inspectorOpen: false,
+    ...locationState(),
     askOpen: false,
     selectedDecisionId: undefined,
     utility: undefined,

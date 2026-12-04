@@ -454,6 +454,7 @@ class ToolDispatcher:
         context_labels: tuple[AccessLabel, ...] | None = None,
         require_source_freshness: bool = False,
         later_work_results: tuple[ToolResult, ...] = (),
+        allow_historical_read: bool = False,
     ) -> bool:
         """Check saved authority and, when required, an authoritative source revision."""
         current = self.current_labels(principal, request, result=result, resource_ids=resource_ids)
@@ -464,6 +465,13 @@ class ToolDispatcher:
         binding = self._bindings[request.tool]
         if require_source_freshness and not binding.authoritative_output_currentness:
             return False
+        if (
+            allow_historical_read
+            and not require_source_freshness
+            and binding.effect == "read"
+            and binding.authorize_output is not None
+        ):
+            return True
         if binding.output_is_current is None:
             return True
         connection, _ = self._authorize(

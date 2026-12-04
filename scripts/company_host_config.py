@@ -3,12 +3,15 @@
 import re
 from pathlib import Path
 from typing import Any, Literal
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, field_validator, model_validator
 
 from fyralis.app import ANALYTICS_RESOURCES, AnalyticsDomain, AnalyticsService, GoalHostPolicy
 from fyralis.app.work_artifacts import WorkArtifactService
+from fyralis.execution.operating_inputs import StaffPresetName
 from fyralis.foundation import AccessLabel, Contract
+from fyralis.product.workflow_workspace_analytics import WorkflowAnalyticsScope
 
 
 class AnalyticsWorkspace(Contract):
@@ -25,6 +28,7 @@ class CompanyOperator(Contract):
     invoice_access: Literal["read", "import"] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    web_staff_questions: bool = Field(default=False, exclude_if=lambda value: not value)
     simulated_staff_questions: bool = Field(default=False, exclude_if=lambda value: not value)
     invoice_review: bool = Field(default=False, exclude_if=lambda value: not value)
     invoice_review_evidence: Literal["document_and_voice", "reviewed_document"] = Field(
@@ -37,6 +41,32 @@ class CompanyOperator(Contract):
     analytics_workspaces: tuple[AnalyticsWorkspace, ...] = Field(
         default=(), max_length=len(ANALYTICS_RESOURCES), exclude_if=lambda value: not value
     )
+
+    workflow_setup_imports: tuple[StaffPresetName, ...] = Field(
+        default=(), max_length=6, exclude_if=lambda value: not value
+    )
+    workflow_analytics_scopes: dict[str, WorkflowAnalyticsScope] = Field(
+        default_factory=dict, max_length=100, exclude_if=lambda value: not value
+    )
+
+    @model_validator(mode="after")
+    def check_workflow_grants(self):
+        domains = {workspace.domain for workspace in self.analytics_workspaces}
+        if any(
+            not sid.strip() or scope.domain not in domains
+            for sid, scope in self.workflow_analytics_scopes.items()
+        ):
+            raise ValueError("Each subscription metric needs its own authorized analytics workspace")
+
+        if self.web_staff_questions and self.simulated_staff_questions:
+            raise ValueError("Choose one staff channel per roster member")
+        return self
+
+    @property
+    def staff_channel(self) -> Literal["web", "simulated_whatsapp"] | None:
+        if self.web_staff_questions:
+            return "web"
+        return "simulated_whatsapp" if self.simulated_staff_questions else None
 
     def analytics_service(self) -> AnalyticsService | None:
         if not self.analytics_workspaces:
@@ -68,6 +98,19 @@ class CompanyOperator(Contract):
 class CompanyOperators(Contract):
     shaurya_workspace: bool = Field(default=False, exclude_if=lambda value: not value)
     operators: tuple[CompanyOperator, ...] = Field(min_length=1, max_length=20)
+    reporting_timezone: str = Field(
+        default="Asia/Kathmandu", exclude_if=lambda value: value == "Asia/Kathmandu"
+    )
+
+    @field_validator("reporting_timezone")
+    @classmethod
+    def known_zone(cls, value: str) -> str:
+        try:
+            ZoneInfo(value)
+        except (ValueError, ZoneInfoNotFoundError) as error:
+            raise ValueError("Choose an IANA reporting timezone") from error
+        return value
+
     workflow_knowledge_principal: str | None = Field(
         default=None, exclude_if=lambda value: value is None
     )

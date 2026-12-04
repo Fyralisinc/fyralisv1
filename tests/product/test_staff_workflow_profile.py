@@ -68,6 +68,62 @@ def test_scoped_record_roster_admission(tmp_path):
         )
     )
     validate_jagadamba_roster(roster, [config, None])
+    web_members = []
+    for simulated in roster.operators:
+        item = simulated.model_dump(mode="json")
+        item.pop("simulated_staff_questions")
+        item["web_staff_questions"] = True
+        web_members.append(item)
+    web_roster = CompanyOperators.model_validate_json(json.dumps({"operators": web_members}))
+    settings = config.model_dump(mode="json")
+    settings["web_staff_recipients"] = settings.pop("simulated_staff_recipients")
+    web_config = LocalWorkConfig.model_validate_json(json.dumps(settings))
+    validate_jagadamba_roster(web_roster, [web_config, None])
+    assert web_config.staff_resources == {"staff-web:sales"}
+    from fyralis.app.staff_preset_runtime import StaffPresetInputs
+    from scripts.serve_company_work_team import workflow_importer_setups
+
+    preset = StaffPresetInputs.model_validate_json(json.dumps({
+        "sources": {name: {"resource_id": "source", "artifact_id": name}
+                    for name in ("aged-bills.csv", "bank-allocations.csv")},
+        "staff": {"sales": "sales"},
+    }))
+    profile = web_config.model_copy(update={"staff_workflow_presets": {"collections": preset}})
+    importer = web_roster.operators[1].model_dump(mode="json")
+    importer.pop("web_staff_questions")
+    importer["workflow_setup_imports"] = ["collections"]
+    recipient = CompanyOperator.model_validate_json(json.dumps(importer))
+    selected = CompanyOperators(operators=(web_roster.operators[0], recipient))
+    importer_config = config.model_copy(update={
+        "simulated_staff_recipients": (), "workflow_record_sources": (),
+        "workspaces": (config.workspaces[0],),
+        "tools": tuple(ToolRef(tool_id=name, version=1) for name in ("artifact.upload", "artifact.preview")),
+    })
+    import_settings = importer_config.model_dump(mode="json")
+    import_settings.update(workflow_import_only=True, bindings=[])
+    importer_config = LocalWorkConfig.model_validate_json(json.dumps(import_settings))
+    with pytest.raises(ValueError, match="import-only"):
+        LocalWorkConfig.model_validate_json(json.dumps({
+            **import_settings, "tools": [*import_settings["tools"], {"tool_id": "records.report", "version": 1}]
+        }))
+    with pytest.raises(ValueError, match="import-only"):
+        LocalWorkConfig.model_validate_json(json.dumps({
+            **import_settings, "tools": [{"tool_id": "artifact.upload", "version": 1}]
+        }))
+    mapping = workflow_importer_setups(selected, [profile, importer_config])
+    assert mapping[recipient.policy.principal.principal_id]["collections"] == preset.sources
+    with pytest.raises(ValueError, match="configured workflow"):
+        workflow_importer_setups(selected, [web_config, importer_config])
+    with pytest.raises(ValueError, match="source workspace"):
+        workflow_importer_setups(selected, [profile, None])
+    with pytest.raises(ValueError, match="recipient"):
+        validate_jagadamba_roster(roster, [web_config, None])
+    with pytest.raises(ValueError, match="recipient"):
+        validate_jagadamba_roster(web_roster, [config, None])
+    with pytest.raises(ValueError, match="channel"):
+        LocalWorkConfig.model_validate_json(json.dumps(
+            {**settings, "simulated_staff_recipients": ["sales"]}
+        ))
     with pytest.raises(ValueError, match="limited"):
         validate_jagadamba_roster(
             roster,
@@ -109,7 +165,7 @@ def test_scoped_record_roster_admission(tmp_path):
 
 
 def test_reviewed_staff_mount_upload_and_session_survive_restart(
-    connection_factory, tmp_path, instant
+    connection_factory, tmp_path, instant, monkeypatch,
 ):
     import asyncio
 
@@ -135,12 +191,25 @@ def test_reviewed_staff_mount_upload_and_session_survive_restart(
     )
     # Preparation labels a resolved native source with the method's chosen slot name.
     chat = channel.model_copy(update={"key": "chat"})
-    assert host.work.reference_authorized(owner, chat)
+    lookup = host.runtime.evidence.get
+    sources_read = []
+
+    def tracked(tenant, evidence_id, principal):
+        sources_read.append(str(evidence_id))
+        return lookup(tenant, evidence_id, principal)
+
+    with monkeypatch.context() as scoped:
+        scoped.setattr(host.runtime.evidence, "get", tracked)
+        assert host.work.reference_authorized(owner, chat)
+        assert set(sources_read) == {chat.source_reference}
+        assert len(sources_read) <= 2
+        sources_read.clear()
+        assert not host.work.reference_authorized(
+            owner, chat.model_copy(update={"native_id": "staff-sim:other"})
+        )
+        assert not host.work.reference_authorized(host.principals["sales"], chat)
+        assert not sources_read
     assert host.work.references.current(owner, chat)
-    assert not host.work.reference_authorized(
-        owner, chat.model_copy(update={"native_id": "staff-sim:other"})
-    )
-    assert not host.work.reference_authorized(host.principals["sales"], chat)
     payload = host.source_payload("orders", "order-list", [{"key": "sample", "balance": 100}])
 
     async def seed():

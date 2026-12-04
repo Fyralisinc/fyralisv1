@@ -12,6 +12,7 @@ import {
 import {
   ApiError,
   api,
+  request,
   mergeCompanyPages,
   currentSessionVersion,
   subscribeProductEvents,
@@ -28,6 +29,7 @@ import {
 } from "../data/fixture";
 import { fixtureEvidence, fixtureInsights } from "../data/executiveFixture";
 import { workflowsApi } from "../api/workflows";
+import { workflowEvidencePath, type WorkflowEvidenceScope } from "../api/workflowEvidence";
 import { resetIdentityNavigation } from "../state/ui";
 import { questionWithContext, type ReadingContext } from "./readingContext";
 import type {
@@ -35,6 +37,7 @@ import type {
   CompanyProjection,
   DecisionVersion,
   DelegationVersion,
+  EvidenceSource,
   GoalFocus,
   GoalBriefRefreshResult,
   GoalNextRun,
@@ -90,6 +93,9 @@ export const productReadKeys = [
   "company-directory",
   "waiting",
   "work-attention",
+  "shaurya-workspace-index",
+  "workflow-workspace",
+  "workspace-attention",
   "operations",
   "personal-goals",
   "assessment-coverage",
@@ -717,11 +723,18 @@ export function useStateContext(goalId?: string, enabled = true) {
   };
 }
 
-export function useEvidence(evidenceId?: string) {
-  return readResult(
+export function useEvidence(evidenceId?: string, scope?: WorkflowEvidenceScope) {
+  const read = readResult(
     useQuery({
-      queryKey: ["evidence", evidenceId],
-      queryFn: () => {
+      queryKey: scope ? ["evidence", evidenceId, scope] : ["evidence", evidenceId],
+      queryFn: async ({ signal }) => {
+        if (scope && evidenceId) {
+          const source = await request<EvidenceSource>(workflowEvidencePath(scope, evidenceId), {
+            cache: "no-store", signal,
+          });
+          if (source.evidence_id !== evidenceId) throw new ApiError(502, "invalid_workflow_evidence");
+          return source;
+        }
         if (!fixture()) return api.evidence(evidenceId!);
         const source = fixtureEvidence[evidenceId!];
         return source
@@ -730,8 +743,10 @@ export function useEvidence(evidenceId?: string) {
       },
       enabled: Boolean(evidenceId),
       retry: false,
+      ...(scope ? { staleTime: 0, gcTime: 0 } : {}),
     }),
   );
+  return scope && read.isFetching ? { ...read, data: undefined } : read;
 }
 export function useWaiting(refetchInterval?: number) {
   return readResult(

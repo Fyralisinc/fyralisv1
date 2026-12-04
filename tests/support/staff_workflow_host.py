@@ -15,7 +15,7 @@ from pydantic import SecretStr
 from fyralis.app import GoalHostPolicy, RuntimeApplication
 from fyralis.app.company_work_installation import CompanyWorkInstallation
 from fyralis.app.staff_preset_runtime import StaffPresetInputs
-from fyralis.app.staff_questions import StaffQuestions
+from fyralis.app.staff_questions import StaffChannel, StaffQuestions
 from fyralis.app.workflow_authoring import WorkflowAuthoringPolicy, WorkflowOperator
 from fyralis.connectors.operations.local_formats import CSV, write_table
 from fyralis.connectors.operations.workflow_records import (
@@ -91,6 +91,7 @@ class StaffWorkflowHost:
     sources: tuple[str, ...]
     web: Path
     owner: str
+    reviewed: ReviewedCompanyWork
     case_planner: object | None = None
 
     def source_payload(self, resource_id, artifact_id, rows, expected_revision=None):
@@ -118,17 +119,23 @@ class StaffWorkflowHost:
             self.principals[IMPORTER], payload, base64.b64decode(payload.data_base64)
         )
 
-    async def session(self, role, *, shaurya_workspace: bool = False):
+    async def session(
+        self, role, *, shaurya_workspace: bool = False, analytics_access=None,
+        workflow_analytics_scopes=None, runtime=None, importer_setups=None,
+    ):
         secret = SecretStr("synthetic-staff-testing-credential-only-" + role)
         policy = self.policies[role]
         browser = ProductGoalBrowserHttpApp(
-            self.runtime,
+            runtime or self.runtime,
             policy=policy,
             bearer_secret=secret,
             origin=ORIGIN,
             secure_cookie=False,
             require_session_context=True,
             shaurya_workspace=shaurya_workspace,
+            analytics_access=analytics_access,
+            workflow_analytics_scopes=workflow_analytics_scopes,
+            importer_setups=importer_setups,
             operation_availability={
                 "ask": role == self.owner,
                 "goal_create": False,
@@ -137,7 +144,8 @@ class StaffWorkflowHost:
             staff_questions=self.mailbox if role in self.mailbox.members else None,
             **({"case_planner": self.case_planner} if self.case_planner is not None else {}),
         )
-        app = preview_host(browser, self.web, work_writes=True)
+        app = preview_host(browser, self.web, work_writes=True,
+                           analytics_writes=analytics_access is not None)
         headers = [
             (b"origin", ORIGIN.encode()),
             (b"authorization", f"Bearer {secret.get_secret_value()}".encode()),
@@ -196,6 +204,8 @@ def mount_staff_workflow_host(
     sources: tuple[str, ...],
     staff: tuple[str, ...],
     owner="operator",
+    company_name="Jagadamba Steel",
+    staff_channel: StaffChannel = "simulated_whatsapp",
     case_planner=None,
     staff_workflow_presets: dict[str, StaffPresetInputs] | None = None,
 ) -> StaffWorkflowHost:
@@ -211,6 +221,7 @@ def mount_staff_workflow_host(
         expiry_file.write_text((clock.now() + timedelta(days=90)).isoformat())
     deadline = datetime.fromisoformat(expiry_file.read_text())
     members = frozenset((owner, *staff))
+    mailbox = StaffQuestions(connect, str(TENANT), members, channel=staff_channel)
     principals = {
         name: PrincipalContext(tenant_id=TENANT, principal_id=PrincipalId(name), policy_version=1)
         for name in (*sorted(members), IMPORTER)
@@ -225,7 +236,7 @@ def mount_staff_workflow_host(
             "staff-directory:" + name,
         ).object
 
-    company = register("Jagadamba Steel", ObjectKind.ORGANIZATION)
+    company = register(company_name, ObjectKind.ORGANIZATION)
     actors = {name: register("Employee " + name, ObjectKind.PERSON) for name in principals}
     policies = {
         name: GoalHostPolicy(
@@ -238,7 +249,7 @@ def mount_staff_workflow_host(
     }
     store_resources = frozenset((*sources, REPORTS_RESOURCE))
     workspaces, mappings = [], []
-    recipients = frozenset(f"staff-sim:{name}" for name in staff)
+    recipients = frozenset(mailbox.resource_id(name) for name in staff)
     for kind, identifier in [
         *(("workspace", r) for r in sorted(store_resources)),
         *(("staff", m) for m in staff),
@@ -283,9 +294,10 @@ def mount_staff_workflow_host(
         if kind == "staff":
             mappings.append(
                 NativeReferenceMapping(
-                    key=f"Simulated WhatsApp for {identifier}",
+                    key=(f"Web inbox for {identifier}" if staff_channel == "web"
+                         else f"Simulated WhatsApp for {identifier}"),
                     native_kind="staff_channel",
-                    native_id=f"staff-sim:{identifier}",
+                    native_id=mailbox.resource_id(identifier),
                     canonical_id=obj.object_id,
                     evidence_id=item.evidence_id,
                     payload_digest=item.stable_payload_digest,
@@ -312,7 +324,8 @@ def mount_staff_workflow_host(
         max_tool_calls=48,
         tools=tools,
         workflow_record_sources=tuple(sources),
-        simulated_staff_recipients=tuple(staff),
+        simulated_staff_recipients=staff if staff_channel == "simulated_whatsapp" else (),
+        web_staff_recipients=staff if staff_channel == "web" else (),
         references=tuple(mappings),
         workspaces=tuple(workspaces),
         staff_workflow_presets=staff_workflow_presets or {},
@@ -337,13 +350,15 @@ def mount_staff_workflow_host(
     roster = CompanyOperators(
         operators=tuple(
             CompanyOperator(
-                policy=policy, secret_file=Path("unused"), simulated_staff_questions=name in members
+                policy=policy,
+                secret_file=Path("unused"),
+                simulated_staff_questions=name in members and staff_channel == "simulated_whatsapp",
+                web_staff_questions=name in members and staff_channel == "web",
             )
             for name, policy in policies.items()
         )
     )
     validate_jagadamba_roster(roster, [config if name == owner else None for name in principals])
-    mailbox = StaffQuestions(connect, str(TENANT), members)
     reviewed = ReviewedCompanyWork(
         connect,
         config,
@@ -416,5 +431,6 @@ def mount_staff_workflow_host(
             if control.grant(principals[name], tool) is None:
                 control.put_grant(issuer, grant, expected=None)
     return StaffWorkflowHost(
-        runtime, work, mailbox, principals, policies, tuple(sources), directory, owner, case_planner
+        runtime, work, mailbox, principals, policies, tuple(sources), directory, owner,
+        reviewed, case_planner,
     )

@@ -41,6 +41,7 @@ def _check_work_reply(connect, monkeypatch):
     message = "Mira should review the recovery commitments."
     detail_path = f"/work/{request.command_id}"
     latest_path = "/work/replies/latest"
+    attention_path = "/workspace/attention"
 
     def host(key, question):
         svc, tools, model = service(connect, [WorkDecision(
@@ -49,7 +50,7 @@ def _check_work_reply(connect, monkeypatch):
                 expires_at=NOW + timedelta(minutes=10),
             ),
         )])
-        app, _, headers = browser(replace(runtime, work=svc), policy)
+        app, _, headers = browser(replace(runtime, work=svc), policy, shaurya_workspace=True)
 
         def signed_read(method, path, payload=None):
             status, _, data = invoke(
@@ -75,6 +76,15 @@ def _check_work_reply(connect, monkeypatch):
 
     waiting = svc.tick(P, request.command_id)
     assert waiting.wait is not None and waiting.wait.key == "reviewer"
+    status, inbox = signed("GET", attention_path)
+    assert status == 200
+    (item,) = inbox["items"]
+    assert item["target"] == {"kind": "work", "work_id": request.command_id}
+    assert item["title"] == waiting.wait.question and item["unread"]
+    assert svc.read_saved(P, request.command_id).version == waiting.version
+    mark_path = f"{attention_path}/{item['item_id']}/read"
+    assert signed("POST", mark_path)[0] == 200
+    assert signed("GET", attention_path)[1]["items"][0]["unread"] is False
     command = {
         "command_id": "send-reviewer",
         "kind": "reply",
@@ -83,6 +93,7 @@ def _check_work_reply(connect, monkeypatch):
         "expected_version": waiting.version,
     }
     assert signed("POST", f"{detail_path}/control", command | {"wait_key": "old"})[0] == 409
+    assert signed("GET", attention_path)[1]["items"][0]["item_id"] == item["item_id"]
     assert signed("GET", latest_path) == (200, {"handoff": None})
     status, saved = signed("POST", f"{detail_path}/control", command)
     assert status == 200 and saved["kind"] == "work"
@@ -105,6 +116,7 @@ def _check_work_reply(connect, monkeypatch):
         }})
 
     check_handoff(signed, "queued", committed)
+    assert signed("GET", attention_path) == (200, {"items": []})
     assert signed("POST", f"{detail_path}/control", command) == (200, saved)
     assert len(model.contexts) == 1 and tools["calls"] == []
 
@@ -132,6 +144,9 @@ def _check_work_reply(connect, monkeypatch):
         current = tick.result(timeout=30)
     assert current.wait is not None and current.wait.key == "date"
     check_handoff(reopened, "waiting", current.version)
+    (next_item,) = reopened("GET", attention_path)[1]["items"]
+    assert next_item["target"] == item["target"] and next_item["item_id"] != item["item_id"]
+    assert next_item["unread"]
     status, replayed = reopened("POST", f"{detail_path}/control", command)
     assert status == 200 and replayed["acknowledgement"] == saved["acknowledgement"]
     assert len(cold_model.contexts) == 1 and cold_tools["calls"] == []

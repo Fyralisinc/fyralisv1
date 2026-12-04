@@ -1,10 +1,12 @@
 import type { EvidenceSource } from "../model";
 import type { ReactNode } from "react";
+import type { WorkflowEvidenceScope } from "../api/workflowEvidence";
 
 export interface SourceContext {
   title?: string;
   claim?: string;
   humanReport?: boolean;
+  workflowEvidence?: WorkflowEvidenceScope;
 }
 export function matchingSourcePassages(text: string, query: string) {
   const needle = query.trim().toLocaleLowerCase();

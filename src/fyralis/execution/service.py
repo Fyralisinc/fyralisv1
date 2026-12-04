@@ -48,8 +48,14 @@ from fyralis.execution.preparation_contracts import (
 from fyralis.execution.runner import WorkRunner, operation_id, settle_deferred_waits
 from fyralis.execution.store import PostgresWorkStore, WorkConflict, WorkNotFound
 from fyralis.foundation import AccessLabel, PrincipalContext, PursuitDispatchDenied, can_read
-from fyralis.tools import ToolInvocation, ToolRejected, ToolResult, canonical_json
-from fyralis.tools import preserve_unresolved_readback
+from fyralis.tools import (
+    ToolInvocation,
+    ToolRef,
+    ToolRejected,
+    ToolResult,
+    canonical_json,
+    preserve_unresolved_readback,
+)
 
 
 class WorkService:
@@ -320,6 +326,7 @@ class WorkService:
         cursor: str | None = None,
         limit: int = 20,
         goal_id: str | None = None,
+        saved_only: bool = False,
     ) -> dict[str, object]:
         """Bounded projection; each result passes the exact native historical reader."""
         valid = {
@@ -374,7 +381,10 @@ class WorkService:
         for (work_id,) in rows:
             scanned = work_id
             try:
-                frame = self.read(principal, work_id)
+                frame = (
+                    self.read_saved(principal, work_id) if saved_only
+                    else self.read(principal, work_id)
+                )
             except (PermissionError, WorkNotFound):
                 continue
             result.append(frame.model_dump(mode="json"))
@@ -396,6 +406,7 @@ class WorkService:
         position: int,
         *,
         context_labels: tuple[AccessLabel, ...] | None = None,
+        allow_historical_read: bool = False,
     ) -> bool:
         result = frame.results[position]
         later: tuple[ToolResult, ...] = ()
@@ -423,10 +434,17 @@ class WorkService:
             resource_ids=frame.request.resource_ids,
             context_labels=context_labels,
             later_work_results=later,
+            allow_historical_read=allow_historical_read,
         )
 
-    def _context_is_current(self, principal: PrincipalContext, frame: WorkFrame) -> bool:
-        """One guard for model reservation, non-effect decisions and effect dispatch."""
+    def _context_is_current(
+        self,
+        principal: PrincipalContext,
+        frame: WorkFrame,
+        *,
+        refresh_after_delivery: frozenset[ToolRef] = frozenset(),
+    ) -> bool:
+        """Check all authority and freshness, including before model or effect dispatch."""
         if not all(
             self.authorize_input(principal, item) and self.input_is_current(principal, item)
             for item in frame.inputs
@@ -442,6 +460,7 @@ class WorkService:
                     invocations[result.command_id],
                     position,
                     context_labels=frame.effective_labels(),
+                    allow_historical_read=result.tool in refresh_after_delivery,
                 )
                 for position, result in enumerate(frame.results)
                 if result.status == "completed"

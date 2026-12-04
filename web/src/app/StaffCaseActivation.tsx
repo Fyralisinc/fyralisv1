@@ -44,7 +44,7 @@ export function postStaffCase<T>(path: string, body: object) {
   });
 }
 
-function useStaffCaseConfirmation(onInvalid: () => void) {
+export function useStaffCaseConfirmation(onInvalid: () => void) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (token: string) =>
@@ -52,8 +52,12 @@ function useStaffCaseConfirmation(onInvalid: () => void) {
         staffCasePath + "/confirm",
         { token },
       ),
-    onSuccess: () =>
-      void client.invalidateQueries({ queryKey: ["staff-case-subscriptions"] }),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ["staff-case-subscriptions"] });
+      void client.invalidateQueries({ queryKey: ["workflow-workspace"] });
+      void client.invalidateQueries({ queryKey: ["shaurya-workspace-index"] });
+      void client.invalidateQueries({ queryKey: ["workspace-attention"] });
+    },
     onError: (err) => {
       if (
         err instanceof ApiError &&

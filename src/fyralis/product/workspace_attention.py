@@ -1,0 +1,315 @@
+"""Signed personal inbox derived from native requests and source-backed cases."""
+
+import asyncio
+import hashlib
+import re
+from typing import Annotated, Literal
+
+from pydantic import AwareDatetime, Field
+
+from fyralis.app.staff_questions import StaffChannel
+from fyralis.execution import WorkFrame
+from fyralis.execution.operating_inputs import StaffPresetName
+from fyralis.foundation import Contract, PrincipalContext
+from fyralis.product.ask import ProductAskHttpApp
+from fyralis.tools import canonical_json
+
+
+class DecisionTarget(Contract):
+    kind: Literal["decision"] = "decision"
+    decision_id: str
+
+
+class QuestionTarget(Contract):
+    kind: Literal["staff_question"] = "staff_question"
+    question_id: str
+    channel: StaffChannel
+
+
+class WorkTarget(Contract):
+    kind: Literal["work"] = "work"
+    work_id: str
+
+
+class CaseTarget(Contract):
+    kind: Literal["case"] = "case"
+    workflow: StaffPresetName
+    case_id: str
+    subscription_id: str
+
+
+class AttentionItem(Contract):
+    item_id: str
+    target: Annotated[
+        DecisionTarget | QuestionTarget | WorkTarget | CaseTarget, Field(discriminator="kind")
+    ]
+    title: str
+    detail: str | None = None
+    due_at: AwareDatetime | None = None
+    state: Literal["unresolved", "reply_received", "decision_recorded"] = "unresolved"
+    unread: bool = True
+
+
+class AttentionInbox(Contract):
+    items: tuple[AttentionItem, ...]
+
+
+class AttentionRead(Contract):
+    item_id: str
+    unread: Literal[False] = False
+
+
+def _digest(parts):
+    return hashlib.sha256(canonical_json(parts).encode()).hexdigest()
+
+
+def _item_id(kind, *parts):
+    return _digest([kind, *parts])
+
+
+class WorkspaceAttention:
+    def __init__(
+        self,
+        *,
+        connect,
+        actor_object_id,
+        decisions,
+        staff_questions,
+        work,
+        workspace=None,
+        web_staff_questions=None,
+    ):
+        self.connect = connect
+        self.actor_object_id = actor_object_id
+        self.decisions = decisions
+        self.work = work
+        self.workspace = workspace
+        self.mailboxes = tuple(m for m in (web_staff_questions, staff_questions) if m is not None)
+
+    def _questions(self, principal):
+        for mailbox in self.mailboxes:
+            threads = mailbox.attention_threads(principal)
+            reply_events = {
+                _digest([q.question_id, q.recipient, message_id]): q.question_id
+                for q, reply_ids in threads
+                for message_id in reply_ids
+            }
+            # A consumed expectation and delivery are committed with the Work transition.
+            # Only ask for exact event IDs derived from this recipient's own conversation.
+            delivered = set()
+            if reply_events:
+                with self.connect() as db:
+                    delivered = {
+                        reply_events[event_id]
+                        for (event_id,) in db.execute(
+                            """SELECT native_event_id FROM tool_execution.provider_event_inbox
+                               WHERE tenant_id=%s AND status='delivered' AND work_id IS NOT NULL
+                               AND native_event_id=ANY(%s)
+                               AND payload_json::jsonb->>'actor_id'=%s
+                               AND payload_json::jsonb->>'conversation_id'=%s""",
+                            (
+                                str(principal.tenant_id),
+                                list(reply_events),
+                                str(principal.principal_id),
+                                mailbox.resource_id(str(principal.principal_id)),
+                            ),
+                        )
+                    }
+            for q, reply_ids in threads:
+                if q.question_id not in delivered:
+                    yield AttentionItem(
+                        item_id=_item_id("staff_question", q.question_id),
+                        target=QuestionTarget(question_id=q.question_id, channel=q.channel),
+                        title=q.question,
+                        detail=f"From {q.owner_id}",
+                        state="reply_received" if reply_ids else "unresolved",
+                    )
+
+    def _cases(self, principal):
+        if self.workspace is None:
+            return
+        index = self.workspace.index(principal)
+        for workflow in index.workflows:
+            for subscription in workflow.subscriptions:
+                sid = subscription.subscription_id
+                try:
+                    cases = self.workspace.attention_cases(principal, workflow.kind, sid)
+                except (LookupError, PermissionError):
+                    continue
+                for case in sorted(cases, key=lambda case: (case.due_at is None, case.due_at)):
+                    yield (
+                        AttentionItem(
+                            item_id=_item_id(
+                                "case",
+                                sid,
+                                case.case_id,
+                                case.basis_revision,
+                                case.due_at.isoformat() if case.due_at else None,
+                            ),
+                            target=CaseTarget(
+                                workflow=workflow.kind,
+                                case_id=case.case_id,
+                                subscription_id=sid,
+                            ),
+                            title=" · ".join(case.key),
+                            detail=f"Waiting for {case.next_actor}" if case.next_actor else None,
+                            due_at=case.due_at,
+                        ),
+                        case.work_ids,
+                    )
+
+    def _work_items(self, principal, visible_decisions):
+        if self.work is None:
+            return
+        now = self.work.runner.clock.now()
+        for status in ("waiting", "needs_attention"):
+            cursor = None
+            while True:
+                page = self.work.list(principal, status=status, cursor=cursor, saved_only=True)
+                for raw in page["items"]:
+                    work = WorkFrame.model_validate_json(canonical_json(raw))
+                    wait = work.wait
+                    if work.status == "waiting":
+                        if (
+                            wait is None
+                            or wait.reason != "human_decision"
+                            or min(wait.expires_at, work.request.deadline) <= now
+                        ):
+                            continue
+                        if wait.native_decision_id is not None:
+                            # An open native decision already has a single actor-addressed row.
+                            # Keep the exact decision visible between choice and Work continuation.
+                            if wait.native_decision_id in visible_decisions:
+                                yield None, work.request.command_id
+                            else:
+                                pending = self._recorded_choice(principal, wait.native_decision_id)
+                                if pending is not None:
+                                    yield pending, work.request.command_id
+                            continue
+                        revision = wait.key
+                    elif work.status == "needs_attention":
+                        revision = work.version
+                        wait = None
+                    else:
+                        continue
+                    yield (
+                        AttentionItem(
+                            item_id=_item_id("work", work.request.command_id, revision),
+                            target=WorkTarget(work_id=work.request.command_id),
+                            title=wait.question if wait else work.request.outcome,
+                            detail="Your response is needed" if wait else "Work needs a review",
+                            due_at=min(wait.expires_at, work.request.deadline) if wait else None,
+                        ),
+                        work.request.command_id,
+                    )
+                cursor = page["next_cursor"]
+                if cursor is None:
+                    break
+
+    def _recorded_choice(self, principal, decision_id):
+        if self.actor_object_id is None or self.decisions is None:
+            return None
+        try:
+            decision = self.decisions.get(principal, decision_id)
+        except PermissionError:
+            return None
+        if decision.status != "committed" or decision.committed_by != self.actor_object_id:
+            return None
+        return AttentionItem(
+            item_id=_item_id("decision", decision.decision_id),
+            target=DecisionTarget(decision_id=decision.decision_id),
+            title=decision.question,
+            state="decision_recorded",
+        )
+
+    def _items(self, principal):
+        items = []
+        visible_decisions = set()
+        if self.actor_object_id is not None and self.decisions is not None:
+            queue = self.decisions.waiting_on_you(principal, actor_object_id=self.actor_object_id)
+            for request in queue.items:
+                if request.user_object_id != self.actor_object_id:
+                    continue
+                visible_decisions.add(request.item_id)
+                items.append(
+                    AttentionItem(
+                        item_id=_item_id("decision", request.item_id),
+                        target=DecisionTarget(decision_id=request.item_id),
+                        title=request.title,
+                        detail=request.why,
+                    )
+                )
+        questions = tuple(self._questions(principal))
+        items.extend(item for item in questions if item.state == "unresolved")
+        work_ids = set()
+        for item, work_id in self._work_items(principal, visible_decisions):
+            work_ids.add(work_id)
+            if item is not None:
+                items.append(item)
+        items.extend(
+            item
+            for item, represented_work in self._cases(principal)
+            if not work_ids.intersection(represented_work)
+        )
+        items.extend(item for item in questions if item.state == "reply_received")
+        return tuple({item.item_id: item for item in items}.values())
+
+    def read(self, principal: PrincipalContext) -> AttentionInbox:
+        items = self._items(principal)
+        if not items:
+            return AttentionInbox(items=())
+        with self.connect() as db:
+            receipts = {
+                receipt.removeprefix("attention:")
+                for (receipt,) in db.execute(
+                    """SELECT notification_id FROM semantic_runs.product_notification_reads
+                       WHERE tenant_id=%s AND principal_id=%s AND notification_id=ANY(%s)""",
+                    (
+                        str(principal.tenant_id),
+                        str(principal.principal_id),
+                        ["attention:" + item.item_id for item in items],
+                    ),
+                )
+            }
+        return AttentionInbox(
+            items=tuple(
+                item.model_copy(update={"unread": False}) if item.item_id in receipts else item
+                for item in items
+            )
+        )
+
+    def mark_read(self, principal: PrincipalContext, item_id: str) -> AttentionRead:
+        if not any(item.item_id == item_id for item in self._items(principal)):
+            raise LookupError("This attention item is no longer available")
+        with self.connect() as db:
+            db.execute(
+                """INSERT INTO semantic_runs.product_notification_reads
+                       (tenant_id, principal_id, notification_id) VALUES (%s, %s, %s)
+                   ON CONFLICT DO NOTHING""",
+                (str(principal.tenant_id), str(principal.principal_id), "attention:" + item_id),
+            )
+        return AttentionRead(item_id=item_id)
+
+
+async def attention_response(attention, principal, scope, receive, send):
+    respond = ProductAskHttpApp._send
+    if principal is None:
+        await respond(send, 401, {"error": "authentication_required"})
+        return
+    method, path = scope["method"], scope["path"]
+    match = re.fullmatch(r"/workspace/attention/([a-f0-9]{64})/read", path)
+    try:
+        if path == "/workspace/attention" and method == "GET":
+            result = await asyncio.to_thread(attention.read, principal)
+        elif match and method == "POST":
+            result = await asyncio.to_thread(attention.mark_read, principal, match[1])
+        else:
+            await respond(send, 404, {"error": "attention_item_unavailable"})
+            return
+    except PermissionError:
+        await respond(send, 403, {"error": "attention_access_denied"})
+        return
+    except LookupError:
+        await respond(send, 404, {"error": "attention_item_unavailable"})
+        return
+    await respond(send, 200, result.model_dump(mode="json"))

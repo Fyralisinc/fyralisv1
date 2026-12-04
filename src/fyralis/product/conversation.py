@@ -127,6 +127,15 @@ class ProductConversation:
     def apply(self, request: QuestionRequest, answer: GroundedAnswer) -> dict[str, Any]:
         interpretation = answer.message_interpretation
         explicit = request.message_assignment
+        if request.workspace_scope is not None and explicit is None and interpretation is not None:
+            if interpretation.work_outcome is None or interpretation.work_control is not None:
+                return {"action_message": "Open the relevant Work or workflow review to make that change."}
+            interpretation = MessageInterpretation(
+                work_outcome=interpretation.work_outcome,
+                work_passage=interpretation.work_passage,
+                work_kind=interpretation.work_kind,
+                work_values=interpretation.work_values,
+            )
         creation = interpretation.create_record if interpretation is not None else None
         if explicit is None and creation is not None:
             message = request.user_message or ""

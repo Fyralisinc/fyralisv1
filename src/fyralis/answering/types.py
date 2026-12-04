@@ -56,6 +56,17 @@ class SavedGoalSelection(Contract):
     next_run_id: NonEmpty | None = None
 
 
+class WorkspaceAskScope(Contract):
+    """Opaque references to an authorized workspace read and its optional exact case."""
+
+    subscription_id: str = Field(min_length=1, max_length=200)
+    snapshot_id: str = Field(min_length=1, max_length=512)
+    case_id: str | None = Field(default=None, min_length=1, max_length=200, exclude_if=lambda v: v is None)
+
+    def same_selection(self, other: "WorkspaceAskScope") -> bool:
+        return (self.subscription_id, self.case_id) == (other.subscription_id, other.case_id)
+
+
 class QuestionRequest(Contract):
     """Use the returned snapshot and Goal publication pin for exact historical replay.
 
@@ -102,6 +113,7 @@ class QuestionRequest(Contract):
     display_message: str | None = Field(default=None,max_length=4000,exclude_if=lambda v:v is None)
     thread_id: str | None = Field(default=None, min_length=1, max_length=160, exclude_if=lambda v: v is None)
     parent_request_id: str | None = Field(default=None, min_length=1, max_length=200, exclude_if=lambda v: v is None)
+    workspace_scope: WorkspaceAskScope | None = Field(default=None, exclude_if=lambda v: v is None)
     message_context: str | None = Field(default=None, exclude_if=lambda v: v is None)
     conversation_search_question: str | None = Field(
         default=None, min_length=1, max_length=500, exclude_if=lambda v: v is None

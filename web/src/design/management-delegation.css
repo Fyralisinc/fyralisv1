@@ -1,0 +1,97 @@
+.management-delegation {
+  min-width: 0;
+  padding-block: 1.25rem;
+}
+
+.management-delegation__header,
+.management-delegation__assignment {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.management-delegation h2,
+.management-delegation h3,
+.management-delegation h4 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.management-delegation__header p,
+.management-delegation__assignment p,
+.management-delegation__details,
+.management-delegation__hint {
+  color: var(--muted);
+  font-size: var(--type-control);
+  margin: 0.25rem 0;
+}
+
+.management-delegation__filters,
+.management-delegation__details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.management-delegation__filters {
+  gap: 0.375rem 0.5rem;
+  margin-block: 1rem;
+}
+
+.management-delegation__filter {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding-inline: 0.625rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--type-control);
+  cursor: pointer;
+}
+
+.management-delegation__filter:hover,
+.management-delegation__filter[aria-pressed="true"] {
+  background: var(--surface-soft);
+}
+
+.management-delegation__filter[aria-pressed="true"] {
+  border-color: currentColor;
+}
+
+.management-delegation__filter span {
+  margin-inline-start: 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.management-delegation__group {
+  margin-block: 1.25rem;
+}
+
+.management-delegation__group ul {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.management-delegation__group li {
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  padding-block: 0.875rem;
+}
+
+.management-delegation__assignment > div {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.management-delegation__status {
+  font-size: var(--type-control);
+  font-weight: 600;
+}
+
+.management-delegation__next {
+  max-width: 65ch;
+}

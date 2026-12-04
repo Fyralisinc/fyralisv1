@@ -5,7 +5,7 @@ import csv
 import io
 import json
 from copy import deepcopy
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 
@@ -196,6 +196,7 @@ def test_installed_staff_workflow_uses_signed_review_and_current_evidence(
     postgres_database_url,
     tmp_path,
     caplog,
+    monkeypatch,
 ):
     caplog.set_level("INFO", logger="fyralis.app.staff_cases")
 
@@ -273,12 +274,104 @@ def test_installed_staff_workflow_uses_signed_review_and_current_evidence(
         replay, _ = await owner("POST", plan_path + "/confirm", confirm)
         assert replay == accepted
         path = plan_path + "/" + sid
+        monitor_path = plan_path + "/workspace/monitor/" + sid
+        if name == "collections":
+            legacy = owner
+            owner = await host.session(host.owner, shaurya_workspace=True)
+            monitor, _ = await owner("GET", monitor_path)
+            assert monitor["state"] == "unknown" and monitor["last_checked_at"] is None
+            assert monitor["settings"]["method"] == accepted["method"]
+            assert monitor["settings"]["run_now_available"] is False
+            assert monitor["settings"]["next_check_at"] is None
+            await legacy("GET", monitor_path, status=404)
+            pause = {"action": "pause", "command_id": "pause-before-scan", "expected_revision": 0}
+            await legacy("POST", monitor_path, pause, status=404)
+            other = await host.session(case["staff"][0], shaurya_workspace=True)
+            await other("GET", monitor_path, status=403)
+            await other("POST", monitor_path, pause, status=403)
+            await owner("POST", monitor_path, {**pause, "action": "run_now"}, status=422)
+            paused, _ = await owner("POST", monitor_path, pause)
+            assert paused["state"] == "paused" and paused["available_actions"] == ["resume"]
+            assert paused["receipt"]["revision"] == 1
+            # Open the same installation with a freshly composed native service.
+            host = mount_staff_workflow_host(
+                connect,
+                tmp_path,
+                clock=clock,
+                ask_model=sentinel,
+                work_model=sentinel,
+                author_model=sentinel,
+                sources=host.sources,
+                staff=tuple(case["staff"]),
+                staff_workflow_presets=host.work.staff_workflow_presets,
+            )
+            owner = await host.session(host.owner, shaurya_workspace=True)
+            staff = {role: await host.session(role) for role in case["staff"]}
+            importer = await host.session(IMPORTER)
+            host.work.staff_cases.poll(host.principals[host.owner])
+            assert (await owner("GET", path))[0]["cases"] == []
+            assert (await owner("GET", "/api/work"))[0]["items"] == []
+            assert (await owner("POST", monitor_path, pause))[0] == paused
+            await owner(
+                "POST",
+                monitor_path,
+                {**pause, "action": "resume", "expected_revision": 1},
+                status=409,
+            )
+            resume = {
+                "action": "resume",
+                "command_id": "resume-before-scan",
+                "expected_revision": 0,
+            }
+            await owner("POST", monitor_path, resume, status=409)
+            resumed, _ = await owner("POST", monitor_path, {**resume, "expected_revision": 1})
+            assert resumed["receipt"]["revision"] == 2
+            assert (await owner("POST", monitor_path, pause))[0]["state"] == "unknown"
+            assert (await owner("GET", path))[0]["cases"] == []
+
+            service, principal = host.work.staff_cases, host.principals[host.owner]
+            service._reserve(principal, sid)
+            (reservation,) = (
+                item.pending
+                for item in service.cases(principal, sid)
+                if item.key == tuple(case["expected"]["key"])
+            )
+            assert reservation is not None
+
+            def interrupt_acknowledgment(*_):
+                raise RuntimeError("interrupted after native Work committed")
+
+            with monkeypatch.context() as fault:
+                fault.setattr(service, "_save", interrupt_acknowledgment)
+                with pytest.raises(RuntimeError, match="interrupted after native Work committed"):
+                    service._issue(principal, sid, reservation)
+            assert host.work.work.read_saved(principal, reservation.command_id).status == "queued"
+            assert not next(
+                item.work_ids
+                for item in service.cases(principal, sid)
+                if item.case_id == reservation.command_id.rsplit(":", 1)[0]
+            )
+            monitor, _ = await owner("GET", monitor_path)
+            assert monitor["state"] == "active"
+            assert monitor["last_successful_input_at"] == monitor["last_checked_at"]
+            await owner(
+                "POST",
+                monitor_path,
+                {
+                    "action": "pause",
+                    "command_id": "pause-with-existing-work",
+                    "expected_revision": 2,
+                },
+            )
         first = await _case_snapshot(host, owner, path, case, originals)
         assert first["status"] == "open" and first["work_ids"], first
         assert Decimal(first["value"]) == Decimal(
             case["mechanics"].get("monitored_values", [case["mechanics"]["fresh_value"]])[0]
         )
         key_path = path + "/" + first["case_id"]
+        if name == "collections":
+            assert first["work_ids"] == [reservation.command_id]
+            assert len((await owner("GET", "/api/work"))[0]["items"]) == 1
         request, measurements = await _run_work(
             host,
             owner,
@@ -290,6 +383,21 @@ def test_installed_staff_workflow_uses_signed_review_and_current_evidence(
             preview["method"],
         )
         if name == "collections":
+            control, _ = await owner(
+                "POST",
+                monitor_path,
+                {
+                    "action": "resume",
+                    "command_id": "resume-with-existing-work",
+                    "expected_revision": 3,
+                },
+            )
+            assert [caused["action"] for caused in control["activity"]] == [
+                "resume",
+                "pause",
+                "resume",
+                "pause",
+            ]
             await owner(
                 "POST", "/api/work", {**request, "command_id": "staff-case:forged:1"}, status=403
             )
@@ -372,6 +480,42 @@ def test_installed_staff_workflow_uses_signed_review_and_current_evidence(
                 ("2026-12-09", "25000", "missed"),
                 ("2026-12-15", "0", "pending"),
             ]
+            before_failure, _ = await owner("GET", monitor_path)
+            filename = next(iter(dataset))
+            source = originals[filename]
+            clock._instant += timedelta(minutes=1)
+            invalid = host.source(
+                source.resource_id, source.artifact_id, [{"unmapped": 1}], source.logical_revision
+            )
+            service.poll(principal)
+            failed, _ = await owner("GET", monitor_path)
+            assert failed["state"] == "degraded"
+            assert failed["last_checked_at"] != before_failure["last_checked_at"]
+            assert failed["last_successful_input_at"] == before_failure["last_successful_input_at"]
+            originals[filename] = host.source(
+                source.resource_id,
+                source.artifact_id,
+                records(dataset[filename]),
+                invalid.logical_revision,
+            )
+            assert (await _case_snapshot(host, owner, path, case, originals))["case_id"] == after[
+                "case_id"
+            ]
+            assert (await owner("GET", monitor_path))[0]["state"] == "active"
+
+            service.pause(principal, sid)
+            hard_paused, _ = await owner("GET", monitor_path)
+            assert hard_paused["state"] == "paused" and not hard_paused["available_actions"]
+            await owner(
+                "POST",
+                monitor_path,
+                {
+                    "action": "resume",
+                    "expected_revision": 4,
+                    "command_id": "resume-hard-pause",
+                },
+                status=409,
+            )
 
     with ConnectionPool(
         postgres_database_url, min_size=2, max_size=12, reset=reset_pool_connection

@@ -9,6 +9,10 @@ import { StaffQuestions } from "./StaffQuestions";
 import { CommitmentQueue } from "./CommitmentQueue";
 import { InvoicePilot } from "./InvoicePilot";
 import { AnalyticsWorkspace } from "./AnalyticsWorkspace";
+import { canOpenWorkspaceEntry, ShauryaNavigation, useShauryaIndex } from "./ShauryaNavigation";
+import { WorkflowWorkspace } from "./WorkflowWorkspace";
+import { ShauryaInbox, useWorkspaceAttention } from "./ShauryaInbox";
+import { StaffPresetSetup } from "./StaffPresetSetup";
 import { isAssignment } from "./WorkAssignment";
 import { CapabilityRequests, type PreparedRequest } from "./CapabilityRequests";
 import { RuntimeSettingsDialog } from "./RuntimeSettings";
@@ -25,7 +29,8 @@ import type {
   WorkFrame,
   ProductSession,
 } from "../model";
-import { resetIdentityNavigation, useUI, type ProductSection } from "../state/ui";
+import { resetIdentityNavigation, useUI, workspaceHref, workspaceSourceParams, workspaceWorkflows, type ProductSection, type WorkspaceLocation, type WorkspaceWorkflow } from "../state/ui";
+import { workflowWorkspaceKind } from "../api/workflowWorkspace";
 import {
   ApiError,
   api,
@@ -34,6 +39,7 @@ import {
   clearSavedAskRequest,
   activateBrowserSession,
   cancelBrowserLogin,
+  type WorkspaceAskScope,
 } from "../api/client";
 import {
   useCommitDecision,
@@ -141,6 +147,32 @@ type SourceOrigin = {
   protectedReview: boolean;
   utility?: ReturnType<typeof useUI.getState>['utility'];
 };
+
+function conversationAtLocation(workspace = false): ConversationEntry | undefined {
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get("thread");
+  if (id) return { key: id, threadId: id, focusRequestId: params.get("reply") ?? undefined, title: "Back to your work" };
+  if (workspace && params.get("view") === "ask" && params.get("mode") === "history" && !params.has("panel"))
+    return { key: "workspace-history", title: "Your company", history: true };
+}
+
+function threadScopeKey(goalId?: string, workspace?: WorkspaceAskScope) {
+  if (workspace) return JSON.stringify([workspace.subscription_id, workspace.case_id]);
+  return goalId ?? "company";
+}
+
+function sourceContextAtLocation(params: URLSearchParams): SourceContext | undefined {
+  const workflow = workflowWorkspaceKind.safeParse(params.get("sourceWorkflow"));
+  const subscriptionId = params.get("sourceSubscription");
+  const snapshotId = params.get("sourceSnapshot");
+  if (!workflow.success || !subscriptionId || !snapshotId) return undefined;
+  const base = { kind: workflow.data, subscriptionId, snapshotId };
+  const caseId = params.get("sourceCase");
+  if (caseId) return { workflowEvidence: { ...base, caseId } };
+  const metricId = params.get("sourceMetric");
+  const recordId = params.get("sourceRecord");
+  if (metricId && recordId) return { workflowEvidence: { ...base, metricId, recordId } };
+}
 
 export function App() {
   useSessionGuard();
@@ -316,23 +348,29 @@ function SessionGate({
 }
 
 function ProductApp() {
-  const visibleThread=useRef<{entryKey:string;id:string;goalId?:string} | undefined>(undefined);
+  const visibleThread=useRef<{entryKey:string;id:string;goalId?:string;workspace?:WorkspaceAskScope} | undefined>(undefined);
   const sourceConversation=useRef<{sourceId:string;threadId?:string;goalId?:string} | undefined>(undefined);
   const replyThreads = useRef(new Map<string,{threadId:string;goalId?:string;title:string}>());
   const activeThreads = useRef(new Map<string,string>());
   const localThreads=useRef(new Set<string>());
   const adoptedAnswers=useRef(new Set<string>());
   const [conversationReturn,setConversationReturn] = useState<ConversationEntry>();
-  const [conversationEntry, setConversationEntry] = useState<ConversationEntry | undefined>(() => {
-    const params = new URLSearchParams(window.location.search);
-    const id = params.get('thread');
-    return id ? {key:id, threadId:id, focusRequestId:params.get('reply') ?? undefined, title:'Back to your work'} : undefined;
-  });
+  const session = useSession();
+  const shaurya = session.isSuccess && session.data.operations?.shaurya_workspace === true;
+  const [conversationEntry, setConversationEntry] = useState(() => conversationAtLocation(shaurya));
   const activeEntryKey=useRef(conversationEntry?.key);activeEntryKey.current=conversationEntry?.key;
   const conversationOpener = useRef<HTMLElement | null>(null);
   const removeThreadBookmark = () => {
     const url=new URL(window.location.href);url.searchParams.delete('thread');url.searchParams.delete('reply');
+    if (shaurya) url.searchParams.delete("mode");
     window.history.replaceState({},'',url.pathname+url.search+url.hash);
+  };
+  const bookmarkAcceptedWorkspaceThread = (id: string) => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("thread") === id) return;
+    for (const key of ["ask", "reply", "mode"]) url.searchParams.delete(key);
+    url.searchParams.set("thread", id);
+    window.history.pushState({ shauryaThread: true }, "", url);
   };
   const openConversation = (entry: Omit<ConversationEntry,'key'>, opener?: HTMLElement) => {
     if(entry.savedAnswer) adoptedAnswers.current.add(entry.savedAnswer.conversation_id);
@@ -340,7 +378,7 @@ function ProductApp() {
     deferReply.current=true;
     conversationOpener.current = opener ?? document.activeElement as HTMLElement;
     const id=entry.threadId ?? (entry.history || entry.savedAnswer || entry.context?.invoice || entry.context?.analytics
-      ? undefined : activeThreads.current.get(entry.goalId ?? 'company'));
+      ? undefined : activeThreads.current.get(threadScopeKey(entry.goalId, entry.workspace)));
     const localThread=Boolean(id && localThreads.current.has(id));
     const writing=localThread ? privateWriting.entries.find(([key,draft])=>key.endsWith(':draft') && draft.recovery?.threadId===id) : undefined;
     const context=localThread ? privateWriting.entries.find(([key,draft])=>key.endsWith(':context') && draft.recovery?.threadId===id) : undefined;
@@ -353,7 +391,7 @@ function ProductApp() {
     if (conversationEntry.history && !id) return;
     const writing=privateWriting.entries.find(([key,entry])=>key.endsWith(':draft') && entry.recovery?.threadId===id);
     const context=privateWriting.entries.find(([key,entry])=>key.endsWith(':context') && entry.recovery?.threadId===id);
-    setConversationReturn({...conversationEntry,threadId:id,goalId:active?.goalId ?? conversationEntry.goalId,autoSend:false,question:undefined,history:false,
+    setConversationReturn({...conversationEntry,threadId:id,goalId:active?.goalId ?? conversationEntry.goalId,workspace:active?.workspace ?? conversationEntry.workspace,autoSend:false,question:undefined,history:false,
       recoveredDraft:{text:writing ? String(writing[1].value) : '',context:context?.[1].value as ReadingContext | undefined}});
   };
   const closeConversation = () => {
@@ -363,6 +401,10 @@ function ProductApp() {
       return;
     }
     rememberConversation();
+    if (shaurya && window.history.state?.shauryaThread) {
+      window.history.back();
+      return;
+    }
     removeThreadBookmark();
     setConversationEntry(undefined);
   };
@@ -384,7 +426,13 @@ function ProductApp() {
   },[conversationEntry]);
   const queryClient = useQueryClient();
   useProductEvents();
-  const ui = useUI();
+  const route = useUI();
+  const workspaceRoute = route.section === "ask" || route.section === "workflow" || route.section === "alerts";
+  const ui = !shaurya && workspaceRoute ? { ...route, section: "home" as const } : route;
+  const params = new URLSearchParams(window.location.search);
+  const askLanding = shaurya && !ui.utility && !ui.inspectorOpen && (
+    ui.section === "ask" || (ui.section === "home" && !["view", "goal", "home", "work", "ask"].some((key) => params.has(key)))
+  );
   const initialSavedAnswer = useRef({
     id: savedAskRequest(),
     section: ui.section,
@@ -431,7 +479,6 @@ function ProductApp() {
     company?: string;
     person?: string;
   }>({});
-  const session = useSession();
   const writes = useOperation("company_write");
   const canAsk = useOperation("ask");
   const canRefresh = useOperation("assessment_refresh");
@@ -446,9 +493,15 @@ function ProductApp() {
   const canTrackCommitments = useOperation("commitment_tracking");
   const canRunWork = useOperation("work");
   const canUseStaffInbox = session.isSuccess && session.data.operations?.simulated_staff_questions === true;
+  const canUseWebStaffInbox = session.data?.operations?.web_staff_questions === true;
   const canReviewStaffCases = session.isSuccess && session.data.operations?.staff_case_subscriptions === true;
   const staffIdentity = session.data?.session_context ?? session.data?.actor_object_id ?? "";
-  const canOpenWork = canRunWork || canBrowseWork || canTrackCommitments || canUseStaffInbox || canReviewStaffCases;
+  const workspaceIdentity = session.data ? sessionIdentity(session.data) : "";
+  const workspaceIndex = useShauryaIndex(shaurya, workspaceIdentity);
+  const workspaceAttention = useWorkspaceAttention(workspaceIdentity, shaurya);
+  const workspaceIndexData = workspaceIndex.isSuccess ? workspaceIndex.data : undefined;
+  const workflowIndexEntry = workspaceIndexData?.workflows.find(({ kind }) => kind === ui.workflow);
+  const canOpenWork = canRunWork || canBrowseWork || canTrackCommitments || canUseStaffInbox || canUseWebStaffInbox || canReviewStaffCases;
   const [goalEditor, setGoalEditor] = useState<"new" | "edit">();
   const [catalogSearch, setCatalogSearch] = useState(
     new URLSearchParams(window.location.search).get("search") ?? "",
@@ -503,12 +556,30 @@ function ProductApp() {
         ...decisionOptions.filter((option) => option.option_id === "approve"),
       ]
     : decisionOptions;
-  const [sourceId, setSourceId] = useState<string>();
-  const [sourceContext, setSourceContext] = useState<SourceContext>();
+  const [sourceId, setSourceId] = useState<string | undefined>(() => shaurya ? params.get("source") || undefined : undefined);
+  const [sourceContext, setSourceContext] = useState(() => shaurya ? sourceContextAtLocation(params) : undefined);
   const [sourceQuery, setSourceQuery] = useState("");
   const sourceAskOrigin = useRef<SourceOrigin | undefined>(undefined);
   const sourceRestore = useRef<number | undefined>(undefined);
   const openSource = (id: string, context?: SourceContext) => {
+    if (shaurya) {
+      const url = new URL(window.location.href);
+      for (const key of workspaceSourceParams) url.searchParams.delete(key);
+      url.searchParams.set("source", id);
+      const scope = context?.workflowEvidence;
+      if (scope) {
+        url.searchParams.set("sourceWorkflow", scope.kind);
+        url.searchParams.set("sourceSubscription", scope.subscriptionId);
+        url.searchParams.set("sourceSnapshot", scope.snapshotId);
+        if (scope.caseId !== undefined) url.searchParams.set("sourceCase", scope.caseId);
+        else {
+          url.searchParams.set("sourceMetric", scope.metricId);
+          url.searchParams.set("sourceRecord", scope.recordId);
+        }
+      }
+      if (url.href !== window.location.href)
+        window.history.pushState({ ...window.history.state, shauryaSource: true }, "", url);
+    }
     sourceConversation.current=undefined;
     sourceRestore.current = undefined;
     setSourceQuery("");
@@ -517,7 +588,25 @@ function ProductApp() {
   };
   const [sourceSelection, setSourceSelection] = useState<string>();
   useEffect(() => setSourceSelection(undefined), [sourceId]);
-  const source = useEvidence(sourceId);
+  useEffect(() => {
+    if (!shaurya) return;
+    const restore = () => {
+      const restoredParams = new URLSearchParams(window.location.search);
+      const nextSource = restoredParams.get("source") || undefined;
+      setSourceId(nextSource);
+      setSourceContext(sourceContextAtLocation(restoredParams));
+      setSourceQuery("");
+      setConversationEntry((current) => {
+        const next = conversationAtLocation(true);
+        const active = visibleThread.current;
+        if (next?.threadId && current?.key === active?.entryKey && next.threadId === active?.id && !current?.composeOnly) return current;
+        return next;
+      });
+    };
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, [shaurya]);
+  const source = useEvidence(sourceId, sourceContext?.workflowEvidence);
   const sourceView = source.data ? sourceReading(source.data, sourceContext?.humanReport) : undefined;
   const [reviewedChoice, setChoiceToConfirm] = useState<{
     option: DecisionOption;
@@ -773,15 +862,34 @@ function ProductApp() {
   const openWork = (id: string) => {
     if (conversationEntry) {
       rememberConversation();
-      removeThreadBookmark();
+      if (!shaurya) removeThreadBookmark();
       setConversationEntry(undefined);
     }
     deferReply.current = true;
     setExploringAnswer(true);
     ui.setAskOpen(false);
-    ui.openWork(id);
+    if (shaurya) {
+      setSourceId(undefined);
+      ui.openWorkResource(undefined, id);
+    } else ui.openWork(id);
+  };
+  const navigateWorkspace = (location: WorkspaceLocation) => {
+    rememberConversation();
+    deferReply.current = true;
+    setExploringAnswer(true);
+    setSourceId(undefined);
+    if (ui.workflowSetup) void workspaceIndex.refetch();
+    ui.openWorkspace(location);
+    setConversationEntry(conversationAtLocation(true));
+    if ((location.section === "workflow" || location.section === "alerts") && !location.caseId) {
+      requestAnimationFrame(() => document.querySelector<HTMLElement>(".shaurya-route-page")?.focus({ preventScroll: true }));
+    }
   };
   const openMainView = (section: ProductSection) => {
+    if (shaurya) {
+      navigateWorkspace({ section });
+      return;
+    }
     removeThreadBookmark();
     rememberConversation();
     setConversationEntry(undefined);
@@ -793,7 +901,9 @@ function ProductApp() {
     ui.setSection(section);
   };
   const openUpdates=()=>{
-    rememberConversation();removeThreadBookmark();setConversationEntry(undefined);ui.setUtility('notifications');
+    rememberConversation();if (!shaurya) removeThreadBookmark();setConversationEntry(undefined);
+    if (shaurya) setSourceId(undefined);
+    ui.setUtility('notifications', shaurya);
   };
   const [goalConversationState, setGoalConversationState] = useState<{
     goalId: string;
@@ -820,7 +930,7 @@ function ProductApp() {
       const anchor=selection?.anchorNode;
       const readingSurface=(anchor instanceof Element ? anchor : anchor?.parentElement)?.closest<HTMLElement>('[data-goal-reading-id]');
       const passage=readingSurface && readingSurface.dataset.goalReadingId===goalId ? selectedPassage(readingSurface,selection) : undefined;
-      const held = !activeThreads.current.has(goalId ?? 'company') ? privateWriting.entries.find(([key,entry])=>key.endsWith(':draft') && entry.recovery?.threadId && entry.recovery.goalId===goalId) : undefined;
+      const held = !activeThreads.current.has(goalId ?? 'company') ? privateWriting.entries.find(([key,entry])=>key.endsWith(':draft') && entry.recovery?.threadId && entry.recovery.goalId===goalId && !entry.recovery.workspace) : undefined;
       openConversation({composeOnly:true,goalId,goalVersionId:goalId ? selected?.version_id : undefined,
         title:goalId ? selectedTitle : 'Your company',threadId:held?.[1].recovery?.threadId,
         recoveredDraft:held ? {text:String(held[1].value)} : undefined,
@@ -896,6 +1006,43 @@ function ProductApp() {
       ui.setUtility(undefined);
     }
     ui.setAskOpen(true);
+  };
+  useEffect(() => {
+    if (askLanding && canAsk && !conversationEntry && !ui.selectedDecisionId && !sourceId)
+      openDefaultAsk();
+  }, [askLanding, canAsk, conversationEntry, ui.selectedDecisionId, sourceId]);
+  const openWorkspaceAsk = (scope: WorkspaceAskScope, label: string) => {
+    if (!canAsk) return;
+    const key = threadScopeKey(undefined, scope);
+    const held = !activeThreads.current.has(key) ? privateWriting.entries.find(([draftKey, entry]) =>
+      draftKey.endsWith(":draft") && entry.recovery?.threadId && entry.recovery.workspace && threadScopeKey(undefined, entry.recovery.workspace) === key
+    ) : undefined;
+    openConversation({ composeOnly: true, title: label, returnLabel: "Back to workflow", workspace: scope,
+      threadId: held?.[1].recovery?.threadId, recoveredDraft: held ? { text: String(held[1].value) } : undefined });
+  };
+  const openConversationGoal = (id: string, threadId?: string) => {
+    if (shaurya) {
+      navigateWorkspace({ section: "goals", goalId: id });
+      return;
+    }
+    removeThreadBookmark();
+    rememberConversation(threadId);
+    setConversationEntry(undefined);
+    ui.selectGoal(id);
+  };
+  const openStaffCase = (workflow: WorkspaceWorkflow, caseId: string, subscriptionId?: string) =>
+    navigateWorkspace({ section: "workflow", workflow, caseId, subscriptionId });
+  const openInbox = (questionId?: string) => navigateWorkspace({ section: "alerts", questionId });
+  const openInboxDecision = (id: string) => {
+    rememberConversation();
+    setConversationEntry(undefined);
+    ui.openDecision(id);
+  };
+  const openNewWorkspaceConversation = () => {
+    navigateWorkspace({ section: "ask" });
+    const threadId = crypto.randomUUID();
+    localThreads.current.add(threadId);
+    openConversation({ composeOnly: true, title: "Your company", threadId });
   };
   useEffect(
     () => setAskScopeOverride(undefined),
@@ -986,6 +1133,13 @@ function ProductApp() {
       label: title ?? saved?.assignment.title ?? "This assignment",
       text: "Use the selected assignment’s current saved context.",
     });
+  };
+  const openExplicitWorkAsk = () => {
+    setAskWorkId(undefined);
+    setAskScopeOverride(null);
+    setReadingContext(undefined);
+    setAskEntryMode("assignment");
+    ui.setAskOpen(true);
   };
   const [decisionReceipt, setDecisionReceipt] = useState<{
     decisionId: string;
@@ -1189,6 +1343,14 @@ function ProductApp() {
     });
   };
   const closeSource = () => {
+    if (shaurya && new URLSearchParams(window.location.search).has("source")) {
+      if (window.history.state?.shauryaSource) window.history.back();
+      else {
+        const url = new URL(window.location.href);
+        for (const key of workspaceSourceParams) url.searchParams.delete(key);
+        window.history.replaceState(window.history.state, "", url);
+      }
+    }
     setSourceId(undefined);
     if(conversationEntry?.returnLabel==='Back to source' && !sourceConversation.current?.threadId) {
       rememberConversation();removeThreadBookmark();setConversationEntry(undefined);
@@ -1661,6 +1823,7 @@ function ProductApp() {
       identity.current.person;
   }
   const companyName =
+    (shaurya ? session.data?.company_name : undefined) ??
     identity.current.company ??
     session.data?.capability_provider_options?.[0]?.name ??
     "Company";
@@ -2053,12 +2216,80 @@ function ProductApp() {
       </form>
     );
   };
+  const inlineWorkspaceAsk = askLanding && (!conversationEntry || conversationEntry.composeOnly);
+  const inboxProps = {
+    identity: workspaceIdentity,
+    webStaffQuestions: canUseWebStaffInbox,
+    simulatedStaffQuestions: canUseStaffInbox,
+    reportingTimezone: session.data?.reporting_timezone,
+    onOpenDecision: openInboxDecision,
+    onOpenWork: openWork,
+    onOpenCase: openStaffCase,
+    onOpenInbox: openInbox,
+  };
+  const workflowLocation = ui.workflow && {
+    section: "workflow" as const, workflow: ui.workflow, subscriptionId: ui.workflowSubscriptionId, tab: ui.workflowTab,
+  };
+  const conversationContent = conversationEntry && <AskConversation key={conversationEntry.key} entry={conversationEntry}
+    onConversationStarted={() => setConversationEntry((current) => current?.key === conversationEntry.key ? { ...current, composeOnly: false } : current)}
+    canAsk={canAsk}
+    onOpenHistory={shaurya ? () => navigateWorkspace({ section: "ask", history: true }) : undefined}
+    onHistoryThreadOpen={shaurya ? (threadId, replyId) => navigateWorkspace({ section: "ask", threadId, replyId }) : undefined}
+    onOpenNewConversation={shaurya && askLanding ? openNewWorkspaceConversation : undefined}
+    onRemoveWorkspaceScope={shaurya ? openNewWorkspaceConversation : undefined}
+    onBookmarkAcceptedThread={shaurya ? bookmarkAcceptedWorkspaceThread : undefined}
+    recentConversation={conversationEntry.history && conversationReturn ? {
+      threadId: conversationReturn.threadId,
+      title: conversationReturn.title,
+      open: () => {
+        const threadId = conversationReturn.threadId;
+        if (shaurya && threadId && !localThreads.current.has(threadId)) {
+          navigateWorkspace({ section: "ask", threadId });
+          return;
+        }
+        if (shaurya) navigateWorkspace({ section: "ask" });
+        else ui.setUtility(undefined);
+        openConversation(conversationReturn, conversationOpener.current ?? undefined);
+      },
+    } : undefined}
+    onOpenWork={openWork}
+    onClose={closeConversation}
+    onOpenEvidence={(id, context, workspace) => {
+      const kind = workspace && workspaceIndexData?.workflows.find(({ subscriptions }) =>
+        subscriptions?.some(({ subscription_id }) => subscription_id === workspace.subscription_id),
+      )?.kind;
+      if (kind && workspace?.case_id) context = { ...context, workflowEvidence: {
+        kind, caseId: workspace.case_id, subscriptionId: workspace.subscription_id, snapshotId: workspace.snapshot_id,
+      } };
+      openSource(id, context);
+      const active = visibleThread.current?.entryKey === conversationEntry.key ? visibleThread.current : undefined;
+      sourceConversation.current = { sourceId: id, threadId: active?.id, goalId: active?.goalId ?? conversationEntry.goalId };
+    }}
+    onRefresh={() => { if (ui.selectedGoalId) void focus.refetch(); }} goalTitle={titleForGoal}
+    onSelectThread={(id, goalId, persisted, workspace) => {
+      if (persisted) localThreads.current.delete(id);
+      else localThreads.current.add(id);
+      if (activeEntryKey.current !== conversationEntry.key) return;
+      const scope = workspace ?? conversationEntry.workspace;
+      activeThreads.current.set(threadScopeKey(goalId, scope), id);
+      visibleThread.current = { entryKey: conversationEntry.key, id, goalId, workspace: scope };
+    }}
+    onReply={(answer,threadId)=>{replyThreads.current.set(answer.conversation_id,{threadId,goalId:conversationEntry.goalId,title:conversationEntry.title});if(answer.message_receipt?.report?.status==='saved_for_processing') for(const key of ['focus','state-context','evidence']) void queryClient.invalidateQueries({queryKey:[key]});}}
+    resumeWorkflow={resumeWorkflow} onWorkflowResumeHandled={workflowResumeHandled}
+    relatedGoals={(ids,threadId)=><AnswerGoalLinks records={goalsUsingEvidence(ids,answerRecords).filter(({goal})=>goal.goal_id!==conversationEntry.goalId)} onOpen={(id)=>openConversationGoal(id,threadId)}/>}
+    onOpenGoal={openConversationGoal}/>;
   return (
-    <div className="app-shell">
-      <header className="topbar">
+    <div className={`app-shell${shaurya ? " shaurya-shell" : ""}`}>
+      <header className={`topbar${shaurya ? " shaurya-topbar" : ""}`}>
         <div className="brand">
-          <span className="brand-mark"><FyralisMark /></span>
-          <strong>Fyralis</strong>
+          {shaurya ? <a className="shaurya-brand-link" aria-label="Fyralis home" href={workspaceHref({ section: "ask" })}
+            onClick={(event) => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              event.preventDefault();
+              navigateWorkspace({ section: "ask" });
+            }}><span className="brand-mark"><FyralisMark /></span><strong>Fyralis</strong></a> : <>
+            <span className="brand-mark"><FyralisMark /></span><strong>Fyralis</strong>
+          </>}
           <span className="company-name">{companyName}</span>
           {!writes &&
             !session.data?.operations?.capability_requests &&
@@ -2066,13 +2297,28 @@ function ProductApp() {
             !session.data?.operations?.invoice_review &&
             !session.data?.operations?.invoice_reconcile &&
             !session.data?.operations?.analytics &&
-            !canUseStaffInbox && !canReviewStaffCases && !session.data?.operations?.work && !session.data?.operations?.feedback && (
+            !canUseStaffInbox && !canUseWebStaffInbox && !canReviewStaffCases && !session.data?.operations?.work && !session.data?.operations?.feedback && (
               <small className="brief-scope-note">
                 Saved view · changes unavailable
               </small>
             )}
         </div>
-        <nav className="home-nav" aria-label="Main views" ref={mainNavRef}>
+        {shaurya ? <ShauryaNavigation
+          current={ui.utility ? undefined : { section: askLanding ? "ask" : ui.section, workflow: ui.workflow }}
+          index={workspaceIndexData}
+          unread={workspaceAttention.isSuccess ? workspaceAttention.data.items.filter((item) => item.unread).length : undefined}
+          navRef={mainNavRef}
+          onNavigate={navigateWorkspace}
+          onNewConversation={canAsk ? openNewWorkspaceConversation : undefined}
+          nativeLinks={[
+            { section: "home", label: "Home" },
+            { section: "goals", label: "Company goals" },
+            ...(canOpenWork || session.data?.operations?.work_navigation ? [{ section: "work" as const, label: "Work" }] : []),
+            ...(session.data?.operations?.invoices ? [{ section: "invoices" as const, label: "Invoices" }] : []),
+            ...(session.data?.operations?.analytics ? [{ section: "analytics" as const, label: "Analytics" }] : []),
+            ...(session.data?.operations?.capability_requests ? [{ section: "requests" as const, label: "Delivery requests" }] : []),
+          ]}
+        /> : <nav className="home-nav" aria-label="Main views" ref={mainNavRef}>
           <button
             aria-current={
               ui.section === "home" && !ui.utility && !showingAnswer
@@ -2163,7 +2409,7 @@ function ProductApp() {
               <span className="nav-request-short">Requests</span>
             </button>
           )}
-        </nav>
+        </nav>}
 
         <div className="top-actions">
           <button
@@ -2274,7 +2520,7 @@ function ProductApp() {
       {showDrafts && (
         <DraftRecovery
           onClose={() => setShowDrafts(false)}
-          onOpenGoal={(id) => ui.selectGoal(id)}
+          onOpenGoal={(id) => shaurya ? openConversationGoal(id) : ui.selectGoal(id)}
           onResumeWork={openWork}
           onResumeWorkHub={() => {
             openMainView("work");
@@ -2289,7 +2535,8 @@ function ProductApp() {
             void queryClient.invalidateQueries({
               queryKey: ["focus", draft.goalId],
             });
-            ui.selectGoal(draft.goalId);
+            if (shaurya) navigateWorkspace({ section: "goals", goalId: draft.goalId });
+            else ui.selectGoal(draft.goalId);
             setFollowUpResume({
               ...draft,
               request: ++followUpResumeSequence.current,
@@ -2331,7 +2578,7 @@ function ProductApp() {
             if(draft.threadId) {
               const writing=privateWriting.entries.find(([key,entry])=>key.endsWith(':draft') && entry.recovery?.threadId===draft.threadId);
               const context=privateWriting.entries.find(([key,entry])=>key.endsWith(':context') && entry.recovery?.threadId===draft.threadId);
-              openConversation({threadId:draft.threadId,goalId:draft.goalId,title:draft.title,recoveredDraft:{text:writing ? String(writing[1].value) : '',context:context?.[1].value as ReadingContext | undefined}});
+              openConversation({threadId:draft.threadId,goalId:draft.goalId,title:draft.title,workspace:draft.workspace,recoveredDraft:{text:writing ? String(writing[1].value) : '',context:context?.[1].value as ReadingContext | undefined}});
               return;
             }
             if (draft.resume === "goal-conversation" && draft.goalId) {
@@ -2924,6 +3171,43 @@ function ProductApp() {
           </div>
         </div>
       )}
+      {shaurya && !ui.utility && !showingAnswer && (!conversationEntry || conversationEntry.composeOnly) && (
+        ui.section === "alerts" ? <div className="shaurya-page shaurya-route-page" tabIndex={-1}>
+          <ShauryaInbox {...inboxProps} questionId={params.get("question") || undefined} />
+        </div> : ui.section === "workflow" ? <div className="shaurya-page shaurya-route-page" tabIndex={-1}>
+          {workflowLocation && ui.workflowSetup ? <>
+            <div className="shaurya-setup-back"><button type="button" onClick={() => navigateWorkspace(workflowLocation)}>
+              <ProductIcon name="back" /> {workspaceWorkflows[workflowLocation.workflow]}
+            </button></div>
+            <StaffPresetSetup key={`${inboxProps.identity}:${workflowLocation.workflow}`}
+              identity={inboxProps.identity} preset={workflowLocation.workflow}
+              onConfirmed={(subscriptionId) => navigateWorkspace({ ...workflowLocation, subscriptionId, tab: "overview" })} />
+          </> : workflowLocation && workflowIndexEntry && canOpenWorkspaceEntry(workflowIndexEntry) ? (
+            <WorkflowWorkspace key={workflowLocation.workflow} identity={inboxProps.identity} kind={workflowLocation.workflow}
+              actorId={session.data?.actor_object_id ?? undefined}
+              subscriptionId={ui.workflowSubscriptionId} caseId={ui.workflowCaseId} tab={ui.workflowTab}
+              onSelectSubscription={(subscriptionId) => navigateWorkspace({ ...workflowLocation, subscriptionId, tab: "overview" })}
+              onSelectTab={(tab) => navigateWorkspace({ ...workflowLocation, tab })}
+              onSelectCase={(caseId, subscriptionId) => navigateWorkspace({
+                ...workflowLocation, subscriptionId: subscriptionId ?? workflowLocation.subscriptionId,
+                tab: caseId ? "overview" : ui.workflowTab, caseId: caseId ?? undefined,
+              })}
+              onOpenAsk={canAsk ? openWorkspaceAsk : undefined}
+              onOpenWork={openWork} onOpenEvidence={openSource}
+              onOpenSetup={workflowIndexEntry.setup_available ? () => navigateWorkspace({ ...workflowLocation, setup: true }) : undefined}
+              onStartWork={canRunWork && canAsk ? openExplicitWorkAsk : undefined}
+              onOpenConversation={(requestId, threadId) => threadId
+                ? navigateWorkspace({ ...workflowLocation, threadId, replyId: requestId })
+                : openConversation({ title: "Management", returnLabel: "Back to Management", savedRequestId: requestId })}
+            />
+          ) : <div className="shaurya-route-message" role="main">
+            <h1>{ui.workflow ? workspaceWorkflows[ui.workflow] : "Workflows"}</h1>
+            {workspaceIndex.isPending ? <p role="status">Opening workflows…</p> : workspaceIndex.isError ? <p role="alert">
+              Workflows could not be loaded. <button type="button" onClick={() => void workspaceIndex.refetch()}>Try again</button>
+            </p> : <p>This workflow is unavailable in your current workspace.</p>}
+          </div>}
+        </div> : null
+      )}
       <div className="legacy-workspace" hidden={Boolean(conversationEntry && !conversationEntry.composeOnly)}>
       {failedSavedAskId && (
         <aside
@@ -3062,6 +3346,9 @@ function ProductApp() {
             {canUseStaffInbox && ui.section === "work" && !ui.selectedWorkId && (
               <StaffQuestions key={staffIdentity} identity={staffIdentity} />
             )}
+            {canUseWebStaffInbox && ui.section === "work" && !ui.selectedWorkId && (
+              <StaffQuestions key={`web:${staffIdentity}`} identity={staffIdentity} channel="web" />
+            )}
             {canTrackCommitments && ui.section === "work" && !ui.selectedWorkId && (
               <CommitmentQueue key={session.data?.actor_object_id ?? "signedout"}
                 identity={session.data?.actor_object_id ?? ""} lead={Boolean(session.data?.operations?.commitment_review)} />
@@ -3102,13 +3389,7 @@ function ProductApp() {
                     label: "Selected work",
                     text: `Work reference: ${work.request.command_id}\nRequested outcome: ${work.request.outcome}\nRead the current native job before answering or proposing an action.`,
                   });
-                else {
-                  setAskWorkId(undefined);
-                  setAskScopeOverride(null);
-                  setReadingContext(undefined);
-                  setAskEntryMode("assignment");
-                  ui.setAskOpen(true);
-                }
+                else openExplicitWorkAsk();
               } : undefined}
             />}
           </div>
@@ -3209,7 +3490,7 @@ function ProductApp() {
         </main>
       )}
       <div
-        className={`home-surface ${ui.section === "requests" || ui.section === "work" || ui.section === "invoices" || ui.section === "analytics" || ui.inspectorOpen || showingAnswer || openingSavedAnswer || ui.utility === "notifications" ? "workspace-hidden" : ""}`}
+        className={`home-surface ${ui.section === "requests" || ui.section === "work" || ui.section === "invoices" || ui.section === "analytics" || (shaurya && (workspaceRoute || askLanding)) || ui.inspectorOpen || showingAnswer || openingSavedAnswer || ui.utility === "notifications" ? "workspace-hidden" : ""}`}
       >
         <div
           className={`home-surface ${ui.section !== "home" ? "workspace-hidden" : ""}`}
@@ -4203,7 +4484,7 @@ function ProductApp() {
       <footer
         className={`ask-dock${ui.askOpen ? " is-open" : ""}${ui.inspectorOpen && selected && !ui.utility ? " ask-dock-goal" : ""}`}
         data-motion={askInstant ? "instant" : "pointer"}
-        hidden={Boolean(conversationEntry) || (showingAnswer && !ui.askOpen)}
+        hidden={askLanding || Boolean(conversationEntry) || (showingAnswer && !ui.askOpen)}
       >
         <div className="ask-dock-inner">
           <div
@@ -4309,24 +4590,21 @@ function ProductApp() {
         </div>
       </footer>
       </div>
-      {conversationEntry && <AskConversation key={conversationEntry.key} entry={conversationEntry}
-        onConversationStarted={()=>setConversationEntry(current=>current?.key===conversationEntry.key ? {...current,composeOnly:false} : current)}
-        canAsk={canAsk}
-        recentConversation={conversationEntry.history && conversationReturn ? {
-          threadId: conversationReturn.threadId,
-          title: conversationReturn.title,
-          open: () => {
-            ui.setUtility(undefined);
-            openConversation(conversationReturn, conversationOpener.current ?? undefined);
-          },
-        } : undefined}
-        onOpenWork={openWork}
-        onClose={closeConversation} onOpenEvidence={(id,context?:SourceContext)=>{openSource(id,context);const active=visibleThread.current;sourceConversation.current={sourceId:id,threadId:active?.entryKey===conversationEntry.key ? active.id : undefined,goalId:active?.entryKey===conversationEntry.key ? active.goalId : conversationEntry.goalId};}} onRefresh={()=>{ if (ui.selectedGoalId) void focus.refetch(); }} goalTitle={titleForGoal}
-        onSelectThread={(id,goal,persisted)=>{if(persisted)localThreads.current.delete(id);else localThreads.current.add(id);if(activeEntryKey.current!==conversationEntry.key)return;activeThreads.current.set(goal ?? 'company',id);visibleThread.current={entryKey:conversationEntry.key,id,goalId:goal};}}
-        onReply={(answer,threadId)=>{replyThreads.current.set(answer.conversation_id,{threadId,goalId:conversationEntry.goalId,title:conversationEntry.title});if(answer.message_receipt?.report?.status==='saved_for_processing') for(const key of ['focus','state-context','evidence']) void queryClient.invalidateQueries({queryKey:[key]});}}
-        resumeWorkflow={resumeWorkflow} onWorkflowResumeHandled={workflowResumeHandled}
-        relatedGoals={(ids,threadId)=><AnswerGoalLinks records={goalsUsingEvidence(ids,answerRecords).filter(({goal})=>goal.goal_id!==conversationEntry.goalId)} onOpen={(id)=>{removeThreadBookmark();rememberConversation(threadId);setConversationEntry(undefined);ui.selectGoal(id);}}/>}
-        onOpenGoal={(id,threadId)=>{removeThreadBookmark();rememberConversation(threadId);setConversationEntry(undefined);ui.selectGoal(id);}}/>}
+      {shaurya ? <div className={inlineWorkspaceAsk ? "shaurya-page" : "shaurya-conversation-wrap"}>
+        <div className={inlineWorkspaceAsk ? "shaurya-ask-layout" : "shaurya-conversation-wrap"}
+          role={inlineWorkspaceAsk ? "main" : undefined} aria-label={inlineWorkspaceAsk ? "Ask workspace" : undefined}>
+          {inlineWorkspaceAsk && <h1>Ask Fyralis</h1>}
+          {conversationContent}
+          {inlineWorkspaceAsk && !canAsk && <p>Ask is unavailable for your current session.</p>}
+          {inlineWorkspaceAsk && <ShauryaInbox {...inboxProps} compact />}
+          {inlineWorkspaceAsk && workspaceIndex.isError && <p role="alert">Workflows could not be loaded. {" "}
+            <button type="button" onClick={() => void workspaceIndex.refetch()}>Try again</button>
+          </p>}
+          {inlineWorkspaceAsk && workspaceIndexData && !workspaceIndexData.workflows.some(canOpenWorkspaceEntry) && (
+            <p className="shaurya-index-empty">No workflows are available for this account.</p>
+          )}
+        </div>
+      </div> : conversationContent}
       {decisionVisible && (
         <div
           className="ask-overlay decision-overlay"

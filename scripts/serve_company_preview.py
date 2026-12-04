@@ -750,6 +750,8 @@ def preview_host(
                 api_path == "/work" or api_path.startswith("/work/")
                 or api_path == "/artifacts" or api_path.startswith("/artifacts/")
                 or api_path == "/ask/commitments"
+                or (len(route) == 4 and route[:2] == ["workspace", "attention"]
+                    and bool(route[2]) and route[3] == "read")
                 or api_path == "/demonstrations" or api_path.startswith("/demonstrations/")
                 or (len(route) == 5 and route[0] == "goals" and route[2] == "next"
                     and route[4] == "work" and bool(route[1]) and bool(route[3]))
@@ -858,7 +860,7 @@ def preview_host(
                             (
                                 "work", "decision_commit", "work_navigation", "decisions_navigation",
                                 "commitment_tracking", "commitment_review", "simulated_staff_questions",
-                                "staff_case_subscriptions",
+                                "staff_case_subscriptions", "web_staff_questions",
                             )
                         )
                     body["operations"] = {
@@ -1339,6 +1341,7 @@ def main() -> None:
                             require_session_context=True,
                             release_id=release.release_id,
                             shaurya_workspace=roster.shaurya_workspace,
+                            reporting_timezone=roster.reporting_timezone,
                         ),
                     )
                 )

@@ -1,4 +1,4 @@
-"""Signed staff-side device simulator. Outgoing questions are issued by Work."""
+"""Signed staff inbox and simulator. Work issues the questions."""
 
 import asyncio
 import re
@@ -13,9 +13,17 @@ async def staff_question_response(service, principal, scope, receive, send):
         await respond(send, 401, {"error": "authentication_required"})
         return
     if service is None:
-        await respond(send, 403, {"error": "staff_simulation_unavailable"})
+        status = 404 if scope["path"].startswith("/work/web-staff-questions") else 403
+        error = (
+            "web_staff_questions_unavailable" if status == 404 else "staff_simulation_unavailable"
+        )
+        await respond(send, status, {"error": error})
         return
     path, method = scope["path"].strip("/").split("/"), scope["method"]
+    route = "web-staff-questions" if service.channel == "web" else "staff-questions"
+    if path[:2] != ["work", route]:
+        await respond(send, 404, {"error": "unknown_staff_question_route"})
+        return
     try:
         if len(path) == 2 and method == "GET":
             items = await asyncio.to_thread(service.inbox, principal)
@@ -23,6 +31,8 @@ async def staff_question_response(service, principal, scope, receive, send):
         elif len(path) == 3 and re.fullmatch("[a-f0-9]{64}", path[2]):
             if method == "GET":
                 question = await asyncio.to_thread(service.read, principal, path[2])
+                if service.channel == "web" and question.recipient != str(principal.principal_id):
+                    raise PermissionError("Only the addressed employee can open this inbox item.")
                 payload = {"question": question.model_dump(mode="json")}
             elif method == "POST":
                 body = await ProductAskHttpApp._body(receive)
@@ -42,7 +52,12 @@ async def staff_question_response(service, principal, scope, receive, send):
                 await respond(send, 405, {"error": "method_not_allowed"})
                 return
         else:
-            await respond(send, 404, {"error": "unknown_staff_simulation_route"})
+            error = (
+                "unknown_staff_question_route"
+                if service.channel == "web"
+                else "unknown_staff_simulation_route"
+            )
+            await respond(send, 404, {"error": error})
             return
     except PermissionError:
         await respond(send, 403, {"error": "staff_question_unavailable"})

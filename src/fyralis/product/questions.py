@@ -6,6 +6,7 @@ from collections.abc import Callable
 from typing import Any, Literal, cast
 
 from fyralis.answering import GroundedAnswer, QuestionAnsweringService, QuestionRequest
+from fyralis.answering.types import WorkspaceAskScope
 from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext, RunId
 from fyralis.semantic_loop import (
     AssignmentQuestionContext,
@@ -44,6 +45,7 @@ class ProductQuestionCoordinator:
         display_message: str | None = None,
         thread_id: str | None = None,
         parent_request_id: str | None = None,
+        workspace_scope: WorkspaceAskScope | None = None,
         message_reply_target: HumanReplyTarget | None = None,
         message_work_available: bool = False,
         message_assignment: Literal["work", "pursue_goal", "assess_goal", "add_workflow"] | None = None,
@@ -66,6 +68,7 @@ class ProductQuestionCoordinator:
             display_message=display_message,
             thread_id=thread_id,
             parent_request_id=parent_request_id,
+            workspace_scope=workspace_scope,
             context_owner_object_id=context_owner_object_id,
             message_reply_target=message_reply_target,
             message_work_available=message_work_available,

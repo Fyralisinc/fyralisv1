@@ -1,13 +1,21 @@
-"""A roster-scoped simulated WhatsApp exchange and its native Work continuation."""
+"""Addressed staff questions and their native Work continuation."""
 
 from __future__ import annotations
 
 import hashlib
 from typing import TYPE_CHECKING, Literal, cast
 
-from pydantic import AwareDatetime
+from pydantic import AwareDatetime, Field
 
-from fyralis.app.staff_questions import Key, Message, StaffQuestion, StaffQuestions, StaffReply
+from fyralis.app.staff_questions import (
+    Key,
+    Message,
+    StaffChannel,
+    StaffQuestion,
+    StaffQuestions,
+    StaffReply,
+    staff_channel_resource,
+)
 from fyralis.evidence import EvidenceCandidate, EvidenceKind, RevisionCapability, SourceDescriptor
 from fyralis.execution import (
     ExternalEvent,
@@ -37,6 +45,7 @@ if TYPE_CHECKING:
 SEND = ToolRef(tool_id="staff.question.send", version=1)
 READ = ToolRef(tool_id="staff.question.read", version=1)
 SOURCE = SourceInstanceId("fyralis:simulated-staff-reply:v1")
+WEB_SOURCE = SourceInstanceId("fyralis:web-staff-reply:v1")
 INPUT_PREFIX = "staff-reply:"
 
 
@@ -63,18 +72,40 @@ class SentQuestion(Contract):
     recipient: Key
     question: Message
     sent_at: AwareDatetime
+    channel: StaffChannel = Field(
+        default="simulated_whatsapp", exclude_if=lambda value: value == "simulated_whatsapp"
+    )
     complete: Literal[True] = True
 
     @classmethod
     def from_question(cls, q: StaffQuestion) -> SentQuestion:
         return cls(
             native_id=q.question_id,
-            resource_id="staff-sim:" + q.recipient,
+            resource_id=staff_channel_resource(q.channel, q.recipient),
             **q.model_dump(exclude={"replies", "question_id"}),
         )
 
 
 def staff_question_bindings(connection: str, mailbox: StaffQuestions) -> tuple[ToolBinding, ...]:
+    if mailbox.channel == "web":
+        send_description = (
+            "Post one addressed question for a case in the employee's signed Fyralis web inbox. "
+            "The receipt confirms the posting in Fyralis. Work may wait for the employee's reply."
+        )
+        read_description = (
+            "Read a posted web staff question and every signed reply in arrival order. "
+            "Use the newest correction and the addressed employee's exact recipient ID."
+        )
+    else:
+        send_description = (
+            "Send one simulated WhatsApp question to a roster employee for a case. "
+            "Work may wait for a reply to the confirmed send command."
+        )
+        read_description = (
+            "Read a simulated WhatsApp question and every reply in arrival order. "
+            "Use the newest correction and the addressed employee's exact recipient ID."
+        )
+
     def resource(ctx: ToolContext, value: Contract) -> tuple[ToolResource, ...]:
         args = cast(SendQuestion | ReadQuestion, value)
         try:
@@ -94,7 +125,7 @@ def staff_question_bindings(connection: str, mailbox: StaffQuestions) -> tuple[T
         return (
             ToolResource(
                 connection_id=connection,
-                resource_id="staff-sim:" + args.recipient,
+                resource_id=mailbox.resource_id(args.recipient),
                 role="target" if isinstance(args, SendQuestion) else "input",
                 label=AccessLabel(tenant_id=ctx.principal.tenant_id),
             ),
@@ -133,8 +164,7 @@ def staff_question_bindings(connection: str, mailbox: StaffQuestions) -> tuple[T
     return (
         ToolBinding(
             SEND,
-            "Send one simulated WhatsApp question to a roster employee for a case. "
-            "Work may wait for a reply to the confirmed send command.",
+            send_description,
             "write",
             connection,
             SendQuestion,
@@ -146,8 +176,7 @@ def staff_question_bindings(connection: str, mailbox: StaffQuestions) -> tuple[T
         ),
         ToolBinding(
             READ,
-            "Read a simulated WhatsApp question and every reply in arrival order. "
-            "Use the newest correction and the addressed employee's exact recipient ID.",
+            read_description,
             "read",
             connection,
             ReadQuestion,
@@ -182,6 +211,7 @@ class ReplySource(StaffReply):
 class StaffQuestionIntake:
     def __init__(self, host: CompanyWorkInstallation, mailbox: StaffQuestions):
         self.host, self.mailbox = host, mailbox
+        self.source = WEB_SOURCE if mailbox.channel == "web" else SOURCE
         self.events = WorkEventService(
             host.work,
             authorize_event=self._authorize_event,
@@ -248,7 +278,7 @@ class StaffQuestionIntake:
     def _granted(self, principal: PrincipalContext, recipient: str, tool: ToolRef) -> bool:
         return any(
             description.connection_id == self.host.connection_id
-            and "staff-sim:" + recipient in description.resource_ids
+            and self.mailbox.resource_id(recipient) in description.resource_ids
             for description in self.host.dispatcher.discover(principal, refs=frozenset({tool}))
         )
 
@@ -278,6 +308,8 @@ class StaffQuestionIntake:
         sent = SentQuestion.model_validate_json(result.data_json or "null")
         return (
             sent.owner_id == str(principal.principal_id)
+            and sent.channel == self.mailbox.channel
+            and sent.resource_id == self.mailbox.resource_id(sent.recipient)
             and expected.connection_id == self.host.connection_id
             and expected.conversation_id == sent.resource_id
             and expected.thread_id == expected.native_request_id == sent.native_id
@@ -294,8 +326,10 @@ class StaffQuestionIntake:
         assert ledger is not None
         try:
             source = ReplySource.model_validate_json(item.content_json)
-            if source.owner_id != str(p.principal_id) or not self._granted(
-                p, source.recipient, READ
+            if (
+                source.channel != self.mailbox.channel
+                or source.owner_id != str(p.principal_id)
+                or not self._granted(p, source.recipient, READ)
             ):
                 return False
             q = self.mailbox.read(p, source.question_id)
@@ -304,7 +338,7 @@ class StaffQuestionIntake:
                 evidence is not None
                 and item.version == evidence.stable_payload_digest
                 and item.access == evidence.candidate.access
-                and evidence.candidate.source_instance_id == SOURCE
+                and evidence.candidate.source_instance_id == self.source
                 and evidence.candidate.content == _digest(source.model_dump(mode="json"))
                 and any(
                     reply.message_id == source.message_id
@@ -325,7 +359,8 @@ class StaffQuestionIntake:
         # WorkEventService separately verifies the evidence and native mailbox message.
         return (
             event.connection_id == self.host.connection_id
-            and event.conversation_id == "staff-sim:" + source.recipient
+            and source.channel == self.mailbox.channel
+            and event.conversation_id == self.mailbox.resource_id(source.recipient)
             and event.thread_id == event.in_reply_to_id == source.question_id
             and event.actor_id == source.recipient
             and event.occurred_at == source.received_at
@@ -342,9 +377,13 @@ class StaffQuestionIntake:
         ledger.register_source(
             SourceDescriptor(
                 tenant_id=p.tenant_id,
-                source_instance_id=SOURCE,
+                source_instance_id=self.source,
                 descriptor_version=1,
-                source_type="simulated_whatsapp_reply_receipt",
+                source_type=(
+                    "signed_web_staff_reply_receipt"
+                    if self.mailbox.channel == "web"
+                    else "simulated_whatsapp_reply_receipt"
+                ),
                 semantic_role="Digest of an addressed staff reply",
                 authority_notes="Signed mailbox participant access controls the original message.",
                 freshness_notes="Later messages can correct an immutable reply.",
@@ -354,7 +393,7 @@ class StaffQuestionIntake:
         evidence = ledger.append(
             EvidenceCandidate(
                 tenant_id=p.tenant_id,
-                source_instance_id=SOURCE,
+                source_instance_id=self.source,
                 source_item_key=native_id,
                 revision_key=native_id,
                 kind=EvidenceKind.EVENT,
@@ -376,7 +415,7 @@ class StaffQuestionIntake:
         return ExternalEvent(
             connection_id=self.host.connection_id,
             actor_id=q.recipient,
-            conversation_id="staff-sim:" + q.recipient,
+            conversation_id=self.mailbox.resource_id(q.recipient),
             native_event_id=native_id,
             thread_id=q.question_id,
             in_reply_to_id=q.question_id,
@@ -419,7 +458,17 @@ class StaffQuestionIntake:
         )
         if not posts or (competing and (not candidates or origin is None)):
             return False
-        if not work.authorize(p, frame.request) or not work._context_is_current(p, frame):
+        # An older mailbox read can have a new correction while the next employee
+        # is still replying. Reauthorize its custody now and let the queued Work
+        # refresh that read before dispatch. Other sources must still be current.
+        refresh_after_delivery = frozenset({READ}) if (
+            frame.request.maintenance is None
+            and len(candidates) == 1
+            and self._read_wait(frame, candidates[0]) == (frame.active_step_key, wait)
+        ) else frozenset()
+        if not work.authorize(p, frame.request) or not work._context_is_current(
+            p, frame, refresh_after_delivery=refresh_after_delivery
+        ):
             raise PermissionError(
                 "The original Work and its source context must still be authorized."
             )

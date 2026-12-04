@@ -7,6 +7,7 @@ from pathlib import Path
 
 import uvicorn
 
+from fyralis.app.staff_preset_runtime import PresetSource
 from fyralis.foundation import PostgresSessionLocks, PrincipalContext, PrincipalId
 from fyralis.product import ProductGoalBrowserHttpApp
 from fyralis.product.session import ProductOperatorRouter
@@ -67,6 +68,41 @@ def workflow_knowledge_principals(
     raise ValueError("The team workflow catalog needs an exact reviewed publishing operator")
 
 
+def workflow_importer_setups(
+    roster: CompanyOperators, configs: list[LocalWorkConfig | None]
+) -> dict[PrincipalId, dict[str, dict[str, PresetSource]]]:
+    """Give named importers only the reviewed source locations from their tenant."""
+    supported: dict[tuple[str, str], dict[str, PresetSource] | None] = {}
+    for operator, config in zip(roster.operators, configs, strict=True):
+        if config is None:
+            continue
+        for kind, preset in config.staff_workflow_presets.items():
+            key = (operator.policy.principal.tenant_id, kind)
+            if supported.setdefault(key, preset.sources) != preset.sources:
+                # The same preset may be installed under distinct departments.
+                # This short selector cannot unambiguously pick an import destination.
+                supported[key] = None
+    result = {}
+    for operator, config in zip(roster.operators, configs, strict=True):
+        if not operator.workflow_setup_imports:
+            if config and config.workflow_import_only:
+                raise ValueError("Every import-only profile needs approved workflow source workspaces")
+            continue
+        principal = operator.policy.principal
+        selected = {}
+        mounted = {w.resource_id for w in config.workspaces} if config else set()
+        for kind in operator.workflow_setup_imports:
+            sources = supported.get((principal.tenant_id, kind))
+            if not sources:
+                raise ValueError("Select one unambiguous configured workflow for each importer")
+            required = {source.resource_id for source in sources.values()}
+            if not config or not config.workflow_import_only or not required <= mounted:
+                raise ValueError("Mount the exact reviewed source workspaces for each importer")
+            selected[kind] = sources
+        result[principal.principal_id] = selected
+    return result
+
+
 def validate_jagadamba_roster(
     roster: CompanyOperators, configs: list[LocalWorkConfig | None]
 ) -> None:
@@ -79,17 +115,18 @@ def validate_jagadamba_roster(
     )
     from fyralis.connectors.operations.jagadamba_review import REVIEW_INVOICE_MEDIA
 
+    importer_setups = workflow_importer_setups(roster, configs)
     invoice_tools = {INSPECT_INVOICE, REPORT_INVOICE, VERIFY_INVOICE, REVIEW_INVOICE_MEDIA}
     invoice_resources = {ERP_RESOURCE, REPORTS_RESOURCE}
     staff = {
-        (str(op.policy.principal.tenant_id), str(op.policy.principal.principal_id))
-        for op in roster.operators if op.simulated_staff_questions
+        (str(op.policy.principal.tenant_id), str(op.policy.principal.principal_id), op.staff_channel)
+        for op in roster.operators if op.staff_channel
     }
     # Pin each reviewed identity to one root and access label across operators.
     roots_by_resource: dict[str, tuple[Path, frozenset[str]]] = {}
     record_sources = {r for config in configs if config for r in config.workflow_record_sources}
     if record_sources & invoice_resources or any(
-        r.startswith("staff-sim:") for r in record_sources
+        r.startswith(("staff-sim:", "staff-web:")) for r in record_sources
     ):
         raise ValueError("Record source identities must be separate from invoice and staff IDs")
     analytics_roots = {}
@@ -123,6 +160,15 @@ def validate_jagadamba_roster(
             continue
         admitted_tools = set(invoice_tools)
         admitted_resources = set(invoice_resources)
+        assigned_imports = importer_setups.get(operator.policy.principal.principal_id, {})
+        if assigned_imports:
+            admitted_resources.update(
+                source.resource_id for sources in assigned_imports.values() for source in sources.values()
+            )
+            admitted_tools.update(
+                ToolRef(tool_id=name, version=1)
+                for name in ("artifact.upload", "artifact.head", "artifact.preview", "artifact.index")
+            )
         if config.workflow_record_sources:
             admitted_tools.update(
                 ToolRef(tool_id=name, version=1) for name in (
@@ -132,12 +178,12 @@ def validate_jagadamba_roster(
                 )
             )
             admitted_resources.update((*config.workflow_record_sources, "workflow-reports"))
-        if config.simulated_staff_recipients:
-            if not operator.simulated_staff_questions or any(
-                (str(operator.policy.principal.tenant_id), recipient) not in staff
-                for recipient in config.simulated_staff_recipients
+        if config.staff_recipients:
+            if operator.staff_channel != config.staff_channel or any(
+                (str(operator.policy.principal.tenant_id), recipient, config.staff_channel) not in staff
+                for recipient in config.staff_recipients
             ):
-                raise ValueError("Every simulated sender and recipient must opt in on this roster")
+                raise ValueError("Each sender and recipient must opt into the same staff channel on this roster")
             admitted_tools.update(
                 ToolRef(tool_id=name, version=1)
                 for name in ("staff.question.send", "staff.question.read")
@@ -237,8 +283,8 @@ def main() -> None:
         validate_jagadamba_roster(roster, configurations)
     elif any(
         operator.invoice_access is not None or operator.invoice_review
-        or operator.analytics_workspaces or operator.simulated_staff_questions
-        or (config and (config.workflow_record_sources or config.simulated_staff_recipients))
+        or operator.analytics_workspaces or operator.staff_channel or operator.workflow_setup_imports
+        or (config and (config.workflow_record_sources or config.staff_recipients))
         for operator, config in zip(roster.operators, configurations, strict=True)
     ):
         parser.error("Jagadamba staff and invoice roles require the installed Jagadamba profile")
@@ -253,6 +299,7 @@ def main() -> None:
                for operator, config in commitment_profiles)
     ):
         parser.error("Meeting tracking requires a Jagadamba roster, named members and a reviewed lead")
+    importer_setups = workflow_importer_setups(roster, configurations)
     knowledge_principals = workflow_knowledge_principals(roster, configurations)
 
     def guard() -> None:
@@ -357,18 +404,20 @@ def main() -> None:
                 pool.connection, tenant, intake, members, model.draft_meeting_commitments,
                 locks=session_locks,
             )
-        staff_questions = None
-        staff_members = frozenset(
-            str(op.policy.principal.principal_id)
-            for op in roster.operators if op.simulated_staff_questions
-        )
-        if staff_members:
-            from fyralis.app.staff_questions import StaffQuestions
+        from fyralis.app.staff_questions import StaffQuestions
 
-            staff_questions = StaffQuestions(pool.connection, args.tenant, staff_members)
+        mailboxes = {}
+        for channel in ("web", "simulated_whatsapp"):
+            members = frozenset(
+                str(op.policy.principal.principal_id) for op in roster.operators
+                if op.staff_channel == channel
+            )
+            if members:
+                mailboxes[channel] = StaffQuestions(pool.connection, args.tenant, members, channel=channel)
         profiles = []
         for (operator, secret), reviewed_config in zip(operators, configurations, strict=True):
             policy = operator.policy
+            staff_questions = mailboxes.get(operator.staff_channel)
             review_requested = False
             if jagadamba and reviewed_config is not None:
                 from fyralis.connectors.operations.jagadamba_review import REVIEW_INVOICE_MEDIA
@@ -376,12 +425,19 @@ def main() -> None:
                 review_requested = (
                     operator.invoice_review or REVIEW_INVOICE_MEDIA in reviewed_config.tools
                 )
+            source_map = importer_setups.get(policy.principal.principal_id, {})
+            allowed_uploads = frozenset(
+                (source.resource_id, source.artifact_id)
+                for originals in source_map.values() for source in originals.values()
+            )
+            run_enabled = reviewed_config is not None and not reviewed_config.workflow_import_only
             reviewed = (
                 ReviewedCompanyWork(
                     pool.connection,
                     reviewed_config,
                     policy,
-                    CodexWorkModel(model_config, runner=calls.invoke),
+                    CodexWorkModel(model_config, runner=calls.invoke) if run_enabled else NoModel(),
+                    import_targets=allowed_uploads or None,
                     pursuit_gate=calls.pursuit_gate,
                     workflow_authoring_model=CodexWorkflowAuthoringModel(
                         model_config, runner=calls.invoke
@@ -390,16 +446,16 @@ def main() -> None:
                     else None,
                     invoice_tools=jagadamba,
                     invoice_review=review_requested,
-                    staff_questions=staff_questions if operator.simulated_staff_questions else None,
+                    staff_questions=staff_questions,
                 )
                 if reviewed_config is not None
                 else None
             )
-            provider = "codex-cli" if reviewed else "disabled"
-            version = f"{args.model}:{args.reasoning_effort}" if reviewed else "disabled"
+            provider = "codex-cli" if run_enabled else "disabled"
+            version = f"{args.model}:{args.reasoning_effort}" if run_enabled else "disabled"
             runtime = compose_company_profile(
                 pool.connection,
-                model if reviewed else NoModel(),
+                model if run_enabled else NoModel(),
                 policy,
                 semantic_config=SemanticExecutionConfig(
                     provider_id=provider, model_version=version
@@ -439,11 +495,14 @@ def main() -> None:
                         origin=origin,
                         secure_cookie=args.origin is not None,
                         operation_availability={
-                            "ask": reviewed is not None,
+                            "ask": run_enabled,
                             **({"goal_create": False, "goal_revise": False} if jagadamba else {}),
                         },
                         require_session_context=True,
                         shaurya_workspace=roster.shaurya_workspace,
+                        reporting_timezone=roster.reporting_timezone,
+                        workflow_analytics_scopes=operator.workflow_analytics_scopes,
+                        importer_setups=importer_setups.get(policy.principal.principal_id),
                         release_id=release.release_id if release else None,
                         invoice_access=operator.invoice_access if jagadamba else None,
                         invoice_review=reviewed.invoice_review
@@ -456,11 +515,11 @@ def main() -> None:
                         } if jagadamba else None,
                         analytics_service=operator.analytics_service() if jagadamba else None,
                         commitment_tracking=commitments if operator.commitment_name else None,
-                        staff_questions=staff_questions if operator.simulated_staff_questions else None,
+                        staff_questions=staff_questions,
                     ),
                 )
             )
-            if reviewed is not None and args.worker_seconds is not None:
+            if reviewed is not None and run_enabled and args.worker_seconds is not None:
                 workers.append(
                     FiniteWorkLoop(
                         reviewed.installation,

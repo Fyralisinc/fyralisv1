@@ -81,12 +81,14 @@ function localDateValue(value: string) {
 }
 
 function ReviewReply({
+  caseId,
   path,
   question,
   reply,
   commitments,
   refresh,
 }: {
+  caseId: string;
   path: string;
   question: Question;
   reply: Reply;
@@ -117,8 +119,8 @@ function ReviewReply({
     (Boolean(date) || edits.length > 0) &&
     installments.every((term) => term.amount.trim() && term.due_at);
   const submit = useMutation({
-    mutationFn: () =>
-      postStaffCase<{ case: StaffCase }>(path + "/reply-review", {
+    mutationFn: async () => {
+      const result = await postStaffCase<{ case: StaffCase }>(path + "/reply-review", {
         question_id: question.question_id,
         message_id: reply.message_id,
         due_at: date ? new Date(date).toISOString() : null,
@@ -131,7 +133,10 @@ function ReviewReply({
             due_at: new Date(term.due_at).toISOString(),
           })),
         }),
-      }),
+      });
+      if (result.case?.case_id !== caseId) throw new ApiError(502, "invalid_case_review");
+      return result;
+    },
     onSuccess: refresh,
     retry: false,
   });
@@ -295,25 +300,32 @@ function CaseDetail({
   path,
   identity,
   refresh,
+  replyOnly = false,
 }: {
   entry: StaffCase;
   path: string;
   identity: string;
   refresh: () => void;
+  replyOnly?: boolean;
 }) {
   const questions = useQuery({
     queryKey: ["staff-case-questions", identity, path],
-    queryFn: ({ signal }) =>
-      request<{ questions: (Question & { replies: Reply[] })[] }>(
+    queryFn: async ({ signal }) => {
+      const result = await request<{ questions: (Question & { replies: Reply[] })[] }>(
         path + "/questions",
-        { signal },
-      ),
+        { signal, cache: "no-store" },
+      );
+      if (!Array.isArray(result.questions) || result.questions.some((question) => question.case_id !== entry.case_id)) {
+        throw new ApiError(502, "invalid_case_questions");
+      }
+      return result;
+    },
     retry: false,
     refetchInterval: 30_000,
   });
   return (
     <section aria-label="Case detail">
-      {entry.due_at && (
+      {!replyOnly && entry.due_at && (
         <p>
           Next follow-up{" "}
           <time dateTime={entry.due_at}>
@@ -321,8 +333,8 @@ function CaseDetail({
           </time>
         </p>
       )}
-      {entry.value !== null && <p>Source value {entry.value}</p>}
-      {(entry.opening || entry.settlement || entry.sources.length > 0) && (
+      {!replyOnly && entry.value !== null && <p>Source value {entry.value}</p>}
+      {!replyOnly && (entry.opening || entry.settlement || entry.sources.length > 0) && (
         <details>
           <summary>Source checks</summary>
           <h4>Opening</h4>
@@ -332,7 +344,7 @@ function CaseDetail({
           <SourceDownloads sources={entry.sources} />
         </details>
       )}
-      {Boolean(entry.measurements?.length) && (
+      {!replyOnly && Boolean(entry.measurements?.length) && (
         <section aria-label="Case measurements">
           <h4>Case measurements</h4>
           <dl>
@@ -352,7 +364,7 @@ function CaseDetail({
           </dl>
         </section>
       )}
-      {(entry.progress || Boolean(entry.commitments?.length)) && (
+      {!replyOnly && (entry.progress || Boolean(entry.commitments?.length)) && (
         <section aria-label="Commitment progress">
           <h4>Commitment progress</h4>
           {entry.progress && <Progress item={entry.progress} />}
@@ -370,7 +382,7 @@ function CaseDetail({
           ))}
         </section>
       )}
-      {entry.reports.length > 0 && (
+      {!replyOnly && entry.reports.length > 0 && (
         <>
           <h4>Reviewed replies</h4>
           <ul>
@@ -440,6 +452,7 @@ function CaseDetail({
               {reply && !alreadyReviewed && entry.status === "open" && (
                 <ReviewReply
                   key={reply.message_id}
+                  caseId={entry.case_id}
                   question={question}
                   reply={reply}
                   commitments={entry.commitments ?? []}
@@ -451,6 +464,36 @@ function CaseDetail({
           );
         })}
     </section>
+  );
+}
+
+export function StaffCaseReview({ identity, subscriptionId, caseId, onReviewed }: {
+  identity: string;
+  subscriptionId: string;
+  caseId: string;
+  onReviewed: () => void;
+}) {
+  const client = useQueryClient();
+  const path = staffCasePath + "/" + encodeURIComponent(subscriptionId);
+  const key = ["staff-case-review", identity, subscriptionId, caseId];
+  const exact = useQuery({
+    queryKey: key,
+    queryFn: async ({ signal }) => {
+      const result = await request<{ cases: StaffCase[] }>(path, { signal, cache: "no-store" });
+      const entry = result.cases?.find((item) => item.case_id === caseId);
+      if (!entry) throw new ApiError(404, "case_subscription_unavailable");
+      return entry;
+    },
+    retry: false,
+  });
+  if (exact.isPending) return <p role="status">Loading staff replies…</p>;
+  if (exact.isError) return <p role="alert">This case review is unavailable.</p>;
+  return (
+    <CaseDetail entry={exact.data} path={path + "/" + encodeURIComponent(caseId)} identity={identity}
+      replyOnly refresh={() => {
+        void client.invalidateQueries({ queryKey: key });
+        onReviewed();
+      }} />
   );
 }
 

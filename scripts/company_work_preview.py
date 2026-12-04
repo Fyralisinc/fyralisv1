@@ -25,6 +25,7 @@ from fyralis.app.goal_declarations import GoalDeclarationGrant
 from fyralis.app.maintained_reports import MaintainedReconciliation, reconciliation_probe
 from fyralis.app.operational_accounts import OperationalAccount, operational_bindings
 from fyralis.app.staff_preset_runtime import StaffPresetInputs
+from fyralis.app.staff_questions import staff_channel_resource
 from fyralis.app.workflow_authoring import WorkflowAuthoringPolicy
 from fyralis.app.workflow_qualification import (
     WorkflowQualificationSource,
@@ -89,8 +90,12 @@ class LocalWorkConfig(Contract):
     workflow_record_sources: tuple[Key, ...] = Field(
         default=(), max_length=31, exclude_if=lambda value: not value
     )
+    workflow_import_only: bool = Field(default=False, exclude_if=lambda value: not value)
     staff_workflow_presets: dict[Key, StaffPresetInputs] = Field(
         default_factory=dict, max_length=6, exclude_if=lambda value: not value
+    )
+    web_staff_recipients: tuple[Key, ...] = Field(
+        default=(), max_length=20, exclude_if=lambda value: not value
     )
     simulated_staff_recipients: tuple[Key, ...] = Field(
         default=(), max_length=20, exclude_if=lambda value: not value
@@ -128,12 +133,52 @@ class LocalWorkConfig(Contract):
     )
     goal_completion_approvals: dict[Key, Key] = Field(default_factory=dict, max_length=100)
 
+    @property
+    def staff_recipients(self) -> tuple[str, ...]:
+        return self.web_staff_recipients or self.simulated_staff_recipients
+
+    @property
+    def staff_channel(self) -> Literal["web", "simulated_whatsapp"]:
+        return "web" if self.web_staff_recipients else "simulated_whatsapp"
+
+    def staff_resource(self, member: str) -> str:
+        return staff_channel_resource(self.staff_channel, member)
+
+    @property
+    def staff_resources(self) -> frozenset[str]:
+        return frozenset(self.staff_resource(member) for member in self.staff_recipients)
+
     @model_validator(mode="after")
     def reviewed(self) -> LocalWorkConfig:
+        if self.workflow_import_only:
+            allowed = {
+                ToolRef(tool_id="artifact." + name, version=1)
+                for name in ("upload", "head", "preview", "index")
+            }
+            required = {
+                ToolRef(tool_id="artifact." + name, version=1) for name in ("upload", "preview")
+            }
+            if (
+                not required <= set(self.tools) <= allowed
+                or self.bindings
+                or self.workflow_authoring
+                or self.goal_completion_scope
+                or self.staff_recipients
+                or self.operational_accounts
+                or self.workflow_record_sources
+                or self.integer_tools
+                or self.checkout_root
+                or self.maintained_reconciliations
+                or self.integer_profiles
+            ):
+                raise ValueError(
+                    "The import-only profile requires artifact upload and preview for its originals"
+                )
         if (
             not self.bindings
             and self.workflow_authoring is None
             and self.goal_completion_scope is None
+            and not self.workflow_import_only
         ):
             raise ValueError("Install a reviewed binding or an explicit workflow authoring policy")
         workspace_resources = {w.resource_id for w in self.workspaces}
@@ -200,11 +245,13 @@ class LocalWorkConfig(Contract):
             raise ValueError(
                 "Knowledge scopes require an explicitly configured local company scope"
             )
-        staff_resources = {f"staff-sim:{member}" for member in self.simulated_staff_recipients}
-        if len(staff_resources) != len(self.simulated_staff_recipients) or staff_resources & (
+        if self.web_staff_recipients and self.simulated_staff_recipients:
+            raise ValueError("Use one staff channel for each reviewed installation")
+        staff_resources = self.staff_resources
+        if len(staff_resources) != len(self.staff_recipients) or staff_resources & (
             workspace_resources | operational_resources
         ):
-            raise ValueError("Simulated recipient resources must be distinct from other resources")
+            raise ValueError("Staff recipient resources must be distinct from other resources")
         if self.workflow_record_sources and (
             len(set(self.workflow_record_sources)) != len(self.workflow_record_sources)
             or "workflow-reports" in self.workflow_record_sources
@@ -238,7 +285,7 @@ class LocalWorkConfig(Contract):
                 preset = PRESETS.get(name)
                 scopes = {ref.resource_id for ref in inputs.sources.values()}
                 recipients = set(inputs.staff.values())
-                channels = {f"staff-sim:{member}" for member in recipients}
+                channels = {self.staff_resource(member) for member in recipients}
                 work_scope = scopes | {"workflow-reports"} | channels
                 if (
                     preset is None
@@ -246,7 +293,7 @@ class LocalWorkConfig(Contract):
                     or set(inputs.staff) != set(preset.roles)
                     or not scopes <= set(self.workflow_record_sources)
                     or not {*scopes, "workflow-reports"} <= workspace_references
-                    or not recipients <= set(self.simulated_staff_recipients)
+                    or not recipients <= set(self.staff_recipients)
                     or not channels <= channel_references
                     or not work_scope <= authoring.resource_ids
                 ):
@@ -275,7 +322,7 @@ class LocalWorkConfig(Contract):
         ):
             raise ValueError("Workspace references must name installed resources")
         if any(
-            (r.native_kind == "staff" and r.native_id not in self.simulated_staff_recipients)
+            (r.native_kind == "staff" and r.native_id not in self.staff_recipients)
             or (r.native_kind == "staff_channel" and r.native_id not in staff_resources)
             for r in self.references
         ):
@@ -310,7 +357,10 @@ class ReviewedCompanyWork:
         invoice_tools: bool = False,
         invoice_review: bool = False,
         staff_questions: StaffQuestions | None = None,
+        import_targets: frozenset[tuple[str, str]] | None = None,
     ) -> None:
+        if config.workflow_import_only != bool(import_targets):
+            raise ValueError("The import-only profile requires exact roster-approved original files")
         if policy.actor_object_id is None:
             raise ValueError("Company work requires an attributed existing operator")
         self.config, self.policy = config, policy
@@ -352,13 +402,14 @@ class ReviewedCompanyWork:
             modules += (partial(
                 workflow_record_bindings, source_resources=frozenset(config.workflow_record_sources)
             ),)
-        if config.simulated_staff_recipients and (
+        if config.staff_recipients and (
             staff_questions is None
             or staff_questions.tenant != str(policy.principal.tenant_id)
-            or not {str(policy.principal.principal_id), *config.simulated_staff_recipients}
+            or staff_questions.channel != config.staff_channel
+            or not {str(policy.principal.principal_id), *config.staff_recipients}
             <= staff_questions.members
         ):
-            raise ValueError("Simulated staff tools need an enrolled sender and recipients")
+            raise ValueError("Staff tools need a sender and recipients enrolled in the reviewed channel")
         allowed_bindings = frozenset(
             (b.capability_id, b.capability_version, b.binding_version) for b in config.bindings
         )
@@ -375,7 +426,7 @@ class ReviewedCompanyWork:
                     frozenset(
                         (
                             *workspaces,
-                            *map("staff-sim:{}".format, config.simulated_staff_recipients),
+                            *config.staff_resources,
                             *(r for a in config.operational_accounts for r in a.resource_labels),
                         )
                     ),
@@ -383,7 +434,7 @@ class ReviewedCompanyWork:
                     config.max_tool_calls,
                     config.deadline,
                 )
-                if not saved_reads_only and p == policy.principal
+                if not saved_reads_only and not config.workflow_import_only and p == policy.principal
                 else None
             ),
             references=NativeSlotResolver(
@@ -415,8 +466,9 @@ class ReviewedCompanyWork:
                 key: AccessLabel(tenant_id=policy.principal.tenant_id, required_compartments=value)
                 for key, value in config.knowledge_scopes.items()
             },
-            **({"staff_questions": staff_questions} if config.simulated_staff_recipients else {}),
+            **({"staff_questions": staff_questions} if config.staff_recipients else {}),
             staff_workflow_presets=config.staff_workflow_presets,
+            import_targets=import_targets,
             reply_poll_seconds=config.reply_poll_seconds,
             goal_completion_scope=config.goal_completion_scope,
             goal_completion_approvals=config.goal_completion_approvals,
@@ -504,11 +556,20 @@ class ReviewedCompanyWork:
             raise ValueError("Reviewed resource roots must be existing absolute directories")
         return path.resolve(strict=True)
 
-    def candidates(self, principal: PrincipalContext) -> tuple[CompanyReferenceCandidate, ...]:
+    def candidates(
+        self, principal: PrincipalContext, *, exact: GroundedReference | None = None,
+    ) -> tuple[CompanyReferenceCandidate, ...]:
         if principal != self.policy.principal or self.runtime is None:
             return ()
         result = []
         for mapping in self.config.references:
+            if exact is not None and (
+                mapping.native_kind != exact.native_kind
+                or mapping.native_id != exact.native_id
+                or str(mapping.canonical_id) != exact.canonical_id
+                or str(mapping.evidence_id) != exact.source_reference
+            ):
+                continue
             source = self.runtime.evidence.get(principal.tenant_id, mapping.evidence_id, principal)
             obj = self.runtime.objects.get(principal.tenant_id, mapping.canonical_id, principal)
             if (
@@ -566,7 +627,7 @@ class ReviewedCompanyWork:
         # The current reviewed mapping must still match every other reference field.
         return any(
             candidate.reference.model_copy(update={"key": reference.key}) == reference
-            for candidate in self.candidates(principal)
+            for candidate in self.candidates(principal, exact=reference)
         )
 
     def reference_current(self, principal: PrincipalContext, reference: GroundedReference) -> bool:

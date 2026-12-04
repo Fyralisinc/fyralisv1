@@ -144,6 +144,7 @@ class CompanyWorkInstallation:
         reply_poll_seconds: int | None = None,
         staff_questions: StaffQuestions | None = None,
         staff_workflow_presets: Mapping[str, StaffPresetInputs] | None = None,
+        import_targets: frozenset[tuple[str, str]] | None = None,
         deferred_jobs: tuple["DeferredJobRoute", ...] = (),
         goal_completion_scope: str | None = None,
         goal_completion_approvals: Mapping[str, str] | None = None,
@@ -157,6 +158,7 @@ class CompanyWorkInstallation:
         self.runtime: RuntimeApplication | None = None
         connect = self.connect
         self.saved_reads_only = saved_reads_only
+        self.import_targets = import_targets
         self.clock, self.context = clock or SystemClock(), context
         self.authority = PostgresToolAuthority(
             connect,
@@ -568,6 +570,8 @@ class CompanyWorkInstallation:
         )
 
     def upload(self, p: PrincipalContext, args: UploadRequest, raw: bytes) -> ArtifactRef:
+        if self.import_targets is not None and (args.resource_id, args.artifact_id) not in self.import_targets:
+            raise PermissionError("This file is outside the approved import destinations")
         intent = UploadIntent(
             resource_id=args.resource_id,
             artifact_id=args.artifact_id,

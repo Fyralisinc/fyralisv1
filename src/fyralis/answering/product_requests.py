@@ -21,6 +21,7 @@ from fyralis.answering.types import (
     QuestionReleaseReceipt,
     QuestionRequest,
     ReleasedQuestionAnswer,
+    WorkspaceAskScope,
 )
 from fyralis.foundation import ObjectId, PostgresSessionLocks, PrincipalContext
 from fyralis.retrieval import RetrievalError
@@ -34,6 +35,16 @@ if TYPE_CHECKING:
 
 class ProductRequestConflict(QuestionNotAnswered):
     pass
+
+
+def _check_workspace_selection(saved: Any, proposed: WorkspaceAskScope | None) -> None:
+    if saved is None and proposed is None:
+        return
+    if saved is None or proposed is None or not WorkspaceAskScope.model_validate(saved).same_selection(proposed):
+        raise ProductRequestConflict(
+            "Start a new conversation to discuss a different workspace or case.",
+            error_code="workspace_scope_changed",
+        )
 
 
 class PostgresProductRequests:
@@ -78,7 +89,8 @@ class PostgresProductRequests:
                 raise PermissionError('Conversation cursor belongs to another Goal')
         with self._connect() as c, c.cursor(row_factory=dict_row) as cur:
             cur.execute("""SELECT thread_id,goal_id,title,updated_at::text,draft_revision,
-                (draft <> '' OR draft_context IS NOT NULL) AS has_draft FROM product_private.ask_threads
+                (draft <> '' OR COALESCE(draft_context - 'workspace_scope' <> '{}'::jsonb, false)) AS has_draft,
+                draft_context->'workspace_scope' AS workspace_scope FROM product_private.ask_threads
                 WHERE tenant_id=%s AND principal_id=%s AND goal_id IS NOT DISTINCT FROM %s
                 AND (%s::timestamptz IS NULL OR (updated_at,thread_id) < (%s::timestamptz,%s))
                 ORDER BY updated_at DESC,thread_id DESC LIMIT 33""",
@@ -99,6 +111,9 @@ class PostgresProductRequests:
                 WHERE tenant_id=%s AND thread_id=%s ORDER BY position LIMIT 65""",
                 (str(principal.tenant_id),thread_id))
             ids = [item['request_id'] for item in cur.fetchall()]
+            context = row['draft_context'] or {}
+            row['workspace_scope'] = context.pop('workspace_scope', None)
+            row['draft_context'] = context or None
             if include_latest:
                 latest = ids[-1] if ids else row['origin_request_id']
                 # Private membership and status, never the previous answer's content.
@@ -115,6 +130,15 @@ class PostgresProductRequests:
         if len(ids)>64:
             raise QuestionNotAnswered('Conversation history exceeds the supported read limit')
         return {**row,'request_ids':ids}
+
+    def thread_workspace_scope(self, principal: PrincipalContext, thread_id: str) -> dict | None:
+        with self._connect() as connection:
+            row = connection.execute(
+                "SELECT draft_context->'workspace_scope' FROM product_private.ask_threads "
+                "WHERE tenant_id=%s AND thread_id=%s AND principal_id=%s",
+                (str(principal.tenant_id), thread_id, str(principal.principal_id)),
+            ).fetchone()
+        return row[0] if row is not None else None
 
     def older_answers(self, principal: PrincipalContext, goal_id: str | None, *, cursor: str | None = None) -> dict[str, Any]:
         before=None
@@ -136,7 +160,8 @@ class PostgresProductRequests:
             return {'answers':rows[:16],'next_cursor':rows[15]['request_id'] if len(rows)>16 else None}
 
     def save_thread_draft(self, principal: PrincipalContext, thread_id: str, goal_id: str | None,
-                          draft: str, revision: int, *, context: dict[str,Any] | None = None, origin_request_id: str | None = None) -> dict[str, Any]:
+                          draft: str, revision: int, *, context: dict[str,Any] | None = None,
+                          origin_request_id: str | None = None, workspace_scope: WorkspaceAskScope | None = None) -> dict[str, Any]:
         if len(draft)>12000 or revision<0:
             raise ValueError('invalid_draft')
         title=''
@@ -145,10 +170,23 @@ class PostgresProductRequests:
             if origin['status']!='completed' or origin['question_request'].get('goal_id')!=goal_id:
                 raise PermissionError('Original answer is unavailable in this Goal')
             request=origin['question_request'];title=(request.get('display_message') or request.get('user_message') or request['question'])[:140]
+            _check_workspace_selection(request.get('workspace_scope'), workspace_scope)
+        if workspace_scope is not None:
+            context = {**(context or {}), 'workspace_scope': workspace_scope.model_dump(mode='json')}
         with self._connect() as c:
+            c.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
+                      (f'ask-thread:{principal.tenant_id}:{thread_id}',))
             c.execute("""INSERT INTO product_private.ask_threads (tenant_id,thread_id,principal_id,goal_id)
                 VALUES (%s,%s,%s,%s) ON CONFLICT DO NOTHING""",
                 (str(principal.tenant_id),thread_id,str(principal.principal_id),goal_id))
+            saved = c.execute("""SELECT a.draft_context->'workspace_scope',
+                EXISTS (SELECT 1 FROM product_private.ask_thread_turns t
+                    WHERE t.tenant_id=a.tenant_id AND t.thread_id=a.thread_id)
+                FROM product_private.ask_threads a
+                WHERE a.tenant_id=%s AND a.thread_id=%s AND principal_id=%s""",
+                (str(principal.tenant_id),thread_id,str(principal.principal_id))).fetchone()
+            if saved is not None and (saved[0] is not None or saved[1]):
+                _check_workspace_selection(saved[0], workspace_scope)
             row = c.execute("""UPDATE product_private.ask_threads SET draft=%s,draft_context=%s::jsonb,draft_revision=draft_revision+1,
                 origin_request_id=COALESCE(origin_request_id,%s),title=CASE WHEN title='' THEN %s ELSE title END,
                 updated_at=clock_timestamp() WHERE tenant_id=%s AND thread_id=%s AND principal_id=%s
@@ -189,7 +227,8 @@ class PostgresProductRequests:
 
     def conversation_context(self, service: Any, principal: PrincipalContext, thread_id: str,
                              goal_id: str | None, parent: str | None, resolve_control: Any = None,
-                             *, routing_request_id: str | None = None) -> str:
+                             *, routing_request_id: str | None = None,
+                             authorize_reply: Callable[[dict[str, Any]], None] | None = None) -> str:
         thread = self.thread(principal,thread_id)
         if thread['goal_id'] != goal_id:
             raise PermissionError('Conversation belongs to another Goal')
@@ -224,6 +263,8 @@ class PostgresProductRequests:
             if message and original.startswith(message+'\n\nReading context ('):
                 parts.append('Earlier quoted selection (not independent evidence): '+original[len(message):])
             try:
+                if authorize_reply is not None:
+                    authorize_reply(row)
                 if row.get("control_request"):
                     if resolve_control is None:
                         raise PermissionError("Native view reading is unavailable")
@@ -372,7 +413,7 @@ class PostgresProductRequests:
                     (tenant_id,thread_id,principal_id,goal_id,title) VALUES (%s,%s,%s,%s,%s)
                     ON CONFLICT DO NOTHING""", (str(request.tenant_id),request.thread_id,
                     str(request.principal.principal_id),request.goal_id,(request.display_message or request.user_message or request.question)[:140]))
-                thread = c.execute("""SELECT principal_id,goal_id,origin_request_id FROM product_private.ask_threads
+                thread = c.execute("""SELECT principal_id,goal_id,origin_request_id,draft_context->'workspace_scope' FROM product_private.ask_threads
                     WHERE tenant_id=%s AND thread_id=%s FOR UPDATE""",
                     (str(request.tenant_id),request.thread_id)).fetchone()
                 if thread is None or thread[:2] != (str(request.principal.principal_id),request.goal_id):
@@ -389,6 +430,8 @@ class PostgresProductRequests:
                 if previous_request is None and previous and previous[0] != str(request.question_run_id):
                     if previous[0] != request.parent_request_id or previous[1] in {'pending','running'}:
                         raise ProductRequestConflict('Conversation changed; wait for the latest reply')
+                if previous_request is None and (previous is not None or thread[3] is not None):
+                    _check_workspace_selection(thread[3], request.workspace_scope)
             c.execute(
                 """
                 INSERT INTO semantic_runs.product_ask_requests
@@ -408,9 +451,13 @@ class PostgresProductRequests:
             )
             if request.thread_id:
                 if previous_request is None and not previous and request.parent_request_id:
-                    origin = self.read(request.principal,request.parent_request_id)
+                    origin_id = request.parent_request_id or thread[2]
+                    if request.workspace_scope is not None and thread[2] is not None and request.parent_request_id != thread[2]:
+                        raise ProductRequestConflict('Conversation changed; reopen its latest messages')
+                    origin = self.read(request.principal,origin_id)
                     if origin['question_request'].get('goal_id')!=request.goal_id or origin['status']!='completed':
                         raise PermissionError('Original answer is unavailable in this Goal')
+                    _check_workspace_selection(origin['question_request'].get('workspace_scope'), request.workspace_scope)
                     c.execute('UPDATE product_private.ask_threads SET origin_request_id=%s WHERE tenant_id=%s AND thread_id=%s AND origin_request_id IS NULL',
                         (request.parent_request_id,str(request.tenant_id),request.thread_id))
                 c.execute("""INSERT INTO product_private.ask_thread_turns (tenant_id,thread_id,request_id)
@@ -419,6 +466,11 @@ class PostgresProductRequests:
                 c.execute("""UPDATE product_private.ask_threads SET updated_at=clock_timestamp(),
                     title=CASE WHEN title='' THEN %s ELSE title END WHERE tenant_id=%s AND thread_id=%s""",
                     ((request.display_message or request.user_message or request.question)[:140],str(request.tenant_id),request.thread_id))
+                if previous_request is None and request.workspace_scope is not None:
+                    c.execute("""UPDATE product_private.ask_threads SET draft_context=jsonb_set(
+                        COALESCE(draft_context,'{}'::jsonb),'{workspace_scope}',%s::jsonb)
+                        WHERE tenant_id=%s AND thread_id=%s""",
+                        (request.workspace_scope.model_dump_json(),str(request.tenant_id),request.thread_id))
         row = self.read(request.principal, str(request.question_run_id))
         if row["body_digest"] != body_digest:
             raise ProductRequestConflict("Request ID already belongs to a different question")
@@ -465,6 +517,40 @@ class PostgresProductRequests:
             ).fetchall()
         ids = [row[0] for row in rows[:32]]
         return {"request_ids": ids, "next_cursor": ids[-1] if len(rows) > 32 else None}
+
+    def management_work_origins(
+        self, principal: PrincipalContext, *, cursor: str | None = None,
+    ) -> tuple[list[dict[str, Any]], str | None]:
+        """Find explicit Start work origin candidates; the product must reauthorize native Work."""
+        before = None
+        if cursor is not None:
+            if not 1 <= len(cursor) <= 200:
+                raise ValueError("Choose a valid Work cursor")
+            prior = self.read(principal, cursor)
+            if prior["question_request"].get("message_assignment") != "work":
+                raise PermissionError("Work cursor belongs to another listing")
+            before = prior["created_at"]
+        with self._connect() as c, c.cursor(row_factory=dict_row) as cur:
+            cur.execute("""
+                SELECT ask.request_id,ask.question_request->>'user_message' AS instruction,
+                       ask.question_request->>'thread_id' AS thread_id,
+                       ask.message_receipt->'work'->'request'->>'command_id' AS receipt_work_id,
+                       ask.message_receipt->'workflow'->>'authoring_id' AS authoring_id,
+                       work.created_at,work.updated_at
+                FROM semantic_runs.product_ask_requests ask
+                JOIN tool_execution.work work ON work.tenant_id=ask.tenant_id
+                  AND work.work_id=ask.request_id AND work.principal_id=%s
+                WHERE ask.tenant_id=%s AND ask.principal_digest=%s AND ask.status='completed'
+                  AND ask.question_request->>'message_assignment'='work'
+                  AND NULLIF(ask.question_request->>'user_message','') IS NOT NULL
+                  AND (ask.message_receipt->'work'->'request'->>'command_id'=work.work_id
+                    OR ask.message_receipt->'workflow'->>'authoring_id' IS NOT NULL)
+                  AND (%s::timestamptz IS NULL OR (ask.created_at,ask.request_id)<(%s,%s::text))
+                ORDER BY ask.created_at DESC,ask.request_id DESC LIMIT 21
+                """, (str(principal.principal_id), str(principal.tenant_id),
+                      gap_principal_digest(principal), before, before, cursor))
+            rows = cur.fetchall()
+        return list(rows[:20]), rows[19]["request_id"] if len(rows) > 20 else None
 
     def cancel(self, principal: PrincipalContext, request_id: str) -> dict[str, Any]:
         self.read(principal, request_id)

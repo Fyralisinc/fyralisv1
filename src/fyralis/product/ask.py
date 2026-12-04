@@ -8,7 +8,7 @@ import re
 import time
 from collections.abc import Awaitable, Callable, Mapping
 from contextlib import suppress
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 from urllib.parse import parse_qs
 from uuid import uuid4
 
@@ -24,6 +24,7 @@ from fyralis.answering import (
     render_citation,
 )
 from fyralis.answering import ProductRequestConflict
+from fyralis.answering.types import WorkspaceAskScope
 from fyralis.app import InvoiceAnswerReader, InvoiceAskContext, asks_for_invoice_breakdown
 from fyralis.app import AnalyticsPreferences
 from fyralis.app import WorkflowCommand
@@ -70,7 +71,11 @@ from fyralis.semantic_loop import (
 )
 from fyralis.semantic_loop import EARLIER_SAVED_CONVERSATION, NATIVE_CONVERSATION_HISTORY
 
+if TYPE_CHECKING:
+    from fyralis.product.workflow_workspace import WorkflowWorkspaceDetail
+
 _MAX_BODY_BYTES = 16_384
+_WORKSPACE_EXPIRED = "workspace_scope_expired"
 
 
 def _is_assignment_id(work_id: str | None) -> bool:
@@ -144,6 +149,13 @@ class _ThreadDraft(Contract):
     draft: str = Field(max_length=12000)
     revision: int = Field(ge=0)
     context: _DraftReadingContext | None = None
+    workspace_scope: WorkspaceAskScope | None = None
+
+    @model_validator(mode="after")
+    def one_scope(self) -> "_ThreadDraft":
+        if self.workspace_scope is not None and (self.context is not None or self.goal_id is not None):
+            raise ValueError("Workspace drafts carry only the selected workspace scope")
+        return self
 
 
 class _ThreadSummary(Contract):
@@ -153,6 +165,7 @@ class _ThreadSummary(Contract):
     updated_at: str
     draft_revision: int = Field(ge=0)
     has_draft: bool
+    workspace_scope: WorkspaceAskScope | None = Field(default=None, exclude_if=lambda v: v is None)
 
 
 class _OlderAnswer(Contract):
@@ -178,6 +191,9 @@ class _ThreadView(Contract):
     draft: str = Field(max_length=12000)
     draft_revision: int = Field(ge=0)
     draft_context: _DraftReadingContext | None = None
+    workspace_scope: WorkspaceAskScope | None = Field(default=None, exclude_if=lambda v: v is None)
+    workspace_scope_expired: bool = Field(default=False, exclude_if=lambda v: not v)
+    workspace_label: str | None = Field(default=None, exclude_if=lambda v: v is None)
     origin_request_id: str | None = None
     # Message bodies come from the existing authorized answer projection.
     messages: tuple[dict[str,Any],...]
@@ -201,6 +217,7 @@ from fyralis.app import UnderstandingContext
 class ProductAskRequest(Contract):
     thread_id: str | None = Field(default=None, min_length=1, max_length=160, pattern=r'^[A-Za-z0-9_.:-]+$', exclude_if=lambda v: v is None)
     parent_request_id: str | None = Field(default=None, min_length=1, max_length=200, exclude_if=lambda v: v is None)
+    workspace_scope: WorkspaceAskScope | None = Field(default=None, exclude_if=lambda v: v is None)
     understanding_context: UnderstandingContext | None = Field(
         default=None, exclude_if=lambda v: v is None
     )
@@ -242,6 +259,18 @@ class ProductAskRequest(Contract):
 
     @model_validator(mode="after")
     def coherent(self) -> "ProductAskRequest":
+        if self.workspace_scope is not None and (
+            self.thread_id is None or self.question != self.message_text
+            or self.mode not in {"auto", "quick_answer"}
+            or any(value is not None for value in (
+                self.goal_id, self.work_id, self.work, self.action, self.visual_type,
+                self.saved_record, self.understanding_context, self.state_entry_version_id,
+                self.invoice_context, self.invoice_workflow_basis, self.analytics_context,
+                self.message_context,
+            ))
+            or self.message_intent not in {None, "start_work"}
+        ):
+            raise ValueError("Workspace questions use only the selected workspace scope")
         if self.invoice_context is not None and self.analytics_context is not None:
             raise ValueError("Select one ERP subject")
         if (self.invoice_context is not None or self.analytics_context is not None) and (
@@ -413,7 +442,7 @@ def _data_source_rows(value: Any) -> set[int]:
 def _staff_preset_scope(ask: ProductAskRequest) -> bool:
     return ask.mode == "auto" and all(value is None for value in (
         ask.goal_id, ask.work_id, ask.invoice_context, ask.invoice_workflow_basis,
-        ask.analytics_context, ask.understanding_context, ask.message_intent,
+        ask.analytics_context, ask.understanding_context, ask.message_intent, ask.workspace_scope,
         ask.message_context, ask.saved_record, ask.state_entry_version_id,
     ))
 
@@ -448,6 +477,7 @@ class ProductAskHttpApp:
         understanding_owner_object_ids: frozenset[ObjectId] = frozenset(),
         invoice_reader: InvoiceAnswerReader | None = None,
         analytics_reader: Callable[[PrincipalContext, AnalyticsAskContext], Any] | None = None,
+        workspace_reader: Callable[[PrincipalContext, str, str | None, str | None], "WorkflowWorkspaceDetail"] | None = None,
         follow_up_preferences: AnalyticsPreferences | None = None,
         staff_presets: StaffPresetActivation | None = None,
     ) -> None:
@@ -482,6 +512,7 @@ class ProductAskHttpApp:
             and REPORT_INVOICE in authoring.policy.tools else None
         )
         self._analytics_reader = analytics_reader
+        self._workspace_reader = workspace_reader
         self._staff_presets = staff_presets
         self._tasks: dict[str, asyncio.Task[Any]] = {}
         self._run_slots = asyncio.Semaphore(4)
@@ -545,10 +576,13 @@ class ProductAskHttpApp:
                 if scope.get('method') == 'POST' and path == '/ask/threads/draft':
                     draft = _ThreadDraft.model_validate_json(await self._body(receive) or b'{}')
                     await self._authorize_thread_goal(principal, draft.goal_id)
+                    if draft.workspace_scope is not None:
+                        await asyncio.to_thread(self._read_workspace, principal, draft.workspace_scope)
                     try:
                         result = await asyncio.to_thread(store.save_thread_draft, principal,
                             draft.thread_id,draft.goal_id,draft.draft,draft.revision,
-                            context=draft.context.model_dump(mode='json') if draft.context else None,origin_request_id=draft.origin_request_id)
+                            context=draft.context.model_dump(mode='json') if draft.context else None,
+                            origin_request_id=draft.origin_request_id,workspace_scope=draft.workspace_scope)
                     except ValueError:
                         await self._send(send,409,{'error':'draft_changed'})
                         return
@@ -564,12 +598,22 @@ class ProductAskHttpApp:
                     selected = _ThreadQuery.model_validate({k:v[0] for k,v in query.items()})
                     await self._authorize_thread_goal(principal,selected.goal_id)
                     listing = await asyncio.to_thread(store.threads,principal,selected.goal_id,cursor=selected.cursor)
+                    listing['threads'] = await asyncio.to_thread(self._visible_workspace_threads, principal, listing['threads'])
                     older = await asyncio.to_thread(store.older_answers,principal,selected.goal_id,cursor=selected.older_cursor)
                     listing['older_answers'] = older['answers']
                     listing['older_next_cursor'] = older['next_cursor']
                     await self._send(send,200,_ThreadListing.model_validate_json(json.dumps(listing)).model_dump(mode='json'))
                     return
                 thread_id = path.removeprefix('/ask/threads/')
+                if thread_id.endswith('/scope'):
+                    thread = await asyncio.to_thread(store.thread, principal, thread_id.removesuffix('/scope'))
+                    if thread['workspace_scope'] is None:
+                        raise PermissionError('No workspace is selected in this conversation')
+                    saved = WorkspaceAskScope.model_validate(thread['workspace_scope'])
+                    current = await asyncio.to_thread(self._read_workspace, principal, saved, fresh=True)
+                    refreshed = saved.model_copy(update={'snapshot_id':current.snapshot_id})
+                    await self._send(send, 200, refreshed.model_dump(mode='json'))
+                    return
                 query = parse_qs(scope.get('query_string',b'').decode(),keep_blank_values=True)
                 if (set(query)-{'before','draft'} or any(len(v)!=1 for v in query.values())
                     or ('draft' in query and query['draft']!=['1']) or ('draft' in query and 'before' in query)):
@@ -577,6 +621,19 @@ class ProductAskHttpApp:
                 draft_only = query.get('draft') == ['1']
                 thread = await asyncio.to_thread(store.thread,principal,thread_id,include_latest=draft_only)
                 await self._authorize_thread_goal(principal,thread['goal_id'])
+                if thread['workspace_scope'] is not None:
+                    saved = WorkspaceAskScope.model_validate(thread['workspace_scope'])
+                    try:
+                        workspace = await asyncio.to_thread(self._read_workspace, principal, saved)
+                        thread['workspace_label'] = workspace.label
+                        if workspace.selected_record is not None:
+                            thread['workspace_label'] += f" · {workspace.selected_record.label}"
+                        elif workspace.selected_case is not None:
+                            thread['workspace_label'] += ' · ' + ' / '.join(workspace.selected_case.key)
+                    except ProductRequestConflict as error:
+                        if error.error_code != _WORKSPACE_EXPIRED:
+                            raise
+                        thread['workspace_scope_expired'] = True
                 ids = thread.pop('request_ids')
                 if draft_only:
                     await self._send(send,200,_ThreadView.model_validate_json(json.dumps({**thread,'messages':[],
@@ -642,7 +699,7 @@ class ProductAskHttpApp:
                     if not self._allow_execution and row["status"] in {"pending", "running"}:
                         await self._send(send, 422, {"error": "ask_execution_disabled"})
                         return
-                    await asyncio.to_thread(self._authorize_understanding_receipt, principal, row)
+                    await asyncio.to_thread(self._authorize_ask_receipt, principal, row)
                     await self._events(send, principal, row)
                     return
                 if scope.get("method") == "POST" and request_id.endswith("/report"):
@@ -659,6 +716,8 @@ class ProductAskHttpApp:
                     ):
                         await self._send(send, 400, {"error": "invalid_report_retry"})
                         return
+                    row = await asyncio.to_thread(store.read, principal, request_id[:-7])
+                    await asyncio.to_thread(self._authorize_ask_receipt, principal, row)
                     row = await asyncio.to_thread(
                         store.retry_message,
                         self._answering,
@@ -671,13 +730,23 @@ class ProductAskHttpApp:
                     return
                 if scope.get("method") == "POST" and request_id.endswith("/cancel"):
                     row = await asyncio.to_thread(store.cancel, principal, request_id[:-7])
+                    cancelled = row['question_request']
+                    if row['status'] == 'cancelled' and cancelled.get('workspace_scope') is not None:
+                        # The private owner can stop a pending reply after its snapshot expires.
+                        # This acknowledgement carries no workspace data.
+                        await self._send(send, 200, {
+                            'conversation_id': row['request_id'], 'mode': 'quick_answer', 'status': 'cancelled',
+                            'query': cancelled.get('display_message') or cancelled['question'],
+                            'goal_id': None, 'thread_id': cancelled['thread_id'],
+                        })
+                        return
                 elif scope.get("method") == "GET" and "/" not in request_id:
                     row = await asyncio.to_thread(self._questions.read, principal, request_id)
                     if row["status"] in {"pending", "running"} and not self._allow_execution:
                         await self._send(send, 422, {"error": "ask_execution_disabled"})
                         return
-                    await asyncio.to_thread(self._authorize_understanding_receipt, principal, row)
                     if row["status"] in {"pending", "running"}:
+                        await asyncio.to_thread(self._authorize_ask_receipt, principal, row)
                         self._start_request(
                             principal,
                             request_id,
@@ -701,6 +770,11 @@ class ProductAskHttpApp:
                 return
             issued = ProductAskRequest.model_validate_json(body)
             ask = issued
+            if issued.thread_id is not None and self._questions.store is not None:
+                ask = await asyncio.to_thread(self._bind_workspace_scope, principal, issued)
+                issued = ask
+            if issued.workspace_scope is not None and not self._should_interpret(issued):
+                raise QuestionNotAnswered('Workspace answers are currently unavailable')
             if self._staff_presets is not None and self._questions.store is not None and _staff_preset_scope(issued):
                 preset = requested_staff_preset(issued.message_text or issued.question)
                 if preset is not None:
@@ -711,7 +785,7 @@ class ProductAskHttpApp:
                 return
             await self._respond_to_ask(principal, issued, send, started)
         except ProductRequestConflict as error:
-            if locals().get('ask') is not None and ask.thread_id:
+            if error.error_code in {_WORKSPACE_EXPIRED, 'workspace_scope_changed'} or (locals().get('ask') is not None and ask.thread_id):
                 await self._send(send,409,{'error':error.error_code or 'conversation_changed',
                     'message':str(error)})
             else:
@@ -790,6 +864,89 @@ class ProductAskHttpApp:
             and ask.state_entry_version_id is None
         )
 
+    def _read_workspace(
+        self, principal: PrincipalContext, scope: WorkspaceAskScope, *, fresh: bool = False,
+    ) -> "WorkflowWorkspaceDetail":
+        if self._workspace_reader is None:
+            raise PermissionError('Workspace access is unavailable')
+        try:
+            read = self._workspace_reader(
+                principal, scope.subscription_id, None if fresh else scope.snapshot_id, scope.case_id,
+            )
+            if (
+                read.subscription_id != scope.subscription_id
+                or read.selection_id != scope.case_id
+                or not read.snapshot_id
+            ):
+                raise PermissionError('The selected workspace or case is unavailable')
+            if not fresh and read.snapshot_id != scope.snapshot_id:
+                raise ReviewPending('The selected workspace snapshot changed')
+            return read
+        except ReviewPending as error:
+            raise ProductRequestConflict(
+                'Refresh the selected workspace to continue this conversation.',
+                error_code=_WORKSPACE_EXPIRED,
+            ) from error
+        except LookupError as error:
+            raise PermissionError('The selected workspace or case is unavailable') from error
+
+    def _bind_workspace_scope(self, principal: PrincipalContext, ask: ProductAskRequest) -> ProductAskRequest:
+        store = self._questions.store
+        assert store is not None and ask.thread_id is not None
+        saved = store.thread_workspace_scope(principal, ask.thread_id)
+        if saved is None and ask.workspace_scope is None:
+            return ask
+        if saved is not None:
+            bound = WorkspaceAskScope.model_validate(saved)
+            if ask.workspace_scope is not None and not bound.same_selection(ask.workspace_scope):
+                raise ProductRequestConflict(
+                    'Start a new conversation to discuss a different workspace or case.',
+                    error_code='workspace_scope_changed',
+                )
+            if ask.workspace_scope is None:
+                selected = bound
+                if ask.request_id is not None:
+                    with suppress(PermissionError):
+                        replay = store.read(principal, 'product-ask:' + ask.request_id)
+                        original = replay['question_request'].get('workspace_scope')
+                        if original is not None:
+                            selected = WorkspaceAskScope.model_validate(original)
+                ask = ProductAskRequest.model_validate({**ask.model_dump(), 'workspace_scope': selected})
+        assert ask.workspace_scope is not None
+        self._read_workspace(principal, ask.workspace_scope)
+        return ask
+
+    def _visible_workspace_threads(self, principal: PrincipalContext, threads: list[dict]) -> list[dict]:
+        visible = []
+        for thread in threads:
+            raw = thread['workspace_scope']
+            if raw is not None:
+                try:
+                    self._read_workspace(principal, WorkspaceAskScope.model_validate(raw))
+                except PermissionError:
+                    continue
+                except ProductRequestConflict as error:
+                    if error.error_code != _WORKSPACE_EXPIRED:
+                        raise
+            visible.append(thread)
+        return visible
+
+    @staticmethod
+    def _workspace_facts(workspace: "WorkflowWorkspaceDetail") -> dict[str, Any]:
+        facts = workspace.model_dump(mode='json', include={'label', 'as_of', 'coverage'})
+        if workspace.selection_id is not None:
+            if workspace.selected_case is not None:
+                facts['case'] = workspace.selected_case.model_dump(mode='json')
+            if workspace.selected_record is not None:
+                facts['records'] = [workspace.selected_record.model_dump(
+                    mode='json', include={'label', 'status', 'cells', 'source_refs', 'reports'},
+                )]
+        else:
+            facts['cases'] = [case.model_dump(mode='json') for case in workspace.cases[:12]]
+            if workspace.domain is not None:
+                facts['totals'] = workspace.domain.model_dump(mode='json', include={'coverage_label', 'metrics'})
+        return {'domain': workspace.kind, 'facts': facts}
+
     async def _submit_ask_turn(
         self, principal: PrincipalContext, ask: ProductAskRequest, send: Any,
     ) -> None:
@@ -806,6 +963,7 @@ class ProductAskHttpApp:
             principal, request_id=request_id, question=ask.question,
             display_message=ask.message_text or ask.question, thread_id=ask.thread_id,
             parent_request_id=ask.parent_request_id, message_goal_version_id=ask.goal_version_id,
+            workspace_scope=ask.workspace_scope,
             message_work_id=ask.work_id, goal_id=ask.goal_id,
         )
         row = await asyncio.to_thread(
@@ -846,6 +1004,9 @@ class ProductAskHttpApp:
         self, principal: PrincipalContext, ask: ProductAskRequest,
     ) -> tuple[ProductAskRequest, dict[str, Any]] | None:
         """Open the authorized native snapshot before including any of its data."""
+        if ask.workspace_scope is not None:
+            workspace = self._read_workspace(principal, ask.workspace_scope)
+            return ask, self._workspace_facts(workspace)
         if ask.analytics_context is not None:
             if self._analytics_reader is None:
                 raise PermissionError("Analytics answers are unavailable")
@@ -972,6 +1133,8 @@ class ProductAskHttpApp:
                     self._answering, principal, ask.thread_id, ask.goal_id, ask.parent_request_id,
                     lambda control: self._history_control_result(principal, control),
                     routing_request_id=request_id,
+                    authorize_reply=(lambda prior: self._authorize_ask_receipt(principal, prior))
+                    if ask.workspace_scope is not None else None,
                 ) if ask.thread_id else ""
             )
             current, previous = self._invoice_turn_context(principal, ask, request_id)
@@ -1004,6 +1167,12 @@ class ProductAskHttpApp:
                 context["work"] = work.assignment.model_dump(mode="json")
             if data is not None:
                 context["selected_data"] = data[1]
+            if ask.workspace_scope is not None:
+                assert data is not None
+                can_prepare_work = self._work is not None and ask.mode == 'auto' and (
+                    ask.workspace_scope.case_id is None or 'case' in data[1]['facts']
+                )
+                context['selected_workspace'] = {'work_preparation_available': can_prepare_work}
             if follow_up_domain is not None and self._follow_up is not None:
                 try:
                     context["follow_up"] = self._follow_up.context(
@@ -1111,6 +1280,16 @@ class ProductAskHttpApp:
                 }
             elif decision.route == "clarify":
                 result = {"ask_clarification": decision.reply}
+            elif (
+                ask.workspace_scope is not None and decision.route == 'action'
+                and data is not None and 'case' not in data[1]['facts']
+                and ask.workspace_scope.case_id is not None
+            ):
+                result = {"ask_clarification": "This record has no linked Work. Open Work to delegate a task."}
+            elif ask.workspace_scope is not None and not (
+                decision.route == 'action' and context['selected_workspace']['work_preparation_available']
+            ):
+                result = {"ask_clarification": "Which detail about the selected workspace or case would you like to discuss?"}
             elif decision.route == "saved_view" and (decision.saved_view == "inquiries" or ask.goal_id):
                 saved = ProductAskRequest.model_validate({
                     **ask.model_dump(), "mode": "quick_answer", "saved_record": decision.saved_view,
@@ -1251,7 +1430,9 @@ class ProductAskHttpApp:
         read_only = assignment_scoped or bool(issued.thread_id and issued.mode == "quick_answer")
         if interpretation is not None:
             read_only = read_only or interpretation.route != "action"
-        ask = issued.resolved() if interpretation is None or (not read_only and issued.thread_id) else issued
+        ask = issued.resolved() if issued.workspace_scope is None and (
+            interpretation is None or (not read_only and issued.thread_id)
+        ) else issued
         if interpretation is not None and read_only:
             ask = issued.model_copy(update={"mode": "quick_answer", "message_intent": None})
         if assignment_scoped and (ask.mode != "quick_answer" or ask.saved_record is not None):
@@ -1417,11 +1598,14 @@ class ProductAskHttpApp:
                     "a proposal made by this person.\n\n"
                 )
         message_context = None if assignment_scoped else ask.message_context
+        if ask.workspace_scope is not None:
+            workspace = await asyncio.to_thread(self._read_workspace, principal, ask.workspace_scope)
+            message_context = "Selected authorized workspace facts:\n" + json.dumps(self._workspace_facts(workspace))
         assignment_context = None
         assignment_originals: tuple[EvidenceId, ...] = ()
         reply_target = None
         target_reader = getattr(self._conversation, "reply_target", None)
-        if ask.message_text and not read_only and callable(target_reader):
+        if ask.workspace_scope is None and ask.message_text and not read_only and callable(target_reader):
             reply_target = await asyncio.to_thread(
                 target_reader,
                 principal,
@@ -1518,6 +1702,7 @@ class ProductAskHttpApp:
         workflow_controls = ()
         if (
             not read_only
+            and ask.workspace_scope is None
             and workflow_authoring is not None
             and (message_context or ask.message_text)
         ):
@@ -1536,6 +1721,7 @@ class ProductAskHttpApp:
             display_message=(ask.message_text or question_text) if read_only else None,
             thread_id=ask.thread_id,
             parent_request_id=ask.parent_request_id,
+            workspace_scope=ask.workspace_scope,
             state_candidate_version_ids=(
                 tuple(e.entry_version_id for e in reading.entries)
                 if reading is not None
@@ -1602,6 +1788,8 @@ class ProductAskHttpApp:
                     principal,ask.thread_id,ask.goal_id,ask.parent_request_id,
                     lambda control:self._history_control_result(principal, control),
                     routing_request_id=routed_row["request_id"] if routed_row else None,
+                    authorize_reply=(lambda prior: self._authorize_ask_receipt(principal, prior))
+                    if ask.workspace_scope is not None else None,
                 )
                 history = (
                     NATIVE_CONVERSATION_HISTORY
@@ -2076,6 +2264,36 @@ class ProductAskHttpApp:
             }
         if "ask_data_reply" in control:
             data = _RoutedDataReply.model_validate_json(json.dumps(control["ask_data_reply"]))
+            if data.request.workspace_scope is not None:
+                workspace = self._read_workspace(principal, data.request.workspace_scope)
+                selection = workspace.selected_case
+                record = workspace.selected_record
+                if selection is not None or record is not None:
+                    from fyralis.product.workflow_workspace import WorkspaceEvidence
+
+                    locations = {
+                        (source.evidence_id, source.revision): set(source.rows)
+                        for source in (selection.evidence if selection else ())
+                    }
+                    for source in record.source_refs if record else ():
+                        if source.evidence_id:
+                            key = (source.evidence_id, source.logical_revision)
+                            locations.setdefault(key, set()).update(source.row_numbers)
+                    sources = [WorkspaceEvidence(
+                        evidence_id=evidence_id, revision=revision, rows=tuple(sorted(rows)),
+                    ).model_dump(mode='json') for (evidence_id, revision), rows in locations.items()]
+                else:
+                    sources = [source.model_dump(mode='json') for source in workspace.sources]
+                return {
+                    'conversation_id': request_id,
+                    'mode': 'quick_answer',
+                    'answer': data.reply,
+                    'semantic_calls': 1,
+                    **({'answer_as_of': workspace.as_of.isoformat()} if workspace.as_of else {}),
+                    'workspace_scope': data.request.workspace_scope.model_dump(mode='json'),
+                    'workspace_sources': sources,
+                    'workspace_work_ids': list(selection.work_ids) if selection else [],
+                }
             result = self._control_result(principal, data.request, request_id)
             if "analytics_answer" in result:
                 result["analytics_answer"]["referenced_rows"] = list(data.evidence_rows)
@@ -2116,7 +2334,8 @@ class ProductAskHttpApp:
         # selected snapshot separately under the current user's access.
         return {
             key: value for key, value in result.items()
-            if key not in {"analytics_answer", "invoice_answer", "segments", "follow_up", "message_receipt"}
+            if key not in {"analytics_answer", "invoice_answer", "segments", "follow_up", "message_receipt",
+                           "workspace_sources", "workspace_work_ids"}
         }
 
     def _control_result(self, principal: PrincipalContext, ask: ProductAskRequest, request_id: str) -> dict[str,Any]:
@@ -2228,6 +2447,8 @@ class ProductAskHttpApp:
 
             await self._request_response(capture, principal, row)
             body = messages[-1]["body"]
+        except ProductRequestConflict as error:
+            body = json.dumps({'status':'failed','error':error.error_code or 'answer_unavailable'}).encode()
         except Exception:
             body = b'{"status":"failed","error":"answer_unavailable"}'
         try:
@@ -2283,6 +2504,17 @@ class ProductAskHttpApp:
                         await asyncio.to_thread(self._read_selected_work, principal, work_id)
 
                 row = await asyncio.to_thread(store.read, principal, request_id)
+                raw_scope = row['question_request'].get('workspace_scope')
+                workspace_scope = WorkspaceAskScope.model_validate(raw_scope) if raw_scope else None
+
+                def authorize_workspace() -> None:
+                    if workspace_scope is not None:
+                        self._read_workspace(principal, workspace_scope)
+
+                def finalize(request: QuestionRequest, answer: GroundedAnswer) -> dict[str, Any]:
+                    authorize_workspace()
+                    return self._conversation.apply(request, answer)
+
                 control = row["control_request"] or {}
                 if "ask_route" in control or control.get("shared_invoice_turn"):
                     try:
@@ -2333,11 +2565,14 @@ class ProductAskHttpApp:
                                 control=row["control_request"],
                                 error_code=(
                                     "ask_model_unavailable" if isinstance(error, ModelProviderError)
+                                    else error.error_code if isinstance(error, ProductRequestConflict) and error.error_code
                                     else "ask_turn_unavailable"
                                 ),
                             )
                         return None
                 await authorize_selected_work()
+                if workspace_scope is not None:
+                    await asyncio.to_thread(authorize_workspace)
                 started = time.perf_counter()
                 direct = await asyncio.to_thread(
                     self._questions.run,
@@ -2345,7 +2580,7 @@ class ProductAskHttpApp:
                     request_id,
                     lookup_only=True,
                     **(
-                        {"finalize": self._conversation.apply}
+                        {"finalize": finalize}
                         if self._conversation is not None
                         else {}
                     ),
@@ -2361,6 +2596,8 @@ class ProductAskHttpApp:
                 queued = time.perf_counter()
                 async with self._run_slots:
                     await authorize_selected_work()
+                    if workspace_scope is not None:
+                        await asyncio.to_thread(authorize_workspace)
                     logging.getLogger(__name__).info(
                         "ask_timing request=%s lookup_ms=%.3f queue_ms=%.3f origin=generated",
                         request_id,
@@ -2373,7 +2610,7 @@ class ProductAskHttpApp:
                         request_id,
                         prepare_goal=self._question_context_reader,
                         **(
-                            {"finalize": self._conversation.apply}
+                            {"finalize": finalize}
                             if self._conversation is not None
                             else {}
                         ),
@@ -2385,6 +2622,12 @@ class ProductAskHttpApp:
                 lambda done: self._tasks.pop(key, None) if self._tasks.get(key) is done else None
             )
         return task
+
+    def _authorize_ask_receipt(self, principal: PrincipalContext, row: dict[str, Any]) -> None:
+        request = row['question_request']
+        if raw := request.get('workspace_scope'):
+            self._read_workspace(principal, WorkspaceAskScope.model_validate(raw))
+        self._authorize_understanding_receipt(principal, row)
 
     def _authorize_understanding_receipt(
         self, principal: PrincipalContext, row: dict[str, Any]
@@ -2420,10 +2663,11 @@ class ProductAskHttpApp:
         *,
         fresh_answer: Any = None,
     ) -> None:
-        await asyncio.to_thread(self._authorize_understanding_receipt, principal, row)
         store = self._answering.product_requests
         assert store is not None
         control = row.get("control_request") or {}
+        authorize = self._authorize_understanding_receipt if 'ask_data_reply' in control else self._authorize_ask_receipt
+        await asyncio.to_thread(authorize, principal, row)
         if "ask_route" in control or control.get("shared_invoice_turn"):
             request = row["question_request"]
             await self._send(send, 202 if row["status"] in {"pending", "running"} else 200, {

@@ -74,6 +74,15 @@ speculate about whether the Work was assigned to the employee. Name what shows t
 when the employee asks how to tell. Use an empty evidence_rows list for Work. For a direct
 instruction to change, stop, or continue Work, use action."""
 
+ASK_WORKSPACE_GUIDANCE = """
+Answer questions about the selected workflow or case in data, including a previous reply,
+a correction or what should happen next. Only the selected data supports factual claims.
+Keep reported explanations distinct from verified results. Use clarify when the selected facts
+cannot identify a subject. Use action for a direct request to prepare new Work only when
+work_preparation_available is true. Use clarify for a request to change existing Work or
+activate a workflow and direct the employee to its review. Use an empty evidence_rows list.
+The host provides the exact workspace sources and Work links."""
+
 ASK_STAFF_PRESET_GUIDANCE = """
 If staff_presets lists an installed workflow and the employee asks to start, set up, or
 prepare that specific workflow, use staff_preset and copy its exact listed ID. This
@@ -113,6 +122,12 @@ def ask_turn_schema(context: dict) -> dict:
     from fyralis.providers.workflow_authoring import _strict_schema
 
     schema = _strict_schema(AskTurnIntent)
+    if workspace := context.get('selected_workspace'):
+        schema["properties"]["route"]["enum"] = [
+            route for route in schema["properties"]["route"]["enum"]
+            if route not in {"answer", "saved_view", "invoice_workflow"}
+            and (route != "action" or workspace["work_preparation_available"])
+        ]
     for route in ("teach_workflow", "reuse_workflow"):
         if route not in context.get("workflows", ()):
             schema["properties"]["route"]["enum"].remove(route)

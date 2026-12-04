@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import hashlib
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING, Literal
 
 from pydantic import JsonValue
@@ -83,15 +83,18 @@ class StaffPresetRuntime:
         self.host, self.cases = host, cases
         self.configs = {name: config.model_copy(deep=True) for name, config in configs.items()}
         mailbox = host.staff_questions
+        if mailbox is None:
+            raise ValueError("Install a staff question roster before binding workflow roles.")
+        self.mailbox = mailbox
         for name, config in self.configs.items():
             preset = self._definition(STAFF_PRESET_PREFIX + name)
             if set(config.sources) != set(preset.sources) or set(config.staff) != set(preset.roles):
                 raise ValueError(
                     "A built-in workflow requires its exact source and staff role bindings."
                 )
-            if mailbox is None or set(config.staff.values()) - mailbox.members:
+            if set(config.staff.values()) - mailbox.members:
                 raise ValueError(
-                    "Bind each built-in workflow role to an admitted simulated employee."
+                    "Bind each built-in workflow role to an admitted employee."
                 )
             if len(set(config.staff.values())) != len(preset.roles):
                 raise ValueError("Bind separate employees to independently required roles.")
@@ -145,11 +148,17 @@ class StaffPresetRuntime:
                 selectors.setdefault(
                     source.source, CaseSourceSlot(check=name, index=i, field="reference_json")
                 )
+        values: dict[str, JsonValue] = {
+            f"recipient{i}": config.staff[role] for i, role in enumerate(preset.roles)
+        }
+        # Keep legacy plans comparable and require a reviewed web plan after a channel change.
+        if self.mailbox.channel == "web":
+            values["staff_channel"] = self.mailbox.channel
         return StaffCaseSubscription(
             authoring_id=authoring_id,
             opening=opening,
             settlement=settlement,
-            values={f"recipient{i}": config.staff[role] for i, role in enumerate(preset.roles)},
+            values=values,
             key_slots={f"key{i}": i for i in range(len(opening.sources[0].keys))},
             case_slot="case_id",
             source_slots={
@@ -165,46 +174,51 @@ class StaffPresetRuntime:
         config = self._inputs(authoring_id)
         return (
             frozenset(source.resource_id for source in config.sources.values()),
-            frozenset(f"staff-sim:{recipient}" for recipient in config.staff.values()),
+            frozenset(self.mailbox.resource_id(recipient) for recipient in config.staff.values()),
         )
 
     def _authorize(self, p: PrincipalContext, authoring_id: str) -> None:
-        sources, channels = self._scopes(authoring_id)
-        reports = sources | {REPORTS_RESOURCE}
-        required = {
-            RECORDS_CHECK: sources,
-            MEASURE_RECORDS: sources,
-            RECORDS_REPORT: reports,
-            VERIFY_RECORDS: reports,
-            SEND: channels,
-            READ: channels,
-        }
+        self.read_authorizer(p)(authoring_id)
+
+    def read_authorizer(self, p: PrincipalContext) -> Callable[[str], None]:
+        """Reuse current discovery within one signed read; never retain it on the service."""
         tools = self.cases.authoring._tools(p)
         scopes = {tool.tool: frozenset(tool.resource_ids) for tool in tools}
-        if any(
-            not resources <= scopes.get(tool, frozenset()) for tool, resources in required.items()
-        ):
-            raise PermissionError(
-                "The reviewed workflow requires current source, report and staff grants."
-            )
-        offers = {
-            (ref.reference_kind, ref.native_id)
-            for ref in self.host.workflow_resource_references(p, tools)
-            if ref.connection_id == self.host.connection_id
-        }
-        if (
-            not (
-                {("workspace", name) for name in reports}
-                | {("staff_channel", name) for name in channels}
-            )
-            <= offers
-        ):
-            raise PermissionError(
-                "The reviewed workflow requires the exact workspace and staff references."
-            )
-        if self.host.staff_questions is None:
-            raise PermissionError("The simulated staff roster is unavailable.")
-        self.host.staff_questions.actor(p)
+        offers: set[tuple[str, str]] | None = None
+
+        def authorize(authoring_id: str) -> None:
+            nonlocal offers
+            sources, channels = self._scopes(authoring_id)
+            reports = sources | {REPORTS_RESOURCE}
+            required = {
+                RECORDS_CHECK: sources,
+                MEASURE_RECORDS: sources,
+                RECORDS_REPORT: reports,
+                VERIFY_RECORDS: reports,
+                SEND: channels,
+                READ: channels,
+            }
+            if any(not resources <= scopes.get(tool, frozenset())
+                   for tool, resources in required.items()):
+                raise PermissionError(
+                    "The reviewed workflow requires current source, report and staff grants."
+                )
+            if offers is None:
+                offers = {
+                    (ref.reference_kind, ref.native_id)
+                    for ref in self.host.workflow_resource_references(p, tools)
+                    if ref.connection_id == self.host.connection_id
+                }
+            required_refs = {("workspace", name) for name in reports} | {
+                ("staff_channel", name) for name in channels
+            }
+            if not required_refs <= offers:
+                raise PermissionError(
+                    "The reviewed workflow requires the exact workspace and staff references."
+                )
+            self.mailbox.actor(p)
+
+        return authorize
 
     def preview_plan(self, p: PrincipalContext, preset_name: str) -> StaffCaseSubscription:
         if self.host.saved_reads_only:
@@ -227,6 +241,11 @@ class StaffPresetRuntime:
     def validate_plan(
         self, p: PrincipalContext, spec: StaffCaseSubscription
     ) -> CapabilityBindingRef:
+        self.check_plan(spec)
+        self._authorize(p, spec.authoring_id)
+        return self.pin(spec.authoring_id)
+
+    def check_plan(self, spec: StaffCaseSubscription) -> None:
         preset = self._definition(spec.authoring_id)
         refs = self._ref_map(
             preset,
@@ -237,8 +256,6 @@ class StaffPresetRuntime:
         )
         if spec != self._plan(spec.authoring_id, refs):
             raise PermissionError("The subscription differs from the reviewed built-in workflow.")
-        self._authorize(p, spec.authoring_id)
-        return self.pin(spec.authoring_id)
 
     def measurements(
         self,
@@ -315,6 +332,8 @@ class StaffPresetRuntime:
         recipients = tuple(text_slot(f"recipient{i}", 200) for i in range(len(preset.roles)))
         if recipients != tuple(config.staff[role] for role in preset.roles):
             raise PermissionError("Keep the exact approved staff recipients.")
+        if self.mailbox.channel == "web" and text_slot("staff_channel", 20) != self.mailbox.channel:
+            raise PermissionError("Keep the reviewed staff question channel.")
         questions = tuple(text_slot(f"question{i}", 2000) for i in range(len(preset.roles)))
         sends = tuple(
             SendQuestion(case_id=case_id, recipient=recipient, question=question)
@@ -403,7 +422,9 @@ class StaffPresetRuntime:
                     tool=READ,
                     pointer="/recipient",
                     expected=LiteralValue(value=send.recipient),
-                    resources=(selectors["staff_channel", f"staff-sim:{send.recipient}"],),
+                    resources=(
+                        selectors["staff_channel", self.mailbox.resource_id(send.recipient)],
+                    ),
                 ),
             )
             handoffs.append(

@@ -45,6 +45,7 @@ export type ProductOperation =
   | "work"
   | "work_navigation"
   | "simulated_staff_questions"
+  | "web_staff_questions"
   | "staff_case_subscriptions"
   | "shaurya_workspace"
   | "commitment_tracking"
@@ -78,6 +79,7 @@ export type ProductOperation =
   | "delegation_transition";
 export interface ProductSession {
   company_name?: string;
+  reporting_timezone?: string;
   schema_version?: "product-browser-session-v1";
   identity?: {
     tenant_id: string;
@@ -725,6 +727,10 @@ export interface StaffCasePreview {
 }
 
 export interface AskResponse {
+  error?: string;
+  workspace_scope?: import("./api/client").WorkspaceAskScope;
+  workspace_sources?: { evidence_id: string; revision: number; rows?: number[] }[];
+  workspace_work_ids?: string[];
   invoice_workflow_text?: boolean;
   follow_up?: { domain: AnalyticsAskContext["domain"] };
   staff_case_preview?: StaffCasePreview;

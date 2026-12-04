@@ -15,6 +15,15 @@ const paths = {
   send: "M12 19V5m-6 6 6-6 6 6",
   stop: "M7 7h10v10H7z",
   check: "m5 12 4 4L19 6",
+  plus: "M12 5v14M5 12h14",
+  menu: "M4 6h16M4 12h16M4 18h16",
+  inbox: "M4 5h16l2 10v4H2v-4L4 5Zm-2 10h7l1 2h4l1-2h7",
+  collections: "M3 6h18v12H3zM7 9h.01M17 15h.01M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z",
+  orders: "M4 7l8-4 8 4v10l-8 4-8-4V7Zm0 0 8 4 8-4m-8 4v10",
+  lost_sales: "M4 4v16h16M7 8l5 4 3-2 5 6m-4 0h4v-4",
+  dispatch: "M3 6h11v10H3zm11 4h4l3 3v3h-7m-6 2a2 2 0 1 0 0 .01m10-.01a2 2 0 1 0 0 .01",
+  management: "M4 9h16v11H4zm5 0V5h6v4M4 13h16m-9-1h2v3h-2z",
+  daily: "M5 4h14v16H5zm4 5h6m-6 4h6m-6 4h3",
 } as const;
 
 /** One optical grid and stroke for all task controls. Labels carry meaning. */

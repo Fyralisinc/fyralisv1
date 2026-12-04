@@ -3,10 +3,17 @@
 import asyncio
 from collections.abc import Callable, Mapping
 from typing import Annotated, Literal
+from urllib.parse import parse_qs
 
 from pydantic import AwareDatetime, Field, field_serializer
 
 from fyralis.app.staff_case_activation import ActivationReview, ActivationReviews, ReviewPending
+from fyralis.app.staff_case_monitor import (
+    MonitorConflict,
+    MonitorControl,
+    control_monitor,
+    monitor_view,
+)
 from fyralis.app.staff_cases import (
     STAFF_PRESET_PREFIX,
     StaffCaseReplyReview,
@@ -16,7 +23,7 @@ from fyralis.app.staff_cases import (
 from fyralis.execution.operating_inputs import StaffPresetName
 from fyralis.execution.preparation_contracts import CapabilityBindingRef
 from fyralis.foundation import Contract, PrincipalContext
-from fyralis.tools import canonical_json
+from fyralis.tools import ToolRejected, canonical_json
 
 Key = Annotated[str, Field(min_length=1, max_length=200, pattern=r"\S")]
 _INTERNAL_CASE_FIELDS = {"pending", "needs_run"}
@@ -137,23 +144,97 @@ class StaffPresetActivation:
         return _preview_view(self.cases, principal, token, self.reviews.read(principal, token))
 
 
-async def staff_case_response(cases, reviews, planner, principal, scope, receive, send):
+def _workspace_query(scope, allowed):
+    fields = parse_qs(
+        scope.get("query_string", b"").decode("utf-8"),
+        keep_blank_values=True,
+        max_num_fields=4,
+    )
+    if fields.keys() - allowed or any(
+        len(values) != 1 or not values[0].strip() or len(values[0]) > 200
+        for values in fields.values()
+    ):
+        raise ValueError("Use one bounded value for each workspace filter.")
+    return {field: values[0] for field, values in fields.items()}
+
+
+def _workspace_read(workspace, principal, path, scope):
+    if path == ["workspace"]:
+        return workspace.index(principal).model_dump(mode="json")
+    kind = path[1]
+    if len(path) == 2:
+        filters = _workspace_query(scope, {"subscription_id", "case_id", "offset"})
+        return workspace.detail(
+            principal, kind, subscription_id=filters.get("subscription_id"),
+            case_id=filters.get("case_id"), offset=int(filters.get("offset", "0")),
+        ).model_dump(mode="json")
+    if len(path) == 3 and path[2] == "setup":
+        return workspace.setup(principal, kind).model_dump(mode="json")
+    if len(path) == 6 and path[2] == "cases" and path[4] == "evidence":
+        filters = _workspace_query(scope, {"subscription_id", "snapshot_id"})
+        if set(filters) != {"subscription_id", "snapshot_id"}:
+            raise ValueError("Open the exact workflow subscription and case snapshot first.")
+        result = workspace.case_evidence(
+            principal, kind, filters["subscription_id"], filters["snapshot_id"], path[3], path[5],
+        )
+        return result.model_dump(mode="json")
+    evidence = len(path) == 9 and path[6:8] == ["understanding", "evidence"]
+    record_detail = len(path) == 7 and path[-1] in {"original", "understanding"}
+    if (
+        (len(path) == 5 or record_detail or evidence)
+        and path[2] == "metrics" and path[4] == "records"
+    ):
+        allowed = {"subscription_id", "snapshot_id"}
+        filters = _workspace_query(scope, allowed | ({"offset"} if len(path) == 5 else set()))
+        if not allowed <= filters.keys():
+            raise ValueError("Open the exact workflow subscription and metric snapshot first.")
+        result = workspace.metric(
+            principal, kind, filters["subscription_id"], filters["snapshot_id"], path[3],
+            offset=int(filters.get("offset", "0")),
+            record_id=path[5] if len(path) >= 7 else None,
+            operation="evidence" if evidence else path[6] if len(path) == 7 else None,
+            evidence_id=path[8] if evidence else None,
+        )
+        return result.model_dump(mode="json")
+    raise LookupError("Unknown workflow workspace operation.")
+
+
+async def staff_case_response(
+    cases, reviews, planner, principal, scope, receive, send, *, workspace=None,
+):
     from fyralis.product.ask import ProductAskHttpApp
 
     respond = ProductAskHttpApp._send
     if principal is None:
         await respond(send, 401, {"error": "authentication_required"})
         return
-    if cases is None or reviews is None:
+    method = scope["method"]
+    path = scope["path"].strip("/").split("/")[2:]
+    workspace_read = (
+        method == "GET"
+        and path[:1] == ["workspace"]
+        and path[1:2] != ["monitor"]
+    )
+    workspace_setup = method == "GET" and len(path) == 2 and path[0] == "setup"
+    if path[:1] in (["workspace"], ["setup"]) and workspace is None:
+        await respond(send, 404, {"error": "workspace_unavailable"})
+        return
+    if (cases is None or reviews is None) and not (workspace_read or workspace_setup):
         await respond(send, 403, {"error": "case_subscriptions_unavailable"})
         return
 
-    method = scope["method"]
-    path = scope["path"].strip("/").split("/")[2:]
     try:
-        if method == "GET" and not path:
+        if workspace_read:
+            result = await asyncio.to_thread(_workspace_read, workspace, principal, path, scope)
+        elif workspace_setup:
+            setup = await asyncio.to_thread(workspace.setup, principal, path[1])
+            result = setup.model_dump(mode="json")
+        elif method == "GET" and not path:
             subscriptions = await asyncio.to_thread(cases.subscriptions, principal)
             result = {"subscription_ids": subscriptions}
+        elif method == "GET" and len(path) == 3 and path[:2] == ["workspace", "monitor"]:
+            monitor = await asyncio.to_thread(monitor_view, cases, principal, path[2])
+            result = monitor.model_dump(mode="json")
         elif method == "GET" and len(path) == 1:
             entries = await asyncio.to_thread(cases.cases, principal, path[0])
             result = {
@@ -170,7 +251,14 @@ async def staff_case_response(cases, reviews, planner, principal, scope, receive
             if body is None:
                 await respond(send, 413, {"error": "request_too_large"})
                 return
-            if path == ["preview"]:
+            if len(path) == 3 and path[0] == "setup" and path[2] == "review":
+                from fyralis.product.staff_preset_setup import review_preset_setup
+
+                preview = await asyncio.to_thread(
+                    review_preset_setup, cases, reviews, principal, path[1], body
+                )
+                result = preview.model_dump(mode="json")
+            elif path == ["preview"]:
                 if planner is None:
                     raise PermissionError("This operator cannot draft a case subscription.")
                 request = PreviewRequest.model_validate_json(body)
@@ -206,6 +294,12 @@ async def staff_case_response(cases, reviews, planner, principal, scope, receive
                     cases.review_reply, principal, path[0], path[1], review
                 )
                 result = {"case": entry.model_dump(mode="json", exclude=_INTERNAL_CASE_FIELDS)}
+            elif len(path) == 3 and path[:2] == ["workspace", "monitor"]:
+                command = MonitorControl.model_validate_json(body)
+                monitor = await asyncio.to_thread(
+                    control_monitor, cases, principal, path[2], command
+                )
+                result = monitor.model_dump(mode="json")
             else:
                 raise LookupError("Unknown case subscription operation.")
         else:
@@ -214,8 +308,14 @@ async def staff_case_response(cases, reviews, planner, principal, scope, receive
     except PermissionError as error:
         await respond(send, 403, {"error": "case_subscription_denied", "detail": str(error)[:500]})
         return
+    except ToolRejected:
+        await respond(send, 403, {"error": "case_subscription_denied"})
+        return
     except ReviewPending as error:
         await respond(send, 409, {"error": "case_subscription_changed", "detail": str(error)[:500]})
+        return
+    except MonitorConflict as error:
+        await respond(send, 409, {"error": "case_monitor_changed", "detail": str(error)[:500]})
         return
     except LookupError:
         await respond(send, 404, {"error": "case_subscription_unavailable"})

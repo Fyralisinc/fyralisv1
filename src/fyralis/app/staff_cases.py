@@ -8,7 +8,7 @@ import logging
 from contextlib import contextmanager, suppress
 from contextvars import ContextVar
 from dataclasses import dataclass, replace
-from datetime import timedelta
+from datetime import datetime, timedelta
 from decimal import Decimal, localcontext
 from string import Formatter
 from typing import TYPE_CHECKING, Annotated, Literal
@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, Annotated, Literal
 from psycopg.types.json import Jsonb
 from pydantic import AwareDatetime, Field, JsonValue, model_validator
 
+from fyralis.app.staff_case_monitor import admissions_paused, record_monitor_check
 from fyralis.connectors.operations.workflow_records import (
     RECORDS_CHECK,
     RecordCheck,
@@ -29,6 +30,7 @@ from fyralis.execution import (
     PreparationCommand,
     PreparationFeedback,
     WorkConflict,
+    WorkNotFound,
 )
 from fyralis.foundation import Contract, EvidenceId, PrincipalContext, PrincipalId
 from fyralis.semantic_loop import CapabilityReference
@@ -260,6 +262,53 @@ def _next_follow_up(commitments, after, follow_up=None):
     if follow_up is not None:
         next_dates.append(follow_up)
     return min(next_dates, default=None)
+
+
+def accepted_staff_case_source(host, p, head):
+    # An unpublished workspace revision cannot serve as independent business evidence.
+    with host.connect() as conn:
+        row = conn.execute(
+            "SELECT evidence_id FROM evidence.items WHERE tenant_id=%s "
+            "AND source_instance_id=%s "
+            "AND source_item_key=%s AND revision_key=%s",
+            (
+                str(p.tenant_id),
+                str(host.artifact_source(head.resource_id)),
+                head.artifact_id,
+                f"{head.logical_revision}:{head.sha256}",
+            ),
+        ).fetchone()
+    evidence = host.evidence.get(p.tenant_id, EvidenceId(row[0]), p) if row else None
+    if evidence is None:
+        raise PermissionError(
+            "A subscribed record must be a visible accepted source occurrence."
+        )
+    content = json.loads(evidence.candidate.content)
+    with host.connect() as conn:
+        delivered = conn.execute(
+            "SELECT intent_json,output_json FROM tool_execution.actions "
+            "WHERE tenant_id=%s AND principal_id=%s AND command_id=%s AND status='confirmed'",
+            (str(p.tenant_id), content.get("native_principal"), content.get("native_command")),
+        ).fetchone()
+    if delivered is None or json.loads(delivered[0])["tool"] not in (
+        {"tool_id": "artifact.upload", "version": 1},
+        {"tool_id": "artifact.import", "version": 1},
+    ):
+        raise PermissionError("The source requires a confirmed original import.")
+    receipt = ArtifactOutput.model_validate_json(delivered[1])
+    if not any(
+        host.artifacts._base(item) == host.artifacts._base(head)
+        for item in receipt.artifacts
+    ):
+        raise PermissionError("The import receipt differs from the subscribed source.")
+    ref = head.model_copy(
+        update={
+            "evidence_id": str(evidence.evidence_id),
+            "payload_digest": evidence.stable_payload_digest,
+        }
+    )
+    host.artifacts.manifest(p, ref)
+    return ref
 
 
 class StaffCaseService:
@@ -496,6 +545,63 @@ class StaffCaseService:
                 )
             )
 
+    def workspace_presets(
+        self, p: PrincipalContext, authoring_id: str | None = None,
+    ) -> tuple[tuple[tuple[str, str, datetime, bool], ...], frozenset[str]]:
+        """Read and authorize the owner's installed preset index and available setup entries."""
+        self.authoring.operator(p, "use")
+        presets = self.presets
+        if presets is None:
+            return (), frozenset()
+        authorize = presets.read_authorizer(p)
+        with self._db(p) as conn:
+            matcher = " = %s" if authoring_id else " LIKE %s"
+            rows = conn.execute(
+                "SELECT s.subscription_id,s.specification::text,s.method::text,s.paused OR "
+                "COALESCE((SELECT m.action='pause' "
+                "FROM tool_execution.staff_case_monitor_commands m "
+                "WHERE (m.tenant_id,m.principal_id,m.subscription_id) = "
+                "(s.tenant_id,s.principal_id,s.subscription_id) "
+                "ORDER BY m.revision DESC LIMIT 1),false) "
+                "FROM tool_execution.staff_case_subscriptions s WHERE s.tenant_id=%s "
+                "AND s.principal_id=%s AND s.specification->>'authoring_id'" + matcher
+                + " ORDER BY s.subscription_id",
+                (*self._owner(p), authoring_id or STAFF_PRESET_PREFIX + "%"),
+            ).fetchall()
+        visible = []
+        for sid, plan, binding, paused in rows:
+            spec = StaffCaseSubscription.model_validate_json(plan)
+            pin = CapabilityBindingRef.model_validate_json(binding)
+            try:
+                if pin != presets.pin(spec.authoring_id):
+                    continue
+                presets.check_plan(spec)
+                authorize(spec.authoring_id)
+                self._authorize_sources(p, spec)
+            except (LookupError, PermissionError, ToolRejected):
+                continue
+            visible.append((sid, spec.authoring_id, spec.ends_at, paused))
+        if self.host.saved_reads_only:
+            return tuple(visible), frozenset()
+        try:
+            self.authoring.operator(p, "author")
+        except PermissionError:
+            return tuple(visible), frozenset()
+        readable = self.host.artifact_read_resources(p, "preview")
+        setup = set()
+        for name, config in presets.configs.items():
+            candidate = STAFF_PRESET_PREFIX + name
+            if authoring_id is not None and candidate != authoring_id:
+                continue
+            if not {source.resource_id for source in config.sources.values()} <= readable:
+                continue
+            try:
+                authorize(candidate)
+            except PermissionError:
+                continue
+            setup.add(candidate)
+        return tuple(visible), frozenset(setup)
+
     def _cases(self, conn, p, sid):
         return tuple(
             StaffCase.model_validate_json(row[0])
@@ -513,6 +619,16 @@ class StaffCaseService:
             self._binding(p, spec, pin)
             return self._cases(conn, p, subscription_id)
 
+    def workspace_subscription(self, p, subscription_id, *, with_cases=False):
+        """Read the exact signed owner's reviewed subscription and its committed case rows."""
+        if not 1 <= len(subscription_id) <= 200:
+            raise ValueError("Select a bounded subscription ID.")
+        with self._db(p) as conn:
+            spec, pin, paused = self._subscription(conn, p, subscription_id)
+            self._binding(p, spec, pin)
+            entries = self._cases(conn, p, subscription_id) if with_cases else ()
+            return spec, pin, paused, entries
+
     def _save(self, conn, p, sid, case):
         # Revalidate the full wire contract before persistence.
         payload = StaffCase.model_validate_json(case.model_dump_json()).model_dump(mode="json")
@@ -525,50 +641,7 @@ class StaffCaseService:
         )
 
     def _accepted(self, p, head):
-        # An unpublished workspace revision cannot serve as independent business evidence.
-        with self.connect() as conn:
-            row = conn.execute(
-                "SELECT evidence_id FROM evidence.items WHERE tenant_id=%s "
-                "AND source_instance_id=%s "
-                "AND source_item_key=%s AND revision_key=%s",
-                (
-                    str(p.tenant_id),
-                    str(self.host.artifact_source(head.resource_id)),
-                    head.artifact_id,
-                    f"{head.logical_revision}:{head.sha256}",
-                ),
-            ).fetchone()
-        evidence = self.host.evidence.get(p.tenant_id, EvidenceId(row[0]), p) if row else None
-        if evidence is None:
-            raise PermissionError(
-                "A subscribed record must be a visible accepted source occurrence."
-            )
-        content = json.loads(evidence.candidate.content)
-        with self.connect() as conn:
-            delivered = conn.execute(
-                "SELECT intent_json,output_json FROM tool_execution.actions "
-                "WHERE tenant_id=%s AND principal_id=%s AND command_id=%s AND status='confirmed'",
-                (str(p.tenant_id), content.get("native_principal"), content.get("native_command")),
-            ).fetchone()
-        if delivered is None or json.loads(delivered[0])["tool"] not in (
-            {"tool_id": "artifact.upload", "version": 1},
-            {"tool_id": "artifact.import", "version": 1},
-        ):
-            raise PermissionError("The source requires a confirmed original import.")
-        receipt = ArtifactOutput.model_validate_json(delivered[1])
-        if not any(
-            self.host.artifacts._base(item) == self.host.artifacts._base(head)
-            for item in receipt.artifacts
-        ):
-            raise PermissionError("The import receipt differs from the subscribed source.")
-        ref = head.model_copy(
-            update={
-                "evidence_id": str(evidence.evidence_id),
-                "payload_digest": evidence.stable_payload_digest,
-            }
-        )
-        self.host.artifacts.manifest(p, ref)
-        return ref
+        return accepted_staff_case_source(self.host, p, head)
 
     def _results(self, p, spec):
         heads = {}
@@ -656,6 +729,10 @@ class StaffCaseService:
                 return ()
             frame = self._binding(p, spec, pin)
             saved = {case.key: case for case in self._cases(conn, p, sid)}
+            owner = self._owner(p)
+            if admissions_paused(conn, owner, sid):
+                # An earlier admission may have committed Work before its case acknowledged it.
+                return tuple(case.pending for case in saved.values() if case.pending is not None)
             try:
                 results = self._results(p, spec)
                 measurements: dict[tuple[str, ...], list[StaffCaseMeasurement]] = {}
@@ -666,6 +743,7 @@ class StaffCaseService:
                                 StaffCaseMeasurement(label=label, row=row, sources=measure.sources)
                             )
             except (PermissionError, ValueError, OSError, LookupError):
+                record_monitor_check(conn, owner, sid, now, succeeded=False)
                 # Keep the last due and action history, but withdraw evidence-derived claims.
                 for prior in saved.values():
                     unknown = prior.model_copy(
@@ -686,6 +764,7 @@ class StaffCaseService:
                     if unknown != prior:
                         self._save(conn, p, sid, unknown)
                 return ()
+            record_monitor_check(conn, owner, sid, now, succeeded=True)
             opening, settlement = ({row.key: row for row in result.rows} for result in results)
             sources = tuple(dict.fromkeys(ref for result in results for ref in result.sources))
             issued = sum(
@@ -807,20 +886,28 @@ class StaffCaseService:
             case = StaffCase.model_validate_json(row[0])
             if case.pending != command or case.status != "open":
                 return
-            token = self._issuing.set(command) if self._preset_selection(command) else None
-            try:
-                result = self.host.work.prepare_command(p, command)
-            finally:
-                if token is not None:
-                    self._issuing.reset(token)
+            if admissions_paused(conn, self._owner(p), sid):
+                try:
+                    result = self.host.work.read_saved(p, command.command_id)
+                except WorkNotFound:
+                    return
+            else:
+                token = self._issuing.set(command) if self._preset_selection(command) else None
+                try:
+                    result = self.host.work.prepare_command(p, command)
+                finally:
+                    if token is not None:
+                        self._issuing.reset(token)
             if isinstance(result, PreparationFeedback):
                 raise ValueError(result.message)
             request = result.request
             if (
+                request.command_id,
                 request.capability_id,
                 request.capability_version,
                 request.execution_binding_version,
             ) != (
+                command.command_id,
                 pin.capability_id,
                 pin.capability_version,
                 pin.binding_version,

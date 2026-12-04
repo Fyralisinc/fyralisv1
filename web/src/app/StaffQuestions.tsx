@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { request } from "../api/client";
 
 export type Question = {
@@ -11,12 +11,25 @@ export type Question = {
   sent_at: string;
 };
 export type Reply = { message_id: string; text: string; received_at: string };
-const inboxPath = "/work/staff-questions";
+export type StaffQuestionChannel = "simulated_whatsapp" | "web";
 
-function QuestionThread({ identity, id }: { identity: string; id: string }) {
-  const path = inboxPath + "/" + encodeURIComponent(id);
+function inboxPath(channel: StaffQuestionChannel) {
+  return channel === "web" ? "/work/web-staff-questions" : "/work/staff-questions";
+}
+
+export function StaffQuestionThread({
+  identity,
+  id,
+  channel = "simulated_whatsapp",
+}: {
+  identity: string;
+  id: string;
+  channel?: StaffQuestionChannel;
+}) {
+  const path = inboxPath(channel) + "/" + encodeURIComponent(id);
+  const client = useQueryClient();
   const thread = useQuery({
-    queryKey: ["simulated-staff-thread", identity, id],
+    queryKey: ["staff-question-thread", identity, channel, id],
     queryFn: ({ signal }) =>
       request<{ question: Question & { replies: Reply[] } }>(path, { signal }),
     retry: false,
@@ -34,6 +47,7 @@ function QuestionThread({ identity, id }: { identity: string; id: string }) {
       pending.current = null;
       setText("");
       void thread.refetch();
+      void client.invalidateQueries({ queryKey: ["workspace-attention"] });
     },
     retry: false,
   });
@@ -107,12 +121,18 @@ function QuestionThread({ identity, id }: { identity: string; id: string }) {
   );
 }
 
-export function StaffQuestions({ identity }: { identity: string }) {
+export function StaffQuestions({
+  identity,
+  channel = "simulated_whatsapp",
+}: {
+  identity: string;
+  channel?: StaffQuestionChannel;
+}) {
   const [selected, select] = useState<string>();
   const inbox = useQuery({
-    queryKey: ["simulated-staff-inbox", identity],
+    queryKey: ["staff-question-inbox", identity, channel],
     queryFn: ({ signal }) =>
-      request<{ questions: Question[] }>(inboxPath, { signal }),
+      request<{ questions: Question[] }>(inboxPath(channel), { signal }),
     retry: false,
     refetchInterval: 30_000,
   });
@@ -120,7 +140,9 @@ export function StaffQuestions({ identity }: { identity: string }) {
   return (
     <section className="invoice-detail" aria-labelledby="staff-inbox-title">
       <header className="invoice-detail-heading">
-        <h2 id="staff-inbox-title">Simulated WhatsApp inbox</h2>
+        <h2 id="staff-inbox-title">
+          {channel === "web" ? "Staff questions" : "Simulated WhatsApp inbox"}
+        </h2>
         <button
           type="button"
           onClick={() => void inbox.refetch()}
@@ -151,7 +173,7 @@ export function StaffQuestions({ identity }: { identity: string }) {
         </ul>
       )}
       {selected && questions.some((item) => item.question_id === selected) && (
-        <QuestionThread key={selected} identity={identity} id={selected} />
+        <StaffQuestionThread key={selected} identity={identity} id={selected} channel={channel} />
       )}
     </section>
   );
