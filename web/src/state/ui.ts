@@ -53,7 +53,7 @@ export function setWorkspaceSourceParams(
   return url;
 }
 
-const navigationKeys = ["goal", "work", "resource", "ask", "thread", "reply", "view", "panel", "home", "approval", "workflow", "subscription", "case", "setup", "mode", "question", "followUp", "tab", ...workspaceSourceParams];
+const navigationKeys = ["goal", "work", "resource", "ask", "thread", "reply", "view", "panel", "home", "approval", "workflow", "subscription", "case", "setup", "mode", "question", "followUp", "sharedFollowUp", "tab", ...workspaceSourceParams];
 
 export type WorkspaceLocation = {
   section: ProductSection;
@@ -68,6 +68,7 @@ export type WorkspaceLocation = {
   goalId?: string;
   questionId?: string;
   followUpId?: string;
+  sharedFollowUpId?: string;
 };
 
 export function workspaceHref(location: WorkspaceLocation) {
@@ -85,6 +86,7 @@ export function workspaceHref(location: WorkspaceLocation) {
   if (location.goalId) url.searchParams.set("goal", location.goalId);
   if (location.questionId) url.searchParams.set("question", location.questionId);
   if (location.section === "alerts" && location.followUpId) url.searchParams.set("followUp", location.followUpId);
+  if (location.section === "alerts" && location.sharedFollowUpId) url.searchParams.set("sharedFollowUp", location.sharedFollowUpId);
   return url.href;
 }
 
@@ -138,7 +140,7 @@ function navigate(
 ) {
   const url = new URL(window.location.href);
   const currentView = url.searchParams.get("view");
-  for (const key of ["workflow", "subscription", "case", "setup", "mode", "question", "followUp", "tab", ...workspaceSourceParams]) url.searchParams.delete(key);
+  for (const key of ["workflow", "subscription", "case", "setup", "mode", "question", "followUp", "sharedFollowUp", "tab", ...workspaceSourceParams]) url.searchParams.delete(key);
   if (currentView === "ask" || currentView === "workflow" || currentView === "alerts" || currentView === "notifications") {
     url.searchParams.delete("thread");
     url.searchParams.delete("reply");

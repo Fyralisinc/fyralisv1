@@ -2,7 +2,7 @@
 
 ## 2026-12-04 — Simulated Collections pilot with separate accounts
 
-Finance can share a Collections handoff’s status with one named reviewer. Sales retains its private request and updates. The reviewer can inspect cited invoice and allocation rows when their own source permissions allow it. Cancelled automated questions leave the active staff inbox and remain readable in case history. [Run the three-role pilot](../runbooks/shaurya-workspace-demo.md#three-role-collections-pilot)
+Finance can share a Collections handoff with a named reviewer. The reviewer opens it from their morning brief, sees who accepted and can read the reconciled balance when they have access to both current originals. Finance and Sales keep their private instructions and updates. Cancelled automated questions leave the active staff inbox and remain readable in case history. [Run the three-role pilot](../runbooks/shaurya-workspace-demo.md#three-role-collections-pilot)
 
 ## 2026-12-04 — The morning after a CEO handoff
 

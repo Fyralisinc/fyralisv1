@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import type { SharedFollowUp } from "../api/recordFollowUps";
 import { fixtureEvidence } from "../data/executiveFixture";
 import { fixtureDecision } from "../data/fixture";
 import { createPreviewApi } from "../preview/api";
@@ -9,17 +10,26 @@ import { useUI } from "../state/ui";
 import { App } from "./App";
 
 beforeEach(() => {
-  window.history.replaceState({}, "", "/");
+  // Start a new entry so a queued traversal from a previous test cannot overwrite this route.
+  window.history.pushState({}, "", "/");
   window.dispatchEvent(new PopStateEvent("popstate"));
   HTMLElement.prototype.scrollIntoView = vi.fn();
 });
 afterEach(() => vi.unstubAllGlobals());
 
+async function traverseHistory(delta: -1 | 1, search: string) {
+  await act(async () => {
+    window.history.go(delta);
+    await waitFor(() => expect(window.location.search).toBe(search));
+  });
+}
+
 function openApp(workspace = true, attentionAvailable = true, workflowHome = false,
   fetchWorkflows?: () => Response | Promise<Response>,
-  { morningBrief = false, sessionReady, addressedDecision = false, followUp = false }: {
+  { morningBrief = false, sessionReady, addressedDecision = false, followUp = false, sharedFollowUps }: {
     morningBrief?: boolean; sessionReady?: Promise<void>; addressedDecision?: boolean;
     followUp?: boolean;
+    sharedFollowUps?: () => SharedFollowUp[];
   } = {}) {
   const preview = createPreviewApi();
   preview.delay(0);
@@ -41,7 +51,13 @@ function openApp(workspace = true, attentionAvailable = true, workflowHome = fal
       { kind: "management", label: "Management", status: "available", setup_available: false, management_delegation_available: false },
       { kind: "dispatch", label: "Dispatch", status: "unavailable", setup_available: false },
     ] });
-    if (String(url).endsWith("/workspace/attention")) return attentionAvailable ? Response.json({ items: [
+    if (sharedFollowUps && String(url).endsWith("/workspace/follow-ups/shared"))
+      return Response.json({ items: sharedFollowUps() });
+    if (sharedFollowUps && String(url).includes("/workspace/follow-ups/shared/")) {
+      const item = sharedFollowUps().find(({ id }) => String(url).endsWith(`/shared/${id}`));
+      return item ? Response.json(item) : Response.json({}, { status: 404 });
+    }
+    if (String(url).endsWith("/workspace/attention")) return attentionAvailable ? Response.json({ items: sharedFollowUps ? [] : [
       { item_id: "one", target: { kind: "work", work_id: "native-work" }, title: "Verify the allocation", detail: null,
         due_at: null, state: "unresolved", unread: true },
       ...(addressedDecision ? [{
@@ -66,8 +82,8 @@ function openApp(workspace = true, attentionAvailable = true, workflowHome = fal
   });
   vi.stubGlobal("fetch", fetch);
   vi.stubGlobal("EventSource", class extends EventTarget { close() {} });
-  render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><App /></QueryClientProvider>);
-  return { fetch, user: userEvent.setup() };
+  const ui = render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><App /></QueryClientProvider>);
+  return { ...ui, fetch, user: userEvent.setup() };
 }
 
 const bankOriginal = {
@@ -114,6 +130,60 @@ const invoiceFollowUp = {
   },
 };
 
+it("puts a signed shared follow-up before the agenda and cold-opens its exact read-only destination", async () => {
+  const shared: SharedFollowUp = {
+    id: "review-reed-71",
+    record_label: "Reed / F-71",
+    owner_label: "Rita Shah (Sales)",
+    due_date: "2026-12-09",
+    requested_at: "2026-12-05T09:00:00+05:45",
+    accepted_at: "2026-12-07T09:00:00+05:45",
+    status: "accepted",
+    source: null,
+    bank_source: null,
+    finance: null,
+  };
+  let revoked = false;
+  const open = () => openApp(true, true, false, () => Response.json({ workflows: [] }), {
+    morningBrief: true,
+    sharedFollowUps: () => revoked ? [] : [shared],
+  });
+  const app = open();
+  const brief = await screen.findByRole("main", { name: "Morning brief" });
+  const section = await within(brief).findByRole("region", { name: "Follow-ups shared with you" });
+  const agenda = within(brief).getByRole("heading", { name: "Meeting agenda" });
+  expect(section.compareDocumentPosition(agenda) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(section).toHaveTextContent(/Rita Shah \(Sales\).*Accepted/);
+  expect(section.querySelector("time")).toHaveAttribute("datetime", shared.accepted_at);
+  const link = within(section).getByRole("link", { name: shared.record_label });
+  const href = link.getAttribute("href")!;
+  expect(new URL(href).search).toBe("?view=alerts&sharedFollowUp=review-reed-71");
+  await app.user.click(link);
+  const inbox = await screen.findByRole("region", { name: "Follow-ups shared with you" });
+  expect(within(inbox).getByRole("button", { name: `View shared follow-up for ${shared.record_label}` })).toHaveAttribute("aria-expanded", "true");
+  await within(inbox).findByText(/originals require current access/i);
+  expect(app.fetch.mock.calls.map(([url]) => String(url))).not.toContain("/api/workspace/follow-ups/" + shared.id);
+  app.unmount();
+
+  window.history.replaceState({}, "", href);
+  window.dispatchEvent(new PopStateEvent("popstate"));
+  const cold = open();
+  await screen.findByText(/originals require current access/i);
+  await cold.user.click(screen.getByRole("link", { name: "Fyralis home" }));
+  const returned = await screen.findByRole("main", { name: "Morning brief" });
+  await within(returned).findByRole("link", { name: shared.record_label });
+  revoked = true;
+  await cold.user.click(within(returned).getByRole("button", { name: "Refresh brief" }));
+  await waitFor(() => expect(within(returned).queryByRole("region", { name: "Follow-ups shared with you" })).toBeNull());
+  cold.unmount();
+
+  window.history.replaceState({}, "", href);
+  window.dispatchEvent(new PopStateEvent("popstate"));
+  open();
+  expect(await screen.findByText("Nothing needs your attention right now.")).toBeVisible();
+  expect(screen.queryByText(shared.record_label)).toBeNull();
+});
+
 it("signs into the executive front door without flashing a legacy page, and returns from a workflow", async () => {
   let resolveSession!: () => void;
   const sessionReady = new Promise<void>((resolve) => { resolveSession = resolve; });
@@ -133,11 +203,10 @@ it("signs into the executive front door without flashing a legacy page, and retu
   await user.click(await navigation.findByRole("link", { name: "Payment collections" }));
   expect(window.location.search).toBe("?view=workflow&workflow=collections");
   expect(await screen.findByRole("link", { name: "Back to morning brief" })).toBeVisible();
-  act(() => window.history.back());
-  expect(await screen.findByRole("main", { name: "Morning brief" })).toBeVisible();
-  expect(window.location.search).toBe("");
-  act(() => window.history.forward());
-  await user.click(await screen.findByRole("link", { name: "Back to morning brief" }));
+  await traverseHistory(-1, "");
+  expect(screen.getByRole("main", { name: "Morning brief" })).toBeVisible();
+  await traverseHistory(1, "?view=workflow&workflow=collections");
+  await user.click(screen.getByRole("link", { name: "Back to morning brief" }));
   expect(window.location.search).toBe("?view=morning-brief");
   expect(await screen.findByRole("main", { name: "Morning brief" })).toBeVisible();
   expect(fetch.mock.calls.every(([, init]) => !init?.method || init.method === "GET")).toBe(true);
@@ -148,6 +217,7 @@ it("opens the executive bookmark and keeps Ask available for a configured sessio
   window.dispatchEvent(new PopStateEvent("popstate"));
   const { user, fetch } = openApp(true, true, false, undefined, { morningBrief: true });
   expect(await screen.findByRole("main", { name: "Morning brief" })).toBeVisible();
+  expect(window.location.search).toBe("?view=morning-brief");
   await user.click(screen.getByRole("button", { name: "Workspace menu" }));
   await user.click(screen.getByRole("link", { name: "Ask" }));
   const composer = await screen.findByRole("region", { name: "Ask Fyralis" });

@@ -157,6 +157,7 @@ from fyralis.app.scenarios import (
     ScenarioWriteRequest,
 )
 from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner
+from fyralis.app.staff_preset_runtime import measure_reviewed_collections_amounts
 from fyralis.app.work_artifacts import WorkArtifactService
 
 __all__ = [
@@ -192,6 +193,7 @@ __all__ = [
     "InvoiceAnswerReader",
     "InvoiceAskContext",
     "asks_for_invoice_breakdown",
+    "measure_reviewed_collections_amounts",
     "ReconciliationQuery",
     "ConditionEvidenceObserver",
     "ConditionProbe",

@@ -2,30 +2,53 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { ApiError } from "../api/client";
 import {
+  listSharedRecordFollowUps,
   readSharedRecordFollowUp,
   readSharedRecordFollowUpSource,
   type SharedFollowUp,
   type SharedFollowUpSource,
 } from "../api/recordFollowUps";
 import { FollowUpDate } from "./RecordFollowUpDetail";
+import { formatAmount } from "./morningBriefFacts";
 
 type SourceKind = "source" | "bank-source";
+export const sharedRecordFollowUpKey = (identity: string) =>
+  ["shared-record-follow-up", identity] as const;
+
+export function useSharedRecordFollowUps(identity: string, enabled = true) {
+  return useQuery({
+    queryKey: ["shared-record-follow-ups", identity],
+    queryFn: ({ signal }) => listSharedRecordFollowUps(signal),
+    enabled: enabled && Boolean(identity),
+    refetchOnMount: "always",
+    refetchInterval: enabled ? 15_000 : false,
+    retry: false,
+  });
+}
 
 function SharedOriginal({
   identity,
   id,
   kind,
   source,
+  onUnavailable,
 }: {
   identity: string;
   id: string;
   kind: SourceKind;
   source: SharedFollowUpSource;
+  onUnavailable: () => void;
 }) {
   const original = useQuery({
     queryKey: ["shared-record-follow-up-source", identity, id, kind, source],
-    queryFn: ({ signal }) =>
-      readSharedRecordFollowUpSource(id, kind, source, signal),
+    queryFn: async ({ signal }) => {
+      try {
+        return await readSharedRecordFollowUpSource(id, kind, source, signal);
+      } catch (error) {
+        if (!signal.aborted) onUnavailable();
+        throw error;
+      }
+    },
     refetchOnMount: "always",
     refetchInterval: 15_000,
     retry: false,
@@ -59,8 +82,9 @@ function SharedFollowUpSources({
   onAccessLost: () => void;
 }) {
   const [openSource, setOpenSource] = useState<SourceKind>();
+  const [unavailableCheckAt, setUnavailableCheckAt] = useState<number>();
   const detail = useQuery({
-    queryKey: ["shared-record-follow-up", identity, id],
+    queryKey: [...sharedRecordFollowUpKey(identity), id],
     queryFn: async ({ signal }) => {
       try {
         return await readSharedRecordFollowUp(id, signal);
@@ -78,7 +102,8 @@ function SharedFollowUpSources({
     return <p role="alert">This shared follow-up is unavailable.</p>;
   if (!detail.isFetchedAfterMount || !detail.data)
     return <p role="status">Checking original records…</p>;
-  const { source, bank_source: bankSource } = detail.data;
+  const confirmed = detail.data;
+  const { source, bank_source: bankSource, finance } = confirmed;
   if (!source && !bankSource)
     return (
       <p>
@@ -94,44 +119,71 @@ function SharedFollowUpSources({
       label: "Open matched bank evidence",
     },
   ];
-  return sourceOptions.map(
-    ({ kind, data, label }) =>
-      data && (
-        <div key={kind}>
-          <button
-            type="button"
-            aria-expanded={openSource === kind}
-            onClick={() =>
-              setOpenSource(openSource === kind ? undefined : kind)
-            }
+  return (
+    <>
+      {source &&
+        bankSource &&
+        finance &&
+        detail.dataUpdatedAt !== unavailableCheckAt && (
+          <section
+            className="shaurya-shared-finance"
+            aria-label="Verified Finance records"
           >
-            {label}
-          </button>
-          {openSource === kind && (
-            <SharedOriginal
-              identity={identity}
-              id={id}
-              kind={kind}
-              source={data}
-            />
-          )}
-        </div>
-      ),
+            <h4>Verified Finance records</h4>
+            <p>
+              {formatAmount(finance.overdue_balance, finance.currency)} overdue
+            </p>
+            <p>
+              {formatAmount(finance.net_posted, finance.currency)} net matched
+              bank postings
+            </p>
+          </section>
+        )}
+      {sourceOptions.map(
+        ({ kind, data, label }) =>
+          data && (
+            <div key={kind}>
+              <button
+                type="button"
+                aria-expanded={openSource === kind}
+                onClick={() =>
+                  setOpenSource(openSource === kind ? undefined : kind)
+                }
+              >
+                {label}
+              </button>
+              {openSource === kind && (
+                <SharedOriginal
+                  identity={identity}
+                  id={id}
+                  kind={kind}
+                  source={data}
+                  onUnavailable={() =>
+                    setUnavailableCheckAt(detail.dataUpdatedAt)
+                  }
+                />
+              )}
+            </div>
+          ),
+      )}
+    </>
   );
 }
 
 export function SharedRecordFollowUps({
   identity,
   items,
+  selectedId,
   reportingTimezone,
   onAccessLost,
 }: {
   identity: string;
   items: SharedFollowUp[];
+  selectedId?: string;
   reportingTimezone?: string;
   onAccessLost: () => void;
 }) {
-  const [opened, setOpened] = useState<string>();
+  const [opened, setOpened] = useState(selectedId);
   const stamp = new Intl.DateTimeFormat(undefined, {
     day: "numeric",
     month: "short",

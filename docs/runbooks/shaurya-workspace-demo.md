@@ -33,11 +33,12 @@ record or under **Follow-ups you requested** in the brief. After accepting, the 
 inbox notice. Payment postings and inventory counts still come from their reviewed exports.
 
 In a three-person pilot, use the Finance account to issue the Collections follow-up, then open
-its detail from **Needs my attention** and use **Share status** to choose the CEO. The CEO opens
-**Needs my attention** and looks under **Follow-ups shared with you**. The employee still accepts
-from their own inbox. The CEO sees the assigned employee, due date and receipt of acceptance.
-Opening the aged invoice or matched bank original requires the CEO's signed read access to that
-source. If Finance imports a changed original, the stored source link becomes unavailable.
+its detail from **Needs my attention** and use **Share status** to choose the CEO. The CEO can open
+the item under **Follow-ups shared with you** on the morning brief. Sales accepts from its own inbox.
+The CEO sees the assigned employee, due date and acceptance time. The detail shows the overdue
+balance and net posted amount when the CEO can read both current originals. Each original opens
+under the CEO's own source permissions. If Finance imports a changed original, the shared detail
+withholds the balance and the old link to that original becomes unavailable.
 Finance can use **Revoke access** and **Share status** again after reviewing the current record.
 
 To try Tuesday’s follow-up meeting, run the demo with `--follow-up-morning`. Its Monday requests

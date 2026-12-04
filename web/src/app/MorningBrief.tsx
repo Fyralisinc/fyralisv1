@@ -14,6 +14,7 @@ import {
   type WorkspaceLocation,
 } from "../state/ui";
 import { useWorkspaceAttention, type SentFollowUp } from "./ShauryaInbox";
+import { useSharedRecordFollowUps } from "./SharedRecordFollowUps";
 import type { useShauryaIndex } from "./ShauryaNavigation";
 import type { SourceContext } from "./SourceReading";
 import { FollowUpDate } from "./RecordFollowUpDetail";
@@ -28,6 +29,7 @@ import "../design/morning-brief.css";
 type Props = {
   identity: string;
   actorId?: string;
+  reportingTimezone?: string;
   index: ReturnType<typeof useShauryaIndex>;
   onNavigate: (location: WorkspaceLocation) => void;
   onOpenDecision: (id: string) => void;
@@ -422,6 +424,7 @@ function SignalList({
 export function MorningBrief({
   identity,
   actorId,
+  reportingTimezone,
   index,
   onNavigate,
   onOpenDecision,
@@ -430,8 +433,16 @@ export function MorningBrief({
   const heading = useId();
   const client = useQueryClient();
   const attention = useWorkspaceAttention(identity);
+  const shared = useSharedRecordFollowUps(identity);
   const [readWorkspace] = useState(createWorkspaceQueue);
   const [refreshing, setRefreshing] = useState(false);
+  const sharedFollowUps =
+    shared.isSuccess &&
+    shared.isFetchedAfterMount &&
+    !(refreshing && shared.isFetching)
+      ? shared.data
+      : [];
+  const sharedFollowUp = sharedFollowUps[0];
   const indexData = index.isSuccess ? index.data : undefined;
   const targets = installations(indexData);
   const queries = useQueries({
@@ -590,6 +601,7 @@ export function MorningBrief({
       const [updated] = await Promise.all([
         index.refetch(),
         attention.refetch(),
+        shared.refetch(),
       ]);
       if (!updated.isSuccess) return;
       const authorized = new Set(
@@ -700,6 +712,44 @@ export function MorningBrief({
           </button>
         </div>
       </header>
+
+      {sharedFollowUp && (
+        <section
+          className="morning-brief-shared"
+          aria-labelledby={`${heading}-shared`}
+        >
+          <div>
+            <h2 id={`${heading}-shared`}>Follow-ups shared with you</h2>
+            <BriefLink
+              location={{
+                section: "alerts",
+                sharedFollowUpId: sharedFollowUp.id,
+              }}
+              onNavigate={onNavigate}
+            >
+              {sharedFollowUp.record_label}
+            </BriefLink>
+            <p className="morning-brief-meta">
+              {sharedFollowUp.owner_label} ·{" "}
+              {sharedFollowUp.accepted_at ? (
+                <>
+                  Accepted{" "}
+                  <time dateTime={sharedFollowUp.accepted_at}>
+                    {stamp(sharedFollowUp.accepted_at, reportingTimezone)}
+                  </time>
+                </>
+              ) : (
+                "Awaiting acceptance"
+              )}
+            </p>
+          </div>
+          {sharedFollowUps.length > 1 && (
+            <BriefLink location={{ section: "alerts" }} onNavigate={onNavigate}>
+              See all shared follow-ups
+            </BriefLink>
+          )}
+        </section>
+      )}
 
       <div className="morning-brief-layout">
         <section

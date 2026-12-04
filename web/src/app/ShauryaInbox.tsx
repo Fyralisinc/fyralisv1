@@ -1,13 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { ApiError, request } from "../api/client";
-import { listSharedRecordFollowUps } from "../api/recordFollowUps";
 import {
   workflowWorkspaceKind,
   type WorkflowWorkspaceKind,
 } from "../api/workflowWorkspace";
 import { FollowUpDate, RecordFollowUpDetail } from "./RecordFollowUpDetail";
-import { SharedRecordFollowUps } from "./SharedRecordFollowUps";
+import {
+  SharedRecordFollowUps,
+  sharedRecordFollowUpKey,
+  useSharedRecordFollowUps,
+} from "./SharedRecordFollowUps";
 import { StaffQuestionThread } from "./StaffQuestions";
 import "../design/shaurya-inbox.css";
 
@@ -105,6 +108,7 @@ type Props = {
   compact?: boolean;
   questionId?: string;
   followUpId?: string;
+  sharedFollowUpId?: string;
   onOpenFollowUp?: (id: string) => void;
   reportingTimezone?: string;
   webStaffQuestions?: boolean;
@@ -154,6 +158,7 @@ export function ShauryaInbox({
   compact = false,
   questionId,
   followUpId,
+  sharedFollowUpId,
   onOpenFollowUp,
   reportingTimezone,
   webStaffQuestions,
@@ -166,14 +171,7 @@ export function ShauryaInbox({
   const queryKey = attentionKey(identity);
   const inbox = useWorkspaceAttention(identity);
   const showShared = !compact && !questionId && !followUpId;
-  const shared = useQuery({
-    queryKey: ["shared-record-follow-ups", identity],
-    queryFn: ({ signal }) => listSharedRecordFollowUps(signal),
-    enabled: showShared && Boolean(identity),
-    refetchOnMount: "always",
-    refetchInterval: showShared ? 15_000 : false,
-    retry: false,
-  });
+  const shared = useSharedRecordFollowUps(identity, showShared);
   const client = useQueryClient();
   const read = useMutation({
     mutationFn: (itemId: string) =>
@@ -281,6 +279,10 @@ export function ShauryaInbox({
               onClick={() => {
                 void inbox.refetch();
                 void shared.refetch();
+                void client.refetchQueries({
+                  queryKey: sharedRecordFollowUpKey(identity),
+                  type: "active",
+                });
               }}
             >
               Refresh
@@ -349,9 +351,10 @@ export function ShauryaInbox({
           )}
           {showShared && sharedItems.length > 0 && (
             <SharedRecordFollowUps
-              key={identity}
+              key={JSON.stringify([identity, sharedFollowUpId])}
               identity={identity}
               items={sharedItems}
+              selectedId={sharedFollowUpId}
               reportingTimezone={reportingTimezone}
               onAccessLost={() => void shared.refetch()}
             />

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { expect, it, vi } from "vitest";
@@ -39,6 +39,7 @@ it("shares only live status with a named reviewer, corrects a rejected choice, a
   let shared = false;
   let accepted = false;
   let originalsAvailable = true;
+  let temporaryOriginalFailure = false;
   let choices = [absent, ceo];
   const view = () => ({
     id,
@@ -86,6 +87,14 @@ it("shares only live status with a named reviewer, corrects a rejected choice, a
           ...view(),
           source: originalsAvailable ? agedSource : null,
           bank_source: originalsAvailable && accepted ? bankSource : null,
+          finance:
+            originalsAvailable && accepted
+              ? {
+                  currency: "NPR",
+                  overdue_balance: "200000",
+                  net_posted: "75000",
+                }
+              : null,
         } as T;
       if (actor === ceo.id && shared && path === `${unlocked}/source`) {
         evidencePaths.push(path);
@@ -101,6 +110,8 @@ it("shares only live status with a named reviewer, corrects a rejected choice, a
         accepted &&
         path === `${unlocked}/bank-source`
       ) {
+        if (temporaryOriginalFailure)
+          throw new ApiError(503, "follow_up_unavailable");
         if (!originalsAvailable)
           throw new ApiError(404, "follow_up_unavailable");
         evidencePaths.push(path);
@@ -194,6 +205,7 @@ it("shares only live status with a named reviewer, corrects a rejected choice, a
       name: "Open matched bank evidence",
     }),
   ).toBeNull();
+  expect(within(section).queryByText("Verified Finance records")).toBeNull();
   await user.click(sharedDetails);
   accepted = true;
   await user.click(await screen.findByRole("button", { name: "Refresh" }));
@@ -201,6 +213,13 @@ it("shares only live status with a named reviewer, corrects a rejected choice, a
   expect(section.querySelector(`time[datetime="${acceptedAt}"]`)).toBeVisible();
   expect(screen.queryByText(privateUpdate)).toBeNull();
   await user.click(sharedDetails);
+  const figures = await within(section).findByRole("region", {
+    name: "Verified Finance records",
+  });
+  expect(within(figures).getByText("NPR 200,000 overdue")).toBeVisible();
+  expect(
+    within(figures).getByText("NPR 75,000 net matched bank postings"),
+  ).toBeVisible();
   await user.click(
     await within(section).findByRole("button", {
       name: "Open matched bank evidence",
@@ -217,18 +236,34 @@ it("shares only live status with a named reviewer, corrects a rejected choice, a
     name: "Open matched bank evidence",
   });
   await user.click(bankButton);
+  temporaryOriginalFailure = true;
+  await user.click(bankButton);
+  await within(section).findByRole("alert");
+  expect(within(section).queryByText("NPR 200,000 overdue")).toBeNull();
+  temporaryOriginalFailure = false;
+  const queryKey = ["shared-record-follow-up", ceo.id, id];
+  const previousDetail = client.getQueryData(queryKey);
+  await act(() => client.refetchQueries({ queryKey }));
+  expect(client.getQueryData(queryKey)).toBe(previousDetail);
+  expect(await within(section).findByText("NPR 200,000 overdue")).toBeVisible();
+
+  await user.click(bankButton);
   originalsAvailable = false;
   await user.click(bankButton);
   expect(await within(section).findByRole("alert")).toHaveTextContent(
     "Ask Finance to re-share the current original.",
   );
-  await user.click(sharedDetails);
-  await user.click(sharedDetails);
+  expect(within(section).queryByText("NPR 200,000 overdue")).toBeNull();
+  expect(
+    within(section).queryByText("NPR 75,000 net matched bank postings"),
+  ).toBeNull();
+  await user.click(screen.getByRole("button", { name: "Refresh" }));
   expect(
     await within(section).findByText(
       /originals require current access to the source/i,
     ),
   ).toHaveTextContent("ask Finance to re-share the current originals");
+  expect(within(section).queryByText("Verified Finance records")).toBeNull();
 
   actor = "finance";
   app.rerender(desk("finance", id));
@@ -264,6 +299,7 @@ it("shares only live status with a named reviewer, corrects a rejected choice, a
   expect(
     await screen.findByText("Row 19 Invoice: F-71 Applied: 75000"),
   ).toBeVisible();
+  expect(screen.getByText("NPR 200,000 overdue")).toBeVisible();
 });
 
 it("opens exact signed destinations and keeps an acknowledged staff reply visible while Work waits", async () => {

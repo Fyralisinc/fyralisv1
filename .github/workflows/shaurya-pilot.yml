@@ -37,7 +37,7 @@ jobs:
       - run: npm ci --prefix web
       - name: Verify workflow screens, inbox and morning brief
         run: |
-          npm --prefix web test -- src/app/WorkflowWorkspace.test.tsx src/app/ShauryaInbox.test.tsx src/app/MorningBrief.test.tsx src/app/ShauryaShell.test.tsx
+          npm --prefix web test -- src/app/WorkflowWorkspace.test.tsx src/app/ShauryaInbox.test.tsx src/app/StaffQuestions.test.tsx src/app/MorningBrief.test.tsx src/app/ShauryaShell.test.tsx src/state/ui.test.ts
           VITE_FYRALIS_RELEASE_ID="$GITHUB_SHA" npm --prefix web run build
       - name: Exercise signed roles, handoffs and renewed questions
         run: |

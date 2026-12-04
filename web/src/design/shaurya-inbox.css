@@ -189,3 +189,12 @@ button.shaurya-inbox-item {
 .shaurya-shared-original {
   white-space: pre-wrap;
 }
+.shaurya-shared-finance {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.shaurya-shared-finance h4,
+.shaurya-shared-finance p {
+  margin: 0 0 4px;
+}

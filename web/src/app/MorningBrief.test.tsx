@@ -8,6 +8,7 @@ import { useShauryaIndex } from "./ShauryaNavigation";
 const identity = "signed-operator";
 const indexPath = "/api/work/staff-cases/workspace";
 const attentionPath = "/api/workspace/attention";
+const sharedFollowUpsPath = "/api/workspace/follow-ups/shared";
 const day = "2026-12-03T08:00:00+05:45";
 const collection = {
   kind: "collections",
@@ -120,6 +121,7 @@ it("uses exact installations and keeps addressed decisions separate from workflo
     vi.fn(async (raw: string, init: RequestInit) => {
       expect(init.method ?? "GET").toBe("GET");
       const url = new URL(raw, "http://localhost");
+      if (url.pathname === sharedFollowUpsPath) return Response.json({ items: [] });
       if (url.pathname === indexPath) {
         return Response.json({
           workflows: [
@@ -230,6 +232,7 @@ it("revalidates a newly restored installation before showing its previously cach
     "fetch",
     vi.fn(async (raw: string) => {
       const url = new URL(raw, "http://localhost");
+      if (url.pathname === sharedFollowUpsPath) return Response.json({ items: [] });
       if (url.pathname === indexPath) {
         const workflows = visible
           ? [{ ...collection, subscriptions: [projection.subscriptions[0]] }]
@@ -290,6 +293,7 @@ it("shows a reviewed zero without turning stale figures or a missing decision id
     "fetch",
     vi.fn(async (raw: string) => {
       const url = new URL(raw, "http://localhost");
+      if (url.pathname === sharedFollowUpsPath) return Response.json({ items: [] });
       if (url.pathname === indexPath) {
         return Response.json({
           workflows: [
@@ -362,6 +366,7 @@ it.each([false, true])(
       "fetch",
       vi.fn(async (raw: string) => {
         const url = new URL(raw, "http://localhost");
+        if (url.pathname === sharedFollowUpsPath) return Response.json({ items: [] });
         if (url.pathname === indexPath) {
           return Response.json({
             workflows: [
@@ -460,6 +465,7 @@ it("identifies the exact yard and cutoff in the visible evidence gap", async () 
     "fetch",
     vi.fn(async (raw: string) => {
       const { pathname } = new URL(raw, "http://localhost");
+      if (pathname === sharedFollowUpsPath) return Response.json({ items: [] });
       if (pathname === indexPath)
         return Response.json({
           workflows: [
@@ -539,6 +545,7 @@ it("limits parallel installation reads and aborts them when the brief is left", 
     "fetch",
     vi.fn(async (raw: string, init: RequestInit) => {
       const url = new URL(raw, "http://localhost");
+      if (url.pathname === sharedFollowUpsPath) return Response.json({ items: [] });
       if (url.pathname === indexPath) {
         const subscriptions = Array.from({ length: 5 }, (_, index) => ({
           subscription_id: `flow-${index}`,
@@ -573,6 +580,7 @@ it("limits parallel installation reads and aborts them when the brief is left", 
 it("lets the CEO reopen an accepted request from the brief", async () => {
   vi.stubGlobal("fetch", vi.fn(async (raw: string) => {
     const path = new URL(raw, "http://localhost").pathname;
+    if (path === sharedFollowUpsPath) return Response.json({ items: [] });
     if (path === indexPath) return Response.json({ workflows: [] });
     if (path === attentionPath) return Response.json({ items: [{
       ...pendingDecision, item_id: "accepted-71", title: "Reed · F-71",
@@ -640,6 +648,7 @@ const reedFollowUp = {
 function stubFollowUpAttention(read: () => Response | Promise<Response>) {
   vi.stubGlobal("fetch", vi.fn(async (raw: string) => {
     const path = new URL(raw, "http://localhost").pathname;
+    if (path === sharedFollowUpsPath) return Response.json({ items: [] });
     if (path === indexPath) return Response.json({ workflows: [] });
     expect(path).toBe(attentionPath);
     return read();

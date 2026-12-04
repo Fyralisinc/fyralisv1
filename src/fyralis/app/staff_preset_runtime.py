@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 from collections.abc import Callable, Mapping
+from decimal import Decimal
 from typing import TYPE_CHECKING, Literal
 
 from pydantic import JsonValue
@@ -40,7 +41,7 @@ from fyralis.execution.preparation_contracts import (
     bound_step_key,
 )
 from fyralis.foundation import Contract, PrincipalContext
-from fyralis.tools import ArtifactRef, ToolInvocation, ToolRef
+from fyralis.tools import ArtifactRef, ArtifactStore, ToolInvocation, ToolRef
 
 if TYPE_CHECKING:
     from fyralis.app.company_work_installation import CompanyWorkInstallation
@@ -97,6 +98,22 @@ def preset_measurement_checks(
             ),
         )
     return tuple(zip(labels, rules, strict=True))
+
+
+def measure_reviewed_collections_amounts(
+    store: ArtifactStore,
+    principal: PrincipalContext,
+    refs: tuple[ArtifactRef, ArtifactRef],
+    row_numbers: tuple[tuple[int, ...], tuple[int, ...]],
+) -> tuple[str, str] | None:
+    """Return overdue balance and net postings for the exact cited Collections rows."""
+    sources = dict(zip(PRESETS["collections"].sources, refs, strict=True))
+    (_, check), = preset_measurement_checks("collections", sources, for_workspace=True)
+    result = evaluate_records(store, principal, check)
+    row = next((row for row in result.rows if row.source_rows == row_numbers), None)
+    if row is None or row.value is None or row.operands[1] is None:
+        return None
+    return row.value if Decimal(row.value) > 0 else "0", row.operands[1]
 
 
 class StaffPresetRuntime:

@@ -347,6 +347,7 @@ async def native_gate(connect, directory):
     )
     assert all(value not in json.dumps(current) for value in (INSTRUCTION, STAFF_UPDATE, POSTING))
     assert current["source"] is None and current["bank_source"] is None
+    assert current.get("finance") is None
     assert (await flow.outsider("GET", shared_list))[0]["items"] == []
     await flow.outsider("GET", shared_path, status=404)
     await flow.ceo("GET", flow.request_path, status=403)
@@ -367,6 +368,7 @@ async def native_gate(connect, directory):
     set_ceo_source_access(host, connect, (INVOICE_SOURCE,))
     current, _ = await flow.ceo("GET", shared_path)
     assert current["source"]["artifact_id"] == AGED and current["bank_source"] is None
+    assert current.get("finance") is None
     original, _ = await flow.ceo("GET", shared_path + "/source")
     assert "F-71" in original["content"] and "275000" in original["content"]
     await flow.ceo("GET", shared_path + "/bank-source", status=(403, 404))
@@ -374,6 +376,7 @@ async def native_gate(connect, directory):
     set_ceo_source_access(host, connect, (BANK_SOURCE,))
     current, _ = await flow.ceo("GET", shared_path)
     assert current["source"] is None and current["bank_source"]["artifact_id"] == BANK
+    assert current.get("finance") is None
     posted, _ = await flow.ceo("GET", shared_path + "/bank-source")
     assert POSTING in posted["content"] and "75000" in posted["content"]
     assert "BANK-UNRELATED" not in posted["content"]
@@ -384,6 +387,12 @@ async def native_gate(connect, directory):
     assert (
         current["source"]["artifact_id"] == AGED and current["bank_source"]["artifact_id"] == BANK
     )
+    assert current["finance"] == {
+        "currency": "NPR",
+        "overdue_balance": "200000",
+        "net_posted": "75000",
+    }
+    assert (await flow.ceo("GET", shared_list))[0]["items"][0].get("finance") is None
     await finance("DELETE", share_path)
     assert (await flow.ceo("GET", shared_list))[0]["items"] == []
     await flow.ceo("GET", shared_path, status=404)
@@ -409,6 +418,7 @@ async def native_gate(connect, directory):
     )
     stale, _ = await flow.ceo("GET", shared_path)
     assert stale["accepted_at"] == accepted_at and stale["bank_source"] is None
+    assert stale.get("finance") is None
     assert stale["source"] == restored["source"]
     await flow.ceo("GET", shared_path + "/bank-source", status=(403, 404))
     await finance("DELETE", share_path)
@@ -416,6 +426,11 @@ async def native_gate(connect, directory):
     refreshed, _ = await flow.ceo("GET", shared_path)
     assert refreshed["accepted_at"] == accepted_at
     assert refreshed["bank_source"]["logical_revision"] == 2
+    assert refreshed["finance"] == {
+        "currency": "NPR",
+        "overdue_balance": "205000",
+        "net_posted": "70000",
+    }
     revised_posting, _ = await flow.ceo("GET", shared_path + "/bank-source")
     assert POSTING in revised_posting["content"] and "70000" in revised_posting["content"]
     return {

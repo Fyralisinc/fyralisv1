@@ -3234,6 +3234,7 @@ function ProductApp() {
       {briefRoute && !ui.utility && !showingAnswer && !conversationEntry && (
         <main aria-label="Morning brief" className="shaurya-page shaurya-route-page" tabIndex={-1}>
           {morningBrief ? <MorningBrief identity={workspaceIdentity} actorId={session.data?.actor_object_id ?? undefined}
+            reportingTimezone={session.data?.reporting_timezone}
             index={workspaceIndex}
             onNavigate={navigateWorkspace} onOpenDecision={openInboxDecision} onOpenSource={openSource} />
             : <div className="shaurya-route-message">
@@ -3245,7 +3246,8 @@ function ProductApp() {
       {shaurya && !ui.utility && !showingAnswer && (!conversationEntry || conversationEntry.composeOnly) && (
         ui.section === "alerts" ? <div className="shaurya-page shaurya-route-page" tabIndex={-1}>
           <ShauryaInbox {...inboxProps} questionId={params.get("question") || undefined}
-            followUpId={params.get("followUp") || undefined} />
+            followUpId={params.get("followUp") || undefined}
+            sharedFollowUpId={params.get("sharedFollowUp") || undefined} />
         </div> : ui.section === "workflow" ? <div className="shaurya-page shaurya-route-page" tabIndex={-1}>
           {returnToBrief && <a className="shaurya-brief-return" href={workspaceHref(workspaceFrontDoor)}
             onClick={(event) => {

@@ -75,4 +75,8 @@ it("opens the addressed follow-up and clears it when the user returns to the inb
   expect(window.location.search).toBe("?view=alerts&followUp=new-request");
   useUI.getState().openWorkspace({ section: "alerts" });
   expect(window.location.search).toBe("?view=alerts");
+  useUI.getState().openWorkspace({ section: "alerts", sharedFollowUpId: "shared-request" });
+  expect(window.location.search).toBe("?view=alerts&sharedFollowUp=shared-request");
+  useUI.getState().setSection("goals");
+  expect(window.location.search).toBe("?view=company");
 });

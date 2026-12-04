@@ -9,6 +9,7 @@ from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, Field, PositiveInt, ValidationError
 
+from fyralis.app import measure_reviewed_collections_amounts
 from fyralis.app.record_followups import (
     FollowUpConflict,
     FollowUpFinanceOpening,
@@ -31,7 +32,7 @@ from fyralis.product.ask import ProductAskHttpApp
 from fyralis.product.staff_cases import _workspace_query
 from fyralis.product.workflow_workspace import WorkflowWorkspace, WorkflowWorkspaceDetail
 from fyralis.product.workflow_workspace_domains import DecimalText, DomainRecord
-from fyralis.tools import ToolRejected
+from fyralis.tools import ArtifactRef, ToolRejected
 
 Key = Annotated[str, Field(min_length=1, max_length=200, pattern=r"\S")]
 
@@ -95,6 +96,12 @@ class SharedSourceView(Contract):
     row_numbers: Annotated[tuple[PositiveInt, ...], Field(min_length=1)]
 
 
+class SharedFinanceView(Contract):
+    currency: Literal["NPR"]
+    overdue_balance: Annotated[str, Field(pattern=r"^\d+(?:\.\d+)?$")]
+    net_posted: DecimalText
+
+
 class SharedFollowUpView(Contract):
     id: str
     record_label: str
@@ -103,8 +110,9 @@ class SharedFollowUpView(Contract):
     requested_at: AwareDatetime
     accepted_at: AwareDatetime | None
     status: Literal["requested", "accepted"]
-    source: SharedSourceView | None
-    bank_source: SharedSourceView | None
+    source: SharedSourceView | None = None
+    bank_source: SharedSourceView | None = None
+    finance: SharedFinanceView | None = None
 
 
 class SharedFollowUpsView(Contract):
@@ -491,7 +499,9 @@ class WorkspaceFollowUps:
             selection = None
         return self._view(principal, item, selection, with_updates=True, share_controls=True)
 
-    def _authorized_original(self, principal, source: VerifiedFollowUpSource | None):
+    def _authorized_original(
+        self, principal: PrincipalContext, source: VerifiedFollowUpSource | None,
+    ) -> ArtifactRef | None:
         host = self.workspace.installation
         if source is None or host is None or not host.authorize_artifact_read(
             principal, source.resource_id, "preview",
@@ -508,8 +518,8 @@ class WorkspaceFollowUps:
             return None
         return accepted if accepted.evidence_id == source.evidence_id else None
 
-    def _source_view(self, principal, source: VerifiedFollowUpSource | None):
-        if source is None or self._authorized_original(principal, source) is None:
+    def _source_view(self, source: VerifiedFollowUpSource | None) -> SharedSourceView | None:
+        if source is None:
             return None
         return SharedSourceView(
             artifact_id=source.artifact_id, logical_revision=source.logical_revision,
@@ -517,7 +527,9 @@ class WorkspaceFollowUps:
         )
 
     def _shared_view(
-        self, principal: PrincipalContext, item: SharedFollowUpStatus, *, originals: bool,
+        self, item: SharedFollowUpStatus, *,
+        source: SharedSourceView | None = None, bank_source: SharedSourceView | None = None,
+        finance: SharedFinanceView | None = None,
     ) -> SharedFollowUpView:
         return SharedFollowUpView(
             id=item.follow_up_id,
@@ -527,25 +539,65 @@ class WorkspaceFollowUps:
             requested_at=item.requested_at,
             accepted_at=item.accepted_at,
             status="accepted" if item.accepted_at else "requested",
-            source=self._source_view(principal, item.source) if originals else None,
-            bank_source=self._source_view(principal, item.bank_source) if originals else None,
+            source=source,
+            bank_source=bank_source,
+            finance=finance,
         )
 
     def shared(self, principal: PrincipalContext) -> SharedFollowUpsView:
         return SharedFollowUpsView(items=tuple(
-            self._shared_view(principal, item, originals=False)
-            for item in self.store.shared(principal)
+            self._shared_view(item) for item in self.store.shared(principal)
         ))
 
-    def _shared_record(self, principal, follow_up_id):
+    def _shared_record(self, principal, follow_up_id) -> SharedFollowUpStatus:
         items = self.store.shared(principal, follow_up_id)
         if not items:
             raise LookupError("This shared follow-up is unavailable.")
         return items[0]
 
     def shared_record(self, principal: PrincipalContext, follow_up_id: str) -> SharedFollowUpView:
+        item = self._shared_record(principal, follow_up_id)
+        aged = self._authorized_original(principal, item.source)
+        bank = self._authorized_original(principal, item.bank_source)
+        finance = self._shared_finance(principal, item, aged, bank)
+        if finance is not None:
+            current = self._shared_record(principal, follow_up_id)
+            if (item.source, item.bank_source) != (current.source, current.bank_source):
+                raise LookupError("This shared comparison changed. Open the current follow-up.")
+            live_aged = self._authorized_original(principal, current.source)
+            live_bank = self._authorized_original(principal, current.bank_source)
+            if (aged, bank) != (live_aged, live_bank):
+                finance = None
+            item, aged, bank = current, live_aged, live_bank
         return self._shared_view(
-            principal, self._shared_record(principal, follow_up_id), originals=True,
+            item,
+            source=self._source_view(item.source) if aged is not None else None,
+            bank_source=self._source_view(item.bank_source) if bank is not None else None,
+            finance=finance,
+        )
+
+    def _shared_finance(
+        self, principal: PrincipalContext, item: SharedFollowUpStatus,
+        aged: ArtifactRef | None, bank: ArtifactRef | None,
+    ) -> SharedFinanceView | None:
+        host = self.workspace.installation
+        if (
+            host is None or aged is None or bank is None
+            or item.source is None or item.bank_source is None
+        ):
+            return None
+        try:
+            amounts = measure_reviewed_collections_amounts(
+                host.artifacts, principal, (aged, bank),
+                (item.source.row_numbers, item.bank_source.row_numbers),
+            )
+        except (LookupError, ToolRejected, OSError, ValueError):
+            return None
+        if amounts is None:
+            return None
+        overdue_balance, net_posted = amounts
+        return SharedFinanceView(
+            currency="NPR", overdue_balance=overdue_balance, net_posted=net_posted,
         )
 
     def shared_original(self, principal, follow_up_id: str, source_kind: str):

@@ -58,6 +58,11 @@ const sharedSource = z.object({
   logical_revision: z.int().positive(),
   row_numbers: z.array(z.int().positive()).min(1),
 });
+const sharedFinance = z.object({
+  currency: z.literal("NPR"),
+  overdue_balance: z.string().regex(/^\d+(?:\.\d+)?$/),
+  net_posted: z.string().regex(/^-?\d+(?:\.\d+)?$/),
+});
 const sharedStatus = z
   .object({
     id: text,
@@ -69,6 +74,7 @@ const sharedStatus = z
     status,
     source: sharedSource.nullable(),
     bank_source: sharedSource.nullable(),
+    finance: sharedFinance.nullable().default(null),
   })
   .refine(
     (value) => (value.status === "accepted") === (value.accepted_at !== null),
