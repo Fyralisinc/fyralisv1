@@ -1,5 +1,17 @@
 # Implementation journey
 
+## Current position — 2026-12-04 — Host restart endpoint recovery; native code lease reclaimed
+
+Original dependency identities/volumes match after reboot; native endpoint recovery corrects13
+fields across GitHub/Slack/Fresh and replaces only21 affected Deployments. Credential/source/
+receipt/image/resource preservation and post-apply no-op checks pass; original database stays
+stopped. New code pod Ready on exact v3,2CPU/2GiB,zero new-pod OOM/restarts; native lease
+reclaimed as attempt12. At03:58:18 UTC target cache55,654/85,181,zero published vectors;
+all56 Think/release flags false and12 retired views denied. Preserve old exit255/Unknown and
+missing-/tmp-observer failures; new observer is self-contained. All24 approved Deployments Ready
+at03:59:46; continued indexing/publication/restart and coordinated recovery remain open.
+[Requirement, paths, custody and proof](../reports/ingestion-host-restart-recovery-20261204.md).
+
 ## Current position — 2026-12-03 — Runtime drift mapped; wheel staged and prefix upgrade/restore pass
 
 Actual deployed schemas have228 GitHub /245 Fresh+Slack migrations versus279 candidate, with
@@ -39884,3 +39896,11 @@ another model process. Reconstruct two metadata-bound SQL prefixes in owned synt
 preserve every prior Evidence/outbox field through the reviewed generated-column addition, then
 back up/restore exactly. No app/migration file or live runtime changed; no original data copy.
 [Proof, custody and unqualified real-volume rollout](../reports/runtime-alignment-and-prefix-upgrade-20261203.md).
+
+## 2026-12-04 — Recovered retained ingestion endpoints after host restart
+
+Reused native identity/credential/preservation/no-op gates under existing recovery approvals.
+Preserved interrupted attempt and all data/receipts; native attempt12 reclaims its lease. Replaced
+the vanished transient observer dependency with a versioned private self-contained read-only
+observer. No runtime/schema/image/limits or publication-policy changes. See the dated recovery
+report above; full indexing and production recovery remain unqualified.

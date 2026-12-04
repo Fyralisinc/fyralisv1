@@ -1,5 +1,17 @@
 # Explicitly deferred work
 
+## 2026-12-04 — Host restart endpoint correction completed; indexing remains open
+
+COMPLETED original container/volume and credential admission, approved endpoint-only correction
+across GitHub/Slack/Fresh, exact configuration/source preservation and native post-apply no-op.
+All24 approved Deployments Ready at03:59:46 UTC; old local namespace and stopped original DB
+untouched. Completed self-contained private progress observer after `/tmp` loss; preserve both
+failures and interrupted-pod history. Native job attempt12 reclaimed; target cache55,654/85,181
+with zero published vectors at03:59:37. OPEN continued checkpoint progress, full exact vector/
+authorized-read/managed-restart qualification and existing coordinated production recovery gates.
+This is completed endpoint recovery, not measured zero-loss/RTO or uninterrupted overnight proof.
+[Requirement, actual paths and custody](../reports/ingestion-host-restart-recovery-20261204.md).
+
 ## 2026-12-03 — Deployed-prefix audit, wheel staging and synthetic upgrade/restore completed
 
 COMPLETED read-only actual catalog alignment (GitHub228, collaboration245 vs candidate279),

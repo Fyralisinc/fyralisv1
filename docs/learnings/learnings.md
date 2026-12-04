@@ -1,5 +1,14 @@
 # Engineering learnings
 
+## LRN-20261204-REBOOT-CUSTODY — Keep qualification observers independent of temporary setup
+
+A persisted observer that executes a `/tmp` connection helper fails across the same host restart
+it must observe. Retain self-contained setup with source/model/input pins and compare the exact
+canonical input set through fresh native authority. Reuse identity/volume/credential admission
+and endpoint-only preservation/no-op gates after address churn. A replacement pod begins a new
+cgroup/restart interval; preserve the interrupted interval instead of describing the new zero
+counters as uninterrupted overnight qualification.
+
 ## LRN-20261203-PREFIX-UPGRADE — Compare registered prefixes and preserve fields deliberately
 
 A passing fresh-schema backup cannot qualify deployed databases at older, non-identical component

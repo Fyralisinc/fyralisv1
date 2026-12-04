@@ -33,6 +33,14 @@ checks pass; vector publication and full before/after restart audit remain open.
 [current-target custody and gates](../reports/github-current-default-target-20261203.md).
 No scope, resource, source generation, credential or Think/release setting changes are authorized.
 
+### December4 restart recovery observation
+
+Original dependency identities/volumes match; approved native endpoint correction and exact
+preservation/no-op checks pass. Native code attempt12 reclaims its lease on the pinned2CPU/2GiB
+v3 worker; old exit255/Unknown and observer failure remain evidence. Cache55,654/85,181 with
+zero vectors at03:58:18 UTC is incomplete. New-pod zero counters do not prove an uninterrupted
+interval. [Recovery scope and remaining proof](../reports/ingestion-host-restart-recovery-20261204.md).
+
 ### Evidence inventory
 
 | Profile | Strongest existing evidence | Remaining qualification / decision |
