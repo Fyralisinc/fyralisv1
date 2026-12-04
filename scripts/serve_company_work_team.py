@@ -443,6 +443,7 @@ def main() -> None:
                             **({"goal_create": False, "goal_revise": False} if jagadamba else {}),
                         },
                         require_session_context=True,
+                        shaurya_workspace=roster.shaurya_workspace,
                         release_id=release.release_id if release else None,
                         invoice_access=operator.invoice_access if jagadamba else None,
                         invoice_review=reviewed.invoice_review

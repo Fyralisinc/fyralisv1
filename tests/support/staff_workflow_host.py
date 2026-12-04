@@ -118,7 +118,7 @@ class StaffWorkflowHost:
             self.principals[IMPORTER], payload, base64.b64decode(payload.data_base64)
         )
 
-    async def session(self, role):
+    async def session(self, role, *, shaurya_workspace: bool = False):
         secret = SecretStr("synthetic-staff-testing-credential-only-" + role)
         policy = self.policies[role]
         browser = ProductGoalBrowserHttpApp(
@@ -128,6 +128,7 @@ class StaffWorkflowHost:
             origin=ORIGIN,
             secure_cookie=False,
             require_session_context=True,
+            shaurya_workspace=shaurya_workspace,
             operation_availability={
                 "ask": role == self.owner,
                 "goal_create": False,

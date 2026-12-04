@@ -2907,6 +2907,7 @@ class ProductGoalApiHttpApp:
         commitment_tracking: Any = None,
         staff_questions: Any = None,
         case_planner: Any = None,
+        shaurya_workspace: bool = False,
     ) -> None:
         self._legacy = GoalApiHttpApp(runtime, bearer_secret=bearer_secret, policy=policy)
         from fyralis.product.runtime_settings import ProductRuntimeSettingsHttpApp
@@ -3003,6 +3004,7 @@ class ProductGoalApiHttpApp:
             )
         self._invoice_review = invoice_review
         self._staff_questions = staff_questions
+        self._shaurya_workspace = shaurya_workspace
         self._staff_cases = getattr(installation, "staff_cases", None)
         self._staff_case_reviews = None
         self._staff_case_planner = case_planner
@@ -3221,6 +3223,9 @@ class ProductGoalApiHttpApp:
             principal = self._legacy.authenticate({
                 k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope.get("headers", ())
             })
+            if parts[2:3] == ["workspace"] and not self._shaurya_workspace:
+                await ProductAskHttpApp._send(send, 404, {"error": "workspace_unavailable"})
+                return
             await staff_case_response(
                 self._staff_cases, self._staff_case_reviews, self._staff_case_planner,
                 principal, scope, receive, send,
@@ -3404,6 +3409,7 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
         commitment_tracking: Any = None,
         staff_questions: Any = None,
         case_planner: Any = None,
+        shaurya_workspace: bool = False,
     ) -> None:
         operations, owner_options = product_availability(runtime, policy)
         if runtime.runtime_settings is not None:
@@ -3413,6 +3419,8 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
                 name: permitted and operation_availability.get(name, permitted)
                 for name, permitted in operations.items()
             }
+        if shaurya_workspace:
+            operations["shaurya_workspace"] = True
         if getattr(runtime.work_installation, "staff_cases", None) is not None:
             operations["staff_case_subscriptions"] = True
         if staff_questions is not None:
@@ -3462,12 +3470,14 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
                 commitment_tracking=commitment_tracking,
                 staff_questions=staff_questions,
                 case_planner=case_planner,
+                shaurya_workspace=shaurya_workspace,
             ),
             bearer_secret=bearer_secret,
             origin=origin,
             secure_cookie=secure_cookie,
             actor_object_id=None if policy.actor_object_id is None else str(policy.actor_object_id),
             operation_availability=operations,
+            company_name=policy.company_name if shaurya_workspace else None,
             goal_owner_options=owner_options if operations["goal_create"] else (),
             direct_local_access=direct_local_access,
             capability_provider_options=capability_options,

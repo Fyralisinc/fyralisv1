@@ -838,7 +838,7 @@ def preview_host(
                         b"".join(message.get("body", b"") for message in messages[1:])
                     )
                     operations = body.get("operations", {})
-                    permitted = {"ask", "understanding", "human_attention", "invoices"}
+                    permitted = {"ask", "understanding", "human_attention", "invoices", "shaurya_workspace"}
                     if invoice_writes:
                         permitted.update(("invoice_import", "invoice_review", "invoice_reconcile"))
                     permitted.update(("analytics", "management_brief"))
@@ -1183,14 +1183,16 @@ def main() -> None:
             parser.error(
                 "Team config cannot be combined with single-operator identity or grant flags"
             )
-        from scripts.company_host_config import read_operators
+        from scripts.company_host_config import CompanyOperators, read_operators
 
         try:
+            roster = CompanyOperators.model_validate_json(args.operators_config.read_bytes())
             operators = read_operators(
                 args.operators_config,
                 tenant=args.tenant,
                 company=args.company,
                 allow_human_reports=args.authorize_human_reports,
+                roster=roster,
             )
         except (ValueError, OSError) as error:
             parser.error(str(error))
@@ -1336,6 +1338,7 @@ def main() -> None:
                             },
                             require_session_context=True,
                             release_id=release.release_id,
+                            shaurya_workspace=roster.shaurya_workspace,
                         ),
                     )
                 )

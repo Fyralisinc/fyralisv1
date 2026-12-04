@@ -66,6 +66,7 @@ class CompanyOperator(Contract):
 
 
 class CompanyOperators(Contract):
+    shaurya_workspace: bool = Field(default=False, exclude_if=lambda value: not value)
     operators: tuple[CompanyOperator, ...] = Field(min_length=1, max_length=20)
     workflow_knowledge_principal: str | None = Field(
         default=None, exclude_if=lambda value: value is None

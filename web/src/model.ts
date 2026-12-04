@@ -46,6 +46,7 @@ export type ProductOperation =
   | "work_navigation"
   | "simulated_staff_questions"
   | "staff_case_subscriptions"
+  | "shaurya_workspace"
   | "commitment_tracking"
   | "commitment_review"
   | "work_read"
@@ -76,6 +77,7 @@ export type ProductOperation =
   | "route_transition"
   | "delegation_transition";
 export interface ProductSession {
+  company_name?: string;
   schema_version?: "product-browser-session-v1";
   identity?: {
     tenant_id: string;
