@@ -1,5 +1,14 @@
 # Engineering learnings
 
+## LRN-20261204-POLL-RESTORE — Bind restored checkpoints to native lane and authority behavior
+
+The managed Jira scheduler prioritizes eligible live work; a historical page can violate its
+persisted live cutoff even when the same payload is valid for backfill. Correct the fixture,
+not the lane/window fence. Keep restored checkpoint/request assertions and both credential
+composition branches. Prove pause against cold and cached runners plus canonical read/claim
+APIs while READY remains stored, then explicitly correct it. Separate SQL-native composition
+proof from synthetic transport behavior and real coordinated recovery claims.
+
 ## LRN-20261204-MANAGED-RESTORE — Qualify the consumer of a restored grant
 
 Broker fencing alone does not cover SQL generation/version state, reviewed artifacts or mounted

@@ -262,3 +262,14 @@ copied bearer revocation, polling/canonical read guards, other profiles, one all
 representative production recovery remain open. At04:56:30 GitHub cache59,230/85,181,zero vectors,
 unchanged2CPU/2GiB and disabled Think/release; full indexing remains open.
 [Requirement, native owners, preserved failures and limits](../reports/managed-credential-recovery-20261204.md).
+
+## December4 — Selected managed polling and canonical SQL recovery
+
+Two native direct-OAuth/BYOC-format cases now exercise current environment polling/raw/Evidence
+and nonowner readiness/read/claim owners across exact SQL restore. Canonical/ACK replay, saved
+child continuation and explicit resume succeed; paused cold/cached runners and read/claim APIs
+deny without readiness demotion, and changed-position bytes deny ACK. Source SQL and historical
+evidence remain; all owned fixtures retire. No live/runtime change. Synthetic transports and
+unexpired leases do not close real provider/transport/refresh/process restart/all-store/scale gates.
+At05:29:07 cache61,526/85,181,zero vectors, unchanged2CPU/2GiB and disabled Think/release; full
+indexing remains open. [Requirement, active owners and proof](../reports/managed-poll-canonical-recovery-20261204.md).

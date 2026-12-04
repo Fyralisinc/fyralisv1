@@ -1,5 +1,18 @@
 # Implementation journey
 
+## Current position — 2026-12-04 — Managed Jira polling/canonical SQL recovery passes
+
+Actual environment polling/raw/Evidence compositions now have two native direct-OAuth/BYOC
+profile witnesses through capture, normalization, canonical acknowledgment, grounding/READY,
+exact SQL restore, replay and saved child-checkpoint continuation. Cold and cached warm pollers,
+reads and both claim APIs deny pause while readiness stays READY; explicit resume restores access.
+Changed bytes at retained delivery position reject without ACK. Source SQL remains exact; all owned
+DBs/roles/private fixtures retire. Preserve first live-cutoff fixture rejection; no runtime change.
+At05:29:07 GitHub target cache61,526/85,181,zero vectors; unchanged2CPU/2GiB,disabled Think/release,
+12 retired views denied, all24 approved Deployments Ready. Real transports/refresh/process restart,
+all-store/representative production recovery and full indexing remain open.
+[Owners, executed proof, custody and limits](../reports/managed-poll-canonical-recovery-20261204.md).
+
 ## Current position — 2026-12-04 — Managed Jira fenced restore and fresh-process recovery pass
 
 One isolated native gate now covers SQL/encrypted-broker/mount/artifact restore through explicit
@@ -39948,3 +39961,11 @@ for explicit successor correction. Final proof includes actual nonowner managed 
 fresh process with read-only SQL/Secret writes blocked. Keep both failed fixture assumptions and
 all original source data/receipts. All owned test stores retire; no live credential or runtime change.
 [Executed selected-profile proof and open production boundaries](../reports/managed-credential-recovery-20261204.md).
+
+## 2026-12-04 — Proved managed polling through recovered canonical reads
+
+Use actual composed nonowner polling/raw/Evidence/identity/assimilation owners, synthetic provider
+and transports, and exact native SQL recovery. Both credential branches preserve canonical replay
+and continue the saved child; cold/warm pause fences work without readiness demotion. Explicit
+resume and claim succeed, changed-position ACK rejects. All owned resources retire; live-cutoff
+fixture failure remains. [Qualified boundaries and open production gates](../reports/managed-poll-canonical-recovery-20261204.md).

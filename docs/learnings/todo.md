@@ -1,5 +1,17 @@
 # Explicitly deferred work
 
+## 2026-12-04 — Selected managed polling/canonical recovery completed
+
+COMPLETED two native direct-OAuth/BYOC-format Jira poll/raw/Evidence/READY/read/claim SQL-restore
+cases under actual nonowner roles. Exact canonical/ACK replay and saved child continuation pass;
+paused cold and warm runners/read/claim owners deny while readiness stays READY. Explicit resume
+restores successful read/claim and changed-position bytes still deny ACK. Original SQL preserved;
+all owned DBs/roles/private fixtures retire; first live-cutoff fixture failure remains. No live change.
+OPEN real provider/transport lifecycle and refresh, process/service restart, one all-store recovery,
+other profiles, representative history/backfill/load/retention/freshness/RPO/RTO and exact release.
+At05:29:07 GitHub cache61,526/85,181,zero vectors; full publication/read/restart remains open.
+No new postponement agreement. [Actual native paths and limits](../reports/managed-poll-canonical-recovery-20261204.md).
+
 ## 2026-12-04 — Selected managed Jira restore/correction completed
 
 COMPLETED native SQL/broker/key/mount/artifact restore with actual source-runtime nonowner writes,
