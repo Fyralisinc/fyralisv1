@@ -2,7 +2,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { fixtureEvidence } from "../data/executiveFixture";
+import { fixtureDecision } from "../data/fixture";
 import { createPreviewApi } from "../preview/api";
+import { useUI } from "../state/ui";
 import { App } from "./App";
 
 beforeEach(() => {
@@ -13,16 +16,22 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 function openApp(workspace = true, attentionAvailable = true, workflowHome = false,
-  fetchWorkflows?: () => Response | Promise<Response>) {
+  fetchWorkflows?: () => Response | Promise<Response>,
+  { morningBrief = false, sessionReady, addressedDecision = false }: {
+    morningBrief?: boolean; sessionReady?: Promise<void>; addressedDecision?: boolean;
+  } = {}) {
   const preview = createPreviewApi();
   preview.delay(0);
   const fetch = vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
     const response = await preview.fetch(url, init);
     if (workspace && String(url).endsWith("/session")) {
+      await sessionReady;
       const session = await response.json();
       return Response.json({ ...session, company_name: "Shaurya Steel", operations: {
         ...session.operations, shaurya_workspace: true,
         ...(workflowHome ? { shaurya_workflow_home: true } : {}),
+        ...(morningBrief ? { shaurya_morning_brief: true } : {}),
+        ...(addressedDecision ? { decision_commit: false } : {}),
       } });
     }
     if (String(url).endsWith("/work/staff-cases/workspace")) return fetchWorkflows ? fetchWorkflows() : Response.json({ workflows: [
@@ -34,7 +43,16 @@ function openApp(workspace = true, attentionAvailable = true, workflowHome = fal
     if (String(url).endsWith("/workspace/attention")) return attentionAvailable ? Response.json({ items: [
       { item_id: "one", target: { kind: "work", work_id: "native-work" }, title: "Verify the allocation", detail: null,
         due_at: null, state: "unresolved", unread: true },
+      ...(addressedDecision ? [{
+        item_id: fixtureDecision.decision_id, title: fixtureDecision.question,
+        target: { kind: "decision", decision_id: fixtureDecision.decision_id },
+        detail: fixtureDecision.blocking_reason, due_at: null, state: "unresolved", unread: true,
+      }] : []),
     ] }) : Response.json({ error: "unavailable" }, { status: 503 });
+    if (addressedDecision && String(url).endsWith("/decisions/" + fixtureDecision.decision_id))
+      return Response.json(fixtureDecision);
+    if (addressedDecision && String(url).endsWith("/evidence/atlas-legal-review"))
+      return Response.json(fixtureEvidence["atlas-legal-review"]);
     return response;
   });
   vi.stubGlobal("fetch", fetch);
@@ -42,6 +60,105 @@ function openApp(workspace = true, attentionAvailable = true, workflowHome = fal
   render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><App /></QueryClientProvider>);
   return { fetch, user: userEvent.setup() };
 }
+
+it("signs into the executive front door without flashing a legacy page, and returns from a workflow", async () => {
+  let resolveSession!: () => void;
+  const sessionReady = new Promise<void>((resolve) => { resolveSession = resolve; });
+  const { user, fetch } = openApp(true, true, true, undefined, { morningBrief: true, sessionReady });
+  expect(screen.getByText("Opening Fyralis…")).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Home" })).toBeNull();
+  expect(screen.queryByRole("main", { name: "Work" })).toBeNull();
+  expect(screen.queryByRole("main", { name: "Morning brief" })).toBeNull();
+  resolveSession();
+  expect(await screen.findByRole("main", { name: "Morning brief" })).toBeVisible();
+  expect(screen.queryByRole("main", { name: "Workflows" })).toBeNull();
+  await user.click(screen.getByRole("button", { name: "Workspace menu" }));
+  const navigation = within(screen.getByRole("navigation", { name: "Main views" }));
+  const brief = navigation.getByRole("link", { name: "Morning brief" });
+  expect(brief).toHaveAttribute("aria-current", "page");
+  expect(brief.getAttribute("href")).toMatch(/\?view=morning-brief$/);
+  await user.click(await navigation.findByRole("link", { name: "Payment collections" }));
+  expect(window.location.search).toBe("?view=workflow&workflow=collections");
+  expect(await screen.findByRole("link", { name: "Back to morning brief" })).toBeVisible();
+  act(() => window.history.back());
+  expect(await screen.findByRole("main", { name: "Morning brief" })).toBeVisible();
+  expect(window.location.search).toBe("");
+  act(() => window.history.forward());
+  await user.click(await screen.findByRole("link", { name: "Back to morning brief" }));
+  expect(window.location.search).toBe("?view=morning-brief");
+  expect(await screen.findByRole("main", { name: "Morning brief" })).toBeVisible();
+  expect(fetch.mock.calls.every(([, init]) => !init?.method || init.method === "GET")).toBe(true);
+});
+
+it("opens the executive bookmark and keeps Ask available for a configured session", async () => {
+  window.history.replaceState({}, "", "/?view=morning-brief");
+  window.dispatchEvent(new PopStateEvent("popstate"));
+  const { user, fetch } = openApp(true, true, false, undefined, { morningBrief: true });
+  expect(await screen.findByRole("main", { name: "Morning brief" })).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Workspace menu" }));
+  await user.click(screen.getByRole("link", { name: "Ask" }));
+  const composer = await screen.findByRole("region", { name: "Ask Fyralis" });
+  fireEvent.change(within(composer).getByRole("textbox", { name: "Ask Fyralis" }),
+    { target: { value: "What should I focus on first?" } });
+  await user.click(within(composer).getByRole("button", { name: "Send to Fyralis" }));
+  await screen.findByRole("main", { name: "Ask Fyralis conversation" });
+  expect(fetch.mock.calls.filter(([url, init]) => String(url).endsWith("/ask") && init?.method === "POST")).toHaveLength(1);
+  await user.click(screen.getByRole("link", { name: "Fyralis home" }));
+  expect(window.location.search).toBe("?view=morning-brief");
+  expect(await screen.findByRole("main", { name: "Morning brief" })).toBeVisible();
+});
+
+it("closes an executive decision original back to the same decision and restores each opener", async () => {
+  const { user, fetch } = openApp(true, true, true, undefined, { morningBrief: true, addressedDecision: true });
+  const brief = await screen.findByRole("main", { name: "Morning brief" });
+  const decisionOpener = await within(brief).findByRole("button", { name: fixtureDecision.question });
+  await user.click(decisionOpener);
+  const decision = await screen.findByRole("dialog", { name: "Decision workspace" });
+  const sourceOpener = await within(decision).findByRole("button", { name: "Decision source 1" });
+  expect(within(decision).getByText("Review only. Bring your preferred option to the meeting.")).toBeVisible();
+  expect(within(decision).getByRole("button", { name: fixtureDecision.options[0].description })).toBeDisabled();
+  await user.click(sourceOpener);
+  const source = await screen.findByRole("dialog", { name: "Original source" });
+  await within(source).findByText(fixtureEvidence["atlas-legal-review"].content, { selector: "p" });
+  expect(brief).toBeVisible();
+  expect(screen.queryByRole("main", { name: "Workflows" })).toBeNull();
+  const decisionSelections: (string | undefined)[] = [];
+  const unsubscribe = useUI.subscribe((current, previous) => {
+    if (current.selectedDecisionId !== previous.selectedDecisionId)
+      decisionSelections.push(current.selectedDecisionId);
+  });
+  try {
+    await user.click(within(source).getByRole("button", { name: "Close source" }));
+    await waitFor(() => expect(new URLSearchParams(window.location.search).has("source")).toBe(false));
+    expect(decisionSelections).toEqual([]);
+  } finally {
+    unsubscribe();
+  }
+  expect(decision).toBeVisible();
+  expect(sourceOpener).toHaveFocus();
+  await user.click(sourceOpener);
+  await screen.findByRole("dialog", { name: "Original source" });
+  act(() => window.history.back());
+  await waitFor(() => expect(screen.queryByRole("dialog", { name: "Original source" })).toBeNull());
+  expect(decision).toBeVisible();
+  expect(sourceOpener).toHaveFocus();
+  await user.click(within(decision).getByRole("button", { name: "Close decision workspace" }));
+  await waitFor(() => expect(screen.queryByRole("dialog", { name: "Decision workspace" })).toBeNull());
+  expect(decisionOpener).toHaveFocus();
+  expect(brief).toBeVisible();
+  expect(fetch.mock.calls.every(([, init]) => !init?.method || init.method === "GET")).toBe(true);
+});
+
+it("denies an executive bookmark for an ordinary workspace account and keeps its existing front door", async () => {
+  window.history.replaceState({}, "", "/?view=morning-brief");
+  window.dispatchEvent(new PopStateEvent("popstate"));
+  const { user } = openApp(true, true, true);
+  expect(await screen.findByText("Morning brief is unavailable for this account.")).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Workspace menu" }));
+  expect(screen.queryByRole("link", { name: "Morning brief" })).toBeNull();
+  await user.click(screen.getByRole("link", { name: "Workflows" }));
+  expect(await screen.findByRole("main", { name: "Workflows" })).toBeVisible();
+});
 
 it("opens indexed workflows from the provider-free landing without sending an Ask", async () => {
   const { user, fetch } = openApp(true, true, true);
@@ -53,6 +170,7 @@ it("opens indexed workflows from the provider-free landing without sending an As
   expect(within(landing).getByRole("link", { name: "Dealer orders" })).toBeVisible();
   await user.click(collections);
   expect(window.location.search).toBe("?view=workflow&workflow=collections");
+  expect(screen.queryByRole("link", { name: "Back to morning brief" })).toBeNull();
   act(() => window.history.back());
   const reopened = await screen.findByRole("main", { name: "Workflows" });
   await user.click(within(reopened).getByRole("link", { name: "Conversations" }));

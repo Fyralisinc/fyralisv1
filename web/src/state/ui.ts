@@ -21,11 +21,12 @@ export function workspaceWorkflowTitle(kind: WorkspaceWorkflow, hasAssignments?:
 }
 export type WorkflowTab = "overview" | "records" | "activity" | "settings";
 type NativeSection = "home" | "goals" | "requests" | "work" | "invoices" | "analytics";
-export type ProductSection = NativeSection | "ask" | "workflow" | "alerts";
+export type ProductSection = NativeSection | "ask" | "workflow" | "alerts" | "brief";
 
 const sectionViews = {
   home: "home", goals: "company", requests: "requests", work: "work",
   invoices: "invoices", analytics: "analytics", ask: "ask", workflow: "workflow", alerts: "alerts",
+  brief: "morning-brief",
 } satisfies Record<ProductSection, string>;
 export const workspaceSourceParams = ["source", "sourceWorkflow", "sourceSubscription", "sourceSnapshot", "sourceCase", "sourceMetric", "sourceRecord", "sourceCoverage"] as const;
 const navigationKeys = ["goal", "work", "resource", "ask", "thread", "reply", "view", "panel", "home", "approval", "workflow", "subscription", "case", "setup", "mode", "question", "tab", ...workspaceSourceParams];
@@ -137,7 +138,7 @@ interface UIState {
   workflowTab: WorkflowTab;
   workflowCaseId?: string;
   workflowSetup: boolean;
-  openWorkspace: (location: WorkspaceLocation) => void;
+  openWorkspace: (location: WorkspaceLocation, historyState?: { fromMorningBrief: true }) => void;
   homeFilter: "all" | "decisions";
   setHomeFilter: (filter: "all" | "decisions") => void;
   selectedGoalId?: string;
@@ -160,9 +161,9 @@ interface UIState {
 export const useUI = create<UIState>((set, get) => ({
   ...locationState(),
   askOpen: false,
-  openWorkspace: (location) => {
+  openWorkspace: (location, historyState) => {
     const href = workspaceHref(location);
-    if (href !== window.location.href) window.history.pushState({}, "", href);
+    if (href !== window.location.href) window.history.pushState(historyState ?? {}, "", href);
     set({ ...locationState(), askOpen: false, selectedDecisionId: undefined });
   },
   openWorkResource: (workResource, selectedWorkId) => {
@@ -255,10 +256,24 @@ export function resetIdentityNavigation() {
   });
 }
 
+let decisionHistoryScope: string | undefined;
+
+export function bindDecisionHistoryScope(scope: string) {
+  decisionHistoryScope = scope;
+  return () => {
+    if (decisionHistoryScope === scope) decisionHistoryScope = undefined;
+  };
+}
+
+export function decisionAtLocation(scope = decisionHistoryScope): string | undefined {
+  const entry = window.history.state?.shauryaDecision;
+  return scope && entry?.scope === scope && typeof entry.id === "string" ? entry.id : undefined;
+}
+
 window.addEventListener("popstate", () => {
   useUI.setState({
     ...locationState(),
     askOpen: false,
-    selectedDecisionId: undefined,
+    selectedDecisionId: decisionAtLocation(),
   });
 });

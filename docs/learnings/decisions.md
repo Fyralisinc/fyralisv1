@@ -18749,3 +18749,7 @@ Use typed opening and recovery thresholds over a source-owned comparable measure
 ## 2026-12-02 — Reuse comparison rules in both directions
 
 Use the same comparison state transitions for a rising cost and a falling sales measure. Bind each published rule to the installed measure preset and compare the source numerators and weights before rendering rounded prices. Use the existing controlled landed-cost aggregation for procurement and carry the exact grouping keys and original rows into the case. [Procurement comparison workflow](../runbooks/jagadamba-synthetic-staging.md#teach-procurement-price-variance)
+
+## 2026-12-03 — Derive the CEO brief from the operator’s existing workflow access
+
+Enable the executive landing per operator. Read that operator’s permitted workflow installations and addressed decisions on entry and refresh. Keep amounts and cutoffs tied to the source installation. Label proposed follow-ups separately from issued work and preserve the original decision’s write authority. [CEO brief plan](../plans/shaurya-ceo-morning-brief.md)

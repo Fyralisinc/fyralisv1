@@ -322,10 +322,17 @@ function CaseInspector({
     (cell) => cell.id === task.cell,
   );
   const mainFigure = primaryFigure ?? measures[0];
+  const mainFigureLabel =
+    data.kind === "orders" && (primaryFigure || !exactRecord)
+      ? task.measure
+      : mainFigure?.label === "Remaining overdue invoice balance"
+        ? "Overdue invoice balance"
+        : mainFigure?.label;
   const comparisonFigures = !data.stale
-    ? (exactRecord?.cells.filter(
-        (cell) => cell !== mainFigure && task.caseFigures?.includes(cell.id),
-      ) ?? [])
+    ? (task.caseFigures ?? []).flatMap((id) => {
+        const figure = exactRecord?.cells.find((cell) => cell.id === id);
+        return figure && figure !== mainFigure ? [figure] : [];
+      })
     : [];
   const stockResolution =
     data.kind === "daily" &&
@@ -397,7 +404,7 @@ function CaseInspector({
         setReview((current) => (current === "open" ? "closed" : "open"))
       }
     >
-      {isCollections ? "Staff questions and replies" : "Review staff reply"}
+      Staff questions and replies
     </button>
   );
   const exactCountAvailable =
@@ -493,11 +500,7 @@ function CaseInspector({
             aria-label="Key figures"
           >
             <div>
-              <dt>
-                {mainFigure.label === "Remaining overdue invoice balance"
-                  ? "Overdue invoice balance"
-                  : mainFigure.label}
-              </dt>
+              <dt>{mainFigureLabel}</dt>
               <dd>
                 {exactValue(mainFigure.value, mainFigure.unit)}
                 {stockResolution && (

@@ -1,6 +1,8 @@
 """Signed index keeps current grants and bounded discovery across six installed routines."""
 
 import asyncio
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import UTC, datetime
 from time import perf_counter
 
@@ -112,9 +114,30 @@ def test_signed_index_batches_authority_and_rechecks_revocations(
             row["setup_available"] for row in all_rows.values()
         )
         assert all_rows["management"]["management_delegation_available"]
+        staff_cases = host.work.staff_cases
+        outer_read = ContextVar("staff_case_read_connection", default=False)
+        open_cases = staff_cases._db
+        live_binding = staff_cases._binding
+
+        @contextmanager
+        def tracked_case_read(p):
+            with open_cases(p) as conn:
+                token = outer_read.set(True)
+                try:
+                    yield conn
+                finally:
+                    outer_read.reset(token)
+
+        def check_binding(p, spec, expected=None):
+            assert not outer_read.get(), "live authority can require a different pool connection"
+            return live_binding(p, spec, expected)
+
+        monkeypatch.setattr(staff_cases, "_db", tracked_case_read)
+        monkeypatch.setattr(staff_cases, "_binding", check_binding)
         management, _ = await owner("GET", f"{path}/management")
         assert management["management_delegation_available"]
         assert management["subscription_id"] == installed["management"]
+        assert management["monitor"]["settings"]["authoring_id"]
         assert (await staff("GET", path))[0]["workflows"] == []
         imports = (await importer("GET", path))[0]["workflows"]
         assert [(row["kind"], row["setup_available"], row["subscriptions"]) for row in imports] == [

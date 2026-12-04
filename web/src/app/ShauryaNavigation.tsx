@@ -120,7 +120,7 @@ function NavigationMenu({ label, children }: { label: string; children: ReactNod
   </details>;
 }
 
-export function ShauryaNavigation({ current, index, nativeLinks, onNavigate, onNewConversation, unread, navRef, workflowHome }: {
+export function ShauryaNavigation({ current, index, nativeLinks, onNavigate, onNewConversation, unread, navRef, workflowHome, morningBrief }: {
   current?: WorkspaceLocation;
   index?: WorkspaceIndex;
   nativeLinks: { section: WorkspaceLocation["section"]; label: string }[];
@@ -129,6 +129,7 @@ export function ShauryaNavigation({ current, index, nativeLinks, onNavigate, onN
   unread?: number;
   navRef: Ref<HTMLElement>;
   workflowHome: boolean;
+  morningBrief: boolean;
 }) {
   const [filter, setFilter] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -154,6 +155,9 @@ export function ShauryaNavigation({ current, index, nativeLinks, onNavigate, onN
       <ProductIcon name={collapsed ? "forward" : "back"} />
     </button>
     <div className="shaurya-nav-items" id={id} data-open={menuOpen}>
+      {morningBrief && <Link location={{ section: "brief" }} icon="document" current={current?.section === "brief"} onNavigate={navigate}>
+        Morning brief
+      </Link>}
       {onNewConversation && <button type="button" className="shaurya-nav-new" onClick={() => {
         setMenuOpen(false);
         onNewConversation();

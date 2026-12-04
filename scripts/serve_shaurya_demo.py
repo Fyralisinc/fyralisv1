@@ -92,13 +92,18 @@ def isolated_database(pg_socket: Path):
             retire_database(admin, database, identity)
 
 
-async def seed(connect, directory: Path, *, fresh: bool):
+async def seed(connect, directory: Path, *, fresh: bool, morning: bool = False):
     cases = json.loads((ROOT / "tests/fixtures/staff_taught_workflows/six_cases.json").read_text())
+    # The executive demo opens at 08:55 in Kathmandu before the morning meeting.
+    demo_time = (
+        datetime(2026, 12, 7, 3, 10, tzinfo=UTC)
+        if morning else datetime(2026, 12, 7, 10, tzinfo=UTC)
+    )
     no_model = NoModel()
     host = mount_staff_workflow_host(
         connect,
         directory,
-        clock=FrozenClock(datetime(2026, 12, 7, 10, tzinfo=UTC)),
+        clock=FrozenClock(demo_time),
         ask_model=no_model,
         work_model=no_model,
         author_model=no_model,
@@ -181,7 +186,7 @@ def prepare_sales_question(host, subscription_id):
     raise RuntimeError(f"The synthetic sample did not reach a Sales question ({frame.status})")
 
 
-def run_preview(host, sockets, static_root, question_id):
+def run_preview(host, sockets, static_root, question_id, *, ceo: bool):
     ports = [listener.getsockname()[1] for listener in sockets]
     release = static_root / "release-id.json"
     release_id = json.loads(release.read_text())["release_id"] if release.is_file() else None
@@ -199,6 +204,7 @@ def run_preview(host, sockets, static_root, question_id):
             staff_questions=host.mailbox,
             shaurya_workspace=True,
             shaurya_workflow_home=True,
+            shaurya_morning_brief=ceo and role == OPERATOR,
             operation_availability={"ask": role == OPERATOR, "goal_create": False},
         )
         apps[port] = preview_host(product, static_root, work_writes=True)
@@ -220,7 +226,8 @@ def run_preview(host, sockets, static_root, question_id):
     )
     worker.start()
     try:
-        print(f"Synthetic finance operator  http://{BIND}:{ports[0]}/", flush=True)
+        landing = "CEO brief" if ceo else "finance operator"
+        print(f"Synthetic {landing:<17} http://{BIND}:{ports[0]}/", flush=True)
         print(
             f"Synthetic sales inbox       http://{BIND}:{ports[1]}/?view=alerts"
             f"&question={question_id}",
@@ -251,11 +258,20 @@ def main():
     parser.add_argument("--assets", type=Path, default=ROOT / "web/dist",
                         help="Use a specific compiled web build")
     parser.add_argument(
+        "--ceo", action="store_true", help="Open the Morning brief for the synthetic operator"
+    )
+    parser.add_argument(
+        "--changed-morning", action="store_true",
+        help="Open the CEO brief after revised exports and an addressed dispatch review",
+    )
+    parser.add_argument(
         "--fresh-collections",
         action="store_true",
         help="Leave Collections ready for its first guided activation",
     )
     args = parser.parse_args()
+    if args.changed_morning and args.fresh_collections:
+        parser.error("--changed-morning needs all six active workflows")
     if not args.pg_socket.is_absolute() or "," in str(args.pg_socket):
         parser.error("Choose a single absolute local PostgreSQL Unix socket directory")
     static_root = args.assets.resolve()
@@ -276,10 +292,19 @@ def main():
     ):
         pool.wait(timeout=10)
         host, sample = asyncio.run(
-            seed(pool.connection, Path(directory), fresh=args.fresh_collections)
+            seed(
+                pool.connection, Path(directory), fresh=args.fresh_collections,
+                morning=args.ceo or args.changed_morning,
+            )
         )
         question_id = prepare_sales_question(host, sample)
-        run_preview(host, [finance, sales], static_root, question_id)
+        if args.changed_morning:
+            from tests.support.shaurya_brief_morning import apply_morning_revisions
+
+            apply_morning_revisions(host, SOURCE)
+        run_preview(
+            host, [finance, sales], static_root, question_id, ceo=args.ceo or args.changed_morning
+        )
 
 
 if __name__ == "__main__":

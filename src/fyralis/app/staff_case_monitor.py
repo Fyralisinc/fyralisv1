@@ -185,7 +185,8 @@ def monitor_view(cases: StaffCaseService, p: PrincipalContext, sid: str) -> Moni
         can_control = False
     with cases._db(p) as conn:
         spec, pin, hard_pause = cases._subscription(conn, p, sid)
-        cases._binding(p, spec, pin)
+    cases._binding(p, spec, pin)
+    with cases._db(p) as conn:
         return _view(cases, p, conn, sid, spec, pin, hard_pause, can_control=can_control)
 
 

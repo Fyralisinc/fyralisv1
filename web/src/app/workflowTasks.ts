@@ -29,9 +29,9 @@ export const workflowTasks: Record<WorkspaceWorkflow, WorkflowTask> = {
     queue: "Orders to follow up",
     records: "Order book",
     subject: "Dealer and order",
-    measure: "Unfilled demand",
+    measure: "Awaiting signed acceptance",
     cell: "remaining_demand",
-    caseFigures: ["requested", "cleared", "accepted"],
+    caseFigures: ["requested", "cleared", "arrived", "accepted"],
   },
   lost_sales: {
     ask: "Ask about sales",

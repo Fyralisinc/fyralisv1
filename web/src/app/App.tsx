@@ -12,6 +12,7 @@ import { AnalyticsWorkspace } from "./AnalyticsWorkspace";
 import { canOpenWorkspaceEntry, ShauryaNavigation, ShauryaWorkflowDirectory, useShauryaIndex } from "./ShauryaNavigation";
 import { WorkflowWorkspace } from "./WorkflowWorkspace";
 import { ShauryaInbox, useWorkspaceAttention } from "./ShauryaInbox";
+import { MorningBrief } from "./MorningBrief";
 import { StaffPresetSetup } from "./StaffPresetSetup";
 import { isAssignment } from "./WorkAssignment";
 import { CapabilityRequests, type PreparedRequest } from "./CapabilityRequests";
@@ -29,7 +30,7 @@ import type {
   WorkFrame,
   ProductSession,
 } from "../model";
-import { resetIdentityNavigation, useUI, workspaceHref, workspaceSourceParams, workspaceWorkflowTitle, type ProductSection, type WorkspaceLocation, type WorkspaceWorkflow } from "../state/ui";
+import { bindDecisionHistoryScope, decisionAtLocation, resetIdentityNavigation, useUI, workspaceHref, workspaceSourceParams, workspaceWorkflowTitle, type ProductSection, type WorkspaceLocation, type WorkspaceWorkflow } from "../state/ui";
 import { workflowWorkspaceKind } from "../api/workflowWorkspace";
 import {
   ApiError,
@@ -152,6 +153,7 @@ type SourceOrigin = {
 
 function conversationAtLocation(workspace = false): ConversationEntry | undefined {
   const params = new URLSearchParams(window.location.search);
+  if (params.get("view") === "morning-brief") return;
   const id = params.get("thread");
   if (id) return { key: id, threadId: id, focusRequestId: params.get("reply") ?? undefined, title: "Back to your work" };
   if (workspace && params.get("view") === "ask" && params.get("mode") === "history" && !params.has("panel"))
@@ -365,6 +367,13 @@ function ProductApp() {
   const session = useSession();
   const shaurya = session.isSuccess && session.data.operations?.shaurya_workspace === true;
   const workflowHome = shaurya && session.data.operations?.shaurya_workflow_home === true;
+  const morningBrief = shaurya && session.data.operations?.shaurya_morning_brief === true;
+  const workspaceIdentity = session.data ? sessionIdentity(session.data) : "";
+  // Restore open decision overlays only for this mounted signed identity.
+  const decisionHistoryScope = useMemo(() => crypto.randomUUID(), [workspaceIdentity]);
+  useLayoutEffect(() => shaurya ? bindDecisionHistoryScope(decisionHistoryScope) : undefined,
+    [shaurya, decisionHistoryScope]);
+  const decisionFromHistory = decisionAtLocation(decisionHistoryScope);
   const [conversationEntry, setConversationEntry] = useState(() => conversationAtLocation(shaurya));
   const activeEntryKey=useRef(conversationEntry?.key);activeEntryKey.current=conversationEntry?.key;
   const conversationOpener = useRef<HTMLElement | null>(null);
@@ -436,10 +445,18 @@ function ProductApp() {
   useProductEvents();
   const route = useUI();
   const workspaceRoute = route.section === "ask" || route.section === "workflow" || route.section === "alerts";
-  const ui = !shaurya && workspaceRoute ? { ...route, section: "home" as const } : route;
   const params = new URLSearchParams(window.location.search);
+  const defaultWorkspace = route.section === "home" && !route.utility && !route.inspectorOpen &&
+    !["view", "goal", "home", "work", "ask"].some((key) => params.has(key));
+  const briefRoute = route.section === "brief" || (morningBrief && defaultWorkspace &&
+    !["thread", "reply", "approval"].some((key) => params.has(key)) &&
+    (!params.has("source") || Boolean(decisionFromHistory)));
+  const ui = briefRoute ? { ...route, section: "brief" as const }
+    : !shaurya && workspaceRoute ? { ...route, section: "home" as const } : route;
+  const returnToBrief = morningBrief && ui.section === "workflow" &&
+    window.history.state?.fromMorningBrief === true;
   const askLanding = shaurya && !ui.utility && !ui.inspectorOpen && (
-    ui.section === "ask" || (ui.section === "home" && !["view", "goal", "home", "work", "ask"].some((key) => params.has(key)))
+    ui.section === "ask" || (!briefRoute && defaultWorkspace)
   );
   const initialSavedAnswer = useRef({
     id: savedAskRequest(),
@@ -505,7 +522,6 @@ function ProductApp() {
   const canUseWebStaffInbox = session.data?.operations?.web_staff_questions === true;
   const canReviewStaffCases = session.isSuccess && session.data.operations?.staff_case_subscriptions === true;
   const staffIdentity = session.data?.session_context ?? session.data?.actor_object_id ?? "";
-  const workspaceIdentity = session.data ? sessionIdentity(session.data) : "";
   const workspaceIndex = useShauryaIndex(shaurya, workspaceIdentity);
   const workspaceAttention = useWorkspaceAttention(workspaceIdentity, shaurya);
   const workspaceIndexData = workspaceIndex.isSuccess ? workspaceIndex.data : undefined;
@@ -898,11 +914,12 @@ function ProductApp() {
     setExploringAnswer(true);
     setSourceId(undefined);
     if (ui.workflowSetup) void workspaceIndex.refetch();
-    ui.openWorkspace(location);
+    const fromMorningBrief = location.section === "workflow" && (briefRoute || returnToBrief);
+    ui.openWorkspace(location, fromMorningBrief ? { fromMorningBrief: true } : undefined);
     setConversationEntry(conversationAtLocation(true));
     const changedPage = location.section !== ui.section || location.workflow !== ui.workflow ||
       Boolean(location.setup) !== Boolean(ui.workflowSetup);
-    if (changedPage && (location.section === "workflow" || location.section === "alerts" ||
+    if (changedPage && (location.section === "brief" || location.section === "workflow" || location.section === "alerts" ||
       (location.section === "ask" && workflowHome && !location.history && !location.threadId)) && !location.caseId) {
       requestAnimationFrame(() => document.querySelector<HTMLElement>(".shaurya-route-page")?.focus({ preventScroll: true }));
     }
@@ -1058,6 +1075,8 @@ function ProductApp() {
   const openInboxDecision = (id: string) => {
     rememberConversation();
     setConversationEntry(undefined);
+    if (decisionFromHistory !== id)
+      window.history.pushState({ shauryaDecision: { scope: decisionHistoryScope, id } }, "");
     ui.openDecision(id);
   };
   const openNewWorkspaceConversation = () => {
@@ -1340,6 +1359,10 @@ function ProductApp() {
     const decisionId = ui.selectedDecisionId;
     const goalId = ui.selectedGoalId;
     const section = ui.section;
+    if (decisionId && decisionFromHistory === decisionId) {
+      window.history.back();
+      return;
+    }
     ui.openDecision(undefined);
     requestAnimationFrame(() => {
       const current = useUI.getState();
@@ -2313,15 +2336,16 @@ function ProductApp() {
     resumeWorkflow={resumeWorkflow} onWorkflowResumeHandled={workflowResumeHandled}
     relatedGoals={(ids,threadId)=><AnswerGoalLinks records={goalsUsingEvidence(ids,answerRecords).filter(({goal})=>goal.goal_id!==conversationEntry.goalId)} onOpen={(id)=>openConversationGoal(id,threadId)}/>}
     onOpenGoal={openConversationGoal}/>;
+  const workspaceFrontDoor = { section: morningBrief ? "brief" : "ask" } as const;
   return (
     <div className={`app-shell${shaurya ? " shaurya-shell" : ""}`}>
       <header className={`topbar${shaurya ? " shaurya-topbar" : ""}`}>
         <div className="brand">
-          {shaurya ? <a className="shaurya-brand-link" aria-label="Fyralis home" href={workspaceHref({ section: "ask" })}
+          {shaurya ? <a className="shaurya-brand-link" aria-label="Fyralis home" href={workspaceHref(workspaceFrontDoor)}
             onClick={(event) => {
               if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
               event.preventDefault();
-              navigateWorkspace({ section: "ask" });
+              navigateWorkspace(workspaceFrontDoor);
             }}><span className="brand-mark"><FyralisMark /></span><strong>Fyralis</strong></a> : <>
             <span className="brand-mark"><FyralisMark /></span><strong>Fyralis</strong>
           </>}
@@ -2346,6 +2370,7 @@ function ProductApp() {
           onNavigate={navigateWorkspace}
           onNewConversation={canUseModelAsk ? openNewWorkspaceConversation : undefined}
           workflowHome={workflowHome}
+          morningBrief={morningBrief}
           nativeLinks={[
             { section: "home", label: "Home" },
             { section: "goals", label: "Company goals" },
@@ -2757,7 +2782,7 @@ function ProductApp() {
                 }
                 onOpenEvidence={openSource}
                 loading={updates.isFetching}
-                readFailed={updates.isError}
+                readError={updates.error}
                 onRetry={() => void updates.refetch()}
                 hasMore={updates.hasNextPage}
                 onLoadMore={() => void updates.fetchNextPage()}
@@ -3214,10 +3239,27 @@ function ProductApp() {
           </div>
         </div>
       )}
+      {briefRoute && !ui.utility && !showingAnswer && !conversationEntry && (
+        <main aria-label="Morning brief" className="shaurya-page shaurya-route-page" tabIndex={-1}>
+          {morningBrief ? <MorningBrief identity={workspaceIdentity} actorId={session.data?.actor_object_id ?? undefined}
+            index={workspaceIndex}
+            onNavigate={navigateWorkspace} onOpenDecision={openInboxDecision} />
+            : <div className="shaurya-route-message">
+              <h1>Morning brief</h1>
+              <p>Morning brief is unavailable for this account.</p>
+            </div>}
+        </main>
+      )}
       {shaurya && !ui.utility && !showingAnswer && (!conversationEntry || conversationEntry.composeOnly) && (
         ui.section === "alerts" ? <div className="shaurya-page shaurya-route-page" tabIndex={-1}>
           <ShauryaInbox {...inboxProps} questionId={params.get("question") || undefined} />
         </div> : ui.section === "workflow" ? <div className="shaurya-page shaurya-route-page" tabIndex={-1}>
+          {returnToBrief && <a className="shaurya-brief-return" href={workspaceHref(workspaceFrontDoor)}
+            onClick={(event) => {
+              if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              event.preventDefault();
+              navigateWorkspace(workspaceFrontDoor);
+            }}><ProductIcon name="back" size={17} /> Back to morning brief</a>}
           {workflowLocation && ui.workflowSetup ? <>
             <div className="shaurya-setup-back"><button type="button" onClick={() => navigateWorkspace(workflowLocation)}>
               <ProductIcon name="back" /> {workspaceWorkflowTitle(workflowLocation.workflow, workflowIndexEntry?.management_delegation_available)}
@@ -3252,7 +3294,7 @@ function ProductApp() {
           </div>}
         </div> : null
       )}
-      <div className="legacy-workspace" hidden={Boolean(conversationEntry && !conversationEntry.composeOnly)}>
+      <div className="legacy-workspace" hidden={(briefRoute && !ui.utility) || Boolean(conversationEntry && !conversationEntry.composeOnly)}>
       {failedSavedAskId && (
         <aside
           className="answer-return"
@@ -3534,7 +3576,7 @@ function ProductApp() {
         </main>
       )}
       <div
-        className={`home-surface ${ui.section === "requests" || ui.section === "work" || ui.section === "invoices" || ui.section === "analytics" || (shaurya && (workspaceRoute || askLanding)) || ui.inspectorOpen || showingAnswer || openingSavedAnswer || ui.utility === "notifications" ? "workspace-hidden" : ""}`}
+        className={`home-surface ${briefRoute || ui.section === "requests" || ui.section === "work" || ui.section === "invoices" || ui.section === "analytics" || (shaurya && (workspaceRoute || askLanding)) || ui.inspectorOpen || showingAnswer || openingSavedAnswer || ui.utility === "notifications" ? "workspace-hidden" : ""}`}
       >
         <div
           className={`home-surface ${ui.section !== "home" ? "workspace-hidden" : ""}`}
@@ -4528,7 +4570,7 @@ function ProductApp() {
       <footer
         className={`ask-dock${ui.askOpen ? " is-open" : ""}${ui.inspectorOpen && selected && !ui.utility ? " ask-dock-goal" : ""}`}
         data-motion={askInstant ? "instant" : "pointer"}
-        hidden={askLanding || ((workflowHome || (shaurya && ui.section === "workflow")) && !ui.askOpen) || Boolean(conversationEntry) || (showingAnswer && !ui.askOpen)}
+        hidden={askLanding || ((briefRoute || workflowHome || (shaurya && ui.section === "workflow")) && !ui.askOpen) || Boolean(conversationEntry) || (showingAnswer && !ui.askOpen)}
       >
         <div className="ask-dock-inner">
           <div
@@ -4759,8 +4801,9 @@ function ProductApp() {
                   )}
                   {!canDecision && decision.data.status === "open" && (
                     <p role="status">
-                      You can review this decision. Recording a choice is
-                      unavailable in this workspace.
+                      {briefRoute
+                        ? "Review only. Bring your preferred option to the meeting."
+                        : "You can review this decision. Recording a choice is unavailable in this workspace."}
                     </p>
                   )}
                   {(!exactApproval ||
@@ -4910,7 +4953,8 @@ function ProductApp() {
                                     committed.decision_id
                                   ) {
                                     setChoiceToConfirm(undefined);
-                                    ui.openDecision(undefined);
+                                    if (decisionFromHistory === committed.decision_id) closeDecisionReview();
+                                    else ui.openDecision(undefined);
                                   }
                                   requestAnimationFrame(() => {
                                     const current = useUI.getState();

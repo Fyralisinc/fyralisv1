@@ -342,6 +342,69 @@ it("opens the exact case with keyboard, uses its own Ask snapshot and restores f
   expect(screen.queryByText("INV-032")).toBeNull();
 });
 
+it("opens the exact unanswered staff question without suggesting that a reply has arrived", async () => {
+  const subscription = `${root}/personal-flow`;
+  const caseId = "dispatch-case";
+  const route = `${root}/workspace/dispatch?subscription_id=personal-flow&case_id=${caseId}`;
+  const unanswered = {
+    ...entry,
+    key: ["Shipment A", "2"],
+    case_id: caseId,
+    reports: [],
+    next_actor: "dispatch",
+    reply_review_available: true,
+    reply_waiting_for_source_refresh: false,
+  };
+  const fetch = vi.fn(async (url: string, init: RequestInit) => {
+    expect(init.method).toBeUndefined();
+    if (url === route)
+      return Response.json({
+        ...page,
+        kind: "dispatch",
+        cases: [unanswered],
+        selection_id: caseId,
+        selected_case: unanswered,
+      });
+    if (url === subscription) return Response.json({ cases: [unanswered] });
+    expect(url).toBe(`${subscription}/${caseId}/questions`);
+    return Response.json({
+      questions: [
+        {
+          question_id: "q-dispatch",
+          case_id: caseId,
+          owner_id: "finance",
+          recipient: "dispatch",
+          sent_at: time,
+          question: "Can you confirm the missing signed quantity?",
+          replies: [],
+        },
+      ],
+    });
+  });
+  vi.stubGlobal("fetch", fetch);
+  const user = userEvent.setup();
+  mount({ kind: "dispatch", subscriptionId: "personal-flow", caseId });
+  const action = await screen.findByRole("button", {
+    name: "Staff questions and replies",
+  });
+  expect(
+    screen.queryByRole("button", { name: "Review staff reply" }),
+  ).toBeNull();
+  await user.click(action);
+  expect(
+    await screen.findByText("Can you confirm the missing signed quantity?"),
+  ).toBeVisible();
+  expect(screen.getByText("Waiting for a reply.")).toBeVisible();
+  expect(
+    screen.queryByRole("button", { name: "Record this reply" }),
+  ).toBeNull();
+  expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+    route,
+    subscription,
+    `${subscription}/${caseId}/questions`,
+  ]);
+});
+
 it.each([true, false])("keeps a rejected native reply edit and rereads the corrected case (pinned: %s)", async (pinned) => {
   const subscription = root + "/personal-flow";
   const reviewPath = `${subscription}/${entry.case_id}/reply-review`;
@@ -899,6 +962,7 @@ it.each([
       ["requested", "Original demand", "720", "bags"],
       ["cleared", "Finance cleared", "510", "bags"],
       ["accepted", "Signed acceptance", "480", "bags"],
+      ["arrived", "Physically arrived", "500", "bags"],
     ],
     supporting: ["stock", "Available stock in export", "260", "bags"],
   },
@@ -993,13 +1057,27 @@ it.each([
     });
     const inspector = await screen.findByRole("region", { name: "INV-032" });
     const leading = within(inspector).getByLabelText("Key figures");
-    for (const [, label, value, unit] of figures) {
-      const field = within(leading).getByText(label).parentElement!;
+    for (const [id, label, value, unit] of figures) {
+      const displayed =
+        kind === "orders" && id === "remaining_demand"
+          ? "Awaiting signed acceptance"
+          : label;
+      const field = within(leading).getByText(displayed).parentElement!;
       expect(
         within(field).getByText(
           value === null ? "Unknown" : `${value} ${unit}`,
         ),
       ).toBeVisible();
+    }
+    if (kind === "orders") {
+      const labels = Array.from(leading.querySelectorAll("dt"), (field) => field.textContent);
+      expect(labels).toEqual([
+        "Awaiting signed acceptance",
+        "Original demand",
+        "Finance cleared",
+        "Physically arrived",
+        "Signed acceptance",
+      ]);
     }
     const more = within(inspector).queryByText("More figures", {
       selector: "summary",

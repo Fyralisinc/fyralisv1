@@ -17,6 +17,21 @@ and follow-up, expand **Sources** to inspect the original, or use **Open work**.
 collections** returns to the list. The **Invoices** tab includes the reviewed balances and payment
 calendar. The Sales link opens an unanswered question addressed to that employee in the web inbox.
 
+Start the executive demo with the same compiled build.
+
+```sh
+PYTHONPATH=.:src .venv/bin/python -m scripts.serve_shaurya_demo --ceo
+```
+
+The operator link opens **Morning brief**. Open a case and its original row, then select **Back to
+morning brief**. The Sales link opens the addressed question.
+
+To open a second morning, run the same command with `--changed-morning`. This imports six revised exports. A larger overdue invoice and unsigned shipment appear, two earlier exceptions recover, and the CEO has a dispatch review timing question. Each launch uses an independent synthetic database.
+
+For an authorized signed Shaurya team, set `shaurya_workspace` to `true` on the team roster and
+`shaurya_morning_brief` to `true` on each designated operator. The host uses the operator's existing
+workflow, decision, source and Ask permissions.
+
 Pass `--fresh-collections` to start with the Collections exports present and its monitor inactive.
 From **Payment collections**, review the source mapping and recipients, then confirm activation.
 The runner uses native commands such as “Start collections” to prepare its sample routines without
@@ -32,4 +47,13 @@ To rerun the read-only navigation check, keep the compiled demo running. Set `FY
 
 ```sh
 node tests/support/packaged_pilot/browser/shaurya_workflow_browse.mjs http://127.0.0.1:5279 /tmp/shaurya-workflow-browse
+```
+
+To check two executives opening the brief together, build with an explicit release ID, for example
+`VITE_FYRALIS_RELEASE_ID=shaurya-local-ceo npm --prefix web run build`, then start the executive demo.
+Set `FYRALIS_PLAYWRIGHT` to the installed Playwright package path and use installed Google Chrome.
+Supply the demo's operator URL and the ID in the compiled `release-id.json`.
+
+```sh
+node tests/support/packaged_pilot/browser/shaurya_brief_first_open.mjs http://127.0.0.1:5279 "$(node -p 'require("./web/dist/release-id.json").release_id')"
 ```

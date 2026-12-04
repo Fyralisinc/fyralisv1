@@ -450,6 +450,60 @@ describe("Fyralis product state handling", () => {
       ),
     ).toBe(true);
   });
+  it("explains when both company updates sources are denied without offering a retry", async () => {
+    installApi((path, method, init) =>
+      path === "/api/company/cards" || path === "/api/company/context"
+        ? json(403, { error: "goal_read_denied" })
+        : defaultRoute(path, method, init),
+    );
+    renderApp();
+    const user = userEvent.setup();
+    await user.click((await screen.findAllByRole("button", { name: "Company updates" }))[0]);
+    const panel = await screen.findByRole("main", { name: "Company updates" });
+    expect(await within(panel).findByText("Company updates are unavailable for this account.")).toBeVisible();
+    expect(within(panel).queryByRole("button", { name: "Try again" })).toBeNull();
+    expect(within(panel).queryByRole("textbox", { name: "Find company updates" })).toBeNull();
+  });
+
+  it.each(["goal updates", "company records"] as const)(
+    "retries transient %s while explaining the other source is denied",
+    async (source) => {
+      const goals = source === "goal updates";
+      const retryPath = goals ? "/api/company/cards" : "/api/company/context";
+      const deniedPath = goals ? "/api/company/context" : "/api/company/cards";
+      let attempts = 0;
+      let recovered = false;
+      installApi((path, method, init) => {
+        if (path === deniedPath) return json(403, { error: "goal_read_denied" });
+        if (path === retryPath) {
+          attempts++;
+          if (!recovered) return json(503, { error: "temporary_unavailable" });
+          if (!goals) return json(200, {
+            state_changes: fixtureCompany.state_changes,
+            capabilities: [],
+            next_cursor: null,
+            complete: true,
+          });
+        }
+        return defaultRoute(path, method, init);
+      });
+      renderApp();
+      const user = userEvent.setup();
+      await user.click((await screen.findAllByRole("button", { name: "Company updates" }))[0]);
+      const panel = await screen.findByRole("main", { name: "Company updates" });
+      const unavailable = goals ? "Company records" : "Goal updates";
+      expect(await within(panel).findByText(`${unavailable} are unavailable for this account.`)).toBeVisible();
+      const retry = await within(panel).findByRole("button", { name: "Try again" });
+      const failedAttempts = attempts;
+      recovered = true;
+      await user.click(retry);
+      const feed = within(panel).getByRole("feed");
+      expect((await within(feed).findAllByRole("article")).length).toBeGreaterThan(0);
+      expect(attempts).toBe(failedAttempts + 1);
+      expect(within(panel).queryByRole("button", { name: "Try again" })).toBeNull();
+    },
+  );
+
   it("retains a deep-linked goal when returning to a catalog that has not reached it yet", async () => {
     window.history.replaceState(
       {},

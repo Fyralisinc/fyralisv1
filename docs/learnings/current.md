@@ -1,5 +1,9 @@
 # Current implementation context
 
+## 2026-12-03 — Shaurya CEO morning brief
+
+Designated operators can open a meeting agenda assembled from their signed workflow records. The brief links each exception to its case, distinguishes personal decisions from staff follow-ups, and shows material gaps such as a missing yard count. Both sample mornings are reproducible through the local demo. [Plan and five-minute exercise](../plans/shaurya-ceo-morning-brief.md) · [Run the demo](../runbooks/shaurya-workspace-demo.md)
+
 ## 2026-12-03 — Signed Shaurya workflow workspace
 
 An opted-in team can open Ask, inspect six source-backed workflows, address staff questions in the web inbox, and review and activate supported routines. Finance can identify a bad field mapping and request a corrected export from a separate importer. Signed synthetic checks exercised changed records, corrected replies and cross-account denial. Customer mappings, unaided Finance use and hosted operation need separate qualification. [Implementation plan](../plans/shaurya-workspace.md) [Local demo](../runbooks/shaurya-workspace-demo.md)

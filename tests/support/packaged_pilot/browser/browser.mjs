@@ -240,6 +240,8 @@ async function execute(session, action, role) {
     }
     case "open":
       return navigate(page, action.url);
+    case "back":
+      return page.goBack({ waitUntil: "domcontentloaded" });
     case "reload":
       return page.reload({ waitUntil: "domcontentloaded" });
     case "size":

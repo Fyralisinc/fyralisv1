@@ -842,7 +842,7 @@ def preview_host(
                     operations = body.get("operations", {})
                     permitted = {
                         "ask", "understanding", "human_attention", "invoices",
-                        "shaurya_workspace", "shaurya_workflow_home",
+                        "shaurya_workspace", "shaurya_workflow_home", "shaurya_morning_brief",
                     }
                     if invoice_writes:
                         permitted.update(("invoice_import", "invoice_review", "invoice_reconcile"))
@@ -1344,6 +1344,7 @@ def main() -> None:
                             require_session_context=True,
                             release_id=release.release_id,
                             shaurya_workspace=roster.shaurya_workspace,
+                            shaurya_morning_brief=operator.shaurya_morning_brief,
                             reporting_timezone=roster.reporting_timezone,
                         ),
                     )

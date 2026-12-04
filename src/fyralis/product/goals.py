@@ -3492,6 +3492,7 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
         case_planner: Any = None,
         shaurya_workspace: bool = False,
         shaurya_workflow_home: bool = False,
+        shaurya_morning_brief: bool = False,
         reporting_timezone: str = "Asia/Kathmandu",
         workflow_analytics_scopes: Mapping[str, WorkflowAnalyticsScope] | None = None,
         importer_setups: Mapping[str, Mapping[str, PresetSource]] | None = None,
@@ -3510,6 +3511,8 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
             operations["shaurya_workspace"] = True
             if direct_local_access and shaurya_workflow_home:
                 operations["shaurya_workflow_home"] = True
+            if shaurya_morning_brief:
+                operations["shaurya_morning_brief"] = True
         if getattr(runtime.work_installation, "staff_cases", None) is not None:
             operations["staff_case_subscriptions"] = True
         if staff_questions is not None:

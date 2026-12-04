@@ -500,6 +500,7 @@ def main() -> None:
                         },
                         require_session_context=True,
                         shaurya_workspace=roster.shaurya_workspace,
+                        shaurya_morning_brief=operator.shaurya_morning_brief,
                         reporting_timezone=roster.reporting_timezone,
                         workflow_analytics_scopes=operator.workflow_analytics_scopes,
                         importer_setups=importer_setups.get(policy.principal.principal_id),

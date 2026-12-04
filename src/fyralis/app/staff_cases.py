@@ -625,9 +625,13 @@ class StaffCaseService:
             raise ValueError("Select a bounded subscription ID.")
         with self._db(p) as conn:
             spec, pin, paused = self._subscription(conn, p, subscription_id)
-            self._binding(p, spec, pin)
-            entries = self._cases(conn, p, subscription_id) if with_cases else ()
-            return spec, pin, paused, entries
+        # Live binding checks use the pool independently of the subscription read.
+        self._binding(p, spec, pin)
+        entries = ()
+        if with_cases:
+            with self._db(p) as conn:
+                entries = self._cases(conn, p, subscription_id)
+        return spec, pin, paused, entries
 
     def _save(self, conn, p, sid, case):
         # Revalidate the full wire contract before persistence.

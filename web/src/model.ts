@@ -49,6 +49,7 @@ export type ProductOperation =
   | "staff_case_subscriptions"
   | "shaurya_workspace"
   | "shaurya_workflow_home"
+  | "shaurya_morning_brief"
   | "commitment_tracking"
   | "commitment_review"
   | "work_read"

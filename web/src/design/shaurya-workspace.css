@@ -129,6 +129,19 @@
 .shaurya-conversation-wrap { display: contents; }
 .shaurya-setup-back { width: min(100%, 816px); margin: 0 auto; padding-inline: 16px; }
 .shaurya-setup-back button { min-height: 44px; border: 0; background: transparent; color: var(--muted); }
+.shaurya-brief-return {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(100%, 68rem);
+  min-height: 44px;
+  margin: 12px auto 0;
+  padding-inline: clamp(16px, 4vw, 56px);
+  color: var(--accent);
+  font-size: var(--type-control);
+  text-underline-offset: 3px;
+}
+.shaurya-brief-return + .workflow-workspace { padding-top: 12px; }
 .shaurya-ask-layout,
 .shaurya-route-message {
   width: min(100%, 816px);

@@ -24,6 +24,7 @@ class AnalyticsWorkspace(Contract):
 class CompanyOperator(Contract):
     policy: GoalHostPolicy
     secret_file: Path
+    shaurya_morning_brief: bool = Field(default=False, exclude_if=lambda value: not value)
     work_config: Path | None = Field(default=None, exclude_if=lambda value: value is None)
     invoice_access: Literal["read", "import"] | None = Field(
         default=None, exclude_if=lambda value: value is None
