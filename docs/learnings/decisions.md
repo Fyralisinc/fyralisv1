@@ -1,5 +1,9 @@
 # Decision record
 
+## 2026-12-03 — Keep signed web staff participation in the addressed Work mailbox
+
+Staff can answer a reviewed workflow question from their authenticated Fyralis inbox when the installation opts in. The reviewed plan pins the channel and the roster grants name the signed recipient. The existing Work handoff consumes the reply under its own web receipt source and retains later corrections. Historical simulated WhatsApp questions, grants and receipts keep their existing identity. [Signed Work proof](../../tests/product/test_staff_workflow_late_reply.py) [Mailbox isolation proof](../../tests/product/test_web_staff_questions.py)
+
 ## 2026-12-02 — Rank collections within each currency using controlled balances
 
 Rank dealers by their posted overdue balances within each currency. Put older balances after current balances in that currency and keep their original dates visible. A change in priority follows the next reconciled balance. Replay of a superseded source for the same cutoff cannot overwrite an accepted revision. [Receivables rules](../runbooks/jagadamba-synthetic-staging.md#dealer-collections-queue)

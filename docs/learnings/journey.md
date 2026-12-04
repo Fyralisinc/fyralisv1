@@ -1,5 +1,9 @@
 # Implementation journey
 
+## 2026-12-03 — Keep a staff correction and a changed business record distinct
+
+Multi-role tests exposed a late corrected employee reply that could strand another valid reply in the same Work. The worker now rechecks the authorized historical reply and reads the current one. A changed business record still invalidates the old Work evidence. Collections and Daily use the reviewed due time to start fresh Work on the same case. Dedicated importer testing also exposed a shared test host that concealed the need to grant exact originals separately. [Late-reply checks](../../tests/product/test_staff_workflow_late_reply.py) [Source-revision checks](../../tests/product/test_staff_workflow_source_followup.py) [Separate importer check](../../tests/product/test_staff_preset_setup.py)
+
 ## 2026-12-03 — Use fixed workflows with signed Ask activation
 
 The Jagadamba host binds configured source exports and enrolled staff roles to six fixed procedures. Work admits the exact approved case reservation, follows the reviewed tool sequence, and verifies figures against accepted originals. Case measures update when accepted revisions change, including after settlement. Signed tests verified the six procedures, unauthorized reply and Work denial, and successful recovery after an operator imported a missing source. A separate real-model check reached signed activation for Collections and exposed an orders versus lost sales routing error on the second call. The revised preview shows the chosen workflow name before confirmation. [Setup](../runbooks/jagadamba-synthetic-staging.md#start-a-built-in-staff-workflow-in-ask) [Signed test](../../tests/product/test_staff_workflow_presets.py)

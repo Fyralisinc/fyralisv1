@@ -1,5 +1,9 @@
 # Current implementation context
 
+## 2026-12-03 — Signed Shaurya workflow workspace
+
+An opted-in team can open Ask, inspect six source-backed workflows, address staff questions in the web inbox, and review and activate supported routines. Finance can identify a bad field mapping and request a corrected export from a separate importer. Signed synthetic checks exercised changed records, corrected replies and cross-account denial. Customer mappings, unaided Finance use and hosted operation need separate qualification. [Implementation plan](../plans/shaurya-workspace.md) [Local demo](../runbooks/shaurya-workspace-demo.md)
+
 ## 2026-12-03 — Install six built-in Jagadamba workflows in Ask
 
 Collections, orders, lost sales, dispatch, management, and daily reconciliation open a signed review from fixed workflow rules. Approval starts the existing source-backed case scheduler and addressed simulated WhatsApp Work. All six signed native journeys passed with zero model calls. With revised routing instructions, GPT-6 Sol selected the correct workflow for all six natural-language requests, including the original Orders wording, and each passed signed activation. The revised trial used one call per workflow. [Native journeys](../../tests/product/test_staff_workflow_presets.py) [Live routing check](../../tests/support/staff_preset_live.py)
