@@ -7,7 +7,7 @@ from datetime import date
 from decimal import Decimal, localcontext
 from typing import Annotated, Literal
 
-from pydantic import AwareDatetime, Field, ValidationError
+from pydantic import AwareDatetime, Field, PositiveInt, ValidationError
 
 from fyralis.app.record_followups import (
     FollowUpConflict,
@@ -17,10 +17,14 @@ from fyralis.app.record_followups import (
     FollowUpUpdate,
     FollowUpUpdateCommand,
     IssueFollowUp,
+    RecordFollowUp,
     RecordFollowUps,
+    SharedFollowUpStatus,
     VerifiedFollowUpSource,
 )
 from fyralis.app.staff_case_activation import ReviewPending
+from fyralis.app.staff_cases import accepted_staff_case_source
+from fyralis.connectors.operations.local_formats import CSV
 from fyralis.execution.operating_inputs import StaffPresetName
 from fyralis.foundation import Contract, EvidenceId, PrincipalContext
 from fyralis.product.ask import ProductAskHttpApp
@@ -50,6 +54,11 @@ class FollowUpUpdateView(Contract):
     posted_at: AwareDatetime
 
 
+class FollowUpOwner(Contract):
+    id: str
+    label: str
+
+
 class FollowUpView(Contract):
     id: str
     workflow: StaffPresetName
@@ -72,6 +81,34 @@ class FollowUpView(Contract):
     latest_update_id: str | None
     updated_at: AwareDatetime | None
     updates: Annotated[tuple[FollowUpUpdateView, ...], Field(max_length=50)]
+    reviewer_choices: tuple[FollowUpOwner, ...] = ()
+    shared_with: FollowUpOwner | None = None
+
+
+class ShareFollowUp(Contract):
+    reviewer_id: Key
+
+
+class SharedSourceView(Contract):
+    artifact_id: str
+    logical_revision: PositiveInt
+    row_numbers: Annotated[tuple[PositiveInt, ...], Field(min_length=1)]
+
+
+class SharedFollowUpView(Contract):
+    id: str
+    record_label: str
+    owner_label: str
+    due_date: date
+    requested_at: AwareDatetime
+    accepted_at: AwareDatetime | None
+    status: Literal["requested", "accepted"]
+    source: SharedSourceView | None
+    bank_source: SharedSourceView | None
+
+
+class SharedFollowUpsView(Contract):
+    items: tuple[SharedFollowUpView, ...]
 
 
 class FollowUpEvidence(VerifiedFollowUpSource):
@@ -97,11 +134,6 @@ class FollowUpAttention(Contract):
     reporting_timezone: str
     latest_update: FollowUpUpdateView | None
     finance: FollowUpFinance | None
-
-
-class FollowUpOwner(Contract):
-    id: str
-    label: str
 
 
 class FollowUpContext(Contract):
@@ -192,7 +224,9 @@ class WorkspaceFollowUps:
             raise LookupError("This source record is unavailable.")
         return detail, record
 
-    def _issued_selection(self, principal, item):
+    def _issued_record(
+        self, principal: PrincipalContext, item: RecordFollowUp,
+    ) -> tuple[RecordSelection, DomainRecord]:
         basis = self.store.basis(principal, item.follow_up_id)
         selection = RecordSelection(
             workflow=basis.workflow,
@@ -202,7 +236,7 @@ class WorkspaceFollowUps:
         _, record = self._record(principal, selection)
         if record.key != basis.record_key:
             raise LookupError("This source record is unavailable.")
-        return selection
+        return selection, record
 
     def attention(
         self, principal: PrincipalContext,
@@ -318,12 +352,25 @@ class WorkspaceFollowUps:
 
     def _view(
         self, principal, item, selection=None, *, with_updates=False, local_date=None,
+        share_controls=False,
     ) -> FollowUpView:
         updates = (
             self.store.updates(principal, item.follow_up_id)
             if with_updates and item.latest_update_id is not None
             else ()
         )
+        reviewer_choices = ()
+        shared_with = None
+        if (
+            share_controls and item.workflow == "collections"
+            and str(principal.principal_id) == item.requested_by == self.store.issuer
+        ):
+            reviewer_choices = tuple(
+                self._member(actor)
+                for actor in self.store.owners(principal) if actor != item.owner_id
+            )
+            reviewer = self.store.shared_reviewer(principal, item.follow_up_id)
+            shared_with = self._member(reviewer) if reviewer else None
         return FollowUpView(
             id=item.follow_up_id,
             workflow=item.workflow,
@@ -348,7 +395,12 @@ class WorkspaceFollowUps:
             latest_update_id=updates[-1].update_id if updates else item.latest_update_id,
             updated_at=updates[-1].posted_at if updates else item.updated_at,
             updates=tuple(self._update_view(update) for update in updates),
+            reviewer_choices=reviewer_choices,
+            shared_with=shared_with,
         )
+
+    def _member(self, actor: str) -> FollowUpOwner:
+        return FollowUpOwner(id=actor, label=self.store.mailbox.display_name(actor))
 
     def context(self, principal, selection: RecordSelection) -> FollowUpContext:
         owners = self.store.owners(principal)
@@ -360,12 +412,10 @@ class WorkspaceFollowUps:
         return FollowUpContext(
             eligible=eligible,
             snapshot_id=detail.snapshot_id,
-            owners=tuple(
-                FollowUpOwner(id=x, label=self.store.mailbox.display_name(x)) for x in owners
-            )
-            if eligible
-            else (),
-            follow_up=self._view(principal, item, selection, with_updates=True) if item else None,
+            owners=tuple(self._member(actor) for actor in owners) if eligible else (),
+            follow_up=self._view(
+                principal, item, selection, with_updates=True, share_controls=True
+            ) if item else None,
         )
 
     def issue(self, principal, request: RequestFollowUp) -> FollowUpView:
@@ -397,17 +447,124 @@ class WorkspaceFollowUps:
             request.model_dump(include=set(IssueFollowUp.model_fields))
         )
         return self._view(
-            principal, self.store.issue(principal, target, command), request, with_updates=True
+            principal, self.store.issue(principal, target, command), request,
+            with_updates=True, share_controls=True,
         )
 
     def read(self, principal, follow_up_id: str) -> FollowUpView:
         item = self.store.read(principal, follow_up_id)
         selection = (
-            self._issued_selection(principal, item)
+            self._issued_record(principal, item)[0]
             if item.requested_by == str(principal.principal_id)
             else None
         )
-        return self._view(principal, item, selection, with_updates=True)
+        return self._view(principal, item, selection, with_updates=True, share_controls=True)
+
+    def share(self, principal, follow_up_id: str, command: ShareFollowUp) -> FollowUpView:
+        item = self.store.read(principal, follow_up_id)
+        if item.workflow != "collections":
+            raise PermissionError("Only a Collections follow-up can be shared for review.")
+        selection, record = self._issued_record(principal, item)
+        spec, _, _, _ = self.workspace._selected(
+            principal, selection.workflow, selection.subscription_id,
+        )
+        sources = {
+            (ref.resource_id, ref.artifact_id): VerifiedFollowUpSource.model_validate(
+                ref.model_dump()
+            )
+            for ref in record.source_refs if ref.evidence_id and ref.row_numbers
+        }
+        aged = bank = None
+        if len(spec.settlement.sources) == 2:
+            aged, bank = (
+                sources.get((entry.source.resource_id, entry.source.artifact_id))
+                for entry in spec.settlement.sources
+            )
+        self.store.share(principal, follow_up_id, command.reviewer_id, aged, bank)
+        return self._view(principal, item, selection, with_updates=True, share_controls=True)
+
+    def revoke(self, principal, follow_up_id: str) -> FollowUpView:
+        item = self.store.revoke(principal, follow_up_id)
+        try:
+            selection, _ = self._issued_record(principal, item)
+        except (PermissionError, LookupError, ReviewPending, ToolRejected):
+            selection = None
+        return self._view(principal, item, selection, with_updates=True, share_controls=True)
+
+    def _authorized_original(self, principal, source: VerifiedFollowUpSource | None):
+        host = self.workspace.installation
+        if source is None or host is None or not host.authorize_artifact_read(
+            principal, source.resource_id, "preview",
+        ):
+            return None
+        try:
+            original = host.artifacts.reference(
+                principal, source.resource_id, source.artifact_id, source.logical_revision,
+            )
+            if original.media_type != CSV or not host.artifacts.is_current(principal, original):
+                return None
+            accepted = accepted_staff_case_source(host, principal, original)
+        except (LookupError, ReviewPending, ToolRejected, OSError, ValueError):
+            return None
+        return accepted if accepted.evidence_id == source.evidence_id else None
+
+    def _source_view(self, principal, source: VerifiedFollowUpSource | None):
+        if source is None or self._authorized_original(principal, source) is None:
+            return None
+        return SharedSourceView(
+            artifact_id=source.artifact_id, logical_revision=source.logical_revision,
+            row_numbers=source.row_numbers,
+        )
+
+    def _shared_view(
+        self, principal: PrincipalContext, item: SharedFollowUpStatus, *, originals: bool,
+    ) -> SharedFollowUpView:
+        return SharedFollowUpView(
+            id=item.follow_up_id,
+            record_label=item.record_label,
+            owner_label=self.store.mailbox.display_name(item.owner_id),
+            due_date=item.due_date,
+            requested_at=item.requested_at,
+            accepted_at=item.accepted_at,
+            status="accepted" if item.accepted_at else "requested",
+            source=self._source_view(principal, item.source) if originals else None,
+            bank_source=self._source_view(principal, item.bank_source) if originals else None,
+        )
+
+    def shared(self, principal: PrincipalContext) -> SharedFollowUpsView:
+        return SharedFollowUpsView(items=tuple(
+            self._shared_view(principal, item, originals=False)
+            for item in self.store.shared(principal)
+        ))
+
+    def _shared_record(self, principal, follow_up_id):
+        items = self.store.shared(principal, follow_up_id)
+        if not items:
+            raise LookupError("This shared follow-up is unavailable.")
+        return items[0]
+
+    def shared_record(self, principal: PrincipalContext, follow_up_id: str) -> SharedFollowUpView:
+        return self._shared_view(
+            principal, self._shared_record(principal, follow_up_id), originals=True,
+        )
+
+    def shared_original(self, principal, follow_up_id: str, source_kind: str):
+        item = self._shared_record(principal, follow_up_id)
+        source = item.bank_source if source_kind == "bank-source" else item.source
+        original = self._authorized_original(principal, source)
+        if source is None or original is None:
+            raise LookupError("This shared original is unavailable.")
+        result = self.workspace._accepted_original(
+            principal, original, frozenset(source.row_numbers),
+        )
+        current = self._shared_record(principal, follow_up_id)
+        pinned = current.bank_source if source_kind == "bank-source" else current.source
+        host = self.workspace.installation
+        if source != pinned or host is None or not host.authorize_artifact_read(
+            principal, source.resource_id, "preview",
+        ):
+            raise LookupError("This shared original changed. Open the current follow-up.")
+        return result
 
     def accept(self, principal, follow_up_id: str) -> FollowUpView:
         return self._view(principal, self.store.accept(principal, follow_up_id), with_updates=True)
@@ -423,6 +580,8 @@ def _validation_message(error: ValidationError) -> str:
         return "Choose a valid due date."
     if "owner_id" in fields:
         return "Choose a staff owner from the list."
+    if "reviewer_id" in fields:
+        return "Choose a reviewer from the signed staff list."
     if "text" in fields:
         return "Write an update of 1 to 1,000 characters."
     if "instruction" in fields:
@@ -454,6 +613,25 @@ async def follow_up_response(service, principal, scope, receive, send):
             result = await asyncio.to_thread(service.issue, principal, request)
         elif re.fullmatch("[0-9a-f]{64}", path) and method == "GET":
             result = await asyncio.to_thread(service.read, principal, path)
+        elif re.fullmatch("[0-9a-f]{64}/share", path) and method in {"POST", "DELETE"}:
+            follow_up_id, _ = path.split("/")
+            if method == "DELETE":
+                result = await asyncio.to_thread(service.revoke, principal, follow_up_id)
+            else:
+                body = await ProductAskHttpApp._body(receive)
+                if body is None:
+                    await respond(send, 413, {"error": "request_too_large"})
+                    return
+                command = ShareFollowUp.model_validate_json(body)
+                result = await asyncio.to_thread(service.share, principal, follow_up_id, command)
+        elif path == "shared" and method == "GET":
+            result = await asyncio.to_thread(service.shared, principal)
+        elif re.fullmatch("shared/[0-9a-f]{64}", path) and method == "GET":
+            _, follow_up_id = path.split("/")
+            result = await asyncio.to_thread(service.shared_record, principal, follow_up_id)
+        elif re.fullmatch("shared/[0-9a-f]{64}/(source|bank-source)", path) and method == "GET":
+            _, follow_up_id, kind = path.split("/")
+            result = await asyncio.to_thread(service.shared_original, principal, follow_up_id, kind)
         elif re.fullmatch("[0-9a-f]{64}/(accept|updates)", path) and method == "POST":
             body = await ProductAskHttpApp._body(receive)
             if body is None:

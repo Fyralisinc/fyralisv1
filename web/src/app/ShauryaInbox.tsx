@@ -1,11 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { ApiError, request } from "../api/client";
+import { listSharedRecordFollowUps } from "../api/recordFollowUps";
 import {
   workflowWorkspaceKind,
   type WorkflowWorkspaceKind,
 } from "../api/workflowWorkspace";
 import { FollowUpDate, RecordFollowUpDetail } from "./RecordFollowUpDetail";
+import { SharedRecordFollowUps } from "./SharedRecordFollowUps";
 import { StaffQuestionThread } from "./StaffQuestions";
 import "../design/shaurya-inbox.css";
 
@@ -163,6 +165,15 @@ export function ShauryaInbox({
 }: Props) {
   const queryKey = attentionKey(identity);
   const inbox = useWorkspaceAttention(identity);
+  const showShared = !compact && !questionId && !followUpId;
+  const shared = useQuery({
+    queryKey: ["shared-record-follow-ups", identity],
+    queryFn: ({ signal }) => listSharedRecordFollowUps(signal),
+    enabled: showShared && Boolean(identity),
+    refetchOnMount: "always",
+    refetchInterval: showShared ? 15_000 : false,
+    retry: false,
+  });
   const client = useQueryClient();
   const read = useMutation({
     mutationFn: (itemId: string) =>
@@ -188,6 +199,14 @@ export function ShauryaInbox({
     retry: false,
   });
   const items = inbox.isError ? [] : (inbox.data?.items ?? []);
+  const sharedItems =
+    shared.isError || !shared.isFetchedAfterMount ? [] : (shared.data ?? []);
+  const sharedLoadFailed =
+    shared.isError &&
+    !(
+      shared.error instanceof ApiError &&
+      [401, 403, 404].includes(shared.error.status)
+    );
   const selected = items.find(
     (item) =>
       item.target.kind === "staff_question" &&
@@ -258,8 +277,11 @@ export function ShauryaInbox({
           !followUpId && (
             <button
               type="button"
-              disabled={inbox.isFetching}
-              onClick={() => void inbox.refetch()}
+              disabled={inbox.isFetching || shared.isFetching}
+              onClick={() => {
+                void inbox.refetch();
+                void shared.refetch();
+              }}
             >
               Refresh
             </button>
@@ -325,9 +347,23 @@ export function ShauryaInbox({
               )}
             </p>
           )}
-          {inbox.isSuccess && !items.length && (
-            <p>Nothing needs your attention right now.</p>
+          {showShared && sharedItems.length > 0 && (
+            <SharedRecordFollowUps
+              key={identity}
+              identity={identity}
+              items={sharedItems}
+              reportingTimezone={reportingTimezone}
+              onAccessLost={() => void shared.refetch()}
+            />
           )}
+          {showShared && sharedLoadFailed && (
+            <p>Shared follow-ups could not be loaded. Refresh to try again.</p>
+          )}
+          {inbox.isSuccess &&
+            !items.length &&
+            !sharedItems.length &&
+            !shared.isFetching &&
+            !sharedLoadFailed && <p>Nothing needs your attention right now.</p>}
           {Boolean(items.length) && (
             <ul className="shaurya-inbox-items">
               {(compact ? items.slice(0, 3) : items).map((item) => (

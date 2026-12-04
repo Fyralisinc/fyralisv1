@@ -176,3 +176,16 @@ button.shaurya-inbox-item {
   color: var(--muted);
   font-size: var(--type-meta);
 }
+
+.shaurya-shared-follow-ups {
+  margin-block: 24px;
+}
+.shaurya-shared-follow-ups h3 {
+  margin: 0;
+}
+.shaurya-shared-follow-ups article > div {
+  margin-block-start: 12px;
+}
+.shaurya-shared-original {
+  white-space: pre-wrap;
+}

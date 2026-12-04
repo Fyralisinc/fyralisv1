@@ -1,5 +1,9 @@
 # Decision record
 
+## 2026-12-04 — Share one invoice handoff with a named reviewer
+
+The requester chooses one colleague to review a Collections handoff and can revoke the share. The stored share identifies the record, owner and due date. The acceptance comes from the existing receipt. The reviewer’s own current permissions govern each cited original. Private instructions and staff reports remain accessible to the requester and assignee. This supports management oversight without assigning a Finance identity to the CEO. [Migration](../../migrations/tool_execution/030_record_follow_up_shares.sql) · [Signed three-role check](../../tests/product/test_shaurya_three_role_followup.py)
+
 ## 2026-12-03 — Keep signed web staff participation in the addressed Work mailbox
 
 Staff can answer a reviewed workflow question from their authenticated Fyralis inbox when the installation opts in. The reviewed plan pins the channel and the roster grants name the signed recipient. The existing Work handoff consumes the reply under its own web receipt source and retains later corrections. Historical simulated WhatsApp questions, grants and receipts keep their existing identity. [Signed Work proof](../../tests/product/test_staff_workflow_late_reply.py) [Mailbox isolation proof](../../tests/product/test_web_staff_questions.py)

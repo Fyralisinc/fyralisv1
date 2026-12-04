@@ -3,13 +3,268 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { expect, it, vi } from "vitest";
-import { request } from "../api/client";
+import { ApiError, request } from "../api/client";
 import { ShauryaInbox } from "./ShauryaInbox";
 
 vi.mock("../api/client", async () => ({
   ...(await vi.importActual("../api/client")),
   request: vi.fn(),
 }));
+
+it("shares only live status with a named reviewer, corrects a rejected choice, and removes access on revoke", async () => {
+  const id = "fu-shared";
+  const detailPath = `/workspace/follow-ups/${id}`;
+  const label = "Reed dealer / F-71";
+  const privateInstruction =
+    "Call the dealer about their private payment plan.";
+  const privateUpdate =
+    "Their accountant reported a private transfer reference.";
+  const ceo = { id: "ceo", label: "Aarav Shah, CEO" };
+  const absent = { id: "unavailable", label: "Former reviewer" };
+  const requestedAt = "2026-12-04T04:15:00Z";
+  const acceptedAt = "2026-12-04T07:27:00Z";
+  const dueDate = "2026-12-05";
+  const agedSource = {
+    artifact_id: "aged-invoices.csv",
+    logical_revision: 4,
+    row_numbers: [8],
+  };
+  const bankSource = {
+    artifact_id: "bank.csv",
+    logical_revision: 5,
+    row_numbers: [19],
+  };
+  const evidencePaths: string[] = [];
+  let actor = "finance";
+  let shared = false;
+  let accepted = false;
+  let originalsAvailable = true;
+  let choices = [absent, ceo];
+  const view = () => ({
+    id,
+    workflow: "collections",
+    subscription_id: "install-1",
+    case_id: "case-1",
+    record_label: label,
+    owner_id: "sales",
+    owner_label: "Priya, Sales manager",
+    requester_id: "finance",
+    requester_label: "Finance lead",
+    due_date: dueDate,
+    requested_at: requestedAt,
+    accepted_at: accepted ? acceptedAt : null,
+    status: accepted ? "accepted" : "requested",
+    can_accept: false,
+    instruction: privateInstruction,
+    updates: accepted
+      ? [
+          {
+            id: "note-1",
+            author_id: "sales",
+            author_label: "Priya, Sales manager",
+            text: privateUpdate,
+            posted_at: acceptedAt,
+          },
+        ]
+      : [],
+    reviewer_choices: choices,
+    shared_with: shared ? ceo : null,
+  });
+  vi.mocked(request).mockImplementation(
+    async <T,>(path: string, init?: RequestInit) => {
+      if (path === "/workspace/attention") return { items: [] } as T;
+      if (path === "/workspace/follow-ups/shared")
+        return {
+          items:
+            actor === ceo.id && shared
+              ? [{ ...view(), source: null, bank_source: null }]
+              : [],
+        } as T;
+      const unlocked = `/workspace/follow-ups/shared/${id}`;
+      if (actor === ceo.id && shared && path === unlocked)
+        return {
+          ...view(),
+          source: originalsAvailable ? agedSource : null,
+          bank_source: originalsAvailable && accepted ? bankSource : null,
+        } as T;
+      if (actor === ceo.id && shared && path === `${unlocked}/source`) {
+        evidencePaths.push(path);
+        return {
+          source_locator: "workspace-artifact:receivables:aged-invoices.csv:4",
+          content:
+            "aged-invoices.csv\nAccepted revision 4\n\nRow 8\nInvoice: F-71\nOverdue: 275000",
+        } as T;
+      }
+      if (
+        actor === ceo.id &&
+        shared &&
+        accepted &&
+        path === `${unlocked}/bank-source`
+      ) {
+        if (!originalsAvailable)
+          throw new ApiError(404, "follow_up_unavailable");
+        evidencePaths.push(path);
+        return {
+          source_locator: "workspace-artifact:receivables:bank.csv:5",
+          content:
+            "bank.csv\nAccepted revision 5\n\nRow 19\nInvoice: F-71\nApplied: 75000",
+        } as T;
+      }
+      if (actor === "finance" && path === detailPath) return view() as T;
+      if (actor === "finance" && path === `${detailPath}/share`) {
+        if (init?.method === "DELETE") {
+          shared = false;
+          return view() as T;
+        }
+        if (init?.method === "POST") {
+          const { reviewer_id } = JSON.parse(String(init.body));
+          if (reviewer_id === absent.id) {
+            choices = [ceo];
+            throw new ApiError(
+              400,
+              "follow_up_invalid",
+              "Choose an enrolled reviewer.",
+            );
+          }
+          expect(reviewer_id).toBe(ceo.id);
+          shared = true;
+          return view() as T;
+        }
+      }
+      throw new Error(`Unexpected request ${init?.method ?? "GET"} ${path}`);
+    },
+  );
+  const client = new QueryClient();
+  const desk = (who: string, followUpId?: string) => (
+    <QueryClientProvider client={client}>
+      <ShauryaInbox
+        key={who}
+        identity={who}
+        followUpId={followUpId}
+        reportingTimezone="Asia/Kathmandu"
+        onOpenCase={vi.fn()}
+        onOpenInbox={vi.fn()}
+        onOpenDecision={vi.fn()}
+        onOpenWork={vi.fn()}
+      />
+    </QueryClientProvider>
+  );
+  const user = userEvent.setup();
+  const app = render(desk("finance", id));
+  const reviewer = await screen.findByRole("combobox", { name: "Reviewer" });
+  const share = screen.getByRole("button", { name: "Share status" });
+  expect(share).toBeDisabled();
+  await user.selectOptions(reviewer, absent.id);
+  await user.click(share);
+  expect(await screen.findByRole("alert")).toHaveTextContent(/reviewer/i);
+  await user.selectOptions(reviewer, ceo.id);
+  await user.click(share);
+  expect(await screen.findByText(`Shared with ${ceo.label}.`)).toBeVisible();
+
+  actor = ceo.id;
+  app.rerender(desk(ceo.id));
+  const section = await screen.findByRole("region", {
+    name: "Follow-ups shared with you",
+  });
+  expect(within(section).getByText(label)).toBeVisible();
+  expect(within(section).getByText("Priya, Sales manager")).toBeVisible();
+  expect(section.querySelector(`time[datetime="${dueDate}"]`)).toBeVisible();
+  expect(within(section).getByText("Awaiting acceptance")).toBeVisible();
+  expect(screen.queryByText(privateInstruction)).toBeNull();
+  expect(
+    screen.queryByRole("button", {
+      name: /Accept follow-up|Post update|Revoke access/,
+    }),
+  ).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: "Open source record" }),
+  ).toBeNull();
+  const sharedDetails = within(section).getByRole("button", {
+    name: `View shared follow-up for ${label}`,
+  });
+  await user.click(sharedDetails);
+  await user.click(
+    await within(section).findByRole("button", { name: "Open original" }),
+  );
+  expect(
+    await within(section).findByText("Row 8 Invoice: F-71 Overdue: 275000"),
+  ).toBeVisible();
+  expect(
+    within(section).queryByRole("button", {
+      name: "Open matched bank evidence",
+    }),
+  ).toBeNull();
+  await user.click(sharedDetails);
+  accepted = true;
+  await user.click(await screen.findByRole("button", { name: "Refresh" }));
+  expect(await within(section).findByText("Accepted")).toBeVisible();
+  expect(section.querySelector(`time[datetime="${acceptedAt}"]`)).toBeVisible();
+  expect(screen.queryByText(privateUpdate)).toBeNull();
+  await user.click(sharedDetails);
+  await user.click(
+    await within(section).findByRole("button", {
+      name: "Open matched bank evidence",
+    }),
+  );
+  expect(
+    await within(section).findByText("Row 19 Invoice: F-71 Applied: 75000"),
+  ).toBeVisible();
+  expect(evidencePaths).toEqual([
+    `/workspace/follow-ups/shared/${id}/source`,
+    `/workspace/follow-ups/shared/${id}/bank-source`,
+  ]);
+  const bankButton = within(section).getByRole("button", {
+    name: "Open matched bank evidence",
+  });
+  await user.click(bankButton);
+  originalsAvailable = false;
+  await user.click(bankButton);
+  expect(await within(section).findByRole("alert")).toHaveTextContent(
+    "Ask Finance to re-share the current original.",
+  );
+  await user.click(sharedDetails);
+  await user.click(sharedDetails);
+  expect(
+    await within(section).findByText(
+      /originals require current access to the source/i,
+    ),
+  ).toHaveTextContent("ask Finance to re-share the current originals");
+
+  actor = "finance";
+  app.rerender(desk("finance", id));
+  await user.click(
+    await screen.findByRole("button", { name: "Revoke access" }),
+  );
+  expect(
+    await screen.findByRole("combobox", { name: "Reviewer" }),
+  ).toBeVisible();
+  actor = ceo.id;
+  app.rerender(desk(ceo.id));
+  await screen.findByText("Nothing needs your attention right now.");
+  expect(screen.queryByText(label)).toBeNull();
+
+  actor = "finance";
+  app.rerender(desk("finance", id));
+  await user.selectOptions(
+    await screen.findByRole("combobox", { name: "Reviewer" }),
+    ceo.id,
+  );
+  await user.click(screen.getByRole("button", { name: "Share status" }));
+  expect(await screen.findByText(`Shared with ${ceo.label}.`)).toBeVisible();
+  originalsAvailable = true;
+  actor = ceo.id;
+  app.rerender(desk(ceo.id));
+  expect(await screen.findByText("Accepted")).toBeVisible();
+  await user.click(
+    screen.getByRole("button", { name: `View shared follow-up for ${label}` }),
+  );
+  await user.click(
+    await screen.findByRole("button", { name: "Open matched bank evidence" }),
+  );
+  expect(
+    await screen.findByText("Row 19 Invoice: F-71 Applied: 75000"),
+  ).toBeVisible();
+});
 
 it("opens exact signed destinations and keeps an acknowledged staff reply visible while Work waits", async () => {
   const inboxPath = "/workspace/attention";

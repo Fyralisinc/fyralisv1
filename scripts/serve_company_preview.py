@@ -746,6 +746,10 @@ def preview_host(
         if path.startswith("/api/"):
             api_path = path[4:]
             route = api_path.strip("/").split("/")
+            admitted_follow_up_share = (
+                work_writes and method in {"POST", "DELETE"}
+                and re.fullmatch(r"/workspace/follow-ups/[0-9a-f]{64}/share", api_path)
+            )
             admitted_work_write = work_writes and method == "POST" and (
                 api_path == "/work" or api_path.startswith("/work/")
                 or api_path == "/artifacts" or api_path.startswith("/artifacts/")
@@ -769,6 +773,7 @@ def preview_host(
             if (
                 not company_writes
                 and not admitted_work_write
+                and not admitted_follow_up_share
                 and not (analytics_writes and method == "POST" and api_path == "/ask/management")
                 and not (
                     analytics_writes

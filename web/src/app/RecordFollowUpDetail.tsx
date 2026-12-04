@@ -5,6 +5,7 @@ import {
   acceptRecordFollowUp,
   readRecordFollowUp,
   postRecordFollowUpUpdate,
+  setRecordFollowUpReviewer,
   type RecordFollowUp,
 } from "../api/recordFollowUps";
 import type { WorkflowWorkspaceKind } from "../api/workflowWorkspace";
@@ -65,6 +66,96 @@ type Props = {
 
 const accessLost = (error: unknown) =>
   error instanceof ApiError && [401, 403, 404].includes(error.status);
+
+function FollowUpSharing({
+  record,
+  refresh,
+  reload,
+}: {
+  record: RecordFollowUp;
+  refresh: (confirmed: RecordFollowUp) => Promise<void>;
+  reload: () => void;
+}) {
+  const [selection, setSelection] = useState("");
+  const reviewer = record.reviewer_choices.find(({ id }) => id === selection);
+  const sharing = useMutation({
+    mutationFn: (reviewerId: string | null) =>
+      setRecordFollowUpReviewer(record.id, reviewerId),
+    retry: false,
+    onSuccess: async (confirmed) => {
+      await refresh(confirmed);
+      setSelection("");
+    },
+    onError: reload,
+  });
+  const revoked = sharing.isSuccess && sharing.variables === null;
+  if (
+    !record.shared_with &&
+    !record.reviewer_choices.length &&
+    !sharing.isError &&
+    !revoked
+  )
+    return null;
+  return (
+    <section className="shaurya-follow-up-updates" aria-label="Share status">
+      <h3>Share status</h3>
+      <p>
+        Share the record, owner, due date and acceptance status with one
+        reviewer.
+      </p>
+      {record.shared_with ? (
+        <>
+          <p role="status">Shared with {record.shared_with.label}.</p>
+          <button
+            type="button"
+            disabled={sharing.isPending}
+            onClick={() => sharing.mutate(null)}
+          >
+            {sharing.isPending ? "Revoking…" : "Revoke access"}
+          </button>
+        </>
+      ) : record.reviewer_choices.length > 0 ? (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (reviewer && !sharing.isPending) sharing.mutate(reviewer.id);
+          }}
+        >
+          <label>
+            Reviewer
+            <select
+              required
+              value={reviewer?.id ?? ""}
+              disabled={sharing.isPending}
+              onChange={(event) => {
+                setSelection(event.target.value);
+                sharing.reset();
+              }}
+            >
+              <option value="">Choose a reviewer</option>
+              {record.reviewer_choices.map(({ id, label }) => (
+                <option key={id} value={id}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="submit" disabled={!reviewer || sharing.isPending}>
+            {sharing.isPending ? "Sharing…" : "Share status"}
+          </button>
+        </form>
+      ) : null}
+      {sharing.isError && (
+        <p role="alert">
+          {sharing.variables === null
+            ? "Access couldn’t be revoked. Try again."
+            : "Status couldn’t be shared. Check the reviewer and try again."}
+        </p>
+      )}
+      {revoked && !record.shared_with && <p role="status">Access revoked.</p>}
+    </section>
+  );
+}
 
 export function RecordFollowUpDetail({
   identity,
@@ -339,6 +430,11 @@ export function RecordFollowUpDetail({
           )}
         </section>
       )}
+      <FollowUpSharing
+        record={record}
+        refresh={refresh}
+        reload={() => void item.refetch()}
+      />
       {source && (
         <button
           type="button"

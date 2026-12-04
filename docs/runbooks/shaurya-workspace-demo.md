@@ -32,6 +32,14 @@ record or under **Follow-ups you requested** in the brief. After accepting, the 
 **Post update** to report back. The CEO can read it under **View follow-up** or from the new
 inbox notice. Payment postings and inventory counts still come from their reviewed exports.
 
+In a three-person pilot, use the Finance account to issue the Collections follow-up, then open
+its detail from **Needs my attention** and use **Share status** to choose the CEO. The CEO opens
+**Needs my attention** and looks under **Follow-ups shared with you**. The employee still accepts
+from their own inbox. The CEO sees the assigned employee, due date and receipt of acceptance.
+Opening the aged invoice or matched bank original requires the CEO's signed read access to that
+source. If Finance imports a changed original, the stored source link becomes unavailable.
+Finance can use **Revoke access** and **Share status** again after reviewing the current record.
+
 To try Tuesday’s follow-up meeting, run the demo with `--follow-up-morning`. Its Monday requests
 and Tuesday bank revision are separate signed records. In the CEO brief, check who missed the
 Rewa D8 deadline and open the posting on Reed F-71. The new NPR 75,000 allocation leaves
@@ -99,3 +107,13 @@ PYTHONPATH=.:src .venv/bin/python -m pytest -q tests/support/test_shaurya_follow
 ## GitHub pilot check
 
 Pushing to `codex/shaurya-workspace` runs **Shaurya pilot** alongside **Current system**. The pilot job builds the pushed commit, exercises the signed roles against PostgreSQL and opens the overnight handoff in Chrome. Its `shaurya-signed-handoff` artifact contains the browser receipt and the commit served. Check both workflow outcomes when reviewing a release.
+
+## Three-role Collections pilot
+
+Use separate synthetic accounts for Finance, Sales and the CEO. Finance reconciles Reed F-71 to its matched allocation, assigns Sales a follow-up and shares its status with the CEO. Sales accepts the request. The CEO opens the shared status and reads the supporting originals using their own source grants.
+
+The signed regression runs against disposable PostgreSQL with `FYRALIS_TEST_ADMIN_DSN`:
+
+```sh
+PYTHONPATH=src:. uv run pytest -q tests/product/test_shaurya_three_role_followup.py
+```

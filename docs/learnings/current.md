@@ -1,5 +1,9 @@
 # Current implementation context
 
+## 2026-12-04 — Simulated Collections pilot with separate accounts
+
+Finance can share a Collections handoff’s status with one named reviewer. Sales retains its private request and updates. The reviewer can inspect cited invoice and allocation rows when their own source permissions allow it. Cancelled automated questions leave the active staff inbox and remain readable in case history. [Run the three-role pilot](../runbooks/shaurya-workspace-demo.md#three-role-collections-pilot)
+
 ## 2026-12-04 — The morning after a CEO handoff
 
 The CEO brief shows overdue requests awaiting acceptance first. For a reviewed invoice it puts the change in matched Finance postings and the remaining overdue balance beside the employee’s dated report. Opening the bank original keeps the brief underneath. A late acceptance preserves the original due date and lets the employee give a new update time. [Try the Tuesday scenario](../runbooks/shaurya-workspace-demo.md)

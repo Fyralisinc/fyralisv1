@@ -7,6 +7,8 @@ import {
 
 const text = z.string().min(1);
 const timestamp = z.iso.datetime({ offset: true });
+const person = z.object({ id: text, label: text });
+const status = z.enum(["requested", "accepted"]);
 const update = z.object({
   id: text,
   author_id: text,
@@ -30,13 +32,15 @@ const receipt = z
     requested_at: timestamp,
     accepted_at: timestamp.nullable(),
     accepted_local_date: z.iso.date().nullable().optional(),
-    status: z.enum(["requested", "accepted"]),
+    status,
     instruction: z.string().max(500).nullable(),
     can_accept: z.boolean(),
     can_update: z.boolean().default(false),
     updates: z.array(update).max(50).default([]),
     latest_update_id: text.nullable().default(null),
     updated_at: timestamp.nullable().default(null),
+    reviewer_choices: z.array(person).default([]),
+    shared_with: person.nullable().default(null),
   })
   .refine(
     (value) => (value.status === "accepted") === (value.accepted_at !== null),
@@ -44,13 +48,41 @@ const receipt = z
 
 const context = z.object({
   eligible: z.boolean(),
-  owners: z.array(z.object({ id: text, label: text })),
+  owners: z.array(person),
   follow_up: receipt.nullable(),
   snapshot_id: text.nullable(),
 });
 
+const sharedSource = z.object({
+  artifact_id: text,
+  logical_revision: z.int().positive(),
+  row_numbers: z.array(z.int().positive()).min(1),
+});
+const sharedStatus = z
+  .object({
+    id: text,
+    record_label: text,
+    owner_label: text,
+    due_date: z.iso.date(),
+    requested_at: timestamp,
+    accepted_at: timestamp.nullable(),
+    status,
+    source: sharedSource.nullable(),
+    bank_source: sharedSource.nullable(),
+  })
+  .refine(
+    (value) => (value.status === "accepted") === (value.accepted_at !== null),
+  );
+const sharedList = z.object({ items: z.array(sharedStatus) });
+const original = z.object({
+  content: text,
+  source_locator: z.string().startsWith("workspace-artifact:"),
+});
+
 export type RecordFollowUp = z.infer<typeof receipt>;
 export type RecordFollowUpContext = z.infer<typeof context>;
+export type SharedFollowUp = z.infer<typeof sharedStatus>;
+export type SharedFollowUpSource = z.infer<typeof sharedSource>;
 export interface FollowUpRecord {
   workflow: WorkflowWorkspaceKind;
   subscription_id: string;
@@ -166,4 +198,63 @@ export async function postRecordFollowUpUpdate(
   )
     throw new ApiError(502, "invalid_follow_up_response");
   return value;
+}
+
+export async function setRecordFollowUpReviewer(
+  id: string,
+  reviewer: string | null,
+) {
+  const value = checked(
+    receipt,
+    await request<unknown>(
+      `${base}/${encodeURIComponent(id)}/share`,
+      reviewer === null
+        ? { method: "DELETE" }
+        : jsonPost({ reviewer_id: reviewer }),
+    ),
+  );
+  if (value.id !== id || (value.shared_with?.id ?? null) !== reviewer)
+    throw new ApiError(502, "invalid_follow_up_response");
+  return value;
+}
+
+export async function listSharedRecordFollowUps(signal?: AbortSignal) {
+  return checked(
+    sharedList,
+    await request<unknown>(`${base}/shared`, { cache: "no-store", signal }),
+  ).items;
+}
+
+export async function readSharedRecordFollowUp(
+  id: string,
+  signal?: AbortSignal,
+) {
+  const value = checked(
+    sharedStatus,
+    await request<unknown>(`${base}/shared/${encodeURIComponent(id)}`, {
+      cache: "no-store",
+      signal,
+    }),
+  );
+  if (value.id !== id) throw new ApiError(502, "invalid_follow_up_response");
+  return value;
+}
+
+export async function readSharedRecordFollowUpSource(
+  id: string,
+  kind: "source" | "bank-source",
+  source: SharedFollowUpSource,
+  signal?: AbortSignal,
+) {
+  const value = checked(
+    original,
+    await request<unknown>(`${base}/shared/${encodeURIComponent(id)}/${kind}`, {
+      cache: "no-store",
+      signal,
+    }),
+  );
+  const heading = `${source.artifact_id}\nAccepted revision ${source.logical_revision}\n\n`;
+  if (!value.content.startsWith(heading))
+    throw new ApiError(502, "invalid_follow_up_source");
+  return value.content.slice(heading.length);
 }

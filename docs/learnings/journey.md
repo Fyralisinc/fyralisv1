@@ -1,5 +1,9 @@
 # Implementation journey
 
+## 2026-12-04 — Exercise Finance, Sales and the CEO separately
+
+A simulated three-account run reproduced an important difference from the executive demo. Finance reconciled a partial payment, issued a request and saw Sales accept it. A separately signed-in CEO could not see that handoff. A named, revocable status share now gives the CEO an explicit entry point. The signed regression exercises private staff updates, original-row permissions and revocation. A separate renewal check tracks the exact issued question so an old case thread stops accepting new replies when its Work is cancelled. [Three-role check](../../tests/product/test_shaurya_three_role_followup.py) · [Renewal check](../../tests/product/test_staff_workflow_source_followup.py)
+
 ## 2026-12-04 — Read an overnight change from the CEO's brief
 
 On the earlier Tuesday screen, CEOs had to reopen the request and invoice to distinguish a bank posting from a salesperson’s callback. During the fix, signed Chrome found a second problem. The bank drawer opened over the workflow index when entered from the default CEO landing page. A first-time desktop CEO left the page during the inbox lookup, and a phone CEO had to pass five agenda items to reach yesterday’s requests. The header now identifies the lookup and links directly to the requests. The two-day check covers the phone shortcut, matched bank rows, late acceptance and CEO readback. [Signed journey](../../tests/support/test_shaurya_followup_morning_browser.py) · [Acceptance criteria](../plans/shaurya-ceo-morning-brief.md#the-next-morning)

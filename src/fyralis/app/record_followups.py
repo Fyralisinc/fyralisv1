@@ -107,6 +107,19 @@ class RecordFollowUp(Contract):
     updated_at: AwareDatetime | None = None
 
 
+class SharedFollowUpStatus(Contract):
+    """The bounded status shared with an enrolled reviewer."""
+
+    follow_up_id: Key
+    record_label: str
+    owner_id: Key
+    due_date: date
+    requested_at: AwareDatetime
+    accepted_at: AwareDatetime | None
+    source: VerifiedFollowUpSource | None
+    bank_source: VerifiedFollowUpSource | None
+
+
 class FollowUpConflict(ValueError):
     """An existing record assignment or request ID is bound to different details."""
 
@@ -296,6 +309,99 @@ class RecordFollowUps:
             if not row:
                 raise PermissionError("This follow-up is unavailable.")
             return FollowUpRecord.model_validate_json(row["basis"])
+
+    def _shareable(self, cur, follow_up_id: str, actor: str) -> RecordFollowUp:
+        receipt = self._receipt(cur, follow_up_id, actor)
+        if receipt is None or receipt.requested_by != actor or receipt.workflow != "collections":
+            raise PermissionError("Only the Collections requester may share this follow-up.")
+        return receipt
+
+    def _share_lock(self, cur, follow_up_id: str) -> None:
+        key = canonical_json(["follow-up-share", self.mailbox.tenant, follow_up_id])
+        cur.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", (key,))
+
+    def _shared_reviewer(self, cur, follow_up_id: str, actor: str) -> str | None:
+        cur.execute(
+            """SELECT reviewer_id FROM tool_execution.record_follow_up_shares
+               WHERE tenant_id=%s AND follow_up_id=%s AND requested_by=%s""",
+            (self.mailbox.tenant, follow_up_id, actor),
+        )
+        row = cur.fetchone()
+        return row["reviewer_id"] if row else None
+
+    def shared_reviewer(self, principal: PrincipalContext, follow_up_id: str) -> str | None:
+        actor = self._requester(principal)
+        with self.mailbox._db(principal) as cur:
+            return self._shared_reviewer(cur, follow_up_id, actor)
+
+    def share(
+        self,
+        principal: PrincipalContext,
+        follow_up_id: str,
+        reviewer_id: str,
+        source: VerifiedFollowUpSource | None,
+        bank_source: VerifiedFollowUpSource | None = None,
+    ) -> None:
+        actor = self._requester(principal)
+        with self.mailbox._db(principal) as cur:
+            receipt = self._shareable(cur, follow_up_id, actor)
+            if reviewer_id not in self.mailbox.members - {actor, receipt.owner_id}:
+                raise ValueError("Choose a reviewer from the signed staff list.")
+            self._share_lock(cur, follow_up_id)
+            existing = self._shared_reviewer(cur, follow_up_id, actor)
+            if existing == reviewer_id:
+                return
+            if existing:
+                raise FollowUpConflict("Revoke the current share before choosing another reviewer.")
+            cur.execute(
+                """INSERT INTO tool_execution.record_follow_up_shares
+                       (tenant_id, follow_up_id, requested_by, reviewer_id, owner_id,
+                        record_label, due_date, requested_at, source, bank_source)
+                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                (
+                    self.mailbox.tenant, follow_up_id, actor, reviewer_id, receipt.owner_id,
+                    receipt.record_label, receipt.due_date, receipt.requested_at,
+                    Jsonb(source.model_dump(mode="json")) if source else None,
+                    Jsonb(bank_source.model_dump(mode="json")) if bank_source else None,
+                ),
+            )
+
+    def revoke(self, principal: PrincipalContext, follow_up_id: str) -> RecordFollowUp:
+        actor = self._requester(principal)
+        with self.mailbox._db(principal) as cur:
+            receipt = self._shareable(cur, follow_up_id, actor)
+            self._share_lock(cur, follow_up_id)
+            cur.execute(
+                """DELETE FROM tool_execution.record_follow_up_shares
+                   WHERE tenant_id=%s AND follow_up_id=%s AND requested_by=%s""",
+                (self.mailbox.tenant, follow_up_id, actor),
+            )
+            return receipt
+
+    def shared(
+        self, principal: PrincipalContext, follow_up_id: str | None = None,
+    ) -> tuple[SharedFollowUpStatus, ...]:
+        actor = self.mailbox.actor(principal)
+        with self.mailbox._db(principal) as cur:
+            cur.execute(
+                """SELECT s.follow_up_id, s.record_label, s.owner_id, s.due_date, s.requested_at,
+                          a.accepted_at, s.source::text, s.bank_source::text
+                   FROM tool_execution.record_follow_up_shares s
+                   LEFT JOIN tool_execution.record_follow_up_acceptances a
+                     USING (tenant_id, follow_up_id)
+                   WHERE s.tenant_id=%s AND s.reviewer_id=%s
+                     AND s.follow_up_id=COALESCE(%s,s.follow_up_id)
+                   ORDER BY s.requested_at DESC, s.follow_up_id""",
+                (self.mailbox.tenant, actor, follow_up_id),
+            )
+            items = []
+            for row in cur.fetchall():
+                for field in ("source", "bank_source"):
+                    value = row[field]
+                    if value is not None:
+                        row[field] = VerifiedFollowUpSource.model_validate_json(value)
+                items.append(SharedFollowUpStatus.model_validate(row))
+            return tuple(items)
 
     def inbox(self, principal: PrincipalContext) -> tuple[RecordFollowUp, ...]:
         actor = self.mailbox.actor(principal)

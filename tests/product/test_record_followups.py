@@ -112,6 +112,47 @@ def test_exact_record_is_delegated_once_and_only_its_owner_can_accept(connection
     assert reopen(None).issued(ceo) == reopen(None).acknowledgements(ceo) == ()
 
 
+def test_shared_status_follows_acceptance_with_original_receipt_still_private(connection_factory):
+    actors = {
+        name: PrincipalContext(tenant_id="plant", principal_id=name, policy_version=1)
+        for name in ("finance", "sales", "ceo", "production")
+    }
+    finance, sales, ceo, production = actors.values()
+    now = datetime(2026, 12, 4, tzinfo=UTC)
+    mailbox = StaffQuestions(connection_factory, "plant", frozenset(actors), channel="web")
+    issuer = RecordFollowUps(mailbox, issuer="finance", clock=lambda: now)
+    reader = RecordFollowUps(mailbox, issuer=None, clock=lambda: now)
+    source = FollowUpSource(
+        resource_id="private", artifact_id="aged.csv", evidence_id="aged",
+        logical_revision=1, row_numbers=(2,),
+    )
+    target = FollowUpRecord(
+        workflow="collections", subscription_id="private-subscription",
+        case_id="private-case", record_key=("233",), record_label="Invoice 233",
+        snapshot_id="private-snapshot", source_refs=(source,),
+    )
+    fid = issuer.issue(finance, target, IssueFollowUp(
+        command_id="issue", owner_id="sales", due_date=date(2026, 12, 6),
+        instruction="Confirm in Finance only.",
+    )).follow_up_id
+    assert reader.shared(ceo) == ()
+    issuer.share(finance, fid, "ceo", None)
+    assert reader.shared(ceo)[0].accepted_at is None
+    assert reader.shared(production) == ()
+    foreign_ceo = PrincipalContext(tenant_id="foreign", principal_id="ceo", policy_version=1)
+    with pytest.raises(PermissionError):
+        reader.shared(foreign_ceo, fid)
+    with pytest.raises(PermissionError):
+        reader.read(ceo, fid)
+    with pytest.raises(PermissionError):
+        reader.accept(ceo, fid)
+    accepted = reader.accept(sales, fid)
+    assert reader.shared(ceo)[0].accepted_at == accepted.accepted_at
+    issuer.revoke(finance, fid)
+    assert reader.shared(ceo) == ()
+    assert reader.read(sales, fid) == accepted
+
+
 def test_database_privileges_hide_original_and_require_owner_for_acceptance(connection_factory):
     from contextlib import nullcontext
     from uuid import uuid4
@@ -127,7 +168,8 @@ def test_database_privileges_hide_original_and_require_owner_for_acceptance(conn
         db.execute(
             sql.SQL("""GRANT SELECT, INSERT, UPDATE, DELETE ON
             tool_execution.record_follow_ups, tool_execution.record_follow_up_commands,
-            tool_execution.record_follow_up_acceptances, tool_execution.record_follow_up_updates
+            tool_execution.record_follow_up_acceptances, tool_execution.record_follow_up_updates,
+            tool_execution.record_follow_up_shares
             TO {}""").format(role)
         )
         db.execute(sql.SQL("SET LOCAL ROLE {}").format(role))
@@ -221,6 +263,32 @@ def test_database_privileges_hide_original_and_require_owner_for_acceptance(conn
             "SELECT count(*) FROM tool_execution.record_follow_up_acceptances"
         ).fetchone() == (0,)
         assert store.read(principals["ceo"], sent.follow_up_id).latest_update_id == report.update_id
+
+        collections = store.issue(
+            principals["ceo"],
+            target.model_copy(update={"workflow": "collections", "record_label": "Invoice 10"}),
+            IssueFollowUp(
+                owner_id="finance", due_date=date(2026, 12, 4), command_id="invoice",
+                instruction="Requester and owner only.",
+            ),
+        )
+        store.share(principals["ceo"], collections.follow_up_id, "sales", None)
+        store.accept(principals["finance"], collections.follow_up_id)
+        assert store.shared(principals["sales"], collections.follow_up_id)[0].accepted_at
+        assert db.execute(selection).fetchall() == [(0,)]
+        private_instructions = "SELECT instruction FROM tool_execution.record_follow_ups"
+        assert db.execute(private_instructions).fetchall() == []
+        assert db.execute(notes).fetchall() == []
+        shares = "SELECT record_label FROM tool_execution.record_follow_up_shares"
+        assert db.execute(shares).fetchall() == [("Invoice 10",)]
+        assert db.execute("DELETE FROM tool_execution.record_follow_up_shares").rowcount == 0
+        switch("unrelated", "sales")
+        assert db.execute(shares).fetchall() == []
+        assert db.execute(
+            "SELECT count(*) FROM tool_execution.record_follow_up_acceptances"
+        ).fetchone() == (0,)
+        store.revoke(principals["ceo"], collections.follow_up_id)
+        assert store.shared(principals["sales"], collections.follow_up_id) == ()
         db.rollback()
 
 

@@ -33,7 +33,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: uv sync --frozen --all-groups
-      - run: make active-paths-check
+      - run: make active-paths-check contracts
       - run: npm ci --prefix web
       - name: Verify workflow screens, inbox and morning brief
         run: |
@@ -43,6 +43,8 @@ jobs:
         run: |
           uv run --frozen pytest -q \
             tests/product/test_record_followups_http.py \
+            tests/product/test_shaurya_three_role_followup.py \
+            tests/product/test_record_followups.py \
             tests/product/test_shaurya_attention.py \
             tests/product/test_staff_workflow_source_followup.py \
             tests/product/test_staff_workflow_ask.py::test_signed_natural_ask_previews_installed_workflow_after_source_correction
