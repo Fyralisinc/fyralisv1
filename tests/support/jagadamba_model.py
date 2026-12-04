@@ -257,7 +257,10 @@ def open_real_models(
     fixture_sha256: str,
     configuration_sha256: str,
     runner_sources: tuple[Path, ...],
+    max_calls: int = MAX_CALLS,
 ) -> Iterator[RealModels]:
+    if not 1 <= max_calls <= MAX_CALLS:
+        raise ValueError("Use a positive allowance within the admitted model call limit")
     proof = require_deterministic_proof(
         proof_path,
         release_root=release_root,
@@ -287,7 +290,7 @@ def open_real_models(
         timeout_seconds=CONTACT_TIMEOUT_SECONDS,
         executable=str(executable),
     )
-    calls = AskCalls(receipt_dir, calls=MAX_CALLS, before_contact=guard)
+    calls = AskCalls(receipt_dir, calls=max_calls, before_contact=guard)
     try:
         calls.configure_pursuits(config, guard)
         calls.save(
@@ -297,6 +300,7 @@ def open_real_models(
                 "reasoning_effort": REASONING_EFFORT,
                 "deterministic_proof_sha256": _digest(proof_path),
                 "model_cli_sha256": executable_sha256,
+                "max_calls": max_calls,
                 "deadline": deadline.isoformat(),
             },
         )
@@ -325,7 +329,7 @@ def open_real_models(
                     with lock:
                         return SimpleNamespace(
                             deadline=deadline,
-                            model_limit=MAX_CALLS,
+                            model_limit=max_calls,
                             model_calls=calls.budget.snapshot()["physical_calls"],
                             tool_limit=0,
                             tool_calls=0,

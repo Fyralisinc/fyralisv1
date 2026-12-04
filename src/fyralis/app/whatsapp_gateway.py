@@ -12,14 +12,14 @@ from psycopg import Connection
 from psycopg.types.json import Jsonb
 from pydantic import Field, ValidationError, field_validator, model_validator
 
-from fyralis.connectors.runtime import (
+from fyralis.connectors import (
     DurableDeliveryReceiptV1,
     KafkaConfirmedPublisher,
     NormalizationOutputKindV1,
     NormalizationOutputV1,
     RawDeliveryV1,
 )
-from fyralis.connectors.runtime.types import NormalizationPublishReceiptV1
+from fyralis.connectors import NormalizationPublishReceiptV1
 from fyralis.foundation import Contract
 
 WHATSAPP_INBOUND_TOPIC_V1 = "fyralis.v1.raw.whatsapp"

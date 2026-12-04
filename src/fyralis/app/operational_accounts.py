@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 
 from pydantic import Field, SecretStr, model_validator
 
-from fyralis.connectors.http import (
+from fyralis.connectors import (
     EnvironmentSecretReferenceV1,
     SourceRuntimeCredentialV1,
     validate_trial_base_url,
@@ -87,13 +87,13 @@ def operational_bindings(
     raw = os.environ.get(account.credential.variable_name)
     if raw is None or not raw.strip():
         raise ValueError("The configured operational credential reference is unavailable")
-    from fyralis.connectors.operations import (
+    from fyralis.connectors import (
         jira_bindings,
         jira_work_bindings,
         slack_bindings,
         slack_work_bindings,
     )
-    from fyralis.connectors.operations.company import OperationalHttpClient
+    from fyralis.connectors import OperationalHttpClient
 
     client = OperationalHttpClient(
         base_url=account.base_url,

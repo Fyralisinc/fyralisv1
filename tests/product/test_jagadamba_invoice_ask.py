@@ -117,6 +117,7 @@ def test_signed_invoice_ask_keeps_original_rows_and_refreshes_only_for_a_fresh_q
     assert original["semantic_calls"] == 0 and original["status"] == "completed"
     assert "17 t billed" in original["answer"] and "15.5 t net received" in original["answer"]
     assert "1.5 t billed above receipts" in original["answer"]
+    assert "no independent receiving cutoff" in original["coverage_statement"]
     assert original["invoice_answer"]["context"]["revision"] == 1
     assert original["invoice_answer"]["rows"] == [
         {"line_id": "L1", "row": 2, "receipt_id": None},

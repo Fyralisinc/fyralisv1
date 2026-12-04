@@ -14,7 +14,7 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
 from fyralis.answering import QuestionAnsweringError
-from fyralis.answering.goal_gap_store import gap_principal_digest
+from fyralis.answering import gap_principal_digest
 from fyralis.app.whatsapp_gateway import (
     WHATSAPP_ACK_TOPIC_V1,
     WHATSAPP_INBOUND_TOPIC_V1,
@@ -24,15 +24,18 @@ from fyralis.app.whatsapp_gateway import (
     _chat_partition_key,
     parse_whatsapp_ask_command_v1,
 )
-from fyralis.connectors.runtime import (
+from fyralis.connectors import (
     KafkaConfirmedPublisher,
     NormalizationOutputKindV1,
     NormalizationOutputV1,
     RawDeliveryV1,
 )
-from fyralis.connectors.runtime.types import NormalizationPublishReceiptV1
+from fyralis.connectors import NormalizationPublishReceiptV1
 from fyralis.foundation import PrincipalContext
-from fyralis.product.questions import ProductQuestionCoordinator
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from fyralis.product import ProductQuestionCoordinator
 
 ConnectionFactory = Callable[[], Connection[tuple[Any, ...]]]
 USAGE_REPLY = "Use @ask-fyralis followed by one self-contained company question."

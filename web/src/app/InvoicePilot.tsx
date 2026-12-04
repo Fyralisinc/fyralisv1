@@ -26,9 +26,9 @@ const findingLabels = {
   needs_review: "Needs review",
 };
 
-function currentPostingCutoff() {
+function currentPostingCutoff(at?: Date) {
   const fields = Object.fromEntries(
-    kathmanduClock.formatToParts().map(({ type, value }) => [type, value]),
+    kathmanduClock.formatToParts(at).map(({ type, value }) => [type, value]),
   );
   return `${fields.year}-${fields.month}-${fields.day}T${fields.hour}:${fields.minute}`;
 }
@@ -176,18 +176,24 @@ function ImportExport({
 function InvoiceDetail({
   invoice,
   identity,
+  receivingCutoff,
   onAsk,
   onAskReceipts,
   onOpenWork,
 }: {
   invoice: InvoiceChoice;
   identity: string;
+  receivingCutoff?: string;
   onAsk?: (question: string) => void;
   onAskReceipts?: (context: InvoiceAskContext) => void;
   onOpenWork?: (workId: string) => void;
 }) {
-  const [cutoff, setCutoff] = useState(currentPostingCutoff);
-  const asOf = `${cutoff}:00+05:45`;
+  const [cutoff, setCutoff] = useState(() =>
+    currentPostingCutoff(receivingCutoff ? new Date(receivingCutoff) : undefined),
+  );
+  const asOf = receivingCutoff && cutoff === currentPostingCutoff(new Date(receivingCutoff))
+    ? receivingCutoff
+    : `${cutoff}:00+05:45`;
   const facts = useQuery({
     queryKey: ["invoice-detail", identity, invoice.revision, asOf],
     queryFn: ({ signal }) =>
@@ -200,8 +206,9 @@ function InvoiceDetail({
     retry: false,
   });
   const invoiceFacts = facts.isError ? undefined : facts.data;
+  const reportCutoff = invoiceFacts?.receipt_covered_through ? invoiceFacts.as_of : asOf;
   const reconciliation = useMutation({
-    mutationFn: () => invoiceIntake.reconcile(invoice.revision, asOf),
+    mutationFn: () => invoiceIntake.reconcile(invoice.revision, reportCutoff),
   });
 
   return (
@@ -229,7 +236,7 @@ function InvoiceDetail({
                 });
               } else {
                 onAsk?.(
-                  `Prepare invoice reconciliation for ${invoice.invoice_id} using ERP invoice key ${invoice.revision.artifact_id}, revision ${invoice.revision.logical_revision}, as of ${asOf}. Include original invoice and receipt references.`,
+                  `Prepare invoice reconciliation for ${invoice.invoice_id} using ERP invoice key ${invoice.revision.artifact_id}, revision ${invoice.revision.logical_revision}, as of ${reportCutoff}. Include original invoice and receipt references.`,
                 );
               }
             }}
@@ -279,8 +286,14 @@ function InvoiceDetail({
       )}
       {invoiceFacts && (
         <>
+          {invoiceFacts.receipt_covered_through ? (
+            <p>Receiving records cover postings through {invoiceFacts.receipt_covered_through}.
+              {" "}Figures are as of {invoiceFacts.as_of}.</p>
+          ) : (
+            <p>This export supplies no independent receiving cutoff.</p>
+          )}
           <ArtifactDownload file={invoiceFacts.source.original}>
-            Download original ERP export
+            {receivingCutoff ? "Download invoice rows from the batch" : "Download original ERP export"}
           </ArtifactDownload>
           <ul className="invoice-lines">
             {invoiceFacts.lines.map((line) => {
@@ -361,6 +374,83 @@ function InvoiceDetail({
   );
 }
 
+function DailyReceivingBrief({ identity, onSelect }: {
+  identity: string;
+  onSelect?: (invoice: InvoiceChoice, asOf: string) => void;
+}) {
+  const [plant, setPlant] = useState("");
+  const [cutoff, setCutoff] = useState(currentPostingCutoff);
+  const [submitted, setSubmitted] = useState<{ plant: string; asOf: string }>();
+  const brief = useQuery({
+    queryKey: ["daily-receiving", identity, submitted],
+    queryFn: ({ signal }) => invoiceIntake.daily(submitted!.plant, submitted!.asOf, signal),
+    enabled: Boolean(submitted),
+    retry: false,
+  });
+  const open = useMutation({
+    mutationFn: ({ plant, revision, finding }: { plant: string; revision: number; finding: string }) =>
+      invoiceIntake.openException(plant, revision, finding),
+    onSuccess: ({ invoice, as_of }) => onSelect?.(invoice, as_of),
+  });
+  const report = brief.isError ? null : brief.data?.report;
+  return (
+    <details>
+      <summary>Daily receiving brief</summary>
+      <form className="invoice-import" onSubmit={(event) => {
+        event.preventDefault();
+        open.reset();
+        const target = { plant: plant.trim(), asOf: `${cutoff}:00+05:45` };
+        if (target.plant === submitted?.plant && target.asOf === submitted.asOf) {
+          void brief.refetch();
+        } else {
+          setSubmitted(target);
+        }
+      }}>
+        <fieldset disabled={brief.isFetching || open.isPending}>
+          <label>Plant <input value={plant} onChange={(e) => setPlant(e.target.value)} required /></label>
+          <label>
+            Expected posting cutoff in Nepal
+            <input type="datetime-local" value={cutoff} onChange={(e) => setCutoff(e.target.value)} required />
+          </label>
+          <button type="submit" className="home-primary">Read brief</button>
+        </fieldset>
+      </form>
+      {brief.isFetching && <p role="status">Reading receiving records…</p>}
+      {brief.isError && <p role="alert">The brief could not be read. Check the plant and cutoff, then try again.</p>}
+      {brief.data?.status === "awaiting_batch" && (
+        <p role="status">{report ? "Waiting for the latest export. Showing the last verified brief." : "Waiting for the first complete export."}</p>
+      )}
+      {open.isError && <p role="alert">Refresh the brief and reopen a current exception.</p>}
+      {report && (
+        <section aria-label="Verified receiving brief">
+          <p>Verified through {currentPostingCutoff(new Date(report.as_of)).replace("T", " ")} Nepal time</p>
+          <ArtifactDownload file={report.invoices}>Invoice export</ArtifactDownload>{" "}
+          <ArtifactDownload file={report.movements}>Receiving export</ArtifactDownload>
+          {!report.findings.length && <p>No receiving exceptions.</p>}
+          <ul className="invoice-lines">
+            {report.findings.map((finding) => (
+              <li key={finding.finding_id}>
+                <h3>{finding.invoice_id} · Line {finding.line_id}</h3>
+                <p>{finding.supplier_id} · {finding.invoice_row === null && "Last verified amounts · "}
+                  {finding.billed} t billed · {finding.net_received} t received</p>
+                <p>{finding.status === "needs_review" ? "Needs review" : finding.status === "cleared" ? "Cleared" : `${finding.gap} t gap`}</p>
+                {onSelect && submitted && brief.data?.revision &&
+                  (finding.status === "open" || finding.status === "changed") && (
+                    <button type="button" className="invoice-revise" disabled={open.isPending || brief.isFetching}
+                      onClick={() => open.mutate({
+                        plant: submitted.plant, revision: brief.data!.revision!.logical_revision,
+                        finding: finding.finding_id,
+                      })}>Open exception for {finding.invoice_id}</button>
+                  )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </details>
+  );
+}
+
 export function InvoicePilot({
   identity,
   canImport,
@@ -380,6 +470,7 @@ export function InvoicePilot({
   const heading = useRef<HTMLHeadingElement>(null);
   const [offset, setOffset] = useState(0);
   const [selectedId, setSelectedId] = useState<string>();
+  const [receivingSelection, setReceivingSelection] = useState<{ invoice: InvoiceChoice; asOf: string }>();
   const [revising, setRevising] = useState(false);
   const [accepted, setAccepted] = useState<number>();
   const listKey = ["invoice-list", identity];
@@ -389,11 +480,12 @@ export function InvoicePilot({
     retry: false,
   });
   const page = list.isError ? undefined : list.data;
-  const selected = page?.invoices.find(
+  const selected = receivingSelection?.invoice ?? page?.invoices.find(
     (item) => item.revision.artifact_id === selectedId,
   );
 
   function importAccepted(reference: ArtifactRef) {
+    setReceivingSelection(undefined);
     setAccepted(reference.logical_revision);
     setSelectedId(reference.artifact_id);
     setOffset(0);
@@ -409,6 +501,10 @@ export function InvoicePilot({
             Invoices
           </h1>
         </header>
+        <DailyReceivingBrief identity={identity} onSelect={onOpenWork ? (invoice, asOf) => {
+          setReceivingSelection({ invoice, asOf });
+          setRevising(false);
+        } : undefined} />
         {canImport && (
           <ImportExport
             key={revising && selected ? selected.key : "new"}
@@ -438,6 +534,7 @@ export function InvoicePilot({
                   type="button"
                   aria-pressed={invoice.key === selected?.key}
                   onClick={() => {
+                    setReceivingSelection(undefined);
                     setSelectedId(invoice.revision.artifact_id);
                     setRevising(false);
                   }}
@@ -471,9 +568,10 @@ export function InvoicePilot({
         {selected && (
           <>
             <InvoiceDetail
-              key={selected.key}
+              key={selected.revision.sha256}
               invoice={selected}
               identity={identity}
+              receivingCutoff={receivingSelection?.asOf}
               onAsk={onAsk}
               onAskReceipts={onAskReceipts}
               onOpenWork={onOpenWork}

@@ -1,13 +1,14 @@
 """The browser's explicitly selected and durable read-only analytics scope."""
 
 import re
+from collections.abc import Iterator
 from typing import Annotated, Any, Literal
 
 from pydantic import AwareDatetime, Field
 
+from fyralis.app import AnalyticsDomain
 from fyralis.foundation import Contract
 
-AnalyticsDomain = Literal["procurement", "inventory", "receivables"]
 AnalyticsAccess = Literal["read", "import"]
 AnalyticsFilterKey = Annotated[str, Field(pattern=r"^[a-z][a-z_]{0,39}$")]
 AnalyticsFilter = Annotated[str, Field(min_length=1, max_length=160)]
@@ -18,6 +19,7 @@ class AnalyticsAskContext(Contract):
     as_of: AwareDatetime | None = None
     revision: Annotated[int, Field(ge=1)] | None = None
     filters: dict[AnalyticsFilterKey, AnalyticsFilter] = Field(default_factory=dict, max_length=16)
+    finding_id: Annotated[str, Field(pattern=r"^finding-[0-9a-f]{64}$")] | None = None
 
 
 _TOPICS = {
@@ -35,6 +37,12 @@ _TOPICS = {
         r"due|payments?|invoices?)\b",
         re.IGNORECASE,
     ),
+    "sales": re.compile(r"\b(dealers?|sales|volumes?|tonnes?|declines?|recover\w*)\b", re.IGNORECASE),
+    "profitability": re.compile(r"\b(profit\w*|margin|contribution|sales|costs?)\b", re.IGNORECASE),
+    "cash_forecast": re.compile(r"\b(cash|forecast|reserves?|obligations?|runway|payroll)\b", re.IGNORECASE),
+    "expense_audit": re.compile(r"\b(expenses?|payments?|audit|invoices?|credits?|duplicates?)\b", re.IGNORECASE),
+    "working_capital": re.compile(r"\b(capital|dormant|stock|inventory|excess|valuation)\b", re.IGNORECASE),
+    "freight_audit": re.compile(r"\b(freight|routes?|carriers?|transport\w*|bills?|credits?)\b", re.IGNORECASE),
 }
 _READ_REQUEST = re.compile(
     r"^\s*(?:please\s+)?(?:what|how|which|who|why|where|when|is|are|does|did|do|show|give|list|"
@@ -66,12 +74,14 @@ def analytics_answer_text(
         rows = data.get("trends") or []
     elif context.domain == "receivables" and view == "collections_trend":
         rows = [row for row in data.get("trends", []) if row.get("status") == "complete"]
+    elif context.domain == "receivables" and view == "collections_queue":
+        rows = data.get("queue") or []
     elif context.domain == "receivables" and "invoice_id" not in context.filters:
         rows = data.get("accounts") or []
     summary = data.get("summary")
     headings = {"source", "source_rows", "sources", "citations", "finding_id", "physical_row"}
 
-    def fields(row, prefix="", depth=0):
+    def fields(row: dict[str, Any], prefix: str = "", depth: int = 0) -> Iterator[str]:
         for key, value in row.items():
             if key in headings or value is None or isinstance(value, bool):
                 continue
@@ -92,6 +102,12 @@ def analytics_answer_text(
     ]
     rendered = "\n".join(line for line in lines if line)
     if not rendered:
+        if (
+            context.domain == "receivables" and view == "collections_queue"
+            and isinstance(coverage, dict) and coverage.get("status") == "complete"
+            and isinstance(summary, str)
+        ):
+            return summary, statement, "answer"
         return (
             summary if isinstance(summary, str) and context.domain == "receivables"
             else "The accepted ERP export has no verified figures for this view.",

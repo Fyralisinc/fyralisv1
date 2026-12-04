@@ -18,7 +18,9 @@ def main():
         choices=("standard", "jagadamba-abc", "jagadamba-text", "jagadamba-shared-ask"),
         default="standard",
     )
-    parser.add_argument("--model-mode", choices=("deterministic", "real"), default="deterministic")
+    parser.add_argument(
+        "--model-mode", choices=("deterministic", "real", "real-reuse"), default="deterministic"
+    )
     parser.add_argument("--proof", type=Path, help="Passing deterministic Jagadamba receipt")
     parser.add_argument(
         "--skip-permission-tests",
@@ -40,8 +42,10 @@ def main():
     if args.journey in {"jagadamba-abc", "jagadamba-text", "jagadamba-shared-ask"}:
         if args.native_only or args.skip_permission_tests:
             parser.error("Jagadamba A/B/C requires the signed browser and permission assertions")
-        if (args.model_mode == "real") != (args.proof is not None):
+        if (args.model_mode != "deterministic") != (args.proof is not None):
             parser.error("Only real-model Jagadamba requires a deterministic --proof")
+        if args.model_mode == "real-reuse" and args.journey != "jagadamba-text":
+            parser.error("Real-model reuse requires the signed Ask journey")
         from tests.support.jagadamba_rehearsal import rehearse_jagadamba
 
         rehearse_jagadamba(

@@ -9,7 +9,7 @@ from hashlib import sha256
 from typing import Annotated, Any, Literal
 from zoneinfo import ZoneInfo
 
-from pydantic import Field, ValidationError, field_validator, model_validator
+from pydantic import AwareDatetime, Field, ValidationError, field_validator, model_validator
 
 from fyralis.foundation import Contract
 from fyralis.tools import canonical_json
@@ -18,10 +18,10 @@ _KATHMANDU = ZoneInfo("Asia/Kathmandu")
 _ZERO = Decimal(0)
 _BUCKETS = ("current", "days_1_30", "days_31_60", "days_61_90", "days_91_plus")
 _FILTERS = frozenset({"dealer_id", "currency", "invoice_id", "view"})
-_VIEWS = frozenset({"aging", "exposure", "credit_limits", "collections_trend"})
+_VIEWS = frozenset({"aging", "exposure", "credit_limits", "collections_trend", "collections_queue"})
 Identifier = Annotated[str, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,119}$")]
 Currency = Annotated[str, Field(pattern=r"^[A-Z]{3}$")]
-EntryKind = Literal["balance", "control", "limit", "allocation", "collection_control"]
+EntryKind = Literal["balance", "control", "limit", "allocation", "collection_control", "payment_control"]
 Account = tuple[str, str]
 
 
@@ -50,6 +50,7 @@ class ReceivableRow(Contract):
     invoice_date: CalendarDate | None = None
     due_date: CalendarDate | None = None
     allocation_id: Identifier | None = None
+    posted_at: AwareDatetime | None = None
     source_row: Annotated[int, Field(ge=2)]
 
     @field_validator("date", "invoice_date", "due_date", mode="before")
@@ -89,8 +90,19 @@ class ReceivableRow(Contract):
     def _blank_id(cls, value: object) -> object:
         return None if value == "" else value
 
+    @field_validator("posted_at", mode="before")
+    @classmethod
+    def _read_posting_time(cls, value: object) -> object:
+        if isinstance(value, str):
+            return datetime.fromisoformat(value) if value else None
+        return value
+
     @model_validator(mode="after")
     def _relevant_fields(self) -> "ReceivableRow":
+        if self.posted_at is not None and (
+            self.kind != "allocation" or self.posted_at.astimezone(_KATHMANDU).date() != self.date
+        ):
+            raise ValueError("Allocation posting time must match its Kathmandu posting date")
         if self.kind == "balance":
             if self.invoice_id is None or self.invoice_date is None or self.due_date is None:
                 raise ValueError("Each balance row requires an invoice ID, issue date and due date")
@@ -141,11 +153,13 @@ def _reconcile(groups: dict[Account, list[ReceivableRow]]) -> None:
     for (dealer, currency), rows in groups.items():
         balances: dict[CalendarDate, Decimal] = defaultdict(Decimal)
         allocations: dict[CalendarDate, Decimal] = defaultdict(Decimal)
+        posted_daily: dict[CalendarDate, Decimal] = defaultdict(Decimal)
         for row in rows:
             if row.kind == "balance":
                 balances[row.date] += row.amount
             elif row.kind == "allocation":
                 allocations[_month_start(row.date)] += row.amount
+                posted_daily[row.date] += row.amount
         controls = {row.date: row for row in rows if row.kind == "control"}
         if set(balances) - set(controls):
             raise ValueError(f"Missing dated Finance control total for {dealer} in {currency}")
@@ -153,6 +167,8 @@ def _reconcile(groups: dict[Account, list[ReceivableRow]]) -> None:
             if balances[balance_date] != control.amount:
                 raise ValueError(f"Receivables control total differs at row {control.source_row}")
         for row in rows:
+            if row.kind == "payment_control" and posted_daily[row.date] != row.amount:
+                raise ValueError(f"Daily posted payment control differs at row {row.source_row}")
             if (
                 row.kind == "collection_control"
                 and allocations[_month_start(row.date)] != row.amount
@@ -228,6 +244,37 @@ def _finding(
 def _finding_key(category: str, identity: list[str]) -> str:
     fingerprint = sha256(canonical_json(identity).encode()).hexdigest()
     return f"{category}:{fingerprint}"
+
+
+def overdue_invoice_key(dealer: str, currency: str, invoice: str) -> str:
+    return _finding_key("overdue_receivable", [dealer, currency, invoice])
+
+
+def payment_rows(
+    rows: list[dict[str, Any]], source_as_of: datetime
+) -> tuple[ReceivableRow, ...]:
+    """Return only accepted rows effective by the Finance export's cutoff."""
+    cutoff = _cutoff(source_as_of)
+    return tuple(
+        row
+        for group in _grouped(rows).values()
+        for row in group
+        if row.date <= cutoff and (row.posted_at is None or row.posted_at <= source_as_of)
+    )
+
+
+def validate_payment_cutoff(rows: list[dict[str, Any]], source_as_of: datetime) -> None:
+    if not any(row["kind"] == "payment_control" for row in rows):
+        return
+    cutoff = _cutoff(source_as_of)
+    for entries in _grouped(rows).values():
+        controlled_days = {row.date for row in entries if row.kind == "payment_control"}
+        if any(day > cutoff for day in controlled_days) or any(
+            row.kind == "allocation" and row.date in controlled_days
+            and row.posted_at is not None and row.posted_at > source_as_of
+            for row in entries
+        ):
+            raise ValueError("Controlled payment postings must fall within the Finance export cutoff")
 
 
 def _balances(
@@ -398,10 +445,44 @@ def _cutoff(as_of: CalendarDate | datetime | str) -> CalendarDate:
     return as_of
 
 
+def _collections_queue(
+    accounts: list[dict[str, Any]], invoices: list[dict[str, Any]], expected_date: CalendarDate
+) -> list[dict[str, Any]]:
+    overdue: dict[Account, list[dict[str, Any]]] = defaultdict(list)
+    for invoice in invoices:
+        if invoice["days_overdue"] and Decimal(invoice["outstanding"]) > 0:
+            overdue[(invoice["dealer_id"], invoice["currency"])].append(invoice)
+    expected = expected_date.isoformat()
+    queue = []
+    for account in accounts:
+        key = (account["dealer_id"], account["currency"])
+        lines = overdue.get(key)
+        if not lines:
+            continue
+        queue.append({
+            "dealer_id": key[0],
+            "currency": key[1],
+            "overdue": account["overdue"],
+            "overdue_invoices": len(lines),
+            "oldest_due": min(line["due_date"] for line in lines),
+            "balance_as_of": account["balance_as_of"],
+            "balance_status": (
+                "Current balance" if account["balance_as_of"] == expected else "Older balance"
+            ),
+            "source_rows": sorted({row for line in lines for row in line["source_rows"]}),
+        })
+    return sorted(queue, key=lambda row: (
+        row["currency"], row["balance_status"] == "Older balance",
+        Decimal(row["overdue"]).copy_negate(), row["oldest_due"], row["dealer_id"],
+    ))
+
+
 def evaluate(
     rows: list[dict[str, Any]],
     as_of: CalendarDate | datetime | str,
     filters: dict[str, str] | None = None,
+    *,
+    expected_as_of: datetime | None = None,
 ) -> dict[str, Any]:
     """Project reconciled invoice balances, aging, limits, trends and active findings."""
     filters = filters or {}
@@ -409,6 +490,7 @@ def evaluate(
     if set(filters) - _FILTERS or view not in _VIEWS:
         raise ValueError("Use an approved receivables view and dealer, currency or invoice filter")
     cutoff = _cutoff(as_of)
+    expected = _cutoff(expected_as_of) if expected_as_of is not None else cutoff
     groups = _grouped(rows)
     all_invoices: list[dict[str, Any]] = []
     accounts: list[dict[str, Any]] = []
@@ -441,7 +523,7 @@ def evaluate(
             if report is None:
                 continue
             invoices, account_report, active = report
-            if control.date < cutoff:
+            if control.date < expected:
                 historical.append(
                     {
                         "dealer_id": dealer,
@@ -477,12 +559,28 @@ def evaluate(
     )
     all_sources.update(row for source_rows in resolved_finding_rows.values() for row in source_rows)
     coverage_complete = bool(accounts) and not (missing or historical or missing_limit)
+    queue_data: dict[str, Any] = {}
+    coverage_status = "complete" if coverage_complete else "partial"
+    coverage_note = {}
+    if view == "collections_queue":
+        queue_data["queue"] = _collections_queue(accounts, all_invoices, expected)
+        coverage_status = "complete" if accounts and not (missing or historical) else "partial"
+        if cutoff < expected or (accounts and len(historical) == len(accounts)):
+            coverage_status = "stale"
+        summary = "Overdue dealer balances are ranked within each currency."
+        if not queue_data["queue"]:
+            summary = "No overdue balances appear in the accepted data for this view."
+        if missing or historical or cutoff < expected:
+            coverage_note["note"] = (
+                "Some current balances are unavailable. Confirm a fresh export before follow-up."
+            )
     return {
         "as_of": cutoff.isoformat(),
         "summary": summary,
         "rows": all_invoices,
         "accounts": accounts,
         "trends": trends,
+        **queue_data,
         "findings": findings,
         "resolved_finding_rows": resolved_finding_rows,
         "metrics": {
@@ -494,11 +592,12 @@ def evaluate(
             ),
         },
         "coverage": {
-            "status": "complete" if coverage_complete else "partial",
+            "status": coverage_status,
             "missing_snapshots": missing,
             "historical_balances": historical,
             "missing_credit_limits": missing_limit,
             "collections_history": "available" if has_history else "insufficient",
+            **coverage_note,
         },
         "sources": sorted(all_sources),
     }

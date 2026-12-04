@@ -7,7 +7,7 @@ import json
 import re
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from datetime import UTC, datetime
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from psycopg import Cursor
 from psycopg.rows import dict_row
@@ -37,6 +37,16 @@ class WhatsAppIntakeReviewCommand(Contract):
 
 class WhatsAppIntakeReviewConflict(ValueError):
     pass
+
+
+class MeetingSource(Contract):
+    event_id: str
+    source_id: str
+    digest: str
+    kind: Literal["text", "audio"]
+    received_at: datetime
+    text: str
+    recording_digest: str | None = None
 
 
 class WhatsAppIntakeReviewApi:
@@ -161,6 +171,79 @@ class WhatsAppIntakeReviewApi:
                     }
                 )
             return items
+
+    def _meeting_source_id(self, event_id: str) -> str:
+        return hashlib.sha256(json.dumps((*self._installation, event_id)).encode()).hexdigest()
+
+    def meeting_recording_source_ids(
+        self, principal: PrincipalContext, recording_digest: str,
+    ) -> list[str]:
+        """Find the source IDs of exact recording copies within this intake."""
+        self._authorize(principal)
+        with self.store.connect() as conn:
+            conn.execute(
+                "SELECT set_config('fyralis.tenant_id', %s, true)", (self.store.tenant_id,)
+            )
+            rows = conn.execute(
+                """SELECT msg.event_id FROM connector_runtime.whatsapp_media_jobs job
+                   JOIN connector_runtime.whatsapp_gateway_messages msg USING
+                       (tenant_id,installation_id,installation_generation,event_id)
+                   WHERE job.tenant_id=%s AND job.installation_id=%s
+                     AND job.installation_generation=%s AND job.intake_only
+                     AND msg.admission_mode='bot' AND msg.message_kind='audio' AND job.object_digest=%s
+                   ORDER BY msg.received_at, msg.event_id""",
+                (*self._installation, recording_digest),
+            ).fetchall()
+        return [self._meeting_source_id(event_id) for (event_id,) in rows]
+
+    def meeting_sources(
+        self, principal: PrincipalContext, event_id: str | None = None,
+    ) -> list[MeetingSource]:
+        self._authorize(principal)
+        with self.store.connect() as conn, conn.cursor(row_factory=dict_row) as cur:
+            conn.execute(
+                "SELECT set_config('fyralis.tenant_id', %s, true)", (self.store.tenant_id,)
+            )
+            cur.execute(
+                """SELECT msg.event_id, msg.inbound_digest, msg.message_kind, msg.received_at,
+                          msg.inbound_payload, job.evidence_ids, job.object_digest
+                   FROM connector_runtime.whatsapp_gateway_messages msg
+                   LEFT JOIN connector_runtime.whatsapp_media_jobs job USING
+                      (tenant_id,installation_id,installation_generation,event_id)
+                   WHERE msg.tenant_id=%s AND msg.installation_id=%s AND msg.installation_generation=%s
+                     AND msg.admission_mode='bot'
+                     AND (%s::text IS NULL OR msg.event_id=%s)
+                     AND (msg.message_kind='text' OR (msg.message_kind='audio'
+                          AND job.intake_only AND job.state='intake_complete'))
+                   ORDER BY msg.received_at DESC, msg.event_id DESC LIMIT 30""",
+                (*self._installation, event_id, event_id),
+            )
+            rows = cur.fetchall()
+        items = []
+        for row in rows:
+            if row["message_kind"] == "text":
+                text = WhatsAppGatewayInboundV1.model_validate_json(
+                    json.dumps(row["inbound_payload"])
+                ).text or ""
+            else:
+                readings = self._readings(principal, row["evidence_ids"])
+                if not readings or len(readings) != len(row["evidence_ids"]):
+                    continue
+                text = "\n".join(
+                    reading["text"].partition("\nDerived text:\n")[2].strip()
+                    for reading in readings
+                )
+            if not text.strip() or len(text) > 16_000:
+                continue
+            content = hashlib.sha256(
+                json.dumps((row["inbound_digest"], text)).encode()
+            ).hexdigest()
+            items.append(MeetingSource(
+                event_id=row["event_id"], source_id=self._meeting_source_id(row["event_id"]), digest=content,
+                kind=row["message_kind"], received_at=row["received_at"], text=text,
+                recording_digest=row["object_digest"],
+            ))
+        return items
 
     def reviewed_for_invoice(
         self, principal: PrincipalContext, invoice_key: str

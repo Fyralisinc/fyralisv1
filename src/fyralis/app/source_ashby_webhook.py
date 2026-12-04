@@ -12,12 +12,12 @@ from fyralis.app.source_connection_lifecycle import (
     SourceConnectionStateV1,
 )
 from fyralis.app.webhook_ingress import WebhookIngressRequestV1
-from fyralis.connectors.ashby import (
+from fyralis.connectors import (
     AshbyAuthorityV1,
     custody_ashby_webhook_wakeup_v1,
     replay_ashby_webhook_wakeup_v1,
 )
-from fyralis.connectors.runtime import (
+from fyralis.connectors import (
     AcquisitionLaneV1,
     AcquisitionResourceV1,
     PostgresAcquisitionState,

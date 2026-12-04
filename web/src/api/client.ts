@@ -247,9 +247,11 @@ export async function request<T>(
     body.error === "invoice_needs_correction";
   const analyticsCorrection =
     response.status === 422 &&
-    /^\/analytics\/(procurement|inventory|receivables)(\/import)?(?:\?|$)/.test(path) &&
+    /^\/analytics\/(procurement|inventory|receivables|sales)(\/import)?(?:\?|$)/.test(path) &&
     body.error === "analytics_needs_correction";
-  const correctionMessage = workflowCorrection || invoiceCorrection || analyticsCorrection
+  const caseCorrection = response.status === 422 && path.startsWith("/work/staff-cases/") &&
+    body.error === "case_subscription_needs_correction";
+  const correctionMessage = workflowCorrection || invoiceCorrection || analyticsCorrection || caseCorrection
     ? typeof body.detail === "string" &&
       body.detail.trim().length > 0 &&
       body.detail.length <= 2000 &&
@@ -257,6 +259,8 @@ export async function request<T>(
         body.detail,
       )
       ? body.detail.trim()
+      : caseCorrection
+        ? "Check the selected source, matching fields and follow-up time, then try again."
       : invoiceCorrection
         ? "Review the ERP export and its Finance control total."
         : "Review the named inputs and current example revisions before trying again."

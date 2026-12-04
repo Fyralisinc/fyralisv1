@@ -198,7 +198,7 @@ def test_goal_handoff_correction_saved_assessment_ask_and_recovery(
     def dispatch(*args, **kwargs):
         return actors[0].transport(*args, **kwargs)
 
-    ledger = AskCalls(tmp_path / "calls", calls=2, runner=dispatch)
+    ledger = AskCalls(tmp_path / "calls", calls=3, runner=dispatch)
     monkeypatch.setattr(wire, "WireAuthor", CoreWireAuthor)
     scene = wire.environment(connection_factory, tenant, instant, ledger=ledger)
     actors.extend((scene.model, scene.identity))
@@ -331,8 +331,9 @@ print(json.dumps({'exact_gap':True,'exact_next':True,'exact_ask':True,'providers
     assert cold == {"exact_gap": True, "exact_next": True, "exact_ask": True,
                     "providers": 0, "writes": 0, "sql_readonly": True}
     usage = json.loads((tmp_path / "calls/usage.json").read_text())
-    assert usage["physical_calls"] == 2 and usage["unknown_input_calls"] == 0
-    receipt = {"scripted_cli_contacts": 2, "real_model_calls": 0, "llm_reviewers": 0,
+    assert len(scene.model.route_calls) == 1
+    assert usage["physical_calls"] == 3 and usage["unknown_input_calls"] == 0
+    receipt = {"scripted_cli_contacts": 3, "real_model_calls": 0, "llm_reviewers": 0,
                "goal_reference_correction": True, "draft_siblings_preserved": True,
                "prior_uncited_original_used_without_explicit_reread": True,
                "ordinary_saved_assessment_ask": True, "saved_http_replay": True,

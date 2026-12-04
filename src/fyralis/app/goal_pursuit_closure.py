@@ -8,15 +8,15 @@ from typing import TYPE_CHECKING, Any, Literal
 from psycopg import Connection
 
 from fyralis.evidence import Evidence
-from fyralis.execution.goal_pursuit import GoalPursuit
+from fyralis.execution import GoalPursuit
 from fyralis.foundation import PrincipalContext
 
 if TYPE_CHECKING:
     from fyralis.app.goal_pursuit import GoalPursuitCoordinator
 
 from fyralis.answering import QuestionInputsChanged
-from fyralis.answering.goal_gap_store import gap_principal_digest
-from fyralis.answering.goal_gap_types import GapAssessment
+from fyralis.answering import gap_principal_digest
+from fyralis.answering import GapAssessment
 from fyralis.app.goal_work_proof import is_work_verification, verified_native_results, work_criterion_witness
 from fyralis.execution import WorkConflict
 from fyralis.foundation import EvidenceId, RunId
@@ -31,7 +31,7 @@ from fyralis.semantic_loop import (
     SemanticRunOutcome,
     SemanticRunRequest,
 )
-from fyralis.semantic_loop.goals import GoalMeasurementBound
+from fyralis.semantic_loop import GoalMeasurementBound
 
 
 class GoalAchievementEvidenceMissing(QuestionInputsChanged):

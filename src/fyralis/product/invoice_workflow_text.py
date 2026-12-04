@@ -7,10 +7,10 @@ from typing import Literal
 
 from pydantic import Field, JsonValue
 
-from fyralis.app.workflow_authoring import WorkflowAuthoringService, WorkflowCommand
-from fyralis.app.workflow_authoring_store import intent_digest
-from fyralis.app.workflow_qualification import invoice_rows
-from fyralis.connectors.operations.jagadamba_invoice import (
+from fyralis.app import WorkflowAuthoringService, WorkflowCommand
+from fyralis.app import intent_digest
+from fyralis.app import invoice_rows
+from fyralis.tools import (
     ERP_RESOURCE,
     REPORT_INVOICE,
     REPORTS_RESOURCE,
@@ -21,9 +21,9 @@ from fyralis.connectors.operations.jagadamba_invoice import (
     list_invoices,
 )
 from fyralis.execution import PreparationCommand
-from fyralis.execution.preparation_contracts import AskPreparationContext
+from fyralis.execution import AskPreparationContext
 from fyralis.foundation import Contract, PrincipalContext
-from fyralis.providers.workflow_authoring import InvoiceConversationIntent
+from fyralis.execution import InvoiceConversationIntent
 from fyralis.tools import ArtifactRef, canonical_json
 
 _INVOICE = r"[\w.:/@-]+"

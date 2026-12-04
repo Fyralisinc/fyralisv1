@@ -40,17 +40,20 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-function setup() {
+function setup(staffOperations = false) {
   const preview = createPreviewApi();
   preview.delay(0);
   const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    if (staffOperations && String(input) === "/api/work/staff-questions") return Response.json({ questions: [] });
+    if (staffOperations && String(input) === "/api/work/staff-cases") return Response.json({ subscription_ids: [] });
     const response = await preview.fetch(input, init);
     if (String(input) !== "/api/session") return response;
     const session = await response.json();
     return new Response(
       JSON.stringify({
         ...session,
-        operations: { ...session.operations, work: true, understanding: true },
+        operations: { ...session.operations, work: !staffOperations, work_read: !staffOperations,
+          understanding: true, simulated_staff_questions: staffOperations, staff_case_subscriptions: staffOperations },
       }),
       {
         status: response.status,
@@ -110,6 +113,15 @@ it("keeps the Work overview focused on assignments", async () => {
   setup();
   expect(await screen.findByRole("region", { name: "Installed company work" })).toBeVisible();
   expect(screen.queryByText("Understand this work")).toBeNull();
+  expect(screen.queryByRole("region", { name: "Case follow-ups" })).toBeNull();
+  expect(screen.queryByRole("region", { name: "Simulated WhatsApp inbox" })).toBeNull();
+});
+
+it("opens Work for signed staff with only simulated case and inbox operations", async () => {
+  setup(true);
+  expect(await screen.findByText("No questions have arrived.")).toBeVisible();
+  expect(await screen.findByText("No follow-up rules have been activated.")).toBeVisible();
+  expect(screen.queryByRole("region", { name: "Installed company work" })).toBeNull();
 });
 
 it("returns to Work from an answer when Work is already the selected section, preserving the reply", async () => {

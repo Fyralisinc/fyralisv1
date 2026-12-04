@@ -36,7 +36,7 @@ from fyralis.tools import (
     WriteConnectionPin,
     canonical_json,
 )
-from fyralis.tools.reconciliation import preserve_unresolved_readback
+from fyralis.tools import preserve_unresolved_readback
 
 
 class WorkModel(Protocol):
@@ -413,6 +413,9 @@ def settle_exact_checks(frame: WorkFrame, *, checked_read: bool = False) -> Work
 class WorkRunner:
     def __init__(self, dispatcher: ToolDispatcher, model: WorkModel, *, clock: Clock | None = None):
         self.dispatcher, self.model, self.clock = dispatcher, model, clock or SystemClock()
+        self.issued_decision: Callable[
+            [PrincipalContext, WorkFrame], WorkDecision | None
+        ] | None = None
         self.action_decision: Callable[[PrincipalContext, WorkFrame], WorkWait | None] | None = None
         self.is_deferred_wait: Callable[[WorkFrame, WorkWait, str], bool] = lambda *_: False
         self.settle_deferred_status: Callable[[WorkFrame, ToolResult], WorkFrame] = (
@@ -524,7 +527,7 @@ class WorkRunner:
         operations: tuple[ToolInvocation | None, ...]
     ) -> int:
         """Keep pending verification reachable when independent work is also ready."""
-        from fyralis.providers.pursuit_dispatch import allowance_view
+        from fyralis.foundation import allowance_view
 
         confirmed = {
             (result.tool, frozenset(
@@ -589,7 +592,7 @@ class WorkRunner:
                 "verification_route_unavailable",
                 "Restore access to the exact readback for this write before requesting approval.",
             )
-        from fyralis.providers.pursuit_dispatch import allowance_view
+        from fyralis.foundation import allowance_view
 
         scope = allowance_view()
         readbacks = len({(check.tool, check.resource_ids) for check in current})
@@ -661,7 +664,7 @@ class WorkRunner:
     def _reserve_parallel_reads(
         self, principal: PrincipalContext, frame: WorkFrame, decision: WorkDecision
     ) -> dict[str, object]:
-        from fyralis.providers.pursuit_dispatch import allowance_view
+        from fyralis.foundation import allowance_view
 
         reads = decision.parallel_reads
         current = frame.plan_history[-1]
@@ -732,7 +735,7 @@ class WorkRunner:
             )
 
     def context(self, principal: PrincipalContext, frame: WorkFrame) -> WorkContext:
-        from fyralis.providers.pursuit_dispatch import allowance_view
+        from fyralis.foundation import allowance_view
         catalog = self._catalog(principal, frame)
         rejected = {r.command_id for r in frame.results if r.status == "rejected"}
         available = {tool.tool for tool in catalog}
@@ -753,7 +756,25 @@ class WorkRunner:
     def decide_issued(
         self, principal: PrincipalContext, frame: WorkFrame, guard: Callable[[], None],
     ) -> WorkFrame | None:
-        """Advance an admitted one-off when the plan and every argument are fixed."""
+        """Advance a host-issued fixed plan before reserving a model call."""
+        if self.issued_decision is not None and frame.phase == "idle" and not frame.has_reservation:
+            try:
+                decision = self.issued_decision(principal, frame)
+                if decision is not None:
+                    self._check(principal, frame)
+                    guard()
+                    decision = WorkDecision.model_validate_json(decision.model_dump_json())
+            except ToolRejected as error:
+                return frame.model_copy(update={
+                    "status": "needs_attention",
+                    "messages": (*frame.messages, error.feedback.message),
+                })
+            if decision is not None:
+                decided = self._apply_decision(principal, frame, decision, guard)
+                if decided.status == frame.status and decided.messages != frame.messages:
+                    return decided.model_copy(update={"status": "needs_attention"})
+                return decided
+
         request = frame.request
         if (
             request.goal_step is None or not request.planning_required
@@ -833,7 +854,7 @@ class WorkRunner:
             raise ValueError("Persist a model reservation before deciding")
         try:
             guard()
-            from fyralis.providers.pursuit_dispatch import model_call
+            from fyralis.foundation import model_call
 
             def next_decision() -> WorkDecision:
                 issued = self.context(principal, frame)
@@ -1059,7 +1080,7 @@ class WorkRunner:
                     )
         elif decision.kind == "inspect":
             assert decision.inspection is not None
-            from fyralis.providers.pursuit_dispatch import reserve_tool
+            from fyralis.foundation import reserve_tool
 
             request = decision.inspection
             if (
@@ -1416,7 +1437,7 @@ class WorkRunner:
             if recheck_observations():
                 checked_guard()
 
-        from fyralis.providers.pursuit_dispatch import reserve_tool
+        from fyralis.foundation import reserve_tool
 
         reserve_tool(frame.pending.command_id)
         result = self.dispatcher.invoke(

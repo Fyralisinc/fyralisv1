@@ -119,7 +119,7 @@ class ConnectedAuthor(BASE_AUTHOR):
     @staticmethod
     def product(packet):
         answer = BASE_AUTHOR.product(packet)
-        if packet["CURRENT_USER_MESSAGE"] == ASK:
+        if packet["context"]["trigger"]["question"].splitlines()[0] == ASK:
             saved = packet["goal_saved_context"]["records"]
             assert LEARNED_QUESTION in json.dumps([r for r in saved if r["kind"] == "next"])
             answer["calls"][0]["segments"].append({
@@ -268,6 +268,7 @@ def test_source_learning_goal_ask_share_one_native_company_and_recover(
         app, safe, "/ask/" + first_answer["conversation_id"],
     ))
     assert status == 200 and old_answer["segments"] == first_answer["segments"]
+    assert old_answer["answer_as_of"] == first_answer["answer_as_of"]
     reference = env.runtime.scientific_learning_loop.completed_input(
         ScientificLearningFrontierRequest(tenant_id=tenant, principal=env.viewer,
             learning_run_id=learned["learning_run_id"], learning_scope=learned["learning_scope"],

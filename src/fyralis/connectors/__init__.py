@@ -1651,3 +1651,691 @@ __all__ += [
     "normalize_telegram_raw_page_v1",
     "telegram_raw_page_bundle_v1",
 ]
+
+from fyralis.connectors.ashby import (
+    AshbyError,
+    AshbyRetryLater,
+    ashby_capture_id_v1,
+    capture_and_advance_ashby_page_v1,
+    custody_ashby_webhook_wakeup_v1,
+    replay_ashby_webhook_wakeup_v1,
+)
+from fyralis.connectors.ashby.native import (
+    AshbyRawNormalizerV1,
+    authority_digest as ashby_authority_digest,
+    decode_jobs_page,
+)
+from fyralis.connectors.aws import (
+    AwsRawNormalizerV1,
+    AwsRejected,
+    aws_capture_command_v1,
+    replay_control,
+)
+from fyralis.connectors.discord import DiscordGatewayCursorV1, DiscordGatewayIngestionV1
+from fyralis.connectors.discord.normalization import (
+    DiscordRawNormalizerV1,
+    discord_authority_digest_v1,
+)
+from fyralis.connectors.discord.onboarding_http import (
+    _NoRedirects as DiscordNoRedirects,
+    _ReadableResponse as DiscordReadableResponse,
+    _discord_api_origin as discord_api_origin,
+    _retry_after as discord_retry_after,
+    _snowflake as discord_snowflake,
+)
+from fyralis.connectors.discord.parsing import (
+    DiscordNativeIngestionError,
+    parse_gateway_dispatch_v1,
+    parse_message_v1,
+)
+from fyralis.connectors.discord.types import DiscordMessageRecordV1
+from fyralis.connectors.document_projection import document_projection_output_v1
+from fyralis.connectors.figma import (
+    FigmaError,
+    FigmaPageV1,
+    FigmaQuotaBlocked,
+    FigmaRawNormalizerV1,
+    capture_command,
+    custody_figma_webhook_v1,
+    decode_page,
+    authority_digest as figma_authority_digest,
+    figma_capture_id_v1,
+    normalize_figma_page_v1,
+    replay_figma_webhook_v1,
+)
+from fyralis.connectors.figma.native import FigmaControlV1
+from fyralis.connectors.fireflies.custody import (
+    fireflies_discovery_capture_bytes_v1,
+    fireflies_transcript_capture_bytes_v1,
+    replay_fireflies_discovery_capture_v1,
+)
+from fyralis.connectors.github import (
+    GITHUB_NATIVE_WEBHOOK_EVENTS_V1,
+    GitHubAccountTypeV1,
+    github_permissions_for_capabilities_v1,
+    normalize_github_webhook_control_v1,
+)
+from fyralis.connectors.github.acquisition import (
+    _GitHubAcquisitionConfigurationV1 as GitHubAcquisitionConfigurationV1,
+    GitHubCollectionV1,
+    _GitHubReadOnlyClientV1 as GitHubReadOnlyClientV1,
+    _assert_current_authority as assert_current_github_authority,
+    _array as github_acquisition_array,
+    _object as github_acquisition_object,
+    _positive_integer as github_acquisition_positive_integer,
+    _text as github_acquisition_text,
+    _closed_json as parse_closed_github_json,
+)
+from fyralis.connectors.github.code_snapshot import GitHubNativeCodeSnapshotV1
+from fyralis.connectors.github.errors import (
+    GitHubAcquisitionConflict,
+    GitHubAcquisitionUnavailable,
+)
+from fyralis.connectors.github.normalizer import (
+    _capture_authority as github_capture_authority,
+    _work_record as github_work_record,
+)
+from fyralis.connectors.github.types import GitHubCapabilityV1
+from fyralis.connectors.gmail.replay import replay_gmail_documents_v1
+from fyralis.connectors.google_calendar import GoogleCalendarGovernedAcquisitionWorker
+from fyralis.connectors.google_calendar.replay import (
+    replay_google_calendar_governed_documents_v1,
+)
+from fyralis.connectors.google_calendar_documents import (
+    GOOGLE_CALENDAR_OBSERVATION_CONTRACT_ATTRIBUTE,
+    GOOGLE_CALENDAR_OBSERVATION_CONTRACT_V2,
+    google_calendar_observation_key_v2,
+)
+from fyralis.connectors.google_drive.adapter import (
+    _microseconds as google_drive_revision_microseconds,
+)
+from fyralis.connectors.google_drive.client import (
+    _DOCUMENT_FIELDS as GOOGLE_DRIVE_DOCUMENT_FIELDS,
+    _FILE_FIELDS as GOOGLE_DRIVE_FILE_FIELDS,
+    _PERMISSION_FIELDS as GOOGLE_DRIVE_PERMISSION_FIELDS,
+    _discovered_file as google_drive_discovered_file,
+    _file_metadata as google_drive_file_metadata,
+    _permission as google_drive_permission,
+)
+from fyralis.connectors.google_drive.normalization import (
+    _append_tab_blocks as append_google_document_tab_blocks,
+)
+from fyralis.connectors.google_drive.transport import (
+    capture_google_drive_adaptation_v1,
+    google_drive_adaptation_custody_v1,
+    replay_google_drive_adaptation_v1,
+)
+from fyralis.connectors.google_workspace.dwd import (
+    GOOGLE_WORKSPACE_DWD_READONLY_SCOPES,
+    _ServiceAccountKeyV1 as GoogleWorkspaceServiceAccountKeyV1,
+)
+from fyralis.connectors.grafana import (
+    GrafanaGovernedAcquisitionWorker,
+    GrafanaRawCustody,
+    grafana_poll_resource_v1,
+    replay_grafana_raw_page_custody_v1,
+)
+from fyralis.connectors.hibob import (
+    HiBobRawNormalizerV1,
+    HiBobRejected,
+    capture_employee_wakeup,
+    hibob_batch_ids_v1,
+    hibob_capture_command_v1,
+    hibob_reviewed_scope_ids_v1,
+    replay_employee_wakeup,
+)
+from fyralis.connectors.http import (
+    SourceAccessOrExistenceUnknown,
+    SourceAuthenticationError,
+    SourceHttpUnavailable,
+    SourceMalformedResponse,
+)
+from fyralis.connectors.jira import (
+    JiraAcquisitionLimitsV1,
+    JiraGovernedAcquisitionWorker,
+    JiraInstallationConfigV1,
+    JiraResourceClientV1,
+    JiraRuntimeCredentialV1,
+    JiraSecretReferenceV1,
+    jira_acquisition_installation_v1,
+    jira_project_resource_v1,
+)
+from fyralis.connectors.jira.errors import JiraAcquisitionUnavailable
+from fyralis.connectors.jira.governed import (
+    JiraRawCustody,
+    _comment_resource_ids as jira_comment_resource_ids,
+)
+from fyralis.connectors.jira.normalizer import _RICH_ISSUE_FIELDS as JIRA_RICH_ISSUE_FIELDS
+from fyralis.connectors.jira.trial_capture import (
+    _list as jira_trial_list,
+    _json as parse_jira_trial_json,
+)
+from fyralis.connectors.miro import (
+    MiroRawNormalizerV1,
+    MiroRawNormalizerV2,
+    MiroRejected,
+    capture_next,
+    miro_checkpoint_resource_id_v1,
+)
+from fyralis.connectors.miro.errors import MiroAcquisitionUnavailable
+from fyralis.connectors.miro.native import (
+    miro_provider_modified_at_v2,
+    miro_snapshot_content_v1,
+    _json as parse_miro_json,
+    verify_context,
+)
+from fyralis.connectors.notion.client import (
+    NotionAcquisitionUnavailable,
+    _list as notion_list,
+    _object as notion_object,
+    _object_id as notion_object_id,
+    _pagination as notion_pagination,
+    _closed_json as parse_closed_notion_json,
+    verify_notion_bot_identity_v1,
+)
+from fyralis.connectors.notion.coverage import (
+    NotionCoverageIssueV1,
+    NotionCoverageLimited,
+    NotionUnsupportedCoverage,
+    SUPPORTED_PROPERTY_TYPES,
+    UNSUPPORTED_BLOCK_TYPES,
+    UNSUPPORTED_PROPERTY_TYPES,
+    validate_notion_property_declarations_v1,
+    validate_notion_row_property_coverage_v1,
+)
+from fyralis.connectors.notion.discovery import (
+    NotionDiscoveryAuthenticationError,
+    NotionDiscoveryIncompleteError,
+)
+from fyralis.connectors.notion.events import (
+    Authority,
+    VerifiedNotionEventSignalV1,
+    VerifiedNotionInstallationHintV1,
+    verify_notion_event_signal_v1,
+    verify_notion_installation_hint_v1,
+)
+from fyralis.connectors.notion.governed import (
+    NotionGovernedResourceClient,
+    NotionRawCustody,
+    notion_resource_kind_v1,
+    notion_row_parent_changed_v1,
+)
+from fyralis.connectors.notion.inventory import NotionCaptureWindowChanged
+from fyralis.connectors.notion.managed_acquisition import (
+    ManagedNotionResourceClientV2,
+    managed_notion_acquisition_installation_v2,
+    managed_notion_selected_resources_v2,
+)
+from fyralis.connectors.notion.managed_documents import (
+    ManagedNotionDocumentAdaptationV2,
+    ManagedNotionDocumentAdaptationV3,
+    managed_notion_row_adaptation_v2,
+    managed_notion_row_document_key_v2,
+)
+from fyralis.connectors.notion.managed_replay import (
+    ManagedNotionPreparedDataSourceWindowV2,
+    ManagedNotionPreparedRowObservationV1,
+    prepare_managed_notion_data_source_capture_from_v3_v2,
+    prepare_managed_notion_row_observation_from_v3_v1,
+)
+from fyralis.connectors.notion.managed_types import (
+    ManagedNotionAuthorityV2,
+    managed_notion_authority_v2,
+    managed_notion_data_source_view_v2,
+    managed_notion_page_view_v2,
+    managed_notion_scope_ids_v2,
+)
+from fyralis.connectors.notion.replay import NotionUnsupportedDocumentCapture
+from fyralis.connectors.notion.rich_values import (
+    notion_file_column_value_v1,
+    notion_formula_value_v1,
+    notion_relation_reference_v1,
+    notion_rollup_value_v1,
+)
+from fyralis.connectors.notion.types import NotionDiscoveredDataSourceV1
+from fyralis.connectors.notion.visibility import NotionAccessObservationV1
+from fyralis.connectors.notion_documents import (
+    _NOTION_DOCUMENT_POLICY_V1 as NOTION_DOCUMENT_POLICY_V1,
+    _document_blocks as notion_document_blocks,
+    _instant as notion_document_instant,
+    _string as notion_document_string,
+    _title as notion_document_title,
+    _microseconds as notion_revision_microseconds,
+    _render_block as render_notion_block,
+    render_notion_file_reference_v1,
+)
+from fyralis.connectors.operations import slack_work_bindings
+from fyralis.connectors.operations.jagadamba_invoice import (
+    INSPECT_INVOICE,
+    InvoiceReport,
+    InvoiceReportRow,
+    REPORTS_RESOURCE,
+    REPORT_INVOICE,
+    load_invoice,
+    resolve_invoice,
+)
+from fyralis.connectors.operations.jagadamba_receivables import (
+    ReceivableRow,
+    overdue_invoice_key,
+)
+from fyralis.connectors.operations.local_formats import JSON, verify_reconciliation
+from fyralis.connectors.operations.slack_work import (
+    SlackDmRecord,
+    SlackDmThread,
+    Timestamp,
+    UserId,
+)
+from fyralis.connectors.runtime import (
+    AcquisitionCaptureResultV1,
+    AcquisitionLeaseV1,
+    RawBrokerReceiptV1,
+    RawCaptureCommandV2,
+    RawCaptureCommandV3,
+    RawCustodyConflict,
+    RawObjectMissing,
+    RawObjectReceiptV1,
+    RawObjectReceiptV2,
+    RawObjectReceiptV3,
+    RawObjectStoreUnavailable,
+    S3CodeObjectStoreConfig,
+    TrialCaptureAuthorityV1,
+    capture_and_advance_raw_page_v3,
+    raw_object_key_v2,
+    raw_object_key_v3,
+)
+from fyralis.connectors.runtime.acquisition import ConnectionFactory
+from fyralis.connectors.runtime.kafka import KafkaTransportUnavailable
+from fyralis.connectors.runtime.trial_files import _atomic_write as write_trial_file_atomically
+from fyralis.connectors.runtime.types import (
+    NormalizationPublishReceiptV1,
+    raw_broker_message_for_capture_v2,
+    raw_broker_message_for_capture_v3,
+)
+from fyralis.connectors.slack import slack_restricted_resources_v1
+from fyralis.connectors.slack.client import (
+    SlackAcquisitionUnavailable,
+    _conversation_kind as slack_conversation_kind,
+    _list as slack_list,
+    _next_cursor as slack_next_cursor,
+    _object as slack_object,
+    _validate_slack as validate_slack_response,
+)
+from fyralis.connectors.slack.discovery import SlackDiscoveryAuthenticationError
+from fyralis.connectors.slack.events import _closed_object as slack_event_object
+from fyralis.connectors.slack.governed import SlackRawCustody
+from fyralis.connectors.slack.normalizer import (
+    _json as parse_slack_snapshot_json,
+    _timestamp as slack_snapshot_timestamp,
+)
+from fyralis.connectors.telegram.history_policy import validate_history_cap_v1
+from fyralis.connectors.telegram.managed import (
+    TelegramManagedRawNormalizerV2,
+    telegram_managed_custody_compartment_v2,
+    telegram_managed_source_item_key_v2,
+)
+from fyralis.connectors.telegram.tdlib_session import prepare_tdlib_session_root_v1
+from fyralis.connectors.telegram.types import TelegramNormalizationLimitsV1
+
+__all__ += [
+    "AcquisitionCaptureResultV1",
+    "AcquisitionLeaseV1",
+    "AshbyError",
+    "AshbyRawNormalizerV1",
+    "AshbyRetryLater",
+    "Authority",
+    "AwsRawNormalizerV1",
+    "AwsRejected",
+    "ConnectionFactory",
+    "DiscordGatewayCursorV1",
+    "DiscordGatewayIngestionV1",
+    "DiscordMessageRecordV1",
+    "DiscordNativeIngestionError",
+    "DiscordNoRedirects",
+    "DiscordRawNormalizerV1",
+    "DiscordReadableResponse",
+    "FigmaControlV1",
+    "FigmaError",
+    "FigmaPageV1",
+    "FigmaQuotaBlocked",
+    "FigmaRawNormalizerV1",
+    "GITHUB_NATIVE_WEBHOOK_EVENTS_V1",
+    "GOOGLE_CALENDAR_OBSERVATION_CONTRACT_ATTRIBUTE",
+    "GOOGLE_CALENDAR_OBSERVATION_CONTRACT_V2",
+    "GOOGLE_DRIVE_DOCUMENT_FIELDS",
+    "GOOGLE_DRIVE_FILE_FIELDS",
+    "GOOGLE_DRIVE_PERMISSION_FIELDS",
+    "GOOGLE_WORKSPACE_DWD_READONLY_SCOPES",
+    "GitHubAccountTypeV1",
+    "GitHubAcquisitionConfigurationV1",
+    "GitHubAcquisitionConflict",
+    "GitHubAcquisitionUnavailable",
+    "GitHubCapabilityV1",
+    "GitHubCollectionV1",
+    "GitHubNativeCodeSnapshotV1",
+    "GitHubReadOnlyClientV1",
+    "GoogleCalendarGovernedAcquisitionWorker",
+    "GoogleWorkspaceServiceAccountKeyV1",
+    "GrafanaGovernedAcquisitionWorker",
+    "GrafanaRawCustody",
+    "HiBobRawNormalizerV1",
+    "HiBobRejected",
+    "INSPECT_INVOICE",
+    "InvoiceReport",
+    "InvoiceReportRow",
+    "JIRA_RICH_ISSUE_FIELDS",
+    "JSON",
+    "JiraAcquisitionLimitsV1",
+    "JiraAcquisitionUnavailable",
+    "JiraGovernedAcquisitionWorker",
+    "JiraInstallationConfigV1",
+    "JiraRawCustody",
+    "JiraResourceClientV1",
+    "JiraRuntimeCredentialV1",
+    "JiraSecretReferenceV1",
+    "KafkaTransportUnavailable",
+    "ManagedNotionAuthorityV2",
+    "ManagedNotionDocumentAdaptationV2",
+    "ManagedNotionDocumentAdaptationV3",
+    "ManagedNotionPreparedDataSourceWindowV2",
+    "ManagedNotionPreparedRowObservationV1",
+    "ManagedNotionResourceClientV2",
+    "MiroAcquisitionUnavailable",
+    "MiroRawNormalizerV1",
+    "MiroRawNormalizerV2",
+    "MiroRejected",
+    "NOTION_DOCUMENT_POLICY_V1",
+    "NormalizationPublishReceiptV1",
+    "NotionAccessObservationV1",
+    "NotionAcquisitionUnavailable",
+    "NotionCaptureWindowChanged",
+    "NotionCoverageIssueV1",
+    "NotionCoverageLimited",
+    "NotionDiscoveredDataSourceV1",
+    "NotionDiscoveryAuthenticationError",
+    "NotionDiscoveryIncompleteError",
+    "NotionGovernedResourceClient",
+    "NotionRawCustody",
+    "NotionUnsupportedCoverage",
+    "NotionUnsupportedDocumentCapture",
+    "REPORTS_RESOURCE",
+    "REPORT_INVOICE",
+    "RawBrokerReceiptV1",
+    "RawCaptureCommandV2",
+    "RawCaptureCommandV3",
+    "RawCustodyConflict",
+    "RawObjectMissing",
+    "RawObjectReceiptV1",
+    "RawObjectReceiptV2",
+    "RawObjectReceiptV3",
+    "RawObjectStoreUnavailable",
+    "ReceivableRow",
+    "S3CodeObjectStoreConfig",
+    "SUPPORTED_PROPERTY_TYPES",
+    "SlackAcquisitionUnavailable",
+    "SlackDiscoveryAuthenticationError",
+    "SlackDmRecord",
+    "SlackDmThread",
+    "SlackRawCustody",
+    "SourceAccessOrExistenceUnknown",
+    "SourceAuthenticationError",
+    "SourceHttpUnavailable",
+    "SourceMalformedResponse",
+    "TelegramManagedRawNormalizerV2",
+    "TelegramNormalizationLimitsV1",
+    "Timestamp",
+    "TrialCaptureAuthorityV1",
+    "UNSUPPORTED_BLOCK_TYPES",
+    "UNSUPPORTED_PROPERTY_TYPES",
+    "UserId",
+    "VerifiedNotionEventSignalV1",
+    "VerifiedNotionInstallationHintV1",
+    "append_google_document_tab_blocks",
+    "ashby_authority_digest",
+    "ashby_capture_id_v1",
+    "assert_current_github_authority",
+    "aws_capture_command_v1",
+    "capture_and_advance_ashby_page_v1",
+    "capture_and_advance_raw_page_v3",
+    "capture_command",
+    "capture_employee_wakeup",
+    "capture_google_drive_adaptation_v1",
+    "capture_next",
+    "custody_ashby_webhook_wakeup_v1",
+    "custody_figma_webhook_v1",
+    "decode_jobs_page",
+    "decode_page",
+    "discord_api_origin",
+    "discord_authority_digest_v1",
+    "discord_retry_after",
+    "discord_snowflake",
+    "document_projection_output_v1",
+    "figma_authority_digest",
+    "figma_capture_id_v1",
+    "fireflies_discovery_capture_bytes_v1",
+    "fireflies_transcript_capture_bytes_v1",
+    "github_acquisition_array",
+    "github_acquisition_object",
+    "github_acquisition_positive_integer",
+    "github_acquisition_text",
+    "github_capture_authority",
+    "github_permissions_for_capabilities_v1",
+    "github_work_record",
+    "google_calendar_observation_key_v2",
+    "google_drive_adaptation_custody_v1",
+    "google_drive_discovered_file",
+    "google_drive_file_metadata",
+    "google_drive_permission",
+    "google_drive_revision_microseconds",
+    "grafana_poll_resource_v1",
+    "hibob_batch_ids_v1",
+    "hibob_capture_command_v1",
+    "hibob_reviewed_scope_ids_v1",
+    "jira_acquisition_installation_v1",
+    "jira_comment_resource_ids",
+    "jira_project_resource_v1",
+    "jira_trial_list",
+    "load_invoice",
+    "managed_notion_acquisition_installation_v2",
+    "managed_notion_authority_v2",
+    "managed_notion_data_source_view_v2",
+    "managed_notion_page_view_v2",
+    "managed_notion_row_adaptation_v2",
+    "managed_notion_row_document_key_v2",
+    "managed_notion_scope_ids_v2",
+    "managed_notion_selected_resources_v2",
+    "miro_checkpoint_resource_id_v1",
+    "miro_provider_modified_at_v2",
+    "miro_snapshot_content_v1",
+    "normalize_figma_page_v1",
+    "normalize_github_webhook_control_v1",
+    "notion_document_blocks",
+    "notion_document_instant",
+    "notion_document_string",
+    "notion_document_title",
+    "notion_file_column_value_v1",
+    "notion_formula_value_v1",
+    "notion_list",
+    "notion_object",
+    "notion_object_id",
+    "notion_pagination",
+    "notion_relation_reference_v1",
+    "notion_resource_kind_v1",
+    "notion_revision_microseconds",
+    "notion_rollup_value_v1",
+    "notion_row_parent_changed_v1",
+    "overdue_invoice_key",
+    "parse_closed_github_json",
+    "parse_closed_notion_json",
+    "parse_gateway_dispatch_v1",
+    "parse_jira_trial_json",
+    "parse_message_v1",
+    "parse_miro_json",
+    "parse_slack_snapshot_json",
+    "prepare_managed_notion_data_source_capture_from_v3_v2",
+    "prepare_managed_notion_row_observation_from_v3_v1",
+    "prepare_tdlib_session_root_v1",
+    "raw_broker_message_for_capture_v2",
+    "raw_broker_message_for_capture_v3",
+    "raw_object_key_v2",
+    "raw_object_key_v3",
+    "render_notion_block",
+    "render_notion_file_reference_v1",
+    "replay_ashby_webhook_wakeup_v1",
+    "replay_control",
+    "replay_employee_wakeup",
+    "replay_figma_webhook_v1",
+    "replay_fireflies_discovery_capture_v1",
+    "replay_gmail_documents_v1",
+    "replay_google_calendar_governed_documents_v1",
+    "replay_google_drive_adaptation_v1",
+    "replay_grafana_raw_page_custody_v1",
+    "resolve_invoice",
+    "slack_conversation_kind",
+    "slack_event_object",
+    "slack_list",
+    "slack_next_cursor",
+    "slack_object",
+    "slack_restricted_resources_v1",
+    "slack_snapshot_timestamp",
+    "slack_work_bindings",
+    "telegram_managed_custody_compartment_v2",
+    "telegram_managed_source_item_key_v2",
+    "validate_history_cap_v1",
+    "validate_notion_property_declarations_v1",
+    "validate_notion_row_property_coverage_v1",
+    "validate_slack_response",
+    "verify_context",
+    "verify_notion_bot_identity_v1",
+    "verify_notion_event_signal_v1",
+    "verify_notion_installation_hint_v1",
+    "verify_reconciliation",
+    "write_trial_file_atomically",
+]
+
+from fyralis.connectors.runtime.s3 import (
+    create_s3_client,
+)
+
+__all__ += [
+    "create_s3_client",
+]
+
+from fyralis.connectors.operations.jagadamba_invoice import (
+    EXPORT_FIELDS as invoice_export_fields,
+)
+
+__all__ += [
+    "invoice_export_fields",
+]
+
+from fyralis.connectors.operations.jagadamba_invoice import (
+    import_invoice_export as invoice_import_invoice_export,
+)
+
+__all__ += [
+    "invoice_import_invoice_export",
+]
+
+from fyralis.connectors.operations.jagadamba_invoice import (
+    parse_invoice_row as invoice_parse_invoice_row,
+)
+
+__all__ += [
+    "invoice_parse_invoice_row",
+]
+
+from fyralis.connectors.operations.jagadamba_invoice import (
+    validate_invoice_rows as invoice_validate_invoice_rows,
+)
+
+__all__ += [
+    "invoice_validate_invoice_rows",
+]
+
+from fyralis.connectors.operations.jagadamba_receivables import (
+    control_total as receivables_control_total,
+)
+
+__all__ += [
+    "receivables_control_total",
+]
+
+from fyralis.connectors.operations.jagadamba_receivables import (
+    evaluate as receivables_evaluate,
+)
+
+__all__ += [
+    "receivables_evaluate",
+]
+
+from fyralis.connectors.operations.jagadamba_receivables import (
+    normalize as receivables_normalize,
+)
+
+__all__ += [
+    "receivables_normalize",
+]
+
+from fyralis.connectors.operations.jagadamba_receivables import (
+    payment_rows as receivables_payment_rows,
+)
+
+__all__ += [
+    "receivables_payment_rows",
+]
+
+from fyralis.connectors.operations.jagadamba_receivables import (
+    validate_payment_cutoff as receivables_validate_payment_cutoff,
+)
+
+__all__ += [
+    "receivables_validate_payment_cutoff",
+]
+
+from fyralis.connectors.operations.jagadamba_sales import (
+    control_total as sales_control_total,
+)
+
+__all__ += [
+    "sales_control_total",
+]
+
+from fyralis.connectors.operations.jagadamba_sales import (
+    evaluate as sales_evaluate,
+)
+
+__all__ += [
+    "sales_evaluate",
+]
+
+from fyralis.connectors.operations.jagadamba_sales import (
+    last_complete_month as sales_last_complete_month,
+)
+
+__all__ += [
+    "sales_last_complete_month",
+]
+
+from fyralis.connectors.operations.jagadamba_sales import (
+    measurements as sales_measurements,
+)
+
+__all__ += [
+    "sales_measurements",
+]
+
+from fyralis.connectors.operations.jagadamba_sales import (
+    normalize as sales_normalize,
+)
+
+__all__ += [
+    "sales_normalize",
+]
+
+from fyralis.connectors.operations.jagadamba_sales import (
+    validate_cutoff as sales_validate_cutoff,
+)
+
+__all__ += [
+    "sales_validate_cutoff",
+]

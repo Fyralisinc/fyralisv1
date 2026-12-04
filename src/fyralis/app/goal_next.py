@@ -10,7 +10,7 @@ from psycopg.errors import SerializationFailure, UniqueViolation
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
-from fyralis.foundation.goal_limits import GOAL_DISCOVERY_LEADS, GOAL_MANAGED_DESTINATIONS
+from fyralis.foundation import GOAL_DISCOVERY_LEADS, GOAL_MANAGED_DESTINATIONS
 
 from fyralis.answering import (
     FrozenGoalNext,
@@ -87,7 +87,7 @@ from fyralis.semantic_loop import (
     SemanticRunConflict,
     goal_digest,
 )
-from fyralis.semantic_loop.goal_next import GoalNextOperations
+from fyralis.semantic_loop import GoalNextOperations
 
 
 class GoalNextService:

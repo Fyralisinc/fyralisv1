@@ -9,12 +9,12 @@ from fyralis.app.source_connection_lifecycle import (
     SourceConnectionStateV1,
     SourceSecretReferenceV1,
 )
-from fyralis.connectors.telegram import (
+from fyralis.connectors import (
     TelegramAcquisitionError,
     TelegramInstallationConfigV1,
     telegram_authority_digest_v1,
 )
-from fyralis.connectors.telegram.managed import telegram_managed_custody_compartment_v2
+from fyralis.connectors import telegram_managed_custody_compartment_v2
 from fyralis.foundation import AccessLabel
 from fyralis.ingestion import (
     TrustedNativeChatAuthorityV1,

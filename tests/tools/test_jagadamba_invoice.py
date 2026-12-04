@@ -172,6 +172,29 @@ def test_distinct_invoice_import_report_and_native_readback(tmp_path):
         "1.5",
         finding.finding_id,
     )
+    controlled_rows = read_table(
+        export(
+            "C",
+            "one",
+            [
+                ("invoice", "line-c", "", "10", "t", "2026-12-02T14:00:00+05:45"),
+                ("receipt_control", "line-c", "", "0", "t", ""),
+            ],
+        ),
+        CSV,
+    )
+    for entry in controlled_rows:
+        entry["movement_count"] = "0" if entry["record_type"] == "receipt_control" else ""
+    c_ref = import_invoice_export(
+        store, P, ERP_RESOURCE, "c", write_table(controlled_rows, CSV), CSV, "10"
+    )
+    c_request = a_args.model_copy(update={"invoice": c_ref.artifact_id, "output_id": "covered-c"})
+    denied = invoke("too-late-c", REPORT_INVOICE, c_request)
+    assert denied.status != "completed" and "covered posting cutoff" in str(denied.feedback)
+    assert store.head(P, REPORTS_RESOURCE, "covered-c") is None
+    through = datetime.fromisoformat(controlled_rows[0]["posted_at"])
+    c_request = c_request.model_copy(update={"as_of": through})
+    assert verify("verify-c", c_request, write("report-c", c_request))
     grants.remove(ERP_RESOURCE)
     with pytest.raises(PermissionError):
         store.read(P, a_report)
@@ -254,3 +277,40 @@ def test_interrupted_erp_head_publish_recovers_the_same_staged_revision(tmp_path
         )
         == result
     )
+
+
+def test_partial_cement_delivery_uses_accepted_mass_and_an_explicit_allocation(tmp_path):
+    """CivilPilot's 400 dispatched, 398 received and 6 rejected; rehearsal weights are synthetic."""
+    store = WorkArtifactService(
+        {ERP_RESOURCE: (tmp_path, AccessLabel(tenant_id=P.tenant_id))},
+        authorize=lambda p, r: p == P,
+    )
+    rows = [
+        ("invoice", "cement", "", "400", "bags", "2026-12-02T15:00:00+05:45"),
+        ("receipt", "cement", "weigh-1", "398", "bags", ""),
+        ("return", "cement", "reject-1", "6", "bags", ""),
+        ("receipt_control", "cement", "", "392", "bags", ""),
+    ]
+    records = read_table(export("CEMENT", "r1", rows), CSV)
+    for entry in records:
+        entry["movement_count"] = "2" if entry["record_type"] == "receipt_control" else ""
+
+    def accept():
+        return import_invoice_export(
+            store, P, ERP_RESOURCE, "delivery", write_table(records, CSV), CSV, "20"
+        )
+
+    with pytest.raises(ValueError, match="approved item-specific weight"):
+        accept()
+    # These are supplied mass measurements for the rehearsal, independent of the bag label.
+    for record, mass in zip(records, ("20000", "19900", "300", "19600"), strict=True):
+        record.update(unit="KGM", quantity=mass)
+    records[1]["po_line_id"] = "unallocated"
+    with pytest.raises(ValueError, match="explicit matching"):
+        accept()
+    assert not list_invoices(store, P, ERP_RESOURCE).invoices
+    records[1]["po_line_id"] = records[0]["po_line_id"]
+    ref = accept()
+    (finding,) = invoice_findings(store, P, ref, AS_OF)
+    assert (finding.gap, finding.status) == ("0.4", "open")
+    assert accept() == ref

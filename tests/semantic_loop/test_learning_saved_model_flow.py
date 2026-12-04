@@ -7,8 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis.providers import CodexCliConfig
 from tests.support.learning_authored_replay import (
+    SavedMcpLearningProvider,
     current_authored_arguments,
     expected_created_capabilities,
 )
@@ -46,7 +47,7 @@ def test_saved_model_requests_publish_through_native_boundaries(
         )
         return subprocess.CompletedProcess(command, 0, "", "")
 
-    provider = CodexCliProvider(
+    provider = SavedMcpLearningProvider(
         CodexCliConfig(executable="/providers-disabled/codex"), tool_runner=runner
     )
     loop, frontier, seed = _runtime(

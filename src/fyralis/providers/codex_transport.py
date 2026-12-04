@@ -18,7 +18,10 @@ from uuid import UUID, uuid4
 
 from jsonschema import Draft202012Validator
 
-from fyralis.foundation.pursuit_allowance import PursuitDispatchDenied
+from fyralis.foundation import (
+    ModelProviderError,
+)
+from fyralis.foundation import PursuitDispatchDenied
 
 _REASONING_EFFORTS = frozenset({"low", "medium", "high", "xhigh"})
 
@@ -59,15 +62,8 @@ def _default_codex_executable() -> str:
     return "codex"
 
 
-class CodexCliProviderError(RuntimeError):
+class CodexCliProviderError(ModelProviderError):
     """Base failure for the Codex CLI process transport."""
-
-    failure_category = "provider_unclassified"
-
-    def __init__(self, message: str, *, failure_category: str | None = None) -> None:
-        super().__init__(message)
-        if failure_category is not None:
-            self.failure_category = failure_category
 
 
 class CodexCliUnavailable(CodexCliProviderError):

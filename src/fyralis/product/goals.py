@@ -23,7 +23,7 @@ from fyralis.answering import (
     QuestionRequest,
     gap_principal_digest,
 )
-from fyralis.answering.types import SavedGoalSelection
+from fyralis.answering import SavedGoalSelection
 from fyralis.app import (
     AnalyticsNotFound,
     AnalyticsPreferences,
@@ -2904,6 +2904,9 @@ class ProductGoalApiHttpApp:
         invoice_reconciliation: Any = None,
         analytics_access: Mapping[AnalyticsDomain, AnalyticsAccess] | None = None,
         analytics_service: AnalyticsService | None = None,
+        commitment_tracking: Any = None,
+        staff_questions: Any = None,
+        case_planner: Any = None,
     ) -> None:
         self._legacy = GoalApiHttpApp(runtime, bearer_secret=bearer_secret, policy=policy)
         from fyralis.product.runtime_settings import ProductRuntimeSettingsHttpApp
@@ -2919,7 +2922,9 @@ class ProductGoalApiHttpApp:
         self._work = ProductWorkHttpApp(runtime.work, authenticate=self._legacy.authenticate)
         installation = runtime.work_installation
         self._analytics = None
+        self._management_ask = None
         analytics_reader = None
+        analytics_preferences = None
         access = dict(analytics_access or {})
         if access:
             from fyralis.product.analytics import ProductAnalyticsHttpApp
@@ -2952,23 +2957,77 @@ class ProductGoalApiHttpApp:
             def visible_findings(p: PrincipalContext, domain: AnalyticsDomain):
                 authorize_analytics(p, domain)
                 try:
-                    findings = service.query(p, domain).findings
+                    snapshot = service.query(p, domain)
                 except AnalyticsNotFound:
                     return ()
                 return tuple(
                     PreferenceFinding(
                         finding_id=f.finding_id, category=f.category, amount=f.amount,
-                        unit=f.unit, status=f.status,
+                        unit=f.unit, status=f.status, description=f.description,
+                        snapshot_revision=snapshot.snapshot.logical_revision,
+                        source=f.source, source_rows=f.source_rows,
                     )
-                    for f in findings
+                    for f in snapshot.findings
                 )
 
+            collections_model = getattr(installation, "workflow_authoring_model", None)
+            from fyralis.app import ReceivablesCaseEvidence
+
+            case_evidence = (
+                ReceivablesCaseEvidence(runtime.evidence, installation.authority, installation.clock.now, runtime.objects)
+                if installation is not None and "receivables" in access else None
+            )
+            analytics_preferences = AnalyticsPreferences(
+                runtime.connect, visible_findings, collection_source=service.collection_source,
+                comparison_source=service.comparison_source,
+                **({"clock": installation.clock.now} if installation else {}),
+                interpret_promise=getattr(collections_model, "interpret_collection_promise", None),
+                case_evidence=case_evidence,
+            )
             self._analytics = ProductAnalyticsHttpApp(
                 service, self._legacy.authenticate, access,
-                preferences=AnalyticsPreferences(runtime.connect, visible_findings),
+                preferences=analytics_preferences, case_evidence=case_evidence,
             )
             analytics_reader = read_analytics
+            from fyralis.app import ManagementBriefing
+            from fyralis.product.management_ask import ManagementAsk
+
+            self._management_ask = ManagementAsk(
+                runtime.connect,
+                ManagementBriefing(
+                    service, lambda p: access if p == policy.principal else (),
+                    follow_up_context=analytics_preferences.follow_up_context,
+                ),
+                runtime.answering.management_brief_interpreter,
+                writable=ask_enabled and not getattr(installation, "saved_reads_only", False),
+            )
         self._invoice_review = invoice_review
+        self._staff_questions = staff_questions
+        self._staff_cases = getattr(installation, "staff_cases", None)
+        self._staff_case_reviews = None
+        self._staff_case_planner = case_planner
+        staff_preset_activation = None
+        if self._staff_cases is not None:
+            from fyralis.app.staff_case_activation import ActivationReviews
+
+            self._staff_case_reviews = ActivationReviews(installation.connect, installation.clock.now)
+            presets = getattr(installation, "staff_presets", None)
+            if presets is not None:
+                from fyralis.app.staff_cases import STAFF_PRESET_PREFIX
+                from fyralis.product.staff_cases import StaffPresetActivation
+
+                staff_preset_activation = StaffPresetActivation(
+                    self._staff_cases, self._staff_case_reviews, presets.preview_plan,
+                    {name: presets.title(STAFF_PRESET_PREFIX + name) for name in presets.configs},
+                )
+            proposer = getattr(runtime.answering, "staff_subscription_proposer", None)
+            if case_planner is None and proposer is not None and runtime.workflow_authoring is not None:
+                from fyralis.app.staff_subscription_plans import plan_subscription
+
+                self._staff_case_planner = lambda p, aid, text: plan_subscription(
+                    runtime.workflow_authoring, p, aid, text, proposer
+                )
+        self._commitment_tracking = commitment_tracking
         self._invoices = None
         if invoice_access is not None:
             if installation is None:
@@ -3098,6 +3157,8 @@ class ProductGoalApiHttpApp:
             invoice_reader=InvoiceAnswerReader(installation.artifacts)
             if self._invoices is not None and installation is not None else None,
             analytics_reader=analytics_reader,
+            follow_up_preferences=analytics_preferences if not getattr(installation, "saved_reads_only", False) else None,
+            staff_presets=staff_preset_activation,
             understanding_reader=lambda p, context: read_understanding(
                 runtime, p, context, read_owners
             ),
@@ -3154,6 +3215,53 @@ class ProductGoalApiHttpApp:
     ) -> None:
         path = str(scope.get("path", ""))
         parts = path.strip("/").split("/")
+        if scope["type"] == "http" and parts[:2] == ["work", "staff-cases"]:
+            from fyralis.product.staff_cases import staff_case_response
+
+            principal = self._legacy.authenticate({
+                k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope.get("headers", ())
+            })
+            await staff_case_response(
+                self._staff_cases, self._staff_case_reviews, self._staff_case_planner,
+                principal, scope, receive, send,
+            )
+            return
+        if scope["type"] == "http" and parts[:2] == ["work", "staff-questions"]:
+            from fyralis.product.staff_questions import staff_question_response
+
+            principal = self._legacy.authenticate({
+                k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope.get("headers", ())
+            })
+            await staff_question_response(self._staff_questions, principal, scope, receive, send)
+            return
+        if scope["type"] == "http" and (
+            parts[:2] in (["ask", "commitments"], ["work", "commitments"])
+        ):
+            if self._commitment_tracking is None:
+                await ProductAskHttpApp._send(send, 403, {"error": "commitment_access_denied"})
+            else:
+                from fyralis.product.commitments import commitment_response
+
+                principal = self._legacy.authenticate({
+                    k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope.get("headers", ())
+                })
+                if principal is None:
+                    await ProductAskHttpApp._send(send, 401, {"error": "authentication_required"})
+                else:
+                    await commitment_response(self._commitment_tracking, principal, scope, receive, send)
+            return
+        if scope["type"] == "http" and path == "/ask/management":
+            if self._management_ask is None:
+                await ProductAskHttpApp._send(send, 403, {"error": "management_brief_access_denied"})
+            else:
+                principal = self._legacy.authenticate({
+                    k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope.get("headers", ())
+                })
+                if principal is None:
+                    await ProductAskHttpApp._send(send, 401, {"error": "authentication_required"})
+                else:
+                    await self._management_ask.respond(principal, scope, receive, send)
+            return
         if scope["type"] == "http" and path.startswith("/analytics/"):
             if self._analytics is None:
                 await ProductAskHttpApp._send(send, 403, {"error": "analytics_access_denied"})
@@ -3293,6 +3401,9 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
         invoice_reconciliation: Any = None,
         analytics_access: Mapping[AnalyticsDomain, AnalyticsAccess] | None = None,
         analytics_service: AnalyticsService | None = None,
+        commitment_tracking: Any = None,
+        staff_questions: Any = None,
+        case_planner: Any = None,
     ) -> None:
         operations, owner_options = product_availability(runtime, policy)
         if runtime.runtime_settings is not None:
@@ -3302,6 +3413,20 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
                 name: permitted and operation_availability.get(name, permitted)
                 for name, permitted in operations.items()
             }
+        if getattr(runtime.work_installation, "staff_cases", None) is not None:
+            operations["staff_case_subscriptions"] = True
+        if staff_questions is not None:
+            staff_questions.actor(policy.principal)
+            operations.update(simulated_staff_questions=True, work_navigation=True)
+        if commitment_tracking is not None:
+            try:
+                member = commitment_tracking.member(policy.principal)
+            except PermissionError:
+                pass
+            else:
+                operations.update(
+                    commitment_tracking=True, commitment_review=member.lead, work_navigation=True
+                )
         if invoice_access is not None:
             operations.update(
                 invoices=True,
@@ -3311,7 +3436,7 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
                 goal_create=False,
             )
         if analytics_access:
-            operations.update(analytics=True, goal_create=False)
+            operations.update(analytics=True, management_brief=True, goal_create=False)
             for domain, access in analytics_access.items():
                 operations["analytics_" + domain] = True
                 operations["analytics_import_" + domain] = access == "import"
@@ -3334,6 +3459,9 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
                 invoice_access=invoice_access, invoice_review=invoice_review,
                 invoice_reconciliation=invoice_reconciliation,
                 analytics_access=analytics_access, analytics_service=analytics_service,
+                commitment_tracking=commitment_tracking,
+                staff_questions=staff_questions,
+                case_planner=case_planner,
             ),
             bearer_secret=bearer_secret,
             origin=origin,

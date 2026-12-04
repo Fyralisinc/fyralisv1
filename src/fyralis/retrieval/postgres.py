@@ -81,6 +81,8 @@ from fyralis.retrieval.query import (
     compile_questions,
 )
 from fyralis.retrieval.types import (
+    ISSUE_REFERENCE_PATTERN,
+    SOURCE_REFERENCE_BODY,
     SOURCE_REFERENCE_PATTERN,
     BootstrapMode,
     BootstrapRequest,
@@ -3527,7 +3529,7 @@ def _exact_source_reads(
         # Retain the original explicit command shorthand for existing callers.
         match = re.fullmatch(
             r"\s*(?:read|open|fetch|show)\s+<?"
-            r"([a-z][a-z0-9+.-]*://[^\s<>]+|[A-Z][A-Z0-9]+-\d+)>?"
+            rf"({SOURCE_REFERENCE_BODY})>?"
             r"(?:\s+about\s+(.+))?\s*",
             question,
             flags=re.IGNORECASE,
@@ -3550,6 +3552,7 @@ def _exact_source_reads(
                 "Source read requires an exact locator or issue key",
                 code="invalid_source_reference",
             )
+        issue_key = re.fullmatch(ISSUE_REFERENCE_PATTERN, reference) is not None
         notion_id = _notion_page_id(reference)
         # Native block locators are exact registered sections, not page aliases.
         # In particular, an unavailable block must not fall back to the whole page.
@@ -3581,7 +3584,7 @@ def _exact_source_reads(
                   AND ((%s AND item.content ~* %s) OR (NOT %s AND (item.source_locator=%s OR
                        (CASE WHEN strpos(lower(item.source_locator), %s::text)>0
                              THEN item.source_locator ~* %s ELSE false END) OR
-                       (%s NOT LIKE '%%://%%' AND
+                       (%s AND
                         regexp_replace(item.source_locator, '^.*/', '')=%s) OR
                        EXISTS (
                            SELECT 1 FROM evidence.document_revision_sections AS section
@@ -3619,7 +3622,7 @@ def _exact_source_reads(
                 reference,
                 notion_id[:8] if notion_id is not None else None,
                 reference_pattern,
-                reference,
+                issue_key,
                 reference,
                 reference,
                 sorted(principal.compartments),
@@ -3646,8 +3649,7 @@ def _exact_source_reads(
                 for row in rows
             )
             continue
-        if len({(row["source_instance_id"], row["source_locator"]) for row in rows}) != 1 \
-                and "://" not in reference:
+        if issue_key and len({(row["source_instance_id"], row["source_locator"]) for row in rows}) != 1:
             raise RetrievalSourceReferenceError(
                 "Source key is ambiguous; use its exact locator", code="ambiguous_source_reference"
             )

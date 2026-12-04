@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import subprocess
 from base64 import b64encode
 from datetime import UTC, datetime
@@ -30,6 +31,7 @@ from fyralis.app.whatsapp_media_runtime import (
     WhatsAppMediaWorkerV1,
 )
 from fyralis.connectors.operations.jagadamba_invoice import REPORT_INVOICE
+from fyralis.connectors.operations.local_formats import CSV, read_table, write_table
 from fyralis.connectors.runtime import (
     KafkaConfirmedPublisher,
     KafkaManualConsumer,
@@ -59,6 +61,8 @@ from tests.tools.test_jagadamba_review import (
 )
 
 FIXTURES = Path(__file__).parents[1] / "fixtures" / "whatsapp_media_ask"
+INVOICE_PHOTO = FIXTURES / "jagadamba_invoice.png"
+PHOTO_REHEARSAL_PLUGIN = "jagadamba_live_invoice_photo"
 TENANT = "jagadamba-whatsapp"
 INSTALLATION = "jagadamba-intake"
 NOW = datetime(2026, 12, 2, tzinfo=UTC)
@@ -197,6 +201,9 @@ def test_intake_custody_evidence_denial_and_replay_without_whatsapp_sends(
     )
     captured = {}
     adapter_reads = []
+    live_photo = request.config.pluginmanager.get_plugin(PHOTO_REHEARSAL_PLUGIN)
+    if live_photo is not None:
+        assert not edge
 
     class Objects:
         def read_verified(self, message):
@@ -207,6 +214,8 @@ def test_intake_custody_evidence_denial_and_replay_without_whatsapp_sends(
             assert hashlib.sha256(content).hexdigest() == occurrence.inspection.content_digest
             adapter_reads.append(occurrence.media_key)
             kind = occurrence.inspection.kind
+            if not edge and kind == "image" and live_photo is not None:
+                return live_photo.read(occurrence, content)
             positions = (
                 tuple(
                     MediaPosition(kind="page", page=number)
@@ -224,7 +233,14 @@ def test_intake_custody_evidence_denial_and_replay_without_whatsapp_sends(
                         position=position,
                         coverage="complete",
                         limitations=(),
-                        fragments=(MediaFragment(kind="text", text="Invoice reading 17.8 t"),),
+                        fragments=(MediaFragment(
+                            kind="text",
+                            text=(
+                                "Invoice G1-DAILY. Billed quantity: 17.0 tonnes."
+                                if not edge and kind == "image"
+                                else "Invoice reading 17.8 t"
+                            ),
+                        ),),
                     )
                     for position in positions
                 ),
@@ -323,7 +339,7 @@ def test_intake_custody_evidence_denial_and_replay_without_whatsapp_sends(
             envelope(
                 2, "file", "application/pdf", "invoice.pdf", (FIXTURES / "bounded.pdf").read_bytes()
             ),
-            envelope(3, "file", "image/png", "invoice.png", (FIXTURES / "image.png").read_bytes()),
+            envelope(3, "file", "image/png", "invoice.png", INVOICE_PHOTO.read_bytes()),
             envelope(4, "video", "video/mp4", "unsupported.mp4", b"unsupported original"),
         ]
     )
@@ -382,12 +398,16 @@ def test_intake_custody_evidence_denial_and_replay_without_whatsapp_sends(
     assert sorted(row[0] for row in rows) == ["intake_complete"] * 3 + ["intake_failed"]
     assert all(row[2:4] == (None, "non_command") for row in rows)
     assert [row[-1] for row in rows if row[0] == "intake_failed"] == ["unsupported_video"]
-    for _, evidence_ids, *_ in (row for row in rows if row[0] == "intake_complete"):
+    for index, row in enumerate(rows):
+        state, evidence_ids, *_ = row
+        if state != "intake_complete":
+            continue
         assert evidence_ids
         for item in evidence_ids:
             record = ledger.get(TenantId(TENANT), EvidenceId(item), reviewer)
             assert record is not None
-            assert "17.8 t" in record.candidate.content
+            if edge or index != 2:
+                assert "17.8 t" in record.candidate.content
             assert ledger.get(TenantId(TENANT), EvidenceId(item), denied) is None
 
     invoice_store, query = make_reconciliation_fixture(
@@ -435,6 +455,103 @@ def test_intake_custody_evidence_denial_and_replay_without_whatsapp_sends(
     result = json.loads(response)["items"]
     assert len(result) == 4
     assert request("GET", "", denied)[0] == 403
+    photo = next(item for item in result if item["media_kind"] == "image")
+    photo_id = photo["event_id"]
+    assert request("GET", f"/{photo_id}/original", reviewer) == (200, captured[photo_id])
+    if not edge:
+        reading = "\n".join(item["text"] for item in photo["readings"])
+        assert re.search(r"\bG1[- ]DAILY\b", reading, re.I), reading
+        quantity = re.compile(r"\b17(?:\.0+)?[\s|,]*?(?:tonnes\b|t\b)", re.I)
+        photo_reading = next(
+            (item for item in photo["readings"] if quantity.search(item["text"])), None
+        )
+        assert photo_reading is not None, reading
+    else:
+        photo_reading = photo["readings"][0]
+    daily_rows = read_table(export("G1-DAILY", "1", [
+        ("invoice", "line-1", "", "17", "t", "2026-12-02T14:00:00+05:45"),
+        ("receipt", "line-1", "daily-1", "15.5", "t", ""),
+        ("receipt_control", "line-1", "", "15.5", "t", ""),
+    ]), CSV)
+    daily_cutoff = query.as_of.isoformat()
+    daily_rows[-1].update(posted_at=daily_cutoff, movement_count="1")
+    daily_path = "/api/invoices/daily"
+    daily_importer = signed_reconciliation_requests(
+        invoice_store, reviewer, work, None, None, tmp_path, importer=True
+    )
+    status, _, body = daily_importer("POST", daily_path, {
+        "plant": "PLANT-1", "as_of": daily_cutoff,
+        "invoices": b64encode(write_table(daily_rows[:1], CSV)).decode(),
+        "movements": b64encode(write_table(daily_rows[1:2], CSV)).decode(),
+        "controls": b64encode(write_table(daily_rows[2:], CSV)).decode(),
+    })
+    assert status == 201, body
+    photo_work, photo_controller = install_reconciliation_fixture(
+        connection_factory, invoice_store, reviewer, reviewer_api, document_only=True
+    )
+    photo_session = signed_reconciliation_requests(
+        invoice_store, reviewer, photo_work, photo_controller, reviewer_api, tmp_path
+    )
+    status, _, body = photo_session(
+        "GET", daily_path + "?plant=PLANT-1&as_of=" + quote(daily_cutoff, safe="")
+    )
+    assert status == 200, body
+    daily_brief = json.loads(body)
+    status, _, body = photo_session("POST", daily_path + "/exception", {
+        "plant": "PLANT-1", "revision": daily_brief["revision"]["logical_revision"],
+        "finding_id": daily_brief["report"]["findings"][0]["finding_id"],
+    })
+    assert status == 200, body
+    daily_case = json.loads(body)
+    current_grants.add(daily_case["invoice"]["key"])
+    daily_ref = daily_case["invoice"]["revision"]
+    status, _, body = photo_session(
+        "POST", f"/api/invoices/{daily_ref['artifact_id']}/reconcile", {
+            "invoice": daily_ref["artifact_id"], "invoice_revision": daily_ref["logical_revision"],
+            "as_of": daily_case["as_of"],
+        }
+    )
+    assert status == 202, body
+    photo_command = json.loads(body)["work"]["request"]["command_id"]
+    assert photo_command != work_id
+    photo_wait = drive_reconciliation(photo_work, reviewer, photo_command, "waiting")
+    assert request("POST", f"/{photo_id}/review", reviewer, {
+        "expected_revision": 0, "invoice_key": daily_case["invoice"]["key"],
+        "evidence_id": photo_reading["evidence_id"],
+        "value": "Finance confirmed invoice G1-DAILY billed 17.0 tonnes",
+    })[0] == 200
+    status, _, body = photo_session("POST", f"/api/work/{photo_command}/control", {
+        "command_id": "daily-photo-reviewed", "expected_version": photo_wait.version,
+        "kind": "reply", "message": "Invoice photo reviewed", "wait_key": photo_wait.wait.key,
+    })
+    assert status == 200, body
+    done = drive_reconciliation(photo_work, reviewer, photo_command, "completed")
+    review_result = next(
+        r for r in reversed(done.results) if r.tool.tool_id == "invoice.reviewed_media"
+    )
+    assert [s["event_id"] for s in json.loads(review_result.data_json)["sources"]] == [photo_id]
+    late_cutoff = "2026-12-03T10:00:00+00:00"
+    late_rows = [{**row, "export_revision": "2"} for row in daily_rows]
+    late_rows[-1].update(quantity="17", posted_at=late_cutoff, movement_count="2")
+    late_movement = {
+        **late_rows[1], "receipt_id": "daily-late", "quantity": "1.5", "posted_at": late_cutoff,
+    }
+    status, _, body = daily_importer("POST", daily_path, {
+        "plant": "PLANT-1", "as_of": late_cutoff,
+        "expected_revision": daily_brief["revision"]["logical_revision"],
+        "invoices": b64encode(write_table(late_rows[:1], CSV)).decode(),
+        "movements": b64encode(write_table([late_rows[1], late_movement], CSV)).decode(),
+        "controls": b64encode(write_table(late_rows[2:], CSV)).decode(),
+    })
+    assert status == 201, body
+    status, _, body = photo_session(
+        "GET", daily_path + "?plant=PLANT-1&as_of=" + quote(late_cutoff, safe="")
+    )
+    assert status == 200, body
+    (cleared,) = json.loads(body)["report"]["findings"]
+    assert cleared["finding_id"] == daily_brief["report"]["findings"][0]["finding_id"]
+    assert (cleared["status"], cleared["gap"]) == ("cleared", "0")
+    assert work.read(reviewer, work_id).status == "waiting"
     invoice = next(item for item in result if item["media_kind"] == "pdf")
     event_id = invoice["event_id"]
     assert request("GET", f"/{event_id}/original", reviewer) == (200, captured[event_id])
@@ -459,7 +576,9 @@ def test_intake_custody_evidence_denial_and_replay_without_whatsapp_sends(
     assert request("POST", f"/{event_id}/review", reviewer, review_command)[0] == 409
     assert request("POST", f"/{event_id}/review", work_reader, review_command)[0] == 403
     assert request("GET", f"/{event_id}/original", work_reader) == (200, captured[event_id])
-    (linked,) = reviewer_api.reviewed_for_invoice(work_reader, invoice_key)
+    linked_items = reviewer_api.reviewed_for_invoice(work_reader, invoice_key)
+    assert {item["event_id"] for item in linked_items} == {event_id}
+    linked = next(item for item in linked_items if item["event_id"] == event_id)
     assert (linked["event_id"], linked["media_kind"], linked["sender_jid"], linked["value"]) == (
         event_id,
         "pdf",

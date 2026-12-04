@@ -16,7 +16,7 @@ from pathlib import Path
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import FrozenClock, RunId
 from fyralis.objects import ObjectKind, ObjectRegistry
-from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis.providers import CodexCliConfig
 from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval
 from fyralis.semantic_loop import (
     PostgresInvestigationStore,
@@ -43,7 +43,7 @@ from tests.support.blockscout_semantics import (
     case,
     operating_publication,
 )
-from tests.support.learning_authored_replay import current_authored_arguments
+from tests.support.learning_authored_replay import SavedMcpLearningProvider, current_authored_arguments
 from tests.support.native_mcp import client
 
 
@@ -286,7 +286,7 @@ def test_saved_blockscout_meaning_native_correction_publication_and_cold(
         )
         return subprocess.CompletedProcess(command, 0, "", "")
 
-    provider = CodexCliProvider(
+    provider = SavedMcpLearningProvider(
         CodexCliConfig(executable="/providers-disabled/codex"),
         tool_runner=runner,
         mcp_tool_result_sink=observe,

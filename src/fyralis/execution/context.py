@@ -18,7 +18,7 @@ from fyralis.execution.contracts import (
 )
 from fyralis.execution.handoffs import json_pointer
 from fyralis.foundation import Contract
-from fyralis.foundation.pursuit_allowance import PursuitAllowanceView
+from fyralis.foundation import PursuitAllowanceView
 from fyralis.tools import ToolDescription, ToolFeedback, ToolInvocation, ToolResult, canonical_json
 
 CONTEXT_BYTES = 262_144

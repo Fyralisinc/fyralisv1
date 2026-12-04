@@ -17,7 +17,7 @@ from fyralis.app.source_onboarding_credential_custody import (
     SourceCredentialProjectionPendingError,
     SourceCredentialStore,
 )
-from fyralis.connectors.http import SourceAuthenticationError
+from fyralis.connectors import SourceAuthenticationError
 from fyralis.foundation import Clock, SystemClock
 
 CredentialExpiration = Callable[[SecretStr, datetime], datetime | None]

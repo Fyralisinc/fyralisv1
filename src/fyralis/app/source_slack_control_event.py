@@ -25,9 +25,12 @@ from typing import Literal
 
 from pydantic import SecretStr
 
-from fyralis.connectors.runtime import RawCustodyConflict, RawObjectReceiptV3, RawObjectStore
-from fyralis.connectors.slack import SlackAcquisitionError, SlackInstallationConfigV1
-from fyralis.connectors.slack.events import _closed_object, verify_slack_request_signature_v1
+from fyralis.connectors import RawCustodyConflict, RawObjectReceiptV3, RawObjectStore
+from fyralis.connectors import SlackAcquisitionError, SlackInstallationConfigV1
+from fyralis.connectors import (
+    slack_event_object as _closed_object,
+    verify_slack_request_signature_v1,
+)
 
 _KINDS = {"app_uninstalled", "tokens_revoked"}
 _IDENTIFIER = re.compile(r"^[A-Za-z0-9_-]{1,255}$")

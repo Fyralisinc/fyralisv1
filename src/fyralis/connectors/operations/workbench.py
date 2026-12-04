@@ -23,7 +23,7 @@ from fyralis.tools import (
     ToolRejected,
     ToolResource,
 )
-from fyralis.tools.reconciliation import confirmed_readback
+from fyralis.tools import confirmed_readback
 
 MAX_BYTES = 16 * 1024 * 1024
 PROTECTED = {".git", ".fyralis-managed", ".fyralis-artifacts.lock"}

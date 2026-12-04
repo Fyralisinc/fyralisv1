@@ -27,9 +27,9 @@ from fyralis.evidence import (
     SourceDescriptor,
 )
 from fyralis.execution import WorkConflict, WorkFrame, WorkInput, WorkNotFound, WorkWait
-from fyralis.execution.goal_completion import GoalCompletionBasis, GoalCriterion
-from fyralis.execution.preparation import PreparationRecipe
-from fyralis.execution.preparation_contracts import (
+from fyralis.execution import GoalCompletionBasis, GoalCriterion
+from fyralis.execution import PreparationRecipe
+from fyralis.execution import (
     CompletionCheckTemplate,
     GoalCompletionPreparationContext,
     LiteralValue,
@@ -862,7 +862,7 @@ class GoalWorkService(GoalPursuitCoordinator):
 
     def approval_change_xids(self, p: PrincipalContext, frame: WorkFrame) -> tuple[int, ...]:
         """Only the exact consumed action approvals are this intervention's own changes."""
-        from fyralis.semantic_loop.goals import goal_digest
+        from fyralis.semantic_loop import goal_digest
 
         # A blocked delivery still consumed its exact Decision. Its commit does
         # not become a foreign input change when the action needs correction.
@@ -1030,7 +1030,7 @@ class GoalWorkService(GoalPursuitCoordinator):
     def fence_completion(
         self, connection: Connection[Any], p: PrincipalContext, frame: WorkFrame
     ) -> None:
-        from fyralis.answering.goal_gap_store import gap_principal_digest
+        from fyralis.answering import gap_principal_digest
 
         basis = frame.request.goal_completion
         assert basis is not None

@@ -40,7 +40,7 @@ from fyralis.app.workflow_qualification import (
     workflow_method_digest,
 )
 from fyralis.connectors import CSV, read_table
-from fyralis.connectors.operations.jagadamba_invoice import (
+from fyralis.connectors import (
     INSPECT_INVOICE,
     REPORT_INVOICE,
     REPORTS_RESOURCE,
@@ -87,7 +87,7 @@ from fyralis.execution import (
     validate_workflow_selection,
     workflow_step_requirements,
 )
-from fyralis.execution.preparation_contracts import SlotValue
+from fyralis.execution import SlotValue
 from fyralis.foundation import (
     Contract,
     EvidenceId,
@@ -102,7 +102,7 @@ from fyralis.providers import (
     WorkflowSelectionRequest,
     WorkflowTeachingExample,
 )
-from fyralis.providers.workflow_authoring import WorkflowAuthoringProposal
+from fyralis.providers import WorkflowAuthoringProposal
 from fyralis.semantic_loop import CapabilityReference, WorkflowControlBinding
 from fyralis.tools import ArtifactRef, ToolDescription, ToolRef, canonical_json
 
@@ -364,6 +364,18 @@ class WorkflowAuthoringService:
         except PermissionError:
             return False
         return True
+
+    def ask_operations(self, p: PrincipalContext) -> list[str]:
+        if self.host.saved_reads_only:
+            return []
+        operations = []
+        for right, route in (("author", "teach_workflow"), ("use", "reuse_workflow")):
+            try:
+                self.operator(p, right)
+            except PermissionError:
+                continue
+            operations.append(route)
+        return operations
 
     def begin_draft(self, p: PrincipalContext, command: PreparationCommand) -> dict[str, Any]:
         return self.begin(p, command, draft_only=True)
@@ -1680,6 +1692,7 @@ class WorkflowAuthoringService:
                     revision=str(ref.logical_revision),
                     description=ref.artifact_id,
                     content=content,
+                    artifact=ref,
                 )
             )
         if len(examples) > 16:

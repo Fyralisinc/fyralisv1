@@ -6,7 +6,7 @@ from typing import Annotated, Literal
 from pydantic import Field, JsonValue, model_validator
 
 from fyralis.foundation import Contract, EvidenceId, PrincipalContext
-from fyralis.foundation.pursuit_allowance import PursuitAllowance as PursuitAllowance
+from fyralis.foundation import PursuitAllowance as PursuitAllowance
 from fyralis.tools import ToolInvocation, ToolRef, canonical_json
 
 Key = Annotated[str, Field(min_length=1, max_length=200)]

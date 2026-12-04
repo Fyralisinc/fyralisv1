@@ -25,17 +25,17 @@ from fyralis.app.source_onboarding_runtime import load_source_onboarding_runtime
 from fyralis.app.source_poll_runtime_environment import _object_configuration
 from fyralis.app.worker import PollingRoleRuntime, RoleProcess
 from fyralis.code_index import CodeIndexServiceV1
-from fyralis.connectors.github import GitHubCloudAcquisitionConfigV1
-from fyralis.connectors.github.acquisition import GitHubRuntimeCredentialV1
-from fyralis.connectors.github.auth import (
+from fyralis.connectors import GitHubCloudAcquisitionConfigV1
+from fyralis.connectors import GitHubRuntimeCredentialV1
+from fyralis.connectors import (
     GitHubAppPrivateKeyV1,
     GitHubAppTokenExchangeConfigV1,
     GitHubInstallationTokenV1,
     mint_github_installation_token_v1,
 )
-from fyralis.connectors.github.errors import GitHubAcquisitionError
-from fyralis.connectors.github.types import GitHubInstallationAuthorityV1
-from fyralis.connectors.runtime import (
+from fyralis.connectors import GitHubAcquisitionError
+from fyralis.connectors import GitHubInstallationAuthorityV1
+from fyralis.connectors import (
     RawObjectStoreUnavailable,
     S3CodeObjectStore,
     S3CodeObjectStoreConfig,

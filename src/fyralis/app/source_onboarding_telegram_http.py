@@ -33,13 +33,13 @@ from fyralis.connectors import (
     TelegramDialogSelectionPolicyV1,
     TelegramInstallationConfigV1,
 )
-from fyralis.connectors.telegram import TelegramAcquisitionError
-from fyralis.connectors.telegram.errors import (
+from fyralis.connectors import TelegramAcquisitionError
+from fyralis.connectors import (
     TelegramOwnerDiagnosticError,
     TelegramOwnerFailureCodeV1,
     TelegramOwnerPhaseV1,
 )
-from fyralis.connectors.telegram.history_policy import validate_history_cap_v1
+from fyralis.connectors import validate_history_cap_v1
 from fyralis.foundation import PrincipalId
 
 _MAX_FORM_BYTES = 1_048_576

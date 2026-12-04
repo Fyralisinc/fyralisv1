@@ -15,6 +15,7 @@ from fyralis.providers.codex_transport import CodexCliConfig
 from fyralis.providers.product_ask_cli import ProductAskCliProvider
 from fyralis.providers.workflow_authoring import CodexWorkflowAuthoringModel
 from fyralis.semantic_loop import SemanticExecutionConfig
+from fyralis.tools import ToolRef
 from scripts.browser_origin import https_origin
 from scripts.company_host_config import CompanyOperators, read_operators, validate_operator_records
 from scripts.company_release import verify_release
@@ -80,8 +81,19 @@ def validate_jagadamba_roster(
 
     invoice_tools = {INSPECT_INVOICE, REPORT_INVOICE, VERIFY_INVOICE, REVIEW_INVOICE_MEDIA}
     invoice_resources = {ERP_RESOURCE, REPORTS_RESOURCE}
+    staff = {
+        (str(op.policy.principal.tenant_id), str(op.policy.principal.principal_id))
+        for op in roster.operators if op.simulated_staff_questions
+    }
+    # Pin each reviewed identity to one root and access label across operators.
+    roots_by_resource: dict[str, tuple[Path, frozenset[str]]] = {}
+    record_sources = {r for config in configs if config for r in config.workflow_record_sources}
+    if record_sources & invoice_resources or any(
+        r.startswith("staff-sim:") for r in record_sources
+    ):
+        raise ValueError("Record source identities must be separate from invoice and staff IDs")
     analytics_roots = {}
-    reviewed_invoice_roots = {
+    work_roots = {
         Path(workspace.root).resolve()
         for config in configs if config is not None for workspace in config.workspaces
     }
@@ -95,7 +107,7 @@ def validate_jagadamba_roster(
             root = root.resolve(strict=True)
             if not root.is_dir() or any(
                 root == other or root in other.parents or other in root.parents
-                for other in reviewed_invoice_roots
+                for other in work_roots
             ):
                 raise ValueError("Analytics workspaces must be separate from Work storage")
             pin = (root, workspace.required_compartments)
@@ -109,17 +121,46 @@ def validate_jagadamba_roster(
             raise ValueError("Jagadamba does not authorize Goal declarations")
         if config is None:
             continue
+        admitted_tools = set(invoice_tools)
+        admitted_resources = set(invoice_resources)
+        if config.workflow_record_sources:
+            admitted_tools.update(
+                ToolRef(tool_id=name, version=1) for name in (
+                    "records.check", "records.measure", "records.report",
+                    "records.verify", "table.inspect",
+                    "artifact.index", "artifact.preview", "artifact.head",
+                )
+            )
+            admitted_resources.update((*config.workflow_record_sources, "workflow-reports"))
+        if config.simulated_staff_recipients:
+            if not operator.simulated_staff_questions or any(
+                (str(operator.policy.principal.tenant_id), recipient) not in staff
+                for recipient in config.simulated_staff_recipients
+            ):
+                raise ValueError("Every simulated sender and recipient must opt in on this roster")
+            admitted_tools.update(
+                ToolRef(tool_id=name, version=1)
+                for name in ("staff.question.send", "staff.question.read")
+            )
+        if record_sources:
+            for workspace in config.workspaces:
+                root = Path(workspace.root)
+                if not root.is_absolute() or root.is_symlink() or not root.is_dir():
+                    raise ValueError("Reviewed Work resources require absolute existing roots")
+                pin = (root.resolve(strict=True), workspace.required_compartments)
+                if roots_by_resource.setdefault(workspace.resource_id, pin) != pin:
+                    raise ValueError("A Work resource must use the same storage across operators")
         if (
             config.goal_completion_scope
             or config.gap_binding
             or config.operational_accounts
             or config.reply_poll_seconds
             or config.checkout_root
-            or config.workflow_qualifications
+            or (config.workflow_qualifications and not config.workflow_record_sources)
             or config.maintained_reconciliations
-            or not set(config.tools) <= invoice_tools
+            or not set(config.tools) <= admitted_tools
             or any(
-                workspace.resource_id not in invoice_resources or workspace.repository_root
+                workspace.resource_id not in admitted_resources or workspace.repository_root
                 for workspace in config.workspaces
             )
         ):
@@ -130,6 +171,11 @@ def validate_jagadamba_roster(
             VERIFY_INVOICE,
         } <= set(config.tools):
             raise ValueError("Finance reconciliation requires all three reviewed Work tools")
+    roots = [path for path, _ in roots_by_resource.values()]
+    if len(set(roots)) != len(roots) or any(
+        path in other.parents for path in roots for other in roots if path != other
+    ):
+        raise ValueError("Work resources must have separate, non-overlapping storage")
     roots = [path for path, _ in analytics_roots.values()]
     if len(set(roots)) != len(roots) or any(
         path in other.parents for path in roots for other in roots if path != other
@@ -190,10 +236,23 @@ def main() -> None:
     if jagadamba:
         validate_jagadamba_roster(roster, configurations)
     elif any(
-        operator.invoice_access is not None or operator.invoice_review or operator.analytics_workspaces
-        for operator in roster.operators
+        operator.invoice_access is not None or operator.invoice_review
+        or operator.analytics_workspaces or operator.simulated_staff_questions
+        or (config and (config.workflow_record_sources or config.simulated_staff_recipients))
+        for operator, config in zip(roster.operators, configurations, strict=True)
     ):
-        parser.error("Invoice roles require an installed Jagadamba profile")
+        parser.error("Jagadamba staff and invoice roles require the installed Jagadamba profile")
+    commitment_profiles = tuple(
+        (operator, config) for operator, config in zip(roster.operators, configurations, strict=True)
+        if operator.commitment_name is not None or operator.commitment_lead
+    )
+    if commitment_profiles and (
+        not jagadamba
+        or not any(operator.commitment_lead for operator, _ in commitment_profiles)
+        or any(not operator.commitment_name or (operator.commitment_lead and config is None)
+               for operator, config in commitment_profiles)
+    ):
+        parser.error("Meeting tracking requires a Jagadamba roster, named members and a reviewed lead")
     knowledge_principals = workflow_knowledge_principals(roster, configurations)
 
     def guard() -> None:
@@ -283,6 +342,30 @@ def main() -> None:
         )
         if goal_guard is not None:
             calls.configure_pursuits(model_config, goal_guard)
+        commitments = None
+        if commitment_profiles:
+            from fyralis.app.commitment_tracking import CommitmentMember, CommitmentTracking
+            from fyralis.app.whatsapp_gateway_runtime import compose_environment_whatsapp_intake_review_v1
+
+            tenant = commitment_profiles[0][0].policy.principal.tenant_id
+            intake = compose_environment_whatsapp_intake_review_v1(str(tenant), lambda _p, _key: False)
+            members = tuple(CommitmentMember(
+                principal_id=str(operator.policy.principal.principal_id),
+                name=operator.commitment_name, lead=operator.commitment_lead,
+            ) for operator, _ in commitment_profiles)
+            commitments = CommitmentTracking(
+                pool.connection, tenant, intake, members, model.draft_meeting_commitments,
+                locks=session_locks,
+            )
+        staff_questions = None
+        staff_members = frozenset(
+            str(op.policy.principal.principal_id)
+            for op in roster.operators if op.simulated_staff_questions
+        )
+        if staff_members:
+            from fyralis.app.staff_questions import StaffQuestions
+
+            staff_questions = StaffQuestions(pool.connection, args.tenant, staff_members)
         profiles = []
         for (operator, secret), reviewed_config in zip(operators, configurations, strict=True):
             policy = operator.policy
@@ -307,6 +390,7 @@ def main() -> None:
                     else None,
                     invoice_tools=jagadamba,
                     invoice_review=review_requested,
+                    staff_questions=staff_questions if operator.simulated_staff_questions else None,
                 )
                 if reviewed_config is not None
                 else None
@@ -340,6 +424,7 @@ def main() -> None:
                     runtime.work,
                     reviewed.installation.artifacts,
                     can_request=lambda p, assigned=policy.principal: p == assigned,
+                    document_only=operator.invoice_review_evidence == "reviewed_document",
                     deadline=reviewed_config.deadline,
                     max_decisions=reviewed_config.max_model_calls,
                     max_tool_calls=reviewed_config.max_tool_calls,
@@ -369,6 +454,8 @@ def main() -> None:
                             for workspace in operator.analytics_workspaces
                         } if jagadamba else None,
                         analytics_service=operator.analytics_service() if jagadamba else None,
+                        commitment_tracking=commitments if operator.commitment_name else None,
+                        staff_questions=staff_questions if operator.simulated_staff_questions else None,
                     ),
                 )
             )

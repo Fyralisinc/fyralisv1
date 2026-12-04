@@ -7,20 +7,18 @@ from collections.abc import Callable
 from datetime import datetime
 
 from fyralis.app.raw_normalizer import RawNormalizerRegistrationV1
-from fyralis.connectors.document_projection import DocumentRawNormalizerV1
-from fyralis.connectors.gmail import GmailInstallationConfigV1
-from fyralis.connectors.gmail.replay import replay_gmail_documents_v1
-from fyralis.connectors.google_calendar import GoogleCalendarInstallationConfigV1
-from fyralis.connectors.google_calendar.replay import (
-    replay_google_calendar_governed_documents_v1,
-)
-from fyralis.connectors.google_drive import (
+from fyralis.connectors import DocumentRawNormalizerV1
+from fyralis.connectors import GmailInstallationConfigV1
+from fyralis.connectors import replay_gmail_documents_v1
+from fyralis.connectors import GoogleCalendarInstallationConfigV1
+from fyralis.connectors import replay_google_calendar_governed_documents_v1
+from fyralis.connectors import (
     GoogleDriveDocumentAdaptationV1,
     GoogleDriveMixedContentAdaptationV1,
     GoogleDriveProviderFreeConfigV1,
 )
-from fyralis.connectors.google_drive.transport import replay_google_drive_adaptation_v1
-from fyralis.connectors.runtime import RawCaptureMessage, RawCaptureMessageV2, RawDeliveryV1
+from fyralis.connectors import replay_google_drive_adaptation_v1
+from fyralis.connectors import RawCaptureMessage, RawCaptureMessageV2, RawDeliveryV1
 from fyralis.evidence import EntitlementCapability
 from fyralis.foundation import Contract
 from fyralis.ingestion import ProducerVersionsV1

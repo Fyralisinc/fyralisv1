@@ -24,6 +24,7 @@ import { useGoalDraft } from "./GoalDrafts";
 import { advanceSubmittedWorkflow, useFocus } from "./useProductData";
 import { ReadingArrow } from "./ReadingArrow";
 import { ProductIcon, FyralisMark } from "./ProductIcon";
+import { StaffCaseAskPreview } from "./StaffCaseActivation";
 import { questionWithContext, type ReadingContext } from "./readingContext";
 import "../design/ask-conversation.css";
 
@@ -1012,6 +1013,8 @@ function ConversationThread({
     setStopNotice("");
     const version = currentSessionVersion();
     const selectedContext = preserveDraft ? explicitContext : draftContext;
+    const previousMessage = messages.at(-1);
+    const followUpDomain = previousMessage?.follow_up?.domain;
     const visibleReview = visibleInvoiceReview.current;
     const receivedReview = currentInvoiceTurn?.message_receipt?.workflow;
     const invoiceReview = visibleReview && receivedReview &&
@@ -1048,7 +1051,10 @@ function ConversationThread({
               invoice_context: selectedContext?.invoice ?? messages.at(-1)?.invoice_answer?.context,
               invoice_workflow_basis: invoiceBasis,
               analytics_context: selectedContext?.analytics ?? (
-                !selectedContext && !entry.goalId ? messages.at(-1)?.analytics_answer?.context : undefined
+                !selectedContext && !entry.goalId
+                  ? previousMessage?.analytics_answer?.context ??
+                    (followUpDomain ? { domain: followUpDomain } : undefined)
+                  : undefined
               ),
               goal_version_id: entry.goalVersionId,
             },
@@ -1333,6 +1339,13 @@ function ConversationThread({
                 )}
                 {message.analytics_answer && (
                   <AnalyticsAnswerSource answer={message.analytics_answer} />
+                )}
+                {message.staff_case_preview && (
+                  <StaffCaseAskPreview
+                    key={message.staff_case_preview.token}
+                    review={message.staff_case_preview}
+                    canActivate={canAsk}
+                  />
                 )}
                 <ThreadReceipt
                   onOpenWork={onOpenWork}

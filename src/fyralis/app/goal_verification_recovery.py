@@ -6,15 +6,18 @@ from typing import TYPE_CHECKING
 from pydantic import ValidationError
 
 from fyralis.execution import CompletionCheck, WorkConflict, WorkFrame, WorkRequest
-from fyralis.execution.contracts import InvocationInputReference
-from fyralis.execution.goal_pursuit import (
-    GoalPursuit, GoalVerificationContinuation, pursuit_digest,
+from fyralis.execution import InvocationInputReference
+from fyralis.execution import GoalPursuit, GoalVerificationContinuation, pursuit_digest
+from fyralis.execution import json_pointer, materialize_handoffs
+from fyralis.execution import (
+    matches_completion_check as _matches_check,
+    completion_satisfied,
+    require_step_ready,
+    settle_exact_checks,
 )
-from fyralis.execution.handoffs import json_pointer, materialize_handoffs
-from fyralis.execution.runner import _matches_check, completion_satisfied, require_step_ready, settle_exact_checks
 from fyralis.foundation import PrincipalContext, PursuitDispatchDenied
-from fyralis.foundation.schema_fields import declared_null_is_value
-from fyralis.providers.pursuit_dispatch import current_pursuit_id
+from fyralis.foundation import declared_null_is_value
+from fyralis.providers import current_pursuit_id
 from fyralis.tools import ToolInvocation, ToolRejected, ToolResult, canonical_json
 
 if TYPE_CHECKING:

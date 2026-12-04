@@ -19,7 +19,7 @@ from fyralis.answering.goal_next_types import (
 from fyralis.answering.types import GroundedAnswer, ReleasedQuestionAnswer
 from fyralis.foundation import Contract, EvidenceId, PrincipalContext
 from fyralis.semantic_loop import goal_digest
-from fyralis.semantic_loop.goal_assessment import GoalAssessmentContext
+from fyralis.semantic_loop import GoalAssessmentContext
 
 _REFERENCED_GAP = """
     LEFT JOIN LATERAL (

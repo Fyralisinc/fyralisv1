@@ -68,7 +68,22 @@ export function AnalyticsImport({
   const [currencies, setCurrencies] = useState([0]);
   const form = useRef<HTMLFormElement>(null);
   const command = useRef<string | undefined>(undefined);
-  const totalsAreRequired = domain === "receivables";
+  const currencyTotals = [
+    "receivables",
+    "cash_forecast",
+    "freight_audit",
+  ].includes(domain);
+  const totalsAreRequired =
+    currencyTotals ||
+    domain === "working_capital" ||
+    domain === "expense_audit";
+  const controlLabel =
+    domain === "working_capital"
+      ? "Month (YYYY-MM-01)"
+      : domain === "expense_audit"
+        ? "Control key (currency:posting type)"
+        : "Currency";
+  const scalarTotalRequired = domain === "sales" || domain === "profitability";
   const spreadsheet = file?.name.toLowerCase().endsWith(".xlsx");
   const submit = useMutation({
     mutationFn: ({
@@ -83,7 +98,9 @@ export function AnalyticsImport({
       const fields = currencies.map(
         (index) =>
           [
-            amount(`currency-${index}`).toUpperCase(),
+            currencyTotals
+              ? amount(`currency-${index}`).toUpperCase()
+              : amount(`currency-${index}`),
             amount(`total-${index}`),
           ] as const,
       );
@@ -97,7 +114,9 @@ export function AnalyticsImport({
         throw new ApiError(
           422,
           "duplicate_control_currency",
-          "Use one total per currency.",
+          currencyTotals
+            ? "Use one total per currency."
+            : "Use each control key once.",
         );
       }
       command.current ??= `analytics-import:${crypto.randomUUID()}`;
@@ -178,8 +197,16 @@ export function AnalyticsImport({
             </label>
             {!totalsAreRequired && (
               <label>
-                Control total
-                <input name="total" inputMode="decimal" />
+                {domain === "sales"
+                  ? "ERP control total (net tonnes)"
+                  : domain === "profitability"
+                    ? "Gross sales control (NPR)"
+                    : "Control total"}
+                <input
+                  name="total"
+                  inputMode="decimal"
+                  required={scalarTotalRequired}
+                />
               </label>
             )}
           </div>
@@ -188,12 +215,18 @@ export function AnalyticsImport({
               {currencies.map((index) => (
                 <div key={index}>
                   <label>
-                    Currency
+                    {controlLabel}
                     <input
                       name={`currency-${index}`}
                       required
-                      pattern="[A-Za-z]{3}"
-                      maxLength={3}
+                      pattern={
+                        currencyTotals
+                          ? "[A-Za-z]{3}"
+                          : domain === "working_capital"
+                            ? "[0-9]{4}-[0-9]{2}-01"
+                            : undefined
+                      }
+                      maxLength={currencyTotals ? 3 : 40}
                     />
                   </label>
                   <label>
@@ -215,7 +248,7 @@ export function AnalyticsImport({
                         );
                       }}
                     >
-                      Remove currency
+                      {currencyTotals ? "Remove currency" : "Remove control"}
                     </button>
                   )}
                 </div>
@@ -231,7 +264,7 @@ export function AnalyticsImport({
                   ]);
                 }}
               >
-                Add currency total
+                {currencyTotals ? "Add currency total" : "Add control total"}
               </button>
             </div>
           )}

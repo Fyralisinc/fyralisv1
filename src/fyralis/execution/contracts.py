@@ -15,7 +15,7 @@ from fyralis.execution.preparation_contracts import (
     validate_step_requirements,
 )
 from fyralis.execution.goal_pursuit import GoalStepBasis
-from fyralis.foundation.pursuit_allowance import PursuitAllowanceView
+from fyralis.foundation import PursuitAllowanceView
 from fyralis.foundation import AccessLabel, Contract
 from fyralis.tools import (
     ToolDescription,

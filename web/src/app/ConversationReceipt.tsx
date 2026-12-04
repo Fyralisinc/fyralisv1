@@ -9,6 +9,7 @@ import { useUI } from "../state/ui";
 import { useGoalDraft } from "./GoalDrafts";
 import {
   useOperation,
+  useSession,
   useResolveNext,
   useSetGoalPinned,
 } from "./useProductData";
@@ -53,6 +54,8 @@ export function ConversationReceipt({
   const [failed, setFailed] = useState(false);
   const pin = useSetGoalPinned();
   const next = useResolveNext();
+  const session = useSession();
+  const canActivateStaffCases = session.isSuccess && session.data.operations?.staff_case_subscriptions === true;
   const canPin = useOperation("company_write");
   const canNext = useOperation("next_resolve");
   const ui = useUI();
@@ -113,6 +116,7 @@ export function ConversationReceipt({
         <WorkflowReview
           initial={workflow}
           conversationId={answer.conversation_id}
+          canActivateStaffCases={canActivateStaffCases}
           resumeRequest={workflowResumeRequest}
           onResumeHandled={onWorkflowResumeHandled}
           onOpenEvidence={onOpenEvidence}

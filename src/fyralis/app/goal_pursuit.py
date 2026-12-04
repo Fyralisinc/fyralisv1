@@ -16,8 +16,8 @@ from fyralis.answering import (
 )
 from fyralis.evidence import Evidence
 from fyralis.execution import WorkFrame
-from fyralis.execution.preparation_contracts import CapabilityBindingRef
-from fyralis.execution.worker import RETRYABLE_POLL_ERRORS
+from fyralis.execution import CapabilityBindingRef
+from fyralis.execution import RETRYABLE_POLL_ERRORS
 from fyralis.foundation import (
     AccessLabel,
     EvidenceId,
@@ -26,7 +26,7 @@ from fyralis.foundation import (
     PrincipalId,
     TenantId,
 )
-from fyralis.semantic_loop.goal_next import (
+from fyralis.semantic_loop import (
     GoalNextAssignmentHistory,
     GoalNextContext,
     GoalNextDecisionAuthority,
@@ -36,11 +36,8 @@ from fyralis.semantic_loop.goal_next import (
     GoalNextTool,
     GoalNextVerification,
 )
-from fyralis.semantic_loop.goal_next_admission import (
-    GoalNextAdmissionError,
-    validate_goal_next_execution_choice,
-)
-from fyralis.semantic_loop.goals import GoalVersion, GoalWorkProof, GoalWorkReadProof
+from fyralis.semantic_loop import GoalNextAdmissionError, validate_goal_next_execution_choice
+from fyralis.semantic_loop import GoalVersion, GoalWorkProof, GoalWorkReadProof
 from fyralis.semantic_loop import GoalSuccessCriterion
 
 if TYPE_CHECKING:
@@ -51,11 +48,17 @@ from fyralis.answering import GoalNextAcceptRequest, GoalNextConflict, GoalNextR
 from fyralis.app.preparation import PreparationOrigin
 from fyralis.evidence import EvidenceCandidate, EvidenceKind, RevisionCapability, SourceDescriptor
 from fyralis.execution import CompletionCheck, WorkConflict, WorkInput, WorkRequest
-from fyralis.execution.grounding import PreparationEnvelope
-from fyralis.execution.handoffs import json_pointer
-from fyralis.foundation.goal_limits import GOAL_ASSESSMENT_SOURCES, GOAL_STEP_ORIGINALS, GoalInputCapacity, GOAL_EXECUTION_BINDINGS, GOAL_MANAGED_DESTINATIONS
+from fyralis.execution import PreparationEnvelope
+from fyralis.execution import json_pointer
+from fyralis.foundation import (
+    GOAL_ASSESSMENT_SOURCES,
+    GOAL_STEP_ORIGINALS,
+    GoalInputCapacity,
+    GOAL_EXECUTION_BINDINGS,
+    GOAL_MANAGED_DESTINATIONS,
+)
 
-from fyralis.execution.goal_pursuit import (
+from fyralis.execution import (
     GoalPursuit,
     GoalPursuitFailure,
     GoalPursuitGrant,
@@ -63,13 +66,13 @@ from fyralis.execution.goal_pursuit import (
     GoalResultRequirement,
     GoalStepBasis,
     GoalWorkRetirement,
-    PursuitAllowance,
+    goal_pursuit_PursuitAllowance as PursuitAllowance,
     business_transition,
     pursuit_digest,
 )
-from fyralis.execution.goal_pursuit_store import GoalPursuitStore
-from fyralis.execution.preparation import PreparationRecipe
-from fyralis.execution.preparation_contracts import (
+from fyralis.execution import GoalPursuitStore
+from fyralis.execution import PreparationRecipe
+from fyralis.execution import (
     AskPreparationContext,
     CompletionCheckTemplate,
     GoalPreparationContext,
@@ -82,21 +85,12 @@ from fyralis.execution.preparation_contracts import (
     ResourceSelector,
     SlotArgument,
 )
-from fyralis.execution.workflow_authoring import (
-    TrustedVerificationProfile,
-    WorkflowDraft,
-    compile_workflow,
-)
+from fyralis.execution import TrustedVerificationProfile, WorkflowDraft, compile_workflow
 from fyralis.foundation import FyralisError, PursuitDispatchDenied, SourceInstanceId
-from fyralis.providers.pursuit_dispatch import (
-    PursuitDispatch,
-    allowance_view,
-    model_call,
-    pursuit_dispatch,
-)
-from fyralis.providers.workflow_authoring import WorkflowAuthoringRequest, WorkflowTeachingExample
+from fyralis.providers import PursuitDispatch, allowance_view, model_call, pursuit_dispatch
+from fyralis.providers import WorkflowAuthoringRequest, WorkflowTeachingExample
 from fyralis.semantic_loop import GoalNextAction, GoalNextGoal, GoalNextQuestion
-from fyralis.semantic_loop.goal_assessment import (
+from fyralis.semantic_loop import (
     GoalAssessmentContext,
     GoalAssessmentSource,
     NativeGoalPursuitReceipt,
@@ -290,7 +284,7 @@ class GoalPursuitCoordinator:
     def _unsettled_effect(
         self, p: PrincipalContext, frame: WorkFrame, *, stopped_for_verification: bool = False
     ) -> bool:
-        from fyralis.tools.actions import PostgresActionExecutor
+        from fyralis.tools import PostgresActionExecutor
 
         if frame.status not in {"completed", "failed", "cancelled"} and not stopped_for_verification:
             return True  # Cancellation must fence future dispatch before inspecting its journal.
@@ -907,7 +901,7 @@ class GoalPursuitCoordinator:
         )
 
     def guard_goal_dispatch(self, p: PrincipalContext, goal_id: str) -> None:
-        from fyralis.providers.pursuit_dispatch import current_pursuit_id
+        from fyralis.providers import current_pursuit_id
 
         goal = self.runtime.goal_gaps.read_goal(p, goal_id)
         try:
@@ -1479,7 +1473,7 @@ class GoalPursuitCoordinator:
             raise PermissionError("Preparation differs from the released intervention")
         selection = None
         if isinstance(action, GoalNextAction) and action.execution is not None:
-            from fyralis.execution.preparation_contracts import CapabilityBindingRef
+            from fyralis.execution import CapabilityBindingRef
 
             ref = action.execution
             selection = CapabilityBindingRef(
@@ -1585,7 +1579,7 @@ class GoalPursuitCoordinator:
         recipe: PreparationRecipe,
         offered: tuple[ToolDescription, ...],
     ) -> tuple[GoalResultRequirement, ...]:
-        from fyralis.foundation.schema_fields import declared_null_is_value
+        from fyralis.foundation import declared_null_is_value
 
         tools = {tool.tool: tool for tool in offered}
         result = []
@@ -2081,7 +2075,7 @@ class GoalPursuitCoordinator:
         )
         result = self.pursuits.receipt(p, state.pursuit_id, key, "proposal_result")
         if result is not None:
-            from fyralis.providers.workflow_authoring import WorkflowAuthoringProposal
+            from fyralis.providers import WorkflowAuthoringProposal
 
             proposal = WorkflowAuthoringProposal.model_validate_json(canonical_json(result))
         else:
@@ -2276,7 +2270,7 @@ class GoalPursuitCoordinator:
         intent = self.pursuits.receipt(p, state.pursuit_id, key, "handoff")
         required_results: tuple[GoalResultRequirement, ...] = ()
         if intent is not None and "command" not in intent:
-            from fyralis.answering.goal_next_types import GoalNextAcceptance
+            from fyralis.answering import GoalNextAcceptance
 
             # A committed destination is a wait, even if the response was lost.
             # Re-reading its historical proposal grants no new action authority.
@@ -2494,11 +2488,7 @@ class GoalPursuitCoordinator:
             if correction is None:
                 raise WorkConflict("Native correction receipt is unavailable")
             command = PreparationCommand.model_validate_json(canonical_json(correction["command"]))
-        from fyralis.execution.preparation_contracts import (
-            BindingProposal,
-            BindingRequest,
-            bind_values,
-        )
+        from fyralis.execution import BindingProposal, BindingRequest, bind_values
 
         # Initial receipt identities stay compatible; explicit revisions never overwrite them.
         binding_key = key + (
@@ -2702,7 +2692,7 @@ class GoalPursuitCoordinator:
 
     @staticmethod
     def _action_selection(action: GoalNextAction | GoalNextQuestion) -> CapabilityBindingRef | None:
-        from fyralis.execution.preparation_contracts import CapabilityBindingRef
+        from fyralis.execution import CapabilityBindingRef
 
         ref = getattr(action, "execution", None)
         return (
@@ -3241,7 +3231,7 @@ class GoalPursuitCoordinator:
     def _evaluate_pursuit_outcome(
         self, p: PrincipalContext, state: GoalPursuit, token: str, key: str
     ) -> GoalPursuit:
-        from fyralis.answering.goal_outcome_types import GoalOutcomeEvaluateRequest
+        from fyralis.answering import GoalOutcomeEvaluateRequest
         from fyralis.app.goal_work_proof import current_assessment_inputs
 
         assert state.expectation_id is not None
@@ -3524,7 +3514,7 @@ class GoalPursuitCoordinator:
         )
 
     def reply_target(self, p: PrincipalContext, pursuit_id: str) -> Any:
-        from fyralis.semantic_loop.types import HumanReplyTarget
+        from fyralis.semantic_loop import HumanReplyTarget
 
         state = self.read_pursuit(p, pursuit_id)
         self.authorize_pursuit(p, state)
@@ -3565,7 +3555,7 @@ class GoalPursuitCoordinator:
     def reply_pursuit(
         self, p: PrincipalContext, target: Any, *, command_id: str, clarification: str
     ) -> GoalPursuit:
-        from fyralis.semantic_loop.types import HumanReplyTarget
+        from fyralis.semantic_loop import HumanReplyTarget
 
         target = HumanReplyTarget.model_validate(target)
         if target.kind != "goal_pursuit":
@@ -3606,7 +3596,7 @@ class GoalPursuitCoordinator:
         state = self.pursuits.read(p, pursuit_id)
         self.authorize_pursuit(p, state)
         if reply_target is not None:
-            from fyralis.semantic_loop.types import HumanReplyTarget
+            from fyralis.semantic_loop import HumanReplyTarget
 
             reply_target = HumanReplyTarget.model_validate(reply_target)
             if (

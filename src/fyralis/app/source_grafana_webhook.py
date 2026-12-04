@@ -20,7 +20,7 @@ from fyralis.connectors import (
     capture_grafana_webhook_v1,
     verify_grafana_webhook_v1,
 )
-from fyralis.connectors.grafana import GrafanaWebhookReplayGuard
+from fyralis.connectors import GrafanaWebhookReplayGuard
 
 
 class GrafanaWebhookCustodyHandlerV1:

@@ -22,21 +22,21 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
 from fyralis.app.github_code_custody import github_workspace_tree_digest_v1
-from fyralis.connectors.github.acquisition import (
+from fyralis.connectors import (
     GitHubRuntimeCredentialV1,
-    _assert_current_authority,
-    _closed_json,
-    _GitHubAcquisitionConfigurationV1,
-    _GitHubReadOnlyClientV1,
-    _object,
-    _positive_integer,
-    _text,
+    assert_current_github_authority as _assert_current_authority,
+    parse_closed_github_json as _closed_json,
+    GitHubAcquisitionConfigurationV1 as _GitHubAcquisitionConfigurationV1,
+    GitHubReadOnlyClientV1 as _GitHubReadOnlyClientV1,
+    github_acquisition_object as _object,
+    github_acquisition_positive_integer as _positive_integer,
+    github_acquisition_text as _text,
 )
-from fyralis.connectors.github.code_snapshot import GitHubNativeCodeSnapshotV1
-from fyralis.connectors.github.errors import GitHubAcquisitionConflict, GitHubAcquisitionError
-from fyralis.connectors.github.types import GitHubCapabilityV1, GitHubInstallationAuthorityV1
-from fyralis.connectors.runtime import RawObjectStore
-from fyralis.connectors.runtime.types import RawCaptureCommandV3, raw_object_key_v3
+from fyralis.connectors import GitHubNativeCodeSnapshotV1
+from fyralis.connectors import GitHubAcquisitionConflict, GitHubAcquisitionError
+from fyralis.connectors import GitHubCapabilityV1, GitHubInstallationAuthorityV1
+from fyralis.connectors import RawObjectStore
+from fyralis.connectors import RawCaptureCommandV3, raw_object_key_v3
 from fyralis.foundation import Clock
 
 COVERAGE_POLICY = "github-code-coverage-v1:regular-file-metadata;content-at-most-1000000-bytes"

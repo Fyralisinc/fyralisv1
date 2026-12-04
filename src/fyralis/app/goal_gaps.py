@@ -28,8 +28,8 @@ from fyralis.answering import (
     ReleasedQuestionAnswer,
     drive_steps,
 )
-from fyralis.answering.goal_gap_store import PURSUIT_REFRESH_PREFIX
-from fyralis.answering.types import SavedGoalSelection
+from fyralis.answering import PURSUIT_REFRESH_PREFIX
+from fyralis.answering import SavedGoalSelection
 from fyralis.app.goal_feedback import (
     GOAL_FEEDBACK_SOURCES,
     load_feedback,
@@ -57,7 +57,7 @@ from fyralis.foundation import (
     RunId,
     SystemClock,
 )
-from fyralis.providers.pursuit_dispatch import current_pursuit_id
+from fyralis.providers import current_pursuit_id
 from fyralis.retrieval import PostgresRetrieval, RetrievalSnapshot, make_run_handle
 from fyralis.semantic_loop import (
     CapabilityUse,
@@ -67,8 +67,8 @@ from fyralis.semantic_loop import (
     SemanticExecutionConfig,
     SemanticRunConflict,
 )
-from fyralis.semantic_loop.goal_assessment import GoalAssessmentContext
-from fyralis.semantic_loop.investigations import InvestigationDecisionEffect
+from fyralis.semantic_loop import GoalAssessmentContext
+from fyralis.semantic_loop import InvestigationDecisionEffect
 
 
 class GoalGapDenied(PermissionError):
@@ -564,7 +564,7 @@ class GoalGapService:
                     assessment_only = pursuit_context is not None and pursuit_context.assessment_only
                     execution_check = pursuit_context is not None and pursuit_context.execution_check
                     gap_version = "goal-gap-v16" if pursuit_context is not None else "goal-gap-v14"
-                    arrived = ()
+                    arrived: tuple[EvidenceId, ...] = ()
                     if pursuit_id is not None and execution_check and lease.prior_assessment_id:
                         from fyralis.app.goal_gap_worker import GoalGapChangeRouter
 
@@ -965,8 +965,9 @@ class GoalGapService:
                     if require_current:
                         raise
                     stale = True
-                # Every released assessment still needs its complete historical custody.
-                self._answering.reauthorize_saved(principal, assessment.released)
+                    # A current check already includes the saved input closure.
+                    # Only the historical fallback needs to authorize it again.
+                    self._answering.reauthorize_saved(principal, assessment.released)
         except Exception as error:
             if require_current:
                 raise GoalGapDenied("No accessible current assessment") from error
@@ -1034,9 +1035,10 @@ class GoalGapService:
         stored = self._store.get_assessment(principal, assessment.assessment_id)
         if stored != assessment:
             raise GoalGapDenied("Assessment does not match its native publication")
-        self._answering.reauthorize_saved(principal, assessment.released)
         if current:
             self._reauthorize_current_assessment(principal, assessment, connection=connection)
+        else:
+            self._answering.reauthorize_saved(principal, assessment.released)
 
     def _reauthorize_current_assessment(
         self, principal: PrincipalContext, assessment: GapAssessment, *,

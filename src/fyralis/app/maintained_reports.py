@@ -6,11 +6,7 @@ from typing import TYPE_CHECKING, Annotated
 from pydantic import Field, model_validator
 
 from fyralis.app.condition_observer import ConditionProbe, ConditionReading, ConditionSource
-from fyralis.connectors.operations.local_formats import (
-    ReconcileInput,
-    ReconciliationVerification,
-    verify_reconciliation,
-)
+from fyralis.connectors import ReconcileInput, ReconciliationVerification, verify_reconciliation
 from fyralis.evidence import Evidence
 from fyralis.foundation import Contract, PrincipalContext
 from fyralis.tools import ArtifactRef, ToolRef

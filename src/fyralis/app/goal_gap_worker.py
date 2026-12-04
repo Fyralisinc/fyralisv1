@@ -21,7 +21,7 @@ from fyralis.foundation import (
     SystemClock,
     TenantId,
 )
-from fyralis.foundation.goal_limits import GOAL_DISCOVERY_LEADS
+from fyralis.foundation import GOAL_DISCOVERY_LEADS
 from fyralis.semantic_loop import PostgresCapabilityStore, state_access_scope_digest
 
 if TYPE_CHECKING:

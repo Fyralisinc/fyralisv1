@@ -424,7 +424,7 @@ def schema(
                         "constraints": {"type": "array", "maxItems": 32, "items": text},
                     }
                 )
-            )} if request.goal_next_context.decision_authorities or not current_answer_wire(request)
+            )} if context.decision_authorities or not current_answer_wire(request)
                else {}),
         }
     )
@@ -492,7 +492,7 @@ def schema(
         expectation_object if context.operations is not None else nullable(expectation_object)
     )
     exemption = {"type": "null"} if context.operations is not None else nullable(text)
-    execution_field = {}
+    execution_field: dict[str, Any] = {}
     if frozen:
         routes = [obj({
             "capability": obj({

@@ -1,32 +1,16 @@
 """The model's bounded interpretation of a new free-text Ask turn."""
 
+import json
+import re
 from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 
+from fyralis.execution import (
+    AskTurnIntent as AskTurnIntent,
+)
+from fyralis.execution import FollowUpIntent as FollowUpIntent, LogFollowUp, StartFollowUp, TeachFollowUp
 from fyralis.foundation import Contract
-from fyralis.providers.workflow_authoring import InvoiceConversationIntent
-
-
-class AskTurnIntent(Contract):
-    route: Literal["answer", "action", "data", "saved_view", "invoice_workflow", "clarify"]
-    search_question: Annotated[str, Field(min_length=1, max_length=500)] | None = None
-    reply: Annotated[str, Field(min_length=1, max_length=2000)] | None = None
-    saved_view: Literal["goal", "gap", "next", "inquiries"] | None = None
-    invoice_workflow: InvoiceConversationIntent | None = None
-    evidence_rows: Annotated[tuple[Annotated[int, Field(ge=2)], ...], Field(max_length=20)] = ()
-
-    @model_validator(mode="after")
-    def coherent(self) -> "AskTurnIntent":
-        # Interpret only the selected route. Providers sometimes repeat explanatory
-        # text in the outer envelope alongside a valid typed workflow operation.
-        if self.route == "invoice_workflow" and self.invoice_workflow is None:
-            raise ValueError("Invoice workflow turns require an invoice operation")
-        if self.route == "saved_view" and self.saved_view is None:
-            raise ValueError("Saved-view turns must name the saved record")
-        if self.route in {"data", "clarify"} and self.reply is None:
-            raise ValueError("Data and clarification turns require a reply")
-        return self
 
 
 ASK_TURN_GUIDANCE = """Interpret the employee's latest message. The supplied conversation and
@@ -37,6 +21,11 @@ Use answer for a new question, explanation, recommendation, or a topic change. I
 a previous subject, supply a short search_question stating the question and its specific subject
 for retrieval. Preserve the employee's meaning. Do not treat older claims as facts or use any
 identifiers the employee did not supply or the context does not establish.
+
+If workflows lists teach_workflow, use it when the employee wants to teach, build, or revise
+a reusable procedure. If it lists reuse_workflow, use it when the employee asks to apply a
+saved method to another case. Keep questions about how a method works in answer. Choose
+invoice_workflow for the dedicated invoice receiving procedure when its context is present.
 
 Use action for a direct instruction to create or change something, or an explicit response
 to a pending native Work or Goal question. Asking whether to do something is advice (answer).
@@ -84,3 +73,143 @@ operation and a verified check are recorded facts. Do not substitute an earlier 
 speculate about whether the Work was assigned to the employee. Name what shows the result
 when the employee asks how to tell. Use an empty evidence_rows list for Work. For a direct
 instruction to change, stop, or continue Work, use action."""
+
+ASK_STAFF_PRESET_GUIDANCE = """
+If staff_presets lists an installed workflow and the employee asks to start, set up, or
+prepare that specific workflow, use staff_preset and copy its exact listed ID. This
+requests a preview for explicit confirmation only. Use answer for questions about how a
+workflow works or whether to start it. Keep requests to teach or change the workflow rules
+in the ordinary routes. If more than one listed workflow could fit, clarify which one.
+Choose orders for existing dealer requests, backorders, or partially supplied quantities.
+Choose lost_sales for declines in historical sales volume and subsequent recovery.
+Never claim that any workflow was activated or any staff member was contacted.
+"""
+
+
+ASK_FOLLOW_UP_GUIDANCE = """
+When follow_up context is supplied, use follow_up only for a request to teach a recurring
+follow-up method, record a case update, log a contact, or show those follow-ups.
+An instruction to create, teach, or change the rules for a recurring workflow is teach.
+For example, "Teach a follow-up workflow called Clear late orders. Follow up every two days"
+defines a method, even when selected_data contains an actual late order. The employee has
+given no instruction to open a case for that order. For teach,
+copy a preset ID from presets, choose its listed evidence requirement, and set follow_up_days
+to the requested interval after each contact, defaulting to one day. If the requested completion
+evidence conflicts with what the workspace verifies, ask a clarifying question. Use start when
+an employee gives a dated commitment for a finding marked can_start, or explicitly replaces a
+promise. Translate relative dates using the supplied local day, read written-out numbers, and
+copy the exact finding_id from follow_up.findings. Only the latest employee message supplies
+the promised date and amount. ERP balances, current dates and selected data cannot fill empty
+promise fields. Amount is for posted_cash only. Use log when the employee describes
+a contact on an existing case. Use next_follow_up only when the employee names a new check date.
+Use clarify for a missing date, missing cash amount, or uncertain finding. Never turn a reported
+payment into a verified receipt. Use read for requests to see cases or published follow-up methods.
+Do not approve, publish or save anything yourself. Keep advice in the regular answer/data routes.
+"""
+
+
+def ask_turn_schema(context: dict) -> dict:
+    """Issue only the workflow operations and identifiers admitted for this turn."""
+    from fyralis.providers.workflow_authoring import _strict_schema
+
+    schema = _strict_schema(AskTurnIntent)
+    for route in ("teach_workflow", "reuse_workflow"):
+        if route not in context.get("workflows", ()):
+            schema["properties"]["route"]["enum"].remove(route)
+    if choices := context.get("staff_presets"):
+        schema["properties"]["staff_preset"]["anyOf"][0]["enum"] = list(choices)
+    else:
+        schema["properties"]["route"]["enum"].remove("staff_preset")
+        schema["properties"]["staff_preset"] = {"type": "null"}
+    if "follow_up" not in context:
+        schema["properties"]["route"]["enum"].remove("follow_up")
+        schema["properties"]["follow_up"] = {"type": "null"}
+        for branch in (
+            "TeachFollowUp", "StartFollowUp", "LogFollowUp", "ReadFollowUps",
+            "ComparisonRule", "UpperComparisonRule",
+        ):
+            schema["$defs"].pop(branch)
+        return schema
+    scope = context["follow_up"]
+    schema["$defs"]["TeachFollowUp"]["properties"]["preset"]["enum"] = list(scope["presets"])
+    branches = schema["properties"]["follow_up"]["anyOf"][0]["anyOf"]
+    for branch, gate in (("StartFollowUp", "can_start"), ("LogFollowUp", "can_log")):
+        candidates = [item for item in scope["findings"] if item.get(gate)]
+        if candidates:
+            fields = schema["$defs"][branch]["properties"]
+            fields["finding_id"]["enum"] = [item["finding_id"] for item in candidates]
+            if branch == "StartFollowUp" and not any(item.get("evidence") == "posted_cash" for item in candidates):
+                fields["amount"] = {"type": "null"}
+        else:
+            branches.remove({"$ref": "#/$defs/" + branch})
+            schema["$defs"].pop(branch)
+    return schema
+
+
+class FollowUpDraftReading(Contract):
+    proposal: TeachFollowUp | None
+    question: Annotated[str, Field(min_length=1, max_length=300)] | None
+
+    @model_validator(mode="after")
+    def coherent(self) -> "FollowUpDraftReading":
+        if (self.proposal is None) == (self.question is None):
+            raise ValueError("Return either a follow-up draft or one concrete question")
+        return self
+
+
+class FollowUpUpdateReading(Contract):
+    choice: int | None
+    date: str | None
+    amount: str | None
+    question: Annotated[str, Field(min_length=1, max_length=300)] | None
+
+    def proposal(self, operation: str, candidates: list[dict]) -> StartFollowUp | LogFollowUp | None:
+        if self.question is not None:
+            # A model can identify the case while still needing a detail. A question issues no draft.
+            return None
+        if self.choice is None or not 1 <= self.choice <= len(candidates):
+            raise ValueError("Choose an eligible finding")
+        choice = candidates[self.choice - 1]["finding_id"]
+        if operation == "start":
+            return StartFollowUp.model_validate_json(
+                json.dumps({"operation": operation, "finding_id": choice,
+                            "due_date": self.date, "amount": self.amount})
+            )
+        if self.amount is not None:
+            raise ValueError("Only a promise can contain a payment amount")
+        return LogFollowUp.model_validate_json(
+            json.dumps({"operation": operation, "finding_id": choice, "next_follow_up": self.date})
+        )
+
+
+def requested_follow_up_draft(message: str) -> Literal["teach", "start", "log"] | None:
+    # Explicit entry instructions select a drafting operation only. They cannot issue a write.
+    command = re.sub(r"^\s*please\s+", "", message.strip().lower())
+    if re.match(r"^(teach|create|define|set up|revise)\s+(?:(?:a|the)\s+)?follow[- ]up workflow\b", command):
+        return "teach"
+    if re.match(r"^record\s+(?:a\s+)?follow[- ]up update\b", command):
+        return "start"
+    if re.match(
+        r"^(?:for [^,\n]+,\s*)?(?:set|schedule)\s+(?:a\s+)?follow[- ]up\b(?!\s+(?:workflow|method|rule)\b)",
+        command,
+    ):
+        return "start"
+    if re.match(r"^log\s+(?:a\s+)?follow[- ]up\b", command):
+        return "log"
+    return None
+
+
+def follow_up_draft_schema(operation: str, scope: dict) -> tuple[dict, list[dict]]:
+    from fyralis.providers.workflow_authoring import _strict_schema
+
+    if operation == "teach":
+        schema = _strict_schema(FollowUpDraftReading)
+        schema["$defs"]["TeachFollowUp"]["properties"]["preset"]["enum"] = list(scope["presets"])
+        return schema, []
+    gate = "can_start" if operation == "start" else "can_log"
+    candidates = [item for item in scope["findings"] if item.get(gate)]
+    schema = _strict_schema(FollowUpUpdateReading)
+    schema["properties"]["choice"]["anyOf"][0]["enum"] = list(range(1, len(candidates) + 1))
+    if operation != "start" or not any(item.get("evidence") == "posted_cash" for item in candidates):
+        schema["properties"]["amount"] = {"type": "null"}
+    return schema, candidates

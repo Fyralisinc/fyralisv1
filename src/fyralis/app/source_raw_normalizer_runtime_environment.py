@@ -97,12 +97,12 @@ from fyralis.connectors import (
     RawObjectReader,
     normalize_grafana_raw_capture_v1,
 )
-from fyralis.connectors.ashby import AshbyAuthorityV1
-from fyralis.connectors.aws import AwsInstallationV1
-from fyralis.connectors.figma import FigmaAuthorityV1
-from fyralis.connectors.hibob import HiBobInstallationV1
-from fyralis.connectors.miro import MiroInstallationV1
-from fyralis.connectors.telegram.managed import TelegramManagedRawNormalizerV2
+from fyralis.connectors import AshbyAuthorityV1
+from fyralis.connectors import AwsInstallationV1
+from fyralis.connectors import FigmaAuthorityV1
+from fyralis.connectors import HiBobInstallationV1
+from fyralis.connectors import MiroInstallationV1
+from fyralis.connectors import TelegramManagedRawNormalizerV2
 from fyralis.ingestion import ProducerVersionsV1
 
 

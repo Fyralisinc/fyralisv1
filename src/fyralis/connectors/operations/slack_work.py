@@ -16,7 +16,7 @@ from pydantic import Field, model_validator
 from fyralis.connectors.http import SourceHttpError
 from fyralis.connectors.operations.company import OperationalHttpClient
 from fyralis.connectors.operations.read_feedback import with_source_read_feedback
-from fyralis.foundation.schema_fields import NULL_IS_VALUE
+from fyralis.foundation import NULL_IS_VALUE
 from fyralis.foundation import AccessLabel, Contract
 from fyralis.tools import (
     ToolBinding,
@@ -26,7 +26,7 @@ from fyralis.tools import (
     ToolResource,
     canonical_json,
 )
-from fyralis.tools.reconciliation import confirmed_readback
+from fyralis.tools import confirmed_readback
 
 UserId = Annotated[str, Field(pattern=r"^[UW][A-Z0-9]{1,40}$")]
 ConversationId = Annotated[str, Field(pattern=r"^[CGD][A-Z0-9]{1,40}$")]

@@ -84,6 +84,27 @@ def test_normal_install_upload_journal_replay_read_authority_and_restart(
     assert restarted._source_current(viewer, item)
     assert restarted.artifacts.read(viewer, annotated) == raw
     write_ref = ToolRef(tool_id="artifact.upload", version=1)
+    viewer_upload = restarted.authority.grant(viewer, write_ref)
+    restarted.authority.put_grant(
+        p, viewer_upload.model_copy(update={"revoked": True}), expected=viewer_upload
+    )
+    assert restarted._source_current(viewer, item)
+    assert not restarted._shared_output_current(viewer, item, "absent-receipt", annotated)
+    outsider = viewer.model_copy(update={"tenant_id": TenantId("foreign-company")})
+    assert not restarted._source_current(outsider, item)
+
+    replacement = raw.replace(b"80", b"85")
+    next_ref = restarted.upload(
+        p,
+        args.model_copy(update={"command_id": "upload-2", "expected_revision": ref.logical_revision}),
+        replacement,
+    )
+    next_item = restarted.evidence.get(tenant, EvidenceId(next_ref.evidence_id), viewer)
+    assert not restarted._source_current(viewer, item)
+    assert restarted._source_current(viewer, next_item)
+    preview = restarted.authority.grant(viewer, ToolRef(tool_id="artifact.preview", version=1))
+    restarted.authority.put_grant(p, preview.model_copy(update={"revoked": True}), expected=preview)
+    assert not restarted._source_current(viewer, next_item)
     grant = restarted.authority.grant(p, write_ref)
     restarted.authority.put_grant(p, grant.model_copy(update={"revoked": True}), expected=grant)
     with pytest.raises(ToolRejected):

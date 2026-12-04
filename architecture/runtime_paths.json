@@ -178,7 +178,7 @@
       "activation_rule": "Excluded from current product composition; retained for the named qualification consumers, never an automatic fallback."
     },
     "product_ask_cli": {
-      "methods": ["interpret_ask_turn"],
+      "methods": ["interpret_ask_turn", "draft_management_brief", "draft_meeting_commitments"],
       "proof": [
         "tests/providers/test_product_ask_cli.py",
         "tests/providers/test_product_ask_host_contract.py",
@@ -251,6 +251,7 @@
     "CodexCliProvider.deliberate": "generic_semantic_turn",
     "CodexCliProvider.deliberate_with_search": "generic_semantic_turn",
     "CodexCliProvider.interpret_ask_turn": "product_ask_cli",
+    "CodexCliProvider.draft_management_brief": "product_ask_cli",
     "CodexCliProvider.review_goals": "goal_review",
     "CodexCliProvider.review_identities": "identity_review",
     "CodexCliProvider.prepare_person_goals": "personal_goals",
@@ -262,6 +263,7 @@
     "CodexCliProvider.run_goal_reasoning_with_tools": "goal_reasoning",
     "AskResponsesProvider.deliberate": "product_ask_responses",
     "ProductAskCliProvider.deliberate": "product_ask_cli",
+    "ProductAskCliProvider.draft_meeting_commitments": "product_ask_cli",
     "CodexWorkModel.next": "company_work",
     "OpenAIEmbeddingTransport.embed": "embeddings_and_wrappers",
     "BudgetedModelAdapter.deliberate": "embeddings_and_wrappers",
@@ -274,6 +276,7 @@
     "CompanyTrialProvider.rebased_identity_turn": "embeddings_and_wrappers",
     "CodexWorkflowAuthoringModel.select": "workflow_authoring",
     "CodexWorkflowAuthoringModel.interpret_invoice_conversation": "workflow_authoring",
+    "CodexWorkflowAuthoringModel.interpret_collection_promise": "workflow_authoring",
     "CodexWorkflowAuthoringModel.propose": "workflow_authoring",
     "CodexWorkflowAuthoringModel.bind": "workflow_authoring",
     "QualifiedPursuitTransport.models": "qualified_pursuit_transport"

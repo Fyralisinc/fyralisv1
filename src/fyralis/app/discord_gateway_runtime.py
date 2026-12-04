@@ -39,14 +39,14 @@ from fyralis.app.source_activation_discord import (
     _CurrentObjects,
     discord_acquisition_installation_v1,
 )
-from fyralis.connectors.discord import DiscordGatewayCursorV1, DiscordGatewayIngestionV1
-from fyralis.connectors.discord.parsing import parse_gateway_dispatch_v1, parse_json_object_v1
-from fyralis.connectors.http import (
+from fyralis.connectors import DiscordGatewayCursorV1, DiscordGatewayIngestionV1
+from fyralis.connectors import parse_gateway_dispatch_v1, parse_json_object_v1
+from fyralis.connectors import (
     SourceAuthenticationError,
     SourceHttpUnavailable,
     SourceMalformedResponse,
 )
-from fyralis.connectors.runtime import (
+from fyralis.connectors import (
     AcquisitionLaneV1,
     AcquisitionLeaseV1,
     AcquisitionResourceV1,

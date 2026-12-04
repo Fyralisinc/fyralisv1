@@ -135,3 +135,9 @@ __all__ = [
     "rank_fusion_score",
     "replay_payload_from_exposure",
 ]
+
+from fyralis.retrieval.linked_references import linked_work_references
+
+__all__ += [
+    "linked_work_references",
+]

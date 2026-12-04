@@ -11,6 +11,7 @@ import { ApiError } from "../api/client";
 import type { AnalyticsAskContext, ProductSession } from "../model";
 import { AnalyticsImport, fromKathmandu, inKathmandu } from "./AnalyticsImport";
 import { FindingActions, Watchlist } from "./AnalyticsPreferences";
+import { CollectionActions } from "./CollectionActions";
 import {
   analyticsFilters,
   analyticsViews,
@@ -19,6 +20,7 @@ import {
   tableRows,
 } from "./analyticsViews";
 import { ArtifactDownload } from "./ArtifactDownload";
+import { ManagementBrief } from "./ManagementBrief";
 import "../design/analytics.css";
 
 type Operations = NonNullable<ProductSession["operations"]>;
@@ -173,6 +175,10 @@ function DomainWorkspace({
     queryFn: ({ signal }) => analyticsApi.preferences(domain, signal),
     enabled: canSetPreferences && report.isSuccess,
     retry: false,
+    refetchInterval: (query) =>
+      domain === "receivables" || query.state.data?.follow_up_methods?.length
+        ? 60_000
+        : false,
   });
   const currentPreferences = preferences.isError ? undefined : preferences.data;
   const edit = useMutation({
@@ -194,6 +200,9 @@ function DomainWorkspace({
         (error.status === 409 || error.status === 403)
       ) {
         void client.invalidateQueries({ queryKey: preferencesKey });
+        if (error.status === 409) {
+          void client.invalidateQueries({ queryKey });
+        }
       }
     },
   });
@@ -228,6 +237,22 @@ function DomainWorkspace({
   }
 
   const result = report.isError ? undefined : report.data;
+  const savedFindings = new Map(
+    currentPreferences?.findings.map((entry) => [entry.finding_id, entry]),
+  );
+  const due = (findingId: string) => {
+    const saved = savedFindings.get(findingId);
+    return !!(saved?.follow_up?.due || saved?.collection?.follow_up_due);
+  };
+  const findings = [
+    ...(result?.findings ?? []),
+    ...(currentPreferences?.comparison_findings ?? []),
+  ].sort((a, b) => Number(due(b.finding_id)) - Number(due(a.finding_id)));
+  const dueFollowUps = findings.filter((finding) =>
+    due(finding.finding_id),
+  ).length;
+  const followUpLabel =
+    domain === "receivables" ? "collections follow-up" : "follow-up";
   const coverage = result?.data.coverage;
   const revisionState =
     report.fetchStatus !== "idle" || report.isPending
@@ -400,25 +425,48 @@ function DomainWorkspace({
               <p key={reason}>{reason}</p>
             ))}
           </section>
-          {result.findings.length > 0 && (
+          {findings.length > 0 && (
             <section
               className="analytics-findings"
               aria-label="Monitoring findings"
             >
               <h2>Findings</h2>
+              {dueFollowUps > 0 && (
+                <p role="status">
+                  {dueFollowUps} {followUpLabel}
+                  {dueFollowUps === 1 ? "" : "s"} due
+                </p>
+              )}
+              {!!currentPreferences?.follow_up_methods?.length && onAsk && (
+                <button
+                  type="button"
+                  className="analytics-secondary"
+                  onClick={() => onAsk({ domain }, "Show follow-up cases")}
+                >
+                  Ask about follow-ups
+                </button>
+              )}
               <ul>
-                {result.findings.map((finding) => {
-                  const saved = currentPreferences?.findings.find(
-                    (entry) => entry.finding_id === finding.finding_id,
-                  );
+                {findings.map((finding) => {
+                  const saved = savedFindings.get(finding.finding_id);
                   return (
                     <li key={finding.finding_id}>
                       <p>
                         <strong>{finding.description}</strong> ·{" "}
-                        {findingStatus[finding.status]}
+                        {finding.checking
+                          ? "Waiting for ERP evidence"
+                          : findingStatus[finding.status]}
                       </p>
                       {!!finding.source_rows?.length && (
                         <small>ERP rows {finding.source_rows.join(", ")}</small>
+                      )}
+                      {saved?.follow_up && !saved.collection && (
+                        <p>
+                          {saved.follow_up.record.definition.title} ·{" "}
+                          {saved.follow_up.status === "resolved"
+                            ? "Resolved by ERP"
+                            : `${saved.follow_up.due ? "Follow-up due" : "Next follow-up"} · ${saved.follow_up.record.next_follow_up}`}
+                        </p>
                       )}
                       {finding.source && (
                         <ArtifactDownload
@@ -426,15 +474,33 @@ function DomainWorkspace({
                           load={(signal) =>
                             analyticsApi.original(
                               domain,
-                              result.snapshot.logical_revision,
+                              finding.snapshot_revision ??
+                                result.snapshot.logical_revision,
                               signal,
-                              finding.finding_id,
+                              finding.snapshot_revision !== undefined
+                                ? undefined
+                                : finding.finding_id,
                             )
                           }
                         >
                           Download finding source
                         </ArtifactDownload>
                       )}
+                      {domain === "receivables" &&
+                        finding.category === "overdue_receivable" &&
+                        currentPreferences &&
+                        (finding.status === "open" || saved?.collection) && (
+                          <CollectionActions
+                            finding={finding}
+                            collection={saved?.collection}
+                            revision={result.snapshot.logical_revision}
+                            modelAvailable={
+                              !!currentPreferences.promise_preview_available
+                            }
+                            pending={edit.isPending}
+                            onSave={edit.mutateAsync}
+                          />
+                        )}
                       {currentPreferences && (
                         <FindingActions
                           finding={finding}
@@ -449,12 +515,22 @@ function DomainWorkspace({
               </ul>
             </section>
           )}
-          {edit.isError && (
-            <p role="alert" className="local-error">
-              Your change could not be saved. Refresh results and try again.
+          {edit.isError &&
+            edit.variables?.operation !== "promise" &&
+            edit.variables?.operation !== "collection_follow_up" && (
+              <p role="alert" className="local-error">
+                Your change could not be saved. Refresh results and try again.
+              </p>
+            )}
+          {edit.isSuccess && (
+            <p role="status">
+              {edit.variables.operation === "promise"
+                ? "Payment promise saved."
+                : edit.variables.operation === "collection_follow_up"
+                  ? "Follow-up saved."
+                  : "Personal preference saved."}
             </p>
           )}
-          {edit.isSuccess && <p role="status">Personal preference saved.</p>}
           {currentPreferences && (
             <Watchlist
               preferences={currentPreferences}
@@ -480,21 +556,37 @@ export function AnalyticsWorkspace({
   const available = domains.filter(
     (domain) => operations[`analytics_${domain}`],
   );
-  const [selected, setSelected] = useState<AnalyticsDomain>();
+  const [selected, setSelected] = useState<AnalyticsDomain | "management">();
+  const canReadBrief = Boolean(operations.management_brief);
   const domain =
-    selected && available.includes(selected) ? selected : available[0];
+    selected && selected !== "management" && available.includes(selected)
+      ? selected
+      : available[0];
+  const showBrief = canReadBrief && selected === "management";
   return (
     <main className="goal-home" aria-label="Analytics">
       <div className="goal-home-inner analytics-workspace">
-        {domain ? (
+        {domain || canReadBrief ? (
           <>
             <nav
               className="analytics-domain-nav"
               aria-label="Analytics domains"
             >
+              {canReadBrief && (
+                <button
+                  aria-current={showBrief ? "page" : undefined}
+                  className="analytics-secondary"
+                  type="button"
+                  onClick={() => setSelected("management")}
+                >
+                  Management briefing
+                </button>
+              )}
               {available.map((name) => (
                 <button
-                  aria-current={name === domain ? "page" : undefined}
+                  aria-current={
+                    !showBrief && name === domain ? "page" : undefined
+                  }
                   className="analytics-secondary"
                   key={name}
                   type="button"
@@ -504,16 +596,26 @@ export function AnalyticsWorkspace({
                 </button>
               ))}
             </nav>
-            <DomainWorkspace
-              key={JSON.stringify([identity, domain])}
-              identity={identity}
-              domain={domain}
-              onAsk={onAsk}
-              canImport={Boolean(operations[`analytics_import_${domain}`])}
-              canSetPreferences={Boolean(
-                operations[`analytics_preferences_${domain}`],
-              )}
-            />
+            {showBrief ? (
+              <ManagementBrief
+                key={identity}
+                identity={identity}
+                onAsk={onAsk}
+              />
+            ) : (
+              domain && (
+                <DomainWorkspace
+                  key={JSON.stringify([identity, domain])}
+                  identity={identity}
+                  domain={domain}
+                  onAsk={onAsk}
+                  canImport={Boolean(operations[`analytics_import_${domain}`])}
+                  canSetPreferences={Boolean(
+                    operations[`analytics_preferences_${domain}`],
+                  )}
+                />
+              )
+            )}
           </>
         ) : (
           <h1>Analytics access is unavailable</h1>

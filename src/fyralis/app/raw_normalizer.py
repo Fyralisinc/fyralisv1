@@ -19,7 +19,7 @@ from fyralis.connectors import (
     deserialize_raw_capture_message,
     ingestion_topic_v1,
 )
-from fyralis.connectors.http import SourceHttpUnavailable
+from fyralis.connectors import SourceHttpUnavailable
 
 
 class RawDeliveryConsumer(RawOffsetStore, Protocol):

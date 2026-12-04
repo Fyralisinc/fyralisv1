@@ -16,10 +16,7 @@ from fyralis.app.authorization import (
     ScopeAuthorizationV1,
 )
 from fyralis.app.managed_native_chat_authority import current_managed_chat_authority_v2
-from fyralis.connectors.telegram.managed import (
-    TelegramManagedControlV2,
-    telegram_managed_source_item_key_v2,
-)
+from fyralis.connectors import TelegramManagedControlV2, telegram_managed_source_item_key_v2
 from fyralis.ingestion import TrustedNativeChatAuthorityV1
 
 

@@ -1,3 +1,3 @@
-"""Delivery profile defaults for the standard runtime."""
+"""Compatibility entry for the installed WhatsApp profile."""
 
-WHATSAPP_INTAKE_ONLY = False
+from fyralis.app import WHATSAPP_INTAKE_ONLY as WHATSAPP_INTAKE_ONLY

@@ -13,17 +13,17 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from fyralis.app.source_activation_jira import jira_activation_authority_v1
-from fyralis.connectors.http import SourceRuntimeCredentialV1
-from fyralis.connectors.jira import (
+from fyralis.connectors import SourceRuntimeCredentialV1
+from fyralis.connectors import (
     JiraAcquisitionError,
     JiraCloudCaptureClientV1,
     JiraCloudCaptureLimitsV1,
     JiraCloudTrialInstallationConfigV1,
     normalize_jira_resource_page_v3,
 )
-from fyralis.connectors.jira.normalizer import _RICH_ISSUE_FIELDS
-from fyralis.connectors.jira.trial_capture import _json, _list
-from fyralis.connectors.runtime import (
+from fyralis.connectors import JIRA_RICH_ISSUE_FIELDS as _RICH_ISSUE_FIELDS
+from fyralis.connectors import parse_jira_trial_json as _json, jira_trial_list as _list
+from fyralis.connectors import (
     NormalizationOutputKindV1,
     RawCaptureMessageV3,
     RawDeliveryV1,

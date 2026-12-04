@@ -1,4 +1,5 @@
 import { ProductIcon } from "./ProductIcon";
+import { StaffCaseActivation } from "./StaffCaseActivation";
 import { ArtifactDownload } from "./ArtifactDownload";
 import { useEffect, useRef, useState, type SetStateAction } from "react";
 import { ApiError, currentSessionVersion } from "../api/client";
@@ -201,6 +202,7 @@ export function WorkflowReview({
   resumeRequest,
   onResumeHandled,
   textFirst = false,
+  canActivateStaffCases = false,
 }: {
   initial: WorkflowProjection;
   onOpenEvidence?: (id: string) => void;
@@ -210,6 +212,7 @@ export function WorkflowReview({
   resumeRequest?: number;
   onResumeHandled?: (request: number) => void;
   textFirst?: boolean;
+  canActivateStaffCases?: boolean;
 }) {
   const sessionVersion = currentSessionVersion();
   const identity = `${initial.authoring_id}:${actorId ?? ""}:${sessionVersion}`;
@@ -1587,6 +1590,9 @@ export function WorkflowReview({
             <p>Your current role cannot publish this method for future use.</p>
           )}
         </section>
+      )}
+      {workflow.phase === "reusable" && workflow.method && canActivateStaffCases && readState === "current" && (
+        <StaffCaseActivation key={identity} authoringId={workflow.authoring_id} method={workflow.method} />
       )}
       {workflow.phase === "reusable" && (
         <p className="workflow-saved">

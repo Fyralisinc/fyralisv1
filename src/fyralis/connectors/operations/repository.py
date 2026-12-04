@@ -27,7 +27,7 @@ from fyralis.tools import (
     ToolResource,
     canonical_json,
 )
-from fyralis.tools.reconciliation import confirmed_readback
+from fyralis.tools import confirmed_readback
 
 HEX = r"^[0-9a-f]{40,64}$"
 REVISION = r"^(HEAD|[0-9a-f]{40,64})$"

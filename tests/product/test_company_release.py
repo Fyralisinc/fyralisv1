@@ -207,6 +207,12 @@ def test_jagadamba_inventory_keeps_shared_custody_and_excludes_other_sources(rel
     retained = {
         "src/fyralis/connectors/runtime/custody.py",
         "src/fyralis/connectors/operations/local_formats.py",
+        "src/fyralis/connectors/operations/jagadamba_sales.py",
+        "src/fyralis/connectors/operations/jagadamba_profitability.py",
+        "src/fyralis/connectors/operations/jagadamba_cash_forecast.py",
+        "src/fyralis/connectors/operations/jagadamba_expense_audit.py",
+        "src/fyralis/connectors/operations/jagadamba_working_capital.py",
+        "src/fyralis/connectors/operations/jagadamba_freight_audit.py",
         "src/fyralis/app/whatsapp_gateway.py",
         "scripts/run_whatsapp_gateway_core.py",
         "services/whatsapp-gateway/src/index.ts",

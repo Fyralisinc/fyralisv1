@@ -9,15 +9,15 @@ from typing import TYPE_CHECKING
 from psycopg import sql
 from pydantic import Field
 
-from fyralis.execution.contracts import InvocationInputReference, WorkFrame, WorkWait, settle_result
-from fyralis.execution.handoffs import materialize_handoffs
-from fyralis.execution.runner import (
-    _prerequisite_keys,
+from fyralis.execution import InvocationInputReference, WorkFrame, WorkWait, settle_result
+from fyralis.execution import materialize_handoffs
+from fyralis.execution import (
+    prerequisite_step_keys as _prerequisite_keys,
     operation_id,
     require_step_ready,
     settle_deferred_waits,
 )
-from fyralis.execution.store import WorkConflict
+from fyralis.execution import WorkConflict
 from fyralis.foundation import Contract, PrincipalContext
 from fyralis.tools import ToolFeedback, ToolInvocation, ToolRef, ToolRejected, ToolResult
 

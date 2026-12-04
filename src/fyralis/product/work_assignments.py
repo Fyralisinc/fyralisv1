@@ -5,17 +5,17 @@ from typing import TYPE_CHECKING, Literal
 
 from pydantic import Field
 
-from fyralis.answering.errors import QuestionAnsweringError
-from fyralis.answering.goal_gap_types import GapAssessment
+from fyralis.answering import QuestionAnsweringError
+from fyralis.answering import GapAssessment
 from fyralis.execution import WorkConflict, WorkFrame, WorkNotFound
-from fyralis.execution.goal_pursuit import GoalPursuit, GoalPursuitAuthorityError
-from fyralis.execution.goal_pursuit_store import PursuitStopped
+from fyralis.execution import GoalPursuit, GoalPursuitAuthorityError
+from fyralis.execution import PursuitStopped
 from fyralis.foundation import Contract, EvidenceId, PrincipalContext
 from fyralis.semantic_loop import GoalVersion
 from fyralis.tools import ToolRejected
 
 if TYPE_CHECKING:
-    from fyralis.app.goal_pursuit import GoalPursuitCoordinator
+    from fyralis.app import GoalPursuitCoordinator
 
 
 class AssignmentSummary(Contract):
@@ -346,7 +346,7 @@ def _read_assignment(
     assessment = None
     criteria: tuple[AssignmentCriterion, ...] = ()
     if assignment.current_goal and goal.success_criteria:
-        from fyralis.app.goal_pursuit_closure import review_criteria
+        from fyralis.app import review_criteria
 
         statuses = {}
         if state.assessment_id is not None and state.status != "achieved":

@@ -57,7 +57,9 @@ class S3ClientConfiguration(Protocol):
     def max_attempts(self) -> int: ...
 
 
-def create_s3_client(configuration: S3ClientConfiguration) -> Any:
+def create_s3_client(
+    configuration: S3ClientConfiguration, *, sdk_defaults: bool = False,
+) -> Any:
     import boto3  # type: ignore[import-untyped]
     from botocore.config import Config  # type: ignore[import-untyped]
 
@@ -66,10 +68,12 @@ def create_s3_client(configuration: S3ClientConfiguration) -> Any:
         endpoint_url=configuration.endpoint_url,
         region_name=configuration.region,
         config=Config(
-            connect_timeout=configuration.connect_timeout_seconds,
-            read_timeout=configuration.read_timeout_seconds,
-            retries={"mode": "standard", "total_max_attempts": configuration.max_attempts},
             s3={"addressing_style": configuration.addressing_style},
+            **({} if sdk_defaults else {
+                "connect_timeout": configuration.connect_timeout_seconds,
+                "read_timeout": configuration.read_timeout_seconds,
+                "retries": {"mode": "standard", "total_max_attempts": configuration.max_attempts},
+            }),
         ),
     )
 

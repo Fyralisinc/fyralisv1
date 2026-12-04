@@ -24,7 +24,7 @@ from fyralis.connectors import (
     google_drive_authority_digest_v1,
 )
 from fyralis.evidence import Evidence, EvidenceLedger
-from fyralis.evidence.postgres import ConnectionFactory
+from fyralis.evidence import ConnectionFactory
 from fyralis.foundation import EvidenceId, PrincipalContext, TenantId
 from fyralis.ingestion import AuthorityAssertionV1
 

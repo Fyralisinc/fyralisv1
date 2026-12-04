@@ -15,8 +15,8 @@ from fyralis.app.webhook_ingress import (
     WebhookIngressRequestV1,
     WebhookIngressResponseV1,
 )
-from fyralis.connectors.hibob import HiBobInstallationV1, capture_employee_wakeup
-from fyralis.connectors.runtime import (
+from fyralis.connectors import HiBobInstallationV1, capture_employee_wakeup
+from fyralis.connectors import (
     AcquisitionLaneV1,
     AcquisitionResourceV1,
     PostgresAcquisitionState,

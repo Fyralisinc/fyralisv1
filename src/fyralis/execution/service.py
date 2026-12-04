@@ -49,7 +49,7 @@ from fyralis.execution.runner import WorkRunner, operation_id, settle_deferred_w
 from fyralis.execution.store import PostgresWorkStore, WorkConflict, WorkNotFound
 from fyralis.foundation import AccessLabel, PrincipalContext, PursuitDispatchDenied, can_read
 from fyralis.tools import ToolInvocation, ToolRejected, ToolResult, canonical_json
-from fyralis.tools.reconciliation import preserve_unresolved_readback
+from fyralis.tools import preserve_unresolved_readback
 
 
 class WorkService:
@@ -1361,7 +1361,7 @@ class WorkService:
                         nonlocal lease, checked_live, checked_write, failed_recheck, refreshed_input
                         if checked_live:
                             return False
-                        from fyralis.providers.pursuit_dispatch import allowance_view, reserve_tool
+                        from fyralis.foundation import allowance_view, reserve_tool
 
                         by_source = {}
                         work = lease.frame

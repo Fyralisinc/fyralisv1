@@ -35,7 +35,7 @@ from fyralis.app.whatsapp_questions import (
     WhatsAppQuestionStoreV1,
     WhatsAppQuestionWorkerV1,
 )
-from fyralis.connectors.runtime import (
+from fyralis.connectors import (
     KafkaConfirmedPublisher,
     KafkaManualConsumer,
     KafkaRuntimeConfig,
@@ -46,7 +46,7 @@ from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import PrincipalContext, PrincipalId, TenantId
 from fyralis.product import ProductQuestionCoordinator
 from fyralis.providers import CodexCliConfig, CodexMediaTransport, LocalSpeechTransport
-from fyralis.release_profile import WHATSAPP_INTAKE_ONLY
+from fyralis.app.release_profile import WHATSAPP_INTAKE_ONLY
 
 
 def _required(name: str) -> str:
@@ -300,8 +300,7 @@ def attach_environment_whatsapp_media_v1(
 
 
 def _whatsapp_s3_objects() -> tuple[S3WhatsAppObjectReaderV1, S3RawObjectStoreConfig]:
-    import boto3  # type: ignore[import-untyped]
-    from botocore.config import Config  # type: ignore[import-untyped]
+    from fyralis.connectors import create_s3_client
 
     bucket = _required("FYRALIS_WHATSAPP_S3_BUCKET")
     endpoint = os.environ.get("FYRALIS_WHATSAPP_S3_ENDPOINT") or None
@@ -319,12 +318,7 @@ def _whatsapp_s3_objects() -> tuple[S3WhatsAppObjectReaderV1, S3RawObjectStoreCo
         addressing_style=style,
         retention_class="whatsapp-media",
     )
-    client = boto3.client(
-        "s3",
-        endpoint_url=endpoint,
-        region_name=region,
-        config=Config(s3={"addressing_style": style}),
-    )
+    client = create_s3_client(raw_config, sdk_defaults=True)
     return S3WhatsAppObjectReaderV1(client, bucket=bucket), raw_config
 
 

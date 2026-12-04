@@ -16,7 +16,7 @@ from fyralis.tools import (
     ToolRejected,
     ToolResource,
 )
-from fyralis.tools.wasm import QualifiedWasm, WasmCandidate, WasmFixture, qualify_wasm, wasm_binding
+from fyralis.tools import QualifiedWasm, WasmCandidate, WasmFixture, qualify_wasm, wasm_binding
 
 Key = Annotated[str, Field(min_length=1, max_length=200)]
 Integer = Annotated[int, Field(ge=-(2**63), le=2**63 - 1)]

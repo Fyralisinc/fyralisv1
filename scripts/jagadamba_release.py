@@ -6,7 +6,7 @@ PROFILE_SOURCES = {
     "src/fyralis/connectors/__init__.py": "deploy/jagadamba/connectors.py",
     "src/fyralis/connectors/operations/__init__.py": "deploy/jagadamba/operations.py",
     "src/fyralis/app/cli.py": "deploy/jagadamba/cli.py",
-    "src/fyralis/release_profile.py": "deploy/jagadamba/release_profile.py",
+    "src/fyralis/app/release_profile.py": "deploy/jagadamba/release_profile.py",
     "services/whatsapp-gateway/src/release-profile.ts": (
         "deploy/jagadamba/gateway-release-profile.ts"
     ),
@@ -67,8 +67,15 @@ SHARED_OPERATION_FILES = {
     "jagadamba_procurement.py",
     "jagadamba_receivables.py",
     "jagadamba_review.py",
+    "jagadamba_sales.py",
+    "jagadamba_profitability.py",
+    "jagadamba_cash_forecast.py",
+    "jagadamba_expense_audit.py",
+    "jagadamba_working_capital.py",
+    "jagadamba_freight_audit.py",
     "local_formats.py",
     "workbench.py",
+    "workflow_records.py",
 }
 UNUSED_SOURCE_PREFIXES = (
     "source_activation_",

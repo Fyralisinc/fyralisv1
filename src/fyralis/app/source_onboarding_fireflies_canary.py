@@ -13,18 +13,18 @@ from pydantic import Field
 
 from fyralis.app.fireflies_documents import _FIREFLIES_TRANSCRIPT_POLICY_V1
 from fyralis.connectors import normalize_document
-from fyralis.connectors.fireflies import (
+from fyralis.connectors import (
     FirefliesGraphQLClientV1,
     FirefliesInstallationConfigV1,
     normalize_fireflies_transcript_capture_v1,
 )
-from fyralis.connectors.fireflies.custody import (
+from fyralis.connectors import (
     fireflies_discovery_capture_bytes_v1,
     fireflies_transcript_capture_bytes_v1,
     replay_fireflies_discovery_capture_v1,
 )
-from fyralis.connectors.fireflies_documents import adapt_fireflies_meeting_v1
-from fyralis.connectors.runtime import TrialCaptureAuthorityV1, TrialFileCustody
+from fyralis.connectors import adapt_fireflies_meeting_v1
+from fyralis.connectors import TrialCaptureAuthorityV1, TrialFileCustody
 from fyralis.foundation import Contract
 
 Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]

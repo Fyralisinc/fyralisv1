@@ -11,7 +11,12 @@ from pydantic import (
 )
 
 from fyralis.foundation import Contract, HandleKind, RunHandle
-from fyralis.foundation.goal_limits import (GOAL_NEXT_BASIS, GOAL_EXECUTION_BINDINGS, GOAL_MANAGED_DESTINATIONS, GOAL_RELATED_CANDIDATES)
+from fyralis.foundation import (
+    GOAL_NEXT_BASIS,
+    GOAL_EXECUTION_BINDINGS,
+    GOAL_MANAGED_DESTINATIONS,
+    GOAL_RELATED_CANDIDATES,
+)
 from fyralis.semantic_loop.capabilities import CapabilityReference
 from fyralis.semantic_loop.decisions import DecisionOption, DecisionScope
 from fyralis.semantic_loop.goal_gap import GoalGapInquiryProposal

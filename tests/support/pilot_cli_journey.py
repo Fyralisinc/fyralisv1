@@ -26,6 +26,7 @@ from tests.retrieval.conftest import bind_objects, commit_evidence, principal, r
 from tests.support.app_identity_ingestion import NoModel
 from tests.support.app_shared_identity_batch import CONFIG
 from tests.support.draft_edit_choices import assess_fixture_support
+from tests.support.ask_turn_wire import answer_ask_turn, ask_turn_packet
 from tests.support.goal_ask_correction_loop import CORRECTION, SECRET, UPDATE, protected
 from tests.support.goal_context_pages import collect_context
 from tests.support.native_mcp import client
@@ -56,6 +57,7 @@ class WireAuthor(ProductAskCliProvider):
 
     def __init__(self, ledger=None, *, disabled=False):
         self.calls, self.packets, self.phases = 0, [], []
+        self.route_calls = []
         self.disabled = disabled
         runner = self.transport if ledger is None else ledger.invoke
         super().__init__(
@@ -70,8 +72,13 @@ class WireAuthor(ProductAskCliProvider):
         raise AssertionError("This Goal-only journey must never invoke Learning")
 
     def transport(self, command, prompt, workspace, timeout, **kwargs):
-        self.calls += 1
         assert not self.disabled, "Cold replay attempted a provider contact"
+        route_packet = ask_turn_packet(prompt)
+        if route_packet is not None:
+            action = route_packet["message"] in (UPDATE, CORRECTION)
+            self.route_calls.append(route_packet["message"])
+            return answer_ask_turn(command, route_packet, kwargs, route="action" if action else "answer")
+        self.calls += 1
         schema = json.loads(Path(command[command.index("--output-schema") + 1]).read_text())
         if "QUESTION_RECORDS_JSON\n" in prompt:
             packet = _packet(prompt, "QUESTION_RECORDS_JSON\n")
@@ -104,11 +111,16 @@ class WireAuthor(ProductAskCliProvider):
     def encode_product_segments(reply, schema):
         # Preserve fixture-authored meaning under both historical and current Ask wires.
         options = schema["properties"]["calls"]["items"]["anyOf"]
-        segments = next(
-            option["properties"]["segments"]["items"]
+        properties = next(
+            option["properties"]
             for option in options
             if option["properties"]["tool"].get("const") == "answer"
         )
+        if "message_interpretation" not in properties:
+            for call in reply["calls"]:
+                if call["tool"] == "answer":
+                    assert call.pop("message_interpretation") == _interpretation()
+        segments = properties["segments"]["items"]
         if any("claim" in variant["properties"] for variant in segments.get("anyOf", [segments])):
             for call in reply["calls"]:
                 if call["tool"] == "answer":
@@ -128,7 +140,7 @@ class WireAuthor(ProductAskCliProvider):
 
     @staticmethod
     def product(packet):
-        message = packet["CURRENT_USER_MESSAGE"]
+        message = packet.get("CURRENT_USER_MESSAGE")
         if message in (UPDATE, CORRECTION):
             segment = {
                 "text": "Recorded as your report; processing and reassessment remain.",

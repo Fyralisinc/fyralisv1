@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any, Literal
 
 from pydantic import TypeAdapter
 
-from fyralis.connectors.operations.slack_work import SlackDmRecord, SlackDmThread, Timestamp, UserId
+from fyralis.connectors import SlackDmRecord, SlackDmThread, Timestamp, UserId
 from fyralis.evidence import (
     Evidence,
     EvidenceCandidate,
@@ -17,10 +17,10 @@ from fyralis.evidence import (
     SourceDescriptor,
 )
 from fyralis.execution import WorkFrame, WorkInput, WorkWait
-from fyralis.execution.contracts import settle_result
-from fyralis.execution.events import ExternalEvent, ExternalExpectation, WorkEventService
-from fyralis.execution.runner import operation_id
-from fyralis.execution.store import WorkConflict
+from fyralis.execution import settle_result
+from fyralis.execution import ExternalEvent, ExternalExpectation, WorkEventService
+from fyralis.execution import operation_id
+from fyralis.execution import WorkConflict
 from fyralis.foundation import AccessLabel, Contract, EvidenceId, PrincipalContext, SourceInstanceId
 from fyralis.tools import (
     ToolDescription, ToolInvocation, ToolRef, ToolRejected, ToolResult, canonical_json,

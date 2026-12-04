@@ -11,16 +11,10 @@ from fyralis.app.source_connection_lifecycle import (
 )
 from fyralis.app.source_connection_postgres import PostgresSourceConnectionStoreV1
 from fyralis.app.source_onboarding_machine_runtime import FirefliesSourceOnboardingRuntimeConfigV1
-from fyralis.connectors.fireflies.types import (
-    FirefliesInstallationConfigV1,
-    fireflies_authority_digest_v1,
-)
-from fyralis.connectors.fireflies_documents import (
-    FirefliesMeetingAnalysisDocumentV1,
-    FirefliesMeetingDocumentV1,
-)
+from fyralis.connectors import FirefliesInstallationConfigV1, fireflies_authority_digest_v1
+from fyralis.connectors import FirefliesMeetingAnalysisDocumentV1, FirefliesMeetingDocumentV1
 from fyralis.evidence import Evidence, EvidenceLedger
-from fyralis.evidence.postgres import ConnectionFactory
+from fyralis.evidence import ConnectionFactory
 from fyralis.foundation import EvidenceId, PrincipalContext, PrincipalId, TenantId
 from fyralis.ingestion import AuthorityAssertionV1, DocumentProjectionEnvelopeV1
 
@@ -313,11 +307,8 @@ def fireflies_normalized_delivery_retirable_v1(
     envelope: DocumentProjectionEnvelopeV1,
 ) -> bool:
     """Retire only exact custodied stale input behind a newer current native document."""
-    from fyralis.connectors.document_projection import decode_document_projection_v1
-    from fyralis.connectors.fireflies_documents import (
-        FirefliesMeetingAnalysisDocumentV1,
-        FirefliesMeetingDocumentV1,
-    )
+    from fyralis.connectors import decode_document_projection_v1
+    from fyralis.connectors import FirefliesMeetingAnalysisDocumentV1, FirefliesMeetingDocumentV1
 
     current = current_configuration()
     if current is None:

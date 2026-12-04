@@ -38,14 +38,14 @@ from fyralis.app.whatsapp_questions import (
     whatsapp_product_request_id_v1,
 )
 from fyralis.connectors import capture_media, media_document, normalize_document
-from fyralis.connectors.runtime import (
+from fyralis.connectors import (
     KafkaConfirmedPublisher,
     NormalizationOutputKindV1,
     NormalizationOutputV1,
     RawDeliveryV1,
 )
-from fyralis.connectors.runtime.custody import RawObjectStore
-from fyralis.connectors.runtime.types import NormalizationPublishReceiptV1
+from fyralis.connectors import RawObjectStore
+from fyralis.connectors import NormalizationPublishReceiptV1
 from fyralis.evidence import (
     DocumentEntitlement,
     EntitlementCapability,
@@ -55,7 +55,10 @@ from fyralis.evidence import (
 )
 from fyralis.foundation import AccessLabel, EvidenceId, PrincipalContext, SourceInstanceId, TenantId
 from fyralis.ingestion import MediaInterpretation, MediaOccurrence
-from fyralis.product.questions import ProductQuestionCoordinator
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from fyralis.product import ProductQuestionCoordinator
 
 ConnectionFactory = Callable[[], Connection[tuple[Any, ...]]]
 WhatsAppMediaControlReplyV1 = WhatsAppGatewayMediaReplyV1 | WhatsAppGatewayReplyV1

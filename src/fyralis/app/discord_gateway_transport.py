@@ -26,7 +26,7 @@ from websockets.exceptions import (
 )
 from websockets.sync.client import ClientConnection, connect
 
-from fyralis.connectors.http import SourceHttpUnavailable
+from fyralis.connectors import SourceHttpUnavailable
 
 
 class DiscordGatewayTransportError(ValueError):

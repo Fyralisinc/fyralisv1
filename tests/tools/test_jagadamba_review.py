@@ -156,7 +156,7 @@ def make_reconciliation_fixture(tmp_path, principal, *, signed_import=False, rea
     return store, query
 
 
-def install_reconciliation_fixture(connect, store, principal, review):
+def install_reconciliation_fixture(connect, store, principal, review, *, document_only=False):
     scope = frozenset({ERP_RESOURCE, REPORTS_RESOURCE})
 
     class NoProvider:
@@ -208,6 +208,7 @@ def install_reconciliation_fixture(connect, store, principal, review):
         store,
         can_request=lambda p: p == principal,
         deadline=NOW + timedelta(minutes=20),
+        document_only=document_only,
         max_decisions=12,
         max_tool_calls=8,
     )
@@ -328,8 +329,9 @@ def signed_reconciliation_requests(
     return request
 
 
+@pytest.mark.parametrize("one_photo", [False, True], ids=["invoice-and-voice", "one-photo"])
 def test_finance_work_waits_then_reopens_independently_verified_report(
-    connection_factory, tmp_path
+    connection_factory, tmp_path, one_photo
 ):
     store, query = make_reconciliation_fixture(tmp_path, P, signed_import=True)
     reviewed: list[dict[str, str | int]] = []
@@ -347,15 +349,18 @@ def test_finance_work_waits_then_reopens_independently_verified_report(
             return event_id.encode()
 
     def install():
-        return install_reconciliation_fixture(connection_factory, store, P, Review())
+        return install_reconciliation_fixture(
+            connection_factory, store, P, Review(), document_only=one_photo
+        )
 
     work, controller = install()
     request = signed_reconciliation_requests(store, P, work, controller, None, tmp_path)
     start_path = f"/api/invoices/{query.invoice}/reconcile"
-    status, _, body = request("POST", start_path, query.model_dump(mode="json"))
+    payload = query.model_dump(mode="json")
+    status, _, body = request("POST", start_path, payload)
     assert status == 202, body
     work_id = json.loads(body)["work"]["request"]["command_id"]
-    status, _, body = request("POST", start_path, query.model_dump(mode="json"))
+    status, _, body = request("POST", start_path, payload)
     assert status == 202 and json.loads(body)["work"]["request"]["command_id"] == work_id
     waiting = drive_reconciliation(work, P, work_id, "waiting")
     assert waiting.wait and "Finance" in waiting.wait.question
@@ -365,10 +370,10 @@ def test_finance_work_waits_then_reopens_independently_verified_report(
     status, _, body = request("GET", f"/api/work/{work_id}")
     assert status == 200 and json.loads(body)["work"]["wait"]["key"] == waiting.wait.key
 
-    for key, kind, reading in (
-        ("doc-a", "pdf", "17.0 t"),
-        ("audio-a", "audio", "Partial delivery"),
-    ):
+    documents = [("doc-a", "image", "Delivery note for 15.5 t")]
+    if not one_photo:
+        documents.append(("audio-a", "audio", "Partial delivery"))
+    for key, kind, reading in documents:
         reviewed.append(
             {
                 "event_id": key,
@@ -388,7 +393,7 @@ def test_finance_work_waits_then_reopens_independently_verified_report(
             "command_id": "finance-confirm",
             "expected_version": waiting.version,
             "kind": "reply",
-            "message": "Both originals are now reviewed",
+            "message": "The requested evidence is reviewed",
             "wait_key": waiting.wait.key,
         },
     )

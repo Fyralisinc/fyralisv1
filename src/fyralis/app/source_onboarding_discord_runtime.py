@@ -45,7 +45,7 @@ from fyralis.connectors import (
     parse_json_object_v1,
     validate_trial_base_url,
 )
-from fyralis.connectors.discord.parsing import parse_message_v1
+from fyralis.connectors import parse_message_v1
 from fyralis.foundation import Contract
 
 _ROOT_CHANNEL_KINDS = {0: "text", 5: "announcement", 15: "forum", 16: "media"}

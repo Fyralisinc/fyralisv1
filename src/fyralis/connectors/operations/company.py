@@ -18,7 +18,7 @@ from fyralis.connectors.http import (
     SourceTemporarilyUnavailable,
 )
 from fyralis.connectors.operations.read_feedback import with_source_read_feedback
-from fyralis.foundation.schema_fields import NULL_IS_VALUE
+from fyralis.foundation import NULL_IS_VALUE
 from fyralis.foundation import AccessLabel, Contract
 from fyralis.tools import (
     ToolBinding,
@@ -28,7 +28,7 @@ from fyralis.tools import (
     ToolResource,
     canonical_json,
 )
-from fyralis.tools.reconciliation import confirmed_readback
+from fyralis.tools import confirmed_readback
 
 
 class OperationalHttpClient(SourceHttpClient):

@@ -31,7 +31,7 @@ from fyralis.semantic_loop import (
     SemanticExecutionConfig,
     WorkflowControlBinding,
 )
-from fyralis.semantic_loop.goal_assessment import GoalAssessmentContext
+from fyralis.semantic_loop import GoalAssessmentContext
 
 NonEmpty = Annotated[str, Field(min_length=1)]
 

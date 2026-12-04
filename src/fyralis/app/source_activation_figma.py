@@ -17,7 +17,7 @@ from fyralis.app.source_connection_lifecycle import (
     SourceConnectionStateV1,
 )
 from fyralis.app.source_native_runner import GovernedNativeAcquisitionRunnerV1
-from fyralis.connectors.figma import (
+from fyralis.connectors import (
     FigmaAuthorityV1,
     FigmaClientV1,
     FigmaError,
@@ -29,8 +29,8 @@ from fyralis.connectors.figma import (
     figma_capture_id_v1,
     replay_figma_webhook_v1,
 )
-from fyralis.connectors.http import SourceHttpUnavailable
-from fyralis.connectors.runtime import (
+from fyralis.connectors import SourceHttpUnavailable
+from fyralis.connectors import (
     AcquisitionCaptureAttemptV1,
     AcquisitionCaptureResultV1,
     AcquisitionInstallationV1,

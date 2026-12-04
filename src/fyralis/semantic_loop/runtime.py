@@ -918,7 +918,7 @@ class SemanticLoop:
             or not isinstance(resolution_need, str)
         ):
             raise ValueError("Investigation lookup requires question and resolution_need text")
-        from fyralis.providers.pursuit_dispatch import current_pursuit_id, reserve_tool
+        from fyralis.foundation import current_pursuit_id, reserve_tool
         if current_pursuit_id() is not None:
             reserve_tool("inquiry-lookup:" + str(request.semantic_run_id) + ":" + digest(payload))
         page = self._investigation_store.search_open(
@@ -1643,7 +1643,7 @@ class SemanticLoop:
 
     def finish_conversation(self, conversation: SemanticConversation) -> SemanticRunOutcome:
         """Complete pending repair turns with the configured provider and existing budgets."""
-        from fyralis.providers.pursuit_dispatch import allowance_view, model_call
+        from fyralis.foundation import allowance_view, model_call
         while conversation.turn is not None:
             step = conversation.turn
             def budgeted_turn() -> SemanticTurnRequest:
@@ -2588,7 +2588,7 @@ class SemanticLoop:
                 ),
             )
         )
-        from fyralis.providers.pursuit_dispatch import allowance_view
+        from fyralis.foundation import allowance_view
 
         allowance = allowance_view()
         remaining_search_rounds = (
@@ -4362,7 +4362,7 @@ class SemanticLoop:
             or self._goal_store is None
         ):
             raise ValueError("goal_lookup_not_allowed")
-        from fyralis.providers.pursuit_dispatch import reserve_tool
+        from fyralis.foundation import reserve_tool
 
         call = GoalLookupCall.model_validate_json(json.dumps(payload))
         reserve_tool(
@@ -4428,7 +4428,7 @@ class SemanticLoop:
             and len(state.goal_lookups) >= MAX_STAGED_GOAL_LOOKUPS
         ):
             raise ValueError("goal_lookup_budget_exhausted")
-        from fyralis.providers.pursuit_dispatch import reserve_tool
+        from fyralis.foundation import reserve_tool
 
         reserve_tool(
             "goal-lookup:" + str(request.semantic_run_id) + ":attempt:" + str(attempt_number)
@@ -4527,7 +4527,7 @@ class SemanticLoop:
                 for question in questions
             )
         search_call = InlineSearchQuestions(questions=questions, breadth=breadth)
-        from fyralis.providers.pursuit_dispatch import reserve_tool
+        from fyralis.foundation import reserve_tool
 
         reserve_tool("search:" + str(request.semantic_run_id) + ":" + digest(search_call.model_dump(mode="json")))
         question_digests = tuple(digest(item) for item in search_call.question_keys())

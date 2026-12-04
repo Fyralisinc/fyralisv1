@@ -13,7 +13,7 @@ from fyralis.connectors import (
     NotionPageTombstoneV1,
     normalize_notion_document_v1,
 )
-from fyralis.connectors.notion.managed_documents import (
+from fyralis.connectors import (
     ManagedNotionDocumentAdaptationV2,
     ManagedNotionDocumentAdaptationV3,
 )

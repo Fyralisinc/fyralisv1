@@ -307,7 +307,13 @@
         "tool_execution/016_work_history_indexes.sql",
         "tool_execution/017_requester_reply_order.sql",
         "tool_execution/018_work_poll_readiness.sql",
-        "tool_execution/019_analytics_preferences.sql"
+        "tool_execution/019_analytics_preferences.sql",
+        "tool_execution/020_sales_analytics_preferences.sql",
+        "tool_execution/021_meeting_commitments.sql",
+        "tool_execution/022_jagadamba_financial_workflows.sql",
+        "tool_execution/023_simulated_staff_questions.sql",
+        "tool_execution/024_staff_case_subscriptions.sql",
+        "tool_execution/025_staff_case_activation_reviews.sql"
       ]
     },
     {
@@ -339,7 +345,8 @@
         "security/024_evidence_visibility_gate_plans.sql",
         "security/025_current_evidence_visibility_sets.sql",
         "security/026_batch_read_authority.sql",
-        "security/027_assimilation_lease_read_revision.sql"
+        "security/027_assimilation_lease_read_revision.sql",
+        "security/028_receivables_evidence_authority.sql"
       ]
     }
   ]

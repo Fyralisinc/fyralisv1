@@ -25,11 +25,11 @@ from fyralis.app.source_onboarding_credential_custody import (
     SourceCredentialCustodyError,
     SourceCredentialProjectionPendingError,
 )
-from fyralis.connectors.google_workspace.dwd import (
+from fyralis.connectors import (
     GoogleWorkspaceDwdAuthorityV1,
-    _ServiceAccountKeyV1,
+    GoogleWorkspaceServiceAccountKeyV1 as _ServiceAccountKeyV1,
 )
-from fyralis.connectors.runtime.trial_files import _atomic_write
+from fyralis.connectors import write_trial_file_atomically as _atomic_write
 
 
 class GoogleWorkspaceKeySetupV1:

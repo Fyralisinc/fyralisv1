@@ -18,6 +18,7 @@ from tests.capabilities.test_inquiry_loop import CONFIG, NoModel
 from tests.capabilities.test_source_support_loop import NativeAuthor
 from tests.product.test_unified_ask import request
 from tests.retrieval.conftest import bind_objects, principal, register_object
+from tests.support.ask_turn_wire import answer_ask_turn, ask_turn_packet
 from tests.support.draft_edit_choices import assess_fixture_support
 from tests.support.native_mcp import client
 
@@ -83,6 +84,9 @@ def test_native_focused_answers_correct_selection_save_and_cold_read(
     attempted = []
 
     def select(command, prompt, workspace, timeout):
+        route_packet = ask_turn_packet(prompt)
+        if route_packet is not None:
+            return answer_ask_turn(command, route_packet, {})
         wire = json.JSONDecoder().raw_decode(prompt.split("QUESTION_RECORDS_JSON\n")[1])[0]
         entries = [e for t in wire["object_local_states"] for e in t["entries"]]
         assert {e["statement"] for e in entries} == {DECISION, RECOVERY}

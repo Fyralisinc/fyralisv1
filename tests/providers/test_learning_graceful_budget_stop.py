@@ -563,7 +563,7 @@ def test_standalone_reserve_keeps_exact_read_correction_and_atomic_submission():
         continuation = None
         for _ in range(2):
             page = await sdk.call_tool("read_learning_source", {
-                "seed_id": "seed", "source_locator": "selected-source",
+                "seed_id": "seed", "source_locator": "jira://fixture/RELEASE-21",
                 "continuation": continuation,
             })
             assert not page.is_error, page

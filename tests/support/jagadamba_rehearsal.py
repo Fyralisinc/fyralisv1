@@ -16,7 +16,7 @@ from tests.support.jagadamba_browser import InvoiceJourney
 from tests.support.jagadamba_fixture_models import DeterministicModels
 from tests.support.jagadamba_fixtures import CASE_TIME, fixture_sha256
 from tests.support.jagadamba_host import mount
-from tests.support.jagadamba_model import open_real_models, write_deterministic_proof
+from tests.support.jagadamba_model import MAX_CALLS, open_real_models, write_deterministic_proof
 from tests.support.jagadamba_shared_ask_browser import SharedAskJourney
 from tests.support.jagadamba_text_browser import InvoiceLiveTextJourney, InvoiceTextJourney
 from tests.support.packaged_pilot.browser.browser_probe import PilotBrowser
@@ -27,6 +27,35 @@ ROLES = ("operator", "reviewer", "importer", "use-only")
 ASK_ROLES = ("operator", "use-only")
 ACCESS = {"operator": "read", "reviewer": "read", "importer": "import", "use-only": "read"}
 ANALYTICS_ACCESS = {"operator": {"inventory": "read"}, "importer": {"inventory": "import"}}
+
+
+REUSE_MAX_CALLS = 12
+
+
+class ReuseModels:
+    """Keep the published fixture deterministic and use real providers only for the fresh case."""
+
+    def __init__(self, live):
+        self.active = False
+        self.live = live
+        scripted = DeterministicModels()
+        self.ask = self._switch(scripted.ask, live.ask)
+        self.author = self._switch(scripted.author, live.author)
+        self.work = self._switch(scripted.work, live.work)
+
+    def _switch(self, scripted, live):
+        owner = self
+
+        class Switch:
+            def __getattr__(self, name):
+                return getattr(live if owner.active else scripted, name)
+
+        return Switch()
+
+    def admit(self):
+        if self.live.usage()["physical_calls"] != 0:
+            raise ValueError("The reuse rehearsal contacted a model before the fresh case")
+        self.active = True
 
 
 def _configuration_sha256(*, shared_ask=False):
@@ -129,21 +158,32 @@ def rehearse_jagadamba(root, directory, *, source, mode, proof, text_first=False
         provider_context = nullcontext(DeterministicModels())
     else:
         provider_context = open_real_models(
-            proof_path=proof, receipt_dir=directory / "contacts", **scope
+            proof_path=proof, receipt_dir=directory / "contacts",
+            max_calls=REUSE_MAX_CALLS if mode == "real-reuse" else MAX_CALLS, **scope,
         )
 
     try:
         with provider_context as models:
             try:
+                runtime_models = models
+                observe = checkpoint
+                if mode == "real-reuse":
+                    runtime_models = ReuseModels(models)
+
+                    def observe(step):
+                        checkpoint(step)
+                        if step == "accepted-invoice-c":
+                            runtime_models.admit()
+
                 result["evidence"] = _execute(
                     root,
                     directory,
-                    mode,
-                    models,
+                    "real" if mode == "real-reuse" else mode,
+                    runtime_models,
                     release,
-                    checkpoint,
+                    observe,
                     journey=(
-                        (InvoiceLiveTextJourney if mode == "real" else InvoiceTextJourney)
+                        (InvoiceTextJourney if mode == "deterministic" else InvoiceLiveTextJourney)
                         if text_first
                         else SharedAskJourney
                         if shared_ask
@@ -162,8 +202,9 @@ def rehearse_jagadamba(root, directory, *, source, mode, proof, text_first=False
 
                     expected = [
                         model_invoice_message(command["input"]["message_text"])
-                        for command in commands.values()
+                        for name, command in commands.items()
                         if "message_text" in (command.get("input") or {})
+                        and (mode != "real-reuse" or name.startswith("text-reuse-c"))
                     ]
                     routed = (
                         models.ask.routed_messages

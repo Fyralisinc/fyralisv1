@@ -6,11 +6,12 @@ import hashlib
 import re
 from collections import defaultdict
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation, localcontext
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from fyralis.tools import Measurement
 from fyralis.tools import canonical_json
 
 _BUSINESS_ZONE = ZoneInfo("Asia/Kathmandu")
@@ -343,6 +344,41 @@ def _groups(lines: list[_LandedLine]) -> dict[_GroupKey, _Group]:
         )
         for key, members in grouped.items()
     }
+
+
+def comparison_period(as_of: datetime) -> date:
+    return (as_of.astimezone(_BUSINESS_ZONE).date().replace(day=1) - timedelta(days=1)).replace(day=1)
+
+
+def price_measurements(rows: list[dict[str, Any]], as_of: datetime) -> tuple[Measurement, ...]:
+    """Expose the existing landed-cost totals and weights from comparable closed months."""
+    latest = comparison_period(as_of)
+    visible = [row for row in rows if _timestamp(row["posted_at"]) <= as_of]
+    result = []
+    with localcontext() as context:
+        context.prec = 128
+        lines, orphan_charges = _landed_rows(visible)
+        groups = _groups(lines)
+        orphan_rows = {row for issue in orphan_charges for row in issue["source_rows"]}
+        affected = {
+            (row["plant_id"], _timestamp(row["posted_at"]).astimezone(_BUSINESS_ZONE).strftime("%Y-%m"))
+            for row in visible if row["source_row"] in orphan_rows
+        }
+        for (plant, material, grade, label, supplier), group in sorted(groups.items()):
+            period = date.fromisoformat(label + "-01")
+            if period > latest or period.year <= 1 or group.cost is None:
+                continue
+            prior_label = period.replace(year=period.year - 1).strftime("%Y-%m")
+            prior = groups.get((plant, material, grade, prior_label, supplier))
+            if prior is None or prior.cost is None or (plant, label) in affected or (plant, prior_label) in affected:
+                continue
+            result.append(Measurement(
+                subject=" / ".join((supplier, plant, material, grade)), period=period,
+                observed=group.cost, baseline=prior.cost,
+                observed_divisor=group.tonnes, baseline_divisor=prior.tonnes,
+                source_rows=tuple(sorted(group.references | prior.references)),
+            ))
+    return tuple(result)
 
 
 def _previous_month(month: str) -> str:

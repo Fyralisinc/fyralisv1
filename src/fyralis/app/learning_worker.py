@@ -294,7 +294,7 @@ class BackgroundLearningWorker:
         if job["status"] != "failed":
             return None
         result = read_learning_result(job["result"])
-        if result.get("error_type") not in {"CodexCliExecutionError", "CodexCliTimeout"}:
+        if result is None or result.get("error_type") not in ("CodexCliExecutionError", "CodexCliTimeout"):
             return None
         passes = result.get("passes", ())
         if not passes:
@@ -344,12 +344,11 @@ class BackgroundLearningWorker:
                 "tenant_id": principal.tenant_id, "principal": principal, "learning_scope": LEARNING_SCOPE,
                 "observed_through_sequence": job["observed_through_sequence"],
             }
-            bounds = {
-                key: value for key, value in (
-                    ("min_meaningful_transitions", self.min_transitions),
-                    ("max_meaningful_transitions", self.max_transitions),
-                ) if value is not None
-            }
+            bounds: dict[str, Any] = {}
+            if self.min_transitions is not None:
+                bounds["min_meaningful_transitions"] = self.min_transitions
+            if self.max_transitions is not None:
+                bounds["max_meaningful_transitions"] = self.max_transitions
             frontier_request = ScientificLearningFrontierRequest(
                 **scope, learning_run_id=pass_id, **bounds,
             )
@@ -400,7 +399,17 @@ class BackgroundLearningWorker:
             raise ValueError("Learning recovery refused: " + "; ".join(inspection["blockers"]))
         job_id = job["job_id"]
         native = self._last_pass_state(job)
-        if native is None or native[0] not in {"completed", "publication_pending"}:
+        # Recover the worker's acknowledgement before using a separately retained pause.
+        # A verified truncated-stream reservation already owns its explicit retry.
+        acknowledge_pause = (
+            job["status"] == "failed"
+            and native is not None
+            and native[0] == "budget_paused"
+            and (native[1] or {}).get("reason") != "truncated_provider_stream"
+        )
+        if not acknowledge_pause and (
+            native is None or native[0] not in {"completed", "publication_pending"}
+        ):
             # Admission is checked BEFORE changing the saved job/history. This never
             # refills a held allowance; the provider owns the unchanged budget.
             self._loop.preflight_pass()
@@ -425,6 +434,7 @@ class BackgroundLearningWorker:
                 # running row. The existing bounded-yield contract requires it.
                 "passes": passes,
                 "recovery_prefix_length": resume_index,
+                "acknowledge_pause": acknowledge_pause,
                 "next_learning_run_id": passes[resume_index]["learning_run_id"],
                 "recovery_pass_ids": list(
                     dict.fromkeys(
@@ -661,11 +671,11 @@ class BackgroundLearningWorker:
                             (str(principal.tenant_id), pass_id),
                         ).fetchone()
                     status = pass_state[0] if pass_state else None
-                    if status not in {"completed", "publication_pending"}:
-                        self._loop.preflight_pass()
-                    # The original recovery command is implicit in the durable running row.
-                    # Resume its selected pass after restart, even before the new contact.
+                    # Preserve the acknowledgement choice across a worker restart.
                     resume = recovering and cycle_passes == 1
+                    acknowledging = resume and previous.get("acknowledge_pause", False)
+                    if not acknowledging and status not in {"completed", "publication_pending"}:
+                        self._loop.preflight_pass()
                     self._run_learning_pass(
                         ScientificLearningFrontierRequest(
                             tenant_id=principal.tenant_id,
@@ -693,7 +703,7 @@ class BackgroundLearningWorker:
                             if goal_reasoning is not None and not goal_reasoning.completed
                             else {}
                         ),
-                        **({"resume_budget_paused": True} if resume and status == "budget_paused"
+                        **({"resume_budget_paused": True} if resume and not acknowledging and status == "budget_paused"
                            else {}),
                         **(
                             {"resume_publication_review": True}

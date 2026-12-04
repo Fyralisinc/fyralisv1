@@ -3,7 +3,7 @@
 from pydantic import Field
 
 from fyralis.execution import WorkFrame, WorkService
-from fyralis.execution.contracts import Status
+from fyralis.execution import Status
 from fyralis.foundation import Contract, PrincipalContext
 
 

@@ -48,6 +48,12 @@ export const domainLabels: Record<AnalyticsDomain, string> = {
   procurement: "Procurement",
   inventory: "Inventory",
   receivables: "Receivables",
+  sales: "Dealer sales",
+  profitability: "Sales profitability",
+  cash_forecast: "Cash forecast",
+  expense_audit: "Expense audit",
+  working_capital: "Working capital",
+  freight_audit: "Freight audit",
 };
 
 export const analyticsViews: Record<AnalyticsDomain, Record<string, View>> = {
@@ -124,6 +130,19 @@ export const analyticsViews: Record<AnalyticsDomain, Record<string, View>> = {
         ["currency", "Currency"],
       ],
     },
+    collections_queue: {
+      label: "Collections queue",
+      collection: "queue",
+      columns: [
+        ["dealer_id", "Dealer"],
+        ["currency", "Currency"],
+        ["overdue", "Overdue"],
+        ["overdue_invoices", "Overdue invoices"],
+        ["oldest_due", "Oldest due date"],
+        ["balance_as_of", "Balance as of"],
+        ["balance_status", "Coverage"],
+      ],
+    },
     exposure: {
       label: "Dealer exposure",
       collection: "accounts",
@@ -159,6 +178,95 @@ export const analyticsViews: Record<AnalyticsDomain, Record<string, View>> = {
       ],
     },
   },
+  sales: {
+    dealer_sales: {
+      label: "Dealer sales",
+      collection: "rows",
+      columns: [
+        ["dealer_id", "Dealer"],
+        ["month", "Completed month"],
+        ["net_t", "Net sales (t)"],
+        ["prior_year_t", "Same month last year (t)"],
+      ],
+    },
+  },
+  profitability: {
+    contribution_margin: {
+      label: "Sales contribution",
+      collection: "rows",
+      columns: [
+        ["dealer_id", "Dealer"],
+        ["product_id", "Product"],
+        ["region_id", "Region"],
+        ["month", "Month"],
+        ["net_tonnes", "Net tonnes"],
+        ["contribution_npr", "Contribution (NPR)"],
+        ["contribution_npr_per_tonne", "Contribution (NPR/t)"],
+        ["target_npr_per_tonne", "Target (NPR/t)"],
+      ],
+    },
+  },
+  cash_forecast: {
+    cash_forecast: {
+      label: "30-day cash forecast",
+      collection: "rows",
+      columns: [
+        ["account_id", "Account"],
+        ["currency", "Currency"],
+        ["opening_balance", "Opening cash"],
+        ["minimum_balance", "Minimum projected cash"],
+        ["reserve", "Approved reserve"],
+        ["closing_balance", "Ending cash"],
+        ["status", "Coverage"],
+      ],
+    },
+  },
+  expense_audit: {
+    expense_exceptions: {
+      label: "Expense and payment review",
+      collection: "rows",
+      columns: [
+        ["supplier_id", "Supplier"],
+        ["kind", "Document type"],
+        ["document_id", "Document"],
+        ["currency", "Currency"],
+        ["amount", "Amount"],
+        ["paid", "Paid"],
+        ["credits_applied", "Credits applied"],
+      ],
+    },
+  },
+  working_capital: {
+    inventory_capital: {
+      label: "Inventory capital",
+      collection: "rows",
+      columns: [
+        ["plant_id", "Plant"],
+        ["sku", "SKU"],
+        ["carrying_value_npr", "Carrying value (NPR)"],
+        ["holding_limit_npr", "Approved ceiling (NPR)"],
+        ["excess_at_approved_ceiling_npr", "Excess (NPR)"],
+        ["days_since_outbound", "Days since outbound"],
+        ["dormant_stock", "Dormant stock"],
+        ["coverage", "Coverage"],
+      ],
+    },
+  },
+  freight_audit: {
+    freight_audit: {
+      label: "Freight bills and approved rates",
+      collection: "rows",
+      columns: [
+        ["carrier_id", "Carrier"],
+        ["route_id", "Route"],
+        ["currency", "Currency"],
+        ["month", "Month"],
+        ["net_billed", "Net billed"],
+        ["approved_cost", "Approved cost"],
+        ["status", "Coverage"],
+      ],
+    },
+  },
 };
 
 export const analyticsFilters: Record<AnalyticsDomain, readonly Field[]> = {
@@ -182,6 +290,29 @@ export const analyticsFilters: Record<AnalyticsDomain, readonly Field[]> = {
     ["dealer_id", "Dealer ID"],
     ["currency", "Currency"],
     ["invoice_id", "Invoice ID"],
+  ],
+  sales: [["dealer_id", "Dealer ID"]],
+  profitability: [
+    ["dealer_id", "Dealer ID"],
+    ["product_id", "Product ID"],
+    ["region_id", "Region ID"],
+  ],
+  cash_forecast: [
+    ["account_id", "Account ID"],
+    ["currency", "Currency"],
+  ],
+  expense_audit: [
+    ["supplier_id", "Supplier ID"],
+    ["currency", "Currency"],
+  ],
+  working_capital: [
+    ["plant_id", "Plant ID"],
+    ["sku", "SKU"],
+  ],
+  freight_audit: [
+    ["carrier_id", "Carrier ID"],
+    ["route_id", "Route ID"],
+    ["currency", "Currency"],
   ],
 };
 

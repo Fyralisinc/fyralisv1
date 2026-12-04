@@ -4,6 +4,9 @@ import { AskConversation, type ConversationEntry } from "./AskConversation";
 import { privateWritingIdentity, sessionIdentity } from "../api/session";
 import { HomeReplyHandoff, HomeWorkAttention } from "./HomeWorkAttention";
 import { WorkHub } from "./WorkHub";
+import { StaffCases } from "./StaffCases";
+import { StaffQuestions } from "./StaffQuestions";
+import { CommitmentQueue } from "./CommitmentQueue";
 import { InvoicePilot } from "./InvoicePilot";
 import { AnalyticsWorkspace } from "./AnalyticsWorkspace";
 import { isAssignment } from "./WorkAssignment";
@@ -440,7 +443,12 @@ function ProductApp() {
   const canCreate = useOperation("goal_create");
   const canRevise = useOperation("goal_revise");
   const canBrowseWork = useOperation("work_read");
+  const canTrackCommitments = useOperation("commitment_tracking");
   const canRunWork = useOperation("work");
+  const canUseStaffInbox = session.isSuccess && session.data.operations?.simulated_staff_questions === true;
+  const canReviewStaffCases = session.isSuccess && session.data.operations?.staff_case_subscriptions === true;
+  const staffIdentity = session.data?.session_context ?? session.data?.actor_object_id ?? "";
+  const canOpenWork = canRunWork || canBrowseWork || canTrackCommitments || canUseStaffInbox || canReviewStaffCases;
   const [goalEditor, setGoalEditor] = useState<"new" | "edit">();
   const [catalogSearch, setCatalogSearch] = useState(
     new URLSearchParams(window.location.search).get("search") ?? "",
@@ -2058,7 +2066,7 @@ function ProductApp() {
             !session.data?.operations?.invoice_review &&
             !session.data?.operations?.invoice_reconcile &&
             !session.data?.operations?.analytics &&
-            !session.data?.operations?.work && !session.data?.operations?.feedback && (
+            !canUseStaffInbox && !canReviewStaffCases && !session.data?.operations?.work && !session.data?.operations?.feedback && (
               <small className="brief-scope-note">
                 Saved view · changes unavailable
               </small>
@@ -2095,7 +2103,7 @@ function ProductApp() {
           >
             <ProductIcon name="goals" />Company goals
           </button>
-          {canRunWork || canBrowseWork ? (
+          {canOpenWork ? (
             <button
               aria-current={
                 ui.section === "work" && !ui.utility && !showingAnswer
@@ -3044,11 +3052,21 @@ function ProductApp() {
         </section>
       )}
       {(ui.section === "work" || workVisited) &&
-        (canRunWork || canBrowseWork) && (
+        canOpenWork && (
           <div
             className={`home-surface ${ui.section !== "work" || ui.inspectorOpen || showingAnswer || ui.utility === "notifications" ? "workspace-hidden" : ""}`}
           >
-            <WorkHub
+            {canReviewStaffCases && ui.section === "work" && !ui.selectedWorkId && (
+              <StaffCases key={staffIdentity} identity={staffIdentity} />
+            )}
+            {canUseStaffInbox && ui.section === "work" && !ui.selectedWorkId && (
+              <StaffQuestions key={staffIdentity} identity={staffIdentity} />
+            )}
+            {canTrackCommitments && ui.section === "work" && !ui.selectedWorkId && (
+              <CommitmentQueue key={session.data?.actor_object_id ?? "signedout"}
+                identity={session.data?.actor_object_id ?? ""} lead={Boolean(session.data?.operations?.commitment_review)} />
+            )}
+            {(canRunWork || canBrowseWork) && <WorkHub
               key={session.data?.actor_object_id ?? "signedout"}
               readOnly={!canRunWork}
               active={
@@ -3092,7 +3110,7 @@ function ProductApp() {
                   ui.setAskOpen(true);
                 }
               } : undefined}
-            />
+            />}
           </div>
         )}
       {(ui.section === "requests" || requestsVisited) &&
@@ -3158,7 +3176,7 @@ function ProductApp() {
       {!showingAnswer &&
         !ui.inspectorOpen &&
         !ui.utility &&
-        ((ui.section === "work" && !canRunWork && !canBrowseWork) ||
+        ((ui.section === "work" && !canOpenWork) ||
           (ui.section === "requests" &&
             !session.data?.operations?.capability_requests) ||
           (ui.section === "invoices" && !session.data?.operations?.invoices) ||

@@ -41,7 +41,7 @@ def test_current_cli_goal_ask_source_correction_reassessment_and_recovery(
 
     # Prove Search before assessment, then reuse saved assessment originals in
     # the complete correction journey. These are finite scripted CLI contacts.
-    ledger = AskCalls(tmp_path / "wire-calls", calls=12, runner=dispatch)
+    ledger = AskCalls(tmp_path / "wire-calls", calls=18, runner=dispatch)
 
     def build(*args, **kwargs):
         scene = environment(*args, **kwargs, ledger=ledger)
@@ -200,7 +200,8 @@ print(json.dumps({'providers':0,'writes':0,'exact_next':True,'sql_readonly':True
         cold_next = json.loads(cold.stdout)
         assert cold_next["exact_next"] and cold_next["providers"] == cold_next["writes"] == 0
         usage = json.loads((tmp_path / "wire-calls/usage.json").read_text())
-        assert usage["physical_calls"] == model.calls + source.calls == 12
+        assert model.calls + source.calls == 12 and len(model.route_calls) == 6
+        assert usage["physical_calls"] == model.calls + source.calls + len(model.route_calls) == 18
         assert usage["in_flight_calls"] == usage["unknown_input_calls"] == 0
         receipt = {
             "scripted_cli_contacts": usage["physical_calls"],

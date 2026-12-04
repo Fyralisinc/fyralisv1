@@ -21,7 +21,7 @@ from fyralis.code_index import (
     CodeIndexServiceV1,
     derive_code_index_generation_id_v1,
 )
-from fyralis.code_index.service import CodeEmbeddingModelV1
+from fyralis.code_index import CodeEmbeddingModelV1
 from fyralis.foundation import Clock, Contract, SystemClock, TenantId
 
 ConnectionFactory = Callable[[], Connection[Any]]

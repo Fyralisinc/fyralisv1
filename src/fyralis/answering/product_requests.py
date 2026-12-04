@@ -24,7 +24,7 @@ from fyralis.answering.types import (
 )
 from fyralis.foundation import ObjectId, PostgresSessionLocks, PrincipalContext
 from fyralis.retrieval import RetrievalError
-from fyralis.semantic_loop.question_intent import without_conversation_history
+from fyralis.semantic_loop import without_conversation_history
 
 ConnectionFactory = Callable[[], Connection[Any]]
 
@@ -736,18 +736,20 @@ class PostgresProductRequests:
         answer = GroundedAnswer.model_validate_json(json.dumps(row["answer"]))
         if row["release_receipt"] is not None:
             receipt = QuestionReleaseReceipt.model_validate_json(json.dumps(row["release_receipt"]))
+            request = receipt.request
+            # Read-only routed turns keep the employee's text in display_message.
+            # Their completed answers have the same historical custody as other replies.
+            completed_reply = row["status"] == "completed" and (
+                request.message_assignment_context is not None
+                or (request.interpreted_turn and request.display_message is not None)
+            )
             try:
                 service.reauthorize(
                     principal, ReleasedQuestionAnswer(answer=answer, receipt=receipt),
-                    # Completed assignment replies are historical, like conversation replies.
-                    # Their frozen inputs still require full current authorization.
                     require_current_coverage=(
-                        receipt.request.user_message is None
-                        and receipt.request.context_owner_object_id is None
-                        and (
-                            row["status"] != "completed"
-                            or receipt.request.message_assignment_context is None
-                        )
+                        request.user_message is None
+                        and request.context_owner_object_id is None
+                        and not completed_reply
                     ),
                 )
             except RetrievalError as error:

@@ -111,6 +111,224 @@ describe("signed analytics workspace", () => {
     ).toBeNull();
   });
 
+  it("opens the collections queue and shows the date of an older balance", async () => {
+    const result: AnalyticsResult = {
+      ...procurement,
+      domain: "receivables",
+      original: { ...source, resource_id: "erp-receivables" },
+      stale: true,
+      data: {
+        queue: [
+          {
+            dealer_id: "DEALER-1",
+            currency: "NPR",
+            overdue: "250",
+            overdue_invoices: 2,
+            oldest_due: "2026-11-10",
+            balance_as_of: "2026-12-01",
+            balance_status: "Older balance",
+            source_rows: [2, 3, 9],
+          },
+        ],
+      },
+    };
+    vi.mocked(request).mockResolvedValue(result);
+    const { user, ask } = open({ analytics_receivables: true });
+    await user.selectOptions(
+      screen.getByLabelText("View"),
+      "collections_queue",
+    );
+    await user.click(screen.getByRole("button", { name: "Apply filters" }));
+    expect(await screen.findByText("DEALER-1")).toBeVisible();
+    expect(screen.getByText("Older balance")).toBeVisible();
+    expect(screen.getByText("2026-12-01")).toBeVisible();
+    expect(screen.getByText("2, 3, 9")).toBeVisible();
+    expect(screen.getByText(/Stale export/)).toBeVisible();
+    await user.click(
+      screen.getByRole("button", { name: "Ask about this view" }),
+    );
+    expect(ask).toHaveBeenCalledWith(
+      expect.objectContaining({ filters: { view: "collections_queue" } }),
+      "Show the collections queue for this selection.",
+    );
+  });
+
+  it("shows the taught dealer comparison and opens Ask in the Sales workspace", async () => {
+    const salesOriginal = { ...source, resource_id: "erp-sales" };
+    const report: AnalyticsResult = {
+      ...procurement,
+      domain: "sales",
+      original: salesOriginal,
+      data: {
+        rows: [
+          {
+            dealer_id: "D1",
+            month: "2026-11-01",
+            net_t: "60",
+            prior_year_t: "100",
+          },
+        ],
+      },
+    };
+    vi.mocked(request).mockImplementation(async <T,>(path: string) => {
+      if (!path.endsWith("/preferences")) return report as T;
+      return {
+        domain: "sales",
+        revision: 2,
+        presets: [],
+        watchlist: [],
+        follow_up_methods: [{ title: "Dealer sales recovery" }],
+        comparison_findings: [
+          {
+            finding_id: "comparison-d1",
+            category: "dealer_sales_decline",
+            status: "open",
+            description: "Dealer D1 measured 60 t against 100 t",
+            source: salesOriginal,
+            source_rows: [2, 3, 4, 5],
+          },
+        ],
+        findings: [
+          {
+            finding_id: "comparison-d1",
+            follow_up: {
+              record: {
+                definition: { title: "Dealer sales recovery" },
+                next_follow_up: "2026-12-04",
+              },
+              status: "open",
+              due: true,
+            },
+          },
+        ],
+      } as T;
+    });
+    const { user, ask } = open({
+      analytics_sales: true,
+      analytics_preferences_sales: true,
+    });
+    expect(
+      await screen.findByText("Dealer D1 measured 60 t against 100 t"),
+    ).toBeVisible();
+    expect(screen.getByText("1 follow-up due")).toBeVisible();
+    expect(
+      screen.getByRole("columnheader", { name: "Same month last year (t)" }),
+    ).toBeVisible();
+    await user.click(
+      screen.getByRole("button", { name: "Ask about this view" }),
+    );
+    expect(ask).toHaveBeenCalledWith(
+      expect.objectContaining({ domain: "sales", revision: 4 }),
+      "Show the dealer sales for this selection.",
+    );
+  });
+
+  it("confirms an editable promise from a short update and logs one due follow-up", async () => {
+    const finding = {
+      finding_id: "invoice-1",
+      category: "overdue_receivable",
+      unit: "NPR",
+      status: "open" as const,
+      description: "Invoice I1 is overdue",
+    };
+    const result: AnalyticsResult = {
+      ...procurement,
+      domain: "receivables",
+      findings: [finding],
+    };
+    const requests: Record<string, unknown>[] = [];
+    const prefs = {
+      domain: "receivables",
+      revision: 0,
+      presets: [],
+      watchlist: [],
+      findings: [],
+      promise_preview_available: true,
+    };
+    vi.mocked(request).mockImplementation(
+      async <T,>(path: string, init?: RequestInit) => {
+        if (path.endsWith("/promise-preview")) {
+          expect(JSON.parse(String(init?.body))).toEqual({
+            finding_id: finding.finding_id,
+            note: "Eighty rupees tomorrow.",
+          });
+          return { amount: "80", due_date: "2026-12-03", question: null } as T;
+        }
+        if (!path.endsWith("/preferences")) return result as T;
+        if (init?.method !== "POST") return prefs as T;
+        const payload = JSON.parse(String(init.body));
+        requests.push(payload);
+        const followed = payload.operation === "collection_follow_up";
+        return {
+          ...prefs,
+          revision: followed ? 2 : 1,
+          findings: [
+            {
+              finding_id: finding.finding_id,
+              collection: {
+                promise: {
+                  currency: "NPR",
+                  amount: "75",
+                  due_date: "2026-12-03",
+                  note: "Eighty rupees tomorrow.",
+                  follow_up_note: followed ? "Called the dealer." : null,
+                },
+                state: "part_paid",
+                verified_amount: "25",
+                follow_up_due: !followed,
+                next_follow_up: followed ? "2026-12-04" : "2026-12-03",
+                source_rows: [],
+              },
+            },
+          ],
+        } as T;
+      },
+    );
+    const { user } = open({
+      analytics_receivables: true,
+      analytics_preferences_receivables: true,
+    });
+    await user.click(
+      await screen.findByRole("button", { name: "Record payment promise" }),
+    );
+    await user.type(
+      screen.getByLabelText("Dealer’s promise"),
+      "Eighty rupees tomorrow.",
+    );
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    const amount = await screen.findByLabelText("Promised amount (NPR)");
+    expect(amount).toHaveValue("80");
+    expect(requests).toHaveLength(0);
+    await user.clear(amount);
+    await user.type(amount, "75");
+    await user.click(screen.getByRole("button", { name: "Save promise" }));
+    expect(await screen.findByText("Partly paid")).toBeVisible();
+    expect(screen.getByText("1 collections follow-up due")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Log follow-up" }));
+    await user.type(
+      screen.getByLabelText("What happened?"),
+      "Called the dealer.",
+    );
+    await user.click(screen.getByRole("button", { name: "Save follow-up" }));
+    expect(await screen.findByText("Called the dealer.")).toBeVisible();
+    expect(screen.queryByText("1 collections follow-up due")).toBeNull();
+    expect(requests).toEqual([
+      expect.objectContaining({
+        operation: "promise",
+        amount: "75",
+        due_date: "2026-12-03",
+        snapshot_revision: 4,
+        expected_revision: 0,
+      }),
+      expect.objectContaining({
+        operation: "collection_follow_up",
+        note: "Called the dealer.",
+        next_follow_up: null,
+        expected_revision: 1,
+      }),
+    ]);
+  });
+
   it("retains the export after a rejected control count and opens the accepted revision", async () => {
     const commands: Record<string, unknown>[] = [];
     let accepted = false;

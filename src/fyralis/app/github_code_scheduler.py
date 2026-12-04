@@ -30,7 +30,7 @@ from fyralis.app.github_pull_overlay_composition import (
 )
 from fyralis.code_index import CodeIndexAuthorityV1, CodeIndexServiceV1
 from fyralis.connectors import S3CodeObjectStore
-from fyralis.connectors.github.errors import GitHubAcquisitionError, GitHubAcquisitionUnavailable
+from fyralis.connectors import GitHubAcquisitionError, GitHubAcquisitionUnavailable
 from fyralis.foundation import Clock
 
 

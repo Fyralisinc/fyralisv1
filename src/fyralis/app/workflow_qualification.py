@@ -4,25 +4,26 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Container
 from typing import Annotated, Any, Literal
 
 from pydantic import Field, JsonValue, TypeAdapter, model_validator
 
 from fyralis.connectors import (
     CSV,
-    extract_document,
-    read_table,
-)
-from fyralis.connectors.operations.jagadamba_invoice import (
     REPORT_INVOICE,
     InvoiceReport,
     InvoiceReportRow,
+    extract_document,
+    read_table,
 )
+from fyralis.evidence import Evidence
 from fyralis.execution import (
     WorkflowDraft,
+    WorkInput,
     completion_satisfied,
+    decision_prompt,
 )
-from fyralis.execution.decisions import decision_prompt
 from fyralis.foundation import Contract, EvidenceId, PrincipalContext
 from fyralis.tools import ArtifactRef, canonical_json
 
@@ -159,6 +160,25 @@ class WorkflowQualificationReader:
             value = value.get("qualification_labels")
         return WorkflowQualificationLabels.model_validate_json(canonical_json(value))
 
+    def _case_evidence(
+        self, principal: PrincipalContext, item: WorkInput, admitted_evidence: Container[str]
+    ) -> Evidence:
+        evidence = self.host.evidence.get(
+            principal.tenant_id, EvidenceId(item.reference), principal
+        )
+        if evidence is not None:
+            if item.key.startswith("preparation:"):
+                # Directory inputs pin the evidence, object version and native binding together.
+                # Their original issuer must validate the entire reference and its current grant.
+                if (
+                    item.reference not in admitted_evidence
+                    and self.host.preparation.builder.input_is_current(principal, item)
+                ):
+                    return evidence
+            elif evidence.stable_payload_digest == item.version:
+                return evidence
+        raise PermissionError("Qualification case native proposal/source custody is unavailable")
+
     def _case(
         self, principal: PrincipalContext, case: WorkflowQualificationCase, expected_method: str
     ) -> list[str]:
@@ -202,13 +222,7 @@ class WorkflowQualificationReader:
         for value in frame.inputs:
             if value.kind != "evidence":
                 continue
-            evidence = self.host.evidence.get(
-                principal.tenant_id, EvidenceId(value.reference), principal
-            )
-            if evidence is None or evidence.stable_payload_digest != value.version:
-                raise PermissionError(
-                    "Qualification case native proposal/source custody is unavailable"
-                )
+            evidence = self._case_evidence(principal, value, admitted_evidence)
             refs.append(str(evidence.evidence_id))
             if value.reference not in admitted_evidence:
                 continue  # Earlier proposals remain custody, not this case's admitted method.

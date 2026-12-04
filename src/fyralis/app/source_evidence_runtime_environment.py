@@ -89,9 +89,9 @@ from fyralis.app.telegram_normalized_retirement import (
     build_retired_telegram_evidence_callback,
 )
 from fyralis.app.worker import RoleProcess, compose_role_process
-from fyralis.connectors.discord.normalization import DiscordNativeControlV1
-from fyralis.connectors.runtime import PostgresAcquisitionState, RawObjectReader, S3RawObjectStore
-from fyralis.connectors.telegram.managed import TelegramManagedRawNormalizerV2
+from fyralis.connectors import DiscordNativeControlV1
+from fyralis.connectors import PostgresAcquisitionState, RawObjectReader, S3RawObjectStore
+from fyralis.connectors import TelegramManagedRawNormalizerV2
 from fyralis.evidence import (
     EvidenceLedger,
     SourceDescriptor,

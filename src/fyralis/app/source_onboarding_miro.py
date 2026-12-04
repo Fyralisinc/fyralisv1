@@ -39,9 +39,9 @@ from fyralis.connectors import (
 from fyralis.connectors import (
     replay_miro_control as replay_control,
 )
-from fyralis.connectors.miro import MiroRejected
-from fyralis.connectors.miro.native import _json
-from fyralis.connectors.runtime import TrialCustodyError
+from fyralis.connectors import MiroRejected
+from fyralis.connectors import parse_miro_json as _json
+from fyralis.connectors import TrialCustodyError
 from fyralis.foundation import SourceInstanceId, TenantId
 
 ResolveSecret = Callable[[SourceSecretReferenceV1], SecretStr]

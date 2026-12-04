@@ -15,7 +15,7 @@ from fyralis.app.google_drive_current_file_acquisition import (
     GoogleDriveCurrentFileAcquisitionService,
     GoogleDriveCurrentFileAcquisitionV1,
 )
-from fyralis.connectors.google_drive import (
+from fyralis.connectors import (
     GoogleDriveInstallationAuthorityV1,
     GoogleDrivePermissionPolicyV1,
     GoogleDriveRawCustody,

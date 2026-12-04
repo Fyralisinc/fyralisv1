@@ -13,7 +13,7 @@ from collections.abc import Callable, Mapping
 from urllib.parse import urlsplit
 
 from fyralis.app.employee_evidence_access import EmployeeEvidenceItemV1, EmployeeSourceBindingV1
-from fyralis.connectors.http import (
+from fyralis.connectors import (
     SourceHttpClient,
     SourceHttpError,
     SourceHttpLimitsV1,

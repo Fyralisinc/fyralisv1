@@ -24,9 +24,9 @@ from fyralis.app.discord_gateway_authority_fence import (
     discord_gateway_authority_fence_v1,
 )
 from fyralis.app.discord_sourceauthority import CurrentDiscordSelectionV1
-from fyralis.connectors.discord import DiscordGatewayCursorV1, DiscordGatewayIngestionV1
-from fyralis.connectors.discord.parsing import parse_json_object_v1
-from fyralis.connectors.http import SourceAuthenticationError, SourceHttpUnavailable
+from fyralis.connectors import DiscordGatewayCursorV1, DiscordGatewayIngestionV1
+from fyralis.connectors import parse_json_object_v1
+from fyralis.connectors import SourceAuthenticationError, SourceHttpUnavailable
 
 _INTENTS = {
     "GUILDS": 0,

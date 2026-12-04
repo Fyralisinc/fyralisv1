@@ -1,3 +1,4 @@
+import type { AnalyticsDomain } from "./api/analytics";
 export type GoalCondition =
   | "healthy"
   | "moving"
@@ -43,21 +44,20 @@ export type ProductOperation =
   | "runtime_settings"
   | "work"
   | "work_navigation"
+  | "simulated_staff_questions"
+  | "staff_case_subscriptions"
+  | "commitment_tracking"
+  | "commitment_review"
   | "work_read"
   | "invoices"
   | "invoice_import"
   | "invoice_review"
   | "invoice_reconcile"
   | "analytics"
-  | "analytics_procurement"
-  | "analytics_inventory"
-  | "analytics_receivables"
-  | "analytics_import_procurement"
-  | "analytics_import_inventory"
-  | "analytics_import_receivables"
-  | "analytics_preferences_procurement"
-  | "analytics_preferences_inventory"
-  | "analytics_preferences_receivables"
+  | `analytics_${AnalyticsDomain}`
+  | `analytics_import_${AnalyticsDomain}`
+  | `analytics_preferences_${AnalyticsDomain}`
+  | "management_brief"
   | "decisions_navigation"
   | "capability_requests"
   | "company_write"
@@ -704,14 +704,28 @@ export interface InvoiceAskContext {
 }
 
 export interface AnalyticsAskContext {
-  domain: "procurement" | "inventory" | "receivables";
+  domain: AnalyticsDomain;
+  finding_id?: string;
   revision?: number;
   as_of?: string;
   filters?: Record<string, string>;
 }
 
+export type RuleValue =
+  string | number | boolean | null | RuleValue[] | { [key: string]: RuleValue };
+
+export interface StaffCasePreview {
+  plan: { [key: string]: RuleValue };
+  method: import("./api/workflows").CapabilityBindingRef;
+  token: string;
+  expires_at: string;
+  title?: string;
+}
+
 export interface AskResponse {
   invoice_workflow_text?: boolean;
+  follow_up?: { domain: AnalyticsAskContext["domain"] };
+  staff_case_preview?: StaffCasePreview;
   analytics_answer?: {
     context: AnalyticsAskContext;
     original: import("./api/work").ArtifactRef;

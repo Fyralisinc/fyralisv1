@@ -459,6 +459,8 @@ def compose_runtime(
         ),
         product_config=ask_config,
         ask_turn_interpreter=getattr(model, "interpret_ask_turn", None),
+        staff_subscription_proposer=getattr(model, "propose_staff_subscription", None),
+        management_brief_interpreter=getattr(model, "draft_management_brief", None),
         question_index=(
             None
             if question_embedding_transport is None

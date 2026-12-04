@@ -1,5 +1,25 @@
 # Decision record
 
+## 2026-12-02 — Rank collections within each currency using controlled balances
+
+Rank dealers by their posted overdue balances within each currency. Put older balances after current balances in that currency and keep their original dates visible. A change in priority follows the next reconciled balance. Replay of a superseded source for the same cutoff cannot overwrite an accepted revision. [Receivables rules](../runbooks/jagadamba-synthetic-staging.md#dealer-collections-queue)
+
+## 2026-12-02 — Disclose a saved method's declared outputs during selection
+
+An authorized saved-method candidate carries its declared deliverables along with its original outcome and scope. An authoring request can describe creating the method while the method's declared output describes what the saved execution produces. Selection still assesses applicability and cites the issued method. Existing admission and verification establish authority and results on the fresh case.
+
+## 2026-12-02 — Open one invoice from the accepted daily batch
+
+An explicit Finance selection derives a canonical invoice from the latest accepted batch and preserves the original batch in the invoice artifact's source custody. Opening the case and starting Work are separate actions. An older or cleared finding cannot create a new case from the brief. [Signed import and selection](../../tests/product/test_jagadamba_daily_invoices.py)
+
+## 2026-12-02 — Publish the plant receiving brief atomically
+
+Verify the full invoice, movement and independent control exports before advancing one plant report head. A reader supplies the expected cutoff and sees the last verified figures while waiting. Publish daily results under the existing ERP workspace grant and cite the three originals. Keep settlement tied to a covered invoice line. [Daily export contract](../runbooks/jagadamba-synthetic-staging.md#daily-plant-receiving-brief)
+
+## 2026-12-02 — Set required invoice evidence on the Finance roster
+
+Finance can choose whether reconciliation needs a linked reviewed document alone or a document and voice note. Each policy has its own Work identity. Reopening a saved request rechecks the current grants and evidence policy. This keeps the receiving employee's task to one photo when Finance permits it. [Roster configuration](../../deploy/jagadamba/whatsapp.md)
+
 ## 2026-12-02 — Use the Ask composer for Jagadamba invoice methods
 
 Type the instruction and show the verified outcome in the same conversation. Bind changes to the reviewed workflow and current signed role, and reserve the independent expectation for the verifier. Keep native workflow details available alongside the text path. [Pilot acceptance](../plans/jagadamba-steel-pilot-20261202.md#required-before-onboarding--create-and-reuse-a-workflow-through-ask)
@@ -18709,3 +18729,19 @@ prove the one-line transport change and selector-only delta with the25 focused c
 ## 2026-12-02 — Route new Ask messages before choosing a native view
 
 Use the installed Ask model to interpret free text in the existing request journal. The current view, Work, Goal, and authorized prior messages inform that decision. A route can change subject while retaining the thread. The native readers and command services own original facts, permissions, approvals, and replay. Withhold an earlier reply whose sources or coverage are unavailable while continuing a new authorized question. Analytics source rows must come from the authorized snapshot delivered to the model. [Shared Ask plan](../plans/shared-ask-pilot-20261202.md)
+
+## 2026-12-02 — Verify dealer promises from controlled cash postings
+
+Record the promise and its follow-up in the signed operator's native preference history. Match later cash postings to the same invoice, dealer and currency, using Finance's daily controls and physical source rows. Keep the promise separate from a cleared balance, which can be caused by a non-cash adjustment. Recompute against the latest accepted correction so reversal can reopen the follow-up. [Export and follow-up contract](../runbooks/jagadamba-synthetic-staging.md#payment-promises-and-follow-ups)
+
+## 2026-12-02 — Teach personal follow-up methods over verified Analytics findings
+
+Use Ask for the draft and explicit confirmation. Save methods and case updates through the existing person and domain preference revisions. Bind a case to its published method, and project due dates and completion from approved Analytics evidence. Receivables uses its existing cash verification, and other supported findings use their existing verified resolution. Scope proposals to operations and finding IDs available in the current workspace. Keep the direct Receivables controls as an entry point to the same payment rules. [Teaching and rehearsal](../runbooks/jagadamba-synthetic-staging.md#teach-a-follow-up-workflow-in-ask)
+
+## 2026-12-02 — Bind taught comparison rules to independent ERP examples
+
+Use typed opening and recovery thresholds over a source-owned comparable measurement. Validate the workflow owner's expected examples in native arithmetic and bind approval to the exact source revision and rule. Keep the rule on an active case so a subsequent teaching change applies to new cases. Covered periods supply recovery and corrections, and missing coverage keeps the case awaiting evidence. The initial adapter compares controlled net dealer tonnes across the same calendar month in consecutive years. [Rule and export contract](../runbooks/jagadamba-synthetic-staging.md#teach-and-validate-sales-comparison-rules)
+
+## 2026-12-02 — Reuse comparison rules in both directions
+
+Use the same comparison state transitions for a rising cost and a falling sales measure. Bind each published rule to the installed measure preset and compare the source numerators and weights before rendering rounded prices. Use the existing controlled landed-cost aggregation for procurement and carry the exact grouping keys and original rows into the case. [Procurement comparison workflow](../runbooks/jagadamba-synthetic-staging.md#teach-procurement-price-variance)

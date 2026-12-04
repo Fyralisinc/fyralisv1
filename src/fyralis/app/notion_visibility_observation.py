@@ -17,17 +17,17 @@ from fyralis.app.notion_installation_authority import (
 from fyralis.app.notion_single_operator_authorization import (
     PostgresNotionSingleOperatorAuthorizationStore,
 )
-from fyralis.connectors.notion.governed import notion_resource_kind_v1, notion_row_parent_changed_v1
-from fyralis.connectors.notion.managed_documents import managed_notion_row_document_key_v2
-from fyralis.connectors.notion.managed_types import ManagedNotionAuthorityV2
-from fyralis.connectors.notion.replay import load_notion_v3_capture_receipts
-from fyralis.connectors.notion.types import (
+from fyralis.connectors import notion_resource_kind_v1, notion_row_parent_changed_v1
+from fyralis.connectors import managed_notion_row_document_key_v2
+from fyralis.connectors import ManagedNotionAuthorityV2
+from fyralis.connectors import load_notion_v3_capture_receipts
+from fyralis.connectors import (
     NotionDataSourceAuthorityV1,
     NotionInstallationAuthorityV1,
     canonical_notion_object_id,
 )
-from fyralis.connectors.notion.visibility import NotionAccessObservationV1
-from fyralis.connectors.runtime import (
+from fyralis.connectors import NotionAccessObservationV1
+from fyralis.connectors import (
     AcquisitionInstallationV1,
     RawCaptureCommandV3,
     RawCaptureMessageV3,
@@ -38,7 +38,7 @@ from fyralis.connectors.runtime import (
     raw_broker_message_bytes_v3,
     raw_object_key_v3,
 )
-from fyralis.connectors.runtime.types import raw_broker_message_for_capture_v3
+from fyralis.connectors import raw_broker_message_for_capture_v3
 from fyralis.evidence import (
     DocumentEntitlement,
     DocumentEvidenceWriter,

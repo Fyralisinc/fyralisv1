@@ -23,12 +23,13 @@ from fyralis.app.workflow_qualification import (
     workflow_method_digest,
 )
 from fyralis.execution import WorkDecision, WorkPlan, WorkPlanStep
-from fyralis.execution.contracts import InvocationInputReference
+from fyralis.execution.contracts import InvocationInputReference, ParallelRead
 from fyralis.execution.preparation_contracts import (
     AskPreparationContext,
     PreparationCommand,
     SlotValue,
 )
+from fyralis.execution.runner import require_step_ready
 from fyralis.execution.workflow_authoring import (
     WorkflowApplicabilityReason,
     WorkflowDraft,
@@ -36,7 +37,7 @@ from fyralis.execution.workflow_authoring import (
 )
 from fyralis.product.artifacts import ArtifactUpload
 from fyralis.providers.workflow_authoring import WorkflowAuthoringProposal
-from fyralis.tools import ArtifactRef, ToolInvocation, ToolRef, canonical_json
+from fyralis.tools import ArtifactRef, ToolInvocation, ToolRef, ToolRejected, canonical_json
 
 FIXTURES = Path(__file__).parents[1] / "fixtures/workflow_teaching"
 
@@ -482,8 +483,9 @@ def _set(arguments, pointer, value):
 
 
 class GenericWorkModel:
-    def __init__(self, fallback):
+    def __init__(self, fallback, *, parallel_reads=False):
         self.fallback, self.calls = fallback, []
+        self.parallel_reads = parallel_reads
 
     def next(self, context):
         frame = context.frame
@@ -506,12 +508,27 @@ class GenericWorkModel:
                     }
             prior = None
             steps = []
+            requirements = {}
+            if self.parallel_reads:
+                requirements = {
+                    req.step_key: req.depends_on for req in frame.request.step_requirements
+                }
+                for handoff in frame.request.handoffs:
+                    dependencies = requirements.get(handoff.target_step, ())
+                    requirements[handoff.target_step] = tuple(
+                        dict.fromkeys((*dependencies, handoff.source_step))
+                    )
             for step in frame.request.step_bindings:
+                depends_on = (
+                    requirements.get(step.key, ())
+                    if self.parallel_reads
+                    else ((prior,) if prior else ())
+                )
                 steps.append(
                     WorkPlanStep(
                         key=step.key,
                         action=actions.get(step.local_step_key, "Use " + step.tools[0].tool_id),
-                        depends_on=(prior,) if prior else (),
+                        depends_on=depends_on,
                     )
                 )
                 prior = step.key
@@ -532,11 +549,61 @@ class GenericWorkModel:
             for r in frame.results
             if r.status == "completed" and r.command_id not in frame.invalidated_commands
         }
-        step = next((s for s in frame.request.step_bindings if s.key not in valid), None)
-        if step is None:
+        pending = [step for step in frame.request.step_bindings if step.key not in valid]
+        if not pending:
             return WorkDecision(
                 kind="complete", evidence_commands=tuple(r.command_id for r in valid.values())
             )
+        step = pending[0]
+        if self.parallel_reads:
+            reads = self._independent_reads(context, pending)
+            if len(reads) > 1:
+                return WorkDecision(
+                    kind="invoke_parallel",
+                    parallel_reads=tuple(self._invoke(context, read, valid) for read in reads),
+                )
+        read = self._invoke(context, step, valid)
+        return WorkDecision(
+            kind="invoke",
+            step_key=step.key,
+            invocation=read.invocation,
+            input_references=read.input_references,
+        )
+
+    @staticmethod
+    def _independent_reads(context, pending):
+        frame = context.frame
+        guarded = {
+            step for rule in frame.request.decision_requirements for step in rule.guarded_steps
+        }
+        tools = {tool.tool for tool in context.tools if tool.effect == "read"}
+
+        def can_batch(step):
+            tool = step.tools[0]
+            return (
+                tool in tools and step.key not in guarded and tool.tool_id != "staff.question.read"
+            )
+
+        if not can_batch(pending[0]):
+            return ()
+        limit = min(4, frame.request.max_tool_calls - frame.tool_calls)
+        if limit < 2:
+            return ()
+        reads = []
+        for step in pending:
+            if can_batch(step):
+                try:
+                    require_step_ready(frame, step.key)
+                except ToolRejected:
+                    continue
+                reads.append(step)
+                if len(reads) == limit:
+                    break
+        return reads
+
+    @staticmethod
+    def _invoke(context, step, valid):
+        frame = context.frame
         tool = step.tools[0]
         arguments = {}
         refs = []
@@ -556,8 +623,7 @@ class GenericWorkModel:
                         output_pointer=handoff.output_pointer,
                     )
                 )
-        return WorkDecision(
-            kind="invoke",
+        return ParallelRead(
             step_key=step.key,
             invocation=ToolInvocation(
                 command_id=frame.request.command_id

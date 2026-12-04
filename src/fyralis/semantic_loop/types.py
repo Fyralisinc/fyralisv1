@@ -24,7 +24,7 @@ from fyralis.foundation import (
     RunId,
     TenantId,
 )
-from fyralis.foundation.pursuit_allowance import PursuitAllowanceView
+from fyralis.foundation import PursuitAllowanceView
 from fyralis.memory import MemoryCommit
 from fyralis.retrieval import (
     BootstrapMode,

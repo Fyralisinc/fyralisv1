@@ -142,3 +142,25 @@ __all__ = [
     "target_value",
     "validate_known_state",
 ]
+
+from fyralis.providers.pursuit_dispatch import (
+    PursuitDispatch,
+    allowance_view,
+    current_pursuit_id,
+    model_call,
+    pursuit_dispatch,
+)
+from fyralis.providers.workflow_authoring import (
+    WorkflowAuthoringProposal,
+    WorkflowResourceReference,
+)
+
+__all__ += [
+    "PursuitDispatch",
+    "WorkflowAuthoringProposal",
+    "WorkflowResourceReference",
+    "allowance_view",
+    "current_pursuit_id",
+    "model_call",
+    "pursuit_dispatch",
+]

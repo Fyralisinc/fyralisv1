@@ -3299,8 +3299,17 @@ class CodexSearchMcpServer:
                         | ({"explanation": explanation} if explanation is not None else {}),
                     )
 
+                publication_schema = (
+                    {
+                        "type": "object",
+                        "description": "Publish supported operating work and partial progress "
+                        "using this question's current capability_publication_schema.",
+                    }
+                    if "capability_publication_schema" in learning_pass_tools
+                    else capability_publication_schema()
+                )
                 publish_learning_capabilities.__annotations__["publication"] = Annotated[
-                    Any, WithJsonSchema(capability_publication_schema())
+                    Any, WithJsonSchema(publication_schema)
                 ]
                 self._mcp.tool(name="publish_learning_capabilities", structured_output=True)(
                     publish_learning_capabilities

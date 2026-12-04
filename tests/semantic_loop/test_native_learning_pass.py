@@ -184,6 +184,7 @@ def test_actual_mcp_question_contacts_preserve_whole_pass(
                     "publish_learning_capabilities",
                     "prepare_learning_question",
                     "read_learning_material",
+                    "read_learning_evidence",
                     "read_learning_history",
                     "read_learning_source",
                     "finish_learning_explanation",

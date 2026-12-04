@@ -41,6 +41,7 @@ def _search_case(monkeypatch, *, fallback=None, failure=None):
         tenant_id="tenant", principal=object(), mode=RunMode.QUESTION,
         capabilities=frozenset({RunCapability.SEARCH}), context=context,
         question_actor_object_id=ObjectId("actor"), goal_next_context=None,
+        goal_assessment_context=None, semantic_run_id=RunId("parallel-search"),
         config=SemanticExecutionConfig(
             goal_gap=fallback != "ordinary_question", prompt_version="native:goal-gap-v14",
             product_question=fallback == "product_question",

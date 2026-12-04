@@ -370,7 +370,7 @@ class GoalReasoningCoordinator:
                 raise ValueError("Deferred shared Goal work requires a fresh independent session")
             if not session.completed:
                 session.dispatched = True
-                from fyralis.providers.pursuit_dispatch import model_call
+                from fyralis.providers import model_call
 
                 model_call(lambda: self._model.run_goal_reasoning_with_tools(session))
             if not session.completed:

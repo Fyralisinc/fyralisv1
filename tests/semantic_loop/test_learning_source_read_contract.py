@@ -241,7 +241,16 @@ def test_source_read_correction_discovers_reads_publishes_and_cold_replays(
         assert not result.is_error, result
         assert result.structured_content["status"] == "accepted"
         duplicate = await sdk.call_tool("submit_learning_result", {**scope, "result": wire})
-        assert duplicate.structured_content == result.structured_content
+        first_receipt = dict(result.structured_content)
+        replay_receipt = dict(duplicate.structured_content)
+        first_time = first_receipt.pop("session_time_budget", None)
+        replay_time = replay_receipt.pop("session_time_budget", None)
+        assert replay_receipt == first_receipt
+        if first_time is None:
+            assert replay_time is None
+        else:
+            assert replay_time["limit_seconds"] == first_time["limit_seconds"]
+            assert replay_time["remaining_seconds"] <= first_time["remaining_seconds"]
         settled.append(result.structured_content)
 
     class Model(ScientificModel):
@@ -265,16 +274,29 @@ def test_source_read_correction_discovers_reads_publishes_and_cold_replays(
                             ClientSession(*streams) as sdk,
                         ):
                             await sdk.initialize()
-                            prepared = await sdk.call_tool(
-                                "prepare_learning_question", {"seed_id": seed_id}
+                            focus = handles.display({"object_id": "project"})["object_id"]
+                            source = handles.display(
+                                {"entry_version_id": "entry-0"}
+                            )["entry_version_id"]
+                            selection = await sdk.call_tool(
+                                "select_learning_questions",
+                                {"result": {"seeds": [{
+                                    "hypothesis": question.initial.hypothesis,
+                                    "why_useful": question.initial.why_useful,
+                                    "focus_object_ids": [focus],
+                                    "source_entry_version_ids": [source],
+                                }]}},
                             )
-                            assert not prepared.is_error, prepared
-                            await exercise(sdk, prepared.structured_content["seed_id"])
+                            assert (
+                                not selection.is_error and "seed_ids" in selection.structured_content
+                            ), selection
+                            (issued_seed,) = selection.structured_content["seed_ids"]
+                            await exercise(sdk, issued_seed)
 
                     asyncio.run(drive())
 
             with patch("fyralis.providers.codex_cli.LearningHandles", return_value=handles):
-                _drive(invoke, None, lambda _: question, resume_seed_ids=(seed_id,))
+                _drive(invoke, lambda _: (seed_id,), lambda _: question)
 
     model = Model(write=True)
     model.supports_learning_read_tools = True

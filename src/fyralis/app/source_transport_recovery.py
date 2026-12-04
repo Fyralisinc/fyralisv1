@@ -6,14 +6,14 @@ import psycopg
 from psycopg.conninfo import make_conninfo
 from psycopg.pq import PGconn, Ping
 
-from fyralis.connectors.github.errors import GitHubAcquisitionUnavailable
-from fyralis.connectors.http import SourceHttpUnavailable
-from fyralis.connectors.jira.errors import JiraAcquisitionUnavailable
-from fyralis.connectors.miro.errors import MiroAcquisitionUnavailable
-from fyralis.connectors.notion.client import NotionAcquisitionUnavailable
-from fyralis.connectors.runtime.kafka import KafkaTransportUnavailable
-from fyralis.connectors.runtime.s3 import RawObjectStoreUnavailable
-from fyralis.connectors.slack.client import SlackAcquisitionUnavailable
+from fyralis.connectors import GitHubAcquisitionUnavailable
+from fyralis.connectors import SourceHttpUnavailable
+from fyralis.connectors import JiraAcquisitionUnavailable
+from fyralis.connectors import MiroAcquisitionUnavailable
+from fyralis.connectors import NotionAcquisitionUnavailable
+from fyralis.connectors import KafkaTransportUnavailable
+from fyralis.connectors import RawObjectStoreUnavailable
+from fyralis.connectors import SlackAcquisitionUnavailable
 
 
 def retryable_source_transport_failure(

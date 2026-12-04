@@ -9,9 +9,11 @@ from urllib.parse import parse_qs
 
 from pydantic import AwareDatetime, Field, ValidationError
 
+from fyralis.app import PromisePreview
 from fyralis.foundation import Contract
 from fyralis.product.analytics_context import AnalyticsAccess, AnalyticsAskContext, AnalyticsDomain
 from fyralis.product.ask import ProductAskHttpApp
+from fyralis.foundation import ModelProviderError
 from fyralis.tools import ToolRejected
 
 _MAX_UPLOAD_BODY = 24 * 1024 * 1024
@@ -33,12 +35,13 @@ class _AnalyticsUpload(Contract):
 class ProductAnalyticsHttpApp:
     def __init__(
         self, service, authenticate, access: Mapping[AnalyticsDomain, AnalyticsAccess],
-        preferences=None,
+        preferences=None, case_evidence=None,
     ):
         self.service = service
         self.authenticate = authenticate
         self.access = dict(access)
         self.preferences = preferences
+        self.case_evidence = case_evidence
 
     async def __call__(self, scope: Mapping[str, Any], receive, send) -> None:
         from fyralis.app import AnalyticsNotFound, AnalyticsPreferenceConflict
@@ -77,6 +80,12 @@ class ProductAnalyticsHttpApp:
                     sheet=upload.sheet, expected_revision=upload.expected_revision,
                     expected_total=upload.expected_total,
                 )
+                if domain == "receivables" and self.case_evidence is not None:
+                    def publish_accepted():
+                        source = self.service.collection_source(principal, receipt.snapshot.logical_revision)
+                        if source is not None:
+                            self.case_evidence.accepted_export(principal, source)
+                    await asyncio.to_thread(publish_accepted)
                 await reply(send, 201, receipt.model_dump(mode="json"))
             elif route == "query" and method == "GET":
                 query = self._query(scope, domain)
@@ -106,6 +115,18 @@ class ProductAnalyticsHttpApp:
                     ],
                 })
                 await send({"type": "http.response.body", "body": original})
+            elif (
+                route == "promise-preview" and domain == "receivables"
+                and self.preferences is not None and method == "POST"
+            ):
+                body = await ProductAskHttpApp._body(receive)
+                if body is None:
+                    await reply(send, 413, {"error": "request_too_large"})
+                    return
+                reading = await asyncio.to_thread(
+                    self.preferences.preview_promise, principal, PromisePreview.model_validate_json(body)
+                )
+                await reply(send, 200, reading.model_dump(mode="json"))
             elif route == "preferences" and self.preferences is not None and method in {
                 "GET", "POST"
             }:
@@ -123,6 +144,11 @@ class ProductAnalyticsHttpApp:
                 await reply(send, 200, projection.model_dump(mode="json"))
             else:
                 await reply(send, 405, {"error": "method_not_allowed"})
+        except ModelProviderError:
+            await reply(send, 503, {
+                "error": "promise_preview_unavailable",
+                "detail": "Enter the promised amount and date manually.",
+            })
         except PermissionError:
             await reply(send, 403, {"error": "analytics_access_denied"})
         except AnalyticsNotFound:

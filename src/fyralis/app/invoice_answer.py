@@ -105,6 +105,14 @@ class InvoiceAnswerReader:
         coverage = (
             f"Accepted ERP export {snapshot.export_revision}, revision {ref.logical_revision}."
         )
+        if facts.receipt_covered_through is not None:
+            coverage += (
+                " Receiving controls cover postings through "
+                f"{facts.receipt_covered_through.isoformat()}."
+                f" The figures are as of {facts.as_of.isoformat()}."
+            )
+        else:
+            coverage += " This export supplies no independent receiving cutoff."
         if limited:
             coverage += " The answer shows the first entries. Open the original for all rows."
         return InvoiceAskAnswer(

@@ -8,15 +8,19 @@ from datetime import datetime
 from typing import Any, Literal
 from urllib.parse import parse_qs
 
-from pydantic import Field, ValidationError, model_validator
+from pydantic import AwareDatetime, Field, TypeAdapter, ValidationError, model_validator
 
 from fyralis.app import InvoiceExports, ReconciliationQuery
+from fyralis.app import DailyReceiving
+from fyralis.tools import InvoiceIdentifier as Identifier
 from fyralis.foundation import Contract
 from fyralis.product.ask import ProductAskHttpApp
 from fyralis.tools import ToolRejected
 
 InvoiceAccess = Literal["read", "import"]
 MAX_EXPORT_REQUEST = 24 * 1024 * 1024
+_PLANT = TypeAdapter(Identifier)
+_CUTOFF = TypeAdapter(AwareDatetime)
 
 
 class InvoiceUpload(Contract):
@@ -37,9 +41,37 @@ class InvoiceUpload(Contract):
         return self
 
 
+class DailyReceivingUpload(Contract):
+    plant: Identifier
+    as_of: AwareDatetime
+    expected_revision: int | None = Field(default=None, ge=1)
+    invoices: str | None = Field(default=None, max_length=22_369_624)
+    movements: str | None = Field(default=None, max_length=22_369_624)
+    controls: str | None = Field(default=None, max_length=22_369_624)
+
+    def files(self) -> tuple[bytes, bytes, bytes]:
+        if not self.invoices or not self.movements or not self.controls:
+            missing = [
+                name for name in ("invoices", "movements", "controls") if not getattr(self, name)
+            ]
+            raise ValueError("Daily batch is missing: " + ", ".join(missing))
+        return (
+            base64.b64decode(self.invoices, validate=True),
+            base64.b64decode(self.movements, validate=True),
+            base64.b64decode(self.controls, validate=True),
+        )
+
+
+class DailyExceptionSelection(Contract):
+    plant: Identifier
+    revision: int = Field(ge=1)
+    finding_id: str = Field(pattern=r"^daily-gap-[0-9a-f]{64}$")
+
+
 class ProductInvoiceHttpApp:
     def __init__(self, store, authenticate, access: InvoiceAccess, reconciliation=None):
         self.exports = InvoiceExports(store)
+        self.daily_receiving = DailyReceiving(store)
         self.authenticate = authenticate
         self.access = access
         self.reconciliation = reconciliation
@@ -65,12 +97,25 @@ class ProductInvoiceHttpApp:
                 if request_body is None:
                     await reply(send, 413, {"error": "request_too_large"})
                     return
-                query = ReconciliationQuery.model_validate_json(request_body)
-                if path != f"/invoices/{query.invoice}/reconcile":
+                reconcile = ReconciliationQuery.model_validate_json(request_body)
+                if path != f"/invoices/{reconcile.invoice}/reconcile":
                     raise ValueError("Use the invoice selected for reconciliation")
-                result = await asyncio.to_thread(self.reconciliation.start, principal, query)
+                result = await asyncio.to_thread(self.reconciliation.start, principal, reconcile)
                 await reply(send, 202, {"work": result.model_dump(mode="json")})
-            elif path == "/invoices/import" and method == "POST":
+            elif path == "/invoices/daily/exception" and method == "POST":
+                if self.reconciliation is None or not self.reconciliation.can_request(principal):
+                    raise PermissionError("Opening a receiving exception requires Finance access")
+                payload = await ProductAskHttpApp._body(receive)
+                if payload is None:
+                    await reply(send, 413, {"error": "request_too_large"})
+                    return
+                selection = DailyExceptionSelection.model_validate_json(payload)
+                opened = await asyncio.to_thread(
+                    self.daily_receiving.open_exception, principal,
+                    selection.plant, selection.revision, selection.finding_id,
+                )
+                await reply(send, 200, opened.model_dump(mode="json"))
+            elif path in {"/invoices/import", "/invoices/daily"} and method == "POST":
                 if self.access != "import":
                     raise PermissionError("Invoice import requires an importer session")
                 body = bytearray()
@@ -84,9 +129,25 @@ class ProductInvoiceHttpApp:
                         return
                     if not message.get("more_body", False):
                         break
-                upload = InvoiceUpload.model_validate_json(body)
-                result = await asyncio.to_thread(self._import, principal, upload)
+                if path == "/invoices/daily":
+                    daily = DailyReceivingUpload.model_validate_json(body)
+                    ref = await asyncio.to_thread(
+                        self.daily_receiving.publish, principal, daily.plant, daily.as_of,
+                        daily.expected_revision, daily.files(),
+                    )
+                    result = ref.model_dump(mode="json")
+                else:
+                    upload = InvoiceUpload.model_validate_json(body)
+                    result = await asyncio.to_thread(self._import, principal, upload)
                 await reply(send, 201, result)
+            elif path == "/invoices/daily" and method == "GET":
+                query = parse_qs(scope.get("query_string", b"").decode(), keep_blank_values=True)
+                if set(query) != {"plant", "as_of"} or any(len(v) != 1 for v in query.values()):
+                    raise ValueError("Choose one plant and expected posting cutoff")
+                plant = _PLANT.validate_python(query["plant"][0])
+                cutoff = _CUTOFF.validate_python(datetime.fromisoformat(query["as_of"][0]))
+                view = await asyncio.to_thread(self.daily_receiving.view, principal, plant, cutoff)
+                await reply(send, 200, view.model_dump(mode="json"))
             elif path == "/invoices" and method == "GET":
                 query = parse_qs(scope.get("query_string", b"").decode())
                 offset = int(query.get("offset", ["0"])[0])

@@ -6,11 +6,44 @@ import hashlib
 import json
 from collections import defaultdict
 from datetime import datetime
-from decimal import Decimal, InvalidOperation, localcontext
-from typing import Annotated, Any, Literal, cast
+from decimal import Decimal, localcontext
+from typing import Any, Literal, cast
 
-from pydantic import AwareDatetime, Field, field_validator
 
+from fyralis.tools import (
+    ERP_RESOURCE as ERP_RESOURCE,
+    REPORTS_RESOURCE as REPORTS_RESOURCE,
+    INSPECT_INVOICE as INSPECT_INVOICE,
+    REPORT_INVOICE as REPORT_INVOICE,
+    VERIFY_INVOICE as VERIFY_INVOICE,
+    InvoiceIdentifier,
+    GraceRule as GraceRule,
+    RecordType as RecordType,
+    ExportSource as ExportSource,
+    InvoiceExportRow as InvoiceExportRow,
+    InvoiceSnapshot as InvoiceSnapshot,
+    InvoiceChoice as InvoiceChoice,
+    InvoicePage as InvoicePage,
+    InvoiceQuery as InvoiceQuery,
+    InvoiceReport as InvoiceReport,
+    InvoiceVerification as InvoiceVerification,
+    InvoiceReportRow as InvoiceReportRow,
+    InvoiceLineFact as InvoiceLineFact,
+    InvoiceFacts as InvoiceFacts,
+    InvoiceChecks as InvoiceChecks,
+    InvoiceFinding as InvoiceFinding,
+    invoice_digest as invoice_digest,
+    invoice_quantity as invoice_quantity,
+    invoice_quantity_text as invoice_quantity_text,
+    invoice_receiving_cutoff as invoice_receiving_cutoff,
+    require_report_cutoff as require_report_cutoff,
+    invoice_identity as invoice_identity,
+    load_invoice as load_invoice,
+    resolve_invoice as resolve_invoice,
+    list_invoices as list_invoices,
+    invoice_facts as invoice_facts,
+    invoice_line_facts as invoice_line_facts,
+)
 from fyralis.connectors.operations.local_formats import (
     CSV,
     JSON,
@@ -25,21 +58,12 @@ from fyralis.tools import (
     ArtifactStore,
     ToolBinding,
     ToolContext,
-    ToolRef,
     ToolResource,
     canonical_json,
     confirmed_readback,
 )
 
-ERP_RESOURCE = "erp-invoices"
-REPORTS_RESOURCE = "invoice-reports"
-INSPECT_INVOICE = ToolRef(tool_id="invoice.inspect", version=1)
-REPORT_INVOICE = ToolRef(tool_id="invoice.report", version=1)
-VERIFY_INVOICE = ToolRef(tool_id="invoice.verify", version=1)
-
-Identifier = Annotated[str, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,119}$")]
-GraceRule = Literal["all_positive", "at_or_after", "after"]
-RecordType = Literal["invoice", "receipt", "return", "reversal"]
+Identifier = InvoiceIdentifier
 EXPORT_FIELDS = frozenset(
     {
         "record_type",
@@ -58,184 +82,6 @@ EXPORT_FIELDS = frozenset(
 )
 
 
-def _digest(value: Any) -> str:
-    return hashlib.sha256(canonical_json(value).encode()).hexdigest()
-
-
-def _quantity(value: object) -> Decimal:
-    token = str(value)
-    if len(token) > 48:
-        raise ValueError("Use bounded decimal quantities")
-    try:
-        result = Decimal(token)
-    except InvalidOperation as exc:
-        raise ValueError("Use decimal quantities") from exc
-    if not result.is_finite() or result.adjusted() > 20 or int(result.as_tuple().exponent) < -12:
-        raise ValueError("Use finite quantities with at most 21 integer and 12 fractional digits")
-    return result
-
-
-def _quantity_text(value: Decimal) -> str:
-    result = format(value, "f")
-    return result.rstrip("0").rstrip(".") if "." in result else result
-
-
-class InvoiceExportRow(Contract):
-    record_type: RecordType
-    supplier_id: Identifier
-    invoice_id: Identifier
-    plant_id: Identifier
-    export_revision: Identifier
-    line_id: Identifier
-    po_line_id: Identifier
-    receipt_id: Identifier | None
-    quantity: Decimal
-    unit: Literal["t", "kg"]
-    posted_at: AwareDatetime
-    grace_deadline: AwareDatetime | None
-    physical_row: int
-
-    @field_validator("quantity", mode="before")
-    @classmethod
-    def positive_quantity(cls, value: object) -> Decimal:
-        result = _quantity(value)
-        if result <= 0 or result.adjusted() > 17 or int(result.as_tuple().exponent) < -9:
-            raise ValueError("Use positive ERP quantities with at most nine fractional digits")
-        return result
-
-    @field_validator("posted_at", "grace_deadline", mode="before")
-    @classmethod
-    def parse_timestamp(cls, value: object) -> object:
-        if isinstance(value, str):
-            return datetime.fromisoformat(value)
-        return value
-
-    @property
-    def tonnes(self) -> Decimal:
-        return self.quantity if self.unit == "t" else self.quantity / 1000
-
-
-class ExportSource(Contract):
-    original: ArtifactRef
-    sheet: str | None
-
-
-class InvoiceSnapshot(Contract):
-    invoice_key: str
-    supplier_id: Identifier
-    invoice_id: Identifier
-    plant_id: Identifier
-    export_revision: Identifier
-    billed_total_tonnes: str
-    source: ExportSource
-    rows: tuple[InvoiceExportRow, ...]
-
-
-class InvoiceChoice(Contract):
-    key: str
-    invoice_id: Identifier
-    supplier_id: Identifier
-    plant_id: Identifier
-    revision: ArtifactRef
-
-
-class InvoicePage(Contract):
-    invoices: tuple[InvoiceChoice, ...]
-    next_offset: int | None
-
-
-class InvoiceQuery(Contract):
-    invoice: Annotated[
-        str, Field(pattern=r"^invoice-[0-9a-f]{64}$", description="ERP invoice artifact ID")
-    ]
-    invoice_revision: Annotated[int, Field(ge=1)] | None = None
-    as_of: AwareDatetime
-
-
-class InvoiceReport(InvoiceQuery):
-    grace_rule: Annotated[
-        GraceRule,
-        Field(
-            description=(
-                "all_positive includes every positive gap. at_or_after includes exact "
-                "deadlines. after requires a strictly expired grace period."
-            )
-        ),
-    ]
-    output_id: Annotated[
-        str,
-        Field(min_length=1, max_length=200, description="Distinct internal report ID for this run"),
-    ]
-
-
-class InvoiceVerification(Contract):
-    request: InvoiceReport
-    report: ArtifactRef
-
-
-class InvoiceReportRow(Contract):
-    line_id: Identifier
-    gap: str
-    unit: Literal["t"] = "t"
-    receipt_ids: tuple[Identifier, ...]
-
-    @field_validator("gap", mode="before")
-    @classmethod
-    def normalize_gap(cls, value: object) -> str:
-        result = _quantity(value)
-        if result <= 0:
-            raise ValueError("An exception gap must be positive")
-        return _quantity_text(result)
-
-    @field_validator("receipt_ids")
-    @classmethod
-    def ordered_receipts(cls, value: tuple[str, ...]) -> tuple[str, ...]:
-        if len(value) != len(set(value)):
-            raise ValueError("Receipt references must be unique")
-        return tuple(sorted(value))
-
-
-class InvoiceLineFact(Contract):
-    line_id: Identifier
-    po_line_id: Identifier
-    billed: str
-    net_received: str
-    gap: str
-    unit: Literal["t"] = "t"
-    grace_deadline: AwareDatetime
-    invoice_row: int
-    receipt_rows: dict[str, int]
-
-
-class InvoiceFacts(Contract):
-    calculation_version: Literal[1] = 1
-    invoice_key: str
-    invoice_id: Identifier
-    supplier_id: Identifier
-    plant_id: Identifier
-    revision: ArtifactRef
-    source: ExportSource
-    as_of: AwareDatetime
-    lines: tuple[InvoiceLineFact, ...]
-
-
-class InvoiceChecks(Contract):
-    valid: bool
-    checks: dict[str, bool]
-
-
-class InvoiceFinding(Contract):
-    finding_id: str
-    invoice_key: str
-    line_id: Identifier
-    status: Literal["open", "resolved", "needs_review"]
-    gap: str | None
-    unit: Literal["t"] = "t"
-    invoice_revision: ArtifactRef
-    last_open_revision: ArtifactRef | None
-    as_of: AwareDatetime
-
-
 def _parse_export(
     raw: bytes, media_type: str, sheet: str | None, expected_total: Decimal | str
 ) -> tuple[InvoiceExportRow, ...]:
@@ -244,12 +90,36 @@ def _parse_export(
     records = read_table_with_rows(raw, media_type, sheet)
     if not records or len(records) > 5000:
         raise ValueError("Use a nonempty export of one invoice with at most 5000 records")
-    rows = []
-    for number, record in records:
-        if set(record) != EXPORT_FIELDS:
-            raise ValueError("ERP export columns differ from the reviewed invoice mapping")
-        optional = {key: record[key] or None for key in ("receipt_id", "grace_deadline")}
-        rows.append(InvoiceExportRow.model_validate({**record, **optional, "physical_row": number}))
+    rows = tuple(parse_invoice_row(number, record) for number, record in records)
+    validate_invoice_rows(rows)
+    with localcontext() as context:
+        context.prec = 48
+        if sum(r.tonnes for r in rows if r.record_type == "invoice") != invoice_quantity(expected_total):
+            raise ValueError("Billed invoice total does not match the Finance control total")
+    return rows
+
+
+def parse_invoice_row(number: int, record: dict[str, Any]) -> InvoiceExportRow:
+    if set(record) - {"movement_count"} != EXPORT_FIELDS:
+        raise ValueError("ERP export columns differ from the reviewed invoice mapping")
+    optional = {key: record[key] or None for key in ("receipt_id", "grace_deadline")}
+    count = record.get("movement_count")
+    if record["record_type"] == "receipt_control":
+        if (
+            not isinstance(count, (int, str))
+            or not str(count).isascii()
+            or not str(count).isdecimal()
+        ):
+            raise ValueError("A receiving control requires the ERP movement count")
+        optional["movement_count"] = int(count)
+    elif count not in (None, ""):
+        raise ValueError("The ERP movement count belongs only on a receiving control")
+    elif "movement_count" in record:
+        optional["movement_count"] = None
+    return InvoiceExportRow.model_validate({**record, **optional, "physical_row": number})
+
+
+def validate_invoice_rows(rows: tuple[InvoiceExportRow, ...]) -> None:
     identities = {(r.supplier_id, r.invoice_id, r.plant_id, r.export_revision) for r in rows}
     if len(identities) != 1:
         raise ValueError("Each export publishes one invoice at a single ERP revision")
@@ -257,10 +127,22 @@ def _parse_export(
     if not lines or len(lines) != sum(r.record_type == "invoice" for r in rows):
         raise ValueError("ERP invoice rows need unique line IDs")
     receipts = set()
+    controls: dict[str, InvoiceExportRow] = {}
     for row in rows:
         if row.record_type == "invoice":
             if row.receipt_id is not None or row.grace_deadline is None:
                 raise ValueError("Invoice lines require a grace deadline and no receipt ID")
+            continue
+        if row.record_type == "receipt_control":
+            if (
+                row.line_id in controls
+                or row.line_id not in lines
+                or row.po_line_id != lines[row.line_id].po_line_id
+                or row.receipt_id is not None
+                or row.grace_deadline is not None
+            ):
+                raise ValueError("Each receiving control must identify exactly one billed PO line")
+            controls[row.line_id] = row
             continue
         if row.receipt_id is None or row.receipt_id in receipts or row.grace_deadline is not None:
             raise ValueError("Receipt and adjustment rows need unique IDs and no grace deadline")
@@ -271,9 +153,26 @@ def _parse_export(
         receipts.add(row.receipt_id)
     with localcontext() as context:
         context.prec = 48
-        if sum(r.tonnes for r in lines.values()) != _quantity(expected_total):
-            raise ValueError("Billed invoice total does not match the Finance control total")
-    return tuple(rows)
+        if controls:
+            cutoffs = {row.posted_at for row in controls.values()}
+            if controls.keys() != lines.keys() or len(cutoffs) != 1:
+                raise ValueError("Supply a receiving control for every invoice line at one cutoff")
+            cutoff = next(iter(cutoffs))
+            net: dict[str, Decimal] = defaultdict(Decimal)
+            counts: dict[str, int] = defaultdict(int)
+            for row in rows:
+                if row.posted_at > cutoff:
+                    raise ValueError("A posting is newer than the receiving control cutoff")
+                if row.record_type in {"receipt", "return", "reversal"}:
+                    counts[row.line_id] += 1
+                    net[row.line_id] += row.tonnes if row.record_type == "receipt" else -row.tonnes
+            if any(
+                net[key] != row.tonnes or counts[key] != row.movement_count
+                for key, row in controls.items()
+            ):
+                raise ValueError(
+                    "Allocated receipts and adjustments differ from the receiving control"
+                )
 
 
 def import_invoice_export(
@@ -288,12 +187,13 @@ def import_invoice_export(
     sheet: str | None = None,
     expected_revision: int | None = None,
     expected_invoice: str | None = None,
+    original_sources: tuple[ArtifactRef, ...] = (),
 ) -> ArtifactRef:
     if resource_id != ERP_RESOURCE:
         raise PermissionError("Use the installed ERP workspace")
     rows = _parse_export(raw, media_type, sheet, expected_total)
     first = rows[0]
-    invoice_key = _digest([str(principal.tenant_id), first.supplier_id, first.invoice_id])
+    invoice_key = invoice_identity(principal, first.supplier_id, first.invoice_id)
     artifact_id = "invoice-" + invoice_key
     if expected_invoice is not None and expected_invoice != artifact_id:
         raise ValueError("The ERP export does not match the selected invoice")
@@ -313,7 +213,30 @@ def import_invoice_export(
                 ):
                     raise ValueError("This ERP revision already has different contents")
                 return head
-    original_key = _digest([str(principal.principal_id), command_id])
+            covered = invoice_receiving_cutoff(rows)
+            previous_cutoff = invoice_receiving_cutoff(existing.rows)
+            if previous_cutoff and (covered is None or covered < previous_cutoff):
+                raise ValueError("Retain the receiving controls and use a current source cutoff")
+            if covered is None:
+                previous_receipts = {r.receipt_id for r in existing.rows if r.receipt_id}
+                received_ids = {r.receipt_id for r in rows if r.receipt_id}
+                if previous_receipts - received_ids:
+                    raise ValueError(
+                        "Previously posted receipts are missing. Supply the complete movement "
+                        "export or independent receiving controls for the corrected balances."
+                    )
+            prior = store.manifest(principal, head).previous_revision
+            while prior is not None:
+                historical = store.reference(principal, resource_id, artifact_id, prior)
+                if (
+                    load_invoice(store, principal, historical).export_revision
+                    == first.export_revision
+                ):
+                    raise ValueError(
+                        "This historical ERP revision cannot replace the current export"
+                    )
+                prior = store.manifest(principal, historical).previous_revision
+    original_key = invoice_digest([str(principal.principal_id), command_id])
     original = store.put(
         principal,
         command_id + ":original",
@@ -321,6 +244,7 @@ def import_invoice_export(
         "erp-export-" + original_key,
         raw,
         media_type,
+        sources=original_sources,
     )
     snapshot = InvoiceSnapshot(
         invoice_key=invoice_key,
@@ -328,7 +252,7 @@ def import_invoice_export(
         invoice_id=first.invoice_id,
         plant_id=first.plant_id,
         export_revision=first.export_revision,
-        billed_total_tonnes=_quantity_text(_quantity(expected_total)),
+        billed_total_tonnes=invoice_quantity_text(invoice_quantity(expected_total)),
         source=ExportSource(original=original, sheet=sheet),
         rows=rows,
     )
@@ -341,120 +265,6 @@ def import_invoice_export(
         JSON,
         expected_revision=expected_revision,
         sources=(original,),
-    )
-
-
-def load_invoice(
-    store: ArtifactStore, principal: PrincipalContext, ref: ArtifactRef
-) -> InvoiceSnapshot:
-    if ref.resource_id != ERP_RESOURCE or ref.media_type != JSON:
-        raise ValueError("Choose an accepted ERP invoice")
-    snapshot = InvoiceSnapshot.model_validate_json(store.read(principal, ref))
-    expected_key = _digest([str(principal.tenant_id), snapshot.supplier_id, snapshot.invoice_id])
-    if (
-        snapshot.invoice_key != expected_key
-        or ref.artifact_id != "invoice-" + expected_key
-        or store.manifest(principal, ref).sources != (snapshot.source.original,)
-    ):
-        raise ValueError(
-            "Invoice identity or original provenance differs from the accepted revision"
-        )
-    return snapshot
-
-
-def resolve_invoice(
-    store: ArtifactStore, principal: PrincipalContext, invoice_id: str, revision: int | None = None
-) -> ArtifactRef:
-    try:
-        ref = store.reference(principal, ERP_RESOURCE, invoice_id, revision)
-    except KeyError:
-        raise ValueError("Choose an accepted ERP invoice and revision") from None
-    load_invoice(store, principal, ref)
-    return ref
-
-
-def list_invoices(
-    store: ArtifactStore,
-    principal: PrincipalContext,
-    resource_id: str,
-    *,
-    offset: int = 0,
-    limit: int = 100,
-) -> InvoicePage:
-    if resource_id != ERP_RESOURCE:
-        raise PermissionError("Use the installed ERP workspace")
-    page = store.index(principal, resource_id, offset, limit)
-    invoices = []
-    for ref in page.artifacts:
-        if ref.artifact_id.startswith("invoice-"):
-            item = load_invoice(store, principal, ref)
-            invoices.append(
-                InvoiceChoice(
-                    key=item.invoice_key,
-                    invoice_id=item.invoice_id,
-                    supplier_id=item.supplier_id,
-                    plant_id=item.plant_id,
-                    revision=ref,
-                )
-            )
-    return InvoicePage(invoices=tuple(invoices), next_offset=page.next_offset)
-
-
-def invoice_facts(
-    store: ArtifactStore, principal: PrincipalContext, ref: ArtifactRef, as_of: datetime
-) -> InvoiceFacts:
-    if as_of.utcoffset() is None:
-        raise ValueError("Invoice cutoffs require a timezone offset")
-    invoice = load_invoice(store, principal, ref)
-    billed = {}
-    movements: dict[str, list[InvoiceExportRow]] = defaultdict(list)
-    for row in invoice.rows:
-        if row.posted_at <= as_of:
-            if row.record_type == "invoice":
-                billed[row.line_id] = row
-            else:
-                movements[row.line_id].append(row)
-    facts = []
-    with localcontext() as context:
-        context.prec = 48
-        for line_id, row in sorted(billed.items()):
-            if row.grace_deadline is None:
-                raise ValueError("Accepted invoice is missing the grace deadline")
-            receipts = movements[line_id]
-            net = sum(
-                (
-                    entry.tonnes if entry.record_type == "receipt" else -entry.tonnes
-                    for entry in receipts
-                ),
-                Decimal(0),
-            )
-            if net < 0:
-                raise ValueError("Review the receipt reversal or return allocations")
-            facts.append(
-                InvoiceLineFact(
-                    line_id=line_id,
-                    po_line_id=row.po_line_id,
-                    billed=_quantity_text(row.tonnes),
-                    net_received=_quantity_text(net),
-                    gap=_quantity_text(row.tonnes - net),
-                    grace_deadline=row.grace_deadline,
-                    invoice_row=row.physical_row,
-                    receipt_rows={
-                        entry.receipt_id: entry.physical_row
-                        for entry in receipts
-                        if entry.receipt_id is not None
-                    },
-                )
-            )
-    return InvoiceFacts(
-        invoice_key=invoice.invoice_key,
-        invoice_id=invoice.invoice_id,
-        supplier_id=invoice.supplier_id,
-        plant_id=invoice.plant_id,
-        revision=ref,
-        source=invoice.source,
-        as_of=as_of,
-        lines=tuple(facts),
     )
 
 
@@ -483,6 +293,7 @@ def invoice_findings(
 ) -> tuple[InvoiceFinding, ...]:
     """Project one finding per bill line from retained, authorized ERP revisions."""
     current = invoice_facts(store, principal, ref, as_of)
+    as_of = current.as_of
     current_lines = {line.line_id: line for line in current.lines}
     historically_open: dict[str, ArtifactRef] = {}
     revision = store.manifest(principal, ref).previous_revision
@@ -505,7 +316,7 @@ def invoice_findings(
             state = "needs_review"
         findings.append(
             InvoiceFinding(
-                finding_id="invoice-gap-" + _digest([current.invoice_key, line_id]),
+                finding_id="invoice-gap-" + invoice_digest([current.invoice_key, line_id]),
                 invoice_key=current.invoice_key,
                 line_id=line_id,
                 status=state,
@@ -559,6 +370,7 @@ def invoice_bindings(connection_id: str, store: ArtifactStore) -> tuple[ToolBind
         facts = invoice_facts(store, ctx.principal, ref, request.as_of)
         expected_rows = _report_rows(facts, request.grace_rule)
         checks = {
+            "covered_cutoff": facts.as_of == request.as_of,
             "report_identity": args.report.resource_id == REPORTS_RESOURCE
             and args.report.artifact_id == request.output_id
             and args.report.media_type == JSON,
@@ -573,9 +385,10 @@ def invoice_bindings(connection_id: str, store: ArtifactStore) -> tuple[ToolBind
         return _resource(ctx, store, (source(ctx, cast(InvoiceQuery, value)),))
 
     def resolve_report(ctx: ToolContext, value: Contract) -> tuple[ToolResource, ...]:
-        return _resource(
-            ctx, store, (source(ctx, cast(InvoiceReport, value)),), destination=REPORTS_RESOURCE
-        )
+        args = cast(InvoiceReport, value)
+        ref = source(ctx, args)
+        require_report_cutoff(load_invoice(store, ctx.principal, ref), args.as_of)
+        return _resource(ctx, store, (ref,), destination=REPORTS_RESOURCE)
 
     def resolve_verify(ctx: ToolContext, value: Contract) -> tuple[ToolResource, ...]:
         args = cast(InvoiceVerification, value)

@@ -19,7 +19,7 @@ from fyralis.app import (
 )
 from fyralis.evidence import EvidenceLedger
 from fyralis.execution import WorkConflict, WorkNotFound, WorkPreparationNeeded, WorkService
-from fyralis.execution.goal_pursuit import GoalPursuitAuthorityError
+from fyralis.execution import GoalPursuitAuthorityError
 from fyralis.execution import (
     DecisionReply,
     AskPreparationContext,
@@ -389,7 +389,7 @@ class ProductConversation:
                             if isinstance(prepared, PreparationFeedback):
                                 selected = prepared
                             else:
-                                from fyralis.execution.goal_pursuit import GoalPursuit
+                                from fyralis.execution import GoalPursuit
 
                                 if isinstance(prepared, GoalPursuit):
                                     pursuit = prepared

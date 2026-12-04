@@ -4,27 +4,24 @@ from collections import deque
 from collections.abc import Callable
 from urllib.parse import quote
 
-from fyralis.connectors.google_drive.client import (
-    _DOCUMENT_FIELDS,
-    _FILE_FIELDS,
-    _PERMISSION_FIELDS,
-    _discovered_file,
-    _file_metadata,
-    _permission,
+from fyralis.connectors import (
+    GOOGLE_DRIVE_DOCUMENT_FIELDS as _DOCUMENT_FIELDS,
+    GOOGLE_DRIVE_FILE_FIELDS as _FILE_FIELDS,
+    GOOGLE_DRIVE_PERMISSION_FIELDS as _PERMISSION_FIELDS,
+    google_drive_discovered_file as _discovered_file,
+    google_drive_file_metadata as _file_metadata,
+    google_drive_permission as _permission,
 )
-from fyralis.connectors.google_drive.content import (
-    GoogleDriveContentFamilyV1,
-    classify_google_drive_file_v1,
-)
-from fyralis.connectors.google_drive.normalization import _append_tab_blocks
-from fyralis.connectors.google_drive.sheets import normalize_google_drive_sheet_response_v1
-from fyralis.connectors.google_drive.types import (
+from fyralis.connectors import GoogleDriveContentFamilyV1, classify_google_drive_file_v1
+from fyralis.connectors import append_google_document_tab_blocks as _append_tab_blocks
+from fyralis.connectors import normalize_google_drive_sheet_response_v1
+from fyralis.connectors import (
     GoogleDrivePermissionBindingV1,
     GoogleDrivePermissionV1,
     GoogleDriveProviderFreeConfigV1,
     GoogleDriveTrustedRootV1,
 )
-from fyralis.connectors.http import SourceHttpClient
+from fyralis.connectors import SourceHttpClient
 from fyralis.evidence import DocumentBlock
 
 

@@ -6,7 +6,7 @@ from collections.abc import Callable, Generator, Iterable
 from contextlib import contextmanager, nullcontext
 from contextvars import ContextVar
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Any, cast
 
 from pydantic import ValidationError
 
@@ -74,9 +74,9 @@ from fyralis.semantic_loop import (
     SemanticRunRequest,
     strip_citations,
 )
-from fyralis.semantic_loop.errors import SemanticQuestionInputsChanged
-from fyralis.semantic_loop.investigations import InvestigationDecisionEffect
-from fyralis.semantic_loop.question_intent import without_conversation_history
+from fyralis.semantic_loop import SemanticQuestionInputsChanged
+from fyralis.semantic_loop import InvestigationDecisionEffect
+from fyralis.semantic_loop import without_conversation_history
 from fyralis.workflows import ReconciliationCoverageReader, SemanticRunner
 
 if TYPE_CHECKING:
@@ -126,7 +126,7 @@ def _product_source_references(request: QuestionRequest) -> tuple[str, ...]:
 
 
 def _product_linked_work_question(request: QuestionRequest) -> str | None:
-    from fyralis.retrieval.linked_references import linked_work_references
+    from fyralis.retrieval import linked_work_references
 
     question = request.user_message or request.question
     if request.config.product_question and len(question) <= 1_000 and linked_work_references(question):
@@ -165,6 +165,8 @@ class QuestionAnsweringService:
         product_requests: PostgresProductRequests | None = None,
         product_config: SemanticExecutionConfig | None = None,
         ask_turn_interpreter: Callable[..., Any] | None = None,
+        staff_subscription_proposer: Callable[..., Any] | None = None,
+        management_brief_interpreter: Callable[..., Any] | None = None,
         capability_reader: PostgresCapabilityStore | None = None,
         learning_input_authorizer: Callable[[PrincipalContext, LearningRunInput], None]
         | None = None,
@@ -186,6 +188,8 @@ class QuestionAnsweringService:
         self.product_requests = product_requests
         self.product_config = product_config or SemanticExecutionConfig()
         self.ask_turn_interpreter = ask_turn_interpreter
+        self.staff_subscription_proposer = staff_subscription_proposer
+        self.management_brief_interpreter = management_brief_interpreter
 
     @contextmanager
     def authorization_boundary(self) -> Generator[object, None, None]:
@@ -364,14 +368,14 @@ class QuestionAnsweringService:
                 explicit_source_read,
                 state_retrieval_question,
             )
-            from fyralis.semantic_loop.question_intent import linked_source_question
+            from fyralis.semantic_loop import linked_source_question
 
             assignment_originals = (
                 request.message_assignment_context is not None and bool(request.context_evidence_ids)
             )
             linked_source = None
             reference_question = None
-            source_reads = ()
+            source_reads: tuple[str, ...] = ()
             if request.config.product_question and not assignment_originals:
                 reference_question = _product_linked_work_question(request)
                 if reference_question is None:
@@ -977,7 +981,9 @@ class QuestionAnsweringService:
         # Optional hits cannot consume this reservation. Search retains at least its
         # declared minimum per round and the complete input keeps the same total cap.
         mandatory_cost = budget.consumed_characters
-        seen_evidence, seen_objects, seen_sources = set(), set(objects), set()
+        seen_evidence: set[RunHandle] = set()
+        seen_objects = set(objects)
+        seen_sources: set[RunHandle] = set()
         for hydration in hydrations:
             if not any(e.handle in delivered for e in hydration.evidence):
                 continue
@@ -986,10 +992,10 @@ class QuestionAnsweringService:
                 (hydration.objects, seen_objects),
                 (hydration.sources, seen_sources),
             ):
-                for item in values:
-                    if item.handle not in seen:
-                        mandatory_cost += len(item.model_dump_json())
-                        seen.add(item.handle)
+                for member in values:
+                    if member.handle not in seen:
+                        mandatory_cost += len(member.model_dump_json())
+                        seen.add(member.handle)
         shared_capacity = budget.max_characters + request.config.max_search_rounds * (
             request.config.search_max_characters - 256
         )

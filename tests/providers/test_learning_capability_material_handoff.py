@@ -10,7 +10,7 @@ from pathlib import Path
 from unittest.mock import Mock
 
 from fyralis.foundation import RunId
-from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis.providers import CodexCliConfig
 from fyralis.semantic_loop.capability_inquiries import CapabilityNeed
 from fyralis.semantic_loop.scientific_learning import (
     ScientificLearningFrontierRequest,
@@ -490,7 +490,9 @@ def test_native_legal_wide_capability_reads_omitted_support_then_assesses_and_co
         )
         return subprocess.CompletedProcess(command, 0, "", "")
 
-    provider = CodexCliProvider(CodexCliConfig(), tool_runner=driver)
+    from tests.support.learning_authored_replay import SavedMcpLearningProvider
+
+    provider = SavedMcpLearningProvider(CodexCliConfig(), tool_runner=driver)
     monkeypatch.setattr(loop, "_model", provider)
     outcome = loop.run_pass_with_tools(frontier, seed)
     assert outcome.status == "completed"

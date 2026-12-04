@@ -1,8 +1,108 @@
 # Current implementation context
 
+## 2026-12-03 — Install six built-in Jagadamba workflows in Ask
+
+Collections, orders, lost sales, dispatch, management, and daily reconciliation open a signed review from fixed workflow rules. Approval starts the existing source-backed case scheduler and addressed simulated WhatsApp Work. All six signed native journeys passed with zero model calls. With revised routing instructions, GPT-6 Sol selected the correct workflow for all six natural-language requests, including the original Orders wording, and each passed signed activation. The revised trial used one call per workflow. [Native journeys](../../tests/product/test_staff_workflow_presets.py) [Live routing check](../../tests/support/staff_preset_live.py)
+
+## 2026-12-03 — Generalize Ask teaching for the six staff workflows
+
+Frozen Jagadamba build `staff-teaching-7de86d06a3e75ba3` passed both signed collections checks and all six scripted Ask journeys with simulated staff and source exports. The live trial stopped on collections after two of 36 calls. Ask authoring received the tools for one Work run and lacked the later activation context for scheduling and tracking promises. It declined to draft the recurring routine. The other five live trials did not run. [Frozen suite](../../tests/product/test_staff_workflow_frozen.py) [Collections acceptance](../../tests/product/test_staff_taught_collections.py)
+
+## 2026-12-03 — Recheck six Ask workflows on one frozen Jagadamba package
+
+Package `staff-teaching-e9d2cd37b6585fb3` passed the signed collections journey after restoring permission for authorized readers to attach original Finance imports. The same package ran six provider-free Ask journeys from empty catalogs. Five completed their configured lifecycle and daily reconciliation met all measured case criteria. Lost sales stopped on repeated month IDs across dealers. A corrected mapping returned the expected figures in a native read, and a separate signed re-teach reached a simulated reply before exhausting the reviewed Work allowance. Collections still tracks one active promise per case. Orders, dispatch, and management lacked required departmental replies. The failed native suite kept the live-model allowance closed. [Frozen suite](../../tests/product/test_staff_workflow_frozen.py)
+
+## 2026-12-03 — Teach a monitored collections case through signed Ask
+
+On the reviewed Jagadamba profile, Ask can draft and publish a method after a separate qualifying trial. Operators can review and activate its source rules and follow-up schedule. The signed provider-free collections journey starts with an empty catalog and uses the native simulated staff channel. It retains an amount and due-date correction across restart, retires reminders once Finance settles the case, and reopens the same case after a reversal. The evaluation of six independently taught procedures is a separate install-level test. [Collections acceptance](../../tests/product/test_staff_taught_collections.py)
+
+## 2026-12-03 — Qualify real-model Assimilation for one receivables invoice
+
+The receivables publisher now admits and binds the exact ERP invoice identity through the native registry using dealer, currency and invoice ID. The signed staging journey released each observation into the ordinary Assimilation queue. GPT-6 Sol made each State decision and revised the same entry through Finance revisions 4, 5 and 6. Signed Ask cited the paid, partly paid and paid versions. The model preserved the earlier observations and left the cause of the missing allocation unresolved. The same run used real staff-message and image interpretation. Hosted worker operation and Learning remain unverified. [Rehearsal](../runbooks/jagadamba-synthetic-staging.md#replay-a-noisy-collections-week)
+
+## 2026-12-03 — Connect the receivables case to Evidence and Assimilation
+
+The signed receivables path captures tracked invoices from accepted ERP revisions and publishes the operator's confirmed case under the same dealer, currency and invoice identity. A signed follow-up can link an accessible WhatsApp reading. The collections case and its original observations retain the live ERP grant, and private staff notes retain their owner. In the synthetic proof, Assimilation revised the same State entry through full payment, reversal and replacement. Signed Ask reopened the exact State entries with their citations. GPT-6 Sol interpreted staff messages and both photos. The proof supplied the invoice binding and controlled the Assimilation responses. Automatic binding, autonomous Learning and installed customer background processing remain unqualified. [Rehearsal](../runbooks/jagadamba-synthetic-staging.md#replay-a-noisy-collections-week)
+
+## 2026-12-03 — Replay a noisy receivables week with live text and vision
+
+Signed staging separated two invoices with the same suffix, interpreted mixed Nepali and English, and accepted a corrected promise. The WhatsApp intake retained a blurred pending cheque slip and a readable resend. The model left unreadable fields blank and the operator logged a short note in Ask. The controlled ERP history verified NPR 100,000, then the NPR 250,000 promise, reopened it after a returned payment and reclosed it on the replacement. A separate promise was missed on fully covered Finance data. A first live run exposed a missing description of per-case behavior in the Ask preset. The revised preset and full replay passed. [Rehearsal](../runbooks/jagadamba-synthetic-staging.md#replay-a-noisy-collections-week)
+
+## 2026-12-03 — Verify staff follow-ups with the real model across six workflows
+
+Signed synthetic Ask journeys used GPT-6 Sol for teaching, staff updates and logged contacts across the five financial workflows and the management brief. Ask now surfaces a clarification when the model knows the finding but needs a detail, and operational drafts omit the payment amount field from model choices. A clear scheduling reply to the management investigation uses the same numbered finding draft. Controlled exports verified closure and reopening. Company ERP and external staff delivery remain unverified. [Rehearsal](../runbooks/jagadamba-synthetic-staging.md#teach-the-financial-workflows-and-management-brief)
+
+## 2026-12-03 — Teach five financial workflows and a management brief in Ask
+
+The signed Jagadamba host can use controlled exports to verify sales profitability, working capital, cash forecasts, freight and expense/payment exceptions. Ask drafts the tracking rules, and reviewed rules reuse the existing follow-up history and evidence checks. The signed management brief has its own Ask-taught reporting preferences and can open the exact cited finding in Ask. GPT-6 Sol drafted all six policies during signed synthetic runs. The company export mapping and staff rollout remain open. [Setup and rehearsal](../runbooks/jagadamba-synthetic-staging.md#teach-the-financial-workflows-and-management-brief)
+
+## 2026-12-02 — Reuse a commitment for repeated forwards of the same recording
+
+Ask uses the verified original-byte digest within the current WhatsApp intake to find saved drafts. Separate forwards reuse the confirmed draft and task. Concurrent drafts share the same lock, and confirmation through an older duplicate draft resolves to the original confirmation. The original event and its access checks remain authoritative. [Handover rehearsal](../runbooks/jagadamba-synthetic-staging.md#simulate-a-noisy-shift-handover)
+
+## 2026-12-02 — Rehearse a noisy shift handover in signed Chrome
+
+The commitment panel is now available through the Work host's signed session projection. In the staged simulation, GPT-6 Sol retained Maya’s corrected Thursday deadline and proof from a two-voice Opus recording. The lead needed no field corrections for her task and excluded one unassigned item. A partial receipt kept the reported task open until a separate reviewer checked the late signed copy. A delivery replay reused the original intake. A separate forward with a new message ID created a second task when confirmed. [Handover rehearsal](../runbooks/jagadamba-synthetic-staging.md#simulate-a-noisy-shift-handover)
+
+## 2026-12-02 — Replay actual meeting records through commitment tracking
+
+GPT-6 Sol extracted the finance director’s due action from a public board log. A separate Council minute established that the proposed process was presented. The signed replay of the captured answer moved the task through due, reported, overdue for proof and verified. The simulated delivery and local accounts leave a Jagadamba staff trial open. [Method and sources](../runbooks/jagadamba-synthetic-staging.md#replay-one-public-meeting)
+
+## 2026-12-02 — Track confirmed commitments from forwarded meetings
+
+A signed Jagadamba lead opens a WhatsApp text or voice transcript in Work and uses Ask to draft explicit commitments. Batch confirmation records roster owners, dates and proof requirements. Assignees see due and overdue items and can report completion. A separate lead records checked evidence to close the task. Native rehearsal and a source-bound GPT-6 Sol run covered both input formats, draft replay, correction, task recovery and verification. The voice and WhatsApp event were synthetic. Customer rollout remains unverified. [Setup and evidence](../runbooks/jagadamba-synthetic-staging.md#track-commitments-from-a-forwarded-meeting)
+
+## 2026-12-02 — Probe management commitments in signed Ask
+
+On the synthetic Jagadamba intake, forwarded text ended at the gateway and forwarded audio produced a retained transcript in review. GPT-6 Sol distinguished a dated commitment from a tentative idea in signed Ask when explicitly asked to preview the note or pasted transcript. It kept a later completion claim unverified while the signed register and upload receipt were missing. A raw paste in Ask treated a sentence from the meeting note as a Work instruction and returned “Work could not start.” The rehearsal created zero Work assignments and zero follow-up events. A forward-only workflow still needs source-aware drafting, a confirmed owner and date, and an evidence-backed case. [Rerun the probe](../runbooks/jagadamba-synthetic-staging.md#probe-management-commitments-from-a-note-or-voice-message)
+
+## 2026-12-02 — Teach an upper-threshold procurement rule with the shared engine
+
+Procurement now exposes controlled, weighted landed-cost comparisons for the same supplier, plant, material and grade. The same evaluator, Ask validation and case history support both rising price rules and falling sales rules. In the signed synthetic run, GPT-6 Sol drafted a price case above 110% of the same completed month last year and recovery at or below 105%, and interpreted a short buyer note. Unmatched freight withheld closure. A covered price at 105% closed the case, and a correction to 107% reopened it. [Procurement teaching and ERP requirements](../runbooks/jagadamba-synthetic-staging.md#teach-procurement-price-variance)
+
+## 2026-12-02 — Teach and validate numerical dealer sales rules in Ask
+
+The signed Dealer Sales workspace imports controlled monthly sales and returns. The shared comparison evaluator accepts a rule drafted in Ask and validates the workflow owner's expected examples against the exact ERP revision before publication. The existing case runner uses the saved rule and replays comparable periods to apply corrections. In the final signed synthetic run, GPT-6 Sol drafted the 75% opening and 90% recovery thresholds and interpreted two staff notes. A dealer stayed open at 88%, recovered at 90%, and reopened after a correction to 89%. The target-company ERP field mapping and refresh cadence remain unverified. [Sales rule workflow](../runbooks/jagadamba-synthetic-staging.md#teach-and-validate-sales-comparison-rules)
+
+## 2026-12-02 — Rehearse dealer sales recovery through the installed Ask flow
+
+With the current receivables presets, GPT-6 Sol asked for the missing dealer sales decline and recovery signal. With a fixture supplying that signal at the Analytics adapter boundary, the same signed Ask flow taught and saved the method and recorded one staff note with a confirmed Friday follow-up. The signed case stayed open through an omitted dealer, another dealer's recovery and a partial rebound. It closed on the supplied recovery for the exact dealer and reopened after a corrected export. Production still needs a dealer sales workspace and feed, comparable-period decline rules, and source-backed recovery rules. [Dealer rehearsal](../runbooks/jagadamba-synthetic-staging.md#try-dealer-sales-recovery)
+
+## 2026-12-02 — Teach two ERP follow-up methods in Ask
+
+Ask drafts personal follow-up methods over installed Analytics findings and requires an explicit confirmation tied to its exact preview. Saved cases reuse the signed preference history, local due dates, and verified ERP evidence. The signed synthetic journey taught cash promises and overdue transfer follow-up on the same source, from empty method lists. GPT-6 Sol supplied both methods and interpreted four staff updates. The journey verified partial and reversed payments, transfer omission and receipt, replay, and session recovery. The target company's ERP delivery and operating cadence remain unverified. [Teaching and rehearsal](../runbooks/jagadamba-synthetic-staging.md#teach-a-follow-up-workflow-in-ask)
+
+## 2026-12-02 — Track dealer payment promises to posted cash
+
+The signed Receivables workspace accepts one short staff update, checks the confirmed amount and date against the selected overdue invoice, and schedules the operator's in-product follow-up. Posted invoice allocations with dated Finance controls verify payment. Partial and reversed payments adjust the follow-up state on the next accepted export. The same signed synthetic journey passed without a provider and with one real model interpretation. The target ERP mapping and export cadence are still unverified. [Staff and Finance workflow](../runbooks/jagadamba-synthetic-staging.md#payment-promises-and-follow-ups)
+
 ## 2026-12-02 — Shared interpretation for new Ask messages
 
 The model interprets new free-text turns before the app selects company answering, a native Analytics read, Work, Goals, or workflow authoring. An authorized view can supply facts while a new turn changes topic. Analytics replies cite physical rows chosen from the authorized native snapshot. The request journal keeps the interpreted route through recovery, and current source access still governs reopening. [Pilot acceptance](../plans/shared-ask-pilot-20261202.md)
+
+## 2026-12-02 — Prioritize dealer collections from posted balances
+
+The Receivables workspace has a collections queue using the existing controlled ERP exports. It groups by currency and ranks posted overdue balances per dealer. Every row shows its balance date and source rows. A signed synthetic run covered partial and zero balances, a disappeared invoice, stale data, and redelivery of a superseded same-cutoff export. [Dealer collections queue](../runbooks/jagadamba-synthetic-staging.md#dealer-collections-queue)
+
+## 2026-12-02 — Verify second-invoice correction and fresh reuse with live models
+
+The signed live Ask run rejected a premature save after invoice B exposed a line still at its grace deadline. The corrected report kept the 2 t overdue line. Fresh reuse exposed that the selector saw the teaching request but lacked the published method's declared outputs. The corrected disclosure passed the full provider-free browser run and a live rerun scoped to invoice C. Work verified the same published method's 0.25 t gap. [Reuse proof scope](../runbooks/jagadamba-synthetic-staging.md#retest-a-change-to-saved-method-reuse)
+
+## 2026-12-02 — Qualify invoice photo review with one live reading
+
+The signed Jagadamba intake rehearsal uses a rendered synthetic invoice for the selected receiving exception. The source-bound native proof and the one-contact vision run both passed. The model read invoice G1-DAILY and 17.0 tonnes billed. Finance reviewed the captured reading, Work verified the report, and a late posted receipt cleared the same finding. The WhatsApp delivery was simulated. [Photo rehearsal](../runbooks/jagadamba-synthetic-staging.md#qualify-the-synthetic-invoice-photo)
+
+## 2026-12-02 — Open daily receiving exceptions in Finance Work
+
+Finance can open a current exception from the daily brief. Fyralis derives an invoice export with custody linked to the accepted batch, selects its verified cutoff, and waits for a separate reconciliation request. The signed local test traverses batch import, exception selection, Work wait, reviewed photo, reply and independent report verification. [Receiving workflow](../runbooks/jagadamba-synthetic-staging.md#daily-plant-receiving-brief)
+
+## 2026-12-02 — Daily plant receiving brief
+
+The signed invoice service accepts a controlled plant snapshot and publishes the daily brief at one artifact head. Readers supply the expected cutoff. Partial or late exports preserve the previous verified brief. Previously open invoices that disappear require review until a covered line supplies settlement. The rehearsal uses normalized public and synthetic data. [Daily export contract](../runbooks/jagadamba-synthetic-staging.md#daily-plant-receiving-brief)
+
+## 2026-12-02 — Invoice receiving coverage and one-photo review
+
+The signed Jagadamba invoice import now checks optional ERP receiving counts, quantities and cutoffs, and protects the accepted history during corrections and redelivery. Finance can explicitly configure reconciliation to use one reviewed document. The evidence covers normalized per-invoice inputs. Raw Shaurya mapping and whole-day batch coverage remain open. [Import contract and public samples](../runbooks/jagadamba-synthetic-staging.md#receiving-coverage-for-an-invoice)
 
 ## 2026-12-02 — Guided Jagadamba invoice workflows
 

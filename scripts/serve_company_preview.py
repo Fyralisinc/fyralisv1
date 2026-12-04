@@ -666,6 +666,8 @@ def preview_host(
     release_manifest: Path | None = None,
     runtime_root: Path | None = None,
 ) -> Any:
+    from fyralis.app.jagadamba_analytics import ANALYTICS_RESOURCES
+
     if release_manifest is not None:
         from scripts.company_release import verify_release
 
@@ -747,6 +749,7 @@ def preview_host(
             admitted_work_write = work_writes and method == "POST" and (
                 api_path == "/work" or api_path.startswith("/work/")
                 or api_path == "/artifacts" or api_path.startswith("/artifacts/")
+                or api_path == "/ask/commitments"
                 or api_path == "/demonstrations" or api_path.startswith("/demonstrations/")
                 or (len(route) == 5 and route[0] == "goals" and route[2] == "next"
                     and route[4] == "work" and bool(route[1]) and bool(route[3]))
@@ -762,17 +765,23 @@ def preview_host(
             if (
                 not company_writes
                 and not admitted_work_write
+                and not (analytics_writes and method == "POST" and api_path == "/ask/management")
                 and not (
                     analytics_writes
                     and method == "POST"
                     and len(route) == 3
                     and route[0] == "analytics"
-                    and route[1] in {"procurement", "inventory", "receivables"}
-                    and route[2] in {"import", "preferences"}
+                    and route[1] in ANALYTICS_RESOURCES
+                    and (
+                        route[2] in {"import", "preferences"}
+                        or (route[1] == "receivables" and route[2] == "promise-preview")
+                    )
                 )
                 and not (
                     invoice_writes and method == "POST"
-                    and (api_path == "/invoices/import" or re.fullmatch(
+                    and (api_path in {
+                        "/invoices/import", "/invoices/daily", "/invoices/daily/exception",
+                    } or re.fullmatch(
                         r"/jagadamba/whatsapp/intake/[^/]+/review", api_path
                     ) or re.fullmatch(
                         r"/invoices/invoice-[0-9a-f]{64}/reconcile", api_path
@@ -832,8 +841,8 @@ def preview_host(
                     permitted = {"ask", "understanding", "human_attention", "invoices"}
                     if invoice_writes:
                         permitted.update(("invoice_import", "invoice_review", "invoice_reconcile"))
-                    permitted.add("analytics")
-                    for domain in ("procurement", "inventory", "receivables"):
+                    permitted.update(("analytics", "management_brief"))
+                    for domain in ANALYTICS_RESOURCES:
                         permitted.add("analytics_" + domain)
                         if analytics_writes:
                             permitted.add("analytics_import_" + domain)
@@ -846,7 +855,11 @@ def preview_host(
                         permitted.add("human_reports")
                     if work_writes:
                         permitted.update(
-                            ("work", "decision_commit", "work_navigation", "decisions_navigation")
+                            (
+                                "work", "decision_commit", "work_navigation", "decisions_navigation",
+                                "commitment_tracking", "commitment_review", "simulated_staff_questions",
+                                "staff_case_subscriptions",
+                            )
                         )
                     body["operations"] = {
                         key: value if key in permitted else False

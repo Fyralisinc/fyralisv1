@@ -25,9 +25,17 @@ class CompanyOperator(Contract):
     invoice_access: Literal["read", "import"] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    simulated_staff_questions: bool = Field(default=False, exclude_if=lambda value: not value)
     invoice_review: bool = Field(default=False, exclude_if=lambda value: not value)
+    invoice_review_evidence: Literal["document_and_voice", "reviewed_document"] = Field(
+        default="document_and_voice", exclude_if=lambda value: value == "document_and_voice"
+    )
+    commitment_name: str | None = Field(
+        default=None, min_length=1, max_length=200, pattern=r"\S", exclude_if=lambda value: value is None
+    )
+    commitment_lead: bool = Field(default=False, exclude_if=lambda value: not value)
     analytics_workspaces: tuple[AnalyticsWorkspace, ...] = Field(
-        default=(), max_length=3, exclude_if=lambda value: not value
+        default=(), max_length=len(ANALYTICS_RESOURCES), exclude_if=lambda value: not value
     )
 
     def analytics_service(self) -> AnalyticsService | None:

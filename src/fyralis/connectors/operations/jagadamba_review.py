@@ -35,6 +35,7 @@ class InvoiceMediaSource(Contract):
 class ReviewedInvoiceMedia(Contract):
     invoice_revision: ArtifactRef
     ready: bool
+    document_reviewed: bool = False
     missing: tuple[str, ...]
     sources: tuple[InvoiceMediaSource, ...]
 
@@ -75,7 +76,11 @@ def reviewed_media_bindings(
             if not (modes & kinds)
         )
         return ReviewedInvoiceMedia(
-            invoice_revision=ref, ready=not missing, missing=missing, sources=reviewed
+            invoice_revision=ref,
+            ready=not missing,
+            document_reviewed=bool(kinds & {"image", "pdf"}),
+            missing=missing,
+            sources=reviewed,
         )
 
     def authorize(ctx: ToolContext, _: Contract, value: Contract) -> bool:
@@ -90,7 +95,8 @@ def reviewed_media_bindings(
     return (
         ToolBinding(
             REVIEW_INVOICE_MEDIA,
-            "Read approved invoice and voice-note evidence. Wait for Finance when /ready is false.",
+            "Read Finance-reviewed evidence. /document_reviewed confirms a linked original "
+            "photo or PDF. /ready also requires a reviewed voice note.",
             "read",
             connection_id,
             InvoiceQuery,

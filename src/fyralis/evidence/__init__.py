@@ -149,3 +149,9 @@ __all__ = [
     "signal_type_epistemic_ceiling",
     "stable_payload_digest",
 ]
+
+from fyralis.evidence.postgres import ConnectionFactory
+
+__all__ += [
+    "ConnectionFactory",
+]

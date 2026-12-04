@@ -6,9 +6,11 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
+from jsonschema import Draft202012Validator
 
 from fyralis.foundation import RunId
 from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis.providers.capability_wire import inline_schema
 from fyralis.retrieval import PostgresRetrieval
 from tests.semantic_loop.test_learning_publication_pending import restart
 from tests.semantic_loop.test_scientific_learning import LifecycleScientificModel
@@ -207,6 +209,15 @@ def test_host_settles_saved_standalone_question_and_cold_replays(
         assert "HOST-OWNED LEARNING" in prompt
         assert not any(".enabled_tools=" in item for item in command)
         packet = json.loads(prompt.split("HOST LEARNING INPUT\n", 1)[1])
+        assert packet["owners"] and all(item["object_id"].startswith("O") for item in packet["owners"])
+        assert set(item["object_id"] for item in packet["owners"]) <= set(
+            packet["capability_provider_object_ids"]
+        )
+        assert "each contract's own $defs" in prompt
+        publication = packet["capability_contract"]
+        expanded = inline_schema(publication)
+        assert len(json.dumps(publication)) < 0.65 * len(json.dumps(expanded))
+        Draft202012Validator.check_schema(publication)
         contacts.append(packet["question"])
         file = Path(command[command.index("--output-last-message") + 1])
         if follow_up and len(contacts) == 1:
@@ -229,6 +240,7 @@ def test_host_settles_saved_standalone_question_and_cold_replays(
                                   "quote": observed["statement"]}],
             },
         }
+        Draft202012Validator(packet["result_contract"]).validate(result)
         file.write_text(json.dumps({
             "action": "result",
             "explanation": "The issued observations establish only the stated local facts.",

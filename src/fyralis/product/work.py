@@ -15,7 +15,7 @@ from fyralis.execution import (
     WorkRequest,
     WorkService,
 )
-from fyralis.execution.decisions import DecisionReply
+from fyralis.execution import DecisionReply
 from fyralis.foundation import Contract, PrincipalContext
 from fyralis.product.ask import ProductAskHttpApp
 from fyralis.product.work_assignments import list_assignments, read_assignment

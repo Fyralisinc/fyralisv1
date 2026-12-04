@@ -110,15 +110,22 @@ class CementLearning(PlantLearning):
                         assert not result.is_error, result
                         entries.extend(result.structured_content["entries"])
                     correction = next(row for row in entries if CONTRADICTION in row["statement"])
-                    catalog = (
-                        await sdk.call_tool(
+                    catalog_result = await sdk.call_tool(
+                        "read_learning_capabilities",
+                        {"seed_id": seed, "query": {"query": "CementCo dispatch"}},
+                    )
+                    assert not catalog_result.is_error, catalog_result
+                    catalog = catalog_result.structured_content
+                    if catalog.get("capability_context_update") == "reuse":
+                        exact = await sdk.call_tool(
                             "read_learning_capabilities",
                             {
                                 "seed_id": seed,
-                                "query": {"query": "CementCo dispatch", "limit": 8},
+                                "query": {"references": catalog["capability_references"]},
                             },
                         )
-                    ).structured_content
+                        assert not exact.is_error, exact
+                        catalog = exact.structured_content
                     target = max(
                         catalog["capability_choices"],
                         key=lambda key: catalog["capability_choices"][key]["version"],
