@@ -238,3 +238,15 @@ outbox field with the exact declared generated search addition; all owned DBs/ro
 No live data/schema/grant/image change. Real data-volume/runtime upgrade, exact release,
 coordinated recovery and RPO/RTO stay OPEN. At16:15:15 cache51,670/85,181, zero vectors, unchanged
 worker limits and disabled Think/release. [Concrete artifacts and proof](../reports/runtime-alignment-and-prefix-upgrade-20261203.md).
+
+## December4 — Joint native storage recovery core
+
+One new fictional SQL/S3/Kafka witness passes native dump/restore, exact raw correction and
+renormalization, full record/position preservation, identical canonical lost-ack replay and
+actual next-offset commit after durable success. Source SQL/objects/log remain exact; changed
+bytes at the retained position still reject. Full-field identity custody and independent absence
+retire all owned DBs/roles/buckets/topics/groups; first wrapper mount-order failure remains.
+No live runtime/schema/source change. Real managed/key/credential/stale-authority/concurrent-cut/
+representative-load/RPO/RTO gates remain open; this is not full coordinated production recovery.
+At04:21:54 target cache56,942/85,181,zero vectors, unchanged2CPU/2GiB and disabled Think/release.
+[Requirement, native owners and limits](../reports/joint-storage-recovery-20261204.md).

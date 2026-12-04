@@ -1,5 +1,17 @@
 # Explicitly deferred work
 
+## 2026-12-04 — Joint native storage recovery core completed
+
+COMPLETED one fictional native SQL/S3/Kafka restore with exact source/restored state, raw
+correction/renormalization, durable lost-ack canonical replay and actual next-offset acknowledgment.
+Same-position changed-byte rejection remains. All owned DBs/roles/buckets/topics/groups retire;
+first native pass/wrapper failure and strengthened pass remain. No deployed runtime/schema or
+source changes. OPEN managed composition and application-process/service restart, key/credential
+restore, stale external authority, concurrent cut, historic Fresh broker restoration, representative
+load/history/retention and measured freshness/RPO/RTO. GitHub cache56,942/85,181,zero vectors
+at04:21:54; full publication/read/restart remains open. No new postponement or owner approval.
+[Core scope, artifacts and exact proof](../reports/joint-storage-recovery-20261204.md).
+
 ## 2026-12-04 — Host restart endpoint correction completed; indexing remains open
 
 COMPLETED original container/volume and credential admission, approved endpoint-only correction

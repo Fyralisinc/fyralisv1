@@ -1,5 +1,15 @@
 # Engineering learnings
 
+## LRN-20261204-JOINT-RESTORE — Replay across stores before qualifying their combination
+
+An exact SQL restore and exact broker replay can coexist with a missing raw dependency. Prove
+explicit raw correction, native renormalization and the same canonical result across the joint
+cut, then acknowledge the next offset. Preserve logical delivery identity only with exact restored
+bytes/positions; a new physical broker does not authorize a new receipt scope or historical replay.
+Compare all identity fields while sorting unordered Docker mount entries; preserve wrapper
+failures separately from native operation failures. Tiny static synthetic success does not prove
+live composition, credential freshness, a concurrent cut or production RPO/RTO.
+
 ## LRN-20261204-REBOOT-CUSTODY — Keep qualification observers independent of temporary setup
 
 A persisted observer that executes a `/tmp` connection helper fails across the same host restart

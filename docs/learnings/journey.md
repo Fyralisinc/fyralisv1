@@ -1,5 +1,18 @@
 # Implementation journey
 
+## Current position — 2026-12-04 — Joint synthetic storage recovery and canonical replay pass
+
+Added one native SQL/S3/Kafka recovery witness using fictional Jira data and isolated owned
+resources. Exact SQL snapshot, raw object/normalized bytes, log fields/unset position and cold
+canonical outcome survive restore; acknowledgment advances only after durable replay. Changed
+bytes at the retained position still reject; source state remains exact. First native pass plus
+mount-order wrapper failure retained; strengthened final gate passes. Independent cleanup finds
+all owned DBs/roles/buckets/topics/groups absent. No live runtime/schema/image/source change.
+At04:21:54 UTC GitHub target cache56,942/85,181,zero vectors; pinned2CPU/2GiB worker Ready,
+zero new-pod OOM/restarts and all56 Think/release flags false. All24 approved Deployments Ready.
+Real composition, key/credential/stale-authority/representative-load/RPO/RTO and full indexing
+remain open. [Requirement, owners, exact proof and limits](../reports/joint-storage-recovery-20261204.md).
+
 ## Current position — 2026-12-04 — Host restart endpoint recovery; native code lease reclaimed
 
 Original dependency identities/volumes match after reboot; native endpoint recovery corrects13
@@ -39904,3 +39917,12 @@ Preserved interrupted attempt and all data/receipts; native attempt12 reclaims i
 the vanished transient observer dependency with a versioned private self-contained read-only
 observer. No runtime/schema/image/limits or publication-policy changes. See the dated recovery
 report above; full indexing and production recovery remain unqualified.
+
+## 2026-12-04 — Proved the joint storage recovery core
+
+Reuse native SQL snapshot restore, versioned object read/write, Kafka archive replay and Jira
+normalization/canonical owners in one isolated witness. Prove lost-ack replay, correction of a
+missing raw dependency and exact post-replay acknowledgment without changing live runtime.
+Retain mount-order wrapper failure; full-field sorted identity custody and final absence pass.
+No model/provider calls or original data copies. Full production/managed credential recovery and
+indexing remain open. [Executed proof](../reports/joint-storage-recovery-20261204.md).
