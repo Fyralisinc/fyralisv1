@@ -5619,6 +5619,17 @@
             ],
             "default": null,
             "title": "User Message"
+          },
+          "workspace_scope": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/WorkspaceAskScope"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           }
         },
         "required": [
@@ -6646,6 +6657,44 @@
           "passage"
         ],
         "title": "WorkflowControlProposal",
+        "type": "object"
+      },
+      "WorkspaceAskScope": {
+        "additionalProperties": false,
+        "description": "Opaque references to an authorized workspace read and its optional exact case.",
+        "properties": {
+          "case_id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Snapshot Id",
+            "type": "string"
+          },
+          "subscription_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Subscription Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subscription_id",
+          "snapshot_id"
+        ],
+        "title": "WorkspaceAskScope",
         "type": "object"
       }
     },
@@ -10318,6 +10367,17 @@
             ],
             "default": null,
             "title": "User Message"
+          },
+          "workspace_scope": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/WorkspaceAskScope"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           }
         },
         "required": [
@@ -11013,6 +11073,44 @@
           "description"
         ],
         "title": "WorkflowControlBinding",
+        "type": "object"
+      },
+      "WorkspaceAskScope": {
+        "additionalProperties": false,
+        "description": "Opaque references to an authorized workspace read and its optional exact case.",
+        "properties": {
+          "case_id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Snapshot Id",
+            "type": "string"
+          },
+          "subscription_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Subscription Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subscription_id",
+          "snapshot_id"
+        ],
+        "title": "WorkspaceAskScope",
         "type": "object"
       }
     },
@@ -16796,6 +16894,17 @@
             ],
             "default": null,
             "title": "User Message"
+          },
+          "workspace_scope": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/WorkspaceAskScope"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           }
         },
         "required": [
@@ -17823,6 +17932,44 @@
           "passage"
         ],
         "title": "WorkflowControlProposal",
+        "type": "object"
+      },
+      "WorkspaceAskScope": {
+        "additionalProperties": false,
+        "description": "Opaque references to an authorized workspace read and its optional exact case.",
+        "properties": {
+          "case_id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Snapshot Id",
+            "type": "string"
+          },
+          "subscription_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Subscription Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subscription_id",
+          "snapshot_id"
+        ],
+        "title": "WorkspaceAskScope",
         "type": "object"
       }
     },
@@ -21519,6 +21666,17 @@
             ],
             "default": null,
             "title": "User Message"
+          },
+          "workspace_scope": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/WorkspaceAskScope"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           }
         },
         "required": [
@@ -22214,6 +22372,44 @@
           "description"
         ],
         "title": "WorkflowControlBinding",
+        "type": "object"
+      },
+      "WorkspaceAskScope": {
+        "additionalProperties": false,
+        "description": "Opaque references to an authorized workspace read and its optional exact case.",
+        "properties": {
+          "case_id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Snapshot Id",
+            "type": "string"
+          },
+          "subscription_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Subscription Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subscription_id",
+          "snapshot_id"
+        ],
+        "title": "WorkspaceAskScope",
         "type": "object"
       }
     },
@@ -28209,6 +28405,17 @@
             ],
             "default": null,
             "title": "User Message"
+          },
+          "workspace_scope": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/WorkspaceAskScope"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           }
         },
         "required": [
@@ -29236,6 +29443,44 @@
           "passage"
         ],
         "title": "WorkflowControlProposal",
+        "type": "object"
+      },
+      "WorkspaceAskScope": {
+        "additionalProperties": false,
+        "description": "Opaque references to an authorized workspace read and its optional exact case.",
+        "properties": {
+          "case_id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Snapshot Id",
+            "type": "string"
+          },
+          "subscription_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Subscription Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subscription_id",
+          "snapshot_id"
+        ],
+        "title": "WorkspaceAskScope",
         "type": "object"
       }
     },
@@ -37781,6 +38026,17 @@
             ],
             "default": null,
             "title": "User Message"
+          },
+          "workspace_scope": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/WorkspaceAskScope"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           }
         },
         "required": [
@@ -38808,6 +39064,44 @@
           "passage"
         ],
         "title": "WorkflowControlProposal",
+        "type": "object"
+      },
+      "WorkspaceAskScope": {
+        "additionalProperties": false,
+        "description": "Opaque references to an authorized workspace read and its optional exact case.",
+        "properties": {
+          "case_id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Snapshot Id",
+            "type": "string"
+          },
+          "subscription_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Subscription Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subscription_id",
+          "snapshot_id"
+        ],
+        "title": "WorkspaceAskScope",
         "type": "object"
       }
     },
@@ -42426,6 +42720,17 @@
             ],
             "default": null,
             "title": "User Message"
+          },
+          "workspace_scope": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/WorkspaceAskScope"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           }
         },
         "required": [
@@ -43121,6 +43426,44 @@
           "description"
         ],
         "title": "WorkflowControlBinding",
+        "type": "object"
+      },
+      "WorkspaceAskScope": {
+        "additionalProperties": false,
+        "description": "Opaque references to an authorized workspace read and its optional exact case.",
+        "properties": {
+          "case_id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Snapshot Id",
+            "type": "string"
+          },
+          "subscription_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Subscription Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subscription_id",
+          "snapshot_id"
+        ],
+        "title": "WorkspaceAskScope",
         "type": "object"
       }
     },
@@ -56413,6 +56756,17 @@
             ],
             "default": null,
             "title": "User Message"
+          },
+          "workspace_scope": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/WorkspaceAskScope"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           }
         },
         "required": [
@@ -57163,6 +57517,44 @@
           "description"
         ],
         "title": "WorkflowControlBinding",
+        "type": "object"
+      },
+      "WorkspaceAskScope": {
+        "additionalProperties": false,
+        "description": "Opaque references to an authorized workspace read and its optional exact case.",
+        "properties": {
+          "case_id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Snapshot Id",
+            "type": "string"
+          },
+          "subscription_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Subscription Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subscription_id",
+          "snapshot_id"
+        ],
+        "title": "WorkspaceAskScope",
         "type": "object"
       }
     },
@@ -61056,6 +61448,44 @@
         ],
         "title": "WorkflowControlBinding",
         "type": "object"
+      },
+      "WorkspaceAskScope": {
+        "additionalProperties": false,
+        "description": "Opaque references to an authorized workspace read and its optional exact case.",
+        "properties": {
+          "case_id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Snapshot Id",
+            "type": "string"
+          },
+          "subscription_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Subscription Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subscription_id",
+          "snapshot_id"
+        ],
+        "title": "WorkspaceAskScope",
+        "type": "object"
       }
     },
     "additionalProperties": false,
@@ -61469,6 +61899,17 @@
         ],
         "default": null,
         "title": "User Message"
+      },
+      "workspace_scope": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/WorkspaceAskScope"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
       }
     },
     "required": [
@@ -67424,6 +67865,17 @@
             ],
             "default": null,
             "title": "User Message"
+          },
+          "workspace_scope": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/WorkspaceAskScope"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           }
         },
         "required": [
@@ -68434,6 +68886,44 @@
           "passage"
         ],
         "title": "WorkflowControlProposal",
+        "type": "object"
+      },
+      "WorkspaceAskScope": {
+        "additionalProperties": false,
+        "description": "Opaque references to an authorized workspace read and its optional exact case.",
+        "properties": {
+          "case_id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Snapshot Id",
+            "type": "string"
+          },
+          "subscription_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Subscription Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subscription_id",
+          "snapshot_id"
+        ],
+        "title": "WorkspaceAskScope",
         "type": "object"
       }
     },
@@ -168784,7 +169274,10 @@
           "saved_view",
           "invoice_workflow",
           "follow_up",
-          "clarify"
+          "clarify",
+          "teach_workflow",
+          "reuse_workflow",
+          "staff_preset"
         ],
         "title": "Route",
         "type": "string"
@@ -168820,6 +169313,26 @@
         ],
         "default": null,
         "title": "Search Question"
+      },
+      "staff_preset": {
+        "anyOf": [
+          {
+            "enum": [
+              "collections",
+              "orders",
+              "lost_sales",
+              "dispatch",
+              "management",
+              "daily"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Staff Preset"
       }
     },
     "required": [

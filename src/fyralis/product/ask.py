@@ -2281,9 +2281,9 @@ class ProductAskHttpApp:
                             locations.setdefault(key, set()).update(source.row_numbers)
                     sources = [WorkspaceEvidence(
                         evidence_id=evidence_id, revision=revision, rows=tuple(sorted(rows)),
-                    ).model_dump(mode='json') for (evidence_id, revision), rows in locations.items()]
+                    ).model_dump(mode='json', exclude_none=True) for (evidence_id, revision), rows in locations.items()]
                 else:
-                    sources = [source.model_dump(mode='json') for source in workspace.sources]
+                    sources = [source.model_dump(mode='json', exclude_none=True) for source in workspace.sources]
                 return {
                     'conversation_id': request_id,
                     'mode': 'quick_answer',
