@@ -289,7 +289,7 @@ def journey(browser, host, signed, native, ask, receipts):
     assert case["key"] == native["expected"]["key"] and case["value"] == "235000"
     case_id = case["case_id"]
     (work_id,) = case["work_ids"]
-    case_work_until(signed, work_id, "waiting")
+    waiting = case_work_until(signed, work_id, "waiting")
     case_url = workspace_url(subscription=subscription, case=case_id)
     case_title = " · ".join(case["key"])
     phase(
@@ -316,19 +316,24 @@ def journey(browser, host, signed, native, ask, receipts):
         "finance-opens-native-work",
         open_path(case_url),
         role_visible("button", "Open work"),
+        {"do": "record-work-read", "id": work_id},
         click("Open work"),
         {"do": "identity", "params": {"work": work_id}},
-        {
-            "do": "visible",
-            "css": ".work-job-page [aria-label='Your work']",
-            "timeout": 45000,
-        },
+        role_visible("region", "Selected work"),
+        {"do": "visible", "text": "Waiting for an update", "within": ".work-selected-detail"},
     )
+    expected_work = {
+        "command_id": work_id,
+        "outcome": waiting.request.outcome,
+        "status": "waiting",
+    }
     assert any(
-        unquote(item["path"]) == "/api/work/" + work_id
-        and item["code"] == 200 and item["responseBoundToRequest"]
-        for item in work_view["network"]
-    ), work_view["network"]
+        unquote(item["path"]) in {"/api/work", "/api/work/" + work_id}
+        and item["code"] == 200
+        and item.get("responseBoundToRequest")
+        and item["receipt"] == expected_work
+        for item in work_view["wires"]
+    ), work_view["wires"]
 
     (question,) = sales.request("GET", QUESTIONS)["questions"]
     question_id = question["question_id"]

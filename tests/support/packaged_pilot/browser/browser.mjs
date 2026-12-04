@@ -118,6 +118,11 @@ async function setup(role) {
       );
       session.network.push(observed);
     }
+    const workId = session.recordWorkId;
+    const workList = url.pathname === "/api/work";
+    const recordedWork = workId && req.method() === "GET" &&
+      observed.responseBoundToRequest && response.ok() &&
+      (workList || decodeURIComponent(url.pathname) === "/api/work/" + workId);
     const read = (async () => {
       // Browser navigation can discard the background lists before DevTools reads
       // their bytes. Record their HTTP status only; conversation replies are evidence.
@@ -143,6 +148,21 @@ async function setup(role) {
           input: req.postDataJSON(),
           receipt: await response.json(),
         });
+      }
+      if (recordedWork) {
+        const body = await response.json();
+        const frames = workList ? body.items : [body.work];
+        const selected = frames.find((frame) => frame?.request?.command_id === workId);
+        if (selected) {
+          session.wires.push({
+            ...observed,
+            receipt: {
+              command_id: selected.request.command_id,
+              outcome: selected.request.outcome,
+              status: selected.status,
+            },
+          });
+        }
       }
       if (url.pathname === "/api/session" && response.ok()) {
         const body = await response.json();
@@ -458,6 +478,9 @@ async function execute(session, action, role) {
       );
       return;
     }
+    case "record-work-read":
+      session.recordWorkId = action.id;
+      return;
     case "shaurya-header-layout": {
       const menu = page.getByRole("button", { name: "Workspace menu", exact: true });
       await menu.waitFor({ state: "visible" });
@@ -540,6 +563,10 @@ async function capture(session, phase, outcome) {
     path: path.join(results, file),
     animations: "disabled",
   });
+  if (session.recordWorkId) {
+    session.recordWorkId = undefined;
+    await Promise.allSettled([...work]);
+  }
   return {
     ...outcome,
     url: page.url(),
