@@ -45,6 +45,14 @@ def test_signed_workspace_reopens_the_same_case_after_accepted_source_revision(
         workspace = base + "/workspace"
         page = workspace + "/collections"
 
+        def source_url(snapshot, evidence_id, selection=None, subscription_id=None):
+            scope = "coverage" if selection is None else f"cases/{selection}"
+            query = urlencode({
+                "subscription_id": subscription_id or snapshot["subscription_id"],
+                "snapshot_id": snapshot["snapshot_id"],
+            })
+            return f"{page}/{scope}/evidence/{evidence_id}?{query}"
+
         await legacy("GET", workspace, status=404)
         index, _ = await owner("GET", workspace)
         assert {row["kind"] for row in index["workflows"]} == {
@@ -78,6 +86,21 @@ def test_signed_workspace_reopens_the_same_case_after_accepted_source_revision(
         assert source_only["selected_case"] is None
         assert source_only["selection_id"] == record["source_record_id"]
         assert source_only["snapshot_id"] != unattended["snapshot_id"]
+        invoice_proof = originals["aged-bills.csv"].evidence_id
+        await owner("GET", f"/api/evidence/{invoice_proof}", status=403)
+        original_path = source_url(source_only, invoice_proof, source_only["selection_id"])
+        original, _ = await owner("GET", original_path)
+        assert original["evidence_id"] == invoice_proof
+        assert all(text in original["content"] for text in ("Row 2", "Cobalt", "F-73", "235000"))
+        assert all(text not in original["content"] for text in ("Fir", "F-72", "Reed", "F-71"))
+        await other("GET", original_path, status=403)
+        foreign_source = source_url(source_only, "foreign", source_only["selection_id"])
+        await owner("GET", foreign_source, status=404)
+        coverage, _ = await owner("GET", source_url(unattended, invoice_proof))
+        assert coverage["evidence_id"] == invoice_proof
+        assert "fresh-aged-bills.csv" in coverage["content"]
+        assert "235000" not in coverage["content"] and "F-73" not in coverage["content"]
+        await owner("GET", source_url(source_only, invoice_proof), status=409)
         projection = WorkflowWorkspace(
             host.work.staff_cases, reporting_timezone=source_only["reporting_timezone"],
         )
@@ -116,6 +139,10 @@ def test_signed_workspace_reopens_the_same_case_after_accepted_source_revision(
         assert opened["selected_case"]["evidence"] and all(
             ref["rows"] for ref in opened["selected_case"]["evidence"]
         )
+        native_original_path = source_url(opened, invoice_proof, case_id)
+        native_original, _ = await owner("GET", native_original_path)
+        assert native_original["content"] == original["content"]
+        await owner("GET", original_path, status=409)
         overview_pin = (await owner("GET", page + selected))[0]["snapshot_id"]
         assert overview_pin != opened["snapshot_id"]
         with pytest.raises(ReviewPending):
@@ -139,6 +166,7 @@ def test_signed_workspace_reopens_the_same_case_after_accepted_source_revision(
         stale = (await owner("GET", page + exact))[0]
         assert stale["stale"] and stale["selected_case"]["status"] == "unknown"
         assert not stale["selected_case"]["evidence"]
+        await owner("GET", native_original_path, status=409)
         assert (await owner("GET", base + "/" + sid))[0]["cases"][0] == native
         with pytest.raises(ReviewPending):
             projection.resolve_ask(principal, sid, opened["snapshot_id"], case_id)
@@ -150,11 +178,17 @@ def test_signed_workspace_reopens_the_same_case_after_accepted_source_revision(
         assert corrected["snapshot_id"] != opened["snapshot_id"]
         assert corrected["selected_case"]["case_id"] == case_id
         assert replacement.evidence_id in {ref["evidence_id"] for ref in corrected["sources"]}
+        updated_source_path = source_url(corrected, replacement.evidence_id, case_id)
+        revised_original, _ = await owner("GET", updated_source_path)
+        assert movement[2] in revised_original["content"]
+        assert "F-69" not in revised_original["content"]
+        await owner("GET", source_url(corrected, previous.evidence_id, case_id), status=404)
 
         before_version = host.work.work.read_saved(principal, native["work_ids"][-1]).version
         clock._instant += timedelta(hours=2)
         refreshed = (await owner("GET", page + exact))[0]
         assert refreshed["snapshot_id"] != corrected["snapshot_id"]
+        await owner("GET", updated_source_path, status=409)
         with pytest.raises(ReviewPending):
             projection.resolve_ask(principal, sid, corrected["snapshot_id"], case_id)
         after_version = host.work.work.read_saved(principal, native["work_ids"][-1]).version
@@ -171,6 +205,10 @@ def test_signed_workspace_reopens_the_same_case_after_accepted_source_revision(
             "subscription_id": second["subscription_id"], "case_id": case_id,
         })
         await owner("GET", page + "?" + second_selector, status=404)
+        other_subscription_source = source_url(
+            opened, invoice_proof, case_id, subscription_id=second["subscription_id"],
+        )
+        await owner("GET", other_subscription_source, status=404)
         await owner("GET", page + selected + "&subscription_id=" + sid, status=422)
         beyond_page = (await owner("GET", page + exact + "&offset=25"))[0]
         assert not beyond_page["cases"] and beyond_page["selected_case"]["case_id"] == case_id
@@ -184,10 +222,14 @@ def test_signed_workspace_reopens_the_same_case_after_accepted_source_revision(
         narrowed = grant.model_copy(update={"resource_ids": frozenset()})
         authority.put_grant(issuer, narrowed, expected=grant)
         await owner("GET", page + selected, status=403)
+        refreshed_original_path = source_url(refreshed, invoice_proof, case_id)
+        await owner("GET", refreshed_original_path, status=403)
         denied = (await owner("GET", workspace))[0]["workflows"][0]
         assert denied["kind"] == "collections" and not denied["subscriptions"]
         authority.put_grant(issuer, grant, expected=narrowed)
         assert (await owner("GET", page + exact))[0]["selected_case"]["case_id"] == case_id
+        restored_original, _ = await owner("GET", refreshed_original_path)
+        assert restored_original["content"] == original["content"]
 
     with ConnectionPool(postgres_database_url, min_size=2, max_size=12,
                         reset=reset_pool_connection) as pool:

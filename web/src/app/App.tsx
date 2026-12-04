@@ -167,6 +167,7 @@ function sourceContextAtLocation(params: URLSearchParams): SourceContext | undef
   const snapshotId = params.get("sourceSnapshot");
   if (!workflow.success || !subscriptionId || !snapshotId) return undefined;
   const base = { kind: workflow.data, subscriptionId, snapshotId };
+  if (params.get("sourceCoverage") === "1") return { workflowEvidence: { ...base, coverage: true } };
   const caseId = params.get("sourceCase");
   if (caseId) return { workflowEvidence: { ...base, caseId } };
   const metricId = params.get("sourceMetric");
@@ -571,7 +572,8 @@ function ProductApp() {
         url.searchParams.set("sourceWorkflow", scope.kind);
         url.searchParams.set("sourceSubscription", scope.subscriptionId);
         url.searchParams.set("sourceSnapshot", scope.snapshotId);
-        if (scope.caseId !== undefined) url.searchParams.set("sourceCase", scope.caseId);
+        if (scope.coverage) url.searchParams.set("sourceCoverage", "1");
+        else if (scope.caseId !== undefined) url.searchParams.set("sourceCase", scope.caseId);
         else {
           url.searchParams.set("sourceMetric", scope.metricId);
           url.searchParams.set("sourceRecord", scope.recordId);

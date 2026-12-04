@@ -24,7 +24,7 @@ const sectionViews = {
   home: "home", goals: "company", requests: "requests", work: "work",
   invoices: "invoices", analytics: "analytics", ask: "ask", workflow: "workflow", alerts: "alerts",
 } satisfies Record<ProductSection, string>;
-export const workspaceSourceParams = ["source", "sourceWorkflow", "sourceSubscription", "sourceSnapshot", "sourceCase", "sourceMetric", "sourceRecord"] as const;
+export const workspaceSourceParams = ["source", "sourceWorkflow", "sourceSubscription", "sourceSnapshot", "sourceCase", "sourceMetric", "sourceRecord", "sourceCoverage"] as const;
 const navigationKeys = ["goal", "work", "resource", "ask", "thread", "reply", "view", "panel", "home", "approval", "workflow", "subscription", "case", "setup", "mode", "question", "tab", ...workspaceSourceParams];
 
 export type WorkspaceLocation = {

@@ -170,12 +170,15 @@ def _workspace_read(workspace, principal, path, scope):
         ).model_dump(mode="json")
     if len(path) == 3 and path[2] == "setup":
         return workspace.setup(principal, kind).model_dump(mode="json")
-    if len(path) == 6 and path[2] == "cases" and path[4] == "evidence":
+    case_source = len(path) == 6 and path[2] == "cases" and path[4] == "evidence"
+    coverage_source = len(path) == 5 and path[2:4] == ["coverage", "evidence"]
+    if case_source or coverage_source:
         filters = _workspace_query(scope, {"subscription_id", "snapshot_id"})
         if set(filters) != {"subscription_id", "snapshot_id"}:
-            raise ValueError("Open the exact workflow subscription and case snapshot first.")
+            raise ValueError("Open the exact workflow subscription and snapshot first.")
         result = workspace.case_evidence(
-            principal, kind, filters["subscription_id"], filters["snapshot_id"], path[3], path[5],
+            principal, kind, filters["subscription_id"], filters["snapshot_id"],
+            path[3] if case_source else None, path[-1],
         )
         return result.model_dump(mode="json")
     evidence = len(path) == 9 and path[6:8] == ["understanding", "evidence"]

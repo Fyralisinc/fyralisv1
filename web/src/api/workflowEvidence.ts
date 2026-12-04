@@ -6,8 +6,9 @@ interface EvidenceSnapshot {
 
 export type WorkflowEvidenceScope = EvidenceSnapshot &
   (
-    | { caseId: string; metricId?: never; recordId?: never }
-    | { caseId?: never; metricId: string; recordId: string }
+    | { caseId: string; metricId?: never; recordId?: never; coverage?: never }
+    | { caseId?: never; metricId: string; recordId: string; coverage?: never }
+    | { caseId?: never; metricId?: never; recordId?: never; coverage: true }
   );
 
 export function workflowEvidencePath(
@@ -19,7 +20,9 @@ export function workflowEvidencePath(
   const selection =
     scope.caseId !== undefined
       ? `cases/${part(scope.caseId)}`
-      : `metrics/${part(scope.metricId)}/records/${part(scope.recordId)}/understanding`;
+      : scope.coverage
+        ? "coverage"
+        : `metrics/${part(scope.metricId)}/records/${part(scope.recordId)}/understanding`;
   const query = new URLSearchParams({
     subscription_id: scope.subscriptionId,
     snapshot_id: scope.snapshotId,

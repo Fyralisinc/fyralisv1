@@ -2,12 +2,12 @@
   position: relative;
   height: auto;
   min-height: 64px;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template: "brand navigation actions" auto / minmax(0, 1fr) max-content max-content;
   gap: 0 12px;
   padding: 5px 16px;
 }
-.shaurya-topbar > .brand { grid-area: 1 / 1; min-width: 0; }
-.shaurya-topbar > .top-actions { grid-area: 1 / 3; }
+.shaurya-topbar > .brand { grid-area: brand; min-width: 0; }
+.shaurya-topbar > .top-actions { grid-area: actions; }
 .shaurya-brand-link {
   display: inline-flex;
   min-height: 44px;
@@ -19,11 +19,12 @@
 .shaurya-brand-link strong { font-size: 18px; letter-spacing: -.03em; }
 .topbar.shaurya-topbar .company-name {
   display: block;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.shaurya-nav { grid-area: 1 / 2; }
+.shaurya-nav { grid-area: navigation; }
 .shaurya-nav-toggle,
 .shaurya-sidebar-toggle,
 .shaurya-nav-new,
@@ -213,5 +214,5 @@
   .shaurya-topbar > .brand { gap: 5px; }
   .shaurya-brand-link { gap: 5px; }
   .shaurya-brand-link strong { display: none; }
-  .shaurya-nav-toggle { padding-inline: 5px; }
+  .shaurya-nav-toggle { min-width: 44px; padding-inline: 5px; }
 }

@@ -15,7 +15,7 @@ from pathlib import Path
 from threading import Thread
 from time import monotonic, sleep
 from types import SimpleNamespace
-from urllib.parse import urlencode
+from urllib.parse import unquote, urlencode
 
 import pytest
 import uvicorn
@@ -50,6 +50,8 @@ CASE_PATH = "/api/work/staff-cases"
 COLLECTIONS_PATH = CASE_PATH + "/workspace/collections"
 QUESTIONS = "/api/work/web-staff-questions"
 ALLOCATIONS = "bank-allocations.csv"
+CASE_QUESTION = "What remains on this invoice and promise?"
+ASK_FOLLOW_UP = "Who reported the promise?"
 
 
 class ScopedAsk(NoModel):
@@ -64,9 +66,17 @@ class ScopedAsk(NoModel):
         case = selected["facts"]["case"]
         assert case["key"] == ["Cobalt", "F-73"]
         assert case["evidence"] and case["work_links"]
-        values = collections_cells(selected["facts"]["records"], case["case_id"])
+        (record,) = selected["facts"]["records"]
+        assert record["label"] == "Cobalt / F-73" and record["source_refs"]
+        values = {cell["id"]: cell["value"] for cell in record["cells"]}
         self.turns.append({"message": message, "values": values, "case_id": case["case_id"]})
         assert (values["overdue_balance"], values["remaining_promise"]) == ("210000", "40000")
+        if message == ASK_FOLLOW_UP:
+            assert CASE_QUESTION in context["conversation"]
+            (report,) = case["reports"]
+            assert report["recipient"] == "sales"
+            return {"route": "data", "reply": "Sales reported the promise."}
+        assert message == CASE_QUESTION
         return {
             "route": "data",
             "reply": (
@@ -106,6 +116,29 @@ def workspace_url(*, subscription=None, case=None, setup=False):
 
 def text_input(name, value, **options):
     return {"do": "type", "role": "textbox", "name": name, "value": value, **options}
+
+
+def open_original(button):
+    return (
+        click(button),
+        role_visible("dialog", "Original source"),
+        {
+            "do": "visible",
+            "css": ".source-drawer .source-exact > summary",
+            "timeout": 45000,
+        },
+        {"do": "click", "text": "Exact original text", "within": ".source-drawer"},
+        contains("bill: F-73"),
+    )
+
+
+def check_original(result, case_id, source_id):
+    expected = COLLECTIONS_PATH + "/cases/" + case_id + "/evidence/" + source_id
+    assert any(
+        unquote(row["path"]) == expected and row["code"] == 200 and row["responseBoundToRequest"]
+        for row in result["network"]
+    ), result["network"]
+    assert "Row 2" in result["body"] and "bill: F-72" not in result["body"]
 
 
 def start_browser_host(host, signed, preset):
@@ -185,17 +218,7 @@ def journey(browser, host, signed, native, ask, receipts):
             name, steps, role=role, release_id=host.release.release_id, timeout=130, **checks
         )
         assert result["session"]["principal"] == role, result
-        # Chrome can evict the background conversation index on document navigation.
-        # The probe still records the HTTP status. No assertion consumes that response body.
-        errors = [
-            error
-            for error in result["errors"]
-            if not (
-                error.startswith("Response evidence for /api/ask/threads: response.json:")
-                and "response that was navigated away from" in error
-            )
-        ]
-        assert not errors, errors
+        assert not result["errors"], result["errors"]
         assert all(item["code"] < 500 for item in result["network"]), result["network"]
         phases[name] = {"url": result["url"], "screenshot": result["screenshot"]}
         return result
@@ -282,28 +305,30 @@ def journey(browser, host, signed, native, ask, receipts):
     selected = exact_case(finance, case_id, subscription)["selected_case"]
     assert selected["next_actor"] == "sales" and selected["evidence"]
 
-    source_id = selected["evidence"][0]["evidence_id"]
+    (opening_source,) = [source for source in selected["evidence"] if source["revision"] == 1]
+    source_id = opening_source["evidence_id"]
     source = phase(
         "finance-opens-source",
-        click("Open source " + source_id),
-        role_visible("dialog", "Original source"),
-        {
-            "do": "visible",
-            "css": ".source-drawer :is(.source-exact, .local-error)",
-            "timeout": 45000,
-        },
+        *open_original("Open fresh-aged-bills.csv"),
     )
-    source_opened = any(
-        row["path"].endswith(source_id) and row["code"] == 200 and row["responseBoundToRequest"]
-        for row in source["network"]
-    )
-    phase(
+    check_original(source, case_id, source_id)
+    work_view = phase(
         "finance-opens-native-work",
         open_path(case_url),
         role_visible("button", "Open work"),
         click("Open work"),
         {"do": "identity", "params": {"work": work_id}},
+        {
+            "do": "visible",
+            "css": ".work-job-page [aria-label='Your work']",
+            "timeout": 45000,
+        },
     )
+    assert any(
+        unquote(item["path"]) == "/api/work/" + work_id
+        and item["code"] == 200 and item["responseBoundToRequest"]
+        for item in work_view["network"]
+    ), work_view["network"]
 
     (question,) = sales.request("GET", QUESTIONS)["questions"]
     question_id = question["question_id"]
@@ -394,24 +419,43 @@ def journey(browser, host, signed, native, ask, receipts):
             }
         )
 
-    question_text = "What remains on this invoice and promise?"
     answer = phase(
         "finance-asks-with-case-context",
         click("Ask about this case"),
-        text_input("Ask Fyralis", question_text),
+        text_input("Ask Fyralis", CASE_QUESTION),
         click("Send to Fyralis"),
-        {"do": "answer", "message": question_text},
+        {"do": "answer", "message": CASE_QUESTION},
         contains("NPR 40,000 left"),
     )
     (submitted,) = [
         wire for wire in answer["wires"] if wire["path"] == "/api/ask" and wire["method"] == "POST"
     ]
-    assert submitted["input"]["workspace_scope"] == {
+    scope = {
         "subscription_id": subscription,
         "snapshot_id": movements[-1]["snapshot"],
         "case_id": case_id,
     }
-    assert len(ask.turns) == 1
+    assert submitted["input"]["workspace_scope"] == scope
+    thread = submitted["input"]["thread_id"]
+    cited = phase(
+        "finance-opens-cited-ask-original",
+        *open_original("Open original source · Revision 1 · Rows 2"),
+    )
+    check_original(cited, case_id, source_id)
+    phase(
+        "finance-reopens-and-follows-up-in-ask",
+        click("Close source"),
+        {"do": "identity", "params": {"thread": thread}},
+        {"do": "reload"},
+        {**contains("NPR 40,000 left"), "timeout": 45000},
+        text_input("Ask Fyralis", ASK_FOLLOW_UP),
+        click("Send to Fyralis"),
+        {"do": "answer", "message": ASK_FOLLOW_UP},
+        contains("Sales reported the promise."),
+    )
+    saved = finance.request("GET", "/api/ask/threads/" + thread)
+    assert saved["workspace_scope"] == scope
+    assert [turn["message"] for turn in ask.turns] == [CASE_QUESTION, ASK_FOLLOW_UP]
 
     phase(
         "sales-cannot-open-finance-case",
@@ -422,11 +466,14 @@ def journey(browser, host, signed, native, ask, receipts):
     )
     mobile = phase(
         "finance-mobile-reloads-exact-case",
-        {"do": "size", "width": 390, "height": 844},
+        {"do": "size", "width": 320, "height": 710},
         open_path(case_url),
         role_visible("heading", case_title),
+        {"do": "shaurya-header-layout"},
+        {"do": "size", "width": 390, "height": 844},
         {"do": "reload"},
         {"do": "identity", "params": {"case": case_id, "subscription": subscription}},
+        {"do": "shaurya-header-layout"},
         contains("210,000 NPR"),
         contains("40,000 NPR"),
         same_width=True,
@@ -451,14 +498,12 @@ def journey(browser, host, signed, native, ask, receipts):
                 "subscription_id": subscription,
                 "movements": movements,
                 "scripted_ask": ask.turns,
-                "source_opened": source_opened,
                 "paid_model_calls": 0,
             },
             indent=2,
         )
         + "\n"
     )
-    assert source_opened, ("The workflow's linked evidence could not be read", source["network"])
 
 
 @pytest.mark.skipif(not RECEIPTS, reason="opt-in compiled browser proof")

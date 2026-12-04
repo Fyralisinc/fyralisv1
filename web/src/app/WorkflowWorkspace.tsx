@@ -112,6 +112,18 @@ function SnapshotCoverage({
   data: StaffWorkspace;
   onOpenEvidence: WorkflowWorkspaceProps["onOpenEvidence"];
 }) {
+  const coverageScope =
+    data.subscription_id &&
+    data.snapshot_id &&
+    !data.stale &&
+    data.coverage === "current"
+      ? {
+          kind: data.kind,
+          subscriptionId: data.subscription_id,
+          snapshotId: data.snapshot_id,
+          coverage: true as const,
+        }
+      : undefined;
   const installed = data.subscriptions.find(
     (item) => item.subscription_id === data.subscription_id,
   );
@@ -209,16 +221,26 @@ function SnapshotCoverage({
           )}
           {data.sources.length > 0 && (
             <ul className="workflow-workspace__list">
-              {data.sources.map((source) => (
+              {data.sources.map((source, index) => (
                 <li key={`${source.evidence_id}:${source.revision}`}>
-                  <button
-                    type="button"
-                    className="workflow-workspace__button"
-                    onClick={() => onOpenEvidence(source.evidence_id)}
-                  >
-                    Open source {source.evidence_id} · revision{" "}
-                    {source.revision}
-                  </button>
+                  {coverageScope ? (
+                    <button
+                      type="button"
+                      className="workflow-workspace__button"
+                      onClick={() =>
+                        onOpenEvidence(source.evidence_id, {
+                          workflowEvidence: coverageScope,
+                        })
+                      }
+                    >
+                      View {source.artifact_id ?? `source ${index + 1}`} details
+                    </button>
+                  ) : (
+                    <p>{source.artifact_id ?? `Source ${index + 1}`}</p>
+                  )}
+                  <p className="workflow-workspace__subtle">
+                    Revision {source.revision}
+                  </p>
                 </li>
               ))}
             </ul>
@@ -265,6 +287,42 @@ function CaseInspector({
   const subscriptionId = data.subscription_id;
   const snapshotId = data.snapshot_id;
   const selectionId = data.selection_id;
+  const caseScope =
+    subscriptionId &&
+    snapshotId &&
+    selectionId &&
+    !data.stale &&
+    data.coverage === "current"
+      ? {
+          kind: data.kind,
+          subscriptionId,
+          snapshotId,
+          caseId: selectionId,
+        }
+      : undefined;
+  const exactRecord = data.selected_record;
+  const measures = exactRecord?.cells.length
+    ? exactRecord.cells
+    : entry.measures;
+  const evidence = new Map(
+    entry.evidence.map((source) => [
+      `${source.evidence_id}:${source.revision}`,
+      source,
+    ]),
+  );
+  for (const source of exactRecord?.source_refs ?? []) {
+    if (!source.evidence_id) continue;
+    const key = `${source.evidence_id}:${source.logical_revision}`;
+    const reference = evidence.get(key);
+    evidence.set(key, {
+      evidence_id: source.evidence_id,
+      artifact_id: source.artifact_id,
+      revision: source.logical_revision,
+      rows: [
+        ...new Set([...(reference?.rows ?? []), ...source.row_numbers]),
+      ].sort((a, b) => a - b),
+    });
+  }
   const [reviewOpened, setReviewOpened] = useState(false);
   useLayoutEffect(() => {
     heading.current?.focus();
@@ -374,10 +432,10 @@ function CaseInspector({
             <Timestamp value={data.as_of} timezone={data.reporting_timezone} />
           </p>
         )}
-        {retainedRecord?.reason && <p>{retainedRecord.reason}</p>}
-        {entry.measures.length > 0 ? (
+        {exactRecord?.reason && <p>{exactRecord.reason}</p>}
+        {measures.length > 0 ? (
           <dl className="workflow-workspace__facts">
-            {entry.measures.map((measure) => (
+            {measures.map((measure) => (
               <div key={measure.label}>
                 <dt>{measure.label}</dt>
                 <dd>{exactValue(measure.value, measure.unit)}</dd>
@@ -428,22 +486,25 @@ function CaseInspector({
       )}
       <section aria-label="Evidence">
         <h3>Evidence</h3>
-        {entry.evidence.length === 0 ? (
+        {evidence.size === 0 || !caseScope ? (
           <p className="workflow-workspace__subtle">
             No accessible source is linked to this case.
           </p>
         ) : (
           <ul className="workflow-workspace__list">
-            {entry.evidence.map((source) => (
+            {[...evidence.values()].map((source, index) => (
               <li key={`${source.evidence_id}:${source.revision}`}>
                 <button
                   type="button"
                   className="workflow-workspace__button"
                   onClick={() =>
-                    onOpenEvidence(source.evidence_id, { claim: title })
+                    onOpenEvidence(source.evidence_id, {
+                      claim: title,
+                      workflowEvidence: caseScope,
+                    })
                   }
                 >
-                  Open source {source.evidence_id}
+                  Open {source.artifact_id ?? `source ${index + 1}`}
                 </button>
                 <p className="workflow-workspace__subtle">
                   Revision {source.revision}
@@ -459,16 +520,7 @@ function CaseInspector({
         <WorkflowCaseUnderstanding
           understanding={entry.understanding}
           onOpenEvidence={onOpenEvidence}
-          sourceScope={
-            subscriptionId && snapshotId && selectionId
-              ? {
-                  kind: data.kind,
-                  subscriptionId,
-                  snapshotId,
-                  caseId: selectionId,
-                }
-              : undefined
-          }
+          sourceScope={caseScope}
         />
       )}
     </aside>
@@ -490,17 +542,7 @@ function sourceOnlyCase(
     next_actor: null,
     work_ids: [],
     work_links: [],
-    evidence: record.source_refs.flatMap((source) =>
-      source.evidence_id
-        ? [
-            {
-              evidence_id: source.evidence_id,
-              revision: source.logical_revision,
-              rows: source.row_numbers,
-            },
-          ]
-        : [],
-    ),
+    evidence: [],
     reports: record.reports,
     measures: record.cells.map(({ label, value, unit }) => ({
       label,

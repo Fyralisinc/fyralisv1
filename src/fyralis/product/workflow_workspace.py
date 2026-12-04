@@ -15,9 +15,10 @@ from fyralis.app.staff_case_activation import ReviewPending
 from fyralis.app.staff_case_monitor import MonitorView, monitor_view
 from fyralis.app.staff_cases import STAFF_PRESET_PREFIX, StaffCase, StaffCaseService
 from fyralis.app.staff_question_work import SEND, SentQuestion
+from fyralis.connectors.operations.local_formats import CSV, read_table_with_rows
 from fyralis.connectors.operations.workflow_records import MEASURE_RECORDS, RecordMeasurementsResult
 from fyralis.execution.operating_inputs import StaffPresetName
-from fyralis.foundation import Contract, PrincipalContext
+from fyralis.foundation import Contract, EvidenceId, PrincipalContext
 from fyralis.product.workflow_understanding import (
     CaseUnderstanding,
     CaseUnderstandingReader,
@@ -82,6 +83,7 @@ class WorkflowWorkspaceIndex(Contract):
 class WorkspaceSource(Contract):
     evidence_id: str
     revision: int
+    artifact_id: str | None = None
 
 
 class WorkspaceEvidence(WorkspaceSource):
@@ -174,16 +176,19 @@ def _kind_from_authoring(authoring_id: str) -> StaffPresetName:
 def _row_evidence(
     rows: tuple[tuple[RecordRow | None, tuple[ArtifactRef, ...]], ...],
 ) -> tuple[WorkspaceEvidence, ...]:
-    by_ref: dict[tuple[str, int], set[int]] = defaultdict(set)
+    by_ref: dict[ArtifactRef, set[int]] = defaultdict(set)
     for row, refs in rows:
         if row is None:
             continue
         for ref, positions in zip(refs, row.source_rows, strict=True):
             if positions and ref.evidence_id:
-                by_ref[(ref.evidence_id, ref.logical_revision)].update(positions)
+                by_ref[ref].update(positions)
     return tuple(
-        WorkspaceEvidence(evidence_id=eid, revision=revision, rows=tuple(sorted(positions)))
-        for (eid, revision), positions in by_ref.items()
+        WorkspaceEvidence(
+            evidence_id=ref.evidence_id, revision=ref.logical_revision, artifact_id=ref.artifact_id,
+            rows=tuple(sorted(positions)),
+        )
+        for ref, positions in by_ref.items() if ref.evidence_id is not None
     )
 
 
@@ -384,6 +389,10 @@ class WorkflowWorkspace:
         case_id: str | None = None,
         offset: int = 0,
     ) -> WorkflowWorkspaceDetail:
+        detail, _ = self._detail(principal, kind, subscription_id, case_id, offset)
+        return detail
+
+    def _detail(self, principal, kind, subscription_id, case_id, offset=0):
         name = _kind(kind)
         if offset < 0:
             raise ValueError("Choose a nonnegative case offset.")
@@ -405,7 +414,7 @@ class WorkflowWorkspace:
         }
         if subscription_id is None:
             if len(entry.subscriptions) != 1:
-                return WorkflowWorkspaceDetail(**overview)
+                return WorkflowWorkspaceDetail(**overview), ()
             subscription_id = entry.subscriptions[0].subscription_id
             selected = self._selected(principal, name, subscription_id, with_cases=True)
         assert selected is not None
@@ -536,7 +545,10 @@ class WorkflowWorkspace:
             raise ReviewPending("A source changed while opening this workspace. Read it again.")
 
         sources = tuple(
-            WorkspaceSource(evidence_id=ref.evidence_id, revision=ref.logical_revision)
+            WorkspaceSource(
+                evidence_id=ref.evidence_id, revision=ref.logical_revision,
+                artifact_id=ref.artifact_id,
+            )
             for ref in refs if ref.evidence_id
         )
         source_revision = _digest(*(ref.model_dump(mode="json") for ref in refs)) if refs else None
@@ -561,7 +573,7 @@ class WorkflowWorkspace:
         as_of = now if coverage == "current" else None
         if stale and monitor.last_successful_input_at is not None:
             as_of = monitor.last_successful_input_at.astimezone(self.timezone)
-        return WorkflowWorkspaceDetail(
+        detail = WorkflowWorkspaceDetail(
             **overview,
             subscription_id=sid,
             snapshot_id=snapshot_id,
@@ -581,6 +593,7 @@ class WorkflowWorkspace:
             monitor=monitor,
             analytics=analytics,
         )
+        return detail, refs
 
     def _case_custody(self, principal, entry, frames, refs):
         service = self._native()
@@ -690,11 +703,62 @@ class WorkflowWorkspace:
         raise LookupError("This metric record operation is unavailable.")
 
     def case_evidence(self, principal, kind, sid, snapshot_id, case_id, evidence_id):
-        detail = self.detail(principal, kind, subscription_id=sid, case_id=case_id)
+        detail, refs = self._detail(principal, kind, sid, case_id)
         if detail.coverage != "current" or detail.snapshot_id != snapshot_id:
             raise ReviewPending("This case snapshot changed. Open the current records.")
-        if detail.selected_case is None:
-            raise LookupError("This case evidence is unavailable.")
-        return read_workflow_case_evidence(
-            self.understanding, principal, detail.selected_case, evidence_id,
+        ref = next((ref for ref in refs if ref.evidence_id == evidence_id), None)
+        if case_id is None and ref is not None:
+            return self._accepted_original(principal, ref, None)
+
+        case = detail.selected_case
+        record = detail.selected_record
+        row_groups = []
+        if ref is not None and case is not None:
+            row_groups.extend(
+                item.rows for item in case.evidence
+                if (item.evidence_id, item.revision) == (evidence_id, ref.logical_revision)
+            )
+        if ref is not None and record is not None:
+            row_groups.extend(
+                item.row_numbers for item in record.source_refs
+                if (item.resource_id, item.artifact_id, item.logical_revision, item.evidence_id)
+                == (ref.resource_id, ref.artifact_id, ref.logical_revision, evidence_id)
+            )
+        if ref is not None and row_groups:
+            return self._accepted_original(principal, ref, frozenset().union(*row_groups))
+        if case is not None:
+            return read_workflow_case_evidence(self.understanding, principal, case, evidence_id)
+        raise LookupError("This workflow evidence is unavailable.")
+
+    def _accepted_original(self, principal, ref, positions):
+        from fyralis.product.goals import ProductEvidenceSource
+
+        host = self._native().host
+        source_id = ref.evidence_id
+        if source_id is None:
+            raise LookupError("This workflow evidence is unavailable.")
+        sections = [f"{ref.artifact_id}\nAccepted revision {ref.logical_revision}"]
+        if positions:
+            if ref.media_type != CSV:
+                raise LookupError("The original table format cannot be opened in this workflow.")
+            original = read_table_with_rows(host.artifacts.read(principal, ref), ref.media_type)
+            rows = [(number, cells) for number, cells in original if number in positions]
+            if {number for number, _ in rows} != positions:
+                raise ReviewPending("The contributing rows changed. Open the current records.")
+            for number, cells in rows:
+                values = "\n".join(f"{name}: {value}" for name, value in cells.items())
+                sections.append(f"Row {number}\n{values}")
+        elif positions is not None:
+            sections.append("This source has no contributing rows for the selected record.")
+        else:
+            sections.append("Open a case or record to see the original rows it cites.")
+
+        if not host.artifacts.is_current(principal, ref):
+            raise ReviewPending("The original source changed. Open the current records.")
+        original = host.evidence.get(principal.tenant_id, EvidenceId(source_id), principal)
+        if original is None or original.stable_payload_digest != ref.payload_digest:
+            raise LookupError("This workflow evidence is unavailable.")
+        source = ProductEvidenceSource.from_evidence(original)
+        return ProductEvidenceSource(
+            **source.model_dump(exclude={"content"}), content="\n\n".join(sections),
         )

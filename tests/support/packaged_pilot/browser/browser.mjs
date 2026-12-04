@@ -119,7 +119,10 @@ async function setup(role) {
       session.network.push(observed);
     }
     const read = (async () => {
-      const ask = /^\/api\/ask(?:\/[^/]+)?$/.test(url.pathname);
+      // Browser navigation can discard the background lists before DevTools reads
+      // their bytes. Record their HTTP status only; conversation replies are evidence.
+      const ask = /^\/api\/ask(?:\/[^/]+)?$/.test(url.pathname) &&
+        !["/api/ask/threads", "/api/ask/follow-up-drafts"].includes(url.pathname);
       const command =
         req.method() === "POST" &&
         /\/(?:commands|control|commit)$/.test(url.pathname);
@@ -455,6 +458,27 @@ async function execute(session, action, role) {
       );
       return;
     }
+    case "shaurya-header-layout": {
+      const menu = page.getByRole("button", { name: "Workspace menu", exact: true });
+      await menu.waitFor({ state: "visible" });
+      const layout = await page.locator(".shaurya-topbar").evaluate((header) => {
+        const measure = (selector) => {
+          const { left, right, width, height } = header.querySelector(selector).getBoundingClientRect();
+          return { left, right, width, height };
+        };
+        return {
+          company: measure(".company-name"),
+          menu: measure(".shaurya-nav-toggle"),
+          account: measure(".account-menu summary"),
+          companyOverflow: getComputedStyle(header.querySelector(".company-name")).textOverflow,
+          viewport: innerWidth,
+        };
+      });
+      assert(layout.company.width > 0 && layout.companyOverflow === "ellipsis", JSON.stringify(layout));
+      assert(layout.company.right < layout.menu.left && layout.menu.right < layout.account.left, JSON.stringify(layout));
+      assert(layout.account.right <= layout.viewport && [layout.menu, layout.account].every(({ width, height }) => width >= 44 && height >= 44), JSON.stringify(layout));
+      return layout;
+    }
     case "goal-achievement-layout": {
       const completion = page.getByRole("region", { name: "Goal completion" });
       await completion.getByRole("button", { name: "Open completed work" }).waitFor();
@@ -559,6 +583,8 @@ try {
           const observation = await execute(session, action, role);
           if (action.do === "goal-typography")
             details.push({ typography: observation });
+          if (action.do === "shaurya-header-layout")
+            details.push({ shauryaHeaderLayout: observation });
           if (action.do === "steer-if-offered")
             details.push({ steering: observation });
           completed++;

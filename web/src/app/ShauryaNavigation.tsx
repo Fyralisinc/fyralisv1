@@ -97,8 +97,8 @@ export function ShauryaNavigation({ current, index, nativeLinks, onNavigate, onN
     setMenuOpen(false);
     menuToggle.current?.focus();
   }}>
-    <button ref={menuToggle} type="button" className="shaurya-nav-toggle" aria-expanded={menuOpen} aria-controls={id}
-      onClick={() => setMenuOpen((open) => !open)}><ProductIcon name="menu" /> Workspace menu</button>
+    <button ref={menuToggle} type="button" className="shaurya-nav-toggle" aria-label="Workspace menu" aria-expanded={menuOpen} aria-controls={id}
+      onClick={() => setMenuOpen((open) => !open)}><ProductIcon name="menu" /> Workspace</button>
     <button type="button" className="shaurya-sidebar-toggle" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
       aria-expanded={!collapsed} aria-controls={id} onClick={() => setCollapsed((current) => !current)}>
       <ProductIcon name={collapsed ? "forward" : "back"} />

@@ -18,13 +18,19 @@ const entry = {
   due_at: time,
   work_ids: ["work-32"],
   work_links: [{ work_id: "work-32" }],
-  evidence: [{ evidence_id: "finance-original", revision: 2, rows: [8, 10] }],
+  evidence: [
+    {
+      evidence_id: "finance-original",
+      artifact_id: "aging.csv",
+      revision: 2,
+      rows: [8, 10],
+    },
+  ],
   reports: [
     { text: "Pay on Friday", recipient: "Salesperson", received_at: time },
   ],
   measures: [
     { label: "Invoice balance", value: "195000.00100000000001", unit: "NPR" },
-    { label: "Remaining promise", value: "130000.25", unit: "NPR" },
     { label: "Posted cash", value: null, unit: "NPR" },
   ],
   next_actor: "Finance",
@@ -48,7 +54,9 @@ const page = {
   local_date: "2026-12-08",
   stale: false,
   coverage: "current",
-  sources: [{ evidence_id: "finance-original", revision: 2 }],
+  sources: [
+    { evidence_id: "finance-original", artifact_id: "aging.csv", revision: 2 },
+  ],
   active_case_ids: [entry.case_id],
   cases: [entry],
   selection_id: null,
@@ -136,12 +144,60 @@ it("opens the exact case with keyboard, uses its own Ask snapshot and restores f
         snapshot_id: "case-snapshot",
         selection_id: entry.case_id,
         selected_case: entry,
+        selected_record: {
+          id: entry.case_id,
+          native_case_id: entry.case_id,
+          source_record_id: "source-row:invoice-032",
+          label: "INV-032",
+          key: entry.key,
+          in_current_cohort: true,
+          status: "partial",
+          reason: null,
+          cells: [
+            {
+              id: "balance",
+              label: "Invoice balance",
+              value: "195000.00100000000001",
+              unit: "NPR",
+            },
+            {
+              id: "remaining_promise",
+              label: "Remaining promise",
+              value: "130000.25",
+              unit: "NPR",
+            },
+            { id: "posted", label: "Posted cash", value: null, unit: "NPR" },
+          ],
+          source_refs: [
+            {
+              resource_id: "erp",
+              artifact_id: "aging.csv",
+              logical_revision: 2,
+              evidence_id: "finance-original",
+              row_numbers: [10, 12],
+            },
+          ],
+          work_ids: entry.work_ids,
+          reports: [],
+        },
       });
     }),
   );
   const user = userEvent.setup();
   mount({ onOpenAsk, onOpenWork, onOpenEvidence });
   const row = await screen.findByRole("button", { name: "INV-032" });
+  await user.click(screen.getByText("Coverage details"));
+  await user.click(
+    screen.getByRole("button", { name: "View aging.csv details" }),
+  );
+  expect(onOpenEvidence).toHaveBeenCalledWith("finance-original", {
+    workflowEvidence: {
+      kind: "collections",
+      subscriptionId: "personal-flow",
+      snapshotId: "overview-snapshot",
+      coverage: true,
+    },
+  });
   row.focus();
   await user.keyboard("{Enter}");
   const inspector = await screen.findByRole("complementary", {
@@ -163,13 +219,21 @@ it("opens the exact case with keyboard, uses its own Ask snapshot and restores f
   );
   await user.click(
     within(inspector).getByRole("button", {
-      name: "Open source finance-original",
+      name: "Open aging.csv",
     }),
   );
   expect(onOpenEvidence).toHaveBeenCalledWith("finance-original", {
     claim: "INV-032",
+    workflowEvidence: {
+      kind: "collections",
+      subscriptionId: "personal-flow",
+      snapshotId: "case-snapshot",
+      caseId: "invoice-case",
+    },
   });
-  expect(within(inspector).getByText("Revision 2 · rows 8, 10")).toBeVisible();
+  expect(
+    within(inspector).getByText("Revision 2 · rows 8, 10, 12"),
+  ).toBeVisible();
   await user.click(
     within(inspector).getByRole("button", { name: "Open work" }),
   );
@@ -298,6 +362,7 @@ it("keeps a rejected reply edit in the native form and rereads the projection af
 it("reopens source-only records through the signed selector and passes that exact Ask scope", async () => {
   const recordId = "source-row:stable-record";
   const onOpenAsk = vi.fn();
+  const onOpenEvidence = vi.fn();
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string) => {
@@ -339,11 +404,23 @@ it("reopens source-only records through the signed selector and passes that exac
     }),
   );
   const user = userEvent.setup();
-  mount({ caseId: recordId, onOpenAsk });
+  mount({ caseId: recordId, onOpenAsk, onOpenEvidence });
   const inspector = await screen.findByRole("complementary", {
     name: "INV-ONLY",
   });
   expect(within(inspector).getByText("0 NPR")).toBeVisible();
+  await user.click(
+    within(inspector).getByRole("button", { name: "Open aging.csv" }),
+  );
+  expect(onOpenEvidence).toHaveBeenCalledWith("finance-original", {
+    claim: "INV-ONLY",
+    workflowEvidence: {
+      kind: "collections",
+      subscriptionId: "personal-flow",
+      snapshotId: "record-snapshot",
+      caseId: recordId,
+    },
+  });
   expect(
     within(inspector).queryByRole("button", { name: "Open work" }),
   ).toBeNull();

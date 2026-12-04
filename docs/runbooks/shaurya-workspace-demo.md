@@ -20,5 +20,6 @@ built-in commands such as “Start collections” run without a model. Open-ende
 external delivery are unavailable in this demo.
 
 The runner binds to `127.0.0.1` and defaults to the `/tmp` PostgreSQL Unix socket. Use `--pg-socket`
-for a different local socket directory. The native worker polls for up to an hour. Stop with Ctrl+C.
-The runner then verifies and drops its own temporary database. Each launch starts fresh.
+for a different local socket directory, or `--assets` to serve a specific compiled web build.
+The native worker polls for up to an hour. Stop with Ctrl+C. The runner then verifies and drops its
+own temporary database. Each launch starts fresh.

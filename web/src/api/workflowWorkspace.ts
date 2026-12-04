@@ -21,6 +21,7 @@ const label = z.string().min(1);
 const refs = z.object({
   evidence_id: id,
   revision: z.number().int().positive(),
+  artifact_id: id.nullish(),
 });
 const rows = z.array(z.number().int().positive());
 const caseReports = z.array(
@@ -211,6 +212,7 @@ export async function readWorkflowWorkspace(
     (record &&
       record.id !== selector &&
       record.source_record_id !== selector) ||
+    (record && selected && record.native_case_id !== selected.case_id) ||
     (selected &&
       selected.case_id !== selector &&
       selected.case_id !== record?.native_case_id) ||
