@@ -50,6 +50,7 @@ CASE_PATH = "/api/work/staff-cases"
 COLLECTIONS_PATH = CASE_PATH + "/workspace/collections"
 QUESTIONS = "/api/work/web-staff-questions"
 ALLOCATIONS = "bank-allocations.csv"
+COLLECTIONS_TITLE = "Payment collections"
 CASE_QUESTION = "What remains on this invoice and promise?"
 ASK_FOLLOW_UP = "Who reported the promise?"
 
@@ -238,12 +239,12 @@ def journey(browser, host, signed, native, ask, receipts):
         "finance-entry",
         {"do": "login"},
         role_visible("textbox", "Ask Fyralis"),
-        role_visible("link", "Collections"),
+        role_visible("link", COLLECTIONS_TITLE),
         same_width=True,
     )
     phase(
         "collections-route",
-        click_link("Collections"),
+        click_link(COLLECTIONS_TITLE),
         click("Review setup"),
         contains("Correction needed"),
         contains("Ask a source importer"),
@@ -280,7 +281,7 @@ def journey(browser, host, signed, native, ask, receipts):
     phase(
         "finance-activates-explicitly",
         click("Activate follow-up"),
-        role_visible("heading", "Collections"),
+        role_visible("heading", COLLECTIONS_TITLE),
     )
     (subscription,) = finance.request("GET", CASE_PATH)["subscription_ids"]
     native_path = CASE_PATH + "/" + subscription
@@ -296,8 +297,8 @@ def journey(browser, host, signed, native, ask, receipts):
         "finance-opens-case",
         {"do": "identity", "params": {"subscription": subscription}},
         click("Refresh"),
-        role_visible("button", case_title),
-        click(case_title),
+        role_visible("link", case_title),
+        click_link(case_title),
         {"do": "identity", "params": {"case": case_id, "subscription": subscription}},
         role_visible("heading", case_title),
         contains("235,000 NPR"),
@@ -309,6 +310,7 @@ def journey(browser, host, signed, native, ask, receipts):
     source_id = opening_source["evidence_id"]
     source = phase(
         "finance-opens-source",
+        {"do": "click", "text": "Sources", "within": "#workflow-case-inspector"},
         *open_original("Open fresh-aged-bills.csv"),
     )
     check_original(source, case_id, source_id)
@@ -375,7 +377,7 @@ def journey(browser, host, signed, native, ask, receipts):
         "finance-reviews-reported-promise",
         open_path(case_url),
         role_visible("heading", case_title),
-        {"do": "click", "text": "Review staff reply"},
+        click("Review staff reply"),
         {
             "do": "visible",
             "css": "#workflow-case-inspector input[type=datetime-local]",
@@ -388,7 +390,8 @@ def journey(browser, host, signed, native, ask, receipts):
         },
         text_input("Reported amount (optional)", "65000"),
         click("Record this reply"),
-        {"do": "visible", "css": "#workflow-case-inspector > [aria-label='Staff reports']"},
+        {"do": "click", "text": "Staff reports", "within": "#workflow-case-inspector"},
+        contains(starter),
     )
     reviewed = finance.request("GET", native_path)["cases"][0]
     assert reviewed["case_id"] == case_id and reviewed["progress"]["promised"] == "65000"
@@ -487,7 +490,7 @@ def journey(browser, host, signed, native, ask, receipts):
         "legacy-home",
         {"do": "login"},
         contains("Home"),
-        {"do": "absent", "role": "link", "name": "Collections"},
+        {"do": "absent", "role": "link", "name": COLLECTIONS_TITLE},
         role=LEGACY,
     )
 

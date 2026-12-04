@@ -1,15 +1,15 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { request } from "../api/client";
 import "../design/management-delegation.css";
 
 const states = {
+  needs_attention: "Needs attention",
   queued: "Queued",
   running: "Running",
   active: "Active",
   waiting: "Waiting",
   paused: "Paused",
-  needs_attention: "Needs attention",
   completed: "Completed",
   achieved: "Goal achieved",
   failed: "Failed",
@@ -48,20 +48,14 @@ type DelegationPage = {
 type Cursor = { work?: string; goal?: string };
 type Filter = "all" | "open" | "input" | "waiting" | "verified" | "overdue";
 
-const board = [
-  { name: "Needs attention", statuses: ["needs_attention"] },
-  { name: "In progress", statuses: ["queued", "running", "active"] },
-  { name: "Waiting", statuses: ["waiting", "paused"] },
-  { name: "Done", statuses: ["completed", "achieved"] },
-  { name: "Archived", statuses: ["failed", "cancelled"] },
-];
+const statusOrder = Object.keys(states) as Status[];
 
 const waitLabels = {
-  human: "Human input",
-  external: "External reply",
-  source: "Source evidence",
-  verification: "Verification",
-  other: "Other blocker",
+  human: "Waiting for input",
+  external: "Waiting for a reply",
+  source: "Waiting for records",
+  verification: "Waiting for verification",
+  other: "Blocked",
 };
 
 const date = new Intl.DateTimeFormat(undefined, {
@@ -97,6 +91,7 @@ export function ManagementDelegation({
     workId: string,
   ) => { label: string; open: () => void } | undefined;
 }) {
+  const headingId = useId();
   const [filter, setFilter] = useState<Filter>("all");
   const listing = useInfiniteQuery({
     queryKey: ["management-delegations", actorId],
@@ -125,7 +120,11 @@ export function ManagementDelegation({
     ...new Map(
       pages.flatMap((page) => page.items).map((row) => [row.id, row]),
     ).values(),
-  ];
+  ].sort(
+    (left, right) =>
+      Number(right.needs_my_input) - Number(left.needs_my_input) ||
+      statusOrder.indexOf(left.status) - statusOrder.indexOf(right.status),
+  );
   const asOf = pages[0]?.as_of;
   const open = rows.filter((row) => isOpen(row.status));
   const input = rows.filter((row) => row.needs_my_input);
@@ -137,25 +136,18 @@ export function ManagementDelegation({
       )
     : [];
   const filters: { id: Filter; label: string; rows: Assignment[] }[] = [
-    { id: "all", label: "All", rows },
+    { id: "all", label: "All assignments", rows },
     { id: "open", label: "Open", rows: open },
     { id: "input", label: "Needs my input", rows: input },
     { id: "waiting", label: "Waiting or blocked", rows: waiting },
-    { id: "verified", label: "Verified outcomes", rows: verified },
+    { id: "verified", label: "Verified", rows: verified },
     { id: "overdue", label: "Overdue", rows: overdue },
   ];
   const shown = filters.find(({ id }) => id === filter)?.rows ?? [];
   return (
-    <section className="management-delegation" aria-label="Your assignments">
+    <section className="management-delegation" aria-labelledby={headingId}>
       <div className="management-delegation__header">
-        <div>
-          <h2>Your assignments</h2>
-          {asOf && !listing.isError && (
-            <p>
-              Personal scope · as of <Time value={asOf} />
-            </p>
-          )}
-        </div>
+        <h2 id={headingId}>Your assignments</h2>
         {onStartWork && (
           <button
             type="button"
@@ -168,8 +160,8 @@ export function ManagementDelegation({
       </div>
       {listing.isPending && <p role="status">Loading assignments…</p>}
       {listing.isError ? (
-        <div role="alert">
-          <p>Your assignments could not be read.</p>
+        <div className="management-delegation__empty">
+          <p role="alert">Couldn’t load your assignments.</p>
           <button
             type="button"
             className="workflow-workspace__button"
@@ -181,148 +173,137 @@ export function ManagementDelegation({
       ) : (
         asOf && (
           <>
-            <div
-              aria-label="Filter assignments"
-              className="management-delegation__filters"
-            >
-              {filters.map(({ id, label, rows: matching }) => (
-                <button
-                  key={id}
-                  type="button"
-                  className="management-delegation__filter"
-                  aria-pressed={filter === id}
-                  onClick={() => setFilter(id)}
+            {rows.length > 0 && (
+              <label className="management-delegation__filter">
+                Show assignments
+                <select
+                  value={filter}
+                  onChange={(event) => setFilter(event.target.value as Filter)}
                 >
-                  {label} <span>{matching.length}</span>
-                </button>
-              ))}
-            </div>
-            {listing.hasNextPage && (
-              <p className="management-delegation__hint">
-                Counts reflect the assignments loaded on this page.
-              </p>
+                  {filters.map(({ id, label, rows: matching }) => (
+                    <option key={id} value={id}>
+                      {label}
+                      {listing.hasNextPage ? "" : ` (${matching.length})`}
+                    </option>
+                  ))}
+                </select>
+              </label>
             )}
-            {shown.length === 0 && (
-              <p role="status">
-                {rows.length
-                  ? "No loaded assignments match this filter."
-                  : listing.hasNextPage
-                    ? "This page has no assignments you can open."
-                    : "You have no saved assignments yet."}
-              </p>
-            )}
-            {board.map(({ name, statuses }) => {
-              const group = shown.filter((row) =>
-                statuses.includes(row.status),
-              );
-              if (!group.length) return null;
-              return (
-                <section
-                  className="management-delegation__group"
-                  aria-label={name}
-                  key={name}
-                >
-                  <h3>{name}</h3>
-                  <ul>
-                    {group.map((row) => {
-                      const related = row.work_id
-                        ? relatedWork?.(row.work_id)
-                        : undefined;
-                      const requestId = row.request_id;
-                      return (
-                        <li key={row.id}>
-                          <div className="management-delegation__assignment">
-                            <div>
-                              <h4>{row.title}</h4>
-                              <p>
-                                {row.kind === "goal_assignment"
-                                  ? "Goal assignment"
-                                  : "Work"}{" "}
-                                · Requested by you
-                              </p>
-                            </div>
-                            <span className="management-delegation__status">
-                              {states[row.status]}
-                            </span>
-                          </div>
-                          {row.instruction !== row.title && (
-                            <details>
-                              <summary>Original instruction</summary>
-                              <p>{row.instruction}</p>
-                            </details>
-                          )}
-                          {row.next_action && (
-                            <p className="management-delegation__next">
-                              {row.next_action}
+            {shown.length > 0 ? (
+              <ul className="management-delegation__list">
+                {shown.map((row) => {
+                  const related = row.work_id
+                    ? relatedWork?.(row.work_id)
+                    : undefined;
+                  const requestId = row.request_id;
+                  const openLabel =
+                    row.kind === "goal_assignment"
+                      ? "Open assignment"
+                      : "Open work";
+                  const state =
+                    row.status === "waiting" &&
+                    row.wait_kind &&
+                    !row.needs_my_input
+                      ? waitLabels[row.wait_kind]
+                      : states[row.status];
+                  const hasOriginal = row.instruction !== row.title;
+                  return (
+                    <li
+                      className="management-delegation__assignment"
+                      key={row.id}
+                    >
+                      <div className="management-delegation__row-head">
+                        <h3>{row.title}</h3>
+                        <span className="management-delegation__status">
+                          {state}
+                          {row.needs_my_input && " · Needs your input"}
+                          {row.verified && " · Verified"}
+                        </span>
+                      </div>
+                      {row.next_action && (
+                        <p className="management-delegation__next">
+                          {row.next_action}
+                        </p>
+                      )}
+                      {row.deadline && (
+                        <p className="management-delegation__meta">
+                          Due <Time value={row.deadline} />
+                        </p>
+                      )}
+                      <div className="workflow-workspace__actions">
+                        <button
+                          type="button"
+                          className="workflow-workspace__button"
+                          aria-label={`${openLabel} for ${row.title}`}
+                          onClick={() => onOpenWork(row.id)}
+                        >
+                          {openLabel}
+                        </button>
+                        {onOpenConversation && requestId && (
+                          <button
+                            type="button"
+                            className="workflow-workspace__button management-delegation__secondary"
+                            onClick={() =>
+                              onOpenConversation(
+                                requestId,
+                                row.thread_id ?? undefined,
+                              )
+                            }
+                          >
+                            Open conversation
+                          </button>
+                        )}
+                        {related && (
+                          <button
+                            type="button"
+                            className="workflow-workspace__button management-delegation__secondary"
+                            onClick={related.open}
+                          >
+                            {related.label}
+                          </button>
+                        )}
+                      </div>
+                      {(hasOriginal || row.updated_at) && (
+                        <details className="management-delegation__details">
+                          <summary>Assignment details</summary>
+                          {hasOriginal && <p>{row.instruction}</p>}
+                          {row.updated_at && (
+                            <p className="management-delegation__meta">
+                              Updated <Time value={row.updated_at} />
                             </p>
                           )}
-                          <div className="management-delegation__details">
-                            {row.wait_kind && (
-                              <span>{waitLabels[row.wait_kind]}</span>
-                            )}
-                            {row.needs_my_input && (
-                              <span>Your input is requested</span>
-                            )}
-                            {row.verified && (
-                              <span>Verified by native checks</span>
-                            )}
-                            {row.deadline && (
-                              <span>
-                                Due <Time value={row.deadline} />
-                              </span>
-                            )}
-                            {row.updated_at && (
-                              <span>
-                                Updated <Time value={row.updated_at} />
-                              </span>
-                            )}
-                          </div>
-                          <div className="workflow-workspace__actions">
-                            <button
-                              type="button"
-                              className="workflow-workspace__button"
-                              aria-label={`Open ${row.kind === "goal_assignment" ? "assignment" : "work"} for ${row.title}`}
-                              onClick={() => onOpenWork(row.id)}
-                            >
-                              {row.kind === "goal_assignment"
-                                ? "Open assignment"
-                                : "Open work"}
-                            </button>
-                            {onOpenConversation && requestId && (
-                              <button
-                                type="button"
-                                className="workflow-workspace__button"
-                                onClick={() =>
-                                  onOpenConversation(
-                                    requestId,
-                                    row.thread_id ?? undefined,
-                                  )
-                                }
-                              >
-                                Open original instruction
-                              </button>
-                            )}
-                            {related && (
-                              <button
-                                type="button"
-                                className="workflow-workspace__button"
-                                onClick={related.open}
-                              >
-                                {related.label}
-                              </button>
-                            )}
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </section>
-              );
-            })}
+                        </details>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <div className="management-delegation__empty" role="status">
+                {rows.length > 0 ? (
+                  <p>
+                    {listing.hasNextPage
+                      ? "No matching assignments loaded yet."
+                      : "No assignments match this filter."}
+                  </p>
+                ) : listing.hasNextPage ? (
+                  <p>No assignments on this page.</p>
+                ) : (
+                  <>
+                    <p className="management-delegation__empty-title">
+                      No assignments yet.
+                    </p>
+                    {onStartWork && (
+                      <p>Select Delegate work to give Fyralis an assignment.</p>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
             {listing.hasNextPage && (
               <button
                 type="button"
-                className="workflow-workspace__button"
+                className="workflow-workspace__button management-delegation__more"
                 disabled={listing.isFetchingNextPage}
                 onClick={() => void listing.fetchNextPage()}
               >

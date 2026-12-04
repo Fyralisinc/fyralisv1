@@ -13,6 +13,7 @@ const paths = {
   history: "M4 6v5h5M4 11a8 8 0 1 1 2 7M12 7v5l3 2",
   document: "M14 3H6v18h12V7l-4-4v5h4M9 12h6M9 16h6",
   send: "M12 19V5m-6 6 6-6 6 6",
+  refresh: "M20 7v5h-5M4 17v-5h5M5.1 8a7.5 7.5 0 0 1 12.5-3L20 8m-1.1 8a7.5 7.5 0 0 1-12.5 3L4 16",
   stop: "M7 7h10v10H7z",
   check: "m5 12 4 4L19 6",
   plus: "M12 5v14M5 12h14",

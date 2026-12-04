@@ -29,7 +29,7 @@ import type {
   WorkFrame,
   ProductSession,
 } from "../model";
-import { resetIdentityNavigation, useUI, workspaceHref, workspaceSourceParams, workspaceWorkflows, type ProductSection, type WorkspaceLocation, type WorkspaceWorkflow } from "../state/ui";
+import { resetIdentityNavigation, useUI, workspaceHref, workspaceSourceParams, workspaceWorkflowTitle, type ProductSection, type WorkspaceLocation, type WorkspaceWorkflow } from "../state/ui";
 import { workflowWorkspaceKind } from "../api/workflowWorkspace";
 import {
   ApiError,
@@ -883,7 +883,9 @@ function ProductApp() {
     if (ui.workflowSetup) void workspaceIndex.refetch();
     ui.openWorkspace(location);
     setConversationEntry(conversationAtLocation(true));
-    if ((location.section === "workflow" || location.section === "alerts") && !location.caseId) {
+    const changedPage = location.section !== ui.section || location.workflow !== ui.workflow ||
+      Boolean(location.setup) !== Boolean(ui.workflowSetup);
+    if (changedPage && (location.section === "workflow" || location.section === "alerts") && !location.caseId) {
       requestAnimationFrame(() => document.querySelector<HTMLElement>(".shaurya-route-page")?.focus({ preventScroll: true }));
     }
   };
@@ -3179,20 +3181,21 @@ function ProductApp() {
         </div> : ui.section === "workflow" ? <div className="shaurya-page shaurya-route-page" tabIndex={-1}>
           {workflowLocation && ui.workflowSetup ? <>
             <div className="shaurya-setup-back"><button type="button" onClick={() => navigateWorkspace(workflowLocation)}>
-              <ProductIcon name="back" /> {workspaceWorkflows[workflowLocation.workflow]}
+              <ProductIcon name="back" /> {workspaceWorkflowTitle(workflowLocation.workflow, workflowIndexEntry?.management_delegation_available)}
             </button></div>
             <StaffPresetSetup key={`${inboxProps.identity}:${workflowLocation.workflow}`}
               identity={inboxProps.identity} preset={workflowLocation.workflow}
               onConfirmed={(subscriptionId) => navigateWorkspace({ ...workflowLocation, subscriptionId, tab: "overview" })} />
           </> : workflowLocation && workflowIndexEntry && canOpenWorkspaceEntry(workflowIndexEntry) ? (
             <WorkflowWorkspace key={workflowLocation.workflow} identity={inboxProps.identity} kind={workflowLocation.workflow}
+              pageTitle={workspaceWorkflowTitle(workflowLocation.workflow, workflowIndexEntry.management_delegation_available)}
               actorId={session.data?.actor_object_id ?? undefined}
               subscriptionId={ui.workflowSubscriptionId} caseId={ui.workflowCaseId} tab={ui.workflowTab}
-              onSelectSubscription={(subscriptionId) => navigateWorkspace({ ...workflowLocation, subscriptionId, tab: "overview" })}
+              onSelectSubscription={(subscriptionId) => navigateWorkspace({ ...workflowLocation, subscriptionId, tab: ui.workflowTab })}
               onSelectTab={(tab) => navigateWorkspace({ ...workflowLocation, tab })}
               onSelectCase={(caseId, subscriptionId) => navigateWorkspace({
                 ...workflowLocation, subscriptionId: subscriptionId ?? workflowLocation.subscriptionId,
-                tab: caseId ? "overview" : ui.workflowTab, caseId: caseId ?? undefined,
+                tab: ui.workflowTab, caseId: caseId ?? undefined,
               })}
               onOpenAsk={canAsk ? openWorkspaceAsk : undefined}
               onOpenWork={openWork} onOpenEvidence={openSource}
@@ -3203,7 +3206,7 @@ function ProductApp() {
                 : openConversation({ title: "Management", returnLabel: "Back to Management", savedRequestId: requestId })}
             />
           ) : <div className="shaurya-route-message" role="main">
-            <h1>{ui.workflow ? workspaceWorkflows[ui.workflow] : "Workflows"}</h1>
+            <h1>{ui.workflow ? workspaceWorkflowTitle(ui.workflow, workflowIndexEntry?.management_delegation_available) : "Workflows"}</h1>
             {workspaceIndex.isPending ? <p role="status">Opening workflows…</p> : workspaceIndex.isError ? <p role="alert">
               Workflows could not be loaded. <button type="button" onClick={() => void workspaceIndex.refetch()}>Try again</button>
             </p> : <p>This workflow is unavailable in your current workspace.</p>}
@@ -4486,7 +4489,7 @@ function ProductApp() {
       <footer
         className={`ask-dock${ui.askOpen ? " is-open" : ""}${ui.inspectorOpen && selected && !ui.utility ? " ask-dock-goal" : ""}`}
         data-motion={askInstant ? "instant" : "pointer"}
-        hidden={askLanding || Boolean(conversationEntry) || (showingAnswer && !ui.askOpen)}
+        hidden={askLanding || (shaurya && ui.section === "workflow" && !ui.askOpen) || Boolean(conversationEntry) || (showingAnswer && !ui.askOpen)}
       >
         <div className="ask-dock-inner">
           <div

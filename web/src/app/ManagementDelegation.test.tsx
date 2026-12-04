@@ -54,6 +54,7 @@ it("opens exact personal Work and instruction and invokes the explicit delegatio
   const onStartWork = vi.fn();
   const onOpenWork = vi.fn();
   const onOpenConversation = vi.fn();
+  const openRelated = vi.fn();
   render(
     <QueryClientProvider client={new QueryClient()}>
       <ManagementDelegation
@@ -61,29 +62,43 @@ it("opens exact personal Work and instruction and invokes the explicit delegatio
         onOpenWork={onOpenWork}
         onStartWork={onStartWork}
         onOpenConversation={onOpenConversation}
+        relatedWork={(id) =>
+          id === row.work_id
+            ? { label: "Open electricity investigation", open: openRelated }
+            : undefined
+        }
       />
     </QueryClientProvider>,
   );
   const user = userEvent.setup();
-  await user.click(
-    await screen.findByRole("button", { name: "Needs my input 1" }),
-  );
+  const filter = await screen.findByRole("combobox", {
+    name: "Show assignments",
+  });
+  expect(
+    screen.getByRole("option", { name: "Needs my input (1)" }),
+  ).toBeVisible();
+  await user.selectOptions(filter, "input");
   expect(screen.getByText("Which case should this audit cover?")).toBeVisible();
   expect(screen.queryByText("Verify the dispatch record")).toBeNull();
+  expect(screen.getByText("Waiting · Needs your input")).toBeVisible();
   await user.click(
     screen.getByRole("button", {
       name: "Open work for Check the scope of the audit",
     }),
   );
   expect(onOpenWork).toHaveBeenCalledWith("work-own-waiting");
-  await user.click(
-    screen.getByRole("button", { name: "Open original instruction" }),
-  );
+  await user.click(screen.getByRole("button", { name: "Open conversation" }));
   expect(onOpenConversation).toHaveBeenCalledWith(
     "original-request",
     "original-thread",
   );
-  await user.click(screen.getByRole("button", { name: "Verified outcomes 1" }));
+  await user.click(screen.getByText("Assignment details"));
+  expect(screen.getByText(row.instruction)).toBeVisible();
+  await user.click(
+    screen.getByRole("button", { name: "Open electricity investigation" }),
+  );
+  expect(openRelated).toHaveBeenCalledOnce();
+  await user.selectOptions(filter, "verified");
   await user.click(
     screen.getByRole("button", {
       name: "Open assignment for Verify the dispatch record",
@@ -98,6 +113,82 @@ it("opens exact personal Work and instruction and invokes the explicit delegatio
       credentials: "same-origin",
     }),
   );
+});
+
+it("keeps partial assignment results honest and loads the next authorized page", async () => {
+  const page = {
+    scope: "personal",
+    as_of: "2026-12-03T18:00:00Z",
+    next_goal_cursor: null,
+  };
+  const row = {
+    id: "work-own-complete",
+    title: "Summarize closed orders",
+    instruction: "Summarize closed orders",
+    kind: "work",
+    status: "completed",
+    work_id: "work-own-complete",
+    goal_id: null,
+    request_id: null,
+    thread_id: null,
+    deadline: null,
+    created_at: null,
+    updated_at: null,
+    wait_kind: null,
+    next_action: null,
+    needs_my_input: false,
+    verified: false,
+  };
+  const fetch = vi.fn(async (url: string) => {
+    const cursor = new URL(url, location.origin).searchParams.get(
+      "work_cursor",
+    );
+    if (cursor === "next-authorized-work") {
+      return Response.json({
+        ...page,
+        next_work_cursor: "last-page",
+        items: [row],
+      });
+    }
+    if (cursor === "last-page") {
+      return Response.json({ ...page, next_work_cursor: null, items: [] });
+    }
+    return Response.json({
+      ...page,
+      next_work_cursor: "next-authorized-work",
+      items: [],
+    });
+  });
+  vi.stubGlobal("fetch", fetch);
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <ManagementDelegation actorId="reader" onOpenWork={vi.fn()} />
+    </QueryClientProvider>,
+  );
+  const user = userEvent.setup();
+  const loadMore = await screen.findByRole("button", {
+    name: "Load more assignments",
+  });
+  expect(screen.queryByText("No assignments yet.")).toBeNull();
+  expect(
+    screen.queryByRole("combobox", { name: "Show assignments" }),
+  ).toBeNull();
+  expect(screen.queryByRole("button", { name: "Delegate work" })).toBeNull();
+  await user.click(loadMore);
+  expect(
+    await screen.findByRole("heading", { name: "Summarize closed orders" }),
+  ).toBeVisible();
+  expect(screen.getByRole("option", { name: "All assignments" })).toBeVisible();
+  expect(fetch).toHaveBeenLastCalledWith(
+    "/api/work/management-delegations?work_cursor=next-authorized-work",
+    expect.anything(),
+  );
+  await user.click(
+    screen.getByRole("button", { name: "Load more assignments" }),
+  );
+  expect(
+    await screen.findByRole("option", { name: "All assignments (1)" }),
+  ).toBeVisible();
 });
 
 it("submits an instruction from the Management route through the existing Start work composer", async () => {
@@ -185,6 +276,17 @@ it("submits an instruction from the Management route through the existing Start 
     </QueryClientProvider>,
   );
   try {
+    expect(await screen.findByText("No assignments yet.")).toBeVisible();
+    const reads = () =>
+      fetch.mock.calls.filter(
+        ([url]) => String(url) === "/api/work/management-delegations",
+      ).length;
+    const originalReads = reads();
+    await user.click(screen.getByRole("button", { name: "Refresh" }));
+    await waitFor(() => expect(reads()).toBeGreaterThan(originalReads));
+    expect(
+      screen.getByText("Select Delegate work to give Fyralis an assignment."),
+    ).toBeVisible();
     await user.click(
       await screen.findByRole("button", { name: "Delegate work" }),
     );

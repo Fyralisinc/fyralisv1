@@ -15,6 +15,12 @@ Keep native conversation/draft recovery, accepted artifact revisions, Work, deci
 | Management | native management-originated Work where identifiable; management preset covers electricity cost | Label the actual investigation and its scope. Link to the exact Work. Offer broader delegation through native Work. |
 | Daily reconciliation | daily, yard movements and physical count at the same cutoff | Label positive ledger less count as a shortage and negative as a surplus. Missing input stays unknown. Check both directions. |
 
+## Workflow navigation
+
+A Finance operator opening Payment collections sees overdue invoices to follow up. Each row identifies the dealer, invoice, balance and next owner. Opening a row gives that invoice its own page. Back returns to the originating list or table. Dealer orders, Sales declines, Dispatch & delivery and Stock reconciliation follow the same pattern with their own business question and units. Management assignments opens the signed operator’s assignments, with the electricity investigation available separately.
+
+The page title matches its sidebar link. A single sentence explains the purpose. Reference tables, follow-up history and monitoring settings each have a named destination. Stale or incomplete records still show a warning on the affected page. A bookmarked invoice must reread the exact signed selection. Verify all six landing pages on desktop and phone, keyboard focus on return, a cold record link and the existing multi-role Collections correction and settlement journey.
+
 ## Delivery order and ownership
 1. Establish the failing gate at each changed entry point. Bind activation, case access and alert membership to the signed principal and the explicitly selected installation. New reads should expose only current allowed records, source versions, monitor and data coverage; absent sources produce an actionable empty state. Keep derived totals and amounts exact. Retain the original posting, correction and replacement.
 2. Put Ask first for opted-in companies. Implement browser history, source and Work deep links, a responsive keyboard-accessible page, priority items before charts, and an exact-case inspector. Use typed, authorized conversational context across follow-ups and recovery. An expired context calls for a fresh read. Preserve private drafts.

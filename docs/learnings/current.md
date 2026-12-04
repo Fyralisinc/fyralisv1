@@ -6,6 +6,8 @@ An opted-in team can open Ask, inspect six source-backed workflows, address staf
 
 The signed six-workflow index now reads current authority once per request and rechecks each installed plan and its original sources. The pinned local demo returned all six workflows in 0.62 seconds. Signed tests also verified the importer, staff recipient, and a Finance grant withdrawn and restored between reads. [Index regression](../../tests/product/test_workflow_workspace_index.py)
 
+Workflow pages now open on the operator’s follow-ups or personal assignments. Selecting a record opens a dedicated page with its figures, owner and due date. Reference tables, history and settings have their own destinations. The Management index checks authority for assignments independently of any electricity subscription. [Workflow navigation](../plans/shaurya-workspace.md#workflow-navigation) · [Browser walkthrough](../../tests/support/packaged_pilot/browser/shaurya_workflow_browse.mjs)
+
 ## 2026-12-03 — Install six built-in Jagadamba workflows in Ask
 
 Collections, orders, lost sales, dispatch, management, and daily reconciliation open a signed review from fixed workflow rules. Approval starts the existing source-backed case scheduler and addressed simulated WhatsApp Work. All six signed native journeys passed with zero model calls. With revised routing instructions, GPT-6 Sol selected the correct workflow for all six natural-language requests, including the original Orders wording, and each passed signed activation. The revised trial used one call per workflow. [Native journeys](../../tests/product/test_staff_workflow_presets.py) [Live routing check](../../tests/support/staff_preset_live.py)

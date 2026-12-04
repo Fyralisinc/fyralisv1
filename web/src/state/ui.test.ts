@@ -60,3 +60,11 @@ it("restores an exact workflow route and cleans its URL when opening native Work
   expect(window.location.search).toBe("?view=workflow&workflow=collections&subscription=installation-a&tab=activity");
   expect(useUI.getState()).toMatchObject({ workflowSubscriptionId: "installation-a", workflowTab: "activity", workflowSetup: false });
 });
+
+it("can bookmark a record within the workflow's records view", () => {
+  useUI.getState().openWorkspace({
+    section: "workflow", workflow: "collections", subscriptionId: "finance-a", tab: "records", caseId: "invoice-17",
+  });
+  window.dispatchEvent(new PopStateEvent("popstate"));
+  expect(useUI.getState()).toMatchObject({ workflowTab: "records", workflowCaseId: "invoice-17", workflowSubscriptionId: "finance-a" });
+});

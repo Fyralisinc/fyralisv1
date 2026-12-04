@@ -105,7 +105,7 @@ it("reads the exact workflow through same-origin transport and recovers from a t
   const user = userEvent.setup();
   mount();
   await user.click(await screen.findByRole("button", { name: "Retry read" }));
-  expect(await screen.findByRole("button", { name: "INV-032" })).toBeVisible();
+  expect(await screen.findByRole("link", { name: "INV-032" })).toBeVisible();
   expect(fetch).toHaveBeenCalledTimes(2);
   for (const call of fetch.mock.calls) {
     expect(call).toEqual([
@@ -116,6 +116,22 @@ it("reads the exact workflow through same-origin transport and recovers from a t
       }),
     ]);
   }
+});
+
+it("leads with overdue follow-ups and keeps records and source settings on their own pages", async () => {
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json(page)));
+  const user = userEvent.setup();
+  mount();
+  expect(await screen.findByRole("heading", { level: 1, name: "Payment collections" })).toBeVisible();
+  const queue = await screen.findByRole("heading", { name: "Invoices to follow up" });
+  expect(queue).toBeVisible();
+  expect(screen.getByText("Track overdue invoices and check whether promised payments arrive.")).toBeVisible();
+  expect(screen.queryByText("Reporting timezone")).toBeNull();
+  await user.click(screen.getByRole("link", { name: "Invoices" }));
+  expect(screen.queryByRole("heading", { name: "Invoices to follow up" })).toBeNull();
+  expect(screen.getByRole("link", { name: "Invoices" })).toHaveAttribute("aria-current", "page");
+  await user.click(screen.getByRole("link", { name: "Settings" }));
+  expect(screen.getByText("Reporting timezone")).toBeVisible();
 });
 
 it("opens the exact case with keyboard, uses its own Ask snapshot and restores focus", async () => {
@@ -185,7 +201,8 @@ it("opens the exact case with keyboard, uses its own Ask snapshot and restores f
   );
   const user = userEvent.setup();
   mount({ onOpenAsk, onOpenWork, onOpenEvidence });
-  const row = await screen.findByRole("button", { name: "INV-032" });
+  await screen.findByRole("link", { name: "INV-032" });
+  await user.click(screen.getByRole("link", { name: "Settings" }));
   await user.click(screen.getByText("Coverage details"));
   await user.click(
     screen.getByRole("button", { name: "View aging.csv details" }),
@@ -198,18 +215,22 @@ it("opens the exact case with keyboard, uses its own Ask snapshot and restores f
       coverage: true,
     },
   });
-  row.focus();
+  await user.click(screen.getByRole("link", { name: "Follow-ups" }));
+  const restoredRow = await screen.findByRole("link", { name: "INV-032" });
+  restoredRow.focus();
   await user.keyboard("{Enter}");
-  const inspector = await screen.findByRole("complementary", {
-    name: "INV-032",
-  });
+  const inspector = await screen.findByRole("region", { name: "INV-032" });
   expect(
-    within(inspector).getByRole("heading", { name: "INV-032" }),
+    within(inspector).getByRole("heading", { name: "INV-032", level: 1 }),
   ).toHaveFocus();
+  expect(within(inspector).getByText("Finance")).toBeVisible();
+  expect(screen.queryByRole("navigation", { name: "Workflow views" })).toBeNull();
   expect(
     within(inspector).getByText("195,000.00100000000001 NPR"),
   ).toBeVisible();
   expect(within(inspector).getByText("130,000.25 NPR")).toBeVisible();
+  expect(within(inspector).getByText("Unknown", { exact: true })).not.toBeVisible();
+  await user.click(within(inspector).getByText("More figures", { selector: "summary" }));
   expect(within(inspector).getByText("Unknown", { exact: true })).toBeVisible();
   expect(
     within(inspector).getByText(/Reply received\. The source changed/),
@@ -217,6 +238,8 @@ it("opens the exact case with keyboard, uses its own Ask snapshot and restores f
   expect(within(inspector).getAllByText(/Dec 8, 2026/).length).toBeGreaterThan(
     0,
   );
+  expect(within(inspector).getByText("Open aging.csv")).not.toBeVisible();
+  await user.click(within(inspector).getByText("Sources", { selector: "summary" }));
   await user.click(
     within(inspector).getByRole("button", {
       name: "Open aging.csv",
@@ -250,8 +273,8 @@ it("opens the exact case with keyboard, uses its own Ask snapshot and restores f
     "INV-032",
   );
   await user.keyboard("{Escape}");
-  expect(row).toHaveFocus();
-  expect(screen.queryByRole("complementary", { name: "INV-032" })).toBeNull();
+  expect(restoredRow).toHaveFocus();
+  expect(screen.queryByRole("region", { name: "INV-032" })).toBeNull();
   revoked = true;
   await user.click(screen.getByRole("button", { name: "Refresh" }));
   expect(await screen.findByRole("alert")).toHaveTextContent(
@@ -328,7 +351,9 @@ it("keeps a rejected reply edit in the native form and rereads the projection af
   );
   const user = userEvent.setup();
   mount({ caseId: entry.case_id });
-  await user.click(await screen.findByText("Review staff reply"));
+  const review = await screen.findByRole("button", { name: "Review staff reply" });
+  expect(review).toHaveAttribute("aria-expanded", "false");
+  await user.click(review);
   const date = await screen.findByLabelText("Follow-up date and time");
   fireEvent.change(date, { target: { value: "2026-12-11T11:30" } });
   const amount = screen.getByLabelText("Reported amount (optional)");
@@ -338,9 +363,14 @@ it("keeps a rejected reply edit in the native form and rereads the projection af
     await screen.findByText("Enter the corrected positive amount."),
   ).toBeVisible();
   expect(amount).toHaveValue("-2");
+  await user.click(review);
+  expect(amount).not.toBeVisible();
+  await user.click(review);
+  expect(amount).toHaveValue("-2");
   await user.clear(amount);
   await user.type(amount, "200");
   await user.click(screen.getByRole("button", { name: "Record this reply" }));
+  await user.click(await screen.findByText("Staff reports", { selector: "summary" }));
   expect(
     await within(
       await screen.findByRole("region", { name: "Staff reports" }),
@@ -405,10 +435,13 @@ it("reopens source-only records through the signed selector and passes that exac
   );
   const user = userEvent.setup();
   mount({ caseId: recordId, onOpenAsk, onOpenEvidence });
-  const inspector = await screen.findByRole("complementary", {
-    name: "INV-ONLY",
-  });
+  const inspector = await screen.findByRole("region", { name: "INV-ONLY" });
+  expect(within(inspector).getByRole("heading", { name: "INV-ONLY", level: 1 })).toHaveFocus();
+  expect(within(inspector).getByRole("button", { name: "Back to Payment collections" })).toBeVisible();
+  expect(screen.queryByRole("heading", { name: "Invoices to follow up" })).toBeNull();
   expect(within(inspector).getByText("0 NPR")).toBeVisible();
+  expect(within(inspector).getByText("Open aging.csv")).not.toBeVisible();
+  await user.click(within(inspector).getByText("Sources", { selector: "summary" }));
   await user.click(
     within(inspector).getByRole("button", { name: "Open aging.csv" }),
   );
@@ -434,5 +467,76 @@ it("reopens source-only records through the signed selector and passes that exac
       case_id: recordId,
     },
     "INV-ONLY",
+  );
+});
+
+it("discloses stale source coverage and restores exact case actions after refresh", async () => {
+  let current = false;
+  const onOpenAsk = vi.fn();
+  const selectedUrl = `${path}?subscription_id=${page.subscription_id}&case_id=${entry.case_id}`;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) => {
+      expect([path, selectedUrl]).toContain(url);
+      const shared = {
+        ...page,
+        coverage: current ? "current" : "stale",
+        stale: !current,
+        source_revision: current ? "rev-3" : "rev-2",
+      };
+      return Response.json(
+        url === path
+          ? shared
+          : {
+              ...shared,
+              snapshot_id: current
+                ? "fresh-case-snapshot"
+                : "stale-case-snapshot",
+              selection_id: entry.case_id,
+              selected_case: current
+                ? entry
+                : {
+                    ...entry,
+                    status: "unknown",
+                    measures: [],
+                    reply_waiting_for_source_refresh: false,
+                  },
+            },
+      );
+    }),
+  );
+  const user = userEvent.setup();
+  mount({ caseId: entry.case_id, onOpenAsk });
+  const inspector = await screen.findByRole("region", { name: "INV-032" });
+  expect(
+    within(inspector).getByText(/Figures may be out of date/i),
+  ).toBeVisible();
+  expect(
+    within(inspector).queryByRole("button", { name: "Ask about this case" }),
+  ).toBeNull();
+  await user.click(
+    within(inspector).getByText("Sources", { selector: "summary" }),
+  );
+  expect(
+    within(inspector).getByText(
+      "No accessible source is linked to this record.",
+    ),
+  ).toBeVisible();
+  expect(
+    within(inspector).queryByRole("button", { name: "Open aging.csv" }),
+  ).toBeNull();
+
+  current = true;
+  await user.click(within(inspector).getByRole("button", { name: "Refresh" }));
+  await user.click(
+    await screen.findByRole("button", { name: "Ask about this case" }),
+  );
+  expect(onOpenAsk).toHaveBeenCalledWith(
+    {
+      subscription_id: page.subscription_id,
+      snapshot_id: "fresh-case-snapshot",
+      case_id: entry.case_id,
+    },
+    "INV-032",
   );
 });

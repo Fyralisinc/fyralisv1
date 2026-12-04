@@ -352,10 +352,7 @@ class WorkflowWorkspace:
                 or self._importer_setup_available(principal, kind)
             )
             subscriptions = tuple(grouped[kind])
-            delegation = (
-                kind == "management" and not (subscriptions or setup_available)
-                and self.management_available(principal)
-            )
+            delegation = kind == "management" and self.management_available(principal)
             if use_native or setup_available or delegation:
                 entries.append(WorkflowWorkspaceEntry(
                     kind=kind,

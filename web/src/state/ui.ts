@@ -8,15 +8,18 @@ export const workResources = {
 } as const;
 export type WorkResource = keyof typeof workResources;
 export const workspaceWorkflows = {
-  collections: "Collections",
+  collections: "Payment collections",
   orders: "Dealer orders",
-  lost_sales: "Dealer sales",
-  dispatch: "Dispatch",
-  management: "Management",
-  daily: "Daily reconciliation",
+  lost_sales: "Sales declines",
+  dispatch: "Dispatch & delivery",
+  management: "Management assignments",
+  daily: "Stock reconciliation",
 } as const;
 export type WorkspaceWorkflow = keyof typeof workspaceWorkflows;
-export type WorkflowTab = "overview" | "activity" | "settings";
+export function workspaceWorkflowTitle(kind: WorkspaceWorkflow, hasAssignments?: boolean) {
+  return kind === "management" && hasAssignments === false ? "Site electricity" : workspaceWorkflows[kind];
+}
+export type WorkflowTab = "overview" | "records" | "activity" | "settings";
 type NativeSection = "home" | "goals" | "requests" | "work" | "invoices" | "analytics";
 export type ProductSection = NativeSection | "ask" | "workflow" | "alerts";
 
@@ -77,7 +80,7 @@ function locationState() {
   const tab = params.get("tab");
   const selectedGoalId = params.get("goal") || undefined;
   const section = view === "notifications" ? "alerts" : (Object.keys(sectionViews) as ProductSection[]).find((key) => sectionViews[key] === view) ?? "home";
-  const workflowTab: WorkflowTab = section === "workflow" && (tab === "activity" || tab === "settings") ? tab : "overview";
+  const workflowTab: WorkflowTab = section === "workflow" && (tab === "records" || tab === "activity" || tab === "settings") ? tab : "overview";
   return {
     section,
     workflow: section === "workflow" && workflowKey && Object.hasOwn(workspaceWorkflows, workflowKey) ? workflowKey as WorkspaceWorkflow : undefined,

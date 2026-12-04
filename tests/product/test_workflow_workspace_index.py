@@ -111,6 +111,10 @@ def test_signed_index_batches_authority_and_rechecks_revocations(
         assert ids(all_rows) == installed and all(
             row["setup_available"] for row in all_rows.values()
         )
+        assert all_rows["management"]["management_delegation_available"]
+        management, _ = await owner("GET", f"{path}/management")
+        assert management["management_delegation_available"]
+        assert management["subscription_id"] == installed["management"]
         assert (await staff("GET", path))[0]["workflows"] == []
         imports = (await importer("GET", path))[0]["workflows"]
         assert [(row["kind"], row["setup_available"], row["subscriptions"]) for row in imports] == [

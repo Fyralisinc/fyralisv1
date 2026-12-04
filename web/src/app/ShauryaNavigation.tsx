@@ -2,7 +2,7 @@ import { useId, useRef, useState, type MouseEvent, type ReactNode, type Ref } fr
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { request } from "../api/client";
-import { workspaceHref, workspaceWorkflows, type WorkspaceLocation } from "../state/ui";
+import { workspaceHref, workspaceWorkflowTitle, type WorkspaceLocation } from "../state/ui";
 import { workflowWorkspaceKind } from "../api/workflowWorkspace";
 import { ProductIcon } from "./ProductIcon";
 import "../design/shaurya-workspace.css";
@@ -84,9 +84,11 @@ export function ShauryaNavigation({ current, index, nativeLinks, onNavigate, onN
   const [collapsed, setCollapsed] = useState(false);
   const id = useId();
   const menuToggle = useRef<HTMLButtonElement>(null);
-  const workflowKinds = workflowWorkspaceKind.options.filter((kind) => index?.workflows.some((workflow) =>
-    workflow.kind === kind && canOpenWorkspaceEntry(workflow)));
-  const visibleWorkflows = workflowKinds.filter((kind) => workspaceWorkflows[kind].toLowerCase().includes(filter.trim().toLowerCase()));
+  const workflows = workflowWorkspaceKind.options.flatMap((kind) => {
+    const entry = index?.workflows.find((row) => row.kind === kind);
+    return entry && canOpenWorkspaceEntry(entry) ? [{ kind, title: workspaceWorkflowTitle(kind, entry.management_delegation_available) }] : [];
+  });
+  const visibleWorkflows = workflows.filter(({ title }) => title.toLowerCase().includes(filter.trim().toLowerCase()));
   const navigate = (location: WorkspaceLocation) => {
     setMenuOpen(false);
     onNavigate(location);
@@ -113,13 +115,13 @@ export function ShauryaNavigation({ current, index, nativeLinks, onNavigate, onN
         description={unread ? `${id}-unread` : undefined}
         note={unread ? <><span className="shaurya-unread" aria-hidden="true">{unread}</span><span id={`${id}-unread`} className="shaurya-sr-only">{`${unread} unread`}</span></> : undefined}
         onNavigate={navigate}>Needs my attention</Link>
-      {workflowKinds.length > 0 && <section className="shaurya-nav-workflows" aria-label="Workflows">
+      {workflows.length > 0 && <section className="shaurya-nav-workflows" aria-label="Workflows">
         <label htmlFor={`${id}-filter`}>Workflows</label>
         <input id={`${id}-filter`} type="search" placeholder="Filter workflows" aria-label="Filter workflows"
           value={filter} onChange={(event) => setFilter(event.currentTarget.value)} />
-        {visibleWorkflows.map((kind) => <Link key={kind} location={{ section: "workflow", workflow: kind }}
+        {visibleWorkflows.map(({ kind, title }) => <Link key={kind} location={{ section: "workflow", workflow: kind }}
           icon={kind} current={current?.section === "workflow" && current.workflow === kind} onNavigate={navigate}>
-          {workspaceWorkflows[kind]}
+          {title}
         </Link>)}
         {!visibleWorkflows.length && <p>No matching workflows</p>}
       </section>}
