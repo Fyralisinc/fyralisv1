@@ -1,5 +1,7 @@
 # Shaurya workspace local demo
 
+For a private site with individual staff sign-in and daily Finance exports, use the [Collections pilot runbook](shaurya-collections-pilot.md).
+
 Use the repository's Python development environment, the web dependencies and a local PostgreSQL
 server with pgvector and permission to create disposable databases. Run these commands from the
 repository root.

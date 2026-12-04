@@ -1,5 +1,9 @@
 # Current implementation context
 
+## 2026-12-04 — Prepare Shaurya's first live Collections import
+
+The site pilot needs two independent checks. Finance compares one partially paid invoice with a balance from its books at the same cutoff. IT checks that the signed workspace actually serves both files Finance reviewed. A recent worker poll can read the previous files. The pilot still needs a Shaurya-approved host, staff accounts and an agreed export schedule. [Private-site instructions](../runbooks/shaurya-collections-pilot.md)
+
 ## 2026-12-04 — Simulated Collections pilot with separate accounts
 
 Finance can share a Collections handoff with a named reviewer. The reviewer opens it from their morning brief, sees who accepted and can read the reconciled balance when they have access to both current originals. Finance and Sales keep their private instructions and updates. Cancelled automated questions leave the active staff inbox and remain readable in case history. [Run the three-role pilot](../runbooks/shaurya-workspace-demo.md#three-role-collections-pilot)

@@ -1,5 +1,9 @@
 # Implementation journey
 
+## 2026-12-04 — Check the Collections files at the reporting cutoff
+
+The pilot handoff adds an offline comparison against Finance's independent balance and a signed check of both accepted file digests. The checks have separate owners so a good local export cannot stand in for a successful import. [Pilot handoff](../runbooks/shaurya-collections-pilot.md)
+
 ## 2026-12-04 — Exercise Finance, Sales and the CEO separately
 
 A simulated three-account run reproduced an important difference from the executive demo. Finance reconciled a partial payment, issued a request and saw Sales accept it. A separately signed-in CEO could not see that handoff. A named, revocable status share now gives the CEO an explicit entry point. The signed regression exercises private staff updates, original-row permissions and revocation. A separate renewal check tracks the exact issued question so an old case thread stops accepting new replies when its Work is cancelled. [Three-role check](../../tests/product/test_shaurya_three_role_followup.py) · [Renewal check](../../tests/product/test_staff_workflow_source_followup.py)
