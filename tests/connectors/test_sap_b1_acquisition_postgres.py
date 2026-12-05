@@ -587,3 +587,128 @@ def test_actual_protocol_rechecks_native_lease_before_every_contact_then_success
     assert contacts == [*expected, "Login", "GET", "Logout"]
     assert native.objects.write_count == native.broker.publish_count == 1
     assert native.slot() == 0 and not returned_pages[-1].session_cleanup_required
+
+
+@pytest.mark.parametrize("reader_failure", [KeyError, RuntimeError])
+@pytest.mark.parametrize("cleanup_required", [False, True])
+def test_receipt_persisted_recovery_skips_unavailable_raw_reader(
+    native: Native,
+    monkeypatch: pytest.MonkeyPatch,
+    reader_failure: type[Exception],
+    cleanup_required: bool,
+) -> None:
+    original: Callable[..., SapB1PageV1] = acquisition.__dict__["read_page"]
+
+    def page(*args: Any, **kwargs: Any) -> SapB1PageV1:
+        return replace(original(*args, **kwargs), session_cleanup_required=cleanup_required)
+
+    monkeypatch.setattr(acquisition, "read_page", page)
+
+    def stop(stage: str) -> None:
+        if stage == "receipt_persisted":
+            raise RuntimeError("injected loss before cursor CAS")
+
+    with pytest.raises(RuntimeError, match="before cursor CAS"):
+        replace(native.executor(), after_stage=stop).process_one(resource_id="Items:live")
+    assert native.cursor_version() == 0 and native.slot() == 1
+    with native.connect() as connection:
+        capture_id = connection.execute(
+            "SELECT capture_id FROM connector_runtime.raw_capture_attempts "
+            "WHERE connector_installation_id=%s",
+            (native.installation.connector_installation_id,),
+        ).fetchone()[0]
+    recorded = native.state.capture_attempt(native.installation, capture_id)
+    assert recorded.receipt is not None and recorded.status != "complete"
+    reads: list[str] = []
+
+    class UnavailableReader:
+        def read(self, key: str) -> bytes:
+            reads.append(key)
+            raise reader_failure("original raw storage unavailable")
+
+    recovered = replace(native.executor(), reader=UnavailableReader()).process_one(
+        resource_id="Items:live"
+    )
+    assert recovered is not None and recovered.cursor.cursor_version == 1
+    assert recovered.attempt.capture_id == capture_id and recovered.receipt == recorded.receipt
+    assert recovered.attempt.provider_condition == recorded.provider_condition
+    assert native.calls == ["credential", "provider"] and reads == []
+    assert native.objects.write_count == native.broker.publish_count == 1 and native.slot() == 0
+    with native.connect() as connection:
+        assert connection.execute(
+            "SELECT paused FROM connector_runtime.ingestion_installations "
+            "WHERE connector_installation_id=%s",
+            (native.installation.connector_installation_id,),
+        ).fetchone() == (cleanup_required,)
+    if cleanup_required:
+        with pytest.raises(AcquisitionStateConflict):
+            native.executor().process_one(resource_id="Items:live")
+        native.state.set_paused(
+            native.installation,
+            paused=False,
+            operator_id="test-operator",
+            reason="external SAP session cleanup completed",
+            now=NOW,
+        )
+        native.raw = (FIXTURE_ROOT / "fixture_alpha-items-v1-page1.json").read_bytes()
+        monkeypatch.setattr(acquisition, "read_page", original)
+        corrected = native.executor().process_one(resource_id="Items:live")
+        assert corrected is not None and corrected.cursor.cursor_version == 2
+        assert native.calls == ["credential", "provider", "credential", "provider"]
+
+
+@pytest.mark.parametrize("revocation", ["generation", "resource", "lease"])
+def test_receipt_recovery_rechecks_current_fences_then_authorized_restore_succeeds(
+    native: Native,
+    revocation: str,
+) -> None:
+    def stop(stage: str) -> None:
+        if stage == "receipt_persisted":
+            raise RuntimeError("injected receipt crash")
+
+    with pytest.raises(RuntimeError, match="receipt crash"):
+        replace(native.executor(), after_stage=stop).process_one(resource_id="Items:live")
+    executor = native.executor()
+    original = executor.state.capture_attempt
+
+    def withdraw(*args: Any, **kwargs: Any) -> Any:
+        attempt = original(*args, **kwargs)
+        if revocation == "generation":
+            native.advance_generation()
+        else:
+            with native.connect() as connection:
+                assignment = "enabled=false" if revocation == "resource" else "lease_expires_at=%s"
+                values = () if revocation == "resource" else (NOW - timedelta(seconds=1),)
+                connection.execute(
+                    "UPDATE connector_runtime.ingestion_resources SET "
+                    + assignment
+                    + " WHERE connector_installation_id=%s",
+                    (*values, native.installation.connector_installation_id),
+                )
+        return attempt
+
+    executor.state.capture_attempt = withdraw  # type: ignore[method-assign]
+
+    class NoRead:
+        def read(self, key: str) -> bytes:
+            raise AssertionError("receipt recovery must not fetch raw objects")
+
+    executor.reader = NoRead()
+    with pytest.raises(AcquisitionStateConflict):
+        executor.process_one(resource_id="Items:live")
+    assert native.cursor_version() == 0 and native.calls == ["credential", "provider"]
+    assert native.objects.write_count == native.broker.publish_count == 1
+    if revocation == "resource":
+        # Fixture-only explicit restoration; register_resource forbids changing flags in place.
+        with native.connect() as connection:
+            connection.execute(
+                "UPDATE connector_runtime.ingestion_resources SET enabled=true "
+                "WHERE connector_installation_id=%s",
+                (native.installation.connector_installation_id,),
+            )
+    recovered = replace(
+        native.executor(), reader=NoRead(), clock=lambda: NOW + timedelta(seconds=61)
+    ).process_one(resource_id="Items:live")
+    assert recovered is not None and recovered.cursor.cursor_version == 1
+    contacts = ["credential", "provider"] * (2 if revocation == "generation" else 1)
+    assert native.calls == contacts and native.slot() == 0

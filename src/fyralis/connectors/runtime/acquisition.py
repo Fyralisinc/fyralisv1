@@ -2232,7 +2232,8 @@ class PostgresAcquisitionState:
     ) -> None:
         token = lease.lease_token.get_secret_value()
         if (
-            row["lease_owner_id"] != lease.owner_id
+            not bool(row["enabled"])
+            or row["lease_owner_id"] != lease.owner_id
             or row["lease_token_digest"] != _lease_digest(token)
             or int(row["lease_fencing_token"]) != lease.fencing_token
             or row["lease_expires_at"] is None

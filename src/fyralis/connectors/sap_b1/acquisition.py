@@ -133,6 +133,12 @@ class SapB1CloudExecutorV1:
             except AcquisitionStateConflict as error:
                 if str(error) != "capture attempt is not prepared":
                     raise
+            if attempt is not None and attempt.receipt is not None:
+                # Durable custody already owns the original bytes; only the native
+                # cursor handoff remains, under this fresh lease and current fences.
+                return self.state.advance_cursor(
+                    self.installation, lease, capture_id, now=self.clock()
+                )
             if position.cycle_complete and attempt is None and not start_new_cycle:
                 return None
             command = RawCaptureCommandV3(
