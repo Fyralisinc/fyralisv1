@@ -1,5 +1,19 @@
 # Implementation journey
 
+## 2026-12-05 — Plan partner-hosted SAP B1 ingestion closure
+
+Current position: the partner-hosted ingestion plan proposes P0 direct connection, authority,
+coverage/scale and Collections mapping; P1 supervised operation, packaging/recovery and exact
+partner acceptance; and conditional P2 authentication/gateway, SAP edge and additional-data paths.
+Each scenario maps to proposed acceptance cases and existing native owners. Implementation,
+real-partner qualification and the historical ERP performance prerequisite remain open.
+
+[Plan and acceptance register](../plans/sap-b1-partner-hosted-ingestion-20261205.md).
+Documentation only: no runtime, contract, schema, migration, dependency or test change. CI remains
+skipped at the human's request. This plan does not resume held capacity work, use real credentials,
+activate services or authorize deployment. Existing decision/TODO/learning records need no change:
+proposed design choices are not accepted decisions or new human-agreed deferrals.
+
 ## 2026-12-05 — Consolidate the five requested Fyralis branches
 
 Final focused verification found and corrected the native voice/intake crossing and restored the
