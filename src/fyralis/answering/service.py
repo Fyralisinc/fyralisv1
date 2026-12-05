@@ -2,9 +2,11 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Callable, Generator
+from collections.abc import Callable, Generator, Iterable
 from contextlib import contextmanager, nullcontext
-from typing import TYPE_CHECKING, cast
+from contextvars import ContextVar
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any, cast
 
 from pydantic import ValidationError
 
@@ -72,8 +74,9 @@ from fyralis.semantic_loop import (
     SemanticRunRequest,
     strip_citations,
 )
-from fyralis.semantic_loop.errors import SemanticQuestionInputsChanged
-from fyralis.semantic_loop.investigations import InvestigationDecisionEffect
+from fyralis.semantic_loop import SemanticQuestionInputsChanged
+from fyralis.semantic_loop import InvestigationDecisionEffect
+from fyralis.semantic_loop import without_conversation_history
 from fyralis.workflows import ReconciliationCoverageReader, SemanticRunner
 
 if TYPE_CHECKING:
@@ -128,6 +131,28 @@ def _product_source_references(request: QuestionRequest) -> tuple[str, ...]:
     return source_references(state_retrieval_question(request.question))
 
 
+def _product_linked_work_question(request: QuestionRequest) -> str | None:
+    from fyralis.retrieval import linked_work_references
+
+    question = request.user_message or request.question
+    if (
+        request.config.product_question
+        and len(question) <= 1_000
+        and linked_work_references(question)
+    ):
+        return question
+    return None
+
+
+@dataclass(frozen=True)
+class CurrentInputAccess:
+    principal: PrincipalContext
+    evidence_ids: frozenset[EvidenceId]
+    visible_evidence: frozenset[EvidenceId]
+    object_ids: frozenset[ObjectId]
+    visible_objects: frozenset[ObjectId]
+
+
 class QuestionAnsweringService:
     """Shared reasoning and protected receipts for Goal workflows and Ask fallback.
 
@@ -149,6 +174,9 @@ class QuestionAnsweringService:
         question_index: QuestionIndex | None = None,
         product_requests: PostgresProductRequests | None = None,
         product_config: SemanticExecutionConfig | None = None,
+        ask_turn_interpreter: Callable[..., Any] | None = None,
+        staff_subscription_proposer: Callable[..., Any] | None = None,
+        management_brief_interpreter: Callable[..., Any] | None = None,
         capability_reader: PostgresCapabilityStore | None = None,
         learning_input_authorizer: Callable[[PrincipalContext, LearningRunInput], None]
         | None = None,
@@ -159,6 +187,10 @@ class QuestionAnsweringService:
         self._semantic_runner = semantic_runner
         self._coverage_reader = coverage_reader
         self._evidence_reader = evidence_reader
+        self._current_input_access: ContextVar[CurrentInputAccess | None] = ContextVar(
+            "current_question_input_access",
+            default=None,
+        )
         self._document_catalog = document_catalog
         self._goal_store = goal_store
         self._object_reader = object_reader
@@ -166,6 +198,9 @@ class QuestionAnsweringService:
         self._question_index = question_index
         self.product_requests = product_requests
         self.product_config = product_config or SemanticExecutionConfig()
+        self.ask_turn_interpreter = ask_turn_interpreter
+        self.staff_subscription_proposer = staff_subscription_proposer
+        self.management_brief_interpreter = management_brief_interpreter
 
     @contextmanager
     def authorization_boundary(self) -> Generator[object, None, None]:
@@ -244,9 +279,17 @@ class QuestionAnsweringService:
         Discovery rank alone never permits answer reuse. No provider attempt or semantic
         journal row is invented for a lookup that performs zero inference.
         """
-        from fyralis.answering.stored_answers import clarify_subject, stored_answer
+        from fyralis.answering.stored_answers import (
+            assignment_acknowledgement,
+            clarify_subject,
+            stored_answer,
+        )
 
-        answer = stored_answer(self, request, state_entry_version_id=state_entry_version_id)
+        answer = assignment_acknowledgement(self, request) or stored_answer(
+            self,
+            request,
+            state_entry_version_id=state_entry_version_id,
+        )
         if answer is not None:
             return answer
         request = self.prepare_product_context(request)
@@ -267,6 +310,7 @@ class QuestionAnsweringService:
             request.state_candidate_version_ids
             or self._question_index is None
             or _product_source_references(request)
+            or _product_linked_work_question(request)
             or recent_company_question(request.question)
         ):
             return request
@@ -275,7 +319,7 @@ class QuestionAnsweringService:
         try:
             ranked = self._question_index.nominate(
                 request.tenant_id,
-                state_retrieval_question(request.question),
+                request.conversation_search_question or state_retrieval_question(request.question),
                 answer_context=True,
                 limit=32 if comparison_question(request.question) else 8,
             )
@@ -314,6 +358,8 @@ class QuestionAnsweringService:
         with_receipt: bool = True,
     ) -> Generator[SemanticRunRequest, SemanticRunOutcome, GroundedAnswer | ReleasedQuestionAnswer]:
         """The ordinary question preparation/release around an externally driven native turn."""
+        if request.goal_saved_selection is not None:
+            raise QuestionNotAnswered("Saved Goal context needs native preparation")
         with self.authorization_boundary():
             self.reauthorize_feedback(request)
             coverage = self._coverage(request)
@@ -324,11 +370,19 @@ class QuestionAnsweringService:
                 max_results=min(100, max(10, len(required))),
                 max_characters=min(100_000, request.config.bootstrap_max_characters),
             )
+            retrieval_question = (
+                (
+                    request.conversation_search_question
+                    or without_conversation_history(request.question)
+                )
+                if request.config.product_question
+                else request.question
+            )
             bootstrap = BootstrapRequest(
                 mode=BootstrapMode.ANSWER,
                 scope_id=request.question_run_id,
                 snapshot=request.snapshot,
-                question=request.question,
+                question=retrieval_question,
                 # The actor is trusted orientation and a State nomination seed, not a
                 # requirement that every source bind to the person asking.
                 object_ids=(),
@@ -343,21 +397,34 @@ class QuestionAnsweringService:
                 requires_originals,
                 state_retrieval_question,
             )
+            from fyralis.semantic_loop import linked_source_question
 
-            source_reads = (
-                _product_source_references(request) if request.config.product_question else ()
+            assignment_originals = request.message_assignment_context is not None and bool(
+                request.context_evidence_ids
             )
+            linked_source = None
+            reference_question = None
+            source_reads: tuple[str, ...] = ()
+            if request.config.product_question and not assignment_originals:
+                reference_question = _product_linked_work_question(request)
+                if reference_question is None:
+                    linked_source = linked_source_question(request.question)
+                if linked_source is None and reference_question is None:
+                    source_reads = _product_source_references(request)
             state_candidate_version_ids = request.state_candidate_version_ids
             state_first = bool(
                 request.config.product_question
                 and (
                     source_reads
+                    or linked_source
+                    or reference_question
+                    or assignment_originals
                     or request.state_candidate_version_ids
                     or request.goal_id is not None
                     or recent_company_question(request.question)
                     or (
                         requires_originals(request.question)
-                        and state_retrieval_question(request.question) != request.question
+                        and state_retrieval_question(request.question) != retrieval_question
                     )
                 )
             )
@@ -366,10 +433,23 @@ class QuestionAnsweringService:
                 if state_first or request.goal_id is not None
                 else self._bootstrapper.bootstrap(request.tenant_id, request.principal, bootstrap)
             )
-            if source_reads:
+            if not state_first and retrieval_question != request.question:
+                # Dialogue informs the answer after ranked retrieval has issued its evidence.
+                context = context.model_copy(
+                    update={
+                        "trigger": context.trigger.model_copy(
+                            update={"question": request.question}
+                        ),
+                    }
+                )
+            if source_reads or linked_source or reference_question:
                 try:
                     source_request = SearchRequest(
-                        questions=("Read the explicitly requested source originals.",),
+                        questions=(
+                            reference_question
+                            or linked_source
+                            or "Read the explicitly requested source originals.",
+                        ),
                         source_reads=source_reads,
                         snapshot=context.snapshot,
                         anchors=SearchAnchorSet(mode=BootstrapMode.ANSWER),
@@ -391,7 +471,11 @@ class QuestionAnsweringService:
                         .results
                     )
                 except RetrievalNotFound as error:
-                    if explicit_source_read(request.question):
+                    if (
+                        reference_question
+                        or linked_source
+                        or explicit_source_read(request.question)
+                    ):
                         raise QuestionNotAnswered(str(error)) from error
                     # An incidental ticket/incident ID may not have its own captured record.
                     # Preserve the authorized State nomination and ordinary semantic search.
@@ -399,7 +483,7 @@ class QuestionAnsweringService:
                     found = context
                 except RetrievalHandleError as error:
                     raise QuestionNotAnswered(str(error)) from error
-                if source_reads:
+                if source_reads or linked_source or reference_question:
                     state_candidate_version_ids = ()
                 if (
                     len(source_reads) == 1
@@ -590,11 +674,13 @@ class QuestionAnsweringService:
                             ),
                         }
                     )
-                    context = self._goal_gap_sources(request, context, selected_goal)
+                    context = self._selected_originals(request, context, selected_goal)
                 elif request.config.goal_gap and request.config.prompt_version.endswith(
                     ":goal-gap-v6"
                 ):
-                    context = self._goal_gap_sources(request, context, selected_goal)
+                    context = self._selected_originals(request, context, selected_goal)
+            elif assignment_originals:
+                context = self._selected_originals(request, context)
             if selected_objects:
                 # These exact identities were already freshly read for Goal orientation.
                 # Keep them usable even when an original binds only its document. This
@@ -642,6 +728,7 @@ class QuestionAnsweringService:
                 question_reply_target=request.message_reply_target,
                 question_work_available=request.message_work_available,
                 question_work_id=request.message_work_id,
+                question_assignment_context=request.message_assignment_context,
                 question_workflow_controls=request.message_workflow_controls,
                 question_actor_context=request.actor_context,
                 question_actor_object_id=request.actor_object_id,
@@ -835,10 +922,10 @@ class QuestionAnsweringService:
             ),
         )
 
-    def _goal_gap_sources(
-        self, request: QuestionRequest, context: ContextBundle, goal: GoalVersion
+    def _selected_originals(
+        self, request: QuestionRequest, context: ContextBundle, goal: GoalVersion | None = None
     ) -> ContextBundle:
-        """Offer supplied Goal feedback and original support within the existing budget."""
+        """Deliver explicitly selected originals within the existing budget."""
         evidence = {item.handle: item for item in context.visible_evidence}
         objects = {item.handle: item for item in context.resolved_objects}
         sources = {item.handle: item for item in context.source_context}
@@ -881,8 +968,8 @@ class QuestionAnsweringService:
                 (
                     *required,
                     *request.context_evidence_ids,
-                    *goal.operation_evidence_ids,
-                    *goal.supporting_evidence_ids,
+                    *(goal.operation_evidence_ids if goal is not None else ()),
+                    *(goal.supporting_evidence_ids if goal is not None else ()),
                 )
             )
         )
@@ -1022,7 +1109,9 @@ class QuestionAnsweringService:
                     "truncated": True,
                     "omissions": (
                         *coverage.omissions,
-                        "Selected Goal original support exceeds bootstrap budget",
+                        "Selected Goal original support exceeds bootstrap budget"
+                        if goal is not None
+                        else "Selected Work readbacks exceed bootstrap budget",
                     ),
                 }
             )
@@ -1107,6 +1196,59 @@ class QuestionAnsweringService:
             raise QuestionNotAnswered("Object identity is no longer authorized")
         return {item.handle.token: item.object_id for item in exposed.objects}
 
+    def prepare_current_input_access(
+        self,
+        principal: PrincipalContext,
+        evidence_ids: tuple[EvidenceId, ...],
+        object_ids: tuple[ObjectId, ...],
+    ) -> CurrentInputAccess:
+        """Use the normal native readers for the exact current scope of one page."""
+        return CurrentInputAccess(
+            principal,
+            frozenset(evidence_ids),
+            self._evidence_reader.visible_ids(principal.tenant_id, evidence_ids, principal),
+            frozenset(object_ids) if self._object_reader is not None else frozenset(),
+            self._object_reader.visible_ids(principal.tenant_id, object_ids, principal)
+            if self._object_reader is not None
+            else frozenset(),
+        )
+
+    @contextmanager
+    def use_current_input_access(
+        self, access: CurrentInputAccess | None
+    ) -> Generator[None, None, None]:
+        token = self._current_input_access.set(access)
+        try:
+            yield
+        finally:
+            self._current_input_access.reset(token)
+
+    def _missing_visible_evidence(
+        self, request: QuestionRequest, evidence_ids: Iterable[EvidenceId], checked: set[str]
+    ) -> set[EvidenceId]:
+        scope = hashlib.sha256(request.principal.model_dump_json().encode()).hexdigest()
+        pending = {eid for eid in evidence_ids if f"question-evidence:{scope}:{eid}" not in checked}
+        if not pending:
+            return set()
+        access = self._current_input_access.get()
+        visible: set[EvidenceId] = set()
+        unchecked = pending
+        if access is not None and access.principal == request.principal:
+            visible.update(access.visible_evidence & pending)
+            unchecked = pending - access.evidence_ids
+        if unchecked:
+            visible.update(
+                self._evidence_reader.visible_ids(
+                    request.tenant_id,
+                    tuple(sorted(unchecked)),
+                    request.principal,
+                )
+            )
+        missing = pending - visible
+        if not missing:
+            checked.update(f"question-evidence:{scope}:{eid}" for eid in pending)
+        return missing
+
     def reauthorize_feedback(self, request: QuestionRequest) -> None:
         """Preserve every original dependency of supplied historical judgments."""
         # Capability and Learning dependencies share one fresh read-only check.
@@ -1144,26 +1286,11 @@ class QuestionAnsweringService:
                 *request.context_evidence_ids,
                 *(eid for d in request.goal_feedback_inputs for eid in d.evidence_ids),
             }
-            pending_evidence = tuple(
-                sorted(
-                    (
-                        eid
-                        for eid in evidence_ids
-                        if f"question-evidence:{scope}:{eid}" not in checked
-                    ),
-                    key=str,
-                )
-            )
-            if pending_evidence:
-                visible_evidence = self._evidence_reader.visible_ids(
-                    request.tenant_id, pending_evidence, request.principal
-                )
-                missing = set(pending_evidence) - visible_evidence
-                if missing.intersection(request.context_evidence_ids):
-                    raise QuestionNotAnswered("Goal connection input Evidence is inaccessible")
-                if missing:
-                    raise QuestionNotAnswered("Feedback original Evidence is inaccessible")
-                checked.update(f"question-evidence:{scope}:{eid}" for eid in pending_evidence)
+            missing = self._missing_visible_evidence(request, evidence_ids, checked)
+            if missing.intersection(request.context_evidence_ids):
+                raise QuestionNotAnswered("Goal connection input Evidence is inaccessible")
+            if missing:
+                raise QuestionNotAnswered("Feedback original Evidence is inaccessible")
             context_objects = {
                 *request.context_object_ids,
                 *(() if request.actor_object_id is None else (request.actor_object_id,)),
@@ -1222,7 +1349,7 @@ class QuestionAnsweringService:
         committed_inquiry_effects: tuple[InvestigationDecisionEffect, ...] = (),
     ) -> None:
         """Authorize a complete saved answer input closure; never invoke the provider."""
-        with self.authorization_boundary():
+        with self.authorization_boundary() as authorized:
             receipt, answer = released.receipt, released.answer
             request = receipt.request
             self.reauthorize_feedback(request)
@@ -1270,10 +1397,22 @@ class QuestionAnsweringService:
             if receipt.object_ids:
                 if self._object_reader is None:
                     raise QuestionNotAnswered("Question Object authorization is unavailable")
-                visible_objects = self._object_reader.visible_ids(
-                    request.tenant_id, receipt.object_ids, principal
-                )
-                if visible_objects != frozenset(receipt.object_ids):
+                required = frozenset(receipt.object_ids)
+                access = self._current_input_access.get()
+                objects = set(required)
+                visible_objects: set[ObjectId] = set()
+                if access is not None and access.principal == principal:
+                    visible_objects.update(access.visible_objects & required)
+                    objects.difference_update(access.object_ids)
+                if objects:
+                    visible_objects.update(
+                        self._object_reader.visible_ids(
+                            request.tenant_id,
+                            tuple(sorted(objects)),
+                            principal,
+                        )
+                    )
+                if visible_objects != required:
                     raise QuestionNotAnswered("Question input Object is inaccessible")
             hydrator = getattr(self._bootstrapper, "hydrate_evidence", None)
             if not require_current_coverage:
@@ -1292,10 +1431,8 @@ class QuestionAnsweringService:
                         raise QuestionNotAnswered(
                             "Question source descriptor changed or became inaccessible"
                         )
-            visible = self._evidence_reader.visible_ids(
-                request.tenant_id, receipt.evidence_ids, principal
-            )
-            if visible != frozenset(receipt.evidence_ids):
+            checked = authorized if isinstance(authorized, set) else set()
+            if self._missing_visible_evidence(request, receipt.evidence_ids, checked):
                 raise QuestionNotAnswered("Question input Evidence is inaccessible")
             if receipt.goal_history:
                 if self._goal_store is None or request.goal_publication_sequence is None:

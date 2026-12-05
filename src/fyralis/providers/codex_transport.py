@@ -7,19 +7,45 @@ import time
 from collections import deque
 from collections.abc import Callable
 from contextlib import suppress
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from math import isfinite
 from pathlib import Path
 from tempfile import TemporaryFile
+from threading import Event
 from uuid import UUID, uuid4
 
 from jsonschema import Draft202012Validator  # type: ignore[import-untyped]
+
+from fyralis.foundation import (
+    ModelProviderError,
+)
+from fyralis.foundation import PursuitDispatchDenied
 
 _REASONING_EFFORTS = frozenset({"low", "medium", "high", "xhigh"})
 
 
 _DIAGNOSTIC_HEARTBEAT_SECONDS = 15
+
+class NativeStageTerminal(Event):
+    """Completion signal shared with a transport that independently meters its requests."""
+
+    metered = False
+    prepare_contact: Callable[[tuple[str, ...], str], tuple[tuple[str, ...], str]] | None = None
+
+
+native_stage_terminal: ContextVar[NativeStageTerminal | None] = ContextVar(
+    "native_stage_terminal", default=None
+)
+
+native_assimilation_recovery: ContextVar[bool] = ContextVar(
+    "native_assimilation_recovery", default=False
+)
+
+
+class NativeStageComplete(RuntimeError):
+    """A durable native terminal closed an independently metered contact."""
 
 
 def _default_codex_executable() -> str:
@@ -36,15 +62,8 @@ def _default_codex_executable() -> str:
     return "codex"
 
 
-class CodexCliProviderError(RuntimeError):
+class CodexCliProviderError(ModelProviderError):
     """Base failure for the Codex CLI process transport."""
-
-    failure_category = "provider_unclassified"
-
-    def __init__(self, message: str, *, failure_category: str | None = None) -> None:
-        super().__init__(message)
-        if failure_category is not None:
-            self.failure_category = failure_category
 
 
 class CodexCliUnavailable(CodexCliProviderError):
@@ -67,6 +86,22 @@ class CodexCliTimeout(CodexCliProviderError):
     ) -> None:
         super().__init__(message, failure_category=failure_category)
         self.diagnostics = diagnostics or {}
+        self.usage_settled = False
+
+
+class CodexCliDeliveryInterrupted(CodexCliProviderError):
+    """The qualified gateway settled a response after its CLI stopped receiving it."""
+
+    failure_category = "transport_settled_delivery_interrupted"
+    usage_settled = True
+
+
+class CodexCliInputReservation(PursuitDispatchDenied):
+    """A metered host rejected oversized input before contact while allowance remains."""
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message, reason="model_limit")
+        self.usage_settled = False
 
 
 class CodexCliExecutionError(CodexCliProviderError):
@@ -146,6 +181,8 @@ def _command(
     workspace: Path,
     schema_path: Path,
     response_path: Path,
+    *,
+    without_tools: bool = False,
 ) -> tuple[str, ...]:
     return (
         config.executable,
@@ -159,9 +196,9 @@ def _command(
         "read-only",
         "--color",
         "never",
-        "--enable",
+        "--disable" if without_tools else "--enable",
         "code_mode",
-        "--enable",
+        "--disable" if without_tools else "--enable",
         "code_mode_only",
         "--disable",
         "shell_tool",

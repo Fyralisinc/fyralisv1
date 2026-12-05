@@ -268,8 +268,8 @@ export class PostgresCustody {
         this.#scopeValues(),
       );
       const predecessor = selected.rows[0];
-      if (!predecessor || predecessor.lifecycle_state === "revoked") {
-        throw new Error("repair predecessor is unavailable or already revoked");
+      if (!predecessor) {
+        throw new Error("repair predecessor is unavailable");
       }
       if (predecessor.encryption_key_id !== this.config.custodyKeyId) {
         throw new Error("repair does not authorize a custody-key identity change");
@@ -290,7 +290,7 @@ export class PostgresCustody {
       await client.query(
         `UPDATE connector_runtime.whatsapp_gateway_sessions
          SET lifecycle_state='revoked',auth_snapshot=NULL,owner_token=NULL,
-             lease_expires_at=NULL,revoked_at=now(),updated_at=now()
+             lease_expires_at=NULL,revoked_at=COALESCE(revoked_at,now()),updated_at=now()
          WHERE tenant_id=$1 AND installation_id=$2 AND installation_generation=$3`,
         this.#scopeValues(),
       );

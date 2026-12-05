@@ -150,27 +150,21 @@ from fyralis.connectors import (
     S3RawObjectStoreConfig,
     SourceRuntimeCredentialV1,
 )
-from fyralis.connectors.ashby import AshbyAuthorityV1
-from fyralis.connectors.aws import AwsBootstrapCredentialsV1, AwsInstallationV1
-from fyralis.connectors.discord import DiscordOnboardingRestClientV1
-from fyralis.connectors.figma import FigmaAuthorityV1
-from fyralis.connectors.fireflies import FirefliesInstallationConfigV1
-from fyralis.connectors.fireflies.postgres import FirefliesTranscriptCustodyStoreV1
-from fyralis.connectors.github import GitHubInstallationAuthorityV1
-from fyralis.connectors.google_drive import (
-    GoogleDrivePermissionPolicyV1,
-    GoogleDriveProviderFreeConfigV1,
-)
-from fyralis.connectors.google_workspace.dwd import GoogleWorkspaceDwdTokenIssuerV1
-from fyralis.connectors.grafana import GrafanaInstallationConfigV1
-from fyralis.connectors.hibob import HiBobInstallationV1
-from fyralis.connectors.http import SourceAuthenticationError
-from fyralis.connectors.jira import (
-    JiraCloudTrialInstallationConfigV1,
-    JiraSecretReferenceV1,
-)
-from fyralis.connectors.miro import MiroInstallationV1
-from fyralis.connectors.slack import SlackInstallationConfigV1
+from fyralis.connectors import AshbyAuthorityV1
+from fyralis.connectors import AwsBootstrapCredentialsV1, AwsInstallationV1
+from fyralis.connectors import DiscordOnboardingRestClientV1
+from fyralis.connectors import FigmaAuthorityV1
+from fyralis.connectors import FirefliesInstallationConfigV1
+from fyralis.connectors import FirefliesTranscriptCustodyStoreV1
+from fyralis.connectors import GitHubInstallationAuthorityV1
+from fyralis.connectors import GoogleDrivePermissionPolicyV1, GoogleDriveProviderFreeConfigV1
+from fyralis.connectors import GoogleWorkspaceDwdTokenIssuerV1
+from fyralis.connectors import GrafanaInstallationConfigV1
+from fyralis.connectors import HiBobInstallationV1
+from fyralis.connectors import SourceAuthenticationError
+from fyralis.connectors import JiraCloudTrialInstallationConfigV1, JiraSecretReferenceV1
+from fyralis.connectors import MiroInstallationV1
+from fyralis.connectors import SlackInstallationConfigV1
 from fyralis.foundation import Clock
 
 _MAX_ARTIFACT_BYTES = 1_048_576

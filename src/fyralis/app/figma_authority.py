@@ -18,7 +18,7 @@ from fyralis.app.authorization import (
     PrimaryLifecycleAuthorizationV1,
     ScopeAuthorizationV1,
 )
-from fyralis.connectors.figma import FigmaAuthorityV1, authority_digest
+from fyralis.connectors import FigmaAuthorityV1, figma_authority_digest as authority_digest
 from fyralis.ingestion import (
     EvidenceSnapshotEnvelopeV1,
     NormalizedEnvelopeV1,

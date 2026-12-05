@@ -24,13 +24,10 @@ from fyralis.app.source_onboarding_credential_custody import (
     MountedKubernetesSourceCredentialResolverV1,
 )
 from fyralis.app.webhook_ingress import WebhookIngressRequestV1, WebhookIngressResponseV1
-from fyralis.connectors.notion.events import Authority
-from fyralis.connectors.notion.managed_types import (
-    ManagedNotionInstallationConfigV2,
-    managed_notion_authority_v2,
-)
-from fyralis.connectors.notion.types import NotionInstallationAuthorityV1
-from fyralis.connectors.runtime import PostgresAcquisitionState, RawObjectStore
+from fyralis.connectors import Authority
+from fyralis.connectors import ManagedNotionInstallationConfigV2, managed_notion_authority_v2
+from fyralis.connectors import NotionInstallationAuthorityV1
+from fyralis.connectors import PostgresAcquisitionState, RawObjectStore
 from fyralis.foundation import Clock, SystemClock
 
 if TYPE_CHECKING:

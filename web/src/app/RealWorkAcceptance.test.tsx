@@ -1,4 +1,8 @@
-import { findAskSurface, getAskReturn } from "../test/askSurface";
+import {
+  openRecentConversation,
+  findAskSurface,
+  getAskReturn,
+} from "../test/askSurface";
 import type { ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -257,9 +261,7 @@ it.each(["bookmark", "pending", "retry"] as const)(
         name: /^Open (?:goal: )?Launch Atlas for enterprise customers$/,
       }),
     );
-    await user.click(
-      screen.getByRole("button", { name: /Return to conversation/ }),
-    );
+    await openRecentConversation(user);
     expect(
       await screen.findByRole("textbox", { name: "Ask Fyralis" }),
     ).toHaveValue("Which readiness gates still need signoff?");

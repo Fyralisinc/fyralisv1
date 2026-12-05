@@ -1,24 +1,33 @@
 import { useId } from "react";
+import { RequestIcon, ReviewDecisionButton } from "./RequestActions";
 import { ForwardIcon } from "./GoalVisuals";
-import type { HomeAgendaEntry, GoalAttentionTarget } from "./homeAttention";
+import {
+  type HomeAgendaEntry,
+  type GoalAttentionTarget,
+} from "./homeAttention";
 import type { GapRead } from "../model";
 import { goalTitle } from "./goalPresentation";
 import { replyRequestKey } from "./goalReplies";
+import type { SourceContext } from "./SourceReading";
 
 export function HomeGoalCard({
   entry,
+  featured = false,
   assessmentBeforeDecision = false,
   canRecordDecision = true,
   overviewGap,
   onOpenGoal,
   onOpenDecision,
+  onOpenEvidence,
 }: {
   entry: HomeAgendaEntry;
+  featured?: boolean;
   assessmentBeforeDecision?: boolean;
   canRecordDecision?: boolean;
   overviewGap?: GapRead;
   onOpenGoal: (id: string, target?: GoalAttentionTarget) => void;
   onOpenDecision?: (id: string) => void;
+  onOpenEvidence?: (id: string, context?: SourceContext) => void;
 }) {
   const descriptionId = useId();
   const item = entry.action;
@@ -30,9 +39,9 @@ export function HomeGoalCard({
       : undefined);
   const title = goalTitle(entry.goal, gap);
   const firstRequest = entry.requests[0];
-  const decisionAction = canRecordDecision
-    ? "Review decision"
-    : "View decision";
+  const decisionAction = firstRequest
+    ? `${canRecordDecision ? "Review" : "View"} ${firstRequest.type}`
+    : undefined;
   const interventions = (item?.checks ?? []).flatMap((check) =>
     item!.interventions.filter((i) => i.conditionId === check.condition_id),
   );
@@ -77,82 +86,151 @@ export function HomeGoalCard({
               assessmentId: item.gap.assessment_id,
             }
           : undefined;
-  return (
-    <article
-      className="home-action-card home-attention-goal"
-      aria-label={title}
-      data-decision={Boolean(firstRequest && onOpenDecision)}
+  const current =
+    !assessmentBeforeDecision &&
+    gap?.freshness === "current" &&
+    gap.goal_version_id === entry.goal.version_id &&
+    !!gap.assessment_id &&
+    entry.goal.status === "active";
+  const supportedRequest =
+    !firstRequest && current ? firstIntervention : undefined;
+  const involvement = firstRequest?.why ?? supportedRequest?.reason;
+  const { goal_id: goalId } = entry.goal;
+  const met = current
+    ? gap.conditions.find((check) => check.status === "satisfied")
+    : undefined;
+  const summary = met?.summary?.trim();
+  const supporting = met
+    ? summary && summary.length <= 120
+      ? summary
+      : met.label
+    : involvement;
+  const visibleSupporting =
+    supporting && supporting !== title && supporting !== reason
+      ? supporting
+      : undefined;
+  const sources = [...new Set(supportedRequest?.evidence_ids)];
+  const consequence = effect && effect !== reason ? effect : undefined;
+  const describedBy = [
+    reason !== title && descriptionId,
+    consequence && `${descriptionId}-effect`,
+    requestCount > 1 && `${descriptionId}-count`,
+    entry.goal.standing !== "declared" && `${descriptionId}-standing`,
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const goalEntry = (
+    <button
+      className="brief-goal-link"
+      type="button"
+      data-home-goal-entry
+      aria-label={`Open goal: ${title}`}
+      aria-describedby={describedBy || undefined}
+      onClick={() => onOpenGoal(goalId, target)}
     >
-      <button
-        className="home-goal-entry"
-        data-home-goal-entry
-        aria-label={`Open goal: ${title}`}
-        aria-describedby={[
-          descriptionId,
-          effect && effect !== reason ? `${descriptionId}-effect` : undefined,
-          requestCount > 1 ? `${descriptionId}-count` : undefined,
-          entry.goal.standing !== "declared"
-            ? `${descriptionId}-standing`
-            : undefined,
+      <span>{title}</span>
+      <ForwardIcon />
+    </button>
+  );
+  const review = firstRequest && onOpenDecision && (
+    <ReviewDecisionButton
+      aria-label={`${decisionAction}: ${firstRequest.title}`}
+      aria-describedby={
+        [
+          consequence && `${descriptionId}-effect`,
+          !canRecordDecision && `${descriptionId}-access`,
         ]
           .filter(Boolean)
-          .join(" ")}
-        onClick={() => onOpenGoal(entry.goal.goal_id, target)}
-      >
-        <span className="home-goal-open">
-          Open goal <ForwardIcon />
-        </span>
-        <span className="home-goal-entry-copy">
-          <strong>{title}</strong>
-        </span>
-      </button>
-      <div className="home-goal-description">
-        <span className="home-attention-reason" id={descriptionId}>
-          {reason}
-        </span>
-        {effect && effect !== reason && (
-          <span
-            className="home-attention-effect"
-            id={`${descriptionId}-effect`}
-          >
-            {effect}
-          </span>
-        )}
-        {requestCount > 1 && (
-          <small id={`${descriptionId}-count`}>{requestCount} requests</small>
-        )}
-        {firstRequest && !canRecordDecision && (
-          <small id={`${descriptionId}-access`}>
-            Recording a choice is unavailable here.
-          </small>
-        )}
-        {entry.goal.standing !== "declared" && (
-          <small id={`${descriptionId}-standing`}>Proposed goal</small>
-        )}
-      </div>
-      {firstRequest && onOpenDecision && (
-        <button
-          type="button"
-          className="home-primary home-decision-action"
-          aria-label={`${decisionAction}: ${firstRequest.title}`}
-          aria-describedby={
-            [
-              effect && effect !== reason
-                ? `${descriptionId}-effect`
-                : undefined,
-              canRecordDecision ? undefined : `${descriptionId}-access`,
-            ]
-              .filter(Boolean)
-              .join(" ") || undefined
-          }
-          onClick={(event) => {
-            event.currentTarget.focus({ preventScroll: true });
-            onOpenDecision(firstRequest.item_id);
-          }}
-        >
-          {decisionAction} <ForwardIcon />
-        </button>
+          .join(" ") || undefined
+      }
+      onClick={(event) => {
+        event.currentTarget.focus({ preventScroll: true });
+        onOpenDecision(firstRequest.item_id);
+      }}
+    >
+      {decisionAction}
+    </ReviewDecisionButton>
+  );
+  const qualifiers = (
+    <div className="request-qualifiers">
+      {requestCount > 1 && (
+        <small id={`${descriptionId}-count`}>{requestCount} requests</small>
       )}
+      {firstRequest && !canRecordDecision && (
+        <small id={`${descriptionId}-access`}>
+          Recording a choice is unavailable here.
+        </small>
+      )}
+      {entry.goal.standing !== "declared" && (
+        <small id={`${descriptionId}-standing`}>Proposed goal</small>
+      )}
+      {consequence && !(featured && consequence === visibleSupporting) && (
+        <span hidden id={`${descriptionId}-effect`}>
+          {consequence}
+        </span>
+      )}
+    </div>
+  );
+  if (featured)
+    return (
+      <article className="home-brief-reading" aria-label={title}>
+        {title !== reason && goalEntry}
+        <h1 className="brief-request-title" id={descriptionId}>
+          {title === reason ? goalEntry : reason}
+        </h1>
+        {qualifiers}
+        {visibleSupporting && (
+          <p
+            className="brief-supporting-fact"
+            id={
+              consequence === visibleSupporting
+                ? `${descriptionId}-effect`
+                : undefined
+            }
+          >
+            {visibleSupporting}
+          </p>
+        )}
+        <div className="brief-evidence-actions">
+          {review}
+          {onOpenEvidence &&
+            sources.map((id, index) => (
+              <button
+                key={id}
+                type="button"
+                className="brief-original"
+                onClick={() =>
+                  onOpenEvidence(id, {
+                    claim: involvement,
+                    title:
+                      gap?.answer?.segments
+                        .flatMap((segment) => segment.citations)
+                        .find((c) => c.evidence_id === id)?.document_title ??
+                      undefined,
+                  })
+                }
+              >
+                <RequestIcon kind="source" />
+                {sources.length === 1
+                  ? "Read original update"
+                  : `Read source ${index + 1}`}
+              </button>
+            ))}
+        </div>
+      </article>
+    );
+  return (
+    <article
+      className="goal-request-row"
+      aria-label={title}
+      data-separate-actions={Boolean(review) || undefined}
+    >
+      <div className="request-row-copy">
+        {goalEntry}
+        {reason !== title && <p id={descriptionId}>{reason}</p>}
+        {qualifiers}
+      </div>
+      {review}
     </article>
   );
 }

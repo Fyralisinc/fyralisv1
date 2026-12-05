@@ -4,20 +4,26 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Container
 from typing import Annotated, Any, Literal
 
 from pydantic import Field, JsonValue, TypeAdapter, model_validator
 
 from fyralis.connectors import (
     CSV,
+    REPORT_INVOICE,
+    InvoiceReport,
+    InvoiceReportRow,
     extract_document,
     read_table,
 )
+from fyralis.evidence import Evidence
 from fyralis.execution import (
     WorkflowDraft,
+    WorkInput,
     completion_satisfied,
+    decision_prompt,
 )
-from fyralis.execution.decisions import decision_prompt
 from fyralis.foundation import Contract, EvidenceId, PrincipalContext
 from fyralis.tools import ArtifactRef, canonical_json
 
@@ -45,6 +51,8 @@ class WorkflowAcceptedDecision(Contract):
 class WorkflowQualificationCase(Contract):
     work_id: Key
     expected_artifacts: tuple[WorkflowExpectedArtifact, ...] = Field(default=(), max_length=24)
+    invoice: ArtifactRef | None = Field(default=None, exclude_if=lambda value: value is None)
+    invoice_as_of: str | None = Field(default=None, exclude_if=lambda value: value is None)
     accepted_decisions: tuple[WorkflowAcceptedDecision, ...] = Field(
         default=(), max_length=12, exclude_if=lambda value: not value
     )
@@ -57,7 +65,40 @@ class WorkflowQualificationCase(Contract):
             )
         if len({a.requirement_id for a in self.accepted_decisions}) != len(self.accepted_decisions):
             raise ValueError("Each accepted requirement must appear once")
+        if (self.invoice is None) != (self.invoice_as_of is None):
+            raise ValueError("An invoice expectation pins both its source revision and cutoff")
         return self
+
+
+class InvoiceRowDifference(Contract):
+    line_id: Key
+    expected: dict[str, JsonValue] | None
+    actual: dict[str, JsonValue] | None
+
+
+class InvoiceQualificationMismatch(ValueError):
+    def __init__(self, differences: tuple[InvoiceRowDifference, ...]):
+        self.differences = differences
+        super().__init__("The trial report differs from the independent invoice expectation.")
+
+
+def invoice_rows(rows: object) -> list[dict[str, JsonValue]]:
+    parsed = TypeAdapter(list[InvoiceReportRow]).validate_json(canonical_json(rows))
+    if len({row.line_id for row in parsed}) != len(parsed):
+        raise ValueError("Invoice line IDs must be unique")
+    return [row.model_dump(mode="json") for row in sorted(parsed, key=lambda row: row.line_id)]
+
+
+def invoice_row_differences(
+    expected: object, actual: object
+) -> tuple[InvoiceRowDifference, ...]:
+    left = {str(row["line_id"]): row for row in invoice_rows(expected)}
+    right = {str(row["line_id"]): row for row in invoice_rows(actual)}
+    return tuple(
+        InvoiceRowDifference(line_id=key, expected=left.get(key), actual=right.get(key))
+        for key in sorted(left.keys() | right.keys())
+        if left.get(key) != right.get(key)
+    )
 
 
 class WorkflowQualificationLabels(Contract):
@@ -93,7 +134,10 @@ class WorkflowQualificationReader:
         return value
 
     def _labels(
-        self, principal: PrincipalContext, source: WorkflowQualificationSource
+        self,
+        principal: PrincipalContext,
+        source: WorkflowQualificationSource,
+        invoice_labels: WorkflowQualificationLabels | None,
     ) -> WorkflowQualificationLabels:
         item = self.host.evidence.get(principal.tenant_id, source.evidence_id, principal)
         if item is None or item.stable_payload_digest != source.payload_digest:
@@ -106,7 +150,34 @@ class WorkflowQualificationReader:
                 "Configured qualification labels were superseded; review their replacement"
             )
         value = self._json_source(principal, item, current=True)
+        if isinstance(value, dict) and value.get("kind") == "workflow_invoice_qualification_case":
+            if invoice_labels is None or value.get("qualification_label_digest") != hashlib.sha256(
+                canonical_json(invoice_labels.model_dump(mode="json")).encode()
+            ).hexdigest():
+                raise ValueError("Signed qualification does not match its private invoice labels")
+            return invoice_labels
+        if isinstance(value, dict) and value.get("kind") == "workflow_qualification_case":
+            value = value.get("qualification_labels")
         return WorkflowQualificationLabels.model_validate_json(canonical_json(value))
+
+    def _case_evidence(
+        self, principal: PrincipalContext, item: WorkInput, admitted_evidence: Container[str]
+    ) -> Evidence:
+        evidence = self.host.evidence.get(
+            principal.tenant_id, EvidenceId(item.reference), principal
+        )
+        if evidence is not None:
+            if item.key.startswith("preparation:"):
+                # Directory inputs pin the evidence, object version and native binding together.
+                # Their original issuer must validate the entire reference and its current grant.
+                if (
+                    item.reference not in admitted_evidence
+                    and self.host.preparation.builder.input_is_current(principal, item)
+                ):
+                    return evidence
+            elif evidence.stable_payload_digest == item.version:
+                return evidence
+        raise PermissionError("Qualification case native proposal/source custody is unavailable")
 
     def _case(
         self, principal: PrincipalContext, case: WorkflowQualificationCase, expected_method: str
@@ -151,13 +222,7 @@ class WorkflowQualificationReader:
         for value in frame.inputs:
             if value.kind != "evidence":
                 continue
-            evidence = self.host.evidence.get(
-                principal.tenant_id, EvidenceId(value.reference), principal
-            )
-            if evidence is None or evidence.stable_payload_digest != value.version:
-                raise PermissionError(
-                    "Qualification case native proposal/source custody is unavailable"
-                )
+            evidence = self._case_evidence(principal, value, admitted_evidence)
             refs.append(str(evidence.evidence_id))
             if value.reference not in admitted_evidence:
                 continue  # Earlier proposals remain custody, not this case's admitted method.
@@ -226,6 +291,14 @@ class WorkflowQualificationReader:
         for result in frame.results:
             if result.status != "completed" or result.command_id in frame.invalidated_commands:
                 continue
+            if case.invoice is not None:
+                if result.tool != REPORT_INVOICE:
+                    continue
+                query = InvoiceReport.model_validate_json(
+                    invocations[result.command_id].arguments_json
+                )
+                if query.as_of.isoformat() != case.invoice_as_of:
+                    raise ValueError("The held-out report used a different approved cutoff")
             data = json.loads(result.data_json)
             for artifact in data.get("artifacts", []):
                 ref = ArtifactRef.model_validate_json(canonical_json(artifact))
@@ -241,6 +314,10 @@ class WorkflowQualificationReader:
                 raise ValueError(
                     f"Qualification output {expectation.artifact_id} is absent or changed"
                 )
+            if case.invoice is not None and case.invoice not in self.host.artifacts.manifest(
+                principal, output
+            ).sources:
+                raise ValueError("The held-out report did not use the exact approved invoice")
             raw = self.host.artifacts.read(principal, output)
             if expectation.format == "csv":
                 if output.media_type != CSV:
@@ -255,14 +332,24 @@ class WorkflowQualificationReader:
             else:
                 actual = extract_document(raw, output.media_type)
             expected: JsonValue = TypeAdapter(JsonValue).validate_json(expectation.expected_json)
-            if canonical_json(actual) != canonical_json(expected):
+            if case.invoice is not None:
+                differences = invoice_row_differences(expected, actual)
+                if differences:
+                    raise InvoiceQualificationMismatch(differences)
+            elif canonical_json(actual) != canonical_json(expected):
                 raise ValueError(
                     f"Qualification output {expectation.artifact_id} differs from "
                     "independent full labels"
                 )
         return refs
 
-    def __call__(self, principal: PrincipalContext, frame: Any) -> dict[str, Any]:
+    def __call__(
+        self,
+        principal: PrincipalContext,
+        frame: Any,
+        *,
+        invoice_labels: WorkflowQualificationLabels | None = None,
+    ) -> dict[str, Any]:
         if frame.draft is None:
             raise ValueError("Review an exact method before independent qualification")
         if not self.sources:
@@ -270,7 +357,9 @@ class WorkflowQualificationReader:
                 "Independent qualification labels have not been installed for this scope"
             )
         method = workflow_method_digest(frame.draft)
-        labels = [(source, self._labels(principal, source)) for source in self.sources]
+        labels = [
+            (source, self._labels(principal, source, invoice_labels)) for source in self.sources
+        ]
         selected = [(source, label) for source, label in labels if label.method_digest == method]
         if not selected:
             raise ValueError("No configured independent labels match this exact reviewed method")

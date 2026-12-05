@@ -9,7 +9,7 @@ import hashlib
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any, cast
 
 from psycopg import Connection
@@ -17,7 +17,13 @@ from psycopg import Connection
 from fyralis.foundation import Clock, SystemClock
 from fyralis.semantic_loop import SemanticRunLeaseLost
 
-_REVISION_TRIGGER_SHA256 = "fc7d0ccc3512f9d7b3bc1a48ed69a45bf236f4649329ced81faa7fbea79daa92"
+
+def reset_pool_connection(connection: Connection[Any]) -> None:
+    """Return idle host sessions in the transaction mode stores expect."""
+    connection.autocommit = False
+
+
+_REVISION_TRIGGER_SHA256 = "4910745869afc64aad8f5d358232725bf2b810c3325a5288b661a4627794d905"
 _MARKER_GUARD_SHA256 = "950dd32e8743be3cf0e0af2dc8ba115e2763f255fbb887bcd65bf731dc165da7"
 
 
@@ -39,6 +45,13 @@ class RuntimeDatabaseScope:
         # Existing store factories declare Connection, but consume its context-manager
         # interface. Yield the real psycopg connection, never a proxy for SQL operations.
         return cast(Connection[Any], self._borrow())
+
+    def snapshot_connect(self) -> Connection[Any]:
+        return cast(Connection[Any], self._borrow(repeatable_read=True))
+
+    @property
+    def manages_snapshot(self) -> bool:
+        return self.in_publication or self._owner.get() is not None
 
     @property
     def in_publication(self) -> bool:
@@ -190,7 +203,7 @@ class RuntimeDatabaseScope:
         return hashlib.sha256(repr((tables, functions, triggers, rows)).encode()).hexdigest()
 
     @contextmanager
-    def _borrow(self) -> Iterator[Connection[Any]]:
+    def _borrow(self, *, repeatable_read: bool = False) -> Iterator[Connection[Any]]:
         existing = self._connection.get()
         if existing is not None:
             try:
@@ -200,20 +213,12 @@ class RuntimeDatabaseScope:
                 self._publication_token.set(object())
                 raise
             return
-        with self._ownership_lock(), self._connect() as connection:
-            yield connection
-
-    @contextmanager
-    def _ownership_lock(self) -> Iterator[None]:
-        if self._owner.get() is None:
-            yield
-            return
-        # Use a separate lock connection: retrieval chooses READ ONLY/REPEATABLE
-        # READ before its first query. The ownership lock spans its entire store
-        # operation without changing that operation's isolation contract.
         with self._connect() as connection:
+            if repeatable_read and self._owner.get() is not None:
+                # The lease row lock requires a read-write transaction.
+                connection.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
             self._check_owner(connection)
-            yield
+            yield connection
 
     def _check_owner(self, connection: Connection[Any]) -> None:
         owner = self._owner.get()
@@ -228,22 +233,31 @@ class RuntimeDatabaseScope:
         if row is None:
             raise SemanticRunLeaseLost("shared worker ownership expired or changed")
 
+    def lease_deadline(self, duration: timedelta) -> datetime:
+        return self._clock.now() + duration
+
     def renew_owned(self, duration: timedelta) -> None:
-        """Extend the current owner after an external wait if it was not replaced."""
+        """Extend the tenant and its still-owned source routes after an external wait."""
         owner = self._owner.get()
         if owner is None:
             raise RuntimeError("shared worker ownership is not active")
         if duration <= timedelta(0):
             raise ValueError("shared worker lease duration must be positive")
         with self._connect() as connection:
+            deadline = self.lease_deadline(duration)
             row = connection.execute(
                 "UPDATE workflow_assimilation.tenant_leases "
                 "SET lease_until=%s WHERE tenant_id=%s AND lease_owner=%s "
                 "RETURNING lease_owner",
-                (self._clock.now() + duration, *owner),
+                (deadline, *owner),
             ).fetchone()
-        if row is None:
-            raise SemanticRunLeaseLost("shared worker ownership expired or changed")
+            if row is None:
+                raise SemanticRunLeaseLost("shared worker ownership expired or changed")
+            connection.execute(
+                "UPDATE evidence.route_outbox SET lease_until=%s "
+                "WHERE tenant_id=%s AND claimed_by=%s AND status='processing'",
+                (deadline, *owner),
+            )
 
     @contextmanager
     def owned(self, tenant: str, owner: str) -> Iterator[None]:
@@ -252,6 +266,25 @@ class RuntimeDatabaseScope:
             yield
         finally:
             self._owner.reset(token)
+
+    @contextmanager
+    def borrow_publication(self, connection: Connection[Any]) -> Iterator[None]:
+        """Let nested stores use an existing publisher's transaction and lease."""
+        existing = self._connection.get()
+        if existing is not None:
+            if existing is not connection:
+                raise RuntimeError("Publication already owns another connection")
+            with self.publication():
+                yield
+            return
+        self._check_owner(connection)
+        token = self._connection.set(connection)
+        publication_token = self._publication_token.set(object())
+        try:
+            yield
+        finally:
+            self._publication_token.reset(publication_token)
+            self._connection.reset(token)
 
     @contextmanager
     def publication(self, *, repeatable_read: bool = False) -> Iterator[None]:
@@ -268,13 +301,8 @@ class RuntimeDatabaseScope:
                 self._publication_token.set(object())
                 raise
             return
-        with self._ownership_lock(), self._connect() as connection, connection.transaction():
+        with self._connect() as connection, connection.transaction():
             if repeatable_read:
                 connection.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
-            token = self._connection.set(connection)
-            publication_token = self._publication_token.set(object())
-            try:
+            with self.borrow_publication(connection):
                 yield
-            finally:
-                self._publication_token.reset(publication_token)
-                self._connection.reset(token)

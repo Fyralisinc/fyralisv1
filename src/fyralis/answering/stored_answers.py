@@ -15,6 +15,34 @@ if TYPE_CHECKING:
     from fyralis.answering.service import QuestionAnsweringService
 
 
+def assignment_acknowledgement(
+    service: "QuestionAnsweringService", request: QuestionRequest
+) -> GroundedAnswer | None:
+    """The operation receipt, rather than generated prose, will report admission."""
+    if request.message_assignment is None:
+        return None
+    text = (
+        "Your workflow request is below."
+        if request.message_assignment == "add_workflow"
+        else "Your assignment request is below."
+    )
+    return GroundedAnswer(
+        tenant_id=request.tenant_id,
+        question_run_id=request.question_run_id,
+        question=request.question,
+        snapshot=service.freeze_product_request(request),
+        segments=(ReleasedAnswerSegment(text=text, factual=False),),
+        coverage_statement="Current status comes from the saved assignment.",
+        rendered_text=text,
+        answer_origin="assignment",
+        resolved_object_names=(),
+        semantic_calls=0,
+        searches=0,
+        goal_id=request.goal_id,
+        goal_version_id=request.message_goal_version_id,
+    )
+
+
 def clarify_subject(
     service: "QuestionAnsweringService", request: QuestionRequest
 ) -> GroundedAnswer | None:
@@ -27,6 +55,7 @@ def clarify_subject(
         request.user_message is not None
         or request.goal_id is not None
         or service._state_reader is None
+        or request.message_assignment_context is not None
         or not request.config.product_question
         or not re.search(r"\b(?:ticket|issue)\b", request.question, re.I)
         or re.search(r"\b(?:tickets|issues|each|every|any|all)\b", request.question, re.I)
@@ -109,9 +138,15 @@ def stored_answer(
         requires_originals,
     )
 
+    if request.goal_saved_selection is not None:
+        raise QuestionNotAnswered("Saved Goal context needs native preparation")
+    if request.interpreted_turn and state_entry_version_id is None:
+        return None
     # A State-only answer cannot account for an additional saved judgment. The
     # ordinary one-author synthesis owns the combined meaning and full receipt.
-    if request.goal_saved_context is not None and request.goal_saved_context.records:
+    if request.message_assignment_context is not None or (
+        request.goal_saved_context is not None and request.goal_saved_context.records
+    ):
         return None
     if service._state_reader is None:
         if state_entry_version_id is not None:

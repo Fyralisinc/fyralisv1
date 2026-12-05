@@ -18,10 +18,7 @@ from fyralis.connectors import (
     NotionInstallationAuthorityV1,
     canonical_notion_object_id,
 )
-from fyralis.connectors.notion.managed_types import (
-    ManagedNotionAuthorityV2,
-    managed_notion_scope_ids_v2,
-)
+from fyralis.connectors import ManagedNotionAuthorityV2, managed_notion_scope_ids_v2
 from fyralis.evidence import DocumentEntitlement, EntitlementCapability
 from fyralis.foundation import Contract, PrincipalContext, PrincipalId, TenantId
 

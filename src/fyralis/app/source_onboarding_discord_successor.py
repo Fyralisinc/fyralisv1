@@ -22,7 +22,7 @@ if TYPE_CHECKING:
         DiscordSourceOnboardingRuntimeConfigV1,
         DiscordSourceOnboardingRuntimeV1,
     )
-    from fyralis.connectors.discord import DiscordNativeAuthorityV1
+    from fyralis.connectors import DiscordNativeAuthorityV1
 
 
 class CurrentDiscordGuardV1:

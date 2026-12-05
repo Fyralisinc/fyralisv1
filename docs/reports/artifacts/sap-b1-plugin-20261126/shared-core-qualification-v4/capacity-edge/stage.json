@@ -1,0 +1,15 @@
+{
+  "application_receipts": [
+    "capacity-edge/infrastructure.json",
+    "capacity-edge/profile.json"
+  ],
+  "executed_cases": [],
+  "infrastructure": "capacity-edge/infrastructure.json",
+  "junit": "capacity-edge/tests.xml",
+  "seconds": 256.2355162820004,
+  "selected_nodes": [
+    "tests/e2e/test_erp_synthetic_capacity.py::test_edge_approved_capacity_outage_and_process_restart"
+  ],
+  "stage": "capacity-edge",
+  "status": "failed"
+}

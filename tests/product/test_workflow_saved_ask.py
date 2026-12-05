@@ -11,6 +11,7 @@ from fyralis.answering import QuestionRequest
 from fyralis.answering.errors import QuestionNotAnswered
 from fyralis.product.ask import ProductAskHttpApp
 from fyralis.product.conversation import ProductConversation
+from tests.execution.test_runner import frame
 from tests.retrieval.conftest import principal
 
 
@@ -178,7 +179,14 @@ def test_valid_saved_reply_displays_the_employee_message_without_model_context(t
 
 def test_invalid_saved_reply_without_operational_receipt_keeps_original_rejection(tenant):
     p = principal(tenant)
-    row = {"request_id": "only-reply", "status": "completed", "message_receipt": {}}
+    req = QuestionRequest(
+        tenant_id=tenant, principal=p, question_run_id="only-reply",
+        question="Which checks passed?", config={"product_question": True},
+    )
+    row = {
+        "request_id": "only-reply", "status": "completed", "message_receipt": {},
+        "question_request": req.model_dump(mode="json"),
+    }
 
     def unavailable(*args):
         raise QuestionNotAnswered("No operational receipt can be reauthorized")
@@ -215,14 +223,15 @@ def test_selected_work_context_recovers_when_the_original_answer_cannot_be_relea
 ):
     p = principal(tenant)
     state = {"allowed": True, "reads": 0}
-    current = {"request": {"command_id": "selected-work"}, "status": "waiting"}
+    work = frame(command_id="selected-work")
+    current = work.model_dump(mode="json")
 
     def read(actor, identifier):
         assert actor == p and identifier == "selected-work"
         state["reads"] += 1
         if not state["allowed"]:
             raise PermissionError("Current sources denied")
-        return SimpleNamespace(model_dump=lambda **kwargs: current)
+        return work
 
     conversation = ProductConversation.__new__(ProductConversation)
     conversation.work = SimpleNamespace(read=read)
@@ -234,6 +243,7 @@ def test_selected_work_context_recovers_when_the_original_answer_cannot_be_relea
         question="Why is this waiting?",
         user_message="Why is this waiting?",
         message_work_id="selected-work",
+        thread_id="work-conversation",
         config={"product_question": True},
     )
     row = {
@@ -278,6 +288,7 @@ def test_selected_work_context_recovers_when_the_original_answer_cannot_be_relea
 
     status, payload = asyncio.run(response())
     assert status == 200 and payload["message_work_id"] == "selected-work"
+    assert payload["thread_id"] == "work-conversation"
     assert payload["message_receipt"]["work"] == current
     if original_reply_available:
         assert payload["answer"] == "The original R2 packet was waiting for tests."

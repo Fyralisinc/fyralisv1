@@ -68,6 +68,7 @@ from fyralis.retrieval.fusion import (
     merge_round_robin,
     relevant_by_need,
 )
+from fyralis.retrieval.linked_references import read_linked_work_originals
 from fyralis.retrieval.query import (
     COMPILER_VERSION,
     ActorLexiconEntry,
@@ -80,6 +81,8 @@ from fyralis.retrieval.query import (
     compile_questions,
 )
 from fyralis.retrieval.types import (
+    ISSUE_REFERENCE_PATTERN,
+    SOURCE_REFERENCE_BODY,
     SOURCE_REFERENCE_PATTERN,
     BootstrapMode,
     BootstrapRequest,
@@ -570,6 +573,60 @@ class PostgresRetrieval:
             _validate_retrieval_versions(snapshot)
             return snapshot
 
+    def context_for_evidence(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        scope_id: RunId,
+        evidence_id: EvidenceId,
+    ) -> ContextBundle:
+        """Issue a native journal context for an exact original that was already selected."""
+        _same_tenant(tenant_id, principal)
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            self._prepare_read(cursor)
+            snapshot = _freeze_snapshot(
+                cursor,
+                tenant_id,
+                principal,
+                scope_id,
+                frozen_at=None if self._clock is None else self._clock.now(),
+            )
+            state = _load_candidate_state(
+                cursor,
+                tenant_id,
+                principal,
+                snapshot,
+                proposition_ids=frozenset(),
+                evidence_ids=frozenset({evidence_id}),
+                required_object_ids=frozenset(),
+                include_historical=False,
+            )
+        if evidence_id not in state.evidence:
+            raise RetrievalNotFound("Native journal original is no longer accessible")
+        return _assemble_context(
+            tenant_id=tenant_id,
+            mode=BootstrapMode.ASSIMILATION,
+            snapshot=snapshot,
+            state=state,
+            query="",
+            trigger_evidence_ids=(evidence_id,),
+            previous_evidence_id=None,
+            reconciliation_instruction=None,
+            requested_object_ids=frozenset(),
+            directly_affected_ids=frozenset(),
+            reconciliation_coverage=None,
+            include_historical=False,
+            strict_object_filter=False,
+            budget=RetrievalBudget(),
+            initial_omissions=("Only the selected original was loaded for native publication.",),
+            planned_propositions={},
+            planned_evidence={},
+        )
+
     def bootstrap(
         self,
         tenant_id: TenantId,
@@ -1028,6 +1085,20 @@ class PostgresRetrieval:
             source_scopes: dict[str, str] = {}
             exact_sources, unavailable_source_questions = _exact_source_reads(
                 cursor, tenant_id, principal, request, source_scopes=source_scopes
+            )
+            exact_sources.update(
+                read_linked_work_originals(
+                    cursor,
+                    tenant_id,
+                    principal,
+                    request,
+                    tuple(
+                        question
+                        for question in request.questions
+                        if question not in exact_sources
+                        and question not in unavailable_source_questions
+                    ),
+                )
             )
             frames = compile_questions(
                 request.questions,
@@ -3619,8 +3690,7 @@ def _exact_source_reads(
         # Retain the original explicit command shorthand for existing callers.
         match = re.fullmatch(
             r"\s*(?:read|open|fetch|show)\s+<?"
-            r"([a-z][a-z0-9+.-]*://[^\s<>]+|[A-Z][A-Z0-9]+-\d+|"
-            r"jira:issue:[^:\s<>]+(?::comment:[^:\s<>]+)?)>?"
+            rf"({SOURCE_REFERENCE_BODY})>?"
             r"(?:\s+about\s+(.+))?\s*",
             question,
             flags=re.IGNORECASE,
@@ -3644,6 +3714,7 @@ def _exact_source_reads(
                 "Source read requires an exact locator or issue key",
                 code="invalid_source_reference",
             )
+        issue_key = re.fullmatch(ISSUE_REFERENCE_PATTERN, reference) is not None
         notion_id = _notion_page_id(reference)
         # Native block locators are exact registered sections, not page aliases.
         # In particular, an unavailable block must not fall back to the whole page.
@@ -3651,6 +3722,8 @@ def _exact_source_reads(
             notion_id = None
         if notion_id is None:
             reference_pattern = re.escape(reference)
+            if citing:
+                reference_pattern += r"(?:$|[?#.,;!\s<>()\[\]|])"
         else:
             page_pattern = "-?".join(
                 (notion_id[:8], notion_id[8:12], notion_id[12:16], notion_id[16:20], notion_id[20:])
@@ -3673,7 +3746,7 @@ def _exact_source_reads(
                   AND ((%s AND item.content ~* %s) OR (NOT %s AND (item.source_locator=%s OR
                        (CASE WHEN strpos(lower(item.source_locator), %s::text)>0
                              THEN item.source_locator ~* %s ELSE false END) OR
-                       (%s NOT LIKE '%%://%%' AND
+                       (%s AND
                         regexp_replace(item.source_locator, '^.*/', '')=%s) OR
                        (%s AND item.source_locator ~ '^jira:issue:[^:]+$'
                         AND item.attributes @> jsonb_build_array(
@@ -3714,7 +3787,7 @@ def _exact_source_reads(
                 reference,
                 notion_id[:8] if notion_id is not None else None,
                 reference_pattern,
-                reference,
+                issue_key,
                 reference,
                 bool(re.fullmatch(r"[A-Z][A-Z0-9]+-\d+", reference)),
                 reference,
@@ -3744,8 +3817,8 @@ def _exact_source_reads(
             )
             continue
         if (
-            len({(row["source_instance_id"], row["source_locator"]) for row in rows}) != 1
-            and "://" not in reference
+            issue_key
+            and len({(row["source_instance_id"], row["source_locator"]) for row in rows}) != 1
         ):
             raise RetrievalSourceReferenceError(
                 "Source key is ambiguous; use its exact locator", code="ambiguous_source_reference"

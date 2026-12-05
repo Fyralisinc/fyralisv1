@@ -1,3 +1,4 @@
+import { openRecentConversation } from "../test/askSurface";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   act,
@@ -39,17 +40,28 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-function setup() {
+function setup(staffOperations = false) {
   const preview = createPreviewApi();
   preview.delay(0);
   const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    if (staffOperations && String(input) === "/api/work/staff-questions")
+      return Response.json({ questions: [] });
+    if (staffOperations && String(input) === "/api/work/staff-cases")
+      return Response.json({ subscription_ids: [] });
     const response = await preview.fetch(input, init);
     if (String(input) !== "/api/session") return response;
     const session = await response.json();
     return new Response(
       JSON.stringify({
         ...session,
-        operations: { ...session.operations, work: true },
+        operations: {
+          ...session.operations,
+          work: !staffOperations,
+          work_read: !staffOperations,
+          understanding: true,
+          simulated_staff_questions: staffOperations,
+          staff_case_subscriptions: staffOperations,
+        },
       }),
       {
         status: response.status,
@@ -109,6 +121,29 @@ async function askFromWork(
   return answer;
 }
 
+it("keeps the Work overview focused on assignments", async () => {
+  setup();
+  expect(
+    await screen.findByRole("region", { name: "Installed company work" }),
+  ).toBeVisible();
+  expect(screen.queryByText("Understand this work")).toBeNull();
+  expect(screen.queryByRole("region", { name: "Case follow-ups" })).toBeNull();
+  expect(
+    screen.queryByRole("region", { name: "Simulated WhatsApp inbox" }),
+  ).toBeNull();
+});
+
+it("opens Work for signed staff with only simulated case and inbox operations", async () => {
+  setup(true);
+  expect(await screen.findByText("No questions have arrived.")).toBeVisible();
+  expect(
+    await screen.findByText("No follow-up rules have been activated."),
+  ).toBeVisible();
+  expect(
+    screen.queryByRole("region", { name: "Installed company work" }),
+  ).toBeNull();
+});
+
 it("returns to Work from an answer when Work is already the selected section, preserving the reply", async () => {
   const { fetch, user } = setup();
   const work = await screen.findByRole("region", {
@@ -121,16 +156,17 @@ it("returns to Work from an answer when Work is already the selected section, pr
   expect(useUI.getState().section).toBe("work");
   expect(answer).not.toBeVisible();
   expect(
-    screen.getByRole("button", { name: "Return to conversation" }),
-  ).toBeVisible();
+    screen.queryByRole("button", { name: "Return to conversation" }),
+  ).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: "Continue conversation" }),
+  ).toBeNull();
   expect(
     screen.getByRole("region", { name: "Installed company work" }),
   ).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Open installed work" }));
   expect(useWork).toHaveBeenCalledTimes(1);
-  await user.click(
-    screen.getByRole("button", { name: "Return to conversation" }),
-  );
+  await openRecentConversation(user);
   const returned = await screen.findByRole("main", {
     name: "Ask Fyralis conversation",
   });
@@ -172,9 +208,6 @@ it("keeps a late inline reply saved after explicit same-section Work navigation"
   await user.click(screen.getByRole("button", { name: "Work" }));
   expect(answer).not.toBeVisible();
   await act(async () => complete());
-  const returnToConversation = await screen.findByRole("button", {
-    name: "Return to conversation",
-  });
   expect(answer).not.toBeVisible();
   expect(
     screen.getByRole("region", { name: "Installed company work" }),
@@ -184,7 +217,7 @@ it("keeps a late inline reply saved after explicit same-section Work navigation"
   ).not.toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Open installed work" }));
   expect(useWork).toHaveBeenCalledTimes(1);
-  await user.click(returnToConversation);
+  await openRecentConversation(user);
   const returned = await screen.findByRole("main", {
     name: "Ask Fyralis conversation",
   });
@@ -271,9 +304,7 @@ it("advances a newly submitted teaching intent once and never advances it on nav
   expect(threadId).toBeTruthy();
   await user.click(screen.getByRole("button", { name: "Refresh method" }));
   await user.click(screen.getByRole("button", { name: "Work" }));
-  await user.click(
-    await screen.findByRole("button", { name: "Return to conversation" }),
-  );
+  await openRecentConversation(user);
   await screen.findByText("Who should review this packet?");
   expect(new URLSearchParams(window.location.search).get("thread")).toBe(
     threadId,
@@ -353,4 +384,21 @@ it("discards a delayed first-plan response after logout without revealing the ol
         String(url) === "/api/workflows/authoring/workflow%3Aold-session",
     ),
   ).toBe(false);
+});
+
+it("opens Work without hydrating company Goals, then loads the catalog when requested", async () => {
+  const { fetch, user } = setup();
+  expect(
+    await screen.findByRole("region", { name: "Installed company work" }),
+  ).toBeVisible();
+  const catalogReads = () =>
+    fetch.mock.calls.filter(([input]) =>
+      /^\/api\/(company\/cards|goals\?)/.test(String(input)),
+    );
+  expect(catalogReads()).toHaveLength(0);
+  await user.click(screen.getByRole("button", { name: "Company goals" }));
+  expect(
+    await screen.findByRole("main", { name: "Your company goals" }),
+  ).toBeVisible();
+  await waitFor(() => expect(catalogReads().length).toBeGreaterThan(0));
 });

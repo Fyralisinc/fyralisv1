@@ -350,6 +350,34 @@ def test_runner_external_report_uses_correlated_native_event_before_goal_reasses
     world.append(service_world)
     previous_authorize, previous_current = host.work.authorize_input, host.work.input_is_current
 
+    def report_origin(actor, frame, command_id):
+        if actor != p or command_id in frame.invalidated_commands:
+            return None
+        try:
+            outgoing = next(r for r in frame.results if r.command_id == command_id)
+            if outgoing.tool != case.UPDATE or outgoing.status != "completed":
+                return None
+            invocation = next(i for i in frame.invocations if i.command_id == command_id)
+            host.dispatcher.reauthorize(
+                actor, invocation, resource_ids=frame.request.resource_ids, result=outgoing
+            )
+            origin = ReportReading.model_validate_json(outgoing.data_json)
+            if origin.complete and origin.native_id == command_id and any(
+                r.connection_id == host.connection_id
+                and r.resource_id == origin.resource_id
+                and r.role in {"target", "destination"}
+                for r in outgoing.resources
+            ):
+                return origin
+        except (PermissionError, ValueError, StopIteration):
+            return None
+        return None
+
+    def resolve_report_wait(actor, frame, wait):
+        return wait if report_origin(actor, frame, wait.originating_action_id) else None
+
+    host.work.runner.resolve_external_wait = resolve_report_wait
+
     def authorize_report(actor, item):
         # The synthetic provider adapter admits one exact captured report, not arbitrary Evidence.
         evidence = runtime.evidence.get(actor.tenant_id, item.reference, actor)
@@ -367,16 +395,14 @@ def test_runner_external_report_uses_correlated_native_event_before_goal_reasses
         try:
             report = OperatorReport.model_validate_json(evidence.candidate.content)
             issued = host.work.store.read(actor, report.source_work)
-            result = next(r for r in issued.results if r.command_id == report.source_command)
-            output = ReportReading.model_validate_json(result.data_json)
+            origin = report_origin(actor, issued, report.source_command)
             return (
-                result.status == "completed"
-                and result.tool == case.UPDATE
+                origin is not None
                 and report.connection_id == host.connection_id
                 and report.actor_id == "operator-mina"
-                and report.native_request_id == output.native_id
+                and report.native_request_id == origin.native_id
             )
-        except (KeyError, ValueError, StopIteration):
+        except (KeyError, ValueError):
             return False
 
     host.work.authorize_input = lambda actor, item: (
@@ -389,16 +415,30 @@ def test_runner_external_report_uses_correlated_native_event_before_goal_reasses
         if item.key.startswith("provider-reply:")
         else previous_current(actor, item)
     )
+    def authorize_expectation(actor, frame, expectation):
+        origin = report_origin(actor, frame, expectation.originating_action_id)
+        return (
+            origin is not None
+            and expectation.connection_id == host.connection_id
+            and expectation.conversation_id == origin.resource_id
+            and expectation.thread_id == expectation.native_request_id == origin.native_id
+            and expectation.expected_actor_ids == frozenset({"operator-mina"})
+        )
+
     events = WorkEventService(
         host.work,
         authorize_event=lambda actor, event: actor == p and event.actor_id == "operator-mina",
-        authorize_expectation=lambda actor, frame, expectation: actor == p,
+        authorize_expectation=authorize_expectation,
     )
     delivered = []
 
     def respond(kind, frame):
         if kind != "external_event":
             return case.participant(env)(kind, frame)
+        assert resolve_report_wait(p, frame, frame.wait) == frame.wait
+        assert resolve_report_wait(
+            p, frame, frame.wait.model_copy(update={"originating_action_id": "foreign-command"})
+        ) is None
         outgoing = next(
             r for r in frame.results if r.command_id == frame.wait.originating_action_id
         )

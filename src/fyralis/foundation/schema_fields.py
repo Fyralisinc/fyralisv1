@@ -2,6 +2,16 @@
 
 from typing import Any
 
+NULL_IS_VALUE = "x-fyralis-null-is-value"
+HANDOFF_ROLE = "x-fyralis-handoff-role"
+
+
+def declared_null_is_value(schema: dict[str, Any], pointer: str) -> bool:
+    try:
+        return declared_schema_at(schema, pointer).get(NULL_IS_VALUE) is True
+    except (KeyError, TypeError, ValueError):
+        return False
+
 
 def declared_schema_at(schema: dict[str, Any], pointer: str) -> dict[str, Any]:
     current = schema

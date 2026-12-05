@@ -1,0 +1,239 @@
+{
+  "confirmed": 32,
+  "failures": [],
+  "metrics": {
+    "confirmed_deliveries": 32,
+    "failed_deliveries": 0,
+    "publish_attempts": 32,
+    "queue_full_retries": 0,
+    "schema_version": "kafka-publisher-metrics-v1"
+  },
+  "receipts": [
+    {
+      "message_digest": "3bf06bcfe071e08bdec33338ff4f88ea65a05b48d3a23b7713b8dd9c9eaafa11",
+      "message_key": "3bf06bcfe071e08bdec33338ff4f88ea65a05b48d3a23b7713b8dd9c9eaafa11",
+      "offset": 0,
+      "partition": 0,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "message_digest": "55cd7444f6672fb21252e9e222735da3db2bd021a574f5725b61b14398ad64fa",
+      "message_key": "55cd7444f6672fb21252e9e222735da3db2bd021a574f5725b61b14398ad64fa",
+      "offset": 1,
+      "partition": 2,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "message_digest": "4bcc77b22c8f3b54e3b50cf8c5ae723ae98977b6ff8e572640e5b8e3ee7f2825",
+      "message_key": "4bcc77b22c8f3b54e3b50cf8c5ae723ae98977b6ff8e572640e5b8e3ee7f2825",
+      "offset": 0,
+      "partition": 1,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "message_digest": "d02f9c5b2ab1abb3cfc2111bc46e603d5bc6dd436b1c5b14751932976c4b4896",
+      "message_key": "d02f9c5b2ab1abb3cfc2111bc46e603d5bc6dd436b1c5b14751932976c4b4896",
+      "offset": 0,
+      "partition": 2,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "message_digest": "d565023f4c3dfa810b7e2f7b643b7032c9b88919aa53a436ba833b0d807014d8",
+      "message_key": "d565023f4c3dfa810b7e2f7b643b7032c9b88919aa53a436ba833b0d807014d8",
+      "offset": 3,
+      "partition": 2,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "message_digest": "d49a6c65bfabb1720bb6834dde6fbc3993dbc033ff98ccf14c3f4f34b8d94faa",
+      "message_key": "d49a6c65bfabb1720bb6834dde6fbc3993dbc033ff98ccf14c3f4f34b8d94faa",
+      "offset": 4,
+      "partition": 2,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "message_digest": "1f2f959bf78dbef09a87fad8334b3ac396d26c7ca053a1c1b65e4fa6f87672d8",
+      "message_key": "1f2f959bf78dbef09a87fad8334b3ac396d26c7ca053a1c1b65e4fa6f87672d8",
+      "offset": 1,
+      "partition": 1,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "message_digest": "f5dbcfd396bbb90802d0ab7a75d061f24aa1e00fcca04418012ede10d3574bd9",
+      "message_key": "f5dbcfd396bbb90802d0ab7a75d061f24aa1e00fcca04418012ede10d3574bd9",
+      "offset": 2,
+      "partition": 2,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "message_digest": "4b25ec63f549b46f7758817f4c5c9b0997a22573e59b719bc10d9adfc65084e1",
+      "message_key": "4b25ec63f549b46f7758817f4c5c9b0997a22573e59b719bc10d9adfc65084e1",
+      "offset": 2,
+      "partition": 1,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "message_digest": "f5dbeae9cc6d9c618983098ca933b845c2078fb10d2a9ac8463b80481b5f9898",
+      "message_key": "f5dbeae9cc6d9c618983098ca933b845c2078fb10d2a9ac8463b80481b5f9898",
+      "offset": 3,
+      "partition": 1,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "message_digest": "0ffcd2c4480b279ccdd45f568d0a00df51df327d999f5a8c41d1c57b2fbeca48",
+      "message_key": "0ffcd2c4480b279ccdd45f568d0a00df51df327d999f5a8c41d1c57b2fbeca48",
+      "offset": 5,
+      "partition": 2,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "message_digest": "059bc2b6690155e4fb40a707e588845da6ddba2a360d271426cc0ae6ce0ebe08",
+      "message_key": "059bc2b6690155e4fb40a707e588845da6ddba2a360d271426cc0ae6ce0ebe08",
+      "offset": 1,
+      "partition": 0,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "message_digest": "44823b902c016b6b9d99caf24457a22259452f4f064b744ba196e3f256bfeccf",
+      "message_key": "44823b902c016b6b9d99caf24457a22259452f4f064b744ba196e3f256bfeccf",
+      "offset": 4,
+      "partition": 1,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "message_digest": "8e3d0760ee892186265fb8f2a7f9ed15c9713ec398ae6b976e9c15511e5dd60b",
+      "message_key": "8e3d0760ee892186265fb8f2a7f9ed15c9713ec398ae6b976e9c15511e5dd60b",
+      "offset": 6,
+      "partition": 2,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "message_digest": "3bf1e989255c6e616637c95ce9162eb6f33b966a158d66282ec7276a286525c2",
+      "message_key": "3bf1e989255c6e616637c95ce9162eb6f33b966a158d66282ec7276a286525c2",
+      "offset": 7,
+      "partition": 2,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "message_digest": "cf29c03a0f81a668484f8b454875d58687494db96141f00a434af667bca2cd75",
+      "message_key": "cf29c03a0f81a668484f8b454875d58687494db96141f00a434af667bca2cd75",
+      "offset": 2,
+      "partition": 0,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "message_digest": "867d760d376c4dbed4a7625294049473788a0b17e212144d60fc0ed429610a8b",
+      "message_key": "867d760d376c4dbed4a7625294049473788a0b17e212144d60fc0ed429610a8b",
+      "offset": 3,
+      "partition": 0,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "message_digest": "daacfacf3a0eb34d987427a955b0250faa0b380f595de5cd79ca1161125df0bd",
+      "message_key": "daacfacf3a0eb34d987427a955b0250faa0b380f595de5cd79ca1161125df0bd",
+      "offset": 8,
+      "partition": 2,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "message_digest": "219cf36c9dcb296d0d4efc47ed8231a0547448dea8e038c7cfbac480d6a5018e",
+      "message_key": "219cf36c9dcb296d0d4efc47ed8231a0547448dea8e038c7cfbac480d6a5018e",
+      "offset": 4,
+      "partition": 0,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "message_digest": "5318c5da24447c4a0f42e84602917dbda131629e05570d70fecabc88f43b19f6",
+      "message_key": "5318c5da24447c4a0f42e84602917dbda131629e05570d70fecabc88f43b19f6",
+      "offset": 5,
+      "partition": 1,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "message_digest": "7ca820a97c07475f695aca17d8b52facf1747fb6159f171aa703646cf02f3017",
+      "message_key": "7ca820a97c07475f695aca17d8b52facf1747fb6159f171aa703646cf02f3017",
+      "offset": 6,
+      "partition": 0,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "message_digest": "c60119973ed602efff65e84a13263e2bc3f8bcd16652b2ad0220b657b147edcf",
+      "message_key": "c60119973ed602efff65e84a13263e2bc3f8bcd16652b2ad0220b657b147edcf",
+      "offset": 9,
+      "partition": 2,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "message_digest": "8075906fbb236828d9681ffbd7137b1a71ca12e27baee3097bff332f36545686",
+      "message_key": "8075906fbb236828d9681ffbd7137b1a71ca12e27baee3097bff332f36545686",
+      "offset": 10,
+      "partition": 2,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "message_digest": "6b284c33ef3f591b02e8d3e25a6ab347f4aa7cbf189032e3d9ecc136faa5a43a",
+      "message_key": "6b284c33ef3f591b02e8d3e25a6ab347f4aa7cbf189032e3d9ecc136faa5a43a",
+      "offset": 5,
+      "partition": 0,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "message_digest": "b3a0f9c7c46264e1c56b453f3f5ed9ef40983fde597cd5303095f1664317821e",
+      "message_key": "b3a0f9c7c46264e1c56b453f3f5ed9ef40983fde597cd5303095f1664317821e",
+      "offset": 7,
+      "partition": 0,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "message_digest": "d3bd5370b2a4e24e49674c57e37b72157df66b380ee025f9629076c22f60512b",
+      "message_key": "d3bd5370b2a4e24e49674c57e37b72157df66b380ee025f9629076c22f60512b",
+      "offset": 8,
+      "partition": 0,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "message_digest": "d6811d3d7d15eea05690b160e88b61d47b3ebc2a79efb79527b7b354fae20aa0",
+      "message_key": "d6811d3d7d15eea05690b160e88b61d47b3ebc2a79efb79527b7b354fae20aa0",
+      "offset": 7,
+      "partition": 1,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "message_digest": "90e7d0d206d55f182349c427bd756a99282ad09b30dde223cb2f5b3c2de370cf",
+      "message_key": "90e7d0d206d55f182349c427bd756a99282ad09b30dde223cb2f5b3c2de370cf",
+      "offset": 6,
+      "partition": 1,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "message_digest": "f0f92f161bb3d0c35304a9ea962fd67a3b83e5ee1b0f3942af8b6cf3dc2126cf",
+      "message_key": "f0f92f161bb3d0c35304a9ea962fd67a3b83e5ee1b0f3942af8b6cf3dc2126cf",
+      "offset": 9,
+      "partition": 1,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "message_digest": "760bbc9a5b4977d0131e338dca4694758c52c0f84a9708f54538dca8612f8113",
+      "message_key": "760bbc9a5b4977d0131e338dca4694758c52c0f84a9708f54538dca8612f8113",
+      "offset": 10,
+      "partition": 1,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "message_digest": "8b9f7b6813bf88edc11593d6f5539ae8ee7ebdf6cf9e6454c31450b8c88736b3",
+      "message_key": "8b9f7b6813bf88edc11593d6f5539ae8ee7ebdf6cf9e6454c31450b8c88736b3",
+      "offset": 11,
+      "partition": 1,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "message_digest": "9d26cc8c4a46d820fe340dd4c200153d550d4e1e831bcd2cfb271df3437b5b19",
+      "message_key": "9d26cc8c4a46d820fe340dd4c200153d550d4e1e831bcd2cfb271df3437b5b19",
+      "offset": 8,
+      "partition": 1,
+      "stream_name": "fyralis.v1.raw.erp_synthetic"
+    }
+  ],
+  "schema_version": "kafka-four-thread-delivery-proof-v1",
+  "threads": 4
+}

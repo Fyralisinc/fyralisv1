@@ -3,6 +3,8 @@
 import hashlib
 import json
 from datetime import datetime
+from decimal import Decimal
+from operator import ge, gt, le, lt
 from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, Field, JsonValue, model_validator
@@ -124,19 +126,105 @@ class GoalRejection(Contract):
     proposal_digest: Digest
 
 
+class GoalWorkProof(Contract):
+    """An approved effect whose independent native Work check proves this condition."""
+
+    write_tool_id: NonEmpty
+    write_tool_version: Annotated[int, Field(ge=1)]
+    connection_id: NonEmpty
+    resource_id: NonEmpty
+    arguments: dict[str, JsonValue] = Field(max_length=64)
+    learned_arguments: tuple[NonEmpty, ...] = Field(
+        default=(),
+        max_length=32,
+        exclude_if=lambda values: not values,
+    )
+
+    @model_validator(mode="after")
+    def argument_names(self) -> "GoalWorkProof":
+        names = set(self.learned_arguments)
+        if (
+            (not self.arguments and not names)
+            or len(names) != len(self.learned_arguments)
+            or names & self.arguments.keys()
+        ):
+            raise ValueError(
+                "Specify fixed arguments and distinct names for arguments learned during Work"
+            )
+        json.dumps(self.arguments, allow_nan=False)
+        return self
+
+
+class GoalWorkReadProof(Contract):
+    """An exact result from an independent checked native Work read."""
+
+    read_tool_id: NonEmpty
+    read_tool_version: Annotated[int, Field(ge=1)]
+    connection_id: NonEmpty
+    resource_id: NonEmpty
+    fields: dict[
+        Annotated[str, Field(max_length=500, pattern=r"^(?:/(?:[^~/]|~[01])*)+$")],
+        JsonValue,
+    ] = Field(min_length=1, max_length=16)
+
+    @model_validator(mode="after")
+    def json_values(self) -> "GoalWorkReadProof":
+        json.dumps(self.fields, allow_nan=False)
+        return self
+
+
+class GoalMeasurementBound(Contract):
+    path: Annotated[str, Field(max_length=500, pattern=r"^(?:/(?:[^~/]|~[01])*)+$")]
+    relation: Literal["at_least", "at_most", "above", "below"]
+    value: Annotated[Decimal, Field(allow_inf_nan=False)]
+
+    def accepts(self, actual: object) -> bool:
+        if type(actual) not in (int, float, Decimal):
+            return False
+        measured = Decimal(str(actual))
+        return measured.is_finite() and {
+            "at_least": ge,
+            "at_most": le,
+            "above": gt,
+            "below": lt,
+        }[self.relation](measured, self.value)
+
+
 class GoalSuccessCriterion(Contract):
     key: Annotated[str, Field(min_length=1, max_length=200)]
     statement: Annotated[str, Field(min_length=1, max_length=4000)]
     proof_source: SourceInstanceId | None = None
     proof_item_key: Annotated[str, Field(min_length=1, max_length=2000)] | None = None
     occurred_by: AwareDatetime | None = None
+    requires_current_state: bool = Field(default=False, exclude_if=lambda value: not value)
+    work_proof: GoalWorkProof | GoalWorkReadProof | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     proof_fields: dict[
         Annotated[str, Field(max_length=500, pattern=r"^(?:/(?:[^~/]|~[01])*)+$")],
         JsonValue,
     ] = Field(default_factory=dict, max_length=16, exclude_if=lambda values: not values)
+    measurement: GoalMeasurementBound | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def exact_proof_route(self) -> "GoalSuccessCriterion":
+        if self.work_proof is not None and (
+            self.proof_source is not None
+            or self.proof_item_key is not None
+            or self.proof_fields
+            or self.measurement is not None
+        ):
+            raise ValueError("Use one proof route per Goal criterion")
+        if self.work_proof is not None:
+            return self
+        if self.requires_current_state:
+            raise ValueError("Explicit current-state checks require a native Work proof")
+        if self.measurement is not None and (
+            self.proof_source is None or self.proof_item_key is None
+        ):
+            raise ValueError("A measurement requires an exact original proof source and item")
         if (
             self.proof_item_key is not None or self.occurred_by is not None or self.proof_fields
         ) and not self.proof_source:

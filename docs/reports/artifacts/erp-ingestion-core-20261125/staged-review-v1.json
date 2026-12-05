@@ -1,0 +1,15 @@
+{
+  "schema_version": "erp-staged-review-v1",
+  "qualified_source_file_hashes_matching": 3449,
+  "scope_reviewed_paths_before_this_receipt": 521,
+  "artifact_json_files_finite_review": 251,
+  "finite_privacy_findings": 0,
+  "finite_privacy_scope": [
+    "all selected text: private-key blocks, credentialed PostgreSQL URIs, forbidden secret/database file extensions",
+    "artifact JSON: nonredacted lease proof/token, raw_base64, AWS secret and password keys"
+  ],
+  "non_eof_whitespace_check_passed": true,
+  "preserved_raw_evidence_log_eof_warnings": 57,
+  "raw_evidence_log_bytes": "unchanged; terminal blank lines retained to preserve executed receipt hashes",
+  "limitations": "finite scoped review, not a general security audit; fabricated diagnostic business rows are retained only as synthetic fixture evidence"
+}

@@ -32,6 +32,22 @@ const waiting: WorkFrame = {
   results: [],
 };
 beforeEach(() => vi.resetAllMocks());
+it("reopens the committed clarification while the next question is waiting", async () => {
+  const next: WorkFrame = {
+    ...waiting,
+    version: 11,
+    wait: { ...waiting.wait!, key: "date", question: "When is the review?" },
+  };
+  vi.mocked(api.readWork).mockResolvedValue({
+    work: next,
+    last_reply: { message: "Mira is the reviewer.", committed_version: 8 },
+  });
+  render(<WorkReceipt initial={next} />);
+  fireEvent.click(await screen.findByText("Your last reply"));
+  expect(screen.getByText("Mira is the reviewer.")).toBeVisible();
+  expect(screen.getByText("When is the review?")).toBeVisible();
+});
+
 it("keeps a named company approval out of requester reply controls", async () => {
   const native = {
     ...waiting,

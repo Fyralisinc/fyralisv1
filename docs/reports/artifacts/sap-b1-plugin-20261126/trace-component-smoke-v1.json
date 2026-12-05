@@ -1,0 +1,36 @@
+{
+  "schema_version": "sap-b1-trace-component-smoke-v1",
+  "status": "passed-component-only",
+  "helper_path": "tests/support/sap_b1_trace.py",
+  "helper_sha256": "ae0fa187f6695beaca2af5ed8b32efca4d70265dd8a4e647a874fb2146dcf582",
+  "input_path": "tests/connectors/fixtures/sap_b1/v1/fixture_alpha-items-v1-page0.json",
+  "input_sha256": "a916e914a256d0b45d67ed03f90a01b0a017564436b12cd0807ffd4124d715f8",
+  "actual_observed_component_counts": {
+    "raw_deliveries": 1,
+    "normalized_publications": 8,
+    "canonical_deliveries": 3,
+    "durable_commits": 2,
+    "stored_evidence": 1
+  },
+  "production_owners_executed": [
+    "capture_raw_page_v3 with in-memory custody",
+    "RawNormalizerWorker with source-owned SAP registration"
+  ],
+  "canonical_mechanics": "Actual normalized envelope plus typed result/commit fixtures; fixture connection verifies exact tenant/evidence-bound snapshot query. No real canonical PostgreSQL operation claimed.",
+  "assertions": [
+    "Observed raw result and commit are exactly the real normalization receipt",
+    "Raw and normalized coordinates/digests and actual raw lineage match",
+    "Delegated envelope payload/primary reference are read successfully and retained only as hashes",
+    "Quarantine and stored outcomes/typed durable commits validated against actual delivery bytes",
+    "Failed worker observation retains no invented commit and propagates original exception",
+    "No tenant/source/item/UDF/body plaintext in persisted trace",
+    "Repeated persist rejects collision and preserves original bytes",
+    "Persistence failure never masks an already-active native exception"
+  ],
+  "temporary_trace_sha256": "2b5ef3bdcec1509266d58e9b018924ea30aec583a660c477210a3a68558b09bb",
+  "temporary_artifact_retired": true,
+  "proof_limits": [
+    "No PostgreSQL/S3/Kafka topology or provider/model calls.",
+    "Canonical results/storage are typed component fixtures; named native qualifier counters remain required."
+  ]
+}

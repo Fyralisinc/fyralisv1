@@ -29,7 +29,7 @@ from fyralis.app.source_native_runner import (
     GovernedNativeAcquisitionRunnerV1,
     durable_cycle_complete_probe_v1,
 )
-from fyralis.connectors.gmail import (
+from fyralis.connectors import (
     GmailGovernedAcquisitionWorker,
     GmailInstallationConfigV1,
     GmailReadOnlyClientV1,
@@ -37,7 +37,7 @@ from fyralis.connectors.gmail import (
     gmail_acquisition_installation_v1,
     gmail_mailbox_resources_v1,
 )
-from fyralis.connectors.google_calendar import (
+from fyralis.connectors import (
     GoogleCalendarGovernedAcquisitionWorker,
     GoogleCalendarInstallationConfigV1,
     GoogleCalendarReadOnlyClientV1,
@@ -45,7 +45,7 @@ from fyralis.connectors.google_calendar import (
     google_calendar_acquisition_installation_v1,
     google_calendar_live_resources_v1,
 )
-from fyralis.connectors.google_drive import (
+from fyralis.connectors import (
     GoogleDriveGovernedAcquisitionWorker,
     GoogleDriveOnboardingTemplateV1,
     GoogleDrivePermissionPolicyV1,
@@ -58,9 +58,9 @@ from fyralis.connectors.google_drive import (
     google_drive_authority_digest_v1,
     google_drive_selected_root_resources_v1,
 )
-from fyralis.connectors.google_workspace import GoogleWorkspaceDwdAuthorityV1
-from fyralis.connectors.google_workspace.dwd import GoogleWorkspaceDwdTokenIssuerV1
-from fyralis.connectors.runtime import PostgresAcquisitionState, RawBroker, RawObjectStore
+from fyralis.connectors import GoogleWorkspaceDwdAuthorityV1
+from fyralis.connectors import GoogleWorkspaceDwdTokenIssuerV1
+from fyralis.connectors import PostgresAcquisitionState, RawBroker, RawObjectStore
 
 LoadGmail = Callable[[], GmailInstallationConfigV1 | None]
 LoadCalendar = Callable[[], GoogleCalendarInstallationConfigV1 | None]

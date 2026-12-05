@@ -1067,10 +1067,13 @@ def acknowledge_document_outbox(
             (str(tenant_id), event_id),
         )
         event = cursor.fetchone()
+        now = clock.now()
         if (
             event is None
             or event["status"] != DocumentRouteStatus.PROCESSING.value
             or event["claimed_by"] != worker_id
+            or event["lease_until"] is None
+            or event["lease_until"] <= now
         ):
             raise DocumentOutboxClaimConflict(
                 "document outbox event is not held by the acknowledging worker"
@@ -1157,7 +1160,7 @@ def acknowledge_document_outbox(
             WHERE tenant_id = %s AND event_id = %s
               AND status = 'processing' AND claimed_by = %s
             """,
-            (clock.now(), str(tenant_id), event_id, worker_id),
+            (now, str(tenant_id), event_id, worker_id),
         )
         if cursor.rowcount != 1:
             raise RuntimeError("claimed document outbox event disappeared during acknowledgement")

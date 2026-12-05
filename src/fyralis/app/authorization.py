@@ -430,6 +430,32 @@ class AuthorizationCoordinator:
                           AND event_id=auth_head.route_event_id))
                   AND auth_head.principal_digest = %s
                   AND readiness.current_decision = 'READY_FOR_THINK'
+                  AND NOT EXISTS (
+                    SELECT 1 FROM evidence.route_outbox route
+                    JOIN evidence.items item ON item.tenant_id=route.tenant_id
+                      AND item.evidence_id=route.evidence_id
+                    JOIN evidence.source_descriptors descriptor ON descriptor.tenant_id=item.tenant_id
+                      AND descriptor.source_instance_id=item.source_instance_id
+                      AND descriptor.descriptor_version=item.source_descriptor_version
+                    WHERE route.tenant_id=auth_head.tenant_id AND route.event_id=auth_head.route_event_id
+                      AND descriptor.source_type IN ('erp_synthetic','sap_b1') AND NOT EXISTS (
+                        SELECT 1 FROM connector_runtime.ingestion_installations runtime
+                        JOIN ingestion.normalized_delivery_receipts receipt
+                          ON receipt.tenant_id=runtime.tenant_id AND receipt.evidence_id=item.evidence_id
+                          AND receipt.validated_authority->>'connector_installation_id'=runtime.connector_installation_id
+                          AND receipt.validated_authority->>'installation_generation'=runtime.installation_generation::text
+                          AND receipt.validated_authority->>'authority_digest'=runtime.authority_digest
+                        WHERE runtime.tenant_id=item.tenant_id AND runtime.source_instance_id=item.source_instance_id
+                          AND runtime.source_type=descriptor.source_type AND runtime.enabled AND NOT runtime.paused
+                          AND receipt.outcome='EVIDENCE_STORED_PENDING_GROUNDING'
+                          AND EXISTS (SELECT 1 FROM connector_runtime.ingestion_resources resource
+                            WHERE resource.tenant_id=runtime.tenant_id AND resource.source_instance_id=runtime.source_instance_id
+                              AND resource.connector_installation_id=runtime.connector_installation_id
+                              AND resource.installation_generation=runtime.installation_generation AND resource.enabled
+                              AND resource.resource_id IN (split_part(item.source_item_key,'/',2),
+                                split_part(item.source_item_key,'/',2)||':live',split_part(item.source_item_key,'/',2)||':backfill'))
+                      )
+                  )
                 """,
                 (str(tenant_id), route_event_id, digest),
             ).fetchone()
@@ -520,6 +546,45 @@ class AuthorizationCoordinator:
             and witness is None
         ):
             return snapshot, frozenset(), "installation_generation_mismatch"
+        if work["source_type"] in {"erp_synthetic", "sap_b1"}:
+            # Synthetic approval starts at the existing acquisition ledger; there is no
+            # provider onboarding snapshot. Never let a missing lifecycle JOIN bypass it.
+            runtime = cursor.execute(
+                """SELECT installation_generation,authority_digest,enabled,paused
+                   FROM connector_runtime.ingestion_installations
+                   WHERE tenant_id=%s AND source_instance_id=%s
+                     AND connector_installation_id=%s AND source_type=%s
+                     AND EXISTS (SELECT 1 FROM connector_runtime.ingestion_resources resource
+                       WHERE resource.tenant_id=ingestion_installations.tenant_id
+                         AND resource.source_instance_id=ingestion_installations.source_instance_id
+                         AND resource.connector_installation_id=ingestion_installations.connector_installation_id
+                         AND resource.installation_generation=ingestion_installations.installation_generation
+                         AND resource.enabled AND resource.resource_id IN (%s,%s,%s))""",
+                (
+                    tenant,
+                    source,
+                    work["connector_installation_id"],
+                    work["source_type"],
+                    claim["reference_value"].split("/")[-1],
+                    claim["reference_value"].split("/")[-1] + ":live",
+                    claim["reference_value"].split("/")[-1] + ":backfill",
+                ),
+            ).fetchone()
+            if (
+                runtime is None
+                or not runtime["enabled"]
+                or runtime["paused"]
+                or runtime["installation_generation"] != installation["installation_generation"]
+                or witness is None
+                or witness["validated_authority"].get("authority_digest")
+                != runtime["authority_digest"]
+            ):
+                return snapshot, frozenset(), "synthetic_source_inactive_or_unverified"
+            snapshot[
+                "synthetic_authority_digest"
+                if work["source_type"] == "erp_synthetic"
+                else "sap_b1_authority_digest"
+            ] = runtime["authority_digest"]
         native = cursor.execute(
             """SELECT runtime.installation_generation, runtime.authority_digest,
                       runtime.enabled, runtime.paused,

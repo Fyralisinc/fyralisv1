@@ -14,8 +14,15 @@ from fyralis.app.company_work_installation import CompanyWorkInstallation
 from fyralis.app.goal_declarations import CreateGoalRequest
 from fyralis.app.operational_accounts import OperationalAccount, operational_bindings
 from fyralis.app.workflow_authoring import WorkflowAuthoringPolicy, WorkflowOperator
-from fyralis.execution import CompanyReferenceCandidate, GroundedReference, WorkDecision, WorkWait
+from fyralis.execution import (
+    CompanyReferenceCandidate,
+    GoalPursuit,
+    GroundedReference,
+    WorkDecision,
+    WorkWait,
+)
 from fyralis.execution.preparation import NativeSlotResolver, PreparationAuthority
+from fyralis.execution.preparation_contracts import ExactWriteReadback, ReadbackField
 from fyralis.execution.workflow_authoring import TrustedVerificationProfile, WorkflowDraft
 from fyralis.foundation import AccessLabel, EvidenceId, FrozenClock, RunId
 from fyralis.objects import ObjectKind, ObjectPublicationFence
@@ -29,9 +36,11 @@ from fyralis.semantic_loop import (
     GoalGapBrief,
     GoalNextAction,
     GoalNextAnswer,
+    GoalSuccessCriterion,
     SemanticTurnResponse,
 )
 from fyralis.semantic_loop.goal_assessment import GoalAchievementAssessment
+from fyralis.semantic_loop.goal_gap import GoalGapCondition
 from fyralis.semantic_loop.goal_outcomes import (
     GoalExpectationDraft,
     GoalOutcomeAnswer,
@@ -88,6 +97,28 @@ EXACT_COMMENT_PROFILE = TrustedVerificationProfile(
         "/resource_id, /native_id, and /text. A page read cannot satisfy this check."
     ),
 )
+WORK_PROOF_COMMENT_PROFILE = EXACT_COMMENT_PROFILE.model_copy(
+    update={
+        "exact_write": ExactWriteReadback(
+            write_tool=POST,
+            fields=(
+                ReadbackField(source="arguments", source_pointer="/text", readback_pointer="/text"),
+                ReadbackField(
+                    source="result", source_pointer="/native_id", readback_pointer="/native_id"
+                ),
+            ),
+        ),
+    }
+)
+
+JIRA_ISSUE = ToolRef(tool_id="jira.issue.read", version=1)
+ALP_644_ISSUE_PROFILE = TrustedVerificationProfile(
+    profile_id="alpen-current-issue",
+    tool=JIRA_ISSUE,
+    pointer="/native_id",
+    expected={"kind": "literal", "value": ISSUE},
+    semantics="Read the scoped Jira issue ID.",
+)
 
 
 class ControlledModel:
@@ -98,6 +129,10 @@ class ControlledModel:
     answer = ANSWER
     comment = COMMENT
     exact_verification = False
+    native_work_proof = False
+    needs_partner_confirmation = False
+    business_deadline = None
+    alp_644 = False
 
     def __init__(self):
         self.proposals = []
@@ -170,6 +205,15 @@ class ControlledModel:
                     state_entry_version_ids=(),
                     capability_entry_version_ids=(),
                     basis_evidence=basis,
+                    **(
+                        {
+                            "target_condition_ids": tuple(
+                                c.condition_id for c in request.goal_next_context.gap_conditions
+                            )
+                        }
+                        if self.native_work_proof
+                        else {}
+                    ),
                     expectation=GoalExpectationDraft(
                         parent_effect=f"The reviewed handover is available on {self.issue_key}.",
                         observation_basis="Read back the exact approved Jira comment.",
@@ -177,6 +221,24 @@ class ControlledModel:
                 ),
             )
         elif request.allow_goal_gap:
+            if self.native_work_proof and observation is not None:
+                from fyralis.providers.codex_cli import _provider_payload
+
+                assert "invocation" not in json.loads(observation.content)
+                lookup = next(
+                    item
+                    for item in _provider_payload(request).get("verified_work_lookups", ())
+                    if item["evidence"] == observation.handle.token
+                )
+                assert lookup["tool"] == READBACK.model_dump(mode="json")
+                assert lookup["arguments"]["resource_id"] == ISSUE
+                assert lookup["arguments"]["comment_id"] == "800"
+                assert lookup["arguments"]["expected_text"] == self.comment
+            criteria = (
+                request.goal_assessment_context.success_criteria
+                if self.native_work_proof and request.goal_assessment_context
+                else ()
+            )
             gap = GoalGapAnswerDetails(
                 brief=GoalGapBrief(
                     title="Verified internal handover", position=summary, basis_evidence=basis
@@ -185,6 +247,17 @@ class ControlledModel:
                     status="achieved" if observation else "not_achieved",
                     rationale=summary,
                     basis_evidence=basis,
+                ),
+                conditions=tuple(
+                    GoalGapCondition(
+                        label="Jira notice",
+                        summary=summary,
+                        status="satisfied" if observation else "unsatisfied",
+                        completion_key=criterion.key,
+                        completion_statement=criterion.statement,
+                        basis_evidence=basis,
+                    )
+                    for criterion in criteria
                 ),
             )
         return SemanticTurnResponse(
@@ -211,8 +284,8 @@ class ControlledModel:
             (ISSUE, "jira_issue", "journey-jira"),
             (RECIPIENT, "slack_user", "journey-slack"),
         } <= offered
-        fault = len(self.proposals) == 1
-        if not fault:
+        fault = not self.alp_644 and len(self.proposals) == 1
+        if not fault and not self.alp_644:
             feedback = "\n".join(request.compiler_feedback)
             assert (
                 "preparation.checks.tracker.resources" in feedback
@@ -250,6 +323,8 @@ class ControlledModel:
             }
         )
         profile = EXACT_COMMENT_PROFILE if self.exact_verification else PROFILES[1]
+        if self.native_work_proof:
+            profile = WORK_PROOF_COMMENT_PROFILE
         assert profile.model_dump(mode="json") in json.loads(request.verification_profiles_json)
         draft["checks"]["coverage"].append(
             {"rule_key": "tracker", "check_key": "tracker", "profile_id": profile.profile_id}
@@ -299,6 +374,52 @@ class ControlledModel:
                         "argument_pointer": argument,
                     }
                 )
+        if self.alp_644:
+            draft["method"]["steps"].insert(
+                -2,
+                {
+                    "key": "jira_issue",
+                    "action": "Read the approved Jira scope.",
+                    "tools": [JIRA_ISSUE.model_dump()],
+                    "depends_on": ["read"],
+                    "readiness_checks": ["issue_identity"],
+                },
+            )
+            draft["method"]["steps"][-2]["depends_on"] = ["jira_issue"]
+            draft["method"]["rules"].append(
+                {
+                    "key": "issue_identity_rule",
+                    "description": "Confirm selected issue",
+                    "enforcement": "check",
+                    "target": "issue_identity",
+                    "explanation": "The native Jira read confirms the exact selected issue.",
+                }
+            )
+            draft["checks"]["coverage"].append(
+                {
+                    "rule_key": "issue_identity_rule",
+                    "check_key": "issue_identity",
+                    "profile_id": ALP_644_ISSUE_PROFILE.profile_id,
+                }
+            )
+            preparation["checks"].append(
+                {
+                    "key": "issue_identity",
+                    "description": "Confirm the issue selected in the case",
+                    "tool": JIRA_ISSUE.model_dump(),
+                    "pointer": "/native_id",
+                    "expected": {"kind": "slot", "slot": "issue", "field": "native_id"},
+                    "resources": [{"slot": "issue"}],
+                }
+            )
+            preparation["slot_arguments"].append(
+                {
+                    "target_step": "jira_issue",
+                    "target_tool": JIRA_ISSUE.model_dump(),
+                    "argument_pointer": "/resource_id",
+                    "source": {"kind": "slot", "slot": "issue", "field": "native_id"},
+                }
+            )
         self.draft = WorkflowDraft.model_validate_json(canonical_json(draft))
         return WorkflowAuthoringProposal(
             kind="draft",
@@ -377,6 +498,9 @@ def setup(
     verification_profiles=PROFILES,
     existing_goal_id=None,
 ):
+    enabled_tools = (*TOOLS, JIRA_ISSUE) if getattr(model, "alp_644", False) else TOOLS
+    if getattr(model, "alp_644", False):
+        verification_profiles = (*verification_profiles, ALP_644_ISSUE_PROFILE)
     basic = compose_runtime(connect, model, clock=clock)
     p = operator.principal
     source = (
@@ -432,7 +556,7 @@ def setup(
                 tenant_id=tenant,
                 read_connection=lambda key: manager.connection(tenant, key),
             )
-            if binding.ref in TOOLS
+            if binding.ref in enabled_tools
         )
 
     def authorized(who, ref):
@@ -471,7 +595,7 @@ def setup(
         model=model,
         workspaces={"company-files": (workspace, label)},
         authority=lambda who, _: (
-            PreparationAuthority("journey", 1, TOOLS, scopes, 30, tool_limit, deadline)
+            PreparationAuthority("journey", 1, enabled_tools, scopes, 30, tool_limit, deadline)
             if who == p
             else None
         ),
@@ -486,7 +610,7 @@ def setup(
             policy_id="journey",
             version=1,
             provider_object_id=str(owner),
-            tools=TOOLS,
+            tools=enabled_tools,
             resource_ids=scopes,
             profiles=verification_profiles,
             expires_at=deadline,
@@ -518,7 +642,7 @@ def setup(
     )
     if existing_goal_id is not None:
         return runtime, host, runtime.goal_gaps.read_goal(p, existing_goal_id), source
-    for tool in TOOLS:
+    for tool in enabled_tools:
         account = accounts[tool.tool_id.split(".")[0]]
         manager.put_grant(
             p,
@@ -543,6 +667,37 @@ def setup(
             owner_object_id=owner,
             desired_state=goal_statement
             or f"Record the approved handover on {model.issue_key} and verify the saved comment.",
+            success_criteria=(
+                GoalSuccessCriterion.model_validate(
+                    {
+                        "occurred_by": getattr(model, "business_deadline", None),
+                        "key": "jira-notice",
+                        "statement": "Read back the exact approved notice on the scoped Jira issue.",
+                        "work_proof": {
+                            "write_tool_id": POST.tool_id,
+                            "write_tool_version": POST.version,
+                            "connection_id": "journey-jira",
+                            "resource_id": ISSUE,
+                            "arguments": {"resource_id": ISSUE, "text": model.comment},
+                        },
+                    }
+                ),
+                *(
+                    (
+                        GoalSuccessCriterion(
+                            key="received-confirmation",
+                            statement="Receive the partner confirmation.",
+                            proof_source="partner-reply",
+                            proof_item_key="ready",
+                            proof_fields={"/confirmed": True},
+                        ),
+                    )
+                    if getattr(model, "needs_partner_confirmation", False)
+                    else ()
+                ),
+            )
+            if getattr(model, "native_work_proof", False)
+            else (),
         ),
     ).goal
     runtime.authority_bindings.write(
@@ -626,7 +781,15 @@ class BrowserRoutes:
         assert code == status, (code, response)
         return response
 
-    def ask(self, goal, *, message=ASK, request_id="recover-on-original-work-link", timeout=30):
+    def ask(
+        self,
+        goal=None,
+        *,
+        work_id=None,
+        message=ASK,
+        request_id="recover-on-original-work-link",
+        timeout=30,
+    ):
         async def run():
             code, _, body = await self.send(
                 "POST",
@@ -634,8 +797,12 @@ class BrowserRoutes:
                 {
                     "question": message,
                     "message_text": message,
-                    "goal_id": goal.goal_id,
-                    "goal_version_id": goal.version_id,
+                    **(
+                        {"goal_id": goal.goal_id, "goal_version_id": goal.version_id}
+                        if goal
+                        else {}
+                    ),
+                    **({"work_id": work_id} if work_id else {}),
                     "request_id": request_id,
                 },
             )
@@ -652,7 +819,20 @@ class BrowserRoutes:
         return asyncio.run(run())
 
 
-@pytest.mark.parametrize("exact_verification", [False, True, "restart", "product-resume"])
+@pytest.mark.parametrize(
+    "exact_verification",
+    [
+        False,
+        True,
+        "restart",
+        "product-resume",
+        "product-resume-lost-ack",
+        "native-worker-restart",
+        "native-extra-outcome",
+        "native-read-only-recovery",
+        "native-alp-644",
+    ],
+)
 def test_goal_ask_recovers_and_verifies_on_original_assignment(
     connection_factory,
     tmp_path,
@@ -662,14 +842,30 @@ def test_goal_ask_recovers_and_verifies_on_original_assignment(
     exact_verification,
     continue_with=None,
     observe_assignment=None,
+    *,
+    exercise_permissions=True,
+    interrupt_committed_verification=False,
 ):
-    product_resume = exact_verification == "product-resume"
-    verification_restart = exact_verification in {"restart", "product-resume"}
+    lost_ack = exact_verification == "product-resume-lost-ack"
+    product_resume = exact_verification == "product-resume" or lost_ack
+    verification_restart = product_resume or exact_verification in {
+        "restart",
+        "native-read-only-recovery",
+    }
     monkeypatch.setenv("FYRALIS_JOURNEY_TEST_SIM", "loopback-only")
     clock = FrozenClock(instant)
     model = ControlledModel()
     model.exact_verification = exact_verification
-    if exact_verification:
+    model.native_work_proof = str(exact_verification).startswith("native-") or lost_ack
+    model.needs_partner_confirmation = exact_verification == "native-extra-outcome"
+    if exact_verification == "native-read-only-recovery" or lost_ack:
+        model.business_deadline = instant + timedelta(minutes=8)
+    model.alp_644 = exact_verification == "native-alp-644"
+    if model.alp_644:
+        model.issue_key = "ALP-644"
+        model.source = SOURCE.replace("OPS-100", model.issue_key)
+    profile = WORK_PROOF_COMMENT_PROFILE if model.native_work_proof else EXACT_COMMENT_PROFILE
+    if exact_verification and not interrupt_committed_verification:
         next_work = model.next
         invalid_waits = []
 
@@ -716,6 +912,8 @@ def test_goal_ask_recovers_and_verifies_on_original_assignment(
         for actor in (operator, reviewer)
     )
     with company(tmp_path, timestamp_seconds=int(instant.timestamp())) as (simulator, url):
+        if model.alp_644:
+            simulator["issues"][ISSUE]["key"] = model.issue_key
         runtime, host, goal, source = setup(
             connection_factory,
             tmp_path,
@@ -724,9 +922,7 @@ def test_goal_ask_recovers_and_verifies_on_original_assignment(
             *policies,
             url,
             model,
-            verification_profiles=(PROFILES[0], EXACT_COMMENT_PROFILE)
-            if exact_verification
-            else PROFILES,
+            verification_profiles=(PROFILES[0], profile) if exact_verification else PROFILES,
         )
         employee, approver = (BrowserRoutes(runtime, policy, tmp_path) for policy in policies)
         expanded = employee.request("GET", f"/api/goals/{goal.goal_id}/context")
@@ -810,14 +1006,14 @@ def test_goal_ask_recovers_and_verifies_on_original_assignment(
         if product_resume:
             assert_assignment_views("external_reply")
             observe("waiting-for-reply")
-        assert len(model.proposals) == 2
+        assert len(model.proposals) == (1 if model.alp_644 else 2)
         assert [(key, value) for key, value in simulator["writes"] if key.startswith("/rest")] == []
         frame = waiting["jobs"][-1]
         reply_work = frame["request"]["command_id"]
         outgoing = next(
             r for r in frame["results"] if r["command_id"] == frame["wait"]["originating_action_id"]
         )
-        if exact_verification:
+        if exact_verification and not interrupt_committed_verification:
             assert invalid_waits == [outgoing["command_id"]]
         thread = json.loads(outgoing["data_json"])
 
@@ -832,22 +1028,23 @@ def test_goal_ask_recovers_and_verifies_on_original_assignment(
             }
             clock._instant = instant + timedelta(seconds=40 * offset)
 
-        reply("UMINAS", 1, "Wrong sender; do not record this response.")
-        before_wrong = len(simulator["calls"])
-        worker.run_once(limit=1)
-        assert any(
-            method == "GET"
-            and route == "/api/conversations.replies"
-            and args["ts"] == thread["native_id"]
-            for method, route, args in simulator["calls"][before_wrong:]
-        )
-        still_waiting = employee.request("GET", path)["jobs"][-1]
-        assert (
-            still_waiting["request"]["command_id"] == reply_work
-            and still_waiting["status"] == "waiting"
-        )
-        assert not any(i["key"].startswith("provider-reply:") for i in still_waiting["inputs"])
-        assert not simulator["comments"]
+        if not interrupt_committed_verification:
+            reply("UMINAS", 1, "Wrong sender; do not record this response.")
+            before_wrong = len(simulator["calls"])
+            worker.run_once(limit=1)
+            assert any(
+                method == "GET"
+                and route == "/api/conversations.replies"
+                and args["ts"] == thread["native_id"]
+                for method, route, args in simulator["calls"][before_wrong:]
+            )
+            still_waiting = employee.request("GET", path)["jobs"][-1]
+            assert (
+                still_waiting["request"]["command_id"] == reply_work
+                and still_waiting["status"] == "waiting"
+            )
+            assert not any(i["key"].startswith("provider-reply:") for i in still_waiting["inputs"])
+            assert not simulator["comments"]
 
         control = f"/api/goals/{goal.goal_id}/pursuits/{identifier}/commands"
         before_pause = service.read_pursuit(p, identifier)
@@ -856,9 +1053,10 @@ def test_goal_ask_recovers_and_verifies_on_original_assignment(
             "expected_version": before_pause.version,
             "kind": "pause",
         }
-        assert employee.request(
-            "POST", control.replace(goal.goal_id, "different-goal"), pause, status=403
-        ) == {"error": "goal_pursuit_denied"}
+        if exercise_permissions:
+            assert employee.request(
+                "POST", control.replace(goal.goal_id, "different-goal"), pause, status=403
+            ) == {"error": "goal_pursuit_denied"}
         paused = employee.request(
             "POST",
             control,
@@ -895,6 +1093,14 @@ def test_goal_ask_recovers_and_verifies_on_original_assignment(
         assert reviewing["request"]["command_id"] == reply_work
         assert reviewing["plan_history"][-1]["version"] == 2
         assert not simulator["comments"]
+        if model.alp_644:
+            fixed = next(
+                check
+                for check in reviewing["request"]["checks"]
+                if check["key"] == "issue_identity"
+            )
+            assert json.loads(fixed["equals_json"]) == ISSUE
+            assert fixed["resource_ids"] == [ISSUE]
         assert json.loads(reviewing["pending"]["arguments_json"]) == {
             "resource_id": ISSUE,
             "text": COMMENT,
@@ -906,7 +1112,8 @@ def test_goal_ask_recovers_and_verifies_on_original_assignment(
             "expected_version": decision["version"],
             "chosen_option_id": "approve",
         }
-        employee.request("POST", decision_path + "/commit", payload, status=403)
+        if exercise_permissions:
+            employee.request("POST", decision_path + "/commit", payload, status=403)
         approver.request(
             "POST",
             decision_path + "/commit",
@@ -920,6 +1127,40 @@ def test_goal_ask_recovers_and_verifies_on_original_assignment(
         else:
             committed = approver.request("POST", decision_path + "/commit", payload)
         assert committed["committed_by"] == str(reviewer.object_id)
+        if lost_ack:
+            simulator["drop_next_comment_response"] = True
+        if model.native_work_proof and not verification_restart:
+            advance_until(
+                lambda _, frame: (
+                    frame
+                    and any(
+                        result.tool == POST and result.status == "completed"
+                        for result in frame.results
+                    )
+                )
+            )
+            stopped = service.read_pursuit(p, identifier)
+            checkpoint = host.work.read_saved(p, reply_work)
+            assert not any(result.tool == READBACK for result in checkpoint.results)
+            assert len(simulator["comments"][ISSUE]) == 1
+            runtime, host, _, _ = setup(
+                connection_factory,
+                tmp_path,
+                tenant,
+                clock,
+                *policies,
+                url,
+                model,
+                verification_profiles=(PROFILES[0], profile),
+                existing_goal_id=goal.goal_id,
+            )
+            service = host.goal_completion
+            assert service.read_pursuit(p, identifier) == stopped
+            assert host.work.read_saved(p, reply_work) == checkpoint
+            employee, approver = (BrowserRoutes(runtime, policy, tmp_path) for policy in policies)
+            worker = host.worker(
+                principal=lambda t, actor: p if (t, actor) == (tenant, p.principal_id) else None
+            )
         if product_resume:
             assert assert_assignment_views("apply_approved_change")["decision_id"] is None
             observe("approved")
@@ -939,23 +1180,34 @@ def test_goal_ask_recovers_and_verifies_on_original_assignment(
             prior = service.read_pursuit(p, identifier)
             frame = host.work.read_saved(p, reply_work)
             assert not any(r.tool == READBACK for r in frame.results)
+            if lost_ack:
+                assert simulator["drop_next_comment_response"] is False
+                assert (
+                    len([item for item in simulator["writes"] if item[0].startswith("/rest")]) == 1
+                )
+            if model.business_deadline is not None:
+                (written,) = [item for item in frame.results if item.tool == POST]
+                assert written.observed_at < model.business_deadline
+                clock._instant = model.business_deadline + timedelta(seconds=1)
             if product_resume:
                 from fyralis.foundation import PursuitDispatchDenied
 
                 host.verification_recovery_seconds = 180
                 with monkeypatch.context() as injection:
+                    capacity = "tool_limit" if lost_ack else "model_limit"
 
                     def interrupt(*_):
                         raise PursuitDispatchDenied(
-                            "Verification window interrupted", reason="model_limit"
+                            "Verification window interrupted", reason=capacity
                         )
 
-                    injection.setattr(host.work.runner, "reserve_model", interrupt)
+                    stage = "require_readback_capacity" if lost_ack else "reserve_model"
+                    injection.setattr(host.work.runner, stage, interrupt)
                     service.advance_pursuit(p, identifier)
                 stopped = service.read_pursuit(p, identifier)
                 assert (
                     stopped.status == "needs_attention"
-                    and stopped.wait_reason == "pursuit_model_limit"
+                    and stopped.wait_reason == "pursuit_" + capacity
                 )
                 admission = {
                     "kind": "resume_verification",
@@ -964,18 +1216,19 @@ def test_goal_ask_recovers_and_verifies_on_original_assignment(
                 }
                 assert assert_assignment_views("resume_verification")["can_resume_verification"]
                 observe("interrupted")
-                grant = host.authority.grant(p, READBACK)
-                assert grant is not None
-                revoked = grant.model_copy(update={"revoked": True})
-                host.authority.put_grant(p, revoked, expected=grant)
-                try:
-                    assert not assert_assignment_views(None).get("can_resume_verification")
-                    employee.request("POST", control, admission, status=403)
-                    observe("revoked")
-                finally:
-                    host.authority.put_grant(p, grant, expected=revoked)
-                assert_assignment_views("resume_verification")
-                observe("restored")
+                if exercise_permissions:
+                    grant = host.authority.grant(p, READBACK)
+                    assert grant is not None
+                    revoked = grant.model_copy(update={"revoked": True})
+                    host.authority.put_grant(p, revoked, expected=grant)
+                    try:
+                        assert not assert_assignment_views(None).get("can_resume_verification")
+                        employee.request("POST", control, admission, status=403)
+                        observe("revoked")
+                    finally:
+                        host.authority.put_grant(p, grant, expected=revoked)
+                    assert_assignment_views("resume_verification")
+                    observe("restored")
                 assert service.read_pursuit(p, identifier) == stopped
                 browser_command = observe("resume-verification")
                 if browser_command is not None:
@@ -1047,9 +1300,77 @@ def test_goal_ask_recovers_and_verifies_on_original_assignment(
 
             model.propose = forbidden
             model.next = forbidden
+            verification_phases = set()
+
+            if interrupt_committed_verification:
+                verifying = advance_until(lambda state, _: state.phase == "verify")
+                assert verifying["assignment"]["pursuit_id"] == continuation_id
+                assert verifying["active_work_id"] is None
+                assert len(simulator["calls"]) == before_read
+                verification_phases.add("verify")
+                change = service.pursuits.change
+
+                def lose_result(*args, **kwargs):
+                    state = change(*args, **kwargs)
+                    if args[4] == "verification_result":
+                        raise RuntimeError("Lost reply after committing native verification")
+                    return state
+
+                with monkeypatch.context() as cut:
+                    cut.setattr(service.pursuits, "change", lose_result)
+                    stopped = service.advance_pursuit(p, continuation_id)
+                assert (stopped.status, stopped.phase) == ("needs_attention", "verify")
+                assert stopped.allowance.tool_calls == stopped.allowance.tool_limit == 1
+                read_id = stopped.verification.invocation.command_id
+                saved = service.pursuits.receipt(p, continuation_id, read_id, "verification_result")
+                assert saved and saved["status"] == "completed"
+                assert runtime.goal_gaps.read_goal(p, goal.goal_id).status == "active"
+
+                runtime, host, _, _ = setup(
+                    connection_factory,
+                    tmp_path,
+                    tenant,
+                    clock,
+                    *policies,
+                    url,
+                    model,
+                    verification_profiles=(PROFILES[0], profile),
+                    existing_goal_id=goal.goal_id,
+                )
+                service = host.goal_completion
+                employee, approver = (
+                    BrowserRoutes(runtime, policy, tmp_path) for policy in policies
+                )
+                worker = host.worker(
+                    principal=lambda t, actor: p if (t, actor) == (tenant, p.principal_id) else None
+                )
+                assert service.read_pursuit(p, continuation_id) == stopped
+                assert assert_assignment_views("resume_verification")["can_resume_verification"]
+                command = {
+                    "kind": "resume_verification",
+                    "command_id": "replay-native-read",
+                    "expected_version": stopped.version,
+                }
+                path_for_command = f"/api/goals/{goal.goal_id}/pursuits/{continuation_id}/commands"
+                calls_after_read = tuple(simulator["calls"])
+                resumed = employee.request("POST", path_for_command, command)["goal_pursuit"]
+                assert resumed["pursuit_id"] == continuation_id
+                assert resumed["phase"] == "verify" and resumed["status"] == "active"
+                assert resumed["allowance"] == stopped.allowance.model_dump(mode="json")
+                replayed = employee.request("POST", path_for_command, command)["goal_pursuit"]
+                assert GoalPursuit.model_validate_json(canonical_json(replayed)) == (
+                    GoalPursuit.model_validate_json(canonical_json(resumed))
+                )
+                assert tuple(simulator["calls"]) == calls_after_read
+
+            def recovered(state, _):
+                verification_phases.add(state.phase)
+                return state.status == "achieved"
+
             runner = continue_with(model, host, clock) if continue_with else nullcontext()
             with runner:
-                completed = advance_until(lambda state, _: state.status == "achieved")
+                completed = advance_until(recovered)
+            assert "verify" in verification_phases
             latest = service.read_pursuit(p, continuation_id)
             assert latest.allowance.model_calls == latest.allowance.tool_calls == 1
             assert service.read_pursuit(p, identifier).allowance == prior.allowance
@@ -1072,6 +1393,16 @@ def test_goal_ask_recovers_and_verifies_on_original_assignment(
             (result,) = job["results"]
             assert result["command_id"] in job["completion_commands"]
             assert json.loads(result["data_json"])["verified"] is True
+            if interrupt_committed_verification:
+                assert result["command_id"] == read_id
+                assert [run.pursuit_id for run in service.pursuits.read_lineage(p, identifier)] == [
+                    identifier,
+                    continuation_id,
+                ]
+            if model.business_deadline is not None:
+                from datetime import datetime
+
+                assert datetime.fromisoformat(result["observed_at"]) > model.business_deadline
             assert BrowserRoutes(runtime, policies[0], tmp_path).request("GET", path) == completed
             if product_resume:
                 assert assert_assignment_views(None) == completed
@@ -1083,6 +1414,80 @@ def test_goal_ask_recovers_and_verifies_on_original_assignment(
                     p,
                 )
                 assert any(result["command_id"] in source.candidate.content for source in originals)
+            if exact_verification == "product-resume":
+                from fyralis.providers import CodexCliConfig
+                from fyralis.providers.product_ask_cli import (
+                    ProductAskCliProvider,
+                    parse_product_response,
+                )
+
+                provider = ProductAskCliProvider(CodexCliConfig())
+                turns = []
+
+                def answer_readback(turn):
+                    turns.append(turn)
+                    _, issued = provider._prepare_question(turn)
+                    catalog = provider.render_payload(issued)["record_catalog"]
+                    source = next(
+                        (
+                            item
+                            for item in catalog["evidence"]
+                            if result["command_id"] in item["content"]
+                        ),
+                        None,
+                    )
+                    assert source is not None, (
+                        "The original Work readback must reach the issued Ask input"
+                    )
+                    assert COMMENT in source["content"]
+                    return parse_product_response(
+                        issued,
+                        json.dumps(
+                            {
+                                "calls": [
+                                    {
+                                        "tool": "answer",
+                                        "segments": [
+                                            {
+                                                "claim": COMMENT,
+                                                "factual": True,
+                                                "basis": [source["handle"]],
+                                                "conditions": [],
+                                                "uncertainty": [],
+                                            }
+                                        ],
+                                        "coverage_statement": "Exact saved Jira verification.",
+                                    }
+                                ]
+                            }
+                        ),
+                    )
+
+                contacts = tuple(simulator["calls"])
+                with monkeypatch.context() as scope:
+                    from types import SimpleNamespace
+
+                    scope.setattr(
+                        runtime.semantic_loop, "_model", SimpleNamespace(deliberate=answer_readback)
+                    )
+                    reply = employee.ask(
+                        work_id=identifier,
+                        message="What did the independent Jira readback verify?",
+                        request_id="ask-about-verified-jira-readback",
+                    )
+                    reopened = BrowserRoutes(runtime, policies[0], tmp_path).request(
+                        "GET",
+                        "/api/ask/" + reply["conversation_id"],
+                    )
+                assert reply["status"] == "completed" and reply["message_work_id"] == identifier
+                assert reply["segments"] == reopened["segments"]
+                (segment,) = reply["segments"]
+                assert segment["text"] == COMMENT
+                (citation,) = segment["citations"]
+                assert (
+                    citation["evidence_id"] in completed["observation"]["verification_evidence_ids"]
+                )
+                assert len(turns) == 1 and tuple(simulator["calls"]) == contacts
             (tmp_path / "native-verification-proof.json").write_text(
                 json.dumps(
                     {
@@ -1106,6 +1511,19 @@ def test_goal_ask_recovers_and_verifies_on_original_assignment(
             )
             if product_resume:
                 observe("achieved")
+            return
+        if model.needs_partner_confirmation:
+            detail = advance_until(lambda state, _: state.status == "needs_attention")
+            current = service.read_pursuit(p, identifier)
+            assert current.wait_reason == "goal_achievement_evidence_missing", current.message
+            assert "Receive the partner confirmation" in current.message
+            assert detail["assignment"]["status"] == "needs_attention"
+            assert {row["key"]: row["assessment"] for row in detail["criteria"]} == {
+                "jira-notice": "satisfied",
+                "received-confirmation": "blocked",
+            }
+            assert runtime.goal_gaps.read_goal(p, goal.goal_id).status == "active"
+            assert simulator["comments"] == {ISSUE: [{"id": "800", "body": adf(COMMENT)}]}
             return
         completed = advance_until(lambda state, _: state.status == "achieved")
         assert completed["assignment"]["status"] == "achieved"
@@ -1196,3 +1614,22 @@ def test_goal_ask_recovers_and_verifies_on_original_assignment(
             )
             + "\n"
         )
+
+
+def test_cold_committed_goal_verification_resumes_without_repeating_read(
+    connection_factory,
+    tmp_path,
+    tenant,
+    instant,
+    monkeypatch,
+):
+    test_goal_ask_recovers_and_verifies_on_original_assignment(
+        connection_factory,
+        tmp_path,
+        tenant,
+        instant,
+        monkeypatch,
+        "product-resume-lost-ack",
+        exercise_permissions=False,
+        interrupt_committed_verification=True,
+    )

@@ -27,8 +27,8 @@ from fyralis.connectors import (
     SlackInstallationConfigV1,
     SourceRuntimeCredentialV1,
 )
-from fyralis.connectors.notion.managed_types import ManagedNotionInstallationConfigV2
-from fyralis.connectors.runtime import TrialCustodyError
+from fyralis.connectors import ManagedNotionInstallationConfigV2
+from fyralis.connectors import TrialCustodyError
 from fyralis.foundation import Contract
 
 ResolveOnboardingSecret = Callable[[str], SecretStr]

@@ -18,10 +18,14 @@ from fyralis.connectors.runtime import (
 )
 from fyralis.foundation import AccessLabel, Contract
 from fyralis.ingestion import (
+    TELEGRAM_MANAGED_CUSTODY_ATTRIBUTES_V2 as TELEGRAM_MANAGED_CUSTODY_ATTRIBUTES_V2,
+    telegram_managed_digest_v2,
+    telegram_managed_revision_key_v2,
+    telegram_managed_source_item_key_v2,
+
     AccessAssertionV1,
     AuthorityAssertionV1,
     EvidenceSnapshotEnvelopeV1,
-    EvidenceSnapshotPayloadV1,
     NormalizedEnvelopeV1,
     ProducerVersionsV1,
     RawLineageV1,
@@ -37,13 +41,6 @@ from .transport import TelegramNativeControlV1, TelegramRawNormalizerV1
 from .types import TelegramInstallationConfigV1
 
 TELEGRAM_MANAGED_NORMALIZER_VERSION_V2 = "telegram-native-v2"
-TELEGRAM_MANAGED_CUSTODY_ATTRIBUTES_V2 = frozenset(
-    {
-        "telegram_authority_digest",
-        "telegram_installation_generation",
-        "telegram_connector_installation_id",
-    }
-)
 
 
 class TelegramManagedControlV2(Contract):
@@ -76,22 +73,10 @@ class TelegramManagedControlV2(Contract):
         return self
 
 
-def _digest(value: object) -> str:
-    return hashlib.sha256(
-        json.dumps(
-            value, ensure_ascii=False, allow_nan=False, sort_keys=True, separators=(",", ":")
-        ).encode()
-    ).hexdigest()
-
-
-def telegram_managed_source_item_key_v2(account: int, chat: int, message: int) -> str:
-    return "telegram:message:v2:" + _digest([account, chat, message])
-
-
 def telegram_managed_custody_compartment_v2(
     configuration: TelegramInstallationConfigV1, chat_id: int
 ) -> str:
-    return "telegram:service-custody:v2:" + _digest(
+    return "telegram:service-custody:v2:" + telegram_managed_digest_v2(
         [
             configuration.tenant_id,
             configuration.source_instance_id,
@@ -99,24 +84,6 @@ def telegram_managed_custody_compartment_v2(
             chat_id,
         ]
     )
-
-
-def telegram_managed_revision_key_v2(payload: EvidenceSnapshotPayloadV1) -> str:
-    semantic = payload.model_dump(
-        mode="json",
-        exclude={
-            "revision_key",
-            "predecessor_revision_key",
-            "revision_order",
-            "attributes",
-        },
-    )
-    semantic["attributes"] = sorted(
-        (key, value)
-        for key, value in payload.attributes
-        if key not in TELEGRAM_MANAGED_CUSTODY_ATTRIBUTES_V2
-    )
-    return "telegram-message-v2:" + _digest(semantic)
 
 
 class TelegramManagedRawNormalizerV2:
@@ -201,7 +168,7 @@ class TelegramManagedRawNormalizerV2:
                     "semantic_revision_sha256",
                 },
             )
-            attributes["telegram_managed_body_sha256"] = _digest(semantic)
+            attributes["telegram_managed_body_sha256"] = telegram_managed_digest_v2(semantic)
             attributes["telegram_sender_kind"] = body.sender.kind
             attributes["telegram_sender_id"] = str(body.sender.provider_id)
             attributes["telegram_sender_is_bot"] = str(body.sender.is_bot).lower()

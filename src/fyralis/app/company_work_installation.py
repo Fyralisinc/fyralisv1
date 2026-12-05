@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import threading
 from collections.abc import Callable, Mapping
 from dataclasses import replace
@@ -86,18 +87,17 @@ from fyralis.tools import (
     canonical_json,
     qualification_bindings,
 )
-from fyralis.tools.reconciliation import (
-    ConfirmedReadback,
-    Reconciliation,
-    UnknownReadback,
-    confirmed_readback,
-)
+from fyralis.tools import ConfirmedReadback, Reconciliation, UnknownReadback, confirmed_readback
 
 if TYPE_CHECKING:
     from fyralis.app.compose import RuntimeApplication
     from fyralis.app.goal_work import GoalWorkService
+    from fyralis.app.staff_preset_runtime import StaffPresetInputs, StaffPresetRuntime
+    from fyralis.app.staff_question_work import StaffQuestionIntake
+    from fyralis.app.staff_questions import StaffQuestions
     from fyralis.app.work_deferred import DeferredJobRoute
-    from fyralis.providers.workflow_authoring import WorkflowResourceReference
+    from fyralis.app.work_replies import WorkReplyIntake
+    from fyralis.providers import WorkflowResourceReference
 
 
 class UploadRequest(Protocol):
@@ -143,15 +143,23 @@ class CompanyWorkInstallation:
         workflow_qualify: Any = None,
         knowledge_scopes: Mapping[str, AccessLabel] | None = None,
         reply_poll_seconds: int | None = None,
-        deferred_jobs: tuple[DeferredJobRoute, ...] = (),
+        staff_questions: StaffQuestions | None = None,
+        staff_workflow_presets: Mapping[str, StaffPresetInputs] | None = None,
+        import_targets: frozenset[tuple[str, str]] | None = None,
+        deferred_jobs: tuple["DeferredJobRoute", ...] = (),
         goal_completion_scope: str | None = None,
         goal_completion_approvals: Mapping[str, str] | None = None,
         pursuit_gate: Callable[[], None] | None = None,
         pursuit_provider_free: bool = False,
         pursuit_restart_authorizer: Callable[..., Any] | None = None,
         verification_recovery_seconds: int | None = None,
+        saved_reads_only: bool = False,
     ):
-        self.connect, self.tenant_id, self.model = connect, tenant_id, model
+        self._connect, self.tenant_id, self.model = connect, tenant_id, model
+        self.runtime: RuntimeApplication | None = None
+        connect = self.connect
+        self.saved_reads_only = saved_reads_only
+        self.import_targets = import_targets
         self.clock, self.context = clock or SystemClock(), context
         self.authority = PostgresToolAuthority(
             connect,
@@ -163,10 +171,15 @@ class CompanyWorkInstallation:
         self.profiles, self.probes, self.modules = profiles or {}, probes, modules
         self.gap_recipe = gap_recipe
         self.new_work_limits: tuple[int, int] | None = None
+        self.staff_cases = None
         self.workflow_authoring_policy = workflow_authoring_policy
         self.workflow_authoring_model = workflow_authoring_model
         self.workflow_qualify = workflow_qualify
         self.knowledge_scopes = dict(knowledge_scopes or {})
+        self.staff_questions = staff_questions
+        self.staff_workflow_presets = dict(staff_workflow_presets or {})
+        self.staff_presets: StaffPresetRuntime | None = None
+        self.staff_question_intake: StaffQuestionIntake | None = None
         self.reply_poll_seconds = reply_poll_seconds
         self.deferred_jobs = deferred_jobs
         self.goal_completion_scope = goal_completion_scope
@@ -184,7 +197,6 @@ class CompanyWorkInstallation:
         self.goal_completion_approvals = dict(goal_completion_approvals or {})
         if any(label.tenant_id != tenant_id for label in self.knowledge_scopes.values()):
             raise ValueError("Company knowledge scopes must belong to the installation tenant")
-        self.runtime: RuntimeApplication | None = None
         self.evidence: EvidenceLedger | None = None
         self.improvement: ImprovementService | None = None
         self._uploads: dict[tuple[str, str, str], bytes] = {}
@@ -200,12 +212,13 @@ class CompanyWorkInstallation:
             grants=self.authority.grant,
             effects=PostgresActionExecutor(connect),
             clock=self.clock,
+            disconnected_since=self.authority.disconnected_since,
         )
 
     def workflow_resource_references(
         self, p: PrincipalContext, tools: tuple[ToolDescription, ...]
     ) -> tuple[WorkflowResourceReference, ...]:
-        from fyralis.providers.workflow_authoring import WorkflowResourceReference
+        from fyralis.providers import WorkflowResourceReference
 
         allowed = {
             (tool.connection_id, resource) for tool in tools for resource in tool.resource_ids
@@ -250,12 +263,18 @@ class CompanyWorkInstallation:
     def authorize_artifact_read(
         self, p: PrincipalContext, resource: str, operation: Literal["index", "preview"]
     ) -> bool:
+        return resource in self.artifact_read_resources(p, operation)
+
+    def artifact_read_resources(
+        self, p: PrincipalContext, operation: Literal["index", "preview"]
+    ) -> frozenset[str]:
         if p.tenant_id != self.tenant_id:
-            return False
+            return frozenset()
         ref = ToolRef(tool_id="artifact." + operation, version=1)
-        return any(
-            resource in item.resource_ids
+        return frozenset(
+            resource
             for item in self.dispatcher.discover(p, refs=frozenset({ref}))
+            for resource in item.resource_ids
         )
 
     @staticmethod
@@ -446,6 +465,31 @@ class CompanyWorkInstallation:
             ToolResource.model_validate_json(canonical_json(value))
             for value in authority["resources"]
         )
+        if invocation.tool == ToolRef(tool_id="artifact.upload", version=1):
+            # The immutable receipt proves who imported these bytes. The current
+            # employee needs permission to read the original used in this Work.
+            if (
+                not self.authorize_artifact_read(p, ref.resource_id, "preview")
+                or len(resources) != 1
+                or resources[0].connection_id != self.connection_id
+                or resources[0].resource_id != ref.resource_id
+                or resources[0].role != "destination"
+                or not can_read(resources[0].label, p)
+            ):
+                return False
+            upload = UploadIntent.model_validate_json(invocation.arguments_json)
+            if (
+                upload.resource_id != ref.resource_id
+                or upload.artifact_id != ref.artifact_id
+                or upload.sha256 != ref.sha256
+                or upload.byte_count != ref.byte_count
+                or upload.media_type != ref.media_type
+                or not self.artifacts.is_current(p, ref)
+                or self.artifacts.manifest(p, ref).sources
+            ):
+                return False
+            self.artifacts.read(p, ref)
+            return True
         result = ToolResult(
             command_id=command,
             tool=invocation.tool,
@@ -531,6 +575,11 @@ class CompanyWorkInstallation:
         )
 
     def upload(self, p: PrincipalContext, args: UploadRequest, raw: bytes) -> ArtifactRef:
+        if (
+            self.import_targets is not None
+            and (args.resource_id, args.artifact_id) not in self.import_targets
+        ):
+            raise PermissionError("This file is outside the approved import destinations")
         intent = UploadIntent(
             resource_id=args.resource_id,
             artifact_id=args.artifact_id,
@@ -593,6 +642,10 @@ class CompanyWorkInstallation:
             ),
             *qualification_bindings(self.connection_id, qualification),
         )
+        if self.staff_questions is not None:
+            from fyralis.app.staff_question_work import staff_question_bindings
+
+            self.bindings += staff_question_bindings(self.connection_id, self.staff_questions)
         self.bindings = tuple(self._capture_outputs(binding) for binding in self.bindings)
         for binding in self.bindings:
             self.dispatcher.register(binding)
@@ -613,6 +666,7 @@ class CompanyWorkInstallation:
             authorize=lambda p, r: False,
             authorize_input=self.observer.authorize_input,
             input_is_current=self.observer.input_is_current,
+            saved_reads_only=self.saved_reads_only,
         )
         self.execution = CapabilityExecutionService(
             self.connect,
@@ -643,8 +697,11 @@ class CompanyWorkInstallation:
         )
         if self.deferred_intake is not None:
             self.work.runner.is_deferred_wait = self.deferred_intake.is_deferred_wait
+            self.work.runner.settle_deferred_status = self.deferred_intake.settle_direct_status
         self.reply_intake = None
         if self.reply_poll_seconds is not None:
+            from fyralis.app.work_replies import WorkReplyIntake
+
             self.reply_intake = WorkReplyIntake(self, interval_seconds=self.reply_poll_seconds)
             intake = self.reply_intake
             self.work.runner.resolve_external_wait = intake.resolve_wait
@@ -658,6 +715,21 @@ class CompanyWorkInstallation:
                 intake.authorize_input(p, i)
                 if i.key.startswith("provider-reply:")
                 else previous_current(p, i)
+            )
+        if self.staff_questions is not None:
+            from fyralis.app.staff_question_work import INPUT_PREFIX, StaffQuestionIntake
+
+            staff = self.staff_question_intake = StaffQuestionIntake(self, self.staff_questions)
+            settle_deferred = self.work.runner.settle_deferred_status
+            self.work.runner.settle_deferred_status = lambda f, r: staff.settle_send(
+                settle_deferred(f, r), r
+            )
+            authorize, current = self.work.authorize_input, self.work.input_is_current
+            self.work.authorize_input = lambda p, i: (
+                staff.authorize_input(p, i) if i.key.startswith(INPUT_PREFIX) else authorize(p, i)
+            )
+            self.work.input_is_current = lambda p, i: (
+                staff.authorize_input(p, i) if i.key.startswith(INPUT_PREFIX) else current(p, i)
             )
         return self.work, self.execution
 
@@ -714,6 +786,11 @@ class CompanyWorkInstallation:
             raise PermissionError("Native demonstration readers are not installed")
         return self.runtime.demonstrations
 
+    def connect(self) -> Connection[Any]:
+        if self.runtime is not None and self.runtime.database_scope.in_publication:
+            return self.runtime.database_scope.connect()
+        return self._connect()
+
     def bind(self, runtime: RuntimeApplication) -> RuntimeApplication:
         self.runtime = runtime
         if self.knowledge_scopes:
@@ -756,6 +833,48 @@ class CompanyWorkInstallation:
                 model=self.workflow_authoring_model,
                 qualify=self.workflow_qualify,
             )
+            from fyralis.app.staff_cases import StaffCaseService
+            from fyralis.connectors.operations.workflow_records import RECORDS_CHECK
+
+            if RECORDS_CHECK in workflow_authoring.policy.tools and not self.saved_reads_only:
+                self.staff_cases = StaffCaseService(self, workflow_authoring)
+                if self.staff_workflow_presets:
+                    from fyralis.app.jagadamba_staff_runner import staff_workflow_decision
+                    from fyralis.app.staff_cases import STAFF_PRESET_PREFIX
+                    from fyralis.app.staff_preset_runtime import StaffPresetRuntime
+
+                    presets = self.staff_presets = StaffPresetRuntime(
+                        self, self.staff_cases, self.staff_workflow_presets
+                    )
+                    self.staff_cases.presets = presets
+                    self.preparation.staff_case_recipe = self.staff_cases.preset_recipe
+                    self.preparation.staff_case_authority = self.staff_cases.preset_authority
+
+                    def next_staff_workflow(_principal, frame):
+                        request = frame.request
+                        capability_id = request.capability_id
+                        if capability_id is None or not capability_id.startswith(
+                            STAFF_PRESET_PREFIX
+                        ):
+                            return None
+                        pin = presets.pin(capability_id)
+                        if (
+                            request.preparation_version != 1
+                            or request.admission_id is None
+                            or request.capability_version != pin.capability_version
+                            or request.execution_binding_version != pin.binding_version
+                        ):
+                            raise PermissionError("Work lacks its built-in workflow admission.")
+                        return staff_workflow_decision(frame)
+
+                    self.work.runner.issued_decision = next_staff_workflow
+                previous_write_guard = self.work.validate_fresh_write
+
+                def check_subscribed_case(p, work, invocation):
+                    previous_write_guard(p, work, invocation)
+                    self.staff_cases.validate_write(p, work, invocation)
+
+                self.work.validate_fresh_write = check_subscribed_case
         return replace(runtime, work_installation=self, workflow_authoring=workflow_authoring)
 
     def _capture_evidence(self, p: PrincipalContext, ref: ArtifactRef, raw: bytes) -> Evidence:
@@ -926,36 +1045,85 @@ class CompanyWorkInstallation:
         from fyralis.execution import WorkPoll
 
         poll = WorkPoll(self.connect)
+        maintained = "frame_json::jsonb#>>'{request,maintenance,format_version}'='2'"
+        approval = "frame_json::jsonb#>>'{wait,native_decision_id}' IS NOT NULL"
+        reply = "frame_json::jsonb#>>'{wait,reason}'='external_event'"
+        deferred = "frame_json::jsonb ? 'deferred_waits'"
+        terms = [maintained]
+        if self.goal_completion is not None:
+            terms.append(approval)
+        if self.deferred_intake is not None:
+            terms.extend((reply, deferred, self.deferred_intake.saved_pending_predicate()))
+        elif self.reply_intake is not None or self.staff_question_intake is not None:
+            terms.append(reply)
+        predicate = "(" + " OR ".join(terms) + ")"
+        checked: dict[tuple[datetime, str, str, str], tuple[PrincipalContext, bool]] = {}
+
+        def check_condition(p: PrincipalContext, row: tuple[datetime, str, str, str]) -> bool:
+            saved = checked.get(row)
+            if saved is not None and saved[0] == p:
+                return saved[1]
+            _, tenant, actor, work_id = row
+            ready = True
+            try:
+                observed = self.observe(p, work_id)
+                if self.goal_completion is not None:
+                    self.goal_completion.poll(p, work_id)
+                deferred = self.deferred_intake is not None and self.deferred_intake.poll(
+                    p, work_id
+                )
+                staff_wait = (
+                    not deferred
+                    and self.staff_question_intake is not None
+                    and observed.wait is not None
+                    and observed.wait.reason == "external_event"
+                    and self.staff_question_intake.poll(p, work_id)
+                )
+                if self.reply_intake is not None and not deferred and not staff_wait:
+                    self.reply_intake.poll(p, work_id)
+            except (PermissionError, KeyError, WorkConflict):
+                # Dispatch retains its existing native handling of these outcomes.
+                pass
+            except Exception:
+                ready = False
+                logging.getLogger(__name__).exception(
+                    "Work condition poll failed for tenant %s, actor %s, assignment %s",
+                    tenant,
+                    actor,
+                    work_id,
+                )
+            checked[row] = (p, ready)
+            return ready
 
         def poll_conditions(limit: int) -> None:
+            if self.staff_cases is not None:
+                self.staff_cases.poll_operators(principal, limit=limit)
+            checked.clear()
             rows = poll.page(
-                "(frame_json::jsonb#>>'{request,maintenance,format_version}'='2' "
-                "OR frame_json::jsonb->'request'->'goal_completion' IS NOT NULL "
-                "OR frame_json::jsonb->'request'->'goal_step' IS NOT NULL "
-                "OR (%s AND frame_json::jsonb#>>'{wait,reason}'='external_event') "
-                "OR (%s AND frame_json::jsonb ? 'deferred_waits')) "
-                "AND frame_json::jsonb->>'status' IN ('queued','running','waiting') ",
-                (
-                    self.reply_intake is not None or self.deferred_intake is not None,
-                    self.deferred_intake is not None,
-                ),
+                "frame_json::jsonb->>'status' IN ('queued','running','waiting') AND " + predicate,
+                (),
                 limit,
             )
-            for _, tenant, actor, work_id in rows:
-                p = principal(TenantId(tenant), PrincipalId(actor))
+            for updated, tenant, actor, work_id in rows:
+                try:
+                    p = principal(TenantId(tenant), PrincipalId(actor))
+                except Exception:
+                    logging.getLogger(__name__).exception(
+                        "Work condition principal lookup failed for %s/%s/%s",
+                        tenant,
+                        actor,
+                        work_id,
+                    )
+                    continue
                 if p is not None:
-                    try:
-                        self.observe(p, work_id)
-                        if self.goal_completion is not None:
-                            self.goal_completion.poll(p, work_id)
-                        deferred = self.deferred_intake is not None and self.deferred_intake.poll(
-                            p, work_id
-                        )
-                        if self.reply_intake is not None and not deferred:
-                            self.reply_intake.poll(p, work_id)
-                    except (PermissionError, KeyError, WorkConflict):
-                        pass
+                    check_condition(p, (updated, tenant, actor, work_id))
             if self.goal_completion is not None:
                 self.goal_completion.maintain_pursuits(principal, limit=limit)
 
-        return WorkWorker(self.work, principal=principal, before_poll=poll_conditions)
+        return WorkWorker(
+            self.work,
+            principal=principal,
+            before_poll=poll_conditions,
+            condition_predicate=predicate,
+            check_condition=check_condition,
+        )

@@ -5,7 +5,6 @@ import base64
 import hashlib
 import json
 from collections.abc import Awaitable, Callable, Mapping
-from concurrent.futures import ThreadPoolExecutor
 from contextlib import suppress
 from typing import Any, Literal, Protocol, cast
 from urllib.parse import parse_qs
@@ -20,10 +19,15 @@ from fyralis.answering import (
     GroundedAnswer,
     PostgresGoalGapStore,
     PostgresGoalNextStore,
+    QuestionNotAnswered,
     QuestionRequest,
     gap_principal_digest,
 )
+from fyralis.answering import SavedGoalSelection
 from fyralis.app import (
+    AnalyticsNotFound,
+    AnalyticsPreferences,
+    AnalyticsService,
     AuthorityBindingHttpApp,
     DecisionHttpApp,
     DelegationHttpApp,
@@ -35,14 +39,17 @@ from fyralis.app import (
     GoalGraphService,
     GoalHostPolicy,
     GoalWithGap,
+    InvoiceAnswerReader,
     PersonGoalHttpApp,
+    PreferenceFinding,
     RuntimeApplication,
     ScenarioHttpApp,
     next_inputs,
     release_inputs,
     unique_inputs,
 )
-from fyralis.evidence import EvidenceLedger
+from fyralis.app.staff_preset_runtime import PresetSource
+from fyralis.evidence import Evidence, EvidenceLedger
 from fyralis.foundation import (
     Contract,
     EvidenceId,
@@ -54,12 +61,15 @@ from fyralis.foundation import (
 )
 from fyralis.product.artifacts import ProductArtifactHttpApp
 from fyralis.product.ask import ProductAskHttpApp
+from fyralis.product.analytics_context import AnalyticsAccess, AnalyticsAskContext, AnalyticsDomain
+from fyralis.product.invoices import InvoiceAccess
 from fyralis.product.availability import product_availability
 from fyralis.product.changes import ProductChangeReader
 from fyralis.product.demonstrations import ProductDemonstrationHttpApp
 from fyralis.product.feedback import ProductFeedbackHttpApp
 from fyralis.product.goal_work import ProductGoalWorkHttpApp
 from fyralis.product.session import BrowserIdentity, ProductBrowserSessionApp
+from fyralis.product.workflow_workspace_analytics import WorkflowAnalyticsScope
 from fyralis.product.work import ProductWorkHttpApp
 from fyralis.retrieval import PostgresRetrieval, RetrievalSnapshot, make_run_handle
 from fyralis.semantic_loop import (
@@ -148,6 +158,24 @@ class ProductEvidenceSource(Contract):
     source_created_at: str | None
     recorded_at: str
     source_updated_at: str | None = None
+
+    @classmethod
+    def from_evidence(cls, record: Evidence) -> "ProductEvidenceSource":
+        source = record.candidate
+        return cls(
+            evidence_id=str(record.evidence_id),
+            content=source.content,
+            kind=source.kind.value,
+            source_locator=source.source_locator,
+            source_item_key=source.source_item_key,
+            source_created_at=source.source_created_at.isoformat()
+            if source.source_created_at
+            else None,
+            recorded_at=record.recorded_at.isoformat(),
+            source_updated_at=source.source_updated_at.isoformat()
+            if source.source_updated_at
+            else None,
+        )
 
 
 class ProductCapability(Contract):
@@ -307,6 +335,16 @@ GoalReadAuthorizer = Callable[[PrincipalContext, GoalVersion], bool]
 
 
 class _GoalGaps(Protocol):
+    def read_goal(self, principal: PrincipalContext, goal_id: str) -> GoalVersion: ...
+
+    def select_goal(
+        self,
+        principal: PrincipalContext,
+        goal_id: str,
+        *,
+        snapshot: RetrievalSnapshot | None = None,
+    ) -> tuple[GoalVersion, int]: ...
+
     def get(
         self,
         principal: PrincipalContext,
@@ -315,7 +353,17 @@ class _GoalGaps(Protocol):
         snapshot: RetrievalSnapshot | None = None,
         publication_sequence: int | None = None,
         include_connections: bool = True,
+        require_current: bool = False,
     ) -> Any: ...
+
+    def read_page(
+        self,
+        principal: PrincipalContext,
+        goal_ids: tuple[str, ...],
+        *,
+        snapshot: RetrievalSnapshot | None = None,
+        publication_sequence: int | None = None,
+    ) -> dict[str, GoalWithGap]: ...
 
 
 class _GoalNext(Protocol):
@@ -592,23 +640,7 @@ class ProductGoalService:
         self, principal: PrincipalContext, evidence_id: str
     ) -> ProductEvidenceSource | None:
         record = self._evidence.get(principal.tenant_id, EvidenceId(evidence_id), principal)
-        if record is None:
-            return None
-        source = record.candidate
-        return ProductEvidenceSource(
-            evidence_id=str(record.evidence_id),
-            content=source.content,
-            kind=source.kind.value,
-            source_locator=source.source_locator,
-            source_item_key=source.source_item_key,
-            source_created_at=(
-                source.source_created_at.isoformat() if source.source_created_at else None
-            ),
-            recorded_at=record.recorded_at.isoformat(),
-            source_updated_at=(
-                source.source_updated_at.isoformat() if source.source_updated_at else None
-            ),
-        )
+        return ProductEvidenceSource.from_evidence(record) if record is not None else None
 
     def index(
         self,
@@ -667,14 +699,9 @@ class ProductGoalService:
             ),
         )
 
-    def enrich_question(self, request: QuestionRequest) -> QuestionRequest:
-        """Freeze read-only saved judgments and all their inputs before ordinary Ask.
-
-        Current native readers authorize the full records; immutable receipt reads below
-        only flatten that same custody. Original citations seed bounded source delivery,
-        while uncited inputs remain mandatory authorization/replay dependencies.
-        """
-        if not (
+    @staticmethod
+    def _uses_saved_goal_context(request: QuestionRequest) -> bool:
+        return (
             request.config.product_question
             and request.config.prompt_version.startswith(
                 ("product-ask-v34-", "product-ask-v35-", "product-ask-v36-", "product-ask-v37-")
@@ -683,18 +710,54 @@ class ProductGoalService:
             # An explicit State choice is an existing exact-record read, not a
             # request to synthesize over the saved Goal assessment.
             and not request.state_candidate_version_ids
-        ):
+            and request.message_assignment is None
+        )
+
+    def select_question_goal(self, request: QuestionRequest) -> QuestionRequest:
+        """Pin the authorized Goal and saved record IDs without loading their evidence."""
+        if not self._uses_saved_goal_context(request) or request.goal_id is None:
+            return request
+        goal, publication = self._gaps.select_goal(
+            request.principal, request.goal_id, snapshot=request.snapshot
+        )
+        if not self._authorizer(request.principal, goal):
+            raise GoalGapDenied("Goal is inaccessible")
+        if request.message_goal_version_id not in (None, goal.version_id):
+            # Ordinary Ask can still answer about a past selection. The native report
+            # command retains the submitted version for its explicit correction flow.
+            return request
+        view = PostgresGoalGapStore(self._connect).get_view(request.principal, goal.version_id)
+        assessment_id = view.latest_assessment_id if view is not None else None
+        next_run_id = self._latest_next_id(
+            request.principal, goal.goal_id, goal.version_id, assessment_id, released_only=True
+        )
+        return QuestionRequest.model_validate_json(
+            request.model_copy(
+                update={
+                    "goal_publication_sequence": publication,
+                    "goal_saved_selection": SavedGoalSelection(
+                        assessment_id=assessment_id,
+                        next_run_id=next_run_id,
+                    ),
+                }
+            ).model_dump_json()
+        )
+
+    def enrich_question(self, request: QuestionRequest) -> QuestionRequest:
+        """Authorize selected saved judgments and their complete input closure for Ask."""
+        if not self._uses_saved_goal_context(request) or request.goal_id is None:
             return request
         if request.goal_saved_context is not None:
             if request.goal_saved_context.goal_id != request.goal_id:
                 raise GoalGapDenied("Saved context belongs to another selected Goal")
             return request
-        current = self._gaps.get(
+        selection = request.goal_saved_selection
+        current = self._gaps.read_saved_answer(
             request.principal,
             request.goal_id,
             snapshot=request.snapshot,
             publication_sequence=request.goal_publication_sequence,
-            include_connections=False,
+            **({"selection": selection} if selection is not None else {}),
         )
         if not self._authorizer(request.principal, current.goal):
             raise GoalGapDenied("Goal is inaccessible")
@@ -732,7 +795,11 @@ class ProductGoalService:
             )
             dependencies.extend(release_inputs(assessment.released))
             originals.extend(c.evidence_id for s in gap.answer.segments for c in s.citations)
-            latest = self._latest_next(request.principal, request.goal_id, gap)
+            latest = (
+                self._latest_next(request.principal, request.goal_id, gap)
+                if selection is None
+                else self._read_next(request.principal, request.goal_id, selection.next_run_id)
+            )
             if (
                 latest is not None
                 and latest.answer is not None
@@ -764,6 +831,7 @@ class ProductGoalService:
         return QuestionRequest.model_validate_json(
             request.model_copy(
                 update={
+                    "goal_saved_selection": None,
                     "goal_saved_context": SavedGoalContext(
                         goal_id=current.goal.goal_id,
                         goal_version_id=current.goal.version_id,
@@ -899,6 +967,13 @@ class ProductGoalService:
                 ),
             ],
         }
+
+    def authorize_private_ask_goal(self, principal: PrincipalContext, goal_id: str) -> None:
+        """Authorize private conversation metadata without assembling Goal detail."""
+        goal = self._gaps.read_goal(principal, goal_id)
+        if not self._authorizer(principal, goal):
+            raise GoalGapDenied("Product Goal is absent or inaccessible")
+        self._graph.authorize_read(principal, goal)
 
     def focus(
         self, principal: PrincipalContext, goal_id: str, *, include_state: bool = True
@@ -1075,13 +1150,16 @@ class ProductGoalService:
         publication: int | None = None
         gap_reads: dict[str, GoalGapRead] = {}
 
-        def allowed(goal: GoalVersion) -> bool:
+        def allowed(goal: GoalVersion, *, require_current: bool = False) -> bool:
             if not (
                 goal.owner_object_id in owner_object_ids
                 and goal.status == "active"
                 and self._authorizer(principal, goal)
             ):
                 return False
+            existing = gap_reads.get(goal.goal_id)
+            if existing is not None and existing.goal_version_id == goal.version_id:
+                return True
             try:
                 gap_reads[goal.goal_id] = self._gaps.get(
                     principal,
@@ -1089,6 +1167,7 @@ class ProductGoalService:
                     snapshot=snapshot,
                     publication_sequence=publication,
                     include_connections=False,
+                    require_current=require_current,
                 ).current_gap
             except GoalGapDenied:
                 return False
@@ -1118,8 +1197,9 @@ class ProductGoalService:
             if cursor is None:
                 break
 
-        # Shared assessments can establish a useful intervention without rewriting canonical
-        # participation. Candidate selection is not authorization; each current Gap is re-read.
+        # Shared assessments can establish an intervention beyond recorded participation.
+        # Only this exact assessment's own replies can justify a stale card. Discovery
+        # still requires the native Gap reader before returning any content.
         with self._connect() as connection:
             assessed = connection.execute(
                 """WITH saved AS (
@@ -1132,7 +1212,10 @@ class ProductGoalService:
                          AND reply.author_locator=%s
                          AND reply.attributes @> jsonb_build_array(
                            jsonb_build_array('goal_id',v.goal_id),
+                           jsonb_build_array('goal_version_id',v.goal_version_id),
+                           jsonb_build_array('assessment_id',v.latest_assessment_id),
                            jsonb_build_array('authenticated_principal_id',%s::text))
+                         AND reply.access_compartments <@ %s::text[]
                      ) AS contributed
                    FROM semantic_runs.goal_gap_views v
                    JOIN semantic_runs.goal_gap_assessments a
@@ -1155,6 +1238,7 @@ class ProductGoalService:
                 (
                     "person-object:" + str(person),
                     str(principal.principal_id),
+                    sorted(principal.compartments),
                     str(principal.tenant_id),
                     gap_principal_digest(principal),
                     str(person),
@@ -1180,7 +1264,9 @@ class ProductGoalService:
                 goal_ids=(goal_id,),
                 publication_sequence=publication,
             )
-            if not selected.goals or not allowed(selected.goals[0]):
+            if not selected.goals or not allowed(
+                selected.goals[0], require_current=not contributed
+            ):
                 continue
             goal = selected.goals[0]
             gap = gap_reads[goal_id]
@@ -1212,49 +1298,57 @@ class ProductGoalService:
 
         direct = tuple(goals)
         relations = {}
+        graphs: dict[str, GoalGraphSnapshot | None] = {}
         for direction in ("dependency", "outcome"):
             frontier, visited = list(direct), set()
             while frontier:
-                goal_id = frontier.pop(0)
-                if goal_id in visited:
-                    continue
-                visited.add(goal_id)
-                try:
-                    graph = self._graph.read(principal, goal_id)
-                except PermissionError:
-                    # Direct links do not require permission to read declared planning structure.
-                    continue
-                for relation in graph.relations:
-                    if relation.status != "active":
+                unread = tuple(
+                    dict.fromkeys(goal_id for goal_id in frontier if goal_id not in graphs)
+                )
+                if unread:
+                    # A hidden planning anchor must not hide the Goal itself.
+                    loaded = self._graph.read_by_goal(principal, unread)
+                    graphs.update((goal_id, loaded.get(goal_id)) for goal_id in unread)
+                following = []
+                for goal_id in frontier:
+                    if goal_id in visited:
                         continue
-                    origin, destination = (
-                        (relation.parent_goal_id, relation.child_goal_id)
-                        if direction == "dependency"
-                        else (relation.child_goal_id, relation.parent_goal_id)
-                    )
-                    if origin != goal_id:
+                    visited.add(goal_id)
+                    graph = graphs[goal_id]
+                    if graph is None:
                         continue
-                    if destination not in goals:
-                        selected = self._goals.load(
-                            principal.tenant_id,
-                            principal,
-                            snapshot,
-                            goal_ids=(destination,),
-                            publication_sequence=publication,
-                        )
-                        if not selected.goals or not allowed(selected.goals[0]):
+                    for relation in graph.relations:
+                        if relation.status != "active":
                             continue
-                        goals[destination] = selected.goals[0]
-                    relations[relation.relation_id] = relation
-                    reason = ProductGoalRelevance(
-                        kind="dependency" if direction == "dependency" else "outcome",
-                        related_goal_id=origin,
-                        relation_type=relation.relation_type,
-                        rationale=relation.rationale,
-                    )
-                    if reason not in reasons.setdefault(destination, []):
-                        reasons[destination].append(reason)
-                    frontier.append(destination)
+                        origin, destination = (
+                            (relation.parent_goal_id, relation.child_goal_id)
+                            if direction == "dependency"
+                            else (relation.child_goal_id, relation.parent_goal_id)
+                        )
+                        if origin != goal_id:
+                            continue
+                        if destination not in goals:
+                            selected = self._goals.load(
+                                principal.tenant_id,
+                                principal,
+                                snapshot,
+                                goal_ids=(destination,),
+                                publication_sequence=publication,
+                            )
+                            if not selected.goals or not allowed(selected.goals[0]):
+                                continue
+                            goals[destination] = selected.goals[0]
+                        relations[relation.relation_id] = relation
+                        reason = ProductGoalRelevance(
+                            kind="dependency" if direction == "dependency" else "outcome",
+                            related_goal_id=origin,
+                            relation_type=relation.relation_type,
+                            rationale=relation.rationale,
+                        )
+                        if reason not in reasons.setdefault(destination, []):
+                            reasons[destination].append(reason)
+                        following.append(destination)
+                frontier = following
         methods = self._creation_methods(principal, tuple(goals))
         dates = self._source_observed_dates(principal, tuple(goals.values()))
         decision_candidates = self._decision_candidates(principal, tuple(goals))
@@ -1368,12 +1462,31 @@ class ProductGoalService:
         *,
         completed_only: bool = False,
     ) -> GoalNextRun | None:
-        if gap.assessment_id is None:
+        run_id = self._latest_next_id(
+            principal,
+            goal_id,
+            gap.goal_version_id,
+            gap.assessment_id,
+            completed_only=completed_only,
+        )
+        return self._read_next(principal, goal_id, run_id)
+
+    def _latest_next_id(
+        self,
+        principal: PrincipalContext,
+        goal_id: str,
+        goal_version_id: str,
+        assessment_id: str | None,
+        *,
+        completed_only: bool = False,
+        released_only: bool = False,
+    ) -> str | None:
+        if assessment_id is None:
             return None
         with self._connect() as connection:
             row = connection.execute(
-                "SELECT run_id FROM semantic_runs.goal_next_runs WHERE tenant_id=%s "
-                "AND principal_id=%s AND goal_id=%s "
+                "SELECT run_id, released IS NOT NULL FROM semantic_runs.goal_next_runs "
+                "WHERE tenant_id=%s AND principal_id=%s AND goal_id=%s "
                 + ("AND status='completed' " if completed_only else "")
                 + "AND frozen->'command'->>'expected_goal_version_id'=%s "
                 "AND frozen->'command'->>'expected_gap_assessment_id'=%s "
@@ -1382,14 +1495,22 @@ class ProductGoalService:
                     str(principal.tenant_id),
                     str(principal.principal_id),
                     goal_id,
-                    gap.goal_version_id,
-                    gap.assessment_id,
+                    goal_version_id,
+                    assessment_id,
                 ),
             ).fetchone()
-        if row is None:
+        return row[0] if row is not None and (row[1] or not released_only) else None
+
+    def _read_next(
+        self,
+        principal: PrincipalContext,
+        goal_id: str,
+        run_id: str | None,
+    ) -> GoalNextRun | None:
+        if run_id is None:
             return None
         try:
-            return self._goal_next.read(principal, goal_id, row[0])
+            return self._goal_next.read(principal, goal_id, run_id)
         except GoalNextDenied:
             return None
 
@@ -1845,10 +1966,13 @@ class ProductGoalService:
             cursor=cursor,
             limit=limit,
         )
+        gaps = self._gaps.read_page(
+            principal, tuple(goal.goal_id for goal in index.goals if goal.status == "active")
+        )
         return ProductGoalReviewQueue(
             snapshot=index.snapshot,
             publication_sequence=index.publication_sequence,
-            items=self._review_items(principal, index),
+            items=self._review_items(principal, index, gap_views=gaps),
             next_cursor=index.next_cursor,
         )
 
@@ -1869,12 +1993,15 @@ class ProductGoalService:
         with self._connect() as connection:
             candidates = connection.execute(
                 """SELECT v.goal_id,a.assessment_id,
-                          a.record->'released'->'receipt'->'inputs'->'state_entry_ids'
+                          a.record->'released'->'receipt'->'inputs'->'state_entry_ids',
+                          a.record->'released'->'answer'
                    FROM semantic_runs.goal_gap_views v
                    JOIN semantic_runs.goal_gap_assessments a
                      ON a.tenant_id=v.tenant_id AND a.assessment_id=v.latest_assessment_id
                    WHERE v.tenant_id=%s AND v.principal_digest=%s
                      AND v.goal_id=ANY(%s) AND a.created_at<=%s
+                     AND v.completed_generation=v.requested_generation
+                     AND a.record->>'outcome'='published'
                      AND a.record->'released'->'receipt'->'inputs'->'state_entry_ids' ?| %s::text[]
                    ORDER BY v.goal_id""",
                 (
@@ -1886,7 +2013,32 @@ class ProductGoalService:
                 ),
             ).fetchall()
         impacts: dict[str, list[ProductGoalImpact]] = {}
-        for goal_id, assessment_id, input_ids in candidates:
+        for goal_id, assessment_id, input_ids, raw_answer in candidates:
+            answer = GroundedAnswer.model_validate_json(json.dumps(raw_answer))
+            if answer.goal_gap is None:
+                continue
+            # Only the immutable condition basis can establish impact. Input exposure
+            # alone is common and must not trigger a full assessment read for the page.
+            cited = {
+                citation.handle: str(citation.evidence_id)
+                for segment in answer.segments
+                for citation in segment.citations
+            }
+            condition_sources = tuple(
+                {cited[handle] for handle in condition.basis_evidence}
+                for condition in answer.goal_gap.conditions
+            )
+            matching = {
+                version_id: set(entries[version_id].full_support_evidence_ids)
+                for version_id in set(input_ids) & entries.keys()
+            }
+            matching = {
+                version_id: support
+                for version_id, support in matching.items()
+                if support and any(support <= basis for basis in condition_sources)
+            }
+            if not matching:
+                continue
             try:
                 current = self._gaps.get(
                     principal,
@@ -1906,8 +2058,8 @@ class ProductGoalService:
                 or gap.assessment_id != assessment_id
             ):
                 continue
-            for version_id in sorted(set(input_ids) & entries.keys()):
-                support = set(entries[version_id].full_support_evidence_ids)
+            for version_id in sorted(matching):
+                support = matching[version_id]
                 conditions = tuple(
                     condition
                     for condition in gap.conditions
@@ -2147,32 +2299,17 @@ class ProductGoalService:
             standing=standing,
             pinned=pinned,
         )
-        active_goals = tuple(summary for summary in index.goals if summary.status == "active")
-
-        def read_gap(summary: ProductGoalSummary) -> GoalWithGap:
-            return cast(
-                GoalWithGap,
-                self._gaps.get(
-                    principal,
-                    summary.goal_id,
-                    snapshot=index.snapshot,
-                    publication_sequence=index.publication_sequence,
-                    include_connections=False,
-                ),
-            )
-
-        # These are independent read-only boundaries with their own connections and fresh
-        # authorization. Keep the page order and bound fan-out below the host's pool size.
-        with ThreadPoolExecutor(max_workers=4, thread_name_prefix="goal-card-read") as reads:
-            gap_views = dict(
-                zip(
-                    (summary.goal_id for summary in active_goals),
-                    reads.map(read_gap, active_goals),
-                    strict=True,
-                )
-            )
+        gap_views = self._gaps.read_page(
+            principal,
+            tuple(goal.goal_id for goal in index.goals if goal.status == "active"),
+            snapshot=index.snapshot,
+            publication_sequence=index.publication_sequence,
+        )
         review_items = self._review_items(principal, index, gap_views=gap_views)
-        read_ids = self._read_notification_ids(principal)
+        read_ids = self._read_notification_ids(
+            principal,
+            tuple("goal:" + goal.version_id for goal in index.goals),
+        )
         changes = tuple(
             ProductMaterialChange(
                 change_id="goal:" + goal.version_id,
@@ -2360,14 +2497,18 @@ class ProductGoalService:
                 (str(principal.tenant_id), str(principal.principal_id), notification_id),
             )
 
-    def _read_notification_ids(self, principal: PrincipalContext) -> set[str]:
+    def _read_notification_ids(
+        self, principal: PrincipalContext, notification_ids: tuple[str, ...]
+    ) -> set[str]:
+        if not notification_ids:
+            return set()
         with self._connect() as connection:
             return {
                 row[0]
                 for row in connection.execute(
                     "SELECT notification_id FROM semantic_runs.product_notification_reads "
-                    "WHERE tenant_id=%s AND principal_id=%s",
-                    (str(principal.tenant_id), str(principal.principal_id)),
+                    "WHERE tenant_id=%s AND principal_id=%s AND notification_id=ANY(%s)",
+                    (str(principal.tenant_id), str(principal.principal_id), list(notification_ids)),
                 )
             }
 
@@ -2376,34 +2517,27 @@ class ProductGoalService:
         principal: PrincipalContext,
         index: ProductGoalIndex,
         *,
-        gap_views: dict[str, GoalWithGap] | None = None,
+        gap_views: dict[str, GoalWithGap],
     ) -> tuple[ProductGoalReviewItem, ...]:
         items: list[ProductGoalReviewItem] = []
         for summary in index.goals:
             if summary.status != "active":
                 continue
-            current = (
-                gap_views[summary.goal_id]
-                if gap_views is not None
-                else self._gaps.get(principal, summary.goal_id, include_connections=False)
-            )
+            current = gap_views[summary.goal_id]
             if current.goal.status == "active" and current.current_gap.freshness in {
                 "unassessed",
                 "stale",
                 "unavailable",
             }:
-                items.append(
-                    ProductGoalReviewItem(
-                        goal=self._summary(
-                            current.goal,
-                            summary.creation_method,
-                            self._source_observed_dates(principal, (current.goal,)).get(
-                                current.goal.version_id
-                            ),
+                if current.goal.version_id != summary.version_id:
+                    summary = self._summary(
+                        current.goal,
+                        summary.creation_method,
+                        self._source_observed_dates(principal, (current.goal,)).get(
+                            current.goal.version_id
                         ),
-                        gap=current.current_gap,
                     )
-                )
+                items.append(ProductGoalReviewItem(goal=summary, gap=current.current_gap))
         return tuple(items)
 
     def _creation_methods(
@@ -2860,6 +2994,21 @@ class ProductGoalApiHttpApp:
         bearer_secret: SecretStr,
         policy: GoalHostPolicy,
         ask_enabled: bool = True,
+        management_creation_enabled: bool = False,
+        invoice_access: InvoiceAccess | None = None,
+        invoice_review: Any = None,
+        invoice_reconciliation: Any = None,
+        analytics_access: Mapping[AnalyticsDomain, AnalyticsAccess] | None = None,
+        analytics_service: AnalyticsService | None = None,
+        commitment_tracking: Any = None,
+        staff_questions: Any = None,
+        case_planner: Any = None,
+        shaurya_workspace: bool = False,
+        record_followups_enabled: bool = False,
+        shaurya_follow_up_issuer: bool = False,
+        reporting_timezone: str = "Asia/Kathmandu",
+        workflow_analytics_scopes: Mapping[str, WorkflowAnalyticsScope] | None = None,
+        importer_setups: Mapping[str, Mapping[str, PresetSource]] | None = None,
     ) -> None:
         self._legacy = GoalApiHttpApp(runtime, bearer_secret=bearer_secret, policy=policy)
         from fyralis.product.runtime_settings import ProductRuntimeSettingsHttpApp
@@ -2872,8 +3021,180 @@ class ProductGoalApiHttpApp:
         self._workflow_authoring = ProductWorkflowAuthoringHttpApp(
             runtime.workflow_authoring, authenticate=self._legacy.authenticate
         )
-        self._work = ProductWorkHttpApp(runtime.work, authenticate=self._legacy.authenticate)
+        importer_only = bool(getattr(runtime.work_installation, "import_targets", None))
+        self._work = ProductWorkHttpApp(
+            None if importer_only else runtime.work,
+            authenticate=self._legacy.authenticate,
+            management_requests=(
+                runtime.answering.product_requests
+                if shaurya_workspace and not importer_only
+                else None
+            ),
+            management_actor=policy.actor_object_id,
+            management_workflow=runtime.workflow_authoring,
+            management_decisions=runtime.decision_service,
+        )
         installation = runtime.work_installation
+        self._analytics = None
+        self._management_ask = None
+        workflow_analytics = None
+        analytics_reader = None
+        analytics_preferences = None
+        access = dict(analytics_access or {})
+        if access:
+            from fyralis.product.analytics import ProductAnalyticsHttpApp
+
+            if analytics_service is None:
+                if installation is None:
+                    raise ValueError("Analytics requires an installed ERP workspace")
+                analytics_service = AnalyticsService(
+                    installation.artifacts,
+                    can_import=lambda p, domain: (
+                        p == policy.principal and access.get(domain) == "import"
+                    ),
+                )
+            service = analytics_service
+
+            def authorize_analytics(p: PrincipalContext, domain: AnalyticsDomain) -> None:
+                if p != policy.principal or domain not in access:
+                    raise PermissionError("The selected analytics workspace is unavailable")
+
+            if shaurya_workspace and workflow_analytics_scopes:
+                from fyralis.product.workflow_workspace_analytics import WorkflowWorkspaceAnalytics
+
+                workflow_analytics = WorkflowWorkspaceAnalytics(
+                    service,
+                    scopes=workflow_analytics_scopes,
+                    authorize=authorize_analytics,
+                )
+
+            def read_analytics(p: PrincipalContext, context: AnalyticsAskContext):
+                authorize_analytics(p, context.domain)
+                try:
+                    return service.query(
+                        p,
+                        context.domain,
+                        as_of=context.as_of,
+                        revision=context.revision,
+                        filters=context.filters,
+                    )
+                except AnalyticsNotFound:
+                    raise QuestionNotAnswered(
+                        "Import an accepted ERP export for this view"
+                    ) from None
+
+            def visible_findings(p: PrincipalContext, domain: AnalyticsDomain):
+                authorize_analytics(p, domain)
+                try:
+                    snapshot = service.query(p, domain)
+                except AnalyticsNotFound:
+                    return ()
+                return tuple(
+                    PreferenceFinding(
+                        finding_id=f.finding_id,
+                        category=f.category,
+                        amount=f.amount,
+                        unit=f.unit,
+                        status=f.status,
+                        description=f.description,
+                        snapshot_revision=snapshot.snapshot.logical_revision,
+                        source=f.source,
+                        source_rows=f.source_rows,
+                    )
+                    for f in snapshot.findings
+                )
+
+            collections_model = getattr(installation, "workflow_authoring_model", None)
+            from fyralis.app import ReceivablesCaseEvidence
+
+            case_evidence = (
+                ReceivablesCaseEvidence(
+                    runtime.evidence,
+                    installation.authority,
+                    installation.clock.now,
+                    runtime.objects,
+                )
+                if installation is not None and "receivables" in access
+                else None
+            )
+            analytics_preferences = AnalyticsPreferences(
+                runtime.connect,
+                visible_findings,
+                collection_source=service.collection_source,
+                comparison_source=service.comparison_source,
+                **({"clock": installation.clock.now} if installation else {}),
+                interpret_promise=getattr(collections_model, "interpret_collection_promise", None),
+                case_evidence=case_evidence,
+            )
+            self._analytics = ProductAnalyticsHttpApp(
+                service,
+                self._legacy.authenticate,
+                access,
+                preferences=analytics_preferences,
+                case_evidence=case_evidence,
+            )
+            analytics_reader = read_analytics
+            from fyralis.app import ManagementBriefing
+            from fyralis.product.management_ask import ManagementAsk
+
+            self._management_ask = ManagementAsk(
+                runtime.connect,
+                ManagementBriefing(
+                    service,
+                    lambda p: access if p == policy.principal else (),
+                    follow_up_context=analytics_preferences.follow_up_context,
+                ),
+                runtime.answering.management_brief_interpreter,
+                writable=ask_enabled and not getattr(installation, "saved_reads_only", False),
+            )
+        self._invoice_review = invoice_review
+        self._staff_questions = staff_questions
+        self._shaurya_workspace = shaurya_workspace
+        self._staff_cases = getattr(installation, "staff_cases", None)
+        self._staff_case_reviews = None
+        self._staff_case_planner = case_planner
+        staff_preset_activation = None
+        if self._staff_cases is not None:
+            from fyralis.app.staff_case_activation import ActivationReviews
+
+            self._staff_case_reviews = ActivationReviews(
+                installation.connect, installation.clock.now
+            )
+            presets = getattr(installation, "staff_presets", None)
+            if presets is not None:
+                from fyralis.app.staff_cases import STAFF_PRESET_PREFIX
+                from fyralis.product.staff_cases import StaffPresetActivation
+
+                staff_preset_activation = StaffPresetActivation(
+                    self._staff_cases,
+                    self._staff_case_reviews,
+                    presets.preview_plan,
+                    {name: presets.title(STAFF_PRESET_PREFIX + name) for name in presets.configs},
+                )
+            proposer = getattr(runtime.answering, "staff_subscription_proposer", None)
+            if (
+                case_planner is None
+                and proposer is not None
+                and runtime.workflow_authoring is not None
+            ):
+                from fyralis.app.staff_subscription_plans import plan_subscription
+
+                self._staff_case_planner = lambda p, aid, text: plan_subscription(
+                    runtime.workflow_authoring, p, aid, text, proposer
+                )
+        self._commitment_tracking = commitment_tracking
+        self._invoices = None
+        if invoice_access is not None:
+            if installation is None:
+                raise ValueError("Invoice access requires the native Work installation")
+            from fyralis.product.invoices import ProductInvoiceHttpApp
+
+            self._invoices = ProductInvoiceHttpApp(
+                installation.artifacts,
+                self._legacy.authenticate,
+                invoice_access,
+                reconciliation=invoice_reconciliation,
+            )
         self._work.context = (
             (
                 lambda p: {
@@ -2885,10 +3206,21 @@ class ProductGoalApiHttpApp:
             else None
         )
         self._work.improvement = installation.read_improvement if installation else None
+        upload = installation.upload if installation else None
+        if invoice_access is not None:
+            from fyralis.app import InvoiceExports
+
+            def invoice_profile_upload(p, args, raw):
+                if args.resource_id in InvoiceExports.managed_resources:
+                    raise PermissionError("Use the invoice import or approved report operation")
+                return installation.upload(p, args, raw)
+
+            upload = invoice_profile_upload
         self._artifacts = ProductArtifactHttpApp(
             installation.artifacts if installation else None,
             authenticate=self._legacy.authenticate,
-            upload=installation.upload if installation else None,
+            upload=upload,
+            import_targets=getattr(installation, "import_targets", None),
             capture=installation.capture if installation else None,
             authorize_read=installation.authorize_artifact_read if installation else None,
         )
@@ -2976,10 +3308,86 @@ class ProductGoalApiHttpApp:
             owner_object_ids=policy.clarification_owner_object_ids
             | policy.human_report_owner_object_ids,
         )
+        self._workflow_workspace = None
+        self._workspace_attention = None
+        self._record_followups = None
+        if shaurya_workspace:
+            from fyralis.product.management_delegation import management_delegation_available
+            from fyralis.product.workflow_understanding import CaseUnderstandingReader
+            from fyralis.product.workflow_workspace import WorkflowWorkspace
+            from fyralis.product.workspace_attention import WorkspaceAttention
+
+            self._workflow_workspace = WorkflowWorkspace(
+                self._staff_cases,
+                analytics=workflow_analytics,
+                installation=installation,
+                importer_setups=importer_setups,
+                reporting_timezone=reporting_timezone,
+                management_available=lambda principal: management_delegation_available(
+                    principal,
+                    runtime.work,
+                    runtime.answering.product_requests,
+                    installation=installation,
+                    workflow=runtime.workflow_authoring,
+                    can_start=management_creation_enabled,
+                ),
+                understanding=CaseUnderstandingReader(
+                    runtime,
+                    read_owners=read_owners,
+                    report_owners=(
+                        policy.human_report_owner_object_ids | policy.clarification_owner_object_ids
+                    ),
+                ),
+            )
+            if record_followups_enabled and staff_questions and staff_questions.channel == "web":
+                from fyralis.app.record_followups import RecordFollowUps
+                from fyralis.product.record_followups import WorkspaceFollowUps
+
+                issuer = (
+                    staff_questions.actor(policy.principal) if shaurya_follow_up_issuer else None
+                )
+                store = RecordFollowUps(
+                    staff_questions,
+                    issuer=issuer,
+                    reporting_timezone=reporting_timezone,
+                    **({"clock": installation.clock.now} if installation else {}),
+                )
+                self._record_followups = WorkspaceFollowUps(self._workflow_workspace, store)
+            self._workspace_attention = WorkspaceAttention(
+                record_followups=(
+                    self._record_followups.attention if self._record_followups else None
+                ),
+                connect=runtime.connect,
+                actor_object_id=policy.actor_object_id,
+                decisions=runtime.decision_service,
+                work=runtime.work,
+                workspace=self._workflow_workspace,
+                staff_questions=(
+                    staff_questions
+                    if staff_questions and staff_questions.channel == "simulated_whatsapp"
+                    else None
+                ),
+                web_staff_questions=(
+                    staff_questions
+                    if staff_questions and staff_questions.channel == "web"
+                    else None
+                ),
+            )
         from fyralis.product.conversation import ProductConversation
 
         self._ask = ProductAskHttpApp(
             runtime.answering,
+            invoice_reader=InvoiceAnswerReader(installation.artifacts)
+            if self._invoices is not None and installation is not None
+            else None,
+            analytics_reader=analytics_reader,
+            workspace_reader=(
+                self._workflow_workspace.resolve_ask if self._workflow_workspace else None
+            ),
+            follow_up_preferences=analytics_preferences
+            if not getattr(installation, "saved_reads_only", False)
+            else None,
+            staff_presets=staff_preset_activation,
             understanding_reader=lambda p, context: read_understanding(
                 runtime, p, context, read_owners
             ),
@@ -3003,11 +3411,13 @@ class ProductGoalApiHttpApp:
             ),
             record_reader=goal_service.ask_saved,
             question_context_reader=goal_service.enrich_question,
+            question_goal_selector=goal_service.select_question_goal,
             object_reader=runtime.objects,
             authenticate=self._legacy.authenticate,
             goal_reader=lambda principal, goal_id: goal_service.focus(
                 principal, goal_id, include_state=False
             ),
+            authorize_goal=goal_service.authorize_private_ask_goal,
             actor_object_id=policy.actor_object_id,
             personal_reader=lambda principal: goal_service.ask_attention(
                 principal,
@@ -3034,6 +3444,134 @@ class ProductGoalApiHttpApp:
     ) -> None:
         path = str(scope.get("path", ""))
         parts = path.strip("/").split("/")
+        if scope["type"] == "http" and parts[:2] == ["workspace", "follow-ups"]:
+            from fyralis.product.record_followups import follow_up_response
+
+            principal = self._legacy.authenticate(
+                {
+                    key.decode("latin-1").lower(): value.decode("latin-1")
+                    for key, value in scope.get("headers", ())
+                }
+            )
+            await follow_up_response(self._record_followups, principal, scope, receive, send)
+            return
+        if scope["type"] == "http" and parts[:2] == ["workspace", "attention"]:
+            if self._workspace_attention is None:
+                await ProductAskHttpApp._send(send, 404, {"error": "workspace_unavailable"})
+                return
+            from fyralis.product.workspace_attention import attention_response
+
+            principal = self._legacy.authenticate(
+                {
+                    k.decode("latin-1").lower(): v.decode("latin-1")
+                    for k, v in scope.get("headers", ())
+                }
+            )
+            await attention_response(self._workspace_attention, principal, scope, receive, send)
+            return
+        if scope["type"] == "http" and parts[:2] == ["work", "staff-cases"]:
+            from fyralis.product.staff_cases import staff_case_response
+
+            principal = self._legacy.authenticate(
+                {
+                    k.decode("latin-1").lower(): v.decode("latin-1")
+                    for k, v in scope.get("headers", ())
+                }
+            )
+            if (
+                len(parts) > 2
+                and parts[2] in {"workspace", "setup"}
+                and not self._shaurya_workspace
+            ):
+                await ProductAskHttpApp._send(send, 404, {"error": "workspace_unavailable"})
+                return
+            await staff_case_response(
+                self._staff_cases,
+                self._staff_case_reviews,
+                self._staff_case_planner,
+                principal,
+                scope,
+                receive,
+                send,
+                workspace=self._workflow_workspace,
+            )
+            return
+        if scope["type"] == "http" and parts[:2] in (
+            ["work", "staff-questions"],
+            ["work", "web-staff-questions"],
+        ):
+            from fyralis.product.staff_questions import staff_question_response
+
+            principal = self._legacy.authenticate(
+                {
+                    k.decode("latin-1").lower(): v.decode("latin-1")
+                    for k, v in scope.get("headers", ())
+                }
+            )
+            await staff_question_response(self._staff_questions, principal, scope, receive, send)
+            return
+        if scope["type"] == "http" and (
+            parts[:2] in (["ask", "commitments"], ["work", "commitments"])
+        ):
+            if self._commitment_tracking is None:
+                await ProductAskHttpApp._send(send, 403, {"error": "commitment_access_denied"})
+            else:
+                from fyralis.product.commitments import commitment_response
+
+                principal = self._legacy.authenticate(
+                    {
+                        k.decode("latin-1").lower(): v.decode("latin-1")
+                        for k, v in scope.get("headers", ())
+                    }
+                )
+                if principal is None:
+                    await ProductAskHttpApp._send(send, 401, {"error": "authentication_required"})
+                else:
+                    await commitment_response(
+                        self._commitment_tracking, principal, scope, receive, send
+                    )
+            return
+        if scope["type"] == "http" and path == "/ask/management":
+            if self._management_ask is None:
+                await ProductAskHttpApp._send(
+                    send, 403, {"error": "management_brief_access_denied"}
+                )
+            else:
+                principal = self._legacy.authenticate(
+                    {
+                        k.decode("latin-1").lower(): v.decode("latin-1")
+                        for k, v in scope.get("headers", ())
+                    }
+                )
+                if principal is None:
+                    await ProductAskHttpApp._send(send, 401, {"error": "authentication_required"})
+                else:
+                    await self._management_ask.respond(principal, scope, receive, send)
+            return
+        if scope["type"] == "http" and path.startswith("/analytics/"):
+            if self._analytics is None:
+                await ProductAskHttpApp._send(send, 403, {"error": "analytics_access_denied"})
+            else:
+                await self._analytics(scope, receive, send)
+            return
+        if scope["type"] == "http" and self._invoices is not None:
+            if path == "/invoices" or path.startswith("/invoices/"):
+                await self._invoices(scope, receive, send)
+                return
+            if path.startswith("/jagadamba/whatsapp/intake") and self._invoice_review is not None:
+                headers = {
+                    key.decode("latin-1").lower(): value.decode("latin-1")
+                    for key, value in scope.get("headers", ())
+                }
+                principal = self._legacy.authenticate(headers)
+                if principal is None:
+                    await ProductAskHttpApp._send(send, 401, {"error": "authentication_required"})
+                    return
+                if await self._invoice_review.handle(scope, receive, send, principal):
+                    return
+            if scope.get("method") in {"POST", "PUT", "PATCH", "DELETE"} and parts[0] == "goals":
+                await ProductAskHttpApp._send(send, 403, {"error": "goal_actions_unavailable"})
+                return
         if scope["type"] == "http" and path == "/runtime-settings":
             await self._settings(scope, receive, send)
             return
@@ -3144,6 +3682,21 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
         direct_local_access: bool = False,
         require_session_context: bool = False,
         release_id: str | None = None,
+        invoice_access: InvoiceAccess | None = None,
+        invoice_review: Any = None,
+        invoice_reconciliation: Any = None,
+        analytics_access: Mapping[AnalyticsDomain, AnalyticsAccess] | None = None,
+        analytics_service: AnalyticsService | None = None,
+        commitment_tracking: Any = None,
+        staff_questions: Any = None,
+        case_planner: Any = None,
+        shaurya_workspace: bool = False,
+        shaurya_workflow_home: bool = False,
+        shaurya_morning_brief: bool = False,
+        shaurya_follow_up_issuer: bool = False,
+        reporting_timezone: str = "Asia/Kathmandu",
+        workflow_analytics_scopes: Mapping[str, WorkflowAnalyticsScope] | None = None,
+        importer_setups: Mapping[str, Mapping[str, PresetSource]] | None = None,
     ) -> None:
         operations, owner_options = product_availability(runtime, policy)
         if runtime.runtime_settings is not None:
@@ -3153,6 +3706,61 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
                 name: permitted and operation_availability.get(name, permitted)
                 for name, permitted in operations.items()
             }
+        if getattr(runtime.work_installation, "import_targets", None):
+            operations.update(ask=False, work=False, work_navigation=False)
+        if shaurya_workspace:
+            operations["shaurya_workspace"] = True
+            if direct_local_access and shaurya_workflow_home:
+                operations["shaurya_workflow_home"] = True
+            if shaurya_morning_brief:
+                operations["shaurya_morning_brief"] = True
+        record_followups_enabled = bool(
+            shaurya_workspace
+            and require_session_context
+            and staff_questions
+            and staff_questions.channel == "web"
+            and not getattr(runtime.work_installation, "saved_reads_only", False)
+        )
+        can_issue_followups = bool(
+            record_followups_enabled
+            and shaurya_follow_up_issuer
+            and getattr(runtime.work_installation, "staff_cases", None)
+        )
+        if can_issue_followups:
+            operations["shaurya_follow_up_issuer"] = True
+        if getattr(runtime.work_installation, "staff_cases", None) is not None:
+            operations["staff_case_subscriptions"] = True
+        if staff_questions is not None:
+            staff_questions.actor(policy.principal)
+            channel_key = (
+                "web_staff_questions"
+                if staff_questions.channel == "web"
+                else "simulated_staff_questions"
+            )
+            operations.update({channel_key: True, "work_navigation": True})
+        if commitment_tracking is not None:
+            try:
+                member = commitment_tracking.member(policy.principal)
+            except PermissionError:
+                pass
+            else:
+                operations.update(
+                    commitment_tracking=True, commitment_review=member.lead, work_navigation=True
+                )
+        if invoice_access is not None:
+            operations.update(
+                invoices=True,
+                invoice_import=invoice_access == "import",
+                invoice_review=invoice_review is not None,
+                invoice_reconcile=invoice_reconciliation is not None,
+                goal_create=False,
+            )
+        if analytics_access:
+            operations.update(analytics=True, management_brief=True, goal_create=False)
+            for domain, access in analytics_access.items():
+                operations["analytics_" + domain] = True
+                operations["analytics_import_" + domain] = access == "import"
+                operations["analytics_preferences_" + domain] = True
         capability_options: tuple[dict[str, str], ...] = ()
         if (
             operations.get("capability_requests")
@@ -3167,13 +3775,33 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
                 )
         super().__init__(
             ProductGoalApiHttpApp(
-                runtime, bearer_secret=bearer_secret, policy=policy, ask_enabled=operations["ask"]
+                runtime,
+                bearer_secret=bearer_secret,
+                policy=policy,
+                ask_enabled=operations["ask"],
+                management_creation_enabled=operations["ask"] and operations["work"],
+                invoice_access=invoice_access,
+                invoice_review=invoice_review,
+                invoice_reconciliation=invoice_reconciliation,
+                analytics_access=analytics_access,
+                analytics_service=analytics_service,
+                commitment_tracking=commitment_tracking,
+                staff_questions=staff_questions,
+                case_planner=case_planner,
+                shaurya_workspace=shaurya_workspace,
+                record_followups_enabled=record_followups_enabled,
+                shaurya_follow_up_issuer=can_issue_followups,
+                reporting_timezone=reporting_timezone,
+                workflow_analytics_scopes=workflow_analytics_scopes,
+                importer_setups=importer_setups,
             ),
             bearer_secret=bearer_secret,
             origin=origin,
             secure_cookie=secure_cookie,
             actor_object_id=None if policy.actor_object_id is None else str(policy.actor_object_id),
             operation_availability=operations,
+            company_name=policy.company_name if shaurya_workspace else None,
+            reporting_timezone=reporting_timezone if shaurya_workspace else None,
             goal_owner_options=owner_options if operations["goal_create"] else (),
             direct_local_access=direct_local_access,
             capability_provider_options=capability_options,

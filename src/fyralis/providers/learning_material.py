@@ -17,6 +17,7 @@ from fyralis.semantic_loop import (
     LearningHypothesisRequest,
     LearningInvestigationContext,
     LearningOwnerCandidate,
+    LearningSourceReference,
     LearningStateEntryVersion,
     LearningTrajectory,
     SearchResultBundle,
@@ -31,6 +32,7 @@ LEARNING_DELIVERY_TOOLS = frozenset(
         "read_learning_material",
         "read_learning_history",
         "read_learning_source",
+        "read_learning_evidence",
         "search_state_history",
         "finish_learning_explanation",
         "submit_learning_result",
@@ -39,6 +41,21 @@ LEARNING_DELIVERY_TOOLS = frozenset(
         "lookup_investigations",
     }
 )
+
+
+class LearningHistoryReadTarget(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    entry_version_id: str
+    continuation: str | None = None
+    max_pages: int = Field(default=1, ge=1, le=3)
+
+
+class LearningSourceReadTarget(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    source_locator: LearningSourceReference
+    scope: Literal["item", "conversation"] = "item"
+    continuation: str | None = None
+    max_pages: int = Field(default=1, ge=1, le=3)
 
 
 def selected_learning_references(value: object) -> tuple[tuple[str, ...], tuple[str, ...]]:
@@ -136,12 +153,18 @@ def material_page_units(packet: dict[str, Any], limit: int) -> list[dict[str, An
         "capability_need",
         "human_need",
         "remaining_new_investigations",
+        "working_explanation",
         "submission_schema",
+        "reads",
         "capability_publication_schema",
         "capability_choices",
         "target",
         "inquiry",
         "selected_entries",
+        "selected_source_pages",
+        "history_read_receipts",
+        "source_read_progress",
+        "reused_source_locators",
     )
     ordered = {key: packet[key] for key in first if key in packet}
     ordered.update({key: value for key, value in packet.items() if key not in ordered})
@@ -149,48 +172,8 @@ def material_page_units(packet: dict[str, Any], limit: int) -> list[dict[str, An
     return units
 
 
-def merge_material_fields(target: dict[str, Any], fields: dict[str, Any]) -> None:
-    for key, value in fields.items():
-        if isinstance(value, dict):
-            merge_material_fields(target.setdefault(key, {}), value)
-        elif isinstance(value, list):
-            target.setdefault(key, []).extend(deepcopy(value))
-        else:
-            target[key] = value
-
-
 def material_remaining_fields(units: list[dict[str, Any]], offset: int) -> dict[str, int]:
     return dict(Counter(key for unit in units[offset:] for key in unit))
-
-
-def fit_material_page(
-    units: list[dict[str, Any]],
-    offset: int,
-    frame: Callable[[dict[str, Any], int], dict[str, Any]],
-    measure: Callable[[dict[str, Any]], int],
-    limit: int,
-) -> tuple[dict[str, Any], int]:
-    """Measure the complete response, including metadata, before delivery can advance."""
-    from fyralis.semantic_loop import SemanticHostDefect
-
-    fields: dict[str, Any] = {}
-    position = offset
-    result = frame(fields, position)
-    if measure(result) > limit:
-        raise SemanticHostDefect("Learning delivery metadata exceeds its configured budget")
-    while position < len(units):
-        candidate = deepcopy(fields)
-        merge_material_fields(candidate, units[position])
-        page = frame(candidate, position + 1)
-        if measure(page) > limit:
-            if position == offset:
-                raise SemanticHostDefect(
-                    "One complete Learning field/record exceeds its configured delivery budget"
-                )
-            break
-        fields, result = candidate, page
-        position += 1
-    return result, position
 
 
 class LearningPhaseControl(BaseModel):
@@ -271,6 +254,8 @@ class MaterialContext(BaseModel):
     capability_review_required: bool = Field(default=False, exclude_if=lambda v: not v)
     read_coverage: dict[str, Any] | None = Field(default=None, exclude_if=lambda v: v is None)
     selected_entries: tuple[MaterialEntry, ...] = Field(default=(), exclude_if=lambda v: not v)
+    selected_source_pages: tuple[SourceReadPage, ...] = Field(default=(), exclude_if=lambda v: not v)
+    reused_source_locators: tuple[str, ...] = Field(default=(), exclude_if=lambda v: not v)
     remaining_selected_entry_version_ids: tuple[str, ...] = Field(
         default=(), exclude_if=lambda v: not v
     )

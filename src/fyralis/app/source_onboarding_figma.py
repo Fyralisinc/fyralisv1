@@ -34,7 +34,7 @@ from fyralis.connectors import (
     RawObjectStore,
     discover_figma_folders_v1,
 )
-from fyralis.connectors.figma import FigmaQuotaBlocked
+from fyralis.connectors import FigmaQuotaBlocked
 from fyralis.foundation import SourceInstanceId, TenantId
 
 ResolveSecret = Callable[[SourceSecretReferenceV1], SecretStr]

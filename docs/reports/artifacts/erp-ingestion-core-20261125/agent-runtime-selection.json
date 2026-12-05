@@ -1,0 +1,32 @@
+{
+  "schema_version": "erp-agent-runtime-evidence-v1",
+  "sessions": [
+    {
+      "agent_path": "/root/orchestrator_master",
+      "effort": "high",
+      "model": "gpt-6.1-sol",
+      "parent_thread_id": "01a2119f-8f29-7581-9f9a-629e0c066320",
+      "role": "orchestrator_master",
+      "rollout_path": "/home/prajwal-adhikari/.codex/sessions/2026/11/25/rollout-2026-11-25T13-19-02-01a211a0-37c9-7f71-9244-3e60e0cc5866.jsonl",
+      "session_id": "01a211a0-37c9-7f71-9244-3e60e0cc5866"
+    },
+    {
+      "agent_path": "/root/orchestrator_master/acquisition_core",
+      "effort": "medium",
+      "model": "gpt-6.1-sol",
+      "parent_thread_id": "01a211a0-37c9-7f71-9244-3e60e0cc5866",
+      "role": "acquisition_core",
+      "rollout_path": "/home/prajwal-adhikari/.codex/sessions/2026/11/25/rollout-2026-11-25T13-20-03-01a211a1-24eb-7f31-a8a4-dba2897024d6.jsonl",
+      "session_id": "01a211a1-24eb-7f31-a8a4-dba2897024d6"
+    },
+    {
+      "agent_path": "/root/orchestrator_master/canonical_proof",
+      "effort": "medium",
+      "model": "gpt-6.1-sol",
+      "parent_thread_id": "01a211a0-37c9-7f71-9244-3e60e0cc5866",
+      "role": "canonical_proof",
+      "rollout_path": "/home/prajwal-adhikari/.codex/sessions/2026/11/25/rollout-2026-11-25T13-20-14-01a211a1-5281-7321-a922-4b3b42fe7d89.jsonl",
+      "session_id": "01a211a1-5281-7321-a922-4b3b42fe7d89"
+    }
+  ]
+}

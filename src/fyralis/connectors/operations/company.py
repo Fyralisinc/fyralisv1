@@ -7,7 +7,7 @@ from http.client import RemoteDisconnected
 from typing import Annotated, Literal, cast
 from urllib.parse import quote
 
-from pydantic import Field, model_validator
+from pydantic import ConfigDict, Field, model_validator
 
 from fyralis.connectors.http import (
     SourceAccessOrExistenceUnknown,
@@ -19,6 +19,7 @@ from fyralis.connectors.http import (
     _closed_json_object,
 )
 from fyralis.connectors.operations.read_feedback import with_source_read_feedback
+from fyralis.foundation import NULL_IS_VALUE
 from fyralis.foundation import AccessLabel, Contract
 from fyralis.tools import (
     ToolBinding,
@@ -28,7 +29,7 @@ from fyralis.tools import (
     ToolResource,
     canonical_json,
 )
-from fyralis.tools.reconciliation import confirmed_readback
+from fyralis.tools import confirmed_readback
 
 
 class OperationalHttpClient(SourceHttpClient):
@@ -72,7 +73,43 @@ class IssuePageInput(IssueInput):
     start_at: Annotated[int, Field(ge=0, le=1_000_000)] = 0
 
 
+_JIRA_COMMENT_READ_CORRECTION = (
+    "For a page of comments, omit both comment_id and expected_text. To verify one saved "
+    "comment, supply both its native ID and the exact text, and omit the page offset."
+)
+
+
+def _jira_comment_read_modes(schema: dict[str, object]) -> None:
+    properties = cast(dict[str, object], schema["properties"])
+    schema["description"] = _JIRA_COMMENT_READ_CORRECTION
+    schema["oneOf"] = [
+        {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                **properties,
+                "comment_id": {"type": "null"},
+                "expected_text": {"type": "null"},
+            },
+            "required": ["resource_id"],
+        },
+        {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                **properties,
+                "comment_id": {"type": "string"},
+                "expected_text": {"type": "string"},
+                "start_at": {"type": "integer", "const": 0},
+            },
+            "required": ["resource_id", "comment_id", "expected_text"],
+        },
+    ]
+
+
 class JiraCommentsReadInput(IssuePageInput):
+    model_config = ConfigDict(json_schema_extra=_jira_comment_read_modes)
+
     comment_id: (
         Annotated[
             str,
@@ -131,11 +168,20 @@ class ProviderRecord(Contract):
     native_id: str
     content_json: str
     complete: bool
-    next_cursor: str | None = None
+    next_cursor: str | None = Field(
+        default=None,
+        description="Cursor for the next page. An explicit null means there is no next page.",
+        json_schema_extra={NULL_IS_VALUE: True},
+    )
 
 
 class JiraCommentsReadRecord(ProviderRecord):
     verified: Literal[True] | None = Field(default=None, exclude_if=lambda value: value is None)
+    text: str | None = Field(
+        default=None,
+        exclude_if=lambda value: value is None,
+        description="Exact text observed by an independent comment lookup.",
+    )
 
 
 class JiraCommentWriteRecord(ProviderRecord):
@@ -218,7 +264,11 @@ def jira_bindings(
                 raise
             # The normal effect token and exact body can identify a saved comment
             # even when its acknowledgment was lost. This path only reads Jira.
-            recovered = reconcile_comment(context, value)
+            try:
+                recovered = reconcile_comment(context, value)
+            except ToolRejected:
+                # A denied read cannot establish that the earlier POST had no effect.
+                raise error from None
             if recovered is None:
                 raise
             context.acknowledge(canonical_json({"native_id": recovered.native_id}))
@@ -335,6 +385,7 @@ def jira_bindings(
                 content_json=canonical_json({"comments": [observed], "issue": subject}),
                 complete=True,
                 verified=True,
+                text=args.expected_text,
             )
         payload = client.get(
             issue_path + ("/changelog" if history else "/comment"),
@@ -413,15 +464,14 @@ def jira_bindings(
         ),
         ToolBinding(
             ToolRef(tool_id="jira.comments.read", version=1),
-            "Read issue comments with Jira's checked issue ID and key. Supply comment_id and "
-            "expected_text to read one saved comment and verify an exact match. Only an exact "
-            "match returns verified=true.",
+            _JIRA_COMMENT_READ_CORRECTION,
             "read",
             connection_id,
             JiraCommentsReadInput,
             JiraCommentsReadRecord,
             _resolver(connection_id, labels, write=False),
             with_source_read_feedback(page),
+            argument_correction=_JIRA_COMMENT_READ_CORRECTION,
         ),
         ToolBinding(
             ToolRef(tool_id="jira.history.read", version=1),

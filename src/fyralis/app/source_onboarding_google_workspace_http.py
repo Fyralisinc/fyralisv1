@@ -21,7 +21,7 @@ from fyralis.app.source_onboarding_google_calendar import (
 )
 from fyralis.app.source_onboarding_google_drive import GoogleDriveSourceOnboardingBridgeV1
 from fyralis.app.source_onboarding_google_gmail_http import GoogleGmailSourceOnboardingHttpApp
-from fyralis.connectors.google_workspace.dwd import GOOGLE_WORKSPACE_DWD_READONLY_SCOPES
+from fyralis.connectors import GOOGLE_WORKSPACE_DWD_READONLY_SCOPES
 
 _FORM_CONTENT_TYPE = "application/x-www-form-urlencoded"
 _MAX_FORM_BYTES = 65_536

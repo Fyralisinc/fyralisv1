@@ -1,5 +1,6 @@
 import { ProductIcon, FyralisMark } from "./ProductIcon";
 import { useEffect, useRef } from "react";
+import { ApiError } from "../api/client";
 import { useGoalDraft } from "./GoalDrafts";
 import type { CompanyProjection, GoalImpact } from "../model";
 import { useOperation, useStateContext } from "./useProductData";
@@ -19,7 +20,7 @@ type Props = {
   saving?: string;
   failed: boolean;
   loading?: boolean;
-  readFailed?: boolean;
+  readError?: Error | null;
   onRetry?: () => void;
 };
 
@@ -38,14 +39,18 @@ type FeedItem = {
   history?: CompanyProjection["material_changes"];
 };
 
+function unavailable(error: Error | null | undefined) {
+  return error instanceof ApiError && (error.status === 403 || error.status === 404);
+}
+
 export function GoalUpdates({
-  company,
+  company: companyProjection,
   onOpenGoal,
   onRead,
   saving,
   failed,
   loading = false,
-  readFailed = false,
+  readError,
   onRetry,
   onOpenEvidence,
   onAsk,
@@ -61,6 +66,9 @@ export function GoalUpdates({
   const searchRef = useRef<HTMLInputElement>(null);
   const context = useStateContext(undefined, filter !== "goal");
   const canWrite = useOperation("company_write");
+  const goalsUnavailable = unavailable(readError);
+  const contextUnavailable = unavailable(context.error);
+  const company = goalsUnavailable ? undefined : companyProjection;
   const goals = new Map(
     company?.goal_index.goals.map((goal) => [goal.goal_id, goal]),
   );
@@ -143,6 +151,9 @@ export function GoalUpdates({
       (order.get(b.id) ?? Number.MAX_SAFE_INTEGER),
   );
   const feedItems = ready ? filtered.slice(0, visible) : [];
+  if (goalsUnavailable && contextUnavailable) {
+    return <p role="status">Company updates are unavailable for this account.</p>;
+  }
   return (
     <div className="company-feed">
       <p className="feed-intro">Recorded changes and the goals they affect.</p>
@@ -192,16 +203,20 @@ export function GoalUpdates({
           </button>
         ))}
       </div>
-      {readFailed && (
+      {readError && (
         <p role="alert">
-          Goal updates could not be loaded.{" "}
-          {onRetry && <button onClick={onRetry}>Try again</button>}
+          {goalsUnavailable
+            ? "Goal updates are unavailable for this account."
+            : "Goal updates could not be loaded."}{" "}
+          {!goalsUnavailable && onRetry && <button onClick={onRetry}>Try again</button>}
         </p>
       )}
       {context.isError && (
         <p role="alert">
-          Company records could not be read.{" "}
-          <button onClick={() => void context.refetch()}>Try again</button>
+          {contextUnavailable
+            ? "Company records are unavailable for this account."
+            : "Company records could not be read."}{" "}
+          {!contextUnavailable && <button onClick={() => void context.refetch()}>Try again</button>}
         </p>
       )}
       {(loading || context.isLoading) && (
@@ -350,7 +365,7 @@ export function GoalUpdates({
       </div>
       {!loading &&
         !context.isLoading &&
-        !readFailed &&
+        !readError &&
         !context.isError &&
         !filtered.length && (
           <p className="feed-empty">
@@ -379,7 +394,7 @@ export function GoalUpdates({
             Load more developments
           </button>
         )}
-        {hasMore && filter !== "company" && (
+        {hasMore && !goalsUnavailable && filter !== "company" && (
           <button disabled={loading} onClick={onLoadMore}>
             Load more goal updates
           </button>

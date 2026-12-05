@@ -27,7 +27,8 @@ _OPERATIONS_GUIDANCE = """When operations is supplied it describes host-admitted
 not original business evidence or permission to bypass action approval. oneoff_available means
 an installed verifier supports some workflow in this scope. Before choosing a one-off Action,
 match its intended result to an offered verification_profiles predicate and its required companion
-checks. Saved methods use their issued binding. A list/read may establish what exists. Use the
+checks. A fully specified scoped read may use its own returned result to complete that step.
+Saved methods use their issued binding. A list/read may establish what exists. Use the
 independent exact check to establish that a specific approved change was saved. Use the
 target's tool resource_ids when supplied; a verifier of the right type on a different resource
 does not cover the action. If a check or input is missing, choose a scoped step that can obtain it,
@@ -38,6 +39,8 @@ verification. Use listed schemas rather than tool names or descriptions to infer
 If the result must come from a specific lookup, set query to the fixed input JSON Pointers
 and values that distinguish that occurrence such as the requested subject, date or period.
 Use resolved values from the request or admitted evidence. Use null when there are no fixed terms.
+For a direct read, include every known lookup argument as a named input field. The host supplies
+the reserved work_id when the tool needs one. A policy or status read needs no separate verifier.
 For one-off Action and factual Question include at least one such field. A saved method can use
 an empty list. A completeness flag does not establish fields the result does not contain. A field
 may be optional or conditional, and its existence is not evidence that a value exists.
@@ -63,8 +66,8 @@ Respect correction_feedback. Prefer a factual Question when missing facts determ
 managed_goal requires an independently admitted existing Goal; this finite pursuit cannot create
 and execute a new child recursively. Do not turn an information need into an unmanaged child Goal.
 In an executing offer, choose only operations.handoffs. Null Action execution requires
-oneoff_available; otherwise select an issued saved binding. Factual Questions require the offered
-read-only oneoff route. Owner choices require a non-null exact issued Decision request. A Goal must
+oneoff_available; otherwise select an issued saved binding or a factual Question. Factual Questions
+use an offered read with its exact lookup inputs. Owner choices require a non-null exact issued Decision request. A Goal must
 name an active related Goal in operations.managed_goal_ids. Missing/null managed IDs grant no route.
 Existing-work State references are context, not native resume handles: keep both existing_work
 fields null in execution mode. If no supported commitment is possible, use no_next or
@@ -210,6 +213,12 @@ _V15_GUIDANCE = _base_guidance("goal-next-v15", pursuit=False)
 _LEGACY_GUIDANCE = _base_guidance("goal-next-v19", pursuit=True)
 _V16_GUIDANCE = _structured_guidance(_base_guidance("goal-next-v16", pursuit=False))
 GUIDANCE = _structured_guidance(_base_guidance("goal-next-v20", pursuit=True))
+_V21_GUIDANCE = _structured_guidance(_base_guidance("goal-next-v21", pursuit=True))
+_SCHEMA_CATALOG_GUIDANCE = """
+Each tool's input_schema_ref and output_schema_ref name entries in operations.schema_catalog.
+The tool schema's top-level $defs maps local definition names to entries in the same catalog.
+Resolve #/$defs/Name through that map when identifying input or output JSON Pointers.
+"""
 
 
 def guidance(request: "SemanticTurnRequest") -> str:
@@ -217,7 +226,14 @@ def guidance(request: "SemanticTurnRequest") -> str:
         return _FROZEN_V19_GUIDANCE
     if (request.prompt_version or "").endswith(":goal-next-v15"):
         return _V15_GUIDANCE
-    if request.instructions.startswith("Host structured Goal grounding: v2 (goal-next-v20).\n"):
+    if (request.prompt_version or "").endswith(":goal-next-v21"):
+        result = _V21_GUIDANCE
+        if (
+            request.goal_next_context is not None
+            and request.goal_next_context.operations is not None
+        ):
+            result += _SCHEMA_CATALOG_GUIDANCE
+    elif request.instructions.startswith("Host structured Goal grounding: v2 (goal-next-v20).\n"):
         result = GUIDANCE
     elif request.instructions.startswith("Host structured Goal grounding: v1.\n"):
         result = _V16_GUIDANCE
@@ -295,14 +311,23 @@ def execution_choices(request: "SemanticTurnRequest") -> dict[str, GoalNextExecu
     return result
 
 
-def model_context(request: "SemanticTurnRequest") -> dict[str, Any]:
+def model_context(request: "SemanticTurnRequest", *, include_tools: bool = True) -> dict[str, Any]:
     """Expose selection cards; durable GoalNextContext keeps its original canonical shape."""
     context = request.goal_next_context
     if context is None:
         raise ValueError("Goal Next context is required")
     if frozen_goal_next_v19(request):
         return context.model_dump(mode="json")
-    result = context.model_dump(mode="json", exclude={"execution_bindings"})
+    exclude: dict[str, Any] = {"execution_bindings": True}
+    if not include_tools:
+        exclude["operations"] = {"tools"}
+    result = context.model_dump(mode="json", exclude=exclude)
+    if (
+        include_tools
+        and (request.prompt_version or "").endswith(":goal-next-v21")
+        and context.operations is not None
+    ):
+        _share_tool_schemas(result["operations"])
     choices = execution_choices(request)
     if choices:
         result["execution_choices"] = [
@@ -310,6 +335,34 @@ def model_context(request: "SemanticTurnRequest") -> dict[str, Any]:
             for token, binding in choices.items()
         ]
     return result
+
+
+def _share_tool_schemas(operations: dict[str, Any]) -> None:
+    """Share exact schemas and named definitions in the serialized offer."""
+    schemas: dict[str, dict[str, Any]] = {}
+    identifiers: dict[str, str] = {}
+
+    def intern(schema: dict[str, Any]) -> str:
+        key = json.dumps(schema, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        if key not in identifiers:
+            identifier = str(len(schemas) + 1)
+            identifiers[key] = identifier
+            schemas[identifier] = schema
+        return identifiers[key]
+
+    for tool in operations["tools"]:
+        for name in ("input_schema", "output_schema"):
+            schema = tool.pop(name, None)
+            if schema is None:
+                continue
+            if "$defs" in schema:
+                schema["$defs"] = {
+                    local_name: intern(definition)
+                    for local_name, definition in schema["$defs"].items()
+                }
+            tool[name + "_ref"] = intern(schema)
+    if schemas:
+        operations["schema_catalog"] = schemas
 
 
 def schema(
@@ -420,7 +473,9 @@ def schema(
     questions = [question]
     if operations is not None:
         questions = []
-        if "factual" in operations.handoffs and operations.oneoff_available:
+        if "factual" in operations.handoffs and (
+            operations.oneoff_available or (has_output_schemas and not frozen)
+        ):
             questions.append(
                 obj(
                     {

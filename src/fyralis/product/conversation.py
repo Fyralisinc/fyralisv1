@@ -8,24 +8,36 @@ from typing import Any, cast
 from fyralis.answering import GroundedAnswer, QuestionRequest
 from fyralis.app import (
     AuthoringNotFound,
+    CreateGoalRequest,
     GoalClarificationConflict,
     GoalClarificationService,
+    GoalDeclarationConflict,
+    GoalDeclarationService,
     HumanFeedbackRequest,
 )
 from fyralis.evidence import EvidenceLedger
+from fyralis.execution import WorkConflict, WorkNotFound, WorkPreparationNeeded, WorkService
+from fyralis.execution import GoalPursuitAuthorityError
 from fyralis.execution import (
     AskPreparationContext,
     DecisionReply,
     PreparationCommand,
     PreparationFeedback,
-    WorkConflict,
     WorkKind,
-    WorkNotFound,
-    WorkPreparationNeeded,
-    WorkService,
 )
 from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext
-from fyralis.semantic_loop import HumanReplyTarget
+from fyralis.product.work_intent import (
+    assessment_only,
+    maintenance_end_specified,
+    slack_sending_requested,
+    work_requested,
+    work_timing_blocker,
+)
+from fyralis.semantic_loop import HumanReplyTarget, MessageInterpretation
+from fyralis.tools import ToolRef
+
+
+_SLACK_SEND_TOOLS = frozenset({ToolRef(tool_id="slack.message.post", version=1)})
 
 
 class ProductConversation:
@@ -43,6 +55,9 @@ class ProductConversation:
         workflow_references: Callable[
             [PrincipalContext, QuestionRequest], frozenset[str]
         ] = lambda p, r: frozenset(),
+        goal_declarations: GoalDeclarationService | None = None,
+        goal_owner: ObjectId | None = None,
+        resolve_goal_owner: Callable[[PrincipalContext, str], ObjectId | None] = lambda *_: None,
     ):
         self.feedback, self.owners, self.goal_reader = feedback, owners, goal_reader
         self.work = work
@@ -50,6 +65,8 @@ class ProductConversation:
         # Client-supplied message_context and quoted/source prose never install a reference.
         self.work_references = work_references
         self.workflow_authoring, self.workflow_references = workflow_authoring, workflow_references
+        self.goal_declarations, self.goal_owner = goal_declarations, goal_owner
+        self.resolve_goal_owner = resolve_goal_owner
 
     def reply_target(
         self,
@@ -107,6 +124,61 @@ class ProductConversation:
 
     def apply(self, request: QuestionRequest, answer: GroundedAnswer) -> dict[str, Any]:
         interpretation = answer.message_interpretation
+        explicit = request.message_assignment
+        if request.workspace_scope is not None and explicit is None and interpretation is not None:
+            if interpretation.work_outcome is None or interpretation.work_control is not None:
+                return {
+                    "action_message": "Open the relevant Work or workflow review to make that change."
+                }
+            interpretation = MessageInterpretation(
+                work_outcome=interpretation.work_outcome,
+                work_passage=interpretation.work_passage,
+                work_kind=interpretation.work_kind,
+                work_values=interpretation.work_values,
+            )
+        creation = interpretation.create_record if interpretation is not None else None
+        if explicit is None and creation is not None:
+            message = request.user_message or ""
+            if not _creation_requested(creation.kind, message, creation.passage):
+                return {
+                    "action_message": "Give a direct instruction for the Goal or workflow to create."
+                }
+            if creation.kind == "goal":
+                assert creation.desired_state is not None
+                return self._create_goal(
+                    request,
+                    creation.desired_state,
+                    creation.owner,
+                    pursue=creation.pursue and _new_goal_pursuit_requested(creation.passage),
+                )
+        if explicit == "add_workflow" or (explicit is None and creation is not None):
+            assert request.user_message is not None
+            if self.workflow_authoring is None:
+                return {"action_message": "Workflow creation is unavailable in this workspace."}
+            command_id = str(request.question_run_id)
+            try:
+                workflow = self.workflow_authoring.begin_draft(
+                    request.principal,
+                    PreparationCommand(
+                        command_id=command_id,
+                        instruction=request.user_message,
+                        outcome=request.user_message[:2000],
+                        context=AskPreparationContext(question_run_id=command_id),
+                    ),
+                )
+            except PermissionError:
+                return {
+                    "action_message": "Your current role cannot create workflows in this workspace."
+                }
+            return {"workflow": workflow}
+        if explicit is not None:
+            assert request.user_message is not None
+            interpretation = MessageInterpretation(
+                work_outcome=request.user_message[:2000],
+                work_passage=request.user_message,
+                work_kind="execute",
+                complete_goal=explicit != "work",
+            )
         if interpretation is None:
             return {}
         result: dict[str, Any] = {}
@@ -144,6 +216,8 @@ class ProductConversation:
             message = request.user_message or ""
             if control.passage not in message:
                 raise ValueError("Workflow controls require a verbatim current instruction")
+            if control.operation == "approve_trial" and (blocker := work_timing_blocker(message)):
+                return {"action_message": blocker}
             if not _workflow_control_requested(control.operation, message, control.passage):
                 result["action_message"] = (
                     "Give a direct instruction and specify whether the change is for this case "
@@ -186,6 +260,8 @@ class ProductConversation:
             assert work_id is not None and passage is not None
             if not request.user_message or passage not in request.user_message:
                 raise ValueError("Work controls require a verbatim current instruction")
+            if kind == "resume" and (blocker := work_timing_blocker(request.user_message)):
+                return {"action_message": blocker}
             if not _control_requested(kind, request.user_message, passage):
                 result["action_message"] = (
                     "Give a direct instruction for the work you want to change."
@@ -258,15 +334,32 @@ class ProductConversation:
                 or interpretation.work_passage not in request.user_message
             ):
                 raise ValueError("Work proposals require a verbatim current instruction")
-            if not _work_requested(
-                request.user_message,
-                interpretation.work_passage,
-                complete_goal=interpretation.complete_goal,
+            pursue_selected = interpretation.complete_goal and request.goal_id is not None
+            if (
+                interpretation.complete_goal
+                and request.goal_id is None
+                and re.search(
+                    r"\b(?:this|that|the|my|our|selected|existing)\s+(?:goal|objective)\b",
+                    interpretation.work_passage,
+                    re.I,
+                )
             ):
-                return {
-                    **result,
-                    "action_message": "Give a direct instruction for the work you want to start.",
-                }
+                return {**result, "action_message": "Which Goal would you like me to pursue?"}
+            if explicit is None:
+                requested = (
+                    _goal_delegation_requested(request.user_message, interpretation.work_passage)
+                    if pursue_selected
+                    else work_requested(
+                        request.user_message,
+                        interpretation.work_passage,
+                        maintenance=interpretation.work_kind == "maintain_outcome",
+                    )
+                )
+                if not requested:
+                    return {
+                        **result,
+                        "action_message": "Give a direct instruction for the work you want to start.",
+                    }
             result["work_proposal"] = {
                 "outcome": interpretation.work_outcome,
                 "kind": interpretation.work_kind,
@@ -274,13 +367,28 @@ class ProductConversation:
                 "message": "Prepared work needs its exact inputs, completion checks "
                 "and permitted scope.",
             }
-            if self.work is not None:
+            timing_blocker = work_timing_blocker(request.user_message)
+            if timing_blocker is not None:
+                result["work_proposal"].update(status="needs_clarification", message=timing_blocker)
+            elif self.work is not None:
                 try:
                     work = None
                     pursuit = None
                     selected = None
                     selector = getattr(self.work, "prepare_intent_command", None)
-                    if interpretation.complete_goal:
+                    if (
+                        not pursue_selected
+                        and interpretation.work_kind == "execute"
+                        and slack_sending_requested(interpretation.work_passage)
+                        and not self.work.runner.dispatcher.discover(
+                            request.principal, refs=_SLACK_SEND_TOOLS
+                        )
+                    ):
+                        selected = PreparationFeedback(
+                            status="unavailable",
+                            message="Slack sending is unavailable in this workspace for your account.",
+                        )
+                    elif pursue_selected:
                         prepare_goal = getattr(self.work, "prepare_goal", None)
                         if request.goal_id is None or not callable(prepare_goal):
                             selected = PreparationFeedback(
@@ -294,11 +402,17 @@ class ProductConversation:
                                 request.user_message,
                                 request.goal_id,
                                 request.message_goal_version_id,
+                                **(
+                                    {"assessment_only": True}
+                                    if explicit == "assess_goal"
+                                    or assessment_only(request.user_message)
+                                    else {}
+                                ),
                             )
                             if isinstance(prepared, PreparationFeedback):
                                 selected = prepared
                             else:
-                                from fyralis.execution.goal_pursuit import GoalPursuit
+                                from fyralis.execution import GoalPursuit
 
                                 if isinstance(prepared, GoalPursuit):
                                     pursuit = prepared
@@ -321,11 +435,26 @@ class ProductConversation:
                             and selected.slot == "method"
                             and selected.status in {"unavailable", "needs_clarification"}
                         ):
-                            result["workflow"] = self.workflow_authoring.begin(
-                                request.principal, native_command
+                            if native_command.kind != "maintain_outcome":
+                                result["workflow"] = self.workflow_authoring.begin(
+                                    request.principal, native_command
+                                )
+                                result.pop("work_proposal", None)
+                                return result
+                            has_end = maintenance_end_specified(
+                                native_command.values.get("ends_at")
                             )
-                            result.pop("work_proposal", None)
-                            return result
+                            selected = PreparationFeedback(
+                                status=selected.status if has_end else "needs_clarification",
+                                slot="method" if has_end else "ends_at",
+                                message=(
+                                    "This request needs an approved monitoring method. "
+                                    + selected.message
+                                    if has_end
+                                    else "Specify the end date, time and timezone. "
+                                    "This request also needs an approved monitoring method."
+                                ),
+                            )
                     if isinstance(selected, PreparationCommand):
                         prepared = self.work.prepare_command(request.principal, selected)
                         if isinstance(prepared, PreparationFeedback):
@@ -357,11 +486,18 @@ class ProductConversation:
                 except WorkConflict as error:
                     work = None
                     result["work_proposal"].update(status="needs_clarification", message=str(error))
+                except GoalPursuitAuthorityError as error:
+                    work = None
+                    result["work_proposal"].update(status="denied", message=str(error))
                 except PermissionError:
                     work = None
                     result["work_proposal"].update(
                         status="not_authorized",
-                        message="This work needs a current permitted company scope.",
+                        message=(
+                            "This goal is no longer available to your account. Reopen it to check access."
+                            if pursue_selected
+                            else "Your account does not have access to the resources needed for this work."
+                        ),
                     )
                 else:
                     if work is None:
@@ -465,7 +601,66 @@ class ProductConversation:
                 )
         return result
 
+    def _create_goal(
+        self, request: QuestionRequest, desired_state: str, owner: str | None, *, pursue: bool
+    ) -> dict[str, Any]:
+        if self.goal_declarations is None:
+            return {"action_message": "Goal creation is unavailable in this workspace."}
+        principal = request.principal
+        owner_id = self.goal_owner if owner is None else self.resolve_goal_owner(principal, owner)
+        if owner_id is None:
+            return {"action_message": "Include an authorized Goal owner in your request."}
+        command_id = str(request.question_run_id)
+        try:
+            declaration = self.goal_declarations.create(
+                principal,
+                CreateGoalRequest(
+                    command_id=command_id,
+                    owner_object_id=owner_id,
+                    desired_state=desired_state.strip(),
+                ),
+            )
+        except PermissionError:
+            return {"action_message": "Your current role cannot create this Goal."}
+        except GoalDeclarationConflict as error:
+            return {"action_message": str(error)}
+        goal = declaration.goal
+        result: dict[str, Any] = {
+            "created_goal_id": goal.goal_id,
+            "visual_result": {"type": "goal_focus", "goal_id": goal.goal_id},
+            "action_message": "Your Goal is saved.",
+        }
+        if not pursue:
+            return result
+        if blocker := work_timing_blocker(request.user_message or ""):
+            return {**result, "action_message": "Goal saved. " + blocker}
+        start = getattr(self.work, "prepare_goal", None)
+        if not callable(start):
+            return {
+                **result,
+                "action_message": "Goal saved. Pursuit is unavailable in this workspace.",
+            }
+        try:
+            state = start(
+                principal, command_id, request.user_message, goal.goal_id, goal.version_id
+            )
+        except (PermissionError, WorkNotFound):
+            return {
+                **result,
+                "action_message": "Goal saved. Pursuit needs a current permitted scope.",
+            }
+        except (WorkConflict, ValueError) as error:
+            return {**result, "action_message": "Goal saved. " + str(error)}
+        if isinstance(state, PreparationFeedback):
+            return {**result, "action_message": "Goal saved. " + state.message}
+        return {**result, "goal_pursuit": state.model_dump(mode="json")}
+
     def read(self, principal: PrincipalContext, receipt: dict[str, Any]) -> dict[str, Any]:
+        if goal_id := receipt.get("created_goal_id"):
+            try:
+                self.goal_reader(principal, goal_id)
+            except (PermissionError, KeyError):
+                return {"action_message": "This Goal is unavailable under your current access."}
         if receipt.get("workflow"):
             if self.workflow_authoring is None:
                 receipt = {key: value for key, value in receipt.items() if key != "workflow"}
@@ -495,6 +690,22 @@ class ProductConversation:
                         mode="json"
                     ),
                 }
+        if saved := receipt.get("goal_pursuit"):
+            service = self.work.goal_pursuit_service if self.work is not None else None
+            try:
+                if service is None:
+                    raise PermissionError("Goal assignments are unavailable")
+                receipt = {
+                    **receipt,
+                    "goal_pursuit": service.read_pursuit(principal, saved["pursuit_id"]).model_dump(
+                        mode="json"
+                    ),
+                }
+            except (PermissionError, KeyError):
+                receipt = {key: value for key, value in receipt.items() if key != "goal_pursuit"}
+                receipt["action_message"] = (
+                    "This Goal assignment is unavailable under your current access."
+                )
         report = receipt.get("report")
         if report and report.get("evidence_id"):
             item = EvidenceLedger(self.feedback._connect).get(
@@ -511,6 +722,36 @@ class ProductConversation:
                     },
                 }
         return receipt
+
+
+def _creation_requested(kind: str, message: str, passage: str) -> bool:
+    if not _goal_delegation_requested(message, passage):
+        return False
+    prefix = (
+        r"^(?:please\s+)?(?:(?:can|could|would|will)\s+you\s+(?:please\s+)?)?"
+        r"(?:(?:i\s+(?:want|need)\s+you\s+to|i(?:['’]d|\s+would)\s+like\s+you\s+to)\s+)?"
+        r"(?:create|draft|add|set|make|turn|build|define|save|write|register|start)\b"
+    )
+    noun = (
+        r"(?:goal|objective)" if kind == "goal" else r"(?:workflow|reusable\s+(?:process|method))"
+    )
+    return bool(re.match(prefix, passage, re.I) and re.search(r"\b" + noun + r"\b", passage, re.I))
+
+
+def _new_goal_pursuit_requested(passage: str) -> bool:
+    if re.search(r"\b(?:don't|don’t|do not|without|after approval|if approved)\b", passage, re.I):
+        return False
+    directive = re.search(
+        r"\b(?:and|then)\s+(?:please\s+)?(?:pursue|start\s+(?:pursuing|working|work)"
+        r"|begin\s+(?:pursuing|working|work)|get\s+(?:started|to work)|work\s+(?:on|toward))\b",
+        passage,
+        re.I,
+    )
+    return directive is not None and not re.search(
+        r"\b(?:after|before|until|when|unless|if)\b",
+        passage[directive.end() :],
+        re.I,
+    )
 
 
 def _workflow_control_requested(kind: str, message: str, passage: str) -> bool:
@@ -568,23 +809,46 @@ def _decision_requested(choice: str, work_id: str, passage: str) -> bool:
     return re.match(r"^(?:please\s+)?(?:i\s+)?" + verbs + r"\b", text.strip(), re.I) is not None
 
 
-def _work_requested(message: str, passage: str, *, complete_goal: bool = False) -> bool:
-    """Conservative issuance check; copied source words are not a current directive."""
-    if not message.lstrip().startswith(passage) or passage.lstrip().startswith(
-        ('"', "'", "`", ">")
+def _goal_delegation_requested(message: str, passage: str) -> bool:
+    """The typed interpretation supplies intent. Check its current authored passage."""
+
+    text, directive = message.lstrip(), passage.lstrip()
+    offset = text.find(directive)
+    if offset < 0:
+        return False
+    preceding = text[:offset].rstrip()
+    if preceding and not preceding.endswith((".", "!", "?")):
+        return False
+    if directive.startswith(('"', "'", "“", "‘", "\x60", ">")) or any(
+        quote.start() <= offset < quote.end()
+        for quote in re.finditer(
+            r'"[^"]*"|“[^”]*”|‘[^’]*’|(?<!\w)\'[^\'\n]*\'(?!\w)|'
+            r"\x60[^\x60]*\x60|^[ \t]*>[^\n]*",
+            text,
+            re.M,
+        )
     ):
         return False
-    polite = r"(?:please\s+)?(?:(?:can|could|would|will)\s+you\s+(?:please\s+)?)?"
-    preference = r"(?:(?:i\s+(?:want|need)\s+you\s+to|i(?:'d|\s+would)\s+like\s+you\s+to)\s+)?"
-    verbs = (
-        r"(?:complete|finish|start|execute|run|do|go|take|prepare|create|build|make|write|draft|"
-        r"produce|generate|send|post|publish|collect|find|fix|resolve|learn|maintain|"
-        r"ask|help|get|update|review|"
-        r"check|investigate)"
+    non_directive = (
+        r"^(?:please\s+)?(?:if|unless|imagine|suppose|hypothetically|"
+        r"never|do\s+not|don['’]t|hold\s+off|"
+        r"i\s+(?:do\s+not|don['’]t)\s+(?:want|need)\s+you\s+to)\b"
     )
-    if complete_goal:
-        verbs = r"(?:complete|finish|achieve|pursue|execute|go|take|get|do)"
-    return re.match(r"^" + polite + preference + verbs + r"\b", passage.lstrip(), re.I) is not None
+    information_request = (
+        r"^(?:(?:can|could|would|will)\s+you\s+)?(?:please\s+)?"
+        r"(?:explain|tell\s+me|describe|summarize|outline)\b"
+    )
+    information_question = directive.rstrip().endswith("?") and re.match(
+        r"^(?:what|how|why|where|when|which|who|whether|is|are|has|have|do|does|did|should)\b",
+        directive,
+        re.I,
+    )
+    return not (
+        re.match(non_directive, text, re.I)
+        or re.match(non_directive, directive, re.I)
+        or re.match(information_request, directive, re.I)
+        or information_question
+    )
 
 
 def _control_requested(kind: str, message: str, passage: str) -> bool:

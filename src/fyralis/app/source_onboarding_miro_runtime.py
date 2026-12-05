@@ -172,7 +172,7 @@ class MiroCredentialResolver(VersionedSourceCredentialResolverV1):
         # Preserve the generic digest promotion; expiry is checked before mount confirmation.
         from datetime import UTC, datetime
 
-        from fyralis.connectors.http import SourceAuthenticationError
+        from fyralis.connectors import SourceAuthenticationError
 
         pending = self._versions.pending()
         if (

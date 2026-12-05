@@ -10,6 +10,7 @@ from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Any
 
+from psycopg import Connection
 from psycopg.rows import dict_row
 
 from fyralis.foundation import (
@@ -43,6 +44,19 @@ from fyralis.semantic_loop.object_states import (
 
 MAX_DISCOVERY_CANDIDATES = 4096
 DISCOVERY_PAGE_SIZE = 64
+_CACHE_CUTOFF = "statement_timestamp() - interval '30 days'"
+
+
+def expire_discovery_results(connection: Connection[Any], tenant_id: TenantId, limit: int) -> int:
+    """Retire a bounded batch of derived results without touching their source data or vectors."""
+    return connection.execute(
+        "DELETE FROM retrieval.state_discovery_results r USING ("
+        "SELECT request_digest FROM retrieval.state_discovery_results "
+        f"WHERE tenant_id=%s AND created_at <= {_CACHE_CUTOFF} "
+        "ORDER BY created_at,request_digest LIMIT %s FOR UPDATE SKIP LOCKED"
+        ") aged WHERE r.tenant_id=%s AND r.request_digest=aged.request_digest",
+        (str(tenant_id), limit, str(tenant_id)),
+    ).rowcount
 
 
 def _digest(text: str) -> str:
@@ -344,10 +358,11 @@ def discover_state(
     request_digest = _digest(
         json.dumps(
             {
-                "version": "state-discovery-v5-need-attribution",
+                "version": "state-discovery-v6-need-attribution",
                 "model": transport.model_digest,
                 "principal": principal.model_dump(mode="json"),
-                "snapshot": snapshot.model_dump(mode="json"),
+                # Discovery stores canonical IDs. Each caller issues its own scoped handles.
+                "snapshot": snapshot.model_dump(mode="json", exclude={"scope_id"}),
                 "question": question,
                 "seeds": list(seed_object_ids),
                 "budget": [max_objects, max_entries, max_characters],
@@ -358,7 +373,7 @@ def discover_state(
     with connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
         cursor.execute(
             "SELECT result_json FROM retrieval.state_discovery_results "
-            "WHERE tenant_id=%s AND request_digest=%s",
+            f"WHERE tenant_id=%s AND request_digest=%s AND created_at > {_CACHE_CUTOFF}",
             (str(tenant_id), request_digest),
         )
         cached = cursor.fetchone()
@@ -525,15 +540,21 @@ def discover_state(
         )
         _authorize_result(cursor, tenant_id, principal, snapshot, result)
         cursor.execute(
-            "INSERT INTO retrieval.state_discovery_results VALUES (%s,%s,%s::jsonb) "
-            "ON CONFLICT DO NOTHING",
+            "INSERT INTO retrieval.state_discovery_results (tenant_id, request_digest, result_json) "
+            "VALUES (%s,%s,%s::jsonb) ON CONFLICT (tenant_id,request_digest) DO UPDATE "
+            "SET result_json=excluded.result_json, created_at=excluded.created_at "
+            f"WHERE state_discovery_results.created_at <= {_CACHE_CUTOFF} RETURNING 1",
             (str(tenant_id), request_digest, result.model_dump_json(exclude_unset=True)),
         )
-        cursor.execute(
+        if cursor.fetchone() is not None:
+            expire_discovery_results(connection, tenant_id, limit=1)
+            return result
+        # Another lookup published its current result first.
+        stored = cursor.execute(
             "SELECT result_json FROM retrieval.state_discovery_results "
-            "WHERE tenant_id=%s AND request_digest=%s",
-            (str(tenant_id), request_digest),
-        )
-        stored = cursor.fetchone()
+            "WHERE tenant_id=%s AND request_digest=%s", (str(tenant_id), request_digest),
+        ).fetchone()
         assert stored is not None
-        return ObjectLocalStateSnapshot.model_validate_json(json.dumps(stored["result_json"]))
+        result = ObjectLocalStateSnapshot.model_validate_json(json.dumps(stored["result_json"]))
+        _authorize_result(cursor, tenant_id, principal, snapshot, result)
+        return result

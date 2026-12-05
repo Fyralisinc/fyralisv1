@@ -281,8 +281,7 @@ def test_native_named_state_scope_reaches_goal_inquiry_original_and_cold_recover
                             "reads": [
                                 {
                                     "evidence": original_reference,
-                                    "start": 0,
-                                    "end": len(original_text),
+                                    "part": "full",
                                 }
                             ]
                         },

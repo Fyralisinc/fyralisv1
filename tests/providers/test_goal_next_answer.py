@@ -233,6 +233,32 @@ def test_authoring_approval_routes_are_optional_but_cannot_name_undisclosed_tool
         WorkflowAuthoringRequest(**fields, approval_bindings={"unknown.write": "approval-1"})
 
 
+def test_current_execution_wire_offers_factual_read_without_a_verifier():
+    from fyralis.semantic_loop.goal_next import GoalNextOperations, GoalNextTool
+
+    turn = request()
+    operations = GoalNextOperations(
+        tools=(GoalNextTool(
+            tool_id="ticket.read", version=1, description="Read a stored ticket.",
+            effect="read", resource_ids=("issue-100",),
+            input_schema={"type": "object", "properties": {"issue": {"type": "string"}}},
+            output_schema={"type": "object", "properties": {"title": {"type": "string"}}},
+        ),),
+        resource_ids=("issue-100",),
+        oneoff_available=False,
+        handoffs=("factual",),
+    )
+    turn = turn.model_copy(update={
+        "goal_next_context": turn.goal_next_context.model_copy(update={"operations": operations}),
+        "prompt_version": "pilot:goal-next-v21",
+    })
+    schema = _call_schema(turn, SemanticToolName.ANSWER)
+    branches = schema["properties"]["goal_next"]["properties"]["recommendation"]["anyOf"]
+    (question,) = [branch["properties"] for branch in branches if "properties" in branch]
+    assert question["purpose"] == {"type": "string", "const": "factual"}
+    assert question["required_tool_outputs"]["minItems"] == 1
+
+
 @pytest.mark.parametrize("adapter", ["cli", "api"])
 def test_next_discloses_oneoff_composition_and_progress_after_reconciliation(adapter):
     import httpx2
@@ -595,3 +621,53 @@ def test_frozen_v19_saved_route_uses_original_canonical_wire_and_current_version
     assert "execution_bindings" not in goal_next_wire.model_context(current)
     assert "goal-next-v20" in goal_next_wire.guidance(current)
     assert "basis" in json.dumps(_call_schema(current, SemanticToolName.ANSWER))
+
+
+def test_full_goal_next_catalog_fits_with_exact_shared_tool_schemas():
+    from fyralis.providers.product_ask_cli import ProductAskCliProvider
+    from fyralis.semantic_loop.goal_next import GoalNextOperations, GoalNextTool
+
+    definition = {
+        "type": "object",
+        "properties": {f"field_{i}": {"type": "string", "title": f"Artifact field {i}"}
+                       for i in range(75)},
+    }
+    input_schema = {"type": "object", "properties": {"item": {"$ref": "#/$defs/Artifact"}},
+                    "$defs": {"Artifact": definition}}
+    output_schema = {"type": "object", "properties": {"result": {"$ref": "#/$defs/Artifact"}},
+                     "$defs": {"Artifact": definition}}
+    tools = tuple(
+        GoalNextTool(tool_id=f"tool.{i}", version=1, description="Inspect an artifact.",
+                     effect="read", input_schema=input_schema, output_schema=output_schema)
+        for i in range(30)
+    )
+    turn = request()
+    context = turn.goal_next_context.model_copy(update={
+        "operations": GoalNextOperations(tools=tools, resource_ids=(), oneoff_available=False,
+                                        handoffs=()),
+    })
+    old = turn.model_copy(update={"goal_next_context": context, "max_input_characters": 100_000,
+                                  "prompt_version": "pilot:goal-next-v20"})
+    from fyralis.semantic_loop import SemanticModelPreflightError
+
+    provider = ProductAskCliProvider(CodexCliConfig())
+    with pytest.raises(SemanticModelPreflightError, match="question_input_budget_exceeded"):
+        provider.preflight(old)
+    current = old.model_copy(update={"prompt_version": "pilot:goal-next-v21"})
+    for adapter in (provider, CodexCliProvider(CodexCliConfig())):
+        adapter.preflight(current)
+        assert "schema_catalog" in adapter.render_prompt(current)
+    prompt = provider.render_prompt(current)
+    assert "Choose just one useful next commitment" in prompt
+    assert "Every factual paragraph" not in prompt
+    assert "FINAL ANSWER CHECK" not in prompt
+    offered = provider.render_payload(current)["goal_next_context"]["operations"]
+    catalog = offered["schema_catalog"]
+    assert len(catalog) == 3
+    assert [tool["tool_id"] for tool in offered["tools"]] == [tool.tool_id for tool in tools]
+    for card, original in zip(offered["tools"], tools, strict=True):
+        for field in ("input_schema", "output_schema"):
+            schema = dict(catalog[card[field + "_ref"]])
+            schema["$defs"] = {name: catalog[key] for name, key in schema["$defs"].items()}
+            assert schema == getattr(original, field)
+    assert current.goal_next_context.operations.tools == tools

@@ -19,15 +19,15 @@ from fyralis.app.source_connection_lifecycle import (
 from fyralis.app.source_native_runner import (
     durable_cycle_complete_probe_v1,
 )
-from fyralis.connectors.http import SourceRuntimeCredentialV1
-from fyralis.connectors.runtime import (
+from fyralis.connectors import SourceRuntimeCredentialV1
+from fyralis.connectors import (
     AcquisitionInstallationV1,
     AcquisitionLaneV1,
     AcquisitionResourceV1,
     PostgresAcquisitionState,
     RawBroker,
 )
-from fyralis.connectors.slack import (
+from fyralis.connectors import (
     SlackAcquisitionError,
     SlackGovernedAcquisitionWorker,
     SlackInstallationAuthorityV1,
@@ -40,7 +40,7 @@ from fyralis.connectors.slack import (
     slack_initial_public_resources_v1,
     slack_restricted_resources_v1,
 )
-from fyralis.connectors.slack.governed import SlackRawCustody
+from fyralis.connectors import SlackRawCustody
 
 LoadSlackConfigurationV1 = Callable[[], SlackInstallationConfigV1 | None]
 LoadSlackLifecycleV1 = Callable[[SlackInstallationConfigV1], SourceConnectionLifecycleV1 | None]

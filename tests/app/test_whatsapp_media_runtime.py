@@ -2,6 +2,7 @@
 
 import hashlib
 import io
+import json
 from datetime import UTC, datetime
 from typing import Any, cast
 
@@ -198,3 +199,54 @@ def test_terminal_reply_is_published_once_through_whatsapp_control_boundary():
     assert output.stream_name == WHATSAPP_ACK_TOPIC_V1
     assert output.kind is NormalizationOutputKindV1.CONTROL
     assert isinstance(partition_key, str) and len(partition_key) == 64
+
+
+def test_voice_note_contract_is_audio_only_and_legacy_bytes_omit_false_flag():
+    message = inbound()
+    assert '"voice_note"' not in message.model_dump_json()
+    payload = message.model_dump(mode="json")
+    payload["voice_note"] = True
+    with pytest.raises(ValueError, match="audio message"):
+        WhatsAppGatewayInboundV1.model_validate_json(json.dumps(payload))
+
+
+def test_media_provider_failure_is_replied_to_without_killing_intake_or_retry(monkeypatch):
+    from fyralis.providers.codex_media import CodexMediaUnsupportedInput
+
+    message = inbound()
+    import hashlib
+
+    principal = PrincipalContext(
+        tenant_id=TenantId(message.tenant_id), principal_id=PrincipalId("reader"), policy_version=1
+    )
+    # Use the runtime's actual authority digest to enter the provider boundary.
+    runtime_store = Store(
+        {
+            "state": "captured",
+            "inbound_payload": message.model_dump(mode="json"),
+            "principal_digest": hashlib.sha256(principal.model_dump_json().encode()).hexdigest(),
+        }
+    )
+    publisher = Publisher()
+    runtime = worker(runtime_store, publisher)
+    runtime.principal = principal
+    calls = []
+
+    def fail(_row, _message):
+        calls.append(1)
+        raise CodexMediaUnsupportedInput("Selected CLI model is not advertised")
+
+    monkeypatch.setattr(runtime, "_process", fail)
+    assert runtime.run_once() is True
+    assert calls == [1]
+    assert runtime_store.advances[-1][2] == "terminal_failed"
+    assert runtime_store.advances[-1][3]["failure_category"] == "media_provider_unavailable"
+    assert "resend" in runtime_store.advances[-1][3]["reply_payload"]["reply_text"]
+
+    terminal = runtime_store.advances[-1][3]["reply_payload"]
+    WhatsAppMediaWorkerV1._process(
+        runtime, {"state": "terminal_failed", "reply_payload": terminal}, message
+    )
+    assert len(publisher.outputs) == 1
+    assert len(runtime_store.published_replies) == 1
+    assert calls == [1]

@@ -8,7 +8,7 @@ from fyralis.foundation import HandleKind, RunHandle
 from fyralis.providers import goal_gap_wire
 from fyralis.providers.codex_cli import _call_schema
 from fyralis.semantic_loop import SemanticToolName
-from tests.providers.test_goal_gap_answer import metadata
+from tests.providers.test_goal_gap_answer import answer, metadata
 from tests.providers.test_goal_gap_answer import request as gap_request
 from tests.support.answer_basis import authored_answer
 
@@ -324,3 +324,179 @@ def test_next_exact_zero_choice_fields_are_host_derived_but_available_choices_re
     # The author explicitly selects no route or governed decision here. The
     # null has semantic meaning because alternatives were actually issued.
     assert getattr(decode_next(available, copied).recommendation, field) is None
+
+
+def test_goal_gap_capability_schema_binds_steps_to_the_exact_choice():
+    from jsonschema import Draft202012Validator
+
+    from fyralis.semantic_loop.capabilities import CapabilityView
+    from tests.capabilities.test_core import apply, create
+
+    deploy = create()
+    verify = create("verify")
+    verify = verify.model_copy(
+        update={
+            "definition": verify.definition.model_copy(
+                update={
+                    "name": "Review reported launch",
+                    "steps": (
+                        verify.definition.steps[0].model_copy(
+                            update={
+                                "key": "verify",
+                                "action": "Verify the reported launch",
+                            }
+                        ),
+                    ),
+                }
+            )
+        }
+    )
+    deploy_record, verify_record = apply((deploy, verify))
+    request = current_gap().model_copy(
+        update={
+            "capability_context": tuple(
+                CapabilityView(record=record) for record in (deploy_record, verify_record)
+            ),
+        }
+    )
+    [deploy_choice, verify_choice] = goal_gap_wire.capability_choices(request.capability_context)
+    schema = condition_schema(request)["properties"]["capability_uses"]
+    validator = Draft202012Validator(schema)
+    valid = {"capability": deploy_choice, "step_keys": ["deploy"], "application": "Release only."}
+    invalid = {**valid, "capability": verify_choice}
+    assert validator.is_valid([valid])
+    assert not validator.is_valid([invalid])
+    wrong_gap = sparse_gap()
+    wrong_gap["conditions"][0]["capability_uses"] = [invalid]
+    with pytest.raises(ValueError, match="goal_gap_capability_or_step_not_issued"):
+        decode(request, wrong_gap)
+
+
+def test_product_goal_assessment_wire_repairs_an_unissued_step_without_losing_evidence():
+    import json
+    from pathlib import Path
+    from subprocess import CompletedProcess
+
+    from fyralis.foundation import EvidenceId
+    from fyralis.providers.codex_transport import CodexCliConfig
+    from fyralis.providers.product_ask_cli import ProductAskCliProvider
+    from fyralis.semantic_loop import SemanticIssue, SemanticPhase, SemanticRepairScope
+    from fyralis.semantic_loop.capabilities import CapabilityView
+    from fyralis.semantic_loop.goal_assessment import GoalAssessmentContext, GoalAssessmentSource
+    from fyralis.semantic_loop.goal_gap_admission import PURSUIT_GAP_GROUNDING, validate_goal_gap
+    from tests.capabilities.test_core import apply, create
+
+    (record,) = apply((create(),))
+    request = current_gap().model_copy(
+        update={
+            "instructions": PURSUIT_GAP_GROUNDING + "\n",
+            "capability_context": (CapabilityView(record=record),),
+            "goal_assessment_context": GoalAssessmentContext(
+                pursuit_id="pursuit",
+                goal_id="goal",
+                goal_version="v1",
+                sources=(
+                    GoalAssessmentSource(evidence_id=EvidenceId("intent"), role="goal_intent"),
+                ),
+            ),
+        }
+    )
+    (choice,) = goal_gap_wire.capability_choices(request.capability_context)
+    gap = sparse_gap()
+    gap["achievement"] = {
+        "status": "not_achieved",
+        "rationale": "The independent review is still required.",
+        "basis_evidence": ["e1"],
+    }
+    responses = []
+
+    def run(command, prompt, _workspace, _timeout):
+        raw = copy.deepcopy(gap)
+        if responses:
+            assert "choose only step keys listed for the selected capability" in prompt
+            assert "Preserve the assessment and its original evidence" in prompt
+        raw["conditions"][0]["capability_uses"] = [
+            {
+                "capability": choice,
+                "step_keys": ["deploy" if responses else "confirm_later_comparable_audit"],
+                "application": "Use the relevant bounded release step.",
+            }
+        ]
+        schema = json.loads(Path(command[command.index("--output-schema") + 1]).read_text())
+        output = authored_answer(answer(raw), schema)
+        Path(command[command.index("--output-last-message") + 1]).write_text(json.dumps(output))
+        responses.append(output)
+        return CompletedProcess(command, 0, "", "")
+
+    provider = ProductAskCliProvider(CodexCliConfig(), runner=run)
+    (first,) = provider.deliberate(request).calls
+    rejected = validate_goal_gap(first.outcome(), request)
+    assert rejected.goal_gap is None
+    assert rejected.goal_gap_rejection.error_code == "goal_gap_capability_or_step_not_issued"
+
+    repair = request.model_copy(
+        update={
+            "phase": SemanticPhase.SEMANTIC_REPAIR,
+            "repair_scope": SemanticRepairScope(
+                original_ordinals=(1,),
+                invalid_calls=(first,),
+                issues=(SemanticIssue(code=rejected.goal_gap_rejection.error_code),),
+                allowed_replacement_tools=request.allowed_tools,
+            ),
+        }
+    )
+    (corrected,) = provider.deliberate(repair).calls
+    accepted = validate_goal_gap(corrected.outcome(), repair)
+    assert accepted.goal_gap_rejection is None
+    assert accepted.goal_gap.achievement.status == "not_achieved"
+    assert accepted.goal_gap.achievement.basis_evidence == (
+        request.context.visible_evidence[0].handle,
+    )
+    (use,) = accepted.goal_gap.conditions[0].capability_uses
+    assert (use.capability.capability_id, use.capability.version, use.step_keys) == (
+        record.capability_id,
+        record.version,
+        ("deploy",),
+    )
+
+
+def test_original_only_goal_assessment_schema_matches_delivered_originals():
+    import json
+    from pathlib import Path
+    from subprocess import CompletedProcess
+
+    from fyralis.providers.codex_transport import CodexCliConfig
+    from fyralis.providers.product_ask_cli import ProductAskCliProvider
+    from fyralis.semantic_loop.capabilities import CapabilityView
+    from tests.capabilities.test_core import apply, create
+
+    (record,) = apply((create(),))
+    turn = current_gap()
+    question = "Assess whether the outcome was achieved from the supplied original records."
+    request = turn.model_copy(
+        update={
+            "context": turn.context.model_copy(
+                update={
+                    "trigger": turn.context.trigger.model_copy(update={"question": question}),
+                }
+            ),
+            "capability_context": (CapabilityView(record=record),),
+        }
+    )
+
+    def run(command, prompt, _workspace, _timeout):
+        payload = json.JSONDecoder().raw_decode(prompt.partition("QUESTION_RECORDS_JSON\n")[2])[0]
+        assert "capability_context" not in payload
+        assert payload["record_catalog"]["evidence"]
+        schema = json.loads(Path(command[command.index("--output-schema") + 1]).read_text())
+        assert "capability_uses" not in json.dumps(schema)
+        response = authored_answer(answer(sparse_gap()), schema)
+        Path(command[command.index("--output-last-message") + 1]).write_text(json.dumps(response))
+        return CompletedProcess(command, 0, "", "")
+
+    provider = ProductAskCliProvider(CodexCliConfig(), runner=run)
+    (result,) = provider.deliberate(request).calls
+    assert result.goal_gap.conditions[0].basis_evidence == (
+        turn.context.visible_evidence[0].handle,
+    )
+    assert result.goal_gap.conditions[0].capability_uses == ()

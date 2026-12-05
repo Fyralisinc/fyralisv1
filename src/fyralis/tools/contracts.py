@@ -32,6 +32,20 @@ class ToolConnection(Contract):
     active: bool = True
 
 
+class WriteConnectionPin(Contract):
+    connection_id: Name
+    generation: Annotated[int, Field(ge=1)]
+    provider: Name
+    actor_id: Name
+
+    @classmethod
+    def from_connection(cls, connection: ToolConnection) -> "WriteConnectionPin":
+        return cls(
+            connection_id=connection.connection_id, generation=connection.generation,
+            provider=connection.provider, actor_id=connection.actor_id,
+        )
+
+
 class ToolResource(Contract):
     connection_id: Name
     resource_id: Name

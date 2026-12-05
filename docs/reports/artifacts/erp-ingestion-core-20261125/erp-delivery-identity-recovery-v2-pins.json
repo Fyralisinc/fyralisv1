@@ -1,0 +1,8 @@
+{
+  "src/fyralis/connectors/runtime/kafka.py": "3117e5657a75d2ed5a81c4a869660e991dca7aa6a776e04629327d51d559afb6",
+  "tests/connectors/test_erp_delivery_identity_recovery.py": "486d0e7070a0e4bdd61f601021e588340c95583e28ea0c58a684a67263b7af63",
+  "src/fyralis/connectors/erp_synthetic/acquisition.py": "b0fff6196d19bb885cec871daa91190b870460adfd9a9e99feb248d4f668eb93",
+  "src/fyralis/app/erp_synthetic_ingestion_capability.py": "0a2ad715d575c293237bc90dc5303c44b7b6f5d9ab1ab8815c60bf8ca7ad0b94",
+  "tests/support/erp_synthetic.py": "c4fc10ef6eb4700e48d08212e7355cfe0912c9cc246f91dad00bc2297b3b5b64",
+  "deploy/local/erp-core/run.py": "713700e08493797fa04e67c5388a00ee84567c90697f5627d0becd6cdde80339"
+}

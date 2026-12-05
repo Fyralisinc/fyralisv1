@@ -1,0 +1,439 @@
+{
+  "cases": [
+    {
+      "capture_receipts": 1,
+      "command": {
+        "capture_id": "26a85e42eca344592dedb9c94c4e1e9f",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "connector_installation_id": "fabricated-installation-1ac351239616481895daf13f44bcf5a6",
+        "ingress_kind": "erp_synthetic_poll",
+        "installation_generation": 1,
+        "resource_id": "parties",
+        "resource_kind": "parties",
+        "source_instance_id": "erp_synthetic:synthetic_company_a",
+        "stream_name": "fyralis.v1.raw.erp_synthetic",
+        "tenant_id": "synthetic_company_a"
+      },
+      "crash_stage": null,
+      "cursor": {
+        "connector_installation_id": "fabricated-installation-1ac351239616481895daf13f44bcf5a6",
+        "cursor_value": "opaque:synthetic_company_a:parties:001",
+        "cursor_version": 1,
+        "cycle_complete": false,
+        "installation_generation": 1,
+        "lane": "live",
+        "next_eligible_at": "2026-11-25T01:00:00Z",
+        "resource_id": "parties",
+        "source_instance_id": "erp_synthetic:synthetic_company_a",
+        "tenant_id": "synthetic_company_a"
+      },
+      "kafka_transport": "SSL-mutual-certificate",
+      "matching_duplicate_receipt": true,
+      "object_encryption": "aws:kms",
+      "object_key_id_matches": true,
+      "object_transport": "HTTPS-verified",
+      "provider_reads": 1,
+      "raw_objects": 1,
+      "receipt": {
+        "broker_receipt": {
+          "message_digest": "9b002a3804e0b325c90e436a04a0371e7303c4505e8f3d823295762fccb48ce3",
+          "message_key": "21518fda799796d53c6f0af9394986c9ca16399c4f1b3a4fae43b64205004f30",
+          "offset": 0,
+          "partition": 2,
+          "stream_name": "fyralis.v1.raw.erp_synthetic"
+        },
+        "capture_id": "26a85e42eca344592dedb9c94c4e1e9f",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "connector_installation_id": "fabricated-installation-1ac351239616481895daf13f44bcf5a6",
+        "ingress_kind": "erp_synthetic_poll",
+        "installation_generation": 1,
+        "object_receipt": {
+          "content_digest": "85aa4de5949b367d11b4b59c0fbe040084cea23e60b7a799cddd50201cfd4c20",
+          "content_length": 445,
+          "object_key": "raw/v3/21518fda799796d53c6f0af9394986c9ca16399c4f1b3a4fae43b64205004f30"
+        },
+        "page_digest": "85aa4de5949b367d11b4b59c0fbe040084cea23e60b7a799cddd50201cfd4c20",
+        "raw_message_digest": "9b002a3804e0b325c90e436a04a0371e7303c4505e8f3d823295762fccb48ce3",
+        "resource_id": "parties",
+        "resource_kind": "parties",
+        "schema_version": "raw-custody-receipt-v3",
+        "source_instance_id": "erp_synthetic:synthetic_company_a",
+        "stream_name": "fyralis.v1.raw.erp_synthetic",
+        "tenant_id": "synthetic_company_a"
+      }
+    },
+    {
+      "capture_receipts": 1,
+      "command": {
+        "capture_id": "26a85e42eca344592dedb9c94c4e1e9f",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "connector_installation_id": "fabricated-installation-216302c51f774895b114274926bde84b",
+        "ingress_kind": "erp_synthetic_poll",
+        "installation_generation": 1,
+        "resource_id": "parties",
+        "resource_kind": "parties",
+        "source_instance_id": "erp_synthetic:synthetic_company_a",
+        "stream_name": "fyralis.v1.raw.erp_synthetic",
+        "tenant_id": "synthetic_company_a"
+      },
+      "crash_stage": "leased",
+      "cursor": {
+        "connector_installation_id": "fabricated-installation-216302c51f774895b114274926bde84b",
+        "cursor_value": "opaque:synthetic_company_a:parties:001",
+        "cursor_version": 1,
+        "cycle_complete": false,
+        "installation_generation": 1,
+        "lane": "live",
+        "next_eligible_at": "2026-11-25T01:00:00Z",
+        "resource_id": "parties",
+        "source_instance_id": "erp_synthetic:synthetic_company_a",
+        "tenant_id": "synthetic_company_a"
+      },
+      "kafka_transport": "SSL-mutual-certificate",
+      "matching_duplicate_receipt": true,
+      "object_encryption": "aws:kms",
+      "object_key_id_matches": true,
+      "object_transport": "HTTPS-verified",
+      "provider_reads": 1,
+      "raw_objects": 1,
+      "receipt": {
+        "broker_receipt": {
+          "message_digest": "63954190226306a5e5c83aac0df3f9717e5bc3db4a305963b51960e1c757ba93",
+          "message_key": "30e9ea35f36fb895b25fc2dc0242edb7dbcb66829488b9aa4fe7f759c1fb66cf",
+          "offset": 1,
+          "partition": 2,
+          "stream_name": "fyralis.v1.raw.erp_synthetic"
+        },
+        "capture_id": "26a85e42eca344592dedb9c94c4e1e9f",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "connector_installation_id": "fabricated-installation-216302c51f774895b114274926bde84b",
+        "ingress_kind": "erp_synthetic_poll",
+        "installation_generation": 1,
+        "object_receipt": {
+          "content_digest": "85aa4de5949b367d11b4b59c0fbe040084cea23e60b7a799cddd50201cfd4c20",
+          "content_length": 445,
+          "object_key": "raw/v3/30e9ea35f36fb895b25fc2dc0242edb7dbcb66829488b9aa4fe7f759c1fb66cf"
+        },
+        "page_digest": "85aa4de5949b367d11b4b59c0fbe040084cea23e60b7a799cddd50201cfd4c20",
+        "raw_message_digest": "63954190226306a5e5c83aac0df3f9717e5bc3db4a305963b51960e1c757ba93",
+        "resource_id": "parties",
+        "resource_kind": "parties",
+        "schema_version": "raw-custody-receipt-v3",
+        "source_instance_id": "erp_synthetic:synthetic_company_a",
+        "stream_name": "fyralis.v1.raw.erp_synthetic",
+        "tenant_id": "synthetic_company_a"
+      }
+    },
+    {
+      "capture_receipts": 1,
+      "command": {
+        "capture_id": "26a85e42eca344592dedb9c94c4e1e9f",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "connector_installation_id": "fabricated-installation-fba6e9f3df3641d88c81db5d8282bddf",
+        "ingress_kind": "erp_synthetic_poll",
+        "installation_generation": 1,
+        "resource_id": "parties",
+        "resource_kind": "parties",
+        "source_instance_id": "erp_synthetic:synthetic_company_a",
+        "stream_name": "fyralis.v1.raw.erp_synthetic",
+        "tenant_id": "synthetic_company_a"
+      },
+      "crash_stage": "response",
+      "cursor": {
+        "connector_installation_id": "fabricated-installation-fba6e9f3df3641d88c81db5d8282bddf",
+        "cursor_value": "opaque:synthetic_company_a:parties:001",
+        "cursor_version": 1,
+        "cycle_complete": false,
+        "installation_generation": 1,
+        "lane": "live",
+        "next_eligible_at": "2026-11-25T01:00:00Z",
+        "resource_id": "parties",
+        "source_instance_id": "erp_synthetic:synthetic_company_a",
+        "tenant_id": "synthetic_company_a"
+      },
+      "kafka_transport": "SSL-mutual-certificate",
+      "matching_duplicate_receipt": true,
+      "object_encryption": "aws:kms",
+      "object_key_id_matches": true,
+      "object_transport": "HTTPS-verified",
+      "provider_reads": 2,
+      "raw_objects": 1,
+      "receipt": {
+        "broker_receipt": {
+          "message_digest": "e4595bab6664b5b42b81b6b31e1e0d42f4ce13996229527f59a384dad7e0fc39",
+          "message_key": "92a2fbb92c012b114ab239d7b0be0507a17427ce6907df9cac6612ce8d7daff1",
+          "offset": 2,
+          "partition": 2,
+          "stream_name": "fyralis.v1.raw.erp_synthetic"
+        },
+        "capture_id": "26a85e42eca344592dedb9c94c4e1e9f",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "connector_installation_id": "fabricated-installation-fba6e9f3df3641d88c81db5d8282bddf",
+        "ingress_kind": "erp_synthetic_poll",
+        "installation_generation": 1,
+        "object_receipt": {
+          "content_digest": "85aa4de5949b367d11b4b59c0fbe040084cea23e60b7a799cddd50201cfd4c20",
+          "content_length": 445,
+          "object_key": "raw/v3/92a2fbb92c012b114ab239d7b0be0507a17427ce6907df9cac6612ce8d7daff1"
+        },
+        "page_digest": "85aa4de5949b367d11b4b59c0fbe040084cea23e60b7a799cddd50201cfd4c20",
+        "raw_message_digest": "e4595bab6664b5b42b81b6b31e1e0d42f4ce13996229527f59a384dad7e0fc39",
+        "resource_id": "parties",
+        "resource_kind": "parties",
+        "schema_version": "raw-custody-receipt-v3",
+        "source_instance_id": "erp_synthetic:synthetic_company_a",
+        "stream_name": "fyralis.v1.raw.erp_synthetic",
+        "tenant_id": "synthetic_company_a"
+      }
+    },
+    {
+      "capture_receipts": 1,
+      "command": {
+        "capture_id": "26a85e42eca344592dedb9c94c4e1e9f",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "connector_installation_id": "fabricated-installation-785e9b392faf4395b87b7994cc04a42a",
+        "ingress_kind": "erp_synthetic_poll",
+        "installation_generation": 1,
+        "resource_id": "parties",
+        "resource_kind": "parties",
+        "source_instance_id": "erp_synthetic:synthetic_company_a",
+        "stream_name": "fyralis.v1.raw.erp_synthetic",
+        "tenant_id": "synthetic_company_a"
+      },
+      "crash_stage": "prepared",
+      "cursor": {
+        "connector_installation_id": "fabricated-installation-785e9b392faf4395b87b7994cc04a42a",
+        "cursor_value": "opaque:synthetic_company_a:parties:001",
+        "cursor_version": 1,
+        "cycle_complete": false,
+        "installation_generation": 1,
+        "lane": "live",
+        "next_eligible_at": "2026-11-25T01:00:00Z",
+        "resource_id": "parties",
+        "source_instance_id": "erp_synthetic:synthetic_company_a",
+        "tenant_id": "synthetic_company_a"
+      },
+      "kafka_transport": "SSL-mutual-certificate",
+      "matching_duplicate_receipt": true,
+      "object_encryption": "aws:kms",
+      "object_key_id_matches": true,
+      "object_transport": "HTTPS-verified",
+      "provider_reads": 2,
+      "raw_objects": 1,
+      "receipt": {
+        "broker_receipt": {
+          "message_digest": "f0e6292c1cb19c3c44d6d130384e8d9621cd42019d37b0866af11a8c02f81e37",
+          "message_key": "ae41335864261291309b1d59e63c4f18a0206d465037adcc4312b797b2ad246b",
+          "offset": 1,
+          "partition": 0,
+          "stream_name": "fyralis.v1.raw.erp_synthetic"
+        },
+        "capture_id": "26a85e42eca344592dedb9c94c4e1e9f",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "connector_installation_id": "fabricated-installation-785e9b392faf4395b87b7994cc04a42a",
+        "ingress_kind": "erp_synthetic_poll",
+        "installation_generation": 1,
+        "object_receipt": {
+          "content_digest": "85aa4de5949b367d11b4b59c0fbe040084cea23e60b7a799cddd50201cfd4c20",
+          "content_length": 445,
+          "object_key": "raw/v3/ae41335864261291309b1d59e63c4f18a0206d465037adcc4312b797b2ad246b"
+        },
+        "page_digest": "85aa4de5949b367d11b4b59c0fbe040084cea23e60b7a799cddd50201cfd4c20",
+        "raw_message_digest": "f0e6292c1cb19c3c44d6d130384e8d9621cd42019d37b0866af11a8c02f81e37",
+        "resource_id": "parties",
+        "resource_kind": "parties",
+        "schema_version": "raw-custody-receipt-v3",
+        "source_instance_id": "erp_synthetic:synthetic_company_a",
+        "stream_name": "fyralis.v1.raw.erp_synthetic",
+        "tenant_id": "synthetic_company_a"
+      }
+    },
+    {
+      "capture_receipts": 1,
+      "command": {
+        "capture_id": "26a85e42eca344592dedb9c94c4e1e9f",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "connector_installation_id": "fabricated-installation-33178dd3c052491eaf16c7b36f5f5e92",
+        "ingress_kind": "erp_synthetic_poll",
+        "installation_generation": 1,
+        "resource_id": "parties",
+        "resource_kind": "parties",
+        "source_instance_id": "erp_synthetic:synthetic_company_a",
+        "stream_name": "fyralis.v1.raw.erp_synthetic",
+        "tenant_id": "synthetic_company_a"
+      },
+      "crash_stage": "object",
+      "cursor": {
+        "connector_installation_id": "fabricated-installation-33178dd3c052491eaf16c7b36f5f5e92",
+        "cursor_value": "opaque:synthetic_company_a:parties:001",
+        "cursor_version": 1,
+        "cycle_complete": false,
+        "installation_generation": 1,
+        "lane": "live",
+        "next_eligible_at": "2026-11-25T01:00:00Z",
+        "resource_id": "parties",
+        "source_instance_id": "erp_synthetic:synthetic_company_a",
+        "tenant_id": "synthetic_company_a"
+      },
+      "kafka_transport": "SSL-mutual-certificate",
+      "matching_duplicate_receipt": true,
+      "object_encryption": "aws:kms",
+      "object_key_id_matches": true,
+      "object_transport": "HTTPS-verified",
+      "provider_reads": 1,
+      "raw_objects": 1,
+      "receipt": {
+        "broker_receipt": {
+          "message_digest": "c0458789dfe972ca4358428eb93fb9f8864c7ab3eac564e7fb7d9e4c546be293",
+          "message_key": "1f6d39eea658359599f994e5a14c68fceeed5fcc581cd5fc5a10d0aa7873b64d",
+          "offset": 3,
+          "partition": 2,
+          "stream_name": "fyralis.v1.raw.erp_synthetic"
+        },
+        "capture_id": "26a85e42eca344592dedb9c94c4e1e9f",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "connector_installation_id": "fabricated-installation-33178dd3c052491eaf16c7b36f5f5e92",
+        "ingress_kind": "erp_synthetic_poll",
+        "installation_generation": 1,
+        "object_receipt": {
+          "content_digest": "85aa4de5949b367d11b4b59c0fbe040084cea23e60b7a799cddd50201cfd4c20",
+          "content_length": 445,
+          "object_key": "raw/v3/1f6d39eea658359599f994e5a14c68fceeed5fcc581cd5fc5a10d0aa7873b64d"
+        },
+        "page_digest": "85aa4de5949b367d11b4b59c0fbe040084cea23e60b7a799cddd50201cfd4c20",
+        "raw_message_digest": "c0458789dfe972ca4358428eb93fb9f8864c7ab3eac564e7fb7d9e4c546be293",
+        "resource_id": "parties",
+        "resource_kind": "parties",
+        "schema_version": "raw-custody-receipt-v3",
+        "source_instance_id": "erp_synthetic:synthetic_company_a",
+        "stream_name": "fyralis.v1.raw.erp_synthetic",
+        "tenant_id": "synthetic_company_a"
+      }
+    },
+    {
+      "capture_receipts": 1,
+      "command": {
+        "capture_id": "26a85e42eca344592dedb9c94c4e1e9f",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "connector_installation_id": "fabricated-installation-1d869d41d9e04a56986f5dc123a08082",
+        "ingress_kind": "erp_synthetic_poll",
+        "installation_generation": 1,
+        "resource_id": "parties",
+        "resource_kind": "parties",
+        "source_instance_id": "erp_synthetic:synthetic_company_a",
+        "stream_name": "fyralis.v1.raw.erp_synthetic",
+        "tenant_id": "synthetic_company_a"
+      },
+      "crash_stage": "custody_confirmed",
+      "cursor": {
+        "connector_installation_id": "fabricated-installation-1d869d41d9e04a56986f5dc123a08082",
+        "cursor_value": "opaque:synthetic_company_a:parties:001",
+        "cursor_version": 1,
+        "cycle_complete": false,
+        "installation_generation": 1,
+        "lane": "live",
+        "next_eligible_at": "2026-11-25T01:00:00Z",
+        "resource_id": "parties",
+        "source_instance_id": "erp_synthetic:synthetic_company_a",
+        "tenant_id": "synthetic_company_a"
+      },
+      "kafka_transport": "SSL-mutual-certificate",
+      "matching_duplicate_receipt": true,
+      "object_encryption": "aws:kms",
+      "object_key_id_matches": true,
+      "object_transport": "HTTPS-verified",
+      "provider_reads": 1,
+      "raw_objects": 1,
+      "receipt": {
+        "broker_receipt": {
+          "message_digest": "b1db9bd3a8bfb005f3596e5dcb98815d1939d646bbbf23760d0ec5510603e130",
+          "message_key": "6e7d97aebd1ff1fdb598304d5a805e503b48cd2e67e342ea8327eb42eac71410",
+          "offset": 5,
+          "partition": 2,
+          "stream_name": "fyralis.v1.raw.erp_synthetic"
+        },
+        "capture_id": "26a85e42eca344592dedb9c94c4e1e9f",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "connector_installation_id": "fabricated-installation-1d869d41d9e04a56986f5dc123a08082",
+        "ingress_kind": "erp_synthetic_poll",
+        "installation_generation": 1,
+        "object_receipt": {
+          "content_digest": "85aa4de5949b367d11b4b59c0fbe040084cea23e60b7a799cddd50201cfd4c20",
+          "content_length": 445,
+          "object_key": "raw/v3/6e7d97aebd1ff1fdb598304d5a805e503b48cd2e67e342ea8327eb42eac71410"
+        },
+        "page_digest": "85aa4de5949b367d11b4b59c0fbe040084cea23e60b7a799cddd50201cfd4c20",
+        "raw_message_digest": "b1db9bd3a8bfb005f3596e5dcb98815d1939d646bbbf23760d0ec5510603e130",
+        "resource_id": "parties",
+        "resource_kind": "parties",
+        "schema_version": "raw-custody-receipt-v3",
+        "source_instance_id": "erp_synthetic:synthetic_company_a",
+        "stream_name": "fyralis.v1.raw.erp_synthetic",
+        "tenant_id": "synthetic_company_a"
+      }
+    },
+    {
+      "capture_receipts": 1,
+      "command": {
+        "capture_id": "26a85e42eca344592dedb9c94c4e1e9f",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "connector_installation_id": "fabricated-installation-5eaac77d2daf4b3c9c37819dd5c2492c",
+        "ingress_kind": "erp_synthetic_poll",
+        "installation_generation": 1,
+        "resource_id": "parties",
+        "resource_kind": "parties",
+        "source_instance_id": "erp_synthetic:synthetic_company_a",
+        "stream_name": "fyralis.v1.raw.erp_synthetic",
+        "tenant_id": "synthetic_company_a"
+      },
+      "crash_stage": "receipt_persisted",
+      "cursor": {
+        "connector_installation_id": "fabricated-installation-5eaac77d2daf4b3c9c37819dd5c2492c",
+        "cursor_value": "opaque:synthetic_company_a:parties:001",
+        "cursor_version": 1,
+        "cycle_complete": false,
+        "installation_generation": 1,
+        "lane": "live",
+        "next_eligible_at": "2026-11-25T01:00:00Z",
+        "resource_id": "parties",
+        "source_instance_id": "erp_synthetic:synthetic_company_a",
+        "tenant_id": "synthetic_company_a"
+      },
+      "kafka_transport": "SSL-mutual-certificate",
+      "matching_duplicate_receipt": true,
+      "object_encryption": "aws:kms",
+      "object_key_id_matches": true,
+      "object_transport": "HTTPS-verified",
+      "provider_reads": 1,
+      "raw_objects": 1,
+      "receipt": {
+        "broker_receipt": {
+          "message_digest": "b884ca66ee93b3c899410878d177031cf4c1dbb21654071e8c4103b20fdf733d",
+          "message_key": "109e06b85470882be58bc6bac7556f5cfc335ecde9c24c58db99b78609a31c76",
+          "offset": 0,
+          "partition": 1,
+          "stream_name": "fyralis.v1.raw.erp_synthetic"
+        },
+        "capture_id": "26a85e42eca344592dedb9c94c4e1e9f",
+        "captured_at": "2026-11-25T01:00:00Z",
+        "connector_installation_id": "fabricated-installation-5eaac77d2daf4b3c9c37819dd5c2492c",
+        "ingress_kind": "erp_synthetic_poll",
+        "installation_generation": 1,
+        "object_receipt": {
+          "content_digest": "85aa4de5949b367d11b4b59c0fbe040084cea23e60b7a799cddd50201cfd4c20",
+          "content_length": 445,
+          "object_key": "raw/v3/109e06b85470882be58bc6bac7556f5cfc335ecde9c24c58db99b78609a31c76"
+        },
+        "page_digest": "85aa4de5949b367d11b4b59c0fbe040084cea23e60b7a799cddd50201cfd4c20",
+        "raw_message_digest": "b884ca66ee93b3c899410878d177031cf4c1dbb21654071e8c4103b20fdf733d",
+        "resource_id": "parties",
+        "resource_kind": "parties",
+        "schema_version": "raw-custody-receipt-v3",
+        "source_instance_id": "erp_synthetic:synthetic_company_a",
+        "stream_name": "fyralis.v1.raw.erp_synthetic",
+        "tenant_id": "synthetic_company_a"
+      }
+    }
+  ],
+  "schema_version": "erp-phase1-native-application-v2"
+}

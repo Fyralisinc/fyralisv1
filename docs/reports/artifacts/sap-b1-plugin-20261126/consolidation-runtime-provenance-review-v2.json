@@ -1,0 +1,2073 @@
+{
+  "affected_guarantee_counts": {
+    "ask-material-coverage-identity-support": 4,
+    "company-learning-intent-conformance": 42,
+    "goal-native-identity-continuity": 10,
+    "learning-complete-authorization-batching": 5,
+    "learning-complete-host-performance-qualification": 9,
+    "learning-complete-operation-reuse": 10,
+    "learning-host-contact-checkpoint-and-page-reuse": 2,
+    "learning-provider-callback-phase-continuity": 25,
+    "learning-provider-inquiry-complete-operation-batching": 3,
+    "learning-verified-receipt-and-source-work": 16,
+    "pilot-native-interaction-qualification": 12,
+    "product-comparison-packet-delivery": 2,
+    "product-context-budget-discoverability": 4,
+    "structural-host-work-owner-bounds": 24
+  },
+  "affected_witness_count": 168,
+  "base_revision": "c5fc14d2985d73ef89c2cb4b1a39f3fb2b446674",
+  "date": "2026-11-27",
+  "full_source_and_setup_files": [
+    {
+      "base_sha256": "2418b710ae39839b403a0f81239f0132f4e2fb89793b3def01e9c889f652fbe4",
+      "byte_identical": true,
+      "current_sha256": "2418b710ae39839b403a0f81239f0132f4e2fb89793b3def01e9c889f652fbe4",
+      "path": "fyralis_evaluation/goals/gap_cases.py"
+    },
+    {
+      "base_sha256": "399706a0033ebb7ff2d846f2d727b0ed76178c32b21b68ac5c0aaa2101c5fd45",
+      "byte_identical": true,
+      "current_sha256": "399706a0033ebb7ff2d846f2d727b0ed76178c32b21b68ac5c0aaa2101c5fd45",
+      "path": "scripts/check_consolidation_preservation.py"
+    },
+    {
+      "base_sha256": "cf32bb4fa8802634f7e90d1ed1ce65092b7c01b197191bd7fc6426185e4b4f7f",
+      "byte_identical": true,
+      "current_sha256": "cf32bb4fa8802634f7e90d1ed1ce65092b7c01b197191bd7fc6426185e4b4f7f",
+      "path": "scripts/check_learning_host_qualification.py"
+    },
+    {
+      "base_sha256": "22aced49d4e1f651fd927eb024d4a406a3c51b666b95003ce312e31c4019c52e",
+      "byte_identical": true,
+      "current_sha256": "22aced49d4e1f651fd927eb024d4a406a3c51b666b95003ce312e31c4019c52e",
+      "path": "scripts/learning_host_qualification.json"
+    },
+    {
+      "base_sha256": "735fd0fa1535621a1b4bdef49c711bb5fc9ca457a4b4b692038637ffa20dd479",
+      "byte_identical": true,
+      "current_sha256": "735fd0fa1535621a1b4bdef49c711bb5fc9ca457a4b4b692038637ffa20dd479",
+      "path": "scripts/run_source_trial.py"
+    },
+    {
+      "base_sha256": "8922bf6b5cefe59b0f117b7c742bff63d9c1b58754c6a0623d01f906f1e75d06",
+      "byte_identical": true,
+      "current_sha256": "8922bf6b5cefe59b0f117b7c742bff63d9c1b58754c6a0623d01f906f1e75d06",
+      "path": "scripts/serve_company_preview.py"
+    },
+    {
+      "base_sha256": "9f41d74e7208abb35d8de1a40f1d200ea8d615814a5246541b66a38e8f608d0a",
+      "byte_identical": true,
+      "current_sha256": "9f41d74e7208abb35d8de1a40f1d200ea8d615814a5246541b66a38e8f608d0a",
+      "path": "src/fyralis/answering/product_requests.py"
+    },
+    {
+      "base_sha256": "0f11a7ff43ad373c28783f6f2ae39ff2431bf8c916ae20a13f0b5bc2d3068e85",
+      "byte_identical": true,
+      "current_sha256": "0f11a7ff43ad373c28783f6f2ae39ff2431bf8c916ae20a13f0b5bc2d3068e85",
+      "path": "src/fyralis/answering/service.py"
+    },
+    {
+      "base_sha256": "cb37dcbf7688801d7732f53811ca88241c0b2135856441d09449ed094c6aa146",
+      "byte_identical": true,
+      "current_sha256": "cb37dcbf7688801d7732f53811ca88241c0b2135856441d09449ed094c6aa146",
+      "path": "src/fyralis/app/capability_execution.py"
+    },
+    {
+      "base_sha256": "e2b1003a36ed1349a9aadfb2461958156b2a1610d377f0625a2cf4bd1b218c27",
+      "byte_identical": true,
+      "current_sha256": "e2b1003a36ed1349a9aadfb2461958156b2a1610d377f0625a2cf4bd1b218c27",
+      "path": "src/fyralis/app/capability_inquiries.py"
+    },
+    {
+      "base_sha256": "194006b12f92ab408a5a121a4d4770299658fa09b4d2ca421cc0196cb947211a",
+      "byte_identical": true,
+      "current_sha256": "194006b12f92ab408a5a121a4d4770299658fa09b4d2ca421cc0196cb947211a",
+      "path": "src/fyralis/app/capability_request_work.py"
+    },
+    {
+      "base_sha256": "96e451159bf052a472a49cac34e5a36e8a54776737863dd33b12983241f5b628",
+      "byte_identical": true,
+      "current_sha256": "96e451159bf052a472a49cac34e5a36e8a54776737863dd33b12983241f5b628",
+      "path": "src/fyralis/app/capability_requests.py"
+    },
+    {
+      "base_sha256": "731cb939e5decdf4d802c9ed3d587bf68630f5b3aa89422e702e5d7ae22f9054",
+      "byte_identical": true,
+      "current_sha256": "731cb939e5decdf4d802c9ed3d587bf68630f5b3aa89422e702e5d7ae22f9054",
+      "path": "src/fyralis/app/company_sources.py"
+    },
+    {
+      "base_sha256": "6c8772c855f84a7bc8faefa29168d6274fff1f89e073e41ea0de957e08103380",
+      "byte_identical": true,
+      "current_sha256": "6c8772c855f84a7bc8faefa29168d6274fff1f89e073e41ea0de957e08103380",
+      "path": "src/fyralis/app/compose.py"
+    },
+    {
+      "base_sha256": "ea8a068d05179e60deab49d6750c487b23bbede3b715b402a9bc389acdf716a3",
+      "byte_identical": true,
+      "current_sha256": "ea8a068d05179e60deab49d6750c487b23bbede3b715b402a9bc389acdf716a3",
+      "path": "src/fyralis/app/goal_gaps.py"
+    },
+    {
+      "base_sha256": "2ccd3c7c2bf2729cb171eedde0f3e79e366338c1b35b9017fb5a492c81c4fb24",
+      "byte_identical": true,
+      "current_sha256": "2ccd3c7c2bf2729cb171eedde0f3e79e366338c1b35b9017fb5a492c81c4fb24",
+      "path": "src/fyralis/app/goal_next.py"
+    },
+    {
+      "base_sha256": "2b8cc335a07a2a2d868a1e88353de6a96f6b02b87a917c031a4f5a71c666f002",
+      "byte_identical": true,
+      "current_sha256": "2b8cc335a07a2a2d868a1e88353de6a96f6b02b87a917c031a4f5a71c666f002",
+      "path": "src/fyralis/app/goal_reasoning.py"
+    },
+    {
+      "base_sha256": "6181dabc4b4c831b61dae0add82ebe9a0e807076ecaec7b594f1b231c1f0956e",
+      "byte_identical": true,
+      "current_sha256": "6181dabc4b4c831b61dae0add82ebe9a0e807076ecaec7b594f1b231c1f0956e",
+      "path": "src/fyralis/app/learning_goals.py"
+    },
+    {
+      "base_sha256": "d3408dc77f2ceef62c3843e846fe2fcb1cf7450546a7ed83a54cb7a40343e3d5",
+      "byte_identical": true,
+      "current_sha256": "d3408dc77f2ceef62c3843e846fe2fcb1cf7450546a7ed83a54cb7a40343e3d5",
+      "path": "src/fyralis/app/learning_worker.py"
+    },
+    {
+      "base_sha256": "704edd53741a51bae5c8e1250ed6ddade33563b22fd6bcf5044308fdc8e05f29",
+      "byte_identical": true,
+      "current_sha256": "704edd53741a51bae5c8e1250ed6ddade33563b22fd6bcf5044308fdc8e05f29",
+      "path": "src/fyralis/app/pilot_worker.py"
+    },
+    {
+      "base_sha256": "4f84a0ad7c1f2ec5610a5215c8f145f6c4393bd7fe7a1802be0f4ab3fcc40af0",
+      "byte_identical": true,
+      "current_sha256": "4f84a0ad7c1f2ec5610a5215c8f145f6c4393bd7fe7a1802be0f4ab3fcc40af0",
+      "path": "src/fyralis/app/shared_identity_batch.py"
+    },
+    {
+      "base_sha256": "dcd5f8e73cea9caf45db0d5ed77678634e4e74ae76359ab1c15ed442cb5b75e5",
+      "byte_identical": true,
+      "current_sha256": "dcd5f8e73cea9caf45db0d5ed77678634e4e74ae76359ab1c15ed442cb5b75e5",
+      "path": "src/fyralis/app/source_trial.py"
+    },
+    {
+      "base_sha256": "f698ee5362534fb697a69e956adec8699920b96353d39bdf8dc6e97f3708934b",
+      "byte_identical": true,
+      "current_sha256": "f698ee5362534fb697a69e956adec8699920b96353d39bdf8dc6e97f3708934b",
+      "path": "src/fyralis/connectors/notion/__init__.py"
+    },
+    {
+      "base_sha256": "d09e7eb803f6c5c85cee734273f810a17f133aaf888b13975767c6533a803904",
+      "byte_identical": true,
+      "current_sha256": "d09e7eb803f6c5c85cee734273f810a17f133aaf888b13975767c6533a803904",
+      "path": "src/fyralis/connectors/notion/client.py"
+    },
+    {
+      "base_sha256": "bffa17aff4108f1eea95a40f6b2d3cd0a93066b71b66a944500f6148ba6e306e",
+      "byte_identical": true,
+      "current_sha256": "bffa17aff4108f1eea95a40f6b2d3cd0a93066b71b66a944500f6148ba6e306e",
+      "path": "src/fyralis/connectors/notion/normalizer.py"
+    },
+    {
+      "base_sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+      "byte_identical": true,
+      "current_sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+      "path": "src/fyralis/ingestion/__init__.py"
+    },
+    {
+      "base_sha256": "f2236416877fa23f02fbaa9acac5e89e754b4f0a5ebf68a85c28e4d05ca2b83d",
+      "byte_identical": true,
+      "current_sha256": "f2236416877fa23f02fbaa9acac5e89e754b4f0a5ebf68a85c28e4d05ca2b83d",
+      "path": "src/fyralis/ingestion/observation.py"
+    },
+    {
+      "base_sha256": "aa228d8617b3de04d7e06d3d6d07b24fc5d5da976664adc45921c33d3b18eb6c",
+      "byte_identical": true,
+      "current_sha256": "aa228d8617b3de04d7e06d3d6d07b24fc5d5da976664adc45921c33d3b18eb6c",
+      "path": "src/fyralis/ingestion/trial_adapter.py"
+    },
+    {
+      "base_sha256": "d326365b57e2fa70dc96752c5c1a2955e91ab4bf34f960ef9a113a58332eb59d",
+      "byte_identical": true,
+      "current_sha256": "d326365b57e2fa70dc96752c5c1a2955e91ab4bf34f960ef9a113a58332eb59d",
+      "path": "src/fyralis/product/ask.py"
+    },
+    {
+      "base_sha256": "ad467842edf2794df1064eaa45ff61ad519a30139f207221057d88bf1b1eba1e",
+      "byte_identical": true,
+      "current_sha256": "ad467842edf2794df1064eaa45ff61ad519a30139f207221057d88bf1b1eba1e",
+      "path": "src/fyralis/providers/ask_responses.py"
+    },
+    {
+      "base_sha256": "2170b42f1bc0b3ca5bc8e5270e2f01ca16d039c9086f5047bf387af35efc5b78",
+      "byte_identical": true,
+      "current_sha256": "2170b42f1bc0b3ca5bc8e5270e2f01ca16d039c9086f5047bf387af35efc5b78",
+      "path": "src/fyralis/providers/codex_cli.py"
+    },
+    {
+      "base_sha256": "b6ff426a47b6f0a91f655eef1c855d56b6cac9c48ba7a7f8203631ec8920fe09",
+      "byte_identical": true,
+      "current_sha256": "b6ff426a47b6f0a91f655eef1c855d56b6cac9c48ba7a7f8203631ec8920fe09",
+      "path": "src/fyralis/providers/codex_search_mcp.py"
+    },
+    {
+      "base_sha256": "90cb0cdb216bcfed0bad3d767ebca9a518921b68529d5466eb44e04645decc70",
+      "byte_identical": true,
+      "current_sha256": "90cb0cdb216bcfed0bad3d767ebca9a518921b68529d5466eb44e04645decc70",
+      "path": "src/fyralis/providers/codex_transport.py"
+    },
+    {
+      "base_sha256": "72be465a7dc44c7167126f252ac03b2c3cab419c9f9cccc423a9d76fb28d263f",
+      "byte_identical": true,
+      "current_sha256": "72be465a7dc44c7167126f252ac03b2c3cab419c9f9cccc423a9d76fb28d263f",
+      "path": "src/fyralis/providers/evidence_navigation.py"
+    },
+    {
+      "base_sha256": "67d0b24a7658c7d73e63140acb83ac54dc19b9c71970d4f3f133ec3cda9d8719",
+      "byte_identical": true,
+      "current_sha256": "67d0b24a7658c7d73e63140acb83ac54dc19b9c71970d4f3f133ec3cda9d8719",
+      "path": "src/fyralis/providers/goal_gap_wire.py"
+    },
+    {
+      "base_sha256": "18eaab8c60a3c03adb516a8cc8cf9b29ca8240751727334e1ae6c5ca072ea726",
+      "byte_identical": true,
+      "current_sha256": "18eaab8c60a3c03adb516a8cc8cf9b29ca8240751727334e1ae6c5ca072ea726",
+      "path": "src/fyralis/providers/goal_next_wire.py"
+    },
+    {
+      "base_sha256": "7a2776dc40ae79f88bc63beef0d53cae5d197409401b972a1a9e3389ee303d8a",
+      "byte_identical": true,
+      "current_sha256": "7a2776dc40ae79f88bc63beef0d53cae5d197409401b972a1a9e3389ee303d8a",
+      "path": "src/fyralis/providers/learning_material.py"
+    },
+    {
+      "base_sha256": "5b40eb5804099e0cbd919e9d4caba5332a8bf65289d7d169c2a5ed2e6e19109f",
+      "byte_identical": true,
+      "current_sha256": "5b40eb5804099e0cbd919e9d4caba5332a8bf65289d7d169c2a5ed2e6e19109f",
+      "path": "src/fyralis/providers/learning_wire.py"
+    },
+    {
+      "base_sha256": "21209b735d0640b1954f63b4b9c242bfe57b920fadd6d20eebb990ee4646ebfd",
+      "byte_identical": true,
+      "current_sha256": "21209b735d0640b1954f63b4b9c242bfe57b920fadd6d20eebb990ee4646ebfd",
+      "path": "src/fyralis/providers/product_ask_cli.py"
+    },
+    {
+      "base_sha256": "ace63de21e8b870f86a83606fb36d928e4e5bf6aeb821da33751944b08b5bf76",
+      "byte_identical": true,
+      "current_sha256": "ace63de21e8b870f86a83606fb36d928e4e5bf6aeb821da33751944b08b5bf76",
+      "path": "src/fyralis/providers/wire_references.py"
+    },
+    {
+      "base_sha256": "a1d31182d409482b583622815a5d84a4b9218fcb2a1ce6ba29078532a969d8e4",
+      "byte_identical": true,
+      "current_sha256": "a1d31182d409482b583622815a5d84a4b9218fcb2a1ce6ba29078532a969d8e4",
+      "path": "src/fyralis/retrieval/postgres.py"
+    },
+    {
+      "base_sha256": "441ab55def549bcecc508a85bd5146fb3d53e86e7faf8357590e9ffbe11cb5cf",
+      "byte_identical": true,
+      "current_sha256": "441ab55def549bcecc508a85bd5146fb3d53e86e7faf8357590e9ffbe11cb5cf",
+      "path": "src/fyralis/retrieval/types.py"
+    },
+    {
+      "base_sha256": "b444877eabd9175ec06576ad7b8352a29e18be134f68ca9dba57b591706dafcf",
+      "byte_identical": true,
+      "current_sha256": "b444877eabd9175ec06576ad7b8352a29e18be134f68ca9dba57b591706dafcf",
+      "path": "src/fyralis/semantic_loop/admission.py"
+    },
+    {
+      "base_sha256": "c68efe439d5f23280ed62ed9c7433e42c784733f09590f7a67d9eae6ed613953",
+      "byte_identical": true,
+      "current_sha256": "c68efe439d5f23280ed62ed9c7433e42c784733f09590f7a67d9eae6ed613953",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py"
+    },
+    {
+      "base_sha256": "78eda5ce78f6860a3f5c7a3367df242fed75d30d9ac7d015c5c2dd529f240a5e",
+      "byte_identical": true,
+      "current_sha256": "78eda5ce78f6860a3f5c7a3367df242fed75d30d9ac7d015c5c2dd529f240a5e",
+      "path": "src/fyralis/semantic_loop/capability_store.py"
+    },
+    {
+      "base_sha256": "e2f49923f845efd2aa68461c53cbe3930c08b02d6cab37537ee251f9f5675178",
+      "byte_identical": true,
+      "current_sha256": "e2f49923f845efd2aa68461c53cbe3930c08b02d6cab37537ee251f9f5675178",
+      "path": "src/fyralis/semantic_loop/object_states.py"
+    },
+    {
+      "base_sha256": "4af54dd52df8d3500a79d7c700e38e387638aa95474525a6fa70d6515773514d",
+      "byte_identical": true,
+      "current_sha256": "4af54dd52df8d3500a79d7c700e38e387638aa95474525a6fa70d6515773514d",
+      "path": "src/fyralis/semantic_loop/prompts.py"
+    },
+    {
+      "base_sha256": "226e5e1748d9c0877e0c2e2a498bf6cfcb09a107959beec9b17230a4a8c105e4",
+      "byte_identical": true,
+      "current_sha256": "226e5e1748d9c0877e0c2e2a498bf6cfcb09a107959beec9b17230a4a8c105e4",
+      "path": "src/fyralis/semantic_loop/runtime.py"
+    },
+    {
+      "base_sha256": "f0ebabfa188d413ec656b0c6add224ccfa31466df6befd600684db31b84990a0",
+      "byte_identical": true,
+      "current_sha256": "f0ebabfa188d413ec656b0c6add224ccfa31466df6befd600684db31b84990a0",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py"
+    },
+    {
+      "base_sha256": "eaf36c7b6e67283c3e2f6c23ba9638517743c30224c0a282e327dae4b4078073",
+      "byte_identical": true,
+      "current_sha256": "eaf36c7b6e67283c3e2f6c23ba9638517743c30224c0a282e327dae4b4078073",
+      "path": "src/fyralis/semantic_loop/tools.py"
+    },
+    {
+      "base_sha256": "06bb76726e1093558a6e5487b53a67da0df56d48667f17fc785333267bfc48e8",
+      "byte_identical": true,
+      "current_sha256": "06bb76726e1093558a6e5487b53a67da0df56d48667f17fc785333267bfc48e8",
+      "path": "src/fyralis/semantic_loop/types.py"
+    },
+    {
+      "base_sha256": "19000ad6ac002362a23bc156c09a64443a2fc92cfc57b5e2f58607e6b57bd7ed",
+      "byte_identical": true,
+      "current_sha256": "19000ad6ac002362a23bc156c09a64443a2fc92cfc57b5e2f58607e6b57bd7ed",
+      "path": "tests/answering/test_feedback_visibility_work.py"
+    },
+    {
+      "base_sha256": "6b64f53b90ab194cf7612a5005e169353d4a6640b30fa51ebd9dd06886435c29",
+      "byte_identical": true,
+      "current_sha256": "6b64f53b90ab194cf7612a5005e169353d4a6640b30fa51ebd9dd06886435c29",
+      "path": "tests/answering/test_product_comparison_packet.py"
+    },
+    {
+      "base_sha256": "955ec50d80ec2b3ca41b7760cfe28a0425447d22dad020d05ca670ae01f0c372",
+      "byte_identical": true,
+      "current_sha256": "955ec50d80ec2b3ca41b7760cfe28a0425447d22dad020d05ca670ae01f0c372",
+      "path": "tests/answering/test_product_context_budget.py"
+    },
+    {
+      "base_sha256": "86ebe83984a0d6ced578198a011859482e7072e3ce04c869788c77cb7457d775",
+      "byte_identical": true,
+      "current_sha256": "86ebe83984a0d6ced578198a011859482e7072e3ce04c869788c77cb7457d775",
+      "path": "tests/answering/test_selected_goal_identity_context.py"
+    },
+    {
+      "base_sha256": "2a8ddad215c958e1dba94cd4143c480016929af72ef395c2a1d026df2a455d88",
+      "byte_identical": true,
+      "current_sha256": "2a8ddad215c958e1dba94cd4143c480016929af72ef395c2a1d026df2a455d88",
+      "path": "tests/app/test_learning_intent_host_progress.py"
+    },
+    {
+      "base_sha256": "29c7da54842edeece259f241c7c507e6d6368062b801ef52f505ce789d617a94",
+      "byte_identical": true,
+      "current_sha256": "29c7da54842edeece259f241c7c507e6d6368062b801ef52f505ce789d617a94",
+      "path": "tests/app/test_learning_normal_terminal.py"
+    },
+    {
+      "base_sha256": "e439c1fc6fdbcdac7eaaef0f2c51a749e0831fe7eb00c4da5fd7af476af649c0",
+      "byte_identical": true,
+      "current_sha256": "e439c1fc6fdbcdac7eaaef0f2c51a749e0831fe7eb00c4da5fd7af476af649c0",
+      "path": "tests/app/test_learning_pending_progress_contract.py"
+    },
+    {
+      "base_sha256": "aa8b05cc4aa08e59289e824d5f20c7e382a28dd949353d4fcbc0f6fc0408e303",
+      "byte_identical": true,
+      "current_sha256": "aa8b05cc4aa08e59289e824d5f20c7e382a28dd949353d4fcbc0f6fc0408e303",
+      "path": "tests/app/test_learning_pending_recovery_contract.py"
+    },
+    {
+      "base_sha256": "8aaccc536f8aac31b9541af512fe4d675e32f99aa1b861effc4ae7d2fb1580e1",
+      "byte_identical": true,
+      "current_sha256": "8aaccc536f8aac31b9541af512fe4d675e32f99aa1b861effc4ae7d2fb1580e1",
+      "path": "tests/app/test_notion_revision_import.py"
+    },
+    {
+      "base_sha256": "f26c124b7f9eb5fea289598828bf8f824e6737002c64895af3f687653408eb7c",
+      "byte_identical": true,
+      "current_sha256": "f26c124b7f9eb5fea289598828bf8f824e6737002c64895af3f687653408eb7c",
+      "path": "tests/app/test_pilot_automation.py"
+    },
+    {
+      "base_sha256": "6c37120af718daf3450e908ca4b39cf24875d3249c1725036e61e2d6c2b09136",
+      "byte_identical": true,
+      "current_sha256": "6c37120af718daf3450e908ca4b39cf24875d3249c1725036e61e2d6c2b09136",
+      "path": "tests/app/test_source_trial_postgres.py"
+    },
+    {
+      "base_sha256": "5153a9029b4acdc86e440341bdce51d480c1a5f3f4aa8e728e0f0fc295fa5487",
+      "byte_identical": true,
+      "current_sha256": "5153a9029b4acdc86e440341bdce51d480c1a5f3f4aa8e728e0f0fc295fa5487",
+      "path": "tests/app/test_state_original_batching.py"
+    },
+    {
+      "base_sha256": "f028470a5fa9042527108d3a297b2f415800b1f3d43d9fe90d6df3c942296c47",
+      "byte_identical": true,
+      "current_sha256": "f028470a5fa9042527108d3a297b2f415800b1f3d43d9fe90d6df3c942296c47",
+      "path": "tests/app/test_state_original_selection_postgres.py"
+    },
+    {
+      "base_sha256": "30a84b9027ea1785ad5cb74fe8a79df6e6b27f9c2c82d96e6149dab5fcdab6e6",
+      "byte_identical": true,
+      "current_sha256": "30a84b9027ea1785ad5cb74fe8a79df6e6b27f9c2c82d96e6149dab5fcdab6e6",
+      "path": "tests/architecture/test_consolidation_preservation.py"
+    },
+    {
+      "base_sha256": "29e062c0be92961b64938f02c1c0ecc46abf0f3c157c5364b60d0dd45447ad1a",
+      "byte_identical": true,
+      "current_sha256": "29e062c0be92961b64938f02c1c0ecc46abf0f3c157c5364b60d0dd45447ad1a",
+      "path": "tests/capabilities/fixtures/alpen-str1936-semantic.json"
+    },
+    {
+      "base_sha256": "9831ae95efa9ec32be988c22c5dc8f46fc993824e2f0e80438cd8f36ba077ef7",
+      "byte_identical": true,
+      "current_sha256": "9831ae95efa9ec32be988c22c5dc8f46fc993824e2f0e80438cd8f36ba077ef7",
+      "path": "tests/capabilities/test_cross_cycle_admission.py"
+    },
+    {
+      "base_sha256": "9f3b5c463a0a214f1c46cc0d196b688a7d729a333386f401a5d612ec5e677183",
+      "byte_identical": true,
+      "current_sha256": "9f3b5c463a0a214f1c46cc0d196b688a7d729a333386f401a5d612ec5e677183",
+      "path": "tests/capabilities/test_design_program_conformance.py"
+    },
+    {
+      "base_sha256": "d66851e8e82ab9fbd31893e36804c35432deaaddd25857f355be6e1076564da8",
+      "byte_identical": true,
+      "current_sha256": "d66851e8e82ab9fbd31893e36804c35432deaaddd25857f355be6e1076564da8",
+      "path": "tests/capabilities/test_human_loop_conformance.py"
+    },
+    {
+      "base_sha256": "9fd2812415678fbd7b049fa835bc1d3e642a8950fa33a26e5f00444dafd13276",
+      "byte_identical": true,
+      "current_sha256": "9fd2812415678fbd7b049fa835bc1d3e642a8950fa33a26e5f00444dafd13276",
+      "path": "tests/capabilities/test_inquiry_loop.py"
+    },
+    {
+      "base_sha256": "d7d98036715aa6e26bc89eed4cd18a856571cf04489771bd79a9f4e4b15edd18",
+      "byte_identical": true,
+      "current_sha256": "d7d98036715aa6e26bc89eed4cd18a856571cf04489771bd79a9f4e4b15edd18",
+      "path": "tests/capabilities/test_operations_service.py"
+    },
+    {
+      "base_sha256": "a115a2f0919ebf8287aa983fe7051dd59acd65156d4a4f12f6ae48fba90777e9",
+      "byte_identical": true,
+      "current_sha256": "a115a2f0919ebf8287aa983fe7051dd59acd65156d4a4f12f6ae48fba90777e9",
+      "path": "tests/capabilities/test_request_work.py"
+    },
+    {
+      "base_sha256": "bfdd03e12bc7ca3d65898e4abe1b9346b1a35d7a2b91fabb8b9fa210ab864f60",
+      "byte_identical": true,
+      "current_sha256": "bfdd03e12bc7ca3d65898e4abe1b9346b1a35d7a2b91fabb8b9fa210ab864f60",
+      "path": "tests/capabilities/test_retired_need_conformance.py"
+    },
+    {
+      "base_sha256": "2327c80864a7cb7d5c7dd104939cc089a289ed3fc4406833fd90b344d8476d23",
+      "byte_identical": true,
+      "current_sha256": "2327c80864a7cb7d5c7dd104939cc089a289ed3fc4406833fd90b344d8476d23",
+      "path": "tests/capabilities/test_retired_need_native.py"
+    },
+    {
+      "base_sha256": "de1e6d1651b096837251d54258f2fea494a29d1727f9d9e52f312f8fe8be4940",
+      "byte_identical": true,
+      "current_sha256": "de1e6d1651b096837251d54258f2fea494a29d1727f9d9e52f312f8fe8be4940",
+      "path": "tests/conftest.py"
+    },
+    {
+      "base_sha256": "8fa135ee97ffb3ce9b2f7be998444baf9cabfd6b1b6bbc855c96810fad6413c5",
+      "byte_identical": true,
+      "current_sha256": "8fa135ee97ffb3ce9b2f7be998444baf9cabfd6b1b6bbc855c96810fad6413c5",
+      "path": "tests/connectors/test_notion_trial_lifecycle.py"
+    },
+    {
+      "base_sha256": "71d5b5cf3d6ac8be968539e8f8fed19467fe699b6f3110e1ab9c15ca38550805",
+      "byte_identical": true,
+      "current_sha256": "71d5b5cf3d6ac8be968539e8f8fed19467fe699b6f3110e1ab9c15ca38550805",
+      "path": "tests/connectors/test_notion_trial_normalizer.py"
+    },
+    {
+      "base_sha256": "7adc327a8c68ed3bdacc989e46d9d8a13f09dce1978a60f96b44e23b938d42c2",
+      "byte_identical": true,
+      "current_sha256": "7adc327a8c68ed3bdacc989e46d9d8a13f09dce1978a60f96b44e23b938d42c2",
+      "path": "tests/execution/test_retired_capability_work_history.py"
+    },
+    {
+      "base_sha256": "914a292042790771ead848b316daaa259c80f54fd96e7ae53c0dca4b30f3ed39",
+      "byte_identical": true,
+      "current_sha256": "914a292042790771ead848b316daaa259c80f54fd96e7ae53c0dca4b30f3ed39",
+      "path": "tests/execution/test_work_boundary_regressions.py"
+    },
+    {
+      "base_sha256": "ce520c398de5f19e79f59dc931210e28aaac592dadd6cde341c44ad7b5ee57b0",
+      "byte_identical": true,
+      "current_sha256": "ce520c398de5f19e79f59dc931210e28aaac592dadd6cde341c44ad7b5ee57b0",
+      "path": "tests/goals/test_current_inquiries.py"
+    },
+    {
+      "base_sha256": "c11c95e1915fa7eba1d460087a3f697c70da2b3774822463d6c4b2df569e61f7",
+      "byte_identical": true,
+      "current_sha256": "c11c95e1915fa7eba1d460087a3f697c70da2b3774822463d6c4b2df569e61f7",
+      "path": "tests/goals/test_goal_callback_read_boundaries.py"
+    },
+    {
+      "base_sha256": "8d3de0978d4def0507e05552245554a635cc484877afba8c4971ec4d66d05f11",
+      "byte_identical": true,
+      "current_sha256": "8d3de0978d4def0507e05552245554a635cc484877afba8c4971ec4d66d05f11",
+      "path": "tests/goals/test_goal_coverage_product_gap.py"
+    },
+    {
+      "base_sha256": "a65eaaf00dce4589b9ee914cfce8cbe79be85c522d0b4ac0b444ea8376c83485",
+      "byte_identical": true,
+      "current_sha256": "a65eaaf00dce4589b9ee914cfce8cbe79be85c522d0b4ac0b444ea8376c83485",
+      "path": "tests/goals/test_goal_identity_continuity.py"
+    },
+    {
+      "base_sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
+      "byte_identical": true,
+      "current_sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
+      "path": "tests/goals/test_goal_next_core.py"
+    },
+    {
+      "base_sha256": "7e41a3ce05dd6a2c7bd36329ecee9977b2b34e7c16353afc72cdad1426b22895",
+      "byte_identical": true,
+      "current_sha256": "7e41a3ce05dd6a2c7bd36329ecee9977b2b34e7c16353afc72cdad1426b22895",
+      "path": "tests/goals/test_goal_question_preparation_handoff.py"
+    },
+    {
+      "base_sha256": "5c12facfe77988690be755c3c2d4faf4310089fa6673853b2f11987a5e5ad735",
+      "byte_identical": true,
+      "current_sha256": "5c12facfe77988690be755c3c2d4faf4310089fa6673853b2f11987a5e5ad735",
+      "path": "tests/goals/test_goal_temporal_conformance.py"
+    },
+    {
+      "base_sha256": "893fb8564b2bc82561a3a62a0a8571b13bbb1b38e08bf051bc67bee23d4f0e78",
+      "byte_identical": true,
+      "current_sha256": "893fb8564b2bc82561a3a62a0a8571b13bbb1b38e08bf051bc67bee23d4f0e78",
+      "path": "tests/goals/test_learning_operation_reuse.py"
+    },
+    {
+      "base_sha256": "d68652affbfcb8f9fc874067dd798466c294ca0ee22337722a76c925faeaa8b9",
+      "byte_identical": true,
+      "current_sha256": "d68652affbfcb8f9fc874067dd798466c294ca0ee22337722a76c925faeaa8b9",
+      "path": "tests/goals/test_unified_goal_reasoning.py"
+    },
+    {
+      "base_sha256": "b173310278d94d27be9017a0db8edc5dbcc002e76e4985ed24cab05f53fb367c",
+      "byte_identical": true,
+      "current_sha256": "b173310278d94d27be9017a0db8edc5dbcc002e76e4985ed24cab05f53fb367c",
+      "path": "tests/product/test_company_preview.py"
+    },
+    {
+      "base_sha256": "dad05c6069ef6550a054447909d40ec2b2f2aaa7ea0990959972c865606dbacb",
+      "byte_identical": true,
+      "current_sha256": "dad05c6069ef6550a054447909d40ec2b2f2aaa7ea0990959972c865606dbacb",
+      "path": "tests/product/test_goal_ask_cli_journey.py"
+    },
+    {
+      "base_sha256": "88e0a991b0897f530a1c1b5e48a2d1ac7fd045de9be5796208e85e968e6598dc",
+      "byte_identical": true,
+      "current_sha256": "88e0a991b0897f530a1c1b5e48a2d1ac7fd045de9be5796208e85e968e6598dc",
+      "path": "tests/product/test_goal_ask_correction_loop.py"
+    },
+    {
+      "base_sha256": "924c7362d570d8107d3fbf0de1a000844d937d29c562f7c57c1a3a6cf93341fe",
+      "byte_identical": true,
+      "current_sha256": "924c7362d570d8107d3fbf0de1a000844d937d29c562f7c57c1a3a6cf93341fe",
+      "path": "tests/product/test_pilot_tenant_scope.py"
+    },
+    {
+      "base_sha256": "6fce3e4bad295e6fcbf555c704bc3508b6314c68ab2cdfd4c4d6692e2577eb6a",
+      "byte_identical": true,
+      "current_sha256": "6fce3e4bad295e6fcbf555c704bc3508b6314c68ab2cdfd4c4d6692e2577eb6a",
+      "path": "tests/providers/test_goal_gap_answer.py"
+    },
+    {
+      "base_sha256": "12d7208e6cc900b3c47c52ad33971db4e30198b671a0ad3c8742d84eb2623db8",
+      "byte_identical": true,
+      "current_sha256": "12d7208e6cc900b3c47c52ad33971db4e30198b671a0ad3c8742d84eb2623db8",
+      "path": "tests/providers/test_goal_identity_choices.py"
+    },
+    {
+      "base_sha256": "35edb7eff28657b5d5f10e28bc40d0f994f2b034b1eb1c4abf5f3380c2cd8207",
+      "byte_identical": true,
+      "current_sha256": "35edb7eff28657b5d5f10e28bc40d0f994f2b034b1eb1c4abf5f3380c2cd8207",
+      "path": "tests/providers/test_goal_next_answer.py"
+    },
+    {
+      "base_sha256": "a891e4aa79a79d3f7594788812c9bb3d9b31e243ad41edc1350820c8721faf05",
+      "byte_identical": true,
+      "current_sha256": "a891e4aa79a79d3f7594788812c9bb3d9b31e243ad41edc1350820c8721faf05",
+      "path": "tests/providers/test_goal_object_reference_continuity.py"
+    },
+    {
+      "base_sha256": "21742426bde3579ba8949b4e64ca6dddeed372bdbfcb7fdaa04dcc2c145c53f8",
+      "byte_identical": true,
+      "current_sha256": "21742426bde3579ba8949b4e64ca6dddeed372bdbfcb7fdaa04dcc2c145c53f8",
+      "path": "tests/providers/test_goal_reference_continuity.py"
+    },
+    {
+      "base_sha256": "d1b56a009b1de3033c0e90b1430ac46e4d8db0e65884d52bb8e6d22a6649c5e5",
+      "byte_identical": true,
+      "current_sha256": "d1b56a009b1de3033c0e90b1430ac46e4d8db0e65884d52bb8e6d22a6649c5e5",
+      "path": "tests/providers/test_goal_source_prerequisites.py"
+    },
+    {
+      "base_sha256": "253f472a04b648c5768f0a031b602bcddee342f44c09522ccd5f9b5dda01f2ab",
+      "byte_identical": true,
+      "current_sha256": "253f472a04b648c5768f0a031b602bcddee342f44c09522ccd5f9b5dda01f2ab",
+      "path": "tests/providers/test_learning_capability_material_handoff.py"
+    },
+    {
+      "base_sha256": "19c5a01002380235c243de2e9e0f51683dc0307f2919b3c9d920b576e1bcbfb5",
+      "byte_identical": true,
+      "current_sha256": "19c5a01002380235c243de2e9e0f51683dc0307f2919b3c9d920b576e1bcbfb5",
+      "path": "tests/providers/test_learning_cross_cycle_native.py"
+    },
+    {
+      "base_sha256": "778569a19efd99edf5eb575b40c7cebb214da41d9796a49a693a948b06ab657a",
+      "byte_identical": true,
+      "current_sha256": "778569a19efd99edf5eb575b40c7cebb214da41d9796a49a693a948b06ab657a",
+      "path": "tests/providers/test_learning_host_qualification.py"
+    },
+    {
+      "base_sha256": "80b0d5ca0a6145717e75774b19fc708f52abf708099db6d51ac160ded7b914d5",
+      "byte_identical": true,
+      "current_sha256": "80b0d5ca0a6145717e75774b19fc708f52abf708099db6d51ac160ded7b914d5",
+      "path": "tests/providers/test_learning_intent_boundaries.py"
+    },
+    {
+      "base_sha256": "c81d281f55f03abc61b2f3ba27a907f9bca228a8888aac44c7aa83939bde6379",
+      "byte_identical": true,
+      "current_sha256": "c81d281f55f03abc61b2f3ba27a907f9bca228a8888aac44c7aa83939bde6379",
+      "path": "tests/providers/test_learning_material.py"
+    },
+    {
+      "base_sha256": "b4467ba0972607ff927f2572518cc302c61f510ca06e79a4b5b62d403d5d234a",
+      "byte_identical": true,
+      "current_sha256": "b4467ba0972607ff927f2572518cc302c61f510ca06e79a4b5b62d403d5d234a",
+      "path": "tests/providers/test_learning_normal_terminal.py"
+    },
+    {
+      "base_sha256": "a36103332fe8b893f6edee9e84244551c0b0dddd2474ad60dcd202a97f6b28f5",
+      "byte_identical": true,
+      "current_sha256": "a36103332fe8b893f6edee9e84244551c0b0dddd2474ad60dcd202a97f6b28f5",
+      "path": "tests/providers/test_learning_phase_deadlines.py"
+    },
+    {
+      "base_sha256": "a7f5f4d1616855c3fcc68e85a37b8f0c2c54b4de3524f5058de6b731ae46a1a9",
+      "byte_identical": true,
+      "current_sha256": "a7f5f4d1616855c3fcc68e85a37b8f0c2c54b4de3524f5058de6b731ae46a1a9",
+      "path": "tests/providers/test_learning_support_continuity.py"
+    },
+    {
+      "base_sha256": "dbc0042133b54be3c914c2e689c7b822216a6b219e658599ccda17385b55ac23",
+      "byte_identical": true,
+      "current_sha256": "dbc0042133b54be3c914c2e689c7b822216a6b219e658599ccda17385b55ac23",
+      "path": "tests/providers/test_native_goal_hardening.py"
+    },
+    {
+      "base_sha256": "0126dbaae2f23a2c5ec6824b8df3894434b6dfc01e6825fb779edfc2aad115c6",
+      "byte_identical": true,
+      "current_sha256": "0126dbaae2f23a2c5ec6824b8df3894434b6dfc01e6825fb779edfc2aad115c6",
+      "path": "tests/providers/test_native_projection_work.py"
+    },
+    {
+      "base_sha256": "21e661caba0db0b798c657b349b7556e0643330f3abf3513d1beda17c3c6abb3",
+      "byte_identical": true,
+      "current_sha256": "21e661caba0db0b798c657b349b7556e0643330f3abf3513d1beda17c3c6abb3",
+      "path": "tests/providers/test_product_preparation_owner.py"
+    },
+    {
+      "base_sha256": "9ea80e01817ae31e8c72b8678517a2e7fede6a4aec49a690791700542ef6082f",
+      "byte_identical": true,
+      "current_sha256": "9ea80e01817ae31e8c72b8678517a2e7fede6a4aec49a690791700542ef6082f",
+      "path": "tests/providers/test_shared_learning_native_hardening.py"
+    },
+    {
+      "base_sha256": "b25a1a8f7e71c15238781d262ac121dbf734e17365cb1642726bf2dbc59af285",
+      "byte_identical": true,
+      "current_sha256": "b25a1a8f7e71c15238781d262ac121dbf734e17365cb1642726bf2dbc59af285",
+      "path": "tests/retrieval/conftest.py"
+    },
+    {
+      "base_sha256": "29651f09e36de8079601897dd3bfb6cc7410e0f87f7eb771b503bd260b857e47",
+      "byte_identical": true,
+      "current_sha256": "29651f09e36de8079601897dd3bfb6cc7410e0f87f7eb771b503bd260b857e47",
+      "path": "tests/retrieval/test_notion_lookup_work.py"
+    },
+    {
+      "base_sha256": "a47275edeb57b73f60e9667d4b76957eebde8be6c6e8a49a95045144153de2e9",
+      "byte_identical": true,
+      "current_sha256": "a47275edeb57b73f60e9667d4b76957eebde8be6c6e8a49a95045144153de2e9",
+      "path": "tests/semantic_loop/test_capability_frontier_selection.py"
+    },
+    {
+      "base_sha256": "5e5e70435650c681a89397abde98b89843dfcc4a0cbdc1cfc3ad28af891824c0",
+      "byte_identical": true,
+      "current_sha256": "5e5e70435650c681a89397abde98b89843dfcc4a0cbdc1cfc3ad28af891824c0",
+      "path": "tests/semantic_loop/test_capability_graph_work.py"
+    },
+    {
+      "base_sha256": "d4a35fc8edc6a2be3c0d87bb20021efda7afca6ad6087b14d5c933ef8d8586ba",
+      "byte_identical": true,
+      "current_sha256": "d4a35fc8edc6a2be3c0d87bb20021efda7afca6ad6087b14d5c933ef8d8586ba",
+      "path": "tests/semantic_loop/test_capability_verified_receipts.py"
+    },
+    {
+      "base_sha256": "08f0b029daf1209e08a17ed3820fd1ce37b143055acf856364aa09bd6353d486",
+      "byte_identical": true,
+      "current_sha256": "08f0b029daf1209e08a17ed3820fd1ce37b143055acf856364aa09bd6353d486",
+      "path": "tests/semantic_loop/test_comparison_content_coverage.py"
+    },
+    {
+      "base_sha256": "357709b9d70186e7017d557a520939b67a1deab2bdf937350bb76a9d5093d03e",
+      "byte_identical": true,
+      "current_sha256": "357709b9d70186e7017d557a520939b67a1deab2bdf937350bb76a9d5093d03e",
+      "path": "tests/semantic_loop/test_learning_authorization_batching.py"
+    },
+    {
+      "base_sha256": "8b607393ac0443271508e3c3ae37812009ede5b3042fdc1acc1281cafc247303",
+      "byte_identical": true,
+      "current_sha256": "8b607393ac0443271508e3c3ae37812009ede5b3042fdc1acc1281cafc247303",
+      "path": "tests/semantic_loop/test_learning_authorization_work.py"
+    },
+    {
+      "base_sha256": "c71792a1d88e880a619c1a8e551d8beec5697e487341ec04540c257f633e0de1",
+      "byte_identical": true,
+      "current_sha256": "c71792a1d88e880a619c1a8e551d8beec5697e487341ec04540c257f633e0de1",
+      "path": "tests/semantic_loop/test_learning_historical_sources.py"
+    },
+    {
+      "base_sha256": "a0746581b4a97690d4b6e33d4e39f8c4929a171a0f1c5026af1d1438804de985",
+      "byte_identical": true,
+      "current_sha256": "a0746581b4a97690d4b6e33d4e39f8c4929a171a0f1c5026af1d1438804de985",
+      "path": "tests/semantic_loop/test_learning_hydration_scope.py"
+    },
+    {
+      "base_sha256": "70d9a5bf37ff6759fcaaa7a7560aaf484864635f0f2165741e6965d780e684c6",
+      "byte_identical": true,
+      "current_sha256": "70d9a5bf37ff6759fcaaa7a7560aaf484864635f0f2165741e6965d780e684c6",
+      "path": "tests/semantic_loop/test_learning_intent_dispositions.py"
+    },
+    {
+      "base_sha256": "7e84384020cc2cd0498cd34e32b63a7d35e9884b5b248ba182a3cd2cb88a8f53",
+      "byte_identical": true,
+      "current_sha256": "7e84384020cc2cd0498cd34e32b63a7d35e9884b5b248ba182a3cd2cb88a8f53",
+      "path": "tests/semantic_loop/test_learning_lookup_input_contract.py"
+    },
+    {
+      "base_sha256": "8b44ebb557b06c8f8b86e00b133519ac502ea301a9dc7981a9eef4cd286dc37d",
+      "byte_identical": true,
+      "current_sha256": "8b44ebb557b06c8f8b86e00b133519ac502ea301a9dc7981a9eef4cd286dc37d",
+      "path": "tests/semantic_loop/test_learning_provider_continuity.py"
+    },
+    {
+      "base_sha256": "f4f415c9acb9b34bdeb2050d55ad38866c6413332c6ce3bf21484d359fddd408",
+      "byte_identical": true,
+      "current_sha256": "f4f415c9acb9b34bdeb2050d55ad38866c6413332c6ce3bf21484d359fddd408",
+      "path": "tests/semantic_loop/test_learning_provider_inquiry_batches.py"
+    },
+    {
+      "base_sha256": "dcd51a494e69dc1322390ce8b5911d242bb732affdb499d281008a2a4828e34d",
+      "byte_identical": true,
+      "current_sha256": "dcd51a494e69dc1322390ce8b5911d242bb732affdb499d281008a2a4828e34d",
+      "path": "tests/semantic_loop/test_learning_source_page_batches.py"
+    },
+    {
+      "base_sha256": "ba6fd11f2b681fb7eb6fb9d2829de85f65f0a853045d16b058b44016243dce83",
+      "byte_identical": true,
+      "current_sha256": "ba6fd11f2b681fb7eb6fb9d2829de85f65f0a853045d16b058b44016243dce83",
+      "path": "tests/semantic_loop/test_state_identity_support.py"
+    },
+    {
+      "base_sha256": "275da537de778749ef75f54ff4c6617ff413b263b072396ea4832fe124ac1c92",
+      "byte_identical": true,
+      "current_sha256": "275da537de778749ef75f54ff4c6617ff413b263b072396ea4832fe124ac1c92",
+      "path": "tests/semantic_loop/test_state_identity_support_admission.py"
+    },
+    {
+      "base_sha256": "423bbadbaff48a0e703ffe2a89a2dcfb1cae2ad13c8810cfdf5eefa641e1e9eb",
+      "byte_identical": true,
+      "current_sha256": "423bbadbaff48a0e703ffe2a89a2dcfb1cae2ad13c8810cfdf5eefa641e1e9eb",
+      "path": "tests/support/app_background_learning.py"
+    },
+    {
+      "base_sha256": "a29cf6049e7f75c711192318be34275f55375121bc6301e5a214cbb9d6e6a23f",
+      "byte_identical": true,
+      "current_sha256": "a29cf6049e7f75c711192318be34275f55375121bc6301e5a214cbb9d6e6a23f",
+      "path": "tests/support/app_identity_ingestion.py"
+    },
+    {
+      "base_sha256": "98a6ba0363c81e786f6cf17787b06383662999dc9bf73d33d953694963788562",
+      "byte_identical": true,
+      "current_sha256": "98a6ba0363c81e786f6cf17787b06383662999dc9bf73d33d953694963788562",
+      "path": "tests/support/app_shared_identity_batch.py"
+    },
+    {
+      "base_sha256": "f4f1a3ec3fc7ea9df18fc161ef24f3631562b98fbf3096b318771ff7cce80173",
+      "byte_identical": true,
+      "current_sha256": "f4f1a3ec3fc7ea9df18fc161ef24f3631562b98fbf3096b318771ff7cce80173",
+      "path": "tests/support/company_learning_conformance_cold.py"
+    },
+    {
+      "base_sha256": "a74a6aa945afb2424ddec71e162b99dfe6204c1f2b6219bc734a2855594c4dd1",
+      "byte_identical": true,
+      "current_sha256": "a74a6aa945afb2424ddec71e162b99dfe6204c1f2b6219bc734a2855594c4dd1",
+      "path": "tests/support/goal_ask_correction_loop.py"
+    },
+    {
+      "base_sha256": "c822c13c6d7c9651fb87ee50d136b9de6688458f1c808d5ad88491578db21bd5",
+      "byte_identical": true,
+      "current_sha256": "c822c13c6d7c9651fb87ee50d136b9de6688458f1c808d5ad88491578db21bd5",
+      "path": "tests/support/learning_cross_cycle_cold.py"
+    },
+    {
+      "base_sha256": "bbdfff7cd4c9a6a49e1ae5b22d6b79a7664479fcf1ff250f811e31d5a07072c0",
+      "byte_identical": true,
+      "current_sha256": "bbdfff7cd4c9a6a49e1ae5b22d6b79a7664479fcf1ff250f811e31d5a07072c0",
+      "path": "tests/support/native_learning_checkpoint_cold.py"
+    },
+    {
+      "base_sha256": "6e54e307eed2d48f681a56632876e805f0bba651616a0dfb03b33065b78ce4d4",
+      "byte_identical": true,
+      "current_sha256": "6e54e307eed2d48f681a56632876e805f0bba651616a0dfb03b33065b78ce4d4",
+      "path": "tests/support/native_mcp.py"
+    },
+    {
+      "base_sha256": "208606825468bc54698307e4f5fe2da6cd8158a48f3186b5a94b316fc7bf13f0",
+      "byte_identical": true,
+      "current_sha256": "208606825468bc54698307e4f5fe2da6cd8158a48f3186b5a94b316fc7bf13f0",
+      "path": "tests/support/pilot_cli_journey.py"
+    },
+    {
+      "base_sha256": "d75af6bfa7ca77f027ad14709183772254e5e1d1e01fe7c31889f8b96e80bc8a",
+      "byte_identical": true,
+      "current_sha256": "d75af6bfa7ca77f027ad14709183772254e5e1d1e01fe7c31889f8b96e80bc8a",
+      "path": "tests/support/retired_capability_work_cold.py"
+    },
+    {
+      "base_sha256": "86ed5d58434224efb7f7bfbffc7d383b2b4ee60dd0ac79bc3d57cd4cafc38104",
+      "byte_identical": true,
+      "current_sha256": "86ed5d58434224efb7f7bfbffc7d383b2b4ee60dd0ac79bc3d57cd4cafc38104",
+      "path": "tests/support/semantic_loop_native_learning_effect.py"
+    },
+    {
+      "base_sha256": "ab6da6df55a6806495f643458887ef240b200b379d1476fe7fa1492cbff201d1",
+      "byte_identical": true,
+      "current_sha256": "ab6da6df55a6806495f643458887ef240b200b379d1476fe7fa1492cbff201d1",
+      "path": "tests/support/semantic_loop_object_states.py"
+    },
+    {
+      "base_sha256": "c684b709fd02b10157c5a69f264727c72dc0bee52e907363fc0a784451966ce0",
+      "byte_identical": true,
+      "current_sha256": "c684b709fd02b10157c5a69f264727c72dc0bee52e907363fc0a784451966ce0",
+      "path": "tests/support/semantic_loop_scientific_learning.py"
+    },
+    {
+      "base_sha256": "4ef529af3151ea72b833821e47c9e80a8fc218e93c97069c47e45e9add60618b",
+      "byte_identical": true,
+      "current_sha256": "4ef529af3151ea72b833821e47c9e80a8fc218e93c97069c47e45e9add60618b",
+      "path": "tests/support/semantic_loop_state_discovery.py"
+    },
+    {
+      "base_sha256": "97f29d43e8bc0808c5daf2670890e97045006091827616902e72d4dff28baef4",
+      "byte_identical": true,
+      "current_sha256": "97f29d43e8bc0808c5daf2670890e97045006091827616902e72d4dff28baef4",
+      "path": "tests/system/test_company_learning_conformance.py"
+    }
+  ],
+  "makefile": {
+    "new_sha256": "36881c02a69d118a339fc602b51ac830b778c759177caa82e74d1ead6c0da65d",
+    "old_sha256": "3e7caba07120544a042d67a6fb6aa5366adde792b13baae047201003949190f3",
+    "only_expected_sap_runtime_manifest_delta": true,
+    "preceding_targets_exact": true,
+    "removed_targets": []
+  },
+  "manifest": {
+    "all_guarantees_assertions_parameters_named_fixtures_and_test_rows_unchanged_except_makefile_input_hash_review": true
+  },
+  "schema_version": "sap-b1-consolidation-runtime-provenance-review-v2",
+  "scope": "Only existing SAP qualification target gains explicit current-agent manifest argument/default. Every preceding Makefile byte and existing recipe remains exact; no runtime/test body/parameter/named setup change. Static preservation only; no Learning/model/capacity execution.",
+  "static_gate": {
+    "active_paths": "35 provider entries,44 MCP registrations,42 composition roots",
+    "command": "make consolidation-check",
+    "exit_code": 0,
+    "preservation_log": "python3 scripts/check_active_paths.py\nActive paths: 35 provider entries, 44 MCP registrations and 42 composition roots classified and checked\npython3 scripts/check_consolidation_preservation.py\nCurrent Makefile pytest targets and focused implementation/assertion mappings exist.\nThis static check does not execute those tests or prove semantic/performance parity.\n"
+  },
+  "status": "reviewed-preserved-static-gate-passed",
+  "updated_makefile_input_count": 168,
+  "witnesses": [
+    {
+      "body_sha256": "3d4d354b655cb4993d6777ded78de4a2ecd3caf07bcefa4414702d3c723a96b5",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-provider-callback-phases",
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/semantic_loop/test_learning_provider_continuity.py::test_search_preserves_original_provider_and_same_proposal_after_two_rank_replacements"
+    },
+    {
+      "body_sha256": "e654c4e157ff1f28d12d7de6a324706ad14c41f423a4902d2754093022aa0663",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-provider-callback-phases",
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/semantic_loop/test_learning_provider_continuity.py::test_wrong_question_provider_is_not_eligible_even_if_its_handle_is_globally_known"
+    },
+    {
+      "body_sha256": "85e6ed60d4ce3cfa0ff309078a001bc78b9d5612780ed11b59c70787d4b1be5a",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-provider-callback-phases",
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/semantic_loop/test_learning_provider_continuity.py::test_question_provider_metadata_roundtrips_batch_and_restore_with_short_object_handles"
+    },
+    {
+      "body_sha256": "5d594c8f673526338a5db8e9943d182ca1bc68970b3f01133a7280a71c0b0dc9",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-provider-callback-phases",
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/semantic_loop/test_learning_provider_continuity.py::test_unfinished_legacy_restore_checks_reintroduced_identity_before_issuing_context"
+    },
+    {
+      "body_sha256": "50a404b741f79b7e2babcc8208f9ed3c04d52b85fcb45e5ce2379ae2434064e8",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-provider-callback-phases",
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/providers/test_learning_cross_cycle_native.py::test_nonfallback_provider_survives_native_search_reranking_and_cold"
+    },
+    {
+      "body_sha256": "488a9b9d8c96a6cb53a308b36d78114f7fcff73a732c62af9e0a956a210614d9",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-provider-callback-phases",
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/providers/test_learning_cross_cycle_native.py::test_cross_cycle_capability_updates_correct_finalize_and_cold_replay"
+    },
+    {
+      "body_sha256": "f9c976da0373bcb546defab30b12737a4b75e4b1bcbe294b2750facd85ad1c7e",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-provider-callback-phases",
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/providers/test_learning_phase_deadlines.py::test_native_phase_accounts_host_work_and_finishes_correction_publication_handoff"
+    },
+    {
+      "body_sha256": "68baa604b6acadf82b9fea332702a471c41e145c5bee275884dd2d73eb3a931e",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-provider-callback-phases",
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/providers/test_learning_phase_deadlines.py::test_native_phase_checkpoints_unfinished_work_once_and_defers_goal"
+    },
+    {
+      "body_sha256": "ab3e57668706604e22bd31c7a174cc52897e4879832908940275251aefa18658",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-provider-callback-phases",
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/providers/test_learning_phase_deadlines.py::test_shared_override_is_explicit_and_standalone_allowance_unchanged"
+    },
+    {
+      "body_sha256": "b2876bb468bdcbb3391138a1b9d71ef106d3ed73527198f36b8e28516bf5a373",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-provider-callback-phases",
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/providers/test_learning_phase_deadlines.py::test_native_source_delivery_metadata_does_not_change_historical_page_dump"
+    },
+    {
+      "body_sha256": "9bdcda3e16150b4982993ff55836222adb2e6b740662a8ed0d8c60f1b0d463a8",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-provider-callback-phases",
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/providers/test_learning_phase_deadlines.py::test_large_base_timeout_keeps_a_shared_goal_reserve"
+    },
+    {
+      "body_sha256": "b25c9f1547974fa5390c3df2c0871b4c13de72476c736b0953cd5644b69e6ef7",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-provider-callback-phases",
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/providers/test_learning_phase_deadlines.py::test_delayed_discovery_can_explicitly_acknowledge_a_valid_empty_selection"
+    },
+    {
+      "body_sha256": "3408db3b6646f26fee6039b5d4820a75dc8cfab5c63eb1a642374d9e8ce777b1",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-provider-callback-phases",
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/providers/test_learning_phase_deadlines.py::test_delayed_unacknowledged_discovery_does_not_manufacture_checkpoint_or_completion"
+    },
+    {
+      "body_sha256": "c266cba183bbdf09cd0553b05d759aa86ce34edba7ed9131ae8e2208ec41986e",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-provider-callback-phases",
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/providers/test_learning_phase_deadlines.py::test_delayed_resumed_context_checkpoints_without_repreparing_or_rediscovery"
+    },
+    {
+      "body_sha256": "78a3d759b5bfa7afbf314f529a26a44b619ffce550182b80eb545f5adb4e7cef",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-provider-callback-phases",
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/providers/test_learning_phase_deadlines.py::test_combined_bound_metadata_and_shutdown_joins_leave_base_calls_unchanged"
+    },
+    {
+      "body_sha256": "73ac27c1f2212511b9bf93e750d6bc5144a46a444d821a40dda0ac16b07f0742",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-provider-callback-phases",
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/providers/test_learning_phase_deadlines.py::test_native_goal_reserve_blocks_research_but_finishes_required_reads_and_correction"
+    },
+    {
+      "body_sha256": "4a25d0f24c73020aacc18edc2ab4a345aee45266646fd41070fc5e025db5b46b",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-provider-callback-phases",
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/providers/test_learning_phase_deadlines.py::test_existing_full_material_reserve_view_keeps_strict_native_delivery"
+    },
+    {
+      "body_sha256": "03244de643a83e03ba1c747cea9d84e85824de6b8882a51a6babc65f139cae8d",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-provider-callback-phases",
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/providers/test_shared_learning_native_hardening.py::test_shared_sdk_learning_capability_gap_next_and_fresh_cold_replay"
+    },
+    {
+      "body_sha256": "39d19836ec920a46da3a1cfef84a2b7775dcfee501bf7dd342091bc06c43c0ba",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-provider-callback-phases",
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/providers/test_shared_learning_native_hardening.py::test_native_phase_checkpoint_defers_goal_and_explicit_resume_cold_replays"
+    },
+    {
+      "body_sha256": "8a068eb66d78a184cc06a0f417261e645a1535b2a55b70fd2599675ab96d9d6c",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-provider-callback-phases",
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/goals/test_goal_question_preparation_handoff.py::test_ordinary_and_prepared_drivers_open_model_once_with_no_grant"
+    },
+    {
+      "body_sha256": "6a6cad820ea961a6c4a58f702335677cbda853352b564d17d40f8ea5dd36af37",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-provider-callback-phases",
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/goals/test_goal_question_preparation_handoff.py::test_preparation_failure_closes_slot_without_opening_a_model"
+    },
+    {
+      "body_sha256": "d5769175593b6af83541172aa5680e8ac922c84f0118e52b70685f97db523923",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-provider-callback-phases",
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/goals/test_goal_question_preparation_handoff.py::test_factory_rejects_another_principal_before_preparing"
+    },
+    {
+      "body_sha256": "485a247e1d1e3ac05d30a530a740c7432c4e52d934034ffba34e5e8753e653f8",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-provider-callback-phases",
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/goals/test_goal_callback_read_boundaries.py::test_native_compute_rechecks_withdrawal_after_model_yield_and_restores"
+    },
+    {
+      "body_sha256": "9073316496f498b55d0fdcb1005202059b61413deda4c3591e7d3543ad7a9d11",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-provider-callback-phases",
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/goals/test_goal_callback_read_boundaries.py::test_post_save_read_stays_fresh_and_recovers_after_withdrawal"
+    },
+    {
+      "body_sha256": "9089dd35e70436033817a2185ed2ba75c9c4da98df4d044f870d9852be545324",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-provider-callback-phases",
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/goals/test_goal_callback_read_boundaries.py::test_coordinator_prepares_next_inside_reader_then_opens_native_journal"
+    },
+    {
+      "body_sha256": "39e6858eeb613951560ba54d745b2d15ad4060df799ad2a6168772410fe36870",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/system/test_company_learning_conformance.py::test_cement_company_learning_preserves_gaps_history_and_execution_fences"
+    },
+    {
+      "body_sha256": "cc83028a3279f66b2780801b3e3db84463699a5f058c25211771d9041a74dda6",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/goals/test_goal_temporal_conformance.py::test_late_processing_warning_marks_history_stale_and_can_be_reassessed"
+    },
+    {
+      "body_sha256": "b5598b74f62ef73818dad71a2c90360afda9f5e65af798dfa27c796e0cea6d5c",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/goals/test_goal_temporal_conformance.py::test_reassessment_retains_authorized_prior_originals_after_new_intake"
+    },
+    {
+      "body_sha256": "460f353794eb338302f83db4c0f7a1848172d2cb129a4359ea0709813b4387e9",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/goals/test_goal_temporal_conformance.py::test_new_intake_retains_old_next_but_blocks_acceptance_and_allows_reassessment"
+    },
+    {
+      "body_sha256": "64fb3b7105235766a5601cd60a533062624132cac8bde3854afe8b9af03d4018",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/goals/test_goal_coverage_product_gap.py::test_new_intake_retains_authorized_assessment_as_historical"
+    },
+    {
+      "body_sha256": "9a741f84b1ac69450ec6769e7204c6ec0a35706e6e10f4e099398a7135230bf0",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/providers/test_learning_intent_boundaries.py::test_native_terminal_bytes_are_checked_after_acknowledgement"
+    },
+    {
+      "body_sha256": "7a72c8ec90f5ba5838fe61adbc96bca5db74c3ed915578e7a7bb77eb0cde2017",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/providers/test_learning_intent_boundaries.py::test_standalone_targeted_mistake_receives_actionable_correction_then_accepts"
+    },
+    {
+      "body_sha256": "aa300c12ed29e6daec66733addd38f496ebeb4fac8dc950601c5080616b0b762",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/providers/test_learning_intent_boundaries.py::test_inquiry_lookup_model_mistake_can_correct_in_same_native_contact"
+    },
+    {
+      "body_sha256": "5bc2eba487d8bf24ebc3fc63297897101487a84bef18855904fc34b3526ce82c",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/providers/test_learning_intent_boundaries.py::test_staged_wire_fixture_omits_absent_optional_coverage_but_keeps_required_nulls"
+    },
+    {
+      "body_sha256": "bc1844daefdf8911fb63a5a6534757527641a58c23b96da986f827c7e9e78bb6",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/providers/test_learning_capability_material_handoff.py::test_native_capability_reference_hydrates_once_then_binds_only_delivered_tail"
+    },
+    {
+      "body_sha256": "d65a3e0ebd394615862e2a38313b4757f60a3410078090c97493ea7f82d3c132",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/providers/test_learning_capability_material_handoff.py::test_native_legal_wide_capability_reads_omitted_support_then_assesses_and_cold_replays"
+    },
+    {
+      "body_sha256": "36bfa5601d22260e62237e56e432432caab33c756f4435a042b9fea83ff0acaf",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/semantic_loop/test_learning_intent_dispositions.py::test_targeted_decline_is_issued_as_correctable_disposition_not_acknowledged"
+    },
+    {
+      "body_sha256": "38ecd340a8d8d7cadfd081e90f734e4da904ed5ffdac027bf1e7ea34f3c9f99d",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/semantic_loop/test_learning_intent_dispositions.py::test_untargeted_decline_remains_valid_and_batch_cannot_acknowledge_targeted_decline"
+    },
+    {
+      "body_sha256": "ef03043c2ed61ce26d57b430196d1b11d22fa31eed5215ba8ab6e98a4994d072",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/semantic_loop/test_learning_intent_dispositions.py::test_native_schema_offers_settlement_only_for_issued_open_untargeted_inquiry"
+    },
+    {
+      "body_sha256": "8f296e03072cb2218ff39e00982788e702ef02aa2b4d82e01ea50bf3ba5694d6",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_learning_intent_host_progress.py::test_actual_pilot_preserves_pending_publication_and_learns_new_batches"
+    },
+    {
+      "body_sha256": "a895c134acd33610d0f2ed9863a87a3c9b61a11c6f2962d68322c9dc3891c03e",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_learning_intent_host_progress.py::test_pilot_still_stops_at_real_failure_or_budget_pause"
+    },
+    {
+      "body_sha256": "f47246ebe625036a633cfb881e8e821b379978012d8cd7583ead497097aa9c08",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_learning_intent_host_progress.py::test_durable_budget_control_is_distinct_from_a_physical_failure_after_checkpoint"
+    },
+    {
+      "body_sha256": "e7a40e4fa5b61a7102f0c07ea1fd61e958d3d07580cf80630991e2b475d75729",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/semantic_loop/test_capability_frontier_selection.py::test_targeted_frontier_selects_relevant_state_and_keeps_exact_answer"
+    },
+    {
+      "body_sha256": "7207f69b789aca83ebf4265281707467517e859a716a11eecfe225feb4b0d195",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/semantic_loop/test_capability_frontier_selection.py::test_targeted_answer_state_is_priority_selected_without_requiring_every_body"
+    },
+    {
+      "body_sha256": "eb6ce523272b88bb7f0fa21b2ce15acea386d4aee262849b7a91b9e6b6d9eed5",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_human_loop_conformance.py::test_later_named_answer_learns_after_inquiry_resolution_without_reopening"
+    },
+    {
+      "body_sha256": "c1d0efb3a39afd73aa8f4723184f6bcddf8dc73f507be9414d601f90ccebef5e",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_human_loop_conformance.py::test_capability_disclosure_checks_earlier_uncited_original_for_recipient"
+    },
+    {
+      "body_sha256": "9c06197e7e999b7ab12b292c3070ac79d7564b9d8711f8f2bf30a244f495de65",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_human_loop_conformance.py::test_gap_work_stops_after_independent_answer_updates_capability_then_reassesses"
+    },
+    {
+      "body_sha256": "1acd4230d081b669b69e9c13290d88d7bf51d66deb0e3b3924f8f3c5ee7a93aa",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_human_loop_conformance.py::test_work_answer_retries_saved_review_after_resolving_inquiry_and_access_restore"
+    },
+    {
+      "body_sha256": "1370c93076483c73dbfaae2afefc3d92f7f40e0ba35e653bb90742b37cc0c0b1",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_retired_need_conformance.py::test_latest_issued_retirement_cannot_fall_back_to_an_older_active_version"
+    },
+    {
+      "body_sha256": "2ec6efb4f54d7dcb538e28f277e157bd186a8a1fc2514622828f3d891dd7c5de",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_retired_need_conformance.py::test_native_host_binding_corrects_to_latest_retired_target_without_changing_saved_context"
+    },
+    {
+      "body_sha256": "70bef9d6a4d9fa1f67226e48852a631222dd02c75b6fb98d90eb9d621c0cb866",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_retired_need_native.py::test_native_retired_need_corrects_without_reopening_execution_then_cold_replays"
+    },
+    {
+      "body_sha256": "7cd61a59b1d9efaad8b9f54bb71f548918ca873c79c2c1b318e8f23f5a76a134",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_design_program_conformance.py::test_saved_program_keeps_design_submission_distinct_from_acceptance_or_operation"
+    },
+    {
+      "body_sha256": "58c45a662e8755aa018caeb23a5e2216dcc7a931425421d4272ba7b855cbb3b5",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_design_program_conformance.py::test_well_formed_unsupported_upgrades_fail_the_case_specific_semantic_witness"
+    },
+    {
+      "body_sha256": "069e5af3ac5733680b0211f05e3f1ddc2bd8c31a1846977adcb3d22de60aa530",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/execution/test_retired_capability_work_history.py::test_completed_work_stays_readable_after_operational_retirement"
+    },
+    {
+      "body_sha256": "2f5c78b8c9448d14a19ce65b8254d3865580764d0dc0b721945dd320cf25960d",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/semantic_loop/test_learning_historical_sources.py::test_completed_source_receipt_keeps_history_but_rechecks_actual_document_access"
+    },
+    {
+      "body_sha256": "000803b5ab80be5e47e56a5977c5dc0559cbfee37de8014ff6dd1ace2c227c7e",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/connectors/test_notion_trial_lifecycle.py::test_v2_active_revision_retains_stable_page_identity_and_complete_raw_lineage"
+    },
+    {
+      "body_sha256": "cf8512640a3576fc3e72cc8e0e5da065a868dc71d75d75bc3b26969574468c58",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/connectors/test_notion_trial_lifecycle.py::test_archived_metadata_is_captured_without_body_fetch_and_v2_stages_tombstone"
+    },
+    {
+      "body_sha256": "05268f2500e48cdc33618b44e8fed5e6886992df1c9080349c0e8e58bcce5979",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/connectors/test_notion_trial_lifecycle.py::test_legacy_v1_normalizer_wire_is_exact_after_lifecycle_addition"
+    },
+    {
+      "body_sha256": "f11de274bffc554f0216136efdd4368dcaf121b4ab867163d6d0d0fc91bfd6fb",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/connectors/test_notion_trial_lifecycle.py::test_current_command_creates_v2_then_preserves_sealed_spool_without_recapture"
+    },
+    {
+      "body_sha256": "8521932fd184c9825a24608ee14dbeea78dddaa8e3ea11422cb800c5ee0fc97e",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/connectors/test_notion_trial_lifecycle.py::test_payload_version_cannot_be_relabelled_as_another_normalizer"
+    },
+    {
+      "body_sha256": "6f8f63bb69142062b129f920ad283d5fe2d3f30b8bf00214635b7eb2b8b0cfe2",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_notion_revision_import.py::test_captured_legacy_upgrade_edit_archive_is_atomic_selective_and_cold_replayable"
+    },
+    {
+      "body_sha256": "b2e5386a865a40a697e93a9fb30131f5eac7b4266ede0f572a60cd5db97253fe",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_notion_revision_import.py::test_first_capture_archive_has_honest_zero_body_receipt_and_no_invented_identity"
+    },
+    {
+      "body_sha256": "b4ddae746ffc5072026d87f9cec33cd412a96c243edc322d4fef652642b1b267",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_notion_revision_import.py::test_v2_revisions_reuse_sections_and_restore_without_retiring_unrelated_native_page"
+    },
+    {
+      "body_sha256": "0bb7a62fd023277ea7da4e293886449d61ff6348b0f01669108dc762e91a4cee",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_notion_revision_import.py::test_incomplete_current_capture_cannot_replace_a_complete_native_head"
+    },
+    {
+      "body_sha256": "5c453a75430471b9adad06a1a272bd36345b035a0cb9992b503d19a47998d572",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_notion_revision_import.py::test_captured_archive_upgrades_legacy_identity_without_any_new_body"
+    },
+    {
+      "body_sha256": "bfbf4cb0ed8761f7287c6f2f88096a676d707f85ae628700936b26bcd11f6cc5",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_notion_revision_import.py::test_company_snapshot_accepts_explicit_metadata_only_import_without_model_plan"
+    },
+    {
+      "body_sha256": "7c6033b4934644d01aec98567e293c6ae6d065c7aa19a096626d48aa947e7c6d",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-company-learning-conformance",
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/semantic_loop/test_learning_hydration_scope.py::test_known_uncached_other_question_reference_does_not_hydrate_current_capability"
+    },
+    {
+      "body_sha256": "11400e31ae6dd09f50a08baf6eeab9e778c1eb062e88c09a64506f750cd3cf62",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-goal-identity-continuity",
+      "guarantee": "goal-native-identity-continuity",
+      "target": "tests/answering/test_selected_goal_identity_context.py::test_selected_identity_metadata_is_in_current_context_without_extra_acquisition"
+    },
+    {
+      "body_sha256": "2cce15da388745b6627b4d7a1053059af8c26afc8c76f4dc9fb785144be0469f",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-goal-identity-continuity",
+      "guarantee": "goal-native-identity-continuity",
+      "target": "tests/answering/test_selected_goal_identity_context.py::test_fresh_phase_reissues_exact_same_people_and_revocation_restoration_is_fresh"
+    },
+    {
+      "body_sha256": "197b4136a6a8247d132a2a896493a72d28a07e83d50b508b7c2f46f8fd411bf3",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-goal-identity-continuity",
+      "guarantee": "goal-native-identity-continuity",
+      "target": "tests/providers/test_goal_identity_choices.py::test_goal_correction_labels_every_current_eligible_identity"
+    },
+    {
+      "body_sha256": "7ce715a4f587f4825ca9fabda10cb1ebc2e998fa1b52329c158713af4e30777f",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-goal-identity-continuity",
+      "guarantee": "goal-native-identity-continuity",
+      "target": "tests/providers/test_goal_object_reference_continuity.py::test_sdk_prior_object_rebinds_to_same_current_identity_for_each_next_branch"
+    },
+    {
+      "body_sha256": "6625c3961f5e5ee47f794067e0f23da3789194ecde2655058abc7445dd08a428",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-goal-identity-continuity",
+      "guarantee": "goal-native-identity-continuity",
+      "target": "tests/providers/test_goal_object_reference_continuity.py::test_same_identity_person_alias_is_typed_and_permission_is_fresh_at_submission"
+    },
+    {
+      "body_sha256": "a0e92cbe78f7a2eccf799f325c218d6cd8a6a5a48d4a5b1722100655f5455927",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-goal-identity-continuity",
+      "guarantee": "goal-native-identity-continuity",
+      "target": "tests/providers/test_goal_object_reference_continuity.py::test_identity_alias_never_promotes_absent_wrong_kind_or_unissued_reference"
+    },
+    {
+      "body_sha256": "7ad131a0be33409c4b769a764268a126893defdeb92dde993606ad61793c383c",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-goal-identity-continuity",
+      "guarantee": "goal-native-identity-continuity",
+      "target": "tests/providers/test_goal_object_reference_continuity.py::test_object_aliases_do_not_rewrite_versioned_next_conditions"
+    },
+    {
+      "body_sha256": "ff0b4c0cb4ff334208810b45e459588987e71d232cce0aba45e36ef041606d21",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-goal-identity-continuity",
+      "guarantee": "goal-native-identity-continuity",
+      "target": "tests/providers/test_goal_object_reference_continuity.py::test_unemitted_candidate_does_not_gain_identity_continuity_from_current_visibility"
+    },
+    {
+      "body_sha256": "13ba5bd4cb4ec9f9248ce0ad11f996b84fae96ae9dcdd9d81df73d900f9c81a8",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-goal-identity-continuity",
+      "guarantee": "goal-native-identity-continuity",
+      "target": "tests/providers/test_goal_object_reference_continuity.py::test_failed_packet_does_not_register_identity_choices_that_were_never_emitted"
+    },
+    {
+      "body_sha256": "7b1ec70f07bdbc0bf7541b0bf53b3d4708d9fd5aac59a97238dd098d300b1640",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-goal-identity-continuity",
+      "guarantee": "goal-native-identity-continuity",
+      "target": "tests/goals/test_goal_identity_continuity.py::test_native_gap_next_preserves_canonical_person_without_reselection_and_cold"
+    },
+    {
+      "body_sha256": "5775789c1fecf57b8c19006d92439a95c1547758a5f181a382e409981eefd2ea",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-operation-reuse",
+      "guarantee": "learning-complete-operation-reuse",
+      "target": "tests/goals/test_learning_operation_reuse.py::test_acquisition_checks_original_bases_once_and_preserves_actual_context"
+    },
+    {
+      "body_sha256": "7cc9168404b59efd38a3b7982e44d99b81550d63e757e7f261355a3a9652aaca",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-operation-reuse",
+      "guarantee": "learning-complete-operation-reuse",
+      "target": "tests/goals/test_learning_operation_reuse.py::test_current_state_support_is_shared_across_seed_snapshots_but_not_fresh_operations"
+    },
+    {
+      "body_sha256": "7f2d338f5163fc3caa170b0b77ae93f3ef19cee9631586a0801e24a9d2cfa5dd",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-operation-reuse",
+      "guarantee": "learning-complete-operation-reuse",
+      "target": "tests/goals/test_learning_operation_reuse.py::test_saved_goal_uses_known_exposure_and_still_rechecks_withdrawal"
+    },
+    {
+      "body_sha256": "5868ad1f210333c2fcdacfe1dd11f30abf457be8143982607bdeff01bcbeab79",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-operation-reuse",
+      "guarantee": "learning-complete-operation-reuse",
+      "target": "tests/goals/test_learning_operation_reuse.py::test_reuse_key_cannot_hide_a_changed_request_snapshot"
+    },
+    {
+      "body_sha256": "45f034a7d1e89f6cdb22eded1561ef24b469ef86c1bd44568a9f2d1439e44823",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-operation-reuse",
+      "guarantee": "learning-complete-operation-reuse",
+      "target": "tests/answering/test_feedback_visibility_work.py::test_complete_feedback_ids_are_batched_and_reused_only_inside_one_boundary"
+    },
+    {
+      "body_sha256": "4f3cf632b54818a772aa55746015da51c0d24ad6880e855eb61b7c64d4585db8",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-operation-reuse",
+      "guarantee": "learning-complete-operation-reuse",
+      "target": "tests/answering/test_feedback_visibility_work.py::test_failed_input_verification_cannot_authorize_a_later_correction"
+    },
+    {
+      "body_sha256": "05aa555f736d335f90fa32c56f800f6448dac0acc6589b4b4a505420e919349d",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-operation-reuse",
+      "guarantee": "learning-complete-operation-reuse",
+      "target": "tests/semantic_loop/test_learning_authorization_work.py::test_unchanged_native_capability_read_checks_cas_without_journaling_again"
+    },
+    {
+      "body_sha256": "91be09de26bd7928b0b172a4f7371f45115f499be04e636905fac747e7ecc516",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-operation-reuse",
+      "guarantee": "learning-complete-operation-reuse",
+      "target": "tests/semantic_loop/test_learning_authorization_work.py::test_capability_read_owns_returned_authority_and_publication_keeps_full_uncited_input"
+    },
+    {
+      "body_sha256": "d10d76ee8ff2b9d8c5f5901beabbcd51e8ce9239a69522ee04dcf5e1874dd666",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-operation-reuse",
+      "guarantee": "learning-complete-operation-reuse",
+      "target": "tests/providers/test_learning_material.py::test_known_capability_catalog_reuses_delivery_but_exact_reads_and_restore_stay_complete"
+    },
+    {
+      "body_sha256": "03244de643a83e03ba1c747cea9d84e85824de6b8882a51a6babc65f139cae8d",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-operation-reuse",
+      "guarantee": "learning-complete-operation-reuse",
+      "target": "tests/providers/test_shared_learning_native_hardening.py::test_shared_sdk_learning_capability_gap_next_and_fresh_cold_replay"
+    },
+    {
+      "body_sha256": "71d60bae98a596ed8c2dfde56050589f292470aa3bf294144d12f93c9e889441",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-product-comparison-packet",
+      "guarantee": "product-comparison-packet-delivery",
+      "target": "tests/answering/test_product_comparison_packet.py::test_comparison_packing_covers_subjects_in_ordinary_and_original_modes"
+    },
+    {
+      "body_sha256": "d9738d26d03a1e59f8e27bc365ff2081882edb7bc83eb78cf3bfc5b3d3d02f24",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-product-comparison-packet",
+      "guarantee": "product-comparison-packet-delivery",
+      "target": "tests/answering/test_product_comparison_packet.py::test_cli_comparison_survives_real_packet_pressure_search_release_and_replay"
+    },
+    {
+      "body_sha256": "1dec8231efed9359a490ee9c93ada0b2b993fd4043083a17606539456bb2b383",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-product-context-budget",
+      "guarantee": "product-context-budget-discoverability",
+      "target": "tests/answering/test_product_context_budget.py::test_real_cli_overflow_preserves_subjects_and_retrieves_omitted_original"
+    },
+    {
+      "body_sha256": "19421a525efb1b7e136fe8f1b4c31994b5045f9192167e7df0bd2c0e811d33fb",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-product-context-budget",
+      "guarantee": "product-context-budget-discoverability",
+      "target": "tests/answering/test_product_context_budget.py::test_candidate_omission_keeps_authorized_relevance_and_complete_source_leads"
+    },
+    {
+      "body_sha256": "914a97bd0a9603cca15f486af2e792a0cc7f16f2132d2b9dc31af1acb0453f0a",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-product-context-budget",
+      "guarantee": "product-context-budget-discoverability",
+      "target": "tests/answering/test_product_context_budget.py::test_candidate_omission_exact_read_answers_and_authorizes_unread_leads"
+    },
+    {
+      "body_sha256": "9333175247333e36c871223adb00d475a034ef854aa0b14ca75a8ecfbc0e184c",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-product-context-budget",
+      "guarantee": "product-context-budget-discoverability",
+      "target": "tests/answering/test_product_context_budget.py::test_many_candidate_leads_preserve_selected_answers_and_report_unlisted_coverage"
+    },
+    {
+      "body_sha256": "253b557d4fa184ab68c8d87b8c1662c77a1bf8930dd093467d038d569ad5d4f5",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-pilot-native-qualification",
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/app/test_pilot_automation.py::test_custom_saved_cadence_executes_each_prefix_once"
+    },
+    {
+      "body_sha256": "a23ee9ba91f0c67e476542b4362dfbe2dd05ac5fad284f6c5649415123871d5b",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-pilot-native-qualification",
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/app/test_pilot_automation.py::test_automatic_prefixes_are_isolated_across_tenants"
+    },
+    {
+      "body_sha256": "4c693216ae79826f8df04a81e890d6918b4b0fd41232037b8e5016a1960d8d70",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-pilot-native-qualification",
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/app/test_pilot_automation.py::test_automatic_outcome_matrix_prevents_unapproved_redispatch"
+    },
+    {
+      "body_sha256": "131c272922b35254e3108911cf719a778720f135a8ed92038863037097362d9e",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-pilot-native-qualification",
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/product/test_pilot_tenant_scope.py::test_foreign_goal_denial_then_own_goal_and_purpose_correction_succeed"
+    },
+    {
+      "body_sha256": "837ffb56912a0997bc04738dcfa18a0e9843efec5793a4ff2468245061d86819",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-pilot-native-qualification",
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/answering/test_product_context_budget.py::test_irreducible_request_corrects_to_narrower_native_answer_without_limit_increase"
+    },
+    {
+      "body_sha256": "cc0d1ff98b82fd28bdcc2ef47f116779b06f0c7ebc264766b20ba26a322e6547",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-pilot-native-qualification",
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/product/test_company_preview.py::test_parallel_cli_reservations_preserve_ordinals_limits_and_unknown_holds"
+    },
+    {
+      "body_sha256": "e8e5d33778646938cf3c54d19f39aa8753e5dd69cddfb10ec40c41a360f32673",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-pilot-native-qualification",
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/product/test_goal_ask_cli_journey.py::test_current_cli_goal_ask_source_correction_reassessment_and_recovery"
+    },
+    {
+      "body_sha256": "6d1f823cb72b43761811a5b0c5eaaf1b03776410af19afab5bb44dc3cd4b2c05",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-pilot-native-qualification",
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/answering/test_product_context_budget.py::test_new_search_facet_keeps_relevance_through_merge_and_overflow"
+    },
+    {
+      "body_sha256": "0620fefdc4142185ba5fba8bc680b48a768d095972c53daeb7173d5d8a2d0fb1",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-pilot-native-qualification",
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/app/test_pilot_automation.py::test_automatic_status_storage_failure_holds_next_dispatch"
+    },
+    {
+      "body_sha256": "361f692bbe4ee22e13f56602f3a4fdcc369a707a4658815a07c261d76b459764",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-pilot-native-qualification",
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/product/test_company_preview.py::test_parallel_cli_reported_token_overrun_preserves_charge_and_holds_dispatch"
+    },
+    {
+      "body_sha256": "8f296e03072cb2218ff39e00982788e702ef02aa2b4d82e01ea50bf3ba5694d6",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-pilot-native-qualification",
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/app/test_learning_intent_host_progress.py::test_actual_pilot_preserves_pending_publication_and_learns_new_batches"
+    },
+    {
+      "body_sha256": "9f6c26d6f8170b3bf00ee99c15368368b739b09ef99a12bdba4fe9f1aef02b8f",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-pilot-native-qualification",
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/app/test_learning_pending_recovery_contract.py::test_cli_watch_continues_only_acknowledged_publication_waiters"
+    },
+    {
+      "body_sha256": "4a600f1e012cf7f59341df0f1ea547019700ebd03ed75fe504575b989f3dfc98",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-ask-selection-attribution",
+      "guarantee": "ask-material-coverage-identity-support",
+      "target": "tests/semantic_loop/test_comparison_content_coverage.py::test_broad_title_update_and_old_facet_survive_named_subject_pressure_and_reauthorization"
+    },
+    {
+      "body_sha256": "232e45c58c2c10e8c279e3794cc4ba61f9b515571f74e6945fa55895fcba22f0",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-ask-selection-attribution",
+      "guarantee": "ask-material-coverage-identity-support",
+      "target": "tests/semantic_loop/test_state_identity_support.py::test_source_binding_support_reaches_native_revision_and_legacy_saved_input"
+    },
+    {
+      "body_sha256": "1dec8231efed9359a490ee9c93ada0b2b993fd4043083a17606539456bb2b383",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-ask-selection-attribution",
+      "guarantee": "ask-material-coverage-identity-support",
+      "target": "tests/answering/test_product_context_budget.py::test_real_cli_overflow_preserves_subjects_and_retrieves_omitted_original"
+    },
+    {
+      "body_sha256": "2017e63939d045f7adf2db0aa48a82cffce4f37519c5c2369ecafc59fa2e02f1",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-ask-selection-attribution",
+      "guarantee": "ask-material-coverage-identity-support",
+      "target": "tests/semantic_loop/test_state_identity_support_admission.py::test_add_carries_issued_mapping_proof_and_rejects_its_withdrawal"
+    },
+    {
+      "body_sha256": "3a4333e9111cd8da35ba1e637227aedb161129eb7ebea54d1e403157f32b60f2",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-authorization-batching",
+      "guarantee": "learning-complete-authorization-batching",
+      "target": "tests/semantic_loop/test_learning_authorization_batching.py::test_recursive_native_context_uses_one_complete_source_and_state_union"
+    },
+    {
+      "body_sha256": "58bd120b0430bc372d872364ba7fd3fc86d8172906c0833a6da7c6ed06d54d68",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-authorization-batching",
+      "guarantee": "learning-complete-authorization-batching",
+      "target": "tests/semantic_loop/test_learning_authorization_batching.py::test_batch_failure_clears_tentative_inputs_then_real_read_and_cold_replay_succeed"
+    },
+    {
+      "body_sha256": "2093b71c319eba0a6be1e5b8f0e2e9dc4183379780992a22783aa9acb225f131",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-authorization-batching",
+      "guarantee": "learning-complete-authorization-batching",
+      "target": "tests/semantic_loop/test_learning_authorization_batching.py::test_batch_keeps_uncited_source_withdrawal_fresh_then_restores"
+    },
+    {
+      "body_sha256": "6afba36ace68a83ce02556bcb46ff3b4d9178ecf6ddec0e6aa42d8f05b5c85ee",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-authorization-batching",
+      "guarantee": "learning-complete-authorization-batching",
+      "target": "tests/semantic_loop/test_learning_authorization_batching.py::test_batch_scopes_principal_snapshot_and_historical_purpose"
+    },
+    {
+      "body_sha256": "bc1624e3639ed9d4e3d991e8cdf0039a60c5bfcf63ad7f7b92910b43760608b6",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-authorization-batching",
+      "guarantee": "learning-complete-authorization-batching",
+      "target": "tests/semantic_loop/test_learning_authorization_batching.py::test_caught_nested_failure_cannot_turn_a_tentative_batch_into_authority"
+    },
+    {
+      "body_sha256": "0c26c5e24bab97e6f5ca84645cad7cf9393124c48d45769cc0e4475a6299a8e4",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-host-measurement",
+      "guarantee": "learning-complete-host-performance-qualification",
+      "target": "tests/providers/test_learning_host_qualification.py::test_complete_matched_success_can_qualify"
+    },
+    {
+      "body_sha256": "35423e19e14f044b27b49c8c20157351d9a04e325083b76a2b50b7fb607ae65e",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-host-measurement",
+      "guarantee": "learning-complete-host-performance-qualification",
+      "target": "tests/providers/test_learning_host_qualification.py::test_omitting_a_native_stage_cannot_qualify"
+    },
+    {
+      "body_sha256": "18d917e0d00873713538be54f9d8dcd878f85ce059e613131bb6f8a9131cacac",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-host-measurement",
+      "guarantee": "learning-complete-host-performance-qualification",
+      "target": "tests/providers/test_learning_host_qualification.py::test_zero_time_cannot_stand_in_for_a_committed_publication"
+    },
+    {
+      "body_sha256": "8db0c4186f9e21ec6e8e08f239f807ba8886a93f2eaa353883b090e459dc5824",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-host-measurement",
+      "guarantee": "learning-complete-host-performance-qualification",
+      "target": "tests/providers/test_learning_host_qualification.py::test_command_exit_status_enforces_qualification"
+    },
+    {
+      "body_sha256": "30d687de8a7e7c34dec231b109e069406166d91542b904c1b5897b3fd13245ba",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-host-measurement",
+      "guarantee": "learning-complete-host-performance-qualification",
+      "target": "tests/providers/test_learning_host_qualification.py::test_three_matching_substitutes_cannot_replace_the_declared_retained_case"
+    },
+    {
+      "body_sha256": "a923f8509728d7671ea41aee838a7e53c173d0a116010b952898bd4834ac2e75",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-host-measurement",
+      "guarantee": "learning-complete-host-performance-qualification",
+      "target": "tests/providers/test_learning_host_qualification.py::test_faster_helpers_cannot_hide_over_budget_complete_operation"
+    },
+    {
+      "body_sha256": "6ccacf7fcbab54da269121cf67bc2629f2a2ad469ae186eb604eb01d6818db6c",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-host-measurement",
+      "guarantee": "learning-complete-host-performance-qualification",
+      "target": "tests/providers/test_learning_host_qualification.py::test_partial_or_unmatched_evidence_cannot_qualify"
+    },
+    {
+      "body_sha256": "7956b912344348b532d436e6e2c773c17dbe236f9dbf0b2581ee98cea0f949ce",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-host-measurement",
+      "guarantee": "learning-complete-host-performance-qualification",
+      "target": "tests/providers/test_learning_host_qualification.py::test_failed_or_modified_receipt_cannot_be_relabelled_as_pass"
+    },
+    {
+      "body_sha256": "0e78042313aacb9ef91d77511ec69ef3a81bbac6265c3b9942e75addffc0cb83",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-current",
+      "guarantee": "learning-complete-host-performance-qualification",
+      "target": "tests/architecture/test_consolidation_preservation.py::test_complete_learning_host_target_cannot_be_removed_or_bypass_failure"
+    },
+    {
+      "body_sha256": "cbbe11faf48970d7736f21c07073194a8665924f51c94d69a6fdbf9fbf768f84",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-host-latency-repair",
+      "guarantee": "learning-provider-inquiry-complete-operation-batching",
+      "target": "tests/semantic_loop/test_learning_provider_inquiry_batches.py::test_recursive_native_provider_and_inquiry_requirements_have_one_fresh_batch"
+    },
+    {
+      "body_sha256": "180160d3cb3e7ff9371812c5e4f859d2e8e104c959a9a5f1e17c45109706c290",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-host-latency-repair",
+      "guarantee": "learning-provider-inquiry-complete-operation-batching",
+      "target": "tests/semantic_loop/test_learning_provider_inquiry_batches.py::test_provider_or_inquiry_flush_fault_discards_tentative_authority_then_recovers"
+    },
+    {
+      "body_sha256": "407737ea06ee7efe049d7a38ec3e774be70923ba5077c8d63db5581f022c6c9f",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-host-latency-repair",
+      "guarantee": "learning-provider-inquiry-complete-operation-batching",
+      "target": "tests/semantic_loop/test_learning_lookup_input_contract.py::test_lookup_only_inquiry_input_revocation_denies_then_restores_publication_and_cold_replay"
+    },
+    {
+      "body_sha256": "a46836a49d5c4b8d834da19e1e856fd5a9bec785dbe51c66d83b9e5d5500d01c",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-host-latency-repair",
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/semantic_loop/test_learning_source_page_batches.py::test_recursive_source_pages_resolve_one_fresh_membership_then_cold_replay"
+    },
+    {
+      "body_sha256": "4115ee15c15c338d48bc48536b798f39085263d768b6f3fc17f936d742a72a72",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-host-latency-repair",
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/semantic_loop/test_learning_source_page_batches.py::test_source_page_flush_fault_discards_tentative_authority_then_native_retry_succeeds"
+    },
+    {
+      "body_sha256": "e9e375ade596c93565142ee49feb25e48ebf3e167869a8d096d29c1a94f9428d",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-host-latency-repair",
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/semantic_loop/test_learning_source_page_batches.py::test_batched_pages_reject_first_changed_page_before_later_offset_then_recover"
+    },
+    {
+      "body_sha256": "8200f1ef114e34c874b8d7497befe8dcbf5797bd757f2b8897fb46672ede9bc5",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-host-latency-repair",
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/semantic_loop/test_learning_source_page_batches.py::test_uncited_unread_source_member_withdrawal_blocks_native_and_cold_replay_then_restores"
+    },
+    {
+      "body_sha256": "ef39f952f57a234536547dee4207241eb3276582a6a322b97b9d1a71e49e260b",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-host-latency-repair",
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/semantic_loop/test_capability_verified_receipts.py::test_verified_receipt_reuses_typed_inputs_but_rechecks_native_sources"
+    },
+    {
+      "body_sha256": "a8e6f4e994f0499bffe5eb9ab3f455b3e8977b0e8576fde97830933dcc9782e1",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-host-latency-repair",
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/semantic_loop/test_capability_verified_receipts.py::test_actual_receipt_changes_invalidate_prepared_inputs_then_restore"
+    },
+    {
+      "body_sha256": "653468aabbd8ae17accf429f944be10474dd9b6635faf765f39465c42af932c8",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-host-latency-repair",
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/semantic_loop/test_capability_verified_receipts.py::test_prepared_inputs_preserve_principal_cutoff_and_private_record"
+    },
+    {
+      "body_sha256": "1a1b824cfa98d53dbadf8095d82421ad2e402ce871ed706a029284798bddf714",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-host-latency-repair",
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/semantic_loop/test_capability_verified_receipts.py::test_caught_prepared_authorization_fault_clears_all_boundary_state"
+    },
+    {
+      "body_sha256": "fb42c8d9f463a8147e00cea72e9b4a756ef39d713bd54182e04b2423d066a1e5",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-host-latency-repair",
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/semantic_loop/test_capability_verified_receipts.py::test_legacy_mutating_callback_never_retains_private_inputs"
+    },
+    {
+      "body_sha256": "fba7e0aaf33c75ca967069b8c84afb4be26ec2988f26a96ff0fb788a8127cfde",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-host-latency-repair",
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/retrieval/test_notion_lookup_work.py::test_exact_notion_lookup_does_not_regex_scan_unrelated_locators"
+    },
+    {
+      "body_sha256": "390639e0053b7937cba212a8ed1e1372140d2ad6dd1953443ce3098b0b6bbba6",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-host-latency-repair",
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/retrieval/test_notion_lookup_work.py::test_notion_prefilter_preserves_every_supported_optional_hyphen_alias_and_case"
+    },
+    {
+      "body_sha256": "0f424e64ede8e963abbaebbca6f601616d08fe31cf5118be9a07634f06c6d85a",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-host-latency-repair",
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/retrieval/test_notion_lookup_work.py::test_native_notion_partial_hyphen_uppercase_alias_keeps_registered_section_scope"
+    },
+    {
+      "body_sha256": "1ed1cec7c5787719cbf62f8de667639dcb158c8bb08b41db37b669f529542907",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-host-latency-repair",
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/semantic_loop/test_learning_authorization_work.py::test_grouped_capability_readback_and_goal_inputs_recheck_uncited_sources"
+    },
+    {
+      "body_sha256": "12ace8e5e5eaa000f04a3b684af3c9eef3af5756aae1518e534a22780359fb09",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-host-latency-repair",
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/capabilities/test_cross_cycle_admission.py::test_local_graph_rejection_precedes_historical_basis_and_new_write"
+    },
+    {
+      "body_sha256": "6a189e8415362f56bc73bec20167a8cfffc199685cdb35f9e0b7b8b34f1c4a7e",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-host-latency-repair",
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/execution/test_work_boundary_regressions.py::test_recursive_currentness_releases_connections_before_child_reads"
+    },
+    {
+      "body_sha256": "fabaab2c681a667af274b83a15d1e6b19a7e81ae8367bc0e33727da9fc7c35ac",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-host-latency-repair",
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/execution/test_work_boundary_regressions.py::test_episode_only_grandchild_progress_preserves_compatible_parent_currentness"
+    },
+    {
+      "body_sha256": "ca25588f21784116dde903f194de65827becd38d26eb3790344c0e4c253f6ac4",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-structural-host-work",
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/semantic_loop/test_capability_graph_work.py::test_sibling_references_share_one_preparation_across_fresh_reads"
+    },
+    {
+      "body_sha256": "1770e835bc09ca4aa208da97883a908551342721a6d8a8be78f5999599cb32c0",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-structural-host-work",
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/semantic_loop/test_capability_graph_work.py::test_unrelated_cached_publications_do_not_expand_requested_header_work"
+    },
+    {
+      "body_sha256": "d1b87c3b7d33cdd66fe64d629fdcfc2d9feacb5885390f6347abaf4cf14f0167",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-structural-host-work",
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/semantic_loop/test_capability_graph_work.py::test_component_review_evaluates_vertices_and_edges_once"
+    },
+    {
+      "body_sha256": "e0c23866a1b0d74d91f57b5dfd6fb1c4189319867c605cddffb0af2a92e9dd7b",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-structural-host-work",
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/semantic_loop/test_capability_graph_work.py::test_cold_publication_work_is_linear_independent_of_warm_cache_capacity"
+    },
+    {
+      "body_sha256": "26ec338f5d33073c106418dbda32a36c63718e16705669f233be28719d5bd41b",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-structural-host-work",
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/semantic_loop/test_capability_graph_work.py::test_cycle_tainted_reviews_do_not_become_path_independent_memo_entries"
+    },
+    {
+      "body_sha256": "e58746e887d6be37c3ab494d633c38331ca624ef0ff9f7c05521ee3aa070f28e",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-structural-host-work",
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/semantic_loop/test_capability_graph_work.py::test_operation_preparation_survives_lru_eviction_before_a_later_sibling"
+    },
+    {
+      "body_sha256": "467b6d9c548acb2b6fd8e5a0b9e793f4422c3e687faacf5f98614053890c6057",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-structural-host-work",
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/semantic_loop/test_capability_graph_work.py::test_single_requested_member_does_not_fill_all_siblings_into_operation_records"
+    },
+    {
+      "body_sha256": "9511d71d696d41411cda3ea7caa63ba0a78b2f74b8959b30fd01f7df5824084d",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-structural-host-work",
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/semantic_loop/test_capability_graph_work.py::test_deep_review_uses_one_push_pop_stack_and_copies_only_public_outputs"
+    },
+    {
+      "body_sha256": "5e14b18d118a493cf47f489df332448bc9658a910434a7c44235ff8e7904d6dd",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-structural-host-work",
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/semantic_loop/test_capability_graph_work.py::test_warm_declared_dependency_closure_primes_one_reachable_batch"
+    },
+    {
+      "body_sha256": "cdb9a17539867a7ff746f5667d828cbf01542356dd63322567a2679c5414e2fd",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-structural-host-work",
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/semantic_loop/test_capability_graph_work.py::test_catalog_primes_its_actual_frontier_once_and_keeps_per_row_denial_filter"
+    },
+    {
+      "body_sha256": "e2e9ac1d8cabe8503ea0ea251925a95dc358d39785f60f6c3d0f29c0b9211cb8",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-structural-host-work",
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/app/test_state_original_batching.py::test_distinct_bases_union_acquisition_once_with_serial_output_parity"
+    },
+    {
+      "body_sha256": "a90f9aa6e06e0c20d0f82020c06f34eb13ff370b81b15ab1e80f4de1b078793e",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-structural-host-work",
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/app/test_state_original_batching.py::test_native_navigation_duplicate_selections_keep_constant_work_and_exact_output"
+    },
+    {
+      "body_sha256": "ddfaaadc8e4a7f7f5c13478559e98f9e829bc0719a1484933669fcdac71537fa",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-structural-host-work",
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/app/test_state_original_batching.py::test_group_failure_preserves_every_ledger_then_explicit_correction_completes"
+    },
+    {
+      "body_sha256": "40c9d90c85a99f223215d37b4d02c18c286e388bbe7fbfe270297050e4e0ca6a",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-structural-host-work",
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/app/test_state_original_batching.py::test_multiple_pages_of_one_basis_hash_full_support_once"
+    },
+    {
+      "body_sha256": "2c023bce05d4f95a390292b25d8c08464a1b9b82a93a8695f52e4c67bfc331f9",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-structural-host-work",
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/providers/test_native_projection_work.py::test_native_joint_builds_zero_discarded_previews_and_preserves_exact_material"
+    },
+    {
+      "body_sha256": "a12898f5ddc13cb28b213234eb171cde79d019d47faa351b98a368f348eaca39",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-structural-host-work",
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/providers/test_native_projection_work.py::test_every_native_original_reader_producer_forwards_the_batch_owner"
+    },
+    {
+      "body_sha256": "3c7b685e23c8165f50433dcafb283e64c3c02b5324508fef879b9dbd46591cff",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-structural-host-work",
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/providers/test_product_preparation_owner.py::test_one_actual_product_preparation_per_contact_with_exact_fitted_accounting"
+    },
+    {
+      "body_sha256": "81bd84c1cf94563c4a4fe2ce4b4764f31b610d5d202c7ebdeee08257e6e12999",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-structural-host-work",
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/providers/test_product_preparation_owner.py::test_full_request_nested_input_and_excluded_protocol_and_config_invalidate_preparation"
+    },
+    {
+      "body_sha256": "3a822f84794df0c5ab70fe2216907eaa43b50b23ece7a8c0cafacd17ac36769b",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-structural-host-work",
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/providers/test_product_preparation_owner.py::test_failed_contact_clears_preparation_before_explicit_correction"
+    },
+    {
+      "body_sha256": "d7e64d894baab1a8a420458ae5506a66d0a613dd90be95f3ad5e66d126da4011",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-structural-host-work",
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/providers/test_product_preparation_owner.py::test_failed_preparation_and_failed_preflight_leave_no_pending_artifact"
+    },
+    {
+      "body_sha256": "c6d02d4e42c847f12bdbfa4852822a5b199777ac388a8a6a36a47615711fd9aa",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-structural-host-work",
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/semantic_loop/test_capability_verified_receipts.py::test_native_cold_reads_wide_once_and_warm_dependency_headers_batch_once"
+    },
+    {
+      "body_sha256": "b19153d9d792cfe3b6e2535afafea64ee941a2bf3cdc4465b067fd2dbdd805c0",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-structural-host-work",
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/semantic_loop/test_capability_verified_receipts.py::test_fresh_requested_version_membership_and_metadata_survive_private_reuse"
+    },
+    {
+      "body_sha256": "81cd5c021f49dd58f192928a373f0ced208769fbf812a6949fb8f7bd108c600c",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-structural-host-work",
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/app/test_state_original_selection_postgres.py::test_native_changed_entry_body_reference_resolves_and_rechecks_full_source_authority"
+    },
+    {
+      "body_sha256": "d4afbe5e7b89a29c76a9d5ed4c1545b78ac0a0eb38dba074fedf47584ace561a",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-structural-host-work",
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/goals/test_goal_callback_read_boundaries.py::test_history_checks_shared_input_once_per_page_and_freshly_after_withdrawal"
+    },
+    {
+      "body_sha256": "ae32f4c2d99059af20fcc2f671da23609537894a1090312b0a8f39730aa05a19",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-audit",
+      "guarantee": "learning-host-contact-checkpoint-and-page-reuse",
+      "target": "tests/providers/test_learning_normal_terminal.py::test_normal_early_terminal_checkpoints_only_issued_pending_question"
+    },
+    {
+      "body_sha256": "e77a1534e654486fa2bbb4b6a9cd12574006d510820cd82b5898bd674e975455",
+      "full_manifest_test_row_unchanged_before_review": true,
+      "gate": "test-learning-audit",
+      "guarantee": "learning-host-contact-checkpoint-and-page-reuse",
+      "target": "tests/app/test_learning_normal_terminal.py::test_worker_early_terminal_restart_authority_correction_completion_and_cold"
+    }
+  ]
+}

@@ -18,21 +18,17 @@ from typing import Literal, Self
 from pydantic import Field, model_validator
 
 from fyralis.app.source_onboarding import TrialOnboardingError, write_private_contract
-from fyralis.connectors.http import SourceHttpClient, SourceRuntimeCredentialV1
-from fyralis.connectors.notion import (
-    NotionAcquisitionError,
-    NotionClientV1,
-    NotionInstallationConfigV1,
-)
-from fyralis.connectors.notion.client import (
-    _closed_json,
-    _list,
-    _object,
-    _object_id,
-    _pagination,
+from fyralis.connectors import SourceHttpClient, SourceRuntimeCredentialV1
+from fyralis.connectors import NotionAcquisitionError, NotionClientV1, NotionInstallationConfigV1
+from fyralis.connectors import (
+    parse_closed_notion_json as _closed_json,
+    notion_list as _list,
+    notion_object as _object,
+    notion_object_id as _object_id,
+    notion_pagination as _pagination,
     verify_notion_bot_identity_v1,
 )
-from fyralis.connectors.notion.coverage import (
+from fyralis.connectors import (
     SUPPORTED_PROPERTY_TYPES,
     UNSUPPORTED_BLOCK_TYPES,
     UNSUPPORTED_PROPERTY_TYPES,
@@ -41,28 +37,28 @@ from fyralis.connectors.notion.coverage import (
     validate_notion_property_declarations_v1,
     validate_notion_row_property_coverage_v1,
 )
-from fyralis.connectors.notion.managed_types import ManagedNotionInstallationConfigV2
-from fyralis.connectors.notion.rich_values import (
+from fyralis.connectors import ManagedNotionInstallationConfigV2
+from fyralis.connectors import (
     notion_file_column_value_v1,
     notion_formula_value_v1,
     notion_relation_reference_v1,
     notion_rollup_value_v1,
 )
-from fyralis.connectors.notion.types import (
+from fyralis.connectors import (
     NotionTrustedDataSourceV1,
     NotionTrustedPageV1,
     canonical_notion_object_id,
 )
-from fyralis.connectors.notion_documents import (
-    _instant,
-    _render_block,
-    _string,
-    _title,
+from fyralis.connectors import (
+    notion_document_instant as _instant,
+    render_notion_block as _render_block,
+    notion_document_string as _string,
+    notion_document_title as _title,
     normalize_notion_document_v1,
     render_notion_file_reference_v1,
 )
-from fyralis.connectors.runtime import TrialCaptureAuthorityV1, TrialFileCustody
-from fyralis.connectors.runtime.trial_files import _atomic_write
+from fyralis.connectors import TrialCaptureAuthorityV1, TrialFileCustody
+from fyralis.connectors import write_trial_file_atomically as _atomic_write
 from fyralis.evidence import (
     DocumentBlock,
     DocumentBlockKind,

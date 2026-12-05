@@ -14,7 +14,7 @@ from fyralis.app.media_contributions import SOURCE, media_submission
 from fyralis.app.media_reading import MediaReadError
 from fyralis.connectors import media_document, normalize_document
 from fyralis.evidence import DocumentOccurrence, RevisionCapability, SourceDescriptor
-from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext, RunId
+from fyralis.foundation import EvidenceId, ObjectId, PostgresSessionLocks, PrincipalContext, RunId
 from fyralis.ingestion import MediaInterpretation, MediaOccurrence
 from fyralis.providers import (
     CodexMediaUnsupportedInput,
@@ -40,12 +40,14 @@ class MediaContributionWorker:
         wall_seconds: Any = 600,
         after_stage: Any = None,
         owner_object_ids: frozenset[ObjectId] | None = None,
+        session_locks: PostgresSessionLocks | None = None,
     ) -> None:
         if not authorized:
             raise PermissionError("Media processing needs explicit authority")
         if not 1 <= max_reads <= 8 or not 0 < wall_seconds <= 1200 or input_token_threshold <= 0:
             raise ValueError("Use bounded media processing limits")
         self.service, self.reader_factory = service, reader_factory
+        self._session_locks = session_locks or PostgresSessionLocks(service.connect)
         self.gate = HumanInquiryDispatchGate(
             native_proof, Path(__file__).resolve().parents[3], installed=installed_proof
         )
@@ -61,18 +63,11 @@ class MediaContributionWorker:
         self.after_stage = after_stage or (lambda _: None)
 
     def run_once(self, principal: Any, *, limit: Any = 1) -> Any:
-        service = self.service
-        with service.connect() as lock:
-            lock.autocommit = True
-            key = f"human-worker:{principal.tenant_id}"
-            if not lock.execute(
-                "SELECT pg_try_advisory_lock(hashtextextended(%s,0))", (key,)
-            ).fetchone()[0]:
+        key = f"human-worker:{principal.tenant_id}"
+        with self._session_locks.try_lock(key) as acquired:
+            if not acquired:
                 return {"status": "busy", "items": []}
-            try:
-                return self._run_owned(principal, limit=limit)
-            finally:
-                lock.execute("SELECT pg_advisory_unlock(hashtextextended(%s,0))", (key,))
+            return self._run_owned(principal, limit=limit)
 
     def _run_owned(self, principal: Any, *, limit: Any = 1) -> Any:
         if not 1 <= limit <= 4:

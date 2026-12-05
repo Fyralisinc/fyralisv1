@@ -1,0 +1,102 @@
+{
+  "actual_readonly_counts": {
+    "columns": [
+      "boundary",
+      "rows"
+    ],
+    "rows": [
+      [
+        "raw_capture_attempts",
+        16
+      ],
+      [
+        "evidence_items",
+        128
+      ],
+      [
+        "source_heads",
+        128
+      ],
+      [
+        "durable_pending_grounding",
+        128
+      ]
+    ]
+  },
+  "actual_runtime_facts_match": true,
+  "all_current_source_pins_match": true,
+  "claim": "bounded fabricated SAP-local native functionality and retained DB inspection only",
+  "core_capacity": {
+    "capacity_rerun": false,
+    "latest_cloud_seconds": 3.507275,
+    "status": "incomplete-owner-deferred",
+    "target_seconds": 2
+  },
+  "external_clients_at_check": [],
+  "free_bytes": 9147367424,
+  "only_current_owned_containers": [
+    {
+      "name": "fyralis-erp-proof-7f7449577375-postgres",
+      "owner": "fyralis-erp-proof-7f7449577375",
+      "status": "running"
+    },
+    {
+      "name": "fyralis-erp-proof-7f7449577375-s3",
+      "owner": "fyralis-erp-proof-7f7449577375",
+      "status": "running"
+    },
+    {
+      "name": "fyralis-erp-proof-7f7449577375-kafka",
+      "owner": "fyralis-erp-proof-7f7449577375",
+      "status": "running"
+    }
+  ],
+  "python": "3.12.13 (main, Apr 14 2026, 14:29:00) [Clang 22.1.3 ]",
+  "qualification_status": "passed-local-simulator-native-only",
+  "retained_catalog": [
+    [
+      "postgres",
+      5
+    ],
+    [
+      "sap_b1_demo_bbee3a0fac33",
+      16384
+    ],
+    [
+      "template0",
+      4
+    ],
+    [
+      "template1",
+      1
+    ]
+  ],
+  "retained_status": {
+    "database": "sap_b1_demo_bbee3a0fac33",
+    "database_oid": 16384,
+    "name": "sap-b1-inspection-v2",
+    "service_root": "https://127.0.0.1:38919/proxy/b1s/v2",
+    "source_instance_id": "sap-demo-source",
+    "state": "complete",
+    "supervisor_pid": 134500,
+    "tls_lifetime_days": 2,
+    "topology_owner": "fyralis-erp-proof-7f7449577375"
+  },
+  "retired_database_absence": "original exact OID/client/drop/catalog checks retained in failure/startup receipts; original clusters removed, names also absent from current owned catalog",
+  "retired_owned_databases": [
+    "sap_b1_demo_137749a2fb38",
+    "sap_b1_demo_fb21a64b5a18"
+  ],
+  "runtime_manifest_sha256": "67d1cdedc5a81b7df4275d6e27bba87b6203d51971073d3991ba980bfc89f297",
+  "schema_version": "sap-b1-completion-custody-v2",
+  "secret_review": {
+    "candidate_file_count": 49,
+    "gitleaks": "not available at checkpoint; scoped runtime-value and source review used; no scanner-installation claim",
+    "private_key_or_env_files": 0,
+    "scope": "all changed and untracked candidate files, exact current/retired private runtime passwords and current Docker credentials/private keys, added-line PEM/path inspection",
+    "secret_value_matches": 0
+  },
+  "source_pin_count": 3569,
+  "verified_at_utc": "2026-11-27T04:32:09.317998+00:00",
+  "whole_wall_seconds": 581.6311287780002
+}

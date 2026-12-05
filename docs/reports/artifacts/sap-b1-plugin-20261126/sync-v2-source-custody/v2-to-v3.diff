@@ -1,0 +1,232 @@
+--- v2/deploy/local/erp-core/sap_b1_demo.py
++++ v3/deploy/local/erp-core/sap_b1_demo.py
+@@ -144,2 +144,2 @@
+-def native_pipeline(connect, installation, bindings, objects, publisher, group):
+-    """Bind the current native workers with a real clock and no grounding completion."""
++def native_pipeline(connect, installation, bindings, objects, publisher, group, *, observe=True):
++    """Bind native workers; finite qualification can retain explicit delivery observations."""
+@@ -171,3 +171,3 @@
+-        trace = NativeSapTrace(connect, group)
+-        raw_recorded = RecordedConsumer(raw)
+-        canonical_recorded = RecordedConsumer(canonical)
++        trace = NativeSapTrace(connect, group) if observe else None
++        raw_recorded = RecordedConsumer(raw) if observe else raw
++        canonical_recorded = RecordedConsumer(canonical) if observe else canonical
+@@ -194,2 +194,6 @@
+-                raw_worker=trace.wrap_raw_worker(raw_worker, raw_recorded),
+-                canonical_worker=trace.wrap_canonical_worker(canonical_worker, canonical_recorded),
++                raw_worker=trace.wrap_raw_worker(raw_worker, raw_recorded) if trace else raw_worker,
++                canonical_worker=(
++                    trace.wrap_canonical_worker(canonical_worker, canonical_recorded)
++                    if trace
++                    else canonical_worker
++                ),
+@@ -201 +205,2 @@
+-            trace.persist(status)
++            if trace is not None:
++                trace.persist(status)
+@@ -785 +790,7 @@
+-                        connect, installation, bindings, objects, publisher, "retained-" + root.name
++                        connect,
++                        installation,
++                        bindings,
++                        objects,
++                        publisher,
++                        "retained-" + root.name,
++                        observe=False,
+@@ -941 +952,3 @@
+-        service = stack.enter_context(SapB1Simulator(server, service_path="/proxy/b1s/v2"))
++        service = stack.enter_context(
++            SapB1Simulator(server, service_path="/proxy/b1s/v2", max_contacts=256)
++        )
+@@ -989,0 +1003 @@
++            contact_history_limit=256,
+--- v2/scripts/qualify_sap_b1_sync.py
++++ v3/scripts/qualify_sap_b1_sync.py
+@@ -18,0 +19 @@
++    "tests/connectors/test_sap_b1_simulator.py",
+--- v2/tests/connectors/test_sap_b1_simulator.py
++++ v3/tests/connectors/test_sap_b1_simulator.py
+@@ -322,0 +323,23 @@
++@pytest.mark.parametrize("max_contacts", [None, 4])
++def test_contact_history_bound_preserves_total_and_monotonic_ordinals(tls_contexts, max_contacts):
++    server, client = tls_contexts
++    options = {} if max_contacts is None else {"max_contacts": max_contacts}
++    with SapB1Simulator(server, **options) as service:
++        for _ in range(3):
++            assert complete_page(
++                service, client, "Items?$orderby=ItemCode"
++            ) == service.expected_page(COMPANIES[0], "Items")
++        assert service.contact_count == 9 and service.active_sessions == 0
++        assert type(service.contacts) is list
++        expected = [
++            {
++                "ordinal": index + 1,
++                "method": ("POST", "GET", "POST")[index % 3],
++                "operation": ("Login", "Items", "Logout")[index % 3],
++                "status": (200, 200, 204)[index % 3],
++            }
++            for index in range(9)
++        ]
++        assert service.contacts == (expected if max_contacts is None else expected[-4:])
++
++
+--- v2/tests/deployment/test_sap_b1_demo.py
++++ v3/tests/deployment/test_sap_b1_demo.py
+@@ -220 +220 @@
+-    monkeypatch.setattr(demo, "native_pipeline", lambda *args: nullcontext(object()))
++    monkeypatch.setattr(demo, "native_pipeline", lambda *args, **kwargs: nullcontext(object()))
+--- v2/tests/e2e/test_sap_b1_sync.py
++++ v3/tests/e2e/test_sap_b1_sync.py
+@@ -308,0 +309,19 @@
++            changed_key = next(
++                original["candidate"]["source_item_key"]
++                for original in latest["originals"]
++                if json.loads(original["candidate"]["content"])["ItemCode"] == "A-001"
++            )
++            _assert_plain_native_sync_page(
++                connection_factory,
++                state,
++                installation,
++                binding,
++                client,
++                service,
++                objects,
++                publisher,
++                group,
++                changed_key,
++                dict(rows[0], ItemName="Fabricated continuous plain-worker update"),
++                monkeypatch,
++            )
+@@ -310,0 +330,97 @@
++
++
++def _assert_plain_native_sync_page(
++    connect,
++    state,
++    installation,
++    binding,
++    client,
++    service,
++    objects,
++    publisher,
++    group,
++    source_item_key,
++    record,
++    monkeypatch,
++):
++    """The continuous composition must use native owners without lifetime proof collectors."""
++    from fyralis.app.tool_bindings import EvidenceReadOutput
++    from fyralis.connectors.runtime import KafkaManualConsumer
++    from fyralis.foundation import SystemClock
++
++    clock = SystemClock()
++    service.replace_records("FIXTURE_ALPHA", "Items", [record])
++    credentials = service.credentials()
++    bindings = {(str(installation.tenant_id), str(installation.source_instance_id)): (binding,)}
++
++    def forbidden(*args, **kwargs):
++        raise AssertionError("continuous native composition constructed a lifetime proof collector")
++
++    with monkeypatch.context() as local:
++        local.setattr("tests.support.erp_capacity.RecordedConsumer", forbidden)
++        local.setattr("tests.support.sap_b1_trace.NativeSapTrace", forbidden)
++        with demo.native_pipeline(
++            connect, installation, bindings, objects, publisher, group, observe=False
++        ) as pipeline:
++            assert type(pipeline.raw_worker.consumer) is KafkaManualConsumer
++            assert type(pipeline.canonical_worker.consumer) is KafkaManualConsumer
++            executor = SapB1CloudExecutorV1(
++                state,
++                installation,
++                binding,
++                lambda _: SapB1CredentialsV1(
++                    credentials["CompanyDB"], credentials["UserName"], credentials["Password"]
++                ),
++                objects,
++                objects,
++                publisher,
++                clock.now,
++                provider_ssl_context=client,
++            )
++            runner = SapB1SyncRunnerV1(
++                (executor,),
++                lambda: demo.drain_sync_deliveries(pipeline, connect, installation, objects),
++                lambda: demo.ground_pending(connect, installation, clock=clock),
++            )
++            result = runner.run_cycle()
++            assert result.pages == 1 and result.completed_resources == ("Items",)
++
++    head = _query(
++        connect,
++        "SELECT current_head_evidence_id FROM evidence.source_items WHERE source_item_key=%s",
++        (source_item_key,),
++    )[0][0]
++    dispatcher, ref, principal = demo.app_dispatcher(
++        connect, installation, issued_ids=(head,), clock=clock
++    )
++    read = dispatcher.invoke(
++        principal,
++        ToolInvocation(
++            command_id="plain-native-source-read",
++            tool=ref,
++            arguments_json=json.dumps({"resource_id": head}),
++        ),
++    )
++    assert read.status == "completed"
++    original = EvidenceReadOutput.model_validate_json(read.data_json).evidence
++    assert original.evidence_id == head and original.candidate.source_item_key == source_item_key
++    assert json.loads(original.candidate.content) == record
++    lineage = _query(
++        connect,
++        "SELECT raw_lineage FROM ingestion.normalized_delivery_receipts WHERE evidence_id=%s",
++        (head,),
++    )[0][0]
++    raw = objects.read(lineage["raw_object_key"])
++    assert raw == service.expected_page("FIXTURE_ALPHA", "Items")
++    assert json.loads(raw)["value"] == [record]
++    assert _query(connect, "SELECT count(*) FROM evidence.items") == [(323,)]
++    assert _query(connect, "SELECT count(*) FROM evidence.source_items") == [(129,)]
++    assert _query(
++        connect,
++        "SELECT count(*) FROM ingestion.pipeline_delivery_receipts WHERE outcome='CONTROL_COMPLETE'",
++    ) == [(1,)]
++    assert len([contact for contact in service.contacts if contact["operation"] == "Items"]) == 44
++    handoff = demo.handoff_inventory(connect, installation)
++    assert handoff["tenant_semantic_runs"] == 0
++    assert all(row["status"] == "pending" and row["attempts"] == 0 for row in handoff["routes"])
++    assert service.active_sessions == 0
+--- v2/tests/support/sap_b1_simulator.py
++++ v3/tests/support/sap_b1_simulator.py
+@@ -90,0 +91 @@
++    Optional ``max_contacts`` bounds retained history; ``contact_count`` stays cumulative.
+@@ -102,0 +104 @@
++        max_contacts: int | None = None,
+@@ -109,0 +112,2 @@
++        if max_contacts is not None and max_contacts < 1:
++            raise ValueError("invalid contact history limit")
+@@ -118,0 +123,3 @@
++        self.contact_count = 0
++        self.max_contacts = max_contacts
++        self._contact_lock = threading.Lock()
+@@ -177,8 +184,12 @@
+-                owner.contacts.append(
+-                    {
+-                        "ordinal": len(owner.contacts) + 1,
+-                        "method": self.command,
+-                        "operation": self.operation,
+-                        "status": status,
+-                    }
+-                )
++                with owner._contact_lock:
++                    owner.contact_count += 1
++                    owner.contacts.append(
++                        {
++                            "ordinal": owner.contact_count,
++                            "method": self.command,
++                            "operation": self.operation,
++                            "status": status,
++                        }
++                    )
++                    if owner.max_contacts is not None:
++                        del owner.contacts[: -owner.max_contacts]

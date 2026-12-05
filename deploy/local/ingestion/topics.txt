@@ -1,6 +1,10 @@
 fyralis.v1.raw.ashby
 fyralis.v1.raw.aws
 fyralis.v1.raw.discord
+fyralis.v1.raw.erp_synthetic
+fyralis.v1.normalized.erp_synthetic
+fyralis.v1.control.erp_synthetic
+fyralis.v1.dlq.erp_synthetic
 fyralis.v1.normalized.discord
 fyralis.v1.control.discord
 fyralis.v1.dlq.discord
@@ -69,3 +73,8 @@ fyralis.v1.dlq.slack
 fyralis.v1.raw.whatsapp
 fyralis.v1.control.whatsapp
 fyralis.v1.dlq.whatsapp
+
+fyralis.v1.raw.sap_b1
+fyralis.v1.normalized.sap_b1
+fyralis.v1.control.sap_b1
+fyralis.v1.dlq.sap_b1

@@ -17,7 +17,7 @@ from fyralis.connectors import (
     NotionInstallationAuthorityV1,
     canonical_notion_object_id,
 )
-from fyralis.connectors.notion.managed_types import (
+from fyralis.connectors import (
     ManagedNotionAuthorityV2,
     managed_notion_data_source_view_v2,
     managed_notion_page_view_v2,

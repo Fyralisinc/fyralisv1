@@ -1,0 +1,157 @@
+{
+  "checks": [
+    {
+      "check": "consolidation-behaviors",
+      "command": [
+        "make",
+        "test-consolidation-behaviors"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 1723.358,
+      "log_is_private": true
+    },
+    {
+      "check": "packaging-recheck",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/deployment/test_migration_bundle.py"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 72.453,
+      "log_is_private": true
+    },
+    {
+      "check": "policy-native-recheck",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/deployment/test_database_access_postgres.py"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 145.072,
+      "log_is_private": true
+    },
+    {
+      "check": "policy-package-source",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/deployment/test_database_access_contract.py",
+        "tests/deployment/test_database_access_postgres.py",
+        "tests/deployment/test_migration_bundle.py",
+        "tests/retrieval/test_source_reference_contract.py",
+        "tests/answering/test_answer_basis_correction.py",
+        "tests/product/test_ask_http.py::test_ask_requires_authentication_and_projects_only_released_answer",
+        "tests/product/test_qualified_findings_loop.py::test_current_product_corrects_an_old_answer_shape_and_cold_reads_complete_findings"
+      ],
+      "exit_code": 1,
+      "wall_seconds": 54.516,
+      "log_is_private": true
+    },
+    {
+      "check": "release-count-consumers",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/deployment/test_release_contract.py::test_cli_exposes_the_exact_pr_1b_command_surface",
+        "tests/deployment/test_release_build.py::test_built_runtime_inspection_must_match_the_release_policy"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 8.917,
+      "log_is_private": true
+    },
+    {
+      "check": "whatsapp-media",
+      "command": [
+        "make",
+        "test-whatsapp-media-ask"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 150.795,
+      "log_is_private": true
+    },
+    {
+      "check": "whatsapp-questions",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/app/test_whatsapp_question_runtime.py",
+        "tests/app/test_whatsapp_questions_postgres.py",
+        "tests/app/test_whatsapp_question_native_postgres.py"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 41.702,
+      "log_is_private": true
+    },
+    {
+      "check": "consolidation-check",
+      "exit_code": 0,
+      "initial_failed_assertion": "qualified-product-answer-preservation expected product-ask-v37-source-wording; mapped to retained product-ask-v37-answer-basis after full body review"
+    },
+    {
+      "check": "gateway-build-native-receive-admission-disconnect",
+      "exit_code": 0,
+      "passed": 19,
+      "native_clean_ack_removal_mutation_detected": true
+    },
+    {
+      "check": "contracts",
+      "exit_code": 0
+    },
+    {
+      "check": "scoped-ruff-lint-format",
+      "exit_code": 0,
+      "python_files": 5
+    },
+    {
+      "check": "uv-lock-check",
+      "exit_code": 0
+    },
+    {
+      "check": "architecture",
+      "exit_code": 1,
+      "inherited_exact_donor_violations": 47,
+      "source_proof": "inherited-architecture-failure.json"
+    }
+  ],
+  "live_model_calls": 0,
+  "no_company_database_migration_or_copy": true,
+  "pending": [],
+  "consolidation_cases_passed": 249,
+  "all_gate_nodeids_collected": 249,
+  "fixture_cleanup": {
+    "remaining_fixture_database_names": [
+      "fyralis_test_96765e74e070"
+    ],
+    "final_catalog_absence": false,
+    "fixture_owner_oid_client_drop_checks": "Existing test fixtures own and enforce identity/active-client/catalog checks; no forced disconnect or manual DROP performed.",
+    "independent_application_database_copies_created": 0,
+    "free_workspace_bytes": 3505909760,
+    "remaining_catalog_entry_review": {
+      "database": "fyralis_test_96765e74e070",
+      "oid": 242540,
+      "bytes": 7578127,
+      "active_clients": 0,
+      "application_table_count": 0,
+      "is_gateway_database": false,
+      "mentioned_in_this_runs_logs": false,
+      "disposition": "Ownership is not established by this run; retained untouched. Passing managed fixture teardowns establish their own OID/client/drop/absence checks, not ownership of unrelated empty catalogs."
+    },
+    "generated_fixture_readback": {
+      "files": 12,
+      "bytes": 2156812,
+      "custody": "Moved generated untracked readbacks to private proof directory; original test source and tracked fixtures unchanged."
+    }
+  }
+}

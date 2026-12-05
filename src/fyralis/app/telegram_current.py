@@ -14,7 +14,7 @@ from fyralis.app.source_credential_versions import PostgresSourceCredentialVersi
 from fyralis.app.telegram_native_authority import telegram_native_chat_authority_v2
 from fyralis.app.telegram_onboarding import read_telegram_installation_v1
 from fyralis.app.telegram_onboarding_runtime import _load_authority
-from fyralis.connectors.telegram import TelegramInstallationConfigV1
+from fyralis.connectors import TelegramInstallationConfigV1
 from fyralis.ingestion import TrustedNativeChatAuthorityV1
 
 if TYPE_CHECKING:

@@ -239,3 +239,8 @@ __all__ = [
     "select_code_path_v1",
     "validate_code_blob_analysis_source_v1",
 ]
+
+
+__all__ += [
+    "CodeEmbeddingModelV1",
+]

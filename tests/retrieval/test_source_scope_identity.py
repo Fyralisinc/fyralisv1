@@ -113,3 +113,31 @@ def test_source_scope_separates_instances_roots_snapshot_and_withdrawn_membershi
         retrieval.read_source_page(tenant, principal(tenant), ambiguous, "SCOPE-21")
     other = retrieval.read_source_page(tenant, principal(tenant), ambiguous, "jira://two/SCOPE-21")
     assert other.source_scope_id != restored.source_scope_id
+
+
+
+def test_workspace_artifact_read_uses_exact_custody_and_current_access(
+    evidence_ledger, retrieval, tenant, connection_factory,
+):
+    locator = "workspace-artifact:erp-receivables:accepted:1"
+    accepted = commit_evidence(
+        evidence_ledger, tenant, source="workspace-custody", item="accepted", locator=locator,
+        content="Receipt allocation ALLOC-14 cleared on the dated finance export.",
+    )
+    commit_evidence(
+        evidence_ledger, tenant, source="other-workspace", item="nested",
+        locator=f"fyralis://unrelated/{locator}",
+        content="A locator resembling a suffix must not join exact custody.",
+    )
+    cutoff = snapshot(retrieval, tenant)
+    issued = retrieval.read_source_page(tenant, principal(tenant), cutoff, locator)
+    assert issued.source_locator == locator
+    assert issued.evidence_ids == (accepted.evidence_id,)
+    assert "ALLOC-14 cleared" in issued.context.evidence[0].content
+    with connection_factory() as connection:
+        connection.execute(
+            "UPDATE evidence.items SET access_compartments=ARRAY['private']::text[] "
+            "WHERE evidence_id=%s", (str(accepted.evidence_id),),
+        )
+    with pytest.raises(RetrievalNotFound):
+        retrieval.read_source_page(tenant, principal(tenant), cutoff, locator)

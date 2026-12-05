@@ -13,8 +13,8 @@ from pydantic import Field, JsonValue, model_validator
 from fyralis.execution.decisions import DecisionRequirementTemplate
 from fyralis.execution.goal_completion import GoalCompletionBasis
 from fyralis.execution.goal_pursuit import GoalStepBasis
+from fyralis.foundation import PursuitAllowanceView
 from fyralis.foundation import Contract
-from fyralis.foundation.pursuit_allowance import PursuitAllowanceView
 from fyralis.tools import ToolRef, canonical_json
 
 if TYPE_CHECKING:
@@ -363,7 +363,9 @@ class CompletionCheckTemplate(Contract):
     description: Text
     tool: ToolRef
     pointer: Pointer
-    expected: ExpectedValue
+    # A host-bound Goal read can require a result without predicting the answer.
+    # LiteralValue(value=None) still checks equality to JSON null.
+    expected: ExpectedValue | None
     resources: tuple[ResourceSelector, ...] = Field(default=(), max_length=64)
     dependencies: tuple[ResourceSelector, ...] = Field(default=(), max_length=64)
     exact_write: ExactWriteReadback | None = Field(default=None, exclude_if=lambda v: v is None)

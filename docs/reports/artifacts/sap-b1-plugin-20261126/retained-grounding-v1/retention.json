@@ -1,0 +1,41 @@
+{
+  "cleanup_owner": "existing explicit sap_b1_demo.py stop after current inspection; not invoked on retained run",
+  "completed_ephemeral_proof_topologies": {
+    "v1": {
+      "child_exit_code": 1,
+      "owned_resources_retired": true
+    },
+    "v2": {
+      "child_exit_code": 0,
+      "owned_resources_retired": true
+    }
+  },
+  "containers": [
+    "fyralis-erp-proof-7f7449577375-postgres",
+    "fyralis-erp-proof-7f7449577375-s3",
+    "fyralis-erp-proof-7f7449577375-kafka"
+  ],
+  "free_space_bytes": 9118076928,
+  "full_source_database_copies_created": 0,
+  "networks": [
+    "fyralis-erp-proof-7f7449577375-gateway"
+  ],
+  "retained_catalog": [
+    [
+      "postgres",
+      5
+    ],
+    [
+      "sap_b1_demo_bbee3a0fac33",
+      16384
+    ]
+  ],
+  "retained_database": {
+    "active_clients_at_snapshot": 0,
+    "current_use": "current user native app and SQL inspection",
+    "name": "sap_b1_demo_bbee3a0fac33",
+    "oid": 16384
+  },
+  "retained_owner": "fyralis-erp-proof-7f7449577375",
+  "schema_version": "sap-b1-grounding-retention-closeout-v1"
+}

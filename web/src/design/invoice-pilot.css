@@ -1,0 +1,188 @@
+.invoice-pilot {
+  gap: 1.75rem;
+}
+.invoice-pilot .goal-overview-heading {
+  margin-bottom: 0;
+}
+.invoice-pilot h2 {
+  font-size: var(--type-section-title);
+  margin: 0 0 0.75rem;
+}
+.invoice-import fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+  margin: 0;
+  min-width: 0;
+  padding: 0.75rem 1rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.invoice-import legend {
+  padding-inline: 0.25rem;
+  font-weight: 600;
+}
+.invoice-pilot label {
+  display: grid;
+  gap: 0.3rem;
+  color: var(--muted);
+  font-size: var(--type-control);
+}
+.invoice-pilot input,
+.invoice-pilot select,
+.invoice-pilot textarea {
+  min-width: 0;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.invoice-list,
+.invoice-lines,
+.invoice-media-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.invoice-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.invoice-list button,
+.invoice-pagination button,
+.invoice-revise {
+  padding: 0.4rem 0.7rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--accent);
+  text-align: start;
+}
+.invoice-list button:is(:hover, [aria-pressed="true"]),
+.invoice-pagination button:hover,
+.invoice-revise:hover {
+  border-color: var(--line);
+  background: var(--accent-soft);
+}
+.invoice-list span,
+.invoice-detail-heading p,
+.invoice-lines summary {
+  color: var(--muted);
+  font-size: var(--type-meta);
+}
+.invoice-detail-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.invoice-detail-heading p {
+  margin: 0;
+}
+.invoice-detail {
+  display: grid;
+  gap: 1rem;
+}
+.invoice-detail > .artifact-download,
+.invoice-media-list .media-original > button {
+  justify-self: start;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--accent);
+}
+.invoice-detail > .artifact-download:hover,
+.invoice-media-list .media-original > button:hover {
+  background: var(--accent-soft);
+}
+.invoice-cutoff {
+  justify-items: start;
+}
+.invoice-lines > li {
+  padding: 1rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+.invoice-lines h3,
+.invoice-lines dt,
+.invoice-lines dd {
+  margin: 0;
+}
+.invoice-lines h3 {
+  font-size: var(--type-subheading);
+  margin-bottom: 0.25rem;
+}
+.invoice-overdue {
+  color: var(--amber);
+}
+.invoice-lines dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1.5rem;
+}
+.invoice-lines dt {
+  font-size: var(--type-meta);
+  color: var(--muted);
+}
+.invoice-lines dd {
+  margin-top: 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+.invoice-lines summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+}
+.invoice-revise {
+  align-self: start;
+}
+.invoice-media-list > li {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+.invoice-media-list summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+}
+.invoice-media-list summary > :is(span, time) {
+  margin-inline-end: 0.7rem;
+}
+.invoice-media-list summary > :not(:first-child) {
+  color: var(--muted);
+  font-size: var(--type-meta);
+}
+.invoice-media-form {
+  display: grid;
+  max-width: 640px;
+  gap: 0.7rem;
+  margin-block: 0.75rem;
+}
+.invoice-media-form button {
+  justify-self: start;
+}
+.invoice-media-list :is(img, audio) {
+  max-width: 100%;
+}
+@media (max-width: 520px) {
+  .invoice-import label,
+  .invoice-import .home-primary,
+  .invoice-detail-heading .home-primary {
+    width: 100%;
+  }
+}

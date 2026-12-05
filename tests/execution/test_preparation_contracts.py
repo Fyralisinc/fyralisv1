@@ -175,8 +175,19 @@ def test_declared_reference_guidance_supports_native_name_correction_and_current
     corrected = bounded.model_copy(update={"values": {**bounded.values, "sample_limit": 3}})
     values, refs = preparer._values(P, corrected, template, {})
     assert values["sample_limit"] == 3 and refs[0].native_id == "original-1"
+    exact = {"native_id": "original-1", "connection_id": "audit", "reference_kind": "resource"}
+    named = corrected.model_copy(
+        update={"values": {**corrected.values, "delivery_locations": [exact]}},
+    )
+    assert preparer._values(P, named, template, {})[1][0].connection_id == "audit"
+    for wrong in ({"connection_id": "another"}, {"reference_kind": "other"}, {"access": "all"}):
+        wrong_reference = named.model_copy(
+            update={"values": {**named.values, "delivery_locations": [{**exact, **wrong}]}},
+        )
+        assert isinstance(preparer._values(P, wrong_reference, template, {}), PreparationFeedback)
     current["allowed"] = False
-    assert isinstance(preparer._values(P, corrected, template, {}), PreparationFeedback)
+    for candidate in (corrected, named):
+        assert isinstance(preparer._values(P, candidate, template, {}), PreparationFeedback)
     current["allowed"] = True
     assert preparer._values(P, corrected, template, {})[1][0].native_id == "original-1"
 

@@ -25,8 +25,8 @@ from fyralis.app.source_oauth_state import SourceOAuthStateStoreV1
 from fyralis.app.source_onboarding import write_private_contract
 from fyralis.app.source_onboarding_credential_custody import SourceCredentialStore
 from fyralis.app.webhook_ingress import WebhookIngressResponseV1
-from fyralis.connectors.notion.events import Authority, verify_notion_installation_hint_v1
-from fyralis.connectors.runtime.trial_files import _atomic_write
+from fyralis.connectors import Authority, verify_notion_installation_hint_v1
+from fyralis.connectors import write_trial_file_atomically as _atomic_write
 from fyralis.foundation import Clock, Contract, SystemClock
 
 

@@ -172,6 +172,15 @@ it("shows no approaches entry for an empty or unrelated proposal list", async ()
   expect(
     fetch.mock.calls.some(([path]) => String(path) === "/api/delegations"),
   ).toBe(false);
+
+  const options = screen.getByText("Goal options");
+  screen.getByRole("button", { name: "Review delegated permissions" }).focus();
+  await user.keyboard("{Escape}");
+  expect(screen.getByRole("main", { name: "Goal detail" })).toBeVisible();
+  expect(
+    screen.queryByRole("button", { name: "Review delegated permissions" }),
+  ).toBeNull();
+  expect(options).toHaveFocus();
 });
 
 it("retries the proposal read in context without creating a proposal or losing goal scope", async () => {

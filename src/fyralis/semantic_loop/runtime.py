@@ -1043,7 +1043,7 @@ class SemanticLoop:
             or not isinstance(resolution_need, str)
         ):
             raise ValueError("Investigation lookup requires question and resolution_need text")
-        from fyralis.providers.pursuit_dispatch import current_pursuit_id, reserve_tool
+        from fyralis.foundation import current_pursuit_id, reserve_tool
 
         if current_pursuit_id() is not None:
             reserve_tool("inquiry-lookup:" + str(request.semantic_run_id) + ":" + digest(payload))
@@ -1948,7 +1948,7 @@ class SemanticLoop:
 
     def finish_conversation(self, conversation: SemanticConversation) -> SemanticRunOutcome:
         """Complete pending repair turns with the configured provider and existing budgets."""
-        from fyralis.providers.pursuit_dispatch import allowance_view, model_call
+        from fyralis.foundation import allowance_view, model_call
 
         while conversation.turn is not None:
             step = conversation.turn
@@ -2951,7 +2951,7 @@ class SemanticLoop:
                 ),
             )
         )
-        from fyralis.providers.pursuit_dispatch import allowance_view
+        from fyralis.foundation import allowance_view
 
         allowance = allowance_view()
         remaining_search_rounds = (
@@ -3116,6 +3116,7 @@ class SemanticLoop:
             ),
             question_work_available=request.question_work_available,
             question_work_id=request.question_work_id,
+            question_assignment_context=request.question_assignment_context,
             question_workflow_controls=request.question_workflow_controls,
             capability_context=request.capability_context,
             question_state_entry_version_ids=(
@@ -4208,12 +4209,13 @@ class SemanticLoop:
                 validate_goal_outcome(answer.goal_outcome, turn)
             except ValueError as error:
                 raise _repair_needed(calls, (1,), str(error), repair_tools) from error
+            support_by_entry = _question_state_support_by_entry(request, state)
             if request.config.prompt_version.endswith(
-                (":goal-next-v16", ":goal-next-v20", ":goal-outcome-v2")
+                (":goal-next-v16", ":goal-next-v20", ":goal-next-v21", ":goal-outcome-v2")
             ):
                 from .goal_gap_admission import _project_structured_goal_grounding
 
-                answer = _project_structured_goal_grounding(answer)
+                answer = _project_structured_goal_grounding(answer, support_by_entry)
             state_evidence_by_handle = _question_state_evidence_by_handle(request, state)
             issued = {
                 *(item.handle for item in state.exposure.evidence),
@@ -4335,7 +4337,6 @@ class SemanticLoop:
                     raise _repair_needed(
                         calls, (1,), "goal_next_state_basis_not_declared", repair_tools
                     )
-            support_by_entry = _question_state_support_by_entry(request, state)
             directly_visible = set(turn.model_evidence_handles)
             for segment in answer.segments:
                 if not set(segment.state_entry_version_ids) <= support_by_entry.keys():
@@ -4848,7 +4849,7 @@ class SemanticLoop:
             or self._goal_store is None
         ):
             raise ValueError("goal_lookup_not_allowed")
-        from fyralis.providers.pursuit_dispatch import reserve_tool
+        from fyralis.foundation import reserve_tool
 
         call = GoalLookupCall.model_validate_json(json.dumps(payload))
         reserve_tool(
@@ -4920,7 +4921,7 @@ class SemanticLoop:
             and len(state.goal_lookups) >= MAX_STAGED_GOAL_LOOKUPS
         ):
             raise ValueError("goal_lookup_budget_exhausted")
-        from fyralis.providers.pursuit_dispatch import reserve_tool
+        from fyralis.foundation import reserve_tool
 
         reserve_tool(
             "goal-lookup:"
@@ -5030,7 +5031,7 @@ class SemanticLoop:
                 for question in questions
             )
         search_call = InlineSearchQuestions(questions=questions, breadth=breadth)
-        from fyralis.providers.pursuit_dispatch import reserve_tool
+        from fyralis.foundation import reserve_tool
 
         reserve_tool(
             "search:"
@@ -6368,6 +6369,7 @@ def _bounded_goal_question(request: SemanticRunRequest) -> bool:
                     ":goal-next-v15",
                     ":goal-next-v16",
                     ":goal-next-v20",
+                    ":goal-next-v21",
                 )
             )
         )

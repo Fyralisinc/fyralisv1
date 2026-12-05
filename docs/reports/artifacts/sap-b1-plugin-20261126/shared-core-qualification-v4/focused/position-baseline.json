@@ -1,0 +1,21 @@
+{
+  "existing_assert_lease": {
+    "connections": 1,
+    "selects": 2
+  },
+  "old_pair": {
+    "connections": 2,
+    "selects": 4
+  },
+  "provider_reads": 0,
+  "resource_position_digest": "9a1303e177b12cc30c731b3bc7a2006f38fff569f93be9c2f9745cd9c55be61a",
+  "same_cursor": true,
+  "schema_version": "erp-native-leased-position-old-api-baseline-v1",
+  "source_pins": {
+    "src/fyralis/connectors/erp_synthetic/acquisition.py": "c65a7e0b538c2b91c9839a1b7e3cbc7a08ce5a47eecb82a9df99cf733b410eeb",
+    "src/fyralis/connectors/erp_synthetic/gateway.py": "f7ee02e3bdbfc623b2ad5b454d714355a2d022d6f062c65aed12994a7e46cf35",
+    "src/fyralis/connectors/runtime/acquisition.py": "40f876d8584a63542b510f0bc412db8340e22272cae4d337ceabbbba6180100e",
+    "tests/connectors/test_erp_acquisition_postgres.py": "10999d4e069bbb4254a0b7fea8eca88089bac919a5bbcf071c55cc985032719a"
+  },
+  "status": "passed"
+}

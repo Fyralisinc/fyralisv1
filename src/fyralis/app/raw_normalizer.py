@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -19,7 +19,7 @@ from fyralis.connectors import (
     deserialize_raw_capture_message,
     ingestion_topic_v1,
 )
-from fyralis.connectors.http import SourceHttpUnavailable
+from fyralis.connectors import SourceHttpUnavailable
 
 
 class RawDeliveryConsumer(RawOffsetStore, Protocol):
@@ -107,6 +107,7 @@ class RawNormalizerWorker:
     objects: RawObjectReader
     broker: NormalizationBroker
     registry: StaticRawNormalizerRegistry
+    broker_for_delivery: Callable[[RawDeliveryV1], NormalizationBroker] | None = None
 
     def process_one(self) -> NormalizationDeliveryReceiptV1 | None:
         delivery = self.consumer.poll()
@@ -126,7 +127,9 @@ class RawNormalizerWorker:
             return deliver_raw_message_v1(
                 delivery,
                 objects=self.objects,
-                broker=self.broker,
+                broker=self.broker_for_delivery(delivery)
+                if self.broker_for_delivery is not None
+                else self.broker,
                 offsets=self.consumer,
                 normalizer=normalize,
             )

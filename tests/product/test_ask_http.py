@@ -188,7 +188,7 @@ def test_ask_requires_authentication_and_projects_only_released_answer():
     )
     assert transported.context_evidence_ids == ("manufacturing-original",)
     assert transported.config == answering.requests[0].config
-    assert transported.config.prompt_version == "product-ask-v37-source-wording"
+    assert transported.config.prompt_version == "product-ask-v37-answer-basis"
     assert answering.requests[0].config.product_question
     assert answering.requests[0].config.search_max_results == 24
     assert answering.requests[0].config.search_max_characters == 16_000

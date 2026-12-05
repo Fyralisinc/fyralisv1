@@ -16,22 +16,22 @@ from fyralis.app.source_connection_lifecycle import (
     SourceConnectionStateV1,
 )
 from fyralis.app.source_native_runner import GovernedNativeAcquisitionRunnerV1
-from fyralis.connectors.hibob import (
+from fyralis.connectors import (
     HiBobCheckpointV1,
     HiBobInstallationV1,
     HiBobRawNormalizerV1,
     HiBobReadOnlyClientV1,
     HiBobRejected,
-    authority_digest,
+    hibob_authority_digest as authority_digest,
     hibob_batch_ids_v1,
     hibob_capture_command_v1,
     hibob_reviewed_scope_ids_v1,
     normalize_people,
     replay_employee_wakeup,
-    verify_metadata,
+    verify_hibob_metadata as verify_metadata,
 )
-from fyralis.connectors.http import SourceHttpUnavailable
-from fyralis.connectors.runtime import (
+from fyralis.connectors import SourceHttpUnavailable
+from fyralis.connectors import (
     AcquisitionCaptureAttemptV1,
     AcquisitionCaptureResultV1,
     AcquisitionLaneV1,

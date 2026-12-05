@@ -1016,7 +1016,7 @@ def compose_machine_source_onboarding_runtime_v1(
 
     def fail_miro_credential(error: Exception) -> None:
         from fyralis.app.source_oauth_credential_manager import SourceOAuthCredentialRefreshError
-        from fyralis.connectors.http import SourceAuthenticationError
+        from fyralis.connectors import SourceAuthenticationError
 
         if not isinstance(config, MiroSourceOnboardingRuntimeConfigV1):
             raise TypeError("Miro credential failure handler requires Miro")

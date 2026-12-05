@@ -21,7 +21,7 @@ from fyralis.app.telegram_current import (
 from fyralis.app.telegram_native_authority import telegram_native_chat_authority_v2
 from fyralis.app.telegram_onboarding import read_telegram_installation_v1
 from fyralis.app.telegram_onboarding_runtime import _load_authority
-from fyralis.connectors.runtime import (
+from fyralis.connectors import (
     NormalizationOutputV1,
     RawCaptureCommandV3,
     RawCustodyReceiptV3,
@@ -29,13 +29,10 @@ from fyralis.connectors.runtime import (
     RawObjectReader,
     deserialize_raw_capture_message,
 )
-from fyralis.connectors.runtime.types import raw_broker_message_bytes_v3
-from fyralis.connectors.telegram import TelegramInstallationConfigV1
-from fyralis.connectors.telegram.managed import (
-    TelegramManagedControlV2,
-    TelegramManagedRawNormalizerV2,
-)
-from fyralis.connectors.telegram.types import TelegramNormalizationLimitsV1
+from fyralis.connectors import raw_broker_message_bytes_v3
+from fyralis.connectors import TelegramInstallationConfigV1
+from fyralis.connectors import TelegramManagedControlV2, TelegramManagedRawNormalizerV2
+from fyralis.connectors import TelegramNormalizationLimitsV1
 from fyralis.evidence import RevisionCapability, SourceDescriptor
 from fyralis.ingestion import (
     AuthorityAssertionV1,

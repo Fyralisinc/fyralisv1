@@ -25,6 +25,7 @@ function config(installationId: string): GatewayConfig {
     installationId,
     installationGeneration: 1,
     mode: "company",
+    intakeOnly: false,
     allowedUsers: new Set(),
     databaseUrl: process.env.FYRALIS_DATABASE_URL ?? "",
     custodyKey: Buffer.alloc(32, 11),
@@ -174,7 +175,8 @@ test("fresh installation pairs only through a controlled bootstrap grant and res
   }
 });
 
-test("operator repair atomically allocates one successor and restores only its paired identity",
+for (const terminalRevoked of [false, true]) {
+test(`operator repair allocates one successor (terminal revoked=${terminalRevoked}) and restores only its paired identity`,
   async () => {
     const installationId = `repair-${randomBytes(8).toString("hex")}`;
     const predecessorConfig = config(installationId);
@@ -194,6 +196,7 @@ test("operator repair atomically allocates one successor and restores only its p
         predecessor.beginOperatorRepair(requestId, "f".repeat(64), 300),
         /stop the live predecessor gateway/,
       );
+      if (terminalRevoked) await predecessor.revoke();
       await predecessor.release();
       const request = await predecessor.beginOperatorRepair(
         requestId,
@@ -205,7 +208,7 @@ test("operator repair atomically allocates one successor and restores only its p
       await assert.rejects(predecessor.acquireSession(), /revoked/);
       await assert.rejects(
         predecessor.beginOperatorRepair(randomUUID(), "f".repeat(64), 300),
-        /already revoked/,
+        /not the latest installation generation/,
       );
 
       const expireClient = await predecessor.pool.connect();
@@ -301,6 +304,8 @@ test("operator repair atomically allocates one successor and restores only its p
       await Promise.all([predecessor.close(), successor.close(), restarted.close()]);
     }
   });
+
+}
 
 test("legacy auth and send state migrate once, delete plaintext and restart encrypted",
   async () => {

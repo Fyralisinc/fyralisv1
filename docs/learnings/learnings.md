@@ -1,5 +1,139 @@
 # Engineering learnings
 
+## 2026-12-05 — Independent schema constraints require a behavioral union
+
+Textually merging intake-only and voice/terminal-reply migrations leaves mutually restrictive
+constraints in place. Preserve both historical files and converge through a new forward migration;
+exercise ordinary voice, failed terminal delivery and intake-only records against the same schema.
+A historical upgrade fixture must stop at its actual component prefix, not omit one old migration
+while applying its successors. Keep the production prefix guard and original row/body assertions.
+[Five-branch integration](../reports/fyralis-saurya-consolidation-20261205.md).
+
+## LRN-20261203-MIGRATION-PACKAGE — Source registration is not packaged migration custody
+
+Voice/question and terminal-reply migrations were registered in the source manifest while their
+SQL hashes were absent from the release lock. A later branch merge also retained stale277/278
+package, CLI and runtime-inspection counts against the combined284 migrations. Preserve every
+historical SQL byte, combine the actual manifest/lock, and review all count consumers together.
+The existing source-lock equality, reproducible-wheel, fresh installed-wheel, CLI and runtime
+inspection tests are the executable gates; a passing application migration or source-only test
+cannot establish that the released wheel contains the same complete migration set.
+
+## LRN-20261203-TRANSPORT-ACK — Trace acknowledgements at their native owner
+
+A completed app reply and read/delivery receipt do not satisfy the transport stanza ACK. Inspect
+the exact pinned receive/decrypt/sendNode owner; preserve NACK/early-return handling and prove clean
+ACK ordering with native registered-handler tests, including failed local storage. A mutation that
+removes the repair must fail. Source-hash-bound install/build repair prevents silent vendor drift.
+Status500alone can hide a stream reason; capture safe discriminants instead of logging private raw
+frames or relaxing every authentication fence. One paired exchange is not sustained reliability.
+
+## LRN-20261203-FAILURE-OUTBOX — Durable failure acknowledgement is part of recovery
+
+A mock publisher accepting an error reply does not prove that native job receipt constraints allow
+its completion. Pre-Evidence failures cannot transition into a state requiring successful Evidence.
+Use a distinct completed-failure state, preserve success/authority constraints, prove durable receipt,
+non-reclaim, false-success rejection and a corrected new attachment completing afterward. Internal
+control replay must reuse edge delivery identity and never imply resending an ambiguous/sent reply.
+
+## LRN-20261203-MEDIA-PREFLIGHT — Enabled jobs need an executable visual configuration
+
+A transcription-only placeholder can survive Ask/voice activation: successful speech says nothing
+about visual-model readiness. Validate chosen visual model/modalities before declaring images/PDFs
+ready. Provider preflight errors must stage a bounded actionable terminal reply rather than kill
+intake. Preserve reservations and interrupted-event custody; no blind retry or usage refund follows
+from a generic provider failure. Separate transport success, exact transcription fidelity and
+attachment-only answer scope when recording live passes.
+
+## LRN-20261203-TERMINAL-REPAIR — Revocation must permit an authorized successor
+
+Terminal credential fencing must prohibit reactivating that generation without stranding native
+operator re-pairing. Permit the latest stopped revoked predecessor to allocate a fresh generation
+through existing key/owner/latest fences; retain its original revoked_at and erased credentials.
+Cover stopped-active and terminal-revoked repair, duplicate-successor denial, successor pairing and
+identity-preserving restart. A terminal disconnect policy plus active-only repair is incomplete.
+
+## LRN-20261201-ANSWER-BASIS — Surface the invariant the model can correct
+
+A valid JSON Answer can still contradict its semantic fields: factual=false cannot carry cited
+State/Evidence basis. A generic response:value_error plus more calls repeated the invalid shape.
+Preserve rejection, emit a bounded corrective diagnostic, teach the same rule in current prompt
+guidance and prove explicit correction through actual wire/native journal/replay. Cover mixed
+State/Evidence basis as well as raw citations. Distinguish budget exhaustion, missing retrieval
+and protocol rejection before prescribing another retry. Test spoken identifiers against actual
+initial context: alias registration alone does not prove bootstrap discovers their source facts.
+
+## LRN-20261201-SELF-LID — Self-chat routes are not sender identities
+
+For authenticated fromMe self-chat, bind sender to the paired phone identity only after checking
+remoteJid against the paired phone or authenticated me.lid. Retain the LID as reply route. Using an
+opaque route as sender breaks downstream provenance; treating every fromMe chat as self-chat also
+admits outgoing messages to other people. Cover both alias success and foreign-route denial.
+
+## LRN-20261201-PAIRING-LEASE — Renew ownership across human waits
+
+A first successful connection cannot be a prerequisite for renewing the lease that authorizes
+pairing itself. Start renewal immediately after durable acquisition, before network and human waits;
+clear it through the existing stop owner. Test the preconnection interval beyond the original lease
+and through QR rotation. A rendered QR and passing reconnect tests do not prove pairing availability.
+
+## LRN-20261201-VOICE-REQUEST — Machine coverage is not an intent signal
+
+The local speech reader marks every nonempty transcript limited to disclose unverified names,
+numbers and speaker identity. Requiring complete coverage for voice Ask rejects all real native
+notes even when synthetic complete fixtures pass. Exercise native routing with limited transcript
+fixtures, retain the limitations and original, and treat spoken questions as request provenance
+rather than publishing them as company answer support. Keep default-false metadata omitted from
+legacy envelope serialization so existing custody digests remain stable.
+
+## 2026-11-27 — Repeated operations need per-cycle bounds and durable completion gates
+
+A lifetime cursor-version guard that bounded an initial SAP scan silently becomes a future sync
+stop. Reuse the native completed-cycle history to count only the current scan, and prove both more
+than64cumulative captures and a65th page refusal after restart. Keep failed-read allowance accounting
+at its durable owner; changing a scan bound must not reset or broaden provider attempts.
+
+An empty Kafka poll is a transport observation, not downstream completion. Await exact custody's
+expected native canonical records/control before declaring automatic usability, then prove actual
+ordinary grounding, fresh authority and issued application reads. Restart the real stable-group
+consumers at capture/canonical/grounding boundaries; a new runner around warm consumers is not a
+cold consumer proof. Page current source heads independently from lifetime observation history and
+retain semantic outbox rows unconsumed when Think is prohibited.
+
+The effective-authentication lesson recurred beyond PostgreSQL: a native harness can pass while a
+cold foreground S3 client lacks ambient AWS credentials/CA. Carry the existing exact required keys
+in protected state, prove a clean child, then execute the real public command without inherited
+credentials. Failed foreground receipts must replace stale success, while a rejected concurrent
+caller cannot overwrite the lock owner's receipt. Cover both explicit corrected rerun and held-lock
+rejection; never log provider exception payloads to make the feedback more detailed.
+
+A finite harness's RecordedConsumer/NativeSapTrace arrays and a simulator's contact list become
+runtime leaks when their lifetime becomes an explicit continuous loop. Inventory every long-lived
+callback/cache owner before promotion. Use plain native workers in the foreground, keep observations
+only in finite proof mode, and cap retained fixture contacts with monotonic counters. Constructor
+tripwires plus an actual plain native update/read and HTTPS cap overflow prove this specific family;
+passing finite traces alone does not. Current-head readiness also differs from historical
+observation readiness: preserve superseded native parked work instead of relabelling all history.
+[Executed proof and limits](../reports/sap-b1-plugin-20261126.md).
+
+## 2026-11-27 — Prove policy issuance and useful native completion separately from custody
+
+The earlier GitHub default-policy incident recurred for SAP: a capable source-specific coordinator
+could store honest Evidence while its shared default and exact worker lacked the source policy.
+Inventory both public defaults and explicit composition roots. Bind the same source-owned policy to
+both, preserve unrelated provider defaults with a focused assertion, and prove real public catalog
+registration → ordinary worker attempts → fresh authorization → actual issued application reads.
+A completed-primary fixture is useful for isolating release fences but cannot prove that new records
+become usable. Correct existing untouched work through an audited exact owner replan; preserve
+arrival-time delivery outcomes instead of relabelling historical custody to look ready.
+
+A successful warm read also does not prove restart: libpq's reported DSN omits effective passwords,
+so a deliberately isolated child can lose authentication. Carry required native connection material
+only in a protected0600 bundle, assert it exists before dispatch, and prove the actual fresh process.
+Keep no-Think acceptance concrete: original custody hashes/IDs, same app originals, zero new worker
+claims on repeat, eligible yet unconsumed outbox and unchanged zero semantic/usage counters.
+[Executed failure, correction and current proof](../reports/sap-b1-plugin-20261126.md).
+
 ## LRN-20261123-CI-RATCHETS — A green bootstrap must expose inherited debt
 
 Turning on a previously non-runnable canonical workflow can reveal failures that predate the CI
@@ -285,6 +419,30 @@ recoverable. Do not revoke beneath a live predecessor unless every old writer is
 a stop-first live-lease precondition is the smaller reliable boundary. Expiry after irreversible
 replacement must reauthorize the same unpaired successor; allocating another successor or requiring
 the now-revoked predecessor would turn a temporary QR timeout into permanent operator lockout.
+
+## 2026-11-21 — Verify the native result of a handoff
+
+A Learning case can publish a grounded capability while continuing an existing inquiry. Verify the exact durable output and source batch through current reads. A host-rendered rationale also needs the complete originals for its selected State. The host can bind them directly using the same authorized snapshot that release validates. [Backend proof](../reports/pilot-consolidation-20261120.md#november-21-r13-goal-selection-state-citations)
+
+## 2026-11-21 — Count meaningful progress in structured provider output
+
+A stream can continue delivering data after its JSON stops progressing. Count sustained whitespace outside strings at the qualified gateway, preserve legitimately quoted content, and record the cause before the wall-clock deadline. Keep incomplete usage unsettled. Pair this transport regression with the native checks for the actual handoffs before spending a model call. [Checks and receipts](../reports/pilot-consolidation-20261120.md#november-21-r9-connected-backend)
+
+## 2026-11-21 — Measure full planning offers at the model boundary
+
+Repeating complete tool schemas and their named definitions can fill a Goal selection request before evidence is considered. The full installed tool catalog belongs in the acceptance check. Share exact wire copies and verify reconstruction while keeping native execution contracts in the durable request.
+
+## 2026-11-21 — Budget optional discovery context after ranked State
+
+An omitted State entry's metadata has a real wire cost. Including every omitted hint during each fit probe can displace a high-ranked prerequisite even when its complete body and citation schema fit. Test both ranked prerequisites and a usable authorized fallback when an omitted entry has a long reference list.
+
+## 2026-11-21 — Use realistic answer history and default installs in package proof
+
+A standalone answer and a controlled multi-turn handoff can both pass while a realistic earlier answer introduces an issue key that changes the follow-up's lookup. Include a grounded unrelated reference in the handoff witness. A wheel smoke environment that adds connector extras can hide a missing base import dependency. Verify the ordinary installed command in a default dependency environment. [Pilot investigation](../reports/pilot-consolidation-20261120.md)
+
+## 2026-11-20 — Check module references and lifecycle inventories before broad proof
+
+A consolidated module retained conditional publication calls while dropping their import. The native matrix also retained its older phase inventory. Source hashes and a successful browser journey only covered their selected files and behaviors. Check undefined runtime names before packaging or running a qualification, verify the native matrix before worker shards, and require exact resumed execution and readback for recovery phases. A test for terminal history must distinguish a stable completed read from a stale active dispatch. [Pilot integration](../reports/pilot-consolidation-20261120.md)
 
 ## 2026-11-10 — Later real evidence can improve an inquiry without answering it completely
 
@@ -17300,3 +17458,117 @@ between durable intent and issuance, then run the real consumer across polling, 
 and recovery. A missing-object fallback plus eventual completion does not prove correct
 publication consumption. Goal handoff now has native HTTP and browser regression proof of
 that distinction. [Proof](../reports/work-detail-publication-20261117.md).
+
+## 2026-11-25 — Prove the usable native boundary, not only its metadata or projection
+
+Kafka topic metadata reported the expected leader/ISR while native Produce still retried broker6
+for approximately2s. Read-only ListOffsets rejected that same unusable state and predicted the
+first actual publication after readiness, without warmup data. Keep provisioning/readiness time
+in the complete operation and retain both disproved PID/topic-metadata hypotheses and request/
+ACK timing. An asynchronous health snapshot likewise needs bounded observed catch-up, overcount
+rejection and timeout gates; expected counts must never replace observed values. Exact native
+first-delivery retention before lag measurement prevents losing or prematurely committing data.
+
+Current-authority tests must attempt ordinary reads/claims/ACK before Python reevaluation; a test
+that refreshes a projection first can hide a durable SQL bypass. Preserve the RED witness, fresh
+SQL guard and unaffected-positive/recovery paths. A callback identity rejection also needs actual
+immutable-object recovery and duplicate canonical convergence, not just a raised exception.
+Executed boundaries and remaining qualification limits are recorded in
+[the ERP tracker](../reports/erp-ingestion-core-20261125.md).
+
+
+## 2026-11-25 — Immutable message identity does not establish ordered transport
+
+The complete three-partition ERP semantic workload delivered an invoice retraction at version3
+before its snapshot at version1. The existing per-item authority guard correctly rejected the
+stale snapshot; weakening that guard or sorting test consumers would hide the transport defect.
+Use a stable tenant/source/installation/generation/resource/lane affinity separately from unique
+capture keys, then retain the actual raw partition for every normalized/control/DLQ outcome at
+the existing worker/broker boundary. Preserve unrelated default callers and exact wire identities.
+
+A success-only observer lost the first failed item's coordinates and current head. Retain bounded
+content-free failure metadata before owned-fixture cleanup, rethrow the original native exception,
+and test both successful evidence persistence and evidence-write failure/collision. The repaired
+actual28-page cloud node and the strict late-snapshot negative are separate proofs; full matched
+cloud/edge and capacity qualification still require their complete named gates.
+
+
+## 2026-11-25 — Separate durable native completion from client acknowledgement delay
+
+A paused gateway recovered native cursor commit and lease release within0.471s, while the client
+received ACK2.11–2.72s later after its10s timeout and1s retry. Finally-retained central method-return
+and edge-event coordinates distinguished that avoidable transport cost from mandatory custody.
+Keep one bounded completion connection across the approved outage, measure duplicate-request
+counts, and retain provider/read budgets and exact matching-ACK rules. A source timestamp captured
+before custody is not a transaction-commit clock; moving eligibility to ACK would hide the cost.
+
+After transport correction, measure the identical complete operation before another change. The
+retained5.088696→2.139536→2.000761s failures isolated queue interference; the exact2s gate stayed
+fixed. Upload-only recovery must not consume fresh-read scheduling quota. Test the actual launcher
+with completed and uncaptured reservations, keep finite backfill progress, then prove the rebuilt
+artifact/full workload. The standalone1.907239s success was followed by a named2.060947s failure;
+only final candidate-v6 qualified with both complete profiles and exact comparison (cloud1.915004s,
+edge1.694838566s). Native duplicate metadata reads were then coalesced at their existing fenced
+owner, with exact DTO equality, work-count and correction controls. No measurement pair establishes
+a whole-operation optimization or production SLO.
+
+
+## 2026-11-26 — Extend every guarded-source consumer and preserve successful bytes on cleanup faults
+
+Adding a fresh SQL source branch and proving direct reads/claims did not prove ACK safety:
+shared single/batch ACK predicates still named only the synthetic source. Inventory and exercise
+all family consumers before release, including ordinary reads, generic/exact claims and atomic ACK,
+with withdrawal before reevaluation, unaffected positives and explicit correction. Preserve
+synthetic-only fabricated retry/reset privileges instead of broadening them by source alias.
+
+A session-cleanup fault after a successful read must not erase the page. Exact custody and required
+operator action need one recoverable native result: persist the content-free condition with the
+prepared attempt and atomically finalize cursor plus pause, then prove resume and replay through
+canonical completion. A memory-only flag loses this requirement on restart. Keep conditional
+installation UPDATE locking before resource/attempt locks, and avoid adding a SAP-only metadata
+read to every unchanged source's hot path.
+
+Independent paging/precision oracles also matter: $top limits total results, while bounded Prefer
+controls server pages; float parsing can alter source monetary/UDF numeric values even when raw
+bytes survive. Use independent32-row/four-page and literal precise-number fixtures. Migration
+inventory/hash/native constructor preflight must run before owned infrastructure, not merely as a
+shell command whose failure still allows the next command to start.
+
+[Failures, executable gates and limits](../reports/sap-b1-plugin-20261126.md).
+
+
+## 2026-11-26 — Vendor database names are not globally unique source identities
+
+Native acquisition can isolate installation rows while canonical items/authorization heads still
+merge if the source namespace uses only a reusable vendor label. SAP CompanyDB may repeat at
+independent endpoints within one tenant. Reuse the approved opaque SourceInstanceId and bind
+endpoint/company through current authority; apply one source-owned prefix to items, locators,
+primary claims and access compartments. Prove same-name/same-key physical sources separately,
+including authorized reads, not only distinct installation leases. Preserve unreleased failed
+identity receipts without keeping a second compatibility architecture.
+
+## 2026-11-26 — A combined read helper does not prove every active producer uses it
+
+The ERP gateway/direct completion paths used the combined leased_resource_position owner, while
+the active cloud process_one still called resource_for_lease plus cursor separately. The current
+full-core cloud profile failed2s at3.507275s despite earlier edge work-count and latency passes.
+Inventory and bind work-count laws to each actual producer/composition path; a helper proof or
+one transport's gate cannot close another producer. The cloud native count baseline/correction
+and full final qualifications were still pending when the owner stopped work. No causal SAP or
+host-noise attribution follows from this inspection, and no unexecuted correction is claimed.
+
+## 2026-11-27 — Inspection tools must use the native JSON and tenant-read boundaries
+
+The earlier strict-saved-JSON lessons recurred in the new retained SAP demo: validating a
+PostgreSQL JSONB receipt as Python rejected its JSON timestamp before the first canonical record.
+Preserve that1raw/0canonical failed run and decode through the native model's JSON path, without
+manual datetime coercion or weakened strictness. The local demo now has an executable captured_at
+JSON roundtrip witness, beside the existing native qualification rather than relying on prose.
+
+A SELECT-only inspection principal also needs the approved tenant session context to see rows
+under existing RLS. Set that context inside the existing read-only transaction; retain actual
+write/multistatement rejection and successful scoped reads. Compare named count boundaries rather
+than relying on unordered UNION ALL row positions. An open inspection client must block database
+and topology retirement; closing it enables an explicit exact-OID retry with catalog-absence proof.
+These are local inspection/custody guarantees, not deployment least privilege or production
+grounding. [Failures and correction receipts](../reports/sap-b1-plugin-20261126.md).

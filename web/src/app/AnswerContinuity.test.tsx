@@ -1,4 +1,4 @@
-import { getAskReturn } from "../test/askSurface";
+import { openRecentConversation, getAskReturn } from "../test/askSurface";
 import { findAskSurface, getAskSurface } from "../test/askSurface";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -124,9 +124,7 @@ describe("answer to goal continuity", () => {
       { target: { value: "Maya, can we review the recovery commitments?" } },
     );
     await user.keyboard("{Escape}");
-    await user.click(
-      screen.getByRole("button", { name: /Return to conversation/ }),
-    );
+    await openRecentConversation(user);
     result = await findAskSurface();
     open = await within(result).findByRole("button", {
       name: "Open goal from answer: Keep Acme’s renewal on track",
@@ -154,9 +152,7 @@ describe("answer to goal continuity", () => {
       fetch.mock.calls.filter(([path]) => String(path) === "/api/ask"),
     ).toHaveLength(1);
     await user.keyboard("{Escape}");
-    await user.click(
-      screen.getByRole("button", { name: /Return to conversation/ }),
-    );
+    await openRecentConversation(user);
     await user.click(getAskReturn(/^← /));
     expect(
       screen.queryByRole("main", {

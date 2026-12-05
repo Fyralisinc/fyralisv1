@@ -50,12 +50,12 @@ it("starts with three compact Goals and keeps the complete list and exact review
   const { user } = start();
   const home = await screen.findByRole("main", { name: "Your relevant goals" });
   await within(home).findByText("Choose Atlas’s certification route");
-  expect(home.querySelectorAll(".home-action-card")).toHaveLength(3);
+  expect(within(home).getAllByRole("article")).toHaveLength(3);
   expect(home.querySelector(".home-goal-overview")).toBeNull();
   expect(home.querySelector(".home-action-type")).toBeNull();
   expect(home.querySelector(".home-goal-context")).toBeNull();
   await user.click(within(home).getByRole("button", { name: "Show 2 more" }));
-  expect(home.querySelectorAll(".home-action-card")).toHaveLength(5);
+  expect(within(home).getAllByRole("article")).toHaveLength(5);
   await user.click(
     within(home).getByRole("button", {
       name: /^Open (?:goal: )?Get new customers to value in seven days$/,

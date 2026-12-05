@@ -26,6 +26,7 @@ from tests.goals.test_unified_goal_reasoning import (
 )
 from tests.providers.test_native_goal_hardening import VisibleView
 from tests.retrieval.conftest import bind_objects, commit_evidence, register_object
+from tests.support.answer_basis import authored_answer
 from tests.support.goal_context_pages import collect_context
 from tests.support.semantic_loop_object_states import _start_run
 
@@ -144,7 +145,10 @@ def test_native_old_source_reacquires_without_discovery_and_preserves_authority_
         async def actor(server):
             view = VisibleView()
             async with (
-                httpx2.AsyncClient(headers={"Authorization": "Bearer " + server.token}) as http,
+                httpx2.AsyncClient(
+                    headers={"Authorization": "Bearer " + server.token},
+                    timeout=httpx2.Timeout(5, read=30),
+                ) as http,
                 streamable_http_client(server.url, http_client=http) as streams,
                 ClientSession(*streams) as sdk,
             ):
@@ -233,8 +237,10 @@ def test_native_old_source_reacquires_without_discovery_and_preserves_authority_
                         }
                     ]
                 }
-                packet = await merge(await call("submit_goal_reasoning", {"result": answer}))
-                assert packet["status"] == "pending" and view.context["goal_next_context"]
+                packet = await merge(await call(
+                    "submit_goal_reasoning", {"result": authored_answer(answer, view.schema)}
+                ))
+                assert packet["status"] == "pending" and view.context["goal_next_context"], packet
                 assert old not in {c["handle"] for c in packet["original_sources"]}
                 assert all(
                     "ORIGINALQ731" not in e.get("content", "")
@@ -312,7 +318,9 @@ def test_native_old_source_reacquires_without_discovery_and_preserves_authority_
                         }
                     ]
                 }
-                result = await call("submit_goal_reasoning", {"result": next_answer})
+                result = await call(
+                    "submit_goal_reasoning", {"result": authored_answer(next_answer, view.schema)}
+                )
                 assert result == {"status": "completed"}
                 trace.append(
                     {
@@ -329,7 +337,10 @@ def test_native_old_source_reacquires_without_discovery_and_preserves_authority_
             execute_search=None,
             goal_reasoning_tools=tools,
         ) as server:
-            asyncio.run(actor(server))
+            try:
+                asyncio.run(actor(server))
+            finally:
+                server.raise_if_host_defect()
         assert session.completed and session.result[0]["next"]["status"] == "completed"
         saved = app.goal_next.read(reader, goal.goal_id, session.result[0]["next"]["run_id"])
         assert archive.evidence_id in {c.evidence_id for c in saved.answer.segments[0].citations}

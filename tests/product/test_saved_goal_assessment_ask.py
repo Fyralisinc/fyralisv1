@@ -134,7 +134,6 @@ def test_post_replay_reads_frozen_request_before_new_goal_enrichment():
         "body_digest": digest,
         "question_request": frozen.model_dump(mode="json"),
     }
-    observed = []
 
     class Store:
         def read(self, who, request_id):
@@ -142,14 +141,12 @@ def test_post_replay_reads_frozen_request_before_new_goal_enrichment():
             return row
 
         def submit(self, request, body_digest, selected):
-            assert request == frozen and body_digest == digest
-            observed.append("same frozen request")
-            return row
+            pytest.fail("Replay must not refreeze or submit the original request")
 
     answering = SimpleNamespace(
         product_requests=Store(),
         product_config=SemanticExecutionConfig(),
-        freeze_product_request=lambda request: request.snapshot,
+        freeze_product_request=lambda request: pytest.fail("Replay must not refreeze context"),
     )
     app = ProductAskHttpApp(
         answering,
@@ -164,7 +161,6 @@ def test_post_replay_reads_frozen_request_before_new_goal_enrichment():
     app._request_response = saved
     status, result = asyncio.run(http_request(app, (), "/ask", "POST", body))
     assert status == 200 and result == {"frozen": True}
-    assert observed == ["same frozen request"]
     status, _ = asyncio.run(
         http_request(
             app,
@@ -177,7 +173,7 @@ def test_post_replay_reads_frozen_request_before_new_goal_enrichment():
             },
         )
     )
-    assert status == 422 and observed == ["same frozen request"]
+    assert status == 422
 
 
 def test_saved_context_survives_actual_complete_cli_overflow_with_original_support(tmp_path):
@@ -362,6 +358,19 @@ def test_native_saved_context_freezes_freshness_and_old_requests_do_not_enrich(m
     runtime.goal_gap_worker.run_once(reader)
     service = product_goals(runtime)
     before = service.enrich_question(product_request(reader, goal, "before-dirty"))
+    pending = product_request(reader, goal, "before-replacement")
+    pending = pending.model_copy(
+        update={
+            "snapshot": runtime.answering.freeze_product_request(pending),
+        }
+    )
+    pending = service.select_question_goal(pending)
+    assert pending.goal_saved_selection is not None and pending.goal_saved_context is None
+    selected_ids = {record.record_id for record in before.goal_saved_context.records}
+    assert selected_ids == {
+        pending.goal_saved_selection.assessment_id,
+        pending.goal_saved_selection.next_run_id,
+    }
     runtime.goal_gaps.request_refresh(reader, goal.goal_id, "later-request-not-run")
     after = service.enrich_question(product_request(reader, goal, "after-dirty"))
     assert before.goal_saved_context.records[0].freshness == "current"
@@ -371,6 +380,14 @@ def test_native_saved_context_freezes_freshness_and_old_requests_do_not_enrich(m
         == after.goal_saved_context.records[0].record_id
     )
     assert service.enrich_question(before) == before
+    refresh = runtime.goal_gap_worker.run_once(reader)
+    assert refresh.processed == 1 and refresh.failed == 0
+    current = runtime.goal_gaps.read_saved_answer(reader, goal.goal_id).current_gap
+    assert current.assessment_id and current.assessment_id not in selected_ids
+    resumed = service.enrich_question(pending)
+    assert resumed.goal_saved_selection is None
+    assert {record.record_id for record in resumed.goal_saved_context.records} == selected_ids
+    assert resumed.goal_saved_context.records[0].freshness == "stale"
     legacy = product_request(reader, goal, "frozen-old").model_copy(
         update={
             "config": SemanticExecutionConfig(
@@ -382,4 +399,23 @@ def test_native_saved_context_freezes_freshness_and_old_requests_do_not_enrich(m
     calls = len(model.requests)
     assert service.enrich_question(legacy) == legacy
     assert "goal_saved_context" not in legacy.model_dump(mode="json")
+    assert len(model.requests) == calls
+
+
+def test_goal_ask_context_does_not_build_assessment_display(maintained, monkeypatch):
+    runtime, model, reader, goal = maintained
+    runtime.goal_gap_worker.run_once(reader)
+    calls = len(model.requests)
+    service = product_goals(runtime)
+    request = product_request(reader, goal, "saved-judgment-ask-no-display")
+
+    def no_display_projection(*args, **kwargs):
+        pytest.fail("Ask context must not assemble the Goal assessment display")
+
+    monkeypatch.setattr(runtime.goal_gaps, "_assessment_read", no_display_projection)
+    enriched = service.enrich_question(request)
+    records = {record.kind: record for record in enriched.goal_saved_context.records}
+    assert set(records) == {"assessment", "next"}
+    assert all(record.freshness == "current" for record in records.values())
+    assert enriched.goal_feedback_inputs and enriched.context_evidence_ids
     assert len(model.requests) == calls

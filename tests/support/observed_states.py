@@ -33,6 +33,7 @@ def _seed_connected_observed_states(
     connected: bool = True,
     paired: bool = True,
     owner_count: int = 3,
+    observed_records: tuple[tuple[str, str, str], ...] | None = None,
 ) -> tuple[PrincipalContext, Object, tuple[Object, ...], PostgresObjectLocalStateStore]:
     viewer = principal(tenant, *compartments)
     workflow = register_object(
@@ -81,14 +82,27 @@ def _seed_connected_observed_states(
     retrieval = PostgresRetrieval(connection_factory)
     journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
     store = PostgresObjectLocalStateStore(connection_factory, clock=FrozenClock(instant))
+    if observed_records is not None and len(observed_records) != len(projects):
+        raise ValueError("Each fixture project needs a source, project fact and workflow fact")
     for index, project in enumerate(projects, start=1):
         connector = connectors[index - 1]
+        content = f"{project.canonical_name} was reviewed through {connector.canonical_name}."
+        statement = f"{project.canonical_name} has " + (
+            "assigned rollback ownership." if index == 3 else "no assigned rollback owner."
+        )
+        workflow_statement = (
+            f"{connector.canonical_name} currently uses the "
+            + ("pre-approved automated review path" if index == 3 else "manual review path")
+            + f" for {project.canonical_name}."
+        )
+        if observed_records is not None:
+            content, statement, workflow_statement = observed_records[index - 1]
         evidence = commit_evidence(
             evidence_ledger,
             tenant,
             source=f"learning-runtime-{index}",
             item="readiness",
-            content=(f"{project.canonical_name} was reviewed through {connector.canonical_name}."),
+            content=content,
             compartments=frozenset(compartments),
         )
         bind_objects(object_registry, evidence, (project, connector), viewer)
@@ -111,9 +125,6 @@ def _seed_connected_observed_states(
                 capabilities=frozenset({RunCapability.OBJECT_STATE}),
                 context=context,
             )
-        )
-        statement = f"{project.canonical_name} has " + (
-            "assigned rollback ownership." if index == 3 else "no assigned rollback owner."
         )
         mutation = make_object_local_state_entry_mutation(
             operation_ordinal=1,
@@ -159,11 +170,7 @@ def _seed_connected_observed_states(
             entry_id=f"learning-runtime-connector-entry-{index}",
             entry_version=1,
             entry_version_id=f"learning-runtime-connector-entry-{index}-v1",
-            statement=(
-                f"{connector.canonical_name} currently uses the "
-                + ("pre-approved automated review path" if index == 3 else "manual review path")
-                + f" for {project.canonical_name}."
-            ),
+            statement=workflow_statement,
             basis_evidence_ids=(evidence.evidence_id,),
             grounded_object_ids=(connector.object_id, project.object_id),
             predecessor_version_id=None,

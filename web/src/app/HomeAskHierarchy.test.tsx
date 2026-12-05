@@ -1,4 +1,4 @@
-import { findAskSurface } from "../test/askSurface";
+import { openRecentConversation, findAskSurface } from "../test/askSurface";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { fireEvent, render, screen, within } from "@testing-library/react";
@@ -45,16 +45,19 @@ function setup(component?: ReactNode) {
   );
   return { user: userEvent.setup(), fetch };
 }
-it("names the sole Home goal action and keeps its exact request navigation", async () => {
+it("keeps the Home goal link distinct from the original update", async () => {
   const { user } = setup();
   const row = await screen.findByRole("article", {
     name: "Keep Acme’s renewal on track",
   });
-  const open = within(row).getByRole("button", {
-    name: /^Open (?:goal: )?Keep Acme’s renewal on track$/,
-  });
-  expect(within(open).getByText("Open goal")).toBeVisible();
-  expect(within(row).getAllByRole("button")).toHaveLength(1);
+  const links = within(row).getAllByRole("button", { name: /^Open goal:/ });
+  expect(links).toHaveLength(1);
+  const [open] = links;
+  expect(open).toHaveAccessibleName("Open goal: Keep Acme’s renewal on track");
+  expect(within(open).getByText("Keep Acme’s renewal on track")).toBeVisible();
+  expect(
+    within(row).getByRole("button", { name: "Read original update" }),
+  ).toBeVisible();
   await user.click(open);
   expect(
     await screen.findByRole("button", { name: /Review blocker: Review Maya/ }),
@@ -134,9 +137,7 @@ it("puts the answer before a named goal action and retains an unsent follow-up t
   );
   await user.click(goal);
   await screen.findByRole("main", { name: "Goal detail" });
-  await user.click(
-    screen.getByRole("button", { name: /Return to conversation/ }),
-  );
+  await openRecentConversation(user);
   const returned = await findAskSurface();
   expect(
     await within(returned).findByRole("textbox", { name: "Ask Fyralis" }),

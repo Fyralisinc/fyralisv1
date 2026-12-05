@@ -21,16 +21,19 @@ def visible_identity_ids(
     if principal.tenant_id != tenant_id or not object_ids:
         return frozenset()
     cursor.execute(
-        "SELECT object_id FROM objects.objects WHERE tenant_id=%s "
-        "AND object_id=ANY(%s::text[]) AND objects.identity_visible("
-        "tenant_id,object_id,%s,%s::text[])"
-        + (" AND created_registry_version<=%s" if cutoff is not None else ""),
+        "SELECT object_id FROM objects.visible_identity_ids(%s,%s,%s,%s::text[]) visible(object_id)"
+        + (
+            " JOIN objects.objects registered USING (object_id)"
+            " WHERE registered.tenant_id=%s AND registered.created_registry_version<=%s"
+            if cutoff is not None
+            else ""
+        ),
         (
             str(tenant_id),
             list(map(str, object_ids)),
             str(principal.principal_id),
             sorted(principal.compartments),
-            *((cutoff,) if cutoff is not None else ()),
+            *((str(tenant_id), cutoff) if cutoff is not None else ()),
         ),
     )
     return frozenset(ObjectId(row["object_id"]) for row in cursor.fetchall())

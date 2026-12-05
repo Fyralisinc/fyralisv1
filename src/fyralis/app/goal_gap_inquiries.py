@@ -24,9 +24,9 @@ from fyralis.semantic_loop import (
     SemanticExecutionConfig,
     normalize_investigation_question,
 )
-from fyralis.semantic_loop.goal_gap import GoalInquiryAnswer
-from fyralis.semantic_loop.investigations import InvestigationDecisionEffect
-from fyralis.semantic_loop.types import InvestigationDisposition, InvestigationDurability
+from fyralis.semantic_loop import GoalInquiryAnswer
+from fyralis.semantic_loop import InvestigationDecisionEffect
+from fyralis.semantic_loop import InvestigationDisposition, InvestigationDurability
 
 
 class GapSupportingQuestion(Contract):

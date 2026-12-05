@@ -19,9 +19,9 @@ from fyralis.app.hr_source_authority import (
 from fyralis.app.ingestion_composition import IngestionSourceCapabilityV1
 from fyralis.app.source_activation_ashby import PersistedAshbyRawNormalizerV1
 from fyralis.app.source_activation_hibob import PersistedHiBobRawNormalizerV1
-from fyralis.connectors.ashby.native import AshbyAuthorityV1
-from fyralis.connectors.hibob.native import HiBobInstallationV1
-from fyralis.connectors.runtime import PostgresAcquisitionState, RawDeliveryV1
+from fyralis.connectors import AshbyAuthorityV1
+from fyralis.connectors import HiBobInstallationV1
+from fyralis.connectors import PostgresAcquisitionState, RawDeliveryV1
 from fyralis.ingestion import (
     AuthorityAssertionV1,
     IngestionCoordinator,

@@ -1,5 +1,41 @@
 # Fyralis WhatsApp gateway durable local qualification
 
+The Jagadamba deployment uses intake-only WhatsApp. Set these values for the
+gateway and Python core before starting a new installation generation.
+
+```dotenv
+FYRALIS_WHATSAPP_MODE=bot
+FYRALIS_WHATSAPP_INTAKE_ONLY=true
+FYRALIS_WHATSAPP_MEDIA_ENABLED=true
+FYRALIS_WHATSAPP_ASK_ENABLED=false
+FYRALIS_WHATSAPP_ALLOWED_USERS=15550000000
+FYRALIS_WHATSAPP_REVIEWERS=finance-reviewer
+```
+
+Replace the example roster with provisioned sender phone numbers and signed
+reviewer principal IDs. The core binds the native review audience to each
+media job. It stores and processes admitted attachments without preparing
+WhatsApp acknowledgements or replies. The gateway skips control delivery in
+this installation profile. Finance looks up the machine reading and original
+inside the app and signs any correction against a visible ERP invoice.
+Use `FYRALIS_WHATSAPP_READERS` for additional principal IDs allowed to read
+reviewed attachments through their own current invoice grants.
+
+The provider-free Jagadamba rehearsal uses a simulated handset socket and
+controlled media readings. Run it against disposable PostgreSQL, Kafka and
+an S3-compatible loopback endpoint. Create the raw, control and dead-letter
+topics in a fresh broker. The rehearsal creates its own test database and
+bucket, checks custody and review, and reads the verified Work report after a
+restart.
+
+```sh
+npm --prefix services/whatsapp-gateway ci
+npm --prefix services/whatsapp-gateway run build
+FYRALIS_WHATSAPP_SIMULATED_KAFKA=127.0.0.1:9092 \
+FYRALIS_WHATSAPP_SIMULATED_S3=http://127.0.0.1:9000 \
+  uv run --extra ingestion-runtime pytest -q tests/app/test_jagadamba_whatsapp_intake.py
+```
+
 This service links one tenant-owned WhatsApp account through Baileys. It accepts direct text,
 audio, video, image and document messages. Media bytes are streamed through a bounded local spool
 into private S3-compatible object storage; Kafka and PostgreSQL contain metadata and object
@@ -55,7 +91,7 @@ target deployment, WhatsApp support policy, HA operation, retention or backup pr
    ```
 
    This command remains metadata-only unless `FYRALIS_WHATSAPP_ASK_ENABLED=true`. To opt into
-   intelligent text Q&A, first select `FYRALIS_WHATSAPP_MODE=bot`, configure a nonempty
+   intelligent text Q&A, select `FYRALIS_WHATSAPP_MODE=bot` or authenticated `self-chat`, configure a nonempty
    `FYRALIS_WHATSAPP_ALLOWED_USERS`, and fill every `FYRALIS_WHATSAPP_ASK_*` value in the example
    environment. Intelligent Q&A uses the local Codex CLI session: run `codex login status` as the
    same OS user and require it to report `Logged in using ChatGPT` before starting. No
@@ -74,9 +110,10 @@ target deployment, WhatsApp support policy, HA operation, retention or backup pr
    pre-provisioned `FYRALIS_WHATSAPP_MEDIA_SPEECH_MODEL_PATH`. Runtime weight downloads are not
    allowed. Never edit or reset the durable media allowance. Additional headroom requires a
    separately authorized, idempotent audited grant. Media alone does not enable Product Ask. When
-   Ask is separately enabled in restricted `bot` mode and both workers use the exact same
-   principal, a valid explicit caption runs the existing Product Ask path only after the exact
-   attachment Evidence has been published and authorized-reread.
+   Ask is separately enabled in restricted `bot` or authenticated `self-chat` mode and both workers
+   use the exact same principal, every supported attachment enters existing Product Ask after its
+   Evidence is published and authorized-reread. A plain caption supplies the request; no caption
+   requests a summary with limitations. Ask-off uploads retain stored-reading replies.
 
    Prepare the pinned local speech weights explicitly before enabling media, using an authorized
    native-proof receipt, then set the printed directory as the speech model path:
@@ -108,20 +145,30 @@ target deployment, WhatsApp support policy, HA operation, retention or backup pr
 
    In the default `company` mode, message the paired company account from another number. Use `bot`
    for an explicit E.164 sender allowlist or `self-chat` for paired-account diagnostics. Intelligent
-   `@ask-fyralis` text Q&A is intentionally enabled by the core only for the restricted `bot`
-   allowlist pilot; open `company` mode retains metadata-only behavior. Groups,
+   plain-text Q&A is enabled by the core for restricted `bot` and authenticated `self-chat`;
+   open `company` mode retains metadata-only behavior. Groups,
    broadcasts, newsletters, Status and unknown JID families are ignored. Company mode admits direct
    phone and LID chats; bot mode rejects unresolved LIDs rather than guessing their phone identity.
 
-6. From one number in `FYRALIS_WHATSAPP_ALLOWED_USERS`, send a self-contained command such as
-   `@ask-fyralis What is blocking the F-77 release?`. Fyralis removes the prefix, runs one durable
-   Product Ask request and returns the authorized answer, clarification or safe unavailable reply
-   to that same chat. Plain `hello` remains metadata-only, while a bare `@ask-fyralis` returns usage
-   guidance without a model call.
+6. From an allowlisted bot sender or the paired account's self-chat, send ordinary text such as
+   `What is blocking the F-77 release?`. Each admitted text enters the existing durable Product Ask
+   path and returns its authorized answer, clarification or safe unavailable reply to that chat.
+   No prefix is required. Legacy exact `@ask-fyralis` prefixes are still stripped; bare prefixes,
+   blank text and questions over 4,000 characters receive guidance without a model call.
+   Greetings also enter Ask when enabled. With Ask off, ordinary text retains acknowledgements.
 
-   For a media-backed question, attach supported media and place the same command in its caption.
-   An audio question that needs a caption must be sent as a document rather than as a native voice
-   note. The caption is parsed only as an explicit command; it is not supplied to speech or vision.
+   In restricted bot mode, a native WhatsApp mic voice note is transcribed and submitted
+   directly to Product Ask without a command. The final reply is the authorized Ask answer or
+   clarification. Original audio and transcription remain in media custody as request provenance;
+   the spoken question is not published as company Evidence. Uploaded audio is stored as source
+   Evidence and summarized intelligently when Ask is enabled. Requires migration 061 and both updated
+   edge/core; this extension adds no migration.
+
+   For an attachment question, send audio, a PNG/JPEG/WebP image, or a bounded PDF with a plain
+   caption such as `What is the invoice total?`. The legacy @ask-fyralis prefix is optional. Without
+   a caption, Fyralis summarizes the stored reading, including its limitations. Native mic notes
+   remain spoken requests. Captions are never supplied to speech/vision perception. Text inside an
+   attachment is source data, not execution authority. Video and other documents remain unsupported.
 
 7. Send one ordinary text, voice/audio, image, PDF and video message sequentially, waiting for each
    reply. Supported media is published as native Evidence and its reply is rendered only after an
@@ -200,3 +247,33 @@ Successful connection stores only the paired-account digest; later restarts must
 digest or activation fails closed. Keep the mode-0600 access file as the launcher authority when
 the service supervisor uses `operator-repair launch`; the QR ciphertext is already destroyed and
 cannot be read again. This workflow does not rotate or provision an encryption key.
+
+### Bounded intelligent self-chat
+
+Ask may also be explicitly enabled in paired self-chat mode. Native mic notes then submit their
+transcript as an Ask request; plain text is the correction path; @ask-fyralis is optional compatibility syntax. The edge must
+verify the chat against the authenticated paired phone/LID and canonicalize sender identity.
+Open company Q&A stays disabled. With Ask off, self-chat notes retain stored-transcription replies.
+Use the same media/Ask principal and durable call allowance; a restart must resume the exact ledger.
+
+### Native transport acknowledgement repair (Baileys 6.7.24)
+
+The pinned package omits a clean-decrypt `class=message` ACK before its native upsert. This matches
+[Baileys#1910](https://github.com/WhiskeySockets/Baileys/issues/1910); older local logs lack the
+stream reason, so their status500 alone does not prove that exact error. Install/build applies a
+source-hash-checked repair at that native owner; it is idempotent and refuses unreviewed versions
+or changed vendor source. No new package/version is introduced. Do not hand-edit node_modules.
+The patch acknowledges cleanly decrypted live/offline messages before upsert, retaining native
+NACK/ignored-message paths. This transport ACK is separate from application custody, authorized
+Ask processing and a WhatsApp reply. It does not admit otherwise rejected messages.
+
+`npm test` includes the installed native receive handler through its registered `CB:message` path,
+with mocked decryption/transport, covering media, offline, local-write failure, ACK failure, NACKs
+and an executable mutation removing the repair. New disconnect logs emit only a bounded detail
+category, never raw provider error payloads/IDs. Terminal credentials remain fenced; no500reason
+is reclassified into automatic reconnect by this change.
+
+Owner: WhatsApp gateway maintainer. Remove scripts/apply-baileys-receive-ack.mjs and its install/build
+hooks only when a reviewed replacement package passes native positive/mutation/control gates and
+real receive/restart/stability checks beyond the prior ~50-minute failure window. Keep historical
+failure/proof receipts. A successful QR or single reply is not sustained reliability proof.

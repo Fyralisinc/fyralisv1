@@ -63,13 +63,22 @@ def module(read_work):
                     i.key.startswith("slack-event:") for i in frame.inputs
                 ) and bool(records("slack.dm.thread.read"))
             else:
-                previews = records("artifact.preview")
-                checks["complete_current_sources"] = bool(previews) and all(
-                    v["preview_complete"]
-                    and store.is_current(
-                        ctx.principal, ArtifactRef.model_validate_json(json.dumps(v["ref"]))
-                    )
-                    for _, v in previews
+                originals = {}
+                generated = set()
+                for result in results:
+                    tool = result.tool.tool_id
+                    data = json.loads(result.data_json)
+                    if tool in {"table.reconcile", "document.render"}:
+                        generated.update(ArtifactRef.model_validate(ref) for ref in data["artifacts"])
+                    elif tool in {"artifact.preview", "table.inspect"}:
+                        ref = ArtifactRef.model_validate(
+                            data["ref"] if tool == "artifact.preview" else data["source"]
+                        )
+                        if ref not in generated:
+                            originals[ref] = originals.get(ref, False) or data["preview_complete"]
+                checks["complete_current_sources"] = bool(originals) and all(
+                    complete and store.is_current(ctx.principal, ref)
+                    for ref, complete in originals.items()
                 )
                 creates, comments = records("jira.issue.create"), records("jira.comment.create")
                 effects = creates if case == "case-B" else comments
@@ -83,9 +92,8 @@ def module(read_work):
                     searches[0][0]
                 ) < results.index(effects[0][0])
                 content = effects[0][1]["content_json"] if effects else ""
-                checks["source_revision_citations"] = bool(previews) and all(
-                    v["ref"]["artifact_id"] in content and v["ref"]["sha256"] in content
-                    for _, v in previews
+                checks["source_revision_citations"] = bool(originals) and all(
+                    ref.artifact_id in content and ref.sha256 in content for ref in originals
                 )
             return Output(satisfied=all(checks.values()), checks=checks)
 

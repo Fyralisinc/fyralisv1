@@ -6,20 +6,20 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from fyralis.connectors.github.acquisition import (
+from fyralis.connectors import (
     GitHubCloudAcquisitionConfigV1,
     GitHubCollectionV1,
     GitHubRuntimeCredentialV1,
-    _array,
-    _GitHubReadOnlyClientV1,
-    _object,
+    github_acquisition_array as _array,
+    GitHubReadOnlyClientV1 as _GitHubReadOnlyClientV1,
+    github_acquisition_object as _object,
 )
-from fyralis.connectors.github.normalizer import (
-    _capture_authority,
-    _work_record,
+from fyralis.connectors import (
+    github_capture_authority as _capture_authority,
+    github_work_record as _work_record,
 )
-from fyralis.connectors.github.types import GitHubCapabilityV1, GitHubInstallationAuthorityV1
-from fyralis.connectors.runtime import TrialFileCustody
+from fyralis.connectors import GitHubCapabilityV1, GitHubInstallationAuthorityV1
+from fyralis.connectors import TrialFileCustody
 
 
 def capture_github_onboarding_canary_v1(
@@ -47,7 +47,7 @@ def capture_github_onboarding_canary_v1(
         if len(stored) != 1:
             raise ValueError("GitHub canary has unexpected pages")
         raw = stored[0][1]
-        from fyralis.connectors.github.acquisition import _closed_json
+        from fyralis.connectors import parse_closed_github_json as _closed_json
 
         value = _closed_json(raw)
     else:

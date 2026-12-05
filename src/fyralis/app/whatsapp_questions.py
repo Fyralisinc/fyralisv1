@@ -14,7 +14,7 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
 from fyralis.answering import QuestionAnsweringError
-from fyralis.answering.goal_gap_store import gap_principal_digest
+from fyralis.answering import gap_principal_digest
 from fyralis.app.whatsapp_gateway import (
     WHATSAPP_ACK_TOPIC_V1,
     WHATSAPP_INBOUND_TOPIC_V1,
@@ -22,23 +22,26 @@ from fyralis.app.whatsapp_gateway import (
     WhatsAppGatewayInboundV1,
     WhatsAppGatewayReplyV1,
     _chat_partition_key,
-    parse_whatsapp_ask_command_v1,
+    parse_whatsapp_question_text_v1,
 )
-from fyralis.connectors.runtime import (
+from fyralis.connectors import (
     KafkaConfirmedPublisher,
     NormalizationOutputKindV1,
     NormalizationOutputV1,
     RawDeliveryV1,
 )
-from fyralis.connectors.runtime.types import NormalizationPublishReceiptV1
+from fyralis.connectors import NormalizationPublishReceiptV1
 from fyralis.foundation import PrincipalContext
-from fyralis.product.questions import ProductQuestionCoordinator
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from fyralis.product import ProductQuestionCoordinator
 
 ConnectionFactory = Callable[[], Connection[tuple[Any, ...]]]
-USAGE_REPLY = "Use @ask-fyralis followed by one self-contained company question."
+USAGE_REPLY = "Send one self-contained company question."
 OVERSIZED_QUESTION_REPLY = (
     "Your question is longer than 4,000 characters. Please send a narrower, "
-    "self-contained company question after @ask-fyralis."
+    "self-contained company question."
 )
 UNAVAILABLE_REPLY = (
     "Fyralis couldn't answer that question safely. Please try a new, self-contained question."
@@ -433,10 +436,10 @@ class WhatsAppQuestionBridgeV1:
         self.store, self.questions, self.principal, self.clock = store, questions, principal, clock
 
     def accepts(self, message: WhatsAppGatewayInboundV1) -> WhatsAppAskCommandV1:
-        if message.admission_mode != "bot" or message.message_kind != "text":
+        if message.admission_mode not in {"bot", "self-chat"} or message.message_kind != "text":
             return WhatsAppAskCommandV1(disposition="non_command")
         assert message.text is not None
-        return parse_whatsapp_ask_command_v1(message.text)
+        return parse_whatsapp_question_text_v1(message.text)
 
     def accept(
         self,

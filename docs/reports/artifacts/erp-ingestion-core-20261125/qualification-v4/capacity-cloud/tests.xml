@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="147.258" timestamp="2026-11-25T17:42:38.135026+05:45" hostname="Anton"><testcase classname="tests.e2e.test_erp_synthetic_capacity" name="test_cloud_approved_capacity_profile" time="147.218" /></testsuite></testsuites>

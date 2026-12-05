@@ -1,0 +1,29 @@
+{
+  "files": {
+    "deploy/local/erp-core/sap_b1_demo.py": {
+      "preserved_path": "docs/reports/artifacts/sap-b1-plugin-20261126/sync-v2-source-custody/deploy/local/erp-core/sap_b1_demo.py",
+      "sha256": "214184654ee30890f03a2506f9962c292b7814b488ef15399232d8182fce2409"
+    },
+    "scripts/qualify_sap_b1_sync.py": {
+      "preserved_path": "docs/reports/artifacts/sap-b1-plugin-20261126/sync-v2-source-custody/scripts/qualify_sap_b1_sync.py",
+      "sha256": "3f36069065ab4355cad1a6e8436a7c15287b1264b5b9dc82812ad67668349b48"
+    },
+    "tests/connectors/test_sap_b1_simulator.py": {
+      "preserved_path": "docs/reports/artifacts/sap-b1-plugin-20261126/sync-v2-source-custody/tests/connectors/test_sap_b1_simulator.py",
+      "sha256": "6a7ddb45d52285f5011e254da989483fb9bf00abcf6a70cb26771b8fe027a028"
+    },
+    "tests/deployment/test_sap_b1_demo.py": {
+      "preserved_path": "docs/reports/artifacts/sap-b1-plugin-20261126/sync-v2-source-custody/tests/deployment/test_sap_b1_demo.py",
+      "sha256": "69028e853131cfefcdda948e1ac353ef442fe7fbf13beb2655bd3d6d646a589f"
+    },
+    "tests/e2e/test_sap_b1_sync.py": {
+      "preserved_path": "docs/reports/artifacts/sap-b1-plugin-20261126/sync-v2-source-custody/tests/e2e/test_sap_b1_sync.py",
+      "sha256": "834fc8786bf40a4999355bfca12c23ac2027fb7d7ad90dd64b3de690768e566b"
+    },
+    "tests/support/sap_b1_simulator.py": {
+      "preserved_path": "docs/reports/artifacts/sap-b1-plugin-20261126/sync-v2-source-custody/tests/support/sap_b1_simulator.py",
+      "sha256": "bf9c2f63ac8b134ee18d2a04659456d4ed89af43284536ff61f3b429df625b46"
+    }
+  },
+  "schema_version": "sap-b1-sync-v2-source-custody-v1"
+}

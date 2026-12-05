@@ -23,6 +23,10 @@ from fyralis.evidence import (
 from fyralis.ingestion.api import RejectedNormalizedEnvelopeV1
 from fyralis.ingestion.bounded_sources import adapt_bounded_source_snapshot_v1
 from fyralis.ingestion.commands import derive_evidence_append_command_v1
+from fyralis.ingestion.erp_synthetic import (
+    TrustedErpSyntheticAuthorityV1,
+    adapt_erp_synthetic_snapshot_v1,
+)
 from fyralis.ingestion.github import adapt_github_snapshot_v1
 from fyralis.ingestion.grafana import (
     adapt_grafana_snapshot_v1,
@@ -41,6 +45,11 @@ from fyralis.ingestion.outcomes import (
     NoRouteCompleteV1,
     QuarantinedIngestionDeliveryV1,
 )
+from fyralis.ingestion.sap_b1 import (
+    SAP_GROUNDING_POLICY,
+    TrustedSapB1AuthorityV1,
+    adapt_sap_b1_snapshot_v1,
+)
 from fyralis.ingestion.slack import adapt_slack_snapshot_v1
 from fyralis.ingestion.types import (
     AdaptedEvidenceCommandV1,
@@ -55,6 +64,7 @@ from fyralis.ingestion.wire import deserialize_normalized_envelope, normalized_w
 
 ConnectionFactory = Callable[[], Connection[Any]]
 _GROUNDING_POLICIES = {
+    "sap_b1": SAP_GROUNDING_POLICY,
     "jira": "jira-project-v1",
     "github": "github-repository-v1",
     "slack": "slack-channel-v1",
@@ -69,6 +79,8 @@ type TrustedCoordinatorAuthorityV1 = (
     | TrustedGrafanaAuthorityV1
     | TrustedBoundedSourceAuthorityV1
     | TrustedNativeChatAuthorityV1
+    | TrustedErpSyntheticAuthorityV1
+    | TrustedSapB1AuthorityV1
 )
 
 
@@ -201,6 +213,31 @@ class IngestionCoordinator:
             source_type=cast(Any, source_type),
         )
 
+    def coordinate_sap_b1_v1(
+        self,
+        delivery: NormalizedDeliveryV1,
+        *,
+        authority: TrustedSapB1AuthorityV1,
+        active_descriptor: SourceDescriptor,
+    ) -> IngestionDeliveryOutcomeV1:
+        return self._coordinate_v1(
+            delivery, authority=authority, active_descriptor=active_descriptor, source_type="sap_b1"
+        )
+
+    def coordinate_erp_synthetic_v1(
+        self,
+        delivery: NormalizedDeliveryV1,
+        *,
+        authority: TrustedErpSyntheticAuthorityV1,
+        active_descriptor: SourceDescriptor,
+    ) -> IngestionDeliveryOutcomeV1:
+        return self._coordinate_v1(
+            delivery,
+            authority=authority,
+            active_descriptor=active_descriptor,
+            source_type="erp_synthetic",
+        )
+
     def _coordinate_v1(
         self,
         delivery: NormalizedDeliveryV1,
@@ -208,6 +245,8 @@ class IngestionCoordinator:
         authority: TrustedCoordinatorAuthorityV1,
         active_descriptor: SourceDescriptor,
         source_type: Literal[
+            "erp_synthetic",
+            "sap_b1",
             "jira",
             "github",
             "slack",
@@ -239,7 +278,19 @@ class IngestionCoordinator:
                 raw_lineage=raw_lineage,
                 producer_versions=producer_versions,
             )
-        if source_type == "jira":
+        if source_type == "sap_b1":
+            adapted = adapt_sap_b1_snapshot_v1(
+                envelope,
+                authority=cast(TrustedSapB1AuthorityV1, authority),
+                active_descriptor=active_descriptor,
+            )
+        elif source_type == "erp_synthetic":
+            adapted = adapt_erp_synthetic_snapshot_v1(
+                envelope,
+                authority=cast(TrustedErpSyntheticAuthorityV1, authority),
+                active_descriptor=active_descriptor,
+            )
+        elif source_type == "jira":
             adapted = adapt_jira_snapshot_v1(
                 envelope,
                 authority=cast(TrustedJiraAuthorityV1, authority),
@@ -484,9 +535,16 @@ class IngestionCoordinator:
                 "route_event_id": route_id,
                 "grounding_work_id": work_id,
                 "quarantine_reason": None,
-                "validated_authority": authority.installation.model_dump(
-                    mode="json", exclude={"active"}
-                ),
+                "validated_authority": {
+                    **authority.installation.model_dump(mode="json", exclude={"active"}),
+                    **(
+                        {"authority_digest": authority.authority_digest}
+                        if isinstance(
+                            authority, (TrustedErpSyntheticAuthorityV1, TrustedSapB1AuthorityV1)
+                        )
+                        else {}
+                    ),
+                },
             }
             stored = self._insert_or_compare_delivery(cursor, delivery_values, now)
             self._hit("after_delivery_receipt")

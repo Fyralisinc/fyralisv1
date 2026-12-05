@@ -1,4 +1,4 @@
-import { findAskSurface } from "../test/askSurface";
+import { openRecentConversation, findAskSurface } from "../test/askSurface";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   act,
@@ -78,9 +78,7 @@ it("Back keeps the conversation and unsent follow-up; returning does not regener
     target: { value: "Keep my next question — 東京 / مرحبا" },
   });
   await user.click(within(result).getByRole("button", { name: /^← / }));
-  await user.click(
-    screen.getByRole("button", { name: /Return to conversation/ }),
-  );
+  await openRecentConversation(user);
   result = await findAskSurface();
   expect(await within(result).findByRole("textbox")).toHaveValue(
     "Keep my next question — 東京 / مرحبا",
@@ -167,7 +165,9 @@ it("keeps answer context when asking about an original source", async () => {
   );
   const chat = await findAskSurface();
   const input = await within(chat).findByRole("textbox");
-  expect(within(chat).getByText("Original source excerpt")).toBeVisible();
+  expect(
+    await within(chat).findByText("Original source excerpt"),
+  ).toBeVisible();
   fireEvent.change(input, {
     target: { value: "Does this change your answer?" },
   });
@@ -272,9 +272,7 @@ it("returns to the same conversation after a failed follow-up and completes an e
   );
   await within(result).findByRole("alert");
   await user.click(within(result).getByRole("button", { name: /^← / }));
-  await user.click(
-    screen.getByRole("button", { name: /Return to conversation/ }),
-  );
+  await openRecentConversation(user);
   result = await findAskSurface();
   const input = await within(result).findByRole("textbox");
   expect(input).toHaveValue("Can this go live?");
@@ -318,9 +316,7 @@ it("keeps a returned pending conversation open when its reply arrives, without r
   expect(
     screen.queryByRole("button", { name: "Dismiss saved answer" }),
   ).toBeNull();
-  await user.click(
-    screen.getByRole("button", { name: /Return to conversation/ }),
-  );
+  await openRecentConversation(user);
   result = await findAskSurface();
   const input = await within(result).findByRole("textbox");
   await user.click(input);

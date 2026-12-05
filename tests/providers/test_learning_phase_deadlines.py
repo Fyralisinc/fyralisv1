@@ -192,7 +192,7 @@ def test_native_phase_accounts_host_work_and_finishes_correction_publication_han
                 "read_learning_source",
                 {
                     "seed_id": "seed",
-                    "source_locator": "selected-source",
+                    "source_locator": "jira://offline/STR-1",
                 },
             )
         ).structured_content
@@ -204,7 +204,7 @@ def test_native_phase_accounts_host_work_and_finishes_correction_publication_han
                 "read_learning_source",
                 {
                     "seed_id": "seed",
-                    "source_locator": "selected-source",
+                    "source_locator": "jira://offline/STR-1",
                     "continuation": read["continuation"],
                 },
             )
@@ -319,7 +319,7 @@ def test_native_phase_checkpoints_unfinished_work_once_and_defers_goal(crossing)
                 "read_learning_source",
                 {
                     "seed_id": "seed",
-                    "source_locator": "selected-source",
+                    "source_locator": "jira://offline/STR-1",
                 },
             )
         ).structured_content
@@ -547,10 +547,23 @@ def test_combined_bound_metadata_and_shutdown_joins_leave_base_calls_unchanged()
     assert provider.learning_goal_timeout_seconds == 1000
     source = Path(__file__).parents[2] / "scripts/serve_company_preview.py"
     tree = ast.parse(source.read_text())
+    main = next(
+        node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "main"
+    )
+    team_host = next(
+        node
+        for node in main.body
+        if isinstance(node, ast.If)
+        and isinstance(node.test, ast.Name)
+        and node.test.id == "operators"
+    )
+    # The team route runs human reports. The shared Learning session uses the single-operator route.
+    team_nodes = set(ast.walk(team_host))
     joins = [
         node
-        for node in ast.walk(tree)
-        if isinstance(node, ast.Call)
+        for node in ast.walk(main)
+        if node not in team_nodes
+        and isinstance(node, ast.Call)
         and isinstance(node.func, ast.Attribute)
         and node.func.attr == "close"
         and isinstance(node.func.value, ast.Name)

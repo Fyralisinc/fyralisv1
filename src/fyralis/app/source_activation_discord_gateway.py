@@ -43,15 +43,15 @@ from fyralis.app.source_connection_lifecycle import (
 from fyralis.app.source_connection_postgres import SourceConnectionStaleWriterError
 from fyralis.app.source_onboarding_credential_custody import SourceCredentialProjectionPendingError
 from fyralis.app.source_transport_recovery import retryable_source_transport_failure
-from fyralis.connectors.discord import DiscordOnboardingRestClientV1
-from fyralis.connectors.discord.types import DISCORD_API_BASE
-from fyralis.connectors.http import (
+from fyralis.connectors import DiscordOnboardingRestClientV1
+from fyralis.connectors import DISCORD_API_BASE
+from fyralis.connectors import (
     SourceAuthenticationError,
     SourceHttpLimitsV1,
     SourceHttpUnavailable,
     SourceMalformedResponse,
 )
-from fyralis.connectors.runtime import (
+from fyralis.connectors import (
     AcquisitionStateConflict,
     PostgresAcquisitionState,
     RawBroker,

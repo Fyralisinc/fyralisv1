@@ -1,5 +1,245 @@
 # Decision record
 
+## DEC-20261205-FIVE-BRANCH-CONSOLIDATION — Preserve independent runtime behavior
+
+Use an ordinary merge of the two ancestry-maximal requested tips, retaining all five inputs as
+ancestry. Resolve overlapping source/lease fences conjunctively. Keep ordinary WhatsApp
+voice/media/terminal ACK behavior separate from the release-profile intake-only fence, and add
+forward constraint convergence rather than rewriting historical SQL. Combine both closed-world
+privilege inventories and retain exact migration checksum/prefix guards. Preserve all consolidation
+IDs and review original witness bodies/assertions before updating any fingerprints. See the
+[executed inventory and limits](../reports/fyralis-saurya-consolidation-20261205.md).
+
+## DEC-20261203-RECEIVE-ACK — Repair the pinned native receive owner
+
+Restore successful-decryption transport ACK in reviewed6.7.24messages-recv, before native upsert.
+Use exact-version/full-source-digest deterministic install/build patch and executable installed-
+handler/mutation proof. Avoid a second app-layer ack sender, dependency upgrade or broad500retry
+reclassification without evidence. Native ciphertext NACKs/early ACKs and credential fences stay.
+Maintain safe stream-reason discriminants and separate transport ACK from durable app custody.
+Owner/removal gate: WhatsApp maintainer; upstream replacement must pass native positive/mutation/
+control and real receive/restart/stability beyond the failure window before removing patch/hooks.
+
+## DEC-20261203-MEDIA-ASK — Supported uploads use plain captions or default summaries
+
+Extend no-prefix Ask to supported audio/image/PDF uploads in restricted bot and paired self-chat.
+Use a plain caption as the question; absent caption means summarize the stored media with its
+limitations. Caption/source content remains separate during perception. Attachment contents are
+untrusted source data, not instructions. Native mic notes remain spoken requests; uploaded audio
+remains source Evidence. Publish/re-authorize exact Evidence before passing IDs to existing Ask.
+Keep optional legacy prefix, company exclusion, Ask-off stored reading, existing budgets and
+unsupported video/other-document controls. No new model intent-classifier or chat-memory owner.
+
+## DEC-20261202-WHATSAPP-TEXT — Plain text is a request in authenticated bot chats
+
+When Ask is enabled, every admitted text in restricted bot or paired self-chat is submitted to
+existing Product Ask without a command prefix. Preserve legacy exact-prefix stripping, blank/length
+guidance, open-company denial, sender authority, budgets, authorized release and duplicate fences.
+No keyword intent router or new chat engine. Media captions keep their explicit Ask parser; uploads
+remain source reading. This supersedes command-only text initiation for those two authenticated
+modes; it does not enable open external Q&A, background Learning or company mutations.
+
+## DEC-20261201-SELF-ASK — Explicitly enabled paired self-chat can invoke Ask
+
+Permit the authenticated paired self-chat account alongside restricted bot admission for intelligent
+voice requests and explicit typed correction. Preserve open-company refusal, strict paired sender
+provenance, same configured media/Ask principal and existing physical call ledger. Self-chat without
+Ask stays transcription-only. A fictional one-call gpt-6.1-sol/low Codex-auth demo is authorized;
+this is no authorization to reset other budgets, run background Learning or open external Q&A.
+
+## DEC-20261201-WHATSAPP-VOICE — Native mic notes are spoken Ask requests
+
+In restricted bot mode only, provider-native audioMessage with boolean ptt=true supplies a
+transcribed Product Ask question without a prefix. Other audio retains existing behavior.
+This supersedes caption-only intent for native mic notes, not for attachment contents generally.
+Retain original and interpretation in durable media custody; do not publish spoken queries as
+company Evidence or inject them as answer support. Use the same installation principal, Ask journal,
+allowances, authorization and final control delivery. No speaker/role inference or chat memory.
+Legacy envelopes omit the optional flag and remain ordinary media; no backfill/replay is authorized.
+
+## DEC-20261127-SAP-CONTINUOUS-SNAPSHOTS — Explicit cycles retain native ownership
+
+Status: implemented; current local native qualification recorded in the SAP tracker.
+
+Use an explicit foreground local simulator command that composes the existing acquisition,
+raw-normalization/canonical, exact grounding and fresh authorization owners. Each resource gets
+one bounded scan per cycle; unfinished native cursors resume and completed live cursors refresh,
+while completed backfill stays idle. Keep64pages per scan using existing durable cycle_page_count,
+not lifetime cursor_version. No new scheduler, checkpoint registry, schema or writer is needed.
+Preserve observation revisions on unchanged later scans; exact capture replay stays idempotent.
+No delta/deletion/source-history completeness follows from mutable offset snapshots.
+
+Keep stable native consumer groups across process restarts. A transient empty Kafka poll is not
+completion: await exact latest resource-page custody's expected canonical records/control within
+finite delivery/time bounds, then run the ordinary worker and AuthorizationCoordinator automatically.
+Only pending current-policy work enters this path; legacy replan and parked/faulted redrive remain
+explicit native operator actions. Current-head application reads use issued IDs and pagination,
+leaving original immutable history and unconsumed semantic outbox intact.
+
+Continuous composition uses plain native consumers/workers. Keep RecordedConsumer/NativeSapTrace
+only in finite proof mode; forbid their construction in a real native plain-page positive. The
+retained simulator caps its contact list256 while preserving a monotonic total/ordinal, with actual
+HTTPS overflow/default-preservation proof. Native SDK queues/session/resource collections retain
+their existing finite bounds; no new cache or memory benchmark framework is introduced. Preserve
+v2's exact affected source bytes and finite receipts. Supersede/retire the observed inspection-v1
+supervisor and retain fresh bounded inspection-v2; do not hot-promote an old in-memory class by editing
+its source file. Current heads alone are usable: superseded native parked observations stay parked.
+
+The old inspection supervisor stays alive unchanged; a fresh named simulator topology carries the
+new commands and protected runtime state. Foreground Ctrl-C/SIGTERM stops polling; explicit demo
+stop retains database OID/client/catalog cleanup ownership after inspection. No Think of any kind,
+model/embedding/paid/live SAP/write-back/production or core capacity work is authorized. The2s core
+gate remains open at3.507275s with optimization/reruns deferred.
+[Exact evidence and remaining gaps](../reports/sap-b1-plugin-20261126.md).
+
+## DEC-20261127-SAP-NATIVE-GROUNDING — Approved collection context precedes app handoff
+
+Status: implemented and qualified through current local native simulator/app boundaries.
+
+Keep the existing source-hash/resource primary claim: each record belongs to an explicitly approved
+SAP collection, not an invented customer/order domain Object. Own `sap-b1-resource-v1` in the source
+contract and issue it from both shared coordinator defaults and explicit SAP capability. The exact
+worker validates accepted custody, current installation generation/digest and resource, holds native
+SHARE fences during public ObjectRegistry registration, and repeats fresh fencing before successful
+grounding finalization. AuthorizationCoordinator alone grants current readiness; SQL059 read/claim/
+ACK fences remain unchanged. Exact source-reference uniqueness makes wrong-kind catalog conflict a
+refusal, not permission to fabricate an ambiguous duplicate or replace the existing Object.
+
+Correct only exact untouched historical unconfigured work through an audited owner replan; never
+seed primary decisions or mark rows ready. Repeat current-policy replan is a no-op after current
+custody validation. Keep original raw/Evidence IDs and immutable arrival-time delivery outcomes.
+The bounded `ground`/`app` commands compose existing owners over the user's retained database;
+`fyralis.evidence.read` is the actual issued app-read boundary under a local service grant.
+READY_FOR_THINK is eligible unconsumed handoff, not Think execution. No semantic/model run,
+continuous managed onboarding, UI, employeeSSO or deployment claim follows. No schema/migration,
+flag/role/dependency/service or compatibility bridge is added. Existing explicit stop retains cleanup
+ownership after inspection; shared-core2s optimization remains owner-deferred.
+[Native proof and lifecycle](../reports/sap-b1-plugin-20261126.md).
+
+## DEC-20261127-SAP-RETAINED-INSPECTION — Reuse the native harness for a local inspection run
+
+Status: implemented and natively verified for the owner's fabricated SAP simulator inspection.
+
+Keep qualification's disposable native TLS topology and add one local supervisor that holds the
+same infrastructure context open after bounded configured SAP acquisition and native canonical
+completion. Retain only its named owned database/topology for the current inspection consumer;
+do not introduce a new service framework, landing schema, writer, UI or full database copy.
+Private mode0600 runtime state remains outside Git, and a safe SQL command reads the existing
+acquisition, raw and canonical ledgers without exposing credentials. Explicit stop checks the
+owned database OID and active clients, confirms catalog absence, and retires the exact owned
+topology. Preserve fabricated evidence as PENDING_GROUNDING rather than adding a completed-primary
+fixture to this human inspection path.
+
+The empty owned cluster has one local `sap_demo_reader` nonsuperuser with SELECT/USAGE on existing
+schemas and a fixed approved tenant context inside each read-only transaction. Existing RLS and
+all deployable application roles/release policy remain unchanged. Native SQL write/multistatement
+rejection and positive128-row lineage inspection passed. Retain only `sap-b1-inspection-v2` for
+current owner inspection; the two superseded owned topologies are retired with compact receipts.
+
+The owner separately deferred shared-core scheduling optimization/capacity reruns. Keep the
+core gate incomplete against the existing2s bound; a SAP-local pass does not close it.
+[Plan and lifecycle](../plans/sap-b1-erp-plugin-20261126.md).
+
+## DEC-20261126-SAP-OPAQUE-SOURCE — CompanyDB labels do not identify a physical source
+
+Status: implemented source correction; current native isolation qualification-v2 passed2026-11-27.
+The2026-11-26 owner stop/checkpoint is historical; the owner explicitly resumed SAP-local work.
+
+Two Service Layer endpoints may use the same CompanyDB within one Fyralis tenant. The native
+acquisition ledger permits different installation IDs under a source, while canonical items and
+authorization heads key tenant/source identity. Therefore forced sap_b1:<CompanyDB> and a
+CompanyDB-derived item/primary prefix are a concrete alias, not a supported isolation boundary.
+
+Reuse the already approved opaque installation.source_instance_id; add no config field, registry,
+namespace/table or endpoint identity inference. Existing authority_digest still binds approved
+root and CompanyDB. Use the full source-ID SHA-256 consistently for source compartments, local item
+prefix, source_locator and resource-primary claim. Retire the unused CompanyDB property on the
+unreleased SAP trusted authority and every active company-derived identity assertion. Keep honest
+source_type sap_b1 and all native permission/custody/generation checks. SQL059 already binds stored
+prefix/current source and needs no change. Independent physical sources need distinct stable IDs.
+
+No deployed SAP data/contract exists to bridge; preserve original candidate-v1 receipts as historical
+evidence rather than maintaining two identity architectures. The required final native case uses
+two HTTPS endpoint roots, the same CompanyDB and same record keys, with distinct approved IDs,
+separate canonical heads/primary references/locators and cross-source authorization denial.
+[Tracker](../reports/sap-b1-plugin-20261126.md).
+
+## DEC-20261126-SAP-B1-SIMULATOR — Honest source-specific protocol on the qualified core
+
+Status: implemented; final current-source SAP-local qualification-v2 passed2026-11-27.
+Historical v1 remains separate; shared-core capacity is incomplete and real SAP/deployment remain
+unqualified.
+
+The owner selected SAP Business One cloud-hosted first and explicitly authorized local Service
+Layer simulator implementation. Use static source-owned SAP composition on the same native ledger,
+raw store, normalizer and sole canonical owner; do not alias SAP to erp_synthetic or invent an ERP
+business model/marketplace. Bound the selected profile to four resource snapshots and server-driven
+v3/v4 paging; $top is a total-query limit and is not the page-size mechanism. Independent static
+fixtures and request parsing must not share client code.
+
+Preserve generic source JSON, including UDFs/cancellation and exact finite Decimal numeric values.
+Local capture time orders observations, not SAP history/ETags; equal/retrograde clocks remain
+conflicts and mutable offset paging cannot establish collection completeness. Later live scans
+require explicit one-shot refresh with the old terminal cursor retained until new page custody/CAS;
+backfill stays complete. No scheduler, changefeed/deletion/access inference or automatic transient
+retry is implied. One durable native logical slot allows at most3 lifecycle contacts; failed slots
+require explicitly corrected successor authority rather than synthetic reset privileges.
+
+Successful GET bytes must survive failed Logout. Retain the content-free condition in existing raw
+attempts via forward060 and atomically record cursor completion plus pause/operator event, with
+proper installation-before-resource lock order. Native resume and existing broker replay must prove
+canonical completion after paused authority denial. Forward059 and shared read/claim/ACK consumers
+must bind current SAP authority, preserving every existing branch and INVOKER rights.
+
+[Plan, lifecycle and claim limits](../plans/sap-b1-erp-plugin-20261126.md);
+[executed proof tracker](../reports/sap-b1-plugin-20261126.md).
+
+## DEC-20261125-ERP-DURABLE-BOUNDS — Reserve provider attempts at the existing native owner
+
+Status: accepted implementation review; final provider-free qualification remains open.
+
+The ERP provider-attempt cap must survive restart for the same cursor. Reserve one of three slots
+atomically in the existing acquisition resource before credential/provider I/O. A single forward
+idempotent column is smaller and more honest than reinterpreting fence, eligibility or operator-event
+fields. Reserve outside retained SHARE guards, freshly validate before I/O, and count unused slots
+conservatively. Reset only with successful cursor CAS or an explicit correction for the fabricated
+synthetic installation; completed duplicates cannot clear a later cursor's budget. Exhaustion is
+durable action-required, never a new allowance or resumed human-paused run.
+
+Keep canonical Evidence and authority connections separate. The proved fresh resource-scope query
+requires only one additional read grant for the existing authority role, with exact policy witnesses.
+No unrelated release-inventory exception, second work registry, canonical writer or provider schema
+is authorized. [Lifecycle and executable gates](../reports/erp-ingestion-core-20261125.md).
+
+### 2026-11-25 — Fresh SQL reads and handoff share the existing authority fence
+
+Python route reevaluation cannot stand in for fresh direct Evidence read/outbox checks: it can park
+authorization heads before a test reaches the bypass. Extend the existing invoker-rights SQL guard
+with a narrow synthetic branch in forward migration058, and prove native withdrawal denial before
+any reevaluation. Preserve every existing source branch and historical migration. Grant only the
+resource-scope metadata SELECT required by the existing native-read principals; no definer-rights
+bypass or second authority owner. This closes a named new-source wiring finding, not unrelated
+release-inventory debt or production qualification.
+
+## DEC-20261125-ERP-INGESTION-CORE — Prove one provider-free backbone before provider integrations
+
+Status: accepted as an implementation direction; runtime work and qualification remain unstarted.
+
+Extend Fyralis's existing acquisition ledger, exact raw custody, normalization and sole canonical
+delivery path for ERP ingestion. Use one bounded capture model for a cloud executor and an
+outbound-only customer-network edge agent. Both profiles converge at central `RawCaptureCommandV3`
+custody; cursors advance only after immutable object custody and confirmed raw publication. The edge
+agent receives no central PostgreSQL, broker or object-store credential and deletes encrypted spool
+items only after a matching durable acknowledgement.
+
+Prove the design first with a strict synthetic ERP fixture. Do not create a universal ERP business
+schema, a second raw/canonical path or provider-specific integration before the provider-free success
+gate passes. Existing `NormalizedEnvelopeV1` variants and canonical owners remain authoritative.
+Keep component, provider-free integration, deployment, live-provider and production qualification as
+separate claims. The architecture and executable gates are recorded in
+`docs/architecture/erp-ingestion-core-system-architecture.md` and
+`docs/architecture/erp-ingestion-core-implementation-plan.md`.
+
 ## DEC-20261123-CANONICAL-CI-BASELINE — Exact debt ratchets and parallel production gates
 
 Status: accepted for the consolidated-branch bootstrap; GitHub execution and human merge review
@@ -365,6 +605,62 @@ statuses as transient, but permit only six reconnect attempts. Use jittered expo
 one second, capped at 30 seconds, reset only after an open connection. Exhaustion stops with a
 nonzero process status for operator action. Reuse the existing durable revocation and owner-release
 paths; do not add encryption-key operations, schema, compatibility state or runtime configuration.
+
+## 2026-12-04 — Share one invoice handoff with a named reviewer
+
+The requester chooses one colleague to review a Collections handoff and can revoke the share. The stored share identifies the record, owner and due date. The acceptance comes from the existing receipt. The reviewer’s own current permissions govern each cited original. Private instructions and staff reports remain accessible to the requester and assignee. This supports management oversight without assigning a Finance identity to the CEO. [Migration](../../migrations/tool_execution/030_record_follow_up_shares.sql) · [Signed three-role check](../../tests/product/test_shaurya_three_role_followup.py)
+
+## 2026-12-03 — Keep signed web staff participation in the addressed Work mailbox
+
+Staff can answer a reviewed workflow question from their authenticated Fyralis inbox when the installation opts in. The reviewed plan pins the channel and the roster grants name the signed recipient. The existing Work handoff consumes the reply under its own web receipt source and retains later corrections. Historical simulated WhatsApp questions, grants and receipts keep their existing identity. [Signed Work proof](../../tests/product/test_staff_workflow_late_reply.py) [Mailbox isolation proof](../../tests/product/test_web_staff_questions.py)
+
+## 2026-12-02 — Rank collections within each currency using controlled balances
+
+Rank dealers by their posted overdue balances within each currency. Put older balances after current balances in that currency and keep their original dates visible. A change in priority follows the next reconciled balance. Replay of a superseded source for the same cutoff cannot overwrite an accepted revision. [Receivables rules](../runbooks/jagadamba-synthetic-staging.md#dealer-collections-queue)
+
+## 2026-12-02 — Disclose a saved method's declared outputs during selection
+
+An authorized saved-method candidate carries its declared deliverables along with its original outcome and scope. An authoring request can describe creating the method while the method's declared output describes what the saved execution produces. Selection still assesses applicability and cites the issued method. Existing admission and verification establish authority and results on the fresh case.
+
+## 2026-12-02 — Open one invoice from the accepted daily batch
+
+An explicit Finance selection derives a canonical invoice from the latest accepted batch and preserves the original batch in the invoice artifact's source custody. Opening the case and starting Work are separate actions. An older or cleared finding cannot create a new case from the brief. [Signed import and selection](../../tests/product/test_jagadamba_daily_invoices.py)
+
+## 2026-12-02 — Publish the plant receiving brief atomically
+
+Verify the full invoice, movement and independent control exports before advancing one plant report head. A reader supplies the expected cutoff and sees the last verified figures while waiting. Publish daily results under the existing ERP workspace grant and cite the three originals. Keep settlement tied to a covered invoice line. [Daily export contract](../runbooks/jagadamba-synthetic-staging.md#daily-plant-receiving-brief)
+
+## 2026-12-02 — Set required invoice evidence on the Finance roster
+
+Finance can choose whether reconciliation needs a linked reviewed document alone or a document and voice note. Each policy has its own Work identity. Reopening a saved request rechecks the current grants and evidence policy. This keeps the receiving employee's task to one photo when Finance permits it. [Roster configuration](../../deploy/jagadamba/whatsapp.md)
+
+## 2026-12-02 — Use the Ask composer for Jagadamba invoice methods
+
+Type the instruction and show the verified outcome in the same conversation. Bind changes to the reviewed workflow and current signed role, and reserve the independent expectation for the verifier. Keep native workflow details available alongside the text path. [Pilot acceptance](../plans/jagadamba-steel-pilot-20261202.md#required-before-onboarding--create-and-reuse-a-workflow-through-ask)
+
+## 2026-12-02 — Confirm a suggested invoice result in Ask
+
+Ask interprets conversational follow-ups against the active invoice workflow. For a second invoice, it reads the authorized ERP revision at the first report’s cutoff and shows overdue lines and lines at the deadline. The owner confirms the proposed result in a reply tied to that invoice and review. Work sees its case inputs and executes the reviewed method. The independent verifier holds the expectation and retains it through correction and retry. Publication still requires an explicit owner instruction and a passing comparison. For reuse, Ask supplies the verified invoice report as the requested outcome. The existing selector evaluates only authorized method versions. [Pilot acceptance](../plans/jagadamba-steel-pilot-20261202.md#required-before-onboarding--create-and-reuse-a-workflow-through-ask)
+
+## 2026-12-02 — Default Jagadamba staging to accelerated simulation
+
+Advance the application clock in six-hour steps while the installed app serves signed traffic, imports ERP revisions and restores checkpoints. Measure requests, refresh and restores with real elapsed time. Simulation and continuous uptime have distinct verdicts. [Staging runbook](../runbooks/jagadamba-synthetic-staging.md)
+
+## 2026-11-21 — Bind Goal evidence and completion to their owners
+
+Use the typed Goal Next guide for the executing tool offer. The host renders canonical State citations onto the rationale for the selected recommendation. Canonical Goal closure requires the current verdict and independent evidence for the owner’s declared outcome and criteria. Advisory unknowns remain visible in assessments. [Backend proof](../reports/pilot-consolidation-20261120.md#november-21-r13-goal-selection-state-citations)
+
+## 2026-11-21 — Use a cited verdict when a pursuit has current originals
+
+Use the existing compact execution-check contract for a Goal pursuit that already has supplied observations, including its first assessment before Work. The Product Ask adapter renders the matching Goal Gap instructions. Wider assessments can still discover missing evidence. Next retains the full operation catalog and owns action selection. The stored request chooses its own issued wire for replay.
+
+## 2026-11-21 — Share tool schema copies in Goal selection
+
+The Goal Next v21 prompt supplies catalog references for duplicate tool schemas and named definitions. It retains all offered tools and exact schema semantics at the existing request limit. Durable Goal and execution contracts keep full schemas, with prior issued prompt versions preserved for their existing requests. [Pilot verification and receipts](../reports/pilot-consolidation-20261120.md)
+
+## 2026-11-21 — Derive Ask source intent from the current message
+
+The shared intent reader and saved-thread producer use the same history boundaries. Preserve authorized history for reasoning and keep exact original reads tied to a new request for that source. Preserve earlier stored requests and both saved-history formats. [Pilot verification](../reports/pilot-consolidation-20261120.md)
 
 ## 2026-11-20 — Preserve both the founder conversation and the executable assignment
 
@@ -19043,3 +19339,119 @@ budget. Require that complete window before contact; preserve known/unknown acco
 stops. Register the new core regression files and cheap critical cases in the standard native
 qualifier. Reuse the unchanged88-check/native-case proof only after exact source comparison;
 prove the one-line transport change and selector-only delta with the25 focused checks.
+
+## 2026-11-25 — ERP live fairness retains fresh native authority while reusing bound page context
+
+The complete approved cloud workload produced64raw captures and512durable snapshots but missed
+the2s live admission bound (7.763946s). Native timing separated FIFO eligibility wait from fresh
+reads/guards. Reuse process_one's same-page corpus/resource/cursor binding in a private completion
+helper; retain the public direct/edge completion path and every native preparation/custody/CAS
+fence. A bounded live-biased admission share must still advance backfill and pass the unchanged
+complete workload. This is a measured fairness repair, not permission to cache current authority
+or optimize unrelated canonical work. Failed and complete baseline receipts remain historical proof.
+
+## 2026-11-25 — Native topic provisioning waits for usable leaders without probe writes
+
+Metadata advertised the expected leader/ISR while the first native Produce retried broker6 for
+approximately2s. A read-only ListOffsets probe rejected that same state and predicted first-write
+success after actual leader readiness. Extend the current provisioner under its existing timeout,
+using the same Topic Describe authority; preserve publication, consumer commit and catalog owners.
+No warmup record, actor-cap increase, transaction change or cosmetic operational-clock shift is
+accepted. All cold wait stays in total operation timing; exact capacity targets remain mandatory.
+
+## 2026-11-25 — ERP ordered transport separates immutable identity from partition affinity
+
+Actual native delivery placed invoice cancelv3 before its earlier snapshotv1 because the capture
+and normalized wire hashes selected different partitions. Preserve strict per-item authority
+versions; fix ordered transport at both existing native publication stages. Stable ERP raw
+resource/lane affinity is separate from immutable message keys. Bind each native normalization
+delivery's broker to its raw partition for all outcomes, avoiding payload/schema changes and
+mutable context. Preserve unrelated callers through existing-owner optional composition only.
+Fresh multi-partition and complete matched-profile evidence is required; no consumer sorting,
+stale suppression, one-partition substitute or weakened digest claim is accepted.
+
+
+## 2026-11-25 — Preserve one encrypted completion connection across the approved outage
+
+Actual native commit/release returned within0.471s after restoration, while the edge waited another
+2.11–2.72s for a10s request timeout and1s retry before receiving the same durable ACK. Keep one
+/complete connection alive for the approved30s outage plus an engineering10s response grace
+(40s total, below assignmentTTL60 and runner120). Native publication retains its actual30s deadline;
+40s does not cover every outage-plus-native worst case. Other routes/provider/native retry limits stay
+unchanged. Rebuild the selected edge artifact and prove work counts, actual outage recovery and
+the same full2s profile; do not move eligibility clocks or combine a queue optimization before
+measuring the largest evidenced transport cost. This changes synthetic completion transport, not
+paid/provider allowances, production policy or the human-approved workload bounds.
+
+
+## 2026-11-25 — Count fresh edge work and bound its live/backfill share
+
+After the measured transport repair, the same complete operation still failed2s at2.139536s;
+forced backfill occupied.770539s ahead of an overdue live resource. The local edge launcher now
+needs an engineering8fresh-live:1backfill share, excluding already captured startup uploads from
+fresh-read quota while counting uncaptured reservations. Reuse its one startup spool scan and
+queue lock. Cloud4:1, approved numeric profile, provider budgets and all native guards remain
+unchanged. This is a bounded local scheduling choice, not a new human allowance or general ERP
+policy. Actual launcher RED/green plus the same full64/512 and final named target are required.
+
+
+## 2026-11-25 — Preserve the exact2s gate and revise the measured edge share
+
+The8fresh-live share still failed the identical full operation at2.000760587s; rounding or retrying
+unchanged measurements for a lucky pass would not correct the missing margin. Its actual forced
+backfill queue interval remains material. Select12fresh-live per backfill opportunity with the
+same upload-only exclusion and finite backfill-progress requirement. Approved bounds, corpus,
+provider budgets, timestamps, guards and cloud4:1 remain unchanged. Rebuild and prove the actual
+full operation before any qualification claim. Earlier4/8 failures remain evidence; this is an
+engineering scheduling selection, not a new human allowance or sustained-operation guarantee.
+
+
+## 2026-11-25 — Coalesce one fenced native metadata position, preserving I/O authority
+
+A second complete quantum12 run failed2.060947s, so keep the share fixed and remove evidenced
+owner-level duplicate metadata reads instead of seeking a lucky measurement. Gateway issuance
+uses existing assert_lease; public completion receives resource/cursor together from one additive
+native-ledger method with identical current-installation SHARE and lease/fence checks. Existing
+cloud/default-provider reads and every later actual I/O/write fence remain unchanged. Prove native
+2connection/4SELECT→1/2 counts, equal positions and authority/correction before the same full gate.
+No permission snapshot cache, schema, role, provider budget or timestamp redefinition is added.
+
+### 2026-11-26 — Preserve the edge admission bound by removing measured duplicate checks
+
+The SAP integration’s required current-core gate exposed the existing edge2s admission bound
+failing at2.319s. A separate unchanged full64page/512record outage/canonical/replay baseline
+measured2.094s and836native gateway connections/2568SQL; every authorization used three native
+connections because a throwaway guard repeated checks before reservation and a retained guard.
+No source evidence attributes the failure to SAP, and no latency target/workload/budget was changed.
+
+Move the throwaway guard’s exact cursor/lease-expiry/fresh-post-lock duties into the reservation
+transaction’s already locked native rows, before budget mutation. Keep the retained pre-provider
+guard fresh, preserve cloud/default reservation behavior and synthetic correction rights, and bind
+exact operation-wide workcounts to the existing capacity gate. This is an admission cost correction;
+whole-operation walls remain reported, with no whole-ERP optimization or all-bottlenecks claim.
+Native positive/denial/lock-wait correction and the fixed complete gate remain required before
+qualification. Baselines and original full focused witness bodies are preserved as evidence.
+
+## 2026-12-02 — Route new Ask messages before choosing a native view
+
+Use the installed Ask model to interpret free text in the existing request journal. The current view, Work, Goal, and authorized prior messages inform that decision. A route can change subject while retaining the thread. The native readers and command services own original facts, permissions, approvals, and replay. Withhold an earlier reply whose sources or coverage are unavailable while continuing a new authorized question. Analytics source rows must come from the authorized snapshot delivered to the model. [Shared Ask plan](../plans/shared-ask-pilot-20261202.md)
+
+## 2026-12-02 — Verify dealer promises from controlled cash postings
+
+Record the promise and its follow-up in the signed operator's native preference history. Match later cash postings to the same invoice, dealer and currency, using Finance's daily controls and physical source rows. Keep the promise separate from a cleared balance, which can be caused by a non-cash adjustment. Recompute against the latest accepted correction so reversal can reopen the follow-up. [Export and follow-up contract](../runbooks/jagadamba-synthetic-staging.md#payment-promises-and-follow-ups)
+
+## 2026-12-02 — Teach personal follow-up methods over verified Analytics findings
+
+Use Ask for the draft and explicit confirmation. Save methods and case updates through the existing person and domain preference revisions. Bind a case to its published method, and project due dates and completion from approved Analytics evidence. Receivables uses its existing cash verification, and other supported findings use their existing verified resolution. Scope proposals to operations and finding IDs available in the current workspace. Keep the direct Receivables controls as an entry point to the same payment rules. [Teaching and rehearsal](../runbooks/jagadamba-synthetic-staging.md#teach-a-follow-up-workflow-in-ask)
+
+## 2026-12-02 — Bind taught comparison rules to independent ERP examples
+
+Use typed opening and recovery thresholds over a source-owned comparable measurement. Validate the workflow owner's expected examples in native arithmetic and bind approval to the exact source revision and rule. Keep the rule on an active case so a subsequent teaching change applies to new cases. Covered periods supply recovery and corrections, and missing coverage keeps the case awaiting evidence. The initial adapter compares controlled net dealer tonnes across the same calendar month in consecutive years. [Rule and export contract](../runbooks/jagadamba-synthetic-staging.md#teach-and-validate-sales-comparison-rules)
+
+## 2026-12-02 — Reuse comparison rules in both directions
+
+Use the same comparison state transitions for a rising cost and a falling sales measure. Bind each published rule to the installed measure preset and compare the source numerators and weights before rendering rounded prices. Use the existing controlled landed-cost aggregation for procurement and carry the exact grouping keys and original rows into the case. [Procurement comparison workflow](../runbooks/jagadamba-synthetic-staging.md#teach-procurement-price-variance)
+
+## 2026-12-03 — Derive the CEO brief from the operator’s existing workflow access
+
+Enable the executive landing per operator. Read that operator’s permitted workflow installations and addressed decisions on entry and refresh. Keep amounts and cutoffs tied to the source installation. Label proposed follow-ups separately from issued work and preserve the original decision’s write authority. [CEO brief plan](../plans/shaurya-ceo-morning-brief.md)

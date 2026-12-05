@@ -1,0 +1,17 @@
+{
+  "isolated_data_directory": "/tmp/fyralis-saurya-pg/data",
+  "retired": [
+    {
+      "database": "fyralis_saurya_gateway_test",
+      "oid": 313908,
+      "verified_absent": true
+    }
+  ],
+  "all_test_databases_absent": true,
+  "server_stopped": true,
+  "stop_result": "waiting for server to shut down.... done\nserver stopped",
+  "original_postgresql_untouched": true,
+  "free_bytes": 18080595968,
+  "generated_fixture_files": 12,
+  "generated_fixture_custody": "/tmp/fyralis-saurya-generated-fixtures"
+}

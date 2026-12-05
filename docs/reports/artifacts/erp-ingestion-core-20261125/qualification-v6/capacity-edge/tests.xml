@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="184.136" timestamp="2026-11-25T19:38:18.945708+05:45" hostname="Anton"><testcase classname="tests.e2e.test_erp_synthetic_capacity" name="test_edge_approved_capacity_outage_and_process_restart" time="184.059" /></testsuite></testsuites>

@@ -17,13 +17,14 @@ ORIGIN = "http://127.0.0.1:5199"
 SECRET = "native-human-feedback-browser-secret-0123456789"
 
 
-def browser(runtime, policy):
+def browser(runtime, policy, *, shaurya_workspace=False):
     app = ProductGoalBrowserHttpApp(
         runtime,
         bearer_secret=SecretStr(SECRET),
         policy=policy,
         origin=ORIGIN,
         secure_cookie=False,
+        shaurya_workspace=shaurya_workspace,
     )
     status, headers, raw = invoke(
         app,
@@ -259,6 +260,9 @@ def test_saved_clarification_returns_through_new_authenticated_session(
         )
     hidden = gaps.get(viewer, goal.goal_id).current_gap
     assert hidden.freshness == "unavailable" and not hidden.clarification_replies
+    for route in ("/company/cards", "/company/review-queue"):
+        status, _, raw = invoke(app, method="GET", path=route, headers=returned_headers)
+        assert status == 200 and saved not in raw.decode()
     import pytest
 
     from fyralis.app.goal_clarifications import GoalClarificationConflict, GoalClarificationDenied
@@ -271,6 +275,9 @@ def test_saved_clarification_returns_through_new_authenticated_session(
             (access, source_id),
         )
     assert gaps.get(viewer, goal.goal_id).current_gap.clarification_replies[0].evidence_id == saved
+    for route in ("/company/cards", "/company/review-queue"):
+        status, _, raw = invoke(app, method="GET", path=route, headers=returned_headers)
+        assert status == 200 and saved in raw.decode()
     assert model.calls == calls
     # A newer assessment requires reviewing its question before a new reply.
     gaps.refresh(viewer, goal.goal_id, "after-founder-feedback")

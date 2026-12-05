@@ -20,10 +20,12 @@ from fyralis.foundation import (
 from fyralis.objects import ResolutionKind
 
 NonEmpty = Annotated[str, Field(min_length=1)]
-SOURCE_REFERENCE_PATTERN = (
-    r"^(?:[a-z][a-z0-9+.-]*://[^\s<>]+|[A-Z][A-Z0-9]+-\d+|"
-    r"jira:issue:[^:\s<>]+(?::comment:[^:\s<>]+)?)$(?![\s\S])"
+ISSUE_REFERENCE_PATTERN = r"[A-Z][A-Z0-9]+-\d+"
+WORKSPACE_ARTIFACT_REFERENCE_PATTERN = (
+    r"workspace-artifact:[^\s<>:]{1,200}:[^\s<>]{1,200}:[1-9][0-9]*"
 )
+SOURCE_REFERENCE_BODY = rf"[a-z][a-z0-9+.-]*://[^\s<>]+|{WORKSPACE_ARTIFACT_REFERENCE_PATTERN}|{ISSUE_REFERENCE_PATTERN}|jira:issue:[^:\s<>]+(?::comment:[^:\s<>]+)?"
+SOURCE_REFERENCE_PATTERN = rf"^(?:{SOURCE_REFERENCE_BODY})$(?![\s\S])"
 SourceReference = Annotated[
     str,
     Field(
@@ -32,7 +34,8 @@ SourceReference = Annotated[
         min_length=1,
         max_length=1_000,
         pattern=re.compile(SOURCE_REFERENCE_PATTERN),
-        description="An exact locator URI from delivered source metadata, or a supported "
+        description="An exact locator URI or workspace artifact locator from delivered source metadata, "
+        "or a supported "
         "uppercase issue key (at least two characters before the hyphen, then digits). "
         "Business labels and unknown addresses belong in questions: omit source_reads for "
         "discovery, then use a returned source_locator. Never invent a locator.",

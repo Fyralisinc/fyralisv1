@@ -1,0 +1,10 @@
+{
+  "schema_version": "sap-b1-frozen-plan-metadata-review-v1",
+  "path": "docs/plans/sap-b1-erp-plugin-20261126.md",
+  "pinned_sha256": "d196bfb4c0bdcbd1f4dcda5de269ad12ca1c22ab82425d26c2bd73914af654f9",
+  "temporary_appended_sha256": "3c023cda30554b37c115af06993b73b2afa50491ed715fdc569a96092cd67fe2",
+  "current_sha256": "d196bfb4c0bdcbd1f4dcda5de269ad12ca1c22ab82425d26c2bd73914af654f9",
+  "change": "Own append-only contact-fence/catalog documentation written during frozen core run; moved intact to excluded proof artifact, exact pinned plan restored; runtime/source/test bytes untouched",
+  "amendment_artifact": "docs/reports/artifacts/sap-b1-plugin-20261126/contact-fence-plan-amendment.md",
+  "not_a_runtime_or_test_substitution": true
+}

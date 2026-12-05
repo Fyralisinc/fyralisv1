@@ -9,9 +9,11 @@ import { useUI } from "../state/ui";
 import { useGoalDraft } from "./GoalDrafts";
 import {
   useOperation,
+  useSession,
   useResolveNext,
   useSetGoalPinned,
 } from "./useProductData";
+import type { WorkflowProjection } from "../api/workflows";
 
 export function ConversationReceipt({
   answer,
@@ -24,6 +26,8 @@ export function ConversationReceipt({
   showActions = true,
   workflowResumeRequest,
   onWorkflowResumeHandled,
+  onInvoiceWorkflowChange,
+  showInvoiceWorkflow = true,
 }: {
   answer: AskResponse;
   goal?: GoalSummary;
@@ -35,6 +39,8 @@ export function ConversationReceipt({
   showActions?: boolean;
   workflowResumeRequest?: number;
   onWorkflowResumeHandled?: (request: number) => void;
+  onInvoiceWorkflowChange?: (workflow: WorkflowProjection) => void;
+  showInvoiceWorkflow?: boolean;
 }) {
   const [recovered, setRecovered] = useGoalDraft<AskResponse | undefined>(
     `ask-receipt:${answer.conversation_id}`,
@@ -48,12 +54,18 @@ export function ConversationReceipt({
   const [failed, setFailed] = useState(false);
   const pin = useSetGoalPinned();
   const next = useResolveNext();
+  const session = useSession();
+  const canActivateStaffCases = session.isSuccess && session.data.operations?.staff_case_subscriptions === true;
   const canPin = useOperation("company_write");
   const canNext = useOperation("next_resolve");
   const ui = useUI();
   const current = recovered ?? answer;
   const pursuit = current.goal_pursuit ?? current.message_receipt?.goal_pursuit;
+  const workflow = !current.invoice_workflow_text || showInvoiceWorkflow
+    ? current.message_receipt?.workflow
+    : undefined;
   const report = current.message_receipt?.report;
+  const workProposal = current.message_receipt?.work_proposal;
   const action = showActions ? current.proposed_action : undefined;
   const actionMessage = showActions
     ? current.message_receipt?.action_message
@@ -80,10 +92,10 @@ export function ConversationReceipt({
   };
   if (
     !pursuit &&
-    !current.message_receipt?.workflow &&
+    !workflow &&
     !current.work &&
     !current.message_receipt?.work &&
-    !current.message_receipt?.work_proposal &&
+    !workProposal &&
     !report &&
     !action &&
     !actionMessage &&
@@ -102,13 +114,16 @@ export function ConversationReceipt({
           onOpenWork={onOpenWork}
         />
       )}
-      {current.message_receipt?.workflow && (
+      {workflow && (
         <WorkflowReview
-          initial={current.message_receipt.workflow}
+          initial={workflow}
           conversationId={answer.conversation_id}
+          canActivateStaffCases={canActivateStaffCases}
           resumeRequest={workflowResumeRequest}
           onResumeHandled={onWorkflowResumeHandled}
           onOpenEvidence={onOpenEvidence}
+          textFirst={current.invoice_workflow_text}
+          onChange={onInvoiceWorkflowChange}
         />
       )}
       {(current.work ?? current.message_receipt?.work) && (
@@ -130,10 +145,10 @@ export function ConversationReceipt({
           />
         </>
       )}
-      {current.message_receipt?.work_proposal && (
-        <section aria-label="Prepared work">
-          <p>{current.message_receipt.work_proposal.outcome}</p>
-          <p>{current.message_receipt.work_proposal.message}</p>
+      {workProposal && (
+        <section aria-label="Work could not start">
+          <p><strong>Work could not start</strong></p>
+          <p role="status">{workProposal.message}</p>
         </section>
       )}
       {report && (

@@ -6,7 +6,7 @@ import json
 import re
 from typing import TYPE_CHECKING
 
-from fyralis.connectors.telegram.managed import telegram_managed_source_item_key_v2
+from fyralis.connectors import telegram_managed_source_item_key_v2
 from fyralis.foundation import SourceInstanceId, TenantId
 from fyralis.ingestion import SourceGroundedPrimaryObjectClaimV1
 from fyralis.objects import ObjectKind, RegisterObjectRequest, SourceReferenceInput

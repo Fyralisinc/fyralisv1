@@ -1,17 +1,19 @@
 """Real PostgreSQL crash/replay boundaries without company DBs or provider calls."""
 
+import json
 import os
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
+from threading import Event
 
 import psycopg
 import pytest
 from psycopg import sql
 from psycopg.conninfo import make_conninfo
 
-from fyralis.foundation import FrozenClock
+from fyralis.foundation import FrozenClock, PrincipalId
 from fyralis.tools import PostgresActionExecutor, ToolDispatcher
 from fyralis.tools.reconciliation import confirmed_readback
 from tests.tools.test_dispatch import NOW, Output, P, request, setup
@@ -101,6 +103,80 @@ def test_concurrent_same_command_claims_once_and_rejects_changed_intent(action_d
         == "action_conflict"
     )
     assert len(state["calls"]) == 1
+
+
+def test_revoked_effect_owner_releases_prepared_follower_with_no_effect_proof(action_database):
+    _, authority, binding = setup("write")
+    other = P.model_copy(update={"principal_id": PrincipalId("follower")})
+    grants = {
+        P.principal_id: authority["grant"],
+        other.principal_id: authority["grant"].model_copy(
+            update={"principal_id": other.principal_id},
+        ),
+    }
+    owner_entered = Event()
+    follower_waiting = Event()
+    outputs = {}
+
+    def publish(context, arguments):
+        if context.command_id == "owner":
+            owner_entered.set()
+            assert follower_waiting.wait(5)
+        context.check_dispatch()
+        authority["calls"].append(context.command_id)
+        result = Output(text=arguments.resource_id)
+        outputs[context.effect_token] = result
+        return result
+
+    binding = replace(
+        binding, invoke=publish, effect_key=lambda _: "publication:1",
+        reconcile=confirmed_readback(lambda context, _: outputs.get(context.effect_token)),
+    )
+
+    def reopen():
+        dispatcher = ToolDispatcher(
+            connections=lambda _: authority["connection"],
+            grants=lambda actor, _: grants[actor.principal_id],
+            effects=PostgresActionExecutor(action_database),
+            clock=FrozenClock(NOW),
+        )
+        dispatcher.register(binding)
+        return dispatcher
+
+    original = request(command="follower")
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        owner = pool.submit(reopen().invoke, P, request(command="owner"))
+        assert owner_entered.wait(5)
+        try:
+            assert reopen().invoke(other, original).status == "uncertain"
+            assert reopen().invoke(other, original, reconcile=True).status == "uncertain"
+            assert not authority["calls"]
+            grants[P.principal_id] = grants[P.principal_id].model_copy(update={"revoked": True})
+        finally:
+            follower_waiting.set()
+        assert owner.result(timeout=5).status == "rejected"
+
+    recovered = reopen().invoke(other, original, reconcile=True)
+    assert recovered.status == "rejected" and recovered.feedback.code == "effect_not_performed"
+    assert reopen().invoke(other, original, reconcile=True) == recovered
+    assert not authority["calls"]
+    with action_database() as conn:
+        rows = conn.execute(
+            "SELECT command_id,status,owns_effect,reconciliation_json FROM tool_execution.actions "
+            "WHERE command_id IN ('owner','follower') ORDER BY command_id"
+        ).fetchall()
+    follower, owner = rows
+    assert follower[:3] == ("follower", "failed", False)
+    assert json.loads(follower[3])["terminal_status"] == "shared_owner_ended_before_effect"
+    assert owner == ("owner", "failed", True, None)
+
+    corrected = request(command="follower-correction").model_copy(
+        update={"corrects_command_id": original.command_id},
+    )
+    completed = reopen().invoke(other, corrected)
+    assert completed.status == "completed"
+    assert reopen().invoke(other, corrected) == completed
+    assert authority["calls"] == ["follower-correction"]
 
 
 def test_same_native_resource_in_two_accounts_has_separate_effects(action_database):

@@ -197,7 +197,7 @@ def run_next_seed(
             raise SemanticJournalError("Learning call accounting is absent")
         provider_calls = int(call_row[0])
         if output.decision != "search":
-            if resume_publication_review and output.decision == "investigation":
+            if resume_publication_review and output.retains_inquiry:
                 if not getattr(loop._model, "supports_learning_publication_review", False):
                     raise TypeError(
                         "Learning model does not support publication review continuation"

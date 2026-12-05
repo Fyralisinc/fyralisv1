@@ -1,0 +1,35 @@
+
+Traceback (most recent call last):
+  File "/home/prajwal-adhikari/Desktop/work/fyralisv1/deploy/local/erp-core/run.py", line 9, in <module>
+    import json
+  File "/home/prajwal-adhikari/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/json/__init__.py", line 106, in <module>
+    from .decoder import JSONDecoder, JSONDecodeError
+  File "/home/prajwal-adhikari/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/json/decoder.py", line 5, in <module>
+    from json import scanner
+  File "/home/prajwal-adhikari/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/json/scanner.py", line 11, in <module>
+    NUMBER_RE = re.compile(
+                ^^^^^^^^^^^
+  File "/home/prajwal-adhikari/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/re/__init__.py", line 228, in compile
+    return _compile(pattern, flags)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prajwal-adhikari/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/re/__init__.py", line 307, in _compile
+    p = _compiler.compile(pattern, flags)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prajwal-adhikari/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/re/_compiler.py", line 754, in compile
+    code = _code(p, flags)
+           ^^^^^^^^^^^^^^^
+  File "/home/prajwal-adhikari/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/re/_compiler.py", line 587, in _code
+    _compile(code, p.data, flags)
+  File "/home/prajwal-adhikari/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/re/_compiler.py", line 119, in _compile
+    _compile(code, av[2], flags)
+  File "/home/prajwal-adhikari/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/re/_compiler.py", line 128, in _compile
+    _compile(code, p, _combine_flags(flags, add_flags, del_flags))
+  File "/home/prajwal-adhikari/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/re/_compiler.py", line 111, in _compile
+    _compile(code, av[2], flags)
+  File "/home/prajwal-adhikari/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/re/_compiler.py", line 86, in _compile
+    charset, hascased = _optimize_charset(av, iscased, tolower, fixes)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/prajwal-adhikari/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/re/_compiler.py", line 279, in _optimize_charset
+    charmap[i] = 1
+    ~~~~~~~^^^
+KeyboardInterrupt

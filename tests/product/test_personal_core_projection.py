@@ -15,7 +15,7 @@ from tests.product.test_goal_projections import TOKEN, invoke
 
 
 def test_core_links_dependencies_and_outcomes_read_without_a_prepared_view(
-    scenario, connection_factory
+    scenario, connection_factory, monkeypatch
 ):
     tenant, viewer, _, _, store, run, op, _, _, _ = scenario
     _, model, _, direct, person, _ = setup_service(scenario, connection_factory)
@@ -69,8 +69,18 @@ def test_core_links_dependencies_and_outcomes_read_without_a_prepared_view(
         )
     denied.add("denied")
     product = ProductGoalApiHttpApp(runtime, bearer_secret=SecretStr(TOKEN), policy=policy)
-    status, response = invoke(product, path="/company/personal-goals")
+    reads = []
+    read_graph = runtime.goal_graphs.read_by_goal
+
+    def track_graph(reader, goal_ids):
+        reads.extend(goal_ids)
+        return read_graph(reader, goal_ids)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(runtime.goal_graphs, "read_by_goal", track_graph)
+        status, response = invoke(product, path="/company/personal-goals")
     assert status == 200, response
+    assert reads and len(reads) == len(set(reads))
     assert response["view"] is None and model.calls == 0
     core = response["core"]
     items = {item["goal"]["goal_id"]: item for item in core["items"]}

@@ -1,0 +1,26 @@
+{
+  "schema_version": "sap-b1-agent-runtime-evidence-v4",
+  "sessions": [
+    {
+      "agent_path": "/root/sap_b1_sync_master",
+      "effort": "high",
+      "model": "gpt-6.1-sol",
+      "rollout_path": "/home/prajwal-adhikari/.codex/sessions/2026/11/27/rollout-2026-11-27T11-52-42-01a21b9d-e702-73f0-b3f5-ae2e36fea407.jsonl",
+      "session_id": "01a21b9d-e702-73f0-b3f5-ae2e36fea407"
+    },
+    {
+      "agent_path": "/root/sap_b1_sync_master/sap_sync_runtime",
+      "effort": "medium",
+      "model": "gpt-6.1-sol",
+      "rollout_path": "/home/prajwal-adhikari/.codex/sessions/2026/11/27/rollout-2026-11-27T11-54-07-01a21b9f-2ff1-7e81-96e8-c34cdbf72d4e.jsonl",
+      "session_id": "01a21b9f-2ff1-7e81-96e8-c34cdbf72d4e"
+    },
+    {
+      "agent_path": "/root/sap_b1_sync_master/sap_sync_proof",
+      "effort": "medium",
+      "model": "gpt-6.1-sol",
+      "rollout_path": "/home/prajwal-adhikari/.codex/sessions/2026/11/27/rollout-2026-11-27T11-54-19-01a21b9f-60d7-7d03-9b6c-051f4849b30b.jsonl",
+      "session_id": "01a21b9f-60d7-7d03-9b6c-051f4849b30b"
+    }
+  ]
+}

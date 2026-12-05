@@ -25,8 +25,8 @@ from fyralis.connectors import (
     PostgresAcquisitionState,
     RawObjectReader,
 )
-from fyralis.connectors.notion.managed_documents import managed_notion_row_document_key_v2
-from fyralis.connectors.notion.managed_types import ManagedNotionAuthorityV2
+from fyralis.connectors import managed_notion_row_document_key_v2
+from fyralis.connectors import ManagedNotionAuthorityV2
 from fyralis.evidence import Evidence, EvidenceLedger, RevisionCapability, SourceDescriptor
 from fyralis.foundation import Clock, EvidenceId, PrincipalContext, TenantId
 from fyralis.ingestion import AuthorityAssertionV1

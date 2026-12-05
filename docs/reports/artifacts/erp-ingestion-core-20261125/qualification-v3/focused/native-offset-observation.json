@@ -1,0 +1,64 @@
+{
+  "after": [
+    {
+      "committed": -1001,
+      "coordinator_observation_error_codes": [],
+      "coordinator_observation_retries": 0,
+      "coordinator_observation_seconds": 0.001249016000656411,
+      "high": 0,
+      "partition": 0,
+      "topic": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "committed": -1001,
+      "coordinator_observation_error_codes": [],
+      "coordinator_observation_retries": 0,
+      "coordinator_observation_seconds": 0.001769985999999335,
+      "high": 0,
+      "partition": 1,
+      "topic": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "committed": 1,
+      "coordinator_observation_error_codes": [],
+      "coordinator_observation_retries": 0,
+      "coordinator_observation_seconds": 0.0011434410007495899,
+      "high": 1,
+      "partition": 2,
+      "topic": "fyralis.v1.raw.erp_synthetic"
+    }
+  ],
+  "before": [
+    {
+      "committed": -1001,
+      "coordinator_observation_error_codes": [],
+      "coordinator_observation_retries": 0,
+      "coordinator_observation_seconds": 0.011250325998844346,
+      "high": 0,
+      "partition": 0,
+      "topic": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "committed": -1001,
+      "coordinator_observation_error_codes": [],
+      "coordinator_observation_retries": 0,
+      "coordinator_observation_seconds": 0.0013143629985279404,
+      "high": 0,
+      "partition": 1,
+      "topic": "fyralis.v1.raw.erp_synthetic"
+    },
+    {
+      "committed": -1001,
+      "coordinator_observation_error_codes": [],
+      "coordinator_observation_retries": 0,
+      "coordinator_observation_seconds": 0.0015749710000818595,
+      "high": 1,
+      "partition": 2,
+      "topic": "fyralis.v1.raw.erp_synthetic"
+    }
+  ],
+  "confirmed_normalization_outputs": 1,
+  "first_delivery_processed_once": true,
+  "native_startup_seconds": 1.2968993419999606,
+  "premature_mismatched_commit_rejected": true
+}

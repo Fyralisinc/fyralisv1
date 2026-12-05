@@ -1,0 +1,12 @@
+{
+  "correction": "include exact SHA256 payload header before SigV4 signing",
+  "date": "2026-11-25",
+  "http_status": 400,
+  "owned_resources_retired": true,
+  "reason": "InvalidRequest: missing header x-amz-content-sha256",
+  "root_cause": "test Admin API signer omitted explicit payload digest header",
+  "schema_version": "erp-native-tls-setup-failure-v1",
+  "secrets_or_payload_in_receipt": false,
+  "stage": "native_kms_key_create",
+  "subsequent_native_kms_put_head_get": "passed"
+}

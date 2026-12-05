@@ -66,7 +66,9 @@ it("uses one Goal entry and arrives at its exact blocker before any review or wr
   const row = await within(home).findByRole("article", {
     name: "Keep Acme’s renewal on track",
   });
-  expect(within(row).getAllByRole("button")).toHaveLength(1);
+  expect(
+    within(row).getAllByRole("button", { name: /^Open goal:/ }),
+  ).toHaveLength(1);
   expect(
     within(row).queryByRole("button", {
       name: /Review details|Review confirmation|Review decision/,
@@ -148,8 +150,8 @@ it("uses Goal rows in the Decisions filter and retains independent requests insi
 it("puts requests for the founder ahead of suggestions and opens the same delegated Work", async () => {
   const { user, fetch } = setup(undefined, undefined, true);
   const home = await screen.findByRole("main", { name: "Your relevant goals" });
-  const requests = await within(home).findByRole("region", {
-    name: "Needs you",
+  const requests = await within(home).findByRole("article", {
+    name: "Launch Atlas for enterprise customers",
   });
   expect(
     within(requests).getByText("Choose Atlas’s certification route"),
@@ -164,14 +166,13 @@ it("puts requests for the founder ahead of suggestions and opens the same delega
   expect(
     within(suggestions).queryByRole("button", { name: /Review decision/ }),
   ).toBeNull();
-  expect(
-    within(suggestions).getByText(/Maya can compare the latest 96%/),
-  ).toBeVisible();
-  await user.click(
-    within(suggestions).getByRole("button", {
-      name: "Open goal: Keep enterprise retention above 95%",
-    }),
+  const suggestion = within(suggestions).getByRole("button", {
+    name: "Open goal: Keep enterprise retention above 95%",
+  });
+  expect(suggestion).toHaveAccessibleDescription(
+    /Maya can compare the latest 96%/,
   );
+  await user.click(suggestion);
   const next = await screen.findByRole("region", {
     name: "Suggested next action for this goal",
   });
@@ -209,7 +210,7 @@ it("puts requests for the founder ahead of suggestions and opens the same delega
   ).toBeVisible();
   expect(writes()).toHaveLength(1);
 });
-it("keeps the current assignment reachable when a newer approval makes the Goal assessment stale", async () => {
+it("shows the saved assignment step and blocker on the Goal after its assessment becomes stale", async () => {
   const id = "goal-pursuit:retention-handoff";
   const item: Assignment = {
     assignment_id: id,
@@ -224,6 +225,14 @@ it("keeps the current assignment reachable when a newer approval makes the Goal 
     version: 2,
     current_goal: true,
     next_action: "external_reply",
+  };
+  const blocker = {
+    reason: "Review requires confirmation of the target account.",
+    resolution: "Confirm the account before applying the change.",
+  };
+  let handoff: { handoff_step: string; blocker: typeof blocker } | undefined = {
+    handoff_step: "Check the handover account",
+    blocker,
   };
   let operator!: ReturnType<typeof createPreviewApi>;
   const { user, fetch, client, preview } = setup(
@@ -247,6 +256,7 @@ it("keeps the current assignment reachable when a newer approval makes the Goal 
       if (path === `/api/work/assignments/${id}`)
         return Response.json({
           assignment: item,
+          ...handoff,
           earlier_runs: [],
           jobs: [],
           active_work_id: null,
@@ -263,7 +273,20 @@ it("keeps the current assignment reachable when a newer approval makes the Goal 
       name: "Open goal: Keep enterprise retention above 95%",
     }),
   );
-  expect(await screen.findByText("Waiting for a reply")).toBeVisible();
+  const initialProgress = within(
+    await screen.findByRole("region", { name: "Work toward this goal" }),
+  );
+  expect(await initialProgress.findByText("Waiting for a reply")).toBeVisible();
+  expect(
+    await within(
+      initialProgress.getByRole("region", { name: "Current step" }),
+    ).findByText("Check the handover account"),
+  ).toBeVisible();
+  expect(
+    within(initialProgress.getByRole("region", { name: "Blocker" })).getByText(
+      blocker.reason,
+    ),
+  ).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Open work" }));
   expect(new URLSearchParams(location.search).get("work")).toBe(id);
 
@@ -281,6 +304,11 @@ it("keeps the current assignment reachable when a newer approval makes the Goal 
     await within(progress).findByText("Waiting for approval"),
   ).toBeVisible();
   expect(
+    within(within(progress).getByRole("region", { name: "Blocker" })).getByText(
+      blocker.resolution,
+    ),
+  ).toBeVisible();
+  expect(
     screen.queryByRole("region", {
       name: "Suggested next action for this goal",
     }),
@@ -289,6 +317,39 @@ it("keeps the current assignment reachable when a newer approval makes the Goal 
     screen.queryByRole("button", { name: /approve|start work/i }),
   ).toBeNull();
   await user.click(within(progress).getByRole("button", { name: "Open work" }));
+  expect(new URLSearchParams(location.search).get("work")).toBe(id);
+  item.status = "needs_attention";
+  item.phase = "assess";
+  item.wait_reason = "CodexCliProtocolError";
+  item.version += 1;
+  delete item.next_action;
+  handoff = undefined;
+  await act(async () => {
+    await client.invalidateQueries({ queryKey: ["assignments"] });
+    await client.invalidateQueries({ queryKey: ["assignment"] });
+  });
+
+  const reason =
+    "Fyralis couldn’t validate the model’s response for this step.";
+  const assertAssessmentBlocker = async (
+    surface: ReturnType<typeof within>,
+  ) => {
+    const step = within(
+      await surface.findByRole("region", { name: "Current step" }),
+    );
+    expect(await step.findByText("Assessing the goal")).toBeVisible();
+    const blocked = within(
+      await surface.findByRole("region", { name: "Blocker" }),
+    );
+    expect(await blocked.findByText(reason)).toBeVisible();
+  };
+  await user.click(await screen.findByRole("button", { name: /Open goal ↗/ }));
+  const reopened = within(
+    await screen.findByRole("region", { name: "Work toward this goal" }),
+  );
+  await assertAssessmentBlocker(reopened);
+  await user.click(reopened.getByRole("button", { name: "Open work" }));
+  await assertAssessmentBlocker(within(document.body));
   expect(new URLSearchParams(location.search).get("work")).toBe(id);
   expect(
     fetch.mock.calls.filter(([, init]) => init?.method === "POST"),

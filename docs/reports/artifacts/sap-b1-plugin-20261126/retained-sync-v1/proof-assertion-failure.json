@@ -1,0 +1,16 @@
+{
+  "error": "incorrect expected all historical work currently READY_FOR_THINK",
+  "expected_historical_ready": 386,
+  "actual_grounding": [
+    [
+      "ACCESS_PARKED",
+      257
+    ],
+    [
+      "READY_FOR_THINK",
+      129
+    ]
+  ],
+  "correction": "assert current heads READY; preserve native superseded ACCESS_PARKED history",
+  "runtime_write_performed": false
+}

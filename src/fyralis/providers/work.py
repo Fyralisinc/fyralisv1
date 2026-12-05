@@ -46,6 +46,25 @@ def _object(properties: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _omit_handoff_argument(schema: dict[str, Any], path: tuple[str, ...]) -> None:
+    """Project the host-owned argument out of every applicable object variant."""
+    for combinator in ("anyOf", "oneOf", "allOf"):
+        for variant in schema.get(combinator, ()):
+            _omit_handoff_argument(variant, path)
+    if not path:
+        return
+    properties = schema.get("properties", {})
+    key, *suffix = path
+    if key not in properties:
+        return
+    if suffix:
+        _omit_handoff_argument(properties[key], tuple(suffix))
+    else:
+        del properties[key]
+        if key in schema.get("required", ()):
+            schema["required"].remove(key)
+
+
 def _correction_choices(context: WorkContext, tool: dict[str, Any]) -> dict[str, str]:
     """A model chooses a failed action; its durable reference stays host-bound."""
     eligible = set(context.correctable_commands)
@@ -166,17 +185,11 @@ def _work_schema(context: WorkContext) -> dict[str, Any]:
                     handoffs[rule.argument_pointer] = {"type": "string", "enum": eligible}
                     # A declared handoff supplies this value from a confirmed receipt.
                     # Keep container/array choices with the author; omit named object leaves.
-                    path = [
-                        p.replace("~1", "/").replace("~0", "~")
-                        for p in rule.argument_pointer.split("/")[1:]
-                    ]
-                    node = invocation["properties"]["arguments"]
-                    for part in path[:-1]:
-                        node = node.get("properties", {}).get(part, {})
-                    if path and path[-1] in node.get("properties", {}):
-                        node["properties"].pop(path[-1])
-                        if path[-1] in node.get("required", []):
-                            node["required"].remove(path[-1])
+                    path = tuple(
+                        part.replace("~1", "/").replace("~0", "~")
+                        for part in rule.argument_pointer.split("/")[1:]
+                    )
+                    _omit_handoff_argument(invocation["properties"]["arguments"], path)
                 else:
                     fields = {
                         "step_key": {"type": "null"}
@@ -395,9 +408,11 @@ For an invocation, correction=null means a new action. To correct an offered sav
 select its issued correction choice; the host binds its original identity. Argument validation
 rejections do not create failed actions. An uncertain write is reconciled by the host under its
 existing identity before another decision. Use a specific expiring wait for missing information.
-The host assigns the wait identity. reason=human_decision is only for a
-decision from this work's requester through the native work controls. A response from someone
-contacted through Slack, email or another provider uses reason=external_event, including a human
+The host assigns the wait identity. Use kind=invoke for an action listed in decision_requirements,
+even when the request says to wait for approval. Work uses that invocation to show the exact
+action for approval and does not execute it first. Use reason=human_decision only for questions
+to the requester that do not approve a guarded action. A response from someone contacted through
+Slack, email or another provider uses reason=external_event, including a human
 reviewer or approver. After a confirmed request and one check for available replies, wait rather
 than repeatedly polling unchanged history. Revise a valid plan only when the evidence or approach
 materially changes. Each new wait episode receives a fresh host key; replay of the same reserved

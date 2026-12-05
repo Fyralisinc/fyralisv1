@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
+import { WHATSAPP_INTAKE_ONLY } from "./release-profile.js";
 
 export type GatewayMode = "company" | "bot" | "self-chat";
 
@@ -8,6 +9,7 @@ export interface GatewayConfig {
   installationId: string;
   installationGeneration: number;
   mode: GatewayMode;
+  intakeOnly: boolean;
   allowedUsers: ReadonlySet<string>;
   databaseUrl: string;
   custodyKey: Buffer;
@@ -83,6 +85,13 @@ export function loadConfig(): GatewayConfig {
   if (mode === "bot" && allowed.size === 0) {
     throw new Error("bot mode requires FYRALIS_WHATSAPP_ALLOWED_USERS");
   }
+  const intakeOnly = boolean("FYRALIS_WHATSAPP_INTAKE_ONLY", WHATSAPP_INTAKE_ONLY);
+  if (WHATSAPP_INTAKE_ONLY && !intakeOnly) {
+    throw new Error("this release requires intake-only WhatsApp");
+  }
+  if (intakeOnly && mode !== "bot") {
+    throw new Error("intake-only WhatsApp requires allowlisted bot mode");
+  }
   const root = resolve(process.env.FYRALIS_WHATSAPP_STATE_ROOT ?? ".fyralis-whatsapp");
   const tenantId = required("FYRALIS_TENANT_ID");
   const installationId = required("FYRALIS_WHATSAPP_INSTALLATION_ID");
@@ -102,6 +111,7 @@ export function loadConfig(): GatewayConfig {
     installationId,
     installationGeneration: generation,
     mode,
+    intakeOnly,
     allowedUsers: allowed,
     databaseUrl: required("FYRALIS_DATABASE_URL"),
     custodyKey: custodyKey(),

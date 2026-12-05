@@ -68,7 +68,13 @@ class ArtifactStore(Protocol):
         revision: int | None = None,
     ) -> ArtifactRef: ...
     def index(
-        self, principal: PrincipalContext, resource_id: str, offset: int = 0, limit: int = 100
+        self,
+        principal: PrincipalContext,
+        resource_id: str,
+        offset: int = 0,
+        limit: int = 100,
+        *,
+        later_created_artifacts: tuple[ArtifactRef, ...] = (),
     ) -> ArtifactIndex: ...
     def label(self, principal: PrincipalContext, resource_id: str) -> AccessLabel: ...
     def put(

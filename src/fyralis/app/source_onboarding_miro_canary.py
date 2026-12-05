@@ -17,17 +17,17 @@ from urllib.parse import urlsplit
 
 from pydantic import Field
 
-from fyralis.connectors.http import SourceHttpClient, SourceRuntimeCredentialV1
-from fyralis.connectors.miro.native import (
+from fyralis.connectors import SourceHttpClient, SourceRuntimeCredentialV1
+from fyralis.connectors import (
     MiroInstallationV1,
     MiroRejected,
-    _json,
-    authority_digest,
+    parse_miro_json as _json,
+    miro_authority_digest as authority_digest,
     miro_provider_modified_at_v2,
     miro_snapshot_content_v1,
     verify_context,
 )
-from fyralis.connectors.runtime import TrialCaptureAuthorityV1, TrialFileCustody
+from fyralis.connectors import TrialCaptureAuthorityV1, TrialFileCustody
 from fyralis.foundation import Contract
 
 Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]

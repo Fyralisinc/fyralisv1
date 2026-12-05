@@ -1,0 +1,9 @@
+{
+  "schema_version": "sap-b1-source-delta-v1",
+  "source": "src/fyralis/connectors/sap_b1/acquisition.py",
+  "prior_sha256": "34d9efbd5469e32f2c544ac5e48bdac66bc0ddc3a50347ccd0890e74878ca4aa",
+  "current_sha256": "cfb569bac06f3e3d7dda10e1284d2ff384d0327964fcd03b0403ebeb4665ed8b",
+  "change": "Combine completed-backfill idle nested if conditions into identical short-circuit order for Ruff SIM102; no runtime path or contract change",
+  "qualification_v1": "preserved, not relabelled current exact bytes",
+  "final_named_gate": "qualification-v2 required"
+}

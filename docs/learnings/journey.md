@@ -1,5 +1,716 @@
 # Implementation journey
 
+## 2026-12-05 — Consolidate the five requested Fyralis branches
+
+Final focused verification found and corrected the native voice/intake crossing and restored the
+incoming exact late-Goal correction expectation. The user explicitly requested skipping CI checks:
+stop the broad frontend run and leave full-CI qualification open. Retain the executed focused
+passes and failed-then-corrected receipts; do not represent the interrupted/full gates as passing.
+
+Current position: `codex/fyralis-saurya` starts from WhatsApp integration29748e7c and merges
+Shaurya preflight7ddbc0b2. Their ancestors already cover workspace, voice questions and consolidated;
+shared commits are not reapplied. All source-tip paths, immutable SQL and109 consolidation IDs are
+retained. Shared conflicts explicitly combine permissions, lease expiry, Ask/Work/Goal wiring,
+intake-only and intelligent WhatsApp modes, and migration/package inventories. The independent
+checkpoint recovery witness is restored; duplicate imports are removed without retiring definitions.
+
+Requirement → affected paths → proof and remaining gaps are recorded in the
+[integration report](../reports/fyralis-saurya-consolidation-20261205.md) and its compact receipts.
+Source branches, migrations, pauses and historical proofs are preserved. No live-provider or
+production claim follows; existing source-history database upgrades remain unexecuted and guarded.
+
+## Current position — 2026-12-03 — Refresh the WhatsApp integration working branch
+
+The owner requested local/remote branch review and `codex/whatsapp-gateway-integration` as the
+latest working environment, including consolidated `3ae54d25`. Remote target `bb326925` already
+contains all13 recent WhatsApp commits through `4b1855e9`; four consolidated commits are added
+by an ancestry-preserving merge. All inspected local branches are already target ancestors; no
+other inspected branch has a missing gateway commit. No branch or historical receipt is deleted.
+
+Requirement -> paths -> proof inventory: preserve54 exact gateway source/test/script files and
+all active admission/custody/voice/media/Ask/authority/publication/recovery wiring. Preserve both
+donors'109 guarantees,965 full witness bodies and205 named setups each; review the only semantic
+witness input changes (combined migration count284 and existing answer-basis prompt pins), retain
+all original Make pytest target coverage, and preserve all historical SQL bytes. Five conflict
+paths retain both learning histories and additive policy/migration/preservation contracts. Actual
+combined policy and manifest bytes receive matching digests; packaging counts are corrected.
+No application replacement, new schema design, dependency, UI/config change or compatibility path.
+
+The [refresh report](../reports/whatsapp-branch-refresh-20261203.md) and compact review own executed
+proof and limitations. Native receive build/19 focused checks, required249-case consolidation behavior gate, gateway
+media/text native recovery, all three non-owner policy cases, five package/wheel cases and both
+release-count consumers pass. Public API contracts, scoped lint/format, lock and whitespace pass.
+Full architecture still reports47 inherited exact-donor import violations; its baseline is unchanged.
+Managed fixture cleanup checks pass; one empty inactive test-named database of unestablished
+ownership is retained untouched (OID242540), with identity/free-space/failure receipts recorded.
+Generated fixture readbacks are preserved privately, not committed. No live model/Think, budget reset, company DB copy/migration or paused-run resumption.
+After human pairing, a self-chat image was filtered before custody with no authenticated LID
+available in that event; saved credentials later contained the paired alias and the edge restarted
+connected. Actual corrected image/reply and sustained stability remain unverified. Diagnostic
+Ask/media remain disabled. No production or performance qualification follows from this merge.
+Learnings records the source/package migration-custody lesson; decisions has no new architectural
+choice, and TODO changes retain incoming explicit statuses only. Proof results in the report are
+complete before commit.
+
+## 2026-12-03 — Native clean-decrypt transport ACK restored; live stability pending
+
+Current position: user requested resolving repeated status500disconnections that blocked a new
+caption-free image. Installed Baileys6.7.24successfully decrypts/upserts messages without sending a
+class=message transport ACK. Native source confirms the omission; upstream issue1910reports its
+~50minute stream-ack timeout. Historical local logs record only500, not the stream child reason,
+so do not claim the exact older failures proven to be ACK errors. Added safe reason diagnostics
+for future errors; terminal revocation remains unchanged and generation2stays revoked.
+
+Requirement -> paths -> proof: native registered CB:message/decrypt/mutex/sendMessageAck/sendNode/
+upsert (live/offline), decryption error NACKs and app admission/custody/replies. Exact package version
+and full original source hash bind an idempotent postinstall/build native-owner patch. It restores
+clean-decrypt ACK before upsert; does not add a second application ACK engine or modify decryption,
+admission or provider-send policy. Success-message ACKs are transport receipts, not proof of stored
+Evidence, model answer or application delivery. Source/version mismatch fails installation/build.
+
+Build,10native positive/control/mutation checks and4disconnect-policy checks passed;5existing
+admission and2outbound ambiguity/exact-delivery checks passed. Native probe executes the installed
+registered socket handler with only transport/decryption/parent-socket boundaries mocked: text,
+audio/image/PDF shapes, offline append, local-storage failure ACK ordering, ACK failure, ciphertext
+NACK and ignored-msmsg paths. Removing the clean ACK causes the gate to fail. Two idempotent patch
+invocations pass. The initial standalone Utils import exposed upstream cyclic initialization;
+probe now initializes through package index before mocking. An initial child cwd mistake was fixed,
+not counted as a pass. No broader unrelated tests or model calls. Production dependency audit
+completed with0vulnerabilities; package versions remain unchanged. Package lock adds install hook
+metadata only. Current npm test wiring retains the native proof; no opt-in-only qualification.
+
+Lifecycle: add source-checked repair installer and native probe/test, modify package build/install
+hooks plus bounded disconnect diagnostics and operator docs. No schema/migration/config key/new
+dependency/version/queue/UI/provider/model policy. Preserve all original failure logs, revoked
+sessions, custody keys, receipts and budgets. Patch owner is WhatsApp maintainer; exact removal gate
+is reviewed upstream replacement plus native positive/mutation/control and actual receive/restart/
+stability beyond prior timeout. No user agreement to postpone cleanup is invented in todo.
+
+Native operator repair allocated generation3without unrevoking predecessor; started metadata-only
+(no Ask/media) diagnostic core/edge and delivered QR image to human. No new model calls; original
+medium1plus successor7=8of25approved used, and3of8visual slots reserved. Remaining17Ask/5visual are
+preserved, not reset. Private connection-ack-repair receipts retain aggregate custody. Human scan,
+new text, provider reply and beyond-prior-window sustained check remain pending; QR/these component
+proofs are not a completed live reliability claim. Existing DB remains current user's inspection;
+no copy/proof database created. Decisions records native-owner patch choice; learnings records
+transport/application boundary distinction. See docs/plans/whatsapp-connection-ack-repair-20261203.md.
+
+## 2026-12-03 — Failed media delivery receipt no longer requires successful Evidence
+
+Current position: resent image reached durable received custody but core stopped on its predecessor's
+already provider-confirmed failure reply. published() unconditionally transitioned terminal_failed
+to reply_published, whose success constraints require Evidence/interpretation even for pre-Evidence
+failures. The earlier provider-exception containment proved scripted publication but missed the
+native durable acknowledgement. Preserve that failed transaction and original sent receipt.
+
+Requirement -> affected paths -> proof: media job state/claim/published SQL, native schema checks,
+Kafka control publication, edge delivery idempotency and next queued attachment. Forward-only
+idempotent migration062adds terminal_reply_published with failure-category and unavailable/unsupported
+reply requirements. Existing success Evidence/interpretation checks remain unchanged. Only a prior
+terminal_failed row receives terminal state during publication; claim excludes both completed states.
+Normal successful rows retain reply_published and all authorization/publication gates. No existing
+migration edited, old rows/providers/sends overwritten, budget refunded or inference retried.
+
+Native proof covers unsupported-video and Codex preflight failure, exact durable terminal control
+receipt, no repeated claim, idempotent migration replay, false-success rejection and explicit
+corrected new image capture/interpretation/Evidence/stored-reading/control completion. A normal
+self-chat media Ask success/crash-recovery path also passed for the preserved success boundary.
+The initial correction fixture exhausted its one-read synthetic budget; it now declares2slots for
+the explicit failed+corrected reads before execution. No runtime allowance was changed. Final2native
+failure/correction tests also prove repeated durable receipt acknowledgement is idempotent. This
+supersedes scripted-only failure containment claims; component counts alone did not discharge the
+missing native transaction. Add no model provider, dependency, runtime flag, UI or parallel queue.
+No automatic retry of original interpretation or ambiguous provider send is authorized. Existing
+queued resent image can proceed after migrated recovery under unchanged approved budgets.
+
+Lifecycle: add migration062/manifest entry, modify existing media claim and receipt transition,
+extend existing native tests. Preserve original queued image, terminal predecessor and confirmed
+provider receipt. Native recovery may re-publish the exact internal control; existing edge custody
+must suppress a second provider send. Actual new visual/Ask/delivery remains a separate live gate
+until observed. Learnings records complete failure-outbox closure; decisions/todo have no new
+architecture or explicitly agreed deferral. No company DB copy or new allowance.
+
+Live closeout: migration062was applied through the full283-file native migration bundle on the
+existing DB. Prior failure advanced to terminal_reply_published; the queued resent image then
+completed real visual interpretation, exact stored Evidence -> Product Ask context, canonical
+answer and confirmed WhatsApp send. Answer states37units and cites only the new image Evidence.
+Private05-image-success-receipt.json and manifest record exact event/source/request/send custody;
+user receipt confirmation remains pending. No user resend or second provider send of the old
+failure was needed. This bounded PNG-caption success does not close no-caption summary scope,
+voice transcription fidelity, JPEG/WebP/PDF or production qualification. Full live matrix remains open.
+
+## 2026-12-03 — Image failure reveals stale visual-model configuration and worker crash
+
+Current position: live image entered durable custody and reserved1/8visual slots, but the local
+runtime still configured disabled-no-visual-provider from the original transcription-only setup.
+Codex catalog preflight rejected it before inference. The uncaught CodexMediaUnsupportedInput
+stopped the core; no image interpretation, Evidence, Ask or image reply was produced. This is a
+configuration/containment failure, not an image-reading quality result. Preserve the interpreting
+job and original logs. Ask usage remained5in successor ledger when traced; no repair model calls.
+
+Requirement -> paths -> proof: runtime media config, Codex modality preflight, media run_once error
+boundary, terminal reply outbox/recovery and ongoing intake. Correct private visual model to
+approved gpt-6.1-sol/medium with existing Codex auth; retain8ceiling and the already reserved slot.
+Catch bounded CodexCliProviderError in the existing worker, stage a generic actionable media-provider
+failure and do not automatically repeat the reading. The existing interrupted-state recovery
+handles the original interpreting job on restart without inference.9focused media runtime checks
+pass, including explicit provider preflight error -> terminal reply -> actual control publication
+without retry, plus existing authority, object-digest and interrupted-usage guards. Ruff passes.
+No new schema/migration/dependency/config key/flag, new provider or allowance increase. The provider
+error branch keeps existing provider-usage markers instead of falsely refunding ambiguous usage.
+
+Audio case04had meanwhile delivered a completed answer but failed semantic quality: stored local
+speech read 'lumen for1A8' and automatic summary included unrelated prior recordings. Exact input
+Evidence was bound to Ask, so that finding concerns answer scope, not lost custody. Case03is now
+qualified only for mechanics/delivery, not exact phrase fidelity. Private manifest/failure receipts
+record both findings; do not count those cases as full passes. Fixing those quality findings and
+full image/PDF delivery remains open; no success is claimed from scripted containment checks.
+
+Lifecycle: modified only the provider-error owner plus focused regression; private env snapshot
+and failure receipt preserve the stale configuration. Restarted the failed core using the same
+approved medium/visual budgets; existing user-queued events may proceed, with no background
+Learning/assimilation worker. Original image needs a new corrected send; no committed request or
+ambiguous provider send was replayed. Decisions/todo need no new material choice/agreed deferral.
+Learnings records provider-free composition checks before declaring a live reader ready.
+
+## 2026-12-03 — Missing live reply traced to pre-custody ingress, not model failure
+
+Current position: after generation2 pairing, the user reported no reply. Read-only checks found
+no generation2 edge inbox, core message, question link or delivery row, and0physical calls in the
+new medium ledger. Session matched the requested paired-number digest and was active. This proves
+no durable intake, not whether WhatsApp delivered an event or which pre-admission guard rejected it.
+Do not blame the model, retry a paid request, replay old sends or relax identity checks from that.
+
+Requirement -> affected paths -> proof: Baileys messages.upsert notify filtering, self-chat alias
+binding, baseInbound admission, edge inbox. Add content/identifier-free diagnostics: batch type and
+count, self-chat alias-availability/fromMe booleans, and pre-custody admission/content/provider-ID
+presence booleans. No JID, message text, actual provider ID or auth/QR bytes are logged. Existing
+notify-only behavior and every authority/source fence remain unchanged. TypeScript build and5
+focused admission checks pass. Restored existing encrypted generation2 session with the edge only;
+an initial restart contended with previous-owner shutdown, so waited for release before relaunch.
+Actual fresh event/rejection diagnosis and reply remain pending user resend; no successful ingress
+claim is made. No model contact or budget mutation in this investigation.
+
+Lifecycle: modified logging at existing event/admission owners only. No new schema/migration,
+provider/dependency, runtime flag, alternate intake, frontend or changed model prompt. Preserve
+previous edge logs and all failures; no historical receipt removed. Decisions/todo/learnings need
+no new material decision, agreed deferral or reusable lesson beyond existing evidence-boundary
+rules. The existing full live matrix remains pending, not passed. The running private receipt
+bundle remains the user's current consumer; no database copy or proof DB was created.
+
+## 2026-12-03 — Full media live matrix prepared; re-pairing of terminal sessions repaired
+
+Current position: user requested testing all supported flows and explicitly approved25total Ask
+calls including1already spent, plus8visual reads, used only as needed. Prepared12sequential cases:
+plain text, native voice, uploaded audio plain/no caption, PNG plain/no caption, JPEG/WebP without
+caption, PDF plain/no caption, unsupported video and unsupported text file. Expected hidden facts
+and exact fixture hashes are in protected all-media-live-20261203/manifest.json; test-files.zip is
+ready for the human's real WhatsApp sends. No model call was spent in preparation. Full matrix is
+not complete: generation2 QR was delivered inline and pairing is now confirmed active with a live
+lease; actual test sends/answers/delivery remain pending. Reading QR after pairing correctly returns
+unavailable because the native request is paired, not a new repair failure.
+
+Requirement -> paths -> proof: terminal revocation had fenced credentials, but native operator begin
+also rejected the latest revoked predecessor, stranding intended re-pairing. It now permits that
+predecessor only through existing key-ID, live-owner and latest-generation checks, allocating a new
+successor; revoked acquire remains forbidden. Preserve prior revoked_at via COALESCE, old auth stays
+null, prior receipts/sessions remain. Build and2native PostgreSQL operator cases pass for active-stop
+and terminal-revoked predecessors, including duplicate-successor denial, wrong/one-time grant tokens,
+expiration/reissue, successor identity continuity and restart. No schema/migration, dependency,
+config key, budget bypass, old-generation activation or generic retry policy change.
+
+The existing database remains the current user's inspection consumer; no copy/new DB. Native test
+rows use the existing test cleanup. Protected operator grant atomically allocated successor2and its
+launcher started with the preserved custody key. New ledger capacity24plus preserved old1spent
+holds the approved aggregate25ceiling; no old ledger reset or model/effort mismatch restart. Eight
+visual reads belong to the new generation. Old low5/5and medium1/5receipts remain unchanged. No
+background Learning/assimilation worker started. The medium core awaits foreground user messages.
+Exact runtime, authorization, grant and pending-case receipts live under the dedicated private
+runtime's all-media-live-20261203 directory. Never claim preparation or the prior91provider-free
+cases prove this full live matrix. Record each real event's exact evidence/request/reply/provider
+custody and call usage after it arrives; do not blindly retry ambiguous sends or increase limits.
+
+Lifecycle: modified only native operator's stopped-latest predecessor admission and original
+revocation timestamp preservation; expanded its existing regression into two cases. Added private
+fixtures/matrix/budget receipts, no new runtime subsystem. Removed no historical evidence. Learnings
+records terminal-successor recovery; decisions needs no new architecture and todo has no agreed
+deferral. Full live qualification, media/model fidelity and production remain unverified.
+
+## 2026-12-03 — Supported attachments invoke intelligent Ask without a prefix
+
+Current position: with Ask enabled, admitted bot/paired-self-chat audio uploads, PNG/JPEG/WebP and
+bounded PDFs accept ordinary captions as questions; absent captions request an intelligent summary
+of the authorized stored reading with limitations. Native mic notes remain spoken requests rather
+than source Evidence. Ask-off uncaptioned uploads and company mode retain stored-reading replies.
+Optional exact @ask-fyralis syntax and bare/oversized guidance remain. Actual video and other office
+formats stay unsupported; this is routing across supported readers, not new format processing.
+
+Requirement -> affected paths -> proof: shared plain question parser extracted from current text
+bridge, media caption admission, published-Evidence reread, exact context Evidence IDs and question
+hash, existing Ask journal/worker/release/control outbox. Summary intent is persisted atomically
+with its Ask link. Replay compares immutable full inbound/principal/object metadata instead of
+mutable derived question fields; historical original intent/receipts are not overwritten. Evidence
+publication and fresh read/answer authorization remain required; no attachment content is promoted
+to user instruction. Captions still never enter speech/vision perception.
+
+Executed proof:72component/provider-free media/text/authority cases passed;19native PostgreSQL cases
+cover all3attachment kinds with legacy/plain/no caption/Ask-off, paired self-chat plain/no caption,
+voice preservation, crash after committed submission, duplicate/restart and exact frozen Evidence
+IDs. Final make test-whatsapp-media-ask passed91cases, including changed-caption/same-event rejection
+and exact default-summary/plain-caption request assertions against the final SQL/replay code.
+Original local DB was stopped; started existing infrastructure before provider-free native proof.
+No company/full-copy DB was created; temporary synthetic pytest DBs use exact OID/client/catalog
+teardown. New gate is scoped to these changed paths, not unrelated suites or frontend/browser work.
+
+Lifecycle: modified only existing gateway/plain parser, media admission/routing and duplicate
+comparison; added focused matrix assertions, named test target and plan. Updated runbook/env comments
+and decisions for the superseded caption-only/source-preview behavior when Ask is enabled. No new
+schema/migration/config key/flag/dependency/provider/prompt/service/UI, no paid/model call or allowance
+change. No historical record, failed-run bundle or migration removed. Old prefix parser remains only
+optional compatibility syntax, not a parallel architecture. Todo has no new explicitly agreed
+deferral; learnings needs no new lesson beyond stored-source authority and durable intent lessons.
+Live speech/vision quality, model-answer quality and actual new media WhatsApp delivery are separate
+unverified gates. Existing gpt-6.1-sol/medium ledger remains1/5spent; no background Learning worker.
+On attempted runtime restoration, provider status500 terminal-disconnected and the existing policy
+revoked the session; no credential fence was bypassed. Stopped the core after that outcome. The
+extension is not currently deliverable through WhatsApp until native operator re-pairing; preserve
+the failed edge logs and private media-extension-runtime-status.json. No model call was dispatched.
+The current local self-chat DB remains for the user's inspection/re-pairing, not a completed copy.
+Final local free space was4.0GiB; no completed full-copy database is retained by this work.
+See docs/plans/whatsapp-no-prefix-media-20261203.md for scope and active path inventory.
+
+## 2026-12-02 — Plain WhatsApp text completes intelligent Ask with Codex medium
+
+Current position: restricted bot and authenticated self-chat now submit ordinary text directly to
+existing Ask. No @ask-fyralis prefix is needed; optional exact legacy syntax is still stripped.
+Company mode remains excluded, non-text media keeps its existing flow, and Ask-off text still gets
+metadata acknowledgements. Blank/bare/over-limit requests retain zero-call guidance. No automatic
+classification, ambient chat memory or extra Work authority is added.
+
+Requirement -> affected paths -> proof: existing bridge accepts, inbound durable custody, coordinator,
+frozen retrieval/model worker, authorized release/control outbox and exact replay.31component checks
+and4native PostgreSQL cases passed (prefixed/unprefixed canonical answers, durable submission/outbox,
+duplicate/restart and installation fencing). Existing coordinator assertions were stale at v25/12/8k;
+actual current v37/24/16k source was checked and assertions corrected; runtime budgets stayed fixed.
+Initial PostgreSQL proof found the local service stopped; restarted existing infrastructure, no data
+copy. The durable test's direct legacy-parser replay was changed to the actual bridge consumer after
+plain text began producing a Question rather than a non-command. Preserve those failed check receipts.
+
+Live model proof: new plain-text-medium-v1 ledger caps5calls, model gpt-6.1-sol/medium with signed-in
+Codex ChatGPT auth. Actual synthetic text through native core/store/bridge/worker on the dedicated
+fictional DB completed in1physical call. Answer prioritized F-77 security sign-off/Mira, complete Kai
+rollback and later Juniper polish, citing the mock Evidence. It correctly disclosed no Juniper owner
+but repeated that limitation, and includes honest unfinished semantic-coverage wording. This is a
+bounded intelligent-answer result, not broad conversational/voice quality. Duplicate replay produced
+no additional call/control. Actual WhatsApp ingress/send was not exercised by the synthetic fixture;
+a recording control publisher owns that proof's egress. Exact receipts remain in the protected local
+runtime directory. The old low ledger remains5/5and unchanged (last spoken ID became app77 and searched
+before answer, again exhausting it). No low-budget reset or failure replay occurred.
+
+Lifecycle: modified existing text admission/guidance, affected tests and runbook/env example; added
+this plan/decision. No schema/migration/dependency/config key/UI/alternative model engine. Retired no
+historical contract or receipt. Caption parser remains the deliberate media owner and optional legacy
+text syntax, not an accidental second architecture. The connected core uses the tested medium ledger
+with1/5spent and4remaining; foreground messages only, no background Learning/assimilation worker.
+Current mock DB is retained for the user's paired inspection/runtime; no owned copies were created.
+Decisions updated for intent; todo has no newly agreed deferral; learnings has no new reusable lesson
+beyond the preserved correction/budget lessons. Actual new plain-text WhatsApp send, broader live
+quality and production remain unverified. See docs/plans/whatsapp-plain-text-ask-20261202.md.
+
+## 2026-12-01 — Intelligent voice failure separates retrieval and answer-wire correction
+
+Current position: the second live self-chat question used three more physical model calls and
+failed protocol correction, not budget admission. The four exact responses and failed requests
+remain unchanged in the private focus-ask-v1 ledger. Total spent4/5; no call used during repair.
+The model searched for spoken F77 while the original synthetic record said F-77, then produced
+nonfactual Answer segments with State/Evidence basis. Generic response:value_error did not tell
+it how to correct that conflict; its next output repeated it. The first live failure was instead
+one-call budget exhaustion. Increasing the budget did not fix the second failure family.
+
+Requirement -> paths -> proof: current shared Answer wire compiler (Codex and API adapter),
+Product Ask guidance, protocol correction instructions, native journal/release and fresh-process
+read. Invalid nonfactual basis now emits a bounded specific diagnostic explaining factual=true
+with issued support or separate unsupported advice with empty basis. Validation remains strict.
+Current Product Ask prompt advances v37-source-wording->v37-answer-basis (preserving the existing v37 routing family); all active prompt pins in HTTP/qualified
+findings/package rehearsal are updated. Historical requests/runtimes remain unchanged. Focused
+finding/State assembly, product prompt/CLI/HTTP tests and two native PostgreSQL correction/repeated-
+rejection/replay cases pass. The native test exercises actual wire parsing, actionable feedback,
+explicit corrected Answer, exact source citation and journal replay without another scripted call.
+It is retained in test-qualified-findings. No unrelated suite/frontend/browser work was run. The existing native Product Ask qualified-findings
+selection/composition correction and separate-process canonical read gate also passed. An initial
+v38-named trial failed because current feature classifiers select the v37 family; retain that
+failed approach. The corrected exact prompt revision remains in the v37 family with a new suffix,
+so established current runtime routing and cold-read behavior are preserved.
+
+The mock data received a native F77 alias and a separate explicitly same-fixture synthetic source
+using that observed spoken spelling, bound to the original Object. Original facts/State/sources
+and failed evidence remain intact; no company-wide punctuation normalization is claimed. A fresh
+native bootstrap on the original spoken query now includes both Mira/security and Juniper facts.
+Alias registration alone did not change bootstrap recall; retain that failed check in private
+focus-alias-retrieval-proof.json and the passing spoken-context receipt separately.
+
+Lifecycle: added one specific diagnostic, provider/native regression assertions and current gate
+wiring; modified existing guidance and explicit prompt pins. No schema/migration/dependency/UI,
+authorization weakening, extra execution engine or new budget. Retired no historical artifact.
+Source-native fixture additions are versioned, not overwritten originals. The intelligent core
+was held during provider-free repair; restart uses the unchanged five-call ledger, model and effort.
+One authorized call remains for a new user voice request. Live corrected model quality, actual
+new delivery and general speech/entity fidelity remain unverified. Decisions has no new material
+architecture; todo has no new agreed deferral; learnings records actionable protocol feedback.
+
+## 2026-12-01 — One-call fictional focus demo prepared for intelligent self-chat
+
+Current position: user authorized a mock database scenario and the next self-chat voice question
+using gpt-6.1-sol light via Codex authentication. Local model catalog maps lighter reasoning to low;
+Codex login reports ChatGPT. F-77 launch/security/rollback and Project Juniper routine-polish facts
+were authored via existing native Evidence/Object/State fixture APIs in the dedicated self-chat DB.
+Those deterministic fixture journals are not model Think executions. No company data was copied.
+
+Affected paths: self-chat remains authenticated by paired phone/LID at the edge; Python strict
+provenance remains mandatory. The existing runner now permits paired self-chat alongside restricted
+bot; voice submission/duplicate recovery permit self-chat when Ask is enabled. Explicit text Ask
+supports typed correction. Company mode remains refused; self-chat Ask-off still transcribes.
+Same coordinator, frozen retrieval, one principal, journal, budgets, authorized answer release and
+final edge outbox remain owners. No schema/migration/dependency/UI or new model engine.
+
+Proof: provider-free self-chat voice submission/release plus runner/company-denial checks pass
+12 cases, and bot/self-chat explicit correction bridge checks pass2. Ruff and whitespace checks
+pass. Runtime is prepared with gpt-6.1-sol/low, signed-in Codex CLI,180s timeout and one physical-call
+ledger with0 spent and0 Product Ask rows before user voice submission. Exact-settings resume is
+recorded for restarts. Prior transcription receipts, failed pairing/alias events and grants remain.
+Next live answer, source fidelity/citations, provider delivery and production remain unverified.
+No background Think, Learning or assimilation worker is started; only foreground Product Ask can
+use this new explicitly authorized allowance. Other prior allowances are unchanged.
+
+Lifecycle: modified only existing runner/voice/text routing and focused checks/docs. Supersedes
+bot-only admission for authenticated self-chat, with no open-company access. Added no compatibility
+layer and removed no historical artifacts. Decisions records this authorization boundary; todo has
+no new agreed deferral, and learnings needs no new reusable lesson beyond existing identity/budget
+rules. Private seed/runtime receipts remain at ~/.local/state/fyralis/whatsapp-self-voice-20261201/.
+
+## 2026-12-01 — Self-chat LID sender binds to authenticated paired account
+
+Current position: real self-chat audio arrived from the requested paired account through a LID
+route. The edge had used that route as sender identity, causing the strict Python provenance check
+to reject it. Preserve that rejected raw event and do not replay or overwrite its custody.
+
+Requirement -> paths -> proof: paired socket identity/LID, baseInbound producer at admission and
+hydration, deterministic event identity/digest, Python strict provenance decoder and core custody.
+Self-chat now accepts only fromMe routes matching the authenticated paired phone or paired LID,
+sets sender to paired phone, and retains the original reply route. Other direct outgoing chats,
+foreign/missing LID aliases, external messages and sent gateway replies remain denied. Existing
+company/bot routing stays intact. Build and focused admission/contract/delivery checks pass; a
+read-only encrypted auth check confirms the original route exactly matches authenticated me.lid
+and the paired digest matches the user's requested number. Restart restores that encrypted session.
+The original voice event remains rejected; successful resend/transcription/delivery awaits a new
+user event. Ask/Think counts remain zero and disabled.
+
+Lifecycle: modified the existing admission helper and sole baseInbound producer; added focused
+positive/negative alias assertions. No migration/schema/config/dependency, new authority source,
+identity inference or compatibility layer. Removed no historical evidence. Decisions/todo have no
+new material choice or agreed deferral. Learnings extends the authenticated alias lesson.
+
+## 2026-12-01 — Pairing keeps its ownership lease alive before first connection
+
+Current position: the WhatsApp gateway now starts its existing sole-owner heartbeat immediately
+after durable auth acquisition, before Kafka setup and the first-connection wait. Previously the
+30-second lease expired during QR scanning; the next 60-second QR refresh failed its ownership
+fence and stopped the edge. The private self-chat transcription setup exposed this failure.
+
+Requirement -> affected paths -> proof: start/auth lease acquisition, existing renewSession SQL,
+QR publication ownership fence, activation wait and stop/clearInterval. Moved the one existing timer;
+no second renewal path, new schema, dependency, config or changed retry/authority policy. TypeScript
+build and 14 focused contract/delivery/disconnect checks pass. The current local unpaired runtime
+checks renewal beyond the original expiry and the subsequent provider QR refresh; protected receipts
+are in ~/.local/state/fyralis/whatsapp-self-voice-20261201/. Pairing completion and a user's actual
+voice transcription reply remain pending. No Ask, Think or visual-model calls are enabled.
+
+Preserved the first failed grant/edge logs; reauthorized the expired unpaired grant through native
+resume for the same generation. The stale bundled provider protocol has an explicitly recorded
+private upstream version pin; it is not a repository dependency upgrade. Operator owns removal when
+a verified library/default works without the pin. No historical migration/evidence removed, no
+compatibility layer added by this timer fix. Decisions and todo need no new material choice or
+agreed deferral; learnings records the shared startup-lease lesson.
+
+## 2026-12-01 — Native WhatsApp mic notes route to intelligent Ask
+
+Current position: in restricted bot mode, native audioMessage.ptt=true is preserved as an optional
+voice_note flag and the stored transcript submits Product Ask without @ask-fyralis. Uploaded audio
+remains stored-transcription media; explicit attachment captions retain Evidence-backed Ask. Voice
+queries retain immutable originals/interpretations in request custody and are not published as
+company Evidence or supplied as answer support. Existing installation authority, Ask budgets,
+authorized release and provider-send ambiguity remain owners. Migration 061 permits no-Evidence
+voice requests only with a durable Ask link; legacy envelope bytes omit the false flag.
+
+Requirement -> paths -> proof: TypeScript producer/contract/native mic classification and existing
+control decoder/delivery passed build and 11 focused tests. Python gateway/media/voice binding,
+empty speech, disabled Ask and release-access denial passed 24 component/provider-free cases.
+PostgreSQL migration application, durable media/Ask custody, fresh worker recovery after a deliberate
+crash following committed Ask submission, duplicate ingress and final outbox passed all three
+image/voice/upload cases. The exact spoken-focus transcript and migration reapplication are covered
+by the voice case. Scripted answer mechanics do not prove intelligent quality or speech accuracy.
+Initial local PostgreSQL failed for missing role; disposable stock PostgreSQL lacked vector; the
+existing pgvector image supplied the required isolated synthetic test database. A missing manifest
+entry was corrected before native proof. The real reader always labels local speech limited;
+rejecting all limited readings would disable the feature, so nonempty transcripts remain eligible.
+
+Lifecycle: added optional contract metadata, additive migration and manifest registration, native
+routing, focused regression coverage and a plan; modified duplicate derived-field comparison and
+runbook. Superseded caption-only intent only for restricted native mic notes. Removed no historical
+records/migrations. No service/dependency/config flag/UI, model call, allowance change, company copy,
+paused continuation or deployment. No temporary compatibility mechanism or cleanup is introduced.
+Todo has no new agreement to defer; decisions records this deliberate behavior change. Live model,
+real mic/provider dispatch, actual correction/resend exchange and production remain unverified.
+Both disposable proof containers were retired after catalog checks found no remaining owned test
+databases; no company/full-copy database was created or retained. Final local free space: 6.3 GiB.
+See docs/plans/whatsapp-native-voice-questions-20261201.md for affected boundaries and deployment.
+
+## 2026-11-27 — Continuous local SAP synchronization reaches usable application heads
+
+Current position: explicit foreground SAP simulator snapshot cycles now complete native acquisition,
+exact raw/normalization/canonical custody, ordinary exact grounding and fresh authorization without
+manual ready marks or a per-cycle `ground` command. Current source-pinned sync-qualification-v3
+passed141component/18native cases (0failures/errors/skips), all3580pins and actual GPT-6.1
+High/Medium/Medium contexts. Complete functional wall449.225430588s is not a latency/SLO claim.
+Native proof preserves observed recovery and adds an actual plain-worker update/read/raw-lineage
+positive, collector-constructor tripwires,66cumulative native captures, restart-safe64per-scan bound,
+explicit pause/correction and empty control. No Think, model/embedding/paid/live SAP or capacity run.
+
+A fresh bounded supervisor `sap-b1-sync-inspection-v2` remains for current user app/SQL inspection:
+50exact captures,386immutable observations,129current usable heads (Items33; other resources32each),
+386genuine worker/primary/READY-authorization receipts,4collection Objects,0redrives. One clean
+foreground two-cycle process discovered an acknowledged fixture update/add between automatic cycles;
+a fresh process completed an unchanged observation cycle. All routes remain pending/0attempts;
+semantic and usage counters stay0. Superseded257observations correctly remain ACCESS_PARKED;
+only129current heads are READY. Root independently verified all50actual raw object hashes,
+386canonical/raw memberships,129native app originals and first-custody subset hashes.
+
+The final foreground path uses plain native consumers; finite RecordedConsumer/NativeSapTrace
+histories are absent there. Retained fixture contact history is capped256 with monotonic counters;
+actual HTTPS overflow/default compatibility passed. These are specific bounded-state corrections,
+not whole-process/sustained memory qualification. Preserve failed v1, finite v2 and exact affected
+v2 source bytes. Superseded observed inspection-v1 is retired; an optional extra coordinate export
+failed before that authorized retirement and was not saved, as explicitly recorded. Final bounded
+custody export and separate read-only verification both passed; this database stays alive.
+
+The original `sap-b1-inspection-v2` and all four128-row/16-attempt immutable baseline hashes remain
+unchanged. Both retained topologies have current inspection consumers and explicit native `stop`
+ownership; all three disposable qualification topologies retired. No existing/company database was
+copied. No schema/migration, role, dependency, flag, UI, alternative writer or unattended scheduler.
+Core2s remains incomplete at3.507275s; optimization/reruns remain owner-deferred. Real SAP,
+managed onboarding, employee permissions, semantic quality, deployment and production stay unverified.
+[Current proof, lifecycle, failures and limits](../reports/sap-b1-plugin-20261126.md).
+
+## 2026-11-27 — SAP grounding completes the retained simulator-to-app boundary
+
+Current position: the source-owned `sap-b1-resource-v1` policy, approved collection registration,
+ordinary exact grounding worker and separate fresh AuthorizationCoordinator now make all128 original
+retained SAP records usable through the actual `fyralis.evidence.read` application tool. No record
+was manually marked ready. The existing database/source/raw lineage and all four immutable table
+hashes remain unchanged. Current work is READY_FOR_THINK; original delivery receipts honestly retain
+their arrival-time PENDING_GROUNDING outcome. Eligibility does not execute Think: all128 outbox rows
+remain pending with0attempts,0published; semantic runs/attempts/searches and usage/budget counts stay0.
+
+Requirement→paths→proof→gap: shared coordinator defaults and explicit SAP capability issue one policy;
+the source helper validates accepted custody/current generation/digest/resource and uses public
+ObjectRegistry APIs, with fresh finalization fencing. Explicit audited replan corrects untouched
+historical work; native denial/correction, actual encrypted raw replay through new publications and
+cold-process app reads pass. Current source-pinned grounding-qualification-v2 passed102component/
+13native cases, no failures/errors/skips, complete137.090s; all3575pins and actual GPT-6.1
+High/Medium/Medium contexts match. All128 first/cold app reads are equal; repeated grounding claims0.
+
+Preserved v1 failure: the cold child lacked authentication because the reported native DSN omitted
+its effective password. A protected0600 explicit-auth bundle corrected that actual process boundary.
+Both ephemeral proof topologies retired; the original three-container/one-network inspection run
+remains the user's current consumer, with explicit demo stop owning eventual cleanup. No full copy,
+schema/migration, new role/flag/dependency/UI/service or canonical writer was added. The separate
+managed-onboarding, employeeSSO, real SAP/edge/deployment/production and semantic-quality claims remain
+unqualified. The owner-deferred2s core gate stays open at3.507275s; no capacity or Think run occurred.
+[Current implementation, receipts and limits](../reports/sap-b1-plugin-20261126.md).
+
+## 2026-11-27 — Resume SAP simulator qualification and durable local inspection
+
+Current position: the owner-resumed SAP B1 simulator qualification is complete on the current
+candidate from checkpoint c5fc14d, feat/sap-b1-erp-plugin. All seven SAP-local stages passed with
+exact final source/runtime pins. The completed `sap-b1-inspection-v2` simulator remains alive for
+the owner's PostgreSQL inspection:16 exact raw pages,128 native Evidence/source heads/durable
+PENDING_GROUNDING receipts,32 records per selected resource. Root independently read actual
+fabricated content and raw→normalized→canonical lineage through the safe SQL helper.
+The core scheduling/read optimization and capacity reruns are now explicitly deferred; its latest
+3.507275s cloud result still fails the unchanged2s requirement. No real SAP, model/paid call,
+write-back, production operation or other human-paused run is resumed.
+
+The completion slice adapts actual team provenance and reuses the existing native TLS harness in
+one owned retained local supervisor. It adds no canonical schema/writer or deployment framework.
+Configured SAP polling, immutable raw custody, normalization and canonical receipts completed
+before database evidence was offered for inspection; PENDING_GROUNDING remains an honest outcome.
+Historical failed receipts and qualification-v1 are preserved. The
+[plan](../plans/sap-b1-erp-plugin-20261126.md) records affected paths and explicit cleanup ownership.
+
+Requirement→paths→proof→gap: current `make qualify-sap-b1` passed seven serial stages in581.631s,
+including native per-contact expiry/corrected successor, fresh read/claim/ACK authority, both
+32-page/256-record v1/v2 cold-replay workloads, configured refresh, retained-page cleanup/native
+resume/broker replay and two-endpoint same-CompanyDB opaque-source isolation. All six disposable
+topologies were retired; only named owned database `sap_b1_demo_bbee3a0fac33` (OID16384, port53749)
+and its existing TLS harness remain for current user inspection. Explicit `stop` owns retirement;
+real SAP, production, deployment least privilege, grounding/release and SAP edge remain unverified.
+
+Preserved failed local v1: strict JSONB receipt decoding stopped after1raw/0canonical. A native
+JSON-mode roundtrip gate, fixed approved tenant context under RLS and named count checks corrected
+the inspection path. Actual read-only/multistatement refusals and active-client stop refusal→close→
+exact-OID/catalog-absence proof passed before superseded owned topologies were retired. No full
+database copy, application runtime/schema/migration/release-policy change or UI was added. One
+fixture-local SELECT-only reader belongs to the retained cluster. See the
+[current report and exact receipts](../reports/sap-b1-plugin-20261126.md).
+
+## 2026-11-27 — Preserve the stopped SAP implementation as a checkpoint
+
+Current position: commit the owner-requested SAP simulator work to date on
+feat/sap-b1-erp-plugin, based on qualified core dc4ef60b. Implementation and qualification remain
+stopped; no test run is resumed by the checkpoint. Current full-core cloud capacity still fails
+3.507275s against2s, and final seven-stage SAP qualification remains unexecuted. The requested
+checkpoint includes the implementation, forward migrations, scoped tests, records and preserved
+failed/source-pinned evidence, without promoting live SAP, production or a full qualified state.
+
+Commit review reused matching executed static checks and inspected staged source/document
+whitespace. Raw captured proof whitespace is retained intentionally to preserve exact hashes;
+no original failed receipt is normalized or discarded. See the
+[tracker](../reports/sap-b1-plugin-20261126.md) for checks and remaining gates.
+
+
+## 2026-11-26 — SAP implementation stopped and checkpointed on owner request
+
+Current position: SAP B1 simulator plugin code is in place; final qualification is incomplete.
+The owner stopped work and then requested a checkpoint commit. Agents/tests remain stopped;
+this commit does not authorize resuming qualification or company/provider work.
+
+Requirement→affected path→executed proof→gap: latest full core-v5 passed preceding static/native/
+recovery/semantic stages but failed actual cloud capacity at3.507275s against the unchanged2s
+bound, despite64pages/512durable outcomes and exact replay. Edge capacity/final comparison did
+not execute in that attempt. The narrower candidate2 edge workload passed at1.578350021s with
+708connections/2248SQL after13native correction/context cases; it is not a full-core pass.
+Historical SAP-v1 passed before later source changes; final seven-stage SAP qualification remains
+pending. The active cloud still reads resource and cursor separately; no cloud fix or measured
+full-cloud SQL baseline was completed before the stop. No SAP causality/host-noise claim is made.
+
+Preserved all failed/source-pinned proof, forward059/060, native custody/authority owners and
+existing edge artifact. Removed duplicate edge admission/immutable completion reads with fresh
+fences retained; no further runtime removal or deployment occurred at checkpoint. Real SAP,
+production, SAP edge and sustained reliability remain unverified. See the
+[SAP tracker](../reports/sap-b1-plugin-20261126.md) for exact evidence and remaining gates.
+
+
+## 2026-11-26 — SAP Business One plugin implemented against a strict local simulator
+
+Current position: the first real ERP protocol plugin is implemented as honest `sap_b1`, with
+Service Layer v3/v4 session/paging support for Items, BusinessPartners, Orders and Invoices.
+The owner explicitly resumed provider-specific implementation for a local simulator after the
+qualified core; cloud-hosted first does not authorize live SAP, credentials, paid/model calls,
+write-back, production rollout or paused company work. Named simulator qualification is running;
+no complete-corpus or real SAP qualification is claimed until its executed receipt passes.
+
+Requirement→affected paths→proof: a new source-owned configured CLI binds the existing poll,
+raw-normalizer and evidence-coordinator roles, fresh native acquisition, exact raw V3 custody,
+ordered normalization/control/DLQ, source-specific authority and the same canonical owner.
+The smallest actual HTTPS/TLS-PostgreSQL/S3-KMS/mTLS-Kafka page passed exact1705bytes, one GET,
+three lifecycle contacts and cursor1. Component, native acquisition/correction/authority/migration,
+full32-page/256-record v1/v2, fresh-process replay, configured two-cycle refresh and session-cleanup
+recovery are separate qualification rows. Explicit primary-completion fixtures isolate release
+checks and do not claim a production SAP grounding policy.
+
+Lifecycle accounting: added SAP adapter/normalizer/authority/capability/CLI/replay, independent
+fabricated simulator/fixtures and named qualification. Extracted one shared native ERP completion
+helper used by synthetic and SAP, removing duplicate private synthetic wrappers while retaining
+all native custody/CAS/offset owners. Forward059 extends the existing INVOKER current-authority
+guard;060 retains content-free session cleanup condition on existing raw attempts so successful
+page custody/CAS and required pause survive restart. Preserved synthetic-only correction privileges,
+all historical migrations/receipts and the qualified synthetic edge artifact. No provider registry,
+business landing schema/table, new dependency, model, service or production activation was added.
+
+Preserved failures: migration manifest/hash/BEGIN-marker handoff mistakes, native constructor
+mismatches, malformed exception escaping DLQ, float numeric rounding and Logout masking successful
+bytes. Focused native proof then found shared single/batch ACK still gated only synthetic source;
+the exact two predicates and redundant route source correlation now include SAP. Existing and SAP
+mutation/correction witnesses remain intact. Compatibility is bounded/conditional, with source
+mutation completeness, real versions/engines/hosters, OAuth/webhooks, automatic retry, adversarial
+slow-header wall deadline and SAP edge/production qualification explicitly unverified/unsupported.
+
+The [SAP tracker](../reports/sap-b1-plugin-20261126.md) retains the exact matrix, sources, failures,
+model metadata, executable gates and final lifecycle/git outcome. Actual master is GPT-6.1/high;
+every specialist is GPT-6.1/medium, verified from selected rollout metadata without substitution.
+
+## 2026-11-25 — Provider-free ERP core qualified on the final native candidate
+
+Current position: `make qualify-erp-core` candidate-v6 passed all20 mandatory ERP-C01–20 rows,
+8serial stages and211 executed cases with zero failures/errors/skips. Bounded synthetic cloud and
+outbound edge reuse native acquisition, raw V3 custody, normalization, sole canonical writers and
+fresh authority/read/claim/ACK fences. Actual edge image158a3e26…df824e runs Python3.11.16 without
+central clients/credentials; central native execution uses Python3.12.13. Actual runtime metadata
+verifies the requested GPT-6.1 master/high and both specialists/medium without substitutions.
+
+Requirement→affected paths→proof: final complete cloud and actual edge profiles each produced
+64raw objects/captures and512durable revisions with identical raw and canonical-material digests.
+Credential-inclusive operational live maxima were1.915004s cloud and1.694838566s edge, below the
+unchanged2s bound. Actual edge outage30.027610501s, same-artifact process kill/restart,
+10.715243760s spool drain and aggregate4items/19226bytes passed. Global4/installation2 and exactly
+64provider reads were observed. Exact28-page cloud/edge raw coordinates, full normalized/control/
+DLQ wires with lineage and canonical material also matched. Full operation walls139.759241566s
+cloud/178.815817890s edge are measured, without a declared whole-operation optimization target.
+
+Preserved failures include live5.088696/2.139536/2.000761s and named-v5 edge2.060947s. Native evidence
+isolated usable-leader readiness, transport ACK delay, finite fresh-read scheduling and duplicate
+native resource/cursor reads. Minimal owner fixes retain existing budgets/fences and independent
+negative/correction gates. Three-partition stale snapshot ordering was repaired at both transport
+stages while preserving strict authority rejection. Original callback-identity and startup-v8
+manifest-drift causes remain unisolated; tested correction does not prove lower failure incidence.
+Production environment onboarding/role registrations are unchanged. This is provider-free core
+qualification, not deployment, live-provider, production, sustained SLO or optimization qualification.
+
+All completed owned containers/networks and synthetic catalogs were retired through checked
+fixtures; six superseded owned edge images were removed after no-consumer checks. Qualified image,
+failed receipts, migrations and unclassified Docker images/cache remain; no full database copy
+was made. Final free space9.248GiB and independent source verification are recorded in artifacts.
+Records and the branch commit accompany this closeout.
+
+Lifecycle accounting: added strict fabricated corpus/contracts, ERP acquisition/normalization/
+authority capability, encrypted edge artifact/spool/gateway and bounded mixed/operability proofs.
+Modified existing closed topic catalog, native I/O fence, canonical authority and ACK checks,
+necessary existing-role read grants and qualification composition. Forward-only057/058 add the
+native synthetic retry counter and current ERP SQL authority branch; historical migrations remain
+unchanged. Replaced duplicate same-page reconstruction and bounded FIFO dispatch only; retained
+public direct completion, every native custody/CAS/offset owner, existing providers and all failed
+receipts. Original intermittent callback metadata rejection remains unisolated; actual controlled
+rejection→immutable-object correction with one provider read→two raw publications converging to
+one canonical revision passed, without a reduced-failure-incidence claim.
+
+The [unified tracker](../reports/erp-ingestion-core-20261125.md) and
+[proof map](../reports/erp-ingestion-core-proof-map-20261125.md) retain exact sources, gates,
+limitations and remaining work. Provider-specific integration remains explicitly deferred behind
+a separately approved provider plan. ERP-C01–20 now pass; the prepared handoff draft still requires
+human review and provider selection before any real integration.
+
+## 2026-11-25 — Provider-free ERP ingestion core architecture defined
+
+Current position: the ERP ingestion work now has a provider-neutral architecture and phased
+implementation plan. It reuses the current generation-fenced acquisition ledger, live/backfill
+lanes, exact raw-object and broker custody, deterministic normalization and sole canonical delivery
+owners. A cloud executor and an outbound-only edge agent share one bounded capture model and converge
+at central raw custody. No provider-specific integration, universal ERP schema or runtime change was
+introduced.
+
+Requirement→affected paths→proof: the architecture inventories installation, acquisition, custody,
+normalization, canonical delivery and deployment boundaries and defines mandatory criteria
+`ERP-C01` through `ERP-C20`. The planned proof uses a strict synthetic ERP corpus across both
+execution profiles, including each custody/offset crash boundary, generation fencing, exact replay,
+DLQ, lifecycle/access transitions, edge spool recovery and a versioned capacity profile. Those gates
+are specifications only; no executable proof, deployment, live-provider or production claim exists
+yet.
+
+Lifecycle accounting: added two architecture documents and recorded the provider-free design
+decision plus explicit provider-integration deferral. Modified no runtime, contract, schema,
+migration, configuration, test, proof artifact or deployment. Superseded and retired nothing.
+Preserved current source connectors, onboarding, canonical owners, historical migrations and
+receipts. Implementation and every qualification state remain open.
 ## Current position — 2026-12-01 — Reconcile ingestion with the canonical CI baseline
 
 The user authorized resolving the six overlaps with consolidated e668d7cd, preserving both
@@ -915,6 +1626,98 @@ Lifecycle accounting: added one policy module and its unit test; modified the ex
 handler and operator runbook. Superseded the immediate unbounded reconnect path and the logout-only
 terminal classification. Preserved the existing encrypted revocation operation and all historical
 receipts. No compatibility path, feature flag, schema, migration or deferred cleanup was introduced.
+
+## 2026-12-04 — Check the Collections files at the reporting cutoff
+
+The pilot handoff adds an offline comparison against Finance's independent balance and a signed check of both accepted file digests. The checks have separate owners so a good local export cannot stand in for a successful import. [Pilot handoff](../runbooks/shaurya-collections-pilot.md)
+
+## 2026-12-04 — Exercise Finance, Sales and the CEO separately
+
+A simulated three-account run reproduced an important difference from the executive demo. Finance reconciled a partial payment, issued a request and saw Sales accept it. A separately signed-in CEO could not see that handoff. A named, revocable status share now gives the CEO an explicit entry point. The signed regression exercises private staff updates, original-row permissions and revocation. A separate renewal check tracks the exact issued question so an old case thread stops accepting new replies when its Work is cancelled. [Three-role check](../../tests/product/test_shaurya_three_role_followup.py) · [Renewal check](../../tests/product/test_staff_workflow_source_followup.py)
+
+## 2026-12-04 — Read an overnight change from the CEO's brief
+
+On the earlier Tuesday screen, CEOs had to reopen the request and invoice to distinguish a bank posting from a salesperson’s callback. During the fix, signed Chrome found a second problem. The bank drawer opened over the workflow index when entered from the default CEO landing page. A first-time desktop CEO left the page during the inbox lookup, and a phone CEO had to pass five agenda items to reach yesterday’s requests. The header now identifies the lookup and links directly to the requests. The two-day check covers the phone shortcut, matched bank rows, late acceptance and CEO readback. [Signed journey](../../tests/support/test_shaurya_followup_morning_browser.py) · [Acceptance criteria](../plans/shaurya-ceo-morning-brief.md#the-next-morning)
+
+## 2026-12-03 — Identify who accepted a record handoff
+
+In the first signed trial, two simulated CEOs assigned Reed’s invoice and Rewa’s missing count. They could tell that Sales and Stores had accepted, but could not identify the person. Both had to retry owner selection. The employees could accept but could not tell the CEO what happened next. Those observations led to an explicitly labelled owner picker, roster display names and attributed staff updates on the accepted request. Four fresh agents then completed both handoffs on their first owner selection and distinguished the owners’ field reports from the verified source figures. Two Stores participants also noticed that an adjacent staff reply used the computer’s actual date during the synthetic December 7 shift. The demo now persists both kinds of message on its operating clock and displays the reporting timezone. On a slower first visit, the CEO left the record before its follow-up control appeared. The record now accepts that first click while the signed owner lookup finishes. [Handoff and exercise](../plans/shaurya-ceo-morning-brief.md#ownership-from-the-original-record)
+
+## 2026-12-03 — Restore responsive navigation with six installed workflows
+
+The signed six-installation index took 183 seconds in the loaded synthetic fixture and repeated full workflow reference discovery 12 times. Grouping signed owner subscriptions and monitor state reduced that to one discovery. Each reference check now loads its exact native mapping before rechecking live object, Evidence and binding custody. The fixture returned all six original IDs in 1.81 seconds, removed only Collections when its source grant was withdrawn, and restored the same subscription after the grant returned. Importer setup and addressed staff permissions remained scoped. The pinned local demo returned the index in 0.62 seconds and Collections detail in 1.75 seconds. These are local synthetic timing measurements. [Signed index gate](../../tests/product/test_workflow_workspace_index.py) [Exact reference checks](../../tests/product/test_staff_workflow_profile.py#L167)
+
+## 2026-12-03 — Keep a staff correction and a changed business record distinct
+
+Multi-role tests exposed a late corrected employee reply that could strand another valid reply in the same Work. The worker now rechecks the authorized historical reply and reads the current one. A changed business record still invalidates the old Work evidence. Collections and Daily use the reviewed due time to start fresh Work on the same case. Dedicated importer testing also exposed a shared test host that concealed the need to grant exact originals separately. [Late-reply checks](../../tests/product/test_staff_workflow_late_reply.py) [Source-revision checks](../../tests/product/test_staff_workflow_source_followup.py) [Separate importer check](../../tests/product/test_staff_preset_setup.py)
+
+## 2026-12-03 — Use fixed workflows with signed Ask activation
+
+The Jagadamba host binds configured source exports and enrolled staff roles to six fixed procedures. Work admits the exact approved case reservation, follows the reviewed tool sequence, and verifies figures against accepted originals. Case measures update when accepted revisions change, including after settlement. Signed tests verified the six procedures, unauthorized reply and Work denial, and successful recovery after an operator imported a missing source. A separate real-model check reached signed activation for Collections and exposed an orders versus lost sales routing error on the second call. The revised preview shows the chosen workflow name before confirmation. [Setup](../runbooks/jagadamba-synthetic-staging.md#start-a-built-in-staff-workflow-in-ask) [Signed test](../../tests/product/test_staff_workflow_presets.py)
+
+The revised Ask instructions passed a fresh source-bound native check and a six-call GPT-6 Sol trial. The original Orders request and the other five requests all selected the intended workflow and passed signed activation. The earlier two-call ledger remained closed. The live trial used synthetic exports and exercised Ask through approval. [Live routing check](../../tests/support/staff_preset_live.py)
+
+## 2026-12-03 — Generalize record calculations and signed staff coordination
+
+The records tools can now match an identifier within a record group, require a complete set for an average, filter by numeric fields, and verify calculations against exact source revisions. A reviewed Work method can wait for several addressed employees. Each signed reply resumes its linked step within the existing allowance. Collections stores each reviewed installment separately and reapplies verified Finance postings after a correction or reversal. These changes share the same Ask authoring, approval, and source verification paths. [Records checks](../../tests/tools/test_workflow_records.py) [Staff reply checks](../../tests/execution/test_staff_question_work.py) [Collections checks](../../tests/product/test_staff_taught_collections.py)
+
+All six scripted journeys passed on the same freeze, including the lost-sales comparison across six months, the partial-delivery replays, and management follow-up that stayed pending without signed technical evidence. The live authoring request offered per-run tools without describing the separate approved activation stage. The provider blocked the collections draft and the runner closed the trial on that first failure with two physical calls. [Frozen qualification](../../tests/support/staff_workflow_qualification.py) [Authoring request](../../src/fyralis/providers/workflow_authoring.py)
+
+## 2026-12-03 — Reconcile partial delivery and preserve frozen teaching results
+
+Orders and dispatch now share the quantity rules from physical-contract-v13 in the read-only records check. Held-out order and dispatch replays preserved unallocated demand and reduced the outstanding accepted balance as signed receipts arrived. The first frozen six-run exposed upload authority leaking into source currentness for a read-only operator. The revised check keeps the original confirmed upload receipt, exact bytes, and current reader grant. A fresh frozen package completed five configured journeys. The sixth exposed the need to distinguish a monthly period from a globally unique posting identity. An explicit month mapping recovered the calculation, while separate signed re-teaching exposed repeated reads against the reviewed Work allowance. [Recorded workflow cases](../../tests/fixtures/staff_taught_workflows/six_cases.json)
+
+## 2026-12-03 — Connect taught methods to simulated staff replies and independently verified outcomes
+
+Ask now starts generic Work authoring with the signed operator's tools and references. A staff-approved subscription pins the published method and opens cases from controlled source records. Work sends a simulated WhatsApp question and accepts only the addressed employee's reply. Dated staff reports guide follow-ups, while source revisions determine settlement and can reopen the case. Publication now verifies grounded directory references through their issuing Work preparer. The signed collections regression carries the native workflow through publication, reply correction, restart, posted cash, a stopped reminder, and a reversal. [Collections regression](../../tests/product/test_staff_taught_collections.py)
+
+## 2026-12-03 — Replace test-supplied invoice binding and qualify the real Assimilation provider
+
+Case publication now binds the authorized observation to the exact ERP source reference before the document route is released. The live signed journey used the ordinary worker's next-item claim, native validation and State commit. GPT-6 Sol opened the case's State from the first verified posting, revised it after Finance's correction and revised it again after the replacement posting. Ask reopened each State version with its citations. Three Assimilation contacts, six Ask contacts and two vision contacts completed. Source-grant revocation continued to hide the original observations. [Rehearsal](../runbooks/jagadamba-synthetic-staging.md#replay-a-noisy-collections-week)
+
+## 2026-12-03 — Preserve dated receivables observations through ERP corrections
+
+Signed confirmation and accepted ERP revisions now supply the linked case evidence. An initial correction witness hid the earlier State basis when the current case document advanced, so the new observation could not revise the occupied dimension. The ledger retains a dated observation for each published case revision alongside the current case. The signed synthetic journey revised the same State dimension and cited the paid, reopened and replacement observations in Ask. Withdrawal of the ERP grant hid the current case and the observations. [Rehearsal](../runbooks/jagadamba-synthetic-staging.md#replay-a-noisy-collections-week)
+
+## 2026-12-03 — Keep photo claims and posted payments separate in collections
+
+GPT-6 Sol clarified an ambiguous invoice suffix and interpreted the corrected amount and date. Vision read only the visible part of the blurry cheque slip and recovered the reference and pending status from the resend. Neither image changed verified cash. The same case reopened after Finance reversed one posted allocation and closed after a replacement was posted to the exact invoice. The simulation used signed users, native intake over simulated delivery, and a short manual handoff into Ask. [Rerun the week](../runbooks/jagadamba-synthetic-staging.md#replay-a-noisy-collections-week)
+
+## 2026-12-03 — Recover from missing dates and unverified staff claims in signed Ask
+
+Live expense and management notes exposed an error when the model identified a case and asked for a date. The reproduced response now yields a question without issuing a draft. Operational cases keep quoted currency amounts in the note and leave the promise amount empty. After the general interpreter twice reached its output limit on the management handoff, explicit scheduling replies moved to the numbered finding draft. All six synthetic journeys passed with GPT-6 Sol interpreting staff replies and contacts. The signed cases stayed due without evidence, closed with cited ERP rows and reopened on corrections. [Method and limits](../runbooks/jagadamba-synthetic-staging.md#teach-the-financial-workflows-and-management-brief)
+
+## 2026-12-03 — Extend Ask teaching to five controlled exports and management reporting
+
+Each new financial workspace supplies the source checks and calculations the shared follow-up engine needs. On signed synthetic data, one short confirmed update scheduled each case. Missing or incomplete evidence held the case, a qualifying revision closed it with source rows, and a correction reopened it. The management briefing reused those same signed scopes and passed the selected finding and revision into investigation. An initial live run asked the user to restate the cash preset's fixed forecast period. Ask now carries fixed preset parameters into the draft when the instruction leaves them implicit. The same signed prompt then passed with GPT-6 Sol, along with the other four financial teachings. [Rehearsal and limits](../runbooks/jagadamba-synthetic-staging.md#teach-the-financial-workflows-and-management-brief)
+
+## Current pilot position — 2026-11-21 — Prove the complete R13 backend
+
+Repaired the typed Goal assessment prompt, packed Goal selection under its existing limit, bound closure to declared criteria and completed host-generated citations from the selected State. The source-bound provider-free checks passed. One real-model run on R13 completed all five systems, exact separate approval, one write, independent 18→0 readback and a cold reopen. The allowance settled and the private database was retired. [Backend proof](../reports/pilot-consolidation-20261120.md#november-21-r13-goal-selection-state-citations)
+
+## Current pilot position — 2026-11-21 — Verify the connected R9 backend
+
+Added a focused handoff gate and ran it against the installed R9. The single model run reached Goal assessment on the same company and records. The final contact emitted 16,770 whitespace characters after unfinished JSON and reached the original deadline without a completion receipt. The allowance closed, the synthetic database was retired, and no Work started. Reproduced the stream in the native gateway, then verified early termination, a successful ordinary stream, and preserved accounting. [Checks and receipts](../reports/pilot-consolidation-20261120.md#november-21-r9-connected-backend)
+
+## Current pilot position — 2026-11-21 — Check R8 operator activation
+
+Qualified the packaged browser journey through exact approval, interruption, restored access, one write, independent readback, and cold reopen. The formal Goal gate exposed a mismatched native external-reply fixture. Stopped its remaining shards after the failure and verified that the released proof consumer rejects the exact current failed receipt. Work finished its required matrix and exposed a separate capability-request assessment fixture that supplies a host-owned field. All three private test clusters were retired. [Activation evidence](../reports/pilot-consolidation-20261120.md)
+
+## Current pilot position — 2026-11-21 — Carry the full Goal catalog through Work
+
+R7's native reproduction measured 129,701 characters for the Goal selection prompt and schema. Goal Next v21 shares exact input and output schemas and their definitions. On R8 the full 30-tool selection fit in 96,074 characters. The installed rehearsal exercised separate signed operators, exact approval, one local write, independent cohort measurement, and cold reopen. The source-bound real-model run repeated the same boundaries in nine contacts, closed the allowance, and retired its synthetic database. [Pilot verification and receipts](../reports/pilot-consolidation-20261120.md)
+
+## Current pilot position — 2026-11-21 — Repack Ask context and verify native operator controls
+
+The merged-Search witness reproduced a lost acceptance prerequisite before dispatch. The prompt builder now selects ranked whole State before inserting omission hints, and a long hint can still disclose one authorized original reference. R7 verified both opaque-ID variants, exact original read and replay, irreducible request correction, two-person approval, independent verification, cold reopen, and startup rejection of missing or foreign proof. Real-model verification reached Goal assessment before the selection input exceeded capacity. A source-bound replay isolated 61,624 characters of tool schemas inside the next-step packet. [Pilot verification and receipts](../reports/pilot-consolidation-20261120.md)
+
+## Current pilot position — 2026-11-21 — Trace and repair core pilot failures
+
+Compared the immutable manufacturing, founder, Work and source-onboarding inputs to the assembled release. Reproduced the conversation lookup and default-wheel failures, corrected their owners and updated stale native witnesses with retained assertions. [Core investigation](../reports/pilot-consolidation-20261120.md)
+
+## Current pilot position — 2026-11-20 — Requalify Work and Goal
+
+The reviewed publisher and its native reuse and component tests are repaired. The Goal matrix resolves its verification-only continuation to a selected native test. [Pilot integration](../reports/pilot-consolidation-20261120.md)
 
 ## Current pilot position — 2026-11-20 — Package the manufacturing release
 
@@ -39385,3 +40188,163 @@ Immutable source inputs and the five dated project records are captured on the n
 ## 2026-11-20 — Verify the packaged manufacturing handover
 
 The signed operator and reviewer completed the corrected Ask, scoped Goal delegation, exact approval, independent readback and cold reopen on the R2 artifact. The simulated Jira account recorded one write. The synthetic database was retired. Real-account activation stays on hold. [Packaged proof](../reports/pilot-consolidation-20261120.md)
+
+## 2026-11-27 — Complete SAP-local qualification and retain native inspection evidence
+
+The resumed current SAP candidate passed all seven serial named stages with exact source/runtime
+pins, native correction/recovery and same-name endpoint isolation. The existing configured SAP
+polling/native canonical path produced16 exact raw pages and128 fabricated pending-grounding
+Evidence records in the retained `sap-b1-inspection-v2` database. Root independently verified real
+SQL content and lineage. Failed v1 custody evidence and checked retirement receipts remain intact;
+only the current inspection topology is retained. Core cloud capacity stays incomplete at3.507275s
+against the unchanged2s target, with optimization/reruns explicitly deferred. No live SAP, model,
+write-back, deployment or production qualification was introduced.
+
+## 2026-11-27 — Close native SAP grounding and app-read implementation
+
+Added source-owned policy/default wiring, approved collection-context registration, audited exact
+old-policy replan and ordinary worker finalization fences. Native app first/cold reads prove the
+retained128 original records usable, without manual readiness or any Think execution. Preserve
+failed cold-auth proof and historical protocol receipts; both temporary owned proof topologies
+retired, current user inspection database retained. Exact scope and remaining2s/live/deployment gaps
+are recorded in the [SAP tracker](../reports/sap-b1-plugin-20261126.md).
+
+
+## 2026-11-27 — Qualify bounded automatic SAP cycles and preserve original custody
+
+Implemented the explicit cycle composition, native per-scan bound, automatic pending grounding /
+fresh authorization and paginated current-head application reads. Current v3 and fresh bounded
+public profile passed; root independently audited all50raw/386canonical/129current heads and the
+unchanged original128baseline. Preserved the initial proof-schema failure, missing cold S3 export,
+empty-control consumer correction, two actual lifetime collector fixes, mistaken historical-ready
+assertion and optional superseded-v1 coordinate-export gap. Three disposable proof topologies and
+superseded finite inspection-v1 retired; original inspection and final bounded inspection remain
+current user consumers. No Think/model/paid/live SAP, core capacity rerun or production claim.
+
+## 2026-11-20 — Repair the R2 qualification findings
+
+Restored the reviewed publisher's exact capability reference and added an early native component check. Made the qualification require an unchanged terminal read, fresh inspection after Alpen evidence changes, and the selected Goal verification recovery proof. The Work runner now returns failure to its caller if its receipt fails. [Pilot integration](../reports/pilot-consolidation-20261120.md)
+
+## 2026-12-02 — Exercise Jagadamba staging on an accelerated clock
+
+Stopped the continuous staging run and retired its synthetic database. The first accelerated attempt exposed a duplicate seed and refresh cutoff. After assigning the seed an earlier cutoff, the sealed candidate passed all 13 signed rounds, two intermediate checkpoints and both replacement drills. Measured p95 was 0.053 s for Overview, 1.91 s for queries and 0.383 s for Ask. Verified the journal chain and retirement of all three synthetic databases. [Staging runbook](../runbooks/jagadamba-synthetic-staging.md)
+
+## 2026-12-02 — Teach and reuse the invoice method by typing
+
+Reproduced a plain-text request completing without an invoice workflow. Routed explicit text instructions through the native invoice workflow journal and rendered verified rows and validation comparisons in Ask. A failing B save exposed a stale review version in the next turn. The composer now uses the newest received review for the same workflow and the backend continues to require its exact revision and digest. Use-only reuse goes through the existing recipient-scoped binding checks. The installed A/B/C text witness covers both sequences. [Witness](../../tests/support/jagadamba_text_browser.py)
+
+The installed text and review-control journeys passed on `jagadamba-text-7836602`. The text run replayed the same save command and observed one publication. All 66 cases from the 43 shared Ask preservation witnesses passed before refreshing their source fingerprints.
+
+## 2026-12-02 — Keep incomplete invoice validation in Ask
+
+Reproduced the local browser failure with “Validate on invoice”. That instruction now asks for the missing invoice ID and preserves the finished A trial. The witness continues from the clarification through B’s comparison and correction, publication and exact-version reuse on C. [Witness](../../tests/support/jagadamba_text_browser.py)
+
+## 2026-12-02 — Guide the second-invoice test and carry the saved result into Ask
+
+Reproduced the signed-browser failure where a question about trying B went to ordinary Q&A. Ask now interprets the request against the active workflow, reads the ERP revision at the verified cutoff, and asks for confirmation before issuing the separate Work trial. The exact expectation survives reload and is reused after the owner corrects the method. The verification test protects the published ID and version independently of its generated title. A real rehearsal through publication exposed a referential request that the selector could not resolve on C. Ask now supplies the invoice report outcome when the employee requests reuse. [Installed browser witness](../../tests/support/jagadamba_text_browser.py)
+
+The static consolidation gate passed. All 66 cases for the affected Ask witnesses passed. Provider classification passed. Two associated Learning input-limit cases also failed on the unchanged base.
+
+The sealed local build `jagadamba-guided-local-r5` passed both guided A/B/C browser journeys and the existing review-control journey. The real run used 44 settled model calls and selected the published version on C from “Use what we saved on invoice C.” The verified report contained C’s 0.25 t overdue line and its original receipt. All three runs used simulated data. Customer testing and rollout remain on hold.
+
+## 2026-12-02 — Separate refused Ask dispatch from an unknown model outcome
+
+The older Jagadamba tab used a proof tied to earlier runner files and an expired model window. Its workflow journal recorded a CLI start failure as unsettled even though the contact ledger recorded no new dispatch. The current synthetic preview produced a reviewable plan for the same instruction with the real model. The transport now preserves proof and permission denials as native dispatch denials before process startup and at the gateway's final check. Provider-free checks prove both denials occur before reservation, an explicit native retry produces a review, and a genuine unknown outcome keeps its hold. [Native review regression](../../tests/execution/test_workflow_authoring_service.py)
+
+## 2026-12-02 — Explain a completed invoice run in Ask
+
+The real model routed “what exactly did you do? explain simply” as a question about the workflow. The installed Ask handler returned stock guidance with a report card. The read handler now gives a short answer based on the verified report and actual inclusion rule. It rechecks the supporting report and ERP revisions when reopening an explanation. A read-only question during the second-invoice preview preserves the pending confirmation. [Signed text workflow witness](../../tests/support/jagadamba_text_browser.py)
+
+## 2026-12-02 — Preserve invoice findings through partial files and redelivery
+
+On the earlier importer, omitting the 90 kg receipt from a 100 kg invoice inflated its gap to 100 kg. Redelivering an earlier revision after settlement reopened it. Signed regressions now traverse rejection, corrected upload, history and readback. The native intake rehearsal also completes reconciliation from a single reviewed PNG under the Finance document policy. The sample's invoice allocation and source cutoff were supplied for the rehearsal. [Signed imports](../../tests/product/test_jagadamba_invoice_http.py) · [Intake and review](../../tests/app/test_jagadamba_whatsapp_intake.py)
+
+## 2026-12-02 — Verify the daily plant batch through signed import
+
+The public 100 kg bill starts with a 10 kg gap. A missing or truncated movements file and an interruption before head publication leave the previous brief readable. A cold retry of the complete batch resolves that same finding and opens the exact original movement file. A same-cutoff correction makes a disappeared invoice visible as requiring review. Redelivery leaves the new state in place. [Signed daily batch test](../../tests/product/test_jagadamba_daily_invoices.py)
+
+## 2026-12-02 — Carry a daily receiving exception into Work
+
+The daily brief originally stopped at its read API. Finance now selects a current finding, opens its invoice from the exact accepted batch, and separately starts Work. The native intake rehearsal brings the case from a waiting assignment through one reviewed photo and a signed reply to verified completion. The browser component regression checks the last verified brief and the exact posting cutoff. [Intake proof](../../tests/app/test_jagadamba_whatsapp_intake.py) · [Invoice screen proof](../../web/src/app/InvoicePilot.test.tsx)
+
+The signed intake case also clears the same finding when the next controlled ERP batch includes the late receipt. A live model produced a verified report and read back its explanation. Independent validation then exposed a binding gap when the authoring model passed the inspected invoice through a typed handoff. Qualification now follows that exact inspected invoice input. The separate live media prerequisite did not pass. [Handoff regression](../../tests/execution/test_jagadamba_qualification.py)
+
+## 2026-12-02 — Read the invoice photo in the signed receiving workflow
+
+The old stock-count image could exercise media custody but could not verify invoice reading. A pinned synthetic invoice now drives the same intake, Finance review, Work verification and late-receipt closure. The provider-free proof and its live rerun passed. The single live contact read G1-DAILY and 17.0 tonnes billed, and the signed review retained the original image. Missing and stale proofs were refused before output creation. [Photo proof runner](../../tests/support/jagadamba_photo_rehearsal.py)
+
+## 2026-12-02 — Recover saved invoice method reuse after live validation
+
+The first rerun stopped when Chrome discarded an unused draft response body at reload. The harness now retains the draft request status and checks the restored UI without reading that body. The next full live run verified A and rejected B's incorrect deadline line before verifying the correction. C was refused because the selector read the historic teaching outcome without the method's declared outputs. Carrying those outputs through the existing authorized catalog disclosure fixed reuse. The full provider-free A/B/C replay and the bounded live C replay passed. The live C report cited RECEIPT-C-105 for 0.25 t and named the exact method version that was published. [Rerun procedure](../runbooks/jagadamba-synthetic-staging.md#retest-a-change-to-saved-method-reuse)
+
+## 2026-12-02 — Exercise the dealer collections queue through signed imports
+
+The signed queue ranks overdue dealers by currency and keeps source dates and row locations visible. A smaller posted balance changed priority. An invoice omitted from a partial dealer scope kept its original open finding. A controlled zero balance resolved it, and redelivering the obsolete snapshot did not reopen it. The browser view can send the pinned queue to Ask. [Signed test](../../tests/product/test_jagadamba_analytics_preview.py)
+
+## 2026-12-02 — Route Ask questions by workflow state
+
+The signed browser reproduced a next-step question repeating the invoice report. A real-model replay also exposed an invoice binding check applied to advice and an offer to publish before independent validation. Ask now gives the model verified report facts and allowed next actions, and only invoice-binding commands must name a source. A simulated interpretation failure during the B preview reproduced a lost confirmation. The correction keeps the preview bound to its original invoice and workflow revision so the next confirmation can start the correct B trial. The live C run also showed that a model can identify “invoice C” and still fail to bind its ERP source, or classify “run the saved workflow” as approval of a draft. The native route now resolves the spoken label through the authorized invoice list and uses the saved workflow selection for explicit reuse. [Signed browser procedure](../../tests/support/jagadamba_text_browser.py)
+
+## 2026-12-02 — Reproduce and repair shared Ask routing
+
+A signed inventory chat returned identical text for “which” and “why” and rejected a request for advice before reaching a model. The shared entry point journals the latest text and lets the configured model select an authorized reading or operation. The signed browser regression also found that an older reply with changed source coverage blocked a new turn and that original download labels showed balance rows for a transfer explanation. The corrected path withholds the unavailable earlier reply and checks referenced ERP rows against the authorized snapshot. [Signed browser procedures](../../tests/support/jagadamba_shared_ask_browser.py)
+
+The first live shared run returned an extra sentence beside an otherwise valid typed workflow approval. The host now ignores unused response fields and still requires the fields owned by the selected operation. The approval continues through the original native revision and command checks. [Captured response contract](../../tests/providers/test_ask_turn_intent.py)
+
+A live Work follow-up answered from older planning evidence and missed the verified native job. Ask now provides the current Work version, completed operations, and verification checks to the model. The signed witness requires the answer to describe both completion and verification, and the saved reply rechecks access to the same Work version. [Signed browser witness](../../tests/support/jagadamba_shared_ask_browser.py)
+
+## 2026-12-02 — Exercise dealer promise follow-up and payment verification
+
+Ran the same signed collections journey first without a provider and then with one source-bound GPT-6 Sol interpretation. It read NPR 80 due December 2 from the synthetic note. The signed operator corrected an invalid amount, saved the promise, reopened it in a fresh session, and logged a due follow-up. An unrelated allocation, a zero balance, and an unreconciled payment could not close the case. Controlled receipts verified NPR 25 and then NPR 80. A corrected export reversed the final allocation and reopened the follow-up. [Rerunnable journey](../../tests/product/test_jagadamba_collections.py)
+
+Live follow-ups found two further cases. A standard definition was bundled with an unsupported company claim, so the product answer contract now keeps general explanations apart from cited company findings. A polite request to retry a corrected invoice was interpreted as advice. The shared routing prompt identifies repeat requests against the saved expectation, and the signed witness can follow advice with a normal confirmation and verify the same independent test. [Ask contract](../../tests/providers/test_product_ask_cli.py) · [Invoice witness](../../tests/support/jagadamba_text_browser.py)
+
+## 2026-12-02 — Teach cash and transfer follow-ups through signed Ask
+
+The first real interpretation tried to open an invoice case from a teaching instruction. A second interpretation read the rule aloud. Explicit teaching now selects a drafting schema, and the model supplies the policy. A later structured update exceeded the provider's output limit. The update draft now uses numbered eligible findings, and the host checks the chosen reference and converts it to its canonical ID. The final provider-free and six-contact real-model journeys used identical source and the same two synthetic ERP flows. They verified explicit filing, distinct reminder intervals, cash closure and reversal, transfer closure after a receipt, and current scope after reopening. [Signed test](../../tests/product/test_taught_followups.py)
+
+The real model produced a verified report using the invoice reference returned by inspection. Independent validation still looked for a direct invoice input on the report tool and rejected the confirmation. Qualification now follows the exact inspection handoff to its declared invoice input. Saved-method selection also receives the method’s declared outputs for a fresh case. [Qualification binding](../../tests/execution/test_jagadamba_qualification.py) · [Method disclosure](../../tests/execution/test_workflow_components.py)
+
+## 2026-12-02 — Compare dealer sales teaching before and after supplying the signal
+
+The same teaching request was interpreted twice in the signed Ask app. GPT-6 Sol first asked for sales decline and posted-purchase evidence. With a test-only sales preset and independently labelled evidence at the adapter boundary, it drafted a two-day contact cadence and read Friday from a single staff note. The native case kept its owner, recorded the original note, and reacted to the exact dealer's recovery and correction. The provider-free gate and three-contact run passed. The fixture demonstrates workflow reuse and leaves raw ERP sales ingestion and actual decline and recovery calculations open. [Test](../../tests/product/test_dealer_sales_teaching.py)
+
+## 2026-12-02 — Validate and publish dealer sales comparison rules through Ask
+
+Added the Sales workspace and controlled posting import alongside a reusable comparison-rule evaluator. A signed draft could not publish before validation. An incorrect expected outcome for exactly 75% was rejected and corrected, then the operator published the rule. The first live call exposed a dangling schema reference for the nested comparison rule. The repaired teaching schema now retains its referenced type, and the provider-free runner checks the exact schema against the candidate response. The final three-contact GPT-6 Sol run taught the rule, read a Friday promise and a short contact note, held the case through missing and partial observations, recovered on 90%, and reopened after corrected ERP evidence. Replay of the superseded export was rejected. [Signed rehearsal](../../tests/product/test_taught_sales_rules.py)
+
+## 2026-12-02 — Teach procurement price variance with the shared comparison engine
+
+The comparison evaluator now accepts an upper or lower band and compares weighted values before display rounding. The procurement adapter reuses existing landed costs and exposes them only from an export with the independent gross purchase control. The same signed Ask path validated the owner's outcomes, caught a wrong expectation exactly at the opening boundary, and saved the taught rule. Two GPT-6 Sol calls drafted the price rule and read Friday from one buyer update. The native journey covered an unmatched freight charge, recovery at the inclusive threshold, correction and replay of the superseded export. The existing sales and procurement regressions passed. [Signed procurement rehearsal](../../tests/product/test_taught_procurement_rules.py)
+
+## 2026-12-02 — Rehearse forwarded management commitments
+
+The local gateway admitted a synthetic voice note, transcribed it offline and retained the original for review. Plain forwarded text completed with no Ask route. A passing source-bound native rehearsal admitted eight GPT-6 Sol calls through signed Ask. The raw pasted note was routed as an action and returned “Work could not start.” An explicit preview recovered both the text and voice cases, including owner, Friday deadline and independent proof, and kept an unowned suggestion separate. A later claim left completion unverified. Zero Work assignments, follow-up events or WhatsApp outbound messages were observed. The rehearsal used simulated WhatsApp delivery and one synthetic English recording. [Test and gate](../runbooks/jagadamba-synthetic-staging.md#probe-management-commitments-from-a-note-or-voice-message)
+
+## 2026-12-02 — Connect Ask meeting drafts to Work tracking
+
+Reused intake custody and the signed Ask transport to isolate quoted meeting text from operator instructions. Batch confirmation now tracks human tasks in Work against the pinned operator roster. The signed checks rejected an unissued owner and duplicate items before accepting the correction, retained one task after replay, made the task due on the Kathmandu date, and retained a report pending proof until an independent lead confirmed the evidence reference. Two bounded GPT-6 Sol contacts extracted the same promise from simulated WhatsApp text and offline speech, omitting the tentative item. The browser tests exercised review and the owner's report. [Signed journey](../../tests/product/test_commitment_tracking.py) · [Operator runbook](../runbooks/jagadamba-synthetic-staging.md#track-commitments-from-a-forwarded-meeting)
+
+## 2026-12-02 — Replay a public meeting with real Ask
+
+The signed Jagadamba trial used public NHS board material and a separate set of Council minutes. GPT-6 Sol extracted one action for the finance director and its December 14 deadline. It left the proof field empty, so the lead defined it before confirming the task. The two live contacts agreed. The first harness rejected equivalent wording, and the second reached verified Work before a duplicate receipt write failed. The corrected native gate and exact-response replay passed with zero extra provider calls. The replay verified the due reminder, owner report, overdue proof and separate reviewer closure against the actual source. Local accounts and simulated WhatsApp stood in for staff and handset delivery. [Public meeting rehearsal](../runbooks/jagadamba-synthetic-staging.md#replay-one-public-meeting)
+
+## 2026-12-02 — Qualify the commitment panel on a noisy shift handover
+
+The first signed Chrome run found that the preview host removed the commitment operation flags from its session response. The corrected projection preserves the role's flags and let the lead open Work, draft from the Opus transcript and confirm Maya’s task. The two bounded GPT-6 Sol calls retained the corrected Thursday deadline and omitted tentative and completed work. The lead removed only the unassigned action before confirmation. The owner reported the task, and the reviewer checked a late signed goods receipt and posted ticket before verifying it. Reopening the original message reused its draft. Confirming a separately forwarded copy produced a duplicate overdue task. Live handset delivery and staff behavior remain unverified. [Scenario and gate](../runbooks/jagadamba-synthetic-staging.md#simulate-a-noisy-shift-handover)
+
+## 2026-12-02 — Prevent duplicate Work from identical WhatsApp recordings
+
+Reproduced two distinct drafts from one recording and separate provider IDs. The intake store now resolves exact recording copies within the installation and generation, and Work resolves those source IDs to the saved draft before calling Ask. A recording-scoped lock covers simultaneous drafts. Confirmation through an older unconfirmed copy uses the original locked task and rejects a changed payload. The signed Chrome handover reused the verified task after a separate forward, and the text and public-meeting lifecycles still passed. The grouping does not merge already confirmed historical tasks or infer matches between re-encoded recordings. [Rerun the handover](../runbooks/jagadamba-synthetic-staging.md#simulate-a-noisy-shift-handover)
+
+## 2026-12-03 — Give each Shaurya workflow a clear first task
+
+Replaying the old Collections page showed the same invoice in a follow-up list and a balance table. The new landing page takes 41 desktop words, down from 188 on the same synthetic case. The Chrome walkthrough opened all six workflows at desktop and phone widths, checked signed assignment refresh, and returned keyboard focus from the invoice to its original row. The signed Collections journey corrected the import, recorded a Sales reply, checked a partial payment and reversal, reopened the exact source from Ask, and denied Finance’s case to Sales. Ask used a scripted responder. Unaided staff use and customer deployment remain untested. [Navigation walkthrough](../../tests/support/packaged_pilot/browser/shaurya_workflow_browse.mjs) · [Signed Collections journey](../../tests/support/test_shaurya_workspace_browser.py)
+
+## 2026-12-03 — Try six Shaurya tasks from the front door
+
+Six first-time Sol agents each received a separate staff task without navigation instructions. Five first tried the unavailable Ask responder. One had to inspect a Work receipt to identify the yard survey. Another caught the 84-tonne figure labelled as 75% of an 84-tonne baseline. Fixes moved the synthetic home to its signed workflow directory, restored exact source rows under partial coverage, corrected the recovery threshold and brought decision figures into the case. Fresh agents verified a Cobalt invoice, a Sora order, Oriel trading, signed W52 receipts, a Larch investigation draft and Rewa survey C8. Follow-up browser regressions cover phone and desktop reading, source revision changes, access denial and recovery of unsent writing. The trials used synthetic operator access and no in-app model. [Acceptance tasks](../plans/shaurya-workspace.md#first-use-acceptance) · [Browser regression](../../tests/support/packaged_pilot/browser/shaurya_workflow_browse.mjs)
+
+## 2026-12-03 — Prepare the Shaurya CEO for a morning meeting
+
+The CEO can open a ranked briefing from the six authorized workflows, inspect an exact case or original, and return to the same decision. Blind trials on two synthetic mornings exposed a hidden large balance, a misleading staff-reply label, a decision source that lost its return path, and a large unsigned shipment buried among routine items. Two screenshot-only readers subsequently mistook bags lacking a signature for bags still to deliver. The agenda and order case now distinguish physical arrival from signed acceptance. Two simultaneous readers also exposed a database checkout held during a separate authority check. The repaired signed journey covers the CEO and Sales roles, a corrected payment, revoked and restored access, and keyboard return from an original. [Plan and trial criteria](../plans/shaurya-ceo-morning-brief.md) · [Signed browser journey](../../tests/support/test_shaurya_brief_browser.py) · [Concurrent first-open check](../../tests/support/packaged_pilot/browser/shaurya_brief_first_open.mjs)

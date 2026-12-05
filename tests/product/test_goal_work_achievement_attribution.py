@@ -350,8 +350,8 @@ def test_current_goal_achievement_closes_with_inconclusive_attribution(
         for r in model.requests
         if r.goal_outcome_context is not None or (r.allow_goal_gap and r.goal_next_context is None)
     ]
-    # Reassess on each side of outcome publication, then let Next decline another action.
-    assert first_review[-3:] == ["goal", "outcome", "goal"]
+    # Causal credit used the same originals, so Next reuses the current business assessment.
+    assert first_review[-3:] == ["goal", "goal", "outcome"]
     assert model.requests[-1].goal_next_context is not None
     before = (state.allowance, len(model.requests), effects.read_bytes())
     worker = host.worker(principal=lambda *_: p)

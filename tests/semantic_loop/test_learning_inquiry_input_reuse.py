@@ -155,4 +155,4 @@ def test_inquiry_reuse_keeps_fresh_source_and_changed_record_checks(
                     (str(source.evidence_id),),
                 )
             loop._authorize_learning_contexts(request, (first,), completed=True)
-        assert checks.call_count >= 3
+        assert checks.call_count == 4

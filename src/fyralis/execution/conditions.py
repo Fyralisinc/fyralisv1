@@ -2,7 +2,7 @@
 
 import hashlib
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Annotated, Literal, Protocol
 
 from pydantic import Field, model_validator
@@ -167,7 +167,7 @@ def assess_conditions(
             and observed.complete
             and bool(observed.sources)
             and observed.observed_at <= now
-            and (now - observed.observed_at).total_seconds() <= mandate.fresh_for_seconds
+            and now < observed.observed_at + timedelta(seconds=mandate.fresh_for_seconds)
         )
         status = observed.status if available and observed is not None else "unknown"
         if status == "unsatisfied":

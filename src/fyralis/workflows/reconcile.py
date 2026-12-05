@@ -1096,6 +1096,10 @@ class PostgresReconciliationStore:
                 return _required_scope(cursor, claim.scope.tenant_id, claim.scope.scope_id)
             _require_admission_claim(cursor, claim, worker_id)
             outcome_json = None if outcome is None else Jsonb(outcome.model_dump(mode="json"))
+            outcome_reference = None if outcome is None else Jsonb({
+                "admission_attempt": claim.attempt.attempt_number,
+                "generation": claim.generation,
+            })
             if error_code is None:
                 cursor.execute(
                     """
@@ -1122,7 +1126,7 @@ class PostgresReconciliationStore:
                     WHERE tenant_id = %s AND scope_id = %s AND generation = %s
                     """,
                     (
-                        outcome_json,
+                        outcome_reference,
                         now,
                         now,
                         str(claim.scope.tenant_id),
@@ -1139,7 +1143,7 @@ class PostgresReconciliationStore:
                     WHERE tenant_id = %s AND scope_id = %s AND required_generation = %s
                     """,
                     (
-                        outcome_json,
+                        outcome_reference,
                         now,
                         now,
                         str(claim.scope.tenant_id),
@@ -1178,7 +1182,7 @@ class PostgresReconciliationStore:
                     """,
                     (
                         admission_status,
-                        None if retryable else outcome_json,
+                        None if retryable else outcome_reference,
                         None if retryable else error_code,
                         now,
                         str(claim.scope.tenant_id),
@@ -1197,7 +1201,7 @@ class PostgresReconciliationStore:
                           AND required_generation = %s
                         """,
                         (
-                            outcome_json,
+                            outcome_reference,
                             error_code,
                             now,
                             str(claim.scope.tenant_id),
@@ -1299,6 +1303,9 @@ class PostgresReconciliationStore:
                 return _required_scope(cursor, claim.scope.tenant_id, claim.scope.scope_id)
             _require_claim(cursor, claim, worker_id)
             outcome_json = None if outcome is None else Jsonb(outcome.model_dump(mode="json"))
+            outcome_reference = None if outcome is None else Jsonb({
+                "target_attempt": claim.attempt.attempt_number,
+            })
             if error_code is None:
                 cursor.execute(
                     """
@@ -1325,7 +1332,7 @@ class PostgresReconciliationStore:
                     WHERE tenant_id = %s AND scope_id = %s AND impact_root_id = %s
                     """,
                     (
-                        outcome_json,
+                        outcome_reference,
                         now,
                         now,
                         str(claim.scope.tenant_id),
@@ -1363,7 +1370,7 @@ class PostgresReconciliationStore:
                     """,
                     (
                         target_status,
-                        None if retryable else outcome_json,
+                        None if retryable else outcome_reference,
                         None if retryable else error_code,
                         now,
                         str(claim.scope.tenant_id),
@@ -2734,9 +2741,24 @@ def _load_scope(
         raise ReconciliationScopeConflict("reconciliation scope is missing")
     cursor.execute(
         """
-        SELECT * FROM workflow_reconciliation.targets
-        WHERE tenant_id = %s AND scope_id = %s
-        ORDER BY impact_root_id
+        SELECT t.*, CASE
+            WHEN t.last_outcome ? 'admission_attempt' THEN a.outcome
+            WHEN t.last_outcome ? 'target_attempt' THEN attempt.outcome
+            ELSE t.last_outcome
+        END AS projected_outcome
+        FROM workflow_reconciliation.targets t
+        LEFT JOIN workflow_reconciliation.admission_attempts a
+            ON a.tenant_id=t.tenant_id AND a.scope_id=t.scope_id
+            AND a.generation=t.required_generation AND a.status=t.status
+            AND a.generation=(t.last_outcome->>'generation')::integer
+            AND a.attempt_number=(t.last_outcome->>'admission_attempt')::integer
+        LEFT JOIN workflow_reconciliation.attempts attempt
+            ON attempt.tenant_id=t.tenant_id AND attempt.scope_id=t.scope_id
+            AND attempt.impact_root_id=t.impact_root_id
+            AND attempt.generation=t.required_generation AND attempt.status=t.status
+            AND attempt.attempt_number=(t.last_outcome->>'target_attempt')::integer
+        WHERE t.tenant_id = %s AND t.scope_id = %s
+        ORDER BY t.impact_root_id
         """,
         (str(tenant_id), scope_id),
     )
@@ -2858,10 +2880,12 @@ def _scope_target(
 
 
 def _row_to_target(row: dict[str, Any]) -> ReconciliationTarget:
+    if row["last_outcome"] is not None and row["projected_outcome"] is None:
+        raise ReconciliationScopeConflict("Reconciliation outcome receipt is missing")
     outcome = (
         None
-        if row["last_outcome"] is None
-        else SemanticRunOutcome.model_validate_json(json.dumps(row["last_outcome"]))
+        if row["projected_outcome"] is None
+        else SemanticRunOutcome.model_validate_json(json.dumps(row["projected_outcome"]))
     )
     return ReconciliationTarget(
         impact_root_id=PropositionId(row["impact_root_id"]),

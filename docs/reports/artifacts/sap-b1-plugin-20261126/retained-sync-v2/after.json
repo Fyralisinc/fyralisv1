@@ -1,0 +1,63 @@
+{
+  "catalog": [
+    [
+      "postgres",
+      5
+    ],
+    [
+      "sap_b1_demo_a5bd25411d41",
+      16384
+    ]
+  ],
+  "clean_child_environment_keys": [
+    "PATH",
+    "PYTHONPATH"
+  ],
+  "counts": {
+    "connector_runtime.raw_capture_attempts": 50,
+    "evidence.items": 386,
+    "evidence.source_items": 129,
+    "ingestion.normalized_delivery_receipts": 386,
+    "semantic_runs.attempts": 0,
+    "semantic_runs.runs": 0,
+    "semantic_runs.searches": 0
+  },
+  "current_head_grounding": [
+    [
+      "READY_FOR_THINK",
+      129
+    ]
+  ],
+  "database": "sap_b1_demo_a5bd25411d41",
+  "database_oid": 16384,
+  "first_custody_immutable": true,
+  "first_evidence_subset_sha256": "42782af2ad5c4d408fc15e8c839c0b696c29b170a4b3822910bbe18ad3e9599f",
+  "grounding": [
+    [
+      "ACCESS_PARKED",
+      257
+    ],
+    [
+      "READY_FOR_THINK",
+      129
+    ]
+  ],
+  "manual_ready_marks": 0,
+  "native_grounding": {
+    "attempts": 386,
+    "objects": 4,
+    "ready_authorizations": 386,
+    "redrives": 0,
+    "resolved_primary": 386
+  },
+  "outbox": [
+    [
+      "pending",
+      386,
+      0
+    ]
+  ],
+  "retained_for": "current user continuous-sync app and PostgreSQL inspection; explicit stop owns retirement",
+  "semantic_execution": false,
+  "source_changed_and_added_automatically": true
+}

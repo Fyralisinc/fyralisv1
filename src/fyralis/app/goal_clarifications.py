@@ -33,7 +33,7 @@ from fyralis.foundation import (
     RunId,
     SystemClock,
 )
-from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval, make_run_handle
+from fyralis.retrieval import PostgresRetrieval, make_run_handle
 from fyralis.semantic_loop import PostgresGoalStore, PostgresInvestigationStore, goal_digest
 
 GoalClarificationAuthorizer = GoalDeclarationAuthorizer
@@ -419,21 +419,13 @@ class GoalClarificationService:
                     yield connection
 
                 connect = cast(Any, borrowed)
-                retrieval = PostgresRetrieval(connect, clock=self._clock)
-                context = retrieval.bootstrap(
-                    principal.tenant_id,
-                    principal,
-                    BootstrapRequest(
-                        mode=BootstrapMode.ANSWER,
-                        scope_id=RunId(command),
-                        question="Authorize human reply to a selected Goal inquiry.",
-                    ),
-                    in_write_transaction=True,
-                )
+                snapshot = PostgresRetrieval(
+                    connect, clock=self._clock, in_write_transaction=lambda: True
+                ).freeze_snapshot(principal.tenant_id, principal, RunId(command))
                 goals = PostgresGoalStore(connect, clock=self._clock).load(
                     principal.tenant_id,
                     principal,
-                    context.snapshot,
+                    snapshot,
                     goal_ids=(assessment.goal_id,),
                 )
                 if len(goals.goals) != 1:

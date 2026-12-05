@@ -1,5 +1,8 @@
 """Inline contract references when embedding capability schemas in native MCP/Goal tools."""
 
+import json
+from collections import Counter
+from collections.abc import Callable
 from typing import Any, cast
 
 from pydantic import BaseModel
@@ -69,3 +72,72 @@ def inline_schema(raw: dict[str, Any]) -> dict[str, Any]:
         return {key: inline(value) for key, value in node.items() if key != "$defs"}
 
     return cast(dict[str, Any], inline(raw))
+
+
+def compact_author_schema(schema: dict[str, Any]) -> dict[str, Any]:
+    """Share identical nested schemas in model delivery; native validation stays inline."""
+    single = {
+        "items",
+        "additionalProperties",
+        "contains",
+        "not",
+        "if",
+        "then",
+        "else",
+        "propertyNames",
+        "unevaluatedItems",
+        "unevaluatedProperties",
+    }
+    sequences = {"allOf", "anyOf", "oneOf", "prefixItems"}
+    mappings = {"properties", "patternProperties", "dependentSchemas"}
+    encoded_schema = json.dumps(schema, ensure_ascii=False, separators=(",", ":"))
+    # The current author schemas are inline. Preserve reference scope for any other input.
+    if any(f'"{key}":' in encoded_schema for key in ("$defs", "$ref", "$id", "$dynamicRef")):
+        return schema
+
+    def children(node: dict[str, Any], visit: Callable[[Any], Any]) -> dict[str, Any]:
+        projected = {}
+        for key, value in node.items():
+            if key in single:
+                value = visit(value)
+            elif key in sequences and isinstance(value, list):
+                value = [visit(item) for item in value]
+            elif key in mappings and isinstance(value, dict):
+                value = {name: visit(child) for name, child in value.items()}
+            projected[key] = value
+        return projected
+
+    def identity(node: dict[str, Any]) -> str:
+        return json.dumps(node, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+    occurrences: Counter[str] = Counter()
+
+    def count(node: Any) -> Any:
+        if isinstance(node, dict):
+            encoded = identity(node)
+            if len(encoded) >= 128:
+                occurrences[encoded] += 1
+            children(node, count)
+        return node
+
+    children(schema, count)
+    names: dict[str, str] = {}
+    definitions: dict[str, Any] = {}
+
+    def replace(node: Any) -> Any:
+        if not isinstance(node, dict):
+            return node
+        encoded = identity(node)
+        if occurrences[encoded] < 2:
+            return children(node, replace)
+        if encoded not in names:
+            name = f"definition_{len(names) + 1}"
+            names[encoded] = name
+            definitions[name] = children(node, replace)
+        return {"$ref": f"#/$defs/{names[encoded]}"}
+
+    projected = children(schema, replace)
+    if not definitions:
+        return schema
+    projected["$defs"] = definitions
+    return projected

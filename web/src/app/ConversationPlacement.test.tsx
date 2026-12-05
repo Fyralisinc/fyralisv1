@@ -1,4 +1,8 @@
-import { findAskSurface, getAskSurface } from "../test/askSurface";
+import {
+  openRecentConversation,
+  findAskSurface,
+  getAskSurface,
+} from "../test/askSurface";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   fireEvent,
@@ -239,8 +243,7 @@ it("returns to Home from an answer even when Home is already the underlying sect
   expect(
     screen.getByRole("main", { name: "Your relevant goals" }),
   ).toBeVisible();
-  const resume = screen.getByRole("button", { name: /Return to conversation/ });
-  await user.click(resume);
+  await openRecentConversation(user);
   expect(await findAskSurface()).toBeVisible();
 });
 

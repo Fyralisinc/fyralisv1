@@ -556,6 +556,66 @@
 .source-drawer-head button:hover {
   background: var(--accent-soft);
 }
+.source-drawer.source-drawer--workflow {
+  padding-block-start: 0;
+  overscroll-behavior: contain;
+  scroll-padding-block-start: 100px;
+}
+.source-drawer--workflow .source-drawer-head {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  align-items: flex-start;
+  gap: 8px;
+  padding-block: 14px 12px;
+  background: var(--surface);
+}
+.source-drawer--workflow .source-drawer-head button {
+  margin-inline-start: auto;
+}
+.source-drawer--workflow .source-original-identity h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--type-dialog-title);
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.source-original-identity p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: var(--type-meta);
+}
+.source-drawer--workflow .source-original-content {
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+.source-original-content > p,
+.source-original-content > section > p {
+  margin: 0;
+}
+.source-original-search {
+  margin-block-start: 12px;
+  color: var(--muted);
+  font-size: var(--type-meta);
+}
+.source-original-search summary {
+  min-block-size: 44px;
+  padding-block: 10px;
+  cursor: pointer;
+}
+.source-drawer--workflow .source-conversation-actions {
+  position: static;
+}
+@media (max-width: 760px) {
+  .source-drawer.source-drawer--workflow {
+    width: 100%;
+    padding-inline: clamp(18px, 5vw, 36px);
+  }
+}
 .source-drawer > h2 {
   font-size: var(--type-dialog-title);
   margin: 30px 0 8px;

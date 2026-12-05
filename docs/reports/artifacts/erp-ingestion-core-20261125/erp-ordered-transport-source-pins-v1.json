@@ -1,0 +1,19 @@
+{
+  "build_only_empty_initializers": [
+    "fyralis/__init__.py",
+    "fyralis/connectors/__init__.py",
+    "fyralis/connectors/erp_synthetic/__init__.py"
+  ],
+  "files": {
+    "src/fyralis/app/erp_synthetic_ingestion_capability.py": "0faec984804c18e84a33818b6f53336d6013ec4a0ff69b97a516e273d36cbf45",
+    "src/fyralis/app/raw_normalizer.py": "2785200ed4184ac22523438f5bde8c1778db2f5c8d877f5322818c87531a297c",
+    "src/fyralis/connectors/erp_synthetic/acquisition.py": "001811954c4d83ad1080701636f005e57f0f8da96fc7a820023ec87a61b35d0a",
+    "src/fyralis/connectors/runtime/kafka.py": "8c263c8f5b551c0b60552bccbeb8779e3045eb9bd4e3ee478fa919981cce73b6",
+    "tests/connectors/test_erp_capacity_observations.py": "1f5172b9e75a1ec561b6e37628dcc1cddaed8495748b87c991d0ef1782616766",
+    "tests/connectors/test_erp_synthetic_normalization.py": "d08cab6c8731f71901c2381b110251417f5097c37619fe64251bc136ad9fd9de",
+    "tests/connectors/test_kafka_runtime.py": "874aca3aa9334081cc5e57a35eafd08ad3a4525174cf33655266ebc8586f865b",
+    "tests/support/erp_synthetic.py": "b3eeb2427a342f0eb5eb82145a3f1223a4a21182435b1ccc14ac4b7dbba1bff4"
+  },
+  "selected_edge_image": "sha256:709fbdef2485a247d8e84d2f5d91b4d6a600e3bb0b5db857453e76d7782d75c0",
+  "selected_edge_maintained_sources_unchanged": true
+}

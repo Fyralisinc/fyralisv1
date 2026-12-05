@@ -26,14 +26,14 @@ from fyralis.app.source_activation_discord import (
     read_discord_capture_context_v1,
 )
 from fyralis.app.source_activation_supervisor import NativeAcquisitionRunnerV1
-from fyralis.connectors.discord.onboarding_http import _snowflake
-from fyralis.connectors.discord.parsing import DiscordNativeIngestionError, parse_json_object_v1
-from fyralis.connectors.http import (
+from fyralis.connectors import discord_snowflake as _snowflake
+from fyralis.connectors import DiscordNativeIngestionError, parse_json_object_v1
+from fyralis.connectors import (
     SourceAuthenticationError,
     SourceHttpUnavailable,
     SourceMalformedResponse,
 )
-from fyralis.connectors.runtime import (
+from fyralis.connectors import (
     AcquisitionCaptureResultV1,
     AcquisitionInstallationV1,
     AcquisitionLaneV1,

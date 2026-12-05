@@ -973,7 +973,9 @@ def trusted_instructions(
                 sections.insert(0, PURSUIT_GAP_GROUNDING)
             elif config.prompt_version.endswith(":goal-gap-v14") and not legacy_work_goal:
                 sections.insert(0, CURRENT_GAP_GROUNDING)
-        if config is not None and config.prompt_version.endswith(":goal-next-v20"):
+        if config is not None and config.prompt_version.endswith(":goal-next-v21"):
+            sections.insert(0, "Host structured Goal grounding: v2 (goal-next-v21).")
+        elif config is not None and config.prompt_version.endswith(":goal-next-v20"):
             sections.insert(0, "Host structured Goal grounding: v2 (goal-next-v20).")
         elif config is not None and config.prompt_version.endswith(
             (":goal-next-v16", ":goal-outcome-v2")
@@ -1101,6 +1103,20 @@ def _repair_guidance(code: str, *, has_additions: bool = True) -> str:
 
 
 def _repair_diagnostic_guidance(code: str) -> str:
+    if code == "answer_nonfactual_basis_requires_factual_true_or_empty_basis":
+        return (
+            "The Answer segment has factual=false with a nonempty basis. For a supported claim "
+            "or a recommendation stating its factual grounds, set factual=true and retain its "
+            "issued basis. Pure advice or framing must use factual=false with basis=[]. "
+            "Split these into separate segments if needed; do not drop factual support to pass."
+        )
+    if code == "goal_gap_capability_or_step_not_issued":
+        return (
+            "Preserve the assessment and its original evidence. Replace the invalid capability "
+            "use with an issued GC selector and choose only step keys listed for the selected "
+            "capability in the response schema. If no listed step applies to that condition, "
+            "return capability_uses=[] there. An assessment does not require a procedure link."
+        )
     if "message_work_unavailable" in code:
         return (
             "Omit Work interpretation: this operation has no installed Work authority. "

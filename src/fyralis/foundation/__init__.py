@@ -26,9 +26,22 @@ from fyralis.foundation.ids import (
     TenantId,
 )
 from fyralis.foundation.pursuit_allowance import PursuitDispatchDenied
-from fyralis.foundation.schema_fields import declared_schema_at
+from fyralis.foundation.pursuit_scope import (
+    PursuitDispatch,
+    allowance_view,
+    current_dispatch,
+    current_pursuit_id,
+    model_call,
+    one_provider_contact,
+    physical_model_request,
+    pursuit_dispatch,
+    reserve_tool,
+)
+from fyralis.foundation.schema_fields import HANDOFF_ROLE, declared_schema_at
+from fyralis.foundation.session_locks import PostgresSessionLocks
 
 __all__ = [
+    "HANDOFF_ROLE",
     "AccessLabel",
     "AccessPolicyVersion",
     "AdmissionAccess",
@@ -42,6 +55,7 @@ __all__ = [
     "FyralisError",
     "HandleKind",
     "ObjectId",
+    "PostgresSessionLocks",
     "PrincipalContext",
     "PrincipalId",
     "PropositionId",
@@ -56,9 +70,54 @@ __all__ = [
     "UsageAccounting",
     "can_read",
     "declared_schema_at",
+    "PursuitDispatch",
+    "allowance_view",
+    "current_dispatch",
+    "current_pursuit_id",
+    "model_call",
+    "one_provider_contact",
+    "physical_model_request",
+    "pursuit_dispatch",
+    "reserve_tool",
 ]
 
 from fyralis.foundation.bearer import parse_bearer_authorization
 from fyralis.foundation.usage import FairnessBudget, UsageAccounting
 
 __all__ += ["parse_bearer_authorization"]
+
+from fyralis.foundation.goal_limits import (
+    GOAL_ASSESSMENT_SOURCES,
+    GOAL_DISCOVERY_LEADS,
+    GOAL_EXECUTION_BINDINGS,
+    GOAL_MANAGED_DESTINATIONS,
+    GOAL_NEXT_BASIS,
+    GOAL_RELATED_CANDIDATES,
+    GOAL_STEP_ORIGINALS,
+    GoalInputCapacity,
+)
+from fyralis.foundation.pursuit_allowance import PursuitAllowance, PursuitAllowanceView
+from fyralis.foundation.schema_fields import NULL_IS_VALUE, declared_null_is_value
+
+__all__ += [
+    "GOAL_ASSESSMENT_SOURCES",
+    "GOAL_DISCOVERY_LEADS",
+    "GOAL_EXECUTION_BINDINGS",
+    "GOAL_MANAGED_DESTINATIONS",
+    "GOAL_NEXT_BASIS",
+    "GOAL_RELATED_CANDIDATES",
+    "GOAL_STEP_ORIGINALS",
+    "GoalInputCapacity",
+    "NULL_IS_VALUE",
+    "PursuitAllowance",
+    "PursuitAllowanceView",
+    "declared_null_is_value",
+]
+
+from fyralis.foundation.errors import (
+    ModelProviderError,
+)
+
+__all__ += [
+    "ModelProviderError",
+]

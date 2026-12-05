@@ -34,6 +34,11 @@ it.each([
   null,
   {
     actor_object_id: "operator",
+    provider_object_id: null,
+    workspace_ids: [],
+  },
+  {
+    actor_object_id: "operator",
     provider_object_id: "company",
     workspace_ids: null,
   },

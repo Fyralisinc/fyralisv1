@@ -1,0 +1,5 @@
+E902 No such file or directory (os error 2)
+--> tests/connectors/test_kafka_runtime.py::test_delivery_metadata_rejection_diagnostics_are_content_free:1:1
+
+Found 1 error.
+

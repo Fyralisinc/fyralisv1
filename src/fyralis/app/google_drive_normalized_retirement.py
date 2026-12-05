@@ -25,24 +25,21 @@ from fyralis.connectors import (
     GoogleDriveMixedContentAdaptationV1,
     google_drive_authority_digest_v1,
 )
-from fyralis.connectors.document_projection import (
-    decode_document_projection_v1,
-    document_projection_output_v1,
-)
-from fyralis.connectors.google_drive.adapter import _microseconds
-from fyralis.connectors.google_drive.mixed_content import (
+from fyralis.connectors import decode_document_projection_v1, document_projection_output_v1
+from fyralis.connectors import google_drive_revision_microseconds as _microseconds
+from fyralis.connectors import (
     GoogleDriveMixedContentNormalizationV1,
     GoogleDriveMixedNormalizationStatusV1,
 )
-from fyralis.connectors.google_drive.normalization import GoogleDocsStructuralNormalizationV1
-from fyralis.connectors.google_drive.transport import google_drive_adaptation_custody_v1
-from fyralis.connectors.runtime import (
+from fyralis.connectors import GoogleDocsStructuralNormalizationV1
+from fyralis.connectors import google_drive_adaptation_custody_v1
+from fyralis.connectors import (
     RawCaptureCommandV2,
     RawCaptureMessageV2,
     RawDeliveryV1,
     raw_object_key_v2,
 )
-from fyralis.evidence.postgres import ConnectionFactory
+from fyralis.evidence import ConnectionFactory
 from fyralis.ingestion import DocumentProjectionEnvelopeV1
 
 if TYPE_CHECKING:

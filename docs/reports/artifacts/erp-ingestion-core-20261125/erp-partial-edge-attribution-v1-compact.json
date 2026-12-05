@@ -1,0 +1,94 @@
+{
+  "actual_outage_seconds": 30.03480788700108,
+  "claim": "attribution-only-live2s-remains-open",
+  "drain_seconds": 4.9904738160003035,
+  "full_receipt": "/tmp/erp-partial-edge-attribution-v1.json",
+  "infrastructure_receipt": "/tmp/erp-partial-edge-attribution-infra-v1.json",
+  "initial_captures": [
+    {
+      "capture_id": "0069f52967e35e2b37f898d7daf88988",
+      "central_completion_return_to_edge_ack_seconds": 2.720175942999049,
+      "central_return_seconds_after_restore": {
+        "advance_cursor_return_after_commit": 0.44528561199695105,
+        "completion_return": 0.46898242399765877,
+        "custody_confirmed": 0.366283786999702,
+        "prepared": 0.2558957539986295,
+        "receipt_persisted": 0.39386263799679,
+        "release_lease_return": 0.468524317999254
+      },
+      "company": "synthetic_company_a",
+      "edge_ack_seconds_after_restore": 3.1891583669967076,
+      "resource_id": "parties:live"
+    },
+    {
+      "capture_id": "26aa123a1aeeae734d9f76edb67d4866",
+      "central_completion_return_to_edge_ack_seconds": 2.118240436000633,
+      "central_return_seconds_after_restore": {
+        "advance_cursor_return_after_commit": 0.44295269799840753,
+        "completion_return": 0.4631145989987999,
+        "custody_confirmed": 0.37051182899813284,
+        "prepared": 0.2599699279999186,
+        "receipt_persisted": 0.39106233199709095,
+        "release_lease_return": 0.4622175679978682
+      },
+      "company": "synthetic_company_b",
+      "edge_ack_seconds_after_restore": 2.581355034999433,
+      "resource_id": "parties:live"
+    },
+    {
+      "capture_id": "961cc3dff3b00383d39d4852ff0b3c89",
+      "central_completion_return_to_edge_ack_seconds": 2.7067201179997937,
+      "central_return_seconds_after_restore": {
+        "advance_cursor_return_after_commit": 0.44917916399936075,
+        "completion_return": 0.4712069149973104,
+        "custody_confirmed": 0.3741916049984866,
+        "prepared": 0.2641985889968055,
+        "receipt_persisted": 0.3993631710000045,
+        "release_lease_return": 0.4708087679973687
+      },
+      "company": "synthetic_company_a",
+      "edge_ack_seconds_after_restore": 3.177927032997104,
+      "resource_id": "products:live"
+    },
+    {
+      "capture_id": "9e5c066b66bb51201929d181c83127f6",
+      "central_completion_return_to_edge_ack_seconds": 2.112149332999252,
+      "central_return_seconds_after_restore": {
+        "advance_cursor_return_after_commit": 0.43860894099998404,
+        "completion_return": 0.459432599000138,
+        "custody_confirmed": 0.36864495199915837,
+        "prepared": 0.2523082829975465,
+        "receipt_persisted": 0.3928597699996317,
+        "release_lease_return": 0.4589561639986641
+      },
+      "company": "synthetic_company_b",
+      "edge_ack_seconds_after_restore": 2.57158193199939,
+      "resource_id": "products:live"
+    }
+  ],
+  "native_complete_captures": 16,
+  "provider_health": {
+    "active": 0,
+    "barrier_open": true,
+    "initial_concurrency_barrier": 4,
+    "max_active_global": 4,
+    "max_active_per_company": {
+      "synthetic_company_a": 2,
+      "synthetic_company_b": 2
+    },
+    "provider_reads": 16,
+    "snapshot_catchup_seconds": 0.0001284339996345807
+  },
+  "schema_version": "erp-native-partial-edge-recovery-attribution-summary-v1",
+  "selected_image_id": "sha256:709fbdef2485a247d8e84d2f5d91b4d6a600e3bb0b5db857453e76d7782d75c0",
+  "source_pins": {
+    "deploy/local/erp-core/edge/entrypoint.py": "3cf166aec59829d553b6d98d5556b4e6e9fe1f6787ee5e289cfaf9db2df537bb",
+    "src/fyralis/connectors/erp_synthetic/acquisition.py": "001811954c4d83ad1080701636f005e57f0f8da96fc7a820023ec87a61b35d0a",
+    "src/fyralis/connectors/erp_synthetic/edge.py": "505676abbf2ae5044c39f892949fbe3fa05949907cece546f8789fe92d8799a3",
+    "src/fyralis/connectors/erp_synthetic/gateway.py": "2a8087cdca34b695a65a04a35060ce3c54809dfbb84b9e336cf3f2063928108d",
+    "tests/connectors/test_erp_private_network.py": "5b1377af56fdde72ec6cd9603cfa9804c93e89f1b9243d76ccbdbec4873f4ce5",
+    "tests/support/erp_private_gateway_process.py": "2b8e270e669daab5a54644acaaaea26daea1d319d1d763f5ae3bdddd0f45be71",
+    "tests/support/erp_private_topology.py": "4af131cdd013d473a7331937b9aec92ea45eaeeaeaa260e5cd8b76a58d383341"
+  },
+  "status": "passed"
+}

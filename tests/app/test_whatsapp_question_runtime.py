@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
 
 from fyralis.app.whatsapp_gateway_runtime import (
@@ -56,7 +58,7 @@ def test_media_ask_composition_rejects_a_different_media_principal(
         monkeypatch.setenv(name, value)
     with pytest.raises(ValueError, match="one exact shared principal"):
         attach_environment_whatsapp_media_v1(
-            object(),
+            SimpleNamespace(intake_allowed_senders=None),
             object(),
             questions=object(),  # type: ignore[arg-type]
         )
@@ -72,3 +74,11 @@ def test_gateway_and_shared_question_runtime_keep_tenant_binding_across_transact
                 assert connection.execute(
                     "SELECT current_setting('fyralis.tenant_id', true)"
                 ).fetchone() == ("tenant-a",)
+
+
+def test_question_runner_accepts_self_chat_authority_before_provider_setup(monkeypatch):
+    monkeypatch.setenv("FYRALIS_WHATSAPP_MODE", "self-chat")
+    monkeypatch.setenv("FYRALIS_WHATSAPP_ALLOWED_USERS", "15550000001")
+    monkeypatch.delenv("FYRALIS_WHATSAPP_ASK_PRINCIPAL_ID", raising=False)
+    with pytest.raises(ValueError, match="FYRALIS_WHATSAPP_ASK_PRINCIPAL_ID"):
+        run_questions()

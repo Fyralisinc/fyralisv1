@@ -1,0 +1,96 @@
+"""Bounded SAP scans composed with existing delivery and grounding owners.
+
+The local supervisor supplies the ordinary native workers as callbacks. This
+module owns no cursor, allowance, canonical writer, scheduler or release worker.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+
+from fyralis.connectors.runtime import AcquisitionLaneV1, AcquisitionStateConflict
+from fyralis.connectors.sap_b1.acquisition import SapB1CloudExecutorV1
+
+
+@dataclass(frozen=True)
+class SapB1SyncCycleResultV1:
+    pages: int
+    completed_resources: tuple[str, ...]
+    stopped: bool
+
+
+@dataclass
+class SapB1SyncRunnerV1:
+    """The local supervisor's explicit native worker callback bundle."""
+
+    executors: tuple[SapB1CloudExecutorV1, ...]
+    deliver_pending: Callable[[], object]
+    ground_and_authorize: Callable[[], object]
+    shutdown_requested: Callable[[], bool] = lambda: False
+    max_pages: int = 256
+
+    def run_cycle(self) -> SapB1SyncCycleResultV1:
+        """Resume each approved scan, or start one new scan of terminal live work.
+
+        Delivery and grounding run first to recover an earlier stop after capture or
+        canonical commit. Exceptions stop this invocation; they never reset a native
+        provider allowance or replan historical work. A new scan remains a new
+        observation, while replay of an existing capture retains its native identity.
+        """
+        if not 1 <= len(self.executors) <= 4 or not 1 <= self.max_pages <= 256:
+            raise ValueError("SAP sync requires 1-4 resources and a 1-256 page bound")
+        pages = 0
+        completed: list[str] = []
+
+        def outcome() -> SapB1SyncCycleResultV1:
+            return SapB1SyncCycleResultV1(pages, tuple(completed), self.shutdown_requested())
+
+        def finish_pending() -> None:
+            self.deliver_pending()
+            if not self.shutdown_requested():
+                self.ground_and_authorize()
+
+        if self.shutdown_requested():
+            return outcome()
+        finish_pending()
+        for executor in self.executors:
+            if self.shutdown_requested():
+                return outcome()
+            # Native registration is the authority for live/backfill selection.
+            resources = tuple(
+                row
+                for row in executor.state.registered_resources(executor.installation)
+                if row.resource_id
+                in {
+                    executor.config.resource,
+                    executor.config.resource + ":live",
+                    executor.config.resource + ":backfill",
+                }
+            )
+            if not resources:
+                raise AcquisitionStateConflict("SAP sync has no approved resource")
+            for resource in resources:
+                if self.shutdown_requested():
+                    return outcome()
+                position = executor.state.cursor(executor.installation, resource)
+                if position.cycle_complete and resource.lane is AcquisitionLaneV1.BACKFILL:
+                    continue
+                refresh = position.cycle_complete and resource.lane is AcquisitionLaneV1.LIVE
+                while not self.shutdown_requested():
+                    if pages >= self.max_pages:
+                        raise AcquisitionStateConflict(
+                            "SAP sync page bound reached; resume unfinished scan"
+                        )
+                    result = executor.process_one(
+                        resource_id=resource.resource_id, start_new_cycle=refresh
+                    )
+                    refresh = False
+                    if result is None:
+                        break
+                    pages += 1
+                    finish_pending()
+                    if result.cursor.cycle_complete:
+                        completed.append(resource.resource_id)
+                        break
+        return outcome()

@@ -131,9 +131,10 @@ def test_acquired_uncited_original_is_checked_at_publication_and_reauthorized(
                         desired_state="Deliver the separate Project Specter release.",
                         standing="inferred",
                         grounded_object_ids=(other.object_id,),
+                        contextual_object_ids=(project.object_id,),
                         operation_evidence_ids=(document,),
                         supporting_evidence_ids=(document,),
-                        reason="Separate pursuit revealed by the supporting original.",
+                        reason="Separate pursuit sharing the Lantern review participant.",
                         access_scope_digest=other_context.snapshot.access_scope_digest,
                     ),
                 ),
@@ -193,10 +194,13 @@ def test_acquired_uncited_original_is_checked_at_publication_and_reauthorized(
             issued = reconciliation_request(request, identity_pending=True)
             assert context(issued)["current_goals"][0]["basis_evidence"]
             assert len(issued.goals) == 1
-            belief_tokens = {
-                belief.belief.token for owner in issued.objects for belief in owner.beliefs
-            }
-            assert belief_tokens == ({"separate-status"} if new_context == "state" else set())
+            visible_beliefs = {b.belief.token for o in issued.objects for b in o.beliefs}
+            # Bounded bootstrap may surface the unrelated entry before the original.
+            # Neither an incidental State row nor its basis can enter the authored patch.
+            assert visible_beliefs <= ({"separate-status"} if new_context == "state" else set())
+            assert not any(
+                "The launch plan concerns release review" in e.content for e in issued.evidence
+            )
             return {
                 "identity_batch": None,
                 "response": {
@@ -299,7 +303,7 @@ def test_acquired_uncited_original_is_checked_at_publication_and_reauthorized(
     assert saved["recovery"]["state_draft"].get("core_participation_review") is None
     assert len(saved["searches"]) == 1
     assert model.authors == 1
-    assert model.corrections == 0
+    assert model.corrections == int(new_context == "goal")
     assert model.reviews == 0
     cold = SharedIdentityBatchRunner(app, Model(forbidden=True), CONFIG)
     assert cold.run(viewer, ids).replayed

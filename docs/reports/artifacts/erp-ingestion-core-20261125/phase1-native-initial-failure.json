@@ -1,0 +1,9 @@
+{
+  "boundary": "confirmed raw publication",
+  "claim_limit": "Warnings alone do not establish PID startup as the root cause; no timeout, budget or runtime policy was increased",
+  "correction": "Invoke existing exact native topic provisioner before publication; same native encrypted page passed",
+  "definite_setup_defect": "Native test omitted existing provision_ingestion_topics_v1 while automatic topic creation was disabled",
+  "observed": "Fresh broker idempotence coordinator warnings; required application topics were not provisioned",
+  "outcome": "failed at bounded Kafka delivery deadline after encrypted object put",
+  "schema_version": "erp-phase1-native-setup-failure-v1"
+}

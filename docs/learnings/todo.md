@@ -1,5 +1,80 @@
 # Explicitly deferred work
 
+## 2026-11-27 — Continuous SAP simulator synchronization completed locally
+
+Completion update2026-11-27: current sync-qualification-v3 passed141component/18native cases with
+all3580current pins and actual approved runtimes. Fresh bounded `sap-b1-sync-inspection-v2` discovers
+changed/new records between automatic foreground cycles, then ordinary grounding/fresh authorization
+makes129current heads readable through the real app tool. Its386observations retain257superseded
+parked states, with0Think/outbox consumption. Root audited50actual objects/386raw memberships,
+all129paged app originals and original128baseline preservation. All three proof topologies and the
+superseded observed inspection-v1 retired; original inspection plus bounded final inspection remain
+current consumers with explicit native stop ownership. No temporary cleanup bridge remains.
+No existing/company database was copied. Core scheduling/capacity remains deferred and incomplete
+at3.507275s against unchanged2s; no authorized scope expanded to live/production/semantic execution.
+
+The owner authorizes explicit foreground repeated local SAP snapshot cycles and automatic native
+grounding/authorization/application usability. Resume this bounded implementation only. No Think,
+model/embedding/paid/live SAP/write-back/production or other paused run is authorized. Preserve
+historical receipts and the original inspection topology. Core scheduling/capacity work remains
+explicitly deferred:3.507275s still fails unchanged2s; do not rerun or relax that gate.
+
+## 2026-11-25 — Defer provider-specific ERP integrations until the core gate passes
+
+Completion update2026-11-27 (separate grounding authorization): source policy and native
+simulator-to-app original reads are now qualified. The original128 retained records were explicitly
+replanned by the audited owner, grounded by the ordinary worker and freshly authorized, with no
+manual readiness or primary seeds. All128 first/cold app reads match, original custody hashes/IDs
+stay unchanged, and128eligible routes remain unconsumed with0Think/model runs. Current inspection
+retention and explicit stop ownership continue. Continuous managed onboarding, employee permissions,
+real SAP/edge/deployment/production and semantic-quality qualification remain outside this completed
+local boundary. Core scheduling/read optimization and capacity reruns remain explicitly deferred;
+latest3.507275s still fails the unchanged2s target. No paid allowance or human-paused run was resumed.
+
+
+Status update2026-11-27: the owner explicitly resumes SAP B1 simulator qualification and a
+retained local fabricated run for database inspection. Defer the active-cloud scheduling/read
+optimization and all core capacity reruns for now; the core capacity gate remains incomplete
+against its unchanged2s target. The latest3.507275s failure and all prior evidence remain intact.
+This scope permits neither paid/model/live SAP calls nor resumption of other human-paused work.
+
+Completion update2026-11-27: current seven-stage `qualify-sap-b1` passed with exact source/runtime
+pins; retained `sap-b1-inspection-v2` provides16 raw pages/128 pending-grounding native Evidence
+records and actual SQL lineage. Only its named owned DB/topology is retained for the current
+inspection consumer. Explicit demo `stop` owns cleanup after inspection, with exact OID/client/
+catalog checks; no unattended cleanup is authorized. Shared-core capacity remains incomplete at
+3.507275s against2s and its optimization/reruns remain deferred. Real SAP/engines/hosters, SAP edge,
+deployment/production and production grounding/release remain unqualified; no new live scope.
+
+Status update2026-11-26 (owner stop/checkpoint): implementation and qualification are paused by
+explicit instruction. Commit work to date without resuming tests. Remaining on an explicit resume:
+measured active-cloud resource/cursor read correction, full core qualification (cloud failure
+3.507275s vs unchanged2s; both capacities/final28-page comparison required), final seven-stage
+current-source SAP qualification and completion review. The narrower edge1.578350021s pass and
+historical SAP-v1 do not close those gates. Preserve all failed evidence; no live/production claim.
+
+
+Status update2026-11-26: explicitly resumed for the owner-selected SAP Business One cloud-first
+plugin against a strict local Service Layer simulator. The current task authorizes implementation,
+including source-specific auth/protocol/normalization and native correction proof; it supersedes
+the old implementation hold only for that scope. Real SAP credentials/calls, live qualification,
+write-back, deployment/production and human-paused runs remain outside authorization. The new
+`docs/plans/sap-b1-erp-plugin-20261126.md` and tracker own the simulator matrix and evidence.
+
+Status update2026-11-25: core prerequisite completed by final qualification-v6: all20 mandatory
+criteria, both64-page/512-record profiles, exact28-page comparison and lifecycle review passed.
+The prepared `docs/plans/erp-provider-integration-handoff-20261125.md` remains a draft for human
+review; provider selection and a separately approved provider-specific implementation remain
+deferred. Core passage does not authorize live provider calls or deployment.
+
+Provider-specific ERP authentication, discovery, endpoint clients, payload normalization and live
+qualification are deliberately outside the ERP ingestion core plan. Owner: ERP ingestion workstream.
+Gate: all mandatory `ERP-C01` through `ERP-C20` criteria in
+`docs/architecture/erp-ingestion-core-implementation-plan.md` pass with reviewed, versioned
+provider-free receipts through both cloud and edge profiles, and the replacement/cleanup lifecycle
+has no unowned temporary path. Only then may a separate provider-integration plan select and scope
+the first real ERP. Preserve current native connectors, migrations and proof history while this work
+is deferred.
 ## 2026-12-01 — Resume consolidated ingestion publication
 
 LOCAL RECONCILIATION COMPLETE: all six overlaps with consolidated e668d7cd are resolved with
@@ -506,6 +581,34 @@ closed; 27 obsolete remote branches and the clean obsolete local WhatsApp QA bra
 retired. Exactly the five requested local and remote branches remain. All pre-cleanup refs are
 recoverable from the verified phase-two bundle and backup refs. No cleanup TODO remains for this
 repository-consolidation operation.
+
+## 2026-12-04 — Full CI qualification for Shaurya
+
+The Shaurya pilot check exercises signed records, staff handoffs and the overnight browser journey. The repository-wide Current system workflow is also required for a full release verdict. After the provider inventory fix it reaches the consolidation evidence check. Requalify the affected guarantees against the intended source and review the outstanding lint, type, architecture and public-contract findings before a customer release. The isolated synthetic pilot can be rehearsed independently. [Pilot check](../../.github/workflows/shaurya-pilot.yml) · [Current system check](../../.github/workflows/current.yml)
+
+## 2026-11-21 — Connected core pilot verification complete on R13
+
+The local synthetic case completed from Assimilation through Work approval, independent readback and canonical Goal closure with a real model on one package. Formal production activation and hosted operation remain outside this verification. [Backend proof](../reports/pilot-consolidation-20261120.md#november-21-r13-goal-selection-state-citations)
+
+## 2026-11-21 — Connected core verification stopped at Goal assessment
+
+R9 verified Assimilation through explicit Goal admission in one model run. The connected case still needs a settled Goal assessment, Work approval and independent readback on a packaged build with the new stream guard. The one authorized run is closed. [Checks and receipts](../reports/pilot-consolidation-20261120.md#november-21-r9-connected-backend)
+
+## 2026-11-21 — Restore the native Goal reply and Work assessment proofs for activation
+
+The R8 Goal activation gate fails because the correlated external-reply fixture never establishes a native wait. A successor qualification needs the normal pre-wait reply route and authorized correlation through reassessment. It also needs a native Work capability-request assessment that completes under host-owned target binding and proceeds through launch, correction, report acceptance, and replay. The focused real-model Work result and the packaged browser result retain their original scope. [Activation evidence](../reports/pilot-consolidation-20261120.md)
+
+## 2026-11-21 — Goal selection and focused Work verification complete
+
+R8 closes the full-catalog Goal selection overflow and passes the focused real-model Work check through exact approval, independent readback, and cold reopen. Formal Work and Goal activation receipts and hosted deployment remain open. [Evidence](../reports/pilot-consolidation-20261120.md)
+
+## 2026-11-21 — Pilot core follow-up
+
+R6 closes the reproduced conversation-source leak and default-wheel startup defect through installed native proof. R7 closes the ranked merged-Search overflow and preserves retrieval of an omitted original. Remaining broad staging and Learning failures need separate adjudication. Goal selection with the wide operator tool catalog exceeds its 100,000-character request limit before Work starts. Autonomous Work on the connected case, full source-bound operator activation and hosted deployment remain open. [Core repair and proof](../reports/pilot-consolidation-20261120.md)
+
+## 2026-11-20 — Requalify the repaired pilot
+
+The replacement package passed the focused Work and Goal repair checks. The full native suites were stopped after the request to finish faster. Source-bound activation proofs and hosted deployment remain open. [Pilot integration](../reports/pilot-consolidation-20261120.md)
 
 ## 2026-11-20 — Complete the founder pilot Work integration
 

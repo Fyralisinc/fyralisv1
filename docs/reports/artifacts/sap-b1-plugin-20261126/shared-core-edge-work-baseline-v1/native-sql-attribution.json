@@ -1,0 +1,170 @@
+{
+  "candidate_removable_work": {
+    "conditions": "Transfer exact cursor/expiry/fresh-clock pre-spend duties into existing locked native reservation; retain final provider guard; defaults unchanged. Cost improvement remains unmeasured.",
+    "owner": "gateway.authorize first throwaway guard",
+    "per_authorize_connections": 1,
+    "per_authorize_statements": 3,
+    "total_connections": 64,
+    "total_statements": 192
+  },
+  "complete_operation_seconds": 225.7128705890009,
+  "limits": [
+    "Observer overhead included. Route sums overlap across threads and cannot be added to derive elapsed operation.",
+    "Connection duration includes connect/authentication/transport; execute duration includes PostgreSQL and lock waits; neither is CPU/I/O attribution.",
+    "Residual includes Python, transaction lifecycle, mutex waits and\u2014for complete\u2014S3/Kafka; no finer attribution.",
+    "Statement counts exclude implicit transaction commands. Startup probes and downstream canonical queries are outside gateway observer.",
+    "Exactly64 issue/authorize and64 normal+2 duplicate completions; no provider read retries inferred from these counts alone."
+  ],
+  "live_acceptance_seconds": 2,
+  "live_observed_seconds": 2.094259966000209,
+  "profile_sha256": "1e43558c1e6be6a734a0f2bc333217933ad5e2ec22e867ceccc0bdc4ef6b6d7c",
+  "routes": {
+    "authorize": {
+      "connections": 192,
+      "routes": 64,
+      "statements": {
+        "SELECT:ingestion_installations": 320,
+        "SELECT:ingestion_resources": 192,
+        "UPDATE:ingestion_resources": 64
+      },
+      "timing": {
+        "connect_seconds": {
+          "max": 0.19728312400002324,
+          "median": 0.09937116449918904,
+          "sum": 6.736948988999757
+        },
+        "execute_seconds": {
+          "max": 0.0884903869982736,
+          "median": 0.01416082900004767,
+          "sum": 1.6756138769887912
+        },
+        "residual_seconds": {
+          "max": 0.11551373300062551,
+          "median": 0.010220022000339668,
+          "sum": 1.6741445120078424
+        },
+        "wall_seconds": {
+          "max": 0.272935597000469,
+          "median": 0.16650921749987901,
+          "sum": 10.08670737799639
+        }
+      }
+    },
+    "complete": {
+      "connections": 516,
+      "routes": 66,
+      "statements": {
+        "INSERT:raw_capture_attempts": 64,
+        "SELECT:ingestion_installations": 580,
+        "SELECT:ingestion_resources": 384,
+        "SELECT:raw_capture_attempts": 324,
+        "UPDATE:ingestion_resources": 128,
+        "UPDATE:raw_capture_attempts": 128
+      },
+      "timing": {
+        "connect_seconds": {
+          "max": 0.3868994569993447,
+          "median": 0.2736116565001794,
+          "sum": 18.14053420199525
+        },
+        "execute_seconds": {
+          "max": 0.21951621499829344,
+          "median": 0.08566628599828618,
+          "sum": 5.482111301993427
+        },
+        "residual_seconds": {
+          "max": 0.36036151600001176,
+          "median": 0.060859623501528404,
+          "sum": 5.697083686015503
+        },
+        "wall_seconds": {
+          "max": 0.5584181360000002,
+          "median": 0.45812620499964396,
+          "sum": 29.319729190004182
+        }
+      }
+    },
+    "issue": {
+      "connections": 128,
+      "routes": 64,
+      "statements": {
+        "SELECT:ingestion_installations": 128,
+        "SELECT:ingestion_resources": 192,
+        "UPDATE:ingestion_resources": 64
+      },
+      "timing": {
+        "connect_seconds": {
+          "max": 0.15354187699995236,
+          "median": 0.07704298249973363,
+          "sum": 4.524867911997717
+        },
+        "execute_seconds": {
+          "max": 0.06473891500081663,
+          "median": 0.010206268500496662,
+          "sum": 1.2319187140128633
+        },
+        "residual_seconds": {
+          "max": 0.14034827999967092,
+          "median": 0.007509435499741812,
+          "sum": 1.2688285089943747
+        },
+        "wall_seconds": {
+          "max": 0.1810354669996741,
+          "median": 0.10183088350004255,
+          "sum": 7.025615135004955
+        }
+      }
+    }
+  },
+  "schema_version": "erp-native-gateway-work-attribution-v1",
+  "status": "failing_complete_operation_live_gate",
+  "total_connections": 836,
+  "total_routes": 194,
+  "total_statements": 2568,
+  "worst_live": {
+    "company": "synthetic_company_b",
+    "eligible_to_job_start_seconds": 1.8101366070004588,
+    "job_started_monotonic": 8116.517471359,
+    "joined_native_routes": [
+      {
+        "connect_seconds": 0.07713762299954396,
+        "connections": 2,
+        "ended_monotonic": 8116.623353774,
+        "execute_seconds": 0.007475051999790594,
+        "resource_id": "parties:live",
+        "route": "issue",
+        "started_monotonic": 8116.524029679,
+        "statements": {
+          "SELECT:ingestion_installations": 2,
+          "SELECT:ingestion_resources": 3,
+          "UPDATE:ingestion_resources": 1
+        },
+        "status": "returned",
+        "wall_seconds": 0.09932409500015638
+      },
+      {
+        "connect_seconds": 0.10744971400072245,
+        "connections": 3,
+        "ended_monotonic": 8116.800089504,
+        "execute_seconds": 0.0120486260011603,
+        "resource_id": "parties:live",
+        "route": "authorize",
+        "started_monotonic": 8116.636536392,
+        "statements": {
+          "SELECT:ingestion_installations": 5,
+          "SELECT:ingestion_resources": 3,
+          "UPDATE:ingestion_resources": 1
+        },
+        "status": "returned",
+        "wall_seconds": 0.16355311200004508
+      }
+    ],
+    "lane": "live",
+    "native_eligible_at": "2026-11-26T04:39:21.427930+00:00",
+    "operational_eligible_monotonic": 8114.707334752,
+    "operational_scheduling_seconds": 2.094259966000209,
+    "provider_admitted_monotonic": 8116.801594718,
+    "resource_id": "parties:live",
+    "total_native_eligible_age_seconds": 2.094259966000209
+  }
+}

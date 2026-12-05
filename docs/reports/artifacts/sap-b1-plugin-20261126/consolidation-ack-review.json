@@ -1,0 +1,373 @@
+{
+  "schema_version": "sap-b1-consolidation-ack-input-review-v1",
+  "date": "2026-11-26",
+  "status": "reviewed-static-gate-passed",
+  "base_revision": "dc4ef60b8e32acf24cc885440ae0d86d28cd9d78",
+  "scope": "One bound Evidence PostgreSQL ACK input fingerprint; no witness/body/assertion/source edits.",
+  "changed_input": {
+    "path": "src/fyralis/evidence/postgres.py",
+    "old_sha256": "42af01f48e7a1e2134c416a4a40eefca09cd7181e8834622570eeb529d3ee763",
+    "new_sha256": "9bf30c0a12f1587b26252190bb23082cd01bd5da2e79dfd723b3181dd5576cc6",
+    "exact_change_count": 2,
+    "old_predicate": "descriptor.source_type<>'erp_synthetic'",
+    "new_predicate": "descriptor.source_type NOT IN ('erp_synthetic','sap_b1')",
+    "changed_native_owners": [
+      "acknowledge_outbox",
+      "acknowledge_outbox_batch"
+    ],
+    "reversing_exact_two_predicate_substitutions_restores_base_bytes": true,
+    "unified_diff": "--- dc4ef60b8e32acf24cc885440ae0d86d28cd9d78:src/fyralis/evidence/postgres.py\n+++ candidate:src/fyralis/evidence/postgres.py\n@@ -1250,7 +1250,7 @@\n                                AND descriptor.descriptor_version=item.source_descriptor_version\n                               WHERE item.tenant_id=route_outbox.tenant_id\n                                 AND item.evidence_id=route_outbox.evidence_id\n-                                AND (descriptor.source_type<>'erp_synthetic'\n+                                AND (descriptor.source_type NOT IN ('erp_synthetic','sap_b1')\n                                      OR evidence.current_native_source_authority_valid(\n                                          route_outbox.tenant_id,route_outbox.evidence_id))\n                           )\n@@ -1294,7 +1294,7 @@\n                                AND descriptor.descriptor_version=item.source_descriptor_version\n                               WHERE item.tenant_id=route_outbox.tenant_id\n                                 AND item.evidence_id=route_outbox.evidence_id\n-                                AND (descriptor.source_type<>'erp_synthetic'\n+                                AND (descriptor.source_type NOT IN ('erp_synthetic','sap_b1')\n                                      OR evidence.current_native_source_authority_valid(\n                                          route_outbox.tenant_id,route_outbox.evidence_id))\n                           )\n",
+    "preserved_boundaries": [
+      "Existing current_native_source_authority_valid SQL guard and tenant/evidence arguments",
+      "Source descriptor version join and exact route/evidence tenant identity",
+      "Processing status and held worker ownership predicates",
+      "Single ACK one-row condition and batch ACK all-rows condition",
+      "Existing transaction rollback on partial batch update",
+      "All read, generic/exact claim, non-ACK and non-SAP source behavior bytes"
+    ]
+  },
+  "source_variant_truth_table": [
+    {
+      "source_class": "erp_synthetic",
+      "current_native_guard": false,
+      "old_ack_predicate": false,
+      "new_ack_predicate": false,
+      "legacy_value_unchanged": true
+    },
+    {
+      "source_class": "erp_synthetic",
+      "current_native_guard": true,
+      "old_ack_predicate": true,
+      "new_ack_predicate": true,
+      "legacy_value_unchanged": true
+    },
+    {
+      "source_class": "erp_synthetic",
+      "current_native_guard": null,
+      "old_ack_predicate": null,
+      "new_ack_predicate": null,
+      "legacy_value_unchanged": true
+    },
+    {
+      "source_class": "sap_b1",
+      "current_native_guard": false,
+      "old_ack_predicate": true,
+      "new_ack_predicate": false,
+      "legacy_value_unchanged": false
+    },
+    {
+      "source_class": "sap_b1",
+      "current_native_guard": true,
+      "old_ack_predicate": true,
+      "new_ack_predicate": true,
+      "legacy_value_unchanged": false
+    },
+    {
+      "source_class": "sap_b1",
+      "current_native_guard": null,
+      "old_ack_predicate": true,
+      "new_ack_predicate": null,
+      "legacy_value_unchanged": false
+    },
+    {
+      "source_class": "every_other_non_null_source",
+      "current_native_guard": false,
+      "old_ack_predicate": true,
+      "new_ack_predicate": true,
+      "legacy_value_unchanged": true
+    },
+    {
+      "source_class": "every_other_non_null_source",
+      "current_native_guard": true,
+      "old_ack_predicate": true,
+      "new_ack_predicate": true,
+      "legacy_value_unchanged": true
+    },
+    {
+      "source_class": "every_other_non_null_source",
+      "current_native_guard": null,
+      "old_ack_predicate": true,
+      "new_ack_predicate": true,
+      "legacy_value_unchanged": true
+    }
+  ],
+  "source_variant_mapping": {
+    "erp_synthetic": "Same current-native guard result, including FALSE/NULL rejection.",
+    "all_other_legacy_non_null_sources": "Same TRUE bypass predicate independent of guard; descriptor source_type is NOT NULL by historical002 ledger schema.",
+    "sap_b1": "Previously unconditional TRUE; now requires existing current-native guard to pass, matching SAP immediate read/claim/ACK authority contract.",
+    "null_source_type": "Not a valid persisted descriptor; no new nullable source path introduced."
+  },
+  "affected_guarantee": {
+    "id": "learning-cross-cycle-core-closure",
+    "requirement": "Cross-cycle capabilities preserve inherited authority without reauthoring old support; host-bound receipts finalize; explicit known support/restore, metadata-only fresh permissions, bounded correction, original execution failure, canonical rollback/idempotence, uncited withdrawal/restoration and provider-free cold replay work through current native boundaries. Work reuse is synchronous and does not survive model waits/saves/failure.",
+    "target": "tests/providers/test_learning_cross_cycle_native.py::test_cross_cycle_capability_updates_correct_finalize_and_cold_replay",
+    "gate": "test-learning-core-closure",
+    "base_and_current_full_body_sha256": "488a9b9d8c96a6cb53a308b36d78114f7fcff73a732c62af9e0a956a210614d9",
+    "function_arguments_ast": "arguments(posonlyargs=[], args=[arg(arg='connection_factory'), arg(arg='instant'), arg(arg='evidence_ledger'), arg(arg='object_registry'), arg(arg='tenant'), arg(arg='tmp_path'), arg(arg='record_property')], kwonlyargs=[], kw_defaults=[], defaults=[])",
+    "decorators_ast": [],
+    "full_body_parameters_and_decorators_unchanged": true,
+    "manifest_named_setup": [],
+    "resolved_pytest_fixture_setup": [
+      {
+        "path": "tests/conftest.py",
+        "symbol": "connection_factory",
+        "file_sha256": "de1e6d1651b096837251d54258f2fea494a29d1727f9d9e52f312f8fe8be4940",
+        "base_full_body_sha256": "07d78dd676435ce39f2786237351691b0ccb1cbf7bcd2bb9183824266c84f22f",
+        "current_full_body_sha256": "07d78dd676435ce39f2786237351691b0ccb1cbf7bcd2bb9183824266c84f22f",
+        "full_body_including_parameters_and_decorators_unchanged": true
+      },
+      {
+        "path": "tests/conftest.py",
+        "symbol": "instant",
+        "file_sha256": "de1e6d1651b096837251d54258f2fea494a29d1727f9d9e52f312f8fe8be4940",
+        "base_full_body_sha256": "c445f846434ae586d51bae0d16afaba4bd8d63dfd2c96f7dcfbe7bdcf452c20a",
+        "current_full_body_sha256": "c445f846434ae586d51bae0d16afaba4bd8d63dfd2c96f7dcfbe7bdcf452c20a",
+        "full_body_including_parameters_and_decorators_unchanged": true
+      },
+      {
+        "path": "tests/conftest.py",
+        "symbol": "tenant",
+        "file_sha256": "de1e6d1651b096837251d54258f2fea494a29d1727f9d9e52f312f8fe8be4940",
+        "base_full_body_sha256": "27bb2c15ad5a27cc2196ba852b99b688f0652cfa7659b259d4d01bd0d5adbca1",
+        "current_full_body_sha256": "27bb2c15ad5a27cc2196ba852b99b688f0652cfa7659b259d4d01bd0d5adbca1",
+        "full_body_including_parameters_and_decorators_unchanged": true
+      },
+      {
+        "path": "tests/semantic_loop/conftest.py",
+        "symbol": "evidence_ledger",
+        "file_sha256": "093420df66bc2378d59a57a9cdb2fc234a9a526bbf9c1dead3eda61f4f82309f",
+        "base_full_body_sha256": "f601c21866f581cc4c68d7d999803dbd54ece78ae5ba734a1f052c437a5cc1a8",
+        "current_full_body_sha256": "f601c21866f581cc4c68d7d999803dbd54ece78ae5ba734a1f052c437a5cc1a8",
+        "full_body_including_parameters_and_decorators_unchanged": true
+      },
+      {
+        "path": "tests/semantic_loop/conftest.py",
+        "symbol": "object_registry",
+        "file_sha256": "093420df66bc2378d59a57a9cdb2fc234a9a526bbf9c1dead3eda61f4f82309f",
+        "base_full_body_sha256": "3048cea7ba615fd22129395678f9aa78df23f74b3372fb3f4c318795beaae815",
+        "current_full_body_sha256": "3048cea7ba615fd22129395678f9aa78df23f74b3372fb3f4c318795beaae815",
+        "full_body_including_parameters_and_decorators_unchanged": true
+      },
+      {
+        "path": "tests/goals/test_unified_goal_reasoning.py",
+        "symbol": "postgres_database_url",
+        "file_sha256": "d68652affbfcb8f9fc874067dd798466c294ca0ee22337722a76c925faeaa8b9",
+        "base_full_body_sha256": "e4d7234acecb866a4626d2bc2806c8dbbf3c7f724c129310a3dc9a5231ce2507",
+        "current_full_body_sha256": "e4d7234acecb866a4626d2bc2806c8dbbf3c7f724c129310a3dc9a5231ce2507",
+        "full_body_including_parameters_and_decorators_unchanged": true
+      }
+    ],
+    "pytest_builtin_inputs": [
+      "tmp_path",
+      "record_property"
+    ],
+    "all_required_assertions_unchanged": [
+      "records[0]['definition'] == records[1]['definition'] == records[2]['definition']",
+      "records[-1]['status'] == 'retired'",
+      "[v.record.model_dump(mode='json') for v in loop.capabilities.get_many(first_seed.principal, references, review=False)] == records",
+      "reports[-1]['driver_completed']",
+      "result.status == 'completed'",
+      "proof['passed'] and proof['provider_calls'] == 0",
+      "proof['withdrawal_rejected'] == expect_withdrawal",
+      "not selection.is_error",
+      "final.structured_content['status'] == 'accepted'",
+      "uncited_old_evidence not in old_entry.source_lineage_ids",
+      "created.structured_content['status'] == 'published'",
+      "old_support not in current_ids",
+      "outside not in current_ids",
+      "not bound.is_error",
+      "not question.current().search_rounds",
+      "old_support not in {e.entry_version_id for h in question.current().trajectories for e in h.entries}",
+      "restored.structured_content['index_update'] == 'replace'",
+      "'submission_schema' in restored.structured_content",
+      "not loaded.is_error",
+      "rejected.structured_content['status'] == 'rejected'",
+      "rejected.structured_content['issues'][0]['code'] == 'capability_support_view_mismatch'",
+      "counts() == (1, 1, 1)",
+      "counts() == (1, 1, 1)",
+      "not question.current().capability_writes",
+      "published.structured_content['status'] == 'published'",
+      "again.structured_content['status'] == 'published'",
+      "counts() == (2, 2, 2)",
+      "stale.structured_content['status'] == 'rejected'",
+      "counts() == (2, 2, 2)",
+      "revised.structured_content['status'] == 'published'",
+      "retired.structured_content['status'] == 'published'",
+      "counts() == (4, 4, 4)",
+      "any((e['entry_version_id'] == outside for e in decoded['entries']))",
+      "outside not in {e.entry_version_id for h in question.current().trajectories for e in h.entries}",
+      "outside in {e.entry_version_id for h in question.current().trajectories for e in h.entries}"
+    ],
+    "all_required_raise_contracts_unchanged": [
+      "pytest.raises((PermissionError, SemanticRunConflict))",
+      "pytest.raises(psycopg.errors.RaiseException, match='cross-cycle rollback')"
+    ],
+    "no_nodes_or_assertions_removed_or_substituted": true
+  },
+  "preserved_other_bound_inputs": [
+    {
+      "path": "tests/providers/test_learning_cross_cycle_native.py",
+      "base_sha256": "19c5a01002380235c243de2e9e0f51683dc0307f2919b3c9d920b576e1bcbfb5",
+      "current_sha256": "19c5a01002380235c243de2e9e0f51683dc0307f2919b3c9d920b576e1bcbfb5",
+      "byte_identical": true
+    },
+    {
+      "path": "tests/support/learning_cross_cycle_cold.py",
+      "base_sha256": "c822c13c6d7c9651fb87ee50d136b9de6688458f1c808d5ad88491578db21bd5",
+      "current_sha256": "c822c13c6d7c9651fb87ee50d136b9de6688458f1c808d5ad88491578db21bd5",
+      "byte_identical": true
+    },
+    {
+      "path": "src/fyralis/answering/service.py",
+      "base_sha256": "0f11a7ff43ad373c28783f6f2ae39ff2431bf8c916ae20a13f0b5bc2d3068e85",
+      "current_sha256": "0f11a7ff43ad373c28783f6f2ae39ff2431bf8c916ae20a13f0b5bc2d3068e85",
+      "byte_identical": true
+    },
+    {
+      "path": "src/fyralis/evidence/api.py",
+      "base_sha256": "1d3fa46b4e4ad669ff73c784411a083c56f612b34da8114756edf8f5fd0c0bab",
+      "current_sha256": "1d3fa46b4e4ad669ff73c784411a083c56f612b34da8114756edf8f5fd0c0bab",
+      "byte_identical": true
+    },
+    {
+      "path": "src/fyralis/objects/identity_views.py",
+      "base_sha256": "0c235b0231f6f414d5d026ec6f8cf075c1d7ced0114003ef935a4f7d83c10403",
+      "current_sha256": "0c235b0231f6f414d5d026ec6f8cf075c1d7ced0114003ef935a4f7d83c10403",
+      "byte_identical": true
+    },
+    {
+      "path": "src/fyralis/objects/postgres.py",
+      "base_sha256": "c5ec6437a29f2f9ba30ab4c39417dffee3328dbb3022cb60947226ecd11eb96c",
+      "current_sha256": "c5ec6437a29f2f9ba30ab4c39417dffee3328dbb3022cb60947226ecd11eb96c",
+      "byte_identical": true
+    },
+    {
+      "path": "src/fyralis/objects/__init__.py",
+      "base_sha256": "f9669bbe47138424596443792e52a227d0e5b6a9f6708f59ce84011f636f5bf8",
+      "current_sha256": "f9669bbe47138424596443792e52a227d0e5b6a9f6708f59ce84011f636f5bf8",
+      "byte_identical": true
+    },
+    {
+      "path": "src/fyralis/app/learning_worker.py",
+      "base_sha256": "d3408dc77f2ceef62c3843e846fe2fcb1cf7450546a7ed83a54cb7a40343e3d5",
+      "current_sha256": "d3408dc77f2ceef62c3843e846fe2fcb1cf7450546a7ed83a54cb7a40343e3d5",
+      "byte_identical": true
+    },
+    {
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "base_sha256": "f0ebabfa188d413ec656b0c6add224ccfa31466df6befd600684db31b84990a0",
+      "current_sha256": "f0ebabfa188d413ec656b0c6add224ccfa31466df6befd600684db31b84990a0",
+      "byte_identical": true
+    },
+    {
+      "path": "src/fyralis/semantic_loop/capabilities.py",
+      "base_sha256": "a9b4e7224394f563ac149612fa010320b44ee9a71209d7d9c9eb56c9f5294740",
+      "current_sha256": "a9b4e7224394f563ac149612fa010320b44ee9a71209d7d9c9eb56c9f5294740",
+      "byte_identical": true
+    },
+    {
+      "path": "src/fyralis/providers/codex_cli.py",
+      "base_sha256": "2170b42f1bc0b3ca5bc8e5270e2f01ca16d039c9086f5047bf387af35efc5b78",
+      "current_sha256": "2170b42f1bc0b3ca5bc8e5270e2f01ca16d039c9086f5047bf387af35efc5b78",
+      "byte_identical": true
+    },
+    {
+      "path": "src/fyralis/providers/codex_search_mcp.py",
+      "base_sha256": "b6ff426a47b6f0a91f655eef1c855d56b6cac9c48ba7a7f8203631ec8920fe09",
+      "current_sha256": "b6ff426a47b6f0a91f655eef1c855d56b6cac9c48ba7a7f8203631ec8920fe09",
+      "byte_identical": true
+    },
+    {
+      "path": "src/fyralis/providers/learning_material.py",
+      "base_sha256": "7a2776dc40ae79f88bc63beef0d53cae5d197409401b972a1a9e3389ee303d8a",
+      "current_sha256": "7a2776dc40ae79f88bc63beef0d53cae5d197409401b972a1a9e3389ee303d8a",
+      "byte_identical": true
+    }
+  ],
+  "preserved_native_fixture_helpers": [
+    {
+      "path": "tests/retrieval/conftest.py",
+      "base_sha256": "b25a1a8f7e71c15238781d262ac121dbf734e17365cb1642726bf2dbc59af285",
+      "current_sha256": "b25a1a8f7e71c15238781d262ac121dbf734e17365cb1642726bf2dbc59af285",
+      "byte_identical": true
+    },
+    {
+      "path": "tests/support/semantic_loop_scientific_learning.py",
+      "base_sha256": "c684b709fd02b10157c5a69f264727c72dc0bee52e907363fc0a784451966ce0",
+      "current_sha256": "c684b709fd02b10157c5a69f264727c72dc0bee52e907363fc0a784451966ce0",
+      "byte_identical": true
+    },
+    {
+      "path": "tests/semantic_loop/test_learning_publication_prerequisites.py",
+      "base_sha256": "f36b29d56e8143398d8b4f759e9ad664f6f628c680e1a12b6f08449dff53e6ff",
+      "current_sha256": "f36b29d56e8143398d8b4f759e9ad664f6f628c680e1a12b6f08449dff53e6ff",
+      "byte_identical": true
+    },
+    {
+      "path": "tests/support/capability_authoring.py",
+      "base_sha256": "836ceb35b939ea109f2c3f77c546cd82b2933e3f0ba249db7704b2541883e320",
+      "current_sha256": "836ceb35b939ea109f2c3f77c546cd82b2933e3f0ba249db7704b2541883e320",
+      "byte_identical": true
+    },
+    {
+      "path": "tests/support/native_mcp.py",
+      "base_sha256": "6e54e307eed2d48f681a56632876e805f0bba651616a0dfb03b33065b78ce4d4",
+      "current_sha256": "6e54e307eed2d48f681a56632876e805f0bba651616a0dfb03b33065b78ce4d4",
+      "byte_identical": true
+    }
+  ],
+  "reused_sap_native_evidence": {
+    "qualification": "docs/reports/artifacts/sap-b1-plugin-20261126/qualification-v1/qualification.json",
+    "qualification_sha256": "ae7c9775522f5ed0917423de5c725ca7ccce1df13a13ffa24ca737eab9d9a988",
+    "native_junit": "docs/reports/artifacts/sap-b1-plugin-20261126/qualification-v1/native.xml",
+    "native_junit_sha256": "bc09e4f6751cd4300d3b09c145c40c99e6932b3c52c9dde6468b92b488094490",
+    "executed_by": "parent qualification; inspected and reused, not rerun here",
+    "tests": 27,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "matched_evidence_postgres_sha256": "9bf30c0a12f1587b26252190bb23082cd01bd5da2e79dfd723b3181dd5576cc6",
+    "sap_authority_nodes": [
+      "test_native_reads_claims_and_ack_reload_before_python_reprojection[paused]",
+      "test_native_reads_claims_and_ack_reload_before_python_reprojection[digest]",
+      "test_native_reads_claims_and_ack_reload_before_python_reprojection[generation]",
+      "test_native_reads_claims_and_ack_reload_before_python_reprojection[resource_scope]",
+      "test_native_reads_claims_and_ack_reload_before_python_reprojection[scope_access]",
+      "test_native_reads_claims_and_ack_reload_before_python_reprojection[missing_runtime]",
+      "test_native_reads_claims_and_ack_reload_before_python_reprojection[missing_witness]",
+      "test_native_reads_claims_and_ack_reload_before_python_reprojection[missing_resource]",
+      "test_native_guard_rejects_pending_custody_then_allows_explicit_completed_authority_fixture",
+      "test_native_canonical_receipt_is_sap_and_has_exact_independent_record",
+      "test_sap_cannot_use_synthetic_budget_correction",
+      "test_sap_guard_forward_migration_preserves_old_body_and_invoker",
+      "test_resource_withdrawal_preserves_unaffected_read_and_atomic_batch_ack",
+      "test_native_support_commands_construct_all_four_lowercase_wire_resources"
+    ]
+  },
+  "legacy_native_gate": {
+    "status": "pending at review",
+    "owner": "parent shared-core same-source positive/negative gate",
+    "not_substituted_by": "Static truth-table/source review or SAP native receipt"
+  },
+  "guarantee_manifest": {
+    "before_sha256": "ef807fe2a0fdcbfc6d0282f97960ce6b45b1518e7af996f726c4c41394279d9d",
+    "after_sha256": "cf0e38e431da91fcd17087681edd008cc198fe4bcfe6bc20c3a85576d91960c4",
+    "changed_fields_only": [
+      "matching src/fyralis/evidence/postgres.py fixture sha256",
+      "matching src/fyralis/evidence/postgres.py fixture review"
+    ],
+    "all_other_values_exactly_equal": true
+  },
+  "proof_limits": [
+    "Source/input preservation and exhaustive predicate-class truth mapping only.",
+    "SAP native27 receipt reused for matching changed source; no unrelated Learning/provider suite run.",
+    "Existing shared-core runtime gate remains separately required; no live/production/performance claim."
+  ],
+  "gate_after_review": {
+    "command": "make consolidation-check",
+    "returncode": 0,
+    "wall_seconds": 42.59742750300029,
+    "output_sha256": "aa3f6b3778270337e2c966cba2a9795a755aef2ed346e53d4fd891de2d4aef2a",
+    "output": "python3 scripts/check_active_paths.py\nActive paths: 35 provider entries, 44 MCP registrations and 42 composition roots classified and checked\npython3 scripts/check_consolidation_preservation.py\nCurrent Makefile pytest targets and focused implementation/assertion mappings exist.\nThis static check does not execute those tests or prove semantic/performance parity.\n"
+  }
+}

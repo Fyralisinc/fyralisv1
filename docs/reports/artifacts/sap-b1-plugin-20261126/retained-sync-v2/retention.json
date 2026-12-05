@@ -1,0 +1,68 @@
+{
+  "background_sync_processes": [],
+  "completed_qualification_resources_retired": {
+    "sync-qualification-v1": true,
+    "sync-qualification-v2": true,
+    "sync-qualification-v3": true
+  },
+  "containers": [
+    "fyralis-erp-proof-27df88dbc928-kafka",
+    "fyralis-erp-proof-27df88dbc928-postgres",
+    "fyralis-erp-proof-27df88dbc928-s3",
+    "fyralis-erp-proof-7f7449577375-kafka",
+    "fyralis-erp-proof-7f7449577375-postgres",
+    "fyralis-erp-proof-7f7449577375-s3"
+  ],
+  "existing_or_company_databases_copied": 0,
+  "free_space_bytes": 8922771456,
+  "networks": [
+    "fyralis-erp-proof-27df88dbc928-gateway",
+    "fyralis-erp-proof-7f7449577375-gateway"
+  ],
+  "new_retained_database_creation": "fresh CREATE DATABASE followed by current migrations",
+  "no_unattended_scheduler": true,
+  "retained": [
+    {
+      "catalog": [
+        [
+          "postgres",
+          5
+        ],
+        [
+          "sap_b1_demo_bbee3a0fac33",
+          16384
+        ]
+      ],
+      "cleanup_owner": "explicit sap_b1_demo.py stop after inspection; exact OID/clients/catalog checks",
+      "current_use": "original128nativeapp/SQL inspection and immutable baseline",
+      "database": "sap_b1_demo_bbee3a0fac33",
+      "database_oid": 16384,
+      "name": "sap-b1-inspection-v2",
+      "other_database_clients_at_closeout": 0,
+      "supervisor_pid": 134500,
+      "topology_owner": "fyralis-erp-proof-7f7449577375"
+    },
+    {
+      "catalog": [
+        [
+          "postgres",
+          5
+        ],
+        [
+          "sap_b1_demo_a5bd25411d41",
+          16384
+        ]
+      ],
+      "cleanup_owner": "explicit sap_b1_demo.py stop after inspection; exact OID/clients/catalog checks",
+      "current_use": "current129head continuous-nativeapp/SQL inspection",
+      "database": "sap_b1_demo_a5bd25411d41",
+      "database_oid": 16384,
+      "name": "sap-b1-sync-inspection-v2",
+      "other_database_clients_at_closeout": 0,
+      "supervisor_pid": 1899534,
+      "topology_owner": "fyralis-erp-proof-27df88dbc928"
+    }
+  ],
+  "schema_version": "sap-b1-continuous-retention-closeout-v1",
+  "superseded_finite_v1_database_and_topology_absent": true
+}

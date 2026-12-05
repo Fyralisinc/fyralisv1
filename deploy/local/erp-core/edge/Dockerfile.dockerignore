@@ -1,0 +1,13 @@
+**
+!src/
+!src/fyralis/
+!src/fyralis/foundation/
+!src/fyralis/foundation/*.py
+!src/fyralis/connectors/
+!src/fyralis/connectors/erp_synthetic/
+!src/fyralis/connectors/erp_synthetic/*.py
+!deploy/
+!deploy/local/
+!deploy/local/erp-core/
+!deploy/local/erp-core/edge/
+!deploy/local/erp-core/edge/*

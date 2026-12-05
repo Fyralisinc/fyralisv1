@@ -44,7 +44,10 @@ def project_goal_gap_grounding(answer: AnswerOutcome) -> AnswerOutcome:
     )
 
 
-def _project_structured_goal_grounding(answer: AnswerOutcome) -> AnswerOutcome:
+def _project_structured_goal_grounding(
+    answer: AnswerOutcome,
+    state_support: dict[str, frozenset[RunHandle]],
+) -> AnswerOutcome:
     """Render only authored structured claims with their own chosen support."""
     claims = []
     if answer.goal_next is not None and answer.goal_next.recommendation is not None:
@@ -62,7 +65,12 @@ def _project_structured_goal_grounding(answer: AnswerOutcome) -> AnswerOutcome:
                 )
             )
         )
-        claims.append((item.rationale, item.basis_evidence, versions))
+        originals = sorted(
+            {handle for version in versions for handle in state_support.get(version, ())},
+            key=str,
+        )
+        basis = tuple(dict.fromkeys((*item.basis_evidence, *originals)))
+        claims.append((item.rationale, basis, versions))
     if answer.goal_outcome is not None:
         outcome = answer.goal_outcome
         claims.extend((text, basis, ()) for text, basis in outcome.grounded_claims)
@@ -101,7 +109,7 @@ def goal_gap_people(turn: SemanticTurnRequest) -> dict[RunHandle, str]:
 def validate_goal_gap(answer: AnswerOutcome, turn: SemanticTurnRequest) -> AnswerOutcome:
     details = answer.goal_gap
     if details is None:
-        if turn.goal_assessment_context is not None:
+        if turn.goal_assessment_context is not None and answer.goal_gap_rejection is None:
             return answer.model_copy(
                 update={"goal_gap_rejection": reject_goal_gap({}, "goal_achievement_required")}
             )

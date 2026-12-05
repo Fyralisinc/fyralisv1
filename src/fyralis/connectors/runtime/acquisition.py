@@ -3,7 +3,8 @@ from __future__ import annotations
 import hashlib
 import json
 import secrets
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from datetime import datetime, timedelta
 from enum import StrEnum
 from typing import Annotated, Any, Literal, Protocol, cast
@@ -37,6 +38,7 @@ Sha256Hex = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 PositiveInteger = Annotated[int, Field(ge=1)]
 NonNegativeInteger = Annotated[int, Field(ge=0)]
 CursorValue = Annotated[str, Field(min_length=1, max_length=4096)]
+_CURSOR_NOT_SUPPLIED = object()
 
 
 class AcquisitionStateError(Exception):
@@ -155,6 +157,7 @@ class AcquisitionCaptureAttemptV1(Contract):
     command_digest: Sha256Hex
     status: Literal["prepared", "custody_recorded", "complete"]
     receipt: RawCustodyReceiptV1 | RawCustodyReceiptV2 | RawCustodyReceiptV3 | None = None
+    provider_condition: Literal["sap_session_cleanup_required"] | None = None
 
     @field_validator("next_eligible_at")
     @classmethod
@@ -546,6 +549,58 @@ class PostgresAcquisitionState:
             )
         return True
 
+    @contextmanager
+    def guard_leased_io(
+        self,
+        installation: AcquisitionInstallationV1,
+        lease: AcquisitionLeaseV1,
+        *,
+        clock: Callable[[], datetime],
+        cursor_before: str | None = None,
+        cursor_version_before: int | None = None,
+    ) -> Iterator[Callable[[], None]]:
+        """Serialize external I/O against generation replacement and lease takeover.
+
+        Only provider or custody I/O belongs inside this scope. Native state mutation
+        methods use independent transactions and must run after these locks release.
+        """
+        _validate_authority(installation, lease)
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            self._current_installation(cursor, installation)
+            cursor.execute(
+                "SELECT * FROM connector_runtime.ingestion_resources "
+                "WHERE tenant_id=%s AND source_instance_id=%s "
+                "AND connector_installation_id=%s AND installation_generation=%s "
+                "AND resource_id=%s AND lane=%s FOR SHARE",
+                _lease_key(lease),
+            )
+            row = cursor.fetchone()
+            if row is None:
+                raise AcquisitionStateConflict("lease resource is not registered")
+            # The lock wait may itself exhaust the assignment's lifetime.
+            now = clock()
+            _require_aware(now, "guard clock")
+            self._current_installation(cursor, installation, now=now, require_ready=True)
+            self._assert_lease_row(row, lease, now=now)
+            if row["lease_expires_at"] != lease.expires_at:
+                raise AcquisitionStateConflict("guard lease expiry differs from native state")
+            if cursor_version_before is not None and (
+                row["cursor_value"] != cursor_before
+                or int(row["cursor_version"]) != cursor_version_before
+            ):
+                raise AcquisitionStateConflict("guard cursor differs from native state")
+
+            def check() -> None:
+                fresh = clock()
+                _require_aware(fresh, "guard clock")
+                self._assert_lease_row(row, lease, now=fresh)
+
+            yield check
+
     def assert_lease(
         self,
         installation: AcquisitionInstallationV1,
@@ -620,6 +675,334 @@ class PostgresAcquisitionState:
                 (expires_at, now, *_lease_key(lease)),
             )
         return lease.model_copy(update={"expires_at": expires_at})
+
+    def reserve_sap_b1_provider_attempt(
+        self,
+        installation: AcquisitionInstallationV1,
+        lease: AcquisitionLeaseV1,
+        *,
+        expected_cursor_version: int,
+        now: datetime,
+        start_new_cycle: bool = False,
+    ) -> None:
+        """One restart-safe SAP logical read slot; three physical contacts maximum.
+
+        A failed slot requires explicit corrected successor generation, not synthetic reset.
+        """
+        if installation.source_type != "sap_b1":
+            raise AcquisitionStateConflict("SAP provider budget requires SAP installation")
+        _require_aware(now, "SAP provider attempt clock")
+        _validate_authority(installation, lease)
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            self._current_installation(cursor, installation, now=now, require_ready=True)
+            row = self._lease_row(cursor, lease, for_update=True)
+            self._assert_lease_row(row, lease, now=now)
+            if (
+                int(row["cursor_version"]) != expected_cursor_version
+                or (
+                    row["cycle_complete"]
+                    and not (start_new_cycle and lease.lane is AcquisitionLaneV1.LIVE)
+                )
+                or (
+                    start_new_cycle
+                    and (not row["cycle_complete"] or lease.lane is not AcquisitionLaneV1.LIVE)
+                )
+            ):
+                raise AcquisitionStateConflict("SAP provider attempt cursor changed")
+            if int(row["provider_attempts_for_cursor"]) != 0:
+                raise AcquisitionStateConflict(
+                    "SAP read slot exhausted: correct configuration/credentials and approve successor generation"
+                )
+            cursor.execute(
+                """UPDATE connector_runtime.ingestion_resources
+                SET provider_attempts_for_cursor=1,updated_at=%s
+                WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s
+                  AND installation_generation=%s AND resource_id=%s AND lane=%s""",
+                (now, *_lease_key(lease)),
+            )
+
+    def reserve_provider_attempt(
+        self,
+        installation: AcquisitionInstallationV1,
+        lease: AcquisitionLeaseV1,
+        *,
+        expected_cursor_version: int,
+        now: datetime,
+        expected_cursor_before: object = _CURSOR_NOT_SUPPLIED,
+        clock: Callable[[], datetime] | None = None,
+    ) -> int:
+        """Durably reserve at most three synthetic provider reads for this exact cursor."""
+        guarded_assignment = expected_cursor_before is not _CURSOR_NOT_SUPPLIED
+        if guarded_assignment != (clock is not None) or (
+            guarded_assignment
+            and expected_cursor_before is not None
+            and not isinstance(expected_cursor_before, str)
+        ):
+            raise ValueError("assignment cursor and clock must be supplied together")
+        self._require_erp_budget_installation(installation)
+        _require_aware(now, "provider attempt clock")
+        _validate_authority(installation, lease)
+
+        def check_assignment(current: dict[str, Any], row: dict[str, Any]) -> datetime:
+            assert clock is not None
+            fresh = clock()
+            _require_aware(fresh, "provider assignment clock")
+            # Installation SHARE and resource UPDATE locks already exclude authority/lease edits.
+            if not bool(current["enabled"]):
+                raise AcquisitionStateConflict("installation is disabled")
+            if bool(current["paused"]):
+                raise AcquisitionStateConflict("installation is paused")
+            until = current["rate_limited_until"]
+            if until is not None and until > fresh:
+                raise AcquisitionStateConflict("installation is rate limited")
+            self._assert_lease_row(row, lease, now=fresh)
+            if row["lease_expires_at"] != lease.expires_at:
+                raise AcquisitionStateConflict("guard lease expiry differs from native state")
+            if row["cursor_value"] != expected_cursor_before:
+                raise AcquisitionStateConflict("guard cursor differs from native state")
+            return fresh
+
+        exhausted = False
+        count = 0
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            current = self._current_installation(
+                cursor, installation, now=now, require_ready=not guarded_assignment
+            )
+            row = self._lease_row(cursor, lease, for_update=True)
+            if guarded_assignment:
+                now = check_assignment(current, row)
+            else:
+                self._assert_lease_row(row, lease, now=now)
+            if int(row["cursor_version"]) != expected_cursor_version or row["cycle_complete"]:
+                raise AcquisitionStateConflict("synthetic provider attempt cursor changed")
+            count = int(row["provider_attempts_for_cursor"])
+            if count >= 3:
+                exhausted = True
+            else:
+                count += 1
+                cursor.execute(
+                    """UPDATE connector_runtime.ingestion_resources
+                    SET provider_attempts_for_cursor=%s,updated_at=%s
+                    WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s
+                      AND installation_generation=%s AND resource_id=%s AND lane=%s""",
+                    (count, now, *_lease_key(lease)),
+                )
+        if exhausted:
+            # Ordinary admissions remain SHARE-compatible with other resources' held
+            # I/O guards. Only exhaustion takes UPDATE, then revalidates the exact
+            # original cursor/fence/count before it may durably pause anything.
+            with (
+                self._connect() as connection,
+                connection.transaction(),
+                connection.cursor(row_factory=dict_row) as cursor,
+            ):
+                cursor.execute(
+                    "SELECT 1 FROM connector_runtime.ingestion_installations WHERE tenant_id=%s "
+                    "AND source_instance_id=%s AND connector_installation_id=%s FOR UPDATE",
+                    _installation_key(installation),
+                )
+                current = self._current_installation(
+                    cursor, installation, now=now, require_ready=not guarded_assignment, lock=False
+                )
+                row = self._lease_row(cursor, lease, for_update=True)
+                if guarded_assignment:
+                    now = check_assignment(current, row)
+                else:
+                    self._assert_lease_row(row, lease, now=now)
+                if (
+                    int(row["cursor_version"]) != expected_cursor_version
+                    or row["cycle_complete"]
+                    or int(row["provider_attempts_for_cursor"]) != 3
+                ):
+                    raise AcquisitionStateConflict("synthetic provider attempt cursor changed")
+                cursor.execute(
+                    "UPDATE connector_runtime.ingestion_installations SET paused=true,updated_at=%s "
+                    "WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s",
+                    (now, *_installation_key(installation)),
+                )
+                cursor.execute(
+                    """UPDATE connector_runtime.ingestion_resources
+                       SET lease_owner_id=NULL,lease_token_digest=NULL,lease_expires_at=NULL,
+                           lease_fencing_token=lease_fencing_token+1,updated_at=%s
+                       WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s
+                         AND installation_generation=%s""",
+                    (now, *_installation_key(installation), installation.installation_generation),
+                )
+                self._insert_operator_event(
+                    cursor,
+                    installation,
+                    event_kind="pause",
+                    operator_id="erp-synthetic-scheduler",
+                    reason="synthetic_provider_attempt_budget_exhausted",
+                    now=now,
+                )
+            raise AcquisitionStateConflict("synthetic provider attempt budget exhausted")
+        return count
+
+    def provider_attempt_count(
+        self,
+        installation: AcquisitionInstallationV1,
+        lease: AcquisitionLeaseV1,
+        *,
+        now: datetime,
+    ) -> int:
+        self._require_erp_budget_installation(installation)
+        _require_aware(now, "provider attempt clock")
+        _validate_authority(installation, lease)
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            self._current_installation(cursor, installation)
+            row = self._lease_row(cursor, lease, for_update=False)
+            self._assert_lease_row(row, lease, now=now)
+            return int(row["provider_attempts_for_cursor"])
+
+    def apply_erp_provider_failure(
+        self,
+        installation: AcquisitionInstallationV1,
+        lease: AcquisitionLeaseV1,
+        *,
+        expected_cursor_version: int,
+        expected_attempt_count: int,
+        next_eligible_at: datetime,
+        action_required: bool,
+        rate_limited: bool,
+        reason: str,
+        now: datetime,
+    ) -> None:
+        """Apply one current synthetic failure atomically; stale outcomes change nothing."""
+        self._require_erp_budget_installation(installation)
+        _validate_operator("erp-synthetic-scheduler", reason, now)
+        _validate_authority(installation, lease)
+        _require_aware(next_eligible_at, "provider failure eligibility")
+        if not 1 <= expected_attempt_count <= 3 or next_eligible_at - now != timedelta(
+            seconds=1 << (expected_attempt_count - 1)
+        ):
+            raise ValueError("synthetic provider failure delay does not match reserved ordinal")
+        if expected_attempt_count == 3 and not action_required:
+            raise ValueError("exhausted synthetic provider failures require operator action")
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            cursor.execute(
+                "SELECT 1 FROM connector_runtime.ingestion_installations WHERE tenant_id=%s "
+                "AND source_instance_id=%s AND connector_installation_id=%s FOR UPDATE",
+                _installation_key(installation),
+            )
+            self._current_installation(
+                cursor, installation, now=now, require_ready=True, lock=False
+            )
+            row = self._lease_row(cursor, lease, for_update=True)
+            self._assert_lease_row(row, lease, now=now)
+            if (
+                int(row["cursor_version"]) != expected_cursor_version
+                or row["cycle_complete"]
+                or int(row["provider_attempts_for_cursor"]) != expected_attempt_count
+            ):
+                raise AcquisitionStateConflict(
+                    "synthetic provider failure no longer matches current cursor attempt"
+                )
+            cursor.execute(
+                """UPDATE connector_runtime.ingestion_resources SET next_eligible_at=%s,updated_at=%s
+                WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s
+                  AND installation_generation=%s AND resource_id=%s AND lane=%s""",
+                (next_eligible_at, now, *_lease_key(lease)),
+            )
+            if rate_limited:
+                cursor.execute(
+                    "UPDATE connector_runtime.ingestion_installations SET rate_limited_until=%s,updated_at=%s "
+                    "WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s",
+                    (next_eligible_at, now, *_installation_key(installation)),
+                )
+            if action_required:
+                cursor.execute(
+                    "UPDATE connector_runtime.ingestion_installations SET paused=true,updated_at=%s "
+                    "WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s",
+                    (now, *_installation_key(installation)),
+                )
+                cursor.execute(
+                    """UPDATE connector_runtime.ingestion_resources
+                    SET lease_owner_id=NULL,lease_token_digest=NULL,lease_expires_at=NULL,
+                        lease_fencing_token=lease_fencing_token+1,updated_at=%s
+                    WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s
+                      AND installation_generation=%s""",
+                    (now, *_installation_key(installation), installation.installation_generation),
+                )
+                self._insert_operator_event(
+                    cursor,
+                    installation,
+                    event_kind="pause",
+                    operator_id="erp-synthetic-scheduler",
+                    reason=reason,
+                    now=now,
+                )
+
+    def reset_erp_provider_attempt_budget(
+        self,
+        installation: AcquisitionInstallationV1,
+        resource: AcquisitionResourceV1,
+        *,
+        operator_id: str,
+        reason: str,
+        now: datetime,
+    ) -> None:
+        """Explicit corrected synthetic work only; preserve cursor and eligibility deadlines."""
+        self._require_erp_budget_installation(installation)
+        _validate_operator(operator_id, reason, now)
+        _validate_authority(installation, resource)
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            cursor.execute(
+                "SELECT 1 FROM connector_runtime.ingestion_installations WHERE tenant_id=%s "
+                "AND source_instance_id=%s AND connector_installation_id=%s FOR UPDATE",
+                _installation_key(installation),
+            )
+            current = self._current_installation(cursor, installation, lock=False)
+            if not current["paused"]:
+                raise AcquisitionStateConflict("synthetic correction requires paused installation")
+            self._resource_row(cursor, resource, for_update=True)
+            cursor.execute(
+                """UPDATE connector_runtime.ingestion_resources
+                SET provider_attempts_for_cursor=0,updated_at=%s
+                WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s
+                  AND installation_generation=%s AND resource_id=%s AND lane=%s""",
+                (now, *_resource_key(resource)),
+            )
+            cursor.execute(
+                """UPDATE connector_runtime.ingestion_installations SET paused=false,updated_at=%s
+                WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s""",
+                (now, *_installation_key(installation)),
+            )
+            self._insert_operator_event(
+                cursor,
+                installation,
+                event_kind="resume",
+                operator_id=operator_id,
+                reason=reason,
+                now=now,
+            )
+
+    @staticmethod
+    def _require_erp_budget_installation(installation: AcquisitionInstallationV1) -> None:
+        if (
+            installation.source_type != "erp_synthetic"
+            or str(installation.tenant_id) not in {"synthetic_company_a", "synthetic_company_b"}
+            or str(installation.source_instance_id) != f"erp_synthetic:{installation.tenant_id}"
+        ):
+            raise AcquisitionStateConflict(
+                "provider attempt budget is only for fabricated ERP installations"
+            )
 
     def defer_leased_resource(
         self,
@@ -797,6 +1180,25 @@ class PostgresAcquisitionState:
             row = self._lease_row(cursor, lease, for_update=False)
             self._assert_lease_row(row, lease, now=now)
             return _resource_from_row(row)
+
+    def leased_resource_position(
+        self,
+        installation: AcquisitionInstallationV1,
+        lease: AcquisitionLeaseV1,
+        *,
+        now: datetime,
+    ) -> tuple[AcquisitionResourceV1, AcquisitionCursorV1]:
+        """Read both views of one checked lease row using the caller's clock.
+
+        External I/O still requires the separate fresh guarded boundary.
+        """
+        _require_aware(now, "lease clock")
+        _validate_authority(installation, lease)
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            self._current_installation(cursor, installation, now=now, require_ready=True)
+            row = self._lease_row(cursor, lease, for_update=False)
+            self._assert_lease_row(row, lease, now=now)
+            return _resource_from_row(row), _cursor_from_row(row)
 
     def cycle_page_count(
         self,
@@ -1289,7 +1691,10 @@ class PostgresAcquisitionState:
         next_eligible_at: datetime,
         now: datetime,
         staged_response: bytes | None = None,
+        provider_condition: Literal["sap_session_cleanup_required"] | None = None,
     ) -> AcquisitionCaptureAttemptV1:
+        if provider_condition is not None and installation.source_type != "sap_b1":
+            raise AcquisitionStateConflict("provider condition requires SAP installation")
         if staged_response is not None and (
             installation.source_type != "notion"
             or not isinstance(command, RawCaptureCommandV3)
@@ -1338,6 +1743,7 @@ class PostgresAcquisitionState:
                 cycle_complete,
                 next_eligible_at,
                 command_digest,
+                provider_condition,
             )
             if existing is not None:
                 actual = (
@@ -1348,6 +1754,7 @@ class PostgresAcquisitionState:
                     bool(existing["cycle_complete"]),
                     existing["next_eligible_at"],
                     str(existing["command_digest"]),
+                    existing["provider_condition"],
                 )
                 if actual != expected:
                     raise AcquisitionStateConflict(
@@ -1361,10 +1768,10 @@ class PostgresAcquisitionState:
                     installation_generation, capture_id, resource_id, lane,
                     page_digest, cursor_before, cursor_after, cursor_version_before,
                     cycle_complete, next_eligible_at, command_digest, command_payload,
-                    status, receipt_payload, receipt_digest, created_at, updated_at
+                    status, receipt_payload, receipt_digest, created_at, updated_at, provider_condition
                 ) VALUES (
                     %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
-                    %s, %s, %s, %s, %s, 'prepared', NULL, NULL, %s, %s
+                    %s, %s, %s, %s, %s, 'prepared', NULL, NULL, %s, %s, %s
                 )
                 RETURNING *
                 """,
@@ -1384,6 +1791,7 @@ class PostgresAcquisitionState:
                     Jsonb(command_values),
                     now,
                     now,
+                    provider_condition,
                 ),
             )
             created = cursor.fetchone()
@@ -1503,7 +1911,33 @@ class PostgresAcquisitionState:
             connection.transaction(),
             connection.cursor(row_factory=dict_row) as cursor,
         ):
-            self._current_installation(cursor, installation, now=now, require_ready=True)
+            cleanup_required = False
+            if installation.source_type == "sap_b1":
+                cursor.execute(
+                    "SELECT provider_condition FROM connector_runtime.raw_capture_attempts WHERE tenant_id=%s "
+                    "AND source_instance_id=%s AND connector_installation_id=%s AND installation_generation=%s AND capture_id=%s",
+                    (
+                        *_installation_key(installation),
+                        installation.installation_generation,
+                        capture_id,
+                    ),
+                )
+                condition_row = cursor.fetchone()
+                cleanup_required = (
+                    condition_row is not None
+                    and condition_row["provider_condition"] == "sap_session_cleanup_required"
+                )
+            if cleanup_required:
+                if installation.source_type != "sap_b1":
+                    raise AcquisitionStateConflict("SAP capture condition source differs")
+                cursor.execute(
+                    "SELECT 1 FROM connector_runtime.ingestion_installations WHERE tenant_id=%s "
+                    "AND source_instance_id=%s AND connector_installation_id=%s FOR UPDATE",
+                    _installation_key(installation),
+                )
+            self._current_installation(
+                cursor, installation, now=now, require_ready=True, lock=not cleanup_required
+            )
             resource_row = self._lease_row(cursor, lease, for_update=True)
             self._assert_lease_row(resource_row, lease, now=now)
             attempt_row = self._attempt_row(cursor, installation, capture_id, for_update=True)
@@ -1529,7 +1963,8 @@ class PostgresAcquisitionState:
                 """
                 UPDATE connector_runtime.ingestion_resources
                 SET cursor_value = %s, cursor_version = cursor_version + 1,
-                    cycle_complete = %s, next_eligible_at = %s, updated_at = %s
+                    cycle_complete = %s, next_eligible_at = %s, updated_at = %s,
+                    provider_attempts_for_cursor = 0
                 WHERE tenant_id = %s AND source_instance_id = %s
                   AND connector_installation_id = %s AND installation_generation = %s
                   AND resource_id = %s AND lane = %s
@@ -1564,6 +1999,28 @@ class PostgresAcquisitionState:
             updated_attempt = cursor.fetchone()
             assert updated_attempt is not None
             completed = _attempt_from_row(updated_attempt)
+            if cleanup_required:
+                cursor.execute(
+                    "UPDATE connector_runtime.ingestion_installations SET paused=true,updated_at=%s "
+                    "WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s",
+                    (now, *_installation_key(installation)),
+                )
+                cursor.execute(
+                    """UPDATE connector_runtime.ingestion_resources
+                    SET lease_owner_id=NULL,lease_token_digest=NULL,lease_expires_at=NULL,
+                        lease_fencing_token=lease_fencing_token+1,updated_at=%s
+                    WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s
+                      AND installation_generation=%s""",
+                    (now, *_installation_key(installation), installation.installation_generation),
+                )
+                self._insert_operator_event(
+                    cursor,
+                    installation,
+                    event_kind="pause",
+                    operator_id="sap-b1-session-lifecycle",
+                    reason="sap_session_cleanup_required",
+                    now=now,
+                )
             assert completed.receipt is not None
             return AcquisitionCaptureResultV1(
                 attempt=completed,
@@ -2203,6 +2660,9 @@ def _attempt_from_row(row: dict[str, Any]) -> AcquisitionCaptureAttemptV1:
         command_digest=str(row["command_digest"]),
         status=cast(Literal["prepared", "custody_recorded", "complete"], str(row["status"])),
         receipt=receipt,
+        provider_condition=cast(
+            Literal["sap_session_cleanup_required"] | None, row["provider_condition"]
+        ),
     )
 
 

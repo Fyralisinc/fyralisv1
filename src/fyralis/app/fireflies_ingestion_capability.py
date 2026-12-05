@@ -28,7 +28,7 @@ from fyralis.connectors import (
     replay_fireflies_documents_v1,
 )
 from fyralis.evidence import EvidenceLedger
-from fyralis.evidence.postgres import ConnectionFactory
+from fyralis.evidence import ConnectionFactory
 from fyralis.foundation import Contract, PrincipalContext, PrincipalId
 from fyralis.ingestion import (
     AuthorityAssertionV1,
@@ -68,7 +68,7 @@ class FirefliesDocumentProjectorV1:
             current = self._current()
             if current is None:
                 raise PermissionError("Fireflies current approval is unavailable")
-            from fyralis.connectors.fireflies.types import fireflies_authority_digest_v1
+            from fyralis.connectors import fireflies_authority_digest_v1
 
             attrs = dict(adaptation.occurrence.attributes)
             if (

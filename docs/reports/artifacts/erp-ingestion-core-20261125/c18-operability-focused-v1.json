@@ -1,0 +1,36 @@
+{
+  "boundary": "owned TLS PostgreSQL and actual fabricated HTTP acquisition; normalization/redrive broker uses explicit confirmed in-memory adapter; existing EvidenceCoordinator durable PostgreSQL worker",
+  "files": {
+    "src/fyralis/connectors/erp_synthetic/operability.py": "4041533e0d752e87e53cc52f3e17cae4532cd93836942dd4f3782e277030bd8f",
+    "tests/connectors/test_erp_operability_postgres.py": "4e570384908b65bcdee5f4c83e1f33ef235cc485aa558e6b92ac7409a774fb55"
+  },
+  "infrastructure": "c18-operability-infrastructure-v2.json",
+  "nodes": [
+    "tests/connectors/test_erp_operability_postgres.py::test_native_health_fault_stale_correction_and_reconciliation",
+    "tests/connectors/test_erp_operability_postgres.py::test_confirmed_trace_dlq_redrive_and_privacy"
+  ],
+  "observed_assertions": {
+    "actionable_changed_capture_count": 1,
+    "actionable_snapshot_revision_delta": -1,
+    "complete_durable_trace_outputs": 1,
+    "cursor_progress_age_seconds": 9,
+    "dlq_counter": 1,
+    "eligible_work_age_seconds": 7,
+    "explicit_expectation_correction": "healthy",
+    "failure_counter": 1,
+    "missing_durable_output_rejected": true,
+    "payload_credential_token_absent_from_snapshot_and_captured_logs": true,
+    "provider_reads_during_deferral": 0,
+    "rate_delay_seconds": 1,
+    "raw_offset_commits_after_redrive": 1,
+    "resolved_redrive_counter": 1,
+    "stale_rejection_counter": 1
+  },
+  "preserved_setup_failure": {
+    "cause": "test selected normalized instead of actual normalized_envelope enum",
+    "correction": "selector corrected; no runtime change"
+  },
+  "schema_version": "erp-operability-focused-v1",
+  "scope": "process-lifetime counters, explicit observer hooks; not persistent monitoring or full native broker qualification",
+  "status": "passed"
+}

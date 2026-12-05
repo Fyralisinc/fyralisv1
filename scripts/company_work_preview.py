@@ -8,8 +8,9 @@ import threading
 import time
 from collections.abc import Callable
 from datetime import datetime
+from functools import partial
 from pathlib import Path
-from typing import Annotated, Any, Literal
+from typing import TYPE_CHECKING, Annotated, Any, Literal
 
 from pydantic import Field, model_validator
 
@@ -23,12 +24,13 @@ from fyralis.app.generated_tools import (
 from fyralis.app.goal_declarations import GoalDeclarationGrant
 from fyralis.app.maintained_reports import MaintainedReconciliation, reconciliation_probe
 from fyralis.app.operational_accounts import OperationalAccount, operational_bindings
+from fyralis.app.staff_preset_runtime import StaffPresetInputs
+from fyralis.app.staff_questions import staff_channel_resource
 from fyralis.app.workflow_authoring import WorkflowAuthoringPolicy
 from fyralis.app.workflow_qualification import (
     WorkflowQualificationSource,
     workflow_qualification_reader,
 )
-from fyralis.connectors import repository_bindings
 from fyralis.execution import (
     CapabilityBindingRef,
     CompanyReferenceCandidate,
@@ -50,6 +52,10 @@ from fyralis.foundation import (
 from fyralis.objects import BindEvidenceRequest, Mention, ObjectKind
 from fyralis.semantic_loop import CapabilityReference
 from fyralis.tools import ToolBinding, ToolContext, ToolRef
+
+if TYPE_CHECKING:
+    from fyralis.app.staff_questions import StaffQuestions
+    from fyralis.app.whatsapp_intake_review import WhatsAppIntakeReviewApi
 
 Key = Annotated[str, Field(min_length=1, max_length=200)]
 
@@ -80,6 +86,19 @@ class LocalWorkConfig(Contract):
     bindings: tuple[CapabilityBindingRef, ...] = Field(default=(), max_length=64)
     workflow_authoring: WorkflowAuthoringPolicy | None = Field(
         default=None, exclude_if=lambda value: value is None
+    )
+    workflow_record_sources: tuple[Key, ...] = Field(
+        default=(), max_length=31, exclude_if=lambda value: not value
+    )
+    workflow_import_only: bool = Field(default=False, exclude_if=lambda value: not value)
+    staff_workflow_presets: dict[Key, StaffPresetInputs] = Field(
+        default_factory=dict, max_length=6, exclude_if=lambda value: not value
+    )
+    web_staff_recipients: tuple[Key, ...] = Field(
+        default=(), max_length=20, exclude_if=lambda value: not value
+    )
+    simulated_staff_recipients: tuple[Key, ...] = Field(
+        default=(), max_length=20, exclude_if=lambda value: not value
     )
     workflow_qualifications: tuple[WorkflowQualificationSource, ...] = Field(
         default=(), max_length=24, exclude_if=lambda value: not value
@@ -114,12 +133,52 @@ class LocalWorkConfig(Contract):
     )
     goal_completion_approvals: dict[Key, Key] = Field(default_factory=dict, max_length=100)
 
+    @property
+    def staff_recipients(self) -> tuple[str, ...]:
+        return self.web_staff_recipients or self.simulated_staff_recipients
+
+    @property
+    def staff_channel(self) -> Literal["web", "simulated_whatsapp"]:
+        return "web" if self.web_staff_recipients else "simulated_whatsapp"
+
+    def staff_resource(self, member: str) -> str:
+        return staff_channel_resource(self.staff_channel, member)
+
+    @property
+    def staff_resources(self) -> frozenset[str]:
+        return frozenset(self.staff_resource(member) for member in self.staff_recipients)
+
     @model_validator(mode="after")
     def reviewed(self) -> LocalWorkConfig:
+        if self.workflow_import_only:
+            allowed = {
+                ToolRef(tool_id="artifact." + name, version=1)
+                for name in ("upload", "head", "preview", "index")
+            }
+            required = {
+                ToolRef(tool_id="artifact." + name, version=1) for name in ("upload", "preview")
+            }
+            if (
+                not required <= set(self.tools) <= allowed
+                or self.bindings
+                or self.workflow_authoring
+                or self.goal_completion_scope
+                or self.staff_recipients
+                or self.operational_accounts
+                or self.workflow_record_sources
+                or self.integer_tools
+                or self.checkout_root
+                or self.maintained_reconciliations
+                or self.integer_profiles
+            ):
+                raise ValueError(
+                    "The import-only profile requires artifact upload and preview for its originals"
+                )
         if (
             not self.bindings
             and self.workflow_authoring is None
             and self.goal_completion_scope is None
+            and not self.workflow_import_only
         ):
             raise ValueError("Install a reviewed binding or an explicit workflow authoring policy")
         workspace_resources = {w.resource_id for w in self.workspaces}
@@ -186,7 +245,59 @@ class LocalWorkConfig(Contract):
             raise ValueError(
                 "Knowledge scopes require an explicitly configured local company scope"
             )
-        resources |= operational_resources
+        if self.web_staff_recipients and self.simulated_staff_recipients:
+            raise ValueError("Use one staff channel for each reviewed installation")
+        staff_resources = self.staff_resources
+        if len(staff_resources) != len(self.staff_recipients) or staff_resources & (
+            workspace_resources | operational_resources
+        ):
+            raise ValueError("Staff recipient resources must be distinct from other resources")
+        if self.workflow_record_sources and (
+            len(set(self.workflow_record_sources)) != len(self.workflow_record_sources)
+            or "workflow-reports" in self.workflow_record_sources
+            or not {*self.workflow_record_sources, "workflow-reports"} <= workspace_resources
+        ):
+            raise ValueError("Record checks need distinct reviewed source and report workspaces")
+        resources |= operational_resources | staff_resources
+        if self.staff_workflow_presets:
+            from fyralis.app.jagadamba_staff_presets import PRESETS
+
+            authoring = self.workflow_authoring
+            if authoring is None or not self.workflow_record_sources or not staff_resources:
+                raise ValueError("Built-in workflows require a reviewed records and staff policy")
+            required_tools = {
+                "records.check",
+                "records.measure",
+                "records.report",
+                "records.verify",
+                "staff.question.send",
+                "staff.question.read",
+            }
+            if not required_tools <= {t.tool_id for t in authoring.tools if t.version == 1}:
+                raise ValueError("Admit the exact record and staff tools for built-in workflows")
+            workspace_references = {
+                entry.native_id for entry in self.references if entry.native_kind == "workspace"
+            }
+            channel_references = {
+                entry.native_id for entry in self.references if entry.native_kind == "staff_channel"
+            }
+            for name, inputs in self.staff_workflow_presets.items():
+                preset = PRESETS.get(name)
+                scopes = {ref.resource_id for ref in inputs.sources.values()}
+                recipients = set(inputs.staff.values())
+                channels = {self.staff_resource(member) for member in recipients}
+                work_scope = scopes | {"workflow-reports"} | channels
+                if (
+                    preset is None
+                    or set(inputs.sources) != set(preset.sources)
+                    or set(inputs.staff) != set(preset.roles)
+                    or not scopes <= set(self.workflow_record_sources)
+                    or not {*scopes, "workflow-reports"} <= workspace_references
+                    or not recipients <= set(self.staff_recipients)
+                    or not channels <= channel_references
+                    or not work_scope <= authoring.resource_ids
+                ):
+                    raise ValueError("A built-in source or staff role lacks its reviewed scope")
         if self.workflow_authoring is not None and (
             not self.workflow_authoring.resource_ids <= resources
             or not set(self.workflow_authoring.tools) <= set(self.tools)
@@ -210,6 +321,12 @@ class LocalWorkConfig(Contract):
             for r in self.references
         ):
             raise ValueError("Workspace references must name installed resources")
+        if any(
+            (r.native_kind == "staff" and r.native_id not in self.staff_recipients)
+            or (r.native_kind == "staff_channel" and r.native_id not in staff_resources)
+            for r in self.references
+        ):
+            raise ValueError("Staff references must name an explicitly admitted recipient")
         return self
 
 
@@ -236,13 +353,20 @@ class ReviewedCompanyWork:
         pursuit_gate: Callable[[], None] | None = None,
         pursuit_provider_free: bool = False,
         pursuit_restart_authorizer: Callable[..., Any] | None = None,
+        saved_reads_only: bool = False,
+        invoice_tools: bool = False,
+        invoice_review: bool = False,
+        staff_questions: StaffQuestions | None = None,
+        import_targets: frozenset[tuple[str, str]] | None = None,
     ) -> None:
+        if config.workflow_import_only != bool(import_targets):
+            raise ValueError("The import-only profile requires exact roster-approved original files")
         if policy.actor_object_id is None:
             raise ValueError("Company work requires an attributed existing operator")
         self.config, self.policy = config, policy
         self.runtime: RuntimeApplication | None = None
         self.clock = clock or SystemClock()
-        if config.deadline <= self.clock.now():
+        if not saved_reads_only and config.deadline <= self.clock.now():
             raise ValueError("Reviewed work deadline has already ended")
         workspaces = {}
         repositories = {}
@@ -259,6 +383,8 @@ class ReviewedCompanyWork:
                 repositories[workspace.resource_id] = self._root(workspace.repository_root)
         modules: tuple[Callable[[str, Any], tuple[ToolBinding, ...]], ...] = ()
         if repositories:
+            from fyralis.connectors.operations.repository import repository_bindings
+
             assert config.checkout_root is not None
             checkout = Path(config.checkout_root)
             if not checkout.is_absolute() or checkout.is_symlink():
@@ -266,6 +392,24 @@ class ReviewedCompanyWork:
             if not checkout.parent.is_dir():
                 raise ValueError("The owned checkout parent must already exist")
             modules = (lambda cid, store: repository_bindings(cid, store, repositories, checkout),)
+        if invoice_tools:
+            from fyralis.connectors.operations.jagadamba_invoice import invoice_bindings
+
+            modules += (invoice_bindings,)
+        if config.workflow_record_sources:
+            from fyralis.connectors.operations.workflow_records import workflow_record_bindings
+
+            modules += (partial(
+                workflow_record_bindings, source_resources=frozenset(config.workflow_record_sources)
+            ),)
+        if config.staff_recipients and (
+            staff_questions is None
+            or staff_questions.tenant != str(policy.principal.tenant_id)
+            or staff_questions.channel != config.staff_channel
+            or not {str(policy.principal.principal_id), *config.staff_recipients}
+            <= staff_questions.members
+        ):
+            raise ValueError("Staff tools need a sender and recipients enrolled in the reviewed channel")
         allowed_bindings = frozenset(
             (b.capability_id, b.capability_version, b.binding_version) for b in config.bindings
         )
@@ -282,6 +426,7 @@ class ReviewedCompanyWork:
                     frozenset(
                         (
                             *workspaces,
+                            *config.staff_resources,
                             *(r for a in config.operational_accounts for r in a.resource_labels),
                         )
                     ),
@@ -289,7 +434,7 @@ class ReviewedCompanyWork:
                     config.max_tool_calls,
                     config.deadline,
                 )
-                if p == policy.principal
+                if not saved_reads_only and not config.workflow_import_only and p == policy.principal
                 else None
             ),
             references=NativeSlotResolver(
@@ -297,7 +442,8 @@ class ReviewedCompanyWork:
             ),
             reference_authorized=self.reference_authorized,
             authorize_binding=lambda p, b: (
-                p == policy.principal
+                not saved_reads_only
+                and p == policy.principal
                 and (b.capability.capability_id, b.capability.version, b.version)
                 in allowed_bindings
             ),
@@ -320,6 +466,9 @@ class ReviewedCompanyWork:
                 key: AccessLabel(tenant_id=policy.principal.tenant_id, required_compartments=value)
                 for key, value in config.knowledge_scopes.items()
             },
+            **({"staff_questions": staff_questions} if config.staff_recipients else {}),
+            staff_workflow_presets=config.staff_workflow_presets,
+            import_targets=import_targets,
             reply_poll_seconds=config.reply_poll_seconds,
             goal_completion_scope=config.goal_completion_scope,
             goal_completion_approvals=config.goal_completion_approvals,
@@ -327,18 +476,23 @@ class ReviewedCompanyWork:
             pursuit_provider_free=pursuit_provider_free,
             pursuit_restart_authorizer=pursuit_restart_authorizer,
             verification_recovery_seconds=config.verification_recovery_seconds,
+            saved_reads_only=saved_reads_only,
             clock=self.clock,
             workflow_authoring_policy=config.workflow_authoring,
             workflow_authoring_model=workflow_authoring_model,
-            workflow_qualify=lambda p, frame: workflow_qualification_reader(
-                self.installation, config.workflow_qualifications
-            )(p, frame),
+            workflow_qualify=(
+                lambda p, frame: workflow_qualification_reader(
+                    self.installation, config.workflow_qualifications
+                )(p, frame)
+            )
+            if not invoice_tools or config.workflow_qualifications
+            else None,
             context=lambda p: {
                 "actor_object_id": str(policy.actor_object_id),
                 "provider_object_id": str(policy.capability_provider_object_id)
                 if policy.capability_provider_object_id
                 else None,
-                "workflow_authoring_available": config.workflow_authoring is not None,
+                "workflow_authoring_available": not saved_reads_only and config.workflow_authoring is not None,
                 "workspace_ids": [
                     r for r in workspaces if self.installation._can_read_workspace(p, r)
                 ],
@@ -348,6 +502,27 @@ class ReviewedCompanyWork:
             reconciliation_probe(self.installation, policy.principal, spec)
             for spec in config.maintained_reconciliations
         )
+        self.invoice_review: WhatsAppIntakeReviewApi | None = None
+        if invoice_review:
+            from fyralis.app.whatsapp_gateway_runtime import (
+                compose_environment_whatsapp_intake_review_v1,
+            )
+            from fyralis.connectors.operations.jagadamba_invoice import resolve_invoice
+            from fyralis.connectors.operations.jagadamba_review import reviewed_media_bindings
+
+            def can_read_invoice(p: PrincipalContext, key: str) -> bool:
+                try:
+                    return bool(resolve_invoice(self.installation.artifacts, p, f"invoice-{key}"))
+                except (PermissionError, ValueError):
+                    return False
+
+            review = compose_environment_whatsapp_intake_review_v1(
+                str(policy.principal.tenant_id), can_read_invoice
+            )
+            self.invoice_review = review
+            self.installation.modules += (
+                lambda connection_id, store: reviewed_media_bindings(connection_id, store, review),
+            )
 
     def _integer_module(self, connection_id: str, store: Any) -> tuple[ToolBinding, ...]:
         profiles = {p.profile_id: p for p in self.config.integer_profiles}
@@ -381,11 +556,20 @@ class ReviewedCompanyWork:
             raise ValueError("Reviewed resource roots must be existing absolute directories")
         return path.resolve(strict=True)
 
-    def candidates(self, principal: PrincipalContext) -> tuple[CompanyReferenceCandidate, ...]:
+    def candidates(
+        self, principal: PrincipalContext, *, exact: GroundedReference | None = None,
+    ) -> tuple[CompanyReferenceCandidate, ...]:
         if principal != self.policy.principal or self.runtime is None:
             return ()
         result = []
         for mapping in self.config.references:
+            if exact is not None and (
+                mapping.native_kind != exact.native_kind
+                or mapping.native_id != exact.native_id
+                or str(mapping.canonical_id) != exact.canonical_id
+                or str(mapping.evidence_id) != exact.source_reference
+            ):
+                continue
             source = self.runtime.evidence.get(principal.tenant_id, mapping.evidence_id, principal)
             obj = self.runtime.objects.get(principal.tenant_id, mapping.canonical_id, principal)
             if (
@@ -439,7 +623,12 @@ class ReviewedCompanyWork:
     def reference_authorized(
         self, principal: PrincipalContext, reference: GroundedReference
     ) -> bool:
-        return reference in tuple(c.reference for c in self.candidates(principal))
+        # The preparer relabels a resolved source with the method's slot key.
+        # The current reviewed mapping must still match every other reference field.
+        return any(
+            candidate.reference.model_copy(update={"key": reference.key}) == reference
+            for candidate in self.candidates(principal, exact=reference)
+        )
 
     def reference_current(self, principal: PrincipalContext, reference: GroundedReference) -> bool:
         if not self.reference_authorized(principal, reference):

@@ -79,6 +79,7 @@ def test_ordinary_ask_prepares_native_work_replays_and_returns_actual_result(
         return answer
 
     model.deliberate = deliberate
+    runtime.goal_gaps._reader_authorizer = policy.product_goal_authorizer
     runtime = replace(runtime, work=svc, goal_clarifications=feedback)
     app, _, headers = browser(runtime, policy)
 

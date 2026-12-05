@@ -16,7 +16,7 @@ from fyralis.app.source_connection_lifecycle import (
     SourceConnectionStateV1,
 )
 from fyralis.app.source_native_runner import GovernedNativeAcquisitionRunnerV1
-from fyralis.connectors.ashby import (
+from fyralis.connectors import (
     AshbyAuthorityV1,
     AshbyClientV1,
     AshbyError,
@@ -28,8 +28,8 @@ from fyralis.connectors.ashby import (
     decode_jobs_page,
     replay_ashby_webhook_wakeup_v1,
 )
-from fyralis.connectors.http import SourceHttpUnavailable
-from fyralis.connectors.runtime import (
+from fyralis.connectors import SourceHttpUnavailable
+from fyralis.connectors import (
     AcquisitionCaptureAttemptV1,
     AcquisitionCaptureResultV1,
     AcquisitionLaneV1,

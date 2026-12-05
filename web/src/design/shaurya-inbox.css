@@ -1,0 +1,200 @@
+.shaurya-inbox {
+  width: min(100%, 816px);
+  margin-inline: auto;
+  padding: clamp(20px, 5vh, 48px) clamp(16px, 4vw, 28px) 32px;
+}
+.shaurya-inbox-preview {
+  padding: 0;
+}
+.shaurya-inbox-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.shaurya-inbox-heading h1,
+.shaurya-inbox-heading h2 {
+  margin: 0;
+}
+.shaurya-inbox-heading h1 {
+  font-size: var(--type-page-title);
+  line-height: 1.2;
+}
+.shaurya-inbox-heading h2 {
+  font-size: 1.125rem;
+}
+.shaurya-inbox-scope {
+  margin: 0 0 14px;
+  color: var(--muted);
+}
+.shaurya-inbox-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--line);
+}
+.shaurya-inbox-items > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-block-end: 1px solid var(--line);
+}
+button.shaurya-inbox-item {
+  display: grid;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 12px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.shaurya-inbox-item:hover {
+  background: var(--surface-soft);
+}
+.shaurya-inbox-item > :not(strong),
+.shaurya-inbox-mark {
+  color: var(--muted);
+  font-size: var(--type-caption);
+}
+.shaurya-inbox-item-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.shaurya-inbox-unread {
+  color: var(--accent);
+  font-weight: 650;
+}
+.shaurya-inbox-mark,
+.shaurya-inbox-heading button,
+.shaurya-question > button {
+  min-height: 44px;
+}
+.shaurya-question form {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.shaurya-question label {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+}
+.shaurya-question textarea {
+  min-height: 96px;
+}
+@media (max-width: 520px) {
+  .shaurya-inbox-items > li {
+    display: grid;
+    justify-content: stretch;
+    gap: 0;
+  }
+  .shaurya-inbox-mark {
+    justify-self: start;
+    margin-inline-start: 8px;
+  }
+}
+
+.shaurya-follow-up-detail {
+  margin-block-start: 18px;
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+.shaurya-follow-up-detail h2 {
+  margin: 4px 0 12px;
+}
+.shaurya-follow-up-kind,
+.shaurya-follow-up-detail dt {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--type-meta);
+}
+.shaurya-follow-up-detail dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+.shaurya-follow-up-detail dd {
+  margin: 3px 0 0;
+}
+.shaurya-follow-up-instruction {
+  white-space: pre-wrap;
+}
+.shaurya-follow-up-response {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  border-block-start: 1px solid var(--line);
+  padding-block: 16px 0;
+}
+.shaurya-follow-up-detail > button {
+  margin-block-start: 12px;
+}
+.shaurya-follow-up-detail button {
+  min-height: 44px;
+}
+
+.shaurya-follow-up-updates {
+  border-block-start: 1px solid var(--line);
+  margin-top: 20px;
+  padding-top: 16px;
+}
+.shaurya-follow-up-updates h3 {
+  margin: 0 0 12px;
+}
+.shaurya-follow-up-updates ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.shaurya-follow-up-updates li {
+  margin: 0 0 16px;
+}
+.shaurya-follow-up-updates li div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.shaurya-follow-up-updates li p {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+}
+.shaurya-follow-up-updates time,
+.shaurya-follow-up-audience {
+  color: var(--muted);
+  font-size: var(--type-meta);
+}
+
+.shaurya-shared-follow-ups {
+  margin-block: 24px;
+}
+.shaurya-shared-follow-ups h3 {
+  margin: 0;
+}
+.shaurya-shared-follow-ups article > div {
+  margin-block-start: 12px;
+}
+.shaurya-shared-original {
+  white-space: pre-wrap;
+}
+.shaurya-shared-finance {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.shaurya-shared-finance h4,
+.shaurya-shared-finance p {
+  margin: 0 0 4px;
+}

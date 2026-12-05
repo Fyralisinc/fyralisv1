@@ -1,0 +1,3175 @@
+{
+  "canonical_items": 128,
+  "captures": [
+    {
+      "broker_receipt": {
+        "message_digest": "3a6fb688dbabeb4f7acedd634b6fc3bd32032aacb195482649b3561ab7509350",
+        "message_key": "01853effe1fa99faa6ff1c5a031f5a20aae4b170bff15c5456a1d327b6d7d9c7",
+        "offset": 0,
+        "partition": 2,
+        "stream_name": "fyralis.v1.raw.sap_b1"
+      },
+      "capture_id": "5707fd5568b37ad5aaf2938ace1ce06c",
+      "captured_at": "2026-11-27T04:13:04.006408Z",
+      "connector_installation_id": "sap-demo-installation",
+      "ingress_kind": "sap_b1_poll",
+      "installation_generation": 1,
+      "object_receipt": {
+        "content_digest": "a69a6e3d4c3411f15f56dfdface7571188f86bb9521dd0145ee6eef997894682",
+        "content_length": 1705,
+        "object_key": "raw/v3/01853effe1fa99faa6ff1c5a031f5a20aae4b170bff15c5456a1d327b6d7d9c7"
+      },
+      "page_digest": "a69a6e3d4c3411f15f56dfdface7571188f86bb9521dd0145ee6eef997894682",
+      "raw_message_digest": "3a6fb688dbabeb4f7acedd634b6fc3bd32032aacb195482649b3561ab7509350",
+      "resource_id": "Items",
+      "resource_kind": "items",
+      "schema_version": "raw-custody-receipt-v3",
+      "source_instance_id": "sap-demo-source",
+      "stream_name": "fyralis.v1.raw.sap_b1",
+      "tenant_id": "sap-demo-tenant"
+    },
+    {
+      "broker_receipt": {
+        "message_digest": "3338942b4c3edff7a6a35a6e254b6b6af7cac25b2e07ee3984149c6fb9ebe396",
+        "message_key": "c8c436aef6d5970df2f43daadd562fa57bc2021e2f9b5bd2996ec8b49fc9633a",
+        "offset": 1,
+        "partition": 2,
+        "stream_name": "fyralis.v1.raw.sap_b1"
+      },
+      "capture_id": "31b41f179b61c100e96398031c299dbf",
+      "captured_at": "2026-11-27T04:13:08.947218Z",
+      "connector_installation_id": "sap-demo-installation",
+      "ingress_kind": "sap_b1_poll",
+      "installation_generation": 1,
+      "object_receipt": {
+        "content_digest": "1deb1de1a767464f2be4904e806094bfae1a42623b28291e4000b0938d9f85f5",
+        "content_length": 1699,
+        "object_key": "raw/v3/c8c436aef6d5970df2f43daadd562fa57bc2021e2f9b5bd2996ec8b49fc9633a"
+      },
+      "page_digest": "1deb1de1a767464f2be4904e806094bfae1a42623b28291e4000b0938d9f85f5",
+      "raw_message_digest": "3338942b4c3edff7a6a35a6e254b6b6af7cac25b2e07ee3984149c6fb9ebe396",
+      "resource_id": "Items",
+      "resource_kind": "items",
+      "schema_version": "raw-custody-receipt-v3",
+      "source_instance_id": "sap-demo-source",
+      "stream_name": "fyralis.v1.raw.sap_b1",
+      "tenant_id": "sap-demo-tenant"
+    },
+    {
+      "broker_receipt": {
+        "message_digest": "aabf50b8e6f51b7ae25318a8eff3ea2515c918a91797aa9ca6f42ac5a13365d0",
+        "message_key": "62d5dace4a84645c64f54a10c7f5074b25f40a45cc7a2aab1b4bf2634ee695ae",
+        "offset": 2,
+        "partition": 2,
+        "stream_name": "fyralis.v1.raw.sap_b1"
+      },
+      "capture_id": "8342dff8ff9f33c3bc556e3f6df7aac7",
+      "captured_at": "2026-11-27T04:13:11.100685Z",
+      "connector_installation_id": "sap-demo-installation",
+      "ingress_kind": "sap_b1_poll",
+      "installation_generation": 1,
+      "object_receipt": {
+        "content_digest": "fce3f0658b7a9207d06ca50e31b8fb208c1f894bb9117a4d5375c5f964423288",
+        "content_length": 1700,
+        "object_key": "raw/v3/62d5dace4a84645c64f54a10c7f5074b25f40a45cc7a2aab1b4bf2634ee695ae"
+      },
+      "page_digest": "fce3f0658b7a9207d06ca50e31b8fb208c1f894bb9117a4d5375c5f964423288",
+      "raw_message_digest": "aabf50b8e6f51b7ae25318a8eff3ea2515c918a91797aa9ca6f42ac5a13365d0",
+      "resource_id": "Items",
+      "resource_kind": "items",
+      "schema_version": "raw-custody-receipt-v3",
+      "source_instance_id": "sap-demo-source",
+      "stream_name": "fyralis.v1.raw.sap_b1",
+      "tenant_id": "sap-demo-tenant"
+    },
+    {
+      "broker_receipt": {
+        "message_digest": "7e3e76c6a21d8450a09225cda072f7a2af2905299d905b0698cd7fb0a82c81aa",
+        "message_key": "26c0952efcf66de0bc427fb84e664656b9e76c781b448a8b6ee02d7100be120c",
+        "offset": 3,
+        "partition": 2,
+        "stream_name": "fyralis.v1.raw.sap_b1"
+      },
+      "capture_id": "90d4fb97948d32e44dc029e8c25e1717",
+      "captured_at": "2026-11-27T04:13:13.508346Z",
+      "connector_installation_id": "sap-demo-installation",
+      "ingress_kind": "sap_b1_poll",
+      "installation_generation": 1,
+      "object_receipt": {
+        "content_digest": "291976c18c305b882ca02b92b1db1cbf39af6169180c072a9648da5130f24cc0",
+        "content_length": 1643,
+        "object_key": "raw/v3/26c0952efcf66de0bc427fb84e664656b9e76c781b448a8b6ee02d7100be120c"
+      },
+      "page_digest": "291976c18c305b882ca02b92b1db1cbf39af6169180c072a9648da5130f24cc0",
+      "raw_message_digest": "7e3e76c6a21d8450a09225cda072f7a2af2905299d905b0698cd7fb0a82c81aa",
+      "resource_id": "Items",
+      "resource_kind": "items",
+      "schema_version": "raw-custody-receipt-v3",
+      "source_instance_id": "sap-demo-source",
+      "stream_name": "fyralis.v1.raw.sap_b1",
+      "tenant_id": "sap-demo-tenant"
+    },
+    {
+      "broker_receipt": {
+        "message_digest": "93f0e90dd4c8b9ae7c1c029164ab5a0121597f96f1ab8addef6f4ff8d1998338",
+        "message_key": "03e83ddb9e460a3b940688df09624f0af53066c8e1643e158ad7ab2d5dbef9b1",
+        "offset": 0,
+        "partition": 0,
+        "stream_name": "fyralis.v1.raw.sap_b1"
+      },
+      "capture_id": "c7226b619ee8815cf1b871efcecd9281",
+      "captured_at": "2026-11-27T04:13:15.707186Z",
+      "connector_installation_id": "sap-demo-installation",
+      "ingress_kind": "sap_b1_poll",
+      "installation_generation": 1,
+      "object_receipt": {
+        "content_digest": "582360716b75f2fd97297544a915a09afb7afe2960ea7bebd2b1118644c9d13f",
+        "content_length": 1804,
+        "object_key": "raw/v3/03e83ddb9e460a3b940688df09624f0af53066c8e1643e158ad7ab2d5dbef9b1"
+      },
+      "page_digest": "582360716b75f2fd97297544a915a09afb7afe2960ea7bebd2b1118644c9d13f",
+      "raw_message_digest": "93f0e90dd4c8b9ae7c1c029164ab5a0121597f96f1ab8addef6f4ff8d1998338",
+      "resource_id": "BusinessPartners",
+      "resource_kind": "businesspartners",
+      "schema_version": "raw-custody-receipt-v3",
+      "source_instance_id": "sap-demo-source",
+      "stream_name": "fyralis.v1.raw.sap_b1",
+      "tenant_id": "sap-demo-tenant"
+    },
+    {
+      "broker_receipt": {
+        "message_digest": "ae67d9cdad404c4f7d5811e4ced7b3c74023c3b05935a81a841658eadd93c84c",
+        "message_key": "ce4d10f469293456a3f18564a4b780265858b96895eb8729102a1d2ea9dce1c7",
+        "offset": 1,
+        "partition": 0,
+        "stream_name": "fyralis.v1.raw.sap_b1"
+      },
+      "capture_id": "7a2e5b761410d6d1f7d7026126bae002",
+      "captured_at": "2026-11-27T04:13:18.148096Z",
+      "connector_installation_id": "sap-demo-installation",
+      "ingress_kind": "sap_b1_poll",
+      "installation_generation": 1,
+      "object_receipt": {
+        "content_digest": "1ebb1ed27d45696403bead7ed848795de7b6ada505871691adb5949127fb3860",
+        "content_length": 1798,
+        "object_key": "raw/v3/ce4d10f469293456a3f18564a4b780265858b96895eb8729102a1d2ea9dce1c7"
+      },
+      "page_digest": "1ebb1ed27d45696403bead7ed848795de7b6ada505871691adb5949127fb3860",
+      "raw_message_digest": "ae67d9cdad404c4f7d5811e4ced7b3c74023c3b05935a81a841658eadd93c84c",
+      "resource_id": "BusinessPartners",
+      "resource_kind": "businesspartners",
+      "schema_version": "raw-custody-receipt-v3",
+      "source_instance_id": "sap-demo-source",
+      "stream_name": "fyralis.v1.raw.sap_b1",
+      "tenant_id": "sap-demo-tenant"
+    },
+    {
+      "broker_receipt": {
+        "message_digest": "8a564bf9db767021e0da43151275ff3b536abd4df9fb24502019f26635906e82",
+        "message_key": "10cedfc6579a56bfd23d385c9af57c94faa0072f4713aadb78f6719a1692636b",
+        "offset": 2,
+        "partition": 0,
+        "stream_name": "fyralis.v1.raw.sap_b1"
+      },
+      "capture_id": "981444d14c6d4a4814fdd05e47dae20b",
+      "captured_at": "2026-11-27T04:13:20.677502Z",
+      "connector_installation_id": "sap-demo-installation",
+      "ingress_kind": "sap_b1_poll",
+      "installation_generation": 1,
+      "object_receipt": {
+        "content_digest": "19c63e711fc79534063d1dc690d949ed49e628d18352498dea3d514de31189b4",
+        "content_length": 1799,
+        "object_key": "raw/v3/10cedfc6579a56bfd23d385c9af57c94faa0072f4713aadb78f6719a1692636b"
+      },
+      "page_digest": "19c63e711fc79534063d1dc690d949ed49e628d18352498dea3d514de31189b4",
+      "raw_message_digest": "8a564bf9db767021e0da43151275ff3b536abd4df9fb24502019f26635906e82",
+      "resource_id": "BusinessPartners",
+      "resource_kind": "businesspartners",
+      "schema_version": "raw-custody-receipt-v3",
+      "source_instance_id": "sap-demo-source",
+      "stream_name": "fyralis.v1.raw.sap_b1",
+      "tenant_id": "sap-demo-tenant"
+    },
+    {
+      "broker_receipt": {
+        "message_digest": "062bb82c450bff85c2a6beefb531cee6f79e2af35e6f3ff8e0b6ec75d1710479",
+        "message_key": "056ccf4d14632d4d280f7e5db13be0d88b6f2bd61098385ec874da37f0d28d83",
+        "offset": 3,
+        "partition": 0,
+        "stream_name": "fyralis.v1.raw.sap_b1"
+      },
+      "capture_id": "54e0b15d2c8b92ac2d0cc8a6421abecd",
+      "captured_at": "2026-11-27T04:13:22.898128Z",
+      "connector_installation_id": "sap-demo-installation",
+      "ingress_kind": "sap_b1_poll",
+      "installation_generation": 1,
+      "object_receipt": {
+        "content_digest": "7212934062bf0dfba7326562da879136c506f636e6925066c3431aa212b5c12e",
+        "content_length": 1731,
+        "object_key": "raw/v3/056ccf4d14632d4d280f7e5db13be0d88b6f2bd61098385ec874da37f0d28d83"
+      },
+      "page_digest": "7212934062bf0dfba7326562da879136c506f636e6925066c3431aa212b5c12e",
+      "raw_message_digest": "062bb82c450bff85c2a6beefb531cee6f79e2af35e6f3ff8e0b6ec75d1710479",
+      "resource_id": "BusinessPartners",
+      "resource_kind": "businesspartners",
+      "schema_version": "raw-custody-receipt-v3",
+      "source_instance_id": "sap-demo-source",
+      "stream_name": "fyralis.v1.raw.sap_b1",
+      "tenant_id": "sap-demo-tenant"
+    },
+    {
+      "broker_receipt": {
+        "message_digest": "e18c0b6676a07f313107fde45067b99ddd99d1cc4ca17cc8a658bf2269f9a1c0",
+        "message_key": "0cd5cec325a3c565f580555b88aae647561645302e2024b9d14e3f4ab2a9198c",
+        "offset": 4,
+        "partition": 0,
+        "stream_name": "fyralis.v1.raw.sap_b1"
+      },
+      "capture_id": "3e8108d9cb8384b9141bc1bdc93b5924",
+      "captured_at": "2026-11-27T04:13:24.947225Z",
+      "connector_installation_id": "sap-demo-installation",
+      "ingress_kind": "sap_b1_poll",
+      "installation_generation": 1,
+      "object_receipt": {
+        "content_digest": "0955372641fc14ad782640db9169cdedd83b4e6ac5d27aacbaf095c2db0a7eb4",
+        "content_length": 2500,
+        "object_key": "raw/v3/0cd5cec325a3c565f580555b88aae647561645302e2024b9d14e3f4ab2a9198c"
+      },
+      "page_digest": "0955372641fc14ad782640db9169cdedd83b4e6ac5d27aacbaf095c2db0a7eb4",
+      "raw_message_digest": "e18c0b6676a07f313107fde45067b99ddd99d1cc4ca17cc8a658bf2269f9a1c0",
+      "resource_id": "Orders",
+      "resource_kind": "orders",
+      "schema_version": "raw-custody-receipt-v3",
+      "source_instance_id": "sap-demo-source",
+      "stream_name": "fyralis.v1.raw.sap_b1",
+      "tenant_id": "sap-demo-tenant"
+    },
+    {
+      "broker_receipt": {
+        "message_digest": "b92985438a7ca3e6392d04b5ec724e6c06ef9797f4aff4cacedc1711f29c2654",
+        "message_key": "1273aa8350250abf2081d4b3a47686d4f4ac6f3377e5e7d11dd6f7a5552a3fe2",
+        "offset": 5,
+        "partition": 0,
+        "stream_name": "fyralis.v1.raw.sap_b1"
+      },
+      "capture_id": "ded944bd261a7650929ba5648c625bd4",
+      "captured_at": "2026-11-27T04:13:27.323403Z",
+      "connector_installation_id": "sap-demo-installation",
+      "ingress_kind": "sap_b1_poll",
+      "installation_generation": 1,
+      "object_receipt": {
+        "content_digest": "e01d15976389f26b1217b6deccb1262ea2ed37413f3140a5f49ef67326305c41",
+        "content_length": 2507,
+        "object_key": "raw/v3/1273aa8350250abf2081d4b3a47686d4f4ac6f3377e5e7d11dd6f7a5552a3fe2"
+      },
+      "page_digest": "e01d15976389f26b1217b6deccb1262ea2ed37413f3140a5f49ef67326305c41",
+      "raw_message_digest": "b92985438a7ca3e6392d04b5ec724e6c06ef9797f4aff4cacedc1711f29c2654",
+      "resource_id": "Orders",
+      "resource_kind": "orders",
+      "schema_version": "raw-custody-receipt-v3",
+      "source_instance_id": "sap-demo-source",
+      "stream_name": "fyralis.v1.raw.sap_b1",
+      "tenant_id": "sap-demo-tenant"
+    },
+    {
+      "broker_receipt": {
+        "message_digest": "fd9be780913debf28ebf0cd557676267e0dd6b66c58e93d9606c641826bfbcc4",
+        "message_key": "b32ba31db3ef45f66401bccb70f2e8f1f7783b6d94f54070b14fa0e83bfa82d7",
+        "offset": 6,
+        "partition": 0,
+        "stream_name": "fyralis.v1.raw.sap_b1"
+      },
+      "capture_id": "13ef7aa4d2efb0bbb5abe1df9a4f8669",
+      "captured_at": "2026-11-27T04:13:29.678515Z",
+      "connector_installation_id": "sap-demo-installation",
+      "ingress_kind": "sap_b1_poll",
+      "installation_generation": 1,
+      "object_receipt": {
+        "content_digest": "01aff1211f29c9ba9d79bd8259923be0dc940ac64a8f08aebb1d96cb7458e6b9",
+        "content_length": 2509,
+        "object_key": "raw/v3/b32ba31db3ef45f66401bccb70f2e8f1f7783b6d94f54070b14fa0e83bfa82d7"
+      },
+      "page_digest": "01aff1211f29c9ba9d79bd8259923be0dc940ac64a8f08aebb1d96cb7458e6b9",
+      "raw_message_digest": "fd9be780913debf28ebf0cd557676267e0dd6b66c58e93d9606c641826bfbcc4",
+      "resource_id": "Orders",
+      "resource_kind": "orders",
+      "schema_version": "raw-custody-receipt-v3",
+      "source_instance_id": "sap-demo-source",
+      "stream_name": "fyralis.v1.raw.sap_b1",
+      "tenant_id": "sap-demo-tenant"
+    },
+    {
+      "broker_receipt": {
+        "message_digest": "e1788b2e461c351b5e9361c117b227581714d37795e29d28e23d53aacdf33fee",
+        "message_key": "6641b8060ade6879c75214055d956816fdfc494b2e46ba4cbd68320809182cb7",
+        "offset": 7,
+        "partition": 0,
+        "stream_name": "fyralis.v1.raw.sap_b1"
+      },
+      "capture_id": "7394d0f356706453892410d6541405a0",
+      "captured_at": "2026-11-27T04:13:31.786516Z",
+      "connector_installation_id": "sap-demo-installation",
+      "ingress_kind": "sap_b1_poll",
+      "installation_generation": 1,
+      "object_receipt": {
+        "content_digest": "08f3809ba55fc60af2ac7aa9fc170fd0620655b4c7d0716834084cad19b9676e",
+        "content_length": 2451,
+        "object_key": "raw/v3/6641b8060ade6879c75214055d956816fdfc494b2e46ba4cbd68320809182cb7"
+      },
+      "page_digest": "08f3809ba55fc60af2ac7aa9fc170fd0620655b4c7d0716834084cad19b9676e",
+      "raw_message_digest": "e1788b2e461c351b5e9361c117b227581714d37795e29d28e23d53aacdf33fee",
+      "resource_id": "Orders",
+      "resource_kind": "orders",
+      "schema_version": "raw-custody-receipt-v3",
+      "source_instance_id": "sap-demo-source",
+      "stream_name": "fyralis.v1.raw.sap_b1",
+      "tenant_id": "sap-demo-tenant"
+    },
+    {
+      "broker_receipt": {
+        "message_digest": "18cf36ce2011fc1031a9f24d17b617345af87876693413eb0230671ff0eec29a",
+        "message_key": "e6ee93b9744f50c113d04b3d5ca330f1e5db6ecf074605e2a4796e62d65424d3",
+        "offset": 0,
+        "partition": 1,
+        "stream_name": "fyralis.v1.raw.sap_b1"
+      },
+      "capture_id": "a4ed99fb8217d7374f0f9e67f857d65d",
+      "captured_at": "2026-11-27T04:13:34.106292Z",
+      "connector_installation_id": "sap-demo-installation",
+      "ingress_kind": "sap_b1_poll",
+      "installation_generation": 1,
+      "object_receipt": {
+        "content_digest": "04b680284676a4a34b9b727fea2db0278dfcfc47e05ddae8ea57266458f91744",
+        "content_length": 2502,
+        "object_key": "raw/v3/e6ee93b9744f50c113d04b3d5ca330f1e5db6ecf074605e2a4796e62d65424d3"
+      },
+      "page_digest": "04b680284676a4a34b9b727fea2db0278dfcfc47e05ddae8ea57266458f91744",
+      "raw_message_digest": "18cf36ce2011fc1031a9f24d17b617345af87876693413eb0230671ff0eec29a",
+      "resource_id": "Invoices",
+      "resource_kind": "invoices",
+      "schema_version": "raw-custody-receipt-v3",
+      "source_instance_id": "sap-demo-source",
+      "stream_name": "fyralis.v1.raw.sap_b1",
+      "tenant_id": "sap-demo-tenant"
+    },
+    {
+      "broker_receipt": {
+        "message_digest": "113acbbbc34ad90fda8d5e45eaa1df8c9ae8995fa4188a13f4b3c399f501cb2e",
+        "message_key": "dffee471ffd0899bbeb5a2e5c0145c5228d1916b06e5c1ec6d1e7bccc52b76dd",
+        "offset": 1,
+        "partition": 1,
+        "stream_name": "fyralis.v1.raw.sap_b1"
+      },
+      "capture_id": "f523ba87e34221d05dfd4d012e94db55",
+      "captured_at": "2026-11-27T04:13:36.525197Z",
+      "connector_installation_id": "sap-demo-installation",
+      "ingress_kind": "sap_b1_poll",
+      "installation_generation": 1,
+      "object_receipt": {
+        "content_digest": "022e6cc0605645cff74bed22784a0f7bb9495233b554e565175c90dd85de8928",
+        "content_length": 2509,
+        "object_key": "raw/v3/dffee471ffd0899bbeb5a2e5c0145c5228d1916b06e5c1ec6d1e7bccc52b76dd"
+      },
+      "page_digest": "022e6cc0605645cff74bed22784a0f7bb9495233b554e565175c90dd85de8928",
+      "raw_message_digest": "113acbbbc34ad90fda8d5e45eaa1df8c9ae8995fa4188a13f4b3c399f501cb2e",
+      "resource_id": "Invoices",
+      "resource_kind": "invoices",
+      "schema_version": "raw-custody-receipt-v3",
+      "source_instance_id": "sap-demo-source",
+      "stream_name": "fyralis.v1.raw.sap_b1",
+      "tenant_id": "sap-demo-tenant"
+    },
+    {
+      "broker_receipt": {
+        "message_digest": "2c67c8d5aa22df5bbfdc6d2c30c39b0010ed804a62881d1f0f58b71d90e8b2e3",
+        "message_key": "da3b3285d0ac6a16449c69b7a5f7b03050265d308505db0f023ea5ed7321ebbd",
+        "offset": 2,
+        "partition": 1,
+        "stream_name": "fyralis.v1.raw.sap_b1"
+      },
+      "capture_id": "2a9074376ddaf2863d7b6081aefb4c52",
+      "captured_at": "2026-11-27T04:13:38.680510Z",
+      "connector_installation_id": "sap-demo-installation",
+      "ingress_kind": "sap_b1_poll",
+      "installation_generation": 1,
+      "object_receipt": {
+        "content_digest": "8d563fb91bb9481adfc1212712152da2b786a8b7e7324836778b97efa946f007",
+        "content_length": 2511,
+        "object_key": "raw/v3/da3b3285d0ac6a16449c69b7a5f7b03050265d308505db0f023ea5ed7321ebbd"
+      },
+      "page_digest": "8d563fb91bb9481adfc1212712152da2b786a8b7e7324836778b97efa946f007",
+      "raw_message_digest": "2c67c8d5aa22df5bbfdc6d2c30c39b0010ed804a62881d1f0f58b71d90e8b2e3",
+      "resource_id": "Invoices",
+      "resource_kind": "invoices",
+      "schema_version": "raw-custody-receipt-v3",
+      "source_instance_id": "sap-demo-source",
+      "stream_name": "fyralis.v1.raw.sap_b1",
+      "tenant_id": "sap-demo-tenant"
+    },
+    {
+      "broker_receipt": {
+        "message_digest": "f8bab6a587b1987fa96672b17b9d40e7ee66e4a48da6932e1d150d3b409f96af",
+        "message_key": "df0f1e70a85d93676ecc89966944acfd88be5ea63fc10da7760c31582d1629c6",
+        "offset": 3,
+        "partition": 1,
+        "stream_name": "fyralis.v1.raw.sap_b1"
+      },
+      "capture_id": "76f47530fb9cca4f22e0347eaac3e80c",
+      "captured_at": "2026-11-27T04:13:41.086665Z",
+      "connector_installation_id": "sap-demo-installation",
+      "ingress_kind": "sap_b1_poll",
+      "installation_generation": 1,
+      "object_receipt": {
+        "content_digest": "08f3809ba55fc60af2ac7aa9fc170fd0620655b4c7d0716834084cad19b9676e",
+        "content_length": 2451,
+        "object_key": "raw/v3/df0f1e70a85d93676ecc89966944acfd88be5ea63fc10da7760c31582d1629c6"
+      },
+      "page_digest": "08f3809ba55fc60af2ac7aa9fc170fd0620655b4c7d0716834084cad19b9676e",
+      "raw_message_digest": "f8bab6a587b1987fa96672b17b9d40e7ee66e4a48da6932e1d150d3b409f96af",
+      "resource_id": "Invoices",
+      "resource_kind": "invoices",
+      "schema_version": "raw-custody-receipt-v3",
+      "source_instance_id": "sap-demo-source",
+      "stream_name": "fyralis.v1.raw.sap_b1",
+      "tenant_id": "sap-demo-tenant"
+    }
+  ],
+  "claim": "fabricated-local-native-only-pending-grounding",
+  "counts": {
+    "columns": [
+      "boundary",
+      "rows"
+    ],
+    "rows": [
+      [
+        "raw_capture_attempts",
+        16
+      ],
+      [
+        "evidence_items",
+        128
+      ],
+      [
+        "source_heads",
+        128
+      ],
+      [
+        "durable_pending_grounding",
+        128
+      ]
+    ]
+  },
+  "lineage": {
+    "columns": [
+      "evidence_id",
+      "source_instance_id",
+      "source_item_key",
+      "stream_name",
+      "partition_id",
+      "offset_id",
+      "normalized_wire_digest",
+      "raw_lineage",
+      "outcome",
+      "committed_at"
+    ],
+    "rows": [
+      [
+        "ev_68aa32026e8f734b4d3bab9d282bdb48",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/BusinessPartners/A-001",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        0,
+        "94c73e724c5345d4f669659862e43c845eb1d6b0149706948b8f8dcfb05c938a",
+        {
+          "delivery_id": "c7226b619ee8815cf1b871efcecd9281",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 0,
+          "partition": 0,
+          "raw_content_digest": "582360716b75f2fd97297544a915a09afb7afe2960ea7bebd2b1118644c9d13f",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/03e83ddb9e460a3b940688df09624f0af53066c8e1643e158ad7ab2d5dbef9b1",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:16.150817+00:00"
+      ],
+      [
+        "ev_5714d1b62260631c1b2e74aa8909c0dc",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/BusinessPartners/A-002",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        1,
+        "27239470230390f24f6001330f4460f1c0bfa4be0188757a92d174c1f7be0049",
+        {
+          "delivery_id": "c7226b619ee8815cf1b871efcecd9281",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 0,
+          "partition": 0,
+          "raw_content_digest": "582360716b75f2fd97297544a915a09afb7afe2960ea7bebd2b1118644c9d13f",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/03e83ddb9e460a3b940688df09624f0af53066c8e1643e158ad7ab2d5dbef9b1",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:16.371717+00:00"
+      ],
+      [
+        "ev_9f0b393701e267a7ffac3461b7fce438",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/BusinessPartners/A-003",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        2,
+        "9c1160f39f4afd4156e0fe955bd08a9bf06b9a1f96ce2ec28c702c328b052cd9",
+        {
+          "delivery_id": "c7226b619ee8815cf1b871efcecd9281",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 0,
+          "partition": 0,
+          "raw_content_digest": "582360716b75f2fd97297544a915a09afb7afe2960ea7bebd2b1118644c9d13f",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/03e83ddb9e460a3b940688df09624f0af53066c8e1643e158ad7ab2d5dbef9b1",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:16.604858+00:00"
+      ],
+      [
+        "ev_133718c2c71b64b58f855b18a69b2375",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/BusinessPartners/A-004",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        3,
+        "54f04f4cad9dfb1d5220d5bdcc84ff5f049ce93b14a8596e6916debd76ef00f9",
+        {
+          "delivery_id": "c7226b619ee8815cf1b871efcecd9281",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 0,
+          "partition": 0,
+          "raw_content_digest": "582360716b75f2fd97297544a915a09afb7afe2960ea7bebd2b1118644c9d13f",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/03e83ddb9e460a3b940688df09624f0af53066c8e1643e158ad7ab2d5dbef9b1",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:16.841845+00:00"
+      ],
+      [
+        "ev_407e4154040323a259501279a1c060de",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/BusinessPartners/A-005",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        4,
+        "c417ac425b1432dfec0428caea5022dbcd1047a4b7a5addac188cae5ff701652",
+        {
+          "delivery_id": "c7226b619ee8815cf1b871efcecd9281",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 0,
+          "partition": 0,
+          "raw_content_digest": "582360716b75f2fd97297544a915a09afb7afe2960ea7bebd2b1118644c9d13f",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/03e83ddb9e460a3b940688df09624f0af53066c8e1643e158ad7ab2d5dbef9b1",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:17.075155+00:00"
+      ],
+      [
+        "ev_77f240880e958a80da874017f17be7f3",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/BusinessPartners/A-006",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        5,
+        "d9f990f20ea4dc1f4e0942dd7554748baa13aaecd40b45a7ef7c461ba155d97a",
+        {
+          "delivery_id": "c7226b619ee8815cf1b871efcecd9281",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 0,
+          "partition": 0,
+          "raw_content_digest": "582360716b75f2fd97297544a915a09afb7afe2960ea7bebd2b1118644c9d13f",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/03e83ddb9e460a3b940688df09624f0af53066c8e1643e158ad7ab2d5dbef9b1",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:17.298627+00:00"
+      ],
+      [
+        "ev_71aec225f371b5210f5294740320e7ae",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/BusinessPartners/A-007",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        6,
+        "65a6f909b52904a55969f4d876f8192448befbc2c65663326922aebbad77d4e5",
+        {
+          "delivery_id": "c7226b619ee8815cf1b871efcecd9281",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 0,
+          "partition": 0,
+          "raw_content_digest": "582360716b75f2fd97297544a915a09afb7afe2960ea7bebd2b1118644c9d13f",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/03e83ddb9e460a3b940688df09624f0af53066c8e1643e158ad7ab2d5dbef9b1",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:17.614243+00:00"
+      ],
+      [
+        "ev_52b8b149f30c19c1b8f3aa970b7c0070",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/BusinessPartners/A-008",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        7,
+        "a6acf5be3e019d11ed42f51c8b92ebe74e0ddc48e098070552792dd89293fce0",
+        {
+          "delivery_id": "c7226b619ee8815cf1b871efcecd9281",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 0,
+          "partition": 0,
+          "raw_content_digest": "582360716b75f2fd97297544a915a09afb7afe2960ea7bebd2b1118644c9d13f",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/03e83ddb9e460a3b940688df09624f0af53066c8e1643e158ad7ab2d5dbef9b1",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:17.896698+00:00"
+      ],
+      [
+        "ev_857acc49f41a22bfa9c1fb392e50ea91",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/BusinessPartners/A-009",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        8,
+        "59937e0f9ccafb6d36b894b31ee60aa87a7674016f1f012a7dd9b8d21b6a4ade",
+        {
+          "delivery_id": "7a2e5b761410d6d1f7d7026126bae002",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 1,
+          "partition": 0,
+          "raw_content_digest": "1ebb1ed27d45696403bead7ed848795de7b6ada505871691adb5949127fb3860",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/ce4d10f469293456a3f18564a4b780265858b96895eb8729102a1d2ea9dce1c7",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:18.657220+00:00"
+      ],
+      [
+        "ev_a6f0b5db2b6c3d5c6e5e1a720a9332a5",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/BusinessPartners/A-010",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        9,
+        "c21289b46e82b9b14ccb9e429f02edbd4ea21441a41a355b4fad32d7692a45e0",
+        {
+          "delivery_id": "7a2e5b761410d6d1f7d7026126bae002",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 1,
+          "partition": 0,
+          "raw_content_digest": "1ebb1ed27d45696403bead7ed848795de7b6ada505871691adb5949127fb3860",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/ce4d10f469293456a3f18564a4b780265858b96895eb8729102a1d2ea9dce1c7",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:18.911759+00:00"
+      ],
+      [
+        "ev_4d1abaa42d473526b19bd7aa7e291362",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/BusinessPartners/A-011",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        10,
+        "8e7f3c0f8f51904f9138a0de80f4a41950e991c96ed2b89647dcf541e04726af",
+        {
+          "delivery_id": "7a2e5b761410d6d1f7d7026126bae002",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 1,
+          "partition": 0,
+          "raw_content_digest": "1ebb1ed27d45696403bead7ed848795de7b6ada505871691adb5949127fb3860",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/ce4d10f469293456a3f18564a4b780265858b96895eb8729102a1d2ea9dce1c7",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:19.164214+00:00"
+      ],
+      [
+        "ev_6750db2f6b4c40a51c285e70f865e261",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/BusinessPartners/A-012",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        11,
+        "2c039da1f0d1ed70ff9b07b50ab94d90c0f3aa11789c46c580f1ee972dadb81a",
+        {
+          "delivery_id": "7a2e5b761410d6d1f7d7026126bae002",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 1,
+          "partition": 0,
+          "raw_content_digest": "1ebb1ed27d45696403bead7ed848795de7b6ada505871691adb5949127fb3860",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/ce4d10f469293456a3f18564a4b780265858b96895eb8729102a1d2ea9dce1c7",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:19.420517+00:00"
+      ],
+      [
+        "ev_b909928e841a212a20a61b5ee44976d2",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/BusinessPartners/A-013",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        12,
+        "eede2a21ff809d3825fe9bf821131036e865c816158dd360f358bfe105cd7e7f",
+        {
+          "delivery_id": "7a2e5b761410d6d1f7d7026126bae002",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 1,
+          "partition": 0,
+          "raw_content_digest": "1ebb1ed27d45696403bead7ed848795de7b6ada505871691adb5949127fb3860",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/ce4d10f469293456a3f18564a4b780265858b96895eb8729102a1d2ea9dce1c7",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:19.664490+00:00"
+      ],
+      [
+        "ev_4b7c5cbf7dc24d59d13b57ea13260199",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/BusinessPartners/A-014",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        13,
+        "ad17805b3407a39162a63a54e336d0df702cfe06e604c15935f40e8b9d9241b9",
+        {
+          "delivery_id": "7a2e5b761410d6d1f7d7026126bae002",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 1,
+          "partition": 0,
+          "raw_content_digest": "1ebb1ed27d45696403bead7ed848795de7b6ada505871691adb5949127fb3860",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/ce4d10f469293456a3f18564a4b780265858b96895eb8729102a1d2ea9dce1c7",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:19.920554+00:00"
+      ],
+      [
+        "ev_f540d20d5793885214dd203e904db648",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/BusinessPartners/A-015",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        14,
+        "78d67e0180665a78e615455c8f08ab499e44566eac36ef6b79846b819f5fa96d",
+        {
+          "delivery_id": "7a2e5b761410d6d1f7d7026126bae002",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 1,
+          "partition": 0,
+          "raw_content_digest": "1ebb1ed27d45696403bead7ed848795de7b6ada505871691adb5949127fb3860",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/ce4d10f469293456a3f18564a4b780265858b96895eb8729102a1d2ea9dce1c7",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:20.177021+00:00"
+      ],
+      [
+        "ev_4b32a915db1f15aaa3f84c8894f0c685",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/BusinessPartners/A-016",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        15,
+        "8f1c62cc92a3527b260b6b001e3bde5600fc541638ee987ffe837324fea9fdca",
+        {
+          "delivery_id": "7a2e5b761410d6d1f7d7026126bae002",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 1,
+          "partition": 0,
+          "raw_content_digest": "1ebb1ed27d45696403bead7ed848795de7b6ada505871691adb5949127fb3860",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/ce4d10f469293456a3f18564a4b780265858b96895eb8729102a1d2ea9dce1c7",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:20.419504+00:00"
+      ],
+      [
+        "ev_8077745627e67f7e55ffb6d4ac5dad6a",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/BusinessPartners/A-017",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        16,
+        "6446ea1e6b21f51fe393dea5f67482fbbfffdb47bd97201cfb3d595bbb017791",
+        {
+          "delivery_id": "981444d14c6d4a4814fdd05e47dae20b",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 2,
+          "partition": 0,
+          "raw_content_digest": "19c63e711fc79534063d1dc690d949ed49e628d18352498dea3d514de31189b4",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/10cedfc6579a56bfd23d385c9af57c94faa0072f4713aadb78f6719a1692636b",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:21.167426+00:00"
+      ],
+      [
+        "ev_766fd3c6dacdf988f039f56beaeb23bb",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/BusinessPartners/A-018",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        17,
+        "9159fa59549906da039b890b3f83150b453cd0409e1e647e923b185d4cdb33bd",
+        {
+          "delivery_id": "981444d14c6d4a4814fdd05e47dae20b",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 2,
+          "partition": 0,
+          "raw_content_digest": "19c63e711fc79534063d1dc690d949ed49e628d18352498dea3d514de31189b4",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/10cedfc6579a56bfd23d385c9af57c94faa0072f4713aadb78f6719a1692636b",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:21.400093+00:00"
+      ],
+      [
+        "ev_5753855f281f1548fb9572c66702e870",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/BusinessPartners/A-019",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        18,
+        "76f0f1fa04a94f7fec10b69725e96a6a260e37dfe6113f2cf4ce12723125e44c",
+        {
+          "delivery_id": "981444d14c6d4a4814fdd05e47dae20b",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 2,
+          "partition": 0,
+          "raw_content_digest": "19c63e711fc79534063d1dc690d949ed49e628d18352498dea3d514de31189b4",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/10cedfc6579a56bfd23d385c9af57c94faa0072f4713aadb78f6719a1692636b",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:21.659448+00:00"
+      ],
+      [
+        "ev_6ef490d43f22c8e2b7d16092b82aea4d",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/BusinessPartners/A-020",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        19,
+        "f6252357c1665aececa42be3fbbe9681ca13af125568c3be5fa39b4e133e3794",
+        {
+          "delivery_id": "981444d14c6d4a4814fdd05e47dae20b",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 2,
+          "partition": 0,
+          "raw_content_digest": "19c63e711fc79534063d1dc690d949ed49e628d18352498dea3d514de31189b4",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/10cedfc6579a56bfd23d385c9af57c94faa0072f4713aadb78f6719a1692636b",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:21.882347+00:00"
+      ],
+      [
+        "ev_bad89fecdb07edece2d5bd1411e556b7",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/BusinessPartners/A-021",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        20,
+        "5bcc0712e3e6056af859ffa719880f3c5a4f6d56c3464332f6f97a7989c11b98",
+        {
+          "delivery_id": "981444d14c6d4a4814fdd05e47dae20b",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 2,
+          "partition": 0,
+          "raw_content_digest": "19c63e711fc79534063d1dc690d949ed49e628d18352498dea3d514de31189b4",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/10cedfc6579a56bfd23d385c9af57c94faa0072f4713aadb78f6719a1692636b",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:22.101208+00:00"
+      ],
+      [
+        "ev_eaa48969a70e0ddfcf0fdf951d910d9a",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/BusinessPartners/A-022",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        21,
+        "2e5e3362363600309b5a5076352fac0f74de0496179c255fa2b943ac3c1f2a09",
+        {
+          "delivery_id": "981444d14c6d4a4814fdd05e47dae20b",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 2,
+          "partition": 0,
+          "raw_content_digest": "19c63e711fc79534063d1dc690d949ed49e628d18352498dea3d514de31189b4",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/10cedfc6579a56bfd23d385c9af57c94faa0072f4713aadb78f6719a1692636b",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:22.300992+00:00"
+      ],
+      [
+        "ev_c24cd5b849ca8272a1c6ddc15a4425d2",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/BusinessPartners/A-023",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        22,
+        "4048b9e21f095ae6af405f5e85b13bbfe0338ab80b74609bbb86aed5e8299de9",
+        {
+          "delivery_id": "981444d14c6d4a4814fdd05e47dae20b",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 2,
+          "partition": 0,
+          "raw_content_digest": "19c63e711fc79534063d1dc690d949ed49e628d18352498dea3d514de31189b4",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/10cedfc6579a56bfd23d385c9af57c94faa0072f4713aadb78f6719a1692636b",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:22.500561+00:00"
+      ],
+      [
+        "ev_2178f11a0be857ea71ab83c299416f87",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/BusinessPartners/A-024",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        23,
+        "082303b418a947ac74e3d9f234cf494efe3b35f910a47e02457b5e3e5e92d263",
+        {
+          "delivery_id": "981444d14c6d4a4814fdd05e47dae20b",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 2,
+          "partition": 0,
+          "raw_content_digest": "19c63e711fc79534063d1dc690d949ed49e628d18352498dea3d514de31189b4",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/10cedfc6579a56bfd23d385c9af57c94faa0072f4713aadb78f6719a1692636b",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:22.703067+00:00"
+      ],
+      [
+        "ev_37fe5d00908e963f0a5e5bea9452c441",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/BusinessPartners/A-025",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        24,
+        "3b8852d8d907b5868729938061525e0d523c78aef62bcfc789e5c3f9bccb065e",
+        {
+          "delivery_id": "54e0b15d2c8b92ac2d0cc8a6421abecd",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 3,
+          "partition": 0,
+          "raw_content_digest": "7212934062bf0dfba7326562da879136c506f636e6925066c3431aa212b5c12e",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/056ccf4d14632d4d280f7e5db13be0d88b6f2bd61098385ec874da37f0d28d83",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:23.325825+00:00"
+      ],
+      [
+        "ev_899d44e3f25860d589c4c853a7ef5173",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/BusinessPartners/A-026",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        25,
+        "617557beedeaccea5f00bb5840fb80c3e97fb59e57669093d3e0f4c4f8816400",
+        {
+          "delivery_id": "54e0b15d2c8b92ac2d0cc8a6421abecd",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 3,
+          "partition": 0,
+          "raw_content_digest": "7212934062bf0dfba7326562da879136c506f636e6925066c3431aa212b5c12e",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/056ccf4d14632d4d280f7e5db13be0d88b6f2bd61098385ec874da37f0d28d83",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:23.530395+00:00"
+      ],
+      [
+        "ev_e7e465fca58c7ad31f5ab40352ba4271",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/BusinessPartners/A-027",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        26,
+        "bce6a0cb24c0237c3a909b301fb5db116e80556ff55bfea7876fcf0c80bf1c1c",
+        {
+          "delivery_id": "54e0b15d2c8b92ac2d0cc8a6421abecd",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 3,
+          "partition": 0,
+          "raw_content_digest": "7212934062bf0dfba7326562da879136c506f636e6925066c3431aa212b5c12e",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/056ccf4d14632d4d280f7e5db13be0d88b6f2bd61098385ec874da37f0d28d83",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:23.722069+00:00"
+      ],
+      [
+        "ev_d04d3fd760339557e1c4eea837efc9ed",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/BusinessPartners/A-028",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        27,
+        "e6d40f6d90d9fc7890984d51aa7df2c6777e5d0a2af31345ae455e87088d482b",
+        {
+          "delivery_id": "54e0b15d2c8b92ac2d0cc8a6421abecd",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 3,
+          "partition": 0,
+          "raw_content_digest": "7212934062bf0dfba7326562da879136c506f636e6925066c3431aa212b5c12e",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/056ccf4d14632d4d280f7e5db13be0d88b6f2bd61098385ec874da37f0d28d83",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:23.921867+00:00"
+      ],
+      [
+        "ev_324051e268d3dca08d800d38a8935f3b",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/BusinessPartners/A-029",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        28,
+        "21c25ca607de92aa08b3fd96ba6b4d6e39df6b37c2a80490d50b3e99769b08aa",
+        {
+          "delivery_id": "54e0b15d2c8b92ac2d0cc8a6421abecd",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 3,
+          "partition": 0,
+          "raw_content_digest": "7212934062bf0dfba7326562da879136c506f636e6925066c3431aa212b5c12e",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/056ccf4d14632d4d280f7e5db13be0d88b6f2bd61098385ec874da37f0d28d83",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:24.131738+00:00"
+      ],
+      [
+        "ev_78c4bf3d60c8447e27d64fad94ac76b5",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/BusinessPartners/A-030",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        29,
+        "6535d6387c68f7b2069b106f247c18ea84fc7185ebb50b01340f221d22632930",
+        {
+          "delivery_id": "54e0b15d2c8b92ac2d0cc8a6421abecd",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 3,
+          "partition": 0,
+          "raw_content_digest": "7212934062bf0dfba7326562da879136c506f636e6925066c3431aa212b5c12e",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/056ccf4d14632d4d280f7e5db13be0d88b6f2bd61098385ec874da37f0d28d83",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:24.322837+00:00"
+      ],
+      [
+        "ev_3148aa6cc9e83dd71251228a3381ee79",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/BusinessPartners/A-031",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        30,
+        "7befa556b4cb5ae51b9d89c3a9324ae6f6c293a796e12cd29996800a09fd8834",
+        {
+          "delivery_id": "54e0b15d2c8b92ac2d0cc8a6421abecd",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 3,
+          "partition": 0,
+          "raw_content_digest": "7212934062bf0dfba7326562da879136c506f636e6925066c3431aa212b5c12e",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/056ccf4d14632d4d280f7e5db13be0d88b6f2bd61098385ec874da37f0d28d83",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:24.529247+00:00"
+      ],
+      [
+        "ev_0ebfb734a93b54e08388102aedcb9f63",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/BusinessPartners/A-032",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        31,
+        "5e4ae792cf110b6d19068f440e8e7b044f2173bc45befa8090354f575dc4cc84",
+        {
+          "delivery_id": "54e0b15d2c8b92ac2d0cc8a6421abecd",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 3,
+          "partition": 0,
+          "raw_content_digest": "7212934062bf0dfba7326562da879136c506f636e6925066c3431aa212b5c12e",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/056ccf4d14632d4d280f7e5db13be0d88b6f2bd61098385ec874da37f0d28d83",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:24.732543+00:00"
+      ],
+      [
+        "ev_6d7a302a7cb58a9c89ad7a3f4538898e",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Orders/1",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        32,
+        "d584a6778067cbe768e31c1a9de47aae5d26723f1b11e77808fe36125e42b12d",
+        {
+          "delivery_id": "3e8108d9cb8384b9141bc1bdc93b5924",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 4,
+          "partition": 0,
+          "raw_content_digest": "0955372641fc14ad782640db9169cdedd83b4e6ac5d27aacbaf095c2db0a7eb4",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/0cd5cec325a3c565f580555b88aae647561645302e2024b9d14e3f4ab2a9198c",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:25.415715+00:00"
+      ],
+      [
+        "ev_c48713679fdf8ea42e1f3df169c85006",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Orders/2",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        33,
+        "c4ce531ac311d016a6876f024aa7cd829c502a30296990852f3f18cdb34f557e",
+        {
+          "delivery_id": "3e8108d9cb8384b9141bc1bdc93b5924",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 4,
+          "partition": 0,
+          "raw_content_digest": "0955372641fc14ad782640db9169cdedd83b4e6ac5d27aacbaf095c2db0a7eb4",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/0cd5cec325a3c565f580555b88aae647561645302e2024b9d14e3f4ab2a9198c",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:25.701077+00:00"
+      ],
+      [
+        "ev_cd0b62d0976dcc6f5cdd1b9584d81690",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Orders/3",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        34,
+        "d9f668d1553922708abe92fd7741f175a46d6c10c398f12106be628fd4ef5ba8",
+        {
+          "delivery_id": "3e8108d9cb8384b9141bc1bdc93b5924",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 4,
+          "partition": 0,
+          "raw_content_digest": "0955372641fc14ad782640db9169cdedd83b4e6ac5d27aacbaf095c2db0a7eb4",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/0cd5cec325a3c565f580555b88aae647561645302e2024b9d14e3f4ab2a9198c",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:25.959400+00:00"
+      ],
+      [
+        "ev_f386920e4603911bff07fd98505d6421",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Orders/4",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        35,
+        "90a7a72fb6b8db7cc1ff2050c4e2356f472f7966dec32f0a644f7a0f1aa35baa",
+        {
+          "delivery_id": "3e8108d9cb8384b9141bc1bdc93b5924",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 4,
+          "partition": 0,
+          "raw_content_digest": "0955372641fc14ad782640db9169cdedd83b4e6ac5d27aacbaf095c2db0a7eb4",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/0cd5cec325a3c565f580555b88aae647561645302e2024b9d14e3f4ab2a9198c",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:26.200460+00:00"
+      ],
+      [
+        "ev_c5166fce73e7b6e36f1e19d5d89f61a6",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Orders/5",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        36,
+        "8328269332e6c62ddd119fda246b5beb1c440992a94a99ed5c173a4f52ed252a",
+        {
+          "delivery_id": "3e8108d9cb8384b9141bc1bdc93b5924",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 4,
+          "partition": 0,
+          "raw_content_digest": "0955372641fc14ad782640db9169cdedd83b4e6ac5d27aacbaf095c2db0a7eb4",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/0cd5cec325a3c565f580555b88aae647561645302e2024b9d14e3f4ab2a9198c",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:26.430383+00:00"
+      ],
+      [
+        "ev_0b5257dd0d5b27d5cec13dca388fa624",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Orders/6",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        37,
+        "ca08439532c144c64211508e22c4b0060aa0bb30b840b21ddd0c2286666a27ff",
+        {
+          "delivery_id": "3e8108d9cb8384b9141bc1bdc93b5924",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 4,
+          "partition": 0,
+          "raw_content_digest": "0955372641fc14ad782640db9169cdedd83b4e6ac5d27aacbaf095c2db0a7eb4",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/0cd5cec325a3c565f580555b88aae647561645302e2024b9d14e3f4ab2a9198c",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:26.646384+00:00"
+      ],
+      [
+        "ev_2530646903091cbf761baeccfdee980a",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Orders/7",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        38,
+        "6413f80034ae3e18e6fbcb67dd0a4070acb77e0508466a20ec1e70f2c5322d52",
+        {
+          "delivery_id": "3e8108d9cb8384b9141bc1bdc93b5924",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 4,
+          "partition": 0,
+          "raw_content_digest": "0955372641fc14ad782640db9169cdedd83b4e6ac5d27aacbaf095c2db0a7eb4",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/0cd5cec325a3c565f580555b88aae647561645302e2024b9d14e3f4ab2a9198c",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:26.869000+00:00"
+      ],
+      [
+        "ev_22d7971892d4e862068dc00e9b1131ec",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Orders/8",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        39,
+        "d58492dd8f09aa0b3c2c5c45946ed7b28665643f4e5f184169f26c127e49a333",
+        {
+          "delivery_id": "3e8108d9cb8384b9141bc1bdc93b5924",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 4,
+          "partition": 0,
+          "raw_content_digest": "0955372641fc14ad782640db9169cdedd83b4e6ac5d27aacbaf095c2db0a7eb4",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/0cd5cec325a3c565f580555b88aae647561645302e2024b9d14e3f4ab2a9198c",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:27.095777+00:00"
+      ],
+      [
+        "ev_20ac92112536e7f87e5af70b2bd4a765",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Orders/9",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        40,
+        "2c19b421b32e03a8a7a68143c66fb65cb21011efeaa5e3c55d8e02adf64c42f7",
+        {
+          "delivery_id": "ded944bd261a7650929ba5648c625bd4",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 5,
+          "partition": 0,
+          "raw_content_digest": "e01d15976389f26b1217b6deccb1262ea2ed37413f3140a5f49ef67326305c41",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/1273aa8350250abf2081d4b3a47686d4f4ac6f3377e5e7d11dd6f7a5552a3fe2",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:27.817598+00:00"
+      ],
+      [
+        "ev_b65a73f661ad2dafff0b0517bc9a7325",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Orders/10",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        41,
+        "019fbcbb9c2b8ad554019b0c4fde9ae40a9588215239382de12f8b57b3c8c27c",
+        {
+          "delivery_id": "ded944bd261a7650929ba5648c625bd4",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 5,
+          "partition": 0,
+          "raw_content_digest": "e01d15976389f26b1217b6deccb1262ea2ed37413f3140a5f49ef67326305c41",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/1273aa8350250abf2081d4b3a47686d4f4ac6f3377e5e7d11dd6f7a5552a3fe2",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:28.078849+00:00"
+      ],
+      [
+        "ev_66d45c849cb5dc58141cd2027d74f525",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Orders/11",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        42,
+        "19ffb62fa730022a0b3d461966db0f6664b10a98d472db312d7676a9b64f3e15",
+        {
+          "delivery_id": "ded944bd261a7650929ba5648c625bd4",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 5,
+          "partition": 0,
+          "raw_content_digest": "e01d15976389f26b1217b6deccb1262ea2ed37413f3140a5f49ef67326305c41",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/1273aa8350250abf2081d4b3a47686d4f4ac6f3377e5e7d11dd6f7a5552a3fe2",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:28.333297+00:00"
+      ],
+      [
+        "ev_ec0a89b205a5b10f6a451a0f55a57ccc",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Orders/12",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        43,
+        "0fc6af76f7a6dc0520b96eda43e96a684406f077b300a140a39589107e2d969a",
+        {
+          "delivery_id": "ded944bd261a7650929ba5648c625bd4",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 5,
+          "partition": 0,
+          "raw_content_digest": "e01d15976389f26b1217b6deccb1262ea2ed37413f3140a5f49ef67326305c41",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/1273aa8350250abf2081d4b3a47686d4f4ac6f3377e5e7d11dd6f7a5552a3fe2",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:28.578104+00:00"
+      ],
+      [
+        "ev_2fe8f8bb68a3971f0bbbc3bac5d78d19",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Orders/13",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        44,
+        "defe99fe5954bc489e4c7ddbe774e99ba47dad2a810c63a9d252a0bdc63a9128",
+        {
+          "delivery_id": "ded944bd261a7650929ba5648c625bd4",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 5,
+          "partition": 0,
+          "raw_content_digest": "e01d15976389f26b1217b6deccb1262ea2ed37413f3140a5f49ef67326305c41",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/1273aa8350250abf2081d4b3a47686d4f4ac6f3377e5e7d11dd6f7a5552a3fe2",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:28.802692+00:00"
+      ],
+      [
+        "ev_c3246459286a485204542a40b6ec003f",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Orders/14",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        45,
+        "f89a3d363c5bd07b70d23f58e393a854b4a2e181d3af1f425b07e11f590597be",
+        {
+          "delivery_id": "ded944bd261a7650929ba5648c625bd4",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 5,
+          "partition": 0,
+          "raw_content_digest": "e01d15976389f26b1217b6deccb1262ea2ed37413f3140a5f49ef67326305c41",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/1273aa8350250abf2081d4b3a47686d4f4ac6f3377e5e7d11dd6f7a5552a3fe2",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:29.033061+00:00"
+      ],
+      [
+        "ev_5dde748398a85896e9670b8bf6913611",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Orders/15",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        46,
+        "ee0778d2a114890fef01c5327cff30e41043ab354f5546e8bfae482e3e1503cb",
+        {
+          "delivery_id": "ded944bd261a7650929ba5648c625bd4",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 5,
+          "partition": 0,
+          "raw_content_digest": "e01d15976389f26b1217b6deccb1262ea2ed37413f3140a5f49ef67326305c41",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/1273aa8350250abf2081d4b3a47686d4f4ac6f3377e5e7d11dd6f7a5552a3fe2",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:29.235497+00:00"
+      ],
+      [
+        "ev_5fb919d39fd93b5464f97d2b7c9f3d89",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Orders/16",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        47,
+        "1eaa828a73f632d55e720fe23ba4e093a22cc04e05708a68d7d4a8794af2e73f",
+        {
+          "delivery_id": "ded944bd261a7650929ba5648c625bd4",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 5,
+          "partition": 0,
+          "raw_content_digest": "e01d15976389f26b1217b6deccb1262ea2ed37413f3140a5f49ef67326305c41",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/1273aa8350250abf2081d4b3a47686d4f4ac6f3377e5e7d11dd6f7a5552a3fe2",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:29.448363+00:00"
+      ],
+      [
+        "ev_6c7a2313bda195a02e18421234bf2617",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Orders/17",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        48,
+        "42b314021eb50700f5cfd776f4dd19b608aacf7bdc9ee9a27f7ad8b8163818e8",
+        {
+          "delivery_id": "13ef7aa4d2efb0bbb5abe1df9a4f8669",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 6,
+          "partition": 0,
+          "raw_content_digest": "01aff1211f29c9ba9d79bd8259923be0dc940ac64a8f08aebb1d96cb7458e6b9",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/b32ba31db3ef45f66401bccb70f2e8f1f7783b6d94f54070b14fa0e83bfa82d7",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:30.129361+00:00"
+      ],
+      [
+        "ev_79b1fa992d5989ed16c716eeca56d49a",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Orders/18",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        49,
+        "8c794abcf2d8c4ed5de26e692dff724bda05491523440de18ada1d00b073bc27",
+        {
+          "delivery_id": "13ef7aa4d2efb0bbb5abe1df9a4f8669",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 6,
+          "partition": 0,
+          "raw_content_digest": "01aff1211f29c9ba9d79bd8259923be0dc940ac64a8f08aebb1d96cb7458e6b9",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/b32ba31db3ef45f66401bccb70f2e8f1f7783b6d94f54070b14fa0e83bfa82d7",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:30.338752+00:00"
+      ],
+      [
+        "ev_6c4506f13e8f9c830f81875eb6739a39",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Orders/19",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        50,
+        "cc007cb2229f516133c468b88dc9061c6ccee8d636220a4a9adb5313aebf287d",
+        {
+          "delivery_id": "13ef7aa4d2efb0bbb5abe1df9a4f8669",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 6,
+          "partition": 0,
+          "raw_content_digest": "01aff1211f29c9ba9d79bd8259923be0dc940ac64a8f08aebb1d96cb7458e6b9",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/b32ba31db3ef45f66401bccb70f2e8f1f7783b6d94f54070b14fa0e83bfa82d7",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:30.544642+00:00"
+      ],
+      [
+        "ev_845ddc9dc19a5c440b5781a25a40715d",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Orders/20",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        51,
+        "264d0a8963b2432480efd35dc468737b25539008217a258fe8db147173ec2ecc",
+        {
+          "delivery_id": "13ef7aa4d2efb0bbb5abe1df9a4f8669",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 6,
+          "partition": 0,
+          "raw_content_digest": "01aff1211f29c9ba9d79bd8259923be0dc940ac64a8f08aebb1d96cb7458e6b9",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/b32ba31db3ef45f66401bccb70f2e8f1f7783b6d94f54070b14fa0e83bfa82d7",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:30.763055+00:00"
+      ],
+      [
+        "ev_0ddd195269edd5563756838b1225d620",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Orders/21",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        52,
+        "486fc404c64073f20d9f92701cfdd3f741011e6d19845fff678031002790ac1e",
+        {
+          "delivery_id": "13ef7aa4d2efb0bbb5abe1df9a4f8669",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 6,
+          "partition": 0,
+          "raw_content_digest": "01aff1211f29c9ba9d79bd8259923be0dc940ac64a8f08aebb1d96cb7458e6b9",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/b32ba31db3ef45f66401bccb70f2e8f1f7783b6d94f54070b14fa0e83bfa82d7",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:30.982445+00:00"
+      ],
+      [
+        "ev_924e231a64dd3807d875a48e4caa9bbe",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Orders/22",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        53,
+        "65529bc04f3762643e9b75f6b38dc3856f01d0cad3f3bc70135fda8e587a1155",
+        {
+          "delivery_id": "13ef7aa4d2efb0bbb5abe1df9a4f8669",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 6,
+          "partition": 0,
+          "raw_content_digest": "01aff1211f29c9ba9d79bd8259923be0dc940ac64a8f08aebb1d96cb7458e6b9",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/b32ba31db3ef45f66401bccb70f2e8f1f7783b6d94f54070b14fa0e83bfa82d7",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:31.183817+00:00"
+      ],
+      [
+        "ev_a47e690e988db48222f8e04c3e1577e7",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Orders/23",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        54,
+        "3a60c2cd67e9b7e0d4d15d16e110fdc710d482688ee111f2bcc8c3167695b61f",
+        {
+          "delivery_id": "13ef7aa4d2efb0bbb5abe1df9a4f8669",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 6,
+          "partition": 0,
+          "raw_content_digest": "01aff1211f29c9ba9d79bd8259923be0dc940ac64a8f08aebb1d96cb7458e6b9",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/b32ba31db3ef45f66401bccb70f2e8f1f7783b6d94f54070b14fa0e83bfa82d7",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:31.389862+00:00"
+      ],
+      [
+        "ev_5a0e9c3c1dd9a6559bc859ae16858a86",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Orders/24",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        55,
+        "4fc508df49a964a67b8c5f461aea8759a29335da142ce01bb624abc769f9bc8a",
+        {
+          "delivery_id": "13ef7aa4d2efb0bbb5abe1df9a4f8669",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 6,
+          "partition": 0,
+          "raw_content_digest": "01aff1211f29c9ba9d79bd8259923be0dc940ac64a8f08aebb1d96cb7458e6b9",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/b32ba31db3ef45f66401bccb70f2e8f1f7783b6d94f54070b14fa0e83bfa82d7",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:31.588039+00:00"
+      ],
+      [
+        "ev_40d0fcf6ad3e18e1750711c131a89b3e",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Orders/25",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        56,
+        "d4edae7e17bc363524d8c7bfad44da941f853ad611a28fb9360e235e9b29d7af",
+        {
+          "delivery_id": "7394d0f356706453892410d6541405a0",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 7,
+          "partition": 0,
+          "raw_content_digest": "08f3809ba55fc60af2ac7aa9fc170fd0620655b4c7d0716834084cad19b9676e",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/6641b8060ade6879c75214055d956816fdfc494b2e46ba4cbd68320809182cb7",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:32.227969+00:00"
+      ],
+      [
+        "ev_f2d916ff14d38475958be18e43e03ce6",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Orders/26",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        57,
+        "48f4155847aa886e4ab894ec5ac48f1219a24552e440945ad5b7f87e2f999e90",
+        {
+          "delivery_id": "7394d0f356706453892410d6541405a0",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 7,
+          "partition": 0,
+          "raw_content_digest": "08f3809ba55fc60af2ac7aa9fc170fd0620655b4c7d0716834084cad19b9676e",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/6641b8060ade6879c75214055d956816fdfc494b2e46ba4cbd68320809182cb7",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:32.460487+00:00"
+      ],
+      [
+        "ev_b4f309cfef56e1164cbe411dfe3ac0ce",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Orders/27",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        58,
+        "867ad12e8039f7a3bfdcbfe86a47b8bd84b8ea6119db83f6707f262c8febda20",
+        {
+          "delivery_id": "7394d0f356706453892410d6541405a0",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 7,
+          "partition": 0,
+          "raw_content_digest": "08f3809ba55fc60af2ac7aa9fc170fd0620655b4c7d0716834084cad19b9676e",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/6641b8060ade6879c75214055d956816fdfc494b2e46ba4cbd68320809182cb7",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:32.697134+00:00"
+      ],
+      [
+        "ev_d482d81547e6d386ea72bc1567502cd2",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Orders/28",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        59,
+        "68dc73ff5feff3ef13b1c891a8d85b77c34d39af98ac92978583a4b0d95f9bd7",
+        {
+          "delivery_id": "7394d0f356706453892410d6541405a0",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 7,
+          "partition": 0,
+          "raw_content_digest": "08f3809ba55fc60af2ac7aa9fc170fd0620655b4c7d0716834084cad19b9676e",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/6641b8060ade6879c75214055d956816fdfc494b2e46ba4cbd68320809182cb7",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:32.927482+00:00"
+      ],
+      [
+        "ev_02a5fe2d330e44d7224e89d9086212b0",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Orders/29",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        60,
+        "9204802547f9543a6c7f68f2ac1dd4572bc30bd3dc69df5dd46853bcfba767fd",
+        {
+          "delivery_id": "7394d0f356706453892410d6541405a0",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 7,
+          "partition": 0,
+          "raw_content_digest": "08f3809ba55fc60af2ac7aa9fc170fd0620655b4c7d0716834084cad19b9676e",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/6641b8060ade6879c75214055d956816fdfc494b2e46ba4cbd68320809182cb7",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:33.153972+00:00"
+      ],
+      [
+        "ev_2d165b53ba99c571bdc7d61c7569e785",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Orders/30",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        61,
+        "ca2564b63f55515bc60562f893f1da2eb311f912eef5c16ec296541d030bca8f",
+        {
+          "delivery_id": "7394d0f356706453892410d6541405a0",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 7,
+          "partition": 0,
+          "raw_content_digest": "08f3809ba55fc60af2ac7aa9fc170fd0620655b4c7d0716834084cad19b9676e",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/6641b8060ade6879c75214055d956816fdfc494b2e46ba4cbd68320809182cb7",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:33.400501+00:00"
+      ],
+      [
+        "ev_475c05ff1892df730b74af896a9f9765",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Orders/31",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        62,
+        "9670e2140cdb6376ed5682a266a67d14d006e455f7b960fdd1741ba577cf60f8",
+        {
+          "delivery_id": "7394d0f356706453892410d6541405a0",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 7,
+          "partition": 0,
+          "raw_content_digest": "08f3809ba55fc60af2ac7aa9fc170fd0620655b4c7d0716834084cad19b9676e",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/6641b8060ade6879c75214055d956816fdfc494b2e46ba4cbd68320809182cb7",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:33.658408+00:00"
+      ],
+      [
+        "ev_702abe656c38ae0dbc205d783f60ae70",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Orders/32",
+        "fyralis.v1.normalized.sap_b1",
+        0,
+        63,
+        "225ec1315b82cf80c6f76426efc7399e4194a600b8a0ff75170f0d18cebf24c3",
+        {
+          "delivery_id": "7394d0f356706453892410d6541405a0",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 7,
+          "partition": 0,
+          "raw_content_digest": "08f3809ba55fc60af2ac7aa9fc170fd0620655b4c7d0716834084cad19b9676e",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/6641b8060ade6879c75214055d956816fdfc494b2e46ba4cbd68320809182cb7",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:33.871427+00:00"
+      ],
+      [
+        "ev_dcde2bcdb7c71601d9c74f7384e040b7",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Invoices/1",
+        "fyralis.v1.normalized.sap_b1",
+        1,
+        0,
+        "a7eb6d5582e4ff265c22248ab58a40a0f9dee55bf6b4816aef384627ccccd0fd",
+        {
+          "delivery_id": "a4ed99fb8217d7374f0f9e67f857d65d",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 0,
+          "partition": 1,
+          "raw_content_digest": "04b680284676a4a34b9b727fea2db0278dfcfc47e05ddae8ea57266458f91744",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/e6ee93b9744f50c113d04b3d5ca330f1e5db6ecf074605e2a4796e62d65424d3",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:34.558648+00:00"
+      ],
+      [
+        "ev_6004291fcc0af20f58530a8501c0f866",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Invoices/2",
+        "fyralis.v1.normalized.sap_b1",
+        1,
+        1,
+        "8c2e8481b3fd3a6ad9897bfd6648f0cf8d037b60f695d62ab16dfc41497449d3",
+        {
+          "delivery_id": "a4ed99fb8217d7374f0f9e67f857d65d",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 0,
+          "partition": 1,
+          "raw_content_digest": "04b680284676a4a34b9b727fea2db0278dfcfc47e05ddae8ea57266458f91744",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/e6ee93b9744f50c113d04b3d5ca330f1e5db6ecf074605e2a4796e62d65424d3",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:34.826434+00:00"
+      ],
+      [
+        "ev_340dd8ad5221e764770b88c98d9000b4",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Invoices/3",
+        "fyralis.v1.normalized.sap_b1",
+        1,
+        2,
+        "ff7962ced0f273889b7ca61f2fde8d1bb7bd3fd05a67107c35809d0f06101a37",
+        {
+          "delivery_id": "a4ed99fb8217d7374f0f9e67f857d65d",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 0,
+          "partition": 1,
+          "raw_content_digest": "04b680284676a4a34b9b727fea2db0278dfcfc47e05ddae8ea57266458f91744",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/e6ee93b9744f50c113d04b3d5ca330f1e5db6ecf074605e2a4796e62d65424d3",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:35.073373+00:00"
+      ],
+      [
+        "ev_b950bc6b3a494e27453cd8649163204e",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Invoices/4",
+        "fyralis.v1.normalized.sap_b1",
+        1,
+        3,
+        "53d5e3260d9235794e0de5c8000ac11fda9accb1e08a3818a44ef18f95591539",
+        {
+          "delivery_id": "a4ed99fb8217d7374f0f9e67f857d65d",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 0,
+          "partition": 1,
+          "raw_content_digest": "04b680284676a4a34b9b727fea2db0278dfcfc47e05ddae8ea57266458f91744",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/e6ee93b9744f50c113d04b3d5ca330f1e5db6ecf074605e2a4796e62d65424d3",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:35.318914+00:00"
+      ],
+      [
+        "ev_390f1b3547e86e0d43f17469aa9f5d02",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Invoices/5",
+        "fyralis.v1.normalized.sap_b1",
+        1,
+        4,
+        "03f0ac5df7bf9e50d54f4766f6a30a751421a1cbbfd06eccd43b706bf5579774",
+        {
+          "delivery_id": "a4ed99fb8217d7374f0f9e67f857d65d",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 0,
+          "partition": 1,
+          "raw_content_digest": "04b680284676a4a34b9b727fea2db0278dfcfc47e05ddae8ea57266458f91744",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/e6ee93b9744f50c113d04b3d5ca330f1e5db6ecf074605e2a4796e62d65424d3",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:35.583990+00:00"
+      ],
+      [
+        "ev_c8a43ee38054dcb1a2c2e6e8a6ee42db",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Invoices/6",
+        "fyralis.v1.normalized.sap_b1",
+        1,
+        5,
+        "09c48df0adb1c724bfa43abf7a4776d138af6ccfda04f64830e19d26df68617c",
+        {
+          "delivery_id": "a4ed99fb8217d7374f0f9e67f857d65d",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 0,
+          "partition": 1,
+          "raw_content_digest": "04b680284676a4a34b9b727fea2db0278dfcfc47e05ddae8ea57266458f91744",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/e6ee93b9744f50c113d04b3d5ca330f1e5db6ecf074605e2a4796e62d65424d3",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:35.828871+00:00"
+      ],
+      [
+        "ev_f128fb4d11a4658fc5a6b534dcc643de",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Invoices/7",
+        "fyralis.v1.normalized.sap_b1",
+        1,
+        6,
+        "f79b456217ee8fcaf3e7743a992023f364ecd499d337197e403bdb943636d0c1",
+        {
+          "delivery_id": "a4ed99fb8217d7374f0f9e67f857d65d",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 0,
+          "partition": 1,
+          "raw_content_digest": "04b680284676a4a34b9b727fea2db0278dfcfc47e05ddae8ea57266458f91744",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/e6ee93b9744f50c113d04b3d5ca330f1e5db6ecf074605e2a4796e62d65424d3",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:36.081117+00:00"
+      ],
+      [
+        "ev_d783d86dc4e9f7f1387425f51a19fdb3",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Invoices/8",
+        "fyralis.v1.normalized.sap_b1",
+        1,
+        7,
+        "16bbbc27f949d43db80723190c761c600b6574f261c0d69b780edd15185273de",
+        {
+          "delivery_id": "a4ed99fb8217d7374f0f9e67f857d65d",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 0,
+          "partition": 1,
+          "raw_content_digest": "04b680284676a4a34b9b727fea2db0278dfcfc47e05ddae8ea57266458f91744",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/e6ee93b9744f50c113d04b3d5ca330f1e5db6ecf074605e2a4796e62d65424d3",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:36.316857+00:00"
+      ],
+      [
+        "ev_a1d0b7340175464c81c72569fc6596f0",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Invoices/9",
+        "fyralis.v1.normalized.sap_b1",
+        1,
+        8,
+        "37f3d0b73e4fdf95031d61d91e1ad194f05c40084fd52ff6de77d3fc1cb4a884",
+        {
+          "delivery_id": "f523ba87e34221d05dfd4d012e94db55",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 1,
+          "partition": 1,
+          "raw_content_digest": "022e6cc0605645cff74bed22784a0f7bb9495233b554e565175c90dd85de8928",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/dffee471ffd0899bbeb5a2e5c0145c5228d1916b06e5c1ec6d1e7bccc52b76dd",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:36.937669+00:00"
+      ],
+      [
+        "ev_16c17cf077a878c323539e4320806ded",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Invoices/10",
+        "fyralis.v1.normalized.sap_b1",
+        1,
+        9,
+        "28567fdb28ddf6ce9cffa08d3d8ec372afd947d59dbd52ef7ca91dfb3b705242",
+        {
+          "delivery_id": "f523ba87e34221d05dfd4d012e94db55",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 1,
+          "partition": 1,
+          "raw_content_digest": "022e6cc0605645cff74bed22784a0f7bb9495233b554e565175c90dd85de8928",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/dffee471ffd0899bbeb5a2e5c0145c5228d1916b06e5c1ec6d1e7bccc52b76dd",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:37.152993+00:00"
+      ],
+      [
+        "ev_55d18c26840ff9b9e8de9204f113fa20",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Invoices/11",
+        "fyralis.v1.normalized.sap_b1",
+        1,
+        10,
+        "4cb9b1d1d3774a866c38c40988bd36d7535258a21da4c742585a361cc6990ed5",
+        {
+          "delivery_id": "f523ba87e34221d05dfd4d012e94db55",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 1,
+          "partition": 1,
+          "raw_content_digest": "022e6cc0605645cff74bed22784a0f7bb9495233b554e565175c90dd85de8928",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/dffee471ffd0899bbeb5a2e5c0145c5228d1916b06e5c1ec6d1e7bccc52b76dd",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:37.373663+00:00"
+      ],
+      [
+        "ev_f5b1d1ac1ff7620176888d294f9da449",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Invoices/12",
+        "fyralis.v1.normalized.sap_b1",
+        1,
+        11,
+        "19e0fed4e1d32b80d751228228505a903f54b042e1fb0f52e69afd692e127bb3",
+        {
+          "delivery_id": "f523ba87e34221d05dfd4d012e94db55",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 1,
+          "partition": 1,
+          "raw_content_digest": "022e6cc0605645cff74bed22784a0f7bb9495233b554e565175c90dd85de8928",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/dffee471ffd0899bbeb5a2e5c0145c5228d1916b06e5c1ec6d1e7bccc52b76dd",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:37.594375+00:00"
+      ],
+      [
+        "ev_d039e7d2d79ada1de046ee89a4338153",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Invoices/13",
+        "fyralis.v1.normalized.sap_b1",
+        1,
+        12,
+        "87d07dc7af0ba40a8db917eda01897f0afd7076158e001066c0622fe81d4b0a1",
+        {
+          "delivery_id": "f523ba87e34221d05dfd4d012e94db55",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 1,
+          "partition": 1,
+          "raw_content_digest": "022e6cc0605645cff74bed22784a0f7bb9495233b554e565175c90dd85de8928",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/dffee471ffd0899bbeb5a2e5c0145c5228d1916b06e5c1ec6d1e7bccc52b76dd",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:37.806848+00:00"
+      ],
+      [
+        "ev_c217728a89d2b68c118355fdab95e8df",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Invoices/14",
+        "fyralis.v1.normalized.sap_b1",
+        1,
+        13,
+        "96482abf67283f2ac5aa0538805a0bf287ab4cb89e0e138f614a3d8160f1c689",
+        {
+          "delivery_id": "f523ba87e34221d05dfd4d012e94db55",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 1,
+          "partition": 1,
+          "raw_content_digest": "022e6cc0605645cff74bed22784a0f7bb9495233b554e565175c90dd85de8928",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/dffee471ffd0899bbeb5a2e5c0145c5228d1916b06e5c1ec6d1e7bccc52b76dd",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:38.024113+00:00"
+      ],
+      [
+        "ev_c577cdf6cc8880409a8c02847874e5e7",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Invoices/15",
+        "fyralis.v1.normalized.sap_b1",
+        1,
+        14,
+        "7b9d15e3005e2aa7883931fdffe4713d5eb6dc6eea7ac2cab967f5bad8600a60",
+        {
+          "delivery_id": "f523ba87e34221d05dfd4d012e94db55",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 1,
+          "partition": 1,
+          "raw_content_digest": "022e6cc0605645cff74bed22784a0f7bb9495233b554e565175c90dd85de8928",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/dffee471ffd0899bbeb5a2e5c0145c5228d1916b06e5c1ec6d1e7bccc52b76dd",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:38.249998+00:00"
+      ],
+      [
+        "ev_40221aabc4e1e92ca0eb2f5f95e8a1df",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Invoices/16",
+        "fyralis.v1.normalized.sap_b1",
+        1,
+        15,
+        "747fdef436bdb9e6aa417bddd9f6e7e44a6298877e58b87b95a4f65d3ba806ba",
+        {
+          "delivery_id": "f523ba87e34221d05dfd4d012e94db55",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 1,
+          "partition": 1,
+          "raw_content_digest": "022e6cc0605645cff74bed22784a0f7bb9495233b554e565175c90dd85de8928",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/dffee471ffd0899bbeb5a2e5c0145c5228d1916b06e5c1ec6d1e7bccc52b76dd",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:38.468868+00:00"
+      ],
+      [
+        "ev_849718fbd5117018a5b440be1367a147",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Invoices/17",
+        "fyralis.v1.normalized.sap_b1",
+        1,
+        16,
+        "66b0be6f96dbbf78e83478e3854f280f459e7064636a2ede9e31e63ed3c98efe",
+        {
+          "delivery_id": "2a9074376ddaf2863d7b6081aefb4c52",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 2,
+          "partition": 1,
+          "raw_content_digest": "8d563fb91bb9481adfc1212712152da2b786a8b7e7324836778b97efa946f007",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/da3b3285d0ac6a16449c69b7a5f7b03050265d308505db0f023ea5ed7321ebbd",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:39.097933+00:00"
+      ],
+      [
+        "ev_1c21ed1813ab0428a465e62e2468aa46",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Invoices/18",
+        "fyralis.v1.normalized.sap_b1",
+        1,
+        17,
+        "c5e846226b814b5c3c6d676afc532ce9c19ceef39439924408ac565b3541e865",
+        {
+          "delivery_id": "2a9074376ddaf2863d7b6081aefb4c52",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 2,
+          "partition": 1,
+          "raw_content_digest": "8d563fb91bb9481adfc1212712152da2b786a8b7e7324836778b97efa946f007",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/da3b3285d0ac6a16449c69b7a5f7b03050265d308505db0f023ea5ed7321ebbd",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:39.349285+00:00"
+      ],
+      [
+        "ev_f500e4a75d8b947012ae300616bcc516",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Invoices/19",
+        "fyralis.v1.normalized.sap_b1",
+        1,
+        18,
+        "a133c40b768ba0287c0fb68b1eb06fa915918563c5d73fe7948a8144b1c7880b",
+        {
+          "delivery_id": "2a9074376ddaf2863d7b6081aefb4c52",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 2,
+          "partition": 1,
+          "raw_content_digest": "8d563fb91bb9481adfc1212712152da2b786a8b7e7324836778b97efa946f007",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/da3b3285d0ac6a16449c69b7a5f7b03050265d308505db0f023ea5ed7321ebbd",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:39.662209+00:00"
+      ],
+      [
+        "ev_45794df548497679576292bfa83d1f69",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Invoices/20",
+        "fyralis.v1.normalized.sap_b1",
+        1,
+        19,
+        "0a87c03e8e3fff681de9b470fe5aa4ba9eeacd1811bf903231fd5f08ac5767a0",
+        {
+          "delivery_id": "2a9074376ddaf2863d7b6081aefb4c52",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 2,
+          "partition": 1,
+          "raw_content_digest": "8d563fb91bb9481adfc1212712152da2b786a8b7e7324836778b97efa946f007",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/da3b3285d0ac6a16449c69b7a5f7b03050265d308505db0f023ea5ed7321ebbd",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:39.916737+00:00"
+      ],
+      [
+        "ev_f084a2658ff50be003311f5f4ab7c24b",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Invoices/21",
+        "fyralis.v1.normalized.sap_b1",
+        1,
+        20,
+        "a4c1eee76d4e6842f5c5aa814098e075b1dff8fc1c1b9e46551e849d0d9952e2",
+        {
+          "delivery_id": "2a9074376ddaf2863d7b6081aefb4c52",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 2,
+          "partition": 1,
+          "raw_content_digest": "8d563fb91bb9481adfc1212712152da2b786a8b7e7324836778b97efa946f007",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/da3b3285d0ac6a16449c69b7a5f7b03050265d308505db0f023ea5ed7321ebbd",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:40.153106+00:00"
+      ],
+      [
+        "ev_42789271cbaafb7c0e7dc3494ac0fc4e",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Invoices/22",
+        "fyralis.v1.normalized.sap_b1",
+        1,
+        21,
+        "58a4f188b514b8d787e6b8de23a5a5ece7fb02bcce0bb3ada2b9a99dcf68956a",
+        {
+          "delivery_id": "2a9074376ddaf2863d7b6081aefb4c52",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 2,
+          "partition": 1,
+          "raw_content_digest": "8d563fb91bb9481adfc1212712152da2b786a8b7e7324836778b97efa946f007",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/da3b3285d0ac6a16449c69b7a5f7b03050265d308505db0f023ea5ed7321ebbd",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:40.405400+00:00"
+      ],
+      [
+        "ev_ec37bed8f15442be960c84fab84e0824",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Invoices/23",
+        "fyralis.v1.normalized.sap_b1",
+        1,
+        22,
+        "357d448e33431baaabc239fde002eb8b2f4a029d44a2b6ed735c7d63f99028b7",
+        {
+          "delivery_id": "2a9074376ddaf2863d7b6081aefb4c52",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 2,
+          "partition": 1,
+          "raw_content_digest": "8d563fb91bb9481adfc1212712152da2b786a8b7e7324836778b97efa946f007",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/da3b3285d0ac6a16449c69b7a5f7b03050265d308505db0f023ea5ed7321ebbd",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:40.655090+00:00"
+      ],
+      [
+        "ev_b3901014087445eb060e98d5da6c3445",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Invoices/24",
+        "fyralis.v1.normalized.sap_b1",
+        1,
+        23,
+        "c735692f4bfb2606dbebceba6afaad2ce834fd9a9526f1ddf5424bd12ea5d11e",
+        {
+          "delivery_id": "2a9074376ddaf2863d7b6081aefb4c52",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 2,
+          "partition": 1,
+          "raw_content_digest": "8d563fb91bb9481adfc1212712152da2b786a8b7e7324836778b97efa946f007",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/da3b3285d0ac6a16449c69b7a5f7b03050265d308505db0f023ea5ed7321ebbd",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:40.872638+00:00"
+      ],
+      [
+        "ev_a83225200b10b61c9b8ab9fb9719b636",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Invoices/25",
+        "fyralis.v1.normalized.sap_b1",
+        1,
+        24,
+        "f2498f586f33a8d9c0ed39f106e743e795d295ec70b3b48676ea3e38cd8df3e8",
+        {
+          "delivery_id": "76f47530fb9cca4f22e0347eaac3e80c",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 3,
+          "partition": 1,
+          "raw_content_digest": "08f3809ba55fc60af2ac7aa9fc170fd0620655b4c7d0716834084cad19b9676e",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/df0f1e70a85d93676ecc89966944acfd88be5ea63fc10da7760c31582d1629c6",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:41.520999+00:00"
+      ],
+      [
+        "ev_6b703f309962b0a687c4c27c8279f4dd",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Invoices/26",
+        "fyralis.v1.normalized.sap_b1",
+        1,
+        25,
+        "56eeaa7285b73983df1a8097bbc72efeec41820b0e47ebaa13510fa126d01160",
+        {
+          "delivery_id": "76f47530fb9cca4f22e0347eaac3e80c",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 3,
+          "partition": 1,
+          "raw_content_digest": "08f3809ba55fc60af2ac7aa9fc170fd0620655b4c7d0716834084cad19b9676e",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/df0f1e70a85d93676ecc89966944acfd88be5ea63fc10da7760c31582d1629c6",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:41.783407+00:00"
+      ],
+      [
+        "ev_fa1a12402da704cf0c11159e08a5a416",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Invoices/27",
+        "fyralis.v1.normalized.sap_b1",
+        1,
+        26,
+        "b20388feac3f58e9228faa9197760874d5cca6df41ee3739a8c7014ddcaf3a05",
+        {
+          "delivery_id": "76f47530fb9cca4f22e0347eaac3e80c",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 3,
+          "partition": 1,
+          "raw_content_digest": "08f3809ba55fc60af2ac7aa9fc170fd0620655b4c7d0716834084cad19b9676e",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/df0f1e70a85d93676ecc89966944acfd88be5ea63fc10da7760c31582d1629c6",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:42.061286+00:00"
+      ],
+      [
+        "ev_df50091e46125eacd65d236f08823721",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Invoices/28",
+        "fyralis.v1.normalized.sap_b1",
+        1,
+        27,
+        "130c0d0705805c9cb702e250200d457fc834652ed3075dfcb99d394b66f9507d",
+        {
+          "delivery_id": "76f47530fb9cca4f22e0347eaac3e80c",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 3,
+          "partition": 1,
+          "raw_content_digest": "08f3809ba55fc60af2ac7aa9fc170fd0620655b4c7d0716834084cad19b9676e",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/df0f1e70a85d93676ecc89966944acfd88be5ea63fc10da7760c31582d1629c6",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:42.330521+00:00"
+      ],
+      [
+        "ev_50c0a7b0dd2983bebb4641f7938531bf",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Invoices/29",
+        "fyralis.v1.normalized.sap_b1",
+        1,
+        28,
+        "0ba3efc497fdd25f4cc33681bd42c06fee21d304749e398c47666c53c25bf4fb",
+        {
+          "delivery_id": "76f47530fb9cca4f22e0347eaac3e80c",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 3,
+          "partition": 1,
+          "raw_content_digest": "08f3809ba55fc60af2ac7aa9fc170fd0620655b4c7d0716834084cad19b9676e",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/df0f1e70a85d93676ecc89966944acfd88be5ea63fc10da7760c31582d1629c6",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:42.603105+00:00"
+      ],
+      [
+        "ev_86af6d9853d1201ee61780aa65a4f985",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Invoices/30",
+        "fyralis.v1.normalized.sap_b1",
+        1,
+        29,
+        "47fedf91ffb0c17dbd0a5a1bf4465acd3392033e836587ddc8ecc37d2babbcc8",
+        {
+          "delivery_id": "76f47530fb9cca4f22e0347eaac3e80c",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 3,
+          "partition": 1,
+          "raw_content_digest": "08f3809ba55fc60af2ac7aa9fc170fd0620655b4c7d0716834084cad19b9676e",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/df0f1e70a85d93676ecc89966944acfd88be5ea63fc10da7760c31582d1629c6",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:42.862218+00:00"
+      ],
+      [
+        "ev_7ac81fe404d0aa868df415e75369fe8b",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Invoices/31",
+        "fyralis.v1.normalized.sap_b1",
+        1,
+        30,
+        "c5e983b1a918f00dcc91ba6b1b3b7e488083d95b9a565ebc52f1fdbdae7612c4",
+        {
+          "delivery_id": "76f47530fb9cca4f22e0347eaac3e80c",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 3,
+          "partition": 1,
+          "raw_content_digest": "08f3809ba55fc60af2ac7aa9fc170fd0620655b4c7d0716834084cad19b9676e",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/df0f1e70a85d93676ecc89966944acfd88be5ea63fc10da7760c31582d1629c6",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:43.123686+00:00"
+      ],
+      [
+        "ev_498867ac073a9b028da81a17e93f6bbb",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Invoices/32",
+        "fyralis.v1.normalized.sap_b1",
+        1,
+        31,
+        "b209a772d77c18176739b557f0b30e7e478e4bf7b537d4ee3b4752fb7f0f5666",
+        {
+          "delivery_id": "76f47530fb9cca4f22e0347eaac3e80c",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 3,
+          "partition": 1,
+          "raw_content_digest": "08f3809ba55fc60af2ac7aa9fc170fd0620655b4c7d0716834084cad19b9676e",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/df0f1e70a85d93676ecc89966944acfd88be5ea63fc10da7760c31582d1629c6",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:43.365776+00:00"
+      ],
+      [
+        "ev_51c89507cbb3f11a3773a9746bb3a12e",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Items/A-001",
+        "fyralis.v1.normalized.sap_b1",
+        2,
+        0,
+        "9e37b84be5453ab164c9dea6c25c336be430ad1e333d8140ed553ba9b6e75d71",
+        {
+          "delivery_id": "5707fd5568b37ad5aaf2938ace1ce06c",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 0,
+          "partition": 2,
+          "raw_content_digest": "a69a6e3d4c3411f15f56dfdface7571188f86bb9521dd0145ee6eef997894682",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/01853effe1fa99faa6ff1c5a031f5a20aae4b170bff15c5456a1d327b6d7d9c7",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:07.256490+00:00"
+      ],
+      [
+        "ev_640ed63567b7bc4ec0b6b60ab901ce9d",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Items/A-002",
+        "fyralis.v1.normalized.sap_b1",
+        2,
+        1,
+        "aad9cffbd7ac73f06ca8873ffea10b1f5414046fbda3d529039f4b5b412ca366",
+        {
+          "delivery_id": "5707fd5568b37ad5aaf2938ace1ce06c",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 0,
+          "partition": 2,
+          "raw_content_digest": "a69a6e3d4c3411f15f56dfdface7571188f86bb9521dd0145ee6eef997894682",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/01853effe1fa99faa6ff1c5a031f5a20aae4b170bff15c5456a1d327b6d7d9c7",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:07.487265+00:00"
+      ],
+      [
+        "ev_da676e300a0fe9ad3a1e5d4d7e4878ff",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Items/A-003",
+        "fyralis.v1.normalized.sap_b1",
+        2,
+        2,
+        "f0ef7832b7eeacb486c2cb4a222312f844420cec475dc2d707ccc5bde18685c4",
+        {
+          "delivery_id": "5707fd5568b37ad5aaf2938ace1ce06c",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 0,
+          "partition": 2,
+          "raw_content_digest": "a69a6e3d4c3411f15f56dfdface7571188f86bb9521dd0145ee6eef997894682",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/01853effe1fa99faa6ff1c5a031f5a20aae4b170bff15c5456a1d327b6d7d9c7",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:07.696347+00:00"
+      ],
+      [
+        "ev_9c2772f54085c51f7230d6f345cd441a",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Items/A-004",
+        "fyralis.v1.normalized.sap_b1",
+        2,
+        3,
+        "f3dc6217ab458a826f39ba8e0998a108e6b0ed437b9c3a6db158708497d0f9c0",
+        {
+          "delivery_id": "5707fd5568b37ad5aaf2938ace1ce06c",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 0,
+          "partition": 2,
+          "raw_content_digest": "a69a6e3d4c3411f15f56dfdface7571188f86bb9521dd0145ee6eef997894682",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/01853effe1fa99faa6ff1c5a031f5a20aae4b170bff15c5456a1d327b6d7d9c7",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:07.897386+00:00"
+      ],
+      [
+        "ev_2b0b5ea5c32274287998d63b2279717f",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Items/A-005",
+        "fyralis.v1.normalized.sap_b1",
+        2,
+        4,
+        "23c76ed8a8635d1758fb1e8cb2e2ff8375be98947c2257b00d2cb262f62f76bf",
+        {
+          "delivery_id": "5707fd5568b37ad5aaf2938ace1ce06c",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 0,
+          "partition": 2,
+          "raw_content_digest": "a69a6e3d4c3411f15f56dfdface7571188f86bb9521dd0145ee6eef997894682",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/01853effe1fa99faa6ff1c5a031f5a20aae4b170bff15c5456a1d327b6d7d9c7",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:08.098282+00:00"
+      ],
+      [
+        "ev_c14e34f9d812d5d94e950bb082e69fd5",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Items/A-006",
+        "fyralis.v1.normalized.sap_b1",
+        2,
+        5,
+        "30b4e095775534a78781ba884ed925746ffb8d09107137100934abd94a8fa676",
+        {
+          "delivery_id": "5707fd5568b37ad5aaf2938ace1ce06c",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 0,
+          "partition": 2,
+          "raw_content_digest": "a69a6e3d4c3411f15f56dfdface7571188f86bb9521dd0145ee6eef997894682",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/01853effe1fa99faa6ff1c5a031f5a20aae4b170bff15c5456a1d327b6d7d9c7",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:08.303565+00:00"
+      ],
+      [
+        "ev_707952ccef836fb2aff2cce48675ac3b",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Items/A-007",
+        "fyralis.v1.normalized.sap_b1",
+        2,
+        6,
+        "0be5232d65c28324655fccc458c0d633374953d49af1a47e23fb0534d72efc76",
+        {
+          "delivery_id": "5707fd5568b37ad5aaf2938ace1ce06c",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 0,
+          "partition": 2,
+          "raw_content_digest": "a69a6e3d4c3411f15f56dfdface7571188f86bb9521dd0145ee6eef997894682",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/01853effe1fa99faa6ff1c5a031f5a20aae4b170bff15c5456a1d327b6d7d9c7",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:08.522872+00:00"
+      ],
+      [
+        "ev_fd520d654ebb64b43c84dc548c8f6aa5",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Items/A-008",
+        "fyralis.v1.normalized.sap_b1",
+        2,
+        7,
+        "070620ec428b4c187dcc8344fb5d87ad911bcb722feb37b262b289999058df8f",
+        {
+          "delivery_id": "5707fd5568b37ad5aaf2938ace1ce06c",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 0,
+          "partition": 2,
+          "raw_content_digest": "a69a6e3d4c3411f15f56dfdface7571188f86bb9521dd0145ee6eef997894682",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/01853effe1fa99faa6ff1c5a031f5a20aae4b170bff15c5456a1d327b6d7d9c7",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:08.733151+00:00"
+      ],
+      [
+        "ev_b746670e2e8ee7b5dd6393f5aed52b59",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Items/A-009",
+        "fyralis.v1.normalized.sap_b1",
+        2,
+        8,
+        "b97df8a0b34da38376c4cb22ea71f0b6756e98c582ebd3aa2fc2caf41829b095",
+        {
+          "delivery_id": "31b41f179b61c100e96398031c299dbf",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 1,
+          "partition": 2,
+          "raw_content_digest": "1deb1de1a767464f2be4904e806094bfae1a42623b28291e4000b0938d9f85f5",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/c8c436aef6d5970df2f43daadd562fa57bc2021e2f9b5bd2996ec8b49fc9633a",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:09.413358+00:00"
+      ],
+      [
+        "ev_ef4b1ed91df018d330ea81a97a000cde",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Items/A-010",
+        "fyralis.v1.normalized.sap_b1",
+        2,
+        9,
+        "e360470e119b20e1c0f9fa090c39ec5acc303e91c11c8a57a3f4f34915580a6d",
+        {
+          "delivery_id": "31b41f179b61c100e96398031c299dbf",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 1,
+          "partition": 2,
+          "raw_content_digest": "1deb1de1a767464f2be4904e806094bfae1a42623b28291e4000b0938d9f85f5",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/c8c436aef6d5970df2f43daadd562fa57bc2021e2f9b5bd2996ec8b49fc9633a",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:09.628465+00:00"
+      ],
+      [
+        "ev_7d014bd26d62c6ad3bb01d96d6fe83fe",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Items/A-011",
+        "fyralis.v1.normalized.sap_b1",
+        2,
+        10,
+        "67a8b2be3eb6fd5b910670bbe6701c5a3d96bd5f021166900302039aa34611db",
+        {
+          "delivery_id": "31b41f179b61c100e96398031c299dbf",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 1,
+          "partition": 2,
+          "raw_content_digest": "1deb1de1a767464f2be4904e806094bfae1a42623b28291e4000b0938d9f85f5",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/c8c436aef6d5970df2f43daadd562fa57bc2021e2f9b5bd2996ec8b49fc9633a",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:09.837118+00:00"
+      ],
+      [
+        "ev_8bd94937567c1bd71dd99e4dc400ab6b",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Items/A-012",
+        "fyralis.v1.normalized.sap_b1",
+        2,
+        11,
+        "e108e3f7e28d308a9401cfbeb11ec7748aef1bb4a2e919724380f1f1ce6d1c09",
+        {
+          "delivery_id": "31b41f179b61c100e96398031c299dbf",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 1,
+          "partition": 2,
+          "raw_content_digest": "1deb1de1a767464f2be4904e806094bfae1a42623b28291e4000b0938d9f85f5",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/c8c436aef6d5970df2f43daadd562fa57bc2021e2f9b5bd2996ec8b49fc9633a",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:10.056242+00:00"
+      ],
+      [
+        "ev_c1b1f1e01194a6ea43f351f25f834949",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Items/A-013",
+        "fyralis.v1.normalized.sap_b1",
+        2,
+        12,
+        "a043a68c71dd159ece63cda0642f90616601db30478cfe313d12cb2ef70680ff",
+        {
+          "delivery_id": "31b41f179b61c100e96398031c299dbf",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 1,
+          "partition": 2,
+          "raw_content_digest": "1deb1de1a767464f2be4904e806094bfae1a42623b28291e4000b0938d9f85f5",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/c8c436aef6d5970df2f43daadd562fa57bc2021e2f9b5bd2996ec8b49fc9633a",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:10.263278+00:00"
+      ],
+      [
+        "ev_6438fc55ca6201acf33bfc642721095f",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Items/A-014",
+        "fyralis.v1.normalized.sap_b1",
+        2,
+        13,
+        "2c315951bc0cc93c82980d5ec4348d5972a7b772da17d6c86159b3fcad1d0601",
+        {
+          "delivery_id": "31b41f179b61c100e96398031c299dbf",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 1,
+          "partition": 2,
+          "raw_content_digest": "1deb1de1a767464f2be4904e806094bfae1a42623b28291e4000b0938d9f85f5",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/c8c436aef6d5970df2f43daadd562fa57bc2021e2f9b5bd2996ec8b49fc9633a",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:10.460902+00:00"
+      ],
+      [
+        "ev_08119caa4c792edba963a16016b1878a",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Items/A-015",
+        "fyralis.v1.normalized.sap_b1",
+        2,
+        14,
+        "3dcb5406df73acd176def56a2a0ad5871b028112c06d7a19ee55dcb57b57f0ac",
+        {
+          "delivery_id": "31b41f179b61c100e96398031c299dbf",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 1,
+          "partition": 2,
+          "raw_content_digest": "1deb1de1a767464f2be4904e806094bfae1a42623b28291e4000b0938d9f85f5",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/c8c436aef6d5970df2f43daadd562fa57bc2021e2f9b5bd2996ec8b49fc9633a",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:10.669784+00:00"
+      ],
+      [
+        "ev_881ed5aa74e0c928568a619b598d4a4b",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Items/A-016",
+        "fyralis.v1.normalized.sap_b1",
+        2,
+        15,
+        "29f8a202267a0439e77106516a4576e537c61a35f563412dcb290c533ea63de6",
+        {
+          "delivery_id": "31b41f179b61c100e96398031c299dbf",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 1,
+          "partition": 2,
+          "raw_content_digest": "1deb1de1a767464f2be4904e806094bfae1a42623b28291e4000b0938d9f85f5",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/c8c436aef6d5970df2f43daadd562fa57bc2021e2f9b5bd2996ec8b49fc9633a",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:10.888002+00:00"
+      ],
+      [
+        "ev_71ef77d6d0b8723d517f05ea95f6e09b",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Items/A-017",
+        "fyralis.v1.normalized.sap_b1",
+        2,
+        16,
+        "f4bcfce1dface9dd85e96e6d6e6420d6af6e28667cd72cac115592cf560b8eaa",
+        {
+          "delivery_id": "8342dff8ff9f33c3bc556e3f6df7aac7",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 2,
+          "partition": 2,
+          "raw_content_digest": "fce3f0658b7a9207d06ca50e31b8fb208c1f894bb9117a4d5375c5f964423288",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/62d5dace4a84645c64f54a10c7f5074b25f40a45cc7a2aab1b4bf2634ee695ae",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:11.573104+00:00"
+      ],
+      [
+        "ev_b29e1417a828b4bf3d2be68ffbf0c10d",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Items/A-018",
+        "fyralis.v1.normalized.sap_b1",
+        2,
+        17,
+        "693ad7551d8b682cc3783e5268cb1953102a57eaa9444d8dba89fbad818ca578",
+        {
+          "delivery_id": "8342dff8ff9f33c3bc556e3f6df7aac7",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 2,
+          "partition": 2,
+          "raw_content_digest": "fce3f0658b7a9207d06ca50e31b8fb208c1f894bb9117a4d5375c5f964423288",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/62d5dace4a84645c64f54a10c7f5074b25f40a45cc7a2aab1b4bf2634ee695ae",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:11.815791+00:00"
+      ],
+      [
+        "ev_f34cd0687d817e7d976f9eb7bdc0b6c3",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Items/A-019",
+        "fyralis.v1.normalized.sap_b1",
+        2,
+        18,
+        "e81e9f55bb7aed8daec645371423cad347053d51e8d0cbe2b90af1cdcd243036",
+        {
+          "delivery_id": "8342dff8ff9f33c3bc556e3f6df7aac7",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 2,
+          "partition": 2,
+          "raw_content_digest": "fce3f0658b7a9207d06ca50e31b8fb208c1f894bb9117a4d5375c5f964423288",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/62d5dace4a84645c64f54a10c7f5074b25f40a45cc7a2aab1b4bf2634ee695ae",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:12.053663+00:00"
+      ],
+      [
+        "ev_716fd519d9e880da448328a5c70892f5",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Items/A-020",
+        "fyralis.v1.normalized.sap_b1",
+        2,
+        19,
+        "4aea5c46a53f5e7d4ccc5c945a5aa55394a76bf58c8ea8e206f6342bf7f8105a",
+        {
+          "delivery_id": "8342dff8ff9f33c3bc556e3f6df7aac7",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 2,
+          "partition": 2,
+          "raw_content_digest": "fce3f0658b7a9207d06ca50e31b8fb208c1f894bb9117a4d5375c5f964423288",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/62d5dace4a84645c64f54a10c7f5074b25f40a45cc7a2aab1b4bf2634ee695ae",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:12.287148+00:00"
+      ],
+      [
+        "ev_d2d05ee3150324dcc4de54082dc40935",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Items/A-021",
+        "fyralis.v1.normalized.sap_b1",
+        2,
+        20,
+        "32f2115cf3710375523da3eee1efb2011d0d9cb777b1af79f3174dda4870393c",
+        {
+          "delivery_id": "8342dff8ff9f33c3bc556e3f6df7aac7",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 2,
+          "partition": 2,
+          "raw_content_digest": "fce3f0658b7a9207d06ca50e31b8fb208c1f894bb9117a4d5375c5f964423288",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/62d5dace4a84645c64f54a10c7f5074b25f40a45cc7a2aab1b4bf2634ee695ae",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:12.498686+00:00"
+      ],
+      [
+        "ev_9c96034f44d317492f66af1235bf35a4",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Items/A-022",
+        "fyralis.v1.normalized.sap_b1",
+        2,
+        21,
+        "31ab1c099ca2648e60613f76c5fc8b4b04732a1162cb2c78a377f718a2e7f1da",
+        {
+          "delivery_id": "8342dff8ff9f33c3bc556e3f6df7aac7",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 2,
+          "partition": 2,
+          "raw_content_digest": "fce3f0658b7a9207d06ca50e31b8fb208c1f894bb9117a4d5375c5f964423288",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/62d5dace4a84645c64f54a10c7f5074b25f40a45cc7a2aab1b4bf2634ee695ae",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:12.753481+00:00"
+      ],
+      [
+        "ev_7c47b8b8970b4129235c3fd46d2f6036",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Items/A-023",
+        "fyralis.v1.normalized.sap_b1",
+        2,
+        22,
+        "b9b971a02a5fd3b89a99680f0f6385d8cb7bb424b702d0c748b191a74901d244",
+        {
+          "delivery_id": "8342dff8ff9f33c3bc556e3f6df7aac7",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 2,
+          "partition": 2,
+          "raw_content_digest": "fce3f0658b7a9207d06ca50e31b8fb208c1f894bb9117a4d5375c5f964423288",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/62d5dace4a84645c64f54a10c7f5074b25f40a45cc7a2aab1b4bf2634ee695ae",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:12.995536+00:00"
+      ],
+      [
+        "ev_594519ea7da87981dc12961fc195afe5",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Items/A-024",
+        "fyralis.v1.normalized.sap_b1",
+        2,
+        23,
+        "b950337bca6afebe4e60bf8374d85d7039210f78242e7087b81a8d93f17cbdf6",
+        {
+          "delivery_id": "8342dff8ff9f33c3bc556e3f6df7aac7",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 2,
+          "partition": 2,
+          "raw_content_digest": "fce3f0658b7a9207d06ca50e31b8fb208c1f894bb9117a4d5375c5f964423288",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/62d5dace4a84645c64f54a10c7f5074b25f40a45cc7a2aab1b4bf2634ee695ae",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:13.257252+00:00"
+      ],
+      [
+        "ev_850a815110f0092e834c0ffd5d65f56d",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Items/A-025",
+        "fyralis.v1.normalized.sap_b1",
+        2,
+        24,
+        "5181a28ffc784f2cce9b1fab8600a481c84026db421af4d117b7bdf0907a8e10",
+        {
+          "delivery_id": "90d4fb97948d32e44dc029e8c25e1717",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 3,
+          "partition": 2,
+          "raw_content_digest": "291976c18c305b882ca02b92b1db1cbf39af6169180c072a9648da5130f24cc0",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/26c0952efcf66de0bc427fb84e664656b9e76c781b448a8b6ee02d7100be120c",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:14.006624+00:00"
+      ],
+      [
+        "ev_e1482da00bbadde77f82ebe26a5da9ea",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Items/A-026",
+        "fyralis.v1.normalized.sap_b1",
+        2,
+        25,
+        "0b1ddcb2fa8259142a2a0a794cbe573773eeb52b1cb14af0885fee3a10fbb54d",
+        {
+          "delivery_id": "90d4fb97948d32e44dc029e8c25e1717",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 3,
+          "partition": 2,
+          "raw_content_digest": "291976c18c305b882ca02b92b1db1cbf39af6169180c072a9648da5130f24cc0",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/26c0952efcf66de0bc427fb84e664656b9e76c781b448a8b6ee02d7100be120c",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:14.236962+00:00"
+      ],
+      [
+        "ev_a77fa4e4cd3f7c09d40cc2994698713f",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Items/A-027",
+        "fyralis.v1.normalized.sap_b1",
+        2,
+        26,
+        "6e6ae80f21eca7ba512e73449fb6391a1f41a7947ce39f5f8fdd4e31fd36adc8",
+        {
+          "delivery_id": "90d4fb97948d32e44dc029e8c25e1717",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 3,
+          "partition": 2,
+          "raw_content_digest": "291976c18c305b882ca02b92b1db1cbf39af6169180c072a9648da5130f24cc0",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/26c0952efcf66de0bc427fb84e664656b9e76c781b448a8b6ee02d7100be120c",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:14.466542+00:00"
+      ],
+      [
+        "ev_aa20e22ec2e388d3bcb1d4cf2f4936e1",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Items/A-028",
+        "fyralis.v1.normalized.sap_b1",
+        2,
+        27,
+        "c16581052dc628256d83028faba4f35139c3064c2213e7d64b19087420fe83fc",
+        {
+          "delivery_id": "90d4fb97948d32e44dc029e8c25e1717",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 3,
+          "partition": 2,
+          "raw_content_digest": "291976c18c305b882ca02b92b1db1cbf39af6169180c072a9648da5130f24cc0",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/26c0952efcf66de0bc427fb84e664656b9e76c781b448a8b6ee02d7100be120c",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:14.689463+00:00"
+      ],
+      [
+        "ev_98a15a2c4789049d9f0cd8a2dd5e88d6",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Items/A-029",
+        "fyralis.v1.normalized.sap_b1",
+        2,
+        28,
+        "baf4ed3a6f43831b3f870b8fceb9cd9560f8ef5a384f6996da3ac2910b20328d",
+        {
+          "delivery_id": "90d4fb97948d32e44dc029e8c25e1717",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 3,
+          "partition": 2,
+          "raw_content_digest": "291976c18c305b882ca02b92b1db1cbf39af6169180c072a9648da5130f24cc0",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/26c0952efcf66de0bc427fb84e664656b9e76c781b448a8b6ee02d7100be120c",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:14.891885+00:00"
+      ],
+      [
+        "ev_8f7c5d5c01671847c1a1d8fa6c50e550",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Items/A-030",
+        "fyralis.v1.normalized.sap_b1",
+        2,
+        29,
+        "4c622bb16018235c54850699f7acee1d040ddf1d2d081447fa7288943d6f711e",
+        {
+          "delivery_id": "90d4fb97948d32e44dc029e8c25e1717",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 3,
+          "partition": 2,
+          "raw_content_digest": "291976c18c305b882ca02b92b1db1cbf39af6169180c072a9648da5130f24cc0",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/26c0952efcf66de0bc427fb84e664656b9e76c781b448a8b6ee02d7100be120c",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:15.094548+00:00"
+      ],
+      [
+        "ev_93c2cf02e9ddf41a5596937b54569e58",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Items/A-031",
+        "fyralis.v1.normalized.sap_b1",
+        2,
+        30,
+        "8abaf3741f5d53813055c0befb245eb11886233b09f4ef1e7fb745991f4f3912",
+        {
+          "delivery_id": "90d4fb97948d32e44dc029e8c25e1717",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 3,
+          "partition": 2,
+          "raw_content_digest": "291976c18c305b882ca02b92b1db1cbf39af6169180c072a9648da5130f24cc0",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/26c0952efcf66de0bc427fb84e664656b9e76c781b448a8b6ee02d7100be120c",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:15.298648+00:00"
+      ],
+      [
+        "ev_ca3b1a8958aba480473fab56fb1a6fd0",
+        "sap-demo-source",
+        "6fae7586e4a267c3ef80d1deef0e8ea411f85db869148d6a64737ac78f2ee476/Items/A-032",
+        "fyralis.v1.normalized.sap_b1",
+        2,
+        31,
+        "899da95513f60ffcce21a1b3f323a6dbdf08b8855f200bde7386924089d801aa",
+        {
+          "delivery_id": "90d4fb97948d32e44dc029e8c25e1717",
+          "ingress_kind": "sap_b1_poll",
+          "offset": 3,
+          "partition": 2,
+          "raw_content_digest": "291976c18c305b882ca02b92b1db1cbf39af6169180c072a9648da5130f24cc0",
+          "raw_content_digest_algorithm": "sha256",
+          "raw_object_key": "raw/v3/26c0952efcf66de0bc427fb84e664656b9e76c781b448a8b6ee02d7100be120c",
+          "raw_topic": "fyralis.v1.raw.sap_b1"
+        },
+        "EVIDENCE_STORED_PENDING_GROUNDING",
+        "2026-11-27 04:13:15.499835+00:00"
+      ]
+    ]
+  },
+  "pages": 16,
+  "physical_contacts": 48,
+  "resources": [
+    "Items",
+    "BusinessPartners",
+    "Orders",
+    "Invoices"
+  ],
+  "sessions_remaining": 0
+}

@@ -13,7 +13,7 @@ from fyralis.connectors import (
     jira_bindings,
     slack_bindings,
 )
-from fyralis.foundation import AccessLabel, FrozenClock
+from fyralis.foundation import AccessLabel, FrozenClock, PrincipalId
 from fyralis.tools import PostgresActionExecutor, ToolDispatcher, ToolInvocation
 from tests.tools.test_actions import action_database as action_database
 from tests.tools.test_dispatch import NOW, P, setup
@@ -26,6 +26,7 @@ def remote():
         "comments": {},
         "messages": {},
         "fail": False,
+        "lose_comment_response": False,
         "readback_fail": False,
         "read_throttled": False,
     }
@@ -53,6 +54,9 @@ def remote():
             if self.path.startswith("/rest/api/3/issue/100/comment/"):
                 key = self.path.rsplit("/", 1)[1]
                 return self.reply(state["comments"][key])
+            if self.path.startswith("/rest/api/3/issue/100/comment?"):
+                comments = list(state["comments"].values())
+                return self.reply({"comments": comments, "total": len(comments), "startAt": 0})
             if self.path.startswith("/rest/api/3/issue/100"):
                 return self.reply(
                     {"id": "100", "key": "SECFIND-100", "fields": {"summary": "Review"}}
@@ -70,7 +74,12 @@ def remote():
                 return self.reply({"error": "do not expose"}, 503)
             if self.path.endswith("/comment"):
                 record = {"id": str(len(state["comments"]) + 1), "body": body["body"]}
+                if body.get("properties"):
+                    record["properties"] = body["properties"]
                 state["comments"][record["id"]] = record
+                if state["lose_comment_response"]:
+                    self.close_connection = True
+                    return
                 return self.reply(record, 201)
             if self.path == "/api/chat.postMessage":
                 record = {"ts": "1780000000.000001", "text": body["text"]}
@@ -186,8 +195,6 @@ def test_named_jira_publication_reuses_exact_payload_but_preserves_distinct_publ
     remote,
     action_database,
 ):
-    from fyralis.foundation import PrincipalId
-
     state, url = remote
     client = OperationalHttpClient(
         base_url=url, credential=SourceRuntimeCredentialV1(secret=SecretStr("fixture-only"))
@@ -243,6 +250,59 @@ def test_named_jira_publication_reuses_exact_payload_but_preserves_distinct_publ
     assert distinct.status == "completed" and distinct.data_json != original.data_json
     assert len(state["comments"]) == 2
     assert len([m for m, p in state["calls"] if m == "POST"]) == 2
+
+
+def test_named_jira_lost_response_and_revoked_readback_preserve_one_write(remote, action_database):
+    state, url = remote
+    state["lose_comment_response"] = True
+    client = OperationalHttpClient(
+        base_url=url, credential=SourceRuntimeCredentialV1(secret=SecretStr("fixture-only"))
+    )
+    binding = next(
+        b
+        for b in jira_bindings("jira", client, {"100": AccessLabel(tenant_id=P.tenant_id)})
+        if b.ref.tool_id == "jira.comment.publish_once"
+    )
+    _, authority, _ = setup("write")
+    restore_owner = False
+    follower = P.model_copy(update={"principal_id": PrincipalId("second-publisher")})
+
+    def grant(who, tool):
+        return authority["grant"].model_copy(
+            update={
+                "principal_id": who.principal_id,
+                "tool": tool,
+                "resource_ids": frozenset({"100"}),
+                "revoked": who == P and bool(state["comments"]) and not restore_owner,
+            }
+        )
+
+    def reopen():
+        value = ToolDispatcher(
+            connections=lambda _: authority["connection"],
+            grants=grant,
+            effects=PostgresActionExecutor(action_database),
+            clock=FrozenClock(NOW),
+        )
+        value.register(binding)
+        return value
+
+    original = ToolInvocation(
+        command_id="lost-ack-owner",
+        tool=binding.ref,
+        arguments_json=json.dumps(
+            {"resource_id": "100", "publication_id": "CU-205:v1", "text": "Rollout pending."}
+        ),
+    )
+    assert reopen().invoke(P, original).status == "uncertain"
+    assert state["calls"] == [("POST", "/rest/api/3/issue/100/comment")]
+    overlapping = original.model_copy(update={"command_id": "lost-ack-follower"})
+    reused = reopen().invoke(follower, overlapping)
+    assert reused.status == "completed"
+    restore_owner = True
+    recovered = reopen().invoke(P, original, reconcile=True)
+    assert recovered.status == "completed" and recovered.data_json == reused.data_json
+    assert len(state["comments"]) == len([m for m, _ in state["calls"] if m == "POST"]) == 1
 
 
 def test_remote_503_never_blindly_retries_a_post(remote, action_database):

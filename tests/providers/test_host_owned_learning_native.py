@@ -8,8 +8,9 @@ import sys
 
 import pytest
 
-from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis.providers import CodexCliConfig
 from tests.semantic_loop.conftest import evidence_ledger, object_registry  # noqa: F401
+from tests.support.learning_authored_replay import SavedMcpLearningProvider
 from tests.support.native_mcp import client
 from tests.support.semantic_loop_scientific_learning import ScientificModel, _runtime
 
@@ -166,7 +167,7 @@ def test_native_semantic_only_publication_finalization_and_cold_replay(
         Path(command[command.index("--output-last-message") + 1]).write_text(json.dumps(result))
         return subprocess.CompletedProcess(command, 0, "", "")
 
-    provider = CodexCliProvider(
+    provider = SavedMcpLearningProvider(
         CodexCliConfig(executable="/providers-disabled/codex"), runner=driver, tool_runner=driver
     )
     native = provider.run_learning_pass_with_tools

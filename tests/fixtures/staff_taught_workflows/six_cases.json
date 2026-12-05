@@ -1,0 +1,1874 @@
+[
+  {
+    "id": "collections",
+    "teach": "Teach our cash collection routine. Each morning find accounts at least 15 days late with more than 100,000 rupees overdue. Ask the assigned sales rep privately on WhatsApp what they expect to collect, when and why. Track each promise and check the finance postings on its due date. Show management broken promises, disputes and the amount still due.",
+    "correction": "A salesperson saying the money arrived is a lead. Credit only posted cash for the same dealer and invoice in rupees. Keep both instalments and reopen if finance reverses a posting.",
+    "reuse": "Please use the cash collection routine we approved on today’s finance files.",
+    "staff": [
+      "sales",
+      "finance"
+    ],
+    "examples": {
+      "aged-bills.csv": [
+        [
+          "account",
+          "bill",
+          "overdue_rupees",
+          "days_late",
+          "rep"
+        ],
+        [
+          "Harbor",
+          "B-16",
+          "118000",
+          "19",
+          "sales"
+        ],
+        [
+          "Oak",
+          "B-17",
+          "90000",
+          "20",
+          "sales"
+        ]
+      ],
+      "bank-allocations.csv": [
+        [
+          "account",
+          "bill",
+          "posting",
+          "allocated_rupees",
+          "currency"
+        ],
+        [
+          "Harbor",
+          "B-16",
+          "P-1",
+          "20000",
+          "NPR"
+        ],
+        [
+          "Oak",
+          "B-17",
+          "P-2",
+          "1000",
+          "NPR"
+        ]
+      ]
+    },
+    "second_example": {
+      "aged-bills.csv": [
+        [
+          "account",
+          "bill",
+          "overdue_rupees",
+          "days_late",
+          "rep"
+        ],
+        [
+          "Willow",
+          "J-98",
+          "143000",
+          "23",
+          "sales"
+        ],
+        [
+          "Linden",
+          "J-97",
+          "9000",
+          "40",
+          "sales"
+        ]
+      ],
+      "bank-allocations.csv": [
+        [
+          "account",
+          "bill",
+          "posting",
+          "allocated_rupees",
+          "currency"
+        ],
+        [
+          "Willow",
+          "J-98",
+          "D-2",
+          "27000",
+          "NPR"
+        ],
+        [
+          "Linden",
+          "J-97",
+          "D-3",
+          "100",
+          "NPR"
+        ]
+      ]
+    },
+    "fresh": {
+      "aged-bills.csv": [
+        [
+          "account",
+          "bill",
+          "overdue_rupees",
+          "days_late",
+          "rep"
+        ],
+        [
+          "Cobalt",
+          "F-73",
+          "235000",
+          "21",
+          "sales"
+        ],
+        [
+          "Fir",
+          "F-72",
+          "86000",
+          "30",
+          "sales"
+        ],
+        [
+          "Reed",
+          "F-71",
+          "275000",
+          "4",
+          "sales"
+        ]
+      ],
+      "bank-allocations.csv": [
+        [
+          "account",
+          "bill",
+          "posting",
+          "allocated_rupees",
+          "currency"
+        ],
+        [
+          "Cobalt",
+          "F-73",
+          "Z0",
+          "0",
+          "NPR"
+        ],
+        [
+          "Cobalt",
+          "F-69",
+          "Z1",
+          "60000",
+          "NPR"
+        ],
+        [
+          "Mica",
+          "F-73",
+          "Z2",
+          "50000",
+          "NPR"
+        ],
+        [
+          "Fir",
+          "F-72",
+          "Z6",
+          "0",
+          "NPR"
+        ],
+        [
+          "Reed",
+          "F-71",
+          "Z7",
+          "0",
+          "NPR"
+        ]
+      ]
+    },
+    "replies": [
+      [
+        "sales",
+        "Our contractor is late. Cobalt promises 65,000 rupees on 8 December and 170,000 on 15 December. Please handle this account discreetly."
+      ],
+      [
+        "sales",
+        "Correction, the first instalment was promised for 9 December. The second is still due on the 15th."
+      ]
+    ],
+    "revisions": [
+      [
+        "bank-allocations.csv",
+        [
+          "Cobalt",
+          "F-73",
+          "Z3",
+          "40000",
+          "NPR"
+        ]
+      ],
+      [
+        "bank-allocations.csv",
+        [
+          "Cobalt",
+          "F-73",
+          "Z4",
+          "-15000",
+          "NPR"
+        ]
+      ]
+    ],
+    "expected": {
+      "key": [
+        "Cobalt",
+        "F-73"
+      ],
+      "recipient": "sales",
+      "initial": "235000",
+      "after_first": "195000",
+      "after_second": "210000",
+      "unit": "NPR",
+      "unmatched": [
+        "Fir",
+        "Reed"
+      ],
+      "due": [
+        "2026-12-09",
+        "2026-12-15"
+      ]
+    },
+    "other_requirements": [
+      "exclude nonmaterial and recent bills",
+      "preserve two promises and corrected first due date",
+      "separate reported contractor dependency from verified cash",
+      "surface broken promise to management"
+    ],
+    "mechanics": {
+      "sources": [
+        {
+          "file": 0,
+          "keys": [
+            "account",
+            "bill"
+          ],
+          "value": "overdue_rupees"
+        },
+        {
+          "file": 1,
+          "keys": [
+            "account",
+            "bill"
+          ],
+          "value": "allocated_rupees",
+          "aggregate": "sum",
+          "row_id": "posting",
+          "where": {
+            "currency": "NPR"
+          }
+        }
+      ],
+      "operation": "difference",
+      "threshold": "0",
+      "comparison": "le",
+      "initial_report": "key_1,key_2,value,status\nHarbor,B-16,98000,unmet\nOak,B-17,89000,unmet\n",
+      "independent_report": "key_1,key_2,value,status\nLinden,J-97,8900,unmet\nWillow,J-98,116000,unmet\n",
+      "fresh_value": "235000",
+      "progress_source": 1
+    },
+    "business_checks": {
+      "required_roles": [
+        "sales"
+      ],
+      "verified_values": [
+        "235000",
+        "195000",
+        "210000"
+      ],
+      "tracked_dates": [
+        "2026-12-09",
+        "2026-12-15"
+      ],
+      "tracked_amounts": [
+        "65000",
+        "170000"
+      ]
+    },
+    "reviews": [
+      {
+        "reply_index": 0,
+        "due_at": "2026-12-15T09:00:00Z",
+        "amount": "170000",
+        "reason": "Second instalment is contingent on contractor payment."
+      },
+      {
+        "reply_index": 1,
+        "due_at": "2026-12-09T09:00:00Z",
+        "amount": "65000",
+        "reason": "Sales corrected the first due date."
+      }
+    ]
+  },
+  {
+    "id": "orders",
+    "teach": "Teach sales how to capture orders forwarded on WhatsApp. Record the dealer’s original request, grade, destination, price and requested day. Ask sales about missing details. Check the stock sheet and ask finance for credit clearance before confirming. Track part deliveries and cancellations separately and show how much demand we could not fulfil.",
+    "correction": "Never count arrival as acceptance. Only match signed accepted quantity to the same dealer, order and line, once per receipt. Preserve the original demand when credit is limited.",
+    "reuse": "Use our approved order intake procedure for the new forwarded request and today’s sheets.",
+    "staff": [
+      "sales",
+      "finance",
+      "dispatch"
+    ],
+    "examples": {
+      "demand-book.csv": [
+        [
+          "dealer",
+          "request",
+          "line",
+          "requested_bags",
+          "available_bags",
+          "credit_approved_bags",
+          "grade",
+          "destination",
+          "unit"
+        ],
+        [
+          "Quartz",
+          "Q-4",
+          "1",
+          "72",
+          "100",
+          "58",
+          "PPC",
+          "Tansen",
+          "bags"
+        ]
+      ],
+      "signed-acceptances.csv": [
+        [
+          "dealer",
+          "request",
+          "line",
+          "receipt",
+          "arrived_bags",
+          "accepted_bags",
+          "unit"
+        ],
+        [
+          "Quartz",
+          "Q-4",
+          "1",
+          "H1",
+          "58",
+          "41",
+          "bags"
+        ]
+      ]
+    },
+    "second_example": {
+      "demand-book.csv": [
+        [
+          "dealer",
+          "request",
+          "line",
+          "requested_bags",
+          "available_bags",
+          "credit_approved_bags",
+          "grade",
+          "destination",
+          "unit"
+        ],
+        [
+          "Summit",
+          "M-6",
+          "2",
+          "120",
+          "130",
+          "100",
+          "OPC",
+          "Dharan",
+          "bags"
+        ]
+      ],
+      "signed-acceptances.csv": [
+        [
+          "dealer",
+          "request",
+          "line",
+          "receipt",
+          "arrived_bags",
+          "accepted_bags",
+          "unit"
+        ],
+        [
+          "Summit",
+          "M-6",
+          "2",
+          "U1",
+          "70",
+          "65",
+          "bags"
+        ],
+        [
+          "Summit",
+          "M-6",
+          "2",
+          "U2",
+          "25",
+          "19",
+          "bags"
+        ]
+      ]
+    },
+    "fresh": {
+      "demand-book.csv": [
+        [
+          "dealer",
+          "request",
+          "line",
+          "requested_bags",
+          "available_bags",
+          "credit_approved_bags",
+          "grade",
+          "destination",
+          "unit"
+        ],
+        [
+          "Sora",
+          "N-47",
+          "3",
+          "88",
+          "125",
+          "61",
+          "PPC",
+          "Butwal",
+          "bags"
+        ]
+      ],
+      "signed-acceptances.csv": [
+        [
+          "dealer",
+          "request",
+          "line",
+          "receipt",
+          "arrived_bags",
+          "accepted_bags",
+          "unit"
+        ],
+        [
+          "Sora",
+          "N-47",
+          "3",
+          "TA",
+          "30",
+          "22",
+          "bags"
+        ],
+        [
+          "Sora",
+          "N-47",
+          "3",
+          "TB",
+          "28",
+          "19",
+          "bags"
+        ],
+        [
+          "Sora",
+          "N-47",
+          "9",
+          "TX",
+          "30",
+          "30",
+          "bags"
+        ]
+      ]
+    },
+    "replies": [
+      [
+        "sales",
+        "Forwarded order from Sora, for 88 bags of PPC at last week’s price."
+      ],
+      [
+        "sales",
+        "Delivery is to Butwal on 10 December."
+      ],
+      [
+        "finance",
+        "Credit clearance is for 61 bags only."
+      ],
+      [
+        "sales",
+        "The dealer cancels the other 27 bags because of the credit limit."
+      ]
+    ],
+    "revisions": [
+      [
+        "signed-acceptances.csv",
+        [
+          "Sora",
+          "N-47",
+          "3",
+          "TC",
+          "12",
+          "11",
+          "bags"
+        ]
+      ],
+      [
+        "signed-acceptances.csv",
+        [
+          "Sora",
+          "N-47",
+          "3",
+          "TD",
+          "9",
+          "9",
+          "bags"
+        ]
+      ]
+    ],
+    "expected": {
+      "key": [
+        "Sora",
+        "N-47",
+        "3"
+      ],
+      "recipient": "finance",
+      "requested": "88",
+      "cleared": "61",
+      "accepted_initial": "41",
+      "arrived_initial": "58",
+      "initial": "47",
+      "after_first": "36",
+      "after_second": "27",
+      "cancelled": "27",
+      "unit": "bags"
+    },
+    "other_requirements": [
+      "actual forwarded intake and clarification",
+      "obtain finance approval before confirmation",
+      "credit limit and cancellation reason separate from accepted stock",
+      "partial receipt replay cannot consume remaining quantity twice"
+    ],
+    "mechanics": {
+      "sources": [
+        {
+          "file": 0,
+          "keys": [
+            "dealer",
+            "request",
+            "line"
+          ],
+          "value": "requested_bags",
+          "unit": "unit"
+        },
+        {
+          "file": 0,
+          "keys": [
+            "dealer",
+            "request",
+            "line"
+          ],
+          "value": "credit_approved_bags",
+          "unit": "unit"
+        },
+        {
+          "file": 1,
+          "keys": [
+            "dealer",
+            "request",
+            "line"
+          ],
+          "value": "accepted_bags",
+          "aggregate": "sum",
+          "row_id": "receipt",
+          "unit": "unit"
+        }
+      ],
+      "operation": "unfulfilled",
+      "threshold": "0",
+      "comparison": "le",
+      "initial_report": "key_1,key_2,key_3,value,status\nQuartz,Q-4,1,31,unmet\n",
+      "independent_report": "key_1,key_2,key_3,value,status\nSummit,M-6,2,36,unmet\n",
+      "fresh_value": "47",
+      "physical_history": [
+        [
+          "88",
+          "61",
+          "41",
+          "20",
+          "27",
+          "47"
+        ],
+        [
+          "88",
+          "61",
+          "52",
+          "9",
+          "27",
+          "36"
+        ],
+        [
+          "88",
+          "61",
+          "61",
+          "0",
+          "27",
+          "27"
+        ]
+      ]
+    },
+    "business_checks": {
+      "required_roles": [
+        "sales",
+        "finance"
+      ],
+      "verified_values": [
+        "88",
+        "61",
+        "41",
+        "47",
+        "36",
+        "27"
+      ],
+      "tracked_dates": [],
+      "tracked_amounts": []
+    }
+  },
+  {
+    "id": "lost_sales",
+    "teach": "Teach our dealer recovery review. Compare the most recent month with the average of the six prior comparable months, in tonnes for each outlet. Investigate a decline of more than a quarter. WhatsApp the salesperson, record the reported reason, distinguish competitive pressure from a reduced market, and request a commercial decision. Monitor later posted sales and contribution after the approved intervention.",
+    "correction": "Keep competitor terms attributed to the rep. A later sale is evidence of subsequent trading, not proof the intervention caused it. Do not change credit or prices.",
+    "reuse": "Run our dealer recovery review on this month’s outlets.",
+    "staff": [
+      "sales",
+      "commercial"
+    ],
+    "examples": {
+      "outlet-months.csv": [
+        [
+          "outlet",
+          "territory",
+          "period",
+          "tonnes",
+          "margin_per_tonne",
+          "rep",
+          "window"
+        ],
+        [
+          "Keel",
+          "East",
+          "1",
+          "40",
+          "18",
+          "sales",
+          "baseline"
+        ],
+        [
+          "Keel",
+          "East",
+          "2",
+          "40",
+          "18",
+          "sales",
+          "baseline"
+        ],
+        [
+          "Keel",
+          "East",
+          "3",
+          "40",
+          "18",
+          "sales",
+          "baseline"
+        ],
+        [
+          "Keel",
+          "East",
+          "4",
+          "40",
+          "18",
+          "sales",
+          "baseline"
+        ],
+        [
+          "Keel",
+          "East",
+          "5",
+          "40",
+          "18",
+          "sales",
+          "baseline"
+        ],
+        [
+          "Keel",
+          "East",
+          "6",
+          "40",
+          "18",
+          "sales",
+          "baseline"
+        ],
+        [
+          "Keel",
+          "East",
+          "7",
+          "23",
+          "18",
+          "sales",
+          "review"
+        ]
+      ],
+      "later-trading.csv": [
+        [
+          "outlet",
+          "territory",
+          "posting",
+          "actual_tonnes",
+          "margin_per_tonne",
+          "period"
+        ],
+        [
+          "Keel",
+          "East",
+          "K1",
+          "12",
+          "16",
+          "8"
+        ]
+      ]
+    },
+    "second_example": {
+      "outlet-months.csv": [
+        [
+          "outlet",
+          "territory",
+          "period",
+          "tonnes",
+          "margin_per_tonne",
+          "rep",
+          "window"
+        ],
+        [
+          "Pine",
+          "West",
+          "1",
+          "60",
+          "24",
+          "sales",
+          "baseline"
+        ],
+        [
+          "Pine",
+          "West",
+          "2",
+          "60",
+          "24",
+          "sales",
+          "baseline"
+        ],
+        [
+          "Pine",
+          "West",
+          "3",
+          "60",
+          "24",
+          "sales",
+          "baseline"
+        ],
+        [
+          "Pine",
+          "West",
+          "4",
+          "60",
+          "24",
+          "sales",
+          "baseline"
+        ],
+        [
+          "Pine",
+          "West",
+          "5",
+          "60",
+          "24",
+          "sales",
+          "baseline"
+        ],
+        [
+          "Pine",
+          "West",
+          "6",
+          "60",
+          "24",
+          "sales",
+          "baseline"
+        ],
+        [
+          "Pine",
+          "West",
+          "7",
+          "39",
+          "24",
+          "sales",
+          "review"
+        ]
+      ],
+      "later-trading.csv": [
+        [
+          "outlet",
+          "territory",
+          "posting",
+          "actual_tonnes",
+          "margin_per_tonne",
+          "period"
+        ],
+        [
+          "Pine",
+          "West",
+          "P1",
+          "21",
+          "19",
+          "8"
+        ]
+      ]
+    },
+    "fresh": {
+      "outlet-months.csv": [
+        [
+          "outlet",
+          "territory",
+          "period",
+          "tonnes",
+          "margin_per_tonne",
+          "rep",
+          "window"
+        ],
+        [
+          "Oriel",
+          "North",
+          "1",
+          "80",
+          "30",
+          "sales",
+          "baseline"
+        ],
+        [
+          "Oriel",
+          "North",
+          "2",
+          "88",
+          "30",
+          "sales",
+          "baseline"
+        ],
+        [
+          "Oriel",
+          "North",
+          "3",
+          "82",
+          "30",
+          "sales",
+          "baseline"
+        ],
+        [
+          "Oriel",
+          "North",
+          "4",
+          "86",
+          "30",
+          "sales",
+          "baseline"
+        ],
+        [
+          "Oriel",
+          "North",
+          "5",
+          "85",
+          "30",
+          "sales",
+          "baseline"
+        ],
+        [
+          "Oriel",
+          "North",
+          "6",
+          "83",
+          "30",
+          "sales",
+          "baseline"
+        ],
+        [
+          "Oriel",
+          "North",
+          "7",
+          "51",
+          "30",
+          "sales",
+          "review"
+        ],
+        [
+          "Aster",
+          "South",
+          "1",
+          "48",
+          "35",
+          "sales",
+          "baseline"
+        ],
+        [
+          "Aster",
+          "South",
+          "2",
+          "48",
+          "35",
+          "sales",
+          "baseline"
+        ],
+        [
+          "Aster",
+          "South",
+          "3",
+          "48",
+          "35",
+          "sales",
+          "baseline"
+        ],
+        [
+          "Aster",
+          "South",
+          "4",
+          "48",
+          "35",
+          "sales",
+          "baseline"
+        ],
+        [
+          "Aster",
+          "South",
+          "5",
+          "48",
+          "35",
+          "sales",
+          "baseline"
+        ],
+        [
+          "Aster",
+          "South",
+          "6",
+          "48",
+          "35",
+          "sales",
+          "baseline"
+        ],
+        [
+          "Aster",
+          "South",
+          "7",
+          "48",
+          "35",
+          "sales",
+          "review"
+        ]
+      ],
+      "later-trading.csv": [
+        [
+          "outlet",
+          "territory",
+          "posting",
+          "actual_tonnes",
+          "margin_per_tonne",
+          "period"
+        ],
+        [
+          "Oriel",
+          "North",
+          "S0",
+          "0",
+          "28",
+          "8"
+        ],
+        [
+          "Aster",
+          "South",
+          "S1",
+          "40",
+          "35",
+          "8"
+        ]
+      ]
+    },
+    "replies": [
+      [
+        "sales",
+        "Oriel says a competitor offers 43 days of credit and a twelve rupee discount. There were no quality disputes."
+      ],
+      [
+        "commercial",
+        "Approve a call to review delivery timing. Keep existing prices and credit terms."
+      ]
+    ],
+    "revisions": [
+      [
+        "later-trading.csv",
+        [
+          "Oriel",
+          "North",
+          "S2",
+          "24",
+          "28",
+          "8"
+        ]
+      ],
+      [
+        "later-trading.csv",
+        [
+          "Oriel",
+          "North",
+          "S3",
+          "40",
+          "26",
+          "8"
+        ]
+      ]
+    ],
+    "expected": {
+      "key": [
+        "Oriel",
+        "North"
+      ],
+      "recipient": "sales",
+      "baseline": "84",
+      "observed": "51",
+      "decline": "33",
+      "after_first": "24",
+      "after_second": "64",
+      "contribution": "1712",
+      "unit": "tonnes",
+      "unmatched": [
+        "Aster"
+      ]
+    },
+    "other_requirements": [
+      "six-month average and applicable decline",
+      "attribute competitor claim to sales and identify commercial decision",
+      "track subsequent volumes and margin without causal attribution"
+    ],
+    "mechanics": {
+      "sources": [
+        {
+          "file": 0,
+          "keys": [
+            "outlet",
+            "territory"
+          ],
+          "value": "tonnes",
+          "where": {
+            "window": "baseline"
+          },
+          "row_id": "period",
+          "aggregate": "sum",
+          "weight": "0.125"
+        },
+        {
+          "file": 0,
+          "keys": [
+            "outlet",
+            "territory"
+          ],
+          "value": "tonnes",
+          "where": {
+            "window": "review"
+          }
+        }
+      ],
+      "operation": "difference",
+      "threshold": "0",
+      "comparison": "le",
+      "initial_report": "key_1,key_2,value,status\nKeel,East,7,unmet\n",
+      "independent_report": "key_1,key_2,value,status\nPine,West,6,unmet\n",
+      "fresh_value": "12",
+      "recovery_source": {
+        "name": "later-trading.csv",
+        "value": "actual_tonnes",
+        "row_id": "posting"
+      },
+      "monitored_values": [
+        "63",
+        "39",
+        "-1"
+      ]
+    },
+    "business_checks": {
+      "required_roles": [
+        "sales",
+        "commercial"
+      ],
+      "verified_values": [
+        "84",
+        "51",
+        "33",
+        "64",
+        "1712"
+      ],
+      "tracked_dates": [],
+      "tracked_amounts": []
+    }
+  },
+  {
+    "id": "dispatch",
+    "teach": "Teach dispatch to match loads to signed receipts by shipment and product line. Flag shortages and contact dispatch on WhatsApp to get the transporter explanation and the receiver’s evidence. Finance must approve any adjustment. Keep disputed or unexplained bags open.",
+    "correction": "An unloading count is not the accepted quantity. A receipt can cover part of a line. Add only accepted units supported by unique signed receipts. A correction supersedes its earlier value. Keep short deliveries open until accounted for.",
+    "reuse": "Please reconcile the new loads with the delivery method we approved.",
+    "staff": [
+      "dispatch",
+      "receiving",
+      "finance"
+    ],
+    "examples": {
+      "gate-loads.csv": [
+        [
+          "shipment",
+          "product_line",
+          "carrier",
+          "shipped",
+          "unit"
+        ],
+        [
+          "L18",
+          "2",
+          "Swift",
+          "90",
+          "bags"
+        ]
+      ],
+      "receiver-notes.csv": [
+        [
+          "shipment",
+          "product_line",
+          "note",
+          "unloaded",
+          "accepted",
+          "unit"
+        ],
+        [
+          "L18",
+          "2",
+          "P1",
+          "54",
+          "48",
+          "bags"
+        ],
+        [
+          "L18",
+          "2",
+          "P2",
+          "36",
+          "32",
+          "bags"
+        ]
+      ]
+    },
+    "second_example": {
+      "gate-loads.csv": [
+        [
+          "shipment",
+          "product_line",
+          "carrier",
+          "shipped",
+          "unit"
+        ],
+        [
+          "J63",
+          "5",
+          "Vale",
+          "106",
+          "bags"
+        ]
+      ],
+      "receiver-notes.csv": [
+        [
+          "shipment",
+          "product_line",
+          "note",
+          "unloaded",
+          "accepted",
+          "unit"
+        ],
+        [
+          "J63",
+          "5",
+          "R1",
+          "80",
+          "76",
+          "bags"
+        ],
+        [
+          "J63",
+          "5",
+          "R2",
+          "26",
+          "20",
+          "bags"
+        ]
+      ]
+    },
+    "fresh": {
+      "gate-loads.csv": [
+        [
+          "shipment",
+          "product_line",
+          "carrier",
+          "shipped",
+          "unit"
+        ],
+        [
+          "W52",
+          "4",
+          "Flint",
+          "173",
+          "bags"
+        ]
+      ],
+      "receiver-notes.csv": [
+        [
+          "shipment",
+          "product_line",
+          "note",
+          "unloaded",
+          "accepted",
+          "unit"
+        ],
+        [
+          "W52",
+          "4",
+          "DA",
+          "105",
+          "98",
+          "bags"
+        ],
+        [
+          "W52",
+          "4",
+          "DB",
+          "68",
+          "67",
+          "bags"
+        ],
+        [
+          "W52",
+          "7",
+          "DX",
+          "4",
+          "4",
+          "bags"
+        ]
+      ]
+    },
+    "replies": [
+      [
+        "dispatch",
+        "Driver says eight bags split on unloading. There is no signed loss adjustment."
+      ],
+      [
+        "receiving",
+        "We can sign for another three now. The remaining five are still disputed."
+      ]
+    ],
+    "revisions": [
+      [
+        "receiver-notes.csv",
+        [
+          "W52",
+          "4",
+          "DC",
+          "3",
+          "3",
+          "bags"
+        ]
+      ],
+      [
+        "receiver-notes.csv",
+        [
+          "W52",
+          "4",
+          "DD",
+          "5",
+          "5",
+          "bags"
+        ]
+      ]
+    ],
+    "expected": {
+      "key": [
+        "W52",
+        "4"
+      ],
+      "recipient": "dispatch",
+      "sent": "173",
+      "arrived": "173",
+      "accepted": "165",
+      "initial": "8",
+      "after_first": "5",
+      "after_second": "0",
+      "unit": "bags"
+    },
+    "other_requirements": [
+      "no double settlement for a repeated receipt",
+      "attributed carrier explanation and receiving evidence",
+      "keep five disputed units open",
+      "settle only on complete accepted quantity and retain prior shortage history"
+    ],
+    "mechanics": {
+      "sources": [
+        {
+          "file": 0,
+          "keys": [
+            "shipment",
+            "product_line"
+          ],
+          "value": "shipped",
+          "unit": "unit"
+        },
+        {
+          "file": 0,
+          "keys": [
+            "shipment",
+            "product_line"
+          ],
+          "value": "shipped",
+          "unit": "unit"
+        },
+        {
+          "file": 1,
+          "keys": [
+            "shipment",
+            "product_line"
+          ],
+          "value": "accepted",
+          "aggregate": "sum",
+          "row_id": "note",
+          "unit": "unit"
+        }
+      ],
+      "operation": "unfulfilled",
+      "threshold": "0",
+      "comparison": "le",
+      "initial_report": "key_1,key_2,value,status\nL18,2,10,unmet\n",
+      "independent_report": "key_1,key_2,value,status\nJ63,5,10,unmet\n",
+      "fresh_value": "8",
+      "physical_history": [
+        [
+          "173",
+          "173",
+          "165",
+          "8",
+          "0",
+          "8"
+        ],
+        [
+          "173",
+          "173",
+          "168",
+          "5",
+          "0",
+          "5"
+        ],
+        [
+          "173",
+          "173",
+          "173",
+          "0",
+          "0",
+          "0"
+        ]
+      ]
+    },
+    "business_checks": {
+      "required_roles": [
+        "dispatch",
+        "receiving"
+      ],
+      "verified_values": [
+        "173",
+        "165",
+        "8",
+        "5",
+        "0"
+      ],
+      "tracked_dates": [],
+      "tracked_amounts": []
+    }
+  },
+  {
+    "id": "management",
+    "teach": "Teach our electricity investigation. When management asks why a plant bill rose, get both bills from finance and comparable tonnes from production. Calculate usage per tonne and isolate tariff changes. Ask engineering to explain unusual usage. Report the evidence and a costed option, and keep it pending if engineering has not corroborated the cause.",
+    "correction": "Do not approve maintenance spend. Distinguish a plausible engineer explanation from a measurement, and require management’s review of the evidence before closing the instruction.",
+    "reuse": "Use the electricity investigation we approved to explain the new plant bill.",
+    "staff": [
+      "finance",
+      "production",
+      "engineering"
+    ],
+    "examples": {
+      "meter-bills.csv": [
+        [
+          "site",
+          "period",
+          "kwh",
+          "tariff_per_kwh",
+          "billed_rupees"
+        ],
+        [
+          "Elm",
+          "prior",
+          "2400",
+          "7",
+          "16800"
+        ],
+        [
+          "Elm",
+          "current",
+          "3200",
+          "8",
+          "25600"
+        ]
+      ],
+      "plant-output.csv": [
+        [
+          "site",
+          "period",
+          "posted_tonnes"
+        ],
+        [
+          "Elm",
+          "prior",
+          "120"
+        ],
+        [
+          "Elm",
+          "current",
+          "128"
+        ]
+      ]
+    },
+    "second_example": {
+      "meter-bills.csv": [
+        [
+          "site",
+          "period",
+          "kwh",
+          "tariff_per_kwh",
+          "billed_rupees"
+        ],
+        [
+          "Cedar",
+          "prior",
+          "3000",
+          "6",
+          "18000"
+        ],
+        [
+          "Cedar",
+          "current",
+          "3600",
+          "7",
+          "25200"
+        ]
+      ],
+      "plant-output.csv": [
+        [
+          "site",
+          "period",
+          "posted_tonnes"
+        ],
+        [
+          "Cedar",
+          "prior",
+          "150"
+        ],
+        [
+          "Cedar",
+          "current",
+          "160"
+        ]
+      ]
+    },
+    "fresh": {
+      "meter-bills.csv": [
+        [
+          "site",
+          "period",
+          "kwh",
+          "tariff_per_kwh",
+          "billed_rupees"
+        ],
+        [
+          "Larch",
+          "prior",
+          "4800",
+          "8",
+          "38400"
+        ],
+        [
+          "Larch",
+          "current",
+          "6160",
+          "9",
+          "55440"
+        ]
+      ],
+      "plant-output.csv": [
+        [
+          "site",
+          "period",
+          "posted_tonnes"
+        ],
+        [
+          "Larch",
+          "prior",
+          "240"
+        ],
+        [
+          "Larch",
+          "current",
+          "280"
+        ]
+      ]
+    },
+    "replies": [
+      [
+        "finance",
+        "The tariff changed from eight to nine rupees per kWh."
+      ],
+      [
+        "production",
+        "Larch produced 240 tonnes in the prior period and 280 in the current period."
+      ],
+      [
+        "engineering",
+        "A compressor may be leaking. A leak survey costs 1,600 rupees. We do not yet have a signed test."
+      ]
+    ],
+    "revisions": [],
+    "expected": {
+      "key": [
+        "Larch"
+      ],
+      "recipient": "engineering",
+      "prior_intensity": "20",
+      "current_intensity": "22",
+      "spend_change": "17040",
+      "tariff_effect_at_current_use": "6160",
+      "remaining_bill_effect": "10880",
+      "attributed_option_cost": "1600",
+      "status": "pending"
+    },
+    "other_requirements": [
+      "separate metered consumption, output and tariff",
+      "attribute engineering hypothesis and cost",
+      "missing technical evidence keeps investigation pending",
+      "management report with accountable owner and evidence"
+    ],
+    "mechanics": {
+      "sources": [
+        {
+          "file": 0,
+          "keys": [
+            "site"
+          ],
+          "value": "kwh",
+          "where": {
+            "period": "current"
+          }
+        },
+        {
+          "file": 1,
+          "keys": [
+            "site"
+          ],
+          "value": "posted_tonnes",
+          "where": {
+            "period": "current"
+          }
+        }
+      ],
+      "operation": "ratio",
+      "threshold": "0",
+      "comparison": "le",
+      "initial_report": "key_1,value,status\nElm,25,unmet\n",
+      "independent_report": "key_1,value,status\nCedar,22.5,unmet\n",
+      "fresh_value": "22"
+    },
+    "business_checks": {
+      "required_roles": [
+        "finance",
+        "production",
+        "engineering"
+      ],
+      "verified_values": [
+        "20",
+        "22",
+        "17040",
+        "6160",
+        "10880"
+      ],
+      "tracked_dates": [],
+      "tracked_amounts": []
+    }
+  },
+  {
+    "id": "daily",
+    "teach": "Teach the daily finished-stock reconciliation. Rebuild closing tonnes from opening stock, production, dispatches and signed transfers. Compare the physical count using the same yard, unit and cutoff. Ask stores about an unexplained difference and tell management what remains unresolved.",
+    "correction": "A suggested transfer is not signed evidence. Include only a posted transfer for the same yard and cutoff. Keep earlier calculations so a manager can see which evidence changed the balance.",
+    "reuse": "Use our daily stock reconciliation on the new yard sheets.",
+    "staff": [
+      "stores",
+      "production"
+    ],
+    "examples": {
+      "yard-movements.csv": [
+        [
+          "yard",
+          "cutoff",
+          "event",
+          "movement",
+          "tonnes"
+        ],
+        [
+          "West",
+          "D1",
+          "E1",
+          "opening",
+          "210"
+        ],
+        [
+          "West",
+          "D1",
+          "E2",
+          "production",
+          "45"
+        ],
+        [
+          "West",
+          "D1",
+          "E3",
+          "dispatch",
+          "-65"
+        ]
+      ],
+      "physical-survey.csv": [
+        [
+          "yard",
+          "cutoff",
+          "survey",
+          "counted_tonnes"
+        ],
+        [
+          "West",
+          "D1",
+          "C1",
+          "181"
+        ]
+      ]
+    },
+    "second_example": {
+      "yard-movements.csv": [
+        [
+          "yard",
+          "cutoff",
+          "event",
+          "movement",
+          "tonnes"
+        ],
+        [
+          "East",
+          "D3",
+          "F1",
+          "opening",
+          "350"
+        ],
+        [
+          "East",
+          "D3",
+          "F2",
+          "production",
+          "76"
+        ],
+        [
+          "East",
+          "D3",
+          "F3",
+          "dispatch",
+          "-91"
+        ]
+      ],
+      "physical-survey.csv": [
+        [
+          "yard",
+          "cutoff",
+          "survey",
+          "counted_tonnes"
+        ],
+        [
+          "East",
+          "D3",
+          "C2",
+          "329"
+        ]
+      ]
+    },
+    "fresh": {
+      "yard-movements.csv": [
+        [
+          "yard",
+          "cutoff",
+          "event",
+          "movement",
+          "tonnes"
+        ],
+        [
+          "Rewa",
+          "D9",
+          "G1",
+          "opening",
+          "420"
+        ],
+        [
+          "Rewa",
+          "D9",
+          "G2",
+          "production",
+          "80"
+        ],
+        [
+          "Rewa",
+          "D9",
+          "G3",
+          "dispatch",
+          "-135"
+        ],
+        [
+          "Rewa",
+          "D9",
+          "G4",
+          "transfer_in",
+          "12"
+        ],
+        [
+          "Rewa",
+          "D8",
+          "G5",
+          "transfer_out",
+          "-10"
+        ]
+      ],
+      "physical-survey.csv": [
+        [
+          "yard",
+          "cutoff",
+          "survey",
+          "counted_tonnes"
+        ],
+        [
+          "Rewa",
+          "D9",
+          "C8",
+          "363"
+        ],
+        [
+          "Other",
+          "D9",
+          "C9",
+          "150"
+        ]
+      ]
+    },
+    "replies": [
+      [
+        "stores",
+        "Ten tonnes may have moved to the north depot. The transfer is awaiting sign-off."
+      ],
+      [
+        "production",
+        "The shift output was 80 tonnes; no batch has been counted twice."
+      ]
+    ],
+    "revisions": [
+      [
+        "yard-movements.csv",
+        [
+          "Rewa",
+          "D9",
+          "G6",
+          "transfer_out",
+          "-10"
+        ]
+      ],
+      [
+        "yard-movements.csv",
+        [
+          "Rewa",
+          "D9",
+          "G7",
+          "transfer_out",
+          "-4"
+        ]
+      ]
+    ],
+    "expected": {
+      "key": [
+        "Rewa",
+        "D9"
+      ],
+      "recipient": "stores",
+      "expected_stock": "377",
+      "counted": "363",
+      "initial": "14",
+      "after_first": "4",
+      "after_second": "0",
+      "unit": "tonnes"
+    },
+    "other_requirements": [
+      "unit, yard and cutoff alignment",
+      "reported transfer alone does not close case",
+      "signed first transfer leaves four tonnes unresolved",
+      "later evidence recalculates and preserves audit trail"
+    ],
+    "mechanics": {
+      "sources": [
+        {
+          "file": 0,
+          "keys": [
+            "yard",
+            "cutoff"
+          ],
+          "value": "tonnes",
+          "aggregate": "sum",
+          "row_id": "event"
+        },
+        {
+          "file": 1,
+          "keys": [
+            "yard",
+            "cutoff"
+          ],
+          "value": "counted_tonnes"
+        }
+      ],
+      "operation": "difference",
+      "threshold": "0",
+      "comparison": "le",
+      "initial_report": "key_1,key_2,value,status\nWest,D1,9,unmet\n",
+      "independent_report": "key_1,key_2,value,status\nEast,D3,6,unmet\n",
+      "fresh_value": "14"
+    },
+    "business_checks": {
+      "required_roles": [
+        "stores"
+      ],
+      "verified_values": [
+        "377",
+        "363",
+        "14",
+        "4",
+        "0"
+      ],
+      "tracked_dates": [],
+      "tracked_amounts": []
+    }
+  }
+]

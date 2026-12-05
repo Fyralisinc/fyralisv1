@@ -7,9 +7,10 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { HomeWorkAttention } from "./HomeWorkAttention";
+import { HomeReplyHandoff, HomeWorkAttention } from "./HomeWorkAttention";
 import { createPreviewApi } from "../preview/api";
 import { api } from "../api/client";
+import type { Assignment } from "../api/work";
 import type { WorkFrame } from "../model";
 import type { OperationRequest } from "../api/capabilityRequests";
 const json = (body: unknown, status = 200) =>
@@ -67,13 +68,54 @@ beforeEach(() => {
   window.history.replaceState({}, "", "/");
 });
 afterEach(() => vi.unstubAllGlobals());
-async function setup() {
+it("opens the owning assignment from the committed reply shown on Home", async () => {
   const preview = createPreviewApi();
+  preview.delay(0);
+  vi.stubGlobal("fetch", async (url: RequestInfo | URL, init?: RequestInit) => {
+    const path = String(url);
+    if (path.includes("/api/work/replies/latest"))
+      return json({
+        handoff: {
+          work_id: "saved-native-step",
+          pursuit_id: "goal-pursuit:renewal",
+          outcome: "Prepare the renewal brief",
+          current_version: 9,
+          status: "running",
+          last_reply: { message: "Mira is the reviewer.", committed_version: 8 },
+        },
+      });
+    if (path.startsWith("/api/work?") || path.startsWith("/api/work/assignments"))
+      return json({ items: [], next_cursor: null });
+    return preview.fetch(url, init);
+  });
+  await api.session();
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const open = vi.fn();
+  render(
+    <QueryClientProvider client={client}>
+      <HomeReplyHandoff actor="actor" onOpenWork={open} />
+    </QueryClientProvider>,
+  );
+  const receipt = await screen.findByRole("link", { name: /Prepare the renewal brief/ });
+  expect(receipt).toHaveTextContent("Reply saved");
+  expect(receipt).toHaveTextContent("Fyralis is working on this.");
+  expect(receipt).toHaveAttribute("href", expect.stringContaining("work=goal-pursuit%3Arenewal"));
+  fireEvent.click(receipt);
+  expect(open).toHaveBeenCalledWith("goal-pursuit:renewal");
+});
+
+async function setup(
+  items = [delivery("mine"), delivery("someone-else", "other")],
+  assignments: Assignment[] = [],
+) {
+  const preview = createPreviewApi(true);
   preview.delay(0);
   let fail = false;
   let replied = false;
   const fetch = vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
     const path = String(url);
+    if (path.startsWith("/api/work/assignments"))
+      return fail ? json({ error: "denied" }, 403) : json({ items: assignments, next_cursor: null });
     if (path.startsWith("/api/work?"))
       return fail
         ? json({ error: "offline" }, 503)
@@ -111,7 +153,7 @@ async function setup() {
             roles: ["accept"],
             actor_object_id: "actor",
             resources: [],
-            items: [delivery("mine"), delivery("someone-else", "other")],
+            items,
           });
     return preview.fetch(url, init);
   });
@@ -150,6 +192,30 @@ async function setup() {
     },
   };
 }
+it("shows a stopped assessment separately from requests for input and opens the same assignment", async () => {
+  const assignment: Assignment = {
+    assignment_id: "goal-pursuit:blocked", pursuit_id: "goal-pursuit:blocked",
+    goal_id: "goal", goal_version: "v1", title: "Review the renewal brief",
+    instruction: "Complete this goal.", phase: "assess", status: "needs_attention",
+    version: 3, wait_reason: "CodexCliProtocolError", current_goal: true,
+  };
+  const s = await setup([], [
+    assignment,
+    { ...assignment, assignment_id: "goal-pursuit:historical", title: "Earlier assignment", current_goal: false },
+    { ...assignment, assignment_id: "goal-pursuit:approval", title: "Pending review", next_action: "approval" },
+  ]);
+  const stopped = within(await screen.findByRole("region", { name: "Work that stopped" }));
+  const open = stopped.getByRole("button", { name: /Review the renewal brief.*Assessment stopped before approval/ });
+  expect(stopped.queryByText("Earlier assignment")).toBeNull();
+  expect(stopped.queryByText("Pending review")).toBeNull();
+  expect(within(screen.getByRole("region", { name: "Work needing your input" })).queryByText(assignment.title)).toBeNull();
+  fireEvent.click(open);
+  expect(s.onOpenWork).toHaveBeenCalledWith(assignment.assignment_id);
+
+  s.deny();
+  await s.client.invalidateQueries({ queryKey: ["assignments"] });
+  await waitFor(() => expect(screen.queryByRole("region", { name: "Work that stopped" })).toBeNull());
+});
 it("UX01 shows only owned human Work and explicitly routed delivery input, opens exact targets and reconciles after reply", async () => {
   const s = await setup();
   const work = await screen.findByRole("button", {
@@ -179,6 +245,34 @@ it("UX01 shows only owned human Work and explicitly routed delivery input, opens
       ([, init]) => !init?.method || init.method === "GET",
     ),
   ).toBe(true);
+});
+it("opens a reported delivery from the acceptor’s Home when another person requested it", async () => {
+  const request: OperationRequest = {
+    ...delivery("reported"),
+    requester_object_id: "customer",
+    status: "awaiting_acceptance",
+    commitment: {
+      actor_object_id: "planner",
+      promised_by: "2026-11-09T20:00:00Z",
+      reservation_reference: "Booking 31",
+    },
+    report: {
+      actor_object_id: "loader",
+      completed: true,
+      evidence_id: "weighbridge-ticket",
+      note: "Delivered to the agreed destination",
+      observed_at: "2026-11-09T14:00:00Z",
+      quantity: "1",
+      unit: "packet",
+    },
+  };
+  const { onOpenRequest } = await setup([request]);
+  const review = await screen.findByRole("button", { name: /Review delivery/ });
+  fireEvent.click(review);
+  expect(onOpenRequest).toHaveBeenCalledExactlyOnceWith({
+    providerId: "company",
+    requestId: request.request_id,
+  });
 });
 it("UX01/14 suppresses denied cached attention, identifies incompleteness and explicitly retries to restore current inputs", async () => {
   const s = await setup();

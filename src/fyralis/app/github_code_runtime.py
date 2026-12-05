@@ -34,9 +34,9 @@ from fyralis.connectors.github.auth import (
     GitHubInstallationTokenV1,
     mint_github_installation_token_v1,
 )
-from fyralis.connectors.github.errors import GitHubAcquisitionError
-from fyralis.connectors.github.types import GitHubInstallationAuthorityV1
-from fyralis.connectors.runtime import (
+from fyralis.connectors import GitHubAcquisitionError
+from fyralis.connectors import GitHubInstallationAuthorityV1
+from fyralis.connectors import (
     RawObjectStoreUnavailable,
     S3CodeObjectStore,
     S3CodeObjectStoreConfig,

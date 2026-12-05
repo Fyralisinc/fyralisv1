@@ -367,6 +367,57 @@ def test_worker_explicit_resume_reviews_only_pending_publication(pending_shared)
     assert inspection["status"] == "completed"
 
 
+def test_worker_restart_continues_claimed_publication_review(pending_shared, monkeypatch):
+    app, _, reader, _, old, loop, _, seed, free_slot = pending_shared
+
+    class PositiveReview(PublicationReviewModel):
+        def run_learning_pass_with_tools(
+            self, request, select, prepare, *, resume_seed_ids=None, goal_reasoning=None
+        ):
+            if resume_seed_ids is None:
+                return super().run_learning_pass_with_tools(
+                    request, select, prepare, goal_reasoning=goal_reasoning
+                )
+            self.sessions += 1
+            assert len(resume_seed_ids) == 1 and goal_reasoning is None
+            question = prepare(resume_seed_ids[0])
+            assert question.publication_review["phase"] == "publication_review"
+            assert question.submit(reviewed_output(question))["status"] == "accepted"
+
+    model = PositiveReview(old.answer_model)
+    loop._model = model
+    worker = BackgroundLearningWorker(app.connect, loop, app.retrieval)
+    _batches(app.connect, reader, 1, 5)
+    pending = worker.run_once(
+        reader, fallback_owner_object_id=seed.fallback_owner_object_id, max_passes=1
+    )
+    assert pending["status"] == "publication_pending" and model.sessions == 1
+    frozen = sealed_research(app.connect)
+    free_slot()
+
+    class WorkerStopped(BaseException):
+        pass
+
+    def stop_before_execution(*args, **kwargs):
+        raise WorkerStopped
+
+    with monkeypatch.context() as cut:
+        cut.setattr(worker, "_execute", stop_before_execution)
+        with pytest.raises(WorkerStopped):
+            worker.resume_failed(reader, pending["job_id"], max_passes=1)
+    assert worker.inspect_job(reader, pending["job_id"])["status"] == "running"
+
+    replacement = BackgroundLearningWorker(app.connect, loop, app.retrieval)
+    completed = replacement.run_once(reader)
+    assert completed["status"] == "completed" and model.sessions == 2
+    assert completed["job_id"] == pending["job_id"]
+    assert completed["snapshot"] == pending["snapshot"]
+    assert sealed_research(app.connect) == frozen
+    assert replacement.inspect_job(reader, pending["job_id"])["previous_failures"] == [pending]
+    assert replacement.run_once(reader)["status"] == "not_due"
+    assert model.sessions == 2
+
+
 @pytest.mark.parametrize("entrypoint", ["native", "standalone", "standalone_repaired"])
 def test_supported_seed_entrypoints_resume_only_publication(pending_shared, entrypoint):
     if entrypoint == "native":

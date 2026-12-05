@@ -199,3 +199,216 @@ def test_installed_goal_proof_checks_checkout_witnesses_and_original_logs(tmp_pa
             gate.require_goal_loop_proof(path, qualification=qualification)
     path.write_text(json.dumps(proof))
     assert gate.require_goal_loop_proof(path, qualification=qualification) == proof
+
+
+def test_jagadamba_inventory_keeps_shared_custody_and_excludes_other_sources(release_tree):
+    from scripts.company_release import source_files
+
+    retained = {
+        "src/fyralis/connectors/runtime/custody.py",
+        "src/fyralis/connectors/operations/local_formats.py",
+        "src/fyralis/connectors/operations/jagadamba_sales.py",
+        "src/fyralis/connectors/operations/jagadamba_profitability.py",
+        "src/fyralis/connectors/operations/jagadamba_cash_forecast.py",
+        "src/fyralis/connectors/operations/jagadamba_expense_audit.py",
+        "src/fyralis/connectors/operations/jagadamba_working_capital.py",
+        "src/fyralis/connectors/operations/jagadamba_freight_audit.py",
+        "src/fyralis/app/whatsapp_gateway.py",
+        "scripts/run_whatsapp_gateway_core.py",
+        "services/whatsapp-gateway/src/index.ts",
+        "deploy/local/ingestion/compose.yaml",
+    }
+    excluded = {
+        "src/fyralis/connectors/slack/governed.py",
+        "src/fyralis/connectors/jira/client.py",
+        "src/fyralis/connectors/operations/slack_work.py",
+        "src/fyralis/connectors/operations/company.py",
+        "src/fyralis/app/source_onboarding_runtime.py",
+        "src/fyralis/app/source_trial_jira.py",
+    }
+    for name in retained | excluded:
+        path = release_tree / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("")
+    assert retained <= set(source_files(release_tree, profile="jagadamba"))
+    assert excluded.isdisjoint(source_files(release_tree, profile="jagadamba"))
+    assert excluded <= set(source_files(release_tree))
+
+
+def test_jagadamba_source_includes_the_shaurya_web_workspace():
+    from scripts.company_release import source_files
+    from scripts.jagadamba_release import PROFILE_SOURCES
+
+    root = Path(__file__).resolve().parents[2]
+    selected = set(source_files(root, profile="jagadamba"))
+    assert {
+        "migrations/manifest.json",
+        "migrations/tool_execution/026_staff_case_monitor.sql",
+        "migrations/tool_execution/027_staff_question_channels.sql",
+        "scripts/company_host_config.py",
+        "scripts/serve_company_preview.py",
+        "scripts/serve_company_work_team.py",
+        "src/fyralis/app/staff_case_monitor.py",
+        "src/fyralis/app/staff_questions.py",
+        "src/fyralis/product/goals.py",
+        "src/fyralis/product/staff_cases.py",
+        "src/fyralis/product/workflow_workspace.py",
+        "web/src/api/workflowWorkspace.ts",
+        "web/src/app/ShauryaNavigation.tsx",
+        "web/src/app/WorkflowWorkspace.tsx",
+        "web/src/design/shaurya-workspace.css",
+        "web/src/design/workflow-workspace.css",
+    } <= selected
+    assert {
+        "scripts/serve_shaurya_demo.py",
+        "tests/support/test_shaurya_workspace_browser.py",
+        "web/src/app/WorkflowWorkspace.test.tsx",
+    }.isdisjoint(selected)
+    assert {
+        "src/fyralis/app/release_profile.py": "deploy/jagadamba/release_profile.py",
+        "services/whatsapp-gateway/src/release-profile.ts": (
+            "deploy/jagadamba/gateway-release-profile.ts"
+        ),
+    }.items() <= PROFILE_SOURCES.items()
+    assert set(PROFILE_SOURCES) <= selected
+
+
+def test_jagadamba_manifest_checks_archive_and_wheel_connector_inventory(release_tree):
+    from zipfile import ZipFile
+
+    from scripts.company_release import verify_release, write_manifest
+    from scripts.jagadamba_release import PROFILE_FILES
+
+    for name in (*PROFILE_FILES, "services/whatsapp-gateway/src/index.ts"):
+        path = release_tree / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("")
+    wheel = release_tree / "artifacts/fyralis-0.1.0-py3-none-any.whl"
+    wheel.parent.mkdir()
+
+    def build_wheel(*, foreign_source=False):
+        with ZipFile(wheel, "w") as archive:
+            archive.writestr("fyralis/__init__.py", "foreign" if foreign_source else "")
+            archive.write(
+                release_tree / "src/fyralis/evidence/signal_types.md",
+                "fyralis/evidence/signal_types.md",
+            )
+            for migration in (release_tree / "migrations").rglob("*"):
+                if migration.is_file():
+                    name = "fyralis/" + migration.relative_to(release_tree).as_posix()
+                    archive.write(migration, name)
+
+    build_wheel(foreign_source=True)
+    with pytest.raises(ValueError, match="wheel source differs from the release"):
+        write_manifest(
+            release_tree, release_id="release-a", source_revision="fixture", profile="jagadamba"
+        )
+    build_wheel()
+    release = write_manifest(
+        release_tree, release_id="release-a", source_revision="fixture", profile="jagadamba"
+    )
+
+    def verify():
+        return verify_release(
+            release, static_root=release_tree / "web/dist", runtime_root=release_tree
+        )
+
+    assert verify().profile == "jagadamba"
+    extra = release_tree / "src/fyralis/connectors/slack/transport.py"
+    extra.parent.mkdir(parents=True)
+    extra.write_text("")
+    with pytest.raises(ValueError, match="release contains an unused source connector"):
+        verify()
+    extra.unlink()
+    with ZipFile(wheel, "a") as archive:
+        archive.writestr("fyralis/connectors/jira/transport.py", "")
+    with pytest.raises(ValueError, match="wheel contains an unused source connector"):
+        verify()
+    build_wheel()
+    # Rebuilding a wheel changes its timestamp and other bytes. Qualification binds the new bytes.
+    release = write_manifest(
+        release_tree, release_id="release-a", source_revision="fixture", profile="jagadamba"
+    )
+    assert verify().profile == "jagadamba"
+
+
+def test_jagadamba_team_accepts_reviewed_invoice_tools_and_rejects_other_dispatch():
+    from fyralis.app import GoalHostPolicy
+    from fyralis.connectors.operations.jagadamba_invoice import (
+        ERP_RESOURCE,
+        INSPECT_INVOICE,
+        REPORT_INVOICE,
+        REPORTS_RESOURCE,
+        VERIFY_INVOICE,
+    )
+    from fyralis.foundation import PrincipalContext
+    from fyralis.tools import ToolRef
+    from scripts.company_host_config import CompanyOperator, CompanyOperators
+    from scripts.company_work_preview import LocalWorkConfig
+    from scripts.serve_company_work_team import validate_jagadamba_roster
+
+    operator = CompanyOperator(
+        policy=GoalHostPolicy(
+            principal=PrincipalContext(
+                tenant_id="tenant", principal_id="finance", policy_version=1
+            ),
+            actor_object_id="finance-person",
+        ),
+        secret_file=Path("unused"),
+        invoice_access="import",
+    )
+    roster = CompanyOperators(operators=(operator,))
+    config = LocalWorkConfig.model_validate_json(
+        json.dumps(
+            {
+                "policy_id": "jagadamba-team",
+                "policy_version": 1,
+                "workspaces": [
+                    {"resource_id": ERP_RESOURCE, "root": "/reviewed/erp"},
+                    {"resource_id": REPORTS_RESOURCE, "root": "/reviewed/reports"},
+                ],
+                "tools": [
+                    tool.model_dump(mode="json")
+                    for tool in (INSPECT_INVOICE, REPORT_INVOICE, VERIFY_INVOICE)
+                ],
+                "bindings": [
+                    {
+                        "capability_id": "invoice-report",
+                        "capability_version": 1,
+                        "binding_version": 1,
+                    }
+                ],
+                "references": [
+                    {
+                        "key": "workspace",
+                        "native_kind": "workspace",
+                        "native_id": ERP_RESOURCE,
+                        "canonical_id": "synthetic-erp",
+                        "evidence_id": "synthetic-erp-source",
+                        "payload_digest": "a" * 64,
+                        "mention": {"text": "ERP", "start": 0, "end": 3},
+                    }
+                ],
+                "max_model_calls": 6,
+                "max_tool_calls": 12,
+                "deadline": "2026-12-31T00:00:00Z",
+            }
+        )
+    )
+    validate_jagadamba_roster(roster, [config])
+    with pytest.raises(ValueError, match="reviewed native workspace"):
+        validate_jagadamba_roster(roster, [None])
+    with pytest.raises(ValueError, match="does not authorize Goal declarations"):
+        invalid = operator.model_copy(
+            update={
+                "policy": operator.policy.model_copy(
+                    update={"declaration_owner_object_ids": frozenset({"finance-person"})}
+                )
+            }
+        )
+        validate_jagadamba_roster(CompanyOperators(operators=(invalid,)), [config])
+    foreign_tool = ToolRef(tool_id="artifact.write", version=1)
+    with pytest.raises(ValueError, match="limited to the reviewed ERP and report tools"):
+        validate_jagadamba_roster(
+            roster, [config.model_copy(update={"tools": (INSPECT_INVOICE, foreign_tool)})]
+        )

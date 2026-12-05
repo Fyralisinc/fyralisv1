@@ -17,7 +17,7 @@ from fyralis.app.goal_outcomes import GoalOutcomeService
 from fyralis.app.human_goal_evidence import append_human_report
 from fyralis.evidence import EvidenceCommandConflict, EvidenceLedger
 from fyralis.foundation import Clock, PrincipalContext, RunId
-from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval
+from fyralis.retrieval import PostgresRetrieval
 from fyralis.semantic_loop import goal_digest
 
 
@@ -85,16 +85,9 @@ def submit_observation(
                     raise GoalOutcomeDenied(
                         "Correction must reference an accessible observation of this expectation"
                     )
-            boot = PostgresRetrieval(cast(Any, borrowed), clock=clock).bootstrap(
-                principal.tenant_id,
-                principal,
-                BootstrapRequest(
-                    mode=BootstrapMode.ANSWER,
-                    scope_id=RunId(command),
-                    question="Authorize an attributed outcome observation.",
-                ),
-                in_write_transaction=True,
-            )
+            snapshot = PostgresRetrieval(
+                cast(Any, borrowed), clock=clock, in_write_transaction=lambda: True
+            ).freeze_snapshot(principal.tenant_id, principal, RunId(command))
             attributes = (
                 ("native_signal_type", "human_goal_outcome.event.content"),
                 (
@@ -124,7 +117,7 @@ def submit_observation(
                     sorted({e for d in dependencies for e in d.evidence_ids}, key=str)
                 ),
                 object_ids=tuple(sorted({o for d in dependencies for o in d.object_ids}, key=str)),
-                snapshot=boot.snapshot,
+                snapshot=snapshot,
             )
             if authorizer is None or authorizer(principal, goal.owner_object_id) != grant:
                 raise GoalOutcomeDenied("Observation permission changed")

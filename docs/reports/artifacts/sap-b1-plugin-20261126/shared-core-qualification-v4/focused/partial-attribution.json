@@ -1,0 +1,2404 @@
+{
+  "acknowledgements": [
+    {
+      "assignment_digest": "ccfbe75433f69224e638fa0aebca5e9c30a486f1a83f7b093131e7cd5c668c3f",
+      "capture_id": "0069f52967e35e2b37f898d7daf88988",
+      "cycle_complete": false,
+      "installation_generation": 1,
+      "lane": "live",
+      "lease_fencing_token": 2,
+      "message_digest": "ce72a7d93ed1469b13ee9cf6dc9d344bc8136b4634f29afc9640f780003192dd",
+      "object_key": "raw/v3/8d5bfadd3a3d36bdedbc9c3b90bfad34aa5609f3002ef57ab82ec4b8e7608d45",
+      "raw_digest": "fe20fdc869e85f46e7987d924332ae2aad7560423f95295e090d51cff6d26a8a",
+      "raw_length": 1799,
+      "receipt_digest": "457d6f6192cff5e5ffc03ff5f2500684b70e16bdc1895b06c69027eaae3186f4",
+      "resource_id": "parties:live",
+      "schema_version": "erp-capture-acknowledgement-v1"
+    },
+    {
+      "assignment_digest": "ef0cf46787fd50d9271ccdfe03c16c9655cdd5c5510af91134e0f856da63e008",
+      "capture_id": "961cc3dff3b00383d39d4852ff0b3c89",
+      "cycle_complete": false,
+      "installation_generation": 1,
+      "lane": "live",
+      "lease_fencing_token": 1,
+      "message_digest": "88edf2dc7fb9b0eaf86f75f80d33a8da65bd6c57b330437648b111cac4541c20",
+      "object_key": "raw/v3/f573a3747616444ace7f1e4849208e2278cae58b656bd35d537b788c5c035c55",
+      "raw_digest": "f6cdf5765633e85b53e429f2ee0170f06214bb4d0d02b33377634f761d02e18b",
+      "raw_length": 1682,
+      "receipt_digest": "2e80566929e4b482efb35ac622f659ed7b8f1af711d075c999be1c4e13a96140",
+      "resource_id": "products:live",
+      "schema_version": "erp-capture-acknowledgement-v1"
+    },
+    {
+      "assignment_digest": "8098c6084138613716a868783cf0752ddf55b76d7fd4235a1824a8a5090fef5d",
+      "capture_id": "49c9461906e9e35bee76493978a9dd2d",
+      "cycle_complete": false,
+      "installation_generation": 1,
+      "lane": "live",
+      "lease_fencing_token": 1,
+      "message_digest": "3a8358d71ea0fd80ede52eeea2e1ab70fb921bd0ad6d7e8fbbf66da9f7dfa4d5",
+      "object_key": "raw/v3/2fd996487016cae485afef1d474f943fe80a8c0461166342f3d60698e651f3aa",
+      "raw_digest": "0aec27757ebf2ec6a96c40623f68a8f0ec55980984f7d4ed0ad79af17e0b957a",
+      "raw_length": 2090,
+      "receipt_digest": "2a790684c3a0d3c7a320df06e7d2dd0aeb056ceac63266da9c1d35fb00f256ca",
+      "resource_id": "invoices:live",
+      "schema_version": "erp-capture-acknowledgement-v1"
+    },
+    {
+      "assignment_digest": "b12998d4b3cf4c25b25e866aab7f91fb8546099f62e096c29cbe4368c34f43cc",
+      "capture_id": "07d95415516bdd0266d579e0e3f88c62",
+      "cycle_complete": false,
+      "installation_generation": 1,
+      "lane": "live",
+      "lease_fencing_token": 1,
+      "message_digest": "56c8e75c5d9a13736d1a4a2af886ee1ab01636c4a40d6f490bf1d06e02f23c7b",
+      "object_key": "raw/v3/148113c6dbf83cae3155d89ad98d8472cfdb95da26003514ad92de6e34396a20",
+      "raw_digest": "f043e25f5124bfcb4d0b1a1b9a1428ebb09a2485077d463555c2e270ec19562f",
+      "raw_length": 2051,
+      "receipt_digest": "4113135de08be9a935ffcfbec788d1e8d08dee700f2d5c4bf683ffbcbd3c378e",
+      "resource_id": "inventory_movements:live",
+      "schema_version": "erp-capture-acknowledgement-v1"
+    },
+    {
+      "assignment_digest": "cdd80341b32258b092eb7678407ceb76999ad597061456c7d3409898cc5710df",
+      "capture_id": "e8482d1652b0de6356679df1d0bdc565",
+      "cycle_complete": false,
+      "installation_generation": 1,
+      "lane": "live",
+      "lease_fencing_token": 3,
+      "message_digest": "f03471cb0c6adf731d9f7df296dab1c089e66e9642b337922c7e2233d944b06a",
+      "object_key": "raw/v3/6ae838a9a6538409ce3920374356b865bb38624b0c06e0c6a36a0505a9cc3307",
+      "raw_digest": "4c4f6803488106895f8fabc38ff38c49f4fd12efc45ba3fdfa41c956a9d2b992",
+      "raw_length": 1799,
+      "receipt_digest": "a63752d919cb2b36985f5d8847626d441cc83386d375fb6c7773ecf8b5000193",
+      "resource_id": "parties:live",
+      "schema_version": "erp-capture-acknowledgement-v1"
+    },
+    {
+      "assignment_digest": "1bbc6d108efe9df2fe9897845e30effa93a4c97a3ffbad0e689aae90de01bd36",
+      "capture_id": "f43b8e90cb2a8423e38bc317759b45d6",
+      "cycle_complete": false,
+      "installation_generation": 1,
+      "lane": "live",
+      "lease_fencing_token": 2,
+      "message_digest": "179cdce70aeec5f4a225da88460c4828987307cb0644adea3c4d4ea1cb0241a4",
+      "object_key": "raw/v3/8915adcd00fd7b49319b3a7b45538ae31f11ad187761879d247bdafe69d1a693",
+      "raw_digest": "04bd13626585475065ad85cae5eac9366674cf8e4665f47ce182724eb7d185b8",
+      "raw_length": 1682,
+      "receipt_digest": "fd8305eefbd6ddfd13bb04249e3755ab163bb19a04ab679479b1912830e98a9c",
+      "resource_id": "products:live",
+      "schema_version": "erp-capture-acknowledgement-v1"
+    },
+    {
+      "assignment_digest": "72b519dcff08155c7fb5ad94343c80898c73c017d6f73b6f3f139afd947c8cf7",
+      "capture_id": "1ea6d608aba81999ca7535c5b991c753",
+      "cycle_complete": false,
+      "installation_generation": 1,
+      "lane": "live",
+      "lease_fencing_token": 2,
+      "message_digest": "195e406aadabd6169f94e602c9209317839cfaa2882a48f07f0d755813276361",
+      "object_key": "raw/v3/856270ca26f728b36246981891d69b651f9ade3ef6d89c218c2692e87fac5a3a",
+      "raw_digest": "8cc94619772e2e323a68e96534d9e85a99432d11e2a5c7ffa14c5a7169d43811",
+      "raw_length": 2097,
+      "receipt_digest": "5ddeeb9e7084ef5a52b1d9385fe01d04b9bb02e5802d5ef2ed6a23d78e15cf21",
+      "resource_id": "invoices:live",
+      "schema_version": "erp-capture-acknowledgement-v1"
+    },
+    {
+      "assignment_digest": "662758ee312d342dfe16cbcead65e840ad294ecdb9ad4ac99ae18455d01ac255",
+      "capture_id": "c655ac26c90acd5b2a06cb59541309ea",
+      "cycle_complete": false,
+      "installation_generation": 1,
+      "lane": "live",
+      "lease_fencing_token": 2,
+      "message_digest": "568f5ef9812a1554f7d383035d7b71d55dbe5d2ef2be003be04353c9310443a3",
+      "object_key": "raw/v3/6f6eaa3a4a6c54d52751b485bf53d5749f025b387a39ed860cc388362bf16d40",
+      "raw_digest": "fda4d0dbce2627f4d202a8fab13dcc93a9dce68a16a2cb1b0e25c5ae8347114a",
+      "raw_length": 2058,
+      "receipt_digest": "7cd31c1183bcfa28fba2f251658b1ed3b2c7de99179e478350a98f01b6fc643e",
+      "resource_id": "inventory_movements:live",
+      "schema_version": "erp-capture-acknowledgement-v1"
+    },
+    {
+      "assignment_digest": "e35fe77df1b2ce5c03ae3e7b1352412ec5d06572f0db4e6c565aa319e5543deb",
+      "capture_id": "9e5c066b66bb51201929d181c83127f6",
+      "cycle_complete": false,
+      "installation_generation": 1,
+      "lane": "live",
+      "lease_fencing_token": 1,
+      "message_digest": "ac5d6bd88ceb245a33b6b6dde387df77053ea5b88eedd19c2ab760926d2c9cc6",
+      "object_key": "raw/v3/b8f727390c2d5d48d8811adee1e8bd82e1a29988c5cd0f25cf5262b8b4411014",
+      "raw_digest": "1fe41bd0a98b6832ee524b49dc08f6259950aecc0f6f1cfa9f04420294df07a1",
+      "raw_length": 1682,
+      "receipt_digest": "38a3cae0e8e8c970d9c06842ab12ed67aa459b646ff125af990ff27f0de15095",
+      "resource_id": "products:live",
+      "schema_version": "erp-capture-acknowledgement-v1"
+    },
+    {
+      "assignment_digest": "586d645c469b77d5aca949960e28cfad8eec90f9fec148c9027bec9cc93b7178",
+      "capture_id": "26aa123a1aeeae734d9f76edb67d4866",
+      "cycle_complete": false,
+      "installation_generation": 1,
+      "lane": "live",
+      "lease_fencing_token": 1,
+      "message_digest": "20584ae1d13ac866a5221c83dec722d4b9f5079150aac49c8cb4f0438ec51c8e",
+      "object_key": "raw/v3/8a55daf4939f63da5fe8997e1d4906765473bcb659969655b94392fc94ac4006",
+      "raw_digest": "3c66aafdcf81564809084236a31fadc1d5457761bf11e1bb13e9629905fe085a",
+      "raw_length": 1799,
+      "receipt_digest": "da8fca75b3db2f2ae0ed0fc85bca1777cebed2d29174df438a52e55372e7d9c2",
+      "resource_id": "parties:live",
+      "schema_version": "erp-capture-acknowledgement-v1"
+    },
+    {
+      "assignment_digest": "4ccdf50a53bd4e4ede0bf06cd74ad37c2d8e29feca717575a25a942c2c5a194f",
+      "capture_id": "ea6b7b1b55524bbb71383a6f6948fffa",
+      "cycle_complete": false,
+      "installation_generation": 1,
+      "lane": "live",
+      "lease_fencing_token": 1,
+      "message_digest": "56ddde2f5f09cf512ac56deb01ef00727528525b608672b3a7faf9c2e5b06b6e",
+      "object_key": "raw/v3/5ca5239d9bc9e677f47079ee9c32af85e21f2d95b5f0cd89ac105524ca9dff23",
+      "raw_digest": "a1820adfc8f0bff6031ef0f0dbdfa37c88ea260ec362fe285f77071e733e4e5e",
+      "raw_length": 2090,
+      "receipt_digest": "df3bf0064ba2b8be09aaee83497b7b2e34ab62cd400a5140d6b6898ab3b6ba4a",
+      "resource_id": "invoices:live",
+      "schema_version": "erp-capture-acknowledgement-v1"
+    },
+    {
+      "assignment_digest": "41237d5ae73690c574a0c45f2869fef8fe452698f363f1f07ef90fcf7972f27a",
+      "capture_id": "7605efab083a6bc635bdb2d1169207d3",
+      "cycle_complete": false,
+      "installation_generation": 1,
+      "lane": "live",
+      "lease_fencing_token": 1,
+      "message_digest": "1a08b265127c343696aa2c3a911c73c03802ca186f727369d6dc5cc9b779c8ec",
+      "object_key": "raw/v3/a842f04fb6e877560ae80537073be62a795af6c2d91590a9200565f9d8c7f9c1",
+      "raw_digest": "91efa84f5ffccb4f510420c95ee2e6c383f5495e9b55c54d5a6063d842235bd5",
+      "raw_length": 2051,
+      "receipt_digest": "9aa07ab39863c9615d13b1b37a11607321e9f0aba84d31abf404dfa3600e0e8b",
+      "resource_id": "inventory_movements:live",
+      "schema_version": "erp-capture-acknowledgement-v1"
+    },
+    {
+      "assignment_digest": "e5cea8fc19fc0e94d0dd8c25e8f815807fd4f746529dcecb0019728d7c86a3c5",
+      "capture_id": "5814d21c0f199c025fbb1e9f01b1b8db",
+      "cycle_complete": false,
+      "installation_generation": 1,
+      "lane": "live",
+      "lease_fencing_token": 2,
+      "message_digest": "40adf137b299a790f87ae1973e5544cfde40e2ed86df3f09fa2433ccace1362d",
+      "object_key": "raw/v3/9a0f015a1c30053e2697237fc1d97d061997d0b35dfd229b9fb42894284e13f4",
+      "raw_digest": "c2b539e721571ce7315a08ecdec03dc59f9eb203a30de28545b716cb08cd2eb9",
+      "raw_length": 1682,
+      "receipt_digest": "3adc61a5ec022569591c729aa79b42d1782fa67b4eb6ed09737c8eadb4039c58",
+      "resource_id": "products:live",
+      "schema_version": "erp-capture-acknowledgement-v1"
+    },
+    {
+      "assignment_digest": "2ac4e1f67afaa8a26a3e1e96aec598496d0b7850de17b7c07ac0e9d330a75273",
+      "capture_id": "b05c27fc3aba049aef5d7f5a1e07940b",
+      "cycle_complete": false,
+      "installation_generation": 1,
+      "lane": "live",
+      "lease_fencing_token": 2,
+      "message_digest": "b6ac421c7e39807cf138e668296451dc4801e85022c3139b5dd4630cc9741265",
+      "object_key": "raw/v3/6796846033707fb007c9783bf6f00ad83017652a292fccfee72d17e24ce805dd",
+      "raw_digest": "604a937debf7d695d40961010fc1b4cc11a25793abfd6c7e0e1bbb23bbec9c2f",
+      "raw_length": 1799,
+      "receipt_digest": "12f98d45cec496963a54e36adffc36f8e7243b5e32d47d7d21b51d3b977f9979",
+      "resource_id": "parties:live",
+      "schema_version": "erp-capture-acknowledgement-v1"
+    },
+    {
+      "assignment_digest": "908f0f2c4445c9fa4a25e8e242dee0fd6330c4cf6ba43960099de3b7e43ae375",
+      "capture_id": "f550d29b53d3bc591144423c01a594f6",
+      "cycle_complete": false,
+      "installation_generation": 1,
+      "lane": "live",
+      "lease_fencing_token": 2,
+      "message_digest": "eabd34dc2cf2349fc192e58a87cba6192f7539cfc217d998083a1bfff94e7f72",
+      "object_key": "raw/v3/1adf5ff1745fac118afa239e866352d4391e023627ff8155afd2be234fed09ab",
+      "raw_digest": "2277fea059b0f1eb574a5c06055648462e7ff3edf51b2c5ac8bd4e4e1a413c6b",
+      "raw_length": 2097,
+      "receipt_digest": "17ba10c50201c3306e9417e1f5edce76ccb1414cd5b6157b56616aab243fea68",
+      "resource_id": "invoices:live",
+      "schema_version": "erp-capture-acknowledgement-v1"
+    },
+    {
+      "assignment_digest": "11b85079ab6dd3fa03865c0a4714189fbccb3efab49fdb2f040018423d6d187a",
+      "capture_id": "cab2fe7cb8e5342974950496a43e3002",
+      "cycle_complete": false,
+      "installation_generation": 1,
+      "lane": "live",
+      "lease_fencing_token": 2,
+      "message_digest": "b530702ed6319b2e5c06e1fdd111109129e1abf00065b49ca5c38a4d1504d234",
+      "object_key": "raw/v3/5a085b35de4e250f0fe8d39bca39d7eeb839f1b60645b55c55699fe52ff8c9ae",
+      "raw_digest": "f356355b18a82a1df890f34696848629c677662dd6c0e732dff844303538d317",
+      "raw_length": 2058,
+      "receipt_digest": "9a62eecb6bcec4d007249dd9b8f989221c4383bf986c1acff5229b2b5df485bd",
+      "resource_id": "inventory_movements:live",
+      "schema_version": "erp-capture-acknowledgement-v1"
+    }
+  ],
+  "actual_outage_seconds": 30.036471882000114,
+  "central_events": [
+    {
+      "capture_id": "0069f52967e35e2b37f898d7daf88988",
+      "event": "completion_entry",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6233.087825698,
+      "resource_id": "parties:live",
+      "thread_id": 138912320186048
+    },
+    {
+      "capture_id": "26aa123a1aeeae734d9f76edb67d4866",
+      "event": "completion_entry",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6233.118846469,
+      "resource_id": "parties:live",
+      "thread_id": 138912848664256
+    },
+    {
+      "capture_id": "0069f52967e35e2b37f898d7daf88988",
+      "event": "completion_entry",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6233.120304099,
+      "resource_id": "parties:live",
+      "thread_id": 138912815093440
+    },
+    {
+      "capture_id": "961cc3dff3b00383d39d4852ff0b3c89",
+      "event": "completion_entry",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6233.120560976,
+      "resource_id": "products:live",
+      "thread_id": 138912831878848
+    },
+    {
+      "capture_id": "9e5c066b66bb51201929d181c83127f6",
+      "event": "completion_entry",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6233.12141321,
+      "resource_id": "products:live",
+      "thread_id": 138912823486144
+    },
+    {
+      "capture_id": "961cc3dff3b00383d39d4852ff0b3c89",
+      "event": "completion_entry",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6233.128020809,
+      "resource_id": "products:live",
+      "thread_id": 138912328578752
+    },
+    {
+      "capture_id": "0069f52967e35e2b37f898d7daf88988",
+      "event": "prepared",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6233.215347981,
+      "resource_id": "parties:live",
+      "thread_id": 138912320186048
+    },
+    {
+      "capture_id": "0069f52967e35e2b37f898d7daf88988",
+      "event": "custody_confirmed",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6233.298018348,
+      "resource_id": "parties:live",
+      "thread_id": 138912320186048
+    },
+    {
+      "capture_id": "961cc3dff3b00383d39d4852ff0b3c89",
+      "event": "prepared",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6233.308599666,
+      "resource_id": "products:live",
+      "thread_id": 138912831878848
+    },
+    {
+      "capture_id": "9e5c066b66bb51201929d181c83127f6",
+      "event": "prepared",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6233.31532902,
+      "resource_id": "products:live",
+      "thread_id": 138912823486144
+    },
+    {
+      "capture_id": "26aa123a1aeeae734d9f76edb67d4866",
+      "event": "prepared",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6233.317250187,
+      "resource_id": "parties:live",
+      "thread_id": 138912848664256
+    },
+    {
+      "capture_id": "0069f52967e35e2b37f898d7daf88988",
+      "event": "receipt_persisted",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6233.32464766,
+      "resource_id": "parties:live",
+      "thread_id": 138912320186048
+    },
+    {
+      "capture_id": "961cc3dff3b00383d39d4852ff0b3c89",
+      "event": "custody_confirmed",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6233.356808763,
+      "resource_id": "products:live",
+      "thread_id": 138912831878848
+    },
+    {
+      "capture_id": "9e5c066b66bb51201929d181c83127f6",
+      "event": "custody_confirmed",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6233.39637058,
+      "resource_id": "products:live",
+      "thread_id": 138912823486144
+    },
+    {
+      "capture_id": "0069f52967e35e2b37f898d7daf88988",
+      "event": "advance_cursor_return_after_commit",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6233.40386693,
+      "resource_id": "parties:live",
+      "thread_id": 138912320186048
+    },
+    {
+      "capture_id": "961cc3dff3b00383d39d4852ff0b3c89",
+      "event": "receipt_persisted",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6233.413907786,
+      "resource_id": "products:live",
+      "thread_id": 138912831878848
+    },
+    {
+      "capture_id": "26aa123a1aeeae734d9f76edb67d4866",
+      "event": "custody_confirmed",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6233.41581675,
+      "resource_id": "parties:live",
+      "thread_id": 138912848664256
+    },
+    {
+      "capture_id": "9e5c066b66bb51201929d181c83127f6",
+      "event": "receipt_persisted",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6233.423943477,
+      "resource_id": "products:live",
+      "thread_id": 138912823486144
+    },
+    {
+      "capture_id": "0069f52967e35e2b37f898d7daf88988",
+      "event": "release_lease_return",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6233.429013292,
+      "resource_id": "parties:live",
+      "thread_id": 138912320186048
+    },
+    {
+      "capture_id": "0069f52967e35e2b37f898d7daf88988",
+      "event": "completion_return",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6233.429684747,
+      "resource_id": "parties:live",
+      "thread_id": 138912320186048
+    },
+    {
+      "capture_id": "961cc3dff3b00383d39d4852ff0b3c89",
+      "event": "advance_cursor_return_after_commit",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6233.443489375,
+      "resource_id": "products:live",
+      "thread_id": 138912831878848
+    },
+    {
+      "capture_id": "26aa123a1aeeae734d9f76edb67d4866",
+      "event": "receipt_persisted",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6233.500822997,
+      "resource_id": "parties:live",
+      "thread_id": 138912848664256
+    },
+    {
+      "capture_id": "9e5c066b66bb51201929d181c83127f6",
+      "event": "advance_cursor_return_after_commit",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6233.502856806,
+      "resource_id": "products:live",
+      "thread_id": 138912823486144
+    },
+    {
+      "capture_id": "961cc3dff3b00383d39d4852ff0b3c89",
+      "event": "release_lease_return",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6233.507152181,
+      "resource_id": "products:live",
+      "thread_id": 138912831878848
+    },
+    {
+      "capture_id": "961cc3dff3b00383d39d4852ff0b3c89",
+      "event": "completion_return",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6233.507643185,
+      "resource_id": "products:live",
+      "thread_id": 138912831878848
+    },
+    {
+      "capture_id": "9e5c066b66bb51201929d181c83127f6",
+      "event": "release_lease_return",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6233.594706823,
+      "resource_id": "products:live",
+      "thread_id": 138912823486144
+    },
+    {
+      "capture_id": "9e5c066b66bb51201929d181c83127f6",
+      "event": "completion_return",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6233.595161488,
+      "resource_id": "products:live",
+      "thread_id": 138912823486144
+    },
+    {
+      "capture_id": "26aa123a1aeeae734d9f76edb67d4866",
+      "event": "advance_cursor_return_after_commit",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6233.596557935,
+      "resource_id": "parties:live",
+      "thread_id": 138912848664256
+    },
+    {
+      "capture_id": "0069f52967e35e2b37f898d7daf88988",
+      "event": "completion_return",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6233.607243668,
+      "resource_id": "parties:live",
+      "thread_id": 138912815093440
+    },
+    {
+      "capture_id": "26aa123a1aeeae734d9f76edb67d4866",
+      "event": "release_lease_return",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6233.62078864,
+      "resource_id": "parties:live",
+      "thread_id": 138912848664256
+    },
+    {
+      "capture_id": "26aa123a1aeeae734d9f76edb67d4866",
+      "event": "completion_return",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6233.621385388,
+      "resource_id": "parties:live",
+      "thread_id": 138912848664256
+    },
+    {
+      "capture_id": "961cc3dff3b00383d39d4852ff0b3c89",
+      "event": "completion_return",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6233.625822358,
+      "resource_id": "products:live",
+      "thread_id": 138912328578752
+    },
+    {
+      "capture_id": "49c9461906e9e35bee76493978a9dd2d",
+      "event": "completion_entry",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6233.74767815,
+      "resource_id": "invoices:live",
+      "thread_id": 138912815093440
+    },
+    {
+      "capture_id": "ea6b7b1b55524bbb71383a6f6948fffa",
+      "event": "completion_entry",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6233.838990228,
+      "resource_id": "invoices:live",
+      "thread_id": 138912823486144
+    },
+    {
+      "capture_id": "49c9461906e9e35bee76493978a9dd2d",
+      "event": "prepared",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6233.904978956,
+      "resource_id": "invoices:live",
+      "thread_id": 138912815093440
+    },
+    {
+      "capture_id": "7605efab083a6bc635bdb2d1169207d3",
+      "event": "completion_entry",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6233.943947316,
+      "resource_id": "inventory_movements:live",
+      "thread_id": 138912328578752
+    },
+    {
+      "capture_id": "49c9461906e9e35bee76493978a9dd2d",
+      "event": "custody_confirmed",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6233.949928129,
+      "resource_id": "invoices:live",
+      "thread_id": 138912815093440
+    },
+    {
+      "capture_id": "ea6b7b1b55524bbb71383a6f6948fffa",
+      "event": "prepared",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6234.009473074,
+      "resource_id": "invoices:live",
+      "thread_id": 138912823486144
+    },
+    {
+      "capture_id": "49c9461906e9e35bee76493978a9dd2d",
+      "event": "receipt_persisted",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6234.02231309,
+      "resource_id": "invoices:live",
+      "thread_id": 138912815093440
+    },
+    {
+      "capture_id": "07d95415516bdd0266d579e0e3f88c62",
+      "event": "completion_entry",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6234.061420138,
+      "resource_id": "inventory_movements:live",
+      "thread_id": 138912848664256
+    },
+    {
+      "capture_id": "ea6b7b1b55524bbb71383a6f6948fffa",
+      "event": "custody_confirmed",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6234.095141267,
+      "resource_id": "invoices:live",
+      "thread_id": 138912823486144
+    },
+    {
+      "capture_id": "49c9461906e9e35bee76493978a9dd2d",
+      "event": "advance_cursor_return_after_commit",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6234.102491621,
+      "resource_id": "invoices:live",
+      "thread_id": 138912815093440
+    },
+    {
+      "capture_id": "ea6b7b1b55524bbb71383a6f6948fffa",
+      "event": "receipt_persisted",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6234.119912112,
+      "resource_id": "invoices:live",
+      "thread_id": 138912823486144
+    },
+    {
+      "capture_id": "49c9461906e9e35bee76493978a9dd2d",
+      "event": "release_lease_return",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6234.126136973,
+      "resource_id": "invoices:live",
+      "thread_id": 138912815093440
+    },
+    {
+      "capture_id": "49c9461906e9e35bee76493978a9dd2d",
+      "event": "completion_return",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6234.126469894,
+      "resource_id": "invoices:live",
+      "thread_id": 138912815093440
+    },
+    {
+      "capture_id": "7605efab083a6bc635bdb2d1169207d3",
+      "event": "prepared",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6234.130265206,
+      "resource_id": "inventory_movements:live",
+      "thread_id": 138912328578752
+    },
+    {
+      "capture_id": "ea6b7b1b55524bbb71383a6f6948fffa",
+      "event": "advance_cursor_return_after_commit",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6234.202155053,
+      "resource_id": "invoices:live",
+      "thread_id": 138912823486144
+    },
+    {
+      "capture_id": "ea6b7b1b55524bbb71383a6f6948fffa",
+      "event": "release_lease_return",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6234.224101364,
+      "resource_id": "invoices:live",
+      "thread_id": 138912823486144
+    },
+    {
+      "capture_id": "ea6b7b1b55524bbb71383a6f6948fffa",
+      "event": "completion_return",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6234.224575397,
+      "resource_id": "invoices:live",
+      "thread_id": 138912823486144
+    },
+    {
+      "capture_id": "7605efab083a6bc635bdb2d1169207d3",
+      "event": "custody_confirmed",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6234.230862517,
+      "resource_id": "inventory_movements:live",
+      "thread_id": 138912328578752
+    },
+    {
+      "capture_id": "07d95415516bdd0266d579e0e3f88c62",
+      "event": "prepared",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6234.235108016,
+      "resource_id": "inventory_movements:live",
+      "thread_id": 138912848664256
+    },
+    {
+      "capture_id": "7605efab083a6bc635bdb2d1169207d3",
+      "event": "receipt_persisted",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6234.302746293,
+      "resource_id": "inventory_movements:live",
+      "thread_id": 138912328578752
+    },
+    {
+      "capture_id": "07d95415516bdd0266d579e0e3f88c62",
+      "event": "custody_confirmed",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6234.324505214,
+      "resource_id": "inventory_movements:live",
+      "thread_id": 138912848664256
+    },
+    {
+      "capture_id": "7605efab083a6bc635bdb2d1169207d3",
+      "event": "advance_cursor_return_after_commit",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6234.334070093,
+      "resource_id": "inventory_movements:live",
+      "thread_id": 138912328578752
+    },
+    {
+      "capture_id": "07d95415516bdd0266d579e0e3f88c62",
+      "event": "receipt_persisted",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6234.401696402,
+      "resource_id": "inventory_movements:live",
+      "thread_id": 138912848664256
+    },
+    {
+      "capture_id": "7605efab083a6bc635bdb2d1169207d3",
+      "event": "release_lease_return",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6234.412043571,
+      "resource_id": "inventory_movements:live",
+      "thread_id": 138912328578752
+    },
+    {
+      "capture_id": "7605efab083a6bc635bdb2d1169207d3",
+      "event": "completion_return",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6234.412620697,
+      "resource_id": "inventory_movements:live",
+      "thread_id": 138912328578752
+    },
+    {
+      "capture_id": "07d95415516bdd0266d579e0e3f88c62",
+      "event": "advance_cursor_return_after_commit",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6234.427063608,
+      "resource_id": "inventory_movements:live",
+      "thread_id": 138912848664256
+    },
+    {
+      "capture_id": "e8482d1652b0de6356679df1d0bdc565",
+      "event": "completion_entry",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6234.433353774,
+      "resource_id": "parties:live",
+      "thread_id": 138912320186048
+    },
+    {
+      "capture_id": "07d95415516bdd0266d579e0e3f88c62",
+      "event": "release_lease_return",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6234.449510431,
+      "resource_id": "inventory_movements:live",
+      "thread_id": 138912848664256
+    },
+    {
+      "capture_id": "07d95415516bdd0266d579e0e3f88c62",
+      "event": "completion_return",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6234.449859797,
+      "resource_id": "inventory_movements:live",
+      "thread_id": 138912848664256
+    },
+    {
+      "capture_id": "5814d21c0f199c025fbb1e9f01b1b8db",
+      "event": "completion_entry",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6234.540882008,
+      "resource_id": "products:live",
+      "thread_id": 138912823486144
+    },
+    {
+      "capture_id": "e8482d1652b0de6356679df1d0bdc565",
+      "event": "prepared",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6234.615497269,
+      "resource_id": "parties:live",
+      "thread_id": 138912320186048
+    },
+    {
+      "capture_id": "b05c27fc3aba049aef5d7f5a1e07940b",
+      "event": "completion_entry",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6234.664604235,
+      "resource_id": "parties:live",
+      "thread_id": 138912815093440
+    },
+    {
+      "capture_id": "e8482d1652b0de6356679df1d0bdc565",
+      "event": "custody_confirmed",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6234.697163635,
+      "resource_id": "parties:live",
+      "thread_id": 138912320186048
+    },
+    {
+      "capture_id": "e8482d1652b0de6356679df1d0bdc565",
+      "event": "receipt_persisted",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6234.720972426,
+      "resource_id": "parties:live",
+      "thread_id": 138912320186048
+    },
+    {
+      "capture_id": "5814d21c0f199c025fbb1e9f01b1b8db",
+      "event": "prepared",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6234.734944205,
+      "resource_id": "products:live",
+      "thread_id": 138912823486144
+    },
+    {
+      "capture_id": "e8482d1652b0de6356679df1d0bdc565",
+      "event": "advance_cursor_return_after_commit",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6234.80811345,
+      "resource_id": "parties:live",
+      "thread_id": 138912320186048
+    },
+    {
+      "capture_id": "e8482d1652b0de6356679df1d0bdc565",
+      "event": "release_lease_return",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6234.838061846,
+      "resource_id": "parties:live",
+      "thread_id": 138912320186048
+    },
+    {
+      "capture_id": "e8482d1652b0de6356679df1d0bdc565",
+      "event": "completion_return",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6234.838419383,
+      "resource_id": "parties:live",
+      "thread_id": 138912320186048
+    },
+    {
+      "capture_id": "5814d21c0f199c025fbb1e9f01b1b8db",
+      "event": "custody_confirmed",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6234.842123279,
+      "resource_id": "products:live",
+      "thread_id": 138912823486144
+    },
+    {
+      "capture_id": "f43b8e90cb2a8423e38bc317759b45d6",
+      "event": "completion_entry",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6234.844686129,
+      "resource_id": "products:live",
+      "thread_id": 138912320186048
+    },
+    {
+      "capture_id": "b05c27fc3aba049aef5d7f5a1e07940b",
+      "event": "prepared",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6234.849413627,
+      "resource_id": "parties:live",
+      "thread_id": 138912815093440
+    },
+    {
+      "capture_id": "5814d21c0f199c025fbb1e9f01b1b8db",
+      "event": "receipt_persisted",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6234.902874317,
+      "resource_id": "products:live",
+      "thread_id": 138912823486144
+    },
+    {
+      "capture_id": "5814d21c0f199c025fbb1e9f01b1b8db",
+      "event": "advance_cursor_return_after_commit",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6234.93308524,
+      "resource_id": "products:live",
+      "thread_id": 138912823486144
+    },
+    {
+      "capture_id": "b05c27fc3aba049aef5d7f5a1e07940b",
+      "event": "custody_confirmed",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6234.938246428,
+      "resource_id": "parties:live",
+      "thread_id": 138912815093440
+    },
+    {
+      "capture_id": "5814d21c0f199c025fbb1e9f01b1b8db",
+      "event": "release_lease_return",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6235.001990621,
+      "resource_id": "products:live",
+      "thread_id": 138912823486144
+    },
+    {
+      "capture_id": "5814d21c0f199c025fbb1e9f01b1b8db",
+      "event": "completion_return",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6235.00262166,
+      "resource_id": "products:live",
+      "thread_id": 138912823486144
+    },
+    {
+      "capture_id": "b05c27fc3aba049aef5d7f5a1e07940b",
+      "event": "receipt_persisted",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6235.018406442,
+      "resource_id": "parties:live",
+      "thread_id": 138912815093440
+    },
+    {
+      "capture_id": "f43b8e90cb2a8423e38bc317759b45d6",
+      "event": "prepared",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6235.035276331,
+      "resource_id": "products:live",
+      "thread_id": 138912320186048
+    },
+    {
+      "capture_id": "b05c27fc3aba049aef5d7f5a1e07940b",
+      "event": "advance_cursor_return_after_commit",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6235.101832926,
+      "resource_id": "parties:live",
+      "thread_id": 138912815093440
+    },
+    {
+      "capture_id": "b05c27fc3aba049aef5d7f5a1e07940b",
+      "event": "release_lease_return",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6235.127527005,
+      "resource_id": "parties:live",
+      "thread_id": 138912815093440
+    },
+    {
+      "capture_id": "b05c27fc3aba049aef5d7f5a1e07940b",
+      "event": "completion_return",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6235.127896727,
+      "resource_id": "parties:live",
+      "thread_id": 138912815093440
+    },
+    {
+      "capture_id": "f43b8e90cb2a8423e38bc317759b45d6",
+      "event": "custody_confirmed",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6235.129384393,
+      "resource_id": "products:live",
+      "thread_id": 138912320186048
+    },
+    {
+      "capture_id": "1ea6d608aba81999ca7535c5b991c753",
+      "event": "completion_entry",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6235.159593543,
+      "resource_id": "invoices:live",
+      "thread_id": 138912328578752
+    },
+    {
+      "capture_id": "f43b8e90cb2a8423e38bc317759b45d6",
+      "event": "receipt_persisted",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6235.200112922,
+      "resource_id": "products:live",
+      "thread_id": 138912320186048
+    },
+    {
+      "capture_id": "f43b8e90cb2a8423e38bc317759b45d6",
+      "event": "advance_cursor_return_after_commit",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6235.230174532,
+      "resource_id": "products:live",
+      "thread_id": 138912320186048
+    },
+    {
+      "capture_id": "f43b8e90cb2a8423e38bc317759b45d6",
+      "event": "release_lease_return",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6235.311727323,
+      "resource_id": "products:live",
+      "thread_id": 138912320186048
+    },
+    {
+      "capture_id": "f43b8e90cb2a8423e38bc317759b45d6",
+      "event": "completion_return",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6235.312258657,
+      "resource_id": "products:live",
+      "thread_id": 138912320186048
+    },
+    {
+      "capture_id": "f550d29b53d3bc591144423c01a594f6",
+      "event": "completion_entry",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6235.33525746,
+      "resource_id": "invoices:live",
+      "thread_id": 138912848664256
+    },
+    {
+      "capture_id": "1ea6d608aba81999ca7535c5b991c753",
+      "event": "prepared",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6235.344136975,
+      "resource_id": "invoices:live",
+      "thread_id": 138912328578752
+    },
+    {
+      "capture_id": "1ea6d608aba81999ca7535c5b991c753",
+      "event": "custody_confirmed",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6235.440347865,
+      "resource_id": "invoices:live",
+      "thread_id": 138912328578752
+    },
+    {
+      "capture_id": "cab2fe7cb8e5342974950496a43e3002",
+      "event": "completion_entry",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6235.463447979,
+      "resource_id": "inventory_movements:live",
+      "thread_id": 138912823486144
+    },
+    {
+      "capture_id": "1ea6d608aba81999ca7535c5b991c753",
+      "event": "receipt_persisted",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6235.506805564,
+      "resource_id": "invoices:live",
+      "thread_id": 138912328578752
+    },
+    {
+      "capture_id": "f550d29b53d3bc591144423c01a594f6",
+      "event": "prepared",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6235.51831734,
+      "resource_id": "invoices:live",
+      "thread_id": 138912848664256
+    },
+    {
+      "capture_id": "1ea6d608aba81999ca7535c5b991c753",
+      "event": "advance_cursor_return_after_commit",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6235.595326001,
+      "resource_id": "invoices:live",
+      "thread_id": 138912328578752
+    },
+    {
+      "capture_id": "f550d29b53d3bc591144423c01a594f6",
+      "event": "custody_confirmed",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6235.620814149,
+      "resource_id": "invoices:live",
+      "thread_id": 138912848664256
+    },
+    {
+      "capture_id": "1ea6d608aba81999ca7535c5b991c753",
+      "event": "release_lease_return",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6235.627487555,
+      "resource_id": "invoices:live",
+      "thread_id": 138912328578752
+    },
+    {
+      "capture_id": "1ea6d608aba81999ca7535c5b991c753",
+      "event": "completion_return",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6235.627809647,
+      "resource_id": "invoices:live",
+      "thread_id": 138912328578752
+    },
+    {
+      "capture_id": "c655ac26c90acd5b2a06cb59541309ea",
+      "event": "completion_entry",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6235.64354252,
+      "resource_id": "inventory_movements:live",
+      "thread_id": 138912328578752
+    },
+    {
+      "capture_id": "f550d29b53d3bc591144423c01a594f6",
+      "event": "receipt_persisted",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6235.645695991,
+      "resource_id": "invoices:live",
+      "thread_id": 138912848664256
+    },
+    {
+      "capture_id": "cab2fe7cb8e5342974950496a43e3002",
+      "event": "prepared",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6235.694875733,
+      "resource_id": "inventory_movements:live",
+      "thread_id": 138912823486144
+    },
+    {
+      "capture_id": "f550d29b53d3bc591144423c01a594f6",
+      "event": "advance_cursor_return_after_commit",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6235.714475115,
+      "resource_id": "invoices:live",
+      "thread_id": 138912848664256
+    },
+    {
+      "capture_id": "cab2fe7cb8e5342974950496a43e3002",
+      "event": "custody_confirmed",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6235.737989488,
+      "resource_id": "inventory_movements:live",
+      "thread_id": 138912823486144
+    },
+    {
+      "capture_id": "f550d29b53d3bc591144423c01a594f6",
+      "event": "release_lease_return",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6235.73962939,
+      "resource_id": "invoices:live",
+      "thread_id": 138912848664256
+    },
+    {
+      "capture_id": "f550d29b53d3bc591144423c01a594f6",
+      "event": "completion_return",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6235.739959041,
+      "resource_id": "invoices:live",
+      "thread_id": 138912848664256
+    },
+    {
+      "capture_id": "cab2fe7cb8e5342974950496a43e3002",
+      "event": "receipt_persisted",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6235.801735766,
+      "resource_id": "inventory_movements:live",
+      "thread_id": 138912823486144
+    },
+    {
+      "capture_id": "c655ac26c90acd5b2a06cb59541309ea",
+      "event": "prepared",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6235.80366008,
+      "resource_id": "inventory_movements:live",
+      "thread_id": 138912328578752
+    },
+    {
+      "capture_id": "cab2fe7cb8e5342974950496a43e3002",
+      "event": "advance_cursor_return_after_commit",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6235.835537291,
+      "resource_id": "inventory_movements:live",
+      "thread_id": 138912823486144
+    },
+    {
+      "capture_id": "c655ac26c90acd5b2a06cb59541309ea",
+      "event": "custody_confirmed",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6235.847880556,
+      "resource_id": "inventory_movements:live",
+      "thread_id": 138912328578752
+    },
+    {
+      "capture_id": "cab2fe7cb8e5342974950496a43e3002",
+      "event": "release_lease_return",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6235.861605505,
+      "resource_id": "inventory_movements:live",
+      "thread_id": 138912823486144
+    },
+    {
+      "capture_id": "cab2fe7cb8e5342974950496a43e3002",
+      "event": "completion_return",
+      "installation_scope_digest": "e11cda1ba7f7b4f3a63298967851ade6686709e8fe20a2cf297f6e1be0b62535",
+      "monotonic": 6235.861956269,
+      "resource_id": "inventory_movements:live",
+      "thread_id": 138912823486144
+    },
+    {
+      "capture_id": "c655ac26c90acd5b2a06cb59541309ea",
+      "event": "receipt_persisted",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6235.874095524,
+      "resource_id": "inventory_movements:live",
+      "thread_id": 138912328578752
+    },
+    {
+      "capture_id": "c655ac26c90acd5b2a06cb59541309ea",
+      "event": "advance_cursor_return_after_commit",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6235.900907278,
+      "resource_id": "inventory_movements:live",
+      "thread_id": 138912328578752
+    },
+    {
+      "capture_id": "c655ac26c90acd5b2a06cb59541309ea",
+      "event": "release_lease_return",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6235.919188375,
+      "resource_id": "inventory_movements:live",
+      "thread_id": 138912328578752
+    },
+    {
+      "capture_id": "c655ac26c90acd5b2a06cb59541309ea",
+      "event": "completion_return",
+      "installation_scope_digest": "a8debbbe752c2ffae9b35dd02dbdc62c7d3edd4a2d323829fe857e57ecb57bed",
+      "monotonic": 6235.919645969,
+      "resource_id": "inventory_movements:live",
+      "thread_id": 138912328578752
+    }
+  ],
+  "claim": "attribution-only-live2s-remains-open",
+  "drain_completed_monotonic": 6236.243104555,
+  "edge_events": {
+    "synthetic_company_a": [
+      {
+        "event": "job_started",
+        "monotonic": 6202.042022422,
+        "process_peak_rss_kib": 43684,
+        "resource_id": "parties:live",
+        "spool": {
+          "bytes": 0,
+          "items": 0,
+          "oldest_item_age_seconds": 0.0
+        }
+      },
+      {
+        "event": "job_started",
+        "monotonic": 6202.042534391,
+        "process_peak_rss_kib": 43684,
+        "resource_id": "products:live",
+        "spool": {
+          "bytes": 0,
+          "items": 0,
+          "oldest_item_age_seconds": 0.0
+        }
+      },
+      {
+        "event": "reserved",
+        "monotonic": 6202.105104428,
+        "process_peak_rss_kib": 44884,
+        "resource_id": "parties:live",
+        "spool": {
+          "bytes": 884,
+          "items": 1,
+          "oldest_item_age_seconds": 0.0004265308380126953
+        }
+      },
+      {
+        "event": "reserved",
+        "monotonic": 6202.145480168,
+        "process_peak_rss_kib": 44884,
+        "resource_id": "products:live",
+        "spool": {
+          "bytes": 1771,
+          "items": 2,
+          "oldest_item_age_seconds": 0.04077458381652832
+        }
+      },
+      {
+        "event": "authorized",
+        "monotonic": 6202.18016645,
+        "process_peak_rss_kib": 44884,
+        "resource_id": "parties:live",
+        "spool": {
+          "bytes": 1771,
+          "items": 2,
+          "oldest_item_age_seconds": 0.07554340362548828
+        }
+      },
+      {
+        "event": "provider_admitted",
+        "monotonic": 6202.180676353,
+        "process_peak_rss_kib": 44884,
+        "resource_id": "parties:live",
+        "spool": {
+          "bytes": 1771,
+          "items": 2,
+          "oldest_item_age_seconds": 0.07599925994873047
+        }
+      },
+      {
+        "event": "authorized",
+        "monotonic": 6202.243974536,
+        "process_peak_rss_kib": 44884,
+        "resource_id": "products:live",
+        "spool": {
+          "bytes": 1771,
+          "items": 2,
+          "oldest_item_age_seconds": 0.13936448097229004
+        }
+      },
+      {
+        "event": "provider_admitted",
+        "monotonic": 6202.244545261,
+        "process_peak_rss_kib": 44884,
+        "resource_id": "products:live",
+        "spool": {
+          "bytes": 1771,
+          "items": 2,
+          "oldest_item_age_seconds": 0.13989520072937012
+        }
+      },
+      {
+        "event": "spooled",
+        "monotonic": 6202.493587932,
+        "process_peak_rss_kib": 45012,
+        "resource_id": "products:live",
+        "spool": {
+          "bytes": 8553,
+          "items": 2,
+          "oldest_item_age_seconds": 0.0009799003601074219
+        }
+      },
+      {
+        "event": "spooled",
+        "monotonic": 6202.495303854,
+        "process_peak_rss_kib": 45012,
+        "resource_id": "parties:live",
+        "spool": {
+          "bytes": 8553,
+          "items": 2,
+          "oldest_item_age_seconds": 0.002046823501586914
+        }
+      },
+      {
+        "event": "job_started",
+        "monotonic": 6203.259450676,
+        "process_peak_rss_kib": 43720,
+        "resource_id": "parties:live",
+        "spool": {
+          "bytes": 8553,
+          "items": 2,
+          "oldest_item_age_seconds": 0.7667763233184814
+        }
+      },
+      {
+        "event": "job_started",
+        "monotonic": 6203.260536413,
+        "process_peak_rss_kib": 43720,
+        "resource_id": "products:live",
+        "spool": {
+          "bytes": 8553,
+          "items": 2,
+          "oldest_item_age_seconds": 0.770777702331543
+        }
+      },
+      {
+        "event": "acknowledged",
+        "monotonic": 6233.4320418,
+        "process_peak_rss_kib": 45196,
+        "resource_id": "parties:live",
+        "spool": {
+          "bytes": 4202,
+          "items": 1,
+          "oldest_item_age_seconds": 30.93874478340149
+        }
+      },
+      {
+        "event": "job_started",
+        "monotonic": 6233.432328705,
+        "process_peak_rss_kib": 45380,
+        "resource_id": "invoices:live",
+        "spool": {
+          "bytes": 4202,
+          "items": 1,
+          "oldest_item_age_seconds": 30.93905019760132
+        }
+      },
+      {
+        "event": "reserved",
+        "monotonic": 6233.610726059,
+        "process_peak_rss_kib": 45380,
+        "resource_id": "invoices:live",
+        "spool": {
+          "bytes": 5089,
+          "items": 2,
+          "oldest_item_age_seconds": 31.117445945739746
+        }
+      },
+      {
+        "event": "acknowledged",
+        "monotonic": 6233.627303299,
+        "process_peak_rss_kib": 45380,
+        "resource_id": "products:live",
+        "spool": {
+          "bytes": 887,
+          "items": 1,
+          "oldest_item_age_seconds": 0.01672530174255371
+        }
+      },
+      {
+        "event": "job_started",
+        "monotonic": 6233.62750803,
+        "process_peak_rss_kib": 45380,
+        "resource_id": "inventory_movements:live",
+        "spool": {
+          "bytes": 887,
+          "items": 1,
+          "oldest_item_age_seconds": 0.016904830932617188
+        }
+      },
+      {
+        "event": "authorized",
+        "monotonic": 6233.727709478,
+        "process_peak_rss_kib": 45380,
+        "resource_id": "invoices:live",
+        "spool": {
+          "bytes": 887,
+          "items": 1,
+          "oldest_item_age_seconds": 0.11717438697814941
+        }
+      },
+      {
+        "event": "provider_admitted",
+        "monotonic": 6233.728175372,
+        "process_peak_rss_kib": 45380,
+        "resource_id": "invoices:live",
+        "spool": {
+          "bytes": 887,
+          "items": 1,
+          "oldest_item_age_seconds": 0.11758542060852051
+        }
+      },
+      {
+        "event": "spooled",
+        "monotonic": 6233.735944591,
+        "process_peak_rss_kib": 45380,
+        "resource_id": "invoices:live",
+        "spool": {
+          "bytes": 4746,
+          "items": 1,
+          "oldest_item_age_seconds": 0.0003495216369628906
+        }
+      },
+      {
+        "event": "reserved",
+        "monotonic": 6233.821195606,
+        "process_peak_rss_kib": 45380,
+        "resource_id": "inventory_movements:live",
+        "spool": {
+          "bytes": 5666,
+          "items": 2,
+          "oldest_item_age_seconds": 0.08558535575866699
+        }
+      },
+      {
+        "event": "authorized",
+        "monotonic": 6234.044010465,
+        "process_peak_rss_kib": 45508,
+        "resource_id": "inventory_movements:live",
+        "spool": {
+          "bytes": 5666,
+          "items": 2,
+          "oldest_item_age_seconds": 0.30844759941101074
+        }
+      },
+      {
+        "event": "provider_admitted",
+        "monotonic": 6234.044436612,
+        "process_peak_rss_kib": 45508,
+        "resource_id": "inventory_movements:live",
+        "spool": {
+          "bytes": 5666,
+          "items": 2,
+          "oldest_item_age_seconds": 0.3087906837463379
+        }
+      },
+      {
+        "event": "spooled",
+        "monotonic": 6234.051825473,
+        "process_peak_rss_kib": 45508,
+        "resource_id": "inventory_movements:live",
+        "spool": {
+          "bytes": 9517,
+          "items": 2,
+          "oldest_item_age_seconds": 0.3161942958831787
+        }
+      },
+      {
+        "event": "acknowledged",
+        "monotonic": 6234.127609058,
+        "process_peak_rss_kib": 45508,
+        "resource_id": "invoices:live",
+        "spool": {
+          "bytes": 4771,
+          "items": 1,
+          "oldest_item_age_seconds": 0.07606697082519531
+        }
+      },
+      {
+        "event": "job_started",
+        "monotonic": 6234.127873564,
+        "process_peak_rss_kib": 45508,
+        "resource_id": "parties:live",
+        "spool": {
+          "bytes": 4771,
+          "items": 1,
+          "oldest_item_age_seconds": 0.07631897926330566
+        }
+      },
+      {
+        "event": "reserved",
+        "monotonic": 6234.242198353,
+        "process_peak_rss_kib": 45508,
+        "resource_id": "parties:live",
+        "spool": {
+          "bytes": 5655,
+          "items": 2,
+          "oldest_item_age_seconds": 0.1906585693359375
+        }
+      },
+      {
+        "event": "authorized",
+        "monotonic": 6234.40707606,
+        "process_peak_rss_kib": 45508,
+        "resource_id": "parties:live",
+        "spool": {
+          "bytes": 5655,
+          "items": 2,
+          "oldest_item_age_seconds": 0.35558366775512695
+        }
+      },
+      {
+        "event": "provider_admitted",
+        "monotonic": 6234.407506625,
+        "process_peak_rss_kib": 45508,
+        "resource_id": "parties:live",
+        "spool": {
+          "bytes": 5655,
+          "items": 2,
+          "oldest_item_age_seconds": 0.3560047149658203
+        }
+      },
+      {
+        "event": "spooled",
+        "monotonic": 6234.41487448,
+        "process_peak_rss_kib": 45508,
+        "resource_id": "parties:live",
+        "spool": {
+          "bytes": 9122,
+          "items": 2,
+          "oldest_item_age_seconds": 0.3633229732513428
+        }
+      },
+      {
+        "event": "acknowledged",
+        "monotonic": 6234.450964474,
+        "process_peak_rss_kib": 45508,
+        "resource_id": "inventory_movements:live",
+        "spool": {
+          "bytes": 4351,
+          "items": 1,
+          "oldest_item_age_seconds": 0.03636026382446289
+        }
+      },
+      {
+        "event": "job_started",
+        "monotonic": 6234.451250125,
+        "process_peak_rss_kib": 45508,
+        "resource_id": "products:live",
+        "spool": {
+          "bytes": 4351,
+          "items": 1,
+          "oldest_item_age_seconds": 0.0366063117980957
+        }
+      },
+      {
+        "event": "reserved",
+        "monotonic": 6234.614190716,
+        "process_peak_rss_kib": 45508,
+        "resource_id": "products:live",
+        "spool": {
+          "bytes": 5238,
+          "items": 2,
+          "oldest_item_age_seconds": 0.1996290683746338
+        }
+      },
+      {
+        "event": "authorized",
+        "monotonic": 6234.824710313,
+        "process_peak_rss_kib": 45508,
+        "resource_id": "products:live",
+        "spool": {
+          "bytes": 5238,
+          "items": 2,
+          "oldest_item_age_seconds": 0.4101996421813965
+        }
+      },
+      {
+        "event": "provider_admitted",
+        "monotonic": 6234.825378038,
+        "process_peak_rss_kib": 45508,
+        "resource_id": "products:live",
+        "spool": {
+          "bytes": 5238,
+          "items": 2,
+          "oldest_item_age_seconds": 0.41079211235046387
+        }
+      },
+      {
+        "event": "spooled",
+        "monotonic": 6234.83493194,
+        "process_peak_rss_kib": 45508,
+        "resource_id": "products:live",
+        "spool": {
+          "bytes": 8553,
+          "items": 2,
+          "oldest_item_age_seconds": 0.4203040599822998
+        }
+      },
+      {
+        "event": "acknowledged",
+        "monotonic": 6234.839467893,
+        "process_peak_rss_kib": 45508,
+        "resource_id": "parties:live",
+        "spool": {
+          "bytes": 4202,
+          "items": 1,
+          "oldest_item_age_seconds": 0.0048024654388427734
+        }
+      },
+      {
+        "event": "job_started",
+        "monotonic": 6234.839775434,
+        "process_peak_rss_kib": 45508,
+        "resource_id": "invoices:live",
+        "spool": {
+          "bytes": 4202,
+          "items": 1,
+          "oldest_item_age_seconds": 0.0050811767578125
+        }
+      },
+      {
+        "event": "reserved",
+        "monotonic": 6235.00166116,
+        "process_peak_rss_kib": 45508,
+        "resource_id": "invoices:live",
+        "spool": {
+          "bytes": 5089,
+          "items": 2,
+          "oldest_item_age_seconds": 0.1669940948486328
+        }
+      },
+      {
+        "event": "authorized",
+        "monotonic": 6235.140415943,
+        "process_peak_rss_kib": 45508,
+        "resource_id": "invoices:live",
+        "spool": {
+          "bytes": 5089,
+          "items": 2,
+          "oldest_item_age_seconds": 0.30579233169555664
+        }
+      },
+      {
+        "event": "provider_admitted",
+        "monotonic": 6235.140929574,
+        "process_peak_rss_kib": 45508,
+        "resource_id": "invoices:live",
+        "spool": {
+          "bytes": 5089,
+          "items": 2,
+          "oldest_item_age_seconds": 0.3063678741455078
+        }
+      },
+      {
+        "event": "spooled",
+        "monotonic": 6235.149929227,
+        "process_peak_rss_kib": 45508,
+        "resource_id": "invoices:live",
+        "spool": {
+          "bytes": 8956,
+          "items": 2,
+          "oldest_item_age_seconds": 0.31525230407714844
+        }
+      },
+      {
+        "event": "acknowledged",
+        "monotonic": 6235.3135794,
+        "process_peak_rss_kib": 45508,
+        "resource_id": "products:live",
+        "spool": {
+          "bytes": 4754,
+          "items": 1,
+          "oldest_item_age_seconds": 0.1639564037322998
+        }
+      },
+      {
+        "event": "job_started",
+        "monotonic": 6235.313902809,
+        "process_peak_rss_kib": 45508,
+        "resource_id": "inventory_movements:live",
+        "spool": {
+          "bytes": 4754,
+          "items": 1,
+          "oldest_item_age_seconds": 0.16425466537475586
+        }
+      },
+      {
+        "event": "reserved",
+        "monotonic": 6235.425176493,
+        "process_peak_rss_kib": 45508,
+        "resource_id": "inventory_movements:live",
+        "spool": {
+          "bytes": 5674,
+          "items": 2,
+          "oldest_item_age_seconds": 0.2755758762359619
+        }
+      },
+      {
+        "event": "authorized",
+        "monotonic": 6235.625791753,
+        "process_peak_rss_kib": 45508,
+        "resource_id": "inventory_movements:live",
+        "spool": {
+          "bytes": 5674,
+          "items": 2,
+          "oldest_item_age_seconds": 0.4762139320373535
+        }
+      },
+      {
+        "event": "provider_admitted",
+        "monotonic": 6235.626284257,
+        "process_peak_rss_kib": 45508,
+        "resource_id": "inventory_movements:live",
+        "spool": {
+          "bytes": 5674,
+          "items": 2,
+          "oldest_item_age_seconds": 0.4766371250152588
+        }
+      },
+      {
+        "event": "acknowledged",
+        "monotonic": 6235.629926201,
+        "process_peak_rss_kib": 45508,
+        "resource_id": "invoices:live",
+        "spool": {
+          "bytes": 920,
+          "items": 1,
+          "oldest_item_age_seconds": 0.20496535301208496
+        }
+      },
+      {
+        "event": "spooled",
+        "monotonic": 6235.632625491,
+        "process_peak_rss_kib": 45508,
+        "resource_id": "inventory_movements:live",
+        "spool": {
+          "bytes": 4779,
+          "items": 1,
+          "oldest_item_age_seconds": 0.00022530555725097656
+        }
+      },
+      {
+        "event": "acknowledged",
+        "monotonic": 6235.921435025,
+        "process_peak_rss_kib": 45508,
+        "resource_id": "inventory_movements:live",
+        "spool": {
+          "bytes": 0,
+          "items": 0,
+          "oldest_item_age_seconds": 0.0
+        }
+      }
+    ],
+    "synthetic_company_b": [
+      {
+        "event": "job_started",
+        "monotonic": 6202.295440774,
+        "process_peak_rss_kib": 43036,
+        "resource_id": "parties:live",
+        "spool": {
+          "bytes": 0,
+          "items": 0,
+          "oldest_item_age_seconds": 0.0
+        }
+      },
+      {
+        "event": "job_started",
+        "monotonic": 6202.296357034,
+        "process_peak_rss_kib": 43036,
+        "resource_id": "products:live",
+        "spool": {
+          "bytes": 0,
+          "items": 0,
+          "oldest_item_age_seconds": 0.0
+        }
+      },
+      {
+        "event": "reserved",
+        "monotonic": 6202.354729042,
+        "process_peak_rss_kib": 44880,
+        "resource_id": "parties:live",
+        "spool": {
+          "bytes": 884,
+          "items": 1,
+          "oldest_item_age_seconds": 0.0001761913299560547
+        }
+      },
+      {
+        "event": "reserved",
+        "monotonic": 6202.398461362,
+        "process_peak_rss_kib": 44880,
+        "resource_id": "products:live",
+        "spool": {
+          "bytes": 1771,
+          "items": 2,
+          "oldest_item_age_seconds": 0.043906211853027344
+        }
+      },
+      {
+        "event": "authorized",
+        "monotonic": 6202.422689382,
+        "process_peak_rss_kib": 44880,
+        "resource_id": "parties:live",
+        "spool": {
+          "bytes": 1771,
+          "items": 2,
+          "oldest_item_age_seconds": 0.06828570365905762
+        }
+      },
+      {
+        "event": "provider_admitted",
+        "monotonic": 6202.423440918,
+        "process_peak_rss_kib": 44880,
+        "resource_id": "parties:live",
+        "spool": {
+          "bytes": 1771,
+          "items": 2,
+          "oldest_item_age_seconds": 0.06889104843139648
+        }
+      },
+      {
+        "event": "authorized",
+        "monotonic": 6202.483994018,
+        "process_peak_rss_kib": 45008,
+        "resource_id": "products:live",
+        "spool": {
+          "bytes": 1771,
+          "items": 2,
+          "oldest_item_age_seconds": 0.12951898574829102
+        }
+      },
+      {
+        "event": "provider_admitted",
+        "monotonic": 6202.484535372,
+        "process_peak_rss_kib": 45008,
+        "resource_id": "products:live",
+        "spool": {
+          "bytes": 1771,
+          "items": 2,
+          "oldest_item_age_seconds": 0.1299734115600586
+        }
+      },
+      {
+        "event": "spooled",
+        "monotonic": 6202.493589229,
+        "process_peak_rss_kib": 45136,
+        "resource_id": "parties:live",
+        "spool": {
+          "bytes": 8553,
+          "items": 2,
+          "oldest_item_age_seconds": 0.0008893013000488281
+        }
+      },
+      {
+        "event": "spooled",
+        "monotonic": 6202.495218006,
+        "process_peak_rss_kib": 45136,
+        "resource_id": "products:live",
+        "spool": {
+          "bytes": 8553,
+          "items": 2,
+          "oldest_item_age_seconds": 0.0019855499267578125
+        }
+      },
+      {
+        "event": "acknowledged",
+        "monotonic": 6233.596653865,
+        "process_peak_rss_kib": 45136,
+        "resource_id": "products:live",
+        "spool": {
+          "bytes": 4351,
+          "items": 1,
+          "oldest_item_age_seconds": 31.103389501571655
+        }
+      },
+      {
+        "event": "job_started",
+        "monotonic": 6233.597059356,
+        "process_peak_rss_kib": 45136,
+        "resource_id": "invoices:live",
+        "spool": {
+          "bytes": 4351,
+          "items": 1,
+          "oldest_item_age_seconds": 31.10379457473755
+        }
+      },
+      {
+        "event": "acknowledged",
+        "monotonic": 6233.624149467,
+        "process_peak_rss_kib": 45264,
+        "resource_id": "parties:live",
+        "spool": {
+          "bytes": 0,
+          "items": 0,
+          "oldest_item_age_seconds": 0.0
+        }
+      },
+      {
+        "event": "job_started",
+        "monotonic": 6233.624428403,
+        "process_peak_rss_kib": 45264,
+        "resource_id": "inventory_movements:live",
+        "spool": {
+          "bytes": 0,
+          "items": 0,
+          "oldest_item_age_seconds": 0.0
+        }
+      },
+      {
+        "event": "reserved",
+        "monotonic": 6233.700278897,
+        "process_peak_rss_kib": 45264,
+        "resource_id": "invoices:live",
+        "spool": {
+          "bytes": 887,
+          "items": 1,
+          "oldest_item_age_seconds": 0.0001423358917236328
+        }
+      },
+      {
+        "event": "reserved",
+        "monotonic": 6233.746464482,
+        "process_peak_rss_kib": 45264,
+        "resource_id": "inventory_movements:live",
+        "spool": {
+          "bytes": 1807,
+          "items": 2,
+          "oldest_item_age_seconds": 0.04637575149536133
+        }
+      },
+      {
+        "event": "authorized",
+        "monotonic": 6233.816256778,
+        "process_peak_rss_kib": 45392,
+        "resource_id": "invoices:live",
+        "spool": {
+          "bytes": 1807,
+          "items": 2,
+          "oldest_item_age_seconds": 0.11622476577758789
+        }
+      },
+      {
+        "event": "provider_admitted",
+        "monotonic": 6233.816788414,
+        "process_peak_rss_kib": 45392,
+        "resource_id": "invoices:live",
+        "spool": {
+          "bytes": 1807,
+          "items": 2,
+          "oldest_item_age_seconds": 0.11666011810302734
+        }
+      },
+      {
+        "event": "spooled",
+        "monotonic": 6233.825802175,
+        "process_peak_rss_kib": 45392,
+        "resource_id": "invoices:live",
+        "spool": {
+          "bytes": 5666,
+          "items": 2,
+          "oldest_item_age_seconds": 0.07950901985168457
+        }
+      },
+      {
+        "event": "authorized",
+        "monotonic": 6233.92314661,
+        "process_peak_rss_kib": 45392,
+        "resource_id": "inventory_movements:live",
+        "spool": {
+          "bytes": 5666,
+          "items": 2,
+          "oldest_item_age_seconds": 0.17701172828674316
+        }
+      },
+      {
+        "event": "provider_admitted",
+        "monotonic": 6233.923912942,
+        "process_peak_rss_kib": 45392,
+        "resource_id": "inventory_movements:live",
+        "spool": {
+          "bytes": 5666,
+          "items": 2,
+          "oldest_item_age_seconds": 0.17770767211914062
+        }
+      },
+      {
+        "event": "spooled",
+        "monotonic": 6233.931853883,
+        "process_peak_rss_kib": 45392,
+        "resource_id": "inventory_movements:live",
+        "spool": {
+          "bytes": 9517,
+          "items": 2,
+          "oldest_item_age_seconds": 0.10631823539733887
+        }
+      },
+      {
+        "event": "acknowledged",
+        "monotonic": 6234.226063632,
+        "process_peak_rss_kib": 45392,
+        "resource_id": "invoices:live",
+        "spool": {
+          "bytes": 4771,
+          "items": 1,
+          "oldest_item_age_seconds": 0.29456543922424316
+        }
+      },
+      {
+        "event": "job_started",
+        "monotonic": 6234.226488327,
+        "process_peak_rss_kib": 45392,
+        "resource_id": "products:live",
+        "spool": {
+          "bytes": 4771,
+          "items": 1,
+          "oldest_item_age_seconds": 0.29497599601745605
+        }
+      },
+      {
+        "event": "reserved",
+        "monotonic": 6234.39980144,
+        "process_peak_rss_kib": 45392,
+        "resource_id": "products:live",
+        "spool": {
+          "bytes": 5658,
+          "items": 2,
+          "oldest_item_age_seconds": 0.4682576656341553
+        }
+      },
+      {
+        "event": "acknowledged",
+        "monotonic": 6234.413815226,
+        "process_peak_rss_kib": 45392,
+        "resource_id": "inventory_movements:live",
+        "spool": {
+          "bytes": 887,
+          "items": 1,
+          "oldest_item_age_seconds": 0.01416778564453125
+        }
+      },
+      {
+        "event": "job_started",
+        "monotonic": 6234.414110524,
+        "process_peak_rss_kib": 45392,
+        "resource_id": "parties:live",
+        "spool": {
+          "bytes": 887,
+          "items": 1,
+          "oldest_item_age_seconds": 0.01444864273071289
+        }
+      },
+      {
+        "event": "reserved",
+        "monotonic": 6234.518167647,
+        "process_peak_rss_kib": 45392,
+        "resource_id": "parties:live",
+        "spool": {
+          "bytes": 1771,
+          "items": 2,
+          "oldest_item_age_seconds": 0.11853742599487305
+        }
+      },
+      {
+        "event": "authorized",
+        "monotonic": 6234.523666236,
+        "process_peak_rss_kib": 45392,
+        "resource_id": "products:live",
+        "spool": {
+          "bytes": 1771,
+          "items": 2,
+          "oldest_item_age_seconds": 0.12411165237426758
+        }
+      },
+      {
+        "event": "provider_admitted",
+        "monotonic": 6234.524314829,
+        "process_peak_rss_kib": 45392,
+        "resource_id": "products:live",
+        "spool": {
+          "bytes": 1771,
+          "items": 2,
+          "oldest_item_age_seconds": 0.12468862533569336
+        }
+      },
+      {
+        "event": "spooled",
+        "monotonic": 6234.531798134,
+        "process_peak_rss_kib": 45392,
+        "resource_id": "products:live",
+        "spool": {
+          "bytes": 5086,
+          "items": 2,
+          "oldest_item_age_seconds": 0.013792991638183594
+        }
+      },
+      {
+        "event": "authorized",
+        "monotonic": 6234.646204712,
+        "process_peak_rss_kib": 45392,
+        "resource_id": "parties:live",
+        "spool": {
+          "bytes": 5086,
+          "items": 2,
+          "oldest_item_age_seconds": 0.12830615043640137
+        }
+      },
+      {
+        "event": "provider_admitted",
+        "monotonic": 6234.646769098,
+        "process_peak_rss_kib": 45392,
+        "resource_id": "parties:live",
+        "spool": {
+          "bytes": 5086,
+          "items": 2,
+          "oldest_item_age_seconds": 0.1287829875946045
+        }
+      },
+      {
+        "event": "spooled",
+        "monotonic": 6234.655464252,
+        "process_peak_rss_kib": 45392,
+        "resource_id": "parties:live",
+        "spool": {
+          "bytes": 8553,
+          "items": 2,
+          "oldest_item_age_seconds": 0.12390494346618652
+        }
+      },
+      {
+        "event": "acknowledged",
+        "monotonic": 6235.00440089,
+        "process_peak_rss_kib": 45392,
+        "resource_id": "products:live",
+        "spool": {
+          "bytes": 4351,
+          "items": 1,
+          "oldest_item_age_seconds": 0.34920167922973633
+        }
+      },
+      {
+        "event": "job_started",
+        "monotonic": 6235.004655684,
+        "process_peak_rss_kib": 45392,
+        "resource_id": "invoices:live",
+        "spool": {
+          "bytes": 4351,
+          "items": 1,
+          "oldest_item_age_seconds": 0.3494274616241455
+        }
+      },
+      {
+        "event": "reserved",
+        "monotonic": 6235.125664665,
+        "process_peak_rss_kib": 45392,
+        "resource_id": "invoices:live",
+        "spool": {
+          "bytes": 5238,
+          "items": 2,
+          "oldest_item_age_seconds": 0.4704737663269043
+        }
+      },
+      {
+        "event": "acknowledged",
+        "monotonic": 6235.129290296,
+        "process_peak_rss_kib": 45392,
+        "resource_id": "parties:live",
+        "spool": {
+          "bytes": 887,
+          "items": 1,
+          "oldest_item_age_seconds": 0.00383758544921875
+        }
+      },
+      {
+        "event": "job_started",
+        "monotonic": 6235.129648014,
+        "process_peak_rss_kib": 45392,
+        "resource_id": "inventory_movements:live",
+        "spool": {
+          "bytes": 887,
+          "items": 1,
+          "oldest_item_age_seconds": 0.004148960113525391
+        }
+      },
+      {
+        "event": "reserved",
+        "monotonic": 6235.300736786,
+        "process_peak_rss_kib": 45392,
+        "resource_id": "inventory_movements:live",
+        "spool": {
+          "bytes": 1807,
+          "items": 2,
+          "oldest_item_age_seconds": 0.1752619743347168
+        }
+      },
+      {
+        "event": "authorized",
+        "monotonic": 6235.316025251,
+        "process_peak_rss_kib": 45392,
+        "resource_id": "invoices:live",
+        "spool": {
+          "bytes": 1807,
+          "items": 2,
+          "oldest_item_age_seconds": 0.19057631492614746
+        }
+      },
+      {
+        "event": "provider_admitted",
+        "monotonic": 6235.316462091,
+        "process_peak_rss_kib": 45392,
+        "resource_id": "invoices:live",
+        "spool": {
+          "bytes": 1807,
+          "items": 2,
+          "oldest_item_age_seconds": 0.1909623146057129
+        }
+      },
+      {
+        "event": "spooled",
+        "monotonic": 6235.324414296,
+        "process_peak_rss_kib": 45392,
+        "resource_id": "invoices:live",
+        "spool": {
+          "bytes": 5674,
+          "items": 2,
+          "oldest_item_age_seconds": 0.023819446563720703
+        }
+      },
+      {
+        "event": "authorized",
+        "monotonic": 6235.444499262,
+        "process_peak_rss_kib": 45392,
+        "resource_id": "inventory_movements:live",
+        "spool": {
+          "bytes": 5674,
+          "items": 2,
+          "oldest_item_age_seconds": 0.14399027824401855
+        }
+      },
+      {
+        "event": "provider_admitted",
+        "monotonic": 6235.444980603,
+        "process_peak_rss_kib": 45392,
+        "resource_id": "inventory_movements:live",
+        "spool": {
+          "bytes": 5674,
+          "items": 2,
+          "oldest_item_age_seconds": 0.14441609382629395
+        }
+      },
+      {
+        "event": "spooled",
+        "monotonic": 6235.453108078,
+        "process_peak_rss_kib": 45392,
+        "resource_id": "inventory_movements:live",
+        "spool": {
+          "bytes": 9533,
+          "items": 2,
+          "oldest_item_age_seconds": 0.12901711463928223
+        }
+      },
+      {
+        "event": "acknowledged",
+        "monotonic": 6235.741142126,
+        "process_peak_rss_kib": 45392,
+        "resource_id": "invoices:live",
+        "spool": {
+          "bytes": 4779,
+          "items": 1,
+          "oldest_item_age_seconds": 0.28843140602111816
+        }
+      },
+      {
+        "event": "acknowledged",
+        "monotonic": 6235.863426964,
+        "process_peak_rss_kib": 45392,
+        "resource_id": "inventory_movements:live",
+        "spool": {
+          "bytes": 0,
+          "items": 0,
+          "oldest_item_age_seconds": 0.0
+        }
+      }
+    ]
+  },
+  "edge_process_killed_and_restarted": true,
+  "gateway_restored_monotonic": 6233.079378766,
+  "initial_capture_bindings": {
+    "0069f52967e35e2b37f898d7daf88988": {
+      "company": "synthetic_company_a",
+      "maximum_completion_entries": 2,
+      "resource_id": "parties:live"
+    },
+    "26aa123a1aeeae734d9f76edb67d4866": {
+      "company": "synthetic_company_b",
+      "maximum_completion_entries": 1,
+      "resource_id": "parties:live"
+    },
+    "961cc3dff3b00383d39d4852ff0b3c89": {
+      "company": "synthetic_company_a",
+      "maximum_completion_entries": 2,
+      "resource_id": "products:live"
+    },
+    "9e5c066b66bb51201929d181c83127f6": {
+      "company": "synthetic_company_b",
+      "maximum_completion_entries": 1,
+      "resource_id": "products:live"
+    }
+  },
+  "initial_completion_transport": [
+    {
+      "capture_id": "0069f52967e35e2b37f898d7daf88988",
+      "central_completion_return_monotonic": 6233.429684747,
+      "company": "synthetic_company_a",
+      "completion_entries": 2,
+      "edge_ack_monotonic": 6233.4320418,
+      "maximum_completion_entries": 2,
+      "native_return_to_edge_ack_seconds": 0.0023570530001961743,
+      "resource_id": "parties:live"
+    },
+    {
+      "capture_id": "961cc3dff3b00383d39d4852ff0b3c89",
+      "central_completion_return_monotonic": 6233.507643185,
+      "company": "synthetic_company_a",
+      "completion_entries": 2,
+      "edge_ack_monotonic": 6233.627303299,
+      "maximum_completion_entries": 2,
+      "native_return_to_edge_ack_seconds": 0.11966011399999843,
+      "resource_id": "products:live"
+    },
+    {
+      "capture_id": "26aa123a1aeeae734d9f76edb67d4866",
+      "central_completion_return_monotonic": 6233.621385388,
+      "company": "synthetic_company_b",
+      "completion_entries": 1,
+      "edge_ack_monotonic": 6233.624149467,
+      "maximum_completion_entries": 1,
+      "native_return_to_edge_ack_seconds": 0.0027640790003715665,
+      "resource_id": "parties:live"
+    },
+    {
+      "capture_id": "9e5c066b66bb51201929d181c83127f6",
+      "central_completion_return_monotonic": 6233.595161488,
+      "company": "synthetic_company_b",
+      "completion_entries": 1,
+      "edge_ack_monotonic": 6233.596653865,
+      "maximum_completion_entries": 1,
+      "native_return_to_edge_ack_seconds": 0.0014923770004315884,
+      "resource_id": "products:live"
+    }
+  ],
+  "native_complete_captures": 16,
+  "outage_control_started_monotonic": 6203.001390018,
+  "provider_health": {
+    "active": 0,
+    "barrier_open": true,
+    "initial_concurrency_barrier": 4,
+    "max_active_global": 4,
+    "max_active_per_company": {
+      "synthetic_company_a": 2,
+      "synthetic_company_b": 2
+    },
+    "provider_reads": 16,
+    "snapshot_catchup_seconds": 0.00015333600003941683
+  },
+  "schema_version": "erp-native-partial-edge-recovery-attribution-v1",
+  "selected_image_id": "sha256:158a3e26601aeadda7430652d279ad69588c2d5089fe66f938d0136fa0df824e",
+  "source_pins": {
+    "deploy/local/erp-core/edge/entrypoint.py": "9d53a475af725c8e5cd4348a2da6411db3780ffaae0205f9855fa9590c8f2673",
+    "src/fyralis/connectors/erp_synthetic/acquisition.py": "c65a7e0b538c2b91c9839a1b7e3cbc7a08ce5a47eecb82a9df99cf733b410eeb",
+    "src/fyralis/connectors/erp_synthetic/edge.py": "b861c6833b1dc8f7daec7c52993425fea6f057be99bd5906bdd9b167de29c4e6",
+    "src/fyralis/connectors/erp_synthetic/gateway.py": "f7ee02e3bdbfc623b2ad5b454d714355a2d022d6f062c65aed12994a7e46cf35",
+    "tests/connectors/test_erp_private_network.py": "6a1ba711603da4d9a5b64a5135fe3781eb63c30d29430b3f51282f61c5a2cbfb",
+    "tests/support/erp_private_gateway_process.py": "2b8e270e669daab5a54644acaaaea26daea1d319d1d763f5ae3bdddd0f45be71",
+    "tests/support/erp_private_topology.py": "4af131cdd013d473a7331937b9aec92ea45eaeeaeaa260e5cd8b76a58d383341"
+  },
+  "status": "passed",
+  "topology": {
+    "actual_cloud_executor_denied": true,
+    "central_dependencies_absent": {
+      "boto3": true,
+      "confluent_kafka": true,
+      "psycopg": true
+    },
+    "central_networks": 1,
+    "central_private_ip_denied": true,
+    "central_runtime": "3.12.13",
+    "edge_image": "sha256:158a3e26601aeadda7430652d279ad69588c2d5089fe66f938d0136fa0df824e",
+    "edge_networks": 2,
+    "edge_runtime": "3.11.16",
+    "entrypoint_sha256": "9d53a475af725c8e5cd4348a2da6411db3780ffaae0205f9855fa9590c8f2673",
+    "private_provider_port_published": false,
+    "profile": "capacity",
+    "provider_health": {
+      "active": 0,
+      "barrier_open": true,
+      "initial_concurrency_barrier": 4,
+      "max_active_global": 4,
+      "max_active_per_company": {
+        "synthetic_company_a": 2,
+        "synthetic_company_b": 2
+      },
+      "provider_reads": 16
+    },
+    "provider_networks": 1,
+    "schema_version": "erp-private-edge-native-v2",
+    "source_hashes": {
+      "fyralis/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "fyralis/connectors/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "fyralis/connectors/erp_synthetic/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "fyralis/connectors/erp_synthetic/assignment.py": "d507c31afe769a00e47941412d2766bd1cd422f6531c5b8513ed1a222cadc340",
+      "fyralis/connectors/erp_synthetic/edge.py": "b861c6833b1dc8f7daec7c52993425fea6f057be99bd5906bdd9b167de29c4e6",
+      "fyralis/connectors/erp_synthetic/spool.py": "b59cebc1426ddc90f3472a8840b8637e5b5022a4695375b54be6ba653aed48c8",
+      "fyralis/connectors/erp_synthetic/synthetic.py": "5a4e83ffb249079344ef959555581b627c239d459ea1a3e39bb6d39bbfadc1fe",
+      "fyralis/connectors/erp_synthetic/types.py": "6f25de891828d15f1fdd3ca961c659f28f2b09fa5839a068a67b229ba060b0c4",
+      "fyralis/foundation/__init__.py": "00aa2992f0b1d0d1605958ec3d68a64d76537e586aa5328e1c544d82c783b876",
+      "fyralis/foundation/access.py": "bf192295a4fe91b543f317047981a22bddb20debc4e9c07ebbbc7a3a5e3a600e",
+      "fyralis/foundation/bearer.py": "972dcbe136f0b462b83543262a9db68533bfa110734357912732d78e94c5b4f2",
+      "fyralis/foundation/clock.py": "14cb30228b8ec8cff04e8eb88b7db922246f6aa539029c96160801d2891815f9",
+      "fyralis/foundation/contract.py": "d509ccc5526f31435ef3400893c73f0fc791606921227367d65574017693b7c2",
+      "fyralis/foundation/errors.py": "c28da19917bb2d3b8b6a02edff1372becaf83476cbafa31b11b195d2feac0b6e",
+      "fyralis/foundation/goal_limits.py": "d639e47f77b9fd0f24b2d0dd422922ae09c56357c6ca6346e757db73d632adb9",
+      "fyralis/foundation/ids.py": "9d4582042137d88492a2064eefd20928427dae3db1b64a75d1d156b0729df8eb",
+      "fyralis/foundation/pursuit_allowance.py": "8fe6bbc55e15a24d945764df979e993ba5e1000618ff1b515a0bdb0bd5c30397",
+      "fyralis/foundation/schema_fields.py": "54350438e096d8d2d5f754e25eebd0a17c4c19aaa73276940599ba96e4b88843",
+      "fyralis/foundation/usage.py": "a4e214ab77827c7b81cc380bbcc9c8056549fdf7828eb4f31387f461db0f2a3b"
+    }
+  }
+}

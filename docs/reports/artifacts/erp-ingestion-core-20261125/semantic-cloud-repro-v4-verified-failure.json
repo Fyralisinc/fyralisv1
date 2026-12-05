@@ -1,0 +1,16 @@
+{
+  "cancel_native_delivery_index": 10,
+  "current_lifecycle": "retracted",
+  "current_version": 3,
+  "failed_item": "synthetic_company_b/invoices/invoices-0002",
+  "failure_receipt_survived_native_cleanup": true,
+  "no_sort_or_bypass": true,
+  "original_stale_guard_rejected": true,
+  "proposed_version": 1,
+  "raw_partitions": [
+    2,
+    1
+  ],
+  "snapshot_native_delivery_index": 17,
+  "source_error": "item_lifecycle_heads stale version"
+}

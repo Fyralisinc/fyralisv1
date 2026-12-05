@@ -1,0 +1,54 @@
+{
+  "counts": {
+    "connector_runtime.raw_capture_attempts": 50,
+    "evidence.items": 386,
+    "evidence.source_items": 129,
+    "ingestion.normalized_delivery_receipts": 386,
+    "semantic_runs.attempts": 0,
+    "semantic_runs.runs": 0,
+    "semantic_runs.searches": 0
+  },
+  "current_head_grounding": [
+    [
+      "READY_FOR_THINK",
+      129
+    ]
+  ],
+  "database": "sap_b1_demo_544c52108887",
+  "database_oid": 16384,
+  "first_custody_immutable": true,
+  "first_subset_hashes": {
+    "evidence_items": "d455a5e659a93a0118d28f078dc68b0faf2d75ebcd147737f27a115af81c7209",
+    "normalized_receipts": "31fa0c4608ee9a0580e1b573740a616fb088bd5faf15e317173f6f93a85eea71",
+    "raw_attempts": "80919c283fd6ac245311404a9df75eba45bfaad756aadaa49b4993b9751f0bd5"
+  },
+  "grounding": [
+    [
+      "ACCESS_PARKED",
+      257
+    ],
+    [
+      "READY_FOR_THINK",
+      129
+    ]
+  ],
+  "native_grounding": {
+    "attempts": 386,
+    "objects": 4,
+    "ready_authorizations": 386,
+    "redrives": 0,
+    "resolved_primary": 386
+  },
+  "outbox": [
+    [
+      "pending",
+      386,
+      0
+    ]
+  ],
+  "retirement_pending": true,
+  "scope": "finite observed runtime; superseded by bounded composition candidate",
+  "semantic_execution": false,
+  "source_changed_and_added_between_automatic_cycles": true,
+  "status": "passed-finite-public-native-flow-current-heads-only"
+}

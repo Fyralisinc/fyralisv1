@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 
@@ -13,6 +13,7 @@ from fyralis.foundation import (
 )
 from fyralis.retrieval import BootstrapRequest, ReconciliationCoverageInput, RetrievalSnapshot
 from fyralis.semantic_loop import (
+    AssignmentQuestionContext,
     CapabilityView,
     GoalFeedbackContext,
     GoalGapAnswerDetails,
@@ -30,7 +31,7 @@ from fyralis.semantic_loop import (
     SemanticExecutionConfig,
     WorkflowControlBinding,
 )
-from fyralis.semantic_loop.goal_assessment import GoalAssessmentContext
+from fyralis.semantic_loop import GoalAssessmentContext
 
 NonEmpty = Annotated[str, Field(min_length=1)]
 
@@ -46,6 +47,26 @@ class GoalFeedbackInput(Contract):
     inputs: QuestionInputClosure
     evidence_ids: tuple[EvidenceId, ...]
     object_ids: tuple[ObjectId, ...]
+
+
+class SavedGoalSelection(Contract):
+    """Exact saved records selected for a committed Product Ask, awaiting authorization."""
+
+    assessment_id: NonEmpty | None = None
+    next_run_id: NonEmpty | None = None
+
+
+class WorkspaceAskScope(Contract):
+    """Opaque references to an authorized workspace read and its optional exact case."""
+
+    subscription_id: str = Field(min_length=1, max_length=200)
+    snapshot_id: str = Field(min_length=1, max_length=512)
+    case_id: str | None = Field(
+        default=None, min_length=1, max_length=200, exclude_if=lambda v: v is None
+    )
+
+    def same_selection(self, other: "WorkspaceAskScope") -> bool:
+        return (self.subscription_id, self.case_id) == (other.subscription_id, other.case_id)
 
 
 class QuestionRequest(Contract):
@@ -80,11 +101,17 @@ class QuestionRequest(Contract):
     goal_feedback_context: GoalFeedbackContext | None = Field(
         default=None, exclude_if=lambda v: v is None
     )
+    goal_saved_selection: SavedGoalSelection | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     goal_saved_context: SavedGoalContext | None = Field(
         default=None, exclude_if=lambda v: v is None
     )
     goal_next_context: GoalNextContext | None = Field(default=None, exclude_if=lambda v: v is None)
     user_message: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    message_assignment: Literal["work", "pursue_goal", "assess_goal", "add_workflow"] | None = (
+        Field(default=None, exclude_if=lambda value: value is None)
+    )
     display_message: str | None = Field(
         default=None, max_length=4000, exclude_if=lambda v: v is None
     )
@@ -94,10 +121,18 @@ class QuestionRequest(Contract):
     parent_request_id: str | None = Field(
         default=None, min_length=1, max_length=200, exclude_if=lambda v: v is None
     )
+    workspace_scope: WorkspaceAskScope | None = Field(default=None, exclude_if=lambda v: v is None)
     message_context: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    conversation_search_question: str | None = Field(
+        default=None, min_length=1, max_length=500, exclude_if=lambda v: v is None
+    )
+    interpreted_turn: bool = Field(default=False, exclude_if=lambda value: not value)
     # Product Ask resolves this operational reference through the native Work reader.
     message_work_id: str | None = Field(
         default=None, min_length=1, max_length=200, exclude_if=lambda v: v is None
+    )
+    message_assignment_context: AssignmentQuestionContext | None = Field(
+        default=None, exclude_if=lambda v: v is None
     )
     message_work_available: bool = Field(default=False, exclude_if=lambda v: not v)
     message_workflow_controls: tuple[WorkflowControlBinding, ...] = Field(
@@ -124,6 +159,14 @@ class QuestionRequest(Contract):
 
     @model_validator(mode="after")
     def coherent_request(self) -> "QuestionRequest":
+        assignment = self.message_assignment_context
+        if assignment is not None and (
+            assignment.assignment_id != self.message_work_id
+            or self.user_message is not None
+            or self.message_work_available
+            or (self.goal_id is not None and assignment.goal_id != self.goal_id)
+        ):
+            raise ValueError("Assignment context requires its exact read-only scope")
         if self.required_evidence_ids and (
             self.goal_id is None
             or not set(self.required_evidence_ids) <= set(self.context_evidence_ids)
@@ -149,6 +192,20 @@ class QuestionRequest(Contract):
             self.user_message is not None or not self.config.product_question
         ):
             raise ValueError("Read-only display text is separate from interpreted instructions")
+        selection = self.goal_saved_selection
+        if selection is not None and (
+            not self.config.product_question
+            or self.config.goal_gap
+            or self.goal_id is None
+            or self.snapshot is None
+            or self.goal_publication_sequence is None
+            or self.goal_saved_context is not None
+            or self.state_candidate_version_ids
+            or self.goal_next_context is not None
+            or self.goal_outcome_context is not None
+            or (selection.next_run_id is not None and selection.assessment_id is None)
+        ):
+            raise ValueError("Pending saved context requires a pinned Product Goal Question")
         if self.goal_saved_context is not None and (
             not self.config.product_question
             or self.config.goal_gap
@@ -167,6 +224,13 @@ class QuestionRequest(Contract):
             and not self.goal_feedback_inputs
         ):
             raise ValueError("Saved Goal records require their complete input dependencies")
+        if self.message_assignment is not None and (
+            not self.user_message
+            or self.message_work_id is not None
+            or (self.message_assignment in {"pursue_goal", "assess_goal"} and self.goal_id is None)
+            or (self.message_assignment == "add_workflow" and self.goal_id is not None)
+        ):
+            raise ValueError("Assignment admission requires the current user command and its scope")
         if self.user_message is not None and (
             not self.config.product_question
             or self.config.goal_gap

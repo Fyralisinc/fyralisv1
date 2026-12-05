@@ -25,7 +25,7 @@ DATABASE_ROLE_NAMES = (
     "code-index",
     "source-runtime",
 )
-_EXPECTED_POLICY_DIGEST = "34adee96b78d0f8d548de93a1e4f795a2778b232b7c16a1e4543f1821d9f5706"
+_EXPECTED_POLICY_DIGEST = "792594d405be6459ccdabf3a2962328f3c9162a2699f1863bdfdd4e894f0f8dd"
 _POLICY_FIELDS = {"schema_version", "schemas", "objects", "functions", "principals"}
 _PRINCIPAL_FIELDS = {
     "database",
@@ -467,6 +467,7 @@ def _specified_principal_policy() -> dict[str, object]:
         for table in native_reads:
             if table.split(".")[0] not in principal["tables"]:
                 principal["table_overrides"].setdefault(table, ["SELECT"])
+        principal["table_overrides"].setdefault("connector_runtime.ingestion_resources", ["SELECT"])
     identity = cast(dict[str, Any], policies["identity-repair-redrive"])["table_overrides"]
     policies["assimilation"] = deepcopy(policies["assimilation"])
     for name in ("document-projection", "assimilation"):
@@ -479,6 +480,7 @@ def _specified_principal_policy() -> dict[str, object]:
         ):
             overrides[table] = ["SELECT"]
     assimilation = cast(dict[str, Any], policies["assimilation"])["table_overrides"]
+    assimilation["workflow_assimilation.learning_pending_receipts"] = ["SELECT", "INSERT", "DELETE"]
     for table in (
         "connector_runtime.current_google_drive_document_state",
         "connector_runtime.google_drive_document_state",
@@ -486,6 +488,7 @@ def _specified_principal_policy() -> dict[str, object]:
     ):
         assimilation[table] = ["SELECT"]
     identity["evidence.source_descriptors"] = ["SELECT", "INSERT"]
+    identity["connector_runtime.ingestion_resources"] = ["SELECT"]
     identity["connector_runtime.github_installation_authorities"] = ["SELECT"]
     identity["connector_runtime.jira_installation_authorities"] = ["SELECT"]
     identity["connector_runtime.slack_installation_authorities"] = ["SELECT"]

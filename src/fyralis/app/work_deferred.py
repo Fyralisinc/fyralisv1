@@ -6,17 +6,18 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
 
+from psycopg import sql
 from pydantic import Field
 
-from fyralis.execution.contracts import InvocationInputReference, WorkFrame, WorkWait, settle_result
-from fyralis.execution.handoffs import materialize_handoffs
-from fyralis.execution.runner import (
-    _prerequisite_keys,
+from fyralis.execution import InvocationInputReference, WorkFrame, WorkWait, settle_result
+from fyralis.execution import materialize_handoffs
+from fyralis.execution import (
+    prerequisite_step_keys as _prerequisite_keys,
     operation_id,
     require_step_ready,
     settle_deferred_waits,
 )
-from fyralis.execution.store import WorkConflict
+from fyralis.execution import WorkConflict
 from fyralis.foundation import Contract, PrincipalContext
 from fyralis.tools import ToolFeedback, ToolInvocation, ToolRef, ToolRejected, ToolResult
 
@@ -53,6 +54,21 @@ def _handle(result: ToolResult) -> DeferredJobHandle:
     return DeferredJobHandle(resource_id=data["resource_id"], job_id=data["job_id"])
 
 
+def _direct_wait_key(work_id: str, command_id: str) -> str:
+    return operation_id(work_id, "deferred-status:" + command_id)
+
+
+def _mismatched_status(result: ToolResult) -> ToolResult:
+    return result.model_copy(update={
+        "status": "rejected",
+        "data_json": None,
+        "feedback": ToolFeedback(
+            code="deferred_result_mismatch",
+            message="The provider result did not match the original job.",
+        ),
+    })
+
+
 class DeferredJobIntake:
     def __init__(self, host: "CompanyWorkInstallation", routes: tuple[DeferredJobRoute, ...]):
         self.host = host
@@ -67,6 +83,21 @@ class DeferredJobIntake:
         ):
             raise ValueError("Install each deferred job with one exact same-account status reader")
         self.connections = {route.start: bindings[route.start].connection_id for route in routes}
+        self.poll_tools = frozenset(route.poll for route in routes)
+
+    def saved_pending_predicate(self) -> str:
+        """Find active pre-fix journals that lack a native wait for a pending receipt."""
+        tools = sql.SQL(", ").join(
+            sql.Literal(tool.model_dump_json())
+            for tool in sorted(self.poll_tools, key=lambda tool: (tool.tool_id, tool.version))
+        )
+        return sql.SQL(
+            "EXISTS (SELECT FROM jsonb_array_elements(frame_json::jsonb->'results') AS result "
+            "WHERE (result->'tool') IN ({}) AND result->>'status'='completed' "
+            "AND (result->>'data_json')::jsonb->>'status'='pending' "
+            "AND (frame_json::jsonb->'invocation_steps') ? (result->>'command_id') "
+            "AND NOT (frame_json::jsonb->'invalidated_commands') ? (result->>'command_id'))"
+        ).format(tools).as_string().replace("%", "%%")
 
     def _same_target(self, origin: ToolRef, result: ToolResult, handle: DeferredJobHandle) -> bool:
         return any(
@@ -125,10 +156,117 @@ class DeferredJobIntake:
             )
         return True
 
+    def settle_direct_status(self, frame: WorkFrame, result: ToolResult) -> WorkFrame:
+        """Keep a pending status bound to its producer across worker restarts."""
+        step = frame.invocation_steps.get(result.command_id)
+        if (
+            step is None
+            or not frame.plan_history
+            or not any(candidate.key == step for candidate in frame.plan_history[-1].steps)
+            or result.tool not in self.poll_tools
+        ):
+            return frame
+        invocation = next(
+            (item for item in frame.invocations if item.command_id == result.command_id), None
+        )
+        if invocation is None:
+            return frame
+        try:
+            handle = DeferredJobHandle.model_validate_json(invocation.arguments_json)
+        except ValueError:
+            return frame
+        sources = {
+            ref.source_command_id for ref in frame.invocation_sources.get(result.command_id, ())
+        }
+        origins = []
+        for origin in frame.results:
+            route = self.routes.get(origin.tool)
+            if (
+                route is None or route.poll != result.tool or origin.status != "completed"
+                or origin.command_id in frame.invalidated_commands
+                or (sources and sources != {origin.command_id})
+                or not self._same_target(origin.tool, origin, handle)
+            ):
+                continue
+            try:
+                if _handle(origin) == handle:
+                    origins.append(origin)
+            except (KeyError, TypeError, ValueError):
+                continue
+        if len(origins) != 1:
+            return frame
+        origin = origins[0]
+        status = self._status(origin.tool, result, handle)
+        if status is None:
+            return settle_result(frame, _mismatched_status(result))
+        if status == "completed":
+            return frame
+        # Pending and failed snapshots are journaled but cannot satisfy dependencies or checks.
+        invalidated = tuple(dict.fromkeys((*frame.invalidated_commands, result.command_id)))
+        if status == "failed":
+            return frame.model_copy(update={
+                "invalidated_commands": invalidated,
+                "plan_needs_revision": frame.plan_needs_revision or frame.request.planning_required,
+                "messages": (*frame.messages, "Provider job failed. Review its saved status."),
+            })
+        if step in frame.deferred_waits:
+            return frame.model_copy(update={"invalidated_commands": invalidated})
+        wait = WorkWait(
+            key=_direct_wait_key(frame.request.command_id, result.command_id),
+            reason="external_event",
+            question="Waiting for the provider job to finish.",
+            originating_action_id=origin.command_id,
+            expires_at=frame.request.deadline,
+        )
+        return frame.model_copy(update={
+            "invalidated_commands": invalidated,
+            "deferred_waits": {**frame.deferred_waits, step: wait},
+        })
+
+    def _recover_saved_pending(self, principal: PrincipalContext, frame: WorkFrame) -> WorkFrame:
+        if (
+            frame.status not in {"queued", "running", "waiting"}
+            or frame.plan_needs_revision
+            or self.host.clock.now() >= frame.request.deadline
+            or not self.host.work.authorize(principal, frame.request)
+        ):
+            return frame
+        updated = frame
+        seen = set(frame.deferred_waits)
+        for result in reversed(frame.results):
+            step = frame.invocation_steps.get(result.command_id)
+            if step is None or step in seen or result.tool not in self.poll_tools:
+                continue
+            seen.add(step)
+            if (
+                result.command_id in frame.invalidated_commands
+                or result.status != "completed"
+            ):
+                continue
+            data = json.loads(result.data_json or "null")
+            if not isinstance(data, dict) or data.get("status") != "pending":
+                continue
+            candidate = self.settle_direct_status(updated, result)
+            wait = candidate.deferred_waits.get(step)
+            if wait is not None and self._permits_poll(candidate, wait, step):
+                updated = candidate
+        if updated is frame:
+            return frame
+        work = self.host.work
+        work_id = frame.request.command_id
+        # A journal repair must never take ownership from a live worker.
+        with work.store.connect() as conn:
+            row = work.store._load(conn, principal, work_id, lock=True)
+            if row["version"] != frame.version or (
+                row["lease_until"] is not None and row["lease_until"] > self.host.clock.now()
+            ):
+                return row["frame"]
+            return work.store._write(conn, principal, row, updated, "deferred_wait_recovered")
+
     def outside_approval_basis(self, frame: WorkFrame, result: ToolResult) -> bool:
         """Only an installed, parallel poll issued after the proposed action is separate."""
         pending = frame.pending
-        if pending is None or result.tool not in {route.poll for route in self.routes.values()}:
+        if pending is None or result.tool not in self.poll_tools:
             return False
         commands = [invocation.command_id for invocation in frame.invocations]
         return (
@@ -171,6 +309,7 @@ class DeferredJobIntake:
         """Return whether an external wait belongs to an installed deferred job route."""
         work = self.host.work
         frame = work.store.read(principal, work_id)
+        frame = self._recover_saved_pending(principal, frame)
         for poll_step, wait in frame.deferred_waits.items():
             current = work.store.read(principal, work_id)
             if current.deferred_waits.get(poll_step) == wait:
@@ -260,6 +399,16 @@ class DeferredJobIntake:
             if self.host.clock.now() < datetime.fromisoformat(
                 json.loads(prior[1])["at"]
             ) + timedelta(seconds=route.interval_seconds):
+                return True
+        else:
+            # A direct status read already spent this interval's observation.
+            if any(
+                result.tool == route.poll
+                and _direct_wait_key(work_id, result.command_id) == wait.key
+                and self.host.clock.now()
+                < result.observed_at + timedelta(seconds=route.interval_seconds)
+                for result in frame.results
+            ):
                 return True
         if frame.tool_calls >= frame.request.max_tool_calls or not any(
             handle.resource_id in description.resource_ids
@@ -389,16 +538,7 @@ class DeferredJobIntake:
         state = self._status(origin.tool, result, handle)
         if result.status == "completed" and state is None:
             # Payloads for a different provider job never become visible as receipts.
-            result = result.model_copy(
-                update={
-                    "status": "rejected",
-                    "data_json": None,
-                    "feedback": ToolFeedback(
-                        code="deferred_result_mismatch",
-                        message="The provider result did not match the original job.",
-                    ),
-                }
-            )
+            result = _mismatched_status(result)
         with work.store.connect() as conn:
             row = work.store._load(conn, principal, work_id, lock=True)
             latest = row["frame"]

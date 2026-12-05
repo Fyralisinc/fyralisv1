@@ -9,6 +9,14 @@ import copy
 import hashlib
 from typing import Any
 
+from fyralis.providers import CodexCliProvider
+
+
+class SavedMcpLearningProvider(CodexCliProvider):
+    """Replay a captured interactive SDK conversation on the native MCP transport."""
+
+    supports_learning_delivery_pages = False
+
 
 def current_authored_arguments(tool: str, arguments: dict[str, Any]) -> dict[str, Any]:
     value = copy.deepcopy(arguments)

@@ -190,6 +190,12 @@ export function workTitle(work: WorkFrame) {
   return shortWorkTitle(work.request.outcome);
 }
 
+export function replyOwner(status: WorkFrame["status"]) {
+  if (status === "queued") return "Fyralis has the next step.";
+  if (status === "running") return "Fyralis is working on this.";
+  return null;
+}
+
 export function workCase(work: WorkFrame) {
   const sources = workArtifacts(work).sources;
   const command = work.request.command_id;
@@ -247,6 +253,7 @@ export function verificationResults(work: WorkFrame) {
             ? [{ label: check.description, passed: true }]
             : [];
         }
+        if (check.equals_json === null || check.pointer === null) return [];
         try {
           const expected: unknown = JSON.parse(check.equals_json);
           if (expected !== null && typeof expected === "object") return [];

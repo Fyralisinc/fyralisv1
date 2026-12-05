@@ -83,22 +83,34 @@ def test_next_rule_correction_reaches_native_read_only_work(
                 e for e in payload["record_catalog"]["evidence"] if "measurement:" in e["content"]
             )
             basis = [source["handle"]]
+            required_outputs = [
+                {
+                    "tool_id": READ.tool_id,
+                    "version": READ.version,
+                    "pointer": "/policy_text",
+                    "query": None,
+                }
+            ]
             if len(self.next_turns) == 1:
                 item = {
                     "type": "action",
-                    "execution": None,
-                    "expectation": None,
-                    "no_expectation_reason": "Information is required first.",
+                    **({"execution": None} if turn.goal_next_context.execution_bindings else {}),
+                    "expectation": {
+                        "parent_effect": "The approved route is identified.",
+                        "observation_basis": "Read the authoritative local policy.",
+                        "evaluation_horizon": None,
+                    },
+                    "no_expectation_reason": None,
                     "statement": "Reuse the inquiry to establish current routing.",
                     "intended_effect": "Learn the approved route and current state.",
                     "rationale": "Missing facts determine the intervention.",
                     "constraints": "Read-only inquiry; no writes.",
                     "subject_handles": [],
-                    "state_entry_version_ids": [],
-                    "capability_entry_version_ids": [],
+                    "state_support": [],
                     "existing_work_state_version_id": None,
                     "existing_work_status": None,
                     "basis_evidence": basis,
+                    "required_tool_outputs": required_outputs,
                     "target_condition_ids": [
                         c.condition_id for c in turn.goal_next_context.gap_conditions
                     ],
@@ -111,14 +123,18 @@ def test_next_rule_correction_reaches_native_read_only_work(
                 item = {
                     "type": "question",
                     "purpose": "factual",
-                    "decision_request": None,
+                    **(
+                        {"decision_request": None}
+                        if turn.goal_next_context.decision_authorities
+                        else {}
+                    ),
                     "question": "Which onboarding queue and instruction token are approved?",
                     "rationale": "Current failures require original routing instructions.",
                     "materiality": "The route determines the next intervention.",
                     "resolution_need": "Read the original approved local onboarding policy.",
                     "focus_objects": [payload["record_catalog"]["objects"][0]["handle"]],
                     "basis_evidence": basis,
-                    "reviewed_investigation_ids": [],
+                    "required_tool_outputs": required_outputs,
                     "reuse_investigation_id": None,
                     "novelty_reason": "The original policy must be read before writing.",
                 }
@@ -126,9 +142,7 @@ def test_next_rule_correction_reaches_native_read_only_work(
                 "calls": [
                     {
                         "tool": "answer",
-                        "segments": [
-                            {"text": source["content"], "factual": True, "citation_handles": basis}
-                        ],
+                        "segments": [{"text": source["content"], "factual": True, "basis": basis}],
                         "coverage_statement": "Synthetic native correction.",
                         "goal_next": {"status": "ready", "recommendation": item},
                     }
@@ -196,6 +210,8 @@ def test_oneoff_source_reference_feedback_corrects_through_native_work(
         WorkflowAuthoringRequest,
     )
 
+    from tests.support.workflow_authoring_wire import model_draft
+
     requests = []
 
     def reply(command, prompt, workspace, timeout):
@@ -229,7 +245,7 @@ def test_oneoff_source_reference_feedback_corrects_through_native_work(
             json.dumps(
                 {
                     "kind": "draft",
-                    "draft_json": json.dumps(draft),
+                    "draft_json": json.dumps(model_draft(draft)),
                     "question": None,
                     "explanation": "Synthetic source-reference correction.",
                     "values_json": json.dumps(request.values),
@@ -1253,38 +1269,80 @@ def test_atomic_handoff_lost_launch_response_reuses_same_work(goal_company, tmp_
         ).fetchone() == (1,)
 
 
+@pytest.mark.parametrize(("abort_count", "sqlstate"), [(1, "40001"), (1, "40P01"), (3, "40001")])
 def test_serialization_abort_replays_complete_handoff_on_original_assignment(
     goal_company,
     tmp_path,
     monkeypatch,
+    abort_count,
+    sqlstate,
 ):
+    import json
+
     from fyralis.product.work_assignments import read_assignment
+    from fyralis.tools import canonical_json
 
     _, host, p, _, service, initial, _, effects = install_world(goal_company, tmp_path)
     issued = advance_until(service, p, initial.pursuit_id, "handoff")
     native = service.pursuits._write
-    injected = []
+    attempts = []
 
-    def abort_first_adoption(connection, old, new, command_id, kind, payload=None):
+    def abort_adoption(connection, old, new, command_id, kind, payload=None):
         saved = native(connection, old, new, command_id, kind, payload)
-        if kind == "handoff" and not injected:
-            injected.append(saved.work_id)
-            connection.execute(
-                "DO $$ BEGIN RAISE EXCEPTION 'synthetic serialization conflict' "
-                "USING ERRCODE = '40001'; END $$"
+        if kind == "handoff":
+            issued = json.loads(canonical_json(payload))
+            xid = issued["command"]["context"]["goal_step"].pop("adoption_xid")
+            assert connection.execute("SELECT txid_current()").fetchone() == (xid,)
+            attempts.append(
+                (
+                    command_id,
+                    saved.work_id,
+                    saved.next_run_id,
+                    saved.allowance.model_calls,
+                    canonical_json(issued),
+                    xid,
+                )
             )
+            if len(attempts) <= abort_count:
+                connection.execute(
+                    "DO $$ BEGIN RAISE EXCEPTION 'synthetic serialization conflict' "
+                    f"USING ERRCODE = '{sqlstate}'; END $$"
+                )
         return saved
 
-    monkeypatch.setattr(service.pursuits, "_write", abort_first_adoption)
+    monkeypatch.setattr(service.pursuits, "_write", abort_adoption)
     changed = service.advance_pursuit(p, initial.pursuit_id)
-    assert injected and changed.status == "active" and changed.phase == "select"
-    assert changed.allowance.model_calls >= issued.allowance.model_calls
-    assert "dependencies changed" in changed.correction_feedback
+    if abort_count == 3:
+        assert (changed.status, changed.phase) == ("needs_attention", "handoff")
+        assert changed.failure is not None and changed.failure.recovery is None
+        assert changed.next_run_id == issued.next_run_id
+        assert len(attempts) == 3 and effects.read_text() == "{}"
+        with host.connect() as conn:
+            assert conn.execute("SELECT count(*) FROM tool_execution.work").fetchone() == (0,)
+            assert conn.execute(
+                "SELECT count(*) FROM semantic_runs.goal_expectations"
+            ).fetchone() == (0,)
+        service.control_pursuit(
+            p,
+            initial.pursuit_id,
+            command_id="resume-handoff",
+            expected_version=changed.version,
+            kind="resume",
+        )
+        changed = service.advance_pursuit(p, initial.pursuit_id)
+    assert changed.status == "active" and changed.phase == "execute", changed.message
+    assert len(attempts) == abort_count + 1
+    assert len({attempt[:-1] for attempt in attempts}) == 1
+    assert len({attempt[-1] for attempt in attempts}) == len(attempts)
+    committed = service.pursuits.receipt(p, initial.pursuit_id, attempts[-1][0], "handoff")
+    assert committed["command"]["context"]["goal_step"]["adoption_xid"] == attempts[-1][-1]
+    assert changed.next_run_id == issued.next_run_id
+    assert changed.work_id == attempts[0][1]
     assert effects.read_text() == "{}"
     with host.connect() as conn:
-        assert conn.execute("SELECT count(*) FROM tool_execution.work").fetchone() == (0,)
+        assert conn.execute("SELECT count(*) FROM tool_execution.work").fetchone() == (1,)
         assert conn.execute("SELECT count(*) FROM semantic_runs.goal_expectations").fetchone() == (
-            0,
+            1,
         )
 
     completed = advance_until(service, p, initial.pursuit_id, "observe")
@@ -1955,3 +2013,55 @@ def test_partial_intervention_is_observed_before_replanning(goal_company, tmp_pa
     assert any(
         json.loads(e.candidate.content).get("kind") == "native_work_retirement" for e in originals
     )
+
+
+def test_resume_after_declined_next_reassesses_without_replaying_consumed_attempt(
+    goal_company,
+    tmp_path,
+):
+    from fyralis.semantic_loop import GoalNextAnswer
+
+    _, _, principal, _, service, initial, model, effects = install_world(goal_company, tmp_path)
+    assessed = service.advance_pursuit(principal, initial.pursuit_id)
+    assert (assessed.status, assessed.phase) == ("active", "select")
+    # Seed the reassessment entry point after the earlier intervention was cleared.
+    with service.pursuits.claim(principal, assessed.pursuit_id) as token:
+        service.pursuits.change(
+            principal,
+            assessed.pursuit_id,
+            token,
+            "ready-to-reassess",
+            "fixture",
+            {"phase": "reassess"},
+        )
+    assessed = service.advance_pursuit(principal, assessed.pursuit_id)
+    assert (assessed.status, assessed.phase) == ("active", "select")
+    model.recommendation = lambda *args: GoalNextAnswer(status="insufficient_context")
+    stopped = service.advance_pursuit(principal, initial.pursuit_id)
+    assert (stopped.status, stopped.phase, stopped.wait_reason) == (
+        "needs_attention",
+        "reassess",
+        "no_supported_next",
+    )
+    consumed = f"{stopped.pursuit_id}:{stopped.cycle}:reassess:{stopped.attempt}"
+    prior_receipt = service.pursuits.receipt(principal, stopped.pursuit_id, consumed, "assessed")
+    assert prior_receipt is not None
+    saved_effects = effects.read_bytes()
+    resumed = service.control_pursuit(
+        principal,
+        stopped.pursuit_id,
+        command_id="resume-after-declined-next",
+        expected_version=stopped.version,
+        kind="resume",
+    )
+    assert resumed.attempt == stopped.attempt + 1 and resumed.allowance == stopped.allowance
+    completed = service.advance_pursuit(principal, resumed.pursuit_id)
+    assert (completed.status, completed.phase) == ("active", "select"), completed.message
+    fresh = f"{completed.pursuit_id}:{completed.cycle}:reassess:{resumed.attempt}"
+    assert fresh != consumed
+    assert service.pursuits.receipt(principal, completed.pursuit_id, fresh, "assessed") is not None
+    assert (
+        service.pursuits.receipt(principal, stopped.pursuit_id, consumed, "assessed")
+        == prior_receipt
+    )
+    assert effects.read_bytes() == saved_effects

@@ -19,19 +19,22 @@ from pydantic import SecretStr
 
 from fyralis.answering.errors import QuestionNotAnswered
 from fyralis.app import GoalHostPolicy, compose_runtime
+from fyralis.app.database_scope import reset_pool_connection
 from fyralis.app.migrations import load_migration_bundle
 from fyralis.evidence import signal_type_catalog
 from fyralis.foundation import (
     ObjectId,
     PrincipalContext,
     PrincipalId,
+    PostgresSessionLocks,
     PursuitDispatchDenied,
     TenantId,
 )
 from fyralis.product import ProductGoalBrowserHttpApp
 from fyralis.product.session import BrowserSessionView, ProductOperatorRouter
-from fyralis.providers.codex_transport import CodexCliConfig, _run_process
+from fyralis.providers.codex_transport import CodexCliConfig, CodexCliInputReservation, _run_process
 from fyralis.providers.conversation_usage import (
+    SETTLED_NATIVE_CLI_DELIVERY_LOSS,
     ConversationAllowanceExceeded,
     ConversationBudget,
     ConversationUsage,
@@ -76,6 +79,68 @@ def assert_preview_schema(connection: Any) -> None:
         )
 
 
+def _stateless_learning_questions(body: dict[str, Any]) -> set[str]:
+    if (
+        body.get("tools") != []
+        or body.get("tool_choice") != "none"
+        or body.get("store") is not False
+        or body.get("stream") is not True
+        or any(body.get(key) for key in ("previous_response_id", "conversation", "background"))
+    ):
+        return set()
+    for message in body.get("input", ()):
+        if not isinstance(message, dict) or message.get("role") != "user":
+            continue
+        content = message.get("content")
+        texts = (
+            [content]
+            if isinstance(content, str)
+            else [item.get("text", "") for item in content or () if isinstance(item, dict)]
+        )
+        for text in texts:
+            if not isinstance(text, str):
+                continue
+            for marker in ("HOST LEARNING INPUT\n", "HOST LEARNING BATCH\n"):
+                if marker in text:
+                    try:
+                        packet, _ = json.JSONDecoder().raw_decode(text.split(marker, 1)[1].lstrip())
+                        questions = (
+                            [packet] if marker == "HOST LEARNING INPUT\n" else packet["questions"]
+                        )
+                        names = {row["question"] for row in questions}
+                        if len(names) == len(questions) and all(
+                            isinstance(n, str) and n for n in names
+                        ):
+                            return names
+                    except (ValueError, TypeError, KeyError):
+                        return set()
+    return set()
+
+
+def _unfinished_responses_stream(raw: bytes) -> bool:
+    created = []
+    for line in raw.splitlines():
+        if not line.startswith(b"data: "):
+            continue
+        try:
+            event = json.loads(line[6:])
+        except (ValueError, UnicodeError):
+            continue
+        if not isinstance(event, dict):
+            continue
+        if event.get("type") in {"response.completed", "response.failed", "response.incomplete"}:
+            return False
+        if event.get("type") == "response.created":
+            response = event.get("response")
+            if (
+                isinstance(response, dict)
+                and isinstance(response.get("id"), str)
+                and response["id"]
+            ):
+                created.append(response["id"])
+    return len(created) == 1
+
+
 class AskCalls:
     """Fresh, bounded preview allowance; every dispatch is reserved before contact."""
 
@@ -96,6 +161,7 @@ class AskCalls:
         self.pursuit_gate = self.pursuit_transport = None
         self._http_contacts: dict[str, Any] = {}
         self._http_events: set[int] = set()
+        self._learning_retry: tuple[frozenset[str], int] | None = None
         self.budget = ConversationBudget(
             calls=calls, input_bytes=input_bytes, input_tokens=input_tokens
         )
@@ -203,7 +269,7 @@ class AskCalls:
                             raise ValueError(
                                 "Known HTTP receipt differs from its accounting checkpoint"
                             )
-                        if receipt.get("failure") is not None:
+                        if receipt.get("failure") not in (None, SETTLED_NATIVE_CLI_DELIVERY_LOSS):
                             self._blocked = True
                         known_inputs += measured["input_tokens"]
                         known_outputs += measured["output_tokens"]
@@ -283,16 +349,94 @@ class AskCalls:
             raise PermissionError("The shared host transport is closed or has unknown usage")
         self.before_contact()
 
+    def prepare_learning_stream_retry(self, questions: tuple[str, ...]) -> dict[str, object] | None:
+        """Open a bounded continuation for one recorded stateless Learning stream alone."""
+        self.before_contact()
+        with self._dispatch_lock, self._receipt_lock:
+            if self._closed or not self._blocked or self._learning_retry is not None:
+                return None
+            usage = self.budget.snapshot()
+            ordinal = int(usage["physical_calls"] or 0)
+            record = self._http_contacts.get(str(ordinal))
+            if (
+                usage["unknown_input_calls"] != 1
+                or usage["in_flight_calls"] != 0
+                or ordinal >= self.call_limit
+                or not record
+                or record["state"] != "unknown"
+                or len(self._http_contacts) != ordinal
+            ):
+                return None
+            try:
+                blocked = json.loads((self.directory / "blocked.json").read_text())
+                receipt = json.loads(
+                    (self.directory / f"call-{ordinal:04d}-failure.json").read_text()
+                )
+                body = json.loads((self.directory / f"call-{ordinal:04d}-request.json").read_text())
+            except (OSError, ValueError):
+                return None
+            requested = _stateless_learning_questions(body)
+            if blocked != {"reason": "unknown_model_usage", "ordinal": ordinal} or not (
+                requested and requested <= set(questions)
+            ):
+                return None
+            failure = receipt["failure"]
+            raw = receipt["body"].encode()
+            checksum = hashlib.sha256(raw).hexdigest()
+            if (
+                receipt["status"] != 200
+                or failure not in {"IncompleteRead", "TimeoutError"}
+                or receipt["usage"] is not None
+                or http_usage(raw) is not None
+                or record["fingerprint"]
+                != hashlib.sha256(json.dumps([200, failure]).encode() + raw).hexdigest()
+                or not _unfinished_responses_stream(raw)
+            ):
+                return None
+            matches = []
+            for manifest in (self.directory / "pursuit-http").glob("*/transport.json"):
+                transport = json.loads(manifest.read_text())
+                if not transport["closed"]:
+                    continue
+                reserved = [event for event in transport["events"] if event["event"] == "reserved"]
+                settled = [event for event in transport["events"] if event["event"] == "settled"]
+                if len(reserved) != 1 or len(settled) != 1:
+                    continue
+                start, finish = reserved[0], settled[0]
+                if (
+                    start["request_sha256"] == record["request_sha256"]
+                    and start["request_id"] == finish["request_id"]
+                    and finish["http_status"] == 200
+                    and not finish["known"]
+                    and finish["failure"] == failure
+                    and finish["usage"] is None
+                    and finish["response_sha256"] == checksum
+                    and (manifest.parent / (finish["request_id"] + ".body")).read_bytes() == raw
+                ):
+                    matches.append(manifest)
+            if len(matches) != 1:
+                return None
+            self.budget.retain_interrupted_call(record["reserved"])
+            self._learning_retry = (frozenset(questions), ordinal)
+            self.save_budget()
+            return {
+                "ordinal": ordinal,
+                "response_sha256": checksum,
+                "reserved_input_tokens": record["reserved"],
+            }
+
     def check_pursuit_contact(self, pursuit_id: str = "") -> None:
-        if (
-            self.pursuit_gate is None
-            or self._closed
-            or self._blocked
-            or (self.directory / "blocked.json").exists()
-        ):
-            raise PermissionError("Pursuit transport is closed, unqualified or has unknown usage")
+        if self.pursuit_gate is None or self._closed:
+            raise PermissionError("Pursuit transport is closed or unqualified")
         self.pursuit_gate()
-        self.check_host_contact()
+        if self._learning_retry is None:
+            self.check_host_contact()
+        else:
+            _, ordinal = self._learning_retry
+            blocked = json.loads((self.directory / "blocked.json").read_text())
+            if blocked != {"reason": "unknown_model_usage", "ordinal": ordinal}:
+                raise PermissionError("Learning recovery allowance has a new hold")
+            self.before_contact()
         if self.budget.snapshot()["physical_calls"] >= self.call_limit:
             raise PursuitDispatchDenied(
                 "The shared host allowance is exhausted", reason="model_limit"
@@ -319,9 +463,26 @@ class AskCalls:
     def reserve_http(self, raw: bytes) -> str:
         with self._dispatch_lock, self._receipt_lock:
             self.check_pursuit_contact()
+            if self._learning_retry is not None:
+                questions, _ = self._learning_retry
+                requested = _stateless_learning_questions(json.loads(raw))
+                if not requested or not requested <= questions:
+                    raise PermissionError(
+                        "Interrupted Learning allowance covers only the pending questions"
+                    )
             try:
                 self.budget.begin_call(raw.decode(), b"{}", input_token_reservation=len(raw) + 1024)
             except ConversationAllowanceExceeded as error:
+                if (
+                    error.error_code
+                    in {
+                        "conversation_input_bytes_exhausted",
+                        "conversation_input_tokens_exhausted",
+                    }
+                    and self.budget.admission_status()["dispatch"] == "available"
+                    and self.budget.snapshot()["in_flight_calls"] == 0
+                ):
+                    raise CodexCliInputReservation(str(error)) from error
                 raise PursuitDispatchDenied(str(error), reason="model_limit") from error
             ordinal = self.budget.snapshot()["physical_calls"]
             self.save(f"call-{ordinal:04d}-request.json", json.loads(raw))
@@ -386,7 +547,7 @@ class AskCalls:
                     os.fsync(stream.fileno())
                 self._http_events.add(ordinal)
             self.save_budget()
-            if failure is not None:
+            if failure not in (None, SETTLED_NATIVE_CLI_DELIVERY_LOSS):
                 self._blocked = True
                 self.save("blocked.json", {"reason": "model_delivery_failed", "ordinal": ordinal})
 
@@ -563,7 +724,10 @@ def preview_host(
     static_root: Path,
     *,
     company_writes: bool = False,
+    work_reads: bool = False,
     work_writes: bool = False,
+    invoice_writes: bool = False,
+    analytics_writes: bool = False,
     settings_writes: bool = False,
     feedback_writes: bool = False,
     human_report_writes: bool = False,
@@ -571,6 +735,8 @@ def preview_host(
     release_manifest: Path | None = None,
     runtime_root: Path | None = None,
 ) -> Any:
+    from fyralis.app.jagadamba_analytics import ANALYTICS_RESOURCES
+
     if release_manifest is not None:
         from scripts.company_release import verify_release
 
@@ -653,6 +819,11 @@ def preview_host(
         if path.startswith("/api/"):
             api_path = path[4:]
             route = api_path.strip("/").split("/")
+            admitted_follow_up_share = (
+                work_writes
+                and method in {"POST", "DELETE"}
+                and re.fullmatch(r"/workspace/follow-ups/[0-9a-f]{64}/share", api_path)
+            )
             admitted_work_write = (
                 work_writes
                 and method == "POST"
@@ -661,6 +832,17 @@ def preview_host(
                     or api_path.startswith("/work/")
                     or api_path == "/artifacts"
                     or api_path.startswith("/artifacts/")
+                    or api_path == "/ask/commitments"
+                    or api_path == "/workspace/follow-ups/record"
+                    or re.fullmatch(
+                        r"/workspace/follow-ups/[0-9a-f]{64}/(?:accept|updates)", api_path
+                    )
+                    or (
+                        len(route) == 4
+                        and route[:2] == ["workspace", "attention"]
+                        and bool(route[2])
+                        and route[3] == "read"
+                    )
                     or api_path == "/demonstrations"
                     or api_path.startswith("/demonstrations/")
                     or (
@@ -692,6 +874,33 @@ def preview_host(
             if (
                 not company_writes
                 and not admitted_work_write
+                and not admitted_follow_up_share
+                and not (analytics_writes and method == "POST" and api_path == "/ask/management")
+                and not (
+                    analytics_writes
+                    and method == "POST"
+                    and len(route) == 3
+                    and route[0] == "analytics"
+                    and route[1] in ANALYTICS_RESOURCES
+                    and (
+                        route[2] in {"import", "preferences"}
+                        or (route[1] == "receivables" and route[2] == "promise-preview")
+                    )
+                )
+                and not (
+                    invoice_writes
+                    and method == "POST"
+                    and (
+                        api_path
+                        in {
+                            "/invoices/import",
+                            "/invoices/daily",
+                            "/invoices/daily/exception",
+                        }
+                        or re.fullmatch(r"/jagadamba/whatsapp/intake/[^/]+/review", api_path)
+                        or re.fullmatch(r"/invoices/invoice-[0-9a-f]{64}/reconcile", api_path)
+                    )
+                )
                 and not (
                     human_report_writes
                     and method == "POST"
@@ -743,7 +952,23 @@ def preview_host(
                         b"".join(message.get("body", b"") for message in messages[1:])
                     )
                     operations = body.get("operations", {})
-                    permitted = {"ask", "understanding", "human_attention"}
+                    permitted = {
+                        "ask",
+                        "understanding",
+                        "human_attention",
+                        "invoices",
+                        "shaurya_workspace",
+                        "shaurya_workflow_home",
+                        "shaurya_morning_brief",
+                    }
+                    if invoice_writes:
+                        permitted.update(("invoice_import", "invoice_review", "invoice_reconcile"))
+                    permitted.update(("analytics", "management_brief"))
+                    for domain in ANALYTICS_RESOURCES:
+                        permitted.add("analytics_" + domain)
+                        if analytics_writes:
+                            permitted.add("analytics_import_" + domain)
+                            permitted.add("analytics_preferences_" + domain)
                     if settings_writes:
                         permitted.add("runtime_settings")
                     if feedback_writes:
@@ -752,12 +977,25 @@ def preview_host(
                         permitted.add("human_reports")
                     if work_writes:
                         permitted.update(
-                            ("work", "decision_commit", "work_navigation", "decisions_navigation")
+                            (
+                                "work",
+                                "decision_commit",
+                                "work_navigation",
+                                "decisions_navigation",
+                                "commitment_tracking",
+                                "commitment_review",
+                                "simulated_staff_questions",
+                                "staff_case_subscriptions",
+                                "web_staff_questions",
+                                "shaurya_follow_up_issuer",
+                            )
                         )
                     body["operations"] = {
                         key: value if key in permitted else False
                         for key, value in operations.items()
                     } | {"company_write": False}
+                    if work_reads and operations.get("work"):
+                        body["operations"]["work_read"] = True
                     body["goal_owner_options"] = []
                     encoded = (
                         BrowserSessionView.model_validate_json(json.dumps(body))
@@ -811,6 +1049,34 @@ def preview_host(
     return host
 
 
+def open_company_pools(database: str, application_name: str, *, readonly: bool = False):
+    from psycopg_pool import ConnectionPool, NullConnectionPool
+
+    options = "-c statement_timeout=30000"
+    if readonly:
+        options += " -c default_transaction_read_only=on"
+    kwargs = {"dbname": database, "application_name": application_name, "options": options}
+    pool = ConnectionPool(
+        min_size=2,
+        max_size=8,
+        reset=reset_pool_connection,
+        kwargs=kwargs,
+        open=True,
+    )
+    try:
+        pool.wait(timeout=10)
+        # A session lock can span inference. Its holder still needs a data checkout.
+        locks = NullConnectionPool(
+            max_size=8,
+            kwargs={**kwargs, "application_name": application_name + "-locks"},
+            open=True,
+        )
+    except BaseException:
+        pool.close()
+        raise
+    return pool, locks
+
+
 def compose_company_profile(
     connect: Any,
     model: Any,
@@ -832,12 +1098,14 @@ def compose_company_profile(
     media_reader_factory: Any = None,
     media_processing_authorized: bool = False,
     human_inquiry_authorizer: Any = None,
+    session_locks: PostgresSessionLocks | None = None,
 ) -> Any:
     """The single and team launcher use exactly the same complete policy wiring."""
     runtime = compose_runtime(
         connect,
         model,
         clock=reviewed_work.clock if reviewed_work else None,
+        session_locks=session_locks,
         runtime_settings=runtime_settings,
         learning_semantic_config=learning_semantic_config,
         question_embedding_transport=question_embeddings,
@@ -1035,6 +1303,8 @@ def main() -> None:
         from scripts.company_release import verify_release
 
         release = verify_release(args.release_manifest, static_root=args.static_root)
+        if release.profile == "jagadamba" and args.authorize_work:
+            parser.error("Use the reviewed Jagadamba team launcher for authorized Work")
     if args.operators_config is not None:
         if any(
             (
@@ -1051,14 +1321,16 @@ def main() -> None:
             parser.error(
                 "Team config cannot be combined with single-operator identity or grant flags"
             )
-        from scripts.company_host_config import read_operators
+        from scripts.company_host_config import CompanyOperators, read_operators
 
         try:
+            roster = CompanyOperators.model_validate_json(args.operators_config.read_bytes())
             operators = read_operators(
                 args.operators_config,
                 tenant=args.tenant,
                 company=args.company,
                 allow_human_reports=args.authorize_human_reports,
+                roster=roster,
             )
         except (ValueError, OSError) as error:
             parser.error(str(error))
@@ -1139,24 +1411,12 @@ def main() -> None:
     ):
         parser.error("Capability permissions require --capability-provider-object-id")
 
-    from psycopg_pool import ConnectionPool
-
-    pool = ConnectionPool(
-        min_size=2,
-        max_size=8,
-        kwargs={
-            "dbname": args.database,
-            "application_name": "fyralis-company-preview",
-            # Question journals/snapshots are operational writes. Company commands need
-            # explicit owner admission; Question retains only Search/Answer capabilities.
-            "options": (
-                "-c statement_timeout=30000"
-                if args.authorize_ask or args.authorize_human_reports or team_processing is not None
-                else "-c default_transaction_read_only=on -c statement_timeout=30000"
-            ),
-        },
+    pool, lock_pool = open_company_pools(
+        args.database,
+        "fyralis-company-preview",
+        readonly=not (args.authorize_ask or args.authorize_human_reports or team_processing),
     )
-    pool.wait(timeout=10)
+    session_locks = PostgresSessionLocks(lock_pool.connection)
 
     def connect() -> Any:
         return pool.connection()
@@ -1179,6 +1439,7 @@ def main() -> None:
                 team_calls, team_model, automatic = start_processing(
                     connect,
                     team_processing,
+                    session_locks=session_locks,
                     gate=human_gate,
                     audit_proof=args.human_inquiry_audit_proof,
                     receipts=args.receipts,
@@ -1202,6 +1463,7 @@ def main() -> None:
                     connect,
                     team_model if allowed_ask else NoModel(),
                     policy,
+                    session_locks=session_locks,
                     semantic_config=SemanticExecutionConfig(
                         provider_id="codex-cli",
                         model_version=f"{args.model}:{args.reasoning_effort}",
@@ -1225,6 +1487,10 @@ def main() -> None:
                             },
                             require_session_context=True,
                             release_id=release.release_id,
+                            shaurya_workspace=roster.shaurya_workspace,
+                            shaurya_morning_brief=operator.shaurya_morning_brief,
+                            shaurya_follow_up_issuer=operator.shaurya_follow_up_issuer,
+                            reporting_timezone=roster.reporting_timezone,
                         ),
                     )
                 )
@@ -1234,6 +1500,7 @@ def main() -> None:
                     automatic.close()
                 if team_calls is not None:
                     team_calls.close()
+                lock_pool.close(timeout=0)
                 pool.close(timeout=0)
 
             if automatic is not None:
@@ -1258,6 +1525,7 @@ def main() -> None:
                 automatic.close()
             if team_calls is not None:
                 team_calls.close()
+            lock_pool.close(timeout=0)
             pool.close()
         return
 
@@ -1474,6 +1742,7 @@ def main() -> None:
         )
         if args.capability_provider_object_id
         else None,
+        session_locks=session_locks,
         semantic_config=SemanticExecutionConfig(
             provider_id="codex-cli" if args.authorize_ask else "disabled",
             model_version=f"{args.model}:{args.reasoning_effort}",
@@ -1565,6 +1834,7 @@ def main() -> None:
             )
         if worker is not None:
             worker.close()
+        lock_pool.close(timeout=0)
         pool.close(timeout=0)
 
     try:
@@ -1600,6 +1870,7 @@ def main() -> None:
             question_embeddings.close()
         if args.authorize_ask:
             calls.close()
+        lock_pool.close(timeout=0)
         pool.close()
 
 

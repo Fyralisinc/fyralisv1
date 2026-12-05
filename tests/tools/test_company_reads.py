@@ -3,17 +3,24 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
+import pytest
 from pydantic import SecretStr
 
 from fyralis.connectors import OperationalHttpClient, jira_bindings, slack_bindings
 from fyralis.connectors.http import SourceRuntimeCredentialV1
 from fyralis.foundation import AccessLabel, FrozenClock
-from fyralis.tools import ToolDispatcher, ToolInvocation
+from fyralis.tools import ToolDispatcher, ToolInvocation, ToolRejected
 from tests.tools.test_dispatch import NOW, P, setup
 
 
 def test_real_paginated_company_reads_and_completeness_correction():
-    state = {"bad": False, "issue_id": "100", "pages": 0, "after_identity": None}
+    state = {
+        "bad": False,
+        "issue_id": "100",
+        "pages": 0,
+        "after_identity": None,
+        "comment_text": "Approved handover",
+    }
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
@@ -31,7 +38,7 @@ def test_real_paginated_company_reads_and_completeness_correction():
                         "content": [
                             {
                                 "type": "paragraph",
-                                "content": [{"type": "text", "text": "Approved handover"}],
+                                "content": [{"type": "text", "text": state["comment_text"]}],
                             },
                         ],
                     },
@@ -142,6 +149,51 @@ def test_real_paginated_company_reads_and_completeness_correction():
         grants[ref] = active
         state["after_identity"] = None
         assert call("jira.comments.read", resource_id="100", start_at=1)["complete"]
+        from jsonschema import Draft202012Validator
+
+        schema = Draft202012Validator(
+            json.loads(
+                next(item.describe().input_schema_json for item in bindings if item.ref == ref)
+            )
+        )
+        incomplete = {
+            "resource_id": "100",
+            "comment_id": None,
+            "expected_text": "Approved handover",
+        }
+        assert not schema.is_valid(incomplete)
+        assert schema.is_valid({"resource_id": "100", "start_at": 1})
+        assert schema.is_valid(
+            {
+                "resource_id": "100",
+                "comment_id": "800",
+                "expected_text": "Approved handover",
+            }
+        )
+        from fyralis.providers.work import _closed_schema
+
+        strict = _closed_schema(schema.schema)
+        for branch in strict["anyOf"]:
+            assert branch.get("type") == "object" and branch.get("additionalProperties") is False
+            assert set(branch["required"]) == set(branch["properties"]) == set(strict["properties"])
+        assert Draft202012Validator(strict).is_valid(
+            {
+                "resource_id": "100",
+                "start_at": 1,
+                "comment_id": None,
+                "expected_text": None,
+            }
+        )
+        assert not Draft202012Validator(strict).is_valid(incomplete | {"start_at": 0})
+        with pytest.raises(ToolRejected, match="omit both"):
+            dispatcher.validate_arguments(
+                P,
+                ToolInvocation(
+                    command_id="wrong-read-mode",
+                    tool=ref,
+                    arguments_json=json.dumps(incomplete),
+                ),
+            )
         checked = call(
             "jira.comments.read",
             resource_id="100",
@@ -149,8 +201,25 @@ def test_real_paginated_company_reads_and_completeness_correction():
             expected_text="Approved handover",
         )
         assert checked["verified"] is True and checked["native_id"] == "800"
+        assert checked["text"] == "Approved handover"
         assert json.loads(checked["content_json"])["issue"] == {"id": "100", "key": "STR-4366"}
-        assert "verified" not in call("jira.comments.read", resource_id="100")
+        lookup = ToolInvocation(
+            command_id="verify-before-edit",
+            tool=ref,
+            arguments_json='{"resource_id":"100","comment_id":"800","expected_text":"Approved handover"}',
+        )
+        saved = dispatcher.invoke(P, lookup)
+        assert saved.status == "completed"
+        state["comment_text"] = "Edited after verification"
+        assert dispatcher.result_is_current(P, lookup, saved)
+        assert not dispatcher.result_is_current(P, lookup, saved, require_source_freshness=True)
+        repeated = dispatcher.invoke(
+            P, lookup.model_copy(update={"command_id": "verify-after-edit"})
+        )
+        assert repeated.status == "rejected" and repeated.feedback.code == "comment_mismatch"
+        state["comment_text"] = "Approved handover"
+        page = call("jira.comments.read", resource_id="100")
+        assert "verified" not in page and "text" not in page
         for arguments in (
             {"resource_id": "100", "comment_id": "800", "expected_text": "Changed handover"},
             {"resource_id": "100", "comment_id": "800"},

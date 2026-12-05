@@ -1,0 +1,60 @@
+{
+  "actual_readback": true,
+  "broker_receipt": {
+    "message_digest": "297ee0391342c953b0733cca89024f05c1fe00b93bf76d8d0b2f82d63e6bd028",
+    "message_key": "297ee0391342c953b0733cca89024f05c1fe00b93bf76d8d0b2f82d63e6bd028",
+    "offset": 0,
+    "partition": 2,
+    "stream_name": "fyralis.v1.raw.erp_synthetic"
+  },
+  "elapsed_seconds": 5.263931795001554,
+  "full_receipt": "/tmp/erp-native-usable-leader-v2.json",
+  "infrastructure_receipt": "/tmp/erp-native-usable-leader-infra-v2.json",
+  "models": false,
+  "no_prior_records": true,
+  "observed_error_code_counts": {
+    "6": 3115
+  },
+  "observed_usable_partitions": 225,
+  "offset_requests": [
+    225,
+    224,
+    210,
+    200,
+    191,
+    188,
+    183,
+    177,
+    172,
+    167,
+    159,
+    152,
+    142,
+    132,
+    121,
+    110,
+    103,
+    94,
+    83,
+    73,
+    63,
+    55,
+    41,
+    34,
+    23,
+    16,
+    2
+  ],
+  "produce_calls": 1,
+  "provider_reads": 0,
+  "provision_seconds": 3.9146812010003487,
+  "publication_seconds": 1.1512328450007772,
+  "schema_version": "kafka-usable-leader-first-publication-v1",
+  "source_pins": {
+    "deploy/local/erp-core/run.py": "713700e08493797fa04e67c5388a00ee84567c90697f5627d0becd6cdde80339",
+    "src/fyralis/connectors/runtime/kafka.py": "8a8ff1035b02767cb53a5889bd41b9e3f857c4d08df0d010ed4a8ca7a227bd27",
+    "tests/connectors/test_kafka_runtime.py": "ff2740bab81745851e3d8d9e14513418fe4591d02af8e46355f37d50cb9c3dfc"
+  },
+  "status": "passed",
+  "usable_partitions": 225
+}

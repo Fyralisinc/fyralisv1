@@ -4,18 +4,54 @@ import hashlib
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
 
 import psycopg
 import pytest
 
 from fyralis.app.database_scope import RuntimeDatabaseScope
 from fyralis.evidence import EvidenceLedger
+from fyralis.workflows.batch_store import PostgresAssimilationBatches
 from tests.retrieval.conftest import commit_evidence, principal
 
 
 def _stamp(scope, tenant):
     with scope.publication(repeatable_read=True):
         return scope.canonical_read_stamp(str(tenant))
+
+
+def test_route_lease_renewal_preserves_read_stamp_and_release_invalidates(
+    connection_factory, tenant,
+):
+    scope = RuntimeDatabaseScope(connection_factory)
+    ledger = EvidenceLedger(connection_factory)
+    source = commit_evidence(
+        ledger, tenant, source="lease-renewal", item="one", content="An issued original."
+    )
+    with connection_factory() as connection:
+        event_id, = connection.execute(
+            "SELECT event_id FROM evidence.route_outbox WHERE tenant_id=%s AND evidence_id=%s",
+            (str(tenant), str(source.evidence_id)),
+        ).fetchone()
+    owner = "native-author"
+    until = scope.lease_deadline(timedelta(minutes=5))
+    assert PostgresAssimilationBatches(connection_factory).claim_tenant(tenant, owner, until)
+    assert len(ledger.claim_outbox_events(tenant, (event_id,), owner, until)) == 1
+
+    with scope.owned(str(tenant), owner):
+        before = _stamp(scope, tenant)
+        scope.renew_owned(timedelta(minutes=10))
+        with scope.connect() as connection:
+            owner_until, route_until = connection.execute(
+                "SELECT l.lease_until,o.lease_until FROM workflow_assimilation.tenant_leases l "
+                "JOIN evidence.route_outbox o USING(tenant_id) "
+                "WHERE o.tenant_id=%s AND o.event_id=%s AND o.claimed_by=%s",
+                (str(tenant), event_id, owner),
+            ).fetchone()
+        assert owner_until == route_until and route_until > until
+        assert _stamp(scope, tenant) == before
+        ledger.release_outbox_batch(tenant, (event_id,), owner)
+        assert _stamp(scope, tenant) != before
 
 
 def test_revision_catches_insert_same_count_update_tenant_move_and_delete(
@@ -445,5 +481,5 @@ def test_stored_evidence_vectors_preserve_parse_and_rank(connection_factory, ten
             "'semantic_runs.bump_canonical_read_version()'::regprocedure"
         ).fetchone()[0]
     assert hashlib.sha256(body.encode()).hexdigest() == (
-        "fc7d0ccc3512f9d7b3bc1a48ed69a45bf236f4649329ced81faa7fbea79daa92"
+        "4910745869afc64aad8f5d358232725bf2b810c3325a5288b661a4627794d905"
     )

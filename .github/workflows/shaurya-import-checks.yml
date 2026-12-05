@@ -1,0 +1,43 @@
+name: Shaurya import checks
+on:
+  push:
+    paths:
+      - ".github/workflows/shaurya-import-checks.yml"
+      - "scripts/check_shaurya_collections_*.py"
+      - "tests/scripts/test_shaurya_collections_export_check.py"
+      - "tests/product/test_shaurya_collections_import_check.py"
+      - "src/fyralis/product/staff_preset_setup.py"
+      - "src/fyralis/app/jagadamba_staff_presets.py"
+      - "src/fyralis/app/staff_preset_runtime.py"
+      - "src/fyralis/connectors/operations/workflow_records.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  simulated-cutoffs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s
+          --health-timeout 5s --health-retries 12
+    env:
+      FYRALIS_TEST_ADMIN_DSN: postgresql://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen --all-groups
+      - name: Reconcile exports and verify the signed imports over HTTPS
+        run: |
+          uv run --offline --frozen pytest -q \
+            tests/scripts/test_shaurya_collections_export_check.py \
+            tests/product/test_shaurya_collections_import_check.py

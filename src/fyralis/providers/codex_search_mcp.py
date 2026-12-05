@@ -11,7 +11,9 @@ import socket
 import time
 from collections.abc import Awaitable, Callable
 from contextlib import suppress
+from dataclasses import dataclass
 from datetime import UTC, datetime
+from functools import partial
 from threading import Event, Lock, Thread
 from typing import Annotated, Any, Literal, NoReturn, cast
 
@@ -45,14 +47,15 @@ from fyralis.providers.identity_batch import (
 )
 from fyralis.providers.learning_material import (
     LEARNING_DELIVERY_TOOLS,
+    LearningHistoryReadTarget,
     LearningPhaseControl,
+    LearningSourceReadTarget,
     MaterialContext,
     MaterialHistoryRead,
     MaterialPage,
     MaterialRead,
     MaterialSourceRead,
     PublicationReviewView,
-    fit_material_page,
     material_page_units,
     material_remaining_fields,
 )
@@ -61,6 +64,7 @@ from fyralis.providers.learning_wire import (
     learning_hypothesis_schema,
     learning_publication_review_schema,
 )
+from fyralis.providers.material_pages import fit_material_page
 from fyralis.providers.state_review_session import draft_edit_schema
 from fyralis.semantic_loop import (
     GOAL_REVIEW_TOOL_LIMIT,
@@ -462,12 +466,21 @@ class _ContractMcpServer(MCPServer):
             )
 
 
+@dataclass
+class NativeToolUsage:
+    calls: int = 0
+
+
 class _StrictSearchArguments(Extension):
     """Reject fields the SDK's generated function schema would otherwise ignore."""
 
     identifier = "dev.fyralis/private-search-strict-input"
 
-    def __init__(self, rejected: Callable[[str], None]) -> None:
+    def __init__(
+        self,
+        rejected: Callable[[str], None],
+        tool_usage: NativeToolUsage | None = None,
+    ) -> None:
         self._rejected = rejected
         self.references: AssimilationHandles | None = None
         self.invalid_learning_submit: (
@@ -479,7 +492,7 @@ class _StrictSearchArguments(Extension):
         self.pass_budget_enabled = False
         self.tool_contracts: Callable[[], Awaitable[list[Any]]] | None = None
         self.expose_shared_budget = False
-        self.pass_calls = 0
+        self.tool_usage = tool_usage if tool_usage is not None else NativeToolUsage()
         self.pass_tool_limit = 32
         self.pass_control_tools: frozenset[str] = frozenset()
         self.pass_control_reserve = 0
@@ -548,7 +561,7 @@ class _StrictSearchArguments(Extension):
             if (
                 self.pass_control_reserve
                 and params.name not in self.pass_control_tools
-                and (self.pass_calls >= self.pass_tool_limit - self.pass_control_reserve)
+                and (self.tool_usage.calls >= self.pass_tool_limit - self.pass_control_reserve)
             ):
                 self._rejected("source_allowance_reserved_for_submission")
                 return CallToolResult(
@@ -563,14 +576,16 @@ class _StrictSearchArguments(Extension):
                         "acknowledged": False,
                         "error": "Source allowance exhausted; submission/correction reserved.",
                         "budget": {
-                            "total_calls_remaining": max(0, self.pass_tool_limit - self.pass_calls),
+                            "total_calls_remaining": max(
+                                0, self.pass_tool_limit - self.tool_usage.calls
+                            ),
                             "source_calls_remaining": 0,
                             "total_call_limit": self.pass_tool_limit,
                         },
                     },
                 )
-            self.pass_calls += 1
-            if self.pass_calls > self.pass_tool_limit and (
+            self.tool_usage.calls += 1
+            if self.tool_usage.calls > self.pass_tool_limit and (
                 self.pass_control_reserve or params.name not in self.pass_control_tools
             ):
                 checkpoint = (
@@ -680,39 +695,10 @@ class _StrictSearchArguments(Extension):
         if self.references is not None and isinstance(response, CallToolResult):
             payload = response.structured_content
             if payload is not None:
-                draft_status = payload.get("draft_status")
-                payload = {key: value for key, value in payload.items() if key != "draft_status"}
-                # Only current host context and host-owned draft tokens may be issued
-                # from a rejection. Its saved invalid proposal is never a catalog.
-                for packet in (payload, payload.get("canonical_feedback", {})):
-                    if isinstance(packet, dict) and "context_delta" in packet:
-                        self.references.issue(packet["context_delta"])
-                for packet in (payload, payload.get("feedback", {}), payload.get("amendment", {})):
-                    if isinstance(packet, dict):
-                        for key in ("draft_digest", "repair_digest", "digest"):
-                            if key in packet:
-                                self.references.issue({key: packet[key]})
-                rejected = (
-                    response.is_error
-                    or payload.get("error")
-                    or payload.get("code")
-                    or payload.get("status") == "rejected"
-                    or payload.get("settled") is False
-                    or params.name == "read_state_draft"
+                shown = self.references.tool_result(
+                    payload,
+                    feedback_only=bool(response.is_error or params.name == "read_state_draft"),
                 )
-                shown = (
-                    self.references.feedback(payload)
-                    if rejected
-                    else self.references.issue(payload)
-                )
-                if isinstance(draft_status, dict):
-                    shown["draft_status"] = self.references.feedback(draft_status)
-                if payload.get("settled") is True:
-                    shown["instructions"] = (
-                        "Mechanical validation passed; no publication yet. Finish with "
-                        "result:{done:true}, or amend the candidate using its issued edit_targets. "
-                        "The host retains unchanged siblings."
-                    )
                 response = response.model_copy(
                     update={
                         "structured_content": shown,
@@ -772,7 +758,9 @@ class _StrictSearchArguments(Extension):
                             {
                                 "tool_budget": {
                                     "limit": self.pass_tool_limit,
-                                    "remaining": max(0, self.pass_tool_limit - self.pass_calls),
+                                    "remaining": max(
+                                        0, self.pass_tool_limit - self.tool_usage.calls
+                                    ),
                                 }
                             }
                             if self.expose_shared_budget
@@ -900,6 +888,7 @@ class CodexSearchMcpServer:
         learning_submission_schema: dict[str, object] | None = None,
         learning_pass_tools: dict[str, Callable[[dict[str, Any]], dict[str, object]]] | None = None,
         learning_pass_publication_review: bool = False,
+        learning_host_resume_batch: Callable[[], bool] | None = None,
         goal_reasoning_tools: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] | None = None,
         learning_budget_checkpoint: Callable[[str, dict[str, Any]], dict[str, object]]
         | None = None,
@@ -917,6 +906,7 @@ class CodexSearchMcpServer:
         person_goals_review: bool = False,
         references: AssimilationHandles | None = None,
         tool_call_limit: int = _LEARNING_PASS_TOOL_LIMIT,
+        tool_usage: NativeToolUsage | None = None,
         code_receipt_sink: McpEventSink | None = None,
         maximum_code_searches: int = 2,
     ) -> None:
@@ -1016,7 +1006,7 @@ class CodexSearchMcpServer:
         self._socket: socket.socket | None = None
         self._server: Server | None = None
         self._thread: Thread | None = None
-        strict_arguments = _StrictSearchArguments(self._reject)
+        strict_arguments = _StrictSearchArguments(self._reject, tool_usage)
         strict_arguments.references = references
         self._mcp = _ContractMcpServer(
             "fyralis-private-search",
@@ -1341,6 +1331,7 @@ class CodexSearchMcpServer:
             strict_arguments,
             host_owned_page_size=state_review_schema is not None
             or bool(learning_pass_tools and "learning_submission_schema" in learning_pass_tools),
+            batch_pages=learning_host_resume_batch,
         )
         self._register_goals(lookup_goals, strict_arguments, goal_lookup_batch_enabled)
 
@@ -1362,6 +1353,8 @@ class CodexSearchMcpServer:
             discovery_schema,
             strict_arguments,
             learning_pass_publication_review,
+            batch_reads=goal_reasoning_tools is None,
+            host_batching=learning_host_resume_batch,
         )
         self._register_goal_reasoning(goal_reasoning_tools)
         if goal_reasoning_tools is not None and not strict_arguments.pass_budget_enabled:
@@ -1384,9 +1377,14 @@ class CodexSearchMcpServer:
         unread = any(
             v["seed"] == seed
             and v["tool"]
-            in {"read_learning_material", "read_learning_history", "read_learning_source"}
+            in {
+                "read_learning_material",
+                "read_learning_history",
+                "read_learning_source",
+                "read_learning_evidence",
+            }
             and any(
-                set(unit) & {"entries", "content", "records", "text"}
+                set(unit) & {"entries", "content", "records", "text", "reads"}
                 for unit in v["units"][v["position"] :]
             )
             for v in self._material_views.values()
@@ -1506,6 +1504,7 @@ class CodexSearchMcpServer:
                 )
             ),
             limit,
+            owner="Learning",
         )
         # Commit only the two choices actually sent, not trial positions considered by fitting.
         self._read_continuations.issue("material", resource, offset)
@@ -1530,6 +1529,7 @@ class CodexSearchMcpServer:
         choice: str,
         *,
         restore: bool = False,
+        limit: int | None = None,
     ) -> dict[str, Any]:
         selected = self._read_continuations._choices.get(choice)
         if selected is None or selected[0] != "material" or selected[1][0] != seed_id:
@@ -1552,7 +1552,7 @@ class CodexSearchMcpServer:
         return self._material_page(
             resource[1],
             offset,
-            int(resource[2]),
+            min(int(resource[2]), limit) if limit is not None else int(resource[2]),
             cast(dict[str, float] | None, checked.get("session_time_budget")),
             replay=restore,
         )
@@ -1590,7 +1590,12 @@ class CodexSearchMcpServer:
             return response
         # Native producers own delivery scope. Model arguments and selection
         # ordering cannot establish it. Initial discovery supplies its host scope.
-        seed = packet.get("seed_id") or seed_id
+        prepared_question = packet.get("prepared_question")
+        seed = (
+            prepared_question.get("seed_id")
+            if isinstance(prepared_question, dict)
+            else packet.get("seed_id") or seed_id
+        )
         authorize = self._material_tools.get("_material_authorize")
         if not seed or authorize is None:
             self._abort_host_defect(
@@ -1653,13 +1658,20 @@ class CodexSearchMcpServer:
             self._abort_host_defect(error)
 
     def learning_initial_view(
-        self, packet: dict[str, Any], seed_id: str, limit: int
+        self,
+        packet: dict[str, Any],
+        seed_id: str,
+        limit: int,
+        *,
+        tool: Literal["learning_discovery", "read_learning_evidence"] = "learning_discovery",
     ) -> dict[str, Any]:
-        """Fit initial discovery through the same lossless boundary, before model dispatch."""
+        """Fit the first model input through the same lossless delivery boundary."""
+        if tool == "read_learning_evidence":
+            packet = self._read_continuations.material(packet)
         response = CallToolResult(content=[], structured_content=packet)
         result = self._finalize_learning_response(
             response,
-            "learning_discovery",
+            tool,
             seed_id=seed_id,
             limit=limit,
         )
@@ -2092,6 +2104,7 @@ class CodexSearchMcpServer:
         strict_arguments: _StrictSearchArguments,
         *,
         host_owned_page_size: bool = False,
+        batch_pages: Callable[[], bool] | None = None,
     ) -> None:
         if lookup_investigations is not None:
             assert strict_arguments.pass_budget_enabled
@@ -2134,6 +2147,33 @@ class CodexSearchMcpServer:
                         if self._mcp.learning_material_pages and not read_seed_id:
                             raise ToolError("Prepare the selected question before inquiry lookup")
                         result = lookup_investigations(canonical)
+                        if (
+                            batch_pages
+                            and batch_pages()
+                            and resource is not None
+                            and isinstance(result.get("items"), list)
+                        ):
+                            items = list(result["items"])
+                            for _ in range(2):
+                                offset = result.get("next_offset")
+                                if (
+                                    not isinstance(offset, int)
+                                    or offset <= canonical["offset"]
+                                    or strict_arguments.tool_usage.calls
+                                    >= strict_arguments.pass_tool_limit
+                                    - strict_arguments.pass_control_reserve
+                                ):
+                                    break
+                                strict_arguments.tool_usage.calls += 1
+                                canonical = {**canonical, "offset": offset}
+                                page = lookup_investigations(canonical)
+                                if page.get("status") == "budget_paused":
+                                    result = page
+                                    break
+                                if not isinstance(page.get("items"), list):
+                                    break
+                                items.extend(page["items"])
+                                result = {**page, "items": items}
                         if resource is not None and "next_offset" in result:
                             result = self._read_continuations.page(
                                 "inquiries", resource, result, "next_offset"
@@ -2525,24 +2565,40 @@ class CodexSearchMcpServer:
                     }
                 )
                 if name not in {"read_goal_source", "read_goal_sources"} and (
-                    "context_page" not in result
+                    "context_page" not in result and "operation" not in arguments
                 ):
                     self._read_continuations._goal_context_scope = None
                 return self._read_continuations.goal_sources(cast(dict[str, Any], result))
 
         @self._mcp.tool(structured_output=True)
         def read_goal_reasoning(
-            view: Literal["changes", "restore"] = "changes",
+            view: Literal["changes", "restore", "full"] = "changes",
             continuation: str | None = None,
+            operation: str | None = None,
+            version: int | None = None,
         ) -> dict[str, Any]:
             """Read changes to the retained Goal view; unchanged fields are not repeated.
 
-            Use view="restore" only if earlier context/catalogs were lost. It resends the
-            complete view in bounded pages. Follow a returned continuation on this same tool;
+            Use view="restore" only if earlier context/catalogs were lost. If the initial
+            prompt supplies an execution Next brief, use view="full" only when a missing whole
+            section blocks the decision. The complete view uses bounded pages.
+            Follow a returned continuation on this same tool;
             it preserves the original view. Only the first restore page clears earlier data.
             Ordinary reads, Search and submissions deliver changes;
             checking status, time or newly acquired facts does not require a full restore.
+            Pass an issued operation ID and version for its exact input and output schemas.
             """
+            if operation is not None or version is not None:
+                if (
+                    operation is None
+                    or version is None
+                    or continuation is not None
+                    or view != "changes"
+                ):
+                    raise ToolError(
+                        "Choose one issued operation and version without a continuation"
+                    )
+                return invoke("read_goal_reasoning", {"operation": operation, "version": version})
             if continuation is not None:
                 resource = self._read_continuations._goal_context_scope
                 if resource is None:
@@ -2637,6 +2693,9 @@ class CodexSearchMcpServer:
         discovery_schema: dict[str, object] | None,
         strict_arguments: _StrictSearchArguments,
         publication_review: bool = False,
+        *,
+        batch_reads: bool = False,
+        host_batching: Callable[[], bool] | None = None,
     ) -> None:
         if learning_pass_tools is not None:
             strict_arguments.pass_tool_limit = self._tool_call_limit
@@ -2695,7 +2754,9 @@ class CodexSearchMcpServer:
                     source_error: LearningSourceReadError | None = None
                     try:
                         result = learning_pass_tools[name](payload)
-                        if name == "select_learning_questions":
+                        if name in {"select_learning_questions", "submit_learning_result"} and (
+                            isinstance(result.get("prepared_question"), dict)
+                        ):
                             result = self._read_continuations.material(result)
                             prepared_question = result.get("prepared_question")
                             owner = (
@@ -3010,6 +3071,115 @@ class CodexSearchMcpServer:
                         SemanticHostDefect("Learning source read emitted an invalid host view")
                     )
 
+            if batch_reads and "learning_submission_schema" in learning_pass_tools:
+
+                @self._mcp.tool(structured_output=True)
+                def read_learning_evidence(
+                    seed_id: str,
+                    entry_version_ids: Annotated[tuple[str, ...], Field(max_length=6)] = (),
+                    histories: Annotated[
+                        tuple[LearningHistoryReadTarget, ...], Field(max_length=2)
+                    ] = (),
+                    sources: Annotated[
+                        tuple[LearningSourceReadTarget, ...], Field(max_length=3)
+                    ] = (),
+                    material_page: str | None = None,
+                ) -> dict[str, Any]:
+                    """Group selected State, history and exact originals in one read.
+
+                    At most six native reads, counting each history/source page as one.
+                    The host batches selected pages on metered resumes. Other contacts can
+                    use max_pages. Continue any remaining open scope with its returned choice.
+                    Use material_page for an issued delivery page.
+                    Reads keep their existing permissions and support requirements.
+                    """
+                    reads: list[dict[str, Any]] = []
+                    response = {"seed_id": seed_id, "reads": reads}
+                    operations = [
+                        (
+                            "history",
+                            partial(read_learning_history, seed_id, target.entry_version_id),
+                            target.continuation,
+                            target.max_pages,
+                        )
+                        for target in histories
+                    ] + [
+                        (
+                            "source",
+                            partial(
+                                read_learning_source,
+                                seed_id,
+                                target.source_locator,
+                                scope=target.scope,
+                            ),
+                            target.continuation,
+                            target.max_pages,
+                        )
+                        for target in sources
+                    ]
+                    fixed_reads = bool(entry_version_ids) + (material_page is not None)
+                    host_owned = host_batching is not None and host_batching()
+                    native_reads = fixed_reads + (
+                        len(operations)
+                        if host_owned
+                        else sum(max_pages for _, _, _, max_pages in operations)
+                    )
+                    if not 1 <= native_reads <= 6:
+                        raise ToolError("Choose between one and six Learning reads, counting pages")
+
+                    if material_page is not None:
+                        if native_reads == 1:
+                            return self._read_material_page(seed_id, material_page)
+                        margin = min(1024, self._material_limit // 10)
+                        page = self._read_material_page(
+                            seed_id,
+                            material_page,
+                            limit=self._material_limit - margin,
+                        )
+                        reads.append({"kind": "material_page", "page": page})
+                        if page.get("status") == "budget_paused":
+                            return response
+                    if entry_version_ids:
+                        material = material_read(seed_id, list(entry_version_ids))
+                        page = material.model_dump(mode="json")
+                        reads.append({"kind": "material", "page": page})
+                        if page.get("status") in {
+                            "budget_paused",
+                            "research_time_reserved_for_goals",
+                        }:
+                            return response
+                    remaining = 6 - fixed_reads
+                    for index, (kind, read, continuation, max_pages) in enumerate(operations):
+                        if host_owned:
+                            # Reserve the first page of each later selected scope.
+                            max_pages = min(3, remaining - (len(operations) - index - 1))
+                        for _ in range(max_pages):
+                            remaining -= 1
+                            try:
+                                page = read(continuation=continuation)
+                            except ToolError as error:
+                                reads.append(
+                                    {
+                                        "kind": kind,
+                                        "page": {
+                                            "status": "rejected",
+                                            "reason": str(error),
+                                        },
+                                    }
+                                )
+                                break
+                            reads.append({"kind": kind, "page": page})
+                            if page.get("status") in {
+                                "budget_paused",
+                                "research_time_reserved_for_goals",
+                            }:
+                                return response
+                            next_choice = page.get("continuation")
+                            if next_choice is None or next_choice == continuation:
+                                break
+                            continuation = next_choice
+                    return response
+
             def pass_search_state_history(
                 seed_id: str,
                 questions: Annotated[
@@ -3258,8 +3428,17 @@ class CodexSearchMcpServer:
                         | ({"explanation": explanation} if explanation is not None else {}),
                     )
 
+                publication_schema = (
+                    {
+                        "type": "object",
+                        "description": "Publish supported operating work and partial progress "
+                        "using this question's current capability_publication_schema.",
+                    }
+                    if "capability_publication_schema" in learning_pass_tools
+                    else capability_publication_schema()
+                )
                 publish_learning_capabilities.__annotations__["publication"] = Annotated[
-                    Any, WithJsonSchema(capability_publication_schema())
+                    Any, WithJsonSchema(publication_schema)
                 ]
                 self._mcp.tool(name="publish_learning_capabilities", structured_output=True)(
                     publish_learning_capabilities

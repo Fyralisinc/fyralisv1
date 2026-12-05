@@ -32,13 +32,10 @@ from fyralis.connectors import (
     RawObjectReader,
     deserialize_raw_capture_message,
 )
-from fyralis.connectors.notion.coverage import NotionCoverageIssueV1, NotionCoverageLimited
-from fyralis.connectors.notion.inventory import NotionCaptureWindowChanged
-from fyralis.connectors.notion.managed_types import ManagedNotionAuthorityV2
-from fyralis.connectors.notion.types import (
-    NotionDataSourceAuthorityV1,
-    NotionInstallationAuthorityV1,
-)
+from fyralis.connectors import NotionCoverageIssueV1, NotionCoverageLimited
+from fyralis.connectors import NotionCaptureWindowChanged
+from fyralis.connectors import ManagedNotionAuthorityV2
+from fyralis.connectors import NotionDataSourceAuthorityV1, NotionInstallationAuthorityV1
 from fyralis.foundation import TenantId
 from fyralis.ingestion import AuthorityAssertionV1
 

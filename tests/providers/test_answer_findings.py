@@ -222,3 +222,34 @@ def test_qualified_contract_cannot_fall_back_to_an_unbounded_generic_turn():
     value["max_input_characters"] = None
     with pytest.raises(ValidationError, match="bounded question"):
         SemanticTurnRequest.model_validate_json(json.dumps(value))
+
+
+@pytest.mark.parametrize("mixed_state_basis", (False, True))
+def test_nonfactual_basis_has_actionable_feedback_and_explicit_correction(mixed_state_basis):
+    from fyralis.semantic_loop import SemanticModelProtocolError, repair_diagnostic_guidance
+
+    turn = finding_turn()
+    if mixed_state_basis:
+        from tests.providers.test_state_answer_assembly import assembly_turn
+
+        turn = assembly_turn().model_copy(update={"question_state_composition": True})
+    segment = {
+        "claim": "Prioritize the launch because security sign-off is missing.",
+        "conditions": [],
+        "uncertainty": [],
+        "factual": False,
+        "basis": ["recovery-v1", "e1"] if mixed_state_basis else ["e1"],
+    }
+    payload = {
+        "calls": [{"tool": "answer", "segments": [segment], "coverage_statement": "visible"}]
+    }
+    with pytest.raises(SemanticModelProtocolError) as error:
+        parse_product_response(turn, json.dumps(payload))
+    assert error.value.issues == ("answer_nonfactual_basis_requires_factual_true_or_empty_basis",)
+    assert "set factual=true" in repair_diagnostic_guidance(error.value.issues[0])
+    segment["factual"] = True
+    corrected = parse_product_response(turn, json.dumps(payload))
+    assert corrected.calls[0].segments[0].citation_handles == turn.model_evidence_handles
+    segment.update(factual=False, basis=[], claim="Consider a short check-in.")
+    advice = parse_product_response(turn, json.dumps(payload))
+    assert advice.calls[0].segments[0].citation_handles == ()

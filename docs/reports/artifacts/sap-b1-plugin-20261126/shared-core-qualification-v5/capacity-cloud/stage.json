@@ -1,0 +1,15 @@
+{
+  "application_receipts": [
+    "capacity-cloud/infrastructure.json",
+    "capacity-cloud/profile.json"
+  ],
+  "executed_cases": [],
+  "infrastructure": "capacity-cloud/infrastructure.json",
+  "junit": "capacity-cloud/tests.xml",
+  "seconds": 278.9721781879998,
+  "selected_nodes": [
+    "tests/e2e/test_erp_synthetic_capacity.py::test_cloud_approved_capacity_profile"
+  ],
+  "stage": "capacity-cloud",
+  "status": "failed"
+}

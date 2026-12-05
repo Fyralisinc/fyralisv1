@@ -12,6 +12,11 @@ from fyralis.ingestion.commands import (
     derive_evidence_append_command_v1,
     verify_evidence_append_command_assertion_v1,
 )
+from fyralis.ingestion.telegram_identity import (
+    TELEGRAM_MANAGED_CUSTODY_ATTRIBUTES_V2,
+    telegram_managed_revision_key_v2,
+    telegram_managed_source_item_key_v2,
+)
 from fyralis.ingestion.types import (
     AdaptedEvidenceCommandV1,
     EvidenceSnapshotEnvelopeV1,
@@ -109,12 +114,6 @@ def adapt_native_chat_snapshot_v1(
     ):
         return _rejected(AdapterRejectionReasonV1.PRIMARY_OBJECT_CLAIM_MISMATCH)
     if telegram_v2:
-        from fyralis.connectors.telegram.managed import (
-            TELEGRAM_MANAGED_CUSTODY_ATTRIBUTES_V2,
-            telegram_managed_revision_key_v2,
-            telegram_managed_source_item_key_v2,
-        )
-
         try:
             account = int(attributes["telegram_account_user_id"])
             chat = int(attributes["telegram_chat_id"])

@@ -368,6 +368,7 @@ dependencies = [
     { name = "tree-sitter-rust" },
     { name = "uvicorn" },
     { name = "wasmtime" },
+    { name = "websockets" },
 ]
 
 [package.optional-dependencies]
@@ -382,7 +383,6 @@ code-index = [
 ingestion-runtime = [
     { name = "boto3" },
     { name = "confluent-kafka" },
-    { name = "websockets" },
 ]
 media-ingestion = [
     { name = "av" },
@@ -437,7 +437,7 @@ requires-dist = [
     { name = "tree-sitter-rust", specifier = "==0.24.2" },
     { name = "uvicorn", specifier = ">=0.35,<1" },
     { name = "wasmtime", specifier = ">=49,<50" },
-    { name = "websockets", marker = "extra == 'ingestion-runtime'", specifier = "==17.4" },
+    { name = "websockets", specifier = "==17.4" },
 ]
 provides-extras = ["code-embeddings", "code-index", "ingestion-runtime", "media-ingestion"]
 

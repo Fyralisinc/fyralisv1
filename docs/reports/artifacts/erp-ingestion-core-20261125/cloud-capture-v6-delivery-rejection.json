@@ -1,0 +1,9 @@
+{
+  "schema_version": "erp-capacity-failure-v1",
+  "stage": "native-confirmed-raw-publication",
+  "error": "Kafka delivery metadata does not match request",
+  "mismatch_fields_not_yet_instrumented": true,
+  "rejection_preserved": true,
+  "canonical_not_executed": true,
+  "semantic_repair_not_justified_without_reproduction": true
+}

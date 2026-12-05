@@ -58,27 +58,39 @@ class GoalGraphService:
         self._reader_authorizer = reader_authorizer or authorizer
 
     def read(self, principal: PrincipalContext, goal_id: str) -> GoalGraphSnapshot:
-        snapshot = self._snapshot(principal)
-        self._authorized_goals(principal, snapshot, (goal_id,), reader=True)
-        return self._graph.load(principal.tenant_id, principal, snapshot, goal_id=goal_id)
+        graphs = self.read_by_goal(principal, (goal_id,))
+        if goal_id not in graphs:
+            raise GoalGraphDenied("Goal graph endpoints are absent or inaccessible")
+        return graphs[goal_id]
+
+    def authorize_read(self, principal: PrincipalContext, goal: GoalVersion) -> None:
+        """Apply graph read policy to a freshly selected, visible Goal."""
+        if self._reader_authorizer is None or not self._reader_authorizer(principal, goal):
+            raise GoalGraphDenied("Goal graph command is not authorized")
 
     def read_many(
         self, principal: PrincipalContext, goal_ids: tuple[str, ...]
     ) -> GoalGraphSnapshot:
-        requested = tuple(dict.fromkeys(goal_ids))
-        if not requested:
-            return GoalGraphSnapshot()
-        snapshot = self._snapshot(principal)
-        self._authorized_goals(principal, snapshot, requested, reader=True)
-        relations: dict[str, GoalRelationVersion] = {}
-        routes: dict[str, GoalRouteVersion] = {}
-        for goal_id in requested:
-            local = self._graph.load(principal.tenant_id, principal, snapshot, goal_id=goal_id)
-            relations.update((item.relation_id, item) for item in local.relations)
-            routes.update((item.route_id, item) for item in local.routes)
+        graphs = self.read_by_goal(principal, goal_ids)
+        if graphs.keys() != set(goal_ids):
+            raise GoalGraphDenied("Goal graph endpoints are absent or inaccessible")
+        relations = {item.relation_id: item for graph in graphs.values() for item in graph.relations}
+        routes = {item.route_id: item for graph in graphs.values() for item in graph.routes}
         return GoalGraphSnapshot(
             relations=tuple(relations[key] for key in sorted(relations)),
             routes=tuple(routes[key] for key in sorted(routes)),
+        )
+
+    def read_by_goal(
+        self, principal: PrincipalContext, goal_ids: tuple[str, ...]
+    ) -> dict[str, GoalGraphSnapshot]:
+        """Keep each authorized anchor separate, omitting inaccessible anchors."""
+        policy = self._reader_authorizer
+        if not goal_ids or policy is None:
+            return {}
+        return self._graph.load_many(
+            principal.tenant_id, principal, self._snapshot(principal), goal_ids,
+            authorize=lambda goal: policy(principal, goal),
         )
 
     def write_relation(
@@ -127,8 +139,6 @@ class GoalGraphService:
         principal: PrincipalContext,
         snapshot: RetrievalSnapshot,
         goal_ids: tuple[str, ...],
-        *,
-        reader: bool = False,
     ) -> None:
         requested = tuple(dict.fromkeys(goal_ids))
         visible: list[GoalVersion] = []
@@ -144,8 +154,7 @@ class GoalGraphService:
             visible.extend(selected.goals)
         if {item.goal_id for item in visible} != set(requested):
             raise GoalGraphDenied("Goal graph endpoints are absent or inaccessible")
-        authorizer = self._reader_authorizer if reader else self._authorizer
-        if authorizer is None or any(not authorizer(principal, goal) for goal in visible):
+        if self._authorizer is None or any(not self._authorizer(principal, goal) for goal in visible):
             raise GoalGraphDenied("Goal graph command is not authorized")
 
 

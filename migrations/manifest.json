@@ -15,7 +15,8 @@
         "evidence/009_explicit_reassessment_routes.sql",
         "evidence/010_current_document_visibility.sql",
         "evidence/009_document_revision_attributes.sql",
-        "evidence/010_slack_thread_projection.sql"
+        "evidence/010_slack_thread_projection.sql",
+        "evidence/011_github_work_references.sql"
       ]
     },
     {
@@ -112,7 +113,15 @@
         "connector_runtime/053_whatsapp_product_question_constraints.sql",
         "connector_runtime/054_whatsapp_media_jobs.sql",
         "connector_runtime/055_whatsapp_media_ask.sql",
-        "connector_runtime/056_whatsapp_operator_repair.sql"
+        "connector_runtime/056_whatsapp_operator_repair.sql",
+        "connector_runtime/057_erp_provider_attempt_budget.sql",
+        "connector_runtime/058_erp_synthetic_current_authority.sql",
+        "connector_runtime/059_sap_b1_current_authority.sql",
+        "connector_runtime/060_sap_b1_capture_condition.sql",
+        "connector_runtime/056_whatsapp_intake_only.sql",
+        "connector_runtime/061_whatsapp_voice_questions.sql",
+        "connector_runtime/062_whatsapp_terminal_reply_receipts.sql",
+        "connector_runtime/063_whatsapp_combined_media_modes.sql"
       ]
     },
     {
@@ -274,7 +283,8 @@
         "workflow_assimilation/005_identity_recovery.sql",
         "workflow_assimilation/006_gap_processing_changes.sql",
         "workflow_assimilation/007_recovery_accounting.sql",
-        "workflow_assimilation/008_recovery_vacuum.sql"
+        "workflow_assimilation/008_recovery_vacuum.sql",
+        "workflow_assimilation/009_learning_pending_receipts.sql"
       ]
     },
     {
@@ -302,7 +312,22 @@
         "tool_execution/012_goal_pursuits.sql",
         "tool_execution/013_goal_pursuit_admissions.sql",
         "tool_execution/014_effect_identity.sql",
-        "tool_execution/015_provider_inbox_scan.sql"
+        "tool_execution/015_provider_inbox_scan.sql",
+        "tool_execution/016_work_history_indexes.sql",
+        "tool_execution/017_requester_reply_order.sql",
+        "tool_execution/018_work_poll_readiness.sql",
+        "tool_execution/019_analytics_preferences.sql",
+        "tool_execution/020_sales_analytics_preferences.sql",
+        "tool_execution/021_meeting_commitments.sql",
+        "tool_execution/022_jagadamba_financial_workflows.sql",
+        "tool_execution/023_simulated_staff_questions.sql",
+        "tool_execution/024_staff_case_subscriptions.sql",
+        "tool_execution/025_staff_case_activation_reviews.sql",
+        "tool_execution/026_staff_case_monitor.sql",
+        "tool_execution/027_staff_question_channels.sql",
+        "tool_execution/028_record_follow_ups.sql",
+        "tool_execution/029_record_follow_up_updates.sql",
+        "tool_execution/030_record_follow_up_shares.sql"
       ]
     },
     {
@@ -330,7 +355,12 @@
         "security/020_tool_execution_rls.sql",
         "security/021_github_code_acquisition_rls.sql",
         "security/022_notion_recovery_coverage_rls.sql",
-        "security/023_pilot_consolidation_rls.sql"
+        "security/023_pilot_consolidation_rls.sql",
+        "security/024_evidence_visibility_gate_plans.sql",
+        "security/025_current_evidence_visibility_sets.sql",
+        "security/026_batch_read_authority.sql",
+        "security/027_assimilation_lease_read_revision.sql",
+        "security/028_receivables_evidence_authority.sql"
       ]
     }
   ]

@@ -97,6 +97,35 @@ class PilotJourney:
         corrected_source,
     ):
         self.sign_in()
+        resources = self.phase(
+            "work-resources",
+            [
+                click("Work"),
+                {"do": "visible", "role": "link", "name": "Work resources", "exact": False},
+                {"do": "click", "role": "link", "name": "Work resources", "exact": False},
+                {"do": "click", "role": "link", "name": "Run a tool"},
+                {"do": "identity", "params": {"view": "work", "resource": "tools"}},
+                {"do": "visible", "role": "combobox", "name": "Operation"},
+            ],
+        )
+        assert any(
+            row["method"] == "GET"
+            and row["path"] == "/api/work/tools"
+            and row["code"] == 200
+            and row["contextSent"]
+            for row in resources["network"]
+        ), resources["network"]
+        self.phase(
+            "work-resources-return",
+            [
+                {"do": "size", "width": 375, "height": 812},
+                {"do": "click", "role": "link", "name": "Back to work"},
+                {"do": "identity", "params": {"view": "work"}},
+                {"do": "visible", "role": "heading", "name": "Work"},
+                {"do": "size", "width": 1440, "height": 900},
+                open_url("/"),
+            ],
+        )
         self.goal_id, self.version_id = str(goal_id), str(goal_version)
         self.goal_url = route(view="company", goal=self.goal_id)
         input_box = {"name": "Ask Fyralis", "role": "textbox"}
@@ -110,6 +139,7 @@ class PilotJourney:
                     "do": "first-offered",
                     "choices": [{"name": "Review company goals"}, {"name": "Company goals"}],
                 },
+                {"do": "visible", "role": "combobox", "name": "Filter company goals"},
                 contains(title_prefix),
                 click("Open goal: " + title_prefix, False),
                 contains("Where things stand"),
@@ -418,7 +448,14 @@ class PilotJourney:
                     contains(exact_comment),
                 ],
             )
-            self.phase("achieved-goal", [open_url(self.goal_url), contains("What was achieved")])
+            self.phase("achieved-goal", [
+                open_url(self.goal_url),
+                contains("What was achieved"),
+                {"do": "goal-achievement-layout"},
+                {"do": "size", "width": 375, "height": 812},
+                {"do": "goal-achievement-layout"},
+                {"do": "size", "width": 1440, "height": 900},
+            ])
             self.phase(
                 "achieved-home",
                 [open_url("/"), contains("Your priorities"), {"do": "home-attention-cleared"}],
@@ -450,7 +487,11 @@ class PilotJourney:
             "after-restart-home",
             [open_url("/"), contains("Your priorities"), {"do": "home-attention-cleared"}],
         )
-        self.phase("after-restart-goal", [open_url(self.goal_url), contains("What was achieved")])
+        self.phase("after-restart-goal", [
+            open_url(self.goal_url),
+            contains("What was achieved"),
+            {"do": "goal-achievement-layout"},
+        ])
         self.phase(
             "after-restart-thread",
             [open_url(self.ask_url), contains("Goal achieved"), contains("15.5 metric tonnes")],
