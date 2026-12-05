@@ -22,7 +22,12 @@ from fyralis.semantic_loop import (
 )
 
 if TYPE_CHECKING:
-    from fyralis.semantic_loop import AnswerCall, CapabilityView, SemanticTurnRequest
+    from fyralis.semantic_loop import (
+        AnswerCall,
+        CapabilityRecord,
+        CapabilityView,
+        SemanticTurnRequest,
+    )
 
 _EXECUTION_GUIDANCE = """
 GOAL_GAP_CONTRACT execution check
@@ -182,11 +187,25 @@ def guidance(request: "SemanticTurnRequest") -> str:
             )
         context = request.goal_assessment_context
         assert context is not None
+        if any(source.verified_lookup is not None for source in context.sources):
+            execution += (
+                "\nverified_work_lookups gives the executed lookup arguments for each linked original. "
+                "Use those arguments with that original's result to judge what was checked. "
+                "A planned query can omit values learned during Work.\n"
+            )
         if context.success_criteria:
             return execution + (
                 "\nReport exactly one condition per admitted success_criteria key as completion_key. "
                 "Use the indicated original source and item when required. A timed condition uses "
                 "when the event occurred at the source, including later-arriving evidence of that event. "
+                "For an exact native write, use its recorded completion as the proven upper bound. "
+                "The independent readback may arrive after that cutoff. A timed native read uses "
+                "when the observation was recorded. Require an authoritative current source "
+                "revision only for a criterion with requires_current_state=true. For other native "
+                "read criteria, use the completed observation and its required fields at the "
+                "recorded time. A null resource revision does not by itself invalidate that read. "
+                "For work_proof, an original marked execution_record is not an eligible witness. "
+                "Require a matching original marked native_verification for that criterion. "
                 "Keep any criterion without its eligible proof unresolved. A weaker result such as "
                 "Sent cannot satisfy delivery.\n"
             )
@@ -202,10 +221,11 @@ def guidance(request: "SemanticTurnRequest") -> str:
             "No eligible Person choices are issued; omit interventions. "
             "The host supplies its only permitted empty value.",
         )
-    if current_answer_wire(request) and request.capability_context:
+    if current_answer_wire(request) and capability_choices(request.capability_context):
         result += (
-            " For capability_uses choose an issued GC selector; the host binds the exact "
-            "capability ID and version. Do not reconstruct capability metadata.\n"
+            " For capability_uses choose an issued GC selector and the step keys listed for "
+            "that choice in the response schema. Use [] where no issued step applies. "
+            "The host binds the exact capability ID and version.\n"
         )
     return result
 
@@ -247,7 +267,9 @@ def _object(properties: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def capability_choices(capability_context: tuple["CapabilityView", ...]) -> dict[str, Any]:
+def capability_choices(
+    capability_context: tuple["CapabilityView", ...],
+) -> dict[str, "CapabilityRecord"]:
     """One issued selector map for the schema, display and exact native expansion."""
     return {
         "GC"
@@ -255,7 +277,15 @@ def capability_choices(capability_context: tuple["CapabilityView", ...]) -> dict
             json.dumps([view.record.capability_id, view.record.version]).encode()
         ).hexdigest()[:12]: view.record
         for view in capability_context
+        if view.record.status == "active"
     }
+
+
+class _UnissuedCapabilityStep(ValueError):
+    code = "goal_gap_capability_or_step_not_issued"
+
+    def __init__(self, reason: str) -> None:
+        super().__init__(f"{self.code}: {reason}")
 
 
 def inquiry_array_schema(
@@ -428,22 +458,35 @@ def schema(
         # eligible people, an explicit empty list remains a semantic decision.
         condition["properties"].pop("interventions")
         condition["required"].remove("interventions")
-    if capability_context:
+    choices = capability_choices(capability_context)
+    if choices:
         from fyralis.providers.capability_wire import capability_schema
         from fyralis.semantic_loop import CapabilityUse
 
+        fields = capability_schema(CapabilityUse)["properties"]
+        variants = []
+        for selector, record in choices.items():
+            steps = [step.key for step in record.definition.steps]
+            variants.append(
+                _object(
+                    {
+                        **fields,
+                        "capability": {
+                            "type": "string",
+                            "enum": [selector],
+                            "description": record.definition.name,
+                        },
+                        "step_keys": {
+                            **fields["step_keys"],
+                            "items": {"type": "string", "enum": steps},
+                        },
+                    }
+                )
+            )
         condition["properties"]["capability_uses"] = {
             "type": "array",
             "maxItems": 8,
-            "items": capability_schema(CapabilityUse),
-        }
-        choices = capability_choices(capability_context)
-        condition["properties"]["capability_uses"]["items"]["properties"]["capability"] = {
-            "type": "string",
-            "enum": list(choices),
-            "description": json.dumps(
-                {choice: record.definition.name for choice, record in choices.items()}
-            ),
+            "items": variants[0] if len(variants) == 1 else {"anyOf": variants},
         }
         condition["required"].append("capability_uses")
     return nullable(
@@ -607,6 +650,8 @@ def parse(
                     ),
                 }
             )
+        current = current_answer_wire(request)
+        choices = capability_choices(request.capability_context)
         conditions = []
         for index, condition in enumerate(raw["conditions"]):
             if isinstance(condition, dict) and not people:
@@ -631,34 +676,34 @@ def parse(
             }:
                 raise ValueError("Gap condition is incomplete")
             condition = dict(condition)
-            if (
-                current_answer_wire(request)
-                and request.capability_context
-                and ("capability_uses" not in condition)
-            ):
+            if current and choices and ("capability_uses" not in condition):
                 raise ValueError(
                     "goal_gap_capability_uses_required: select applicable issued capabilities "
                     "or explicitly choose [] when none applies"
                 )
-            if (
-                current_answer_wire(request)
-                and not request.capability_context
-                and ("capability_uses" in condition)
-            ):
+            if current and not choices and ("capability_uses" in condition):
                 raise ValueError("goal_gap_capability_uses_not_enabled")
             uses = []
             for use in condition.get("capability_uses", []):
                 use = dict(use)
                 ref = use.get("capability")
-                if current_answer_wire(request) and not isinstance(ref, str):
-                    raise ValueError(
+                if current and not isinstance(ref, str):
+                    raise _UnissuedCapabilityStep(
                         "goal_gap_capability_metadata_host_owned: choose one issued GC selector"
                     )
                 if isinstance(ref, str):
-                    issued = capability_choices(request.capability_context)
-                    if ref not in issued:
-                        raise ValueError("Select an issued capability")
-                    record = issued[ref]
+                    record = choices.get(ref)
+                    if record is None:
+                        raise _UnissuedCapabilityStep(
+                            "Select an issued capability or use an empty list."
+                        )
+                    keys = use.get("step_keys")
+                    if isinstance(keys, list) and all(isinstance(key, str) for key in keys):
+                        issued_steps = {step.key for step in record.definition.steps}
+                        if not set(keys) <= issued_steps:
+                            raise _UnissuedCapabilityStep(
+                                f"Select only step keys issued for {ref} or omit the capability use."
+                            )
                     use["capability"] = {
                         "capability_id": record.capability_id,
                         "version": record.version,
@@ -740,7 +785,8 @@ def parse(
             if isinstance(error, IssuedReferenceError):
                 raise
             raise ValueError(f"Invalid Goal gap metadata: {error}") from error
-        return None, reject_goal_gap(raw)
+        code = error.code if isinstance(error, _UnissuedCapabilityStep) else "goal_gap_invalid"
+        return None, reject_goal_gap(raw, code)
 
 
 def execution_answer(

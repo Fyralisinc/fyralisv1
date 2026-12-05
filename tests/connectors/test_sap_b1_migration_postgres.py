@@ -23,7 +23,11 @@ def test_capture_condition_migration_preserves_prior_attempts_and_is_idempotent(
         components=tuple(
             replace(
                 component,
-                migrations=tuple(path for path in component.migrations if path != relative),
+                migrations=(
+                    component.migrations[: component.migrations.index(relative)]
+                    if relative in component.migrations
+                    else component.migrations
+                ),
             )
             for component in bundle.components
         ),

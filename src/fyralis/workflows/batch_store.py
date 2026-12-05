@@ -56,14 +56,7 @@ class PostgresAssimilationBatches:
         batch_id = _batch_id(events)
         member_digest = _digest({"events": [_immutable_event(item) for item in events]})
         principal_digest = _digest(principal)
-        config_digest = _digest(
-            {
-                "semantic_execution": config.model_dump(mode="json"),
-                "workflow_max_attempts": max_attempts,
-                "policy_id": policy_id,
-                "target_size": target_size,
-            }
-        )
+        config_digest = _config_digest(config, max_attempts, policy_id, target_size)
         with (
             self._connect() as connection,
             connection.transaction(),
@@ -176,6 +169,120 @@ class PostgresAssimilationBatches:
                         cursor, tenant_id, batch_id, attempt_number, semantic_run_id, now
                     )
             return _load_batch(cursor, tenant_id, batch_id)
+
+    def reassess_interrupted_source_decisions(
+        self,
+        batch_id: str,
+        events: tuple[EvidenceRouteEvent, ...],
+        principal: PrincipalContext,
+        config: SemanticExecutionConfig,
+        *,
+        policy_id: str,
+    ) -> AssimilationBatch:
+        """Archive a superseded pre-publication attempt before issuing a fresh one."""
+        tenant = principal.tenant_id
+        target_size = len(events)
+        _validate_members(events, principal, target_size)
+        if _batch_id(events) != batch_id:
+            raise AssimilationEventConflict("Reassessment requires the original batch membership")
+        old_policy = "shared-identity-batch-v27-source-decisions"
+        current_digest = _config_digest(config, 2, policy_id, target_size)
+        parameters = (str(tenant), batch_id)
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            _transaction_lock(cursor, tenant, batch_id)
+            batch = _load_batch(cursor, tenant, batch_id, lock=True)
+            row = cursor.execute(
+                "SELECT * FROM workflow_assimilation.batches WHERE tenant_id=%s AND batch_id=%s",
+                parameters,
+            ).fetchone()
+            assert row is not None
+            if (
+                row["principal_digest"] != _digest(principal)
+                or row["member_digest"] != _digest({"events": [_immutable_event(e) for e in events]})
+                or row["target_size"] != target_size
+                or batch.current_attempt.attempt_number != 1
+                or batch.current_attempt.outcome is not None
+            ):
+                raise AssimilationJobConflict("Reassessment differs from the interrupted batch")
+
+            archived_error = "interrupted_contract_reassessed"
+            if (
+                batch.status is AssimilationStatus.RETRYABLE
+                and batch.last_error_code == archived_error
+                and row["config_digest"] == current_digest
+                and row["policy_id"] == policy_id
+            ):
+                return batch
+
+            session = cursor.execute(
+                "SELECT * FROM workflow_assimilation.shared_identity_sessions "
+                "WHERE tenant_id=%s AND batch_id=%s FOR UPDATE", parameters,
+            ).fetchone()
+            if (
+                batch.status not in {AssimilationStatus.RUNNING, AssimilationStatus.RETRYABLE}
+                or row["policy_id"] != old_policy
+                or session is None
+                or session["final_json"] is not None
+            ):
+                raise AssimilationJobConflict("No unfinished source-decisions session to reassess")
+            request = session["request_json"]
+            recovery = session["recovery_json"]
+            if (
+                request.get("contract") != old_policy
+                or request.get("principal") != principal.model_dump(mode="json")
+                or request.get("frozen_mixed_identity_routes")
+                or dict(zip(
+                    request.get("frozen_route_event_ids", ()), request.get("sources", ()),
+                    strict=True,
+                )) != {e.event_id: str(e.evidence_id) for e in events}
+                or any(recovery.get(key) for key in (
+                    "state_draft", "atomic_review", "workspace", "pending", "withdrawals",
+                ))
+            ):
+                raise AssimilationJobConflict("Reassessment requires an exact pre-publication session")
+            run = str(batch.current_attempt.semantic_run_id)
+            cursor.execute(
+                "SELECT 1 FROM semantic_runs.runs WHERE tenant_id=%s AND semantic_run_id=%s "
+                "UNION ALL SELECT 1 FROM memory.memory_commits "
+                "WHERE tenant_id=%s AND semantic_run_id=%s "
+                "UNION ALL SELECT 1 FROM objects.object_command_receipts "
+                "WHERE tenant_id=%s AND starts_with(command_id,%s) LIMIT 1",
+                (str(tenant), run, str(tenant), run, str(tenant), f"shared:{batch_id}:"),
+            )
+            if cursor.fetchone() is not None:
+                raise AssimilationJobConflict("Authoritative effects require reviewed recovery")
+            cursor.execute(
+                "INSERT INTO workflow_assimilation.batch_interruptions "
+                "(tenant_id,batch_id,attempt_number,attempt_record) "
+                "SELECT a.tenant_id,a.batch_id,a.attempt_number,to_jsonb(a) || "
+                "jsonb_build_object('previous_batch',to_jsonb(b),'shared_session',to_jsonb(s)) "
+                "FROM workflow_assimilation.batch_attempts a "
+                "JOIN workflow_assimilation.batches b USING(tenant_id,batch_id) "
+                "JOIN workflow_assimilation.shared_identity_sessions s USING(tenant_id,batch_id) "
+                "WHERE a.tenant_id=%s AND a.batch_id=%s AND a.attempt_number=b.current_attempt",
+                parameters,
+            )
+            if batch.status is AssimilationStatus.RUNNING:
+                cursor.execute(
+                    "UPDATE workflow_assimilation.batch_attempts SET status='retryable',"
+                    "error_code=%s,finished_at=%s WHERE tenant_id=%s AND batch_id=%s "
+                    "AND attempt_number=1",
+                    (archived_error, self._clock.now(), *parameters),
+                )
+            cursor.execute(
+                "UPDATE workflow_assimilation.batches SET status='retryable',config_digest=%s,policy_id=%s,"
+                "last_error_code=%s,updated_at=%s WHERE tenant_id=%s AND batch_id=%s",
+                (current_digest, policy_id, archived_error, self._clock.now(), *parameters),
+            )
+            cursor.execute(
+                "DELETE FROM workflow_assimilation.shared_identity_sessions "
+                "WHERE tenant_id=%s AND batch_id=%s", parameters,
+            )
+            return _load_batch(cursor, tenant, batch_id)
 
     def continue_interrupted(self, tenant_id: TenantId, batch_id: str) -> None:
         """Resume only an unfinished semantic session; archive its interrupted attempt.
@@ -536,6 +643,17 @@ def _immutable_event(event: EvidenceRouteEvent) -> dict[str, object]:
         "new_head_evidence_id": str(event.new_head_evidence_id),
         "created_at": event.created_at.isoformat(),
     }
+
+
+def _config_digest(
+    config: SemanticExecutionConfig, max_attempts: int, policy_id: str, target_size: int,
+) -> str:
+    return _digest({
+        "semantic_execution": config.model_dump(mode="json"),
+        "workflow_max_attempts": max_attempts,
+        "policy_id": policy_id,
+        "target_size": target_size,
+    })
 
 
 def _digest(value: BaseModel | dict[str, object]) -> str:

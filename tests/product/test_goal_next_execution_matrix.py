@@ -626,6 +626,16 @@ RETAINED_NATIVE_PROOF = {
         "test_explicit_restart_uses_fresh_authority_and_preserves_closed_allowance",
         ("preserved.status == 'cancelled'", "allowance == old.allowance"),
     ),
+    "verification_recovery": (
+        "tests/product/test_goal_work_recovery_journey.py",
+        "test_goal_ask_recovers_and_verifies_on_original_assignment",
+        (
+            "'verify' in verification_phases",
+            "resume_verification",
+            "len([item for item in simulator['writes']",
+            "close_reason == 'achieved'",
+        ),
+    ),
     "attribution": (
         "tests/product/test_goal_work_achievement_attribution.py",
         "test_current_goal_achievement_closes_with_inconclusive_attribution",
@@ -672,6 +682,7 @@ STATE_PROOF = {
         "handoff": "ordinary",
         "execute": "ordinary",
         "observe": "partial",
+        "verify": "verification_recovery",
         "reassess": "composed",
         "close": "composed",
     },
@@ -743,6 +754,7 @@ def test_execution_matrix_is_complete_and_retains_real_native_assertions():
         "handoff",
         "execute",
         "observe",
+        "verify",
         "reassess",
         "close",
     }
@@ -813,7 +825,8 @@ def test_execution_matrix_is_complete_and_retains_real_native_assertions():
         body = ast.unparse(function)
         assert all(fragment in body for fragment in required), (path, node, required)
         relative = str(path.relative_to(ROOT))
+        target = f"{relative}::{node}"
         assert any(
-            selected == relative or selected.split("::", 1) == [relative, node]
+            selected in {relative, target} or selected.startswith(target + "[")
             for selected in NODES
         ), (relative, node, "not selected by native gate")

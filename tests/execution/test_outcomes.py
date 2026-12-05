@@ -69,3 +69,31 @@ def test_revision_change_repairs_only_affected_finding_and_requires_new_acceptan
             (accepted.model_copy(update={"fix_revision": "wrong"}),),
             NOW,
         )
+
+
+def test_execution_of_old_revision_cannot_make_current_fix_ready():
+    mandate = MaintainedOutcome(
+        release="bridge",
+        finding_ids=("F1",),
+        desired="review_accepted",
+        fresh_for_seconds=3600,
+        ends_at=NOW + timedelta(days=1),
+        max_repairs=4,
+    )
+    observation = ReviewObservation(
+        finding_id="F1",
+        cursor=1,
+        observed_at=NOW,
+        complete=True,
+        repository="bridge",
+        fix_revision="R3",
+        executed_revision="R2",
+        test_artifact_id="test-R2",
+        readiness_status="satisfied",
+        accepted_revision="R3",
+        acceptance_status="satisfied",
+        acceptance_source_id="accept-R3",
+    )
+    result = assess_outcome(mandate, (), (observation,), NOW)
+    assert result.condition == "needs_work"
+    assert result.repair_findings == ("F1",)

@@ -6,6 +6,7 @@ from fyralis.app import GoalHostPolicy, compose_runtime
 from fyralis.foundation import TenantId
 from fyralis.objects import ObjectKind
 from fyralis.product import ProductGoalApiHttpApp
+from fyralis.retrieval import PostgresRetrieval
 from tests.goals.test_goal_runtime import GoalProvider
 from tests.product.test_goal_projections import TOKEN, invoke
 from tests.retrieval.conftest import principal, register_object
@@ -44,6 +45,14 @@ def test_scenario_acceptance_and_delegated_decision_flow(connection_factory, mon
         delegation_authorizer=alex_policy.delegation_authorizer,
         scenario_authorizer=alex_policy.scenario_authorizer,
     )
+    original_bootstrap = PostgresRetrieval.bootstrap
+
+    def bootstrap(self, tenant_id, principal, request, **kwargs):
+        assert not request.scope_id.startswith(("scenario:", "delegation:", "authority-binding:"))
+        return original_bootstrap(self, tenant_id, principal, request, **kwargs)
+
+    monkeypatch.setattr(PostgresRetrieval, "bootstrap", bootstrap)
+
     alex_app = ProductGoalApiHttpApp(runtime, bearer_secret=SecretStr(TOKEN), policy=alex_policy)
     priya_policy = alex_policy.model_copy(update={"actor_object_id": priya.object_id})
     priya_app = ProductGoalApiHttpApp(runtime, bearer_secret=SecretStr(TOKEN), policy=priya_policy)

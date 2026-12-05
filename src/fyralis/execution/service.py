@@ -48,8 +48,14 @@ from fyralis.execution.preparation_contracts import (
 from fyralis.execution.runner import WorkRunner, operation_id, settle_deferred_waits
 from fyralis.execution.store import PostgresWorkStore, WorkConflict, WorkNotFound
 from fyralis.foundation import AccessLabel, PrincipalContext, PursuitDispatchDenied, can_read
-from fyralis.tools import ToolInvocation, ToolRef, ToolRejected, ToolResult, canonical_json
-from fyralis.tools.reconciliation import preserve_unresolved_readback
+from fyralis.tools import (
+    ToolInvocation,
+    ToolRef,
+    ToolRejected,
+    ToolResult,
+    canonical_json,
+    preserve_unresolved_readback,
+)
 
 
 class WorkService:
@@ -75,6 +81,7 @@ class WorkService:
             [PrincipalContext, PreparationCommand], PreparationCommand | PreparationFeedback
         ]
         | None = None,
+        saved_reads_only: bool = False,
     ):
         if lease_duration <= timedelta(0):
             raise ValueError("Work lease duration must be positive")
@@ -82,6 +89,7 @@ class WorkService:
         self.labels, self.lease_duration = labels, lease_duration
         self.prepare = prepare
         self.inputs, self.authorize_input = inputs, authorize_input
+        self.saved_reads_only = saved_reads_only
         self._list_cursors: OrderedDict[str, tuple[str, str, str | None, str | None, str]] = (
             OrderedDict()
         )
@@ -90,6 +98,9 @@ class WorkService:
         self.live_input_observation: Callable[
             [PrincipalContext, WorkFrame, WorkInput], tuple[ToolInvocation, ToolResult] | None
         ] = lambda *_: None
+        self.validate_fresh_write: Callable[[PrincipalContext, WorkFrame, ToolInvocation], None] = (
+            lambda *_: None
+        )
         self.prepare_command_request = prepare_command_request
         self.prepare_intent_command = prepare_intent_command
         self.prepare_goal: (
@@ -100,6 +111,9 @@ class WorkService:
             | None
         ) = None
         self.goal_pursuit_service: Any | None = None
+        self.compiled_verification: Callable[[PrincipalContext, WorkFrame], WorkFrame | None] = (
+            lambda *_: None
+        )
         self.pursuit_tick: (
             Callable[
                 [PrincipalContext, str, Callable[[PrincipalContext, str], WorkFrame]], WorkFrame
@@ -110,10 +124,15 @@ class WorkService:
             Callable[[PrincipalContext, WorkFrame, PursuitDispatchDenied], None] | None
         ) = None
 
+    def _require_writable(self) -> None:
+        if self.saved_reads_only:
+            raise PermissionError("This Work service permits saved reads only")
+
     def prepare_command(
         self, principal: PrincipalContext, command: PreparationCommand
     ) -> WorkFrame | PreparationFeedback:
         """One origin-aware admission path; immutable replay precedes fresh preparation."""
+        self._require_writable()
         digest = preparation_digest(command)
         try:
             prior = self.read(principal, command.command_id)
@@ -151,6 +170,7 @@ class WorkService:
         *,
         values: dict[str, JsonValue] | None = None,
     ) -> WorkFrame | None:
+        self._require_writable()
         if self.prepare_intent_command is not None:
             command = self.prepare_intent_command(
                 principal,
@@ -225,6 +245,7 @@ class WorkService:
         *,
         inputs: tuple[WorkInput, ...] | None = None,
     ) -> WorkFrame:
+        self._require_writable()
         if not self.authorize(principal, request):
             raise PermissionError("Work scope and finite allowances require a current host grant")
         if request.deadline <= self.runner.clock.now():
@@ -240,8 +261,29 @@ class WorkService:
         )
 
     def read(self, principal: PrincipalContext, work_id: str) -> WorkFrame:
+        if self.saved_reads_only:
+            return self.read_saved(principal, work_id)
         frame = self.store.expire(principal, work_id, self.runner.clock.now())
         return self._authorized_frame(principal, frame)
+
+    def read_with_committed_reply(
+        self,
+        principal: PrincipalContext,
+        work_id: str | None,
+    ) -> tuple[WorkFrame, tuple[int, str] | None] | None:
+        if work_id is not None:
+            frame = self.read(principal, work_id)
+            record = self.store.committed_reply(principal, frame=frame)
+            return frame, (record[1], record[2]) if record else None
+        record = self.store.committed_reply(principal)
+        if record is None:
+            return None
+        work_id, version, message = record
+        try:
+            frame = self.read(principal, work_id)
+        except (WorkNotFound, PermissionError):
+            return None
+        return (frame, (version, message)) if version <= frame.version else None
 
     def read_saved(self, principal: PrincipalContext, work_id: str) -> WorkFrame:
         """Read committed custody without settling expiry or taking a writer lock.
@@ -293,6 +335,7 @@ class WorkService:
         cursor: str | None = None,
         limit: int = 20,
         goal_id: str | None = None,
+        saved_only: bool = False,
     ) -> dict[str, object]:
         """Bounded projection; each result passes the exact native historical reader."""
         valid = {
@@ -347,7 +390,11 @@ class WorkService:
         for (work_id,) in rows:
             scanned = work_id
             try:
-                frame = self.read(principal, work_id)
+                frame = (
+                    self.read_saved(principal, work_id)
+                    if saved_only
+                    else self.read(principal, work_id)
+                )
             except (PermissionError, WorkNotFound):
                 continue
             result.append(frame.model_dump(mode="json"))
@@ -361,8 +408,53 @@ class WorkService:
                     self._list_cursors.popitem(last=False)
         return {"items": result, "next_cursor": next_cursor}
 
-    def _context_is_current(self, principal: PrincipalContext, frame: WorkFrame) -> bool:
-        """One guard for model reservation, non-effect decisions and effect dispatch."""
+    def _work_result_is_current(
+        self,
+        principal: PrincipalContext,
+        frame: WorkFrame,
+        invocation: ToolInvocation,
+        position: int,
+        *,
+        context_labels: tuple[AccessLabel, ...] | None = None,
+        allow_historical_read: bool = False,
+    ) -> bool:
+        result = frame.results[position]
+        later: tuple[ToolResult, ...] = ()
+        if result.tool.tool_id == "artifact.index" and frame.request.maintenance is None:
+            step = frame.invocation_steps.get(result.command_id)
+            basis = frame.request.goal_step or frame.request.goal_completion
+            # Index navigation may predate this Work's own new outputs. A declared proof,
+            # handoff, or approval still refers to the exact catalog that was read.
+            if (
+                not any(check.tool == result.tool for check in frame.request.checks)
+                and not any(
+                    rule.source_tool == result.tool and rule.source_step == step
+                    for rule in frame.request.handoffs
+                )
+                and not any(
+                    step in rule.basis_steps for rule in frame.request.decision_requirements
+                )
+                and not (basis and basis.approval_bindings)
+            ):
+                later = frame.results[position + 1 :]
+        return self.runner.dispatcher.result_is_current(
+            principal,
+            invocation,
+            result,
+            resource_ids=frame.request.resource_ids,
+            context_labels=context_labels,
+            later_work_results=later,
+            allow_historical_read=allow_historical_read,
+        )
+
+    def _context_is_current(
+        self,
+        principal: PrincipalContext,
+        frame: WorkFrame,
+        *,
+        refresh_after_delivery: frozenset[ToolRef] = frozenset(),
+    ) -> bool:
+        """Check all authority and freshness, including before model or effect dispatch."""
         if not all(
             self.authorize_input(principal, item) and self.input_is_current(principal, item)
             for item in frame.inputs
@@ -372,14 +464,15 @@ class WorkService:
         try:
             return all(
                 result.command_id in invocations
-                and self.runner.dispatcher.result_is_current(
+                and self._work_result_is_current(
                     principal,
+                    frame,
                     invocations[result.command_id],
-                    result,
-                    resource_ids=frame.request.resource_ids,
+                    position,
                     context_labels=frame.effective_labels(),
+                    allow_historical_read=result.tool in refresh_after_delivery,
                 )
-                for result in frame.results
+                for position, result in enumerate(frame.results)
                 if result.status == "completed"
                 and result.command_id not in frame.invalidated_commands
             )
@@ -463,6 +556,7 @@ class WorkService:
         wait_key: str | None = None,
         decision: DecisionReply | None = None,
     ) -> WorkFrame:
+        self._require_writable()
         if decision is not None:
             decision = DecisionReply.model_validate(decision)
             if kind != "reply":
@@ -500,6 +594,9 @@ class WorkService:
                     update={
                         "pending": None if result.status != "uncertain" else frame.pending,
                         "phase": "idle" if result.status != "uncertain" else frame.phase,
+                        "write_connection_hold": (
+                            None if result.status == "completed" else frame.write_connection_hold
+                        ),
                     }
                 )
 
@@ -598,6 +695,7 @@ class WorkService:
             elif kind == "resume":
                 if frame.status != "needs_attention":
                     raise WorkConflict("Only attention work needs explicit resumption")
+                frame = self.runner.resume_write_connection(principal, frame)
             elif frame.pending is not None:
                 raise WorkConflict("Reconcile the pending action before steering")
             if kind != "reply" and wait_key is not None:
@@ -698,6 +796,7 @@ class WorkService:
         Lost response recovery uses the saved control's version/wait identity, never a
         freshly read version or a newly guessed wait. Provider replies use WorkEventService.
         """
+        self._require_writable()
         if kind not in {"cancel", "resume", "reply", "steer"}:
             raise ValueError("Choose a supported conversational work control")
         if kind != "reply" and (
@@ -750,6 +849,7 @@ class WorkService:
         inputs: tuple[WorkInput, ...] = (),
     ) -> WorkFrame:
         # This hook is called by an installed poll/event adapter, not message interpretation.
+        self._require_writable()
         current = self.store.read(principal, work_id)
         if isinstance(current.request.maintenance, MaintainedCondition):
             if any(not isinstance(item, ConditionObservation) for item in observations):
@@ -1077,16 +1177,14 @@ class WorkService:
             return frame
         stale: set[str] = set(frame.invalidated_commands)
         invocations = {item.command_id: item for item in frame.invocations}
-        for result in frame.results:
+        for position, result in enumerate(frame.results):
             if result.status != "completed" or result.command_id in stale:
                 continue
             invocation = invocations.get(result.command_id)
             if invocation is None:
                 raise PermissionError("Saved result has no authorized native invocation")
             # Denied disclosure is never downgraded into a refreshable stale result.
-            if not self.runner.dispatcher.result_is_current(
-                principal, invocation, result, resource_ids=frame.request.resource_ids
-            ):
+            if not self._work_result_is_current(principal, frame, invocation, position):
                 stale.add(result.command_id)
         if stale == set(frame.invalidated_commands):
             return frame
@@ -1143,12 +1241,14 @@ class WorkService:
             return self.read(principal, frame.request.command_id)
 
     def tick(self, principal: PrincipalContext, work_id: str) -> WorkFrame:
+        self._require_writable()
         if self.pursuit_tick is not None:
             return self.pursuit_tick(principal, work_id, self._tick)
         return self._tick(principal, work_id)
 
     def record_execution_denial(self, principal: PrincipalContext, work_id: str) -> None:
         """Expose a safe blocker without disturbing leases, held actions or human waits."""
+        self._require_writable()
         with self.store.connect() as conn:
             row = self.store._load(conn, principal, work_id, lock=True)
             frame = row["frame"]
@@ -1195,31 +1295,46 @@ class WorkService:
         lease = claimed
         try:
             if lease.frame.status == "running" and not lease.frame.has_reservation:
-                frame = self.runner.reserve_model(principal, lease.frame)
-                lease = self.store.save(
-                    principal, lease, frame, "model_reserved", self.runner.clock.now()
-                )
-                if frame.status == "running":
-                    decision_lease = lease
+                verification = self.compiled_verification(principal, lease.frame)
+                if verification is not None:
+                    lease = self.store.save(
+                        principal,
+                        lease,
+                        verification,
+                        "verification_reserved",
+                        self.runner.clock.now(),
+                    )
+                else:
 
                     def decision_guard() -> None:
                         try:
                             self.store.assert_lease(
-                                principal, work_id, decision_lease.fence, self.runner.clock.now()
+                                principal, work_id, lease.fence, self.runner.clock.now()
                             )
                             if not self.authorize(
-                                principal, decision_lease.frame.request
-                            ) or not self._context_is_current(principal, decision_lease.frame):
+                                principal, lease.frame.request
+                            ) or not self._context_is_current(principal, lease.frame):
                                 raise WorkConflict("Work authority or source inputs changed")
                         except WorkConflict:
                             raise ToolRejected(
                                 "work_stopped", "Refresh current authority and source inputs."
                             ) from None
 
-                    frame = self.runner.decide(principal, lease.frame, decision_guard)
-                    lease = self.store.save(
-                        principal, lease, frame, "decided", self.runner.clock.now()
-                    )
+                    frame = self.runner.decide_issued(principal, lease.frame, decision_guard)
+                    if frame is None:
+                        frame = self.runner.reserve_model(principal, lease.frame)
+                        lease = self.store.save(
+                            principal, lease, frame, "model_reserved", self.runner.clock.now()
+                        )
+                        if frame.status == "running":
+                            frame = self.runner.decide(principal, lease.frame, decision_guard)
+                            lease = self.store.save(
+                                principal, lease, frame, "decided", self.runner.clock.now()
+                            )
+                    else:
+                        lease = self.store.save(
+                            principal, lease, frame, "decided", self.runner.clock.now()
+                        )
             if lease.frame.has_reservation and lease.frame.status == "running":
                 active_lease = lease
 
@@ -1233,6 +1348,8 @@ class WorkService:
                             and not self._context_is_current(principal, active_lease.frame)
                         ):
                             raise WorkConflict("Work grant was revoked")
+                        if check_sources and active_lease.frame.pending is not None:
+                            self.compiled_verification(principal, active_lease.frame)
                     except WorkConflict:
                         raise ToolRejected(
                             "work_stopped",
@@ -1281,18 +1398,23 @@ class WorkService:
                     failed_recheck: tuple[ToolInvocation, ToolResult] | None = None
                     refreshed_input: tuple[ToolInvocation, ToolResult] | None = None
                     checked_live = False
+                    checked_write = False
 
                     def recheck_live_observations() -> bool:
-                        nonlocal lease, checked_live, failed_recheck, refreshed_input
+                        nonlocal lease, checked_live, checked_write, failed_recheck, refreshed_input
                         if checked_live:
                             return False
-                        from fyralis.providers.pursuit_dispatch import allowance_view, reserve_tool
+                        from fyralis.foundation import allowance_view, reserve_tool
 
                         by_source: dict[
                             tuple[ToolRef, str] | None,
                             tuple[ToolInvocation, ToolResult, bool],
                         ] = {}
                         work = lease.frame
+                        if not checked_write:
+                            assert work.pending is not None
+                            self.validate_fresh_write(principal, work, work.pending)
+                            checked_write = True
                         basis = work.request.goal_step or work.request.goal_completion
                         exact_approval = (
                             work.pending is not None

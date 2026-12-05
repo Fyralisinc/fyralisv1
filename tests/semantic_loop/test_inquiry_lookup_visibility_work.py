@@ -99,12 +99,16 @@ def _old_ranking(connect, tenant, viewer, snapshot, focus):
 
 
 def _assert_primitives(queries, *, frozen=True, focus=True):
-    # Family discovery uses raw edges + exact identity authorization; candidate inputs
-    # then require one current Evidence set, one frozen set and one exact Object set.
+    # Candidate support is batched once. A frozen lookup checks both authority epochs
+    # in the same statement, so current visibility cannot race historical visibility.
     assert len(queries) <= (6 if frozen else 5), queries
-    assert sum("SELECT item.evidence_id FROM evidence.items" in q for q in queries) == (
-        2 if frozen else 1
-    )
+    (visibility,) = [
+        query for query in queries if "evidence.current_document_evidence_visible_ids(" in query
+    ]
+    assert "evidence_id=readable.evidence_id" in visibility
+    assert ("epoch.same_document_epoch" in visibility) == frozen
+    assert ("evidence_sequence<=%s" in visibility) == frozen
+    assert ("evidence.document_evidence_visible_at(" in visibility) == frozen
     assert sum("WITH RECURSIVE paths" in q for q in queries) == (2 if focus else 1)
 
 
@@ -283,7 +287,10 @@ def test_lookup_104_inputs_preserves_exact_pages_and_bounds_each_fresh_read(
     queries.clear()
     assert activate(counted) == expected_activation
     assert len(queries) <= 11
-    assert sum("SELECT item.evidence_id FROM evidence.items" in q for q in queries) == 4
+    scalar = [q for q in queries if "SELECT item.evidence_id FROM evidence.items" in q]
+    batched = [q for q in queries if "evidence.current_document_evidence_visible_ids(" in q]
+    assert (len(scalar), len(batched)) == (2, 1), queries
+    assert "epoch.same_document_epoch" in batched[0]
     assert sum("WITH RECURSIVE paths" in q for q in queries) == 1
     work["activation_sql"] = len(queries)
 

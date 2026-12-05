@@ -12,14 +12,13 @@ from typing import Annotated, Literal
 from pydantic import Field
 
 from fyralis.app.hr_source_authority import HRConfigurationV1, _digest
-from fyralis.connectors.ashby.native import (
-    AshbyAuthorityV1,
-    AshbyClientV1,
-    AshbyPositionV1,
-    decode_jobs_page,
+from fyralis.connectors import AshbyAuthorityV1, AshbyClientV1, AshbyPositionV1, decode_jobs_page
+from fyralis.connectors import (
+    HiBobReadOnlyClientV1,
+    normalize_people,
+    verify_hibob_metadata as verify_metadata,
 )
-from fyralis.connectors.hibob.native import HiBobReadOnlyClientV1, normalize_people, verify_metadata
-from fyralis.connectors.runtime import TrialCaptureAuthorityV1, TrialFileCustody
+from fyralis.connectors import TrialCaptureAuthorityV1, TrialFileCustody
 from fyralis.foundation import Contract
 
 Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]

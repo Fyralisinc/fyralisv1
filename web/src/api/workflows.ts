@@ -86,6 +86,23 @@ export type WorkflowPhase =
   | "reusable"
   | "blocked"
   | "cancelled";
+export type InvoiceQualificationRow = {
+  line_id: string;
+  gap: string;
+  unit: string;
+  receipt_ids: string[];
+};
+export type InvoiceQualificationDifference = {
+  line_id: string;
+  expected: InvoiceQualificationRow | null;
+  actual: InvoiceQualificationRow | null;
+};
+type InvoiceWorkflowReport = {
+  invoice_id: string;
+  rows: InvoiceQualificationRow[];
+  source: ArtifactRef;
+  report: ArtifactRef;
+};
 export type WorkflowProjection = {
   format_version: 1;
   authoring_id: string;
@@ -111,6 +128,29 @@ export type WorkflowProjection = {
   can_continue?: boolean;
   selection_only?: boolean;
   can_promote: boolean;
+  qualification_status?: WorkFrame["status"] | "starting" | null;
+  qualification_issue_error?: string | null;
+  qualification_work?: WorkFrame | null;
+  invoice_qualification?: {
+    invoice_slot?: string;
+    output_slot?: string;
+    resource_id: string;
+  } | null;
+  qualification_expectation?: {
+    evidence_id: string;
+    digest: string;
+    rows: InvoiceQualificationRow[];
+    invoice_key: string;
+  } | null;
+  qualification_differences?: InvoiceQualificationDifference[] | null;
+  invoice_report?: InvoiceWorkflowReport;
+  invoice_comparison?: {
+    invoice_id: string;
+    report: InvoiceWorkflowReport;
+    differences: InvoiceQualificationDifference[];
+  };
+  requires_qualification_case?: boolean;
+  policy?: { scope: string[]; expires_at: string };
   pending_control?: boolean;
   preparation_feedback?: PreparationFeedback | null;
   sources: WorkflowSource[];
@@ -121,6 +161,7 @@ export type WorkflowOperation =
   | "revise_case"
   | "revise_method"
   | "approve_trial"
+  | "qualify_case"
   | "save_method"
   | "cancel";
 export type WorkflowCommand = {
@@ -134,6 +175,13 @@ export type WorkflowCommand = {
     values?: Record<string, unknown>;
     scope?: string;
     trial_work_id?: string;
+    invoice_revision?: number;
+    expected_artifacts?: {
+      resource_id: string;
+      artifact_id: string;
+      format: "csv" | "json" | "text" | "document";
+      expected_json: string;
+    }[];
   };
 };
 

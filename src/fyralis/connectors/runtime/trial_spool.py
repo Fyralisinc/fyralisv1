@@ -5,6 +5,7 @@ import os
 import struct
 import tempfile
 from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Annotated, Literal, cast
 
@@ -132,6 +133,35 @@ def _file_digest(path: Path) -> str:
     return digest.hexdigest()
 
 
+@contextmanager
+def _spool_lock(root: Path, mode: int) -> Iterator[None]:
+    with (root / ".seal.lock").open("ab") as lock:
+        fcntl.flock(lock, mode)
+        yield
+
+
+def _retire_staged_duplicates(
+    root: Path, manifest: TrialObservationSpoolManifestV1 | JiraTrialObservationSpoolManifestV2
+) -> None:
+    records = root / "records"
+    if records.is_symlink() or not records.is_dir():
+        return
+    removed = False
+    for identity, digest in zip(
+        manifest.record_identity_digests, manifest.record_wire_digests, strict=True
+    ):
+        path = records / f"{identity}.json"
+        if not path.is_symlink() and path.is_file() and _file_digest(path) == digest:
+            path.unlink()
+            removed = True
+    if removed:
+        directory = os.open(records, os.O_RDONLY)
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+
+
 class TrialObservationSpool:
     def __init__(self, root: Path, capture_manifest: TrialCaptureManifestV1) -> None:
         if capture_manifest.source_type not in {"slack", "notion", "fireflies", "web"}:
@@ -169,6 +199,10 @@ class TrialObservationSpool:
             raise TrialSpoolConflict("observation source type does not match capture")
 
     def stage(self, value: NormalizedObservationV1) -> bool:
+        with _spool_lock(self._root, fcntl.LOCK_EX):
+            return self._stage(value)
+
+    def _stage(self, value: NormalizedObservationV1) -> bool:
         if (self._root / "manifest.json").exists():
             raise TrialSpoolConflict("trial observation spool is already sealed")
         self._assert_observation_authority(value)
@@ -188,6 +222,16 @@ class TrialObservationSpool:
     def seal(
         self, *, skips: tuple[str, ...], truncations: tuple[str, ...]
     ) -> TrialObservationSpoolManifestV1:
+        with _spool_lock(self._root, fcntl.LOCK_EX):
+            manifest = self._seal(skips=skips, truncations=truncations)
+            for _ in self.iter_verified():
+                pass
+            _retire_staged_duplicates(self._root, manifest)
+            return manifest
+
+    def _seal(
+        self, *, skips: tuple[str, ...], truncations: tuple[str, ...]
+    ) -> TrialObservationSpoolManifestV1:
         manifest_path = self._root / "manifest.json"
         if manifest_path.exists():
             try:
@@ -198,7 +242,6 @@ class TrialObservationSpool:
                 raise TrialSpoolConflict("trial spool manifest is malformed") from error
             if existing.skips != skips or existing.truncations != truncations:
                 raise TrialSpoolConflict("trial spool was sealed with different accounting")
-            self._verify(existing)
             return existing
 
         identities: list[str] = []
@@ -349,6 +392,10 @@ class JiraTrialObservationSpoolV2:
             raise TrialSpoolConflict("observation source type does not match capture")
 
     def stage(self, value: NormalizedObservationV2) -> bool:
+        with _spool_lock(self._root, fcntl.LOCK_SH):
+            return self._stage(value)
+
+    def _stage(self, value: NormalizedObservationV2) -> bool:
         if (self._root / "manifest.json").exists():
             raise TrialSpoolConflict("trial observation spool is already sealed")
         self._assert_observation_authority(value)
@@ -376,6 +423,16 @@ class JiraTrialObservationSpoolV2:
     def seal(
         self, *, skips: tuple[str, ...], truncations: tuple[str, ...]
     ) -> JiraTrialObservationSpoolManifestV2:
+        with _spool_lock(self._root, fcntl.LOCK_EX):
+            manifest = self._seal(skips=skips, truncations=truncations)
+            for _ in self.iter_verified():
+                pass
+            _retire_staged_duplicates(self._root, manifest)
+            return manifest
+
+    def _seal(
+        self, *, skips: tuple[str, ...], truncations: tuple[str, ...]
+    ) -> JiraTrialObservationSpoolManifestV2:
         canonical_skips = tuple(sorted(set(skips)))
         canonical_truncations = tuple(sorted(set(truncations)))
         manifest_path = self._root / "manifest.json"
@@ -388,7 +445,6 @@ class JiraTrialObservationSpoolV2:
                 raise TrialSpoolConflict("trial spool manifest is malformed") from error
             if existing.skips != canonical_skips or existing.truncations != canonical_truncations:
                 raise TrialSpoolConflict("trial spool was sealed with different accounting")
-            self._verify(existing)
             return existing
 
         identities: list[str] = []

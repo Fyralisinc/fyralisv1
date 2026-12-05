@@ -8,7 +8,7 @@ from uuid import uuid4
 from pydantic import Field
 
 from fyralis.foundation import Clock, Contract, ObjectId, PrincipalContext, RunId, SystemClock
-from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval, RetrievalSnapshot
+from fyralis.retrieval import PostgresRetrieval, RetrievalSnapshot
 from fyralis.semantic_loop import (
     AuthorityScope,
     Delegation,
@@ -229,15 +229,9 @@ class DelegationService:
             raise DelegationDenied("Delegation Goals are absent, inaccessible, or unauthorized")
 
     def _snapshot(self, principal: PrincipalContext) -> RetrievalSnapshot:
-        return self._retrieval.bootstrap(
-            principal.tenant_id,
-            principal,
-            BootstrapRequest(
-                mode=BootstrapMode.ANSWER,
-                scope_id=RunId("delegation:" + uuid4().hex),
-                question="Read or update an explicit Delegation.",
-            ),
-        ).snapshot
+        return self._retrieval.freeze_snapshot(
+            principal.tenant_id, principal, RunId("delegation:" + uuid4().hex)
+        )
 
 
 __all__ = [

@@ -35,6 +35,8 @@ class BrowserSessionView(Contract):
     context_required: bool = False
     identity: BrowserIdentity | None = None
     release_id: str | None = None
+    company_name: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    reporting_timezone: str | None = Field(default=None, exclude_if=lambda value: value is None)
     actor_object_id: str | None = None
     operations: dict[str, bool] = Field(default_factory=dict)
     goal_owner_options: tuple[BrowserOption, ...] = ()
@@ -57,6 +59,8 @@ class ProductBrowserSessionApp:
         token_factory: Callable[[], str] | None = None,
         actor_object_id: str | None = None,
         operation_availability: Mapping[str, bool] | None = None,
+        company_name: str | None = None,
+        reporting_timezone: str | None = None,
         goal_owner_options: tuple[Mapping[str, str], ...] = (),
         direct_local_access: bool = False,
         capability_provider_options: tuple[Mapping[str, str], ...] = (),
@@ -90,6 +94,8 @@ class ProductBrowserSessionApp:
             {
                 "actor_object_id": actor_object_id,
                 "operations": dict(operation_availability or {}),
+                "company_name": company_name,
+                "reporting_timezone": reporting_timezone,
                 "goal_owner_options": tuple(dict(item) for item in goal_owner_options),
                 **(
                     {

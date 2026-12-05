@@ -1,4 +1,4 @@
-import { findAskSurface } from "../test/askSurface";
+import { openRecentConversation, findAskSurface } from "../test/askSurface";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   act,
@@ -102,9 +102,7 @@ it("returns a goal conversation's exact draft and scope after a Home detour, the
   ).toBeNull();
   write("And who is waiting for me — 東京 / مرحبا?");
   await user.click(screen.getByRole("button", { name: "Home" }));
-  await user.click(
-    screen.getByRole("button", { name: /Return to conversation/ }),
-  );
+  await openRecentConversation(user);
   result = await findAskSurface();
   await within(result).findByRole("textbox");
   expect(input()).toHaveValue("And who is waiting for me — 東京 / مرحبا?");
@@ -139,9 +137,7 @@ it("keeps a company conversation broad and its draft intact after inspecting the
       name: /^Open (?:goal: )?Launch Atlas for enterprise customers$/,
     }),
   );
-  await user.click(
-    screen.getByRole("button", { name: /Return to conversation/ }),
-  );
+  await openRecentConversation(user);
   result = await findAskSurface();
   await within(result).findByRole("textbox");
   expect(input()).toHaveValue("How does this compare across the company?");

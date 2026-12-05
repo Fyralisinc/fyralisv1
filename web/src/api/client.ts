@@ -2,6 +2,7 @@ import type {
   AskResponse,
   GoalPursuitProjection,
   WorkFrame,
+  SavedWorkReply,
   AssessmentCoverage,
   CompanyProjection,
   DecisionVersion,
@@ -23,6 +24,8 @@ import type {
 import { decodeSession, sessionIdentity } from "./session";
 import type { DraftRecovery } from "../app/goalReplies";
 
+export const assignmentDraftThreadPrefix = "assignment-draft:";
+
 export interface PrivateGoalWriting {
   key: string;
   goal_id: string;
@@ -31,18 +34,26 @@ export interface PrivateGoalWriting {
   recovery: DraftRecovery | null;
 }
 import type { ReadingContext } from "../app/readingContext";
+export interface WorkspaceAskScope {
+  subscription_id: string;
+  snapshot_id: string;
+  case_id?: string;
+}
 export interface AskThreadSummary {
   thread_id: string;
   goal_id: string | null;
   title: string;
   updated_at: string;
   has_draft?: boolean;
+  workspace_scope?: WorkspaceAskScope;
 }
 export interface AskThreadView extends AskThreadSummary {
   origin_request_id?: string | null;
   latest_request_id?: string;
   latest_request_status?: AskResponse["status"];
   draft_context?: ReadingContext | null;
+  workspace_scope_expired?: boolean;
+  workspace_label?: string;
   earlier_cursor?: string | null;
   draft: string;
   draft_revision: number;
@@ -147,7 +158,10 @@ export class ApiError extends Error {
   }
 }
 
-export async function requestBlob(path: string): Promise<Blob> {
+export async function requestBlob(
+  path: string,
+  signal?: AbortSignal,
+): Promise<Blob> {
   const epoch = sessionEpoch;
   if (sessionSuspended) throw new ApiError(401, "session_changed");
   const headers = new Headers();
@@ -156,6 +170,7 @@ export async function requestBlob(path: string): Promise<Blob> {
     credentials: "same-origin",
     cache: "no-store",
     headers,
+    signal,
   });
   if (epoch !== sessionEpoch || sessionSuspended)
     throw new ApiError(401, "session_changed");
@@ -245,22 +260,50 @@ export async function request<T>(
       throw new ApiError(401, "session_changed");
     return request<T>(path, init, false);
   }
-  // Only this native correction contract exposes public guidance in `detail`.
-  // Other exception details and raw validation dumps are not browser messages.
+  // Native correction contracts allow public guidance in `detail`.
   const workflowCorrection =
     response.status === 422 &&
     /^\/workflows\/authoring\/[^/]+\/commands$/.test(path) &&
     body.error === "workflow_needs_correction";
-  const correctionMessage = workflowCorrection
-    ? typeof body.detail === "string" &&
-      body.detail.trim().length > 0 &&
-      body.detail.length <= 2000 &&
-      !/[\r\n]|input_value=|input_type=|validation error for|traceback/i.test(
-        body.detail,
-      )
-      ? body.detail.trim()
-      : "Review the named inputs and current example revisions before trying again."
-    : undefined;
+  const invoiceCorrection =
+    response.status === 422 &&
+    path === "/invoices/import" &&
+    body.error === "invoice_needs_correction";
+  const analyticsCorrection =
+    response.status === 422 &&
+    /^\/analytics\/(procurement|inventory|receivables|sales)(\/import)?(?:\?|$)/.test(
+      path,
+    ) &&
+    body.error === "analytics_needs_correction";
+  const caseCorrection =
+    response.status === 422 &&
+    path.startsWith("/work/staff-cases/") &&
+    body.error === "case_subscription_needs_correction";
+  const followUpCorrection =
+    path === "/workspace/follow-ups/record" &&
+    ((response.status === 422 && body.error === "invalid_follow_up") ||
+      (response.status === 409 && body.error === "follow_up_conflict"));
+  const correctionMessage =
+    workflowCorrection ||
+    invoiceCorrection ||
+    analyticsCorrection ||
+    caseCorrection ||
+    followUpCorrection
+      ? typeof body.detail === "string" &&
+        body.detail.trim().length > 0 &&
+        body.detail.length <= 2000 &&
+        !/[\r\n]|input_value=|input_type=|validation error for|traceback/i.test(
+          body.detail,
+        )
+        ? body.detail.trim()
+        : followUpCorrection
+          ? "Check the owner and due date, then try again."
+          : caseCorrection
+            ? "Check the selected source, matching fields and follow-up time, then try again."
+            : invoiceCorrection
+              ? "Review the ERP export and its Finance control total."
+              : "Review the named inputs and current example revisions before trying again."
+      : undefined;
   if (!response.ok)
     throw new ApiError(
       response.status,
@@ -340,7 +383,9 @@ async function finishAsk(
     const saveReply = rememberReply && ownsPending();
     if (ownsPending()) sessionStorage.removeItem(key);
     if (answer.status === "failed")
-      throw new ApiError(422, "answer_unavailable");
+      throw answer.error === "workspace_scope_expired"
+        ? new ApiError(409, answer.error)
+        : new ApiError(422, "answer_unavailable");
     if (answer.status === "cancelled") throw new ApiError(409, "ask_cancelled");
     if (saveReply && bookmarkReply) saveAskRequest(answer.conversation_id);
     return answer;
@@ -581,7 +626,9 @@ export const api = {
     return request<GoalIndex>(`/goals?${params}`, { signal });
   },
   readWork: (id: string) =>
-    request<{ work: WorkFrame }>(`/work/${encodeURIComponent(id)}`),
+    request<{ work: WorkFrame; last_reply?: SavedWorkReply | null }>(
+      `/work/${encodeURIComponent(id)}`,
+    ),
   readGoalPursuit: (goalId: string, pursuitId: string) =>
     request<{ goal_pursuit: GoalPursuitProjection }>(
       `/goals/${encodeURIComponent(goalId)}/pursuits/${encodeURIComponent(pursuitId)}`,
@@ -598,7 +645,17 @@ export const api = {
     },
   ) =>
     request<
-      | { kind: "work"; work: WorkFrame }
+      | {
+          kind: "work";
+          work: WorkFrame;
+          acknowledgement?: {
+            work_id: string;
+            command_id: string;
+            operation: string;
+            committed_version: number;
+            status: "committed";
+          };
+        }
       | {
           kind: "acknowledgement";
           work_id: string;
@@ -697,6 +754,15 @@ export const api = {
       thread_id?: string;
       parent_request_id?: string;
       message_text?: string;
+      message_intent?: "start_work" | "add_workflow";
+      invoice_context?: import("../model").InvoiceAskContext;
+      invoice_workflow_basis?: {
+        authoring_id: string;
+        revision: number;
+        review_digest: string | null;
+      };
+      analytics_context?: import("../model").AnalyticsAskContext;
+      workspace_scope?: WorkspaceAskScope;
       message_context?: string;
       goal_version_id?: string;
       state_entry_version_id?: string;
@@ -786,7 +852,12 @@ export const api = {
         title: string;
         updated_at: string;
       }[];
-    }>(`/ask/threads?${query}`);
+    }>(`/ask/threads?${query}`).then((listing) => ({
+      ...listing,
+      threads: listing.threads.filter(
+        ({ thread_id }) => !thread_id.startsWith(assignmentDraftThreadPrefix),
+      ),
+    }));
   },
   readAskReply: (id: string) =>
     request<AskResponse>(`/ask/${encodeURIComponent(id)}`),
@@ -796,6 +867,8 @@ export const api = {
     ),
   askDraft: (id: string) =>
     request<AskThreadView>(`/ask/threads/${encodeURIComponent(id)}?draft=1`),
+  refreshAskWorkspace: (id: string) =>
+    request<WorkspaceAskScope>(`/ask/threads/${encodeURIComponent(id)}/scope`),
   saveAskDraft: (
     threadId: string,
     goalId: string | undefined,
@@ -803,6 +876,7 @@ export const api = {
     revision: number,
     context?: ReadingContext,
     originRequestId?: string,
+    workspaceScope?: WorkspaceAskScope,
   ) =>
     request<{ draft_revision: number }>("/ask/threads/draft", {
       method: "POST",
@@ -814,6 +888,7 @@ export const api = {
         revision,
         context: context ?? null,
         origin_request_id: originRequestId,
+        workspace_scope: workspaceScope,
       }),
     }),
   privateGoalWriting: () =>
@@ -827,7 +902,7 @@ export const api = {
   cancelAsk: async (pendingScope?: string, requestId?: string) => {
     const id = requestId ?? pendingAskRequest(pendingScope);
     if (id)
-      await request<AskResponse>(`/ask/${encodeURIComponent(id)}/cancel`, {
+      return request<AskResponse>(`/ask/${encodeURIComponent(id)}/cancel`, {
         method: "POST",
       });
   },

@@ -3,13 +3,19 @@ import hashlib
 import pytest
 
 from fyralis.connectors.runtime import (
+    JiraTrialObservationSpoolV2,
     TrialCaptureAuthorityV1,
     TrialCaptureManifestV1,
     TrialObservationSpool,
     TrialSpoolConflict,
+    trial_spool,
 )
 from fyralis.ingestion import observation_identity_digest_v1
 from tests.ingestion.test_trial_observation import observation
+from tests.support.app_jira_trial_import_postgres import _authority as jira_capture_manifest
+from tests.support.app_jira_trial_import_postgres import _observation as jira_observation
+from tests.support.app_source_trial_postgres import _manifest as source_capture_manifest
+from tests.support.ingestion_trial_adapter import notion_observation
 
 
 def authority() -> TrialCaptureAuthorityV1:
@@ -101,6 +107,57 @@ def test_same_revision_different_normalized_content_conflicts_and_tamper_is_reje
     spool_path.write_bytes(spool_path.read_bytes() + b"tamper")
     with pytest.raises(TrialSpoolConflict, match="digest"):
         spool.read_verified()
+
+
+@pytest.mark.parametrize("source_type", ["slack", "notion", "jira"])
+@pytest.mark.parametrize("after_manifest", [False, True])
+def test_seal_retry_retires_duplicates_and_reopens_original_observation(
+    tmp_path, monkeypatch, source_type, after_manifest,
+):
+    if source_type == "jira":
+        value = jira_observation("jira_issue.json")
+        capture = jira_capture_manifest(value, "a")
+        spool_type = JiraTrialObservationSpoolV2
+    else:
+        value = observation() if source_type == "slack" else notion_observation()
+        capture = source_capture_manifest(value, source_type)
+        spool_type = TrialObservationSpool
+
+    spool = spool_type(tmp_path, capture)
+    assert spool.stage(value)
+    (staged,) = (tmp_path / "records").glob("*.json")
+    exact_staged = staged.read_bytes()
+    write = trial_spool._atomic_write
+
+    def interrupted(path, content):
+        if path.name != "manifest.json" or after_manifest:
+            write(path, content)
+        if path.name == "manifest.json":
+            raise RuntimeError("interrupted manifest publication")
+
+    with monkeypatch.context() as cut:
+        cut.setattr(trial_spool, "_atomic_write", interrupted)
+        with pytest.raises(RuntimeError, match="interrupted manifest publication"):
+            spool.seal(skips=(), truncations=())
+    assert (tmp_path / "manifest.json").exists() == after_manifest
+    assert staged.read_bytes() == exact_staged
+
+    restarted = spool_type(tmp_path, capture)
+    if after_manifest:
+        # An existing manifest does not establish custody if the sealed bytes changed.
+        sealed = next(tmp_path.glob("*.spool"))
+        exact_sealed = sealed.read_bytes()
+        sealed.write_bytes(exact_sealed[:-1])
+        with pytest.raises(TrialSpoolConflict, match="digest"):
+            restarted.seal(skips=(), truncations=())
+        assert staged.read_bytes() == exact_staged
+        sealed.write_bytes(exact_sealed)
+
+    manifest = restarted.seal(skips=(), truncations=())
+    assert not staged.exists()
+    assert hashlib.sha256(exact_staged).hexdigest() in manifest.record_wire_digests
+    assert restarted.read_verified() == (value,)
+    assert restarted.seal(skips=(), truncations=()) == manifest
 
 
 def test_spool_authority_and_seal_are_immutable(tmp_path) -> None:

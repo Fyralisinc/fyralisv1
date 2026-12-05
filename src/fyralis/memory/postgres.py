@@ -453,6 +453,7 @@ class MemoryLedger:
             connection.transaction(),
             connection.cursor() as cursor,
         ):
+            now = self._clock.now()
             cursor.execute(
                 """
                 UPDATE memory.memory_outbox
@@ -464,8 +465,9 @@ class MemoryLedger:
                   AND event_id = %s
                   AND status = 'processing'
                   AND claimed_by = %s
+                  AND lease_until > %s
                 """,
-                (self._clock.now(), str(tenant_id), event_id, worker_id),
+                (now, str(tenant_id), event_id, worker_id, now),
             )
             if cursor.rowcount != 1:
                 raise MemoryOutboxClaimConflict(

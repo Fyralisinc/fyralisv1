@@ -226,5 +226,6 @@ def document_handoff_bindings(
             invoke,
             authorize_output=authorize,
             output_is_current=current,
+            authoritative_output_currentness=True,
         ),
     )

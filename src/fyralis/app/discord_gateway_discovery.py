@@ -15,15 +15,15 @@ from urllib.request import ProxyHandler, Request, build_opener
 from pydantic import SecretStr
 
 from fyralis.app.discord_sourceauthority import CurrentDiscordSelectionV1
-from fyralis.connectors.discord.onboarding_http import (
-    _discord_api_origin,
-    _NoRedirects,
-    _ReadableResponse,
-    _retry_after,
+from fyralis.connectors import (
+    discord_api_origin as _discord_api_origin,
+    DiscordNoRedirects as _NoRedirects,
+    DiscordReadableResponse as _ReadableResponse,
+    discord_retry_after as _retry_after,
 )
-from fyralis.connectors.discord.parsing import DiscordNativeIngestionError, parse_json_object_v1
-from fyralis.connectors.discord.types import DISCORD_API_BASE
-from fyralis.connectors.http import (
+from fyralis.connectors import DiscordNativeIngestionError, parse_json_object_v1
+from fyralis.connectors import DISCORD_API_BASE
+from fyralis.connectors import (
     SourceAccessOrExistenceUnknown,
     SourceAuthenticationError,
     SourceHttpLimitsV1,

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
 
 from fyralis.app.whatsapp_gateway_runtime import (
@@ -56,7 +58,7 @@ def test_media_ask_composition_rejects_a_different_media_principal(
         monkeypatch.setenv(name, value)
     with pytest.raises(ValueError, match="one exact shared principal"):
         attach_environment_whatsapp_media_v1(
-            object(),
+            SimpleNamespace(intake_allowed_senders=None),
             object(),
             questions=object(),  # type: ignore[arg-type]
         )

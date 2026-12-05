@@ -8,8 +8,6 @@ from pydantic import Field
 
 from fyralis.foundation import Contract, PrincipalContext, RunId
 from fyralis.retrieval import (
-    BootstrapMode,
-    BootstrapRequest,
     PostgresRetrieval,
     RetrievalSnapshot,
 )
@@ -54,15 +52,9 @@ class AuthorityBindingService:
     def write(
         self, principal: PrincipalContext, request: AuthorityBindingWriteRequest
     ) -> AuthorityBindingVersion:
-        snapshot = self._retrieval.bootstrap(
-            principal.tenant_id,
-            principal,
-            BootstrapRequest(
-                mode=BootstrapMode.ANSWER,
-                scope_id=RunId("authority-binding:" + uuid4().hex),
-                question="Record explicit authority for a Goal-scoped product action.",
-            ),
-        ).snapshot
+        snapshot = self._retrieval.freeze_snapshot(
+            principal.tenant_id, principal, RunId("authority-binding:" + uuid4().hex)
+        )
         self._authorized_goals(principal, snapshot, request.binding.target_goal_ids)
         return self._store.write(
             principal.tenant_id,

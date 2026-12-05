@@ -52,7 +52,7 @@ def test_source_migration_bundle_matches_the_immutable_hash_lock() -> None:
         if line
     }
 
-    assert bundle.migration_count == 284
+    assert bundle.migration_count == len(locked) - 1
     assert bundle.origin == "explicit"
     assert locked == bundle.file_digests
     assert set(locked) == {"manifest.json", *bundle.migration_paths}
@@ -157,6 +157,7 @@ def test_wheel_build_is_reproducible_and_carries_exact_migration_bytes(tmp_path:
 
 
 def test_fresh_wheel_runs_outside_the_checkout(tmp_path: Path) -> None:
+    expected_count = load_migration_bundle(ROOT / "migrations").migration_count
     wheel = _build_wheel(tmp_path / "wheel")
     environment = tmp_path / "environment"
     venv.EnvBuilder(with_pip=True, symlinks=True).create(environment)
@@ -189,7 +190,7 @@ def test_fresh_wheel_runs_outside_the_checkout(tmp_path: Path) -> None:
         capture_output=True,
         text=True,
     )
-    assert '"migration_count":284' in inspection.stdout
+    assert json.loads(inspection.stdout)["migration_count"] == expected_count
     assert '"origin":"package"' in inspection.stdout
 
     release = subprocess.run(
@@ -201,7 +202,7 @@ def test_fresh_wheel_runs_outside_the_checkout(tmp_path: Path) -> None:
         text=True,
     )
     assert '"version":"0.1.0"' in release.stdout
-    assert '"migration_count":284' in release.stdout
+    assert json.loads(release.stdout)["migration_count"] == expected_count
 
     imported = subprocess.run(
         [str(python), "-c", "import fyralis; print(fyralis.__version__)"],

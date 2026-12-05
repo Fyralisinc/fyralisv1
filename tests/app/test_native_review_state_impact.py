@@ -85,6 +85,33 @@ def test_late_source_acquisition_publishes_without_disjoint_author_repair(
                 and not session.searches
             ):
                 session.search(InlineSearchQuestions(questions=tuple(saved["questions"])))
+                # Search's bounded State projection can return a single entry.
+                # Acquire both saved-case entries through the exact State-page API.
+                issued = session.lookup(
+                    IdentityBatchLookup.model_validate_json(
+                        json.dumps(
+                            {
+                                "sources": [
+                                    {
+                                        "source": "S1",
+                                        "names": ["Kiln A"],
+                                        "questions": [
+                                            "When is Kiln A QA scheduled?",
+                                            "What is the protected commissioning outcome?",
+                                        ],
+                                    }
+                                ],
+                            }
+                        )
+                    )
+                )
+                assert {
+                    match["belief"]
+                    for item in issued["sources"]
+                    for question in item["state_questions"]
+                    for match in question["matches"]
+                } == {"seed-kiln-0", "seed-kiln-1"}
+                session.turn()
                 if interrupted:
                     raise RuntimeError("after late source acquisition")
             return super()._admit_atomic_native(session, proposal, **kwargs)
@@ -109,23 +136,37 @@ def test_late_source_acquisition_publishes_without_disjoint_author_repair(
         new_rows = {json.dumps(x, sort_keys=True) for x in after[name]}
         assert set(old_rows) <= new_rows
 
-    # The exact saved native delta contains both Kiln entries. Current search preparation
-    # delivers one; the remaining unseen entry has no proposal dependency touching its owner
-    # or references. Existing relevant entries stay protected.
+    # QA enters through late acquisition. Commissioning and the relevant Mill
+    # entry already appeared in the author's bounded context.
     request, output, seen = captures[-1]
-    kiln = {
+    late = {
         b.belief.token
         for owner in request.objects
         for b in owner.beliefs
-        if b.belief.token.startswith("seed-kiln-")
+        if b.belief.token not in seen
     }
-    assert kiln == {"seed-kiln-0", "seed-kiln-1"}
-    assert "seed-kiln-1" in seen
+    assert late == {"seed-kiln-0"}
+    assert {"seed-kiln-1", "seed-mill-0"} <= seen.keys()
+    assert native._new_unreviewed_state(request, output, seen) == []
+
+    # Exercise the guard with both Kiln entries unseen as in the captured case.
+    # Removing one entry from the delivered set changes no proposal dependency.
+    seen = {token: value for token, value in seen.items() if token != "seed-kiln-1"}
     unseen = [
         (owner, b) for owner in request.objects for b in owner.beliefs if b.belief.token not in seen
     ]
-    assert {b.belief.token for _, b in unseen} == {"seed-kiln-0"}
+    assert {b.belief.token for _, b in unseen} == {"seed-kiln-0", "seed-kiln-1"}
     assert native._new_unreviewed_state(request, output, seen) == []
+    for _, unreviewed in unseen:
+        required = request.model_copy(
+            update={
+                "required_state_review_entry_handles": (unreviewed.belief,),
+            }
+        )
+        assert any(
+            item["belief"]["token"] == unreviewed.belief.token
+            for item in native._new_unreviewed_state(required, output, seen)
+        )
     owner, belief = unseen[0]
     scope = native._proposal_state_review_objects(request, output)
     assert scope and owner.object not in scope

@@ -40,6 +40,10 @@ from fyralis.semantic_loop.object_states import (
 if TYPE_CHECKING:
     from .scientific_learning import LearningHypothesisRequest, ScientificLearningSeedRequest
 
+CAPABILITY_PUBLICATION_CONTRACTS = (
+    "scientific-learning-v50", "scientific-learning-v51",
+)
+
 ConnectionFactory = Callable[[], Connection[Any]]
 _PreparedBasisAuthorization = Callable[[PrincipalContext], None]
 BasisAuthorizer = Callable[
@@ -840,11 +844,11 @@ class PostgresCapabilityStore:
                     "USING(tenant_id,learning_run_id) WHERE s.tenant_id=%s AND "
                     "s.seed_id=%s AND s.status='testing' AND p.status='inflight' "
                     "AND p.budget_checkpoint IS NULL AND "
-                    "b.contract_version IN('scientific-learning-v50',"
-                    "'scientific-learning-v51') AND "
+                    "b.contract_version=ANY(%s) AND "
                     "c.issued_context=%s::jsonb FOR UPDATE OF s,c,p"
                 ),
-                (str(principal.tenant_id), context.seed_id, context.model_dump_json()),
+                (str(principal.tenant_id), context.seed_id,
+                 list(CAPABILITY_PUBLICATION_CONTRACTS), context.model_dump_json()),
             ).fetchone()
             if active is None:
                 raise PermissionError(

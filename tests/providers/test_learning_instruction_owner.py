@@ -53,4 +53,35 @@ def test_current_native_policy_preserves_each_existing_phase(exploratory, publis
         "Retry an exact read when possible; state a retrieval gap if still unavailable.",
         1,
     )
+    # The current effect permits a supported finding and its open inquiry together.
+    # Require both new directions and preserve the byte witness for surrounding policy.
+    comparison = (
+        "When the records support a reusable bounded comparison, submit learned_belief with the exact\n"
+        "cases, conditions, exceptions and limits. If two reports directly record outcomes under comparable\n"
+        "stated conditions, save their scoped reported comparison even while the causal account needs more\n"
+        "evidence. Judge falsification against that scoped comparison. If the broader explanation remains\n"
+        "consequentially open, include next_needed with that learned_belief to retain the inquiry as well. "
+        "Use investigation alone only when no independently\n"
+        "supported, useful comparison or finding can be published. Do not seek an experiment simply because\n"
+        "descriptive understanding cannot establish causality.\n"
+    )
+    publication = (
+        "inquiry. Use next_needed on learned_belief to keep the unresolved question open "
+        "while publishing the supported finding as State. An investigation alone does not "
+        "publish a comparison for Ask. "
+    )
+    assert emitted.count(comparison) == (0 if exploratory else 1)
+    assert emitted.count(publication) == 1
+    previous_policy = previous_policy.replace(
+        comparison,
+        "When the meaningful question remains consequentially unresolved, use the existing investigation\n"
+        "outcome with its actual unresolved question and decisive next_needed; do not mark it settled\n"
+        "because a narrower comparison is supported. Do not manufacture an inquiry when the records suffice,\n"
+        "or seek an experiment simply because descriptive understanding cannot establish causality.\n",
+        1,
+    ).replace(
+        publication,
+        "inquiry. next_needed is the inquiry's decisive remaining evidence need. ",
+        1,
+    )
     assert hashlib.sha256(previous_policy.encode()).hexdigest() == expected

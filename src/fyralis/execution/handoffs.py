@@ -100,6 +100,13 @@ def materialize_handoffs(
             value = json_pointer(json.loads(source.data_json or "null"), reference.output_pointer)
             _assign(arguments, reference.target_pointer, value)
         except (KeyError, IndexError, TypeError, ValueError) as error:
+            if source.tool.tool_id == "artifact.index":
+                query = json.loads(source_invocation.arguments_json).get("query")
+                if query and not json.loads(source.data_json or "{}").get("artifacts"):
+                    raise ToolRejected(
+                        "named_artifact_missing",
+                        f"The reviewed case could not find the managed artifact {query!r}.",
+                    ) from error
             raise ToolRejected(
                 "handoff_pointer_invalid", "Correct the declared typed source or argument."
             ) from error

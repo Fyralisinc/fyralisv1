@@ -8,6 +8,7 @@ from typing import Any
 from uuid import uuid4
 
 from psycopg import Connection
+from psycopg.errors import DeadlockDetected, SerializationFailure
 from psycopg.types.json import Jsonb
 
 from fyralis.execution.goal_pursuit import (
@@ -100,6 +101,47 @@ class GoalPursuitStore:
             predecessor = run.pursuit_id
         return runs
 
+    def work_history(self, p: PrincipalContext, state: GoalPursuit) -> tuple[bool, int, int]:
+        """Read the assignment's issued Work and writes from their owning journals."""
+        lineage = (
+            [state.pursuit_id]
+            if state.admission_number == 1
+            else [
+                run.pursuit_id
+                for run in self.read_lineage(p, state.pursuit_id)
+                if run.admission_number <= state.admission_number
+            ]
+        )
+        with self.connect() as connection:
+            row = connection.execute(
+                """
+                WITH issued AS (
+                    SELECT frame_json::jsonb AS frame
+                    FROM tool_execution.work
+                    WHERE tenant_id = %s AND principal_id = %s
+                      AND frame_json::jsonb->'request'->'goal_step'->>'pursuit_id' = ANY(%s)
+                ), commands AS (
+                    SELECT DISTINCT invocation->>'command_id' AS command_id
+                    FROM issued, jsonb_array_elements(frame->'invocations') AS invocation
+                )
+                SELECT EXISTS (SELECT 1 FROM issued),
+                    count(*) FILTER (WHERE actions.status = 'confirmed'),
+                    count(*) FILTER (WHERE actions.status IN ('submitted', 'uncertain'))
+                FROM commands
+                JOIN tool_execution.actions AS actions USING (command_id)
+                WHERE actions.tenant_id = %s AND actions.principal_id = %s
+                """,
+                (
+                    str(p.tenant_id),
+                    str(p.principal_id),
+                    lineage,
+                    str(p.tenant_id),
+                    str(p.principal_id),
+                ),
+            ).fetchone()
+        assert row is not None
+        return row
+
     def find(self, p: PrincipalContext, goal_id: str, goal_version: str) -> GoalPursuit | None:
         with self.connect() as connection:
             row = connection.execute(
@@ -184,7 +226,10 @@ class GoalPursuitStore:
                 ),
             )
             saved = self._load(connection, p, state.pursuit_id, lock=True)[0]
-            if saved.instruction != state.instruction:
+            if (
+                saved.instruction != state.instruction
+                or saved.assessment_only != state.assessment_only
+            ):
                 raise WorkConflict(
                     "An assignment with different instructions already exists for this Goal"
                 )
@@ -200,6 +245,8 @@ class GoalPursuitStore:
         authorization_id: str,
         authorization: dict[str, Any],
         retire_work: Callable[[Connection[Any]], None] | None = None,
+        saved_handoff: dict[str, Any] | None = None,
+        saved_draft: dict[str, Any] | None = None,
     ) -> GoalPursuit:
         new = GoalPursuit.model_validate_json(new.model_dump_json())
         new.validate_wait()
@@ -288,6 +335,12 @@ class GoalPursuitStore:
                 ),
             )
             self._event(conn, current, authorization_id, "restart", intent)
+            if saved_handoff is not None:
+                self._event(
+                    conn, new, f"{new.pursuit_id}:handoff:{new.cycle}", "handoff", saved_handoff
+                )
+                if saved_draft is not None:
+                    self._event(conn, new, f"draft:{new.next_run_id}", "draft", saved_draft)
             return new
 
     @contextmanager
@@ -344,13 +397,34 @@ class GoalPursuitStore:
         self, p: PrincipalContext, pursuit_id: str, command_id: str, kind: str
     ) -> dict[str, Any] | None:
         with self.connect() as connection:
-            self._load(connection, p, pursuit_id)
+            pursuit, _, _ = self._load(connection, p, pursuit_id)
             row = connection.execute(
                 "SELECT payload FROM tool_execution.goal_pursuit_events "
                 "WHERE tenant_id=%s AND pursuit_id=%s AND command_id=%s AND kind=%s",
                 (str(p.tenant_id), pursuit_id, command_id, kind),
             ).fetchone()
-            return None if row is None else row[0]
+            if row is None:
+                return None
+            payload = row[0]
+            if kind != "achieved" or "receipt" in payload:
+                return payload
+            if payload["closure_version"] != pursuit.closure_version:
+                raise WorkConflict("Goal event does not identify the committed closure")
+            receipt = connection.execute(
+                "SELECT terminal_outcome->'goal_receipt' FROM semantic_runs.runs "
+                "WHERE tenant_id=%s AND semantic_run_id=%s AND status='completed' "
+                "AND terminal_outcome#>>'{goal_receipt,versions,0,goal_id}'=%s "
+                "AND terminal_outcome#>>'{goal_receipt,versions,0,version_id}'=%s",
+                (
+                    str(p.tenant_id),
+                    payload["semantic_run_id"],
+                    pursuit.goal_id,
+                    pursuit.closure_version,
+                ),
+            ).fetchone()
+            if receipt is None:
+                raise WorkConflict("Canonical Goal closure receipt is missing or changed")
+            return {"assessment_id": payload["assessment_id"], "receipt": receipt[0]}
 
     def transition(
         self,
@@ -361,21 +435,28 @@ class GoalPursuitStore:
         kind: str,
         operation: Callable[[Connection[Any], GoalPursuit], tuple[dict[str, Any], dict[str, Any]]],
     ) -> GoalPursuit:
-        """Borrow one transaction for native Next adoption and durable launch intent."""
-        with self.connect() as connection, connection.transaction():
-            connection.execute("SET TRANSACTION ISOLATION LEVEL SERIALIZABLE")
-            old, active, until = self._load(connection, p, pursuit_id, lock=True)
-            if (
-                active != token
-                or until is None
-                or until <= self.clock.now()
-                or old.status != "active"
-            ):
-                raise WorkConflict("Pursuit is stopped or lease changed")
-            changes, payload = operation(connection, old)
-            return self._write(
-                connection, old, old.model_copy(update=changes), command_id, kind, payload
-            )
+        """Commit prepared adoption or closure with its receipt as one local operation."""
+        retries_remaining = 2
+        while True:
+            try:
+                with self.connect() as connection, connection.transaction():
+                    connection.execute("SET TRANSACTION ISOLATION LEVEL SERIALIZABLE")
+                    old, active, until = self._load(connection, p, pursuit_id, lock=True)
+                    if (
+                        active != token
+                        or until is None
+                        or until <= self.clock.now()
+                        or old.status != "active"
+                    ):
+                        raise WorkConflict("Pursuit is stopped or lease changed")
+                    changes, payload = operation(connection, old)
+                    return self._write(
+                        connection, old, old.model_copy(update=changes), command_id, kind, payload
+                    )
+            except (SerializationFailure, DeadlockDetected):
+                if retries_remaining == 0:
+                    raise
+                retries_remaining -= 1
 
     def control(
         self,
@@ -421,7 +502,11 @@ class GoalPursuitStore:
                     raise PursuitStopped(
                         "Resume cannot replenish model calls", reason="model_limit"
                     )
-                if not old.assessment_only and old.allowance.tool_calls >= old.allowance.tool_limit:
+                if (
+                    not old.assessment_only
+                    and old.allowance.tool_calls >= old.allowance.tool_limit
+                    and not (old.phase == "verify" and _replay_completed_phase)
+                ):
                     raise PursuitStopped("Resume cannot replenish tool calls", reason="tool_limit")
             if kind == "resume" and old.status not in {"paused", "needs_attention"}:
                 raise WorkConflict("Resume requires a pause or explicit correction")

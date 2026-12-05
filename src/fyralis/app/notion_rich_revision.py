@@ -26,19 +26,19 @@ from fyralis.connectors import (
     deserialize_raw_capture_message,
     raw_broker_message_bytes_v3,
 )
-from fyralis.connectors.notion.inventory import NotionCaptureWindowChanged
-from fyralis.connectors.notion.managed_documents import (
+from fyralis.connectors import NotionCaptureWindowChanged
+from fyralis.connectors import (
     ManagedNotionDocumentAdaptationV2,
     ManagedNotionDocumentAdaptationV3,
 )
-from fyralis.connectors.notion.managed_types import ManagedNotionAuthorityV2
-from fyralis.connectors.notion_documents import (
-    _NOTION_DOCUMENT_POLICY_V1,
-    _microseconds,
+from fyralis.connectors import ManagedNotionAuthorityV2
+from fyralis.connectors import (
+    NOTION_DOCUMENT_POLICY_V1 as _NOTION_DOCUMENT_POLICY_V1,
+    notion_revision_microseconds as _microseconds,
     normalize_notion_document_v1,
 )
 from fyralis.evidence import DocumentOccurrence
-from fyralis.evidence.errors import DocumentRevisionConflict
+from fyralis.evidence import DocumentRevisionConflict
 from fyralis.ingestion import AuthorityAssertionV1
 
 _PREFIX = "notion_rich_"

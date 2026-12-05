@@ -55,6 +55,7 @@ from fyralis.execution.grounding import (
     GroundingResult,
     WorkPreparationNeeded,
 )
+from fyralis.foundation import PursuitAllowance
 from fyralis.execution.improvement import (
     CaseMeasurement,
     ImprovementComparison,
@@ -99,6 +100,7 @@ from fyralis.execution.preparation_contracts import (
     ResourceSelector,
     SlotArgument,
     SlotValue,
+    StepRequirement,
     WorkflowTrialPreparationContext,
     WorkKind,
     WorkStepBinding,
@@ -112,7 +114,6 @@ from fyralis.execution.store import PostgresWorkStore, WorkConflict, WorkLease, 
 
 # Deliberate public contracts used by current component boundaries.
 from fyralis.execution.worker import WorkPoll, WorkWorker
-from fyralis.foundation.pursuit_allowance import PursuitAllowance
 
 __all__ = [
     "ArgumentConstraint",
@@ -175,6 +176,7 @@ __all__ = [
     "ReviewObservation",
     "SlotArgument",
     "SlotValue",
+    "StepRequirement",
     "WorkConflict",
     "WorkContext",
     "WorkControlAcknowledgement",
@@ -257,3 +259,129 @@ from fyralis.execution.preparation_validation import (  # noqa: E402
 )
 
 __all__ += ["PreparationSchemaValidation", "validate_preparation"]
+
+from fyralis.execution.comparison_rules import (
+    ComparisonSource,
+    Measurement,
+    RuleValidation,
+    replay_rule,
+    validation_examples,
+    verify_examples,
+)
+from fyralis.execution.contracts import Status, settle_result
+from fyralis.execution.decisions import decision_prompt
+from fyralis.execution.follow_up import (
+    FollowUpCase,
+    FollowUpDefinition,
+    FollowUpIntent,
+    FollowUpProgress,
+    LogFollowUp,
+    Note,
+    ReadFollowUps,
+    StartFollowUp,
+    TeachFollowUp,
+)
+from fyralis.execution.goal_completion import GoalCompletionBasis, GoalCriterion
+from fyralis.execution.goal_pursuit import (
+    GoalPursuitAuthorityError,
+    GoalPursuitFailure,
+    GoalPursuitRestartAuthorization,
+    GoalResultRequirement,
+    GoalVerificationContinuation,
+    GoalWorkRetirement,
+    business_transition,
+    PursuitAllowance as goal_pursuit_PursuitAllowance,
+    pursuit_digest,
+)
+from fyralis.execution.goal_pursuit_store import GoalPursuitStore, PursuitStopped
+from fyralis.execution.grounding import PreparationEnvelope
+from fyralis.execution.handoffs import json_pointer, materialize_handoffs
+from fyralis.execution.preparation_contracts import GoalCompletionPreparationContext
+from fyralis.execution.runner import (
+    _matches_check as matches_completion_check,
+    _prerequisite_keys as prerequisite_step_keys,
+    require_step_ready,
+    settle_deferred_waits,
+    settle_exact_checks,
+    verified_write_for_check,
+)
+from fyralis.execution.worker import RETRYABLE_POLL_ERRORS
+from fyralis.execution.workflow_authoring import (
+    WorkflowCheckCoverage,
+    WorkflowChecks,
+    WorkflowMethod,
+)
+
+__all__ += [
+    "ComparisonSource",
+    "FollowUpCase",
+    "FollowUpDefinition",
+    "FollowUpIntent",
+    "FollowUpProgress",
+    "GoalCompletionBasis",
+    "GoalCompletionPreparationContext",
+    "GoalCriterion",
+    "GoalPursuitAuthorityError",
+    "GoalPursuitFailure",
+    "GoalPursuitRestartAuthorization",
+    "GoalPursuitStore",
+    "GoalResultRequirement",
+    "GoalVerificationContinuation",
+    "GoalWorkRetirement",
+    "LogFollowUp",
+    "Measurement",
+    "Note",
+    "PreparationEnvelope",
+    "PursuitStopped",
+    "RETRYABLE_POLL_ERRORS",
+    "ReadFollowUps",
+    "RuleValidation",
+    "StartFollowUp",
+    "Status",
+    "TeachFollowUp",
+    "WorkflowCheckCoverage",
+    "WorkflowChecks",
+    "WorkflowMethod",
+    "business_transition",
+    "decision_prompt",
+    "goal_pursuit_PursuitAllowance",
+    "json_pointer",
+    "matches_completion_check",
+    "materialize_handoffs",
+    "prerequisite_step_keys",
+    "pursuit_digest",
+    "replay_rule",
+    "require_step_ready",
+    "settle_deferred_waits",
+    "settle_exact_checks",
+    "settle_result",
+    "validation_examples",
+    "verified_write_for_check",
+    "verify_examples",
+]
+
+from fyralis.execution.operating_inputs import (
+    AnalyticsDomain,
+    AskTurnIntent,
+    CommitmentReading,
+    Description as CommitmentDescription,
+    InvoiceConversationIntent,
+    ManagementBriefPolicy,
+    Name as CommitmentName,
+    PromiseAmount,
+    PromiseReading,
+    SuggestedCommitment,
+)
+
+__all__ += [
+    "AnalyticsDomain",
+    "AskTurnIntent",
+    "CommitmentReading",
+    "CommitmentDescription",
+    "InvoiceConversationIntent",
+    "ManagementBriefPolicy",
+    "CommitmentName",
+    "PromiseAmount",
+    "PromiseReading",
+    "SuggestedCommitment",
+]

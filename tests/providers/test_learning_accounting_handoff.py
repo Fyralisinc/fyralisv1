@@ -322,3 +322,136 @@ print(json.dumps({'type':'turn.completed','usage':{'input_tokens':37,'output_tok
         assert calls.budget.admission_status()["reason"] == "conversation_call_allowance_exhausted"
     finally:
         calls.close()
+
+
+def test_qualified_learning_closes_at_native_checkpoint_and_resumes_without_model_ack(
+    tmp_path, monkeypatch,
+):
+    import asyncio
+    import http.client
+    import json
+    from datetime import UTC, datetime, timedelta
+    from types import SimpleNamespace
+    from urllib.parse import urlsplit
+
+    from fyralis.providers import CodexCliProvider
+    from fyralis.providers.pursuit_dispatch import PursuitDispatch, pursuit_dispatch
+    from fyralis.semantic_loop.scientific_learning import LearningDiscoveryRequest, LearningFrontierEntry
+    from scripts.serve_company_preview import AskCalls
+    from tests.support.native_mcp import client
+
+    clock = [0.0]
+    checkpoints, outcomes, upstream, reservations, settlements = [], [], [], [], []
+    base = _question()
+    context = base.initial.model_copy(update={"working_explanation": "Saved supported account."})
+
+    def checkpoint(payload):
+        checkpoints.append(payload)
+        return {"status": "budget_paused", "checkpoint": {
+            "reason": "time_budget",
+            "paused_seed_ids": ["seed"],
+            "issued_context_digests": {"seed": "same-issued-context"},
+        }}
+
+    def submit(output):
+        outcomes.append(output)
+        return {"status": "accepted", "outcome": {"disposition": "no_candidate"}}
+
+    question = replace(base, initial=context, current=lambda: context, submit=submit,
+                       outcome=lambda: outcomes[-1] if outcomes else None, checkpoint_budget=checkpoint)
+
+    class Upstream:
+        def __init__(self, host, timeout):
+            assert host == "chatgpt.com"
+
+        def request(self, method, path, **kwargs):
+            upstream.append((method, path))
+
+        def getresponse(self):
+            body = iter((b'data: {"type":"response.completed","response":{"id":"r",'
+                         b'"status":"completed","usage":{"input_tokens":3,"output_tokens":1}}}\n\n', b""))
+            return SimpleNamespace(status=200, getheaders=lambda: [], read1=lambda _: next(body))
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(http.client, "HTTPSConnection", Upstream)
+    monkeypatch.setattr("fyralis.providers.codex_cli.monotonic", lambda: clock[0])
+    config = CodexCliConfig(model="fixture", timeout_seconds=120)
+    calls = AskCalls(tmp_path / "receipts", calls=3)
+    auth = tmp_path / "synthetic-auth.json"
+    auth.write_text("{}")
+    calls.configure_pursuits(config, lambda: None, auth_source=auth)
+
+    def process(command, prompt, workspace, timeout, *, abort, **kwargs):
+        environment = {}
+        for argument in command[command.index("-i") + 1:]:
+            key, separator, value = argument.partition("=")
+            if not separator:
+                break
+            environment[key] = value
+        gateway = urlsplit(environment["HTTP_PROXY"])
+
+        def request():
+            connection = http.client.HTTPConnection(gateway.hostname, gateway.port, timeout=5)
+            try:
+                connection.request("POST", "/ask/v1/responses", '{"model":"fixture","stream":true}')
+                response = connection.getresponse()
+                response.read()
+                return response.status
+            finally:
+                connection.close()
+
+        async def act():
+            async with client(command, environment) as sdk:
+                if not checkpoints:
+                    reply = await sdk.call_tool("select_learning_questions", {"result": {"seeds": []}})
+                    clock[0] = 118.3
+                    expected = "budget_paused"
+                else:
+                    reply = await sdk.call_tool("prepare_learning_question", {"seed_id": "seed"})
+                    expected = "accepted"
+                assert not reply.is_error, reply
+                reply = await sdk.call_tool("submit_learning_result", {
+                    "seed_id": "seed", "result": {"decision": "no_candidate", "reason": "Bounded."},
+                })
+                assert not reply.is_error and reply.structured_content["status"] == expected, reply
+
+        assert request() == 200  # The model call that issued the tool action is settled.
+        asyncio.run(act())
+        assert request() == 409, "A known native terminal must not start a paid empty acknowledgment"
+        abort()
+        raise AssertionError("The qualified transport must finish without requiring a model reply")
+
+    monkeypatch.setattr("fyralis.providers.codex_transport._run_process", process)
+    scope = PursuitDispatch(
+        "learning-test", lambda *args: reservations.append(args),
+        lambda *args, **kwargs: settlements.append(kwargs),
+        lambda: SimpleNamespace(deadline=datetime.now(UTC) + timedelta(minutes=10)),
+        False, lambda: None,
+    )
+    request = LearningDiscoveryRequest(learning_run_id="same-learning", frontier_entries=(
+        LearningFrontierEntry(
+            learning_sequence=1, entry_id="entry", entry_version_id="entry-0",
+            object_id="project", object_name="Project", dimension="ownership",
+            statement="Ownership remains qualified.",
+        ),
+    ))
+    provider = CodexCliProvider(config, tool_runner=calls.pursuit_transport.runner("ask"))
+    try:
+        with pursuit_dispatch(scope):
+            provider.run_learning_pass_with_tools(request, lambda _: ("seed",), lambda _: question)
+            assert len(checkpoints) == 1 and not outcomes
+            clock[0] = 200
+            provider.run_learning_pass_with_tools(
+                request, lambda _: ("seed",), lambda _: question, resume_seed_ids=("seed",),
+            )
+        assert len(checkpoints) == len(outcomes) == 1
+        assert len(upstream) == len(reservations) == len(settlements) == 2
+        assert all(settlement["known"] for settlement in settlements)
+        budget = calls.budget.snapshot()
+        assert budget["physical_calls"] == budget["reported_input_calls"] == 2
+        assert budget["in_flight_calls"] == budget["unknown_input_calls"] == 0
+        assert not (calls.directory / "blocked.json").exists()
+    finally:
+        calls.close()

@@ -22,24 +22,24 @@ from fyralis.app.source_native_runner import (
     GovernedNativeAcquisitionRunnerV1,
     durable_cycle_complete_probe_v1,
 )
-from fyralis.connectors.discord import (
+from fyralis.connectors import (
     DiscordNativeExchangeV1,
     DiscordNativeRequestV1,
     DiscordOnboardingRestClientV1,
 )
-from fyralis.connectors.discord.normalization import (
+from fyralis.connectors import (
     DiscordNativeControlV1,
     DiscordRawNormalizerV1,
     discord_authority_digest_v1,
 )
-from fyralis.connectors.discord.parsing import parse_json_array_v1, parse_message_v1
-from fyralis.connectors.http import (
+from fyralis.connectors import parse_json_array_v1, parse_message_v1
+from fyralis.connectors import (
     SourceAccessOrExistenceUnknown,
     SourceAuthenticationError,
     SourceHttpUnavailable,
     SourceMalformedResponse,
 )
-from fyralis.connectors.runtime import (
+from fyralis.connectors import (
     AcquisitionCaptureResultV1,
     AcquisitionInstallationV1,
     AcquisitionLaneV1,

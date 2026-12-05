@@ -469,10 +469,11 @@ def execute(root: Path, case: str) -> None:
     from fyralis.evidence import EvidenceLedger
     from fyralis.foundation import FrozenClock, TenantId
     from fyralis.objects import ObjectRegistry
-    from fyralis.providers import CodexCliConfig, CodexCliProvider
+    from fyralis.providers import CodexCliConfig
     from fyralis.providers import codex_search_mcp as mcp_module
     from scripts.migrate import apply_migrations
     from tests.support.learning_authored_replay import (
+        SavedMcpLearningProvider,
         current_authored_arguments,
         expected_created_capabilities,
     )
@@ -610,7 +611,7 @@ def execute(root: Path, case: str) -> None:
     clock = FrozenClock(instant)
     ledger = EvidenceLedger(connect, clock=clock)
     registry = ObjectRegistry(connect, ledger, clock=clock)
-    provider = CodexCliProvider(
+    provider = SavedMcpLearningProvider(
         CodexCliConfig(executable="/providers-disabled/codex"), runner=forbidden, tool_runner=runner
     )
     loop, frontier, seed = _runtime(

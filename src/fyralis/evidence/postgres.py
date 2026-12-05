@@ -1,5 +1,5 @@
-from collections.abc import Callable
-from contextlib import AbstractContextManager
+from collections.abc import Callable, Iterator
+from contextlib import AbstractContextManager, nullcontext
 from datetime import datetime
 from typing import Any, Protocol, cast
 
@@ -77,6 +77,14 @@ class EvidenceLedger:
         self._connect = connect
         self._clock = clock or SystemClock()
         self._fault_injector = fault_injector
+
+    def on_connection(self, connection: Connection[Any]) -> "EvidenceLedger":
+        """Use the caller's transaction for nested Evidence operations."""
+        return EvidenceLedger(
+            lambda: nullcontext(connection),
+            clock=self._clock,
+            fault_injector=self._fault_injector,
+        )
 
     def register_source(self, descriptor: SourceDescriptor) -> SourceDescriptor:
         digest = source_descriptor_digest(descriptor)
@@ -570,83 +578,81 @@ class EvidenceLedger:
     def visible_ids(
         self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
     ) -> frozenset[EvidenceId]:
-        return frozenset(self.source_locators(tenant_id, evidence_ids, principal))
+        return frozenset(
+            EvidenceId(row["evidence_id"])
+            for row in self._visible_source_rows(tenant_id, evidence_ids, principal)
+        )
 
     def source_locators(
         self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
     ) -> dict[EvidenceId, str]:
         """Read citation metadata with the same current authority as full evidence."""
+        return {
+            EvidenceId(row["evidence_id"]): row["source_locator"]
+            for row in self._visible_source_rows(tenant_id, evidence_ids, principal, locators=True)
+        }
+
+    def _visible_source_rows(
+        self,
+        tenant_id: TenantId,
+        evidence_ids: tuple[EvidenceId, ...],
+        principal: PrincipalContext,
+        *,
+        locators: bool = False,
+    ) -> Iterator[dict[str, Any]]:
         if principal.tenant_id != tenant_id or not evidence_ids:
-            return {}
+            return
+        groups = sorted(principal.compartments)
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            # Ordinary evidence needs neither citation metadata nor custody attributes.
             cursor.execute(
                 """
-                WITH candidate_sections AS MATERIALIZED (
-                    SELECT section.* FROM evidence.document_revision_sections section
-                    WHERE section.tenant_id=%s AND section.evidence_id=ANY(%s)
-                ), visible_sections AS MATERIALIZED (
-                    SELECT DISTINCT section.evidence_id FROM candidate_sections section
-                    JOIN evidence.document_heads head
-                      ON head.tenant_id=section.tenant_id
-                     AND head.source_instance_id=section.source_instance_id
-                     AND head.document_key=section.document_key
-                     AND head.current_revision_key=section.revision_key
-                    JOIN evidence.document_entitlement_heads entitlement
-                      ON entitlement.tenant_id=head.tenant_id
-                     AND entitlement.source_instance_id=head.source_instance_id
-                     AND entitlement.document_key=head.document_key
-                    WHERE head.is_active AND entitlement.is_active AND (
-                        entitlement.tenant_visible OR EXISTS (
-                            SELECT 1 FROM evidence.document_entitlement_acl_entries acl
-                            WHERE acl.tenant_id=entitlement.tenant_id
-                              AND acl.source_instance_id=entitlement.source_instance_id
-                              AND acl.document_key=entitlement.document_key
-                              AND acl.entitlement_version=entitlement.entitlement_version
-                              AND ((acl.entry_kind='principal' AND acl.entry_value=%s)
-                                OR (acl.entry_kind='group' AND acl.entry_value=ANY(%s::text[])))
-                        )
-                    )
+                WITH readable AS MATERIALIZED (
+                    SELECT evidence_id FROM evidence.current_document_evidence_visible_ids(
+                        %s, %s, %s, %s::text[]
+                    ) visible(evidence_id)
                 )
-                SELECT item.evidence_id, item.source_locator, item.access_compartments, item.attributes,
+                SELECT item.evidence_id, item.source_locator, item.access_compartments,
+                       item.custody_attributes,
                        (auth_head.authorized AND auth_head.principal_id = %s
                        AND auth_head.principal_policy_version = %s
                        AND auth_head.required_compartments <@ %s::text[]) AS current_authorized
-                FROM evidence.items AS item
+                FROM readable
+                JOIN LATERAL (
+                    SELECT item.evidence_id, item.access_compartments,
+                           CASE WHEN %s THEN item.source_locator END AS source_locator,
+                           CASE WHEN NOT item.access_compartments <@ %s::text[]
+                                THEN item.attributes END AS custody_attributes
+                    FROM evidence.items item
+                    WHERE item.tenant_id = %s AND item.evidence_id = readable.evidence_id
+                    LIMIT 1
+                ) item ON true
                 LEFT JOIN evidence.evidence_authorization_heads AS auth_head
-                  ON auth_head.tenant_id = item.tenant_id
+                  ON auth_head.tenant_id = %s
                  AND auth_head.evidence_id = item.evidence_id
-                WHERE item.tenant_id = %s AND item.evidence_id = ANY(%s)
-                  AND (NOT EXISTS (SELECT 1 FROM candidate_sections section
-                                   WHERE section.evidence_id=item.evidence_id)
-                       OR item.evidence_id IN (SELECT evidence_id FROM visible_sections))
-                  AND evidence.current_document_evidence_visible(
-                      item.tenant_id, item.evidence_id, %s, %s::text[]
-                  )
                 ORDER BY item.evidence_id
                 """,
                 (
                     str(tenant_id),
                     list(map(str, evidence_ids)),
                     str(principal.principal_id),
-                    sorted(principal.compartments),
+                    groups,
                     str(principal.principal_id),
                     principal.policy_version,
-                    sorted(principal.compartments),
+                    groups,
+                    locators,
+                    groups,
                     str(tenant_id),
-                    list(map(str, evidence_ids)),
-                    str(principal.principal_id),
-                    sorted(principal.compartments),
+                    str(tenant_id),
                 ),
             )
-            visible = {}
             for row in cursor.fetchall():
                 required = frozenset(row["access_compartments"])
                 if required <= principal.compartments or (
-                    _custody_fenced_access(row["attributes"], required)
+                    _custody_fenced_access(row["custody_attributes"], required)
                     and row["current_authorized"] is True
                 ):
-                    visible[EvidenceId(row["evidence_id"])] = row["source_locator"]
-            return visible
+                    yield row
 
     def get_many(
         self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
@@ -1230,6 +1236,7 @@ class EvidenceLedger:
             connection.transaction(),
             connection.cursor() as cursor,
         ):
+            now = self._clock.now()
             cursor.execute(
                 """
                     UPDATE evidence.route_outbox
@@ -1255,8 +1262,9 @@ class EvidenceLedger:
                                          route_outbox.tenant_id,route_outbox.evidence_id))
                           )
                       )
+                      AND lease_until > %s
                     """,
-                (self._clock.now(), str(tenant_id), event_id, worker_id),
+                (now, str(tenant_id), event_id, worker_id, now),
             )
             if cursor.rowcount != 1:
                 raise OutboxClaimConflict("outbox event is not held by the acknowledging worker")
@@ -1274,6 +1282,7 @@ class EvidenceLedger:
             connection.transaction(),
             connection.cursor() as cursor,
         ):
+            now = self._clock.now()
             cursor.execute(
                 """
                     UPDATE evidence.route_outbox
@@ -1299,8 +1308,9 @@ class EvidenceLedger:
                                          route_outbox.tenant_id,route_outbox.evidence_id))
                           )
                       )
+                      AND lease_until > %s
                     """,
-                (self._clock.now(), str(tenant_id), list(event_ids), worker_id),
+                (now, str(tenant_id), list(event_ids), worker_id, now),
             )
             if cursor.rowcount != len(event_ids):
                 raise OutboxClaimConflict(

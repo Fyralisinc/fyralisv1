@@ -27,16 +27,17 @@ from fyralis.tools import (
     ToolResource,
     canonical_json,
 )
-from fyralis.tools.reconciliation import confirmed_readback
+from fyralis.tools import confirmed_readback
 
 HEX = r"^[0-9a-f]{40,64}$"
+REVISION = r"^(HEAD|[0-9a-f]{40,64})$"
 IDENTITY = r"^[0-9a-f]{64}$"
 OWNER = "fyralis-owner.json"
 
 
 class RepositoryCheckout(Contract):
     resource_id: str
-    revision: str = Field(default="HEAD", pattern=r"^(HEAD|[0-9a-f]{40,64})$")
+    revision: str = Field(default="HEAD", pattern=REVISION)
     branch: str = Field(pattern=r"^fyralis/[a-zA-Z0-9][a-zA-Z0-9._-]{0,100}$")
 
 
@@ -252,7 +253,11 @@ def repository_bindings(
         owned_root.mkdir(parents=True, exist_ok=True)
         if path.exists():
             marker = _marker(path, ctx.principal, args.resource_id, identifier)
-            if marker.get("source_commit") != commit or marker.get("branch") != args.branch:
+            if (
+                marker.get("source_commit") != commit
+                or marker.get("source_revision", args.revision) != args.revision
+                or marker.get("branch") != args.branch
+            ):
                 raise ToolRejected("command_conflict", "Use a fresh command for another checkout.")
             if not marker.get("ready"):
                 raise PermissionError("Incomplete checkout requires explicit host cleanup")
@@ -265,6 +270,7 @@ def repository_bindings(
                 "resource_id": args.resource_id,
                 "checkout_id": identifier,
                 "source_commit": commit,
+                "source_revision": args.revision,
                 "branch": args.branch,
                 "ready": False,
             }
@@ -495,6 +501,7 @@ def repository_bindings(
             if (
                 marker.get("ready") is not True
                 or marker.get("source_commit") != expected
+                or marker.get("source_revision", value.revision) != value.revision
                 or marker.get("branch") != value.branch
                 or actual.head_commit != expected
                 or actual.branch != value.branch
@@ -538,8 +545,19 @@ def repository_bindings(
             resource_id=original.resource_id, checkout_id=original.checkout_id
         )
         now = state(ctx, handle)
-        _, head = _git(installed[original.resource_id], ["rev-parse", "--verify", "HEAD^{commit}"])
-        return (now.head_commit, now.diff_sha256, head.decode().strip()) == (
+        _, marker = location(ctx, handle)
+        # Old checkout markers predate the selector and keep their HEAD freshness rule.
+        revision = marker.get("source_revision", "HEAD")
+        if (
+            not isinstance(revision, str)
+            or re.fullmatch(REVISION, revision) is None
+            or now.source_commit != original.source_commit
+        ):
+            return False
+        _, source_commit = _git(
+            installed[handle.resource_id], ["rev-parse", "--verify", revision + "^{commit}"]
+        )
+        return (now.head_commit, now.diff_sha256, source_commit.decode().strip()) == (
             original.head_commit,
             original.diff_sha256,
             original.source_commit,

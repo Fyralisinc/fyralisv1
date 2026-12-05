@@ -10,10 +10,10 @@ from fyralis.app.learning_worker import BackgroundLearningWorker
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import FrozenClock
 from fyralis.objects import ObjectRegistry
-from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis.providers import CodexCliConfig
 from fyralis.retrieval import PostgresRetrieval
 from tests.support.app_background_learning import _batches
-from tests.support.learning_authored_replay import current_authored_arguments
+from tests.support.learning_authored_replay import SavedMcpLearningProvider, current_authored_arguments
 from tests.support.native_mcp import client
 from tests.support.semantic_loop_scientific_learning import _runtime
 
@@ -115,7 +115,7 @@ def test_worker_early_terminal_restart_authority_correction_completion_and_cold(
         Path(command[command.index("--output-last-message") + 1]).write_text("{}")
         return subprocess.CompletedProcess(command, 0, "", "")
 
-    provider = CodexCliProvider(
+    provider = SavedMcpLearningProvider(
         CodexCliConfig(executable="/providers-disabled/codex", timeout_seconds=240),
         runner=forbidden,
         tool_runner=runner,

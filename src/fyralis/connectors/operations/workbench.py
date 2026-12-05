@@ -10,7 +10,7 @@ from typing import Literal, cast
 
 from pydantic import Field
 
-from fyralis.foundation import Contract, PrincipalContext
+from fyralis.foundation import HANDOFF_ROLE, Contract, PrincipalContext
 from fyralis.tools import (
     ArtifactIndex,
     ArtifactOutput,
@@ -23,10 +23,11 @@ from fyralis.tools import (
     ToolRejected,
     ToolResource,
 )
-from fyralis.tools.reconciliation import confirmed_readback
+from fyralis.tools import confirmed_readback
 
 MAX_BYTES = 16 * 1024 * 1024
 PROTECTED = {".git", ".fyralis-managed", ".fyralis-artifacts.lock"}
+FILE_REVISION_SCHEMA = {HANDOFF_ROLE: "workspace-file-revision"}
 
 
 class ArtifactList(Contract):
@@ -34,6 +35,10 @@ class ArtifactList(Contract):
     query: str = Field(default="", max_length=200)
     offset: int = Field(default=0, ge=0, le=2000)
     limit: int = Field(default=50, ge=1, le=100)
+
+
+class ArtifactIndexRequest(ArtifactList):
+    query: str = Field(default="", max_length=200, description="Exact managed artifact ID.")
 
 
 class FileEntry(Contract):
@@ -79,18 +84,34 @@ class ArtifactHead(Contract):
     revision: int | None = Field(default=None, ge=1)
 
 
-class ArtifactExport(Contract):
-    source: ArtifactRef
+class ArtifactDestination(Contract):
     resource_id: str
     path: str = Field(min_length=1, max_length=500)
-    expected_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
 
 
-class ExportReceipt(Contract):
+class DestinationState(ArtifactDestination):
+    sha256: str | None = Field(
+        description="Current digest of this exact workspace file. Null means it does not exist.",
+        json_schema_extra=FILE_REVISION_SCHEMA,
+    )
+
+
+class ArtifactExport(ArtifactDestination):
     source: ArtifactRef
-    resource_id: str
-    path: str
-    sha256: str
+    expected_sha256: str | None = Field(
+        default=None,
+        pattern=r"^[0-9a-f]{64}$",
+        description=(
+            "Use the current destination digest from artifact.destination for this exact "
+            "workspace and path. Use null to create a missing destination."
+        ),
+        json_schema_extra=FILE_REVISION_SCHEMA,
+    )
+
+
+class ExportReceipt(ArtifactDestination):
+    source: ArtifactRef
+    sha256: str = Field(json_schema_extra=FILE_REVISION_SCHEMA)
 
 
 def ordinary_path(root: Path, relative: str) -> Path:
@@ -149,7 +170,8 @@ def artifact_bindings(
         ]
         if not isinstance(value, ArtifactView):
             resource = cast(
-                ArtifactList | ArtifactImport | ArtifactText | ArtifactExport | ArtifactHead, value
+                ArtifactList | ArtifactImport | ArtifactText | ArtifactDestination | ArtifactHead,
+                value,
             ).resource_id
             root(ctx.principal, resource)
             result.append(
@@ -158,6 +180,7 @@ def artifact_bindings(
                     resource_id=resource,
                     role="input"
                     if isinstance(value, (ArtifactList, ArtifactHead))
+                    or type(value) is ArtifactDestination
                     else "destination",
                     label=store.label(ctx.principal, resource),
                 )
@@ -207,7 +230,7 @@ def artifact_bindings(
 
     def index(ctx: ToolContext, value: Contract) -> ArtifactIndex:
         args = cast(ArtifactList, value)
-        return store.index(ctx.principal, args.resource_id, args.offset, args.limit)
+        return store.index(ctx.principal, args.resource_id, args.offset, args.limit, query=args.query)
 
     def import_file(ctx: ToolContext, value: Contract) -> ArtifactOutput:
         args = cast(ArtifactImport, value)
@@ -247,6 +270,15 @@ def artifact_bindings(
         args = cast(ArtifactView, value)
         return store.preview(ctx.principal, args.source, args.offset, args.limit)
 
+    def destination(ctx: ToolContext, value: Contract) -> DestinationState:
+        args = cast(ArtifactDestination, value)
+        path = ordinary_path(root(ctx.principal, args.resource_id), args.path)
+        return DestinationState(
+            resource_id=args.resource_id,
+            path=args.path,
+            sha256=hashlib.sha256(bounded_bytes(path)).hexdigest() if path.exists() else None,
+        )
+
     def export(ctx: ToolContext, value: Contract) -> ExportReceipt:
         args = cast(ArtifactExport, value)
         # Reuse source-label disclosure checks by validating the destination label explicitly.
@@ -266,7 +298,10 @@ def artifact_bindings(
             existing = hashlib.sha256(bounded_bytes(path)).hexdigest() if path.exists() else None
             if existing != args.expected_sha256:
                 raise ToolRejected(
-                    "revision_conflict", "Read the file and correct expected_sha256."
+                    "revision_conflict",
+                    "Read this destination with artifact.destination and use its current digest "
+                    "for expected_sha256. Use null for an absent file.",
+                    fields=("expected_sha256",),
                 )
             raw = store.read(ctx.principal, args.source)
             ctx.check_dispatch()
@@ -312,7 +347,7 @@ def artifact_bindings(
         if isinstance(output, ArtifactOutput):
             for ref in output.artifacts:
                 store.read(ctx.principal, ref)
-        if isinstance(output, (FileListing, ArtifactIndex)):
+        if isinstance(output, (FileListing, ArtifactIndex, DestinationState)):
             root(ctx.principal, output.resource_id)
         if isinstance(output, ArtifactIndex):
             for ref in output.artifacts:
@@ -322,7 +357,14 @@ def artifact_bindings(
     def current(ctx: ToolContext, value: Contract, output: Contract) -> bool:
         if isinstance(output, ArtifactIndex):
             args = cast(ArtifactList, value)
-            return store.index(ctx.principal, args.resource_id, args.offset, args.limit) == output
+            return store.index(
+                ctx.principal,
+                args.resource_id,
+                args.offset,
+                args.limit,
+                query=args.query,
+                later_created_artifacts=ctx.later_created_artifacts,
+            ) == output
         if isinstance(output, FileListing):
             return listing(ctx, value) == output
         refs = sources(value)
@@ -337,10 +379,14 @@ def artifact_bindings(
                 return False
         return all(store.is_current(ctx.principal, r) for r in refs)
 
+    descriptions = {
+        "artifact.destination": "Read the current digest or absence of an exact workspace file.",
+        "artifact.export": "Export a managed artifact under an exact destination revision check.",
+    }
     return tuple(
         ToolBinding(
             ToolRef(tool_id=name, version=1),
-            name,
+            descriptions.get(name, name),
             cast(Literal["read", "write"], effect),
             connection_id,
             typ,
@@ -349,15 +395,18 @@ def artifact_bindings(
             fn,
             confirmed_readback(reconcile) if effect == "write" else None,
             authorize,
-            current,
+            # The destination digest is a historical compare-and-swap input. The guarded
+            # writer checks it under the lock; that write can then change the destination.
+            None if typ is ArtifactDestination else current,
         )
         for name, effect, typ, out, fn in (
             ("artifact.list", "read", ArtifactList, FileListing, listing),
-            ("artifact.index", "read", ArtifactList, ArtifactIndex, index),
+            ("artifact.index", "read", ArtifactIndexRequest, ArtifactIndex, index),
             ("artifact.head", "read", ArtifactHead, ArtifactOutput, head),
             ("artifact.import", "write", ArtifactImport, ArtifactOutput, import_file),
             ("artifact.write_text", "write", ArtifactText, ArtifactOutput, write),
             ("artifact.preview", "read", ArtifactView, ArtifactPreview, preview),
+            ("artifact.destination", "read", ArtifactDestination, DestinationState, destination),
             ("artifact.export", "write", ArtifactExport, ExportReceipt, export),
         )
     )

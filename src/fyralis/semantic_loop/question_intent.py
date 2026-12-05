@@ -3,9 +3,18 @@
 import re
 import unicodedata
 
+NATIVE_CONVERSATION_HISTORY = "\n\nNative conversation history ("
+EARLIER_SAVED_CONVERSATION = "\n\nEarlier saved conversation ("
+
+
+def without_conversation_history(question: str) -> str:
+    return question.partition(NATIVE_CONVERSATION_HISTORY)[0].partition(
+        EARLIER_SAVED_CONVERSATION
+    )[0]
+
 
 def _raw_question(question: str) -> str:
-    current = question.partition("\n\nReading context (")[0]
+    current = without_conversation_history(question).partition("\n\nReading context (")[0]
     return current.partition("\nSelected pursuit (orientation, not independent Evidence):\n")[0]
 
 
@@ -22,6 +31,7 @@ def broader_state_requested(question: str) -> bool:
 
 def state_retrieval_question(question: str) -> str:
     """Retain a follow-up's user referents without searching old assistant claims."""
+    question = without_conversation_history(question)
     raw = _raw_question(question)
     refers_back = bool(
         re.search(
@@ -81,6 +91,24 @@ def source_references(question: str) -> tuple[str, ...]:
         )
     )
     return references if len(references) <= 3 else ()
+
+
+
+def linked_source_question(question: str) -> str | None:
+    """Resolve the company record that links to a URL mentioned by the asker."""
+    raw = _raw_question(question)
+    match = re.search(
+        r"\b(?:(slack)\s+)?(messages?|notes?|records?|documents?|issues?)\b"
+        r"[^.!?\n]{0,160}?\b(?:links?(?:\s+to)?|references?|cites?)\s+<?"
+        r"(https?://[^\s<>\"`\])]+)",
+        raw,
+        re.I,
+    )
+    if match is None:
+        return None
+    reference = match.group(3).rstrip(".,;")
+    kind = "messages" if match.group(1) else "sources"
+    return f"{kind} linking to <{reference}>"
 
 
 def explicit_source_read(question: str) -> bool:

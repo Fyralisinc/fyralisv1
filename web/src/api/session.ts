@@ -6,6 +6,8 @@ export const sessionSchema = z
     schema_version: z.literal("product-browser-session-v1"),
     authenticated: z.literal(true),
     csrf_token: z.string().min(1),
+    company_name: z.string().optional(),
+    reporting_timezone: z.string().optional(),
     session_context: z.string().min(1),
     context_required: z.boolean(),
     release_id: z.string().nullable(),

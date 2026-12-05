@@ -170,6 +170,9 @@ def test_native_author_original_reads_reauthorize_without_a_reviewer(
                                 },
                             )
                             assert not read.is_error and "reads" in read.structured_content, read
+                            delivered = read.structured_content["reads"][0]
+                            if after_first is None:
+                                assert delivered["passages"][0]["text"] == ORIGINAL
                             if after_first is not None:
                                 assert work == after_first, "Repeated author read rebuilt State"
                             after_first = work.copy()

@@ -10,7 +10,7 @@ from fyralis.execution.preparation_contracts import (
     WorkStepBinding,
     validate_step_requirements,
 )
-from fyralis.foundation import declared_schema_at
+from fyralis.foundation import HANDOFF_ROLE, declared_schema_at
 from fyralis.tools import ToolDescription, ToolRef
 
 
@@ -125,6 +125,8 @@ def validate_preparation(
             or not any(check.tool in step.tools for step in steps)
         ):
             raise ValueError("Preparation completion requires an available read verifier")
+        if check.expected is None:
+            raise ValueError("Authored Work requires a trusted verifier predicate")
         compatible_value(
             PreparationSchemaValidation.schema_at(
                 json.loads(tool.output_schema_json), check.pointer
@@ -193,6 +195,13 @@ def validate_preparation(
             target_root,
             handoff.argument_pointer,
         )
+        role = target.get(HANDOFF_ROLE)
+        if role is not None and source.get(HANDOFF_ROLE) != role:
+            expected = target.get("description", role)
+            raise ValueError(
+                f"{handoff.target_tool.tool_id}{handoff.argument_pointer} requires "
+                f"matching native handoff evidence. {expected}"
+            )
         if not PreparationSchemaValidation.schema_compatible(
             source, target, source_root, target_root
         ):

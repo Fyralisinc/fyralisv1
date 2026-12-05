@@ -182,7 +182,7 @@ def test_known_goal_sources_stay_bounded_when_the_declared_budget_cannot_fit_the
             budget=RetrievalBudget(max_results=1, max_characters=256),
         ),
     )
-    bounded = runtime.answering._goal_gap_sources(request, context, goal)
+    bounded = runtime.answering._selected_originals(request, context, goal)
     ContextBundle.model_validate_json(bounded.model_dump_json())
     assert bounded.budget_report.consumed_characters <= 256
     assert bounded.retrieval_coverage.truncated

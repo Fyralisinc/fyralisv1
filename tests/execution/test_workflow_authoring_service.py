@@ -20,6 +20,7 @@ from fyralis.app.workflow_authoring_store import AuthoringConflict
 from fyralis.execution import WorkFrame
 from fyralis.execution.preparation_contracts import AskPreparationContext, PreparationCommand
 from fyralis.execution.workflow_authoring import WorkflowDraft, WorkflowSelection
+from fyralis.providers.codex_transport import CodexCliTimeout
 from fyralis.providers.workflow_authoring import WorkflowAuthoringProposal
 from fyralis.tools import ToolRef, canonical_json
 from tests.execution.test_modular_company_preparation import installed_company
@@ -105,12 +106,18 @@ def installed_authoring(
     return runtime, host, principal, seed, policy, service, model
 
 
-def begin(service, principal, identity):
+def begin(
+    service,
+    principal,
+    identity,
+    *,
+    instruction="Prepare a local source packet with fixed syntax and whitespace checks.",
+):
     return service.begin(
         principal,
         PreparationCommand(
             command_id=identity,
-            instruction="Prepare a local source packet with fixed syntax and whitespace checks.",
+            instruction=instruction,
             outcome="A locally checked source packet",
             context=AskPreparationContext(question_run_id=identity),
             values={"branch": "fyralis/" + identity, "output": identity + ".json"},
@@ -126,6 +133,120 @@ def command(frame, identity, operation, **payload):
         target_digest=frame.get("review_digest"),
         payload=payload,
     )
+
+
+def test_denied_transport_proof_preserves_review_retry(
+    connection_factory, tmp_path, tenant, instant, monkeypatch
+):
+    from fyralis.providers.codex_transport import CodexCliConfig
+    from fyralis.providers.pursuit_dispatch import PursuitDispatch, pursuit_dispatch
+    from fyralis.providers.qualified_transport import QualifiedPursuitTransport
+    from fyralis.providers.workflow_authoring import CodexWorkflowAuthoringModel
+
+    _, _, principal, _, _, service, model = installed_authoring(
+        connection_factory, tmp_path, tenant, instant
+    )
+    started = begin(service, principal, "denied-proof-retry")
+    workflow_id = started["authoring_id"]
+
+    def reject():
+        raise PermissionError("The saved model qualification proof is stale")
+
+    def reject_contact(*_args, **_kwargs):
+        pytest.fail("The denied request attempted a model contact")
+
+    receipts = tmp_path / "model-receipts"
+    transport = QualifiedPursuitTransport(
+        model="synthetic",
+        require_proof=reject,
+        authorize_contact=reject_contact,
+        receipts=receipts,
+        auth_source=tmp_path / "must-not-read-auth",
+    )
+    cli_model = CodexWorkflowAuthoringModel(
+        CodexCliConfig(executable="synthetic", model="synthetic"),
+        runner=transport.runner("authoring_selection"),
+    )
+    scope = PursuitDispatch(
+        "denied-proof", reject_contact, reject_contact, reject_contact, False, lambda: None,
+    )
+    first = command(started, "first-plan", "advance")
+    with monkeypatch.context() as denial, pursuit_dispatch(scope):
+        denial.setattr(model, "propose", cli_model.propose)
+        blocked = service.command(principal, workflow_id, first)
+        assert blocked["phase"] == "blocked"
+        assert "qualification proof is stale" in blocked["message"]
+        assert service.store.read(principal, workflow_id).stage_command_id is None
+        assert service.command(principal, workflow_id, first) == blocked
+        assert not receipts.exists()
+
+    # Use the installed provider-free proposer after explicitly correcting the fixture setup.
+    proposed = service.command(
+        principal, workflow_id, command(blocked, "review-after-denial", "advance")
+    )
+    assert proposed["phase"] == "review"
+    assert proposed["review_digest"]
+    assert proposed["calls_reserved"] == blocked["calls_reserved"] + 1
+    assert len(model.requests) == 1
+    assert service.read(principal, workflow_id)["review_digest"] == proposed["review_digest"]
+
+
+def test_unsettled_proposal_survives_edit_and_saved_read(
+    connection_factory, tmp_path, tenant, instant, monkeypatch
+):
+    _, _, principal, _, _, service, model = installed_authoring(
+        connection_factory, tmp_path, tenant, instant
+    )
+    initial = begin(service, principal, "unsettled-teaching")
+    aid = initial["authoring_id"]
+    contacts = []
+
+    def timeout(request):
+        contacts.append(request)
+        raise CodexCliTimeout("Transport closed before the outcome was known")
+
+    monkeypatch.setattr(model, "propose", timeout)
+    advance = command(initial, "contact-pending", "advance")
+    blocked = service.command(principal, aid, advance)
+    held_command = service.store.read(principal, aid).stage_command_id
+    assert blocked["phase"] == "blocked"
+    assert held_command is not None
+    assert service.command(principal, aid, advance) == blocked
+    edited = service.command(
+        principal, aid, command(blocked, "edit", "revise_method", message="Keep the review.")
+    )
+    assert service.store.read(principal, aid).stage_command_id == held_command
+    assert service.read(principal, aid) == edited
+    with pytest.raises(AuthoringConflict, match="unsettled"):
+        service.command(principal, aid, command(edited, "new-contact", "advance"))
+    assert len(contacts) == 1
+
+
+def test_recorded_proposal_recovers_after_worker_interrupt_without_an_extra_contact(
+    connection_factory, tmp_path, tenant, instant, monkeypatch
+):
+    _, _, principal, _, _, service, model = installed_authoring(
+        connection_factory, tmp_path, tenant, instant
+    )
+    initial = begin(service, principal, "recover-recorded-proposal")
+    aid = initial["authoring_id"]
+    resume = service._resume_proposal
+
+    def interrupt(*_):
+        raise RuntimeError("The worker ended before compiling the saved proposal")
+
+    with monkeypatch.context() as fault:
+        fault.setattr(service, "_resume_proposal", interrupt)
+        with pytest.raises(RuntimeError, match="worker ended"):
+            service.command(principal, aid, command(initial, "contact", "advance"))
+    journal = service.store.read(principal, aid)
+    assert journal.stage_command_id is not None and journal.stage_result_json is not None
+    assert service._resume_proposal == resume
+    reopened = service.read(principal, aid)
+    reviewed = service.command(principal, aid, command(reopened, "resume", "advance"))
+    assert reviewed["phase"] == "review"
+    assert reviewed["calls_reserved"] == journal.calls_reserved
+    assert len(model.requests) == 1
 
 
 def counters(connect):
@@ -344,13 +465,17 @@ def test_native_teaching_feedback_correction_trial_replay_and_fresh_saved_read(
         connection_factory, tmp_path, tenant, instant, mistaken_first=True
     )
     try:
-        started = begin(service, p, "native-correction")
+        instruction = "Complete the most important work for me."
+        started = begin(service, p, "native-correction", instruction=instruction)
         aid = started["authoring_id"]
         assert started["phase"] == "drafting" and not model.requests
         saved = counters(connection_factory)
         assert service.read(p, aid) == started
         assert counters(connection_factory) == saved and not model.requests
         bad = service.command(p, aid, command(started, "first-proposal", "advance"))
+        assert model.selections[0].requested_outcome == "A locally checked source packet"
+        assert model.requests[0].instruction == instruction
+        assert model.requests[0].requested_outcome == "A locally checked source packet"
         assert bad["phase"] == "blocked"
         assert any(item["code"] == "invalid_pointer" for item in bad["feedback"])
         assert counters(connection_factory)["work"] == 0
@@ -365,6 +490,7 @@ def test_native_teaching_feedback_correction_trial_replay_and_fresh_saved_read(
             ),
         )
         current = service.command(p, aid, command(current, "corrected-proposal", "advance"))
+        assert model.requests[-1].requested_outcome == model.requests[0].requested_outcome
         assert current["phase"] == "review" and not current["feedback"]
         assert current["review_digest"] != bad["review_digest"]
         with pytest.raises(AuthoringConflict, match="changed"):
@@ -564,6 +690,48 @@ def test_case_correction_keeps_old_trial_custody_and_new_review_admits_fresh_wor
             current["revision"] > first["revision"]
             and current["review_digest"] != first["review_digest"]
         )
+    finally:
+        preserve_and_retire_checkouts(connection_factory, tmp_path, p)
+
+
+def test_independent_trial_exposes_only_its_own_case_approval(
+    connection_factory, tmp_path, tenant, instant
+):
+    import json
+
+    _, host, p, _, _, service, model = installed_authoring(
+        connection_factory, tmp_path, tenant, instant
+    )
+    try:
+        started = begin(service, p, "qualification-case-custody")
+        aid = started["authoring_id"]
+        reviewed = service.command(p, aid, command(started, "proposal", "advance"))
+        first, _, original = finish_trial(service, host, p, reviewed, model)
+        qualification = command(
+            first,
+            "independent-case",
+            "qualify_case",
+            values={"branch": "fyralis/qualification-fresh", "output": "separate-packet.json"},
+            expected_artifacts=[{
+                "resource_id": "company-files",
+                "artifact_id": "separate-packet.json",
+                "format": "json",
+                "expected_json": '{"held_out":"compared separately"}',
+            }],
+        )
+        qualified = service.command(p, aid, qualification)
+        active = qualified["qualification_work"]
+        assert active is not None, qualified
+        fresh = host.work.read_saved(p, active["request"]["command_id"])
+        assert fresh.request.command_id != original.request.command_id
+        bodies = [json.loads(value.content_json) for value in fresh.inputs]
+        approvals = [b for b in bodies if isinstance(b, dict) and b.get("kind") in {
+            "workflow_trial_approval", "workflow_independent_trial_approval",
+        }]
+        assert [a["approved_values"]["output"] for a in approvals] == ["separate-packet.json"]
+        assert "compared separately" not in fresh.model_dump_json()
+        assert service.command(p, aid, qualification) == qualified
+        assert host.work.read_saved(p, original.request.command_id) == original
     finally:
         preserve_and_retire_checkouts(connection_factory, tmp_path, p)
 

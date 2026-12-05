@@ -4,12 +4,15 @@ import hashlib
 import json
 from pathlib import Path
 from typing import Literal
+from zipfile import ZipFile
 
 from pydantic import Field
 
 from fyralis.app.migrations import load_migration_bundle
 from fyralis.foundation import Contract
 from fyralis.product.session import SESSION_CONTRACT_VERSION
+
+ReleaseProfile = Literal["standard", "jagadamba"]
 
 SOURCE_DIRS = ("src/fyralis", "migrations", "web/src", "web/public", "deploy/release")
 SOURCE_FILES = (
@@ -35,6 +38,7 @@ SOURCE_FILES = (
     "scripts/company_release.py",
     "scripts/prepare_company_release.py",
     "scripts/company_work_preview.py",
+    "scripts/compact_database_history.py",
     "scripts/migrate.py",
     "scripts/check_package.py",
 )
@@ -71,11 +75,14 @@ class CompanyRelease(Contract):
     session_contract_version: Literal["product-browser-session-v1"] = SESSION_CONTRACT_VERSION
     files: dict[str, str]
     work_qualification: WorkQualification | None = None
+    profile: ReleaseProfile = Field(
+        default="standard", exclude_if=lambda value: value == "standard"
+    )
 
 
-def source_files(root: Path) -> tuple[str, ...]:
-    selected = {name for name in SOURCE_FILES if (root / name).is_file()}
-    for directory in SOURCE_DIRS:
+def _source_inventory(root: Path, directories: tuple[str, ...]) -> set[str]:
+    selected: set[str] = set()
+    for directory in directories:
         for path in (root / directory).rglob("*"):
             if (
                 not path.is_file()
@@ -94,6 +101,18 @@ def source_files(root: Path) -> tuple[str, ...]:
                 # deployable product package. The original stores/records are untouched.
                 continue
             selected.add(relative.as_posix())
+    return selected
+
+
+def source_files(root: Path, *, profile: ReleaseProfile = "standard") -> tuple[str, ...]:
+    selected = _source_inventory(root, SOURCE_DIRS)
+    selected.update(name for name in SOURCE_FILES if (root / name).is_file())
+    if profile == "jagadamba":
+        from scripts.jagadamba_release import PROFILE_FILES, permits_path
+
+        selected.update(_source_inventory(root, ("services/whatsapp-gateway/src",)))
+        selected.update(name for name in PROFILE_FILES if (root / name).is_file())
+        selected = {name for name in selected if permits_path(name)}
     return tuple(sorted(selected))
 
 
@@ -110,16 +129,64 @@ def file_digest(root: Path, name: str) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def source_digest(root: Path) -> str:
-    inventory = {name: file_digest(root, name) for name in source_files(root)}
-    return hashlib.sha256(json.dumps(inventory, sort_keys=True).encode()).hexdigest()
+def source_digest(root: Path, *, profile: ReleaseProfile = "standard") -> str:
+    inventory = {name: file_digest(root, name) for name in source_files(root, profile=profile)}
+    return manifest_digest(inventory)
 
 
-def release_files(root: Path) -> tuple[str, ...]:
+def release_files(root: Path, *, profile: ReleaseProfile = "standard") -> tuple[str, ...]:
     static = tuple(
         p.relative_to(root).as_posix() for p in (root / "web/dist").rglob("*") if p.is_file()
     )
-    return tuple(sorted(set(source_files(root)) | set(static)))
+    wheels = set()
+    if profile == "jagadamba":
+        wheels = {p.relative_to(root).as_posix() for p in (root / "artifacts").glob("*.whl")}
+    return tuple(sorted(set(source_files(root, profile=profile)) | set(static) | wheels))
+
+
+def _required_files(root: Path, profile: ReleaseProfile) -> set[str]:
+    required = set(REQUIRED)
+    if profile == "jagadamba":
+        from scripts.jagadamba_release import PROFILE_FILES, permits_path
+
+        paths = _source_inventory(root, (*SOURCE_DIRS, "services/whatsapp-gateway/src"))
+        if any(not permits_path(name) for name in paths):
+            raise ValueError("Jagadamba release contains an unused source connector")
+        required.update(PROFILE_FILES)
+        required.update(
+            {
+                "services/whatsapp-gateway/package.json",
+                "services/whatsapp-gateway/package-lock.json",
+                "services/whatsapp-gateway/src/index.ts",
+            }
+        )
+        wheels = list((root / "artifacts").glob("*.whl"))
+        if len(wheels) != 1:
+            raise ValueError("Jagadamba release requires exactly one wheel built from its source")
+        with ZipFile(wheels[0]) as archive:
+            for path in archive.namelist():
+                if path.startswith("fyralis/") and not permits_path("src/" + path):
+                    raise ValueError("Jagadamba wheel contains an unused source connector")
+    return required
+
+
+def _require_wheel_source_match(root: Path, files: dict[str, str]) -> None:
+    expected = {}
+    for path, digest in files.items():
+        if path.startswith("src/fyralis/"):
+            expected[path.removeprefix("src/")] = digest
+        elif path.startswith("migrations/"):
+            expected["fyralis/" + path] = digest
+        elif path.startswith("deploy/release/"):
+            expected["fyralis/" + path.removeprefix("deploy/")] = digest
+    wheel = next(path for path in files if path.startswith("artifacts/") and path.endswith(".whl"))
+    with ZipFile(root / wheel) as archive:
+        members = [name for name in archive.namelist() if name.startswith("fyralis/")]
+        if len(members) != len(expected) or set(members) != set(expected):
+            raise ValueError("Jagadamba wheel inventory differs from the release source")
+        for name in members:
+            if hashlib.sha256(archive.read(name)).hexdigest() != expected[name]:
+                raise ValueError(f"Jagadamba wheel source differs from the release: {name}")
 
 
 def write_manifest(
@@ -128,21 +195,26 @@ def write_manifest(
     release_id: str,
     source_revision: str,
     work_qualification: WorkQualification | None = None,
+    profile: ReleaseProfile = "standard",
 ) -> Path:
     root = root.resolve()
-    if any(not (root / name).is_file() for name in REQUIRED):
+    if any(not (root / name).is_file() for name in _required_files(root, profile)):
         raise ValueError(
             "Release is incomplete: source, lockfiles, resources and built frontend are required"
         )
     if json.loads((root / "web/dist/release-id.json").read_bytes()) != {"release_id": release_id}:
         raise ValueError("Frontend release ID differs; rebuild with VITE_FYRALIS_RELEASE_ID")
+    files = {name: file_digest(root, name) for name in release_files(root, profile=profile)}
+    if profile == "jagadamba":
+        _require_wheel_source_match(root, files)
     manifest = CompanyRelease(
         release_id=release_id,
         source_revision=source_revision,
         work_qualification=work_qualification,
-        source_inventory_digest=source_digest(root),
+        profile=profile,
+        source_inventory_digest=source_digest(root, profile=profile),
         migration_set_digest=load_migration_bundle(root / "migrations").migration_set_digest,
-        files={name: file_digest(root, name) for name in release_files(root)},
+        files=files,
     )
     path = root / "release.json"
     path.write_text(manifest.model_dump_json(indent=2) + "\n")
@@ -162,12 +234,14 @@ def verify_release(
         if Path(fyralis.__file__).resolve() != root / "src/fyralis/__init__.py":
             raise ValueError("Installed Fyralis imports must resolve to this release's source tree")
     manifest = CompanyRelease.model_validate_json(path.read_bytes())
-    if set(release_files(root)) != set(manifest.files) or not set(REQUIRED) <= set(manifest.files):
+    if set(release_files(root, profile=manifest.profile)) != set(manifest.files) or not (
+        _required_files(root, manifest.profile) <= set(manifest.files)
+    ):
         raise ValueError("Release file mismatch: inventory changed; rebuild the complete release")
     for name, digest in manifest.files.items():
         if file_digest(root, name) != digest:
             raise ValueError(f"Release file mismatch: {name}; rebuild the complete release")
-    if source_digest(root) != manifest.source_inventory_digest:
+    if source_digest(root, profile=manifest.profile) != manifest.source_inventory_digest:
         raise ValueError("Release source inventory mismatch")
     if (
         load_migration_bundle(root / "migrations").migration_set_digest

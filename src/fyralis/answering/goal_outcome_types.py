@@ -7,7 +7,7 @@ from pydantic import Field
 
 from fyralis.answering.types import GroundedAnswer, QuestionRequest
 from fyralis.foundation import Contract, EvidenceId
-from fyralis.foundation.goal_limits import GOAL_ASSESSMENT_SOURCES
+from fyralis.foundation import GOAL_ASSESSMENT_SOURCES
 from fyralis.semantic_loop import GoalOutcomeContext
 
 Command = Annotated[str, Field(min_length=1, max_length=200, pattern=r"\S")]

@@ -1,0 +1,152 @@
+.preset-setup {
+  display: grid;
+  gap: 1.5rem;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.preset-setup h3,
+.preset-setup h4,
+.preset-setup p {
+  margin: 0;
+}
+
+.preset-setup h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.preset-setup h4 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.preset-setup p {
+  max-inline-size: 70ch;
+  line-height: var(--type-leading-reading);
+}
+
+.preset-setup-meta,
+.preset-setup-export-title span,
+.preset-setup-map small {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.preset-setup-exports {
+  display: grid;
+  border-block: 1px solid var(--line);
+}
+
+.preset-setup-export {
+  display: grid;
+  gap: 0.625rem;
+  padding-block: 1rem;
+}
+
+.preset-setup-export + .preset-setup-export {
+  border-top: 1px solid var(--line);
+}
+
+.preset-setup-export-title,
+.preset-setup-actions {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem 0.75rem;
+  flex-wrap: wrap;
+}
+
+.preset-setup-export-title {
+  justify-content: space-between;
+}
+
+.preset-setup-map {
+  margin: 0;
+}
+
+.preset-setup-map > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  padding-block: 0.25rem;
+}
+
+.preset-setup-map small {
+  margin-inline-start: 0.4rem;
+}
+
+.preset-setup-map dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.preset-setup-problem {
+  color: var(--red);
+}
+
+.preset-setup-effect,
+.preset-setup-confirm,
+.preset-export-import {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.preset-setup-effect ul {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+
+.preset-export-import,
+.preset-setup-confirm {
+  background: var(--surface-soft);
+  padding: 1rem;
+}
+
+.preset-setup-confirm {
+  flex-basis: 100%;
+  justify-items: start;
+}
+
+.preset-setup button:not(.artifact-download) {
+  min-height: 44px;
+  padding: 0.45rem 0.8rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 550;
+}
+
+.preset-setup button:not(:disabled, .artifact-download):hover {
+  border-color: var(--accent);
+}
+
+.preset-setup button.preset-setup-primary {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+
+.preset-setup button.preset-setup-primary:not(:disabled):hover {
+  background: var(--accent-hover);
+}
+
+.preset-setup button:not(.artifact-download):disabled {
+  background: var(--surface-soft);
+  color: var(--muted);
+  border-color: var(--line);
+  cursor: default;
+}
+
+.preset-export-import input {
+  max-inline-size: 100%;
+  min-height: 44px;
+}
+
+@media (max-width: 480px) {
+  .preset-setup-map small {
+    display: block;
+    margin-inline-start: 0;
+  }
+}

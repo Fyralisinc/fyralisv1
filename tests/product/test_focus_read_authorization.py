@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 import pytest
 
 from fyralis.connectors import normalize_document
-from fyralis.foundation import SourceInstanceId, TenantId
+from fyralis.foundation import EvidenceId, SourceInstanceId, TenantId
 from tests.goals.test_question_receipts import prepared
 from tests.support.retrieval_document_retrieval import (
     _entitlement,
@@ -36,7 +36,24 @@ def test_saved_read_authorizes_complete_ids_without_full_content_hydration(
         raise AssertionError("A saved reauthorization only needs IDs for complete support access")
 
     monkeypatch.setattr(app.evidence, "get_many", no_full_source_read)
-    app.answering.reauthorize(request.principal, released)
+    original_visible = app.evidence.visible_ids
+    checks = []
+
+    def track_visible(tenant, evidence_ids, principal):
+        checks.extend(evidence_ids)
+        return original_visible(tenant, evidence_ids, principal)
+
+    monkeypatch.setattr(app.evidence, "visible_ids", track_visible)
+    with app.answering.authorization_boundary():
+        app.answering.reauthorize_feedback(
+            request.model_copy(update={"context_evidence_ids": (ids[0],)})
+        )
+        app.answering.reauthorize(request.principal, released)
+    assert sorted(checks) == sorted(ids)
+
+    checks.clear()
+    app.answering.reauthorize_saved(request.principal, released)
+    assert sorted(checks) == sorted(ids)
     assert len(provider.requests) == calls
 
 
@@ -89,9 +106,21 @@ def test_current_id_visibility_matches_content_read_through_entitlement_recovery
     ids = tuple(item.evidence_id for item in inserted.inserted_evidence)
     assert ids
 
+    missing = EvidenceId("missing-evidence")
+    requested = (*ids, missing, ids[0])
+
     def same_visibility():
-        expected = frozenset(item.evidence_id for item in ledger.get_many(tenant, ids, viewer))
-        assert ledger.visible_ids(tenant, ids, viewer) == expected
+        expected = frozenset(item.evidence_id for item in ledger.get_many(tenant, requested, viewer))
+        assert ledger.visible_ids(tenant, requested, viewer) == expected
+        with connection_factory() as connection:
+            def full_support(evidence_ids):
+                return connection.execute(
+                    "SELECT objects.identity_support_visible(%s,%s,%s,%s::text[])",
+                    (tenant, list(evidence_ids), viewer.principal_id, []),
+                ).fetchone()[0]
+
+            assert full_support((*ids, ids[0])) is (expected == frozenset(ids))
+            assert full_support(requested) is False
         return expected
 
     assert same_visibility() == frozenset(ids)
@@ -112,6 +141,27 @@ def test_current_id_visibility_matches_content_read_through_entitlement_recovery
         "ids-restore",
     )
     assert same_visibility() == frozenset(ids)
+
+    # The batch should use document heads for ordinary evidence even as the list grows.
+    # The full-content read above is the unchanged scalar reference.
+    with connection_factory() as connection:
+        connection.execute(
+            """
+            CREATE OR REPLACE FUNCTION evidence.current_document_evidence_visible(
+                requested_tenant text, requested_evidence text,
+                requested_principal text, requested_groups text[]
+            ) RETURNS boolean LANGUAGE plpgsql STABLE AS $$
+            BEGIN
+                RAISE EXCEPTION 'ordinary evidence went through the scalar check';
+            END
+            $$
+            """
+        )
+        assert connection.execute(
+            "SELECT objects.identity_support_visible(%s,%s,%s,%s::text[])",
+            (tenant, list((*ids, ids[0])), viewer.principal_id, []),
+        ).fetchone()[0] is True
+    assert ledger.visible_ids(tenant, requested, viewer) == frozenset(ids)
 
 
 def test_persisted_ask_revocation_returns_expected_http_failure_then_recovers(connection_factory):

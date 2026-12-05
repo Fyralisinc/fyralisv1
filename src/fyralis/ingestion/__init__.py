@@ -1,3 +1,4 @@
+from fyralis.evidence import DocumentOccurrence
 from fyralis.ingestion.api import (
     AdapterRejectionReasonV1,
     GitHubAdapterResultV1,
@@ -275,3 +276,19 @@ __all__ = [
     "trial_source_descriptor_v2",
     "verify_evidence_append_command_assertion_v1",
 ]
+
+from fyralis.ingestion.telegram_identity import (
+    TELEGRAM_MANAGED_CUSTODY_ATTRIBUTES_V2,
+    telegram_managed_digest_v2,
+    telegram_managed_revision_key_v2,
+    telegram_managed_source_item_key_v2,
+)
+
+__all__ += [
+    "TELEGRAM_MANAGED_CUSTODY_ATTRIBUTES_V2",
+    "telegram_managed_digest_v2",
+    "telegram_managed_revision_key_v2",
+    "telegram_managed_source_item_key_v2",
+]
+
+__all__ += ["DocumentOccurrence"]

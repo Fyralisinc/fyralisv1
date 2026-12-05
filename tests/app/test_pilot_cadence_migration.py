@@ -4,15 +4,21 @@ import hashlib
 import json
 import shutil
 from pathlib import Path
+from unittest.mock import Mock
 
 import psycopg
 import pytest
+from psycopg.types.json import Jsonb
 
+from fyralis.app.learning_worker import BackgroundLearningWorker
 from fyralis.app.migrations import load_migration_bundle
+from fyralis.foundation import RunId
+from fyralis.retrieval import PostgresRetrieval
+from fyralis.semantic_loop import state_access_scope_digest
+from fyralis.workflows import workflow_digest
 from scripts import migrate
 from scripts.serve_company_preview import assert_preview_schema
-from tests.app.test_background_learning import stage as stage
-from tests.support.app_background_learning import _batches
+from tests.retrieval.conftest import principal as make_principal
 
 PREFIX_CHECK = "background_learning_jobs_through_batch_count_check"
 HISTORICAL_SQL = {
@@ -25,15 +31,24 @@ def test_cadence_upgrade_preserves_old_jobs_checksums_and_other_constraints(
     request,
     tmp_path,
     monkeypatch,
+    tenant,
+    instant,
 ):
     current_root = Path(__file__).resolve().parents[2] / "migrations"
     current_bundle = load_migration_bundle(current_root)
     old_manifest = json.loads((current_root / "manifest.json").read_text())
     semantic = next(c for c in old_manifest["components"] if c["name"] == "semantic_runs")
-    extension = semantic["migrations"][-1]
-    assert extension.startswith("semantic_runs/105_")
-    semantic["migrations"].remove(extension)
+    extension = "semantic_runs/105_configured_learning_cadence.sql"
+    cutoff = semantic["migrations"].index(extension)
+    upgrade_paths = set(semantic["migrations"][cutoff:])
+    semantic["migrations"] = semantic["migrations"][:cutoff]
     assert semantic["migrations"][-1] == "semantic_runs/104_learning_execution_profile.sql"
+    # These later security migrations depend on the consolidated media schema.
+    security = next(c for c in old_manifest["components"] if c["name"] == "security")
+    reconciliation = "security/023_pilot_consolidation_rls.sql"
+    security_cutoff = security["migrations"].index(reconciliation)
+    upgrade_paths.update(security["migrations"][security_cutoff:])
+    security["migrations"] = security["migrations"][:security_cutoff]
     old_root = tmp_path / "pre-105-migrations"
     old_root.mkdir()
     for component in old_manifest["components"]:
@@ -43,7 +58,7 @@ def test_cadence_upgrade_preserves_old_jobs_checksums_and_other_constraints(
             shutil.copyfile(current_root / relative, destination)
     (old_root / "manifest.json").write_text(json.dumps(old_manifest, indent=2) + "\n")
     old_bundle = load_migration_bundle(old_root)
-    assert current_bundle.migration_count == old_bundle.migration_count + 1
+    assert current_bundle.file_digests.keys() - old_bundle.file_digests.keys() == upgrade_paths
     for relative, checksum in HISTORICAL_SQL.items():
         assert (
             old_bundle.file_digests[relative] == current_bundle.file_digests[relative] == (checksum)
@@ -52,13 +67,40 @@ def test_cadence_upgrade_preserves_old_jobs_checksums_and_other_constraints(
     # the preserved104 bundle. Its ordinary exact-OID/no-client teardown remains owner.
     monkeypatch.setattr(migrate, "MIGRATIONS", old_root)
     database_url = request.getfixturevalue("postgres_database_url")
-    worker, _, principal, model = request.getfixturevalue("stage")
     connect = request.getfixturevalue("connection_factory")
-    _batches(connect, principal, 1, 5)
-    historical = worker.run_once(principal)
+    principal = make_principal(tenant)
+    retrieval = PostgresRetrieval(connect)
+    job_id = RunId("pre-105-completed-learning")
+    snapshot = retrieval.freeze_snapshot(tenant, principal, job_id)
+    # Restore the legacy scheduler's completed record before upgrading. The current
+    # State pipeline requires authority helpers that did not exist in this database.
+    with connect() as connection:
+        historical = connection.execute(
+            """INSERT INTO semantic_runs.background_learning_jobs
+               (tenant_id, access_scope_digest, principal_digest, job_id, batch_ids,
+                through_batch_count, observed_through_sequence, snapshot, status, result,
+                created_at, completed_at)
+               VALUES (%s,%s,%s,%s,%s,5,64,%s,'completed',%s,%s,%s) RETURNING result""",
+            (
+                str(tenant),
+                state_access_scope_digest(principal),
+                workflow_digest(principal),
+                str(job_id),
+                [f"legacy-batch-{i}" for i in range(1, 6)],
+                Jsonb(snapshot.model_dump(mode="json")),
+                Jsonb(
+                    {
+                        "status": "completed",
+                        "job_id": str(job_id),
+                        "through_batch_count": 5,
+                        "processed_through_sequence": 64,
+                    }
+                ),
+                instant,
+                instant,
+            ),
+        ).fetchone()[0]
     assert historical["status"] == "completed" and historical["through_batch_count"] == 5
-    assert len(model.discovery_requests) == 1
-    calls = (len(model.discovery_requests), len(model.hypothesis_requests))
 
     def jobs(connection):
         return connection.execute(
@@ -98,7 +140,9 @@ def test_cadence_upgrade_preserves_old_jobs_checksums_and_other_constraints(
         after_constraints = constraints(connection)
         assert jobs(connection) == before_jobs
         assert set(before_receipts) < set(after_receipts)
-        assert len(after_receipts) == len(before_receipts) + 1
+        assert {
+            json.loads(row)["migration_id"] for (row,) in set(after_receipts) - set(before_receipts)
+        } == upgrade_paths
         assert connection.execute(
             "SELECT count(*) FROM fyralis_migrations.applied_migrations "
             "WHERE component='semantic_runs' AND migration_id=%s",
@@ -128,6 +172,11 @@ def test_cadence_upgrade_preserves_old_jobs_checksums_and_other_constraints(
                 )
             assert rejected.value.diag.constraint_name == PREFIX_CHECK
             assert jobs(connection) == before_jobs
-        assert (len(model.discovery_requests), len(model.hypothesis_requests)) == calls
+    loop = Mock()
+    worker = BackgroundLearningWorker(connect, loop, retrieval)
+    assert worker.run_once(principal) == {"status": "not_due"}
+    assert not loop.mock_calls
+    with connect() as connection:
+        assert jobs(connection) == before_jobs
     for relative, checksum in HISTORICAL_SQL.items():
         assert hashlib.sha256((current_root / relative).read_bytes()).hexdigest() == checksum

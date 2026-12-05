@@ -1,4 +1,4 @@
-from fyralis.retrieval import SearchResultBundle
+from fyralis.retrieval import SearchResultBundle, make_run_handle
 
 # Deliberate public contracts used by current component boundaries.
 from fyralis.retrieval import SourceReadPage as LearningSourcePage
@@ -430,6 +430,7 @@ from fyralis.semantic_loop.types import (
     AnswerOutcome,
     AnswerSearchCoverage,
     AnswerSegment,
+    AssignmentQuestionContext,
     ContinueInvestigationCall,
     DossierSourceGroup,
     HistoricalObjectStateContext,
@@ -538,6 +539,7 @@ __all__ = [
     "AnswerOutcome",
     "AnswerSearchCoverage",
     "AnswerSegment",
+    "AssignmentQuestionContext",
     "AuthorityBinding",
     "AuthorityBindingConflict",
     "AuthorityBindingVersion",
@@ -788,6 +790,7 @@ __all__ = [
     "ScientificLearningSeedRequest",
     "SearchCall",
     "SearchResultBundle",
+    "make_run_handle",
     "SemanticAdmissionError",
     "SemanticCall",
     "SemanticConversation",
@@ -925,4 +928,48 @@ __all__ += [
     "raw_question",
 ]
 
-__all__ += ["HUMAN_INQUIRY_GUIDANCE", "HumanInquiryNeed"]
+__all__ += ["HumanInquiryNeed", "HUMAN_INQUIRY_GUIDANCE"]
+
+from fyralis.semantic_loop.errors import SemanticQuestionInputsChanged
+from fyralis.semantic_loop.goal_assessment import (
+    GoalAssessmentContext,
+    GoalAssessmentSource,
+    NativeGoalPursuitReceipt,
+)
+from fyralis.semantic_loop.goal_gap import GoalInquiryAnswer
+from fyralis.semantic_loop.goal_next import (
+    GoalNextAssignmentHistory,
+    GoalNextOperations,
+    GoalNextRecommendation,
+    GoalNextTool,
+    GoalNextVerification,
+)
+from fyralis.semantic_loop.goal_next_admission import validate_goal_next_execution_choice
+from fyralis.semantic_loop.goals import GoalMeasurementBound, GoalWorkProof, GoalWorkReadProof
+from fyralis.semantic_loop.question_intent import (
+    EARLIER_SAVED_CONVERSATION,
+    NATIVE_CONVERSATION_HISTORY,
+    linked_source_question,
+    without_conversation_history,
+)
+
+__all__ += [
+    "EARLIER_SAVED_CONVERSATION",
+    "GoalAssessmentContext",
+    "GoalAssessmentSource",
+    "GoalInquiryAnswer",
+    "GoalMeasurementBound",
+    "GoalNextAssignmentHistory",
+    "GoalNextOperations",
+    "GoalNextRecommendation",
+    "GoalNextTool",
+    "GoalNextVerification",
+    "GoalWorkProof",
+    "GoalWorkReadProof",
+    "NATIVE_CONVERSATION_HISTORY",
+    "NativeGoalPursuitReceipt",
+    "SemanticQuestionInputsChanged",
+    "linked_source_question",
+    "validate_goal_next_execution_choice",
+    "without_conversation_history",
+]

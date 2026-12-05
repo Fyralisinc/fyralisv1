@@ -10,6 +10,7 @@ export function DraftRecovery({
   onOpenGoal,
   onResumeGoal,
   onResumeConversation,
+  onResumeAssignment,
   onResumeWork,
   onResumeWorkHub,
   onResumeRequest,
@@ -20,6 +21,7 @@ export function DraftRecovery({
   onOpenGoal: (id: string) => void;
   onResumeGoal?: (id?: string) => void;
   onResumeConversation?: (draft: Recovery) => void;
+  onResumeAssignment?: () => void;
   onResumeWork?: (workId: string) => void;
   onResumeWorkHub?: () => void;
   onResumeRequest?: () => void;
@@ -104,6 +106,12 @@ export function DraftRecovery({
                       Resume conversation
                     </button>
                   )}
+                {draft.resume === "assignment" && onResumeAssignment && (
+                  <button className="primary" onClick={() => {
+                    onClose();
+                    onResumeAssignment();
+                  }}>Resume assignment</button>
+                )}
                 {(draft.resume === "goal-edit" ||
                   draft.resume === "goal-create") &&
                   onResumeGoal && (

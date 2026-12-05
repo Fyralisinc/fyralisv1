@@ -1,22 +1,104 @@
-"""Continue a saved, fully bound verification under a fresh read-only allowance."""
+"""Continue a saved, fully bound verification from its native Work receipts."""
 
 import json
 from typing import TYPE_CHECKING, Any, cast
 
-from fyralis.execution import WorkConflict, WorkFrame, WorkRequest
-from fyralis.execution.contracts import InvocationInputReference
-from fyralis.execution.goal_pursuit import (
-    GoalPursuit,
-    GoalVerificationContinuation,
-    pursuit_digest,
+from pydantic import ValidationError
+
+from fyralis.execution import CompletionCheck, WorkConflict, WorkFrame, WorkRequest
+from fyralis.execution import InvocationInputReference
+from fyralis.execution import GoalPursuit, GoalVerificationContinuation, pursuit_digest
+from fyralis.execution import json_pointer, materialize_handoffs
+from fyralis.execution import (
+    matches_completion_check as _matches_check,
+    completion_satisfied,
+    require_step_ready,
+    settle_exact_checks,
 )
-from fyralis.execution.handoffs import materialize_handoffs
-from fyralis.execution.runner import _matches_check, completion_satisfied, require_step_ready
-from fyralis.foundation import PrincipalContext
-from fyralis.tools import ToolInvocation, ToolRejected, ToolResult
+from fyralis.foundation import PrincipalContext, PursuitDispatchDenied
+from fyralis.foundation import declared_null_is_value
+from fyralis.providers import current_pursuit_id
+from fyralis.tools import ToolInvocation, ToolRejected, ToolResult, canonical_json
 
 if TYPE_CHECKING:
     from fyralis.app.goal_pursuit import GoalPursuitCoordinator
+    from fyralis.app.goal_work import GoalWorkService
+
+
+def settle_saved_read(
+    service: "GoalPursuitCoordinator",
+    p: PrincipalContext,
+    frame: WorkFrame,
+) -> WorkFrame:
+    """Settle a complete saved read under renewed scope, without dispatching."""
+    step = frame.request.goal_step
+    if (
+        step is None
+        or frame.status != "needs_attention"
+        or frame.has_reservation
+        or frame.phase not in {"idle", "model_reserved"}
+        or frame.wait
+        or frame.deferred_waits
+        or not frame.plan_history
+        or frame.plan_needs_revision
+        or frame.decision_receipts
+        or frame.request.maintenance is not None
+        or any(r.status == "uncertain" for r in frame.results)
+    ):
+        raise WorkConflict("Saved read settlement requires a stopped, quiescent read plan")
+    scope = frozenset(frame.request.tools)
+    if any(invocation.tool not in scope for invocation in frame.invocations):
+        raise WorkConflict("Saved read settlement cannot carry other operations")
+    offered = {
+        tool.tool: tool
+        for tool in service.host.dispatcher.discover(p, refs=scope)
+        if tool.effect == "read"
+    }
+    if set(offered) != scope:
+        raise PermissionError("Saved Work is not entirely covered by current read authority")
+    invocations = {item.command_id: item for item in frame.invocations}
+    accepted = {}
+    for result in frame.results:
+        if result.status != "completed" or result.command_id in frame.invalidated_commands:
+            continue
+        invocation = invocations[result.command_id]
+        if not service.host.dispatcher.result_is_current(
+            p,
+            invocation,
+            result,
+            resource_ids=frame.request.resource_ids,
+        ):
+            raise WorkConflict("The saved read is no longer current")
+        source = offered[result.tool]
+        schema = json.loads(source.output_schema_json)
+        data = json.loads(result.data_json or "null")
+        pointers = []
+        for requirement in step.required_results:
+            if (requirement.tool, requirement.connection_id) != (source.tool, source.connection_id):
+                continue
+            try:
+                if (
+                    declared_null_is_value(schema, requirement.pointer)
+                    and json_pointer(data, requirement.pointer) is None
+                ):
+                    pointers.append(requirement.pointer)
+            except (KeyError, TypeError, ValueError):
+                continue
+        if pointers:
+            accepted[result.command_id] = tuple(dict.fromkeys(pointers))
+    settled = settle_exact_checks(
+        frame.model_copy(
+            update={
+                "status": "running",
+                "phase": "idle",
+                "accepted_nulls": accepted,
+            }
+        ),
+        checked_read=True,
+    )
+    if settled.status != "completed":
+        raise WorkConflict("The saved read does not satisfy the exact issued plan")
+    return settled
 
 
 def select_verification(
@@ -24,6 +106,8 @@ def select_verification(
     p: PrincipalContext,
     frame: WorkFrame,
     pursuit_id: str,
+    *,
+    exact_only: bool = False,
 ) -> GoalVerificationContinuation:
     """Use only the issued plan, typed handoffs, consumed approval and saved results."""
     if (
@@ -97,14 +181,7 @@ def select_verification(
         frame,
         request,
         step,
-        tuple(
-            InvocationInputReference(
-                target_pointer=h.argument_pointer,
-                source_command_id=result.command_id,
-                output_pointer=h.output_pointer,
-            )
-            for h in handoffs
-        ),
+        verification_inputs(frame, step, result.command_id),
     )
     service.host.work.runner._require_producer_query(frame, step, invocation)
     targets = service.host.dispatcher.verification_targets(
@@ -125,8 +202,8 @@ def select_verification(
         if check.tool == verifier and check.resource_ids == targets
     ]
     if not checks or not all(
-        check.exact_write is not None
-        or (check.pointer == "/verified" and check.equals_json == "true")
+        (check.exact_write is not None and check.exact_write.write_tool == writer)
+        or (not exact_only and check.pointer == "/verified" and check.equals_json == "true")
         for check in checks
     ):
         raise WorkConflict("The remaining step has no scoped exact verification check")
@@ -138,6 +215,191 @@ def select_verification(
         step_key=step,
         invocation=invocation,
     )
+
+
+def verification_inputs(
+    frame: WorkFrame,
+    step: str,
+    command_id: str,
+) -> tuple[InvocationInputReference, ...]:
+    return tuple(
+        InvocationInputReference(
+            target_pointer=handoff.argument_pointer,
+            source_command_id=command_id,
+            output_pointer=handoff.output_pointer,
+        )
+        for handoff in frame.request.handoffs
+        if handoff.target_step == step
+    )
+
+
+def compiled_verification(
+    service: "GoalWorkService",
+    p: PrincipalContext,
+    frame: WorkFrame,
+) -> WorkFrame | None:
+    """Reserve or revalidate the exact next read on its existing Work and allowance."""
+    step = frame.request.goal_step
+    pending = frame.pending
+    if pending is not None:
+        if not pending.command_id.startswith("verification:"):
+            return None
+        command = pending.command_id
+        # Selection uses the issued plan before this reservation. Rebuild just
+        # that view to recheck approval, provider account and exact arguments.
+        basis = frame.model_copy(
+            update={
+                "phase": "idle",
+                "pending": None,
+                "invocations": tuple(i for i in frame.invocations if i.command_id != command),
+                "invocation_steps": {
+                    k: v for k, v in frame.invocation_steps.items() if k != command
+                },
+                "invocation_sources": {
+                    k: v for k, v in frame.invocation_sources.items() if k != command
+                },
+            }
+        )
+    else:
+        basis = frame
+    try:
+        if (
+            step is None
+            or frame.status != "running"
+            or basis.phase != "idle"
+            or basis.has_reservation
+            or frame.wait
+            or not any(
+                check.exact_write is not None and check.key not in frame.verified_checks
+                for check in frame.request.checks
+            )
+        ):
+            if pending is None:
+                return None
+            raise WorkConflict("The exact verification reservation lost its issued step")
+        if current_pursuit_id() != step.pursuit_id:
+            raise WorkConflict("The exact verification requires its current Goal allowance")
+        proof = select_verification(service, p, basis, step.pursuit_id, exact_only=True)
+        invocation = proof.invocation
+        inputs = verification_inputs(basis, proof.step_key, proof.approved_command_id)
+        pursuit = service.pursuits.read(p, step.pursuit_id)
+        if (
+            pursuit.status != "active"
+            or pursuit.phase != "execute"
+            or pursuit.work_id != frame.request.command_id
+            or pursuit.step != step
+        ):
+            raise PursuitDispatchDenied(
+                "The exact verification is no longer active", reason="stopped"
+            )
+        if pursuit.allowance.unsettled:
+            raise PursuitDispatchDenied(
+                "Usage for an earlier model request is unsettled",
+                reason="unsettled",
+            )
+        if pending is not None:
+            if (
+                pending != invocation
+                or frame.active_step_key != proof.step_key
+                or frame.invocation_steps.get(pending.command_id) != proof.step_key
+                or frame.invocation_sources.get(pending.command_id) != inputs
+                or pending not in frame.invocations
+            ):
+                raise WorkConflict("The exact verification reservation changed")
+            return frame
+        runner = service.host.work.runner
+        runner.require_retry_ready(frame, invocation)
+        try:
+            runner.require_readback_capacity(p, frame, (invocation,))
+        except ToolRejected as error:
+            if error.feedback.code == "verification_allowance":
+                raise PursuitDispatchDenied(error.feedback.message, reason="tool_limit") from None
+            raise
+    except PursuitDispatchDenied:
+        raise
+    except (WorkConflict, PermissionError, ToolRejected, ValueError):
+        if pending is not None:
+            raise ToolRejected(
+                "verification_route_changed",
+                "Refresh the current approval, account and source for this exact verification.",
+            ) from None
+        return None
+    return frame.model_copy(
+        update={
+            "pending": invocation,
+            "phase": "tool_reserved",
+            "tool_calls": frame.tool_calls + 1,
+            "invocations": (*frame.invocations, invocation),
+            "active_step_key": proof.step_key,
+            "invocation_steps": {**frame.invocation_steps, invocation.command_id: proof.step_key},
+            "invocation_sources": {**frame.invocation_sources, invocation.command_id: inputs},
+            "inspection_reads": (),
+        }
+    )
+
+
+def with_verification_read(
+    frame: WorkFrame,
+    invocation: ToolInvocation,
+    result: ToolResult,
+    step_key: str,
+) -> WorkFrame:
+    return frame.model_copy(
+        update={
+            "invocations": (*frame.invocations, invocation),
+            "results": (*frame.results, result),
+            "invocation_steps": {**frame.invocation_steps, invocation.command_id: step_key},
+        }
+    )
+
+
+def saved_verification_result(
+    service: "GoalPursuitCoordinator",
+    p: PrincipalContext,
+    state: GoalPursuit,
+) -> ToolResult | None:
+    proof = state.verification
+    assert proof is not None
+    saved = service.pursuits.receipt(
+        p,
+        state.pursuit_id,
+        proof.invocation.command_id,
+        "verification_result",
+    )
+    if saved is None:
+        return None
+    try:
+        return ToolResult.model_validate_json(canonical_json(saved))
+    except ValidationError as error:
+        raise WorkConflict("The saved verification result is invalid") from error
+
+
+def verified_read_checks(
+    frame: WorkFrame,
+    proof: GoalVerificationContinuation,
+    result: ToolResult,
+) -> tuple[CompletionCheck, ...]:
+    invocation = proof.invocation
+    if result.command_id != invocation.command_id or result.tool != invocation.tool:
+        raise WorkConflict("Verification receipt does not match the admitted read")
+    if result.status != "completed":
+        raise WorkConflict(
+            result.feedback.message if result.feedback else "Verification requires attention"
+        )
+    verified = with_verification_read(frame, invocation, result, proof.step_key)
+    checks = tuple(
+        check
+        for check in frame.request.checks
+        if check.tool == invocation.tool and _matches_check(verified, result, check)
+    )
+    commands = tuple(
+        item.command_id
+        for item in verified.results
+        if item.status == "completed" and item.command_id not in verified.invalidated_commands
+    )
+    if not checks or not completion_satisfied(verified, commands):
+        raise WorkConflict("The independent read did not satisfy the saved verification")
+    return checks
 
 
 def advance_verification(
@@ -176,10 +438,8 @@ def advance_verification(
         ):
             raise ToolRejected("inputs_changed", "The saved verification basis changed")
 
-    saved = service.pursuits.receipt(
-        p, state.pursuit_id, invocation.command_id, "verification_result"
-    )
-    if saved is None:
+    result = saved_verification_result(service, p, state)
+    if result is None:
         if (
             service.pursuits.receipt(p, state.pursuit_id, invocation.command_id, "reserved")
             is not None
@@ -204,42 +464,16 @@ def advance_verification(
             payload=result.model_dump(mode="json"),
         )
     else:
-        result = ToolResult.model_validate(saved)
-    if result.command_id != invocation.command_id or result.tool != invocation.tool:
-        raise WorkConflict("Verification receipt does not match the admitted read")
-    if result.status != "completed":
-        raise WorkConflict(
-            result.feedback.message if result.feedback else "Verification requires attention"
-        )
+        guard()
     # Apply exactly the predecessor's completion rule to the independent result.
-    verified = frame.model_copy(
-        update={
-            "invocations": (*frame.invocations, invocation),
-            "results": (*frame.results, result),
-            "invocation_steps": {**frame.invocation_steps, invocation.command_id: proof.step_key},
-        }
-    )
-    checks = tuple(
-        check
-        for check in frame.request.checks
-        if check.tool == invocation.tool and _matches_check(verified, result, check)
-    )
-    commands = tuple(
-        item.command_id
-        for item in verified.results
-        if item.status == "completed" and item.command_id not in verified.invalidated_commands
-    )
-    if not checks or not completion_satisfied(verified, commands):
-        raise WorkConflict("The independent read did not satisfy the saved verification")
-    goal_step = frame.request.goal_step
-    assert goal_step is not None
-    step = goal_step.model_copy(
+    checks = verified_read_checks(frame, proof, result)
+    step = frame.request.goal_step.model_copy(
         update={
             "pursuit_id": state.pursuit_id,
             "approval_bindings": {},
             "required_results": tuple(
                 req.model_copy(update={"producer_step": None})
-                for req in goal_step.required_results
+                for req in frame.request.goal_step.required_results
                 if req.tool == invocation.tool
             ),
         }

@@ -9,7 +9,7 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from pydantic import TypeAdapter, ValidationError
 
-from fyralis.evidence import EvidenceReader
+from fyralis.evidence import EvidenceLedger, EvidenceReader
 from fyralis.foundation import (
     Clock,
     EvidenceId,
@@ -96,6 +96,12 @@ class ObjectRegistry:
         self._clock = clock or SystemClock()
         self._fault_injector = fault_injector
 
+    def _evidence_on(self, connection: Connection[Any]) -> EvidenceReader:
+        # Structural and grounding readers supply their own visibility policy.
+        if type(self._evidence_reader) is EvidenceLedger:
+            return self._evidence_reader.on_connection(connection)
+        return self._evidence_reader
+
     @contextmanager
     def atomic(self) -> Iterator["ObjectRegistry"]:
         """Reuse existing writers on savepoints under one outer commit."""
@@ -107,7 +113,7 @@ class ObjectRegistry:
 
             yield ObjectRegistry(
                 borrowed,
-                self._evidence_reader,
+                self._evidence_on(connection),
                 clock=self._clock,
                 fault_injector=self._fault_injector,
             )
@@ -439,13 +445,14 @@ class ObjectRegistry:
             connection.transaction(),
             connection.cursor(row_factory=dict_row) as cursor,
         ):
+            reader = self._evidence_on(connection)
             _command_lock(cursor, request.tenant_id, command_id)
             replay = _receipt_result(cursor, request.tenant_id, command_id, "bind_evidence", digest)
             if replay is not None:
                 result = _as_binding_result(replay)
                 if (
-                    self.get_binding(
-                        request.tenant_id, result.binding.binding_id, request.principal
+                    self._get_binding(
+                        cursor, request.tenant_id, result.binding.binding_id, request.principal
                     )
                     is None
                 ):
@@ -478,7 +485,7 @@ class ObjectRegistry:
                 if _identity_visible(cursor, request.tenant_id, o, request.principal)
             )
             for support_id in sorted(identity_support, key=str):
-                support = self._evidence_reader.get(
+                support = reader.get(
                     request.tenant_id,
                     support_id,
                     request.principal,
@@ -553,7 +560,7 @@ class ObjectRegistry:
                             raise EvidenceNotAccessible(
                                 "identity document entitlement exceeds trigger scope"
                             )
-                        support = self._evidence_reader.get(
+                        support = reader.get(
                             request.tenant_id, EvidenceId(evidence_id), request.principal
                         )
                         if support is None or not (
@@ -613,7 +620,9 @@ class ObjectRegistry:
                 and current.object_ids == object_ids
                 and current.resolver_version == request.resolver_version
                 and support_complete
-                and self.get_binding(request.tenant_id, current.binding_id, request.principal)
+                and self._get_binding(
+                    cursor, request.tenant_id, current.binding_id, request.principal
+                )
                 is not None
             ):
                 if native_reference is not None:
@@ -941,9 +950,8 @@ class ObjectRegistry:
             return result
 
     def _validate_identity_correction(self, cursor: Any, request: CorrectIdentityRequest) -> None:
-        source = self._evidence_reader.get(
-            request.tenant_id, request.evidence_id, request.principal
-        )
+        reader = self._evidence_on(cursor.connection)
+        source = reader.get(request.tenant_id, request.evidence_id, request.principal)
         if source is None or request.quote not in source.candidate.content:
             raise EvidenceNotAccessible("identity correction requires visible exact source support")
         for key in (request.source_object_id, request.target_object_id):
@@ -990,9 +998,7 @@ class ObjectRegistry:
         affected = cursor.fetchall()
         for row in affected:
             support_target = EvidenceId(row["evidence_id"])
-            evidence = self._evidence_reader.get(
-                request.tenant_id, support_target, request.principal
-            )
+            evidence = reader.get(request.tenant_id, support_target, request.principal)
             if (
                 evidence is None
                 or not (
@@ -1078,57 +1084,62 @@ class ObjectRegistry:
         if principal.tenant_id != tenant_id:
             return None
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
-            cursor.execute(
-                "SELECT evidence_id,native_source_reference "
-                "FROM objects.evidence_binding_decisions "
-                "WHERE tenant_id = %s AND binding_id = %s",
-                (str(tenant_id), binding_id),
+            return self._get_binding(cursor, tenant_id, binding_id, principal)
+
+    def _get_binding(
+        self,
+        cursor: Any,
+        tenant_id: TenantId,
+        binding_id: str,
+        principal: PrincipalContext,
+    ) -> EvidenceObjectBinding | None:
+        reader = self._evidence_on(cursor.connection)
+        cursor.execute(
+            "SELECT evidence_id,native_source_reference "
+            "FROM objects.evidence_binding_decisions "
+            "WHERE tenant_id = %s AND binding_id = %s",
+            (str(tenant_id), binding_id),
+        )
+        row = cursor.fetchone()
+        if row is None:
+            return None
+        evidence = reader.get(tenant_id, EvidenceId(row["evidence_id"]), principal)
+        if evidence is None:
+            return None
+        cursor.execute(
+            "SELECT evidence_ids FROM objects.contextual_binding_support "
+            "WHERE tenant_id=%s AND binding_id=%s",
+            (str(tenant_id), binding_id),
+        )
+        support_row = cursor.fetchone()
+        if support_row and not all(
+            reader.get(tenant_id, EvidenceId(e), principal) for e in support_row["evidence_ids"]
+        ):
+            return None
+        binding = _load_binding(cursor, tenant_id, binding_id)
+        if binding.object_ids and row["native_source_reference"] is not None:
+            reference = SourceReferenceInput.model_validate(row["native_source_reference"])
+            if not _reference_visible(cursor, tenant_id, reference, principal):
+                return None
+            origin = _source_reference_object_id(cursor, tenant_id, reference)
+            # Reauthorize the original native path at its saved Registry cutoff.
+            # Later merges do not change which identities this binding used.
+            representative = (
+                None
+                if origin is None
+                else visible_identity_representatives(
+                    cursor,
+                    tenant_id,
+                    principal,
+                    (origin,),
+                    cutoff=binding.object_registry_version,
+                ).get(origin)
             )
-            row = cursor.fetchone()
-            if row is None:
+            if representative is None or binding.object_ids != (representative,):
                 return None
-            evidence = self._evidence_reader.get(
-                tenant_id, EvidenceId(row["evidence_id"]), principal
-            )
-            if evidence is None:
-                return None
-            cursor.execute(
-                "SELECT evidence_ids FROM objects.contextual_binding_support "
-                "WHERE tenant_id=%s AND binding_id=%s",
-                (str(tenant_id), binding_id),
-            )
-            support_row = cursor.fetchone()
-            if support_row and not all(
-                self._evidence_reader.get(tenant_id, EvidenceId(e), principal)
-                for e in support_row["evidence_ids"]
-            ):
-                return None
-            binding = _load_binding(cursor, tenant_id, binding_id)
-            if binding.object_ids and row["native_source_reference"] is not None:
-                reference = SourceReferenceInput.model_validate(row["native_source_reference"])
-                if not _reference_visible(cursor, tenant_id, reference, principal):
-                    return None
-                origin = _source_reference_object_id(cursor, tenant_id, reference)
-                # Reauthorize the original native path at its saved Registry cutoff.
-                # Later merges do not change which identities this binding used.
-                representative = (
-                    None
-                    if origin is None
-                    else visible_identity_representatives(
-                        cursor,
-                        tenant_id,
-                        principal,
-                        (origin,),
-                        cutoff=binding.object_registry_version,
-                    ).get(origin)
-                )
-                if representative is None or binding.object_ids != (representative,):
-                    return None
-            if not all(
-                _identity_visible(cursor, tenant_id, o, principal) for o in binding.object_ids
-            ):
-                return None
-            return binding
+        if not all(_identity_visible(cursor, tenant_id, o, principal) for o in binding.object_ids):
+            return None
+        return binding
 
     def object_registry_version(self, tenant_id: TenantId) -> int:
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
@@ -1261,7 +1272,9 @@ class ObjectRegistry:
             binding = _current_binding(cursor, request)
             if binding is None:
                 return None
-            return self.get_binding(request.tenant_id, binding.binding_id, request.principal)
+            return self._get_binding(
+                cursor, request.tenant_id, binding.binding_id, request.principal
+            )
 
     def claim_outbox(
         self,
@@ -1332,6 +1345,7 @@ class ObjectRegistry:
             connection.transaction(),
             connection.cursor() as cursor,
         ):
+            now = self._clock.now()
             cursor.execute(
                 """
                 UPDATE objects.object_outbox
@@ -1343,8 +1357,9 @@ class ObjectRegistry:
                   AND event_id = %s
                   AND status = 'processing'
                   AND claimed_by = %s
+                  AND lease_until > %s
                 """,
-                (self._clock.now(), str(tenant_id), event_id, worker_id),
+                (now, str(tenant_id), event_id, worker_id, now),
             )
             if cursor.rowcount != 1:
                 raise ObjectOutboxClaimConflict(

@@ -14,7 +14,11 @@ from fyralis.app.authorization import (
     PrimaryLifecycleAuthorizationV1,
     ScopeAuthorizationV1,
 )
-from fyralis.connectors.miro import MiroInstallationV1, authority_digest, trusted_miro_authority_v1
+from fyralis.connectors import (
+    MiroInstallationV1,
+    miro_authority_digest as authority_digest,
+    trusted_miro_authority_v1,
+)
 from fyralis.ingestion import (
     EvidenceSnapshotEnvelopeV1,
     NormalizedEnvelopeV1,

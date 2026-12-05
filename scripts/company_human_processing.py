@@ -1,5 +1,6 @@
 """Explicit team processing configuration; one finite allowance and native worker."""
 
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -7,7 +8,7 @@ from pydantic import Field, model_validator
 
 from fyralis.app import GoalHostPolicy
 from fyralis.app.runtime_settings import AutomationSettings, ProviderSettings
-from fyralis.foundation import Contract, ObjectId, PrincipalContext, PrincipalId
+from fyralis.foundation import Contract, ObjectId, PostgresSessionLocks, PrincipalContext, PrincipalId
 
 
 class TeamHumanProcessing(Contract):
@@ -136,6 +137,7 @@ def start_processing(
     model_name: str,
     effort: str,
     database: str,
+    session_locks: PostgresSessionLocks | None = None,
 ) -> tuple[Any, Any, Any]:
     import json
     import time
@@ -321,7 +323,7 @@ def start_processing(
             config,
             model=provider,
             gate=gate,
-            compose=compose_company_profile,
+            compose=partial(compose_company_profile, session_locks=session_locks),
             record=lambda value: calls.save("automation-status.json", value),
             model_version=f"{model_name}:{effort}",
             media_reader_factory=media_reader_factory if config.process_media else None,

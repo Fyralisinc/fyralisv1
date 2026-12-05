@@ -16,7 +16,7 @@ from fyralis.app.source_onboarding_machine import (
     MachineCredentialFieldV1,
     MachineCredentialSourceOnboardingBridgeV1,
 )
-from fyralis.connectors.figma import FigmaQuotaBlocked
+from fyralis.connectors import FigmaQuotaBlocked
 
 _MAX_FORM_BYTES = 65_536
 _LOGGER = logging.getLogger(__name__)

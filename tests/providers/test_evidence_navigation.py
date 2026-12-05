@@ -177,3 +177,31 @@ def test_automatic_native_passage_delivery_also_issues_continuation_choices():
     assert isinstance(choice, str)
     continued = navigation.read_selected([{"evidence": "h", "part": choice}])
     assert continued["reads"][0]["passages"]
+
+
+def test_automatic_search_passages_share_one_fresh_acquisition():
+    body = "Approval context.\n\n" + "Earlier discussion.\n\n" * 180
+    records = [{"handle": f"E{i}", "content": body} for i in range(9)]
+    available = {record["handle"]: record["content"] for record in records}
+    acquisitions = []
+
+    def acquire(handles):
+        acquisitions.append(handles)
+        return {h: available[h] for h in handles if h in available}
+
+    navigation = EvidenceNavigation(
+        {"evidence": []}, lambda: {"evidence": records}, read_contents=acquire,
+    )
+    navigation.questions = ("Approval",)
+    view = navigation.project({"evidence": {"upsert": records}}, include_passages=True)
+    assert acquisitions == [tuple(available)]
+    assert [row["evidence"] for row in view["source_reads"]] == list(available)
+    assert all(row["passages"] for row in view["source_reads"])
+    assert all(row["continuation"]["after"] for row in view["source_reads"])
+
+    choice = view["source_reads"][0]["continuation"]["after"]
+    del available["E0"]
+    with pytest.raises(ValueError, match="authorized"):
+        navigation.read_selected([{"evidence": "E0", "part": choice}])
+    available["E0"] = body
+    assert navigation.read_selected([{"evidence": "E0", "part": choice}])["reads"][0]["passages"]

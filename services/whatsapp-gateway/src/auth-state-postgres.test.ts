@@ -16,6 +16,7 @@ function config(installationId: string, generation = 1): GatewayConfig {
     installationId,
     installationGeneration: generation,
     mode: "company",
+    intakeOnly: false,
     allowedUsers: new Set(),
     databaseUrl,
     custodyKey: Buffer.alloc(32, 31),

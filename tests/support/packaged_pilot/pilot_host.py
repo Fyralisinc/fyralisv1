@@ -19,13 +19,13 @@ from scripts.serve_company_preview import preview_host
 
 
 class Host:
-    def __init__(self, directory, release, root):
+    def __init__(self, directory, release, root, *, roles=("operator", "reviewer")):
         self.directory = directory
         self.release = release
         self.root = root
         self.server = None
         self.credentials = {}
-        for role in ("operator", "reviewer"):
+        for role in roles:
             path = directory / (role + ".token")
             with path.open("x") as file:
                 path.chmod(0o600)
@@ -40,7 +40,9 @@ class Host:
         self.port = self.sock.getsockname()[1]
         self.origin = f"http://127.0.0.1:{self.port}"
 
-    def start(self, roles):
+    def start(self, roles, *, ask_roles=("operator",), invoice_access=None, analytics_access=None):
+        invoice_access = invoice_access or {}
+        analytics_access = analytics_access or {}
         profiles = []
         for name, policy, runtime in roles:
             secret = SecretStr(self.credentials[name].read_text().strip())
@@ -49,10 +51,12 @@ class Host:
                 bearer_secret=secret,
                 policy=policy,
                 origin=self.origin,
-                operation_availability={"ask": name == "operator"},
+                operation_availability={"ask": name in ask_roles},
                 secure_cookie=False,
                 require_session_context=True,
                 release_id=self.release.release_id,
+                **({"invoice_access": invoice_access[name]} if name in invoice_access else {}),
+                **({"analytics_access": analytics_access[name]} if name in analytics_access else {}),
             )
             profiles.append((secret, app))
         package = preview_host(
@@ -60,6 +64,8 @@ class Host:
             self.root / "web/dist",
             work_writes=True,
             release_manifest=self.root / "release.json",
+            **({"invoice_writes": True} if invoice_access else {}),
+            **({"analytics_writes": True} if analytics_access else {}),
         )
         self.server = uvicorn.Server(
             uvicorn.Config(
@@ -114,7 +120,7 @@ class Session:
         )
         self.identity = body["identity"]
 
-    def request(self, method, path, payload=None, *, status=200):
+    def request(self, method, path, payload=None, *, status=200, raw_response=False):
         req = Request(
             self.host.origin + path,
             method=method,
@@ -127,7 +133,7 @@ class Session:
             response = err
         with response:
             raw = response.read()
-            body = json.loads(raw) if raw else None
+            body = raw if raw_response else json.loads(raw) if raw else None
             if isinstance(status, int):
                 status = (status,)
             assert response.status in status, (method, path, response.status, body)

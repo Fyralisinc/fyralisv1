@@ -1,5 +1,14 @@
 import { request, requestFile } from "./client";
-import type { GoalPursuitProjection, WorkFrame } from "../model";
+import type { GoalPursuitProjection, SavedWorkReply, WorkFrame } from "../model";
+
+type WorkReplyHandoff = {
+  work_id: string;
+  pursuit_id: string | null;
+  outcome: string;
+  current_version: number;
+  status: WorkFrame["status"];
+  last_reply: SavedWorkReply;
+};
 
 export type Assignment = Pick<
   GoalPursuitProjection,
@@ -31,6 +40,9 @@ export type AssignmentObservation = {
 
 export type AssignmentDetail = {
   can_resume_verification?: boolean;
+  can_resume?: boolean;
+  correction_question?: string;
+  saved_change_awaiting_check?: boolean;
   assignment: Assignment;
   earlier_runs: {
     pursuit_id: string;
@@ -39,6 +51,7 @@ export type AssignmentDetail = {
   }[];
   jobs: WorkFrame[];
   active_work_id: string | null;
+  handoff_step?: string;
   decision_id: string | null;
   baseline: AssignmentObservation | null;
   observation: AssignmentObservation | null;
@@ -69,24 +82,36 @@ export type ArtifactIndex = {
   next_offset: number | null;
   complete: boolean;
 };
-export type WorkContext = {
+export type SavedWorkContext = {
   actor_object_id: string;
-  provider_object_id: string;
+  provider_object_id: string | null;
   workspace_ids: string[];
+  artifact_index_workspace_ids?: string[];
+  workflow_authoring_available?: boolean;
   improvement_available?: boolean;
 };
-function isWorkContext(value: unknown): value is WorkContext {
+export type WorkContext = SavedWorkContext & { provider_object_id: string };
+
+function isSavedWorkContext(value: unknown): value is SavedWorkContext {
   if (!value || typeof value !== "object") return false;
   const context = value as Record<string, unknown>;
   return (
     typeof context.actor_object_id === "string" &&
     context.actor_object_id.length > 0 &&
-    typeof context.provider_object_id === "string" &&
-    context.provider_object_id.length > 0 &&
+    (context.provider_object_id === null ||
+      (typeof context.provider_object_id === "string" &&
+        context.provider_object_id.length > 0)) &&
     Array.isArray(context.workspace_ids) &&
     context.workspace_ids.every(
       (id: unknown) => typeof id === "string" && id.length > 0,
     ) &&
+    (context.artifact_index_workspace_ids === undefined ||
+      (Array.isArray(context.artifact_index_workspace_ids) &&
+        context.artifact_index_workspace_ids.every(
+          (id: unknown) => typeof id === "string" && id.length > 0,
+        ))) &&
+    (context.workflow_authoring_available === undefined ||
+      typeof context.workflow_authoring_available === "boolean") &&
     (context.improvement_available === undefined ||
       typeof context.improvement_available === "boolean")
   );
@@ -159,14 +184,23 @@ const post = <T>(path: string, body: unknown) =>
     body: JSON.stringify(body),
   });
 
+const workContextError =
+  "Work context is incomplete. Check the host configuration, then retry.";
+
+async function savedWorkContext(): Promise<SavedWorkContext> {
+  const context = await request<unknown>("/work/context");
+  if (!isSavedWorkContext(context)) throw new Error(workContextError);
+  return context;
+}
+
 export const workApi = {
+  latestReply: () =>
+    request<{ handoff: WorkReplyHandoff | null }>("/work/replies/latest"),
+  savedContext: savedWorkContext,
   context: async (): Promise<WorkContext> => {
-    const context = await request<unknown>("/work/context");
-    if (!isWorkContext(context))
-      throw new Error(
-        "Work context is incomplete. Check the host configuration, then retry.",
-      );
-    return context;
+    const context = await savedWorkContext();
+    if (context.provider_object_id === null) throw new Error(workContextError);
+    return { ...context, provider_object_id: context.provider_object_id };
   },
   assignments: (goalId?: string, cursor?: string) => {
     const query = new URLSearchParams();

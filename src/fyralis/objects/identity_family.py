@@ -22,16 +22,15 @@ def visible_identity_representatives(
     if principal.tenant_id != tenant_id or not object_ids:
         return {}
     cursor.execute(
-        """WITH RECURSIVE paths(original_id,object_id,path,visible) AS (
-          SELECT object_id,object_id,ARRAY[object_id],
-            objects.identity_visible(tenant_id,object_id,%s,%s::text[])
+        """WITH RECURSIVE paths(original_id,object_id,path,corrections_visible) AS (
+          SELECT object_id,object_id,ARRAY[object_id],true
           FROM objects.objects WHERE tenant_id=%s AND object_id=ANY(%s::text[])
             AND (%s::bigint IS NULL OR created_registry_version<=%s)
           UNION ALL
           SELECT p.original_id,m.target_object_id,p.path || m.target_object_id,
-            p.visible AND objects.identity_visible(o.tenant_id,o.object_id,%s,%s::text[])
-            AND (m.correction_support IS NULL OR objects.identity_support_visible(
-              o.tenant_id,ARRAY[m.correction_support->>'evidence_id'],%s,%s::text[]))
+            p.corrections_visible AND (
+              m.correction_support IS NULL OR objects.identity_support_visible(
+                o.tenant_id,ARRAY[m.correction_support->>'evidence_id'],%s,%s::text[]))
           FROM paths p JOIN objects.object_merges m ON m.tenant_id=%s
             AND m.source_object_id=p.object_id
             AND (%s::bigint IS NULL OR m.object_registry_version<=%s)
@@ -42,7 +41,14 @@ def visible_identity_representatives(
           JOIN objects.objects o ON o.tenant_id=m.tenant_id AND o.object_id=m.target_object_id
             AND (%s::bigint IS NULL OR o.created_registry_version<=%s)
           WHERE NOT m.target_object_id=ANY(p.path)
-        ) SELECT original_id,object_id FROM paths p WHERE visible AND NOT EXISTS (
+        ), hidden AS MATERIALIZED (
+          SELECT DISTINCT object_id FROM paths
+          EXCEPT SELECT objects.visible_identity_ids(
+            %s,ARRAY(SELECT DISTINCT object_id FROM paths),%s,%s::text[])
+        )
+        SELECT original_id,object_id FROM paths p WHERE corrections_visible AND NOT EXISTS (
+          SELECT 1 FROM unnest(p.path) AS ancestor(id) JOIN hidden ON hidden.object_id=ancestor.id
+        ) AND NOT EXISTS (
           SELECT 1 FROM objects.object_merges m WHERE m.tenant_id=%s
             AND m.source_object_id=p.object_id
             AND (%s::bigint IS NULL OR m.object_registry_version<=%s)
@@ -51,16 +57,12 @@ def visible_identity_representatives(
                 AND e.evidence_id=m.correction_support->>'evidence_id'
                 AND e.evidence_sequence<=%s)))""",
         (
-            str(principal.principal_id),
-            sorted(principal.compartments),
             str(tenant_id),
             list(object_ids),
             cutoff,
             cutoff,
             str(principal.principal_id),
             sorted(principal.compartments),
-            str(principal.principal_id),
-            sorted(principal.compartments),
             str(tenant_id),
             cutoff,
             cutoff,
@@ -68,6 +70,9 @@ def visible_identity_representatives(
             evidence_cutoff,
             cutoff,
             cutoff,
+            str(tenant_id),
+            str(principal.principal_id),
+            sorted(principal.compartments),
             str(tenant_id),
             cutoff,
             cutoff,

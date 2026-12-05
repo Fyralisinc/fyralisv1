@@ -342,6 +342,26 @@ def test_media_job_recovers_to_authorized_stored_evidence_reply(
         assert "Summarize the attached media" in ask_rows[0][0]["question"]
     if not voice and caption_style == "plain":
         assert ask_rows[0][0]["question"] == "What value is stored in the attachment?"
+    # Both independently developed mode families share the convergence migration.
+    # Reapply it over a completed real job and preserve every durable field.
+    convergence = Path(
+        "migrations/connector_runtime/063_whatsapp_combined_media_modes.sql"
+    ).read_text()
+    with connection_factory() as connection:
+        connection.execute("SELECT set_config('fyralis.tenant_id', %s, true)", (tenant,))
+        before = connection.execute(
+            "SELECT to_jsonb(job) FROM connector_runtime.whatsapp_media_jobs job WHERE tenant_id=%s AND event_id=%s",
+            (tenant, event_id),
+        ).fetchone()
+        for _ in range(2):
+            connection.execute(convergence)
+            assert (
+                connection.execute(
+                    "SELECT to_jsonb(job) FROM connector_runtime.whatsapp_media_jobs job WHERE tenant_id=%s AND event_id=%s",
+                    (tenant, event_id),
+                ).fetchone()
+                == before
+            )
     if voice:
         migration = Path(
             "migrations/connector_runtime/061_whatsapp_voice_questions.sql"

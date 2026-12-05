@@ -8,6 +8,7 @@ from unittest.mock import Mock, patch
 import pytest
 
 from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
+from fyralis.providers.codex_transport import NativeStageTerminal
 from fyralis.providers.learning_material import LearningMaterialDelivery
 from tests.providers.test_goal_context_pagination import connection
 from tests.providers.test_learning_selection_preparation import _drive, _question
@@ -33,6 +34,48 @@ def _through_sdk(tools, actor):
             asyncio.run(run())
         finally:
             server.raise_if_host_defect()
+
+
+def _drive_observed_successor(actor, first, later):
+    initial = first.initial.model_copy(
+        update={
+            "target_entry_version_id": None,
+            "working_explanation": "This initial material is orientation.",
+        }
+    )
+    settled = Mock()
+    settled.return_value = {"status": "accepted", "outcome": {"disposition": "no_candidate"}}
+    earlier = replace(
+        first,
+        initial=initial,
+        current=lambda: initial,
+        submit=settled,
+        outcome=lambda: SimpleNamespace(disposition="no_candidate") if settled.called else None,
+    )
+    terminal = NativeStageTerminal()
+    terminal.metered = True
+    with patch("fyralis.providers.codex_cli.NativeStageTerminal", return_value=terminal):
+        _drive(
+            lambda tools: _through_sdk(tools, actor),
+            Mock(return_value=("seed", "later")),
+            lambda seed: earlier if seed == "seed" else later,
+        )
+
+
+async def _finish_orientation(sdk, first_id, later_id):
+    settled = await sdk.call_tool(
+        "submit_learning_result",
+        {
+            "seed_id": first_id,
+            "result": {
+                "decision": "no_candidate",
+                "reason": "This initial material is orientation.",
+            },
+        },
+    )
+    assert not settled.is_error, settled
+    assert settled.structured_content["status"] == "accepted", settled
+    assert settled.structured_content["prepared_question"]["seed_id"] == later_id
 
 
 def _selected_investigation(ids, entries):
@@ -180,7 +223,6 @@ def test_native_binding_selects_delivered_observed_bodies_without_attaching_unre
             "trajectories": (history.model_copy(update={"entries": entries}),),
         }
     )
-    earlier = replace(first, initial=first_context, current=lambda: first_context)
     current = [
         first_context.model_copy(
             update={
@@ -231,8 +273,10 @@ def test_native_binding_selects_delivered_observed_bodies_without_attaching_unre
             await sdk.call_tool("select_learning_questions", {"result": {"seeds": []}})
         ).structured_content
         selected = selection["prepared_question"]
-        later_id = selection["seed_ids"][1]
-        await sdk.call_tool("prepare_learning_question", {"seed_id": later_id})
+        first_id, later_id = selection["seed_ids"]
+        premature = await sdk.call_tool("prepare_learning_question", {"seed_id": later_id})
+        assert premature.is_error and "Finish the current question" in premature.content[0].text
+        await _finish_orientation(sdk, first_id, later_id)
         ids = [row["entry_version_id"] for row in selected["index"] if row["kind"] == "observed"][
             :2
         ]
@@ -292,16 +336,7 @@ def test_native_binding_selects_delivered_observed_bodies_without_attaching_unre
             == entries[0].statement[:2_000]
         )
 
-    _drive(
-        lambda tools: _through_sdk(tools, actor),
-        Mock(return_value=("seed", "later")),
-        lambda seed: earlier if seed == "seed" else later,
-        # A standalone contact deliberately prepares only one pending question.
-        # This proof needs the combined session's multi-question boundary so it
-        # can verify that support read for one question is bound only to another
-        # question that explicitly selects it.
-        goal_reasoning=SimpleNamespace(started=False),
-    )
+    _drive_observed_successor(actor, replace(first, initial=first_context), later)
 
 
 def test_binding_metadata_growth_preserves_every_selected_complete_body():
@@ -358,8 +393,8 @@ def test_binding_metadata_growth_preserves_every_selected_complete_body():
             await sdk.call_tool("select_learning_questions", {"result": {"seeds": []}})
         ).structured_content
         packet = selection["prepared_question"]
-        later_id = selection["seed_ids"][1]
-        await sdk.call_tool("prepare_learning_question", {"seed_id": later_id})
+        first_id, later_id = selection["seed_ids"]
+        await _finish_orientation(sdk, first_id, later_id)
         ids = [r["entry_version_id"] for r in packet["index"] if r["kind"] == "observed"][:2]
         result = await sdk.call_tool(
             "read_learning_material",
@@ -397,11 +432,7 @@ def test_binding_metadata_growth_preserves_every_selected_complete_body():
             "entry-1",
         }
 
-    _drive(
-        lambda tools: _through_sdk(tools, actor),
-        Mock(return_value=("seed", "later")),
-        lambda seed: first if seed == "seed" else later,
-    )
+    _drive_observed_successor(actor, first, later)
 
 
 def test_publication_review_restore_reissues_only_its_closed_research_contract():

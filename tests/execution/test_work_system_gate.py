@@ -106,3 +106,28 @@ def test_proof_rechecked_before_spend_then_explicit_restoration_completes(tmp_pa
         assert len(contacts) == 1 and calls.budget.snapshot()["physical_calls"] == 1
     finally:
         calls.close()
+
+
+def test_failed_publication_screen_preserves_receipt_and_stops_work_groups(tmp_path, monkeypatch):
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    from scripts import verify_work_system as gate
+
+    calls = []
+
+    def invoke(command, **kwargs):
+        calls.append(command)
+        report = next(arg.split("=", 1)[1] for arg in command if arg.startswith("--junitxml="))
+        Path(report).write_text('<testsuite><testcase name="publication"><failure/></testcase></testsuite>')
+        return SimpleNamespace(returncode=1)
+
+    monkeypatch.setattr(gate, "source_manifest", lambda: {"src/fyralis/": "frozen"})
+    monkeypatch.setattr(gate, "require_defined_runtime_names", lambda _: None)
+    monkeypatch.setattr(gate.subprocess, "run", invoke)
+    output = tmp_path / "native"
+    assert gate.run_native(output) is False
+    assert len(calls) == 1 and tuple(calls[0][-len(gate.PUBLICATION_SCREEN):]) == gate.PUBLICATION_SCREEN
+    receipt = json.loads((output / "native-result.json").read_text())
+    assert receipt["passed"] is False
+    assert set(receipt["groups"]) == {"publication-screen"}

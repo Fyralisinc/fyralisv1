@@ -178,10 +178,11 @@
       "activation_rule": "Excluded from current product composition; retained for the named qualification consumers, never an automatic fallback."
     },
     "product_ask_cli": {
-      "methods": [],
+      "methods": ["interpret_ask_turn", "draft_management_brief", "draft_meeting_commitments"],
       "proof": [
         "tests/providers/test_product_ask_cli.py",
-        "tests/providers/test_product_ask_host_contract.py"
+        "tests/providers/test_product_ask_host_contract.py",
+        "tests/support/jagadamba_shared_ask_browser.py"
       ],
       "gap": "autonomous answer quality needs bounded live qualification",
       "description": "current Product Ask CLI transport with shared prompt and native admission",
@@ -215,12 +216,13 @@
     "workflow_authoring": {
       "status": "supported_optional",
       "owner": "company Work installation maintainers",
-      "description": "Explicit workflow draft proposal/selection when a reviewed Work installation supplies the authoring model; no execution or trial approval. Disabled in the retained Learning pilot.",
+      "description": "Workflow and staff subscription proposals, saved-method selection and Jagadamba Ask intent interpretation when a reviewed Work installation supplies the authoring model. The host owns approval and execution. Disabled in the retained Learning pilot.",
       "methods": [],
       "proof": [
         "tests/providers/test_workflow_authoring.py",
         "tests/execution/test_workflow_authoring_native.py",
-        "tests/execution/test_workflow_authoring_service.py"
+        "tests/execution/test_workflow_authoring_service.py",
+        "tests/product/test_staff_workflow_ask.py"
       ],
       "gap": "Static classification does not qualify live authoring or Work execution"
     },
@@ -249,6 +251,9 @@
     "CodexCliProvider.identify": "standalone_identity",
     "CodexCliProvider.deliberate": "generic_semantic_turn",
     "CodexCliProvider.deliberate_with_search": "generic_semantic_turn",
+    "CodexCliProvider.interpret_ask_turn": "product_ask_cli",
+    "CodexCliProvider.propose_staff_subscription": "workflow_authoring",
+    "CodexCliProvider.draft_management_brief": "product_ask_cli",
     "CodexCliProvider.review_goals": "goal_review",
     "CodexCliProvider.review_identities": "identity_review",
     "CodexCliProvider.prepare_person_goals": "personal_goals",
@@ -260,6 +265,7 @@
     "CodexCliProvider.run_goal_reasoning_with_tools": "goal_reasoning",
     "AskResponsesProvider.deliberate": "product_ask_responses",
     "ProductAskCliProvider.deliberate": "product_ask_cli",
+    "ProductAskCliProvider.draft_meeting_commitments": "product_ask_cli",
     "CodexWorkModel.next": "company_work",
     "OpenAIEmbeddingTransport.embed": "embeddings_and_wrappers",
     "BudgetedModelAdapter.deliberate": "embeddings_and_wrappers",
@@ -271,6 +277,8 @@
     "CompanyTrialProvider.reconcile_identity_batch": "embeddings_and_wrappers",
     "CompanyTrialProvider.rebased_identity_turn": "embeddings_and_wrappers",
     "CodexWorkflowAuthoringModel.select": "workflow_authoring",
+    "CodexWorkflowAuthoringModel.interpret_invoice_conversation": "workflow_authoring",
+    "CodexWorkflowAuthoringModel.interpret_collection_promise": "workflow_authoring",
     "CodexWorkflowAuthoringModel.propose": "workflow_authoring",
     "CodexWorkflowAuthoringModel.bind": "workflow_authoring",
     "QualifiedPursuitTransport.models": "qualified_pursuit_transport"
@@ -319,6 +327,7 @@
       "prepare_learning_question",
       "publish_learning_capabilities",
       "read_learning_capabilities",
+      "read_learning_evidence",
       "read_learning_history",
       "read_learning_material",
       "read_learning_source",

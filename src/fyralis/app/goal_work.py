@@ -27,9 +27,9 @@ from fyralis.evidence import (
     SourceDescriptor,
 )
 from fyralis.execution import WorkConflict, WorkFrame, WorkInput, WorkNotFound, WorkWait
-from fyralis.execution.goal_completion import GoalCompletionBasis, GoalCriterion
-from fyralis.execution.preparation import PreparationRecipe
-from fyralis.execution.preparation_contracts import (
+from fyralis.execution import GoalCompletionBasis, GoalCriterion
+from fyralis.execution import PreparationRecipe
+from fyralis.execution import (
     CompletionCheckTemplate,
     GoalCompletionPreparationContext,
     LiteralValue,
@@ -660,6 +660,7 @@ class GoalWorkService(GoalPursuitCoordinator):
                 resolve,
                 invoke,
                 output_is_current=current if ref == VERIFY else identity_current,
+                authoritative_output_currentness=ref == VERIFY,
                 output_labels=self._output_labels,
             )
             for ref, description, invoke in (
@@ -727,7 +728,10 @@ class GoalWorkService(GoalPursuitCoordinator):
                                     "text": raw.decode("utf-8"),
                                 }
                             )
-            checks = tuple(c for c in frame.request.checks if c.tool == result.tool)
+            checks = tuple(
+                c for c in frame.request.checks
+                if c.tool == result.tool and c.equals_json is not None
+            )
             verified = result.command_id in frame.completion_commands and (
                 result.command_id in frame.verified_checks.values()
                 if any(check.exact_write is not None for check in checks)
@@ -793,7 +797,8 @@ class GoalWorkService(GoalPursuitCoordinator):
             ).fetchone()
         if row is None:
             return None
-        intent, approved = json.loads(row[0]), WorkFrame.model_validate_json(row[1])
+        intent = json.loads(row[0])
+        approved = self.host.work.store.read_approval_basis(row[1])
         decision = self.runtime.decision_service.get(p, intent["decision_id"])
         if (
             decision.version != intent["version"]
@@ -863,7 +868,7 @@ class GoalWorkService(GoalPursuitCoordinator):
 
     def approval_change_xids(self, p: PrincipalContext, frame: WorkFrame) -> tuple[int, ...]:
         """Only the exact consumed action approvals are this intervention's own changes."""
-        from fyralis.semantic_loop.goals import goal_digest
+        from fyralis.semantic_loop import goal_digest
 
         # A blocked delivery still consumed its exact Decision. Its commit does
         # not become a foreign input change when the action needs correction.
@@ -928,9 +933,11 @@ class GoalWorkService(GoalPursuitCoordinator):
     ) -> bool:
         invocations = {i.command_id: i for i in frame.invocations}
         results = {r.command_id: r for r in frame.results}
-        for item in self.runtime.evidence.get_many(
-            p.tenant_id, tuple(EvidenceId(i) for i in set(ids)), p
-        ):
+        wanted = tuple(EvidenceId(i) for i in set(ids))
+        originals = self.runtime.evidence.get_many(p.tenant_id, wanted, p)
+        if len(originals) != len(wanted):
+            return False
+        for item in originals:
             if item.candidate.source_instance_id != observation_source(frame.request.command_id):
                 continue
             value = json.loads(item.candidate.content)
@@ -972,6 +979,8 @@ class GoalWorkService(GoalPursuitCoordinator):
         return True
 
     def install(self) -> None:
+        from fyralis.app.goal_verification_recovery import compiled_verification
+
         self.install_pursuits()
         self.runtime.goal_gaps.completion_context_reader = lambda p, g, v: goal_completion_context(
             self.host.connect, p, g, v, read_work=self.host.work.read
@@ -983,6 +992,7 @@ class GoalWorkService(GoalPursuitCoordinator):
             p, c, current=False
         )
         self.host.work.prepare_goal = self.start_pursuit
+        self.host.work.compiled_verification = lambda p, f: compiled_verification(self, p, f)
         prior_complete = self.host.work.store.before_complete
 
         def complete(
@@ -1026,7 +1036,7 @@ class GoalWorkService(GoalPursuitCoordinator):
     def fence_completion(
         self, connection: Connection[Any], p: PrincipalContext, frame: WorkFrame
     ) -> None:
-        from fyralis.answering.goal_gap_store import gap_principal_digest
+        from fyralis.answering import gap_principal_digest
 
         basis = frame.request.goal_completion
         assert basis is not None

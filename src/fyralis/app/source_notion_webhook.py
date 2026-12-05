@@ -16,12 +16,9 @@ from fyralis.app.source_notion_control_event import (
     custody_notion_source_control_v1,
 )
 from fyralis.app.webhook_ingress import WebhookIngressRequestV1, WebhookIngressResponseV1
-from fyralis.connectors.notion.events import Authority, VerifiedNotionInstallationHintV1
-from fyralis.connectors.notion.managed_types import (
-    ManagedNotionAuthorityV2,
-    managed_notion_scope_ids_v2,
-)
-from fyralis.connectors.runtime import RawObjectReceiptV3, RawObjectStore
+from fyralis.connectors import Authority, VerifiedNotionInstallationHintV1
+from fyralis.connectors import ManagedNotionAuthorityV2, managed_notion_scope_ids_v2
+from fyralis.connectors import RawObjectReceiptV3, RawObjectStore
 
 
 class NotionWebhookCustodyHandlerV1:

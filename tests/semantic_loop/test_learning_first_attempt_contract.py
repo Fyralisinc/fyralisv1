@@ -10,6 +10,11 @@ import pytest
 from jsonschema import Draft202012Validator
 
 from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis.providers.capability_wire import (
+    capability_publication_schema,
+    inline_schema,
+    project_capability_publication_schema,
+)
 from fyralis.providers.learning_handles import LearningHandles
 from fyralis.providers.learning_wire import learning_effect_schema
 from fyralis.semantic_loop import CapabilityNeed, CapabilityReference
@@ -87,7 +92,18 @@ def _combined_native_scenario(
                     cap_schema = tools["publish_learning_capabilities"].input_schema
                     assert "explanation" in cap_schema["properties"]
                     assert "explanation" not in cap_schema["required"]
+                    advertised = cap_schema["properties"]["publication"]
+                    assert advertised["type"] == "object" and "properties" not in advertised
                     delivered = prepared_contract["capability_publication_schema"]
+                    raw = question.capability_publication_schema
+                    expanded = (
+                        project_capability_publication_schema(raw)
+                        if raw is not None
+                        else capability_publication_schema()
+                    )
+                    assert inline_schema(delivered) == expanded
+                    assert len(json.dumps(delivered)) < 0.65 * len(json.dumps(expanded))
+                    Draft202012Validator.check_schema(delivered)
                     publication = handles.display(
                         authored_capability_publication(_publication(question.current()))
                     )

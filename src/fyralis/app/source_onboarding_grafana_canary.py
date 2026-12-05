@@ -11,7 +11,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
-from fyralis.connectors.grafana import (
+from fyralis.connectors import (
     GrafanaInstallationConfigV1,
     GrafanaRawPageKindV1,
     GrafanaRawPageV1,
@@ -20,7 +20,7 @@ from fyralis.connectors.grafana import (
     grafana_annotation_scope_resource_id_v1,
     normalize_grafana_annotation_page_v1,
 )
-from fyralis.connectors.runtime import TrialCaptureAuthorityV1, TrialFileCustody
+from fyralis.connectors import TrialCaptureAuthorityV1, TrialFileCustody
 from fyralis.foundation import Contract
 
 Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]

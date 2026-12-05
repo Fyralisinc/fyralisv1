@@ -54,7 +54,7 @@ from fyralis.connectors import (
     mint_github_installation_token_v1,
     uninstall_github_app_v1,
 )
-from fyralis.connectors.github import (
+from fyralis.connectors import (
     GitHubAppInstallationDiscoveryConfigV1,
     GitHubCapabilityV1,
     GitHubRepositoryDiscoveryTokenConfigV1,

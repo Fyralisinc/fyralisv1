@@ -21,7 +21,7 @@ from fyralis.execution import (
     bound_step_key,
     validate_preparation,
 )
-from fyralis.execution.workflow_authoring import WorkflowComponent
+from fyralis.execution import WorkflowComponent
 from fyralis.foundation import AccessLabel, Contract, EvidenceId, PrincipalContext
 from fyralis.objects import ObjectPublicationFence
 from fyralis.semantic_loop import (
@@ -547,6 +547,7 @@ class CapabilityExecutionService:
                         method=ref,
                         name=definition.name,
                         outcome=definition.outcome,
+                        outputs=definition.outputs,
                         inputs=definition.inputs,
                         conditions=definition.conditions,
                         exclusions=definition.exclusions,

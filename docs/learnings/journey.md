@@ -1,5 +1,19 @@
 # Implementation journey
 
+## 2026-12-05 — Consolidate the five requested Fyralis branches
+
+Current position: `codex/fyralis-saurya` starts from WhatsApp integration29748e7c and merges
+Shaurya preflight7ddbc0b2. Their ancestors already cover workspace, voice questions and consolidated;
+shared commits are not reapplied. All source-tip paths, immutable SQL and109 consolidation IDs are
+retained. Shared conflicts explicitly combine permissions, lease expiry, Ask/Work/Goal wiring,
+intake-only and intelligent WhatsApp modes, and migration/package inventories. The independent
+checkpoint recovery witness is restored; duplicate imports are removed without retiring definitions.
+
+Requirement → affected paths → proof and remaining gaps are recorded in the
+[integration report](../reports/fyralis-saurya-consolidation-20261205.md) and its compact receipts.
+Source branches, migrations, pauses and historical proofs are preserved. No live-provider or
+production claim follows; existing source-history database upgrades remain unexecuted and guarded.
+
 ## Current position — 2026-12-03 — Refresh the WhatsApp integration working branch
 
 The owner requested local/remote branch review and `codex/whatsapp-gateway-integration` as the
@@ -1607,6 +1621,98 @@ Lifecycle accounting: added one policy module and its unit test; modified the ex
 handler and operator runbook. Superseded the immediate unbounded reconnect path and the logout-only
 terminal classification. Preserved the existing encrypted revocation operation and all historical
 receipts. No compatibility path, feature flag, schema, migration or deferred cleanup was introduced.
+
+## 2026-12-04 — Check the Collections files at the reporting cutoff
+
+The pilot handoff adds an offline comparison against Finance's independent balance and a signed check of both accepted file digests. The checks have separate owners so a good local export cannot stand in for a successful import. [Pilot handoff](../runbooks/shaurya-collections-pilot.md)
+
+## 2026-12-04 — Exercise Finance, Sales and the CEO separately
+
+A simulated three-account run reproduced an important difference from the executive demo. Finance reconciled a partial payment, issued a request and saw Sales accept it. A separately signed-in CEO could not see that handoff. A named, revocable status share now gives the CEO an explicit entry point. The signed regression exercises private staff updates, original-row permissions and revocation. A separate renewal check tracks the exact issued question so an old case thread stops accepting new replies when its Work is cancelled. [Three-role check](../../tests/product/test_shaurya_three_role_followup.py) · [Renewal check](../../tests/product/test_staff_workflow_source_followup.py)
+
+## 2026-12-04 — Read an overnight change from the CEO's brief
+
+On the earlier Tuesday screen, CEOs had to reopen the request and invoice to distinguish a bank posting from a salesperson’s callback. During the fix, signed Chrome found a second problem. The bank drawer opened over the workflow index when entered from the default CEO landing page. A first-time desktop CEO left the page during the inbox lookup, and a phone CEO had to pass five agenda items to reach yesterday’s requests. The header now identifies the lookup and links directly to the requests. The two-day check covers the phone shortcut, matched bank rows, late acceptance and CEO readback. [Signed journey](../../tests/support/test_shaurya_followup_morning_browser.py) · [Acceptance criteria](../plans/shaurya-ceo-morning-brief.md#the-next-morning)
+
+## 2026-12-03 — Identify who accepted a record handoff
+
+In the first signed trial, two simulated CEOs assigned Reed’s invoice and Rewa’s missing count. They could tell that Sales and Stores had accepted, but could not identify the person. Both had to retry owner selection. The employees could accept but could not tell the CEO what happened next. Those observations led to an explicitly labelled owner picker, roster display names and attributed staff updates on the accepted request. Four fresh agents then completed both handoffs on their first owner selection and distinguished the owners’ field reports from the verified source figures. Two Stores participants also noticed that an adjacent staff reply used the computer’s actual date during the synthetic December 7 shift. The demo now persists both kinds of message on its operating clock and displays the reporting timezone. On a slower first visit, the CEO left the record before its follow-up control appeared. The record now accepts that first click while the signed owner lookup finishes. [Handoff and exercise](../plans/shaurya-ceo-morning-brief.md#ownership-from-the-original-record)
+
+## 2026-12-03 — Restore responsive navigation with six installed workflows
+
+The signed six-installation index took 183 seconds in the loaded synthetic fixture and repeated full workflow reference discovery 12 times. Grouping signed owner subscriptions and monitor state reduced that to one discovery. Each reference check now loads its exact native mapping before rechecking live object, Evidence and binding custody. The fixture returned all six original IDs in 1.81 seconds, removed only Collections when its source grant was withdrawn, and restored the same subscription after the grant returned. Importer setup and addressed staff permissions remained scoped. The pinned local demo returned the index in 0.62 seconds and Collections detail in 1.75 seconds. These are local synthetic timing measurements. [Signed index gate](../../tests/product/test_workflow_workspace_index.py) [Exact reference checks](../../tests/product/test_staff_workflow_profile.py#L167)
+
+## 2026-12-03 — Keep a staff correction and a changed business record distinct
+
+Multi-role tests exposed a late corrected employee reply that could strand another valid reply in the same Work. The worker now rechecks the authorized historical reply and reads the current one. A changed business record still invalidates the old Work evidence. Collections and Daily use the reviewed due time to start fresh Work on the same case. Dedicated importer testing also exposed a shared test host that concealed the need to grant exact originals separately. [Late-reply checks](../../tests/product/test_staff_workflow_late_reply.py) [Source-revision checks](../../tests/product/test_staff_workflow_source_followup.py) [Separate importer check](../../tests/product/test_staff_preset_setup.py)
+
+## 2026-12-03 — Use fixed workflows with signed Ask activation
+
+The Jagadamba host binds configured source exports and enrolled staff roles to six fixed procedures. Work admits the exact approved case reservation, follows the reviewed tool sequence, and verifies figures against accepted originals. Case measures update when accepted revisions change, including after settlement. Signed tests verified the six procedures, unauthorized reply and Work denial, and successful recovery after an operator imported a missing source. A separate real-model check reached signed activation for Collections and exposed an orders versus lost sales routing error on the second call. The revised preview shows the chosen workflow name before confirmation. [Setup](../runbooks/jagadamba-synthetic-staging.md#start-a-built-in-staff-workflow-in-ask) [Signed test](../../tests/product/test_staff_workflow_presets.py)
+
+The revised Ask instructions passed a fresh source-bound native check and a six-call GPT-6 Sol trial. The original Orders request and the other five requests all selected the intended workflow and passed signed activation. The earlier two-call ledger remained closed. The live trial used synthetic exports and exercised Ask through approval. [Live routing check](../../tests/support/staff_preset_live.py)
+
+## 2026-12-03 — Generalize record calculations and signed staff coordination
+
+The records tools can now match an identifier within a record group, require a complete set for an average, filter by numeric fields, and verify calculations against exact source revisions. A reviewed Work method can wait for several addressed employees. Each signed reply resumes its linked step within the existing allowance. Collections stores each reviewed installment separately and reapplies verified Finance postings after a correction or reversal. These changes share the same Ask authoring, approval, and source verification paths. [Records checks](../../tests/tools/test_workflow_records.py) [Staff reply checks](../../tests/execution/test_staff_question_work.py) [Collections checks](../../tests/product/test_staff_taught_collections.py)
+
+All six scripted journeys passed on the same freeze, including the lost-sales comparison across six months, the partial-delivery replays, and management follow-up that stayed pending without signed technical evidence. The live authoring request offered per-run tools without describing the separate approved activation stage. The provider blocked the collections draft and the runner closed the trial on that first failure with two physical calls. [Frozen qualification](../../tests/support/staff_workflow_qualification.py) [Authoring request](../../src/fyralis/providers/workflow_authoring.py)
+
+## 2026-12-03 — Reconcile partial delivery and preserve frozen teaching results
+
+Orders and dispatch now share the quantity rules from physical-contract-v13 in the read-only records check. Held-out order and dispatch replays preserved unallocated demand and reduced the outstanding accepted balance as signed receipts arrived. The first frozen six-run exposed upload authority leaking into source currentness for a read-only operator. The revised check keeps the original confirmed upload receipt, exact bytes, and current reader grant. A fresh frozen package completed five configured journeys. The sixth exposed the need to distinguish a monthly period from a globally unique posting identity. An explicit month mapping recovered the calculation, while separate signed re-teaching exposed repeated reads against the reviewed Work allowance. [Recorded workflow cases](../../tests/fixtures/staff_taught_workflows/six_cases.json)
+
+## 2026-12-03 — Connect taught methods to simulated staff replies and independently verified outcomes
+
+Ask now starts generic Work authoring with the signed operator's tools and references. A staff-approved subscription pins the published method and opens cases from controlled source records. Work sends a simulated WhatsApp question and accepts only the addressed employee's reply. Dated staff reports guide follow-ups, while source revisions determine settlement and can reopen the case. Publication now verifies grounded directory references through their issuing Work preparer. The signed collections regression carries the native workflow through publication, reply correction, restart, posted cash, a stopped reminder, and a reversal. [Collections regression](../../tests/product/test_staff_taught_collections.py)
+
+## 2026-12-03 — Replace test-supplied invoice binding and qualify the real Assimilation provider
+
+Case publication now binds the authorized observation to the exact ERP source reference before the document route is released. The live signed journey used the ordinary worker's next-item claim, native validation and State commit. GPT-6 Sol opened the case's State from the first verified posting, revised it after Finance's correction and revised it again after the replacement posting. Ask reopened each State version with its citations. Three Assimilation contacts, six Ask contacts and two vision contacts completed. Source-grant revocation continued to hide the original observations. [Rehearsal](../runbooks/jagadamba-synthetic-staging.md#replay-a-noisy-collections-week)
+
+## 2026-12-03 — Preserve dated receivables observations through ERP corrections
+
+Signed confirmation and accepted ERP revisions now supply the linked case evidence. An initial correction witness hid the earlier State basis when the current case document advanced, so the new observation could not revise the occupied dimension. The ledger retains a dated observation for each published case revision alongside the current case. The signed synthetic journey revised the same State dimension and cited the paid, reopened and replacement observations in Ask. Withdrawal of the ERP grant hid the current case and the observations. [Rehearsal](../runbooks/jagadamba-synthetic-staging.md#replay-a-noisy-collections-week)
+
+## 2026-12-03 — Keep photo claims and posted payments separate in collections
+
+GPT-6 Sol clarified an ambiguous invoice suffix and interpreted the corrected amount and date. Vision read only the visible part of the blurry cheque slip and recovered the reference and pending status from the resend. Neither image changed verified cash. The same case reopened after Finance reversed one posted allocation and closed after a replacement was posted to the exact invoice. The simulation used signed users, native intake over simulated delivery, and a short manual handoff into Ask. [Rerun the week](../runbooks/jagadamba-synthetic-staging.md#replay-a-noisy-collections-week)
+
+## 2026-12-03 — Recover from missing dates and unverified staff claims in signed Ask
+
+Live expense and management notes exposed an error when the model identified a case and asked for a date. The reproduced response now yields a question without issuing a draft. Operational cases keep quoted currency amounts in the note and leave the promise amount empty. After the general interpreter twice reached its output limit on the management handoff, explicit scheduling replies moved to the numbered finding draft. All six synthetic journeys passed with GPT-6 Sol interpreting staff replies and contacts. The signed cases stayed due without evidence, closed with cited ERP rows and reopened on corrections. [Method and limits](../runbooks/jagadamba-synthetic-staging.md#teach-the-financial-workflows-and-management-brief)
+
+## 2026-12-03 — Extend Ask teaching to five controlled exports and management reporting
+
+Each new financial workspace supplies the source checks and calculations the shared follow-up engine needs. On signed synthetic data, one short confirmed update scheduled each case. Missing or incomplete evidence held the case, a qualifying revision closed it with source rows, and a correction reopened it. The management briefing reused those same signed scopes and passed the selected finding and revision into investigation. An initial live run asked the user to restate the cash preset's fixed forecast period. Ask now carries fixed preset parameters into the draft when the instruction leaves them implicit. The same signed prompt then passed with GPT-6 Sol, along with the other four financial teachings. [Rehearsal and limits](../runbooks/jagadamba-synthetic-staging.md#teach-the-financial-workflows-and-management-brief)
+
+## Current pilot position — 2026-11-21 — Prove the complete R13 backend
+
+Repaired the typed Goal assessment prompt, packed Goal selection under its existing limit, bound closure to declared criteria and completed host-generated citations from the selected State. The source-bound provider-free checks passed. One real-model run on R13 completed all five systems, exact separate approval, one write, independent 18→0 readback and a cold reopen. The allowance settled and the private database was retired. [Backend proof](../reports/pilot-consolidation-20261120.md#november-21-r13-goal-selection-state-citations)
+
+## Current pilot position — 2026-11-21 — Verify the connected R9 backend
+
+Added a focused handoff gate and ran it against the installed R9. The single model run reached Goal assessment on the same company and records. The final contact emitted 16,770 whitespace characters after unfinished JSON and reached the original deadline without a completion receipt. The allowance closed, the synthetic database was retired, and no Work started. Reproduced the stream in the native gateway, then verified early termination, a successful ordinary stream, and preserved accounting. [Checks and receipts](../reports/pilot-consolidation-20261120.md#november-21-r9-connected-backend)
+
+## Current pilot position — 2026-11-21 — Check R8 operator activation
+
+Qualified the packaged browser journey through exact approval, interruption, restored access, one write, independent readback, and cold reopen. The formal Goal gate exposed a mismatched native external-reply fixture. Stopped its remaining shards after the failure and verified that the released proof consumer rejects the exact current failed receipt. Work finished its required matrix and exposed a separate capability-request assessment fixture that supplies a host-owned field. All three private test clusters were retired. [Activation evidence](../reports/pilot-consolidation-20261120.md)
+
+## Current pilot position — 2026-11-21 — Carry the full Goal catalog through Work
+
+R7's native reproduction measured 129,701 characters for the Goal selection prompt and schema. Goal Next v21 shares exact input and output schemas and their definitions. On R8 the full 30-tool selection fit in 96,074 characters. The installed rehearsal exercised separate signed operators, exact approval, one local write, independent cohort measurement, and cold reopen. The source-bound real-model run repeated the same boundaries in nine contacts, closed the allowance, and retired its synthetic database. [Pilot verification and receipts](../reports/pilot-consolidation-20261120.md)
+
+## Current pilot position — 2026-11-21 — Repack Ask context and verify native operator controls
+
+The merged-Search witness reproduced a lost acceptance prerequisite before dispatch. The prompt builder now selects ranked whole State before inserting omission hints, and a long hint can still disclose one authorized original reference. R7 verified both opaque-ID variants, exact original read and replay, irreducible request correction, two-person approval, independent verification, cold reopen, and startup rejection of missing or foreign proof. Real-model verification reached Goal assessment before the selection input exceeded capacity. A source-bound replay isolated 61,624 characters of tool schemas inside the next-step packet. [Pilot verification and receipts](../reports/pilot-consolidation-20261120.md)
+
+## Current pilot position — 2026-11-21 — Trace and repair core pilot failures
+
+Compared the immutable manufacturing, founder, Work and source-onboarding inputs to the assembled release. Reproduced the conversation lookup and default-wheel failures, corrected their owners and updated stale native witnesses with retained assertions. [Core investigation](../reports/pilot-consolidation-20261120.md)
+
+## Current pilot position — 2026-11-20 — Requalify Work and Goal
+
+The reviewed publisher and its native reuse and component tests are repaired. The Goal matrix resolves its verification-only continuation to a selected native test. [Pilot integration](../reports/pilot-consolidation-20261120.md)
 
 ## Current pilot position — 2026-11-20 — Package the manufacturing release
 
@@ -40109,3 +40215,131 @@ empty-control consumer correction, two actual lifetime collector fixes, mistaken
 assertion and optional superseded-v1 coordinate-export gap. Three disposable proof topologies and
 superseded finite inspection-v1 retired; original inspection and final bounded inspection remain
 current user consumers. No Think/model/paid/live SAP, core capacity rerun or production claim.
+
+## 2026-11-20 — Repair the R2 qualification findings
+
+Restored the reviewed publisher's exact capability reference and added an early native component check. Made the qualification require an unchanged terminal read, fresh inspection after Alpen evidence changes, and the selected Goal verification recovery proof. The Work runner now returns failure to its caller if its receipt fails. [Pilot integration](../reports/pilot-consolidation-20261120.md)
+
+## 2026-12-02 — Exercise Jagadamba staging on an accelerated clock
+
+Stopped the continuous staging run and retired its synthetic database. The first accelerated attempt exposed a duplicate seed and refresh cutoff. After assigning the seed an earlier cutoff, the sealed candidate passed all 13 signed rounds, two intermediate checkpoints and both replacement drills. Measured p95 was 0.053 s for Overview, 1.91 s for queries and 0.383 s for Ask. Verified the journal chain and retirement of all three synthetic databases. [Staging runbook](../runbooks/jagadamba-synthetic-staging.md)
+
+## 2026-12-02 — Teach and reuse the invoice method by typing
+
+Reproduced a plain-text request completing without an invoice workflow. Routed explicit text instructions through the native invoice workflow journal and rendered verified rows and validation comparisons in Ask. A failing B save exposed a stale review version in the next turn. The composer now uses the newest received review for the same workflow and the backend continues to require its exact revision and digest. Use-only reuse goes through the existing recipient-scoped binding checks. The installed A/B/C text witness covers both sequences. [Witness](../../tests/support/jagadamba_text_browser.py)
+
+The installed text and review-control journeys passed on `jagadamba-text-7836602`. The text run replayed the same save command and observed one publication. All 66 cases from the 43 shared Ask preservation witnesses passed before refreshing their source fingerprints.
+
+## 2026-12-02 — Keep incomplete invoice validation in Ask
+
+Reproduced the local browser failure with “Validate on invoice”. That instruction now asks for the missing invoice ID and preserves the finished A trial. The witness continues from the clarification through B’s comparison and correction, publication and exact-version reuse on C. [Witness](../../tests/support/jagadamba_text_browser.py)
+
+## 2026-12-02 — Guide the second-invoice test and carry the saved result into Ask
+
+Reproduced the signed-browser failure where a question about trying B went to ordinary Q&A. Ask now interprets the request against the active workflow, reads the ERP revision at the verified cutoff, and asks for confirmation before issuing the separate Work trial. The exact expectation survives reload and is reused after the owner corrects the method. The verification test protects the published ID and version independently of its generated title. A real rehearsal through publication exposed a referential request that the selector could not resolve on C. Ask now supplies the invoice report outcome when the employee requests reuse. [Installed browser witness](../../tests/support/jagadamba_text_browser.py)
+
+The static consolidation gate passed. All 66 cases for the affected Ask witnesses passed. Provider classification passed. Two associated Learning input-limit cases also failed on the unchanged base.
+
+The sealed local build `jagadamba-guided-local-r5` passed both guided A/B/C browser journeys and the existing review-control journey. The real run used 44 settled model calls and selected the published version on C from “Use what we saved on invoice C.” The verified report contained C’s 0.25 t overdue line and its original receipt. All three runs used simulated data. Customer testing and rollout remain on hold.
+
+## 2026-12-02 — Separate refused Ask dispatch from an unknown model outcome
+
+The older Jagadamba tab used a proof tied to earlier runner files and an expired model window. Its workflow journal recorded a CLI start failure as unsettled even though the contact ledger recorded no new dispatch. The current synthetic preview produced a reviewable plan for the same instruction with the real model. The transport now preserves proof and permission denials as native dispatch denials before process startup and at the gateway's final check. Provider-free checks prove both denials occur before reservation, an explicit native retry produces a review, and a genuine unknown outcome keeps its hold. [Native review regression](../../tests/execution/test_workflow_authoring_service.py)
+
+## 2026-12-02 — Explain a completed invoice run in Ask
+
+The real model routed “what exactly did you do? explain simply” as a question about the workflow. The installed Ask handler returned stock guidance with a report card. The read handler now gives a short answer based on the verified report and actual inclusion rule. It rechecks the supporting report and ERP revisions when reopening an explanation. A read-only question during the second-invoice preview preserves the pending confirmation. [Signed text workflow witness](../../tests/support/jagadamba_text_browser.py)
+
+## 2026-12-02 — Preserve invoice findings through partial files and redelivery
+
+On the earlier importer, omitting the 90 kg receipt from a 100 kg invoice inflated its gap to 100 kg. Redelivering an earlier revision after settlement reopened it. Signed regressions now traverse rejection, corrected upload, history and readback. The native intake rehearsal also completes reconciliation from a single reviewed PNG under the Finance document policy. The sample's invoice allocation and source cutoff were supplied for the rehearsal. [Signed imports](../../tests/product/test_jagadamba_invoice_http.py) · [Intake and review](../../tests/app/test_jagadamba_whatsapp_intake.py)
+
+## 2026-12-02 — Verify the daily plant batch through signed import
+
+The public 100 kg bill starts with a 10 kg gap. A missing or truncated movements file and an interruption before head publication leave the previous brief readable. A cold retry of the complete batch resolves that same finding and opens the exact original movement file. A same-cutoff correction makes a disappeared invoice visible as requiring review. Redelivery leaves the new state in place. [Signed daily batch test](../../tests/product/test_jagadamba_daily_invoices.py)
+
+## 2026-12-02 — Carry a daily receiving exception into Work
+
+The daily brief originally stopped at its read API. Finance now selects a current finding, opens its invoice from the exact accepted batch, and separately starts Work. The native intake rehearsal brings the case from a waiting assignment through one reviewed photo and a signed reply to verified completion. The browser component regression checks the last verified brief and the exact posting cutoff. [Intake proof](../../tests/app/test_jagadamba_whatsapp_intake.py) · [Invoice screen proof](../../web/src/app/InvoicePilot.test.tsx)
+
+The signed intake case also clears the same finding when the next controlled ERP batch includes the late receipt. A live model produced a verified report and read back its explanation. Independent validation then exposed a binding gap when the authoring model passed the inspected invoice through a typed handoff. Qualification now follows that exact inspected invoice input. The separate live media prerequisite did not pass. [Handoff regression](../../tests/execution/test_jagadamba_qualification.py)
+
+## 2026-12-02 — Read the invoice photo in the signed receiving workflow
+
+The old stock-count image could exercise media custody but could not verify invoice reading. A pinned synthetic invoice now drives the same intake, Finance review, Work verification and late-receipt closure. The provider-free proof and its live rerun passed. The single live contact read G1-DAILY and 17.0 tonnes billed, and the signed review retained the original image. Missing and stale proofs were refused before output creation. [Photo proof runner](../../tests/support/jagadamba_photo_rehearsal.py)
+
+## 2026-12-02 — Recover saved invoice method reuse after live validation
+
+The first rerun stopped when Chrome discarded an unused draft response body at reload. The harness now retains the draft request status and checks the restored UI without reading that body. The next full live run verified A and rejected B's incorrect deadline line before verifying the correction. C was refused because the selector read the historic teaching outcome without the method's declared outputs. Carrying those outputs through the existing authorized catalog disclosure fixed reuse. The full provider-free A/B/C replay and the bounded live C replay passed. The live C report cited RECEIPT-C-105 for 0.25 t and named the exact method version that was published. [Rerun procedure](../runbooks/jagadamba-synthetic-staging.md#retest-a-change-to-saved-method-reuse)
+
+## 2026-12-02 — Exercise the dealer collections queue through signed imports
+
+The signed queue ranks overdue dealers by currency and keeps source dates and row locations visible. A smaller posted balance changed priority. An invoice omitted from a partial dealer scope kept its original open finding. A controlled zero balance resolved it, and redelivering the obsolete snapshot did not reopen it. The browser view can send the pinned queue to Ask. [Signed test](../../tests/product/test_jagadamba_analytics_preview.py)
+
+## 2026-12-02 — Route Ask questions by workflow state
+
+The signed browser reproduced a next-step question repeating the invoice report. A real-model replay also exposed an invoice binding check applied to advice and an offer to publish before independent validation. Ask now gives the model verified report facts and allowed next actions, and only invoice-binding commands must name a source. A simulated interpretation failure during the B preview reproduced a lost confirmation. The correction keeps the preview bound to its original invoice and workflow revision so the next confirmation can start the correct B trial. The live C run also showed that a model can identify “invoice C” and still fail to bind its ERP source, or classify “run the saved workflow” as approval of a draft. The native route now resolves the spoken label through the authorized invoice list and uses the saved workflow selection for explicit reuse. [Signed browser procedure](../../tests/support/jagadamba_text_browser.py)
+
+## 2026-12-02 — Reproduce and repair shared Ask routing
+
+A signed inventory chat returned identical text for “which” and “why” and rejected a request for advice before reaching a model. The shared entry point journals the latest text and lets the configured model select an authorized reading or operation. The signed browser regression also found that an older reply with changed source coverage blocked a new turn and that original download labels showed balance rows for a transfer explanation. The corrected path withholds the unavailable earlier reply and checks referenced ERP rows against the authorized snapshot. [Signed browser procedures](../../tests/support/jagadamba_shared_ask_browser.py)
+
+The first live shared run returned an extra sentence beside an otherwise valid typed workflow approval. The host now ignores unused response fields and still requires the fields owned by the selected operation. The approval continues through the original native revision and command checks. [Captured response contract](../../tests/providers/test_ask_turn_intent.py)
+
+A live Work follow-up answered from older planning evidence and missed the verified native job. Ask now provides the current Work version, completed operations, and verification checks to the model. The signed witness requires the answer to describe both completion and verification, and the saved reply rechecks access to the same Work version. [Signed browser witness](../../tests/support/jagadamba_shared_ask_browser.py)
+
+## 2026-12-02 — Exercise dealer promise follow-up and payment verification
+
+Ran the same signed collections journey first without a provider and then with one source-bound GPT-6 Sol interpretation. It read NPR 80 due December 2 from the synthetic note. The signed operator corrected an invalid amount, saved the promise, reopened it in a fresh session, and logged a due follow-up. An unrelated allocation, a zero balance, and an unreconciled payment could not close the case. Controlled receipts verified NPR 25 and then NPR 80. A corrected export reversed the final allocation and reopened the follow-up. [Rerunnable journey](../../tests/product/test_jagadamba_collections.py)
+
+Live follow-ups found two further cases. A standard definition was bundled with an unsupported company claim, so the product answer contract now keeps general explanations apart from cited company findings. A polite request to retry a corrected invoice was interpreted as advice. The shared routing prompt identifies repeat requests against the saved expectation, and the signed witness can follow advice with a normal confirmation and verify the same independent test. [Ask contract](../../tests/providers/test_product_ask_cli.py) · [Invoice witness](../../tests/support/jagadamba_text_browser.py)
+
+## 2026-12-02 — Teach cash and transfer follow-ups through signed Ask
+
+The first real interpretation tried to open an invoice case from a teaching instruction. A second interpretation read the rule aloud. Explicit teaching now selects a drafting schema, and the model supplies the policy. A later structured update exceeded the provider's output limit. The update draft now uses numbered eligible findings, and the host checks the chosen reference and converts it to its canonical ID. The final provider-free and six-contact real-model journeys used identical source and the same two synthetic ERP flows. They verified explicit filing, distinct reminder intervals, cash closure and reversal, transfer closure after a receipt, and current scope after reopening. [Signed test](../../tests/product/test_taught_followups.py)
+
+The real model produced a verified report using the invoice reference returned by inspection. Independent validation still looked for a direct invoice input on the report tool and rejected the confirmation. Qualification now follows the exact inspection handoff to its declared invoice input. Saved-method selection also receives the method’s declared outputs for a fresh case. [Qualification binding](../../tests/execution/test_jagadamba_qualification.py) · [Method disclosure](../../tests/execution/test_workflow_components.py)
+
+## 2026-12-02 — Compare dealer sales teaching before and after supplying the signal
+
+The same teaching request was interpreted twice in the signed Ask app. GPT-6 Sol first asked for sales decline and posted-purchase evidence. With a test-only sales preset and independently labelled evidence at the adapter boundary, it drafted a two-day contact cadence and read Friday from a single staff note. The native case kept its owner, recorded the original note, and reacted to the exact dealer's recovery and correction. The provider-free gate and three-contact run passed. The fixture demonstrates workflow reuse and leaves raw ERP sales ingestion and actual decline and recovery calculations open. [Test](../../tests/product/test_dealer_sales_teaching.py)
+
+## 2026-12-02 — Validate and publish dealer sales comparison rules through Ask
+
+Added the Sales workspace and controlled posting import alongside a reusable comparison-rule evaluator. A signed draft could not publish before validation. An incorrect expected outcome for exactly 75% was rejected and corrected, then the operator published the rule. The first live call exposed a dangling schema reference for the nested comparison rule. The repaired teaching schema now retains its referenced type, and the provider-free runner checks the exact schema against the candidate response. The final three-contact GPT-6 Sol run taught the rule, read a Friday promise and a short contact note, held the case through missing and partial observations, recovered on 90%, and reopened after corrected ERP evidence. Replay of the superseded export was rejected. [Signed rehearsal](../../tests/product/test_taught_sales_rules.py)
+
+## 2026-12-02 — Teach procurement price variance with the shared comparison engine
+
+The comparison evaluator now accepts an upper or lower band and compares weighted values before display rounding. The procurement adapter reuses existing landed costs and exposes them only from an export with the independent gross purchase control. The same signed Ask path validated the owner's outcomes, caught a wrong expectation exactly at the opening boundary, and saved the taught rule. Two GPT-6 Sol calls drafted the price rule and read Friday from one buyer update. The native journey covered an unmatched freight charge, recovery at the inclusive threshold, correction and replay of the superseded export. The existing sales and procurement regressions passed. [Signed procurement rehearsal](../../tests/product/test_taught_procurement_rules.py)
+
+## 2026-12-02 — Rehearse forwarded management commitments
+
+The local gateway admitted a synthetic voice note, transcribed it offline and retained the original for review. Plain forwarded text completed with no Ask route. A passing source-bound native rehearsal admitted eight GPT-6 Sol calls through signed Ask. The raw pasted note was routed as an action and returned “Work could not start.” An explicit preview recovered both the text and voice cases, including owner, Friday deadline and independent proof, and kept an unowned suggestion separate. A later claim left completion unverified. Zero Work assignments, follow-up events or WhatsApp outbound messages were observed. The rehearsal used simulated WhatsApp delivery and one synthetic English recording. [Test and gate](../runbooks/jagadamba-synthetic-staging.md#probe-management-commitments-from-a-note-or-voice-message)
+
+## 2026-12-02 — Connect Ask meeting drafts to Work tracking
+
+Reused intake custody and the signed Ask transport to isolate quoted meeting text from operator instructions. Batch confirmation now tracks human tasks in Work against the pinned operator roster. The signed checks rejected an unissued owner and duplicate items before accepting the correction, retained one task after replay, made the task due on the Kathmandu date, and retained a report pending proof until an independent lead confirmed the evidence reference. Two bounded GPT-6 Sol contacts extracted the same promise from simulated WhatsApp text and offline speech, omitting the tentative item. The browser tests exercised review and the owner's report. [Signed journey](../../tests/product/test_commitment_tracking.py) · [Operator runbook](../runbooks/jagadamba-synthetic-staging.md#track-commitments-from-a-forwarded-meeting)
+
+## 2026-12-02 — Replay a public meeting with real Ask
+
+The signed Jagadamba trial used public NHS board material and a separate set of Council minutes. GPT-6 Sol extracted one action for the finance director and its December 14 deadline. It left the proof field empty, so the lead defined it before confirming the task. The two live contacts agreed. The first harness rejected equivalent wording, and the second reached verified Work before a duplicate receipt write failed. The corrected native gate and exact-response replay passed with zero extra provider calls. The replay verified the due reminder, owner report, overdue proof and separate reviewer closure against the actual source. Local accounts and simulated WhatsApp stood in for staff and handset delivery. [Public meeting rehearsal](../runbooks/jagadamba-synthetic-staging.md#replay-one-public-meeting)
+
+## 2026-12-02 — Qualify the commitment panel on a noisy shift handover
+
+The first signed Chrome run found that the preview host removed the commitment operation flags from its session response. The corrected projection preserves the role's flags and let the lead open Work, draft from the Opus transcript and confirm Maya’s task. The two bounded GPT-6 Sol calls retained the corrected Thursday deadline and omitted tentative and completed work. The lead removed only the unassigned action before confirmation. The owner reported the task, and the reviewer checked a late signed goods receipt and posted ticket before verifying it. Reopening the original message reused its draft. Confirming a separately forwarded copy produced a duplicate overdue task. Live handset delivery and staff behavior remain unverified. [Scenario and gate](../runbooks/jagadamba-synthetic-staging.md#simulate-a-noisy-shift-handover)
+
+## 2026-12-02 — Prevent duplicate Work from identical WhatsApp recordings
+
+Reproduced two distinct drafts from one recording and separate provider IDs. The intake store now resolves exact recording copies within the installation and generation, and Work resolves those source IDs to the saved draft before calling Ask. A recording-scoped lock covers simultaneous drafts. Confirmation through an older unconfirmed copy uses the original locked task and rejects a changed payload. The signed Chrome handover reused the verified task after a separate forward, and the text and public-meeting lifecycles still passed. The grouping does not merge already confirmed historical tasks or infer matches between re-encoded recordings. [Rerun the handover](../runbooks/jagadamba-synthetic-staging.md#simulate-a-noisy-shift-handover)
+
+## 2026-12-03 — Give each Shaurya workflow a clear first task
+
+Replaying the old Collections page showed the same invoice in a follow-up list and a balance table. The new landing page takes 41 desktop words, down from 188 on the same synthetic case. The Chrome walkthrough opened all six workflows at desktop and phone widths, checked signed assignment refresh, and returned keyboard focus from the invoice to its original row. The signed Collections journey corrected the import, recorded a Sales reply, checked a partial payment and reversal, reopened the exact source from Ask, and denied Finance’s case to Sales. Ask used a scripted responder. Unaided staff use and customer deployment remain untested. [Navigation walkthrough](../../tests/support/packaged_pilot/browser/shaurya_workflow_browse.mjs) · [Signed Collections journey](../../tests/support/test_shaurya_workspace_browser.py)
+
+## 2026-12-03 — Try six Shaurya tasks from the front door
+
+Six first-time Sol agents each received a separate staff task without navigation instructions. Five first tried the unavailable Ask responder. One had to inspect a Work receipt to identify the yard survey. Another caught the 84-tonne figure labelled as 75% of an 84-tonne baseline. Fixes moved the synthetic home to its signed workflow directory, restored exact source rows under partial coverage, corrected the recovery threshold and brought decision figures into the case. Fresh agents verified a Cobalt invoice, a Sora order, Oriel trading, signed W52 receipts, a Larch investigation draft and Rewa survey C8. Follow-up browser regressions cover phone and desktop reading, source revision changes, access denial and recovery of unsent writing. The trials used synthetic operator access and no in-app model. [Acceptance tasks](../plans/shaurya-workspace.md#first-use-acceptance) · [Browser regression](../../tests/support/packaged_pilot/browser/shaurya_workflow_browse.mjs)
+
+## 2026-12-03 — Prepare the Shaurya CEO for a morning meeting
+
+The CEO can open a ranked briefing from the six authorized workflows, inspect an exact case or original, and return to the same decision. Blind trials on two synthetic mornings exposed a hidden large balance, a misleading staff-reply label, a decision source that lost its return path, and a large unsigned shipment buried among routine items. Two screenshot-only readers subsequently mistook bags lacking a signature for bags still to deliver. The agenda and order case now distinguish physical arrival from signed acceptance. Two simultaneous readers also exposed a database checkout held during a separate authority check. The repaired signed journey covers the CEO and Sales roles, a corrected payment, revoked and restored access, and keyboard return from an original. [Plan and trial criteria](../plans/shaurya-ceo-morning-brief.md) · [Signed browser journey](../../tests/support/test_shaurya_brief_browser.py) · [Concurrent first-open check](../../tests/support/packaged_pilot/browser/shaurya_brief_first_open.mjs)

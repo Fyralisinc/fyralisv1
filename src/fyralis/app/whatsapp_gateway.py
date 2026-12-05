@@ -12,14 +12,14 @@ from psycopg import Connection
 from psycopg.types.json import Jsonb
 from pydantic import Field, ValidationError, field_validator, model_validator
 
-from fyralis.connectors.runtime import (
+from fyralis.connectors import (
     DurableDeliveryReceiptV1,
     KafkaConfirmedPublisher,
     NormalizationOutputKindV1,
     NormalizationOutputV1,
     RawDeliveryV1,
 )
-from fyralis.connectors.runtime.types import NormalizationPublishReceiptV1
+from fyralis.connectors import NormalizationPublishReceiptV1
 from fyralis.foundation import Contract
 
 WHATSAPP_INBOUND_TOPIC_V1 = "fyralis.v1.raw.whatsapp"
@@ -457,13 +457,17 @@ class WhatsAppGatewayCoreV1:
         clock: Callable[[], datetime],
         question_bridge: Any | None = None,
         media_bridge: Any | None = None,
+        intake_allowed_senders: frozenset[str] | None = None,
     ) -> None:
+        if intake_allowed_senders is not None and (not intake_allowed_senders or question_bridge):
+            raise ValueError("Intake-only WhatsApp requires an allowlist and no question bridge")
         self.store, self.publisher, self.clock = store, publisher, clock
         self.tenant_id = tenant_id
         self.installation_id = installation_id
         self.installation_generation = installation_generation
         self.question_bridge = question_bridge
         self.media_bridge = media_bridge
+        self.intake_allowed_senders = intake_allowed_senders
 
     def process(self, delivery: RawDeliveryV1) -> DurableDeliveryReceiptV1:
         try:
@@ -474,6 +478,15 @@ class WhatsAppGatewayCoreV1:
             message.tenant_id != self.tenant_id
             or message.installation_id != self.installation_id
             or message.installation_generation != self.installation_generation
+            or (
+                self.intake_allowed_senders is not None
+                and (
+                    message.admission_mode != "bot"
+                    or not message.chat_jid.endswith(("@s.whatsapp.net", "@lid"))
+                    or not message.sender_jid.endswith("@s.whatsapp.net")
+                    or message.sender_jid.split("@", 1)[0] not in self.intake_allowed_senders
+                )
+            )
         ):
             return DurableDeliveryReceiptV1(
                 stream_name=delivery.stream_name,
@@ -499,6 +512,16 @@ class WhatsAppGatewayCoreV1:
                 offset=delivery.offset,
                 message_digest=hashlib.sha256(delivery.message).hexdigest(),
                 outcome="WORK_STORED_PENDING_EXECUTION",
+            )
+        if self.intake_allowed_senders is not None:
+            if message.media is not None:
+                raise RuntimeError("Intake-only WhatsApp requires the media bridge for attachments")
+            return DurableDeliveryReceiptV1(
+                stream_name=delivery.stream_name,
+                partition=delivery.partition,
+                offset=delivery.offset,
+                message_digest=hashlib.sha256(delivery.message).hexdigest(),
+                outcome="NO_ROUTE_COMPLETE",
             )
         if self.question_bridge is not None and existing is None:
             command = self.question_bridge.accepts(message)

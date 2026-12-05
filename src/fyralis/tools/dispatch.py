@@ -10,6 +10,7 @@ from typing import Protocol
 from pydantic import ValidationError
 
 from fyralis.foundation import AccessLabel, Clock, Contract, PrincipalContext, SystemClock, can_read
+from fyralis.tools.artifacts import ArtifactIndex, ArtifactOutput, ArtifactRef
 from fyralis.tools.contracts import (
     Effect,
     ToolConnection,
@@ -20,6 +21,7 @@ from fyralis.tools.contracts import (
     ToolRef,
     ToolResource,
     ToolResult,
+    WriteConnectionPin,
 )
 from fyralis.tools.reconciliation import (
     ConfirmedReadback,
@@ -87,6 +89,7 @@ class ToolContext:
     acknowledgment_json: str | None = None
     intent_digest: str | None = None
     effect_token: str | None = None
+    later_created_artifacts: tuple[ArtifactRef, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -114,6 +117,16 @@ class ToolBinding:
     expected_connection: ToolConnection | None = None
     # The exact read returns live state rather than a historical occurrence.
     recheck_before_write: bool = False
+    # An eligibility callback can validate identity alone. Only opt in here when
+    # it also verifies the current authoritative source value of the saved output.
+    authoritative_output_currentness: bool = False
+    argument_correction: str | None = None
+
+    def __post_init__(self) -> None:
+        if self.authoritative_output_currentness and (
+            self.effect != "read" or self.output_is_current is None
+        ):
+            raise ValueError("Authoritative output currentness requires a read verifier")
 
     def describe(self) -> ToolDescription:
         return ToolDescription(
@@ -158,12 +171,14 @@ class ToolDispatcher:
         grants: GrantReader,
         effects: EffectExecutor | None = None,
         clock: Clock | None = None,
+        disconnected_since: Callable[[PrincipalContext, str, int], bool] = lambda *_: False,
     ):
         self._bindings: dict[ToolRef, ToolBinding] = {}
         self._descriptions: dict[ToolRef, ToolDescription] = {}
         self._withdrawn: set[ToolRef] = set()
         self._connections, self._grants = connections, grants
         self._effects, self._clock = effects, clock or SystemClock()
+        self._disconnected_since = disconnected_since
 
     def register(self, binding: ToolBinding) -> None:
         if binding.effect_key is not None and (
@@ -218,8 +233,48 @@ class ToolDispatcher:
             )
         except (ValidationError, TypeError, ValueError) as error:
             raise ToolRejected(
-                "argument_type_invalid", "Correct the tool arguments to match its schema."
+                "argument_type_invalid",
+                binding.argument_correction or "Correct the tool arguments to match its schema.",
             ) from error
+
+    def has_saved_action(self, principal: PrincipalContext, command_id: str) -> bool:
+        state = getattr(self._effects, "dispatch_state", None)
+        return state is not None and state(principal, command_id) is not None
+
+    def write_connection(
+        self,
+        principal: PrincipalContext,
+        ref: ToolRef,
+        pin: WriteConnectionPin | None = None,
+        *,
+        resume: bool = False,
+    ) -> ToolConnection | None:
+        binding = self._bindings.get(ref)
+        if binding is None or binding.effect != "write" or ref in self._withdrawn:
+            if pin is None:
+                return None
+            raise ToolRejected("write_connector_unavailable", "Reinstall the original write tool.")
+        connection, _ = self._authorize(principal, binding, self._clock.now())
+        if pin is not None:
+            if (
+                pin.connection_id != connection.connection_id
+                or pin.provider != connection.provider
+                or pin.actor_id != connection.actor_id
+            ):
+                raise ToolRejected(
+                    "write_account_changed",
+                    "Restore the original account or prepare the replacement as a new action.",
+                )
+            if (
+                not resume
+                and pin.generation != connection.generation
+                and self._disconnected_since(principal, pin.connection_id, pin.generation)
+            ):
+                raise ToolRejected(
+                    "write_resume_required",
+                    "The write account was disconnected. Resume this assignment to continue.",
+                )
+        return connection
 
     def write_targets(
         self,
@@ -420,14 +475,26 @@ class ToolDispatcher:
         *,
         resource_ids: frozenset[str] | None = None,
         context_labels: tuple[AccessLabel, ...] | None = None,
+        require_source_freshness: bool = False,
+        later_work_results: tuple[ToolResult, ...] = (),
+        allow_historical_read: bool = False,
     ) -> bool:
-        """Check whether an authorized saved result may guide another current step."""
+        """Check saved authority and, when required, an authoritative source revision."""
         current = self.current_labels(principal, request, result=result, resource_ids=resource_ids)
         if context_labels is not None:
             covered = frozenset().union(*(label.required_compartments for label in context_labels))
             if any(not label.required_compartments <= covered for label in current):
                 return False
         binding = self._bindings[request.tool]
+        if require_source_freshness and not binding.authoritative_output_currentness:
+            return False
+        if (
+            allow_historical_read
+            and not require_source_freshness
+            and binding.effect == "read"
+            and binding.authorize_output is not None
+        ):
+            return True
         if binding.output_is_current is None:
             return True
         connection, _ = self._authorize(
@@ -438,8 +505,29 @@ class ToolDispatcher:
         )
         assert result.data_json is not None
         output = binding.output_type.model_validate_json(result.data_json)
+        created: list[ArtifactRef] = []
+        if isinstance(output, ArtifactIndex) and not require_source_freshness:
+            for later in later_work_results:
+                writer = self._bindings.get(later.tool)
+                if (
+                    later.data_json is None
+                    or writer is None
+                    or later.tool in self._withdrawn
+                    or writer.effect != "write"
+                    or not issubclass(writer.output_type, ArtifactOutput)
+                ):
+                    continue
+                artifact_output = writer.output_type.model_validate_json(later.data_json)
+                assert isinstance(artifact_output, ArtifactOutput)
+                created.extend(
+                    ref for ref in artifact_output.artifacts if ref.logical_revision == 1
+                )
         return binding.output_is_current(
-            ToolContext(principal, request.command_id, connection), arguments, output
+            ToolContext(
+                principal, request.command_id, connection, later_created_artifacts=tuple(created)
+            ),
+            arguments,
+            output,
         )
 
     def invoke(
@@ -452,6 +540,7 @@ class ToolDispatcher:
         pre_dispatch: Callable[[], None] = lambda: None,
         pre_write: Callable[[], None] = lambda: None,
         resource_ids: frozenset[str] | None = None,
+        expected_connection: ToolConnection | None = None,
     ) -> ToolResult:
         binding = None if request.tool in self._withdrawn else self._bindings.get(request.tool)
         started_effect = False
@@ -462,7 +551,23 @@ class ToolDispatcher:
                 raise ToolRejected(
                     "tool_unavailable", "Discover a currently available tool version."
                 )
-            conn, _ = self._authorize(principal, binding, self._clock.now(), reconcile=reconcile)
+            try:
+                conn, _ = self._authorize(
+                    principal, binding, self._clock.now(), reconcile=reconcile
+                )
+            except ToolRejected:
+                if expected_connection is not None and (
+                    self._connections(binding.connection_id) != expected_connection
+                ):
+                    raise ToolRejected(
+                        "work_write_connection_changed",
+                        "Recheck the write account before continuing.",
+                    ) from None
+                raise
+            if expected_connection is not None and conn != expected_connection:
+                raise ToolRejected(
+                    "work_write_connection_changed", "Recheck the write account before continuing."
+                )
             raw = _object(request.arguments_json)
             # JSON mode preserves the registered contract's datetime/tuple wire semantics.
             args = binding.input_type.model_validate_json(canonical_json(raw))
@@ -506,10 +611,26 @@ class ToolDispatcher:
                 pre_dispatch()
                 if binding.effect == "write" and not reconcile:
                     pre_write()
-                current_conn, current_grant = self._authorize(
-                    principal, binding, self._clock.now(), reconcile=reconcile
-                )
+                def check_disconnect() -> None:
+                    if expected_connection is not None and self._disconnected_since(
+                        principal, expected_connection.connection_id, expected_connection.generation,
+                    ):
+                        raise ToolRejected(
+                            "write_disconnected_before_send",
+                            "The write account was disconnected. Resume to review an exact "
+                            "correction.",
+                        )
+
+                try:
+                    current_conn, current_grant = self._authorize(
+                        principal, binding, self._clock.now(), reconcile=reconcile
+                    )
+                except ToolRejected:
+                    check_disconnect()
+                    raise
                 if current_conn != conn or current_grant != grant:
+                    if current_conn != conn:
+                        check_disconnect()
                     raise ToolRejected(
                         "authority_changed", "Prepare again under current authority."
                     )

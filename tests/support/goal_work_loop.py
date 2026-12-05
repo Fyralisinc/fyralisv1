@@ -309,6 +309,8 @@ def install_world(
     before_start=None,
     configured_model=None,
     instruction="Complete this goal.",
+    success_criteria=None,
+    pin_baseline=True,
 ):
     runtime, host, p, original_goal, service, *_ = case
     goal = runtime.goal_declarations.revise(
@@ -317,6 +319,7 @@ def install_world(
             command_id="abstract-goal",
             goal_id=original_goal.goal_id,
             expected_version_id=original_goal.version_id,
+            success_criteria=success_criteria,
             desired_state=(
                 "Raise enterprise conversion from the measured 18% baseline to at least 25%."
             ),
@@ -405,9 +408,10 @@ def install_world(
             "deployment=24 days; approved local workflow available."
         ),
     )
-    service.supply_pursuit_sources(
-        p, state.pursuit_id, command_id="baseline-source", evidence_ids=(first.evidence_id,)
-    )
+    if pin_baseline:
+        service.supply_pursuit_sources(
+            p, state.pursuit_id, command_id="baseline-source", evidence_ids=(first.evidence_id,)
+        )
     return runtime, host, p, goal, service, state, model, state_file
 
 

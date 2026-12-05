@@ -15,14 +15,14 @@ from dataclasses import asdict
 
 from pydantic import SecretStr
 
-from fyralis.connectors.notion.events import (
+from fyralis.connectors import (
     Authority,
     VerifiedNotionEventSignalV1,
     VerifiedNotionInstallationHintV1,
     verify_notion_event_signal_v1,
     verify_notion_installation_hint_v1,
 )
-from fyralis.connectors.runtime import RawCustodyConflict, RawObjectReceiptV3, RawObjectStore
+from fyralis.connectors import RawCustodyConflict, RawObjectReceiptV3, RawObjectStore
 
 
 def custody_notion_source_control_v1(

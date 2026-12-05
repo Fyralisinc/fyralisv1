@@ -56,6 +56,55 @@ def test_learning_feedback_authorization_translates_only_known_denial(
         assert caught.value is failure
 
 
+def test_goal_oriented_learning_claim_uses_its_existing_pool_connection(
+    connection_factory,
+    postgres_database_url,
+    instant,
+    evidence_ledger,
+    object_registry,
+    tenant,
+):
+    from psycopg_pool import ConnectionPool
+
+    model = ScientificModel(write=True)
+    _, frontier, _ = _runtime(
+        connection_factory, instant, evidence_ledger, object_registry, tenant, model
+    )
+    with connection_factory() as conn:
+        owner = ObjectId(
+            conn.execute(
+                "SELECT object_id FROM objects.objects WHERE canonical_name='Atlas'"
+            ).fetchone()[0]
+        )
+    actor = register_object(
+        object_registry, tenant, "Mara", "learning-goal-actor", kind=ObjectKind.PERSON
+    )
+    declaration = GoalDeclarationService(
+        connection_factory,
+        clock=FrozenClock(instant),
+        authorizer=lambda *_: GoalDeclarationGrant(actor_object_id=actor.object_id),
+    ).create(
+        frontier.principal,
+        CreateGoalRequest(
+            command_id="pooled-learning-goal",
+            owner_object_id=owner,
+            desired_state="Reduce release delays.",
+        ),
+    )
+    with ConnectionPool(postgres_database_url, min_size=1, max_size=1, timeout=0.5) as pool:
+        app = compose_runtime(
+            pool.connection, NoModel(), scientific_learning_model=model, clock=FrozenClock(instant)
+        )
+        outcome = learning_compat.run_frontier_once(app.scientific_learning_loop, frontier)
+        assert outcome.seed_ids
+        context = model.discovery_requests[-1].goal_context
+        assert context.goals[0].goal_version_id == declaration.goal.version_id
+        assert learning_compat.run_frontier_once(app.scientific_learning_loop, frontier).replayed
+        assert len(model.discovery_requests) == 1
+        assert pool.get_stats().get("requests_errors", 0) == 0
+        assert pool.get_stats()["pool_available"] == 1
+
+
 @pytest.mark.parametrize("native", [False, True])
 def test_composed_learning_freezes_goal_and_publishes_with_unchanged_authority(
     connection_factory,

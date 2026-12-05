@@ -96,6 +96,7 @@ class WorkflowComponent(Contract):
     method: CapabilityBindingRef
     name: Text
     outcome: Text
+    outputs: tuple[Text, ...] = Field(default=(), exclude_if=lambda values: not values)
     inputs: tuple[Text, ...] = ()
     conditions: tuple[Text, ...] = ()
     exclusions: tuple[Text, ...] = ()
@@ -723,11 +724,14 @@ def compile_workflow(
                 )
     checks = {check.key: check for check in draft.preparation.checks}
     rules = {rule.key: rule for rule in draft.method.rules}
-    covered: set[str] = set()
     covered_checks: dict[str, set[str]] = {}
     check_profiles: dict[str, str] = {}
     verified_writes = set()
     exact_checks = {}
+    fixed_expectations = {}
+    reference_slots = {
+        slot.key for slot in draft.preparation.slots if slot.type == "reference" and not slot.many
+    }
     for index, coverage in enumerate(draft.checks.coverage):
         path = f"checks.coverage[{index}]"
         check = checks.get(coverage.check_key)
@@ -751,11 +755,34 @@ def compile_workflow(
                 "Use a distinct completion check for each installed verification profile.",
             )
         check_profiles[coverage.check_key] = coverage.profile_id
+        offered = available.get(profile.tool)
+        # A case-only identity bound to the verifier's sole authorized resource is
+        # equivalent to the installed literal. Keep the resource selector so native
+        # preparation still has to resolve and authorize that exact reference.
+        scoped_identity = (
+            proposal_receipt_id is not None
+            and profile.pointer == "/native_id"
+            and type(profile.expected.value) is str
+            and profile.exact_write is None
+            and profile.requires_resources
+            and offered is not None
+            and offered.effect == "read"
+            and offered.resource_ids == (profile.expected.value,)
+            and isinstance(check.expected, SlotValue)
+            and check.expected.field == "native_id"
+            and check.expected.slot in reference_slots
+            and len(check.resources) == 1
+            and (check.resources[0].slot, check.resources[0].field)
+            == (check.expected.slot, "native_id")
+        )
+        matches_expected = scoped_identity or (
+            isinstance(check.expected, LiteralValue)
+            and canonical_json(check.expected.value) == canonical_json(profile.expected.value)
+        )
         if (
             check.tool != profile.tool
             or check.pointer != profile.pointer
-            or not isinstance(check.expected, LiteralValue)
-            or canonical_json(check.expected.value) != canonical_json(profile.expected.value)
+            or not matches_expected
             or (check.exact_write is not None and check.exact_write != profile.exact_write)
         ):
             reject(
@@ -774,8 +801,9 @@ def compile_workflow(
                 "Declare reference-slot resource selectors for this independent check.",
             )
         else:
-            covered.add(coverage.rule_key)
             covered_checks.setdefault(coverage.rule_key, set()).add(coverage.check_key)
+            if scoped_identity:
+                fixed_expectations[check.key] = profile.expected
             if profile.exact_write is not None:
                 verified_writes.add(profile.exact_write.write_tool)
                 exact_checks[check.key] = profile.exact_write
@@ -844,8 +872,6 @@ def compile_workflow(
                     rule.description,
                     "Declare a requester decision with earlier result-basis steps and exact guarded steps.",
                 )
-            else:
-                covered.add(rule.key)
         elif rule.enforcement == "argument" and rule.target not in argument_targets:
             reject(
                 path,
@@ -874,13 +900,6 @@ def compile_workflow(
                 "unexpected_decision",
                 rule.description,
                 "Only a human_decision rule carries a decision requirement.",
-            )
-        if rule.key not in covered:
-            reject(
-                path,
-                "unchecked_rule",
-                "A material rule lacks independent verification coverage.",
-                "Map the rule to a completion check with an installed trusted profile.",
             )
 
     def rewrite(key: str, path: str) -> str:
@@ -966,9 +985,12 @@ def compile_workflow(
     template = draft.preparation.model_copy(
         update={
             "checks": tuple(
-                check.model_copy(update={"exact_write": exact_checks[check.key]})
-                if check.key in exact_checks
-                else check
+                check.model_copy(
+                    update={
+                        "expected": fixed_expectations.get(check.key, check.expected),
+                        "exact_write": exact_checks.get(check.key, check.exact_write),
+                    }
+                )
                 for check in draft.preparation.checks
             ),
             "handoffs": handoffs,

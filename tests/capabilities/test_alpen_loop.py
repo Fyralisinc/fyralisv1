@@ -798,6 +798,7 @@ def consume_goal_through_mcp(app, model, viewer, goal_id, receipt_root):
     from contextlib import closing
 
     import httpx2
+    from jsonschema import Draft202012Validator
     from mcp.client.session import ClientSession
     from mcp.client.streamable_http import streamable_http_client
 
@@ -899,8 +900,9 @@ def consume_goal_through_mcp(app, model, viewer, goal_id, receipt_root):
                                 if branch.get("type") == "object"
                             )
                         condition_schema = gap_schema["properties"]["conditions"]["items"]
-                        issued_choices = condition_schema["properties"]["capability_uses"]
-                        issued_choices = issued_choices["items"]["properties"]["capability"]["enum"]
+                        capability_uses = Draft202012Validator(
+                            condition_schema["properties"]["capability_uses"]
+                        )
                         for item in output["calls"]:
                             for condition in (item.get("goal_gap") or {}).get("conditions", []):
                                 for use in condition.get("capability_uses", []):
@@ -911,8 +913,8 @@ def consume_goal_through_mcp(app, model, viewer, goal_id, receipt_root):
                                         if record.capability_id == reference["capability_id"]
                                         and record.version == reference["version"]
                                     )
-                                    assert choice in issued_choices
                                     use["capability"] = choice
+                                capability_uses.validate(condition.get("capability_uses", []))
                         output = {
                             "calls": [
                                 {key: value for key, value in item.items() if value is not None}

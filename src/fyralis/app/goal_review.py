@@ -13,7 +13,7 @@ from psycopg.types.json import Jsonb
 
 from fyralis.answering import GapWatch, PostgresGoalGapStore, gap_principal_digest
 from fyralis.app.goal_review_material import GoalReviewMaterial
-from fyralis.foundation import Clock, PrincipalContext, RunId, SystemClock
+from fyralis.foundation import Clock, PostgresSessionLocks, PrincipalContext, RunId, SystemClock
 from fyralis.retrieval import PostgresRetrieval
 from fyralis.semantic_loop import (
     GoalReviewModel,
@@ -36,8 +36,10 @@ class GoalReviewService:
         authorizer: GoalReviewAuthorizer | None = None,
         consolidation_authorizer: GoalReviewAuthorizer | None = None,
         clock: Clock | None = None,
+        session_locks: PostgresSessionLocks | None = None,
     ) -> None:
         self._connect, self._model = connect, model
+        self._session_locks = session_locks or PostgresSessionLocks(connect)
         self._authorize = authorizer
         self._consolidation_authorizer = consolidation_authorizer
         self._clock = clock or SystemClock()
@@ -66,18 +68,8 @@ class GoalReviewService:
     @contextmanager
     def _lock(self, principal: PrincipalContext) -> Iterator[bool]:
         key = f"goal-review:{principal.tenant_id}:{gap_principal_digest(principal)}"
-        with self._connect() as c:
-            c.autocommit = True
-            row = c.execute(
-                "SELECT pg_try_advisory_lock(hashtextextended(%s,0))", (key,)
-            ).fetchone()
-            assert row is not None
-            acquired = bool(row[0])
-            try:
-                yield acquired
-            finally:
-                if acquired:
-                    c.execute("SELECT pg_advisory_unlock(hashtextextended(%s,0))", (key,))
+        with self._session_locks.try_lock(key) as acquired:
+            yield acquired
 
     def run_once(self, principal: PrincipalContext) -> dict[str, Any]:
         """One bounded pass per poll; rotating daily sweeps also catch late commits/old misses."""

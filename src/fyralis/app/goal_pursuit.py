@@ -1,13 +1,14 @@
 """GoalWorkService's finite coordinator; all execution stays in the existing Work service."""
 
 import json
+import re
 from collections.abc import Callable
 from contextlib import AbstractContextManager, suppress
 from datetime import datetime, timedelta
-from typing import TYPE_CHECKING, Any, Literal, NoReturn, TypeGuard
+import logging
+from typing import TYPE_CHECKING, Any, Literal, NoReturn, TypeGuard, cast
 
 from psycopg import Connection
-from psycopg.errors import DeadlockDetected, SerializationFailure
 from pydantic import JsonValue, TypeAdapter
 
 from fyralis.answering import (
@@ -18,7 +19,8 @@ from fyralis.answering import (
 )
 from fyralis.evidence import Evidence
 from fyralis.execution import WorkFrame
-from fyralis.execution.preparation_contracts import CapabilityBindingRef
+from fyralis.execution import CapabilityBindingRef
+from fyralis.execution import RETRYABLE_POLL_ERRORS
 from fyralis.foundation import (
     AccessLabel,
     EvidenceId,
@@ -27,8 +29,8 @@ from fyralis.foundation import (
     PrincipalId,
     TenantId,
 )
-from fyralis.semantic_loop import GoalSuccessCriterion
-from fyralis.semantic_loop.goal_next import (
+from fyralis.semantic_loop import (
+    GoalNextAssignmentHistory,
     GoalNextContext,
     GoalNextDecisionAuthority,
     GoalNextExecutionRef,
@@ -37,11 +39,9 @@ from fyralis.semantic_loop.goal_next import (
     GoalNextTool,
     GoalNextVerification,
 )
-from fyralis.semantic_loop.goal_next_admission import (
-    GoalNextAdmissionError,
-    validate_goal_next_execution_choice,
-)
-from fyralis.semantic_loop.goals import GoalVersion
+from fyralis.semantic_loop import GoalNextAdmissionError, validate_goal_next_execution_choice
+from fyralis.semantic_loop import GoalVersion, GoalWorkProof, GoalWorkReadProof
+from fyralis.semantic_loop import GoalSuccessCriterion
 
 if TYPE_CHECKING:
     from fyralis.app.company_work_installation import CompanyWorkInstallation
@@ -50,8 +50,18 @@ if TYPE_CHECKING:
 from fyralis.answering import GoalNextAcceptRequest, GoalNextConflict, GoalNextResolveRequest
 from fyralis.app.preparation import PreparationOrigin
 from fyralis.evidence import EvidenceCandidate, EvidenceKind, RevisionCapability, SourceDescriptor
-from fyralis.execution import WorkConflict, WorkInput
-from fyralis.execution.goal_pursuit import (
+from fyralis.execution import CompletionCheck, WorkConflict, WorkInput, WorkRequest
+from fyralis.execution import PreparationEnvelope
+from fyralis.execution import json_pointer
+from fyralis.foundation import (
+    GOAL_ASSESSMENT_SOURCES,
+    GOAL_STEP_ORIGINALS,
+    GoalInputCapacity,
+    GOAL_EXECUTION_BINDINGS,
+    GOAL_MANAGED_DESTINATIONS,
+)
+
+from fyralis.execution import (
     GoalPursuit,
     GoalPursuitFailure,
     GoalPursuitGrant,
@@ -59,41 +69,31 @@ from fyralis.execution.goal_pursuit import (
     GoalResultRequirement,
     GoalStepBasis,
     GoalWorkRetirement,
-    PursuitAllowance,
+    goal_pursuit_PursuitAllowance as PursuitAllowance,
     business_transition,
     pursuit_digest,
 )
-from fyralis.execution.goal_pursuit_store import GoalPursuitStore
-from fyralis.execution.handoffs import json_pointer
-from fyralis.execution.preparation import PreparationRecipe
-from fyralis.execution.preparation_contracts import (
+from fyralis.execution import GoalPursuitStore
+from fyralis.execution import PreparationRecipe
+from fyralis.execution import (
     AskPreparationContext,
+    CompletionCheckTemplate,
     GoalPreparationContext,
+    LiteralValue,
     PreparationCommand,
     PreparationFeedback,
+    PreparationSlot,
+    PreparationTemplate,
+    PursuitBoundStep,
+    ResourceSelector,
+    SlotArgument,
 )
-from fyralis.execution.workflow_authoring import (
-    TrustedVerificationProfile,
-    WorkflowDraft,
-    compile_workflow,
-)
+from fyralis.execution import TrustedVerificationProfile, WorkflowDraft, compile_workflow
 from fyralis.foundation import FyralisError, PursuitDispatchDenied, SourceInstanceId
-from fyralis.foundation.goal_limits import (
-    GOAL_ASSESSMENT_SOURCES,
-    GOAL_EXECUTION_BINDINGS,
-    GOAL_MANAGED_DESTINATIONS,
-    GOAL_STEP_ORIGINALS,
-    GoalInputCapacity,
-)
-from fyralis.providers.pursuit_dispatch import (
-    PursuitDispatch,
-    allowance_view,
-    model_call,
-    pursuit_dispatch,
-)
-from fyralis.providers.workflow_authoring import WorkflowAuthoringRequest, WorkflowTeachingExample
+from fyralis.providers import PursuitDispatch, allowance_view, model_call, pursuit_dispatch
+from fyralis.providers import WorkflowAuthoringRequest, WorkflowTeachingExample
 from fyralis.semantic_loop import GoalNextAction, GoalNextGoal, GoalNextQuestion
-from fyralis.semantic_loop.goal_assessment import (
+from fyralis.semantic_loop import (
     GoalAssessmentContext,
     GoalAssessmentSource,
     NativeGoalPursuitReceipt,
@@ -131,6 +131,12 @@ class GoalPursuitCoordinator:
         ) -> AccessLabel: ...
         def observe(self, p: PrincipalContext, frame: WorkFrame) -> None: ...
         def poll(self, p: PrincipalContext, work_id: str) -> None: ...
+        def _approval_receipt(
+            self,
+            p: PrincipalContext,
+            frame: WorkFrame,
+            result: ToolResult | ToolInvocation,
+        ) -> object | None: ...
         def approval_change_xids(
             self, p: PrincipalContext, frame: WorkFrame
         ) -> tuple[int, ...]: ...
@@ -163,6 +169,7 @@ class GoalPursuitCoordinator:
         self.runtime.goal_next.pursuit_guard = lambda p, g: guard(p, g, GoalNextDenied)
         self.runtime.goal_outcomes.pursuit_guard = lambda p, g: guard(p, g, GoalOutcomeDenied)
         preparation = self.host.preparation
+        preparation.builder.validate_goal_request = self._validate_prepared_goal_write
         original = preparation.origins["goal_next"]
         historical = preparation.historical_origins["goal_next"]
         preparation.origins["goal_next"] = lambda p, c: (
@@ -197,6 +204,7 @@ class GoalPursuitCoordinator:
 
         self.host.work.pursuit_tick = tick
         self.host.work.live_input_observation = self.live_input_observation
+        self.host.work.validate_fresh_write = self._validate_fresh_goal_write
 
         def stop(p: PrincipalContext, frame: WorkFrame, denial: PursuitDispatchDenied) -> None:
             step = frame.request.goal_step
@@ -216,6 +224,8 @@ class GoalPursuitCoordinator:
         instruction: str,
         goal_id: str,
         expected_version: str | None,
+        *,
+        assessment_only: bool = False,
     ) -> GoalPursuit | PreparationFeedback:
         goal = self.runtime.goal_gaps.read_goal(p, goal_id)
         if expected_version is not None and expected_version != goal.version_id:
@@ -227,7 +237,7 @@ class GoalPursuitCoordinator:
         previous = self.pursuits.find(p, goal_id, goal.version_id)
         if previous is not None:
             self.authorize_pursuit(p, previous)
-            if previous.instruction != instruction:
+            if previous.instruction != instruction or previous.assessment_only != assessment_only:
                 if previous.command_id == command_id:
                     raise ValueError("Pursuit command reused with changed instructions")
                 return PreparationFeedback(
@@ -267,16 +277,17 @@ class GoalPursuitCoordinator:
             instruction=instruction,
             command_id=command_id,
             next_revision=0,
+            assessment_only=assessment_only,
             grant=GoalPursuitGrant(
                 policy_id=authority.policy_id,
                 policy_version=authority.policy_version,
                 resources=authority.resource_ids,
-                tools=authority.tools,
+                tools=() if assessment_only else authority.tools,
                 approval_bindings=self.host.goal_completion_approvals,
             ),
             allowance=PursuitAllowance(
                 model_limit=authority.max_model_calls,
-                tool_limit=authority.max_tool_calls,
+                tool_limit=0 if assessment_only else authority.max_tool_calls,
                 deadline=authority.deadline,
             ),
         )
@@ -285,7 +296,7 @@ class GoalPursuitCoordinator:
     def _unsettled_effect(
         self, p: PrincipalContext, frame: WorkFrame, *, stopped_for_verification: bool = False
     ) -> bool:
-        from fyralis.tools.actions import PostgresActionExecutor
+        from fyralis.tools import PostgresActionExecutor
 
         if (
             frame.status not in {"completed", "failed", "cancelled"}
@@ -394,6 +405,25 @@ class GoalPursuitCoordinator:
         expected_version: int,
     ) -> GoalPursuit:
         state = self.read_pursuit(p, pursuit_id)
+        if state.verification is not None:
+            key = "replay-verification:" + pursuit_digest([pursuit_id, command_id])
+            prior = self.pursuits.receipt(p, pursuit_id, key, "control")
+            if prior is not None:
+                if prior["expected_version"] != expected_version or prior["kind"] != "resume":
+                    raise WorkConflict("Verification replay already names a different request")
+                return state
+            if state.version != expected_version or state.status != "needs_attention":
+                raise WorkConflict("Read the current stopped verification before resuming")
+            if not self.verification_replay_available(p, state):
+                raise WorkConflict("The exact verification result has not been committed")
+            return self.pursuits.control(
+                p,
+                pursuit_id,
+                command_id=key,
+                expected_version=expected_version,
+                kind="resume",
+                _replay_completed_phase=True,
+            )
         key = "resume-verification:" + pursuit_digest([pursuit_id, command_id])
         prior = self.pursuits.receipt(p, pursuit_id, key, "restart")
         if prior is not None:
@@ -425,6 +455,39 @@ class GoalPursuitCoordinator:
             ):
                 raise
             return self.read_pursuit(p, prior["successor_id"])
+
+    def verification_replay_available(self, p: PrincipalContext, state: GoalPursuit) -> bool:
+        from fyralis.app.goal_verification_recovery import (
+            saved_verification_result,
+            select_verification,
+            verified_read_checks,
+        )
+
+        proof = state.verification
+        allowance = state.allowance
+        if (
+            state.phase != "verify"
+            or proof is None
+            or allowance.unsettled
+            or allowance.deadline <= self.host.clock.now()
+            or allowance.model_calls >= allowance.model_limit
+        ):
+            return False
+        result = saved_verification_result(self, p, state)
+        if result is None:
+            return False
+        self.authorize_pursuit(p, state)
+        frame = self.host.work.read_saved(p, proof.work_id)
+        try:
+            if select_verification(self, p, frame, state.pursuit_id) != proof or not all(
+                item.kind == "goal_next" or self.host.work.input_is_current(p, item)
+                for item in frame.inputs
+            ):
+                raise PermissionError("The saved verification basis or approval changed")
+        except ToolRejected as error:
+            raise PermissionError("Current tool access cannot support verification") from error
+        verified_read_checks(frame, proof, result)
+        return True
 
     def restart_pursuit(
         self,
@@ -500,7 +563,88 @@ class GoalPursuitCoordinator:
             frame is None or frame.version != _verification_resume[1].version
         ):
             raise WorkConflict("The saved Work changed before verification could resume")
-        if frame and self._unsettled_effect(
+        saved_handoff, saved_draft = None, None
+        completed_read = None
+        resume: dict[str, Any] = {}
+        if issued.reuse_saved_plan:
+            if (
+                frame is None
+                or old.status != "needs_attention"
+                or old.phase != "execute"
+                or old.failure is None
+                or old.failure.kind != "capacity"
+                or old.allowance.unsettled
+                or old.step is None
+                or old.step != frame.request.goal_step
+                or frame.status != "needs_attention"
+                or frame.has_reservation
+                or frame.invocations
+                or frame.results
+                or frame.wait
+                or frame.deferred_waits
+                or frame.decision_receipts
+                or not frame.plan_history
+                or frame.plan_needs_revision
+                or old.grant.approval_bindings != self.host.goal_completion_approvals
+            ):
+                raise WorkConflict(
+                    "Saved plan recovery requires capacity-stopped Work before any dispatch"
+                )
+            self._next_release(p, old)
+            row = self.host.preparation.admission._load(p, command_id=frame.request.command_id)
+            if row is None or WorkRequest.model_validate_json(row["request_json"]) != frame.request:
+                raise WorkConflict("The saved plan has no matching prepared Work admission")
+            command = PreparationEnvelope.model_validate_json(row["references_json"]).command
+            if (
+                not isinstance(command.context, GoalPreparationContext)
+                or command.context.goal_step != old.step
+            ):
+                raise WorkConflict("The prepared command differs from the saved intervention")
+            basis = old.step.model_copy(update={"pursuit_id": new_id})
+            work_id = "goal-step:" + pursuit_digest([new_id, basis.next_run_id])
+            command = command.model_copy(
+                update={
+                    "command_id": work_id,
+                    "context": command.context.model_copy(update={"goal_step": basis}),
+                }
+            )
+            saved_handoff = {
+                "command": command.model_dump(mode="json"),
+                "saved_work_id": frame.request.command_id,
+                "saved_work_version": frame.version,
+            }
+            saved_draft = self.pursuits.receipt(
+                p,
+                old.pursuit_id,
+                "draft:" + basis.next_run_id,
+                "draft",
+            )
+            resume = {
+                "phase": "handoff",
+                "work_id": work_id,
+                "step": basis,
+                "next_run_id": basis.next_run_id,
+                "cycle": old.cycle,
+                "assessment_id": old.assessment_id,
+                "expectation_id": old.expectation_id,
+            }
+        elif issued.settle_saved_read:
+            from fyralis.app.goal_verification_recovery import settle_saved_read
+
+            if (
+                frame is None
+                or old.phase != "execute"
+                or old.status != "needs_attention"
+                or old.allowance.unsettled
+                or old.step is None
+                or old.step != frame.request.goal_step
+            ):
+                raise WorkConflict(
+                    "Saved read recovery requires the exact stopped Work and known usage"
+                )
+            self.host.work.read_saved(p, frame.request.command_id)
+            completed_read = settle_saved_read(self, p, frame)
+        elif frame and self._unsettled_effect(
             p, frame, stopped_for_verification=_verification_resume is not None
         ):
             raise WorkConflict(
@@ -523,6 +667,10 @@ class GoalPursuitCoordinator:
             or a.deadline > authority.deadline
             or a.model_limit > authority.max_model_calls
             or a.tool_limit > authority.max_tool_calls
+            or (
+                completed_read is not None
+                and not set(completed_read.request.tools) <= set(authority.tools)
+            )
         ):
             raise PermissionError("Fresh capacity exceeds current host authority")
         inherited = frame is not None and any(r.status == "completed" for r in frame.results)
@@ -573,6 +721,16 @@ class GoalPursuitCoordinator:
             required_source_ids=old.required_source_ids,
             observation_ids=old.observation_ids,
         )
+        if resume:
+            new = new.model_copy(update=resume)
+
+        def assert_saved_work(conn: Connection[Any]) -> None:
+            assert frame is not None
+            row = self.host.work.store._load(conn, p, frame.request.command_id, lock=True)
+            if row["frame"] != frame or (
+                row["lease_until"] is not None and row["lease_until"] > self.host.clock.now()
+            ):
+                raise WorkConflict("The saved plan changed or its worker still owns it")
 
         def retire_work(conn: Connection[Any]) -> None:
             assert frame is not None
@@ -592,6 +750,22 @@ class GoalPursuitCoordinator:
                 _connection=conn,
             )
 
+        def finish_saved_read(conn: Connection[Any]) -> None:
+            assert frame is not None and completed_read is not None
+            assert_saved_work(conn)
+            self.host.work.store.command(
+                p,
+                frame.request.command_id,
+                authorization_id + ":settle-read",
+                frame.version,
+                {
+                    "kind": "settled_saved_read",
+                    "commands": list(completed_read.completion_commands),
+                },
+                lambda current: completed_read,
+                _connection=conn,
+            )
+
         return self.pursuits.restart(
             p,
             old,
@@ -599,7 +773,17 @@ class GoalPursuitCoordinator:
             command_id=command_id,
             authorization_id=authorization_id,
             authorization=issued.model_dump(mode="json"),
-            retire_work=retire_work if _verification_resume is not None else None,
+            retire_work=(
+                retire_work
+                if _verification_resume is not None
+                else finish_saved_read
+                if completed_read is not None
+                else assert_saved_work
+                if saved_handoff is not None
+                else None
+            ),
+            saved_handoff=saved_handoff,
+            saved_draft=saved_draft,
         )
 
     def authorize_pursuit(
@@ -642,7 +826,12 @@ class GoalPursuitCoordinator:
             self.runtime.goal_gaps.read_goal(p, state.goal_id)
         else:
             self.authorize_pursuit(p, state)
-        replay = False
+        replay = (
+            command.get("kind") == "resume"
+            and state.phase == "verify"
+            and state.status in {"needs_attention", "paused"}
+            and self.verification_replay_available(p, state)
+        )
         if command.get("kind") == "resume" and state.status == "needs_attention":
             key = f"{pursuit_id}:{state.cycle}:{state.phase}:{state.attempt}"
             if state.phase in {"assess", "reassess"}:
@@ -651,6 +840,7 @@ class GoalPursuitCoordinator:
                     refresh is not None
                     and refresh.status == "completed"
                     and refresh.assessment_id is not None
+                    and self.pursuits.receipt(p, pursuit_id, key, "assessed") is None
                     and (
                         state.expectation_id is None or refresh.assessment_id != state.assessment_id
                     )
@@ -733,6 +923,7 @@ class GoalPursuitCoordinator:
         self, p: PrincipalContext, goal_id: str, goal_version: str
     ) -> GoalAssessmentContext | None:
         from fyralis.app.goal_pursuit_closure import native_goal_evidence_role
+        from fyralis.app.goal_work_proof import current_assessment_inputs
 
         try:
             state = self.pursuits.find(p, goal_id, goal_version)
@@ -745,14 +936,26 @@ class GoalPursuitCoordinator:
             e: GoalAssessmentSource(evidence_id=e, role="goal_intent")
             for e in (*goal.operation_evidence_ids, *goal.supporting_evidence_ids)
         }
-        for e in (*state.required_source_ids, *self._observation_context_ids(p, state)):
+        proof_heads = []
+        proof_sources = dict.fromkeys(
+            (criterion.proof_source, criterion.proof_item_key)
+            for criterion in goal.success_criteria
+            if criterion.proof_source is not None and criterion.proof_item_key is not None
+        )
+        for source, item in proof_sources:
+            head = self.runtime.evidence.head(p.tenant_id, source, item)
+            if head is not None:
+                proof_heads.append(head.evidence_id)
+        ids = (*state.required_source_ids, *proof_heads, *self._observation_context_ids(p, state))
+        originals, lookups = current_assessment_inputs(self, p, state, ids)
+        for original in originals:
+            e = original.evidence_id
             if e in sources:
                 continue
-            original = self.runtime.evidence.get(p.tenant_id, e, p)
-            if original is None:
-                raise PermissionError("Goal assessment original is inaccessible")
             sources[e] = GoalAssessmentSource(
-                evidence_id=e, role=native_goal_evidence_role(original)
+                evidence_id=e,
+                role=native_goal_evidence_role(original),
+                verified_lookup=lookups.get(e),
             )
         if len(sources) > GOAL_ASSESSMENT_SOURCES:
             raise GoalInputCapacity(
@@ -766,11 +969,14 @@ class GoalPursuitCoordinator:
             goal_id=goal_id,
             goal_version=goal_version,
             assessment_only=state.assessment_only,
+            # Supplied originals support a bounded verdict before the first Work.
+            # Next owns selecting and authorizing the intervention.
             execution_check=bool(
                 state.observation_ids
                 or state.inherited_work_id
                 or state.assessment_only
                 or goal.success_criteria
+                or any(source.role == "observation" for source in sources.values())
             ),
             success_criteria=goal.success_criteria,
             sources=tuple(sources.values()),
@@ -783,10 +989,14 @@ class GoalPursuitCoordinator:
         values = {}
         latest_work = None
         baseline_assessment = None
+        originals = {
+            original.evidence_id: original
+            for original in self.runtime.evidence.get_many(p.tenant_id, state.observation_ids, p)
+        }
+        if set(originals) != set(state.observation_ids):
+            raise PermissionError("Native result original is inaccessible")
         for identifier in state.observation_ids:
-            original = self.runtime.evidence.get(p.tenant_id, identifier, p)
-            if original is None:
-                raise PermissionError("Native result original is inaccessible")
+            original = originals[identifier]
             value = (
                 json.loads(original.candidate.content)
                 if str(original.candidate.source_instance_id).startswith("goal-work-results:")
@@ -819,12 +1029,13 @@ class GoalPursuitCoordinator:
             if baseline_assessment is None
             or identifier in cited
             or value.get("work_id") == latest_work
+            or value.get("record_role") == "native_verification"
             or "result" not in value
             or effects.get(ToolRef.model_validate(value["result"]["tool"])) != "read"
         )
 
     def guard_goal_dispatch(self, p: PrincipalContext, goal_id: str) -> None:
-        from fyralis.providers.pursuit_dispatch import current_pursuit_id
+        from fyralis.providers import current_pursuit_id
 
         goal = self.runtime.goal_gaps.read_goal(p, goal_id)
         try:
@@ -940,8 +1151,7 @@ class GoalPursuitCoordinator:
         oneoff = bool(profiles)
         readable = tuple(tool for tool in available if tool.effect == "read")
         factual = (
-            self.proposer is not None
-            and self._verification_profiles(readable)
+            bool(readable)
             and self.runtime.goal_next._inquiry_authorizer is not None
             and self.runtime.goal_next._inquiry_authorizer(p, goal)
         )
@@ -956,8 +1166,14 @@ class GoalPursuitCoordinator:
             handoffs.append("action")
         if managed:
             handoffs.append("managed_goal")
+        work_issued, confirmed_writes, unsettled_writes = self.pursuits.work_history(p, state)
         return GoalNextOperations(
             tools=tools,
+            assignment_history=GoalNextAssignmentHistory(
+                work_issued=work_issued,
+                confirmed_writes=confirmed_writes,
+                unsettled_writes=unsettled_writes,
+            ),
             resource_ids=tuple(sorted(state.grant.resources)),
             oneoff_available=oneoff,
             verification_profiles=tuple(
@@ -1420,7 +1636,7 @@ class GoalPursuitCoordinator:
             raise PermissionError("Preparation differs from the released intervention")
         selection = None
         if isinstance(action, GoalNextAction) and action.execution is not None:
-            from fyralis.execution.preparation_contracts import CapabilityBindingRef
+            from fyralis.execution import CapabilityBindingRef
 
             ref = action.execution
             selection = CapabilityBindingRef(
@@ -1527,6 +1743,8 @@ class GoalPursuitCoordinator:
         recipe: PreparationRecipe,
         offered: tuple[ToolDescription, ...],
     ) -> tuple[GoalResultRequirement, ...]:
+        from fyralis.foundation import declared_null_is_value
+
         tools = {tool.tool: tool for tool in offered}
         result = []
         for output in action.required_tool_outputs or ():
@@ -1556,9 +1774,173 @@ class GoalPursuitCoordinator:
                     query={
                         term.pointer: json.loads(term.value_json) for term in output.query or ()
                     },
+                    null_is_value=declared_null_is_value(
+                        json.loads(tool.output_schema_json), output.pointer
+                    ),
                 )
             )
         return tuple(result)
+
+    def _exact_read_recipe(
+        self,
+        p: PrincipalContext,
+        state: GoalPursuit,
+        action: GoalNextAction | GoalNextQuestion,
+        proposal_digest: str,
+        tools: tuple[ToolDescription, ...],
+    ) -> PreparationRecipe | None:
+        """Compile an issued lookup when it already fixes the complete read."""
+        if not action.required_tool_outputs:
+            return None
+        if isinstance(action, GoalNextAction) and (
+            action.execution is not None
+            or not re.match(r"^read[ -]only\b", action.constraints.strip(), re.IGNORECASE)
+        ):
+            return None
+        assert state.next_run_id is not None
+        offered = {tool.tool: tool for tool in tools if tool.effect == "read"}
+        reads: dict[ToolRef, tuple[str, dict[str, JsonValue]]] = {}
+        for requested in action.required_tool_outputs:
+            ref = ToolRef(tool_id=requested.tool_id, version=requested.version)
+            if ref not in offered or len(requested.pointer) > 500:
+                return None
+            query = {term.pointer: json.loads(term.value_json) for term in requested.query or ()}
+            first = reads.setdefault(ref, (requested.pointer, query))
+            if canonical_json(first[1]) != canonical_json(query):
+                return None  # Separate invocations of one tool need independently bound producers.
+        if len(reads) > 12:
+            return None
+
+        references = self.host.workflow_resource_references(p, tuple(offered[ref] for ref in reads))
+        slots: dict[tuple[str, str], PreparationSlot] = {}
+        locked: dict[str, JsonValue] = {}
+        checks = []
+        steps = []
+        arguments: list[SlotArgument] = []
+        work_id = "goal-step:" + pursuit_digest([state.pursuit_id, state.next_run_id])
+        for index, (ref, (pointer, query)) in enumerate(reads.items(), 1):
+            tool = offered[ref]
+            schema = json.loads(tool.input_schema_json)
+            paths = {
+                "/" + name.replace("~", "~0").replace("/", "~1"): name
+                for name in schema.get("properties", {})
+            }
+            if not query.keys() <= paths.keys():
+                return None  # Nested fields can be authored as explicit whole argument values.
+            requested_args = {paths[path]: value for path, value in query.items()}
+            if "work_id" in schema.get("properties", {}):
+                if requested_args.get("work_id", work_id) != work_id:
+                    return None
+                requested_args["work_id"] = work_id
+            invocation = ToolInvocation(
+                command_id=work_id,
+                tool=ref,
+                arguments_json=canonical_json(requested_args),
+            )
+            try:
+                fixed = self.host.dispatcher.validate_arguments(p, invocation).model_dump(
+                    mode="json"
+                )
+                targets = self.host.dispatcher.verification_targets(
+                    p,
+                    invocation,
+                    resource_ids=state.grant.resources,
+                )
+            except ToolRejected:
+                return None
+            if fixed.keys() != schema.get("properties", {}).keys() or not targets:
+                return None
+            scoped = []
+            for resource in sorted(targets):
+                matches = tuple(
+                    option
+                    for option in references
+                    if option.connection_id == tool.connection_id and option.native_id == resource
+                )
+                if len(matches) != 1:
+                    return None
+                option = matches[0]
+                identity = (option.connection_id, option.native_id)
+                slot = slots.get(identity)
+                if slot is None:
+                    slot = PreparationSlot(
+                        key=f"read-scope-{len(slots) + 1}",
+                        type="reference",
+                        reference_kind=option.reference_kind,
+                    )
+                    slots[identity] = slot
+                    locked[slot.key] = {
+                        "native_id": option.native_id,
+                        "connection_id": option.connection_id,
+                        "reference_kind": option.reference_kind,
+                    }
+                scoped.append(ResourceSelector(slot=slot.key))
+            step = PursuitBoundStep(
+                local_step_key=f"read-{index}",
+                key=f"read-{index}",
+                proposal_receipt_id=self._draft_key(state),
+                draft_digest=proposal_digest,
+                tools=(ref,),
+            )
+            steps.append(step)
+            proofs = ()
+            if len(reads) == 1:
+                goal = self.runtime.goal_gaps.read_goal(p, state.goal_id)
+                if goal.version_id != state.goal_version:
+                    raise PermissionError("The prepared read requires the current Goal version")
+                proofs = tuple(
+                    proof
+                    for criterion in goal.success_criteria
+                    if isinstance(proof := criterion.work_proof, GoalWorkReadProof)
+                    and (proof.read_tool_id, proof.read_tool_version) == (ref.tool_id, ref.version)
+                    and proof.connection_id == tool.connection_id
+                    and targets == {proof.resource_id}
+                )
+            if len(proofs) == 1:
+                checks.extend(
+                    CompletionCheckTemplate(
+                        key=f"{step.key}-proof-{number}",
+                        description="Verify the declared Goal proof field on the exact resource.",
+                        tool=ref,
+                        pointer=field,
+                        expected=LiteralValue(value=value),
+                        resources=tuple(scoped),
+                    )
+                    for number, (field, value) in enumerate(sorted(proofs[0].fields.items()), 1)
+                )
+            else:
+                checks.append(
+                    CompletionCheckTemplate(
+                        key=step.key,
+                        description="Read the exact requested original or current result.",
+                        tool=ref,
+                        pointer=pointer,
+                        expected=None,
+                        resources=tuple(scoped),
+                    )
+                )
+            arguments.extend(
+                SlotArgument(
+                    target_step=step.key,
+                    target_tool=ref,
+                    argument_pointer=path,
+                    source=LiteralValue(value=fixed[name]),
+                )
+                for path, name in paths.items()
+            )
+        if len(slots) > 64 or len(arguments) > 100:
+            return None
+
+        return PreparationRecipe(
+            PreparationTemplate(
+                slots=tuple(slots.values()),
+                resources=tuple(ResourceSelector(slot=key) for key in locked),
+                checks=tuple(checks),
+                slot_arguments=tuple(arguments),
+            ),
+            step_bindings=tuple(steps),
+            locked_values=locked,
+        )
 
     def pursuit_recipe(
         self, p: PrincipalContext, command: PreparationCommand, *, current: bool = True
@@ -1576,7 +1958,6 @@ class GoalPursuitCoordinator:
         payload = self.pursuits.receipt(p, state.pursuit_id, "draft:" + basis.next_run_id, "draft")
         if payload is None:
             raise PermissionError("One-off preparation has no native proposal receipt")
-        draft = WorkflowDraft.model_validate_json(canonical_json(payload["draft"]))
         action: GoalNextRecommendation = TypeAdapter(GoalNextRecommendation).validate_json(
             next(
                 item.content_json
@@ -1585,6 +1966,36 @@ class GoalPursuitCoordinator:
             )
         )
         tools = self._intervention_tools(p, state, action)
+        read_recipe = payload.get("exact_read")
+        if read_recipe is not None:
+            exact_action = cast(GoalNextAction | GoalNextQuestion, action)
+            template = PreparationTemplate.model_validate_json(
+                canonical_json(read_recipe["template"])
+            )
+            steps = TypeAdapter(tuple[PursuitBoundStep, ...]).validate_json(
+                canonical_json(read_recipe["steps"])
+            )
+            locked = TypeAdapter(dict[str, JsonValue]).validate_json(
+                canonical_json(read_recipe["scope"])
+            )
+            recipe = PreparationRecipe(
+                template,
+                step_bindings=steps,
+                locked_values=locked,
+                inputs=origin.inputs,
+            )
+            if (
+                not {ref for step in steps for ref in step.tools}
+                <= {tool.tool for tool in tools if tool.effect == "read"}
+                or self._bind_required_results(exact_action, recipe, tools)
+                != basis.required_results
+            ):
+                return PreparationFeedback(
+                    status="unavailable",
+                    message="The original scoped Goal read is unavailable.",
+                )
+            return recipe
+        draft = WorkflowDraft.model_validate_json(canonical_json(payload["draft"]))
         components = self.host.execution.authoring_components(
             p,
             tools=tools,
@@ -1634,6 +2045,148 @@ class GoalPursuitCoordinator:
             ),
         )
 
+    def _current_write_proof_feedback(
+        self,
+        goal: GoalVersion,
+        criterion_keys: tuple[str, ...],
+        checks: tuple[CompletionCheck | CompletionCheckTemplate, ...],
+        tools: dict[ToolRef, ToolDescription],
+        resources: dict[str, frozenset[str]] | None,
+    ) -> tuple[str, ...]:
+        feedback = []
+        for criterion in goal.success_criteria:
+            proof = criterion.work_proof
+            if (
+                not criterion.requires_current_state
+                or criterion.key not in criterion_keys
+                or not isinstance(proof, GoalWorkProof)
+            ):
+                continue
+            writer = tools.get(
+                ToolRef(tool_id=proof.write_tool_id, version=proof.write_tool_version)
+            )
+            if writer is None or writer.effect != "write":
+                continue  # The intervention may be gathering evidence for a later write.
+            if self._has_current_write_verifier(proof, writer, checks, tools, resources):
+                continue
+            feedback.append(
+                f"preparation.checks [current_state_verifier_required]: Goal condition "
+                f"{criterion.key!r} requires current-state proof. Use an independent readback "
+                f"of {writer.tool.tool_id} on {proof.connection_id}/{proof.resource_id} "
+                "with authoritative source freshness, or report that the verifier is unavailable."
+            )
+        return tuple(feedback)
+
+    def _has_current_write_verifier(
+        self,
+        proof: GoalWorkProof,
+        writer: ToolDescription,
+        checks: tuple[CompletionCheck | CompletionCheckTemplate, ...],
+        tools: dict[ToolRef, ToolDescription],
+        resources: dict[str, frozenset[str]] | None,
+    ) -> bool:
+        return (
+            writer.connection_id == proof.connection_id
+            and proof.resource_id in writer.resource_ids
+            and any(
+                check.exact_write is not None
+                and check.exact_write.write_tool == writer.tool
+                and (reader := tools.get(check.tool)) is not None
+                and reader.connection_id == proof.connection_id
+                and proof.resource_id in reader.resource_ids
+                and (resources is None or resources.get(check.key) == {proof.resource_id})
+                and any(
+                    binding.ref == reader.tool
+                    and binding.effect == "read"
+                    and binding.authoritative_output_currentness
+                    for binding in self.host.bindings
+                )
+                for check in checks
+            )
+        )
+
+    def _validate_prepared_goal_write(
+        self,
+        p: PrincipalContext,
+        request: WorkRequest,
+        tools: dict[ToolRef, ToolDescription],
+    ) -> PreparationFeedback | None:
+        step = request.goal_step
+        if any(check.equals_json is None for check in request.checks) and any(
+            tool.effect != "read" for tool in tools.values()
+        ):
+            return PreparationFeedback(
+                status="denied",
+                message="This exact Goal observation is limited to reads.",
+            )
+        if step is None or not step.criterion_keys:
+            return None
+        goal = self.runtime.goal_gaps.read_goal(p, step.goal_id)
+        if goal.version_id != step.goal_version:
+            raise PermissionError("The prepared intervention must use the current Goal version.")
+        feedback = self._current_write_proof_feedback(
+            goal,
+            step.criterion_keys,
+            request.checks,
+            tools,
+            {check.key: check.resource_ids for check in request.checks},
+        )
+        if feedback:
+            return PreparationFeedback(status="unavailable", message=" ".join(feedback)[:4000])
+        return None
+
+    def _validate_fresh_goal_write(
+        self,
+        p: PrincipalContext,
+        frame: WorkFrame,
+        invocation: ToolInvocation,
+    ) -> None:
+        step = frame.request.goal_step
+        if any(check.equals_json is None for check in frame.request.checks):
+            raise ToolRejected("goal_read_only", "This exact Goal observation cannot write.")
+        if step is None:
+            return
+        goal = self.runtime.goal_gaps.read_goal(p, step.goal_id)
+        if goal.version_id != step.goal_version:
+            raise PermissionError("The prepared intervention must use the current Goal version.")
+        arguments = json.loads(invocation.arguments_json)
+        criteria = tuple(
+            criterion.key
+            for criterion in goal.success_criteria
+            if criterion.requires_current_state
+            and isinstance(proof := criterion.work_proof, GoalWorkProof)
+            and invocation.tool
+            == ToolRef(tool_id=proof.write_tool_id, version=proof.write_tool_version)
+            and (
+                criterion.key in step.criterion_keys
+                or (
+                    not proof.learned_arguments
+                    and proof.resource_id in (frame.request.resource_ids or ())
+                    and canonical_json(arguments) == canonical_json(proof.arguments)
+                )
+            )
+        )
+        if not criteria:
+            return
+        tools = {
+            item.tool: item
+            for item in self.host.dispatcher.discover(
+                p,
+                refs=frozenset({invocation.tool, *(check.tool for check in frame.request.checks)}),
+            )
+        }
+        if invocation.tool not in tools:
+            raise ToolRejected("tool_unavailable", "Restore authorization for the exact write.")
+        feedback = self._current_write_proof_feedback(
+            goal,
+            criteria,
+            frame.request.checks,
+            tools,
+            {check.key: check.resource_ids for check in frame.request.checks},
+        )
+        if feedback:
+            raise ToolRejected("current_state_verifier_required", " ".join(feedback)[:2000])
+
     def _prepare_draft(
         self,
         p: PrincipalContext,
@@ -1641,16 +2194,13 @@ class GoalPursuitCoordinator:
         token: str,
         action: GoalNextAction | GoalNextQuestion,
         proposal_digest: str,
+        criterion_keys: tuple[str, ...] = (),
     ) -> dict[str, JsonValue]:
         draft_key = self._draft_key(state)
         key = draft_key + (":r" + str(state.proposal_revision) if state.proposal_revision else "")
         saved = self.pursuits.receipt(p, state.pursuit_id, draft_key, "draft")
         if saved is not None:
             return TypeAdapter(dict[str, JsonValue]).validate_json(canonical_json(saved["values"]))
-        if self.proposer is None:
-            raise WorkConflict(
-                "One-off execution needs an installed proposer and trusted verifiers"
-            )
         goal = self.authorize_pursuit(p, state)
         assert state.next_run_id is not None
         try:
@@ -1659,9 +2209,35 @@ class GoalPursuitCoordinator:
         except WorkConflict as error:
             raise PursuitCorrection("next", str(error), automatic=False) from error
         tools = self._intervention_tools(p, state, action)
+        read_recipe = self._exact_read_recipe(p, state, action, proposal_digest, tools)
+        if read_recipe is not None:
+            payload = {
+                "exact_read": {
+                    "template": read_recipe.template.model_dump(mode="json"),
+                    "steps": [step.model_dump(mode="json") for step in read_recipe.step_bindings],
+                    "scope": read_recipe.locked_values,
+                },
+                "values": {},
+                "required_results": [
+                    item.model_dump(mode="json")
+                    for item in self._bind_required_results(action, read_recipe, tools)
+                ],
+            }
+            self.pursuits.change(
+                p, state.pursuit_id, token, draft_key, "draft", {}, payload=payload
+            )
+            return {}
+        if self.proposer is None:
+            raise PursuitCorrection(
+                "next", "Select an exact scoped read with its arguments and outputs."
+            )
         profiles = self._verification_profiles(tools)
         if not profiles:
-            raise WorkConflict("The intervention has no trusted verifier in the current scope")
+            raise PursuitCorrection(
+                "next",
+                "Choose a fully scoped read with its exact arguments and required outputs. "
+                "A change still requires a trusted verifier in scope.",
+            )
         components = self.host.execution.authoring_components(p, tools=tools)
         current_draft = None
         compiler_feedback: tuple[str, ...] = (
@@ -1742,7 +2318,7 @@ class GoalPursuitCoordinator:
         )
         result = self.pursuits.receipt(p, state.pursuit_id, key, "proposal_result")
         if result is not None:
-            from fyralis.providers.workflow_authoring import WorkflowAuthoringProposal
+            from fyralis.providers import WorkflowAuthoringProposal
 
             proposal = WorkflowAuthoringProposal.model_validate_json(canonical_json(result))
         else:
@@ -1851,9 +2427,8 @@ class GoalPursuitCoordinator:
         )
         if compiled.compiled is not None:
             recipe = compiled.compiled.recipe
-            missing = self._missing_result_tools(
-                action, {tool for step in recipe.step_bindings for tool in step.tools}
-            )
+            planned_tools = {tool for step in recipe.step_bindings for tool in step.tools}
+            missing = self._missing_result_tools(action, planned_tools)
             if missing:
                 feedback.append(
                     "method.steps [missing_required_output_tool]: Add an executable step or "
@@ -1888,9 +2463,10 @@ class GoalPursuitCoordinator:
                 ),
                 values=proposal.values,
             )
-            for mismatch in self.host.preparation.builder.preview_verifier_resources(
+            resources, mismatches = self.host.preparation.builder.preview_verifier_resources(
                 p, preview, compiled.compiled.recipe, tools
-            ):
+            )
+            for mismatch in mismatches:
                 feedback.append(
                     f"preparation.checks.{mismatch.key}.resources [verifier_resource_mismatch]: "
                     f"{mismatch.tool.tool_id} does not cover "
@@ -1900,6 +2476,15 @@ class GoalPursuitCoordinator:
                     "the Work scope. Reuse the action's target when verifying that same result. "
                     "If the intended resource is unavailable, report the missing prerequisite."
                 )
+            feedback.extend(
+                self._current_write_proof_feedback(
+                    goal,
+                    criterion_keys,
+                    recipe.template.checks,
+                    {tool.tool: tool for tool in tools if tool.tool in planned_tools},
+                    resources,
+                )
+            )
         if feedback:
             # The frame carries a short summary; the next typed request gets every finding.
             self.pursuits.change(
@@ -1932,7 +2517,7 @@ class GoalPursuitCoordinator:
         intent = self.pursuits.receipt(p, state.pursuit_id, key, "handoff")
         required_results: tuple[GoalResultRequirement, ...] = ()
         if intent is not None and "command" not in intent:
-            from fyralis.answering.goal_next_types import GoalNextAcceptance
+            from fyralis.answering import GoalNextAcceptance
 
             # A committed destination is a wait, even if the response was lost.
             # Re-reading its historical proposal grants no new action authority.
@@ -1959,6 +2544,7 @@ class GoalPursuitCoordinator:
         proposal_digest = visible.proposal_digest
         if intent is None:
             values = {}
+            criterion_keys = ()
             if isinstance(action, GoalNextGoal):
                 managed = None
                 if action.existing_goal_id:
@@ -1984,6 +2570,25 @@ class GoalPursuitCoordinator:
                 validate_goal_next_execution_choice(action, self._current_next_context(p, state))
             except GoalNextAdmissionError as error:
                 raise PursuitCorrection("next", error.correction) from error
+            if isinstance(action, GoalNextAction) and action.target_condition_ids:
+                goal = self.runtime.goal_gaps.read_goal(p, state.goal_id)
+                exact = {
+                    c.key
+                    for c in goal.success_criteria
+                    if isinstance(c.work_proof, GoalWorkProof)
+                    and (c.work_proof.learned_arguments or c.requires_current_state)
+                }
+                if exact:
+                    start = self.runtime.goal_gaps._store.get_assessment(p, assessment_id)
+                    details = start.released.answer.goal_gap if start is not None else None
+                    if details is None:
+                        raise WorkConflict("The adopted criterion assessment is unavailable")
+                    criterion_keys = tuple(
+                        c.completion_key
+                        for index, c in enumerate(details.conditions, 1)
+                        if c.completion_key in exact
+                        and f"{assessment_id}:condition:{index}" in action.target_condition_ids
+                    )
             if self._executable_next(action):
                 if isinstance(action, GoalNextAction) and action.expectation is None:
                     raise PursuitCorrection(
@@ -2017,7 +2622,9 @@ class GoalPursuitCoordinator:
                             "This saved method cannot deliver required Next outputs: " + str(error),
                         ) from error
                 if selection is None:
-                    values = self._prepare_draft(p, state, token, action, proposal_digest)
+                    values = self._prepare_draft(
+                        p, state, token, action, proposal_digest, criterion_keys
+                    )
                     draft = self.pursuits.receipt(
                         p, state.pursuit_id, self._draft_key(state), "draft"
                     )
@@ -2047,7 +2654,7 @@ class GoalPursuitCoordinator:
                 proposal_digest=visible.proposal_digest,
             )
 
-            def adopt(
+            def prepare_handoff(
                 connection: Connection[Any], current: GoalPursuit
             ) -> tuple[dict[str, Any], dict[str, Any]]:
                 if isinstance(action, GoalNextGoal):
@@ -2098,6 +2705,7 @@ class GoalPursuitCoordinator:
                         proposal_digest=proposal_digest,
                         expectation_id=accepted.expectation_id,
                         approval_bindings=state.grant.approval_bindings,
+                        criterion_keys=criterion_keys,
                         required_results=required_results,
                     )
                     xid = connection.execute("SELECT txid_current()").fetchone()
@@ -2125,17 +2733,13 @@ class GoalPursuitCoordinator:
                     changes.update(status="waiting", wait_reason=accepted.status)
                 return changes, payload
 
-            try:
-                state = self.pursuits.transition(p, state.pursuit_id, token, key, "handoff", adopt)
-            except (SerializationFailure, DeadlockDetected, GoalNextConflict) as error:
-                if isinstance(error, GoalNextConflict) and not isinstance(
-                    error.__cause__, SerializationFailure
-                ):
-                    raise
-                raise PursuitCorrection(
-                    "next",
-                    "Goal dependencies changed during adoption; select a current supported Next.",
-                ) from error
+            def adopt(
+                connection: Connection[Any], current: GoalPursuit
+            ) -> tuple[dict[str, Any], dict[str, Any]]:
+                with self.runtime.database_scope.borrow_publication(connection):
+                    return prepare_handoff(connection, current)
+
+            state = self.pursuits.transition(p, state.pursuit_id, token, key, "handoff", adopt)
             intent = self.pursuits.receipt(p, state.pursuit_id, key, "handoff")
         if intent is None:
             raise WorkConflict("Native launch intent is unavailable")
@@ -2149,11 +2753,7 @@ class GoalPursuitCoordinator:
             if correction is None:
                 raise WorkConflict("Native correction receipt is unavailable")
             command = PreparationCommand.model_validate_json(canonical_json(correction["command"]))
-        from fyralis.execution.preparation_contracts import (
-            BindingProposal,
-            BindingRequest,
-            bind_values,
-        )
+        from fyralis.execution import BindingProposal, BindingRequest, bind_values
 
         # Initial receipt identities stay compatible; explicit revisions never overwrite them.
         binding_key = key + (
@@ -2199,6 +2799,10 @@ class GoalPursuitCoordinator:
             except ValueError as error:
                 rejected(error)
         prepared = self.host.work.prepare_command(p, command)
+        if "saved_work_id" in intent:
+            if isinstance(prepared, PreparationFeedback):
+                raise WorkConflict(prepared.message)
+            self._reuse_work_plan(p, prepared, intent)
         if (
             isinstance(prepared, PreparationFeedback)
             and prepared.status == "needs_clarification"
@@ -2310,6 +2914,45 @@ class GoalPursuitCoordinator:
             },
         )
 
+    def _reuse_work_plan(
+        self, p: PrincipalContext, prepared: WorkFrame, intent: dict[str, Any]
+    ) -> None:
+        saved = self.host.work.read_saved(p, intent["saved_work_id"])
+        request = prepared.request
+        if saved.version != intent["saved_work_version"] or request != saved.request.model_copy(
+            update={
+                "command_id": request.command_id,
+                "admission_id": request.admission_id,
+                "instruction_digest": request.instruction_digest,
+                "goal_step": request.goal_step,
+                "deadline": request.deadline,
+                "max_tool_calls": request.max_tool_calls,
+                "max_model_calls": request.max_model_calls,
+                "decision_requirements": tuple(
+                    rule.model_copy(update={"expires_at": request.deadline})
+                    for rule in saved.request.decision_requirements
+                ),
+            }
+        ):
+            raise WorkConflict("The current admission changed the saved plan's execution contract")
+        if prepared.plan_history == saved.plan_history:
+            return
+        if (
+            prepared.status != "queued"
+            or prepared.plan_history
+            or prepared.model_calls
+            or prepared.invocations
+        ):
+            raise WorkConflict("Only unstarted Work can receive a saved plan")
+        self.host.work.store.command(
+            p,
+            request.command_id,
+            request.command_id + ":reuse-plan",
+            prepared.version,
+            {"kind": "reused_plan", "work_id": saved.request.command_id, "version": saved.version},
+            lambda frame: frame.model_copy(update={"plan_history": saved.plan_history}),
+        )
+
     @staticmethod
     def _executable_next(
         action: GoalNextRecommendation,
@@ -2324,7 +2967,7 @@ class GoalPursuitCoordinator:
 
     @staticmethod
     def _action_selection(action: GoalNextAction | GoalNextQuestion) -> CapabilityBindingRef | None:
-        from fyralis.execution.preparation_contracts import CapabilityBindingRef
+        from fyralis.execution import CapabilityBindingRef
 
         ref = getattr(action, "execution", None)
         return (
@@ -2399,8 +3042,13 @@ class GoalPursuitCoordinator:
                                 {
                                     "status": "needs_attention",
                                     "wait_reason": "no_supported_next",
-                                    "message": "Provide a current result for the unresolved Goal "
-                                    "conditions, or connect a tool that can establish it.",
+                                    "message": (
+                                        result.answer.rendered_text[:800]
+                                        if next_answer is not None
+                                        and next_answer.status == "insufficient_context"
+                                        else "Provide a current result for the unresolved Goal "
+                                        "conditions, or connect a tool that can establish it."
+                                    ),
                                     "phase": "reassess",
                                     "wake_digest": self._observation_digest(
                                         assessment.captured_generation,
@@ -2876,20 +3524,35 @@ class GoalPursuitCoordinator:
     def _evaluate_pursuit_outcome(
         self, p: PrincipalContext, state: GoalPursuit, token: str, key: str
     ) -> GoalPursuit:
-        from fyralis.answering.goal_outcome_types import GoalOutcomeEvaluateRequest
+        from fyralis.answering import GoalOutcomeEvaluateRequest
+        from fyralis.app.goal_work_proof import current_assessment_inputs
 
         assert state.expectation_id is not None
         intent = self.pursuits.receipt(p, state.pursuit_id, key, "outcome_intent")
         if intent is None:
             expectation = self.runtime.goal_outcomes.read(p, state.goal_id, state.expectation_id)
+            assessment = self.runtime.goal_gaps._store.get_assessment(p, state.assessment_id)
+            if assessment is None:
+                raise WorkConflict("Outcome requires the committed business assessment")
+            request = assessment.released.receipt.request
+            originals, _ = current_assessment_inputs(
+                self,
+                p,
+                state,
+                tuple(
+                    dict.fromkeys(
+                        (
+                            *state.required_source_ids,
+                            *self._observation_context_ids(p, state),
+                            *request.required_evidence_ids,
+                        )
+                    )
+                ),
+            )
             command = GoalOutcomeEvaluateRequest(
                 command_id=key,
                 expected_assessment_id=expectation.latest_assessment_id,
-                source_evidence_ids=tuple(
-                    dict.fromkeys(
-                        (*state.required_source_ids, *self._observation_context_ids(p, state))
-                    )
-                ),
+                source_evidence_ids=tuple(item.evidence_id for item in originals),
             )
             self.pursuits.change(
                 p,
@@ -2903,7 +3566,11 @@ class GoalPursuitCoordinator:
         else:
             command = GoalOutcomeEvaluateRequest.model_validate_json(canonical_json(intent))
         evaluation = self.runtime.goal_outcomes.evaluate(
-            p, state.goal_id, state.expectation_id, command
+            p,
+            state.goal_id,
+            state.expectation_id,
+            command,
+            business_assessment_id=state.assessment_id,
         )
         if evaluation.status != "completed":
             denial = PursuitDispatchDenied.from_error_code(evaluation.failure_code)
@@ -2914,6 +3581,12 @@ class GoalPursuitCoordinator:
             )
         if evaluation.answer is None or evaluation.answer.goal_outcome is None:
             raise WorkConflict("Outcome assessment lacks its typed result")
+        gap = self.runtime.goal_gaps.get(p, state.goal_id, include_connections=False).current_gap
+        current = (
+            evaluation.followup == "not_applicable"
+            and gap.freshness == "current"
+            and gap.assessment_id == state.assessment_id
+        )
         # Outcome owns the attribution record. Next owns whether the pursuit can act.
         return self.pursuits.change(
             p,
@@ -2922,8 +3595,9 @@ class GoalPursuitCoordinator:
             key,
             "observed",
             {
-                "phase": "reassess",
+                "phase": "select" if current else "reassess",
                 "cycle": state.cycle + 1,
+                "next_revision": 0 if current else state.next_revision,
                 **self._completed_intervention(),
                 "correction_feedback": state.correction_feedback,
             },
@@ -3040,6 +3714,8 @@ class GoalPursuitCoordinator:
     ) -> bool:
         from fyralis.app.goal_pursuit_closure import native_goal_evidence_role
 
+        if criterion.work_proof is not None:
+            return False  # The native Work reader must validate this proof.
         intent = set(goal.supporting_evidence_ids) | set(goal.operation_evidence_ids)
         now = self.host.clock.now()
         for item in originals:
@@ -3061,12 +3737,24 @@ class GoalPursuitCoordinator:
                 or witness.source_created_at > min(now, criterion.occurred_by)
             ):
                 continue
-            if criterion.proof_fields:
+            if criterion.measurement is not None:
+                head = self.runtime.evidence.head(
+                    witness.tenant_id,
+                    witness.source_instance_id,
+                    witness.source_item_key,
+                )
+                if head is None or head.evidence_id != item.evidence_id:
+                    continue
+            if criterion.proof_fields or criterion.measurement is not None:
                 try:
                     payload = json.loads(witness.content)
                     if any(
                         canonical_json(json_pointer(payload, path)) != canonical_json(expected)
                         for path, expected in criterion.proof_fields.items()
+                    ):
+                        continue
+                    if criterion.measurement is not None and not criterion.measurement.accepts(
+                        json_pointer(payload, criterion.measurement.path)
                     ):
                         continue
                 except (KeyError, IndexError, TypeError, ValueError):
@@ -3143,7 +3831,7 @@ class GoalPursuitCoordinator:
         )
 
     def reply_target(self, p: PrincipalContext, pursuit_id: str) -> Any:
-        from fyralis.semantic_loop.types import HumanReplyTarget
+        from fyralis.semantic_loop import HumanReplyTarget
 
         state = self.read_pursuit(p, pursuit_id)
         self.authorize_pursuit(p, state)
@@ -3184,7 +3872,7 @@ class GoalPursuitCoordinator:
     def reply_pursuit(
         self, p: PrincipalContext, target: Any, *, command_id: str, clarification: str
     ) -> GoalPursuit:
-        from fyralis.semantic_loop.types import HumanReplyTarget
+        from fyralis.semantic_loop import HumanReplyTarget
 
         target = HumanReplyTarget.model_validate(target)
         if target.kind != "goal_pursuit":
@@ -3225,7 +3913,7 @@ class GoalPursuitCoordinator:
         state = self.pursuits.read(p, pursuit_id)
         self.authorize_pursuit(p, state)
         if reply_target is not None:
-            from fyralis.semantic_loop.types import HumanReplyTarget
+            from fyralis.semantic_loop import HumanReplyTarget
 
             reply_target = HumanReplyTarget.model_validate(reply_target)
             if (
@@ -3614,10 +4302,10 @@ class GoalPursuitCoordinator:
         results = []
         for tenant, actor, identifier in rows:
             self._pursuit_after = identifier
-            p = principal(TenantId(tenant), PrincipalId(actor))
-            if p is None:
-                continue
             try:
+                p = principal(TenantId(tenant), PrincipalId(actor))
+                if p is None:
+                    continue
                 state = self.read_pursuit(p, identifier)
                 if state.allowance.deadline <= self.host.clock.now():
                     with self.pursuits.claim(p, identifier) as token:
@@ -3796,6 +4484,11 @@ class GoalPursuitCoordinator:
                     if frame.status in {"queued", "running"}:
                         continue  # Existing WorkWorker executes it once per poll.
                 results.append(self.advance_pursuit(p, identifier))
+            except RETRYABLE_POLL_ERRORS:
+                logging.getLogger(__name__).exception(
+                    "Goal poll could not advance this assignment yet: %s",
+                    identifier,
+                )
             except (PermissionError, WorkConflict, KeyError):
                 # A revoked scope or competing lease cannot stop unrelated Work.
                 continue
@@ -3869,17 +4562,14 @@ class GoalPursuitCoordinator:
         from fyralis.app.goal_gap_worker import GoalGapChangeRouter
 
         store = self.runtime.goal_gaps._store
-        view = store.get_view(p, state.goal_version)
-        if view is None:
-            return pursuit_digest([state.goal_version, "unassessed"])
         router = GoalGapChangeRouter(
             self.host.connect, capability_reader=self.runtime.answering.capability_reader
         )
         router.dispatch(p.tenant_id, limit=1024)
-        router.deliver(p, limit=1024, view_id=view.view_id)
+        router.deliver(p, limit=1024, view_id=store.view_id(p, state.goal_version))
         view = store.get_view(p, state.goal_version)
         if view is None:
-            raise WorkConflict("Goal watch disappeared")
+            return pursuit_digest([state.goal_version, "unassessed"])
         return self._observation_digest(
             view.requested_generation, view.next_due_at, self.host.clock.now()
         )

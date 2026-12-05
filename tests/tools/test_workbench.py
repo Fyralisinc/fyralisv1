@@ -2,10 +2,22 @@ import hashlib
 import json
 import subprocess
 from dataclasses import replace
+from datetime import timedelta
 
 from fyralis.app.work_artifacts import WorkArtifactService
 from fyralis.connectors import artifact_bindings, repository_bindings, retire_repository_checkout
 from fyralis.connectors.operations.repository import RepositoryState
+from fyralis.execution import (
+    CompletionCheck,
+    PostgresWorkStore,
+    WorkDecision,
+    WorkRequest,
+    WorkRunner,
+    WorkService,
+)
+from fyralis.execution.contracts import InvocationInputReference, WorkPlan, WorkPlanStep
+from fyralis.execution.preparation_contracts import ArgumentHandoff, DraftBoundStep
+from fyralis.execution.runner import operation_id
 from fyralis.foundation import AccessLabel, FrozenClock
 from fyralis.tools import (
     PostgresActionExecutor,
@@ -14,6 +26,8 @@ from fyralis.tools import (
     ToolInvocation,
     UnknownReadback,
 )
+from tests.execution.test_runner import Script
+from tests.execution.test_work import work_database as work_database
 from tests.tools.test_actions import action_database as action_database
 from tests.tools.test_dispatch import NOW, P, setup
 
@@ -70,14 +84,30 @@ def test_native_file_discovery_import_export_correction_history_and_restore(
     assert json.loads(index.data_json)["artifacts"] == [source]
     store.put(P, "new-upload", "local", "other", b"new", "text/plain")
     assert not d.result_is_current(P, index_request, index)
+    for name in ("facts", "other", "missing"):
+        match, request = call("artifact.index", "index-" + name, resource_id="local", query=name)
+        rows = json.loads(match.data_json)["artifacts"]
+        assert [row["artifact_id"] for row in rows] == ([name] if name != "missing" else [])
+        assert d.result_is_current(P, request, match)
     found, _ = call("artifact.head", "head", resource_id="local", artifact_id="facts")
     assert json.loads(found.data_json)["artifacts"] == [source]
     denied, _ = call(
         "artifact.export", "outside", source=source, resource_id="local", path="../outside"
     )
     assert denied.status == "rejected" and not (tmp_path.parent / "outside").exists()
+    destination = {"resource_id": "local", "path": "results/facts.csv"}
+    absent, _ = call("artifact.destination", "read-absent", **destination)
+    assert absent.status == "completed" and json.loads(absent.data_json)["sha256"] is None
+    wrong_digest, _ = call(
+        "artifact.export", "source-digest", source=source,
+        expected_sha256=source["sha256"], **destination,
+    )
+    assert wrong_digest.status == "rejected" and wrong_digest.feedback.code == "revision_conflict"
+    assert "artifact.destination" in wrong_digest.feedback.message
+    assert not (tmp_path / destination["path"]).exists()
     exported, request = call(
-        "artifact.export", "export", source=source, resource_id="local", path="results/facts.csv"
+        "artifact.export", "export", source=source,
+        expected_sha256=json.loads(absent.data_json)["sha256"], **destination,
     )
     assert exported.status == "completed", exported
     assert (tmp_path / "results/facts.csv").read_text() == "id,n\nx,1\n"
@@ -87,19 +117,104 @@ def test_native_file_discovery_import_export_correction_history_and_restore(
         "artifact.export", "wrong", source=source, resource_id="local", path="results/facts.csv"
     )
     assert wrong.status == "rejected" and wrong.feedback.code == "revision_conflict"
+    current, _ = call("artifact.destination", "read-existing", **destination)
+    expected = json.loads(current.data_json)["sha256"]
+    assert expected == hashlib.sha256(b"id,n\nx,1\n").hexdigest()
     corrected, _ = call(
-        "artifact.export",
-        "correct",
-        source=source,
-        resource_id="local",
-        path="results/facts.csv",
-        expected_sha256=hashlib.sha256(b"id,n\nx,1\n").hexdigest(),
+        "artifact.export", "correct", source=source, expected_sha256=expected, **destination,
     )
     assert corrected.status == "completed"
     allowed.clear()
     assert d.invoke(P, request).status == "rejected"
     allowed.add("local")
     assert d.invoke(P, request) == exported
+
+
+def test_work_exports_with_a_destination_receipt_and_reopens(tmp_path, work_database):
+    work_id = "destination-guard-work"
+    path = "report.csv"
+    content = b"id,n\nx,1\n"
+    source_store = WorkArtifactService(
+        {"local": (tmp_path, AccessLabel(tenant_id=P.tenant_id))},
+        authorize=lambda p, r: p == P and r == "local",
+    )
+    source = source_store.put(P, "upload-report", "local", "report", content, "text/csv")
+    bindings = artifact_bindings("jira", source_store, {"local": tmp_path})
+    d, _ = dispatcher(source_store, bindings, work_database)
+    by_name = {binding.ref.tool_id: binding.ref for binding in bindings}
+    reader, writer = by_name["artifact.destination"], by_name["artifact.export"]
+    destination = {"resource_id": "local", "path": path}
+    steps = (("before", reader), ("export", writer), ("verify", reader))
+    check = CompletionCheck(
+        key="saved", description="Read the exported report", tool=reader, pointer="/sha256",
+        equals_json=json.dumps(source.sha256), resource_ids=frozenset({"local"}),
+    )
+    req = WorkRequest(
+        command_id=work_id, outcome="Export the report to this workspace file", checks=(check,),
+        resource_ids=frozenset({"local"}), tools=(reader, writer), planning_required=True,
+        step_bindings=tuple(
+            DraftBoundStep(
+                key=key, local_step_key=key, tools=(ref,), draft_evidence_id="export-draft",
+                draft_digest="a" * 64,
+            )
+            for key, ref in steps
+        ),
+        handoffs=(ArgumentHandoff(
+            source_step="before", source_tool=reader, output_pointer="/sha256",
+            target_step="export", target_tool=writer, argument_pointer="/expected_sha256",
+        ),),
+        max_tool_calls=3, max_model_calls=5, deadline=NOW + timedelta(minutes=10),
+    )
+    plan = WorkPlan(
+        version=1, reason="Read, export, and verify the exact file", completion_keys=(check.key,),
+        steps=tuple(
+            WorkPlanStep(key=key, action=key, depends_on=(steps[index - 1][0],) if index else ())
+            for index, (key, _) in enumerate(steps)
+        ),
+    )
+
+    def invoke(step, ref, payload, references=()):
+        return WorkDecision(
+            kind="invoke", step_key=step, input_references=references,
+            invocation=ToolInvocation(
+                command_id=step, tool=ref, arguments_json=json.dumps(payload),
+            ),
+        )
+
+    before_id = operation_id(work_id, "before")
+    verify_id = operation_id(work_id, "verify")
+    model = Script([
+        WorkDecision(kind="plan", plan=plan),
+        invoke("before", reader, destination),
+        invoke("export", writer, {**destination, "source": source.model_dump(mode="json")}, (
+            InvocationInputReference(
+                source_command_id=before_id, output_pointer="/sha256",
+                target_pointer="/expected_sha256",
+            ),
+        )),
+        invoke("verify", reader, destination),
+        WorkDecision(kind="complete", evidence_commands=(verify_id,)),
+    ])
+
+    def service(dispatcher, script):
+        return WorkService(
+            PostgresWorkStore(work_database),
+            WorkRunner(dispatcher, script, clock=FrozenClock(NOW)),
+            authorize=lambda p, request: p == P and request == req,
+        )
+
+    work = service(d, model)
+    work.submit(P, req)
+    for _ in range(5):
+        work.tick(P, work_id)
+    reopened_dispatcher, _ = dispatcher(source_store, bindings, work_database)
+    reopened = service(reopened_dispatcher, Script([])).read(P, work_id)
+    assert reopened.status == "completed", reopened.messages
+    assert [result.command_id for result in reopened.results if result.tool == writer] == [
+        operation_id(work_id, "export")
+    ]
+    assert reopened.completion_commands == (verify_id,)
+    assert (tmp_path / path).read_bytes() == content
 
 
 def test_native_isolated_branch_bad_patch_correction_checks_packet_replay_cleanup(
@@ -200,6 +315,64 @@ def test_native_isolated_branch_bad_patch_correction_checks_packet_replay_cleanu
     receipt = RepositoryState.model_validate_json(changed.data_json)
     retire_repository_checkout(owned, receipt, P)
     assert not (owned / state["checkout_id"]).exists() and (source / "app.py").is_file()
+
+
+def test_pinned_checkout_and_checks_stay_current_without_moving_source_head(
+    tmp_path, action_database,
+):
+    source, files, owned = tmp_path / "source", tmp_path / "files", tmp_path / "owned"
+    source.mkdir()
+    files.mkdir()
+
+    def git(path, *args):
+        return subprocess.check_output(
+            ["git", "-C", str(path), "-c", "core.hooksPath=/dev/null",
+             "-c", "user.name=Fixture", "-c", "user.email=fixture@invalid", *args],
+            text=True,
+        ).strip()
+
+    git(source, "init", "-q")
+    (source / "app.py").write_text("value = 1\n")
+    git(source, "add", ".")
+    git(source, "commit", "-qm", "Valid source")
+    head = git(source, "rev-parse", "HEAD")
+    alternate = tmp_path / "alternate"
+    git(source, "worktree", "add", "-q", "--detach", str(alternate))
+    (alternate / "app.py").write_text("def malformed()\n")
+    git(alternate, "commit", "-qam", "Alternate invalid source")
+    pinned = git(alternate, "rev-parse", "HEAD")
+    git(source, "branch", "invalid", pinned)
+    git(source, "worktree", "remove", str(alternate))
+
+    store = WorkArtifactService(
+        {"local": (files, AccessLabel(tenant_id=P.tenant_id))}, authorize=lambda p, r: p == P
+    )
+    bindings = repository_bindings("jira", store, {"local": source}, owned)
+    dispatch, call = dispatcher(store, bindings, action_database)
+    checkout, checkout_request = call(
+        "repository.checkout", "pinned-checkout", resource_id="local",
+        branch="fyralis/pinned", revision=pinned,
+    )
+    assert checkout.status == "completed", checkout
+    assert dispatch.result_is_current(P, checkout_request, checkout)
+    state = RepositoryState.model_validate_json(checkout.data_json)
+    assert state.source_commit == pinned
+    checked, check_request = call(
+        "repository.check", "pinned-check", resource_id="local", checkout_id=state.checkout_id,
+    )
+    assert checked.status == "completed" and json.loads(checked.data_json)["syntax_valid"] is False
+    cold, _ = dispatcher(store, bindings, action_database)
+    assert cold.result_is_current(P, checkout_request, checkout)
+    assert cold.result_is_current(P, check_request, checked)
+    assert git(source, "rev-parse", "HEAD") == head
+
+    head_checkout, head_request = call(
+        "repository.checkout", "head-checkout", resource_id="local", branch="fyralis/head",
+    )
+    assert dispatch.result_is_current(P, head_request, head_checkout)
+    git(source, "commit", "--allow-empty", "-qm", "Advance source HEAD independently")
+    assert not dispatch.result_is_current(P, head_request, head_checkout)
+    assert cold.result_is_current(P, check_request, checked)
 
 
 def test_checkout_lost_ack_exact_pristine_readback_restart_and_native_completion(

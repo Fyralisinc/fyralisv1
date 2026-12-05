@@ -13,6 +13,7 @@ import {
   workApi,
   type ArtifactRef,
   type Assignment,
+  type AssignmentDetail,
   type AssignmentObservation,
 } from "../api/work";
 import type {
@@ -30,6 +31,7 @@ import {
 } from "./useProductData";
 import { useUI } from "../state/ui";
 import { GoalReadingPoints } from "./GoalReadingPoints";
+import { ProductIcon } from "./ProductIcon";
 import {
   cloudWatchReading,
   describeWorkStep,
@@ -113,6 +115,19 @@ export function assignmentStatus(assignment: Assignment) {
   }
 }
 
+export function assessmentStopped(assignment: Assignment) {
+  return (
+    assignment.phase === "assess" &&
+    assignment.status === "needs_attention" &&
+    !assignment.next_action &&
+    [
+      "CodexCliProtocolError",
+      "CodexCliTimeout",
+      "provider_call_failed",
+    ].includes(assignment.wait_reason ?? "")
+  );
+}
+
 const assignmentBlockers: Record<string, string> = {
   no_supported_next:
     "Provide a current result for what remains, or connect a tool that can verify it.",
@@ -130,6 +145,10 @@ const assignmentBlockers: Record<string, string> = {
     "Usage for a previous model request is still unknown. The hold stays in place while usage is reconciled.",
   provider_call_failed:
     "The model request failed. Review the saved progress before continuing.",
+  CodexCliProtocolError:
+    "Fyralis couldn’t validate the model’s response for this step.",
+  CodexCliTimeout:
+    "The model took too long to respond. The assignment’s saved progress is still available.",
 };
 
 export function useAssignments(enabled: boolean, goal?: string) {
@@ -146,13 +165,17 @@ export function useAssignments(enabled: boolean, goal?: string) {
   });
 }
 
-export function useAssignment(id: string | undefined, trackProgress = false) {
+export function useAssignment(
+  id: string | undefined,
+  trackProgress = false,
+  enabled = true,
+) {
   const session = useSession();
   const query = useQuery({
     queryKey: ["assignment", session.data?.actor_object_id, id],
     queryFn: () => workApi.assignment(id!),
-    enabled: Boolean(id) && session.isSuccess,
-    refetchInterval: trackProgress ? 3000 : false,
+    enabled: enabled && Boolean(id) && session.isSuccess,
+    refetchInterval: enabled && trackProgress ? 3000 : false,
     retry: false,
   });
   return session.isError
@@ -235,9 +258,11 @@ export function GoalAssignments({
   const canWork = useOperation("work");
   const assignments = useAssignments(canWork, goalId);
   const items = assignments.data?.pages.flatMap((page) => page.items) ?? [];
-  const current = items.find((item) => item.current_goal);
+  const current = historical
+    ? undefined
+    : items.find((item) => item.current_goal);
   if (!canWork) return null;
-  if (startVersion && assignments.isPending)
+  if (!historical && assignments.isPending)
     return (
       <p className="brief-scope-note" role="status">
         Checking work for this goal…
@@ -253,13 +278,10 @@ export function GoalAssignments({
       </p>
     );
   const showHandoff = Boolean(
-    startVersion &&
-    (current || (assignments.isSuccess && !assignments.hasNextPage)),
+    startVersion && assignments.isSuccess && !assignments.hasNextPage,
   );
   if (!items.length && !assignments.hasNextPage && !showHandoff) return null;
-  const history = showHandoff
-    ? items.filter((item) => item !== current)
-    : items;
+  const history = items.filter((item) => item !== current);
   const work = (
     <>
       {history.length > 0 && (
@@ -291,12 +313,17 @@ export function GoalAssignments({
       {work}
     </details>
   ) : (
-    <section className="goal-work-overview" aria-label="Work toward this goal">
-      {showHandoff && startVersion ? (
+    <section
+      className="goal-work-overview"
+      data-current={Boolean(current)}
+      aria-label="Work toward this goal"
+    >
+      {current ? (
+        <GoalAssignmentProgress summary={current} onOpenWork={onOpenWork} />
+      ) : showHandoff && startVersion ? (
         <StartGoalAssignment
           goalId={goalId}
           versionId={startVersion}
-          current={current}
           onOpenWork={onOpenWork}
         />
       ) : (
@@ -307,15 +334,81 @@ export function GoalAssignments({
   );
 }
 
+function GoalAssignmentProgress({
+  summary,
+  onOpenWork,
+}: {
+  summary: Assignment;
+  onOpenWork: (id: string) => void;
+}) {
+  const query = useAssignment(
+    summary.assignment_id,
+    summary.status !== "achieved" && summary.status !== "cancelled",
+  );
+  const saved = query.isError ? undefined : query.data;
+  const candidate = saved?.assignment;
+  const detail =
+    candidate?.current_goal &&
+    candidate.assignment_id === summary.assignment_id &&
+    candidate.pursuit_id === summary.pursuit_id &&
+    candidate.goal_id === summary.goal_id &&
+    candidate.goal_version === summary.goal_version &&
+    candidate.version >= summary.version
+      ? saved
+      : undefined;
+  const assignment = detail?.assignment ?? summary;
+  const status = assignmentStatus(assignment);
+  const { currentAction } = readAssignmentProgress(assignment, detail);
+  const blocker = savedAssignmentBlocker(assignment, detail);
+  const stopped = assessmentStopped(assignment);
+  return (
+    <div className="goal-assignment-overview">
+      <header>
+        <h3>Work on this goal</h3>
+        {status !== currentAction && (
+          <p
+            className="goal-assignment-state"
+            data-blocked={blocker.length > 0}
+            role="status"
+          >
+            {stopped ? "Assessment stopped" : status}
+          </p>
+        )}
+      </header>
+      <div
+        className="goal-assignment-progress"
+        aria-label="Assignment progress"
+      >
+        <section aria-label="Current step">
+          <h4>Current step</h4>
+          <p>{currentAction}</p>
+        </section>
+        {blocker.length > 0 && (
+          <section aria-label="Blocker">
+            <h4>Blocker</h4>
+            {blocker.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+          </section>
+        )}
+      </div>
+      <button
+        className="brief-primary"
+        onClick={() => onOpenWork(assignment.assignment_id)}
+      >
+        Open work <ProductIcon name="forward" size={16} />
+      </button>
+    </div>
+  );
+}
+
 function StartGoalAssignment({
   goalId,
   versionId,
-  current,
   onOpenWork,
 }: {
   goalId: string;
   versionId: string;
-  current?: Assignment;
   onOpenWork: (id: string) => void;
 }) {
   const scope = `goal-start:${goalId}:${versionId}`;
@@ -348,10 +441,9 @@ function StartGoalAssignment({
   const result = start.data;
   const receipt = result?.goal_pursuit ?? result?.message_receipt?.goal_pursuit;
   const workId =
-    current?.assignment_id ??
-    (receipt?.goal_id === goalId && receipt.goal_version === versionId
+    receipt?.goal_id === goalId && receipt.goal_version === versionId
       ? receipt.pursuit_id
-      : undefined);
+      : undefined;
   const saved = pendingAskRequest(scope);
   const noAccess =
     start.error instanceof ApiError && [401, 403].includes(start.error.status);
@@ -371,11 +463,9 @@ function StartGoalAssignment({
       <div>
         <h3>{workId ? "Work on this goal" : "Hand this goal to Fyralis"}</h3>
         <p role={workId ? "status" : undefined}>
-          {current
-            ? assignmentStatus(current)
-            : workId
-              ? "Assignment received."
-              : "Fyralis will plan what’s needed to achieve this goal. Follow progress and review any approvals in Work."}
+          {workId
+            ? "Assignment received."
+            : "Fyralis will plan what’s needed to achieve this goal. Follow progress and review any approvals in Work."}
         </p>
       </div>
       <button
@@ -1765,6 +1855,109 @@ function OperationInspector({
   );
 }
 
+function AssignmentBlocker({ children }: { children: ReactNode }) {
+  return (
+    <section className="assignment-blocker" aria-label="Blocker">
+      <h3>Blocker</h3>
+      {children}
+    </section>
+  );
+}
+
+function savedAssignmentBlocker(
+  assignment: Assignment,
+  detail?: AssignmentDetail,
+) {
+  const awaiting =
+    assignment.status === "waiting" &&
+    assignment.next_action !== "apply_approved_change";
+  if (
+    assignment.status !== "needs_attention" &&
+    !detail?.blocker &&
+    !awaiting
+  ) {
+    return [];
+  }
+
+  const lines = detail?.can_resume_verification
+    ? [
+        "The approved change is saved. Fyralis paused before checking the result.",
+      ]
+    : [];
+  if (detail?.blocker)
+    return [...lines, detail.blocker.reason, detail.blocker.resolution];
+  if (lines.length) return lines;
+  return [
+    detail?.correction_question
+      ? "Fyralis needs your input before it can continue."
+      : (assignmentBlockers[assignment.wait_reason ?? ""] ??
+        (assignment.status === "waiting"
+          ? assignmentStatus(assignment)
+          : "Details about what stopped this step are unavailable.")),
+  ];
+}
+
+function readAssignmentProgress(
+  assignment?: Assignment,
+  detail?: AssignmentDetail,
+) {
+  const savedWork = detail?.jobs.find(
+    (job) => job.request.command_id === detail.active_work_id,
+  );
+  const isAdvancing =
+    assignment?.status === "active" || assignment?.status === "waiting";
+  const active = isAdvancing ? savedWork : undefined;
+  const progress = workPlanProgress(savedWork);
+  const steering = savedWork?.messages
+    .filter((line) => line.startsWith("Requester steer: "))
+    .at(-1)
+    ?.slice("Requester steer: ".length);
+  const executing = assignment?.status === "active" && progress.executing;
+  const currentStep =
+    progress.current && planAction(progress.current.action, steering);
+  const needsAttention = assignment?.status === "needs_attention";
+  let currentAction = detail?.handoff_step;
+  if (assignment && !currentAction) {
+    const status = assignmentStatus(assignment);
+    if (needsAttention) {
+      currentAction =
+        detail?.can_resume_verification || detail?.saved_change_awaiting_check
+          ? phases.verify
+          : ((assignment.phase === "execute"
+              ? currentStep?.title
+              : undefined) ?? phases[assignment.phase]);
+    } else if (
+      assignment.next_action &&
+      assignment.next_action !== "approval"
+    ) {
+      currentAction = status;
+    } else if (executing) {
+      currentAction =
+        currentStep?.title ?? savedWork?.request.outcome ?? status;
+    } else if (active?.plan_needs_revision) {
+      currentAction = "Update the plan";
+    } else if (
+      active &&
+      active.status !== "completed" &&
+      assignment.phase === "execute"
+    ) {
+      currentAction = currentStep?.title ?? status;
+    } else {
+      currentAction = status;
+    }
+  }
+  return {
+    savedWork,
+    active,
+    progress,
+    steering,
+    executing,
+    currentStep,
+    needsAttention,
+    currentAction,
+  };
+}
+
 function AssignmentApproval({
   id,
   approval,
@@ -1824,18 +2017,22 @@ function AssignmentApproval({
         <h2>{title}</h2>
       </div>
       {handoff}
-      {(recorded || obsolete || !canRespond || !exact) && (
+      {recorded ? (
         <p>
-          {recorded
-            ? "Fyralis has recorded the decision and will use it when work continues."
-            : obsolete
+          Fyralis has recorded the decision and will use it when work continues.
+        </p>
+      ) : (
+        <AssignmentBlocker>
+          <p>
+            {obsolete
               ? "Fyralis needs a new decision on the current proposal."
               : isApproval
                 ? "The approver needs to confirm the proposed change before Fyralis can apply it."
                 : canRespond
-                  ? "Review the available choices to give Fyralis direction."
+                  ? "Fyralis needs your decision to continue."
                   : "Fyralis needs a decision from the goal owner to continue."}
-        </p>
+          </p>
+        </AssignmentBlocker>
       )}
       {exact && !obsolete && (
         <div className="assignment-proposal">
@@ -1977,10 +2174,14 @@ export function WorkAssignment({
   id,
   onOpenGoal,
   onOpenEvidence,
+  onAskAssignment,
+  active: visible = true,
 }: {
   id: string;
+  active?: boolean;
   onOpenGoal: (id: string) => void;
   onOpenEvidence: (id: string) => void;
+  onAskAssignment?: (id: string, title: string) => void;
 }) {
   const heading = useCallback((element: HTMLHeadingElement | null) => {
     if (element && document.activeElement === document.body)
@@ -1999,17 +2200,20 @@ export function WorkAssignment({
       element.focus();
     }
   }, []);
-  const query = useAssignment(id, true);
+  const query = useAssignment(id, true, visible);
   const detail = query.data;
-  const isAdvancing =
-    detail?.assignment.status === "active" ||
-    detail?.assignment.status === "waiting";
-  const savedWork = detail?.jobs.find(
-    (job) => job.request.command_id === detail.active_work_id,
-  );
-  const active = isAdvancing ? savedWork : undefined;
+  const {
+    savedWork,
+    active,
+    progress,
+    steering,
+    executing,
+    currentStep,
+    needsAttention,
+    currentAction,
+  } = readAssignmentProgress(detail?.assignment, detail);
   const approvalJobs =
-    !query.isError && detail
+    visible && !query.isError && detail
       ? detail.jobs.filter(
           (job) =>
             job.request.goal_step?.pursuit_id ===
@@ -2022,7 +2226,9 @@ export function WorkAssignment({
     detail?.assignment.status === "achieved"
       ? detail.completion_approval
       : undefined;
-  const decision = useDecision(approvalId ?? completionApproval?.decision_id);
+  const decision = useDecision(
+    visible ? (approvalId ?? completionApproval?.decision_id) : undefined,
+  );
   const recordedApproval =
     completionApproval &&
     !decision.isError &&
@@ -2063,16 +2269,11 @@ export function WorkAssignment({
     approvalId && active?.wait?.native_decision_id === approvalId
       ? (active.wait.decision?.step_key ?? active.active_step_key)
       : undefined;
-  const progress = workPlanProgress(savedWork);
   const planUpdated = Boolean(
     progress.plan &&
     progress.plan.version > 1 &&
     !savedWork?.plan_needs_revision,
   );
-  const steering = savedWork?.messages
-    .filter((line) => line.startsWith("Requester steer: "))
-    .at(-1)
-    ?.slice("Requester steer: ".length);
   const prepared =
     exact && decision?.data?.status !== "obsolete"
       ? exact.onboarding
@@ -2146,9 +2347,6 @@ export function WorkAssignment({
     else inspectStep(operation);
   };
   const startingPoint = baseline ?? (!achieved ? observation : null);
-  const executing = assignment.status === "active" && progress.executing;
-  const currentStep =
-    progress.current && planAction(progress.current.action, steering);
   const pendingOperations = [active?.pending, ...(active?.pending_reads ?? [])];
   const waitCommand =
     active?.wait?.reason === "external_event"
@@ -2205,20 +2403,7 @@ export function WorkAssignment({
       />
     </>
   );
-  const currentAction =
-    assignment.next_action && assignment.next_action !== "approval"
-      ? assignmentStatus(assignment)
-      : executing
-        ? (currentStep?.title ??
-          savedWork?.request.outcome ??
-          assignmentStatus(assignment))
-        : savedWork?.plan_needs_revision && isAdvancing
-          ? "Update the plan"
-          : active &&
-              active.status !== "completed" &&
-              assignment.phase === "execute"
-            ? (currentStep?.title ?? assignmentStatus(assignment))
-            : assignmentStatus(assignment);
+  const blocker = savedAssignmentBlocker(assignment, detail);
   const files = achieved
     ? [
         ...new Map(
@@ -2254,10 +2439,25 @@ export function WorkAssignment({
     <AssignmentControls
       key={assignment.pursuit_id}
       assignment={assignment}
+      canResume={detail.can_resume}
       canResumeVerification={detail.can_resume_verification}
+      correctionQuestion={detail.correction_question}
       refresh={refresh}
     />
   );
+  const hasCompletedDetails = Boolean(
+    decisionChange ||
+    detail.saved_change_awaiting_check ||
+    startingPoint ||
+    operations.length ||
+    (prepared && exact) ||
+    history_limited,
+  );
+  const stoppedDuringAssessment = assessmentStopped(assignment);
+  const showOriginalRequest =
+    !achieved &&
+    instruction !== "Complete this goal." &&
+    instruction !== assignment.title;
   const completedPlan = (
     <PlanSection label="Completed">
       {decisionChange && (
@@ -2306,6 +2506,12 @@ export function WorkAssignment({
           </dl>
         </div>
       )}
+      {detail.saved_change_awaiting_check && (
+        <p>
+          <strong>The approved change was saved.</strong>{" "}
+          <span>Tool details require current access.</span>
+        </p>
+      )}
       {startingPoint && (
         <div className="assignment-starting-point">
           <p>
@@ -2352,9 +2558,6 @@ export function WorkAssignment({
           </PlanItem>
         </ul>
       )}
-      {operations.length === 0 && !prepared && (
-        <p>No tool results are available for this run yet.</p>
-      )}
       {history_limited && (
         <p>Some earlier work is outside the available history.</p>
       )}
@@ -2388,16 +2591,13 @@ export function WorkAssignment({
               Open goal ↗
             </button>
           </div>
-          {title !== assignment.title && (
+          {!stoppedDuringAssessment && title !== assignment.title && (
             <details className="assignment-full-request">
               <summary>Full assignment scope</summary>
               <p className="assignment-request">{assignment.title}</p>
             </details>
           )}
-          {!achieved &&
-            instruction !== "Complete this goal." &&
-            instruction !== assignment.title &&
-            originalRequest}
+          {!stoppedDuringAssessment && showOriginalRequest && originalRequest}
           {!assignment.current_goal && (
             <p>This assignment was started for an earlier goal version.</p>
           )}
@@ -2479,13 +2679,38 @@ export function WorkAssignment({
           >
             <div className="assignment-step-header">
               <p className="assignment-step-label">Current step</p>
-              {executing && (
-                <p className="assignment-step-status" role="status">
-                  Running
+              {(executing || needsAttention) && (
+                <p
+                  className="assignment-step-status"
+                  data-pending={needsAttention}
+                  role="status"
+                >
+                  {executing
+                    ? "Running"
+                    : detail.correction_question
+                      ? "Your input needed"
+                      : detail.can_resume_verification
+                        ? "Interrupted"
+                        : "Blocked"}
                 </p>
               )}
-              <h2 role={executing ? undefined : "status"}>{currentAction}</h2>
+              <h2 role={executing || needsAttention ? undefined : "status"}>
+                {currentAction}
+              </h2>
             </div>
+            {blocker.length > 0 && (
+              <AssignmentBlocker>
+                {blocker.map((line) => (
+                  <p key={line}>{line}</p>
+                ))}
+                {stoppedDuringAssessment && (
+                  <p>
+                    This run stopped before it could plan work or request
+                    approval.
+                  </p>
+                )}
+              </AssignmentBlocker>
+            )}
             {executing && currentStep?.detail && <p>{currentStep.detail}</p>}
             {currentHandoff}
             {executing && progress.running.length > 1 && (
@@ -2515,6 +2740,7 @@ export function WorkAssignment({
             )}
             {assignment.status === "active" &&
               !active &&
+              !detail.handoff_step &&
               ["assess", "select", "handoff"].includes(assignment.phase) && (
                 <p>
                   Fyralis will check what the goal still needs and save the next
@@ -2522,22 +2748,6 @@ export function WorkAssignment({
                   you’re ready.
                 </p>
               )}
-            {assignment.status === "needs_attention" &&
-              (detail.can_resume_verification ? (
-                <p>
-                  The approved change is saved. Fyralis paused before checking
-                  the result.
-                </p>
-              ) : (
-                <>
-                  {detail.blocker && <p>{detail.blocker.reason}</p>}
-                  <p>
-                    {detail.blocker?.resolution ??
-                      assignmentBlockers[assignment.wait_reason ?? ""] ??
-                      "Review the recorded work to see where this assignment stopped."}
-                  </p>
-                </>
-              ))}
             {assignment.phase === "observe" &&
               assignment.status === "active" && (
                 <p>Fyralis is checking the result against the goal.</p>
@@ -2561,6 +2771,15 @@ export function WorkAssignment({
             {assignmentControls}
           </section>
         )}
+        {onAskAssignment && (
+          <button
+            type="button"
+            className="work-quiet assignment-ask"
+            onClick={() => onAskAssignment(assignment.assignment_id, title)}
+          >
+            Ask Fyralis about this assignment
+          </button>
+        )}
       </div>
       {inspected && (
         <OperationInspector
@@ -2576,7 +2795,19 @@ export function WorkAssignment({
         />
       )}
       <div className="assignment-path">
-        {(!achieved || operations.length > 0 || startingPoint) && completedPlan}
+        {hasCompletedDetails && completedPlan}
+        {stoppedDuringAssessment &&
+          (title !== assignment.title || showOriginalRequest) && (
+            <details className="assignment-full-request">
+              <summary>Original assignment</summary>
+              {title !== assignment.title && (
+                <p className="assignment-request">{assignment.title}</p>
+              )}
+              {showOriginalRequest && (
+                <p className="assignment-request">{instruction}</p>
+              )}
+            </details>
+          )}
         {achieved &&
           instruction &&
           instruction !== "Complete this goal." &&
@@ -2608,10 +2839,19 @@ export function WorkAssignment({
                 Fyralis is reviewing the latest direction before it saves the
                 remaining steps.
               </p>
+            ) : !progress.plan && detail.saved_change_awaiting_check ? (
+              <p>
+                Read the saved change independently and compare it with what was
+                approved.
+              </p>
+            ) : !progress.plan && detail.handoff_step ? (
+              <p>No further steps are saved.</p>
             ) : !progress.plan && detail.blocker ? (
               <p>{observation?.finding ?? detail.blocker.resolution}</p>
             ) : !progress.plan ? (
-              <p>Fyralis will show the next steps when the plan is saved.</p>
+              !stoppedDuringAssessment && (
+                <p>Fyralis will show the next steps when the plan is saved.</p>
+              )
             ) : (
               <>
                 {assignment.status === "cancelled" &&
@@ -2720,16 +2960,24 @@ export function WorkAssignment({
 
 function AssignmentControls({
   assignment,
+  canResume,
   canResumeVerification,
+  correctionQuestion,
   refresh,
 }: {
   assignment: Assignment;
+  canResume?: boolean;
   canResumeVerification?: boolean;
+  correctionQuestion?: string;
   refresh: () => void;
 }) {
   const [pending, setPending] = useGoalDraft<
     Parameters<typeof workApi.controlAssignment>[1] | undefined
   >(`assignment-control:${assignment.pursuit_id}`, undefined);
+  const [clarification, setClarification] = useGoalDraft(
+    `assignment-clarification:${assignment.pursuit_id}:${assignment.version}`,
+    "",
+  );
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const control = async (
@@ -2740,6 +2988,7 @@ function AssignmentControls({
       command_id: crypto.randomUUID(),
       expected_version: assignment.version,
       kind,
+      ...(kind === "correct" ? { clarification: clarification.trim() } : {}),
     };
     setPending(command);
     setBusy(true);
@@ -2747,6 +2996,7 @@ function AssignmentControls({
     try {
       await workApi.controlAssignment(assignment, command);
       setPending(undefined);
+      if (command.kind === "correct") setClarification("");
     } catch (error) {
       if (
         error instanceof ApiError &&
@@ -2769,6 +3019,27 @@ function AssignmentControls({
         <button disabled={busy} onClick={() => void control(pending.kind)}>
           Check previous change
         </button>
+      ) : correctionQuestion ? (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (clarification.trim()) void control("correct");
+          }}
+        >
+          <label>
+            {correctionQuestion}
+            <textarea
+              value={clarification}
+              onChange={(event) => setClarification(event.target.value)}
+              maxLength={2000}
+              required
+              rows={3}
+            />
+          </label>
+          <button disabled={busy || !clarification.trim()} type="submit">
+            Send clarification
+          </button>
+        </form>
       ) : assignment.status === "active" ||
         assignment.status === "waiting" ||
         (assignment.status === "needs_attention" &&
@@ -2780,7 +3051,8 @@ function AssignmentControls({
         >
           Pause assignment
         </button>
-      ) : assignment.status === "paused" && assignment.current_goal ? (
+      ) : assignment.current_goal &&
+        (assignment.status === "paused" || canResume) ? (
         <button disabled={busy} onClick={() => void control("resume")}>
           Resume assignment
         </button>

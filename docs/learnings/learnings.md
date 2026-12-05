@@ -1,5 +1,14 @@
 # Engineering learnings
 
+## 2026-12-05 — Independent schema constraints require a behavioral union
+
+Textually merging intake-only and voice/terminal-reply migrations leaves mutually restrictive
+constraints in place. Preserve both historical files and converge through a new forward migration;
+exercise ordinary voice, failed terminal delivery and intake-only records against the same schema.
+A historical upgrade fixture must stop at its actual component prefix, not omit one old migration
+while applying its successors. Keep the production prefix guard and original row/body assertions.
+[Five-branch integration](../reports/fyralis-saurya-consolidation-20261205.md).
+
 ## LRN-20261203-MIGRATION-PACKAGE — Source registration is not packaged migration custody
 
 Voice/question and terminal-reply migrations were registered in the source manifest while their
@@ -410,6 +419,30 @@ recoverable. Do not revoke beneath a live predecessor unless every old writer is
 a stop-first live-lease precondition is the smaller reliable boundary. Expiry after irreversible
 replacement must reauthorize the same unpaired successor; allocating another successor or requiring
 the now-revoked predecessor would turn a temporary QR timeout into permanent operator lockout.
+
+## 2026-11-21 — Verify the native result of a handoff
+
+A Learning case can publish a grounded capability while continuing an existing inquiry. Verify the exact durable output and source batch through current reads. A host-rendered rationale also needs the complete originals for its selected State. The host can bind them directly using the same authorized snapshot that release validates. [Backend proof](../reports/pilot-consolidation-20261120.md#november-21-r13-goal-selection-state-citations)
+
+## 2026-11-21 — Count meaningful progress in structured provider output
+
+A stream can continue delivering data after its JSON stops progressing. Count sustained whitespace outside strings at the qualified gateway, preserve legitimately quoted content, and record the cause before the wall-clock deadline. Keep incomplete usage unsettled. Pair this transport regression with the native checks for the actual handoffs before spending a model call. [Checks and receipts](../reports/pilot-consolidation-20261120.md#november-21-r9-connected-backend)
+
+## 2026-11-21 — Measure full planning offers at the model boundary
+
+Repeating complete tool schemas and their named definitions can fill a Goal selection request before evidence is considered. The full installed tool catalog belongs in the acceptance check. Share exact wire copies and verify reconstruction while keeping native execution contracts in the durable request.
+
+## 2026-11-21 — Budget optional discovery context after ranked State
+
+An omitted State entry's metadata has a real wire cost. Including every omitted hint during each fit probe can displace a high-ranked prerequisite even when its complete body and citation schema fit. Test both ranked prerequisites and a usable authorized fallback when an omitted entry has a long reference list.
+
+## 2026-11-21 — Use realistic answer history and default installs in package proof
+
+A standalone answer and a controlled multi-turn handoff can both pass while a realistic earlier answer introduces an issue key that changes the follow-up's lookup. Include a grounded unrelated reference in the handoff witness. A wheel smoke environment that adds connector extras can hide a missing base import dependency. Verify the ordinary installed command in a default dependency environment. [Pilot investigation](../reports/pilot-consolidation-20261120.md)
+
+## 2026-11-20 — Check module references and lifecycle inventories before broad proof
+
+A consolidated module retained conditional publication calls while dropping their import. The native matrix also retained its older phase inventory. Source hashes and a successful browser journey only covered their selected files and behaviors. Check undefined runtime names before packaging or running a qualification, verify the native matrix before worker shards, and require exact resumed execution and readback for recovery phases. A test for terminal history must distinguish a stable completed read from a stale active dispatch. [Pilot integration](../reports/pilot-consolidation-20261120.md)
 
 ## 2026-11-10 — Later real evidence can improve an inquiry without answering it completely
 

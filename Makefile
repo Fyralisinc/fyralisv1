@@ -38,6 +38,87 @@ active-paths-check:
 consolidation-check: active-paths-check
 	python3 scripts/check_consolidation_preservation.py
 
+# Positive local pilot transfer checks. The historical mixed permission cases stay separate.
+.PHONY: test-r14-pilot-transfer
+test-r14-pilot-transfer: consolidation-check
+	PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH=src:. $(PILOT_PYTHON) -m pytest -x --tb=short \
+	tests/execution/test_database_history_compaction.py \
+	tests/execution/test_workflow_authoring_store.py::test_method_journal_reopens_legacy_and_compact_revisions \
+	tests/app/test_learning_scheduler_capacity.py \
+	tests/app/test_background_learning.py::test_grouping_during_learning_claim_preserves_exact_members_on_restart \
+	tests/app/test_background_learning.py::test_concurrent_grouping_and_singleton_completion_leave_one_receipt \
+	tests/app/test_background_learning.py::test_reopened_learning_claim_resumes_after_restart_with_newer_completion \
+	tests/app/test_background_learning.py::test_real_ingestion_five_batches_then_learning_and_pending_tail \
+	tests/app/test_background_learning.py::test_fifth_batch_triggers_once_and_restart_keeps_cadence \
+	tests/app/test_learning_worker_backlog.py::test_later_time_pause_resumes_exact_pass_without_revisiting_completed_prefix \
+	tests/app/test_learning_worker_backlog.py::test_drains_all_frozen_state_and_replays_every_pass \
+	tests/goals/test_person_goal_service.py::test_submitted_publication_recovers_without_another_model_call \
+	tests/workflows/test_reconciliation.py::test_source_revision_waits_for_old_head_assimilation_then_reselects_impacts \
+	tests/workflows/test_reconciliation.py::test_crash_after_semantic_commit_replays_exact_attempt_without_duplicate_effect \
+	tests/connectors/test_trial_observation_spool.py::test_seal_retry_retires_duplicates_and_reopens_original_observation \
+	tests/connectors/test_slack_governed_acquisition.py::test_restart_after_raw_custody_does_not_refetch \
+	tests/connectors/test_notion_governed_acquisition.py::test_governed_notion_restart_after_custody_does_not_refetch \
+	tests/connectors/test_jira_governed_acquisition.py::test_restart_after_custody_discovers_comments_without_refetch \
+	tests/app/test_source_trial_postgres.py::test_trial_import_replays_with_exact_bindings_routes_and_content_free_receipt \
+	tests/app/test_jira_trial_import_postgres.py::test_jira_import_replays_with_exact_issue_project_actor_bindings \
+	tests/app/test_jira_trial_import_postgres.py::test_jira_import_resumes_after_interruption_and_concurrent_replay \
+	tests/app/test_database_transactions.py \
+	tests/app/test_shared_identity_batch.py::test_restart_after_accepted_checkpoint_does_not_duplicate_effects \
+	'tests/system/test_connected_company_flow.py::test_source_learning_goal_ask_share_one_native_company_and_recover[positive]' \
+	tests/product/test_unified_ask.py::test_host_loss_after_native_report_recovers_exact_answer_without_another_model_call \
+	tests/product/test_unified_ask.py::test_stale_report_basis_is_corrected_in_place_without_regenerating_answer \
+	tests/product/test_unified_ask.py::test_same_report_from_two_signed_hosts_has_one_durable_effect \
+	tests/product/test_goal_audit_arrival.py \
+	tests/product/test_goal_work_process_recovery.py::test_committed_simulator_action_survives_worker_process_kill \
+	tests/execution/test_parallel_read_join.py \
+	tests/execution/test_work_context_capacity.py::test_many_native_results_fit_without_discarding_history \
+	tests/execution/test_modular_maintained_work.py::test_native_worker_keeps_supplier_report_current_with_original_mandate \
+	'tests/execution/test_modular_teaching.py::test_app_capture_native_state_learning_same_capability_and_held_out_transfer[positive]' \
+	tests/execution/test_modular_origins.py::test_request_native_assess_commit_launch_corrected_defaults_report_accept_and_replay \
+	tests/product/test_goal_work_boundary_recovery.py::test_pause_winning_race_preserves_wait_then_source_closes_original_link \
+	tests/goals/test_goal_outcome_service.py::test_concurrent_completion_preserves_newer_head \
+	tests/execution/test_work_scan_progress.py::test_cold_dispatch_rechecks_own_condition_when_condition_page_points_elsewhere \
+	tests/execution/test_work_scan_progress.py::test_fault_in_first_dispatch_keeps_same_page_tail_eligible \
+	tests/execution/test_work_history_indexes.py \
+	tests/execution/test_goal_work_loop_gate.py::test_parallel_core_gate_runs_every_collected_node_and_finishes_cleanup \
+	tests/execution/test_qualification_dependencies.py::test_gate_covers_relative_import_helpers_and_changes_their_closure
+
+# Complex positive cases from the R14 behavior reconciliation.
+.PHONY: test-r14-pilot-complex
+test-r14-pilot-complex: consolidation-check
+	PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH=src:. $(PILOT_PYTHON) -m pytest -x --tb=short \
+	tests/app/test_r14_assimilation_revision_recovery.py \
+	tests/app/test_r14_intake_recovery.py \
+	tests/app/test_r14_learning_interruption.py \
+	tests/app/test_shared_identity_journal.py \
+	tests/app/test_database_transactions.py::test_goal_work_handoff_and_closure_recover_through_host_pool \
+	tests/goals/test_learning_publication_review.py::test_worker_restart_continues_claimed_publication_review \
+	tests/goals/test_goal_store.py::test_current_goal_head_cost_is_independent_of_history \
+	tests/goals/test_goal_learning.py::test_goal_oriented_learning_claim_uses_its_existing_pool_connection \
+	tests/objects/test_binding_pool.py \
+	tests/goals/test_goal_store.py::test_mid_publication_database_failure_rolls_back_and_retry_preserves_sequence \
+	tests/product/test_goal_notification_reads.py \
+	tests/product/test_committed_work_reply.py \
+	tests/product/test_work_slack_reply_recovery.py \
+	tests/product/test_unified_ask.py::test_same_report_from_two_signed_hosts_has_one_durable_effect \
+	tests/product/test_goal_audit_arrival.py \
+	tests/product/test_goal_work_loop_journey.py::test_serialization_abort_replays_complete_handoff_on_original_assignment \
+	tests/product/test_goal_work_loop_journey.py::test_committed_pursuit_close_recovers_lost_response \
+	tests/product/test_goal_work_recovery_journey.py::test_cold_committed_goal_verification_resumes_without_repeating_read \
+	tests/execution/test_maintenance_proof_expiry.py \
+	tests/execution/test_wide_work_composition.py \
+	tests/execution/test_work_queue_waves.py \
+	tests/execution/test_work_connector_disconnect.py \
+	tests/execution/test_parallel_read_join.py \
+	tests/system/test_connector_learning_ask.py \
+	tests/system/test_signed_ask_search_stress.py \
+	'tests/execution/test_workflow_selected_recovery.py::test_missing_case_input_and_lost_issuance_recover_same_selected_method[positive]' \
+	'tests/system/test_connected_company_flow.py::test_source_learning_goal_ask_share_one_native_company_and_recover[positive]'
+
+.PHONY: alp-644-work-check
+alp-644-work-check:
+	PYTHONPATH=src:. $(PILOT_PYTHON) scripts/qualify_goal_work_loop.py --alp-644 --receipts "$(RECEIPTS)"
+
 .PHONY: test-learning-source-reads
 test-learning-source-reads: consolidation-check
 	PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH=src:. $(PILOT_PYTHON) -m pytest --tb=short \
@@ -361,6 +442,26 @@ test-pilot-native-qualification: consolidation-check
 	  tests/app/test_learning_intent_host_progress.py::test_actual_pilot_preserves_pending_publication_and_learns_new_batches \
 	  tests/app/test_learning_pending_recovery_contract.py::test_cli_watch_continues_only_acknowledged_publication_waiters
 
+# Native handoffs before the connected real-model trial. A packaged checkout can
+# select the installed Python source and write a JUnit receipt for its runner.
+PILOT_CORE_SOURCE ?= src
+PILOT_CORE_PYTEST_ARGS ?=
+.PHONY: test-pilot-core-handoffs
+test-pilot-core-handoffs: consolidation-check
+	PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH="$(PILOT_CORE_SOURCE):." \
+	  $(PILOT_PYTHON) -m pytest -x --tb=short -o "pythonpath=$(PILOT_CORE_SOURCE) ." $(PILOT_CORE_PYTEST_ARGS) \
+	  tests/app/test_database_transactions.py \
+	  tests/execution/test_unfamiliar_company_work_qualification.py::test_qualified_gateway_stops_stalled_json_without_settling_unknown_usage \
+	  tests/providers/test_goal_next_answer.py::test_full_goal_next_catalog_fits_with_exact_shared_tool_schemas \
+	  tests/goals/test_goal_next_core.py::test_structured_next_releases_with_selected_state_and_its_original \
+	  tests/product/test_goal_execution_check.py::test_measured_goal_closes_with_an_advisory_unknown \
+	  tests/product/test_goal_execution_check.py::test_compact_provider_reassessment_closes_from_current_evidence_on_original_link \
+	  tests/product/test_goal_measured_proof.py::test_prose_goal_closure_distinguishes_a_prior_revision_from_a_current_conflict \
+	  tests/app/test_assimilation_learning_handoff.py::test_real_assimilation_completion_reaches_cadence_learning_and_authorized_replay \
+	  tests/system/test_connected_company_flow.py::test_source_learning_goal_ask_share_one_native_company_and_recover \
+	  tests/execution/test_goal_completion.py::test_goal_chat_admits_one_native_pursuit_and_reuses_it \
+	  tests/product/test_goal_work_loop_journey.py::test_atomic_handoff_lost_launch_response_reuses_same_work
+
 .PHONY: test-product-context-budget
 test-product-context-budget: consolidation-check
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src:. uv run pytest -x --tb=short \
@@ -487,6 +588,7 @@ test-operation-lifecycle: consolidation-check
 	  tests/retrieval/test_source_reference_contract.py \
 	  tests/providers/test_learning_selection_preparation.py \
 	  tests/providers/test_learning_selected_material.py \
+	  tests/providers/test_learning_batched_questions.py \
 	  tests/providers/test_learning_read_boundary.py
 
 test-assimilation-fast: consolidation-check
@@ -1223,6 +1325,11 @@ test-goal-host-core: consolidation-check
 	  tests/providers/test_goal_batch_work.py \
 	  tests/semantic_loop/test_question_inquiry_authorization_work.py \
 	  tests/product/test_goal_host_read_work.py \
+	  tests/product/test_state_goal_impacts.py \
+	  tests/product/test_scenarios_and_delegations.py \
+	  tests/goals/test_goal_store.py::test_goal_support_authorizes_current_and_same_snapshot_in_one_read \
+	  tests/app/test_goal_gap_human_http.py::test_http_reply_then_explicit_revision_have_distinct_effects \
+	  tests/goals/test_goal_outcome_source_flow.py \
 	  tests/goals/test_goal_change_scan_work.py \
 	  tests/system/test_goal_flow_core.py \
 	  tests/providers/test_goal_handoff_correction.py \

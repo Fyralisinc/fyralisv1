@@ -13,6 +13,7 @@ from psycopg.rows import dict_row
 from fyralis.answering import PostgresGoalGapStore, gap_principal_digest
 from fyralis.app.goal_gaps import GoalGapDenied, GoalGapService
 from fyralis.foundation import (
+    EvidenceId,
     Clock,
     Contract,
     FyralisError,
@@ -20,6 +21,7 @@ from fyralis.foundation import (
     SystemClock,
     TenantId,
 )
+from fyralis.foundation import GOAL_DISCOVERY_LEADS
 from fyralis.semantic_loop import PostgresCapabilityStore, state_access_scope_digest
 
 if TYPE_CHECKING:
@@ -175,6 +177,85 @@ class GoalGapChangeRouter:
             )
             return len(rows), count
 
+    def arrived_originals(
+        self, principal: PrincipalContext, view_id: str, prior_assessment: str,
+        object_ids: tuple[str, ...], change_snapshot: str, *, pursuit_id: str,
+    ) -> tuple[EvidenceId, ...]:
+        """Offer current newly arrived originals and their carryover from this pursuit."""
+        with self._connect() as conn, conn.cursor(row_factory=dict_row) as cur:
+            cur.execute(
+                """WITH prior AS MATERIALIZED (
+                       SELECT r.frozen_request FROM semantic_runs.goal_gap_assessments a
+                       JOIN semantic_runs.goal_gap_refreshes r USING (tenant_id,refresh_id)
+                       WHERE a.tenant_id=%(tenant)s AND a.assessment_id=%(assessment)s
+                   ), recent AS MATERIALIZED (
+                       SELECT change_id
+                       FROM semantic_runs.goal_gap_deliveries
+                       WHERE tenant_id=%(tenant)s AND view_id=%(view)s
+                         AND principal_digest=%(principal)s
+                       ORDER BY change_id DESC LIMIT %(limit)s
+                   ), retained AS (
+                       SELECT c.change_id
+                       FROM prior r
+                       CROSS JOIN LATERAL jsonb_array_elements_text(
+                         r.frozen_request #> '{question_request,required_evidence_ids}'
+                       ) AS ids(evidence_id)
+                       JOIN evidence.items original
+                         ON original.tenant_id=%(tenant)s AND original.evidence_id=ids.evidence_id
+                       JOIN evidence.source_items head
+                         ON head.tenant_id=original.tenant_id
+                         AND head.source_instance_id=original.source_instance_id
+                         AND head.source_item_key=original.source_item_key
+                       JOIN semantic_runs.goal_gap_changes c ON c.tenant_id=head.tenant_id
+                         AND c.watch_keys @> jsonb_build_array(
+                           jsonb_build_object('kind','evidence','key',head.current_head_evidence_id))
+                         AND c.evidence_ids[1]=head.current_head_evidence_id
+                       WHERE r.frozen_request #>> '{question_request,goal_assessment_context,pursuit_id}'
+                         =%(pursuit)s
+                   ), candidates AS (
+                       SELECT change_id FROM retained
+                       UNION
+                       SELECT c.change_id FROM recent
+                       JOIN semantic_runs.goal_gap_changes c ON c.tenant_id=%(tenant)s
+                         AND c.change_id=recent.change_id
+                       CROSS JOIN prior r
+                       WHERE NOT txid_visible_in_snapshot(c.producer_xid,
+                         (r.frozen_request->>'change_snapshot')::txid_snapshot)
+                   )
+                   SELECT d.view_id,c.*
+                   FROM candidates
+                   JOIN semantic_runs.goal_gap_deliveries d
+                     ON d.tenant_id=%(tenant)s AND d.view_id=%(view)s
+                     AND d.change_id=candidates.change_id AND d.principal_digest=%(principal)s
+                   JOIN semantic_runs.goal_gap_changes c
+                     ON c.tenant_id=d.tenant_id AND c.change_id=d.change_id
+                   JOIN evidence.items e ON e.tenant_id=c.tenant_id AND e.evidence_id=c.evidence_ids[1]
+                   JOIN evidence.source_items h ON h.tenant_id=e.tenant_id
+                     AND h.source_instance_id=e.source_instance_id AND h.source_item_key=e.source_item_key
+                     AND h.current_head_evidence_id=e.evidence_id
+                   WHERE d.affected AND c.event_kind IN ('binding_decided','binding_corrected')
+                     AND c.producer_key LIKE 'objects.object_outbox:%%'
+                     AND txid_visible_in_snapshot(c.producer_xid,%(snapshot)s::txid_snapshot)
+                     AND EXISTS (
+                       SELECT 1 FROM objects.evidence_object_postings b WHERE b.tenant_id=e.tenant_id
+                         AND b.evidence_id=e.evidence_id AND b.object_id=ANY(%(objects)s)
+                         AND b.object_id=ANY(c.object_ids) AND b.valid_until_binding_sequence IS NULL
+                     )
+                   ORDER BY c.change_id DESC""",
+                {
+                    "tenant": str(principal.tenant_id), "view": view_id,
+                    "principal": gap_principal_digest(principal), "limit": GOAL_DISCOVERY_LEADS,
+                    "assessment": prior_assessment, "snapshot": change_snapshot,
+                    "pursuit": pursuit_id, "objects": list(object_ids),
+                },
+            )
+            # Binding events put their original first, followed by the evidence supporting
+            # resolution. Recheck the entire event before offering that one original.
+            return tuple(dict.fromkeys(
+                EvidenceId(row["evidence_ids"][0]) for row in cur.fetchall()
+                if goal_change_visible(cur, principal, row, capability_reader=self._capability_reader)
+            ))
+
     def has_pending_deliveries(self, principal: PrincipalContext, view_id: str) -> bool:
         with self._connect() as conn:
             row = conn.execute(
@@ -254,20 +335,20 @@ def goal_change_visible(
     # changes have explicit Object identity visibility and need not fabricate original Evidence.
     if not ids and not objects:
         return False
+    tenant = str(principal.tenant_id)
+    viewer = str(principal.principal_id)
+    groups = sorted(principal.compartments)
     cur.execute(
-        "SELECT objects.identity_support_visible(%s,%s::text[],%s,%s::text[]) AND "
-        "NOT EXISTS (SELECT 1 FROM unnest(%s::text[]) AS o(id) WHERE NOT "
-        "objects.identity_visible(%s,o.id,%s,%s::text[])) AS visible",
-        (
-            str(principal.tenant_id),
-            ids,
-            str(principal.principal_id),
-            sorted(principal.compartments),
-            objects,
-            str(principal.tenant_id),
-            str(principal.principal_id),
-            sorted(principal.compartments),
-        ),
+        """
+        SELECT objects.identity_support_visible(%s,%s::text[],%s,%s::text[]) AND NOT EXISTS (
+            SELECT 1 FROM objects.objects registered
+            WHERE registered.tenant_id=%s AND registered.object_id=ANY(%s::text[])
+              AND registered.object_id NOT IN (
+                  SELECT objects.visible_identity_ids(%s,%s::text[],%s,%s::text[])
+              )
+        ) AS visible
+        """,
+        (tenant, ids, viewer, groups, tenant, objects, tenant, objects, viewer, groups),
     )
     return bool(cur.fetchone()["visible"])
 

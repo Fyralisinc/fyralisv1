@@ -19,13 +19,13 @@ from fyralis.app.miro_authority import (
     current_miro_authority_v1,
 )
 from fyralis.app.miro_runtime_checkpoint import PostgresMiroCheckpointStore
-from fyralis.connectors.miro import (
+from fyralis.connectors import (
     MiroInstallationV1,
     MiroRawNormalizerV1,
     MiroRawNormalizerV2,
     MiroRejected,
 )
-from fyralis.connectors.runtime import (
+from fyralis.connectors import (
     NormalizationOutputV1,
     RawCaptureMessage,
     RawCaptureMessageV3,

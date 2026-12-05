@@ -33,12 +33,14 @@ export function PreparationFields({
   onSubmit,
   draft,
   onDraft,
+  submitLabel = "Use these inputs",
 }: {
   feedback: PreparationFeedback;
   disabled?: boolean;
   onSubmit: (values: Record<string, unknown>) => void;
   draft?: string;
   onDraft?: (draft: string) => void;
+  submitLabel?: string;
 }) {
   const inputs = feedback.inputs;
   const formId = useId();
@@ -247,7 +249,7 @@ export function PreparationFields({
               );
             })}
           {error && <p role="alert">{error}</p>}
-          <button disabled={disabled}>Use these inputs</button>
+          <button disabled={disabled}>{submitLabel}</button>
         </form>
       )}
     </section>

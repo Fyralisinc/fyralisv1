@@ -9,8 +9,10 @@ from datetime import timedelta
 from types import SimpleNamespace
 
 import pytest
+from psycopg_pool import ConnectionPool
 
 from fyralis.app.capability_execution import CapabilityExecutionBinding, StepTool
+from fyralis.app.database_scope import reset_pool_connection
 from fyralis.app.workflow_authoring import (
     WorkflowAuthoringPolicy,
     WorkflowAuthoringService,
@@ -142,8 +144,13 @@ def test_private_catalog_entry_does_not_block_an_authorized_method_or_hide_inter
             needs_review=False,
             record=SimpleNamespace(status="active", capability_id=identity, version=1),
         )
-        for identity in ("private-method", "public-method")
+        for identity in (*("private-method" for _ in range(8)), "public-method")
     )
+    pages = []
+
+    def catalog_page(*args, offset):
+        pages.append(offset)
+        return views[offset : offset + 8], (8 if offset == 0 else None)
     activations = tuple(
         (
             "another-employee",
@@ -159,7 +166,7 @@ def test_private_catalog_entry_does_not_block_an_authorized_method_or_hide_inter
     )
     execution = SimpleNamespace(
         capability_reader=lambda principal: principal,
-        capabilities=SimpleNamespace(catalog=lambda *args, **kwargs: views),
+        capabilities=SimpleNamespace(catalog_page=catalog_page),
         _current=current,
         read=read,
     )
@@ -175,6 +182,7 @@ def test_private_catalog_entry_does_not_block_an_authorized_method_or_hide_inter
     service._source = source
     service._binding = lambda *args: binding
     service.materialize_shared_methods(p)
+    assert pages == [0, 8]
     assert selected == [("public-method", 7)]
     assert sources == ["private-example", "public-example"]
     with pytest.raises(PermissionError, match="Private company source"):
@@ -283,9 +291,21 @@ def test_known_selection_is_checkpointed_before_post_contact_authority_check(ten
     assert restored.phase == "trial" and restored.calls_reserved == 1
 
 
+@pytest.fixture
+def selected_method_connections(postgres_database_url):
+    with ConnectionPool(
+        postgres_database_url, min_size=2, max_size=8, reset=reset_pool_connection
+    ) as pool:
+        pool.wait()
+        yield pool.connection
+        assert pool.get_stats().get("requests_errors", 0) == 0
+
+
+@pytest.mark.parametrize("check_scope_restoration", [False, True], ids=["positive", "scope"])
 def test_missing_case_input_and_lost_issuance_recover_same_selected_method(
-    connection_factory, tmp_path, tenant, instant, monkeypatch
+    selected_method_connections, tmp_path, tenant, instant, monkeypatch, check_scope_restoration,
 ):
+    connection_factory = selected_method_connections
     draft, ability = packet_ability()
     runtime, host, p, _, seed, _ = installed_company(
         connection_factory, tmp_path, tenant, instant, abilities=(ability,)
@@ -405,21 +425,22 @@ def test_missing_case_input_and_lost_issuance_recover_same_selected_method(
         complete(selected)
         assert host.work.read_saved(p, first_work.request.command_id) == first_work
 
-        # A current host-scope denial stays denied and retains the chosen method.
-        # Restoring the same authority permits explicit recovery without re-selection.
-        initial = start(
-            "selected-scope-restored",
-            {"branch": "fyralis/restored-scope", "output": "restored-packet.json"},
-        )
-        aid = initial["authoring_id"]
-        with monkeypatch.context() as denied_scope:
-            denied_scope.setattr(host.preparation, "host_authority", lambda p, c: None)
-            denied = service.command(p, aid, command(initial, "select-before-denial", "advance"))
-        assert denied["phase"] == "blocked" and denied["draft"] is None
-        assert denied["method"] and denied["trial_work_id"] is None
-        assert counters(connection_factory)["work"] == 2
-        selected = service.command(p, aid, command(denied, "restore-selected-scope", "advance"))
-        assert selected["phase"] == "trial" and len(recovered_selector.selections) == 1
-        complete(selected)
+        if check_scope_restoration:
+            initial = start(
+                "selected-scope-restored",
+                {"branch": "fyralis/restored-scope", "output": "restored-packet.json"},
+            )
+            aid = initial["authoring_id"]
+            with monkeypatch.context() as denied_scope:
+                denied_scope.setattr(host.preparation, "host_authority", lambda p, c: None)
+                denied = service.command(
+                    p, aid, command(initial, "select-before-denial", "advance")
+                )
+            assert denied["phase"] == "blocked" and denied["draft"] is None
+            assert denied["method"] and denied["trial_work_id"] is None
+            assert counters(connection_factory)["work"] == 2
+            selected = service.command(p, aid, command(denied, "restore-selected-scope", "advance"))
+            assert selected["phase"] == "trial" and len(recovered_selector.selections) == 1
+            complete(selected)
     finally:
         preserve_and_retire_checkouts(connection_factory, tmp_path, p)

@@ -20,7 +20,7 @@ from fyralis.connectors import (
     RawDeliveryV1,
     normalize_github_resource_page_v3,
 )
-from fyralis.connectors.github import normalize_github_webhook_control_v1
+from fyralis.connectors import normalize_github_webhook_control_v1
 from fyralis.evidence import SourceDescriptor
 from fyralis.ingestion import (
     AuthorityAssertionV1,

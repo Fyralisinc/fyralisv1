@@ -18,6 +18,7 @@ from fyralis.providers.codex_transport import CodexCliConfig
 from fyralis.providers.product_ask_cli import ProductAskCliProvider
 from tests.product.test_unified_ask import request
 from tests.retrieval.conftest import principal, register_object
+from tests.support.ask_turn_wire import answer_ask_turn, ask_turn_packet
 from tests.support.semantic_loop_state_discovery import seed
 
 
@@ -56,6 +57,9 @@ def test_current_product_corrects_an_old_answer_shape_and_cold_reads_complete_fi
     errors = []
 
     def respond(command, prompt, workspace, timeout):
+        route_packet = ask_turn_packet(prompt)
+        if route_packet is not None:
+            return answer_ask_turn(command, route_packet, {})
         wire = json.JSONDecoder().raw_decode(prompt.split("QUESTION_RECORDS_JSON\n", 1)[1])[0]
         entries = [e for target in wire["object_local_states"] for e in target["entries"]]
         assert any("small batches" in e["statement"] for e in entries)

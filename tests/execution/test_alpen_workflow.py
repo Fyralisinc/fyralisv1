@@ -101,6 +101,23 @@ def test_complete_alpen_plan_wrong_report_correction_review_revision_repair_and_
             ),
         ],
     )
+    assert "Finish the required earlier steps before this step: inspect" in after_report.messages[-1]
+    assert "packet" not in w.sources
+    after_report = run(
+        w,
+        [
+            invoke(w, "alpen.review.verify", "inspect-r3-current", "inspect", resource_id=CASE),
+            invoke(
+                w,
+                "artifact.write",
+                "packet-r3-after-current-inspection",
+                "packet",
+                resource_id="packet-workspace",
+                path="review-packet.json",
+                text=w.packet().model_dump_json(),
+            ),
+        ],
+    )
     assert after_report.plan_needs_revision
     packet_r3 = w.sources["packet"]
     assert w.verifier.verify(P, CASE).readiness == "satisfied"
@@ -108,6 +125,7 @@ def test_complete_alpen_plan_wrong_report_correction_review_revision_repair_and_
         w,
         [
             w.plan(4, "The verified packet is ready; request the installed reviewer's disposition"),
+            invoke(w, "alpen.review.verify", "inspect-r3-packet", "inspect", resource_id=CASE),
             invoke(w, "slack.dm.open", "open-reviewer", "review", resource_id="UOTHER"),
             invoke(
                 w,
@@ -121,7 +139,7 @@ def test_complete_alpen_plan_wrong_report_correction_review_revision_repair_and_
             w.wait("review-r3", "review"),
         ],
     )
-    assert reviewed.status == "waiting" and w.verifier.verify(P, CASE).acceptance != "satisfied"
+    assert reviewed.status == "waiting" and w.verifier.verify(P, CASE).acceptance != "satisfied", reviewed.messages[-8:]
     review_expectation = w.expect("handoff-r3", "UOTHER")
     w.reply(review_expectation, "review-clarification-r3", disposition="changes_requested")
     assert w.verifier.verify(P, CASE).acceptance == "unsatisfied"
@@ -129,6 +147,7 @@ def test_complete_alpen_plan_wrong_report_correction_review_revision_repair_and_
         w,
         [
             w.plan(5, "Reviewer requested clarification; answer before claiming acceptance"),
+            invoke(w, "alpen.review.verify", "inspect-r3-review-correction", "inspect", resource_id=CASE),
             invoke(
                 w,
                 "slack.dm.post",
@@ -148,6 +167,7 @@ def test_complete_alpen_plan_wrong_report_correction_review_revision_repair_and_
         w,
         [
             w.plan(6, "Verify the captured actual reviewer response before maintaining"),
+            invoke(w, "alpen.review.verify", "inspect-r3-review-approval", "inspect", resource_id=CASE),
             invoke(w, "alpen.review.verify", "accepted-r3", "verify", resource_id=CASE),
             WorkDecision(kind="complete", evidence_commands=("accepted-r3",)),
         ],
@@ -166,6 +186,7 @@ def test_complete_alpen_plan_wrong_report_correction_review_revision_repair_and_
         w,
         [
             w.plan(7, "Fix advanced to R4; old R3 report and acceptance are historical"),
+            invoke(w, "alpen.review.verify", "inspect-r4-finding", "inspect", resource_id=CASE),
             invoke(
                 w,
                 "slack.dm.post",
@@ -186,6 +207,7 @@ def test_complete_alpen_plan_wrong_report_correction_review_revision_repair_and_
         w,
         [
             w.plan(8, "R4 test evidence arrived; replace only the affected packet"),
+            invoke(w, "alpen.review.verify", "inspect-r4-report", "inspect", resource_id=CASE),
             invoke(
                 w,
                 "artifact.write",
@@ -205,6 +227,7 @@ def test_complete_alpen_plan_wrong_report_correction_review_revision_repair_and_
         w,
         [
             w.plan(9, "Request review of the replacement R4 packet"),
+            invoke(w, "alpen.review.verify", "inspect-r4-packet", "inspect", resource_id=CASE),
             invoke(
                 w,
                 "slack.dm.post",
@@ -224,6 +247,7 @@ def test_complete_alpen_plan_wrong_report_correction_review_revision_repair_and_
         w,
         [
             w.plan(10, "Verify actual R4 acceptance before continuing the mandate"),
+            invoke(w, "alpen.review.verify", "inspect-r4-review-approval", "inspect", resource_id=CASE),
             invoke(w, "alpen.review.verify", "accepted-r4", "verify", resource_id=CASE),
             WorkDecision(kind="complete", evidence_commands=("accepted-r4",)),
         ],

@@ -348,10 +348,10 @@ def test_sap_guard_forward_migration_preserves_old_body_and_invoker(
         components=tuple(
             replace(
                 c,
-                migrations=tuple(
-                    p
-                    for p in c.migrations
-                    if p not in {relative, "connector_runtime/060_sap_b1_capture_condition.sql"}
+                migrations=(
+                    c.migrations[: c.migrations.index(relative)]
+                    if relative in c.migrations
+                    else c.migrations
                 ),
             )
             for c in bundle.components

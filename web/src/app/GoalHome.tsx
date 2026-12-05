@@ -44,6 +44,7 @@ interface GoalHomeProps {
   onSearch?: (query: string, pinned: boolean) => void;
   appliedSearch?: string;
   assessmentsLoading?: boolean;
+  unloadedAssessmentGoalIds?: ReadonlySet<string>;
   onLoadMore?: () => void;
   loadingMore?: boolean;
   onCreateGoal?: () => void;
@@ -103,6 +104,7 @@ export function GoalHome({
   onSearch,
   appliedSearch,
   assessmentsLoading = false,
+  unloadedAssessmentGoalIds,
   onLoadMore,
   loadingMore = false,
   onCreateGoal,
@@ -355,110 +357,24 @@ export function GoalHome({
           )}
         </div>
 
-        <div className="goal-browse-bar">
-          <div
-            className="goal-filters"
-            role="group"
-            aria-label="Filter company goals"
-          >
-            {(
-              [
-                ["all", "All goals"],
-                ["grouped", "Grouped"],
-                ["decisions", "Needs your decision"],
-                ["blocked", "Blocked"],
-                ["verification", "Needs verification"],
-                ["assessed", "With an assessment"],
-                ["pinned", "Pinned"],
-              ] as const
-            )
-              .filter(
-                ([value]) =>
-                  ["all", "pinned"].includes(value) ||
-                  (value === "grouped" && structure.relations.length > 0),
-              )
-              .map(([value, label]) => (
-                <button
-                  key={value}
-                  aria-label={label}
-                  aria-pressed={filter === value}
-                  onClick={() => {
-                    setFilter(value);
-                    rememberBrowse(query, value);
-                    setVisibleCount(8);
-                    setContinued(false);
-                  }}
-                >
-                  {label}
-                  {(value === "blocked" || value === "verification") && (
-                    <span className="goal-filter-count" aria-hidden="true">
-                      {value === "blocked" ? blockedCount : verificationCount}
-                    </span>
-                  )}
-                </button>
-              ))}
-            <details className="goal-filter-options">
-              <summary>More filters</summary>{" "}
-              {(
-                [
-                  ["all", "All goals"],
-                  ["grouped", "Grouped"],
-                  ["decisions", "Needs your decision"],
-                  ["blocked", "Blocked"],
-                  ["verification", "Needs verification"],
-                  ["assessed", "With an assessment"],
-                  ["pinned", "Pinned"],
-                ] as const
-              )
-                .filter(
-                  ([value]) =>
-                    !["all", "pinned"].includes(value) &&
-                    (value !== "grouped" || !structure.relations.length),
-                )
-                .map(([value, label]) => (
-                  <button
-                    key={value}
-                    aria-label={label}
-                    aria-pressed={filter === value}
-                    onClick={() => {
-                      setFilter(value);
-                      rememberBrowse(query, value);
-                      setVisibleCount(8);
-                      setContinued(false);
-                    }}
-                  >
-                    {label}
-                    {(value === "blocked" || value === "verification") && (
-                      <span className="goal-filter-count" aria-hidden="true">
-                        {value === "blocked" ? blockedCount : verificationCount}
-                      </span>
-                    )}
-                  </button>
-                ))}
-            </details>{" "}
-          </div>
-          {!["all", "pinned"].includes(filter) && (
-            <span className="goal-active-filter">
-              Showing:{" "}
-              {
-                {
-                  grouped: "Grouped",
-                  decisions: "Needs your decision",
-                  blocked: "Blocked",
-                  verification: "Needs verification",
-                  assessed: "With an assessment",
-                }[
-                  filter as
-                    | "grouped"
-                    | "decisions"
-                    | "blocked"
-                    | "verification"
-                    | "assessed"
-                ]
-              }
-            </span>
-          )}
-        </div>
+        <label className="catalog-view">
+          <span>View</span>
+          <select aria-label="Filter company goals" value={filter} onChange={(event) => {
+            const value = event.target.value as typeof filter;
+            setFilter(value);
+            rememberBrowse(query, value);
+            setVisibleCount(8);
+            setContinued(false);
+          }}>
+            <option value="all">All goals</option>
+            <option value="pinned">Pinned</option>
+            <option value="grouped">Grouped</option>
+            <option value="decisions">Needs your decision</option>
+            <option value="blocked">Blocked ({blockedCount})</option>
+            <option value="verification">Needs verification ({verificationCount})</option>
+            <option value="assessed">With an assessment</option>
+          </select>
+        </label>
         {partial && filter !== "all" && filter !== "pinned" && (
           <p className="goal-grouping-note">
             Filters apply to the goals loaded so far.
@@ -552,6 +468,8 @@ export function GoalHome({
                 const insight = insights.find(
                   (item) => item.related_goal_ids[0] === goal.goal_id,
                 );
+                const assessmentPending =
+                  assessmentsLoading || unloadedAssessmentGoalIds?.has(goal.goal_id);
                 const summary =
                   (gap?.assessment_id &&
                   gap?.goal_version_id === goal.version_id
@@ -559,7 +477,7 @@ export function GoalHome({
                     : null) ??
                   (gap?.freshness === "unavailable"
                     ? "A current assessment is unavailable. Open this goal to review its records or assess the latest evidence."
-                    : assessmentsLoading
+                    : assessmentPending
                       ? "Reading saved progress… You can open this goal now."
                       : "No progress assessment saved yet.");
                 const sourceId =
@@ -578,13 +496,13 @@ export function GoalHome({
                         <span
                           id={`catalog-status-${encodeURIComponent(goal.goal_id)}`}
                           className={
-                            assessmentsLoading
+                            assessmentPending
                               ? "sr-only"
                               : `goal-card-condition condition-${preview ? condition : savedGoalCondition(goal, gap, decisionAcknowledgements) === "Blocked" ? "blocked" : "unknown"}`
                           }
                         >
                           <i aria-hidden="true" />
-                          {assessmentsLoading
+                          {assessmentPending
                             ? "Reading progress…"
                             : beforeDecision
                               ? "Decision recorded"

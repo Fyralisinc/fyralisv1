@@ -7,7 +7,11 @@ from urllib.parse import parse_qs, unquote
 
 from pydantic import Field, ValidationError, model_validator
 
+from fyralis.answering.product_requests import PostgresProductRequests
+from fyralis.app.decisions import DecisionService
+from fyralis.app.workflow_authoring import WorkflowAuthoringService
 from fyralis.execution import (
+    DecisionReply,
     PreparationCommand,
     PreparationFeedback,
     WorkConflict,
@@ -15,10 +19,11 @@ from fyralis.execution import (
     WorkRequest,
     WorkService,
 )
-from fyralis.execution.decisions import DecisionReply
-from fyralis.foundation import Contract, PrincipalContext
+from fyralis.foundation import Contract, ObjectId, PrincipalContext
 from fyralis.product.ask import ProductAskHttpApp
+from fyralis.product.management_delegation import read_management_delegations
 from fyralis.product.work_assignments import list_assignments, read_assignment
+from fyralis.product.work_replies import latest_reply, read_detail
 from fyralis.tools import ToolInvocation, ToolRejected
 
 
@@ -55,8 +60,16 @@ class ProductWorkHttpApp:
         service: WorkService | None,
         *,
         authenticate: Callable[[Mapping[str, str]], PrincipalContext | None],
+        management_requests: PostgresProductRequests | None = None,
+        management_actor: ObjectId | None = None,
+        management_workflow: WorkflowAuthoringService | None = None,
+        management_decisions: DecisionService | None = None,
     ):
         self.service, self.authenticate = service, authenticate
+        self.management_requests = management_requests
+        self.management_actor = management_actor
+        self.management_workflow = management_workflow
+        self.management_decisions = management_decisions
         self.context: Callable[[PrincipalContext], dict[str, Any]] | None = None
         self.improvement: Callable[[PrincipalContext, str], Any] | None = None
 
@@ -74,12 +87,30 @@ class ProductWorkHttpApp:
         if principal is None:
             await reply(send, 401, {"error": "authentication_required"})
             return
+        path = str(scope.get("path", ""))
+        method = scope.get("method")
+        if path == "/work/management-delegations" and self.management_requests is None:
+            await reply(send, 404, {"error": "work_unavailable"})
+            return
         if self.service is None:
             await reply(send, 503, {"error": "work_unavailable"})
             return
         try:
-            path = str(scope.get("path", ""))
-            method = scope.get("method")
+            if method == "GET" and path == "/work/management-delegations":
+                assert self.management_requests is not None
+                query = parse_qs(bytes(scope.get("query_string", b"")).decode())
+                page = await asyncio.to_thread(
+                    read_management_delegations, principal, self.service, self.management_requests,
+                    workflow=self.management_workflow, decisions=self.management_decisions,
+                    actor=self.management_actor, work_cursor=query.get("work_cursor", [None])[0],
+                    goal_cursor=query.get("goal_cursor", [None])[0],
+                )
+                await reply(send, 200, page.model_dump(mode="json"))
+                return
+            if method == "GET" and path == "/work/replies/latest":
+                result = await asyncio.to_thread(latest_reply, self.service, principal)
+                await reply(send, 200, result.model_dump(mode="json"))
+                return
             if method == "GET" and path == "/work/assignments":
                 query = parse_qs(bytes(scope.get("query_string", b"")).decode())
                 page = await asyncio.to_thread(
@@ -232,7 +263,8 @@ class ProductWorkHttpApp:
                 suffix = path.removeprefix("/work/")
                 work_id = unquote(suffix.removesuffix("/control"))
                 if method == "GET" and not suffix.endswith("/control"):
-                    frame = await asyncio.to_thread(self.service.read, principal, work_id)
+                    result = await asyncio.to_thread(read_detail, self.service, principal, work_id)
+                    await reply(send, 200, result.model_dump(mode="json"))
                 elif method == "POST" and suffix.endswith("/control"):
                     body = await ProductAskHttpApp._body(receive)
                     if body is None:
@@ -247,7 +279,6 @@ class ProductWorkHttpApp:
                 else:
                     await reply(send, 405, {"error": "method_not_allowed"})
                     return
-                await reply(send, 200, {"work": frame.model_dump(mode="json")})
             else:
                 await reply(send, 405, {"error": "method_not_allowed"})
         except PermissionError:

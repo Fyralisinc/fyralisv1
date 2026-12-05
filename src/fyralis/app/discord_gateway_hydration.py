@@ -13,28 +13,28 @@ from pydantic import SecretStr
 
 from fyralis.app.discord_sourceauthority import CurrentDiscordSelectionV1
 from fyralis.app.source_activation_discord import DISCORD_MANAGED_PRODUCER_VERSIONS
-from fyralis.connectors.discord.normalization import DiscordRawNormalizerV1
-from fyralis.connectors.discord.onboarding_http import (
-    _discord_api_origin,
-    _NoRedirects,
-    _ReadableResponse,
-    _retry_after,
-    _snowflake,
+from fyralis.connectors import DiscordRawNormalizerV1
+from fyralis.connectors import (
+    discord_api_origin as _discord_api_origin,
+    DiscordNoRedirects as _NoRedirects,
+    DiscordReadableResponse as _ReadableResponse,
+    discord_retry_after as _retry_after,
+    discord_snowflake as _snowflake,
 )
-from fyralis.connectors.discord.parsing import (
+from fyralis.connectors import (
     DiscordNativeIngestionError,
     parse_json_object_v1,
     parse_message_v1,
 )
-from fyralis.connectors.discord.types import DISCORD_API_BASE, DiscordMessageRecordV1
-from fyralis.connectors.http import (
+from fyralis.connectors import DISCORD_API_BASE, DiscordMessageRecordV1
+from fyralis.connectors import (
     SourceAccessOrExistenceUnknown,
     SourceAuthenticationError,
     SourceHttpLimitsV1,
     SourceHttpUnavailable,
     SourceMalformedResponse,
 )
-from fyralis.connectors.runtime import (
+from fyralis.connectors import (
     NormalizationOutputKindV1,
     NormalizationOutputV1,
     RawCaptureMessageV3,

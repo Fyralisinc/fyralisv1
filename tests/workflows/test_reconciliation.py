@@ -1043,6 +1043,21 @@ def test_corroboration_revision_runs_one_new_head_admission_without_mutating_mem
     assert results[0].target is None
     assert results[0].scope.status == ReconciliationStatus.COMPLETE
     assert len(provider.requests) == 1
+
+    from scripts.compact_database_history import compact_history
+
+    with connection_factory() as connection:
+        connection.execute(
+            "UPDATE workflow_reconciliation.admissions a SET last_outcome=r.outcome "
+            "FROM workflow_reconciliation.admission_attempts r WHERE a.tenant_id=r.tenant_id "
+            "AND a.scope_id=r.scope_id AND a.generation=r.generation "
+            "AND a.current_attempt=r.attempt_number AND a.scope_id=%s",
+            (scope.scope_id,),
+        )
+        assert compact_history(connection, str(tenant), limit=1)["reconciliation_admissions"] == 1
+        assert compact_history(connection, str(tenant), limit=1)["reconciliation_admissions"] == 0
+    cold = PostgresReconciliationStore(connection_factory, ledger, memory, registry)
+    assert cold.get_scope(tenant, scope.scope_id, principal) == results[0].scope
     current = memory.get(tenant, commit.created_proposition_ids[0], principal)
     assert current is not None and current.is_current
     assert report.evidence.evidence_id in current.corroborating_evidence_ids
@@ -1643,6 +1658,28 @@ def test_crash_after_semantic_commit_replays_exact_attempt_without_duplicate_eff
     assert result[0].replayed
     assert result[0].scope.status == ReconciliationStatus.COMPLETE
     assert exhausted_provider.requests == []
+
+    from psycopg.types.json import Jsonb
+
+    from scripts.compact_database_history import compact_history
+
+    outcome = result[0].scope.targets[0].last_outcome
+    assert outcome is not None
+    cold = PostgresReconciliationStore(connection_factory, ledger, memory, registry)
+    assert cold.get_scope(tenant, scope.scope_id, principal).targets[0].last_outcome == outcome
+    with connection_factory() as connection:
+        reference, = connection.execute(
+            "SELECT last_outcome FROM workflow_reconciliation.targets WHERE scope_id=%s",
+            (scope.scope_id,),
+        ).fetchone()
+        assert set(reference) in ({"target_attempt"}, {"admission_attempt", "generation"})
+        connection.execute(
+            "UPDATE workflow_reconciliation.targets SET last_outcome=%s WHERE scope_id=%s",
+            (Jsonb(outcome.model_dump(mode="json")), scope.scope_id),
+        )
+        assert compact_history(connection, str(tenant), limit=1)["reconciliation_targets"] == 1
+        assert compact_history(connection, str(tenant), limit=1)["reconciliation_targets"] == 0
+    assert cold.get_scope(tenant, scope.scope_id, principal).targets[0].last_outcome == outcome
     history = memory.history(tenant, commit.created_proposition_ids[0], principal).propositions
     assert len(history) == 1
     assert not history[0].is_current

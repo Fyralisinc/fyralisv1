@@ -1,3 +1,4 @@
+import { ReviewDecisionButton } from "./RequestActions";
 import { RequirementUpdate, RequirementRecovery } from "./RequirementUpdate";
 import { decisionTitle } from "./ExactDecisionReview";
 import { GoalCheckMap, CheckIcon, ForwardIcon } from "./GoalVisuals";
@@ -697,14 +698,13 @@ export function GoalBrief({
         decisionTitle(item.title),
         [item.title, item.why, item.required_input].filter(Boolean).join("\n"),
       )}
-      <button
+      <ReviewDecisionButton
         className={`brief-request-action ${index === 0 ? "brief-primary" : "brief-secondary"}`}
         aria-label={`${decisionAction} ${item.type}: ${decisionTitle(item.title)}`}
         onClick={() => onOpenDecision(item.item_id)}
       >
-        <span>{`${decisionAction} ${item.type}`}</span>
-        <ForwardIcon />
-      </button>
+        {`${decisionAction} ${item.type}`}
+      </ReviewDecisionButton>
       <details className="brief-request-context">
         <summary>Why this needs you</summary>
         <p>{item.why}</p>
@@ -1121,13 +1121,13 @@ export function GoalBrief({
                           condition.evidence_ids[0],
                         )}
                       </div>
+                      <div className="goal-thread-input">
+                        {checkInput(condition.condition_id, shared)}
+                      </div>
                       <GoalReadingPoints
                         className="goal-check-situation"
                         text={condition.summary}
                       />
-                      <div className="goal-thread-input">
-                        {checkInput(condition.condition_id, shared)}
-                      </div>
                       {checkWork(condition)}
                       {updateRequirement(condition)}
                     </>
@@ -1174,7 +1174,7 @@ export function GoalBrief({
                             interventions.length === 0 && (
                               <div className="goal-check-action">
                                 <button
-                                  className="brief-condition-follow-up brief-secondary"
+                                  className={`brief-condition-follow-up ${canUpdate ? "brief-secondary" : "brief-primary"}`}
                                   aria-label={`Draft follow-up for ${condition.label}`}
                                   onClick={() => {
                                     selectCheck(condition);
@@ -1492,6 +1492,7 @@ export function GoalBrief({
 
   const outcomeSentences = recordSentences(goal.desired_state);
   const outcome = outcomeSentences[0] ?? goal.desired_state;
+  const successDetails = outcomeSentences.slice(1).join(" ");
   const sameOutcome =
     title
       .trim()
@@ -1518,9 +1519,12 @@ export function GoalBrief({
         >
           <h2 id={`${positionId}-success`}>What success looks like</h2>
           {!sameOutcome && <p data-ask-passage>{outcome}</p>}
-          {outcomeSentences.length > 1 && (
-            <GoalReadingPoints text={outcomeSentences.slice(1).join(" ")} />
-          )}
+          {successDetails.length > 180 ? (
+            <details className="goal-description-details">
+              <summary>Full success criteria</summary>
+              <GoalReadingPoints text={successDetails} />
+            </details>
+          ) : successDetails && <GoalReadingPoints text={successDetails} />}
         </section>
       )}
       {focus && !loading && !failed && (
@@ -1617,8 +1621,15 @@ export function GoalBrief({
       data-goal-reading-id={goal.goal_id}
       ref={briefRef}
     >
-      {header}
-      {purpose}
+      <div className="goal-overview">
+        <div className="goal-overview-content">
+          {header}
+          {purpose}
+        </div>
+        {!personalRequest && (!nextMove || stale) && assignment && (
+          <div className="goal-overview-work">{assignment}</div>
+        )}
+      </div>
       {resumeNotice && (
         <p role="status" className="goal-attention-changed">
           {resumeNotice}
@@ -1894,7 +1905,7 @@ export function GoalBrief({
           </section>
         )}
 
-        {(!nextMove || personalRequest || stale) && assignment}
+        {personalRequest && assignment}
 
         <div className="brief-goal-map brief-cohesive-progress">
           {(hasAssessment ||

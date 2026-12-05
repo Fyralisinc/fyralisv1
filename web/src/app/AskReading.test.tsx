@@ -336,6 +336,9 @@ describe("continue reading with Ask", () => {
     const source = await screen.findByRole("dialog", {
       name: "Original source",
     });
+    expect(
+      await within(source).findByText(/should be checked against it and newer evidence/),
+    ).toBeVisible();
     await user.click(
       within(source).getByRole("button", { name: "Close source" }),
     );

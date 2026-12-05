@@ -27,6 +27,7 @@ class PilotBrowser:
             stderr=subprocess.STDOUT,
         )
         self.counter = 0
+        self._shutdown_role = config.get("roles", ["operator"])[0]
         self._wait(self.results / "ready.json", 30)
 
     def _wait(self, path: Path, seconds: float) -> dict:
@@ -58,7 +59,7 @@ class PilotBrowser:
     def close(self):
         try:
             if self.process.poll() is None:
-                self.perform("finish", [], stop=True, timeout=12)
+                self.perform("finish", [], role=self._shutdown_role, stop=True, timeout=12)
                 try:
                     self.process.wait(timeout=20)
                 except subprocess.TimeoutExpired:

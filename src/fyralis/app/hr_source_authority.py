@@ -9,21 +9,14 @@ from typing import TYPE_CHECKING, Any, Literal
 from psycopg import Connection
 
 from fyralis.app.source_connection_lifecycle import SourceConnectionStateV1
-from fyralis.connectors.ashby.native import (
-    AshbyAuthorityV1,
-    trusted_ashby_authority_v1,
-)
-from fyralis.connectors.ashby.native import (
-    authority_digest as ashby_digest,
-)
-from fyralis.connectors.hibob.native import (
+from fyralis.connectors import AshbyAuthorityV1, trusted_ashby_authority_v1
+from fyralis.connectors import ashby_authority_digest as ashby_digest
+from fyralis.connectors import (
     HiBobInstallationV1,
     hibob_reviewed_scope_ids_v1,
     trusted_hibob_authority_v1,
 )
-from fyralis.connectors.hibob.native import (
-    authority_digest as hibob_digest,
-)
+from fyralis.connectors import hibob_authority_digest as hibob_digest
 from fyralis.foundation import SourceInstanceId, TenantId
 from fyralis.ingestion import (
     EvidenceSnapshotEnvelopeV1,

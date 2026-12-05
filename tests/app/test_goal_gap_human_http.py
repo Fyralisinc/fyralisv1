@@ -4,11 +4,12 @@ import pytest
 
 from fyralis.app.goal_declarations import GoalDeclarationService
 from fyralis.app.goal_gap_http import GoalGapHttpApp
+from fyralis.retrieval import BootstrapMode, PostgresRetrieval
 from tests.app.test_goal_gap_http import invoke
 from tests.goals.test_goal_clarifications import clarifications as clarifications
 
 
-def test_http_reply_then_explicit_revision_have_distinct_effects(clarifications):
+def test_http_reply_then_explicit_revision_have_distinct_effects(clarifications, monkeypatch):
     app, provider, reader, goal, _assessment, replies, request = clarifications()
     declarations = GoalDeclarationService(replies._connect, authorizer=replies._authorizer)
     http = GoalGapHttpApp(
@@ -17,6 +18,14 @@ def test_http_reply_then_explicit_revision_have_distinct_effects(clarifications)
         clarifications=replies,
         declarations=declarations,
     )
+    original_bootstrap = PostgresRetrieval.bootstrap
+
+    def bootstrap(self, tenant_id, principal, request, **kwargs):
+        if request.mode == BootstrapMode.ANSWER:
+            assert not request.scope_id.startswith(("goal-clarification:", "goal-revision:"))
+        return original_bootstrap(self, tenant_id, principal, request, **kwargs)
+
+    monkeypatch.setattr(PostgresRetrieval, "bootstrap", bootstrap)
     calls = provider.calls
     path = f"/goals/{goal.goal_id}/gap/clarifications"
     status, headers, first = invoke(

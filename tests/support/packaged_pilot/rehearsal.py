@@ -31,7 +31,14 @@ def write(path, body):
     path.write_text(json.dumps(body, indent=2, default=str) + "\n")
 
 
-def rehearse(root: Path, directory: Path, *, native_only: bool):
+def rehearse(
+    root: Path,
+    directory: Path,
+    *,
+    native_only: bool,
+    exercise_permissions: bool = True,
+    lose_jira_response: bool = False,
+):
     directory.mkdir(mode=0o700, parents=True, exist_ok=False)
     os.umask(0o077)
     release = verify_release(root / "release.json", static_root=root / "web/dist")
@@ -40,6 +47,7 @@ def rehearse(root: Path, directory: Path, *, native_only: bool):
         "source_inventory_digest": release.source_inventory_digest,
         "manifest_sha256": hashlib.sha256((root / "release.json").read_bytes()).hexdigest(),
         "mode": "native" if native_only else "browser",
+        "permission_scenarios_selected": exercise_permissions,
         "physical_model_calls": 0,
         "external_company_account_calls": 0,
         "executed": [],
@@ -138,6 +146,16 @@ def rehearse(root: Path, directory: Path, *, native_only: bool):
             existing_goal_id=existing_goal_id,
             **kwargs,
         )
+        # The native recovery fixture does not install a browser Work context.
+        # Use its existing operator and workspace grants for the resource screen.
+        host.context = lambda principal: {
+            "actor_object_id": str(operator.actor_object_id),
+            "provider_object_id": str(next(iter(operator.product_goal_owner_object_ids))),
+            "workspace_ids": [
+                resource for resource in ("company-files",)
+                if host._can_read_workspace(principal, resource)
+            ],
+        }
         local.update(runtime=runtime, host=host, goal=goal, source=source)
         if existing_goal_id is None:
             for label, key, text in [
@@ -322,19 +340,20 @@ def rehearse(root: Path, directory: Path, *, native_only: bool):
         assert set(receipts["manufacturing_sources"].values()) <= {
             str(cid) for r in rows[:2] for cid in source_ids(r)
         }, rows[1]
-        denial = reviewer.request("GET", "/api/ask/threads/" + thread, status=(403, 404))
-        assert "messages" not in denial and "answer" not in denial
-        receipts["foreign_thread_rejection"] = denial["error"]
-        reviewer.request(
-            "POST",
-            "/api/ask",
-            {
-                "request_id": "reviewer-denied",
-                "question": inputs.QUESTION,
-                "message_text": inputs.QUESTION,
-            },
-            status=403,
-        )
+        if exercise_permissions:
+            denial = reviewer.request("GET", "/api/ask/threads/" + thread, status=(403, 404))
+            assert "messages" not in denial and "answer" not in denial
+            receipts["foreign_thread_rejection"] = denial["error"]
+            reviewer.request(
+                "POST",
+                "/api/ask",
+                {
+                    "request_id": "reviewer-denied",
+                    "question": inputs.QUESTION,
+                    "message_text": inputs.QUESTION,
+                },
+                status=403,
+            )
         local["thread"], local["asks"] = thread, rows
         receipts.update(thread_id=thread, turns=observed)
         write(directory / "ask-answers.json", rows)
@@ -413,8 +432,21 @@ def rehearse(root: Path, directory: Path, *, native_only: bool):
                 capture()
             return reply
 
-        def ask(self, goal):
-            return check_answers(*(ask_api(goal) if native_only else ask_ui(goal)))
+        def ask(self, goal=None, *, work_id=None, message=native.ASK,
+                request_id="recover-on-original-work-link", timeout=30):
+            if work_id is None:
+                return check_answers(*(ask_api(goal) if native_only else ask_ui(goal)))
+            client = local["api"][self.role]
+            row = client.request("POST", "/api/ask", {
+                "request_id": request_id, "question": message, "message_text": message,
+                "work_id": work_id,
+            }, status=(200, 202))
+            deadline = time.monotonic() + timeout
+            while row.get("status") in ("pending", "running") and time.monotonic() < deadline:
+                time.sleep(0.1)
+                row = client.request("GET", "/api/ask/" + row["conversation_id"], status=(200, 202))
+            assert row.get("status") == "completed", row
+            return row
 
     def observe(stage, runtime, policies, goal, last_turn, assignment_id):
         receipts["executed"].append(stage)
@@ -482,12 +514,24 @@ def rehearse(root: Path, directory: Path, *, native_only: bool):
             TenantId("synthetic-pilot"),
             datetime.now(UTC).replace(microsecond=0),
             patch,
-            "product-resume",
+            "product-resume-lost-ack" if lose_jira_response else "product-resume",
             observe_assignment=observe,
+            exercise_permissions=exercise_permissions,
         )
         state = json.loads((directory / "company-state.json").read_bytes())
         jira_writes = [w for w in state["writes"] if w[0].startswith("/rest")]
         assert len(jira_writes) == 1 and inputs.COMMENT in json.dumps(state["comments"])
+        if lose_jira_response:
+            assert state["drop_next_comment_response"] is False
+            posts = [index for index, call in enumerate(state["calls"])
+                     if call[0] == "POST" and call[1].startswith("/rest/api/3/issue/")
+                     and call[1].endswith("/comment")]
+            post, = posts
+            assert any(
+                method == "GET" and path.endswith("/properties/fyralis.effect.v1")
+                for method, path, *_ in state["calls"][post + 1:]
+            )
+            receipts["lost_jira_response_reconciled"] = True
         proof = json.loads((directory / "native-verification-proof.json").read_bytes())
         expected = local["api"]["operator"].request("GET", proof["original_path"])
         contacts_before = len(receipts["ask_stages"])

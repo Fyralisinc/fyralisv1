@@ -16,6 +16,7 @@ from fyralis.execution import (
     WorkRunner,
     WorkService,
 )
+from fyralis.execution.contracts import WorkWait
 from fyralis.execution.decisions import DecisionReply, DecisionRequirement, decision_prompt
 from fyralis.execution.preparation_contracts import BoundStep
 from fyralis.foundation import AccessLabel, Contract, FrozenClock, PrincipalId
@@ -129,6 +130,7 @@ def native(
     live_read=False,
     max_tool_calls=12,
     lose_response=False,
+    starts_with_unbound_approval=False,
 ):
     _d, state, reader = setup()
     source = {
@@ -227,13 +229,24 @@ def native(
                     step_key="prepare",
                     invocation=request(command="prepare-" + str(len(f.results))),
                 )
+            if starts_with_unbound_approval and f.model_calls == 2:
+                return WorkDecision(
+                    kind="wait",
+                    step_key="deliver",
+                    wait=WorkWait(
+                        key="model-wait", reason="human_decision",
+                        question="May I send the checked report?",
+                        expires_at=NOW + timedelta(minutes=20),
+                    ),
+                )
             deliveries = [r for r in f.results if r.tool == DELIVER and r.status == "completed"]
             if not deliveries:
                 return WorkDecision(
                     kind="invoke",
                     step_key="deliver",
                     invocation=ToolInvocation(
-                        command_id="delivery-" + str(len(f.results)),
+                        command_id=(command + "-delivery-" if starts_with_unbound_approval else "delivery-")
+                        + str(len(f.results)),
                         corrects_command_id=next(
                             (
                                 r.command_id
@@ -297,6 +310,10 @@ def native(
     svc.submit(principal, req)
     svc.tick(principal, command)
     waiting = svc.tick(principal, command)
+    if starts_with_unbound_approval:
+        assert waiting.status == "running" and waiting.wait is None and waiting.pending is None
+        assert len(source["delivered"]) == delivery_count
+        waiting = reopen().tick(principal, command)
     assert waiting.status == "waiting" and waiting.wait.decision is not None
     assert len(source["delivered"]) == delivery_count
     return svc, reopen, waiting, source
@@ -349,8 +366,14 @@ def answer(svc, work, *, command="approve", choice="approve", digest=None, princ
     )
 
 
-def test_guarded_native_delivery_rejects_skip_then_accepts_and_replays_once(work_database):
-    svc, reopen, waiting, source = native(work_database, "required-delivery")
+@pytest.mark.parametrize("starts_with_unbound_approval", [False, True])
+def test_guarded_native_delivery_rejects_skip_then_accepts_and_replays_once(
+    work_database, starts_with_unbound_approval,
+):
+    svc, reopen, waiting, source = native(
+        work_database, f"required-delivery-{int(starts_with_unbound_approval)}",
+        starts_with_unbound_approval=starts_with_unbound_approval,
+    )
     raw = waiting.model_copy(update={"status": "running", "wait": None})
     blocked = svc.runner.dispatch(P, raw)
     assert blocked.status == "waiting" and not source["delivered"]
@@ -406,7 +429,9 @@ def test_guarded_native_delivery_rejects_skip_then_accepts_and_replays_once(work
     with work_database() as conn:
         assert (
             conn.execute(
-                "SELECT count(*) FROM tool_execution.actions WHERE status='confirmed'"
+                "SELECT count(*) FROM tool_execution.actions "
+                "WHERE status='confirmed' AND command_id=%s",
+                (waiting.pending.command_id,),
             ).fetchone()[0]
             == 1
         )

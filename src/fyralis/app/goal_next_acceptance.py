@@ -1,10 +1,11 @@
 """Short-transaction fences and privacy checks for accepting a saved Next proposal."""
 
+from contextlib import closing
 from typing import Any
 
 from psycopg import Connection
-from psycopg.rows import dict_row
-from psycopg.types.json import Jsonb
+from psycopg.errors import LockNotAvailable
+from psycopg.rows import dict_row, tuple_row
 
 from fyralis.answering import GoalNextConflict, GoalNextDenied, ReleasedGoalNext
 from fyralis.app.goal_gap_worker import goal_change_visible
@@ -70,7 +71,7 @@ def input_change_ids(
     capability_reader: PostgresCapabilityStore | None = None,
 ) -> tuple[int, ...]:
     """Shared bounded current-input check, independent of worker delivery."""
-    keys = list(keys)
+    watched = {(key["kind"], key["key"]) for key in keys}
     sources = connection.execute(
         "SELECT 'item:'||jsonb_build_array(source_instance_id,source_item_key)::text "
         "FROM evidence.items WHERE tenant_id=%s AND evidence_id=ANY(%s) "
@@ -78,24 +79,44 @@ def input_change_ids(
         "FROM evidence.document_revision_sections WHERE tenant_id=%s AND evidence_id=ANY(%s)",
         (str(principal.tenant_id), list(evidence), str(principal.tenant_id), list(evidence)),
     ).fetchall()
-    keys.extend({"kind": "source", "key": row[0]} for row in sources)
+    watched.update(("source", row[0]) for row in sources)
+    tenant = str(principal.tenant_id)
+    matched: list[int] = []
+    # The journal is append-only for watch keys. Keep its indexed transaction
+    # floor, streaming only keys and hashing the requested inputs once.
+    with connection.cursor(row_factory=tuple_row) as cursor, closing(cursor.stream(
+        """
+        SELECT change_id,watch_keys FROM semantic_runs.goal_gap_changes
+        WHERE tenant_id=%s
+          AND producer_xid >= txid_snapshot_xmin(%s::txid_snapshot)
+          AND NOT txid_visible_in_snapshot(producer_xid,%s::txid_snapshot)
+        ORDER BY change_id
+        """,
+        (tenant, change_snapshot, change_snapshot),
+    )) as recent:
+        for change_id, published in recent:
+            if isinstance(published, list) and any(
+                isinstance(key, dict) and isinstance(key.get("kind"), str)
+                and isinstance(key.get("key"), str) and (key["kind"], key["key"]) in watched
+                for key in published
+            ):
+                matched.append(change_id)
+                if len(matched) > 1024:
+                    raise GoalNextConflict("Input change check exceeds its bound; reassess")
+    if not matched:
+        return ()
     with connection.cursor(row_factory=dict_row) as cursor:
         cursor.execute(
-            "SELECT *,%s::text AS view_id FROM semantic_runs.goal_gap_changes WHERE tenant_id=%s "
-            "AND producer_xid >= txid_snapshot_xmin(%s::txid_snapshot) "
-            "AND NOT txid_visible_in_snapshot(producer_xid,%s::txid_snapshot) "
-            "AND watch_keys @> ANY(%s::jsonb[]) ORDER BY change_id LIMIT 1025",
-            (
-                view_id,
-                str(principal.tenant_id),
-                change_snapshot,
-                change_snapshot,
-                [Jsonb([key]) for key in keys],
-            ),
+            """
+            SELECT change_id,required_compartments,access_scope_digest,event_kind,producer_key,
+                   origin_run_id,evidence_ids,object_ids,identity_alias_key,identity_reference_id,
+                   %s::text AS view_id
+            FROM semantic_runs.goal_gap_changes
+            WHERE tenant_id=%s AND change_id=ANY(%s) ORDER BY change_id
+            """,
+            (view_id, tenant, matched),
         )
         changes = cursor.fetchall()
-        if len(changes) > 1024:
-            raise GoalNextConflict("Input change check exceeds its bound; reassess")
         visible = []
         for change in changes:
             if goal_change_visible(cursor, principal, change, capability_reader=capability_reader):
@@ -122,12 +143,14 @@ def lock_next_inputs(
     connection: Connection[Any], principal: PrincipalContext, result: ReleasedGoalNext
 ) -> None:
     """Caller starts a serializable transaction. No inference or external calls inside it."""
-    _, objects = next_inputs(result)
-    lock_input_publishers(connection, principal, objects)
+    evidence, objects = next_inputs(result)
+    lock_input_publishers(connection, principal, objects, evidence)
 
 
 def lock_input_publishers(
-    connection: Connection[Any], principal: PrincipalContext, objects: tuple[ObjectId, ...]
+    connection: Connection[Any], principal: PrincipalContext,
+    objects: tuple[ObjectId, ...],
+    evidence: tuple[EvidenceId, ...],
 ) -> None:
     """Same short publisher fence for adoption and canonical closure."""
     # Reuse existing publisher fences. Try-locks avoid introducing a competing lock order
@@ -143,6 +166,29 @@ def lock_input_publishers(
         ).fetchone()
         if row is None or not row[0]:
             raise GoalNextConflict("Next dependency is being updated; retry acceptance")
+
+    # Document deletion and entitlement changes can move the document head without
+    # touching its prior Evidence section rows. Fence both kinds of writer here.
+    tenant, evidence_ids = str(principal.tenant_id), list(evidence)
+    try:
+        connection.execute(
+            "SELECT 1 FROM evidence.document_heads h WHERE h.tenant_id=%s AND EXISTS ("
+            "SELECT 1 FROM evidence.document_revision_sections s WHERE s.tenant_id=h.tenant_id "
+            "AND s.source_instance_id=h.source_instance_id AND s.document_key=h.document_key "
+            "AND s.evidence_id=ANY(%s)) FOR SHARE OF h NOWAIT",
+            (tenant, evidence_ids),
+        )
+        connection.execute(
+            "SELECT 1 FROM evidence.source_items h WHERE h.tenant_id=%s AND EXISTS ("
+            "SELECT 1 FROM evidence.items e WHERE e.tenant_id=h.tenant_id "
+            "AND e.source_instance_id=h.source_instance_id AND e.source_item_key=h.source_item_key "
+            "AND e.evidence_id=ANY(%s)) FOR SHARE OF h NOWAIT",
+            (tenant, evidence_ids),
+        )
+    except LockNotAvailable as error:
+        raise GoalNextConflict(
+            "Goal evidence source changed during publication. Reassess with current originals."
+        ) from error
 
 
 def fence_next(

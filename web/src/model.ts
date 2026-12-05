@@ -1,3 +1,4 @@
+import type { AnalyticsDomain } from "./api/analytics";
 export type GoalCondition =
   | "healthy"
   | "moving"
@@ -43,6 +44,25 @@ export type ProductOperation =
   | "runtime_settings"
   | "work"
   | "work_navigation"
+  | "simulated_staff_questions"
+  | "web_staff_questions"
+  | "staff_case_subscriptions"
+  | "shaurya_workspace"
+  | "shaurya_workflow_home"
+  | "shaurya_morning_brief"
+  | "shaurya_follow_up_issuer"
+  | "commitment_tracking"
+  | "commitment_review"
+  | "work_read"
+  | "invoices"
+  | "invoice_import"
+  | "invoice_review"
+  | "invoice_reconcile"
+  | "analytics"
+  | `analytics_${AnalyticsDomain}`
+  | `analytics_import_${AnalyticsDomain}`
+  | `analytics_preferences_${AnalyticsDomain}`
+  | "management_brief"
   | "decisions_navigation"
   | "capability_requests"
   | "company_write"
@@ -61,6 +81,8 @@ export type ProductOperation =
   | "route_transition"
   | "delegation_transition";
 export interface ProductSession {
+  company_name?: string;
+  reporting_timezone?: string;
   schema_version?: "product-browser-session-v1";
   identity?: {
     tenant_id: string;
@@ -680,7 +702,55 @@ export interface GoalPursuitProjection {
   message: string | null;
 }
 
+export interface InvoiceAskContext {
+  invoice: string;
+  as_of: string;
+  revision?: number | null;
+  line_id?: string | null;
+  calculation_version?: 1;
+}
+
+export interface AnalyticsAskContext {
+  domain: AnalyticsDomain;
+  finding_id?: string;
+  revision?: number;
+  as_of?: string;
+  filters?: Record<string, string>;
+}
+
+export type RuleValue =
+  string | number | boolean | null | RuleValue[] | { [key: string]: RuleValue };
+
+export interface StaffCasePreview {
+  plan: { [key: string]: RuleValue };
+  method: import("./api/workflows").CapabilityBindingRef;
+  token: string;
+  expires_at: string;
+  title?: string;
+}
+
 export interface AskResponse {
+  error?: string;
+  workspace_scope?: import("./api/client").WorkspaceAskScope;
+  workspace_sources?: { evidence_id: string; revision: number; rows?: number[] }[];
+  workspace_work_ids?: string[];
+  invoice_workflow_text?: boolean;
+  follow_up?: { domain: AnalyticsAskContext["domain"] };
+  staff_case_preview?: StaffCasePreview;
+  analytics_answer?: {
+    context: AnalyticsAskContext;
+    original: import("./api/work").ArtifactRef;
+    sheet: string | null;
+    data: Record<string, unknown>;
+    referenced_rows?: number[];
+    disposition: string;
+  };
+  invoice_answer?: {
+    context: InvoiceAskContext;
+    source: import("./api/work").ArtifactRef;
+    sheet: string | null;
+    rows: { line_id: string; row: number; receipt_id: string | null }[];
+  };
   requested_at?: string;
   current_view?: boolean;
   thread_id?: string;
@@ -794,10 +864,13 @@ export interface AskResponse {
 
 type WorkToolReference = { tool_id: string; version: number };
 
+export type SavedWorkReply = { message: string; committed_version: number };
+
 export interface WorkFrame {
   request: {
     command_id: string;
     outcome: string;
+    resource_ids?: string[];
     planning_required?: boolean;
     goal_id?: string | null;
     goal_version?: string | null;
@@ -836,7 +909,7 @@ export interface WorkFrame {
       description: string;
       tool: WorkToolReference;
       pointer: string;
-      equals_json: string;
+      equals_json: string | null;
       resource_ids?: string[];
       depends_on_resource_ids?: string[];
       exact_write?: { write_tool: WorkToolReference } | null;

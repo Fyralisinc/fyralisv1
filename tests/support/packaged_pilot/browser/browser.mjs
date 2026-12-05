@@ -118,15 +118,27 @@ async function setup(role) {
       );
       session.network.push(observed);
     }
+    const workId = session.recordWorkId;
+    const workList = url.pathname === "/api/work";
+    const recordedWork = workId && req.method() === "GET" &&
+      observed.responseBoundToRequest && response.ok() &&
+      (workList || decodeURIComponent(url.pathname) === "/api/work/" + workId);
     const read = (async () => {
-      const ask = /^\/api\/ask(?:\/[^/]+)?$/.test(url.pathname);
-      const draft =
-        req.method() === "POST" && url.pathname === "/api/ask/threads/draft";
+      // Browser navigation can discard the background lists before DevTools reads
+      // their bytes. Record their HTTP status only; conversation replies are evidence.
+      const ask = /^\/api\/ask(?:\/[^/]+)?$/.test(url.pathname) &&
+        !["/api/ask/threads", "/api/ask/follow-up-drafts"].includes(url.pathname);
       const command =
         req.method() === "POST" &&
         /\/(?:commands|control|commit)$/.test(url.pathname);
+      // The tests read draft state from the restored UI and native records
+      // through signed requests. A navigation can discard these unused bodies.
+      const invoiceImport =
+        config.jagadamba === true &&
+        req.method() === "POST" &&
+        url.pathname === "/api/invoices/import";
       if (
-        (ask || draft || command) &&
+        (ask || command || invoiceImport) &&
         response.headers()["content-type"]?.includes("json")
       ) {
         session.wires.push({
@@ -136,6 +148,21 @@ async function setup(role) {
           input: req.postDataJSON(),
           receipt: await response.json(),
         });
+      }
+      if (recordedWork) {
+        const body = await response.json();
+        const frames = workList ? body.items : [body.work];
+        const selected = frames.find((frame) => frame?.request?.command_id === workId);
+        if (selected) {
+          session.wires.push({
+            ...observed,
+            receipt: {
+              command_id: selected.request.command_id,
+              outcome: selected.request.outcome,
+              status: selected.status,
+            },
+          });
+        }
       }
       if (url.pathname === "/api/session" && response.ok()) {
         const body = await response.json();
@@ -181,13 +208,16 @@ async function setup(role) {
   });
   return session;
 }
-for (const role of ["operator", "reviewer"]) sessions[role] = await setup(role);
+for (const role of config.roles ?? ["operator", "reviewer"])
+  sessions[role] = await setup(role);
 
 function element(page, action) {
-  if (action.css) return page.locator(action.css);
+  const area = action.within ? page.locator(action.within).last() : page;
+  if (action.label) return area.getByLabel(action.label, { exact: action.exact ?? true });
+  if (action.css) return area.locator(action.css);
   if (action.text !== undefined)
-    return page.getByText(action.text, { exact: action.exact ?? true });
-  return page.getByRole(action.role ?? "button", {
+    return area.getByText(action.text, { exact: action.exact ?? true });
+  return area.getByRole(action.role ?? "button", {
     name: action.name,
     exact: action.exact ?? true,
   });
@@ -211,6 +241,8 @@ async function execute(session, action, role) {
     }
     case "open":
       return navigate(page, action.url);
+    case "back":
+      return page.goBack({ waitUntil: "domcontentloaded" });
     case "reload":
       return page.reload({ waitUntil: "domcontentloaded" });
     case "size":
@@ -220,6 +252,14 @@ async function execute(session, action, role) {
       });
     case "click":
       return element(page, action).click();
+    case "scroll-into-view":
+      return element(page, action).scrollIntoViewIfNeeded();
+    case "in-viewport":
+      assert(await element(page, action).evaluate((node) => {
+        const rect = node.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0 && rect.top >= 0 && rect.bottom <= innerHeight;
+      }), "Expected control to be within the viewport");
+      return;
     case "first-offered": {
       for (let i = 0; i < 80; ++i) {
         for (const choice of action.choices) {
@@ -244,6 +284,10 @@ async function execute(session, action, role) {
       return;
     case "type":
       return element(page, action).fill(action.value);
+    case "file":
+      return page.getByLabel(action.name, { exact: true }).setInputFiles(action.path);
+    case "select":
+      return element(page, action).selectOption(action.value);
     case "press":
       return element(page, action).press(action.key);
     case "visible":
@@ -293,6 +337,62 @@ async function execute(session, action, role) {
       );
       return;
     }
+    case "signed-response": {
+      const observed = () => session.network.some((row) =>
+        row.method === action.method && row.path === action.path &&
+        row.code === (action.code ?? 200) && row.responseBoundToRequest,
+      );
+      const attempts = Math.ceil((action.timeout ?? 25000) / 100);
+      for (let i = 0; i < attempts && !observed(); ++i) await sleep(100);
+      assert(observed(), "Missing signed response: " + action.method + " " + action.path);
+      return;
+    }
+    case "workflow-command": {
+      const attempts = Math.ceil((action.timeout ?? 30000) / 100);
+      for (let index = 0; index < attempts; ++index) {
+        if (session.wires.some((row) => row.method === "POST" &&
+            row.path.endsWith("/commands") && row.input?.operation === action.operation))
+          return;
+        await sleep(100);
+      }
+      throw Error("Signed workflow command did not settle: " + action.operation);
+    }
+    case "workflow-review": {
+      const buttons = [
+        ["Run this plan", false],
+        ["Continue recorded instruction", true],
+        ["Create plan", true],
+      ];
+      const end = Date.now() + (action.timeout ?? 130000);
+      while (Date.now() < end) {
+        for (const [name, click] of buttons) {
+          const control = page.locator(".workflow-review").last()
+            .getByRole("button", { name, exact: true });
+          if (!(await control.isVisible()) || !(await control.isEnabled())) continue;
+          if (!click) return;
+          await control.click();
+          await sleep(500);
+          break;
+        }
+        await sleep(200);
+      }
+      throw Error("The current workflow did not reach an employee review");
+    }
+    case "workflow-selection": {
+      const card = page.locator(".workflow-review").last();
+      const find = card.getByRole("button", { name: "Find saved method", exact: true });
+      const end = Date.now() + (action.timeout ?? 130000);
+      let clicked = false;
+      while (Date.now() < end) {
+        if (await card.locator(".work-receipt").isVisible()) return;
+        if (!clicked && await find.isVisible() && await find.isEnabled()) {
+          await find.click();
+          clicked = true;
+        }
+        await sleep(200);
+      }
+      throw Error("Saved method selection did not produce a Work receipt");
+    }
     case "home-attention-cleared": {
       const area = page.locator(
         "section[aria-label='Work needing your input']",
@@ -329,7 +429,8 @@ async function execute(session, action, role) {
         row.path === "/api/ask" &&
         row.input?.message_text === action.message &&
         row.receipt?.conversation_id;
-      for (let i = 0; i < 450; ++i) {
+      const attempts = Math.ceil((action.timeout ?? 45000) / 100);
+      for (let i = 0; i < attempts; ++i) {
         const admission = session.wires.find(submitted);
         const answer =
           admission &&
@@ -398,6 +499,49 @@ async function execute(session, action, role) {
       );
       return;
     }
+    case "record-work-read":
+      session.recordWorkId = action.id;
+      return;
+    case "shaurya-header-layout": {
+      const menu = page.getByRole("button", { name: "Workspace menu", exact: true });
+      await menu.waitFor({ state: "visible" });
+      const layout = await page.locator(".shaurya-topbar").evaluate((header) => {
+        const measure = (selector) => {
+          const { left, right, width, height } = header.querySelector(selector).getBoundingClientRect();
+          return { left, right, width, height };
+        };
+        return {
+          company: measure(".company-name"),
+          menu: measure(".shaurya-nav-toggle"),
+          account: measure(".account-menu summary"),
+          companyOverflow: getComputedStyle(header.querySelector(".company-name")).textOverflow,
+          viewport: innerWidth,
+        };
+      });
+      assert(layout.company.width > 0 && layout.companyOverflow === "ellipsis", JSON.stringify(layout));
+      assert(layout.company.right < layout.menu.left && layout.menu.right < layout.account.left, JSON.stringify(layout));
+      assert(layout.account.right <= layout.viewport && [layout.menu, layout.account].every(({ width, height }) => width >= 44 && height >= 44), JSON.stringify(layout));
+      return layout;
+    }
+    case "goal-achievement-layout": {
+      const completion = page.getByRole("region", { name: "Goal completion" });
+      await completion.getByRole("button", { name: "Open completed work" }).waitFor();
+      const layout = await completion.evaluate((region) => {
+        const heading = region.querySelector("h2");
+        const finding = region.querySelector(".brief-answer");
+        const work = region.querySelector(".brief-primary");
+        const status = region.querySelector(".brief-status");
+        const date = region.querySelector("time");
+        return {
+          readingOrder:
+            heading.getBoundingClientRect().bottom < finding.getBoundingClientRect().top &&
+            finding.getBoundingClientRect().bottom < work.getBoundingClientRect().top,
+          statusGap: date.getBoundingClientRect().left - status.getBoundingClientRect().right,
+        };
+      });
+      assert(layout.readingOrder && layout.statusGap >= 4, JSON.stringify(layout));
+      return;
+    }
     case "goal-typography": {
       const getRole = (name) =>
         page
@@ -417,7 +561,7 @@ async function execute(session, action, role) {
         return { position: current, completion: null };
       const next = await getRole("Path to completion");
       assert.deepEqual(current, next);
-      assert.deepEqual(current.slice(0, 2), ["18px", "600"]);
+      assert.deepEqual(current.slice(0, 2), ["21px", "640"]);
       return { position: current, completion: next };
     }
     default:
@@ -440,6 +584,10 @@ async function capture(session, phase, outcome) {
     path: path.join(results, file),
     animations: "disabled",
   });
+  if (session.recordWorkId) {
+    session.recordWorkId = undefined;
+    await Promise.allSettled([...work]);
+  }
   return {
     ...outcome,
     url: page.url(),
@@ -470,6 +618,10 @@ try {
         await readFile(path.join(requests, name), "utf8"),
       );
       const role = command.role ?? "operator";
+      if (command.fresh_session) {
+        await sessions[role].context.close();
+        sessions[role] = await setup(role);
+      }
       const session = sessions[role];
       assert(session);
       let completed = 0;
@@ -479,6 +631,8 @@ try {
           const observation = await execute(session, action, role);
           if (action.do === "goal-typography")
             details.push({ typography: observation });
+          if (action.do === "shaurya-header-layout")
+            details.push({ shauryaHeaderLayout: observation });
           if (action.do === "steer-if-offered")
             details.push({ steering: observation });
           completed++;

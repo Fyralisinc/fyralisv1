@@ -11,7 +11,7 @@ from pydantic import (
 )
 
 from fyralis.foundation import Contract, HandleKind, RunHandle
-from fyralis.foundation.goal_limits import (
+from fyralis.foundation import (
     GOAL_EXECUTION_BINDINGS,
     GOAL_MANAGED_DESTINATIONS,
     GOAL_NEXT_BASIS,
@@ -110,6 +110,14 @@ class GoalNextVerification(Contract):
     exact_write_tool_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
 
 
+class GoalNextAssignmentHistory(Contract):
+    """The assignment's own persisted Work and write custody."""
+
+    work_issued: bool
+    confirmed_writes: Annotated[int, Field(ge=0)]
+    unsettled_writes: Annotated[int, Field(ge=0)]
+
+
 class GoalNextOperations(Contract):
     tools: Annotated[tuple[GoalNextTool, ...], Field(max_length=100)]
     resource_ids: tuple[str, ...]
@@ -123,6 +131,9 @@ class GoalNextOperations(Contract):
     ) = Field(default=None, exclude_if=lambda v: v is None)
     approval_bindings: dict[str, str] = Field(
         default_factory=dict, max_length=100, exclude_if=lambda v: not v
+    )
+    assignment_history: GoalNextAssignmentHistory | None = Field(
+        default=None, exclude_if=lambda value: value is None
     )
     requester_instruction: Annotated[str, Field(min_length=1, max_length=16000)] | None = Field(
         default=None, exclude_if=lambda v: v is None

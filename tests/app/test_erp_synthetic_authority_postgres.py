@@ -600,8 +600,10 @@ def test_synthetic_guard_forward_migration_preserves_old_body_and_invoker(
         components=tuple(
             replace(
                 c,
-                migrations=tuple(
-                    p for p in c.migrations if c.name != "connector_runtime" or p <= relative
+                migrations=(
+                    c.migrations[: c.migrations.index(relative) + 1]
+                    if relative in c.migrations
+                    else c.migrations
                 ),
             )
             for c in full_bundle.components

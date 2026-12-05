@@ -11,13 +11,13 @@ from psycopg import Connection
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
-from fyralis.connectors.miro import (
+from fyralis.connectors import (
     MiroCheckpointV1,
     MiroInstallationV1,
     miro_checkpoint_resource_id_v1,
 )
-from fyralis.connectors.miro.native import authority_digest
-from fyralis.connectors.runtime import RawCaptureMessageV3
+from fyralis.connectors import miro_authority_digest as authority_digest
+from fyralis.connectors import RawCaptureMessageV3
 
 ConnectionFactory = Callable[[], Connection[Any]]
 

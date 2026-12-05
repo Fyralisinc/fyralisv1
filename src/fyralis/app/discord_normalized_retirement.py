@@ -27,7 +27,7 @@ from fyralis.app.source_onboarding_discord_runtime import (
     DiscordSourceOnboardingRuntimeConfigV1,
     discord_runtime_generation_v1,
 )
-from fyralis.connectors.runtime import (
+from fyralis.connectors import (
     RawCaptureCommandV3,
     RawCaptureMessageV3,
     RawCustodyReceiptV3,
@@ -35,7 +35,7 @@ from fyralis.connectors.runtime import (
     RawObjectReader,
     raw_object_key_v3,
 )
-from fyralis.connectors.runtime.types import raw_broker_message_bytes_v3
+from fyralis.connectors import raw_broker_message_bytes_v3
 from fyralis.evidence import RevisionCapability, SourceDescriptor
 from fyralis.ingestion import (
     EvidenceSnapshotEnvelopeV1,
@@ -563,7 +563,7 @@ def _gateway_original(
         DiscordGatewaySealedDispatchV1,
         discord_gateway_selection_digest_v1,
     )
-    from fyralis.connectors.discord.parsing import parse_gateway_dispatch_v1, parse_json_object_v1
+    from fyralis.connectors import parse_gateway_dispatch_v1, parse_json_object_v1
 
     digest = discord_gateway_selection_digest_v1(old)
     after = DiscordGatewayPositionV1.model_validate_json(row[5], strict=True)
@@ -625,7 +625,7 @@ def _gateway_original(
         ):
             raise PermissionError("Retired Discord Gateway prior checkpoint differs")
     if event == "READY":
-        from fyralis.connectors.discord import DiscordGatewayCursorV1
+        from fyralis.connectors import DiscordGatewayCursorV1
 
         application, user = data.get("application"), data.get("user")
         expected = DiscordGatewayCursorV1.model_validate(
@@ -667,12 +667,9 @@ def _managed_original_outputs(
     )
     from fyralis.app.discord_gateway_ingestion import DiscordGatewayControlV2
     from fyralis.app.discord_gateway_runtime import discord_gateway_selection_digest_v1
-    from fyralis.connectors.discord.normalization import (
-        DiscordNativeControlV1,
-        DiscordRawNormalizerV1,
-    )
-    from fyralis.connectors.discord.parsing import parse_json_object_v1
-    from fyralis.connectors.runtime import NormalizationOutputKindV1
+    from fyralis.connectors import DiscordNativeControlV1, DiscordRawNormalizerV1
+    from fyralis.connectors import parse_json_object_v1
+    from fyralis.connectors import NormalizationOutputKindV1
     from fyralis.ingestion import AuthorityAssertionV1, RawLineageV1
 
     lineage = value.raw_lineage

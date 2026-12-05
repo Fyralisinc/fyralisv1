@@ -1,8 +1,19 @@
 """Deterministic local Python import closure for source-bound qualification receipts."""
 
 import ast
+import subprocess
+import sys
 from functools import lru_cache
 from pathlib import Path
+
+
+def require_defined_runtime_names(root: Path) -> None:
+    """Check the packaged Python for unresolved names before issuing or running a proof."""
+    subprocess.run(
+        [sys.executable, "-m", "ruff", "check", "--select", "F821", "src/fyralis"],
+        cwd=root,
+        check=True,
+    )
 
 
 @lru_cache(maxsize=4096)

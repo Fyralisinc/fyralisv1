@@ -29,7 +29,7 @@ from fyralis.execution import (
 )
 from fyralis.foundation import AccessLabel, PrincipalContext
 from fyralis.semantic_loop import CapabilityReference, GoalNextQuestion
-from fyralis.semantic_loop.goal_next import GoalNextRecommendation
+from fyralis.semantic_loop import GoalNextRecommendation
 
 if TYPE_CHECKING:
     from fyralis.app.capability_request_work import CapabilityRequestWorkService
@@ -89,6 +89,10 @@ class CompanyWorkPreparation:
         self.new_work_limits = new_work_limits
         self.goal_completion: GoalWorkService | None = None
         self.workflow_authoring: WorkflowTrialReader | None = None
+        self.staff_case_recipe: Callable[..., PreparationRecipe | None] | None = None
+        self.staff_case_authority: Callable[
+            [PrincipalContext, PreparationCommand, PreparationAuthority], PreparationAuthority
+        ] | None = None
         self.origins: dict[
             str, Callable[[PrincipalContext, PreparationCommand], PreparationOrigin]
         ] = {"ask": self._ask_origin}
@@ -199,6 +203,8 @@ class CompanyWorkPreparation:
                 )
         if self.workflow_authoring is not None:
             allowed = self.workflow_authoring.constrain_authority(principal, command, allowed)
+        if self.staff_case_authority is not None:
+            allowed = self.staff_case_authority(principal, command, allowed)
         if origin.deadline is None or allowed.deadline <= origin.deadline:
             return allowed
         return replace(allowed, deadline=origin.deadline)
@@ -342,6 +348,10 @@ class CompanyWorkPreparation:
             )
         if origin.selection is not None and selected != origin.selection:
             raise PermissionError("The exact origin no longer permits this execution binding")
+        if self.staff_case_recipe is not None:
+            preset = self.staff_case_recipe(principal, command, current=current)
+            if preset is not None:
+                return preset
         binding = self.execution.read(
             principal,
             CapabilityReference(

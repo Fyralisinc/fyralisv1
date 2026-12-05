@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from fyralis.app.source_connection_lifecycle import SourceConnectionSnapshotV1
-from fyralis.connectors.runtime.acquisition import ConnectionFactory
+from fyralis.connectors import ConnectionFactory
 
 
 @dataclass(frozen=True)

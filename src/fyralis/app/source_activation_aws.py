@@ -14,7 +14,7 @@ from fyralis.app.source_connection_lifecycle import (
     SourceConnectionStateV1,
 )
 from fyralis.app.source_native_runner import GovernedNativeAcquisitionRunnerV1
-from fyralis.connectors.aws import (
+from fyralis.connectors import (
     AwsBootstrapCredentialsV1,
     AwsCheckpointV1,
     AwsInstallationV1,
@@ -22,11 +22,11 @@ from fyralis.connectors.aws import (
     AwsReadOnlyClientV1,
     AwsRejected,
     AwsSdkPort,
-    authority_digest,
+    aws_authority_digest as authority_digest,
     aws_capture_command_v1,
     replay_control,
 )
-from fyralis.connectors.runtime import (
+from fyralis.connectors import (
     AcquisitionCaptureAttemptV1,
     AcquisitionCaptureResultV1,
     AcquisitionLaneV1,

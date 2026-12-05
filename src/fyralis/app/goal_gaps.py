@@ -2,6 +2,7 @@
 
 import json
 from collections.abc import Callable, Generator, Iterator
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from datetime import datetime
 from hashlib import sha256
@@ -27,7 +28,8 @@ from fyralis.answering import (
     ReleasedQuestionAnswer,
     drive_steps,
 )
-from fyralis.answering.goal_gap_store import PURSUIT_REFRESH_PREFIX
+from fyralis.answering import PURSUIT_REFRESH_PREFIX
+from fyralis.answering import SavedGoalSelection
 from fyralis.app.goal_feedback import (
     GOAL_FEEDBACK_SOURCES,
     _original_packet_config,
@@ -55,7 +57,7 @@ from fyralis.foundation import (
     RunId,
     SystemClock,
 )
-from fyralis.providers.pursuit_dispatch import current_pursuit_id
+from fyralis.providers import current_pursuit_id
 from fyralis.retrieval import PostgresRetrieval, RetrievalSnapshot, make_run_handle
 from fyralis.semantic_loop import (
     CapabilityUse,
@@ -65,8 +67,8 @@ from fyralis.semantic_loop import (
     SemanticExecutionConfig,
     SemanticRunConflict,
 )
-from fyralis.semantic_loop.goal_assessment import GoalAssessmentContext
-from fyralis.semantic_loop.investigations import InvestigationDecisionEffect
+from fyralis.semantic_loop import GoalAssessmentContext
+from fyralis.semantic_loop import InvestigationDecisionEffect
 
 
 class GoalGapDenied(PermissionError):
@@ -232,9 +234,22 @@ class GoalGapService:
 
     def read_goal(self, principal: PrincipalContext, goal_id: str) -> GoalVersion:
         """Fresh authorized intent without loading or disclosing an assessment closure."""
-        goal, _, _ = self._current_goal(principal, goal_id)
+        goal = self._goals.read_current(principal.tenant_id, principal, goal_id)
+        if goal is None:
+            raise GoalGapDenied("Goal is absent or inaccessible")
         self._authorize_read(principal, goal)
         return goal
+
+    def select_goal(
+        self,
+        principal: PrincipalContext,
+        goal_id: str,
+        *,
+        snapshot: RetrievalSnapshot | None = None,
+    ) -> tuple[GoalVersion, int]:
+        goal, _, publication = self._current_goal(principal, goal_id, snapshot=snapshot)
+        self._authorize_read(principal, goal)
+        return goal, publication
 
     def request_refresh(
         self,
@@ -546,9 +561,14 @@ class GoalGapService:
                         completion_sources = tuple(
                             str(e) for e in pursuit_context.required_evidence_ids
                         )
+                        # The model receives executed arguments only through the
+                        # provider's issued-evidence projection.
+                        orientation = pursuit_context.model_dump_json(
+                            exclude={"sources": {"__all__": {"verified_lookup"}}},
+                        )
                         completion_context = (
                             "\nNATIVE_GOAL_ASSESSMENT_CONTEXT\n"
-                            + pursuit_context.model_dump_json()
+                            + orientation
                             + "\nAssess the declared outcome against current original evidence. "
                             "Work success is not Goal achievement. Return achievement status, "
                             "rationale and cited original basis. Conditions and plans do not "
@@ -562,6 +582,18 @@ class GoalGapService:
                         pursuit_context is not None and pursuit_context.execution_check
                     )
                     gap_version = "goal-gap-v16" if pursuit_context is not None else "goal-gap-v14"
+                    arrived: tuple[EvidenceId, ...] = ()
+                    if pursuit_id is not None and execution_check and lease.prior_assessment_id:
+                        from fyralis.app.goal_gap_worker import GoalGapChangeRouter
+
+                        arrived = GoalGapChangeRouter(self._connect).arrived_originals(
+                            principal,
+                            lease.view_id,
+                            lease.prior_assessment_id,
+                            tuple(map(str, (goal.owner_object_id, *goal.grounded_object_ids))),
+                            change_snapshot,
+                            pursuit_id=pursuit_id,
+                        )
                     if assessment_only or execution_check:
                         packet_config = _original_packet_config(self._config, search_rounds=0)
                     question = (
@@ -578,6 +610,9 @@ class GoalGapService:
                     )
                     request = QuestionRequest(
                         goal_assessment_context=pursuit_context,
+                        # This reassessment was triggered by these current originals.
+                        # Reserve their slots alongside the pinned Work and intent evidence.
+                        required_evidence_ids=arrived,
                         priority_evidence_ids=tuple(EvidenceId(e) for e in completion_sources),
                         capability_context=capability_context,
                         learning_run_inputs=learning_run_inputs,
@@ -586,6 +621,7 @@ class GoalGapService:
                                 (
                                     *capability_sources,
                                     *feedback_sources,
+                                    *arrived,
                                     *prior_sources,
                                     *(EvidenceId(e) for e in completion_sources),
                                     *(
@@ -767,15 +803,28 @@ class GoalGapService:
         snapshot: RetrievalSnapshot | None = None,
         publication_sequence: int | None = None,
         include_connections: bool = True,
+        require_current: bool = False,
     ) -> GoalWithGap:
         result = self._get(
-            principal, goal_id, snapshot=snapshot, publication_sequence=publication_sequence
+            principal,
+            goal_id,
+            snapshot=snapshot,
+            publication_sequence=publication_sequence,
+            require_current=require_current,
         )
         connections = (
             ()
             if not include_connections or self._connection_reader is None
             else self._connection_reader(principal, goal_id)
         )
+        return self._display_gap(principal, result, connections)
+
+    def _display_gap(
+        self,
+        principal: PrincipalContext,
+        result: GoalWithGap,
+        connections: tuple[dict[str, Any], ...] = (),
+    ) -> GoalWithGap:
         gap = result.current_gap
         if gap.assessment_id and gap.freshness != "unavailable":
             gap = gap.model_copy(
@@ -807,6 +856,75 @@ class GoalGapService:
             }
         )
 
+    def read_page(
+        self,
+        principal: PrincipalContext,
+        goal_ids: tuple[str, ...],
+        *,
+        snapshot: RetrievalSnapshot | None = None,
+        publication_sequence: int | None = None,
+    ) -> dict[str, GoalWithGap]:
+        """Authorize independent records with bounded concurrency and keep page order."""
+        if not goal_ids:
+            return {}
+
+        if snapshot is None:
+            snapshot = self._retrieval.freeze_snapshot(
+                principal.tenant_id, principal, RunId("goal-gap-read:" + uuid4().hex)
+            )
+        selected = self._goals.load(
+            principal.tenant_id,
+            principal,
+            snapshot,
+            goal_ids=goal_ids,
+            publication_sequence=publication_sequence,
+        )
+        goals = {goal.goal_id: goal for goal in selected.goals}
+        if not goals.keys() >= set(goal_ids):
+            raise GoalGapDenied("Goal is absent or inaccessible")
+
+        access = None
+        try:
+            evidence, objects = self._store.assessment_inputs_for_page(
+                principal,
+                goal_ids,
+                publication_sequence,
+            )
+            if evidence or objects:
+                access = self._answering.prepare_current_input_access(principal, evidence, objects)
+        except Exception:
+            # Preserve independent record reads if a shared permission query fails.
+            pass
+
+        def read(goal_id: str) -> GoalWithGap:
+            with self._answering.use_current_input_access(access):
+                result = self._read_selected_gap(principal, goals[goal_id])
+                return self._display_gap(principal, result)
+
+        with ThreadPoolExecutor(
+            max_workers=min(4, len(goal_ids)), thread_name_prefix="goal-list"
+        ) as reads:
+            return dict(zip(goal_ids, reads.map(read, goal_ids), strict=True))
+
+    def read_saved_answer(
+        self,
+        principal: PrincipalContext,
+        goal_id: str,
+        *,
+        snapshot: RetrievalSnapshot | None = None,
+        publication_sequence: int | None = None,
+        selection: SavedGoalSelection | None = None,
+    ) -> GoalWithGap:
+        """Read an authorized assessment answer without its display projection."""
+        return self._get(
+            principal,
+            goal_id,
+            snapshot=snapshot,
+            publication_sequence=publication_sequence,
+            answer_only=True,
+            selection=selection,
+        )
+
     def _get(
         self,
         principal: PrincipalContext,
@@ -814,30 +932,61 @@ class GoalGapService:
         *,
         snapshot: RetrievalSnapshot | None = None,
         publication_sequence: int | None = None,
+        answer_only: bool = False,
+        selection: SavedGoalSelection | None = None,
+        require_current: bool = False,
     ) -> GoalWithGap:
         goal, _, _ = self._current_goal(
             principal, goal_id, snapshot=snapshot, publication_sequence=publication_sequence
         )
+        return self._read_selected_gap(
+            principal,
+            goal,
+            answer_only=answer_only,
+            selection=selection,
+            require_current=require_current,
+        )
+
+    def _read_selected_gap(
+        self,
+        principal: PrincipalContext,
+        goal: GoalVersion,
+        *,
+        answer_only: bool = False,
+        selection: SavedGoalSelection | None = None,
+        require_current: bool = False,
+    ) -> GoalWithGap:
         self._authorize_read(principal, goal)
         view = self._store.get_view(principal, goal.version_id)
         if view is None:
+            if require_current:
+                raise GoalGapDenied("No accessible current assessment")
             return GoalWithGap(goal=goal, current_gap=GoalGapRead(goal_version_id=goal.version_id))
-        assessment = (
-            None
-            if view.latest_assessment_id is None
-            else self._store.get_assessment(principal, view.latest_assessment_id)
+        assessment_id = view.latest_assessment_id if selection is None else selection.assessment_id
+        dirty = (
+            view.completed_generation < view.requested_generation
+            or assessment_id != view.latest_assessment_id
         )
-        dirty = view.completed_generation < view.requested_generation
+        stale = dirty or goal.status != "active"
+        if require_current and (stale or assessment_id is None):
+            raise GoalGapDenied("No accessible current assessment")
+        assessment = (
+            None if assessment_id is None else self._store.get_assessment(principal, assessment_id)
+        )
+        if assessment is not None and assessment.goal_version_id != goal.version_id:
+            raise GoalGapDenied("Saved assessment belongs to another Goal version")
         refresh_state: Literal["idle", "pending", "running", "failed"] = (
             "pending" if dirty else "idle"
         )
-        latest = self._store.latest_refresh(principal, view.view_id)
-        if latest is not None and dirty:
+        latest = self._store.latest_refresh(principal, view.view_id) if dirty else None
+        if latest is not None:
             if latest.status == "running":
                 refresh_state = "running"
             elif latest.status in {"failed", "indeterminate"}:
                 refresh_state = "failed"
         if assessment is None:
+            if require_current:
+                raise GoalGapDenied("No accessible current assessment")
             return GoalWithGap(
                 goal=goal,
                 current_gap=GoalGapRead(
@@ -849,18 +998,22 @@ class GoalGapService:
         try:
             with self._answering.authorization_boundary():
                 try:
-                    self.reauthorize_assessment(principal, assessment, current=True)
+                    self._reauthorize_current_assessment(principal, assessment)
                 except (
                     SemanticRunConflict,
                     QuestionCoverageChanged,
                     QuestionInputsChanged,
                     GoalGapConflict,
                 ):
-                    # A changed input affects applicability. Return the stored answer only
-                    # after separately authorizing its complete historical closure.
+                    if require_current:
+                        raise
+                    stale = True
+                    # A current check already includes the saved input closure.
+                    # Only the historical fallback needs to authorize it again.
                     self._answering.reauthorize_saved(principal, assessment.released)
-                    dirty = True
-        except Exception:
+        except Exception as error:
+            if require_current:
+                raise GoalGapDenied("No accessible current assessment") from error
             return GoalWithGap(
                 goal=goal,
                 current_gap=GoalGapRead(
@@ -870,15 +1023,24 @@ class GoalGapService:
                     refresh_state=refresh_state,
                 ),
             )
-        return GoalWithGap(
-            goal=goal,
-            current_gap=self._assessment_read(
+        freshness: Literal["current", "stale"] = "stale" if stale else "current"
+        if answer_only:
+            gap = GoalGapRead(
+                goal_version_id=assessment.goal_version_id,
+                root_question_id=assessment.root_id,
+                assessment_id=assessment.assessment_id,
+                answer=assessment.released.answer,
+                freshness=freshness,
+                refresh_state=refresh_state,
+            )
+        else:
+            gap = self._assessment_read(
                 assessment,
-                freshness="stale" if dirty or goal.status != "active" else "current",
+                freshness=freshness,
                 refresh_state=refresh_state,
                 current_projection=True,
-            ),
-        )
+            )
+        return GoalWithGap(goal=goal, current_gap=gap)
 
     def history(
         self,
@@ -916,9 +1078,18 @@ class GoalGapService:
         stored = self._store.get_assessment(principal, assessment.assessment_id)
         if stored != assessment:
             raise GoalGapDenied("Assessment does not match its native publication")
-        self._answering.reauthorize_saved(principal, assessment.released)
-        if not current:
-            return
+        if current:
+            self._reauthorize_current_assessment(principal, assessment, connection=connection)
+        else:
+            self._answering.reauthorize_saved(principal, assessment.released)
+
+    def _reauthorize_current_assessment(
+        self,
+        principal: PrincipalContext,
+        assessment: GapAssessment,
+        *,
+        connection: Connection[Any] | None = None,
+    ) -> None:
         view = self._store.get_view(principal, assessment.goal_version_id)
         goal, _, _ = self._current_goal(principal, assessment.goal_id)
         if (
@@ -948,8 +1119,16 @@ class GoalGapService:
                 != {s.evidence_id: s.role for s in context.sources}
             ):
                 raise QuestionInputsChanged("Required assessment originals changed; reassess")
+            current_lookups = {
+                source.evidence_id: source.verified_lookup for source in native.sources
+            }
             ledger = EvidenceLedger(cast(Any, self._connect))
             for source in context.sources:
+                if (
+                    source.verified_lookup is not None
+                    and source.verified_lookup != current_lookups[source.evidence_id]
+                ):
+                    raise QuestionInputsChanged("Verified lookup changed; reassess")
                 original = ledger.get(principal.tenant_id, source.evidence_id, principal)
                 if original is None:
                     raise GoalGapDenied("Required assessment original is inaccessible")

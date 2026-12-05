@@ -368,15 +368,6 @@
   width: fit-content;
   padding-block: 6px;
 }
-.conversation-return {
-  align-self: center;
-  margin: 8px 24px;
-  font: inherit;
-  color: var(--accent);
-  background: transparent;
-  border: 0;
-  padding: 8px;
-}
 .goal-conversation-history {
   font: inherit;
   background: transparent;

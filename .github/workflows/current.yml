@@ -4,6 +4,7 @@ on:
     branches:
       - main
       - codex/fyralisv1-consolidated
+      - codex/fyralis-saurya
   pull_request:
 
 jobs:

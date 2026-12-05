@@ -160,7 +160,7 @@ def test_normal_qualified_runner_denies_before_credentials_or_process(tmp_path, 
         authorize_contact=(lambda _: reject()) if denied == "spending" else unexpected,
     )
     scope = PursuitDispatch("synthetic", unexpected, unexpected, unexpected, False, lambda: None)
-    with pursuit_dispatch(scope), pytest.raises(PermissionError):
+    with pursuit_dispatch(scope), pytest.raises(PursuitDispatchDenied, match="Not authorized"):
         transport.runner("ask")(("codex", "--final"), "synthetic", tmp_path, 1)
     assert not (tmp_path / "receipts").exists()
 
@@ -343,3 +343,27 @@ def test_missing_critical_target_blocks_before_any_test_dispatch(tmp_path, monke
     monkeypatch.setattr(gate, "FAST_NODE_IDS", ("tests/synthetic.py::missing",))
     monkeypatch.setattr(gate.subprocess, "run", collect_only)
     assert gate.run_checks(tmp_path)[0] == 1
+
+
+def test_execution_inventory_failure_stops_before_native_shards(tmp_path, monkeypatch):
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    from scripts import qualify_goal_work_loop as gate
+
+    selected = (gate.EXECUTION_MATRIX, "tests/synthetic.py::critical", "tests/synthetic.py::broad")
+    dispatched = []
+
+    def invoke(command, **kwargs):
+        if "--collect-only" in command:
+            return SimpleNamespace(returncode=0, stdout="\n".join(selected), stderr="")
+        dispatched.extend(node for node in command if node in selected)
+        report = next(arg.split("=", 1)[1] for arg in command if arg.startswith("--junitxml="))
+        Path(report).write_text('<testsuite><testcase name="inventory"><failure/></testcase></testsuite>')
+        return SimpleNamespace(returncode=1)
+
+    monkeypatch.setattr(gate, "FAST_NODE_IDS", selected[:2])
+    monkeypatch.setattr(gate.subprocess, "run", invoke)
+    assert gate.run_checks(tmp_path) == (1, selected)
+    assert dispatched == [gate.EXECUTION_MATRIX]
+    assert (tmp_path / "junit.xml").read_text().count("<failure") == 1

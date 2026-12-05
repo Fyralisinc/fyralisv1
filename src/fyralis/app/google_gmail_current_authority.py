@@ -15,13 +15,13 @@ from fyralis.app.source_connection_postgres import PostgresSourceConnectionStore
 from fyralis.app.source_onboarding_google_gmail_runtime import (
     GoogleGmailSourceOnboardingRuntimeConfigV1,
 )
-from fyralis.connectors.gmail import (
+from fyralis.connectors import (
     GmailInstallationConfigV1,
     PostgresGmailMailboxState,
     gmail_authority_digest_v1,
 )
 from fyralis.evidence import Evidence, EvidenceLedger
-from fyralis.evidence.postgres import ConnectionFactory
+from fyralis.evidence import ConnectionFactory
 from fyralis.foundation import EvidenceId, PrincipalContext, PrincipalId, TenantId
 from fyralis.ingestion import AuthorityAssertionV1
 

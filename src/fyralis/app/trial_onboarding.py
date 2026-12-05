@@ -39,7 +39,7 @@ from fyralis.connectors import (
     SourceHttpLimitsV1,
     SourceRuntimeCredentialV1,
 )
-from fyralis.connectors.notion.managed_types import ManagedNotionInstallationConfigV2
+from fyralis.connectors import ManagedNotionInstallationConfigV2
 from fyralis.foundation import Contract, TenantId
 
 _MAX_CONFIGURATION_BYTES = 1_048_576

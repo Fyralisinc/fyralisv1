@@ -5,7 +5,9 @@ import json
 import jsonschema
 import pytest
 
+from fyralis.providers import CodexCliConfig
 from fyralis.providers.codex_cli import _parse_transport_response, _strict_output_schema
+from fyralis.providers.product_ask_cli import ProductAskCliProvider
 from fyralis.semantic_loop import AnswerCall
 from tests.execution.test_goal_completion import goal_company as goal_company
 from tests.product.test_goal_work_boundary_recovery import read_assignment
@@ -17,16 +19,46 @@ def test_compact_provider_reassessment_closes_from_current_evidence_on_original_
     goal_company, tmp_path
 ):
     runtime, _, principal, goal, service, initial, model, _ = install_world(goal_company, tmp_path)
+    provider = ProductAskCliProvider(CodexCliConfig())
     seen = []
+    corrected = []
     original_deliberate = model.deliberate
+
+    def bind_condition(request, source, proposed):
+        if request.repair_scope is None:
+            return proposed
+        assert {issue.code for issue in request.repair_scope.issues} == {
+            "goal_next_condition_not_issued",
+        }
+        (condition,) = request.goal_next_context.gap_conditions
+        corrected.append(condition.condition_id)
+        return proposed.model_copy(
+            update={
+                "recommendation": proposed.recommendation.model_copy(
+                    update={"target_condition_ids": (condition.condition_id,)},
+                )
+            }
+        )
+
+    model.recommendation = bind_condition
 
     def conclude(request):
         context = request.goal_assessment_context
-        if not request.allow_goal_gap or context is None or not context.execution_check:
+        if not request.allow_goal_gap or context is None:
             return original_deliberate(request)
+        assert context.execution_check, "Supplied current observations require a compact verdict"
+        prompt = provider.render_prompt(
+            request.model_copy(update={"max_input_characters": 100_000})
+        )
+        assert "Return one answer with goal_gap" in prompt
+        assert "FINAL ANSWER CHECK" not in prompt
+        assert "Every factual paragraph" not in prompt
         assert request.remaining_search_rounds == 0
         assert "search_memory" not in {tool.value for tool in request.allowed_tools}
-        source = next(e for e in request.context.visible_evidence if "conversion=26%" in e.content)
+        conversion = 26 if seen else 18
+        source = next(
+            e for e in request.context.visible_evidence if f"conversion={conversion}%" in e.content
+        )
         basis = [source.handle.token]
         answer = {
             "calls": [
@@ -34,20 +66,20 @@ def test_compact_provider_reassessment_closes_from_current_evidence_on_original_
                     "tool": "answer",
                     "goal_gap": {
                         "achievement": {
-                            "status": "achieved",
-                            "rationale": "Current conversion is 26%, above the 25% target.",
+                            "status": "achieved" if seen else "not_achieved",
+                            "rationale": f"Current conversion is {conversion}% against a 25% target.",
                             "basis_evidence": basis,
                         },
                         "brief": {
                             "title": "Meet the conversion target",
-                            "position": "Measured conversion is 26%.",
+                            "position": f"Measured conversion is {conversion}%.",
                             "basis_evidence": basis,
                         },
                         "conditions": [
                             {
                                 "label": "Conversion",
-                                "summary": "An independent CRM measurement exceeds 25%.",
-                                "status": "satisfied",
+                                "summary": f"Independent CRM measurement shows {conversion}%.",
+                                "status": "satisfied" if seen else "unsatisfied",
                                 "basis_evidence": basis,
                             }
                         ],
@@ -75,7 +107,15 @@ def test_compact_provider_reassessment_closes_from_current_evidence_on_original_
 
     model.deliberate = conclude
     observed = advance_until(service, principal, initial.pursuit_id, "observe")
-    assert observed.phase == "observe", (observed.status, observed.message)
+    assert observed.phase == "observe", (
+        observed.status,
+        observed.message,
+        [
+            [issue.model_dump_json() for issue in turn.repair_scope.issues]
+            for turn in model.requests
+            if turn.repair_scope is not None
+        ],
+    )
     measurement = commit_evidence(
         runtime.evidence,
         principal.tenant_id,
@@ -93,8 +133,9 @@ def test_compact_provider_reassessment_closes_from_current_evidence_on_original_
     assert ready.status == "active", ready.message
     result = service.advance_pursuit(principal, initial.pursuit_id)
     assert result.status == "achieved", result.message
-    assert len(seen) == 1
-    reassessment = seen[0].goal_assessment_context
+    assert len(seen) == 2
+    assert len(corrected) == 1
+    reassessment = seen[1].goal_assessment_context
     assert reassessment is not None
     assert measurement.evidence_id in reassessment.required_evidence_ids
     assert len(reassessment.sources) > 1
@@ -102,6 +143,131 @@ def test_compact_provider_reassessment_closes_from_current_evidence_on_original_
     assert reopened.assignment.status == "achieved"
     assert reopened.observation.evidence_ids == (measurement.evidence_id,)
     assert runtime.goal_gaps.read_goal(principal, goal.goal_id).close_reason == "achieved"
+
+
+def test_measured_goal_closes_with_an_advisory_unknown(goal_company, tmp_path):
+    from fyralis.semantic_loop.goal_gap import GoalGapCondition
+
+    runtime, _, principal, goal, service, initial, model, _ = install_world(goal_company, tmp_path)
+    measurement = commit_evidence(
+        runtime.evidence,
+        principal.tenant_id,
+        source="synthetic-crm",
+        item="measured-cohort",
+        content="Synthetic CRM original: conversion=26%; qualified population=100.",
+    )
+
+    def assess_scope(_turn, source, gap):
+        return gap.model_copy(
+            update={
+                "conditions": (
+                    GoalGapCondition(
+                        label="Measured cohort",
+                        summary="The measured 26% exceeds the 25% target.",
+                        status="satisfied",
+                        basis_evidence=(source.handle,),
+                    ),
+                    GoalGapCondition(
+                        label="Long-term reliability",
+                        summary="Future cohorts have not been measured.",
+                        status="unknown",
+                        basis_evidence=(source.handle,),
+                    ),
+                )
+            }
+        )
+
+    model.achievement_for = assess_scope
+    service.supply_pursuit_sources(
+        principal,
+        initial.pursuit_id,
+        command_id="current-cohort",
+        evidence_ids=(measurement.evidence_id,),
+    )
+    ready = advance_until(service, principal, initial.pursuit_id, "close")
+    assert ready.status == "active" and ready.phase == "close", ready.message
+    result = service.advance_pursuit(principal, initial.pursuit_id)
+    assert result.status == "achieved", result.message
+    closed = runtime.goal_gaps.read_goal(principal, goal.goal_id)
+    assert closed.close_reason == "achieved"
+    assert closed.operation_evidence_ids == (measurement.evidence_id,)
+
+
+@pytest.mark.parametrize("matches", [True, False])
+def test_goal_closure_uses_admitted_exact_readback_without_a_model_citation(
+    goal_company, tmp_path, matches
+):
+    from fyralis.semantic_loop import GoalSuccessCriterion
+    from fyralis.semantic_loop.goal_gap import GoalGapCondition
+
+    criterion = GoalSuccessCriterion(
+        key="crm-readback",
+        statement="The exact update was independently read back.",
+        proof_source="synthetic-readback",
+        proof_item_key="operation-42",
+        proof_fields={"/matches": True, "/revision": "42"},
+    )
+    runtime, _, p, goal, service, initial, model, _ = install_world(
+        goal_company,
+        tmp_path,
+        success_criteria=(criterion,),
+    )
+    measurement = commit_evidence(
+        runtime.evidence,
+        p.tenant_id,
+        source="synthetic-crm",
+        item="current-cohort",
+        content="Synthetic CRM original: conversion=26%; qualified population=100.",
+    )
+    readback = commit_evidence(
+        runtime.evidence,
+        p.tenant_id,
+        source=criterion.proof_source,
+        item=criterion.proof_item_key,
+        content=json.dumps({"matches": matches, "revision": "42"}),
+    )
+
+    def assess(_turn, source, gap):
+        assert source.content == measurement.candidate.content
+        return gap.model_copy(
+            update={
+                "conditions": (
+                    GoalGapCondition(
+                        label="Exact readback",
+                        summary="The conversion target was met.",
+                        status="satisfied",
+                        basis_evidence=(source.handle,),
+                        completion_key=criterion.key,
+                        completion_statement=criterion.statement,
+                    ),
+                )
+            }
+        )
+
+    model.achievement_for = assess
+    service.supply_pursuit_sources(
+        p,
+        initial.pursuit_id,
+        command_id="admit-exact-check",
+        evidence_ids=(measurement.evidence_id, readback.evidence_id),
+    )
+    ready = advance_until(service, p, initial.pursuit_id, "close")
+    assert ready.status == "active" and ready.phase == "close", ready.message
+    calls = len(model.requests)
+    result = service.advance_pursuit(p, initial.pursuit_id)
+    assert len(model.requests) == calls
+    reopened = read_assignment(service, p, initial.pursuit_id)
+    canonical = runtime.goal_gaps.read_goal(p, goal.goal_id)
+    assert reopened.assignment.assignment_id == initial.pursuit_id
+    if matches:
+        assert result.status == reopened.assignment.status == "achieved", result.message
+        assert canonical.close_reason == "achieved"
+        assert canonical.operation_evidence_ids == (readback.evidence_id,)
+        assert measurement.evidence_id in reopened.observation.evidence_ids
+        assert readback.evidence_id in reopened.observation.evidence_ids
+    else:
+        assert canonical.status == "active" and reopened.assignment.status != "achieved"
+        assert "eligible independent evidence" in result.message
 
 
 def test_live_basis_stop_names_the_required_read_in_next_on_the_same_assignment(

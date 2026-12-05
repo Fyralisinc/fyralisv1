@@ -114,6 +114,19 @@ def test_local_session_uses_actual_preview_wrapper_and_preserves_read_only_scope
     assert SECRET not in json.dumps(body)
 
 
+def test_invoice_write_profile_requires_signed_session_and_csrf(tmp_path):
+    downstream = Downstream()
+    app = with_client(preview_host(session_app(downstream), tmp_path, invoice_writes=True))
+    _, headers, session = invoke(app, "GET", "/api/session", HEADERS)
+    cookie = (b"cookie", headers["set-cookie"].split(";", 1)[0].encode())
+    assert invoke(app, "POST", "/api/invoices/import", (*HEADERS, cookie))[0] == 403
+    authorized = (*HEADERS, cookie, (b"origin", ORIGIN.encode()),
+                  (b"x-fyralis-csrf", session["csrf_token"].encode()))
+    assert invoke(app, "POST", "/api/invoices/import", authorized)[0] == 200
+    assert downstream.calls[-1]["path"] == "/invoices/import"
+    assert invoke(app, "POST", "/api/goals", authorized)[0] == 403
+
+
 def test_local_preview_ports_do_not_replace_each_others_browser_session():
     """Cookies share a host across ports, unlike browser origins."""
     apps = []

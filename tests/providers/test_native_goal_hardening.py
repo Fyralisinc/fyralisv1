@@ -171,9 +171,10 @@ def test_sdk_default_next_search_is_bounded_and_delta_view_matches_fresh_restore
             read = next(tool for tool in tools if tool.name == "read_goal_reasoning")
             properties = read.input_schema["properties"]
             assert properties["view"]["default"] == "changes"
-            assert properties["view"]["enum"] == ["changes", "restore"]
+            assert properties["view"]["enum"] == ["changes", "restore", "full"]
             assert "refresh" not in properties
             assert 'view="restore" only if earlier context/catalogs were lost' in read.description
+            assert 'use view="full" only when a missing whole' in read.description
             invalid = await sdk.call_tool("read_goal_reasoning", {"view": "refresh"})
             assert invalid.is_error
             first = (await sdk.call_tool("read_goal_reasoning", {})).structured_content

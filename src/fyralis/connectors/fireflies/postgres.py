@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Callable
+from contextlib import AbstractContextManager
 from datetime import datetime
 from types import SimpleNamespace
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
+from psycopg import Connection
 from psycopg.types.json import Jsonb
 
 from fyralis.connectors.fireflies.types import FirefliesInstallationConfigV1
@@ -19,14 +22,13 @@ from fyralis.connectors.runtime import (
     RawCustodyReceiptV3,
     capture_raw_page_v3,
 )
-from fyralis.evidence.postgres import ConnectionFactory
 
 if TYPE_CHECKING:
     from .governed import FirefliesRawCustody
 
 
 class FirefliesTranscriptCustodyStoreV1:
-    def __init__(self, connect: ConnectionFactory) -> None:
+    def __init__(self, connect: Callable[[], AbstractContextManager[Connection[Any]]]) -> None:
         self._connect = connect
 
     def preparing_broker(self, broker: RawBroker) -> RawBroker:

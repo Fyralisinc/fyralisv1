@@ -234,6 +234,7 @@ def decode_learning_submission(
         "request_assessment",
         "human_question",
         "read_coverage",
+        "keep_inquiry_open",
     }
     if isinstance(value, dict) and (extra := set(value) - allowed):
         return None, [
@@ -299,7 +300,9 @@ def learning_effect_schema(
     related = {"type": "array", "maxItems": 64, "items": reference}
     branches = []
 
-    def branch(decisions: list[str], properties: dict[str, object]) -> None:
+    def branch(
+        decisions: list[str], properties: dict[str, object], *, optional: tuple[str, ...] = ()
+    ) -> None:
         from fyralis.providers.capability_wire import capability_schema
 
         schema = _object_schema(
@@ -376,6 +379,13 @@ def learning_effect_schema(
                     cast(list[str], schema["required"]).append(name)
         if capability_review_required and not (context and context.capability_writes):
             cast(list[str], schema["required"]).append("capability_review")
+        for name in optional:
+            cast(list[str], schema["required"]).remove(name)
+        if "novelty_reason" in optional:
+            schema["dependentRequired"] = {
+                "novelty_reason": ["next_needed"],
+                "reuse_investigation_id": ["next_needed"],
+            }
         branches.append(schema)
 
     if context is None or context.target_entry_version_id is None:
@@ -460,8 +470,26 @@ def learning_effect_schema(
             proposal["dimension"] = {"type": "string", "minLength": 1, "maxLength": 200}
         proposal_schema = _object_schema(proposal)
         cast(list[str], proposal_schema["required"]).remove("capability")
-        branch(["learned_belief"], {"assessment": assessment, "proposal": proposal_schema})
-    return {"title": "learning-effect-wire-v14", "anyOf": branches}
+        follow_up = (
+            {
+                "next_needed": clause,
+                **(
+                    {"novelty_reason": clause, "reuse_investigation_id": text}
+                    if context is None or context.investigation is None
+                    else {}
+                ),
+            }
+            if context is None
+            or context.investigation is None
+            or context.investigation.status == "open"
+            else {}
+        )
+        branch(
+            ["learned_belief"],
+            {"assessment": assessment, "proposal": proposal_schema, **follow_up},
+            optional=tuple(follow_up),
+        )
+    return {"title": "learning-effect-wire-v15", "anyOf": branches}
 
 
 # Current native policy is explicit here. Historical canonical transports keep their
@@ -656,10 +684,13 @@ After checking the available records, distinguish evidence actually found from a
 observation. Follow a new concrete lead when useful; do not mechanically spend every round repeating
 an empty search or searching for an outcome the sources explicitly place in the future. Search can
 recover existing history; it cannot manufacture a future outcome.
-When the meaningful question remains consequentially unresolved, use the existing investigation
-outcome with its actual unresolved question and decisive next_needed; do not mark it settled
-because a narrower comparison is supported. Do not manufacture an inquiry when the records suffice,
-or seek an experiment simply because descriptive understanding cannot establish causality.
+When the records support a reusable bounded comparison, submit learned_belief with the exact
+cases, conditions, exceptions and limits. If two reports directly record outcomes under comparable
+stated conditions, save their scoped reported comparison even while the causal account needs more
+evidence. Judge falsification against that scoped comparison. If the broader explanation remains
+consequentially open, include next_needed with that learned_belief to retain the inquiry as well. Use investigation alone only when no independently
+supported, useful comparison or finding can be published. Do not seek an experiment simply because
+descriptive understanding cannot establish causality.
 For investigation, the saved account preserves observed partial understanding, competing explanations and uncertainty. reason explains the requested local effect; next_needed describes what evidence would distinguish the explanations next.
 Future natural observations, corrections and contrasting cases can answer it; a prescribed
 experiment is not mandatory. On resumption, revise these needs when unexpected evidence changes
@@ -886,7 +917,9 @@ def learning_effect_instructions(
         "observed statement; provide an exact clause when selecting narrower support or a "
         "statement exceeds the issued quote limit. New inquiry opening supplies "
         "novelty_reason; reuse supplies reuse_investigation_id; advance inherits the issued "
-        "inquiry. next_needed is the inquiry's decisive remaining evidence need. "
+        "inquiry. Use next_needed on learned_belief to keep the unresolved question open "
+        "while publishing the supported finding as State. An investigation alone does not "
+        "publish a comparison for Ask. "
         "The host inherits exact selected target identity, owner and dimension. New learned "
         "ownership, case separation and contribution remain model judgments. For a new belief, "
         "the host sets claim_change=new; omit that fixed marker. For maintenance, choose the "
@@ -988,7 +1021,8 @@ def decode_learning_effect(
         "resolve_investigation": common | {"observations"},
         "reject_investigation": common | {"observations"},
         "reviewed_without_change": common | {"observations"},
-        "learned_belief": common | {"assessment", "proposal"},
+        "learned_belief": common
+        | {"assessment", "proposal", "next_needed", "novelty_reason", "reuse_investigation_id"},
     }
     if not isinstance(decision, str) or decision not in allowed:
         return None, [
@@ -1183,6 +1217,27 @@ def decode_learning_effect(
                 target_entry_version_id=target.entry_version_id, dimension=target.dimension
             )
         proposal["retire"] = assessment.get("claim_change") == "retired"
+        if "next_needed" in value:
+            if context.investigation is not None and context.investigation.status != "open":
+                return None, [
+                    {
+                        "path": "/result/next_needed",
+                        "message": "This inquiry is settled; publish the supported finding alone.",
+                    }
+                ]
+            proposal["resolution_test"] = value["next_needed"]
+            canonical["keep_inquiry_open"] = True
+        for key in ("novelty_reason", "reuse_investigation_id"):
+            if key not in value:
+                continue
+            if "next_needed" not in value or context.investigation is not None:
+                return None, [
+                    {
+                        "path": f"/result/{key}",
+                        "message": "Only a new follow-up inquiry can request review or reuse.",
+                    }
+                ]
+            proposal[key] = value[key]
         canonical.update(assessment=assessment, proposal=proposal)
     elif decision != "no_candidate":
         observations = value.get("observations")
@@ -1286,6 +1341,14 @@ def decode_learning_effect(
     issues = [*capability_issues, *issues]
     if issues:
         output = None
+    if issues and decision == "learned_belief":
+        for issue in issues:
+            issue["path"] = (
+                str(issue.get("path", ""))
+                .replace("/proposal/resolution_test", "/next_needed")
+                .replace("/proposal/novelty_reason", "/novelty_reason")
+                .replace("/proposal/reuse_investigation_id", "/reuse_investigation_id")
+            )
     if issues and decision in {
         "investigation",
         "resolve_investigation",

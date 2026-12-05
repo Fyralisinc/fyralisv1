@@ -1,10 +1,12 @@
 import type { GapRead, GoalSummary } from "../model";
+import type { WorkspaceAskScope } from "../api/client";
 
 export type DraftRecovery = {
   threadId?: string;
   title: string;
   content: string;
   goalId?: string;
+  workspace?: WorkspaceAskScope;
   workId?: string;
   conversationId?: string;
   workflowId?: string;
@@ -12,6 +14,7 @@ export type DraftRecovery = {
     | "goal-edit"
     | "goal-create"
     | "ask"
+    | "assignment"
     | "goal-conversation"
     | "work"
     | "work-hub"
@@ -23,6 +26,12 @@ export type DraftRecovery = {
   assessmentId?: string;
   versionId?: string;
 };
+export const assignmentDraftKey = "ask:assignment:draft";
+export const assignmentDraftRecovery = (content: string): DraftRecovery => ({
+  title: "Assignment draft",
+  resume: "assignment",
+  content,
+});
 export type PrivateDraftEntry = {
   revision?: number;
   value: unknown;

@@ -94,20 +94,38 @@ class WorkArtifactService:
         return ref
 
     def index(
-        self, principal: PrincipalContext, resource_id: str, offset: int = 0, limit: int = 100
+        self,
+        principal: PrincipalContext,
+        resource_id: str,
+        offset: int = 0,
+        limit: int = 100,
+        *,
+        query: str = "",
+        later_created_artifacts: tuple[ArtifactRef, ...] = (),
     ) -> ArtifactIndex:
         if offset < 0 or not 1 <= limit <= 100:
             raise ValueError("Use a nonnegative index cursor and at most100 heads")
-        folder = self._managed(principal, resource_id) / "heads"
+        root = self._managed(principal, resource_id)
+        folder = root / "heads"
         self._safe_managed(folder)
-        paths = sorted(folder.glob("*.json"))
+        omitted: set[str] = set()
+        for ref in later_created_artifacts:
+            if ref.resource_id == resource_id and ref.logical_revision == 1:
+                head = self._head(root, ref.artifact_id)
+                if head is not None and self._base(head) == self._base(ref):
+                    omitted.add(_key(ref.artifact_id) + ".json")
+        if query:
+            target = folder / (_key(query) + ".json")
+            paths = [target] if target.exists() and target.name not in omitted else []
+        else:
+            paths = sorted(path for path in folder.glob("*.json") if path.name not in omitted)
         selected = paths[offset : offset + limit]
         refs = []
         for path in selected:
             self._safe_managed(path)
             ref = ArtifactRef.model_validate_json(path.read_bytes())
-            if ref.resource_id != resource_id:
-                raise PermissionError("Artifact head resource changed")
+            if ref.resource_id != resource_id or (query and ref.artifact_id != query):
+                raise PermissionError("Artifact head identity changed")
             self.manifest(principal, ref)
             refs.append(ref)
         end = offset + len(selected)
@@ -355,6 +373,8 @@ class WorkArtifactService:
             ]
         )
         with self._lock(root):
+            command_digest = _key([str(principal.principal_id), command_id])
+            command_path = root / "commands" / (command_digest + ".json")
             saved = self.receipt(principal, resource_id, command_id)
             if saved is not None:
                 if self.manifest(principal, saved).intent_digest != intent:
@@ -369,6 +389,51 @@ class WorkArtifactService:
                     "Read the current artifact head and correct expected_revision.",
                     fields=("expected_revision",),
                 )
+            head_path = root / "heads" / (_key(artifact_id) + ".json")
+            if command_path.exists():
+                # The immutable command pointer is staged before the head. An interrupted
+                # publisher can advance that head only from the original expected revision.
+                ref = ArtifactRef.model_validate_json(command_path.read_bytes())
+                manifest_path = self._manifest_path(root, ref)
+                self._safe_managed(manifest_path)
+                envelope = json.loads(manifest_path.read_bytes())
+                manifest_bytes = canonical_json(envelope["manifest"]).encode()
+                staged = ArtifactManifest.model_validate_json(manifest_bytes)
+                if (
+                    envelope["digest"] != digest(manifest_bytes)
+                    or staged.ref != ref
+                    or staged.command_digest != command_digest
+                    or ref.resource_id != resource_id
+                    or (head is not None and ref.logical_revision <= head.logical_revision)
+                ):
+                    raise PermissionError("Staged artifact custody changed")
+                if (
+                    staged.intent_digest != intent
+                    or staged.previous_revision != expected_revision
+                    or staged.access != label
+                    or staged.sources != sources
+                    or staged.imported_path != imported_path
+                    or ref.artifact_id != artifact_id
+                    or ref.media_type != media_type
+                    or ref.evidence_id != evidence_id
+                    or ref.payload_digest != payload_digest
+                ):
+                    raise ToolRejected(
+                        "command_conflict", "The command already names another artifact."
+                    )
+                blob = root / "blobs" / ref.sha256
+                self._safe_managed(blob)
+                if (
+                    ref.sha256 != digest(raw)
+                    or ref.byte_count != len(raw)
+                    or blob.stat().st_size != len(raw)
+                    or digest(blob.read_bytes()) != ref.sha256
+                ):
+                    raise PermissionError("Staged artifact bytes changed")
+                self._write(head_path, ref.model_dump_json().encode())
+                if self.receipt(principal, resource_id, command_id) != ref:
+                    raise RuntimeError("Recovered artifact head readback failed")
+                return ref
             folder = root / "manifests" / _key(artifact_id)
             revisions = [int(p.stem) for p in folder.glob("*.json")] if folder.exists() else []
             ref = ArtifactRef(
@@ -387,7 +452,7 @@ class WorkArtifactService:
                 sources=sources,
                 imported_path=imported_path,
                 previous_revision=head.logical_revision if head else None,
-                command_digest=_key([str(principal.principal_id), command_id]),
+                command_digest=command_digest,
                 intent_digest=intent,
             )
             self._write(root / "blobs" / ref.sha256, raw, immutable=True)
@@ -398,13 +463,11 @@ class WorkArtifactService:
                 immutable=True,
             )
             self._write(
-                root / "commands" / (manifest.command_digest + ".json"),
+                command_path,
                 ref.model_dump_json().encode(),
                 immutable=True,
             )
-            self._write(
-                root / "heads" / (_key(artifact_id) + ".json"), ref.model_dump_json().encode()
-            )
+            self._write(head_path, ref.model_dump_json().encode())
             if self.receipt(principal, resource_id, command_id) != ref:
                 raise RuntimeError("Artifact head readback failed")
             return ref

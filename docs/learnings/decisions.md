@@ -1,5 +1,15 @@
 # Decision record
 
+## DEC-20261205-FIVE-BRANCH-CONSOLIDATION — Preserve independent runtime behavior
+
+Use an ordinary merge of the two ancestry-maximal requested tips, retaining all five inputs as
+ancestry. Resolve overlapping source/lease fences conjunctively. Keep ordinary WhatsApp
+voice/media/terminal ACK behavior separate from the release-profile intake-only fence, and add
+forward constraint convergence rather than rewriting historical SQL. Combine both closed-world
+privilege inventories and retain exact migration checksum/prefix guards. Preserve all consolidation
+IDs and review original witness bodies/assertions before updating any fingerprints. See the
+[executed inventory and limits](../reports/fyralis-saurya-consolidation-20261205.md).
+
 ## DEC-20261203-RECEIVE-ACK — Repair the pinned native receive owner
 
 Restore successful-decryption transport ACK in reviewed6.7.24messages-recv, before native upsert.
@@ -595,6 +605,62 @@ statuses as transient, but permit only six reconnect attempts. Use jittered expo
 one second, capped at 30 seconds, reset only after an open connection. Exhaustion stops with a
 nonzero process status for operator action. Reuse the existing durable revocation and owner-release
 paths; do not add encryption-key operations, schema, compatibility state or runtime configuration.
+
+## 2026-12-04 — Share one invoice handoff with a named reviewer
+
+The requester chooses one colleague to review a Collections handoff and can revoke the share. The stored share identifies the record, owner and due date. The acceptance comes from the existing receipt. The reviewer’s own current permissions govern each cited original. Private instructions and staff reports remain accessible to the requester and assignee. This supports management oversight without assigning a Finance identity to the CEO. [Migration](../../migrations/tool_execution/030_record_follow_up_shares.sql) · [Signed three-role check](../../tests/product/test_shaurya_three_role_followup.py)
+
+## 2026-12-03 — Keep signed web staff participation in the addressed Work mailbox
+
+Staff can answer a reviewed workflow question from their authenticated Fyralis inbox when the installation opts in. The reviewed plan pins the channel and the roster grants name the signed recipient. The existing Work handoff consumes the reply under its own web receipt source and retains later corrections. Historical simulated WhatsApp questions, grants and receipts keep their existing identity. [Signed Work proof](../../tests/product/test_staff_workflow_late_reply.py) [Mailbox isolation proof](../../tests/product/test_web_staff_questions.py)
+
+## 2026-12-02 — Rank collections within each currency using controlled balances
+
+Rank dealers by their posted overdue balances within each currency. Put older balances after current balances in that currency and keep their original dates visible. A change in priority follows the next reconciled balance. Replay of a superseded source for the same cutoff cannot overwrite an accepted revision. [Receivables rules](../runbooks/jagadamba-synthetic-staging.md#dealer-collections-queue)
+
+## 2026-12-02 — Disclose a saved method's declared outputs during selection
+
+An authorized saved-method candidate carries its declared deliverables along with its original outcome and scope. An authoring request can describe creating the method while the method's declared output describes what the saved execution produces. Selection still assesses applicability and cites the issued method. Existing admission and verification establish authority and results on the fresh case.
+
+## 2026-12-02 — Open one invoice from the accepted daily batch
+
+An explicit Finance selection derives a canonical invoice from the latest accepted batch and preserves the original batch in the invoice artifact's source custody. Opening the case and starting Work are separate actions. An older or cleared finding cannot create a new case from the brief. [Signed import and selection](../../tests/product/test_jagadamba_daily_invoices.py)
+
+## 2026-12-02 — Publish the plant receiving brief atomically
+
+Verify the full invoice, movement and independent control exports before advancing one plant report head. A reader supplies the expected cutoff and sees the last verified figures while waiting. Publish daily results under the existing ERP workspace grant and cite the three originals. Keep settlement tied to a covered invoice line. [Daily export contract](../runbooks/jagadamba-synthetic-staging.md#daily-plant-receiving-brief)
+
+## 2026-12-02 — Set required invoice evidence on the Finance roster
+
+Finance can choose whether reconciliation needs a linked reviewed document alone or a document and voice note. Each policy has its own Work identity. Reopening a saved request rechecks the current grants and evidence policy. This keeps the receiving employee's task to one photo when Finance permits it. [Roster configuration](../../deploy/jagadamba/whatsapp.md)
+
+## 2026-12-02 — Use the Ask composer for Jagadamba invoice methods
+
+Type the instruction and show the verified outcome in the same conversation. Bind changes to the reviewed workflow and current signed role, and reserve the independent expectation for the verifier. Keep native workflow details available alongside the text path. [Pilot acceptance](../plans/jagadamba-steel-pilot-20261202.md#required-before-onboarding--create-and-reuse-a-workflow-through-ask)
+
+## 2026-12-02 — Confirm a suggested invoice result in Ask
+
+Ask interprets conversational follow-ups against the active invoice workflow. For a second invoice, it reads the authorized ERP revision at the first report’s cutoff and shows overdue lines and lines at the deadline. The owner confirms the proposed result in a reply tied to that invoice and review. Work sees its case inputs and executes the reviewed method. The independent verifier holds the expectation and retains it through correction and retry. Publication still requires an explicit owner instruction and a passing comparison. For reuse, Ask supplies the verified invoice report as the requested outcome. The existing selector evaluates only authorized method versions. [Pilot acceptance](../plans/jagadamba-steel-pilot-20261202.md#required-before-onboarding--create-and-reuse-a-workflow-through-ask)
+
+## 2026-12-02 — Default Jagadamba staging to accelerated simulation
+
+Advance the application clock in six-hour steps while the installed app serves signed traffic, imports ERP revisions and restores checkpoints. Measure requests, refresh and restores with real elapsed time. Simulation and continuous uptime have distinct verdicts. [Staging runbook](../runbooks/jagadamba-synthetic-staging.md)
+
+## 2026-11-21 — Bind Goal evidence and completion to their owners
+
+Use the typed Goal Next guide for the executing tool offer. The host renders canonical State citations onto the rationale for the selected recommendation. Canonical Goal closure requires the current verdict and independent evidence for the owner’s declared outcome and criteria. Advisory unknowns remain visible in assessments. [Backend proof](../reports/pilot-consolidation-20261120.md#november-21-r13-goal-selection-state-citations)
+
+## 2026-11-21 — Use a cited verdict when a pursuit has current originals
+
+Use the existing compact execution-check contract for a Goal pursuit that already has supplied observations, including its first assessment before Work. The Product Ask adapter renders the matching Goal Gap instructions. Wider assessments can still discover missing evidence. Next retains the full operation catalog and owns action selection. The stored request chooses its own issued wire for replay.
+
+## 2026-11-21 — Share tool schema copies in Goal selection
+
+The Goal Next v21 prompt supplies catalog references for duplicate tool schemas and named definitions. It retains all offered tools and exact schema semantics at the existing request limit. Durable Goal and execution contracts keep full schemas, with prior issued prompt versions preserved for their existing requests. [Pilot verification and receipts](../reports/pilot-consolidation-20261120.md)
+
+## 2026-11-21 — Derive Ask source intent from the current message
+
+The shared intent reader and saved-thread producer use the same history boundaries. Preserve authorized history for reasoning and keep exact original reads tied to a new request for that source. Preserve earlier stored requests and both saved-history formats. [Pilot verification](../reports/pilot-consolidation-20261120.md)
 
 ## 2026-11-20 — Preserve both the founder conversation and the executable assignment
 
@@ -19365,3 +19431,27 @@ exact operation-wide workcounts to the existing capacity gate. This is an admiss
 whole-operation walls remain reported, with no whole-ERP optimization or all-bottlenecks claim.
 Native positive/denial/lock-wait correction and the fixed complete gate remain required before
 qualification. Baselines and original full focused witness bodies are preserved as evidence.
+
+## 2026-12-02 — Route new Ask messages before choosing a native view
+
+Use the installed Ask model to interpret free text in the existing request journal. The current view, Work, Goal, and authorized prior messages inform that decision. A route can change subject while retaining the thread. The native readers and command services own original facts, permissions, approvals, and replay. Withhold an earlier reply whose sources or coverage are unavailable while continuing a new authorized question. Analytics source rows must come from the authorized snapshot delivered to the model. [Shared Ask plan](../plans/shared-ask-pilot-20261202.md)
+
+## 2026-12-02 — Verify dealer promises from controlled cash postings
+
+Record the promise and its follow-up in the signed operator's native preference history. Match later cash postings to the same invoice, dealer and currency, using Finance's daily controls and physical source rows. Keep the promise separate from a cleared balance, which can be caused by a non-cash adjustment. Recompute against the latest accepted correction so reversal can reopen the follow-up. [Export and follow-up contract](../runbooks/jagadamba-synthetic-staging.md#payment-promises-and-follow-ups)
+
+## 2026-12-02 — Teach personal follow-up methods over verified Analytics findings
+
+Use Ask for the draft and explicit confirmation. Save methods and case updates through the existing person and domain preference revisions. Bind a case to its published method, and project due dates and completion from approved Analytics evidence. Receivables uses its existing cash verification, and other supported findings use their existing verified resolution. Scope proposals to operations and finding IDs available in the current workspace. Keep the direct Receivables controls as an entry point to the same payment rules. [Teaching and rehearsal](../runbooks/jagadamba-synthetic-staging.md#teach-a-follow-up-workflow-in-ask)
+
+## 2026-12-02 — Bind taught comparison rules to independent ERP examples
+
+Use typed opening and recovery thresholds over a source-owned comparable measurement. Validate the workflow owner's expected examples in native arithmetic and bind approval to the exact source revision and rule. Keep the rule on an active case so a subsequent teaching change applies to new cases. Covered periods supply recovery and corrections, and missing coverage keeps the case awaiting evidence. The initial adapter compares controlled net dealer tonnes across the same calendar month in consecutive years. [Rule and export contract](../runbooks/jagadamba-synthetic-staging.md#teach-and-validate-sales-comparison-rules)
+
+## 2026-12-02 — Reuse comparison rules in both directions
+
+Use the same comparison state transitions for a rising cost and a falling sales measure. Bind each published rule to the installed measure preset and compare the source numerators and weights before rendering rounded prices. Use the existing controlled landed-cost aggregation for procurement and carry the exact grouping keys and original rows into the case. [Procurement comparison workflow](../runbooks/jagadamba-synthetic-staging.md#teach-procurement-price-variance)
+
+## 2026-12-03 — Derive the CEO brief from the operator’s existing workflow access
+
+Enable the executive landing per operator. Read that operator’s permitted workflow installations and addressed decisions on entry and refresh. Keep amounts and cutoffs tied to the source installation. Label proposed follow-ups separately from issued work and preserve the original decision’s write authority. [CEO brief plan](../plans/shaurya-ceo-morning-brief.md)

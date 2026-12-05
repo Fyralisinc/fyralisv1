@@ -6,6 +6,7 @@ from unittest.mock import patch
 import pytest
 from psycopg.types.json import Jsonb
 
+from fyralis.app.learning_receipts import compact_learning_result
 from fyralis.app.learning_worker import BackgroundLearningWorker
 from fyralis.foundation import RunId
 from fyralis.retrieval import PostgresRetrieval, RetrievalSnapshot
@@ -74,6 +75,7 @@ def test_native_host_repair_checkpoint_handoff_and_remaining_research(
         max_passes=1,
     )
     assert failed["status"] == "failed" and failed["error_type"] == "SemanticHostDefect"
+    persisted_failure = compact_learning_result(failed)
     assert model.sessions == 1
     job = worker._scoped_job(seed.principal, failed["job_id"])
     inspection = worker.inspect_job(seed.principal, job["job_id"])
@@ -152,7 +154,7 @@ def test_native_host_repair_checkpoint_handoff_and_remaining_research(
             with pytest.raises(ValueError, match="Learning recovery refused"):
                 worker.resume_failed(seed.principal, job["job_id"], max_passes=1)
             assert forbidden.call_count == 0
-            assert worker._scoped_job(seed.principal, job["job_id"])["result"] == failed
+            assert worker._scoped_job(seed.principal, job["job_id"])["result"] == persisted_failure
             return
         assert worker.inspect_job(seed.principal, job["job_id"])["resumable"]
         handoff = worker.resume_failed(seed.principal, job["job_id"], max_passes=1)
@@ -160,7 +162,7 @@ def test_native_host_repair_checkpoint_handoff_and_remaining_research(
     preserved = worker._scoped_job(seed.principal, job["job_id"])
     assert preserved["snapshot"] == job["snapshot"]
     assert preserved["execution_profile"] == profile
-    assert preserved["recovery_history"][0] == failed
+    assert preserved["recovery_history"][0] == persisted_failure
     with connection_factory() as c:
         assert (
             c.execute(
@@ -182,7 +184,7 @@ def test_native_host_repair_checkpoint_handoff_and_remaining_research(
     completed = worker._scoped_job(seed.principal, job["job_id"])
     assert completed["snapshot"] == job["snapshot"]
     assert completed["execution_profile"] == profile
-    assert completed["recovery_history"][0] == failed
+    assert completed["recovery_history"][0] == persisted_failure
     with patch.object(model, "run_learning_pass_with_tools", side_effect=no_model) as forbidden:
         replay = loop.run_pass_with_tools(frontier, seed)
         assert replay.replayed and replay.status == "completed"

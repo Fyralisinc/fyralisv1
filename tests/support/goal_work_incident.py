@@ -33,15 +33,16 @@ class IncidentWorld(causal.CausalWorld):
             else []
         )
 
-    def measure(self):
-        healthy = "blue" if self.paired_healthy else "copper"
-        cfg = self.config()
-        results = [cfg["enterprise_queue"] == healthy if n < 18 else True for n in range(100)]
-        return sum(not result for result in results), len(results)
+    @property
+    def healthy_queue(self):
+        return "blue" if self.paired_healthy else "copper"
 
     def publish(self, clock):
+        contents = self.path.read_bytes()
+        cfg = json.loads(contents)
+        failed, total = self._measure_config(cfg)
         # The event is tied to native completed Work, never to a model turn/count.
-        if self.config()["commands"] and self.incident_id is None and not self.paired_healthy:
+        if cfg["commands"] and self.incident_id is None and not self.paired_healthy:
             assert self.host is not None
             state = self.service.read_pursuit(self.principal, self.initial.pursuit_id)
             frame = self.host.work.read(self.principal, state.work_id)
@@ -49,7 +50,7 @@ class IncidentWorld(causal.CausalWorld):
             assert any(
                 result.tool == UPDATE and result.status == "completed" for result in frame.results
             )
-            assert self.measure() == (18, 100)
+            assert (failed, total) == (18, 100)
             incident = self._published_original("synthetic-onboarding-incident", "blue-unavailable")
             observed = clock.now()
             if incident is None:
@@ -73,8 +74,7 @@ class IncidentWorld(causal.CausalWorld):
                     ),
                 )
             self.incident_id = self.policy_id = incident.evidence_id
-        failed, total = self.measure()
-        state_hash = hashlib.sha256(self.path.read_bytes()).hexdigest()
+        state_hash = hashlib.sha256(contents).hexdigest()
         diagnostic = ""
         if self.incident_id is not None:
             diagnostic = (

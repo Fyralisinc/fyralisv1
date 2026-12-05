@@ -15,6 +15,7 @@ from psycopg import Connection
 from psycopg.types.json import Jsonb
 from pydantic import Field, model_validator
 
+from fyralis.app.workflow_qualification import InvoiceRowDifference
 from fyralis.execution import (
     CapabilityBindingRef,
     PreparationCommand,
@@ -78,6 +79,20 @@ class AuthoringFrame(Contract):
     trial_work_id: str | None = None
     teaching_evidence_id: str | None = None
     consent_evidence_id: str | None = None
+    qualification_source_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    qualification_trial_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    qualification_issue_error: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    qualification_case: bool = Field(default=False, exclude_if=lambda v: not v)
+    qualification_expectation_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    qualification_expectation_json: str | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    qualification_invoice_labels_json: str | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    qualification_differences: tuple[InvoiceRowDifference, ...] = Field(
+        default=(), exclude_if=lambda v: not v
+    )
     qualification_json: str | None = None
     published_capability_id: str | None = None
     published_capability_version: int | None = None
@@ -99,11 +114,47 @@ class AuthoringFrame(Contract):
             raise ValueError("Review requires exact native proposal and terms custody")
         if (self.approval_reference is None) != (self.approval_revision is None):
             raise ValueError("Trial approval pins both the native reference and journal revision")
+        if (self.qualification_expectation_id is None) != (
+            self.qualification_expectation_json is None
+        ):
+            raise ValueError("Invoice qualification requires its signed immutable expectation")
         return self
 
 
 def intent_digest(value: object) -> str:
     return hashlib.sha256(canonical_json(value).encode()).hexdigest()
+
+
+_ORIGIN_FIELDS = (
+    "command", "policy_digest", "actor_object_id", "provider_object_id", "instruction_evidence_id",
+)
+_ORIGIN_PROJECTION = "CASE WHEN o.revision IS NOT NULL THEN jsonb_build_object(" + ",".join(
+    f"'{key}',o.event_json->'{key}'" for key in _ORIGIN_FIELDS
+) + ") END"
+_EVENTS_WITH_ORIGIN = """
+    FROM tool_execution.workflow_authoring_events e
+    LEFT JOIN tool_execution.workflow_authoring_events o
+      ON o.tenant_id=e.tenant_id AND o.principal_id=e.principal_id
+     AND o.authoring_id=e.authoring_id AND o.revision=1
+"""
+_SCOPED_EVENT = " WHERE e.tenant_id=%s AND e.principal_id=%s AND e.authoring_id=%s "
+_COMPACT_EVENT_ORIGIN = _EVENTS_WITH_ORIGIN + " AND e.event_json ? 'origin_fields_digest'"
+_FIND_COMMAND = (
+    f"SELECT e.event_json,{_ORIGIN_PROJECTION},e.intent_digest"
+    + _COMPACT_EVENT_ORIGIN + _SCOPED_EVENT + "AND e.command_id=%s"
+)
+
+
+def _compact_authoring_event(event: dict[str, Any], origin: dict[str, Any]) -> dict[str, Any]:
+    repeated = {
+        key for key in _ORIGIN_FIELDS
+        if key in event and canonical_json(event[key]) == canonical_json(origin[key])
+    }
+    if not repeated:
+        return event
+    return {key: value for key, value in event.items() if key not in repeated} | {
+        "origin_fields_digest": intent_digest(origin),
+    }
 
 
 class PostgresWorkflowAuthoringStore:
@@ -114,18 +165,23 @@ class PostgresWorkflowAuthoringStore:
     def _decode(row: Any) -> AuthoringFrame:
         if row is None:
             raise AuthoringNotFound("The saved workflow is unavailable")
-        frame = AuthoringFrame.model_validate_json(json.dumps(row[0]))
-        return frame
+        event, origin = row[:2]
+        if "origin_fields_digest" in event:
+            if origin is None or intent_digest(origin) != event["origin_fields_digest"]:
+                raise AuthoringConflict("Saved workflow differs from its original context")
+            event = origin | {
+                key: value for key, value in event.items() if key != "origin_fields_digest"
+            }
+        return AuthoringFrame.model_validate_json(json.dumps(event))
 
     def read(
         self, principal: PrincipalContext, authoring_id: str, *, revision: int | None = None
     ) -> AuthoringFrame:
         with self.connect() as conn:
             row = conn.execute(
-                "SELECT event_json FROM tool_execution.workflow_authoring_events "
-                "WHERE tenant_id=%s AND principal_id=%s AND authoring_id=%s "
-                + ("AND revision=%s " if revision is not None else "")
-                + "ORDER BY revision DESC LIMIT 1",
+                f"SELECT e.event_json,{_ORIGIN_PROJECTION}" + _COMPACT_EVENT_ORIGIN + _SCOPED_EVENT
+                + ("AND e.revision=%s " if revision is not None else "")
+                + "ORDER BY e.revision DESC LIMIT 1",
                 (str(principal.tenant_id), str(principal.principal_id), authoring_id)
                 + ((revision,) if revision is not None else ()),
             ).fetchone()
@@ -136,13 +192,12 @@ class PostgresWorkflowAuthoringStore:
     ) -> AuthoringFrame | None:
         with self.connect() as conn:
             row = conn.execute(
-                "SELECT event_json,intent_digest FROM tool_execution.workflow_authoring_events "
-                "WHERE tenant_id=%s AND principal_id=%s AND authoring_id=%s AND command_id=%s",
+                _FIND_COMMAND,
                 (str(principal.tenant_id), str(principal.principal_id), authoring_id, command_id),
             ).fetchone()
         if row is None:
             return None
-        if row[1] != digest:
+        if row[2] != digest:
             raise AuthoringConflict("That command already has a different saved instruction")
         return self._decode(row)
 
@@ -160,6 +215,7 @@ class PostgresWorkflowAuthoringStore:
         encoded = frame.model_dump(mode="json")
         if len(canonical_json(encoded).encode()) > 2_000_000:
             raise ValueError("Narrow the saved teaching context")
+        key = (str(principal.tenant_id), str(principal.principal_id), frame.authoring_id)
         with self.connect() as conn, conn.transaction():
             conn.execute(
                 "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
@@ -168,29 +224,24 @@ class PostgresWorkflowAuthoringStore:
                 ),
             )
             prior = conn.execute(
-                "SELECT event_json,intent_digest FROM tool_execution.workflow_authoring_events "
-                "WHERE tenant_id=%s AND principal_id=%s AND authoring_id=%s AND command_id=%s",
-                (
-                    str(principal.tenant_id),
-                    str(principal.principal_id),
-                    frame.authoring_id,
-                    command_id,
-                ),
+                _FIND_COMMAND,
+                (*key, command_id),
             ).fetchone()
             if prior is not None:
-                if prior[1] != digest:
+                if prior[2] != digest:
                     raise AuthoringConflict("A saved command cannot change its intent")
                 return self._decode(prior)
             head = conn.execute(
-                "SELECT revision FROM tool_execution.workflow_authoring_events "
-                "WHERE tenant_id=%s AND principal_id=%s AND authoring_id=%s ORDER "
-                "BY revision DESC LIMIT 1",
-                (str(principal.tenant_id), str(principal.principal_id), frame.authoring_id),
+                f"SELECT e.revision,{_ORIGIN_PROJECTION}" + _EVENTS_WITH_ORIGIN + _SCOPED_EVENT
+                + "ORDER BY e.revision DESC LIMIT 1",
+                key,
             ).fetchone()
             if (head[0] if head else 0) != expected_revision:
                 raise AuthoringConflict(
                     "This workflow changed. Review the current plan before continuing."
                 )
+            if head is not None and head[1] is not None:
+                encoded = _compact_authoring_event(encoded, head[1])
             method = frame.method if frame.phase == "reusable" else None
             conn.execute(
                 "INSERT INTO tool_execution.workflow_authoring_events "
@@ -234,13 +285,12 @@ class PostgresWorkflowAuthoringStore:
     ) -> tuple[tuple[str, AuthoringFrame], ...]:
         with self.connect() as conn:
             rows = conn.execute(
-                "SELECT principal_id,event_json FROM "
-                "tool_execution.workflow_authoring_events WHERE tenant_id=%s AND "
-                "capability_id=%s AND capability_version=%s AND phase='reusable' "
-                "ORDER BY created_at DESC LIMIT 64",
+                f"SELECT e.event_json,{_ORIGIN_PROJECTION},e.principal_id" + _COMPACT_EVENT_ORIGIN +
+                " WHERE e.tenant_id=%s AND e.capability_id=%s AND e.capability_version=%s "
+                "AND e.phase='reusable' ORDER BY e.created_at DESC LIMIT 64",
                 (str(principal.tenant_id), capability_id, version),
             ).fetchall()
-        return tuple((row[0], self._decode((row[1],))) for row in rows)
+        return tuple((row[2], self._decode(row)) for row in rows)
 
     def activations(
         self, principal: PrincipalContext, method: CapabilityBindingRef
@@ -248,10 +298,10 @@ class PostgresWorkflowAuthoringStore:
         """Trusted server lookup; callers still reauthorize every source for this recipient."""
         with self.connect() as conn:
             rows = conn.execute(
-                "SELECT principal_id,event_json FROM tool_execution.workflow_authoring_events "
-                "WHERE tenant_id=%s AND capability_id=%s AND "
-                "capability_version=%s AND binding_version=%s "
-                "AND phase='reusable' ORDER BY created_at DESC LIMIT 64",
+                f"SELECT e.event_json,{_ORIGIN_PROJECTION},e.principal_id" + _COMPACT_EVENT_ORIGIN +
+                " WHERE e.tenant_id=%s AND e.capability_id=%s AND "
+                "e.capability_version=%s AND e.binding_version=%s "
+                "AND e.phase='reusable' ORDER BY e.created_at DESC LIMIT 64",
                 (
                     str(principal.tenant_id),
                     method.capability_id,
@@ -259,4 +309,4 @@ class PostgresWorkflowAuthoringStore:
                     method.binding_version,
                 ),
             ).fetchall()
-        return tuple((row[0], self._decode((row[1],))) for row in rows)
+        return tuple((row[2], self._decode(row)) for row in rows)

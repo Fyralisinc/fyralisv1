@@ -5,7 +5,6 @@ import json
 import os
 import subprocess
 import sys
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -21,7 +20,6 @@ from tests.goals.test_unified_goal_reasoning import postgres_database_url as pos
 from tests.product.test_browser_product_e2e import invoke
 from tests.product.test_unified_ask import ask, request
 from tests.support import pilot_cli_journey as journey
-from tests.support.native_mcp import LearningMaterialClient, client
 
 LEARNED_QUESTION = "Is Atlas launch readiness established?"
 RESOLUTION = "Original scope and launch-readiness confirmation."
@@ -34,131 +32,95 @@ class ConnectedAuthor(BASE_AUTHOR):
         return CodexCliProvider.run_learning_pass_with_tools(self, *args, **kwargs)
 
     def transport(self, command, prompt, workspace, timeout, **kwargs):
-        if "CONTINUOUS LEARNING PASS" not in prompt:
+        frontier_marker = "HOST LEARNING FRONTIER\n"
+        result_marker = "HOST LEARNING INPUT\n"
+        if frontier_marker not in prompt and result_marker not in prompt:
             return super().transport(command, prompt, workspace, timeout, **kwargs)
-        self.calls += 1
-        assert not self.disabled, "Saved Learning recovery attempted another model contact"
-        frontier = journey._packet(prompt, "FROZEN FRONTIER\n")
-        self.packets.append({"kind": "learning", "packet": frontier})
-        with ThreadPoolExecutor(max_workers=1) as process:
-            process.submit(
-                asyncio.run,
-                self.learn(command, kwargs["child_environment"], frontier),
-            ).result(timeout=timeout)
-        schema = json.loads(Path(command[command.index("--output-schema") + 1]).read_text())
-        return self.finish_transport(command, {}, schema, kwargs)
 
-    async def learn(self, command, environment, frontier):
-        rows = frontier["frontier_entries"]
-        assert rows and all(row["statement"] for row in rows)
-        async with client(command, environment) as raw:
-            sdk = LearningMaterialClient(raw, [])
+        self.calls += 1
+        assert not self.disabled, "Cold replay attempted Learning inference"
+        assert not any(".enabled_tools=" in part for part in command)
+        schema = json.loads(Path(command[command.index("--output-schema") + 1]).read_text())
+        if frontier_marker in prompt:
+            frontier = json.loads(prompt.split(frontier_marker, 1)[1])["frontier"]
+            self.packets.append({"kind": "learning", "packet": frontier})
+            rows = [row for row in frontier["frontier_entries"] if "Atlas" in row["statement"]]
+            assert rows
             seed = {
                 "hypothesis": LEARNED_QUESTION,
                 "why_useful": "A scope report does not establish successful launch readiness.",
-                "source_entry_version_ids": [r["entry_version_id"] for r in rows],
-                "focus_object_ids": list(dict.fromkeys(r["object_id"] for r in rows)),
+                "source_entry_version_ids": [row["entry_version_id"] for row in rows],
+                "focus_object_ids": list(dict.fromkeys(row["object_id"] for row in rows))[:8],
             }
             previous = next(
                 (
-                    i
-                    for i in frontier["resumable_investigations"]
-                    if i["question"] == LEARNED_QUESTION
+                    row
+                    for row in frontier["resumable_investigations"]
+                    if row["question"] == LEARNED_QUESTION
                 ),
                 None,
             )
             if previous is not None:
                 seed["resume_investigation_id"] = previous["investigation_id"]
-            selected = await sdk.call_tool(
-                "select_learning_questions", {"result": {"seeds": [seed]}}
+            return self.finish_transport(
+                command,
+                {"selection_json": json.dumps({"seeds": [seed]})},
+                schema,
+                kwargs,
             )
-            packet = selected.structured_content
-            assert not selected.is_error and packet.get("prepared_question"), packet
-            view = packet["prepared_question"]
-            seed = view["seed_id"]
-            entries = []
-            eligible = view["eligible_entry_version_ids"]
-            for offset in range(0, len(eligible), 6):
-                material = await sdk.call_tool(
-                    "read_learning_material",
-                    {
-                        "seed_id": seed,
-                        "entry_version_ids": eligible[offset : offset + 6],
-                    },
-                )
-                assert not material.is_error, material
-                entries.extend(material.structured_content["entries"])
-            assert entries and any("Atlas" in row["statement"] for row in entries)
-            reuse = None
-            if view["inquiry"] is None:
-                lookup = (
-                    await sdk.call_tool(
-                        "lookup_investigations",
-                        {
-                            "query": {
-                                "seed_id": seed,
-                                "question": LEARNED_QUESTION,
-                                "resolution_need": RESOLUTION,
-                            }
-                        },
-                    )
-                ).structured_content
-                items = lookup.get("items", [])
-                reuse = next(
-                    (
-                        item
-                        for item in items
-                        if item["question"] == LEARNED_QUESTION
-                        and item["resolution_need"] == RESOLUTION
-                    ),
-                    None,
-                )
-                assert not items or reuse is not None, lookup
-            effect = {
-                "decision": "investigation",
-                "reason": "The reported scope is supported; actual launch readiness is unverified.",
-                "observations": [{"entry_version_id": r["entry_version_id"]} for r in entries],
-                "related_entry_version_ids": [],
-                "next_needed": RESOLUTION,
+
+        packet = json.loads(prompt.split(result_marker, 1)[1])
+        assert packet["question"] == LEARNED_QUESTION
+        rows = [
+            row
+            for row in packet["state"]
+            if row["kind"] == "observed" and "Atlas" in row["statement"]
+        ]
+        assert rows
+        observations = [
+            {"entry_version_id": row["entry_version_id"], "quote": row["statement"]}
+            for row in rows[:3]
+        ]
+        explanation = "The reported scope is supported. Actual launch readiness remains unverified."
+        effect = {
+            "decision": "investigation",
+            "reason": explanation,
+            "observations": observations,
+            "related_entry_version_ids": [],
+            "next_needed": RESOLUTION,
+        }
+        if "capability_review" in json.dumps(packet["result_contract"]):
+            effect["capability_review"] = {
+                "disposition": "not_supported",
+                "reason": "A scope report does not demonstrate an executable capability.",
+                "observations": observations,
             }
+        if packet["investigation"] is None:
+            reuse = next(
+                (row for row in packet["inquiry_matches"] if row["question"] == LEARNED_QUESTION),
+                None,
+            )
             if reuse is not None:
                 effect["reuse_investigation_id"] = reuse["investigation_id"]
-            elif view["inquiry"] is None:
-                effect["novelty_reason"] = "The authorized lookup issued no equivalent inquiry."
-            if "capability_review" in json.dumps(view["submission_schema"]):
-                effect["capability_review"] = {
-                    "disposition": "not_supported",
-                    "reason": "A scope report does not demonstrate an executable capability.",
-                    "observations": [{"entry_version_id": r["entry_version_id"]} for r in entries],
-                    "capabilities": [],
-                }
-            # A real mistaken field must receive feedback, then the same meaning completes.
-            rejected = await sdk.call_tool(
-                "submit_learning_result",
-                {
-                    "seed_id": seed,
-                    "explanation": effect["reason"],
-                    "result": {**effect, "host_completion": True},
-                },
-            )
-            assert rejected.structured_content["status"] == "rejected"
-            accepted = await sdk.call_tool(
-                "submit_learning_result",
-                {
-                    "seed_id": seed,
-                    "explanation": effect["reason"],
-                    "result": effect,
-                },
-            )
-            assert accepted.structured_content["status"] == "accepted", accepted
-            self.phases.append(
-                {
-                    "kind": "learning",
-                    "material": entries,
-                    "feedback": rejected.structured_content,
-                    "accepted": accepted.structured_content,
-                }
-            )
+            else:
+                effect["novelty_reason"] = (
+                    "This question requires the actual launch-readiness confirmation."
+                )
+        if not getattr(self, "_learning_correction_sent", False):
+            self._learning_correction_sent = True
+            effect["host_completion"] = True
+        else:
+            feedback = packet.get("feedback")
+            if not getattr(self, "_learning_correction_observed", False):
+                assert feedback and feedback["code"] == "submission_format_invalid", feedback
+                self._learning_correction_observed = True
+            self.phases.append({"kind": "learning", "material": rows, "feedback": feedback})
+        return self.finish_transport(
+            command,
+            {"action": "result", "explanation": explanation, "payload_json": json.dumps(effect)},
+            schema,
+            kwargs,
+        )
 
     async def choose_next(self, sdk, view, recommendation):
         candidates = view.context["question_uncertainties"]
@@ -174,7 +136,7 @@ class ConnectedAuthor(BASE_AUTHOR):
     @staticmethod
     def product(packet):
         answer = BASE_AUTHOR.product(packet)
-        if packet["CURRENT_USER_MESSAGE"] == ASK:
+        if packet["context"]["trigger"]["question"].splitlines()[0] == ASK:
             saved = packet["goal_saved_context"]["records"]
             assert LEARNED_QUESTION in json.dumps([r for r in saved if r["kind"] == "next"])
             answer["calls"][0]["segments"].append(
@@ -187,6 +149,7 @@ class ConnectedAuthor(BASE_AUTHOR):
         return answer
 
 
+@pytest.mark.parametrize("check_withdrawal", [False, True], ids=["positive", "withdrawal"])
 def test_source_learning_goal_ask_share_one_native_company_and_recover(
     connection_factory,
     tenant,
@@ -194,6 +157,7 @@ def test_source_learning_goal_ask_share_one_native_company_and_recover(
     tmp_path,
     monkeypatch,
     postgres_database_url,
+    check_withdrawal,
 ):
     # The existing transport actor is extended; no seeded State or Learning outcome shortcut.
     monkeypatch.setattr(journey, "WireAuthor", ConnectedAuthor)
@@ -334,7 +298,7 @@ def test_source_learning_goal_ask_share_one_native_company_and_recover(
         with connection_factory() as connection:
             next_id = connection.execute(
                 "SELECT run_id FROM semantic_runs.goal_next_runs WHERE tenant_id=%s "
-                "AND goal_id=%s AND frozen->'gap'->>'assessment_id'=%s",
+                "AND goal_id=%s AND frozen->'command'->>'expected_gap_assessment_id'=%s",
                 (tenant, env.goal.goal_id, gap.assessment_id),
             ).fetchone()[0]
         nxt = env.runtime.goal_next.read(env.viewer, env.goal.goal_id, next_id)
@@ -353,8 +317,13 @@ def test_source_learning_goal_ask_share_one_native_company_and_recover(
             },
         )
         assert any(LEARNED_QUESTION in r["text"] for r in answer["segments"])
+        source_id = report["message_receipt"]["report"]["evidence_id"]
         assert answer["segments"][0]["citations"]
+        citations = answer["segments"][0]["citations"]
+        assert source_id in {item["evidence_id"] for item in citations}
         assert report_text in answer["segments"][0]["text"]
+        code, original = await request(app, safe, "/evidence/" + source_id)
+        assert code == 200 and report_text in original["content"]
         return learned, answer
 
     try:
@@ -383,6 +352,10 @@ def test_source_learning_goal_ask_share_one_native_company_and_recover(
         raise
     phases = [p for p in env.model.phases if p["kind"] == "learning"]
     assert len(phases) == 2
+    assert any(
+        phase["feedback"] and phase["feedback"]["code"] == "submission_format_invalid"
+        for phase in phases
+    )
     calls = env.model.calls, env.identity.calls
     env.model.disabled = env.identity.disabled = True
     status, old_answer = asyncio.run(
@@ -393,6 +366,7 @@ def test_source_learning_goal_ask_share_one_native_company_and_recover(
         )
     )
     assert status == 200 and old_answer["segments"] == first_answer["segments"]
+    assert old_answer["answer_as_of"] == first_answer["answer_as_of"]
     reference = env.runtime.scientific_learning_loop.completed_input(
         ScientificLearningFrontierRequest(
             tenant_id=tenant,
@@ -412,38 +386,40 @@ def test_source_learning_goal_ask_share_one_native_company_and_recover(
     assert automation.run_once()["learning"]["status"] == "not_due"
     status, replay = asyncio.run(request(app, safe, "/ask/" + answer["conversation_id"]))
     assert status == 200 and replay["segments"] == answer["segments"]
-    source = answer["segments"][0]["citations"][0]["evidence_id"]
-    with connection_factory() as connection:
-        access = connection.execute(
-            "SELECT access_compartments FROM evidence.items WHERE tenant_id=%s AND evidence_id=%s",
-            (tenant, source),
-        ).fetchone()[0]
-        connection.execute(
-            "UPDATE evidence.items SET access_compartments=ARRAY['withdrawn'] "
-            "WHERE tenant_id=%s AND evidence_id=%s",
-            (tenant, source),
+    if check_withdrawal:
+        source = answer["segments"][0]["citations"][0]["evidence_id"]
+        with connection_factory() as connection:
+            access = connection.execute(
+                "SELECT access_compartments FROM evidence.items "
+                "WHERE tenant_id=%s AND evidence_id=%s",
+                (tenant, source),
+            ).fetchone()[0]
+            connection.execute(
+                "UPDATE evidence.items SET access_compartments=ARRAY['withdrawn'] "
+                "WHERE tenant_id=%s AND evidence_id=%s",
+                (tenant, source),
+            )
+        status, hidden = asyncio.run(request(app, safe, "/ask/" + answer["conversation_id"]))
+        assert status == 422 and hidden == {"error": "answer_unavailable"}
+        status, older = asyncio.run(request(app, safe, "/ask/" + first_answer["conversation_id"]))
+        assert status == 200 and older["segments"] == first_answer["segments"]
+        assert (
+            env.runtime.investigations.read_current(
+                env.viewer,
+                learned["seed_outcomes"][0]["investigation_ids"],
+            )[0].status
+            == "unavailable"
         )
-    status, hidden = asyncio.run(request(app, safe, "/ask/" + answer["conversation_id"]))
-    assert status == 422 and hidden == {"error": "answer_unavailable"}
-    status, older = asyncio.run(request(app, safe, "/ask/" + first_answer["conversation_id"]))
-    assert status == 200 and older["segments"] == first_answer["segments"]
-    assert (
-        env.runtime.investigations.read_current(
-            env.viewer,
-            learned["seed_outcomes"][0]["investigation_ids"],
-        )[0].status
-        == "unavailable"
-    )
-    with pytest.raises((PermissionError, SemanticRunConflict)):
-        env.runtime.scientific_learning_loop.authorize_completed_input(env.viewer, reference)
-    with connection_factory() as connection:
-        connection.execute(
-            "UPDATE evidence.items SET access_compartments=%s "
-            "WHERE tenant_id=%s AND evidence_id=%s",
-            (access, tenant, source),
-        )
-    status, restored = asyncio.run(request(app, safe, "/ask/" + answer["conversation_id"]))
-    assert status == 200 and restored["segments"] == answer["segments"]
+        with pytest.raises((PermissionError, SemanticRunConflict)):
+            env.runtime.scientific_learning_loop.authorize_completed_input(env.viewer, reference)
+        with connection_factory() as connection:
+            connection.execute(
+                "UPDATE evidence.items SET access_compartments=%s "
+                "WHERE tenant_id=%s AND evidence_id=%s",
+                (access, tenant, source),
+            )
+        status, restored = asyncio.run(request(app, safe, "/ask/" + answer["conversation_id"]))
+        assert status == 200 and restored["segments"] == answer["segments"]
     env.runtime.scientific_learning_loop.authorize_completed_input(env.viewer, reference)
     assert calls == (env.model.calls, env.identity.calls)
     cold = tmp_path / "connected-cold.json"

@@ -249,7 +249,7 @@ class DecisionService:
             or decision.authority_binding_version not in {None, authority.version}
         ):
             return False
-        from fyralis.semantic_loop.authority import authority_is_active
+        from fyralis.semantic_loop import authority_is_active
 
         if (
             decision.committed_by is None

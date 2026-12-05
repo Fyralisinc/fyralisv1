@@ -13,12 +13,12 @@ from fyralis.connectors import (
     GoogleCalendarEventDocumentV1,
     normalize_document,
 )
-from fyralis.connectors.google_calendar_documents import (
+from fyralis.connectors import (
     GOOGLE_CALENDAR_OBSERVATION_CONTRACT_ATTRIBUTE,
     GOOGLE_CALENDAR_OBSERVATION_CONTRACT_V2,
 )
 from fyralis.evidence import DocumentIngestReceipt, EvidenceLedger
-from fyralis.evidence.errors import DocumentHeadConflict
+from fyralis.evidence import DocumentHeadConflict
 from fyralis.foundation import Contract, EvidenceId, ObjectId, PrincipalContext
 from fyralis.objects import (
     BindEvidenceRequest,

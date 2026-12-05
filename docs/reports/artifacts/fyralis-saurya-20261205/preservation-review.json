@@ -1,0 +1,3367 @@
+{
+  "scope": "Five requested branch tips; no original guarantee ID or test target is removed. Exact AST assertion and fixture review precedes fingerprint updates.",
+  "sources": {
+    "whatsapp": "29748e7cdb613ed2db40127c5367f26afd4583fd",
+    "shaurya": "7ddbc0b229401ca611974d1b9ce1accbe646ab9b"
+  },
+  "conflict_resolutions": [
+    {
+      "path": "src/fyralis/answering/service.py",
+      "chunk": 1,
+      "choice": "ours",
+      "reason": "Keep typed heterogeneous hydration loops; incoming retrieval-question correction merged independently."
+    },
+    {
+      "path": "src/fyralis/answering/service.py",
+      "chunk": 2,
+      "choice": "ours",
+      "reason": "Keep typed heterogeneous hydration loops; incoming retrieval-question correction merged independently."
+    },
+    {
+      "path": "src/fyralis/app/code_index.py",
+      "chunk": 1,
+      "choice": "ours",
+      "reason": "Retain consolidated interruptible/yielding code-index build imports."
+    },
+    {
+      "path": "src/fyralis/app/company_work_installation.py",
+      "chunk": 1,
+      "choice": "theirs",
+      "reason": "Keep signed staff workflow setup and existing deferred-job route support."
+    },
+    {
+      "path": "src/fyralis/app/company_work_installation.py",
+      "chunk": 2,
+      "choice": "theirs",
+      "reason": "Keep signed staff workflow setup and existing deferred-job route support."
+    },
+    {
+      "path": "src/fyralis/app/database_access.py",
+      "chunk": 1,
+      "choice": "ours",
+      "reason": "Recompute digest only after union of both database privilege additions."
+    },
+    {
+      "path": "src/fyralis/app/github_code_runtime.py",
+      "chunk": 1,
+      "choice": "ours",
+      "reason": "Keep pinned embedder and explicit provider auth imports from consolidated runtime."
+    },
+    {
+      "path": "src/fyralis/app/github_code_scheduler.py",
+      "chunk": 1,
+      "choice": "ours",
+      "reason": "Keep interruption, generation and authority-aware code-index scheduling imports."
+    },
+    {
+      "path": "src/fyralis/app/goal_next.py",
+      "chunk": 1,
+      "choice": "theirs",
+      "reason": "Retain explicit discovery and destination bounds."
+    },
+    {
+      "path": "src/fyralis/app/goal_pursuit.py",
+      "chunk": 1,
+      "choice": "theirs",
+      "reason": "Keep public contracts including saved-plan recovery and reviewed Goal work proof types; implementation additions from both sides retained."
+    },
+    {
+      "path": "src/fyralis/app/goal_pursuit.py",
+      "chunk": 2,
+      "choice": "theirs",
+      "reason": "Keep public contracts including saved-plan recovery and reviewed Goal work proof types; implementation additions from both sides retained."
+    },
+    {
+      "path": "src/fyralis/app/goal_pursuit.py",
+      "chunk": 3,
+      "choice": "theirs",
+      "reason": "Keep public contracts including saved-plan recovery and reviewed Goal work proof types; implementation additions from both sides retained."
+    },
+    {
+      "path": "src/fyralis/app/goal_pursuit.py",
+      "chunk": 4,
+      "choice": "theirs",
+      "reason": "Keep public contracts including saved-plan recovery and reviewed Goal work proof types; implementation additions from both sides retained."
+    },
+    {
+      "path": "src/fyralis/app/goal_pursuit.py",
+      "chunk": 5,
+      "choice": "theirs",
+      "reason": "Keep public contracts including saved-plan recovery and reviewed Goal work proof types; implementation additions from both sides retained."
+    },
+    {
+      "path": "src/fyralis/app/goal_verification_recovery.py",
+      "chunk": 1,
+      "choice": "theirs",
+      "reason": "Use shared verified_read_checks for exact saved-read settlement; retain positive checks in that helper."
+    },
+    {
+      "path": "src/fyralis/app/goal_verification_recovery.py",
+      "chunk": 2,
+      "choice": "theirs",
+      "reason": "Use shared verified_read_checks for exact saved-read settlement; retain positive checks in that helper."
+    },
+    {
+      "path": "src/fyralis/app/source_transport_recovery.py",
+      "chunk": 1,
+      "choice": "combined",
+      "reason": "Combine OAuth transient recovery with public connector errors."
+    },
+    {
+      "path": "src/fyralis/app/whatsapp_gateway_runtime.py",
+      "chunk": 1,
+      "choice": "ours",
+      "reason": "Keep shared S3 helper and SDK import; review helper for config parity."
+    },
+    {
+      "path": "src/fyralis/app/whatsapp_gateway_runtime.py",
+      "chunk": 2,
+      "choice": "theirs",
+      "reason": "Keep shared S3 helper and SDK import; review helper for config parity."
+    },
+    {
+      "path": "src/fyralis/connectors/runtime/s3.py",
+      "chunk": 1,
+      "choice": "theirs",
+      "reason": "Retain explicit sdk_defaults switch while shared AWS owner remains unchanged."
+    },
+    {
+      "path": "src/fyralis/evidence/postgres.py",
+      "chunk": 1,
+      "choice": "combined",
+      "reason": "Require BOTH valid SAP/ERP native source authority and unexpired route lease."
+    },
+    {
+      "path": "src/fyralis/evidence/postgres.py",
+      "chunk": 2,
+      "choice": "combined",
+      "reason": "Require BOTH valid SAP/ERP native source authority and unexpired route lease."
+    },
+    {
+      "path": "src/fyralis/execution/__init__.py",
+      "chunk": 1,
+      "choice": "theirs",
+      "reason": "Retain public goal/pursuit exports."
+    },
+    {
+      "path": "src/fyralis/execution/contracts.py",
+      "chunk": 1,
+      "choice": "theirs",
+      "reason": "Retain public exact Goal read contracts."
+    },
+    {
+      "path": "src/fyralis/execution/preparation_contracts.py",
+      "chunk": 1,
+      "choice": "theirs",
+      "reason": "Retain allowance-view type from foundation."
+    },
+    {
+      "path": "src/fyralis/execution/service.py",
+      "chunk": 1,
+      "choice": "theirs",
+      "reason": "Retain public unresolved-readback export; behavior identical."
+    },
+    {
+      "path": "src/fyralis/product/ask.py",
+      "chunk": 1,
+      "choice": "theirs",
+      "reason": "Keep shared Ask routing and signed workflow context; WhatsApp changes here were annotations/renames, not separate behavior."
+    },
+    {
+      "path": "src/fyralis/product/ask.py",
+      "chunk": 2,
+      "choice": "theirs",
+      "reason": "Keep shared Ask routing and signed workflow context; WhatsApp changes here were annotations/renames, not separate behavior."
+    },
+    {
+      "path": "src/fyralis/product/ask.py",
+      "chunk": 3,
+      "choice": "theirs",
+      "reason": "Keep shared Ask routing and signed workflow context; WhatsApp changes here were annotations/renames, not separate behavior."
+    },
+    {
+      "path": "src/fyralis/product/conversation.py",
+      "chunk": 1,
+      "choice": "combined",
+      "reason": "Keep both AuthoringNotFound and CreateGoalRequest plus native Work errors."
+    },
+    {
+      "path": "src/fyralis/product/conversation.py",
+      "chunk": 2,
+      "choice": "theirs",
+      "reason": "Keep both AuthoringNotFound and CreateGoalRequest plus native Work errors."
+    },
+    {
+      "path": "src/fyralis/product/goals.py",
+      "chunk": 1,
+      "choice": "theirs",
+      "reason": "Use native batch read_page with fresh authority instead of repeated per-goal threadpool reads."
+    },
+    {
+      "path": "src/fyralis/product/work_assignments.py",
+      "chunk": 1,
+      "choice": "theirs",
+      "reason": "Use shared review_criteria witness evaluation for display and canonical closure."
+    },
+    {
+      "path": "src/fyralis/providers/workflow_authoring.py",
+      "chunk": 1,
+      "choice": "theirs",
+      "reason": "Retain invoice and payment promise interpretation types."
+    },
+    {
+      "path": "src/fyralis/retrieval/postgres.py",
+      "chunk": 1,
+      "choice": "theirs",
+      "reason": "Use shared source-reference body; union Jira and artifact forms below."
+    },
+    {
+      "path": "src/fyralis/retrieval/types.py",
+      "chunk": 1,
+      "choice": "theirs",
+      "reason": "Retain artifact locators and extend shared reference body with canonical Jira form."
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "chunk": 1,
+      "choice": "theirs",
+      "reason": "Retain incoming public exports without deleting existing exports."
+    },
+    {
+      "path": "src/fyralis/semantic_loop/goal_next.py",
+      "chunk": 1,
+      "choice": "theirs",
+      "reason": "Retain GOAL_NEXT_BASIS in public bounded discovery imports."
+    },
+    {
+      "path": "src/fyralis/semantic_loop/prompts.py",
+      "chunk": 1,
+      "choice": "combined",
+      "reason": "Retain BOTH actionable correction messages: cited nonfactual answers and unissued Goal capability steps."
+    },
+    {
+      "path": "src/fyralis/tools/__init__.py",
+      "chunk": 1,
+      "choice": "combined",
+      "reason": "Export both UnknownReadback and WriteConnectionPin."
+    },
+    {
+      "path": "tests/app/test_document_continuation.py",
+      "chunk": 1,
+      "choice": "theirs",
+      "reason": "Preserve incremental-read and same-snapshot work-count guarantees, replacing initial-read reranking."
+    },
+    {
+      "path": "tests/app/test_document_continuation.py",
+      "chunk": 2,
+      "choice": "theirs",
+      "reason": "Preserve incremental-read and same-snapshot work-count guarantees, replacing initial-read reranking."
+    },
+    {
+      "path": "tests/app/test_native_review_state_impact.py",
+      "chunk": 1,
+      "choice": "theirs",
+      "reason": "Retain explicit late-unseen control and actual bounded bootstrap input; original guard still exercised."
+    },
+    {
+      "path": "tests/app/test_participation_acquisition.py",
+      "chunk": 1,
+      "choice": "theirs",
+      "reason": "Retain source-only authored-patch isolation while allowing incidental bounded bootstrap entries."
+    },
+    {
+      "path": "tests/app/test_rebased_participation_sources.py",
+      "chunk": 1,
+      "choice": "ours",
+      "reason": "Both sides forbid State-original reads; retain strict original assertions."
+    },
+    {
+      "path": "tests/deployment/test_migration_bundle.py",
+      "chunk": 1,
+      "choice": "theirs",
+      "reason": "Derive exact migration count from verified combined lock inventory."
+    },
+    {
+      "path": "tests/deployment/test_migration_bundle.py",
+      "chunk": 2,
+      "choice": "theirs",
+      "reason": "Derive exact migration count from verified combined lock inventory."
+    },
+    {
+      "path": "tests/deployment/test_migration_bundle.py",
+      "chunk": 3,
+      "choice": "theirs",
+      "reason": "Derive exact migration count from verified combined lock inventory."
+    },
+    {
+      "path": "tests/providers/test_learning_restore.py",
+      "chunk": 1,
+      "choice": "theirs",
+      "reason": "Use source-bound observed-successor fixture; verify original support assertions remain."
+    },
+    {
+      "path": "services/whatsapp-gateway/src/index.ts",
+      "chunk": 1,
+      "choice": "ours",
+      "reason": "Retain durable timer/drain workers and transport acknowledgement restoration."
+    },
+    {
+      "path": "scripts/run_whatsapp_gateway_core.py",
+      "chunk": 1,
+      "choice": "combined",
+      "reason": "Intake-only package denies Ask; ordinary package retains bot and paired self-chat."
+    },
+    {
+      "path": "src/fyralis/app/whatsapp_media_runtime.py",
+      "chunk": 1,
+      "choice": "combined",
+      "reason": "Combine intake-only refusal/no delivery with ordinary no-prefix media, voice/self-chat and terminal failure receipts."
+    },
+    {
+      "path": "src/fyralis/app/whatsapp_media_runtime.py",
+      "chunk": 2,
+      "choice": "combined",
+      "reason": "Combine intake-only refusal/no delivery with ordinary no-prefix media, voice/self-chat and terminal failure receipts."
+    },
+    {
+      "path": "src/fyralis/app/whatsapp_media_runtime.py",
+      "chunk": 3,
+      "choice": "theirs",
+      "reason": "Combine intake-only refusal/no delivery with ordinary no-prefix media, voice/self-chat and terminal failure receipts."
+    },
+    {
+      "path": "src/fyralis/app/whatsapp_media_runtime.py",
+      "chunk": 4,
+      "choice": "theirs",
+      "reason": "Combine intake-only refusal/no delivery with ordinary no-prefix media, voice/self-chat and terminal failure receipts."
+    },
+    {
+      "path": "src/fyralis/app/whatsapp_media_runtime.py",
+      "chunk": 5,
+      "choice": "combined",
+      "reason": "Combine intake-only refusal/no delivery with ordinary no-prefix media, voice/self-chat and terminal failure receipts."
+    },
+    {
+      "path": "src/fyralis/answering/product_requests.py",
+      "choice": "combined",
+      "reason": "Preserve typed submit guards plus workspace scope; replace run with incoming session-lock/saved-Goal worker. Base-to-WhatsApp semantic diff in run was only answer annotation; retained other typing assertions."
+    }
+  ],
+  "witnesses": [
+    {
+      "guarantee": "search-budget-envelope",
+      "target": "tests/product/test_ask_http.py::test_ask_requires_authentication_and_projects_only_released_answer",
+      "before": "0f349356ace5607443d0c813c5c516d20e0bb2f9d23a47aff774db386d52263a",
+      "after": "104ad608754e8a05fce93e7226155bfb12a7b3a406d5174ce6c51ce1512654b4",
+      "assertion_replacements": [],
+      "reason": "Combined fixture and typed-contract review: all other declared substantive assertions are present unchanged; current inputs and complete body remain pinned."
+    },
+    {
+      "setup": "tests/goals/test_unified_goal_reasoning.py::postgres_database_url",
+      "before": "44fabbbb8cfff7537aebfec2daf5d8484daa3cdb5ba3580c2836737b94f2d2f3",
+      "after": "e4d7234acecb866a4626d2bc2806c8dbbf3c7f724c129310a3dc9a5231ce2507",
+      "reason": "Retain explicit isolated PostgreSQL fixture and union migration application; schema inventory changes, source authority unchanged."
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/providers/test_learning_phase_deadlines.py::test_native_goal_reserve_blocks_research_but_finishes_required_reads_and_correction",
+      "before": "7c2f58faea44657517380499ca9d9f9233dcbf7bb34d4a0f075aad0ab8c79227",
+      "after": "73ac27c1f2212511b9bf93e750d6bc5144a46a444d821a40dda0ac16b07f0742",
+      "assertion_replacements": [],
+      "reason": "Combined fixture and typed-contract review: all other declared substantive assertions are present unchanged; current inputs and complete body remain pinned."
+    },
+    {
+      "guarantee": "learning-inquiry-input-operation-reuse",
+      "target": "tests/semantic_loop/test_learning_inquiry_input_reuse.py::test_inquiry_reuse_keeps_fresh_source_and_changed_record_checks",
+      "before": "be825b02d088884548faa9c037739f9ee39582a4e69fa354e28c6a046b935d54",
+      "after": "871faf8ff59bcd336528ba9405556bb532898d3e7187d42a0eb4b5e5230fd56b",
+      "assertion_replacements": [
+        {
+          "old": "checks.call_count == 3",
+          "replacement": "checks.call_count == 4",
+          "reason": "Bounded repeated checks remain exact for each current mutation; withdrawn source denial and fresh restoration are separate checks."
+        },
+        {
+          "old": "checks.call_count >= 3",
+          "replacement": "checks.call_count == 4",
+          "reason": "Bounded repeated checks remain exact for each current mutation; withdrawn source denial and fresh restoration are separate checks."
+        }
+      ],
+      "reason": "Combined fixture and typed-contract review: all other declared substantive assertions are present unchanged; current inputs and complete body remain pinned."
+    },
+    {
+      "guarantee": "semantic-contract-ownership",
+      "target": "tests/providers/test_product_ask_host_contract.py::test_current_next_state_support_does_not_require_model_to_classify_capability_storage",
+      "before": "769d2f120f4a3843527c6dbfa7cf605b29f0db9557acb02ea1130e456abe5e78",
+      "after": "2937b984f6287885af2cbd5166424216c57b0d5a88ee7e842cf37602d336d710",
+      "assertion_replacements": [],
+      "reason": "Combined fixture and typed-contract review: all other declared substantive assertions are present unchanged; current inputs and complete body remain pinned."
+    },
+    {
+      "guarantee": "semantic-contract-ownership",
+      "target": "tests/system/test_connected_company_flow.py::test_source_learning_goal_ask_share_one_native_company_and_recover",
+      "before": "1f5755fa91fccb559034140b85a826258eced86e9a87a02260bc984cafcf6b56",
+      "after": "ca5960ea90d38078d5f9964903ba743bd6834b76293ae815342a4f347250f22a",
+      "assertion_replacements": [],
+      "reason": "Combined fixture and typed-contract review: all other declared substantive assertions are present unchanged; current inputs and complete body remain pinned."
+    },
+    {
+      "guarantee": "qualified-product-answer-preservation",
+      "target": "tests/product/test_qualified_findings_loop.py::test_current_product_corrects_an_old_answer_shape_and_cold_reads_complete_findings",
+      "before": "663fbf9d506cb7d4aa55dbd729d8a130ab4f9ee519fbd474f2d818324e156f32",
+      "after": "2e5a615f0e53f663df1e7128bf90f8c7c0405ab4c4418fd3c75fa2759f77a881",
+      "assertion_replacements": [
+        {
+          "old": "row['question_request']['config']['prompt_version'] == 'product-ask-v37-source-wording'",
+          "replacement": "row['question_request']['config']['prompt_version'] == 'product-ask-v37-answer-basis'",
+          "reason": "Both source-wording preservation and cited nonfactual correction are retained in the combined provider; this selected contract literal matches the actual Product coordinator."
+        }
+      ],
+      "reason": "Combined fixture and typed-contract review: all other declared substantive assertions are present unchanged; current inputs and complete body remain pinned."
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "tests/app/test_native_staging_preparation.py",
+      "sources": {
+        "whatsapp": "fdf24421782f0ddf25df74a765444650d3c5690571857ce37571d6665bc97299",
+        "shaurya": "ba21f93afb64edf2e9d5a1f510346f05cf6181308bb31b3c6b05a793493cc379"
+      },
+      "current": "fdf24421782f0ddf25df74a765444650d3c5690571857ce37571d6665bc97299",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_author_participation_context.py",
+      "sources": {
+        "whatsapp": "70c8ad02363d59fef45b62da7bb36e737fa8d9de752434b157aee09e2542abde",
+        "shaurya": "2526dbb4ed507b714f47071f188109f046412ff467f08aa52d92b2437ead4f33"
+      },
+      "current": "70c8ad02363d59fef45b62da7bb36e737fa8d9de752434b157aee09e2542abde",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/app/test_goal_read_citation_flow.py",
+      "sources": {
+        "whatsapp": "f302824f3a72a7cdc99f3098680123ed994434bd71e34ac6c7a4ca764cb67db1",
+        "shaurya": "34203bc75d362f46b84e43827556eeb335f84893dedbfd0f59ee0d06b956e8a4"
+      },
+      "current": "bf25a8a0a40f8ad1dc0018be0d59e000a53672b0a56de4e9e186c7c21f0e420e",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/conftest.py",
+      "sources": {
+        "whatsapp": "de1e6d1651b096837251d54258f2fea494a29d1727f9d9e52f312f8fe8be4940",
+        "shaurya": "db2d3a140be26289a1ce74310bce0857a4e43745dafcb7f14cf5f7b3cf64f070"
+      },
+      "current": "de1e6d1651b096837251d54258f2fea494a29d1727f9d9e52f312f8fe8be4940",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_codex_search_mcp.py",
+      "sources": {
+        "whatsapp": "5ca4856a4e632f6ad2d89dfa22458467e8035d03a1327ed5c1ed5c6787e312a9",
+        "shaurya": "bc71848432db6fdf9110c2c12e7ed325865c913222a0e57a3a11bba2c102ce3c"
+      },
+      "current": "5ca4856a4e632f6ad2d89dfa22458467e8035d03a1327ed5c1ed5c6787e312a9",
+      "matching_sources": [
+        "whatsapp:exact"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/app/test_shared_identity_batch.py",
+      "sources": {
+        "whatsapp": "84824cab9a5c07461dc5346212da87a0576047cd86afea020be72c317d4546b4",
+        "shaurya": "e6a3d758ebdb86bff83a712936c0f9862469954859f73aaa45eadd62eea26c98"
+      },
+      "current": "84824cab9a5c07461dc5346212da87a0576047cd86afea020be72c317d4546b4",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/semantic_loop/test_runtime_loop.py",
+      "sources": {
+        "whatsapp": "0938e6c8ab7fdd81fd27b85b353eef099eb9c30e8200d0904f1d5da7e3b39003",
+        "shaurya": "dc3a62e9b53c209c90a3afd82b62a0613772978d16f142db6006dc95dffa0806"
+      },
+      "current": "0938e6c8ab7fdd81fd27b85b353eef099eb9c30e8200d0904f1d5da7e3b39003",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/product/test_ask_http.py",
+      "sources": {
+        "whatsapp": "1c9d677d33aa9c6c3961fcbab493cbc86511db7afb831a4d8e27148b73e10dfa",
+        "shaurya": "7393fc7db4d5c9c0ac93c4cb72090744f896af1c775e69b179e73dcf5aba306f"
+      },
+      "current": "1c9d677d33aa9c6c3961fcbab493cbc86511db7afb831a4d8e27148b73e10dfa",
+      "matching_sources": [
+        "whatsapp:exact"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_company_overview_packet.py",
+      "sources": {
+        "whatsapp": "f72af975afd2c69eb0ffaafccdfcd5dfe4e2e1469b4ff1acb47ccf59737d9466",
+        "shaurya": "2819236fdfd3340264f5ee5360ab0eea7f5d7523425ee465355c68289a0e73df"
+      },
+      "current": "f72af975afd2c69eb0ffaafccdfcd5dfe4e2e1469b4ff1acb47ccf59737d9466",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/retrieval/test_embedding_retrieval.py",
+      "sources": {
+        "whatsapp": "3c310e532d88b81af9b2ff9df451fceaaf56b4fe48686fd11b8972dbe9548a5d",
+        "shaurya": "5a6ec39b93983298df20280d90de877a6f8a37c0be18a663c214694ecc30b368"
+      },
+      "current": "3c310e532d88b81af9b2ff9df451fceaaf56b4fe48686fd11b8972dbe9548a5d",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/semantic_loop/test_learning_combined_argument_repair.py",
+      "sources": {
+        "whatsapp": "d3ccccaa311cd581fafa5f8e54fb82acbae0b3967f376245375ee9c444b7e347",
+        "shaurya": "82f8ffbf1d5fa1f4e1ad67c1280936c23590f8be3d3315b39cf273db1864334a"
+      },
+      "current": "d3ccccaa311cd581fafa5f8e54fb82acbae0b3967f376245375ee9c444b7e347",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/support/semantic_loop_scientific_learning.py",
+      "sources": {
+        "whatsapp": "c684b709fd02b10157c5a69f264727c72dc0bee52e907363fc0a784451966ce0",
+        "shaurya": "6b523d45244ab115bed4dfd495f64e30663ef535d4e9b45a7cad6f76bbe90f5a"
+      },
+      "current": "c684b709fd02b10157c5a69f264727c72dc0bee52e907363fc0a784451966ce0",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_learning_submission_repair.py",
+      "sources": {
+        "whatsapp": "acffaf9545e6312437736233c0f6234b46e4549805f134c4cdfbe7fbb2d2f47d",
+        "shaurya": "d7c33bf7913c2102448be274fc3799b79a6cd64c98ff122a962852f8eb8e7ead"
+      },
+      "current": "acffaf9545e6312437736233c0f6234b46e4549805f134c4cdfbe7fbb2d2f47d",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/semantic_loop/test_learning_publication_prerequisites.py",
+      "sources": {
+        "whatsapp": "f36b29d56e8143398d8b4f759e9ad664f6f628c680e1a12b6f08449dff53e6ff",
+        "shaurya": "343619f6ab977d4bdb27fa3328d48ae5ea41bbb8f9f148b969ae69217d1fda3f"
+      },
+      "current": "f36b29d56e8143398d8b4f759e9ad664f6f628c680e1a12b6f08449dff53e6ff",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/goals/test_unified_goal_reasoning.py",
+      "sources": {
+        "whatsapp": "d68652affbfcb8f9fc874067dd798466c294ca0ee22337722a76c925faeaa8b9",
+        "shaurya": "e035d7f93a344aaa42ec156e2883057314f9f9869421a0769354446eee7dd520"
+      },
+      "current": "dc7c475d433bc8bdf6fcee850ce5e2d9ba0901121cf581afa661abd2fcb4d726",
+      "matching_sources": [],
+      "review": "Combined source retains both independent additions; see conflict-resolution inventory, scoped executed gates and per-file preservation inventory. No fixture is replaced by a stub or smaller workload."
+    },
+    {
+      "path": "tests/providers/test_participation_reference_binding.py",
+      "sources": {
+        "whatsapp": "da34220ffc54c576dd9796520a5fc95b9bbf06f91b63086f5aad882d277c6b08",
+        "shaurya": "e123f4984a3dcdab6d130e44dc8c1673c1297bfd935d746e11606c15ec03e118"
+      },
+      "current": "da34220ffc54c576dd9796520a5fc95b9bbf06f91b63086f5aad882d277c6b08",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/app/test_participation_source_adjudication.py",
+      "sources": {
+        "whatsapp": "e3d06f31c4e4e8aa696f8c0a3f2a88a71227d5009ea90df5b98e7f99bad0f293",
+        "shaurya": "d02fcfd18d260223a100ab41201e9b082e186d1f2a568c32337e934d83a0c162"
+      },
+      "current": "e3d06f31c4e4e8aa696f8c0a3f2a88a71227d5009ea90df5b98e7f99bad0f293",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/goals/test_person_goal_core.py",
+      "sources": {
+        "whatsapp": "8895c303c02e30df4b10e0dba6500771c4cdbb5e816a0aeea09dbe165d856bf9",
+        "shaurya": "f63266779838714bf6c965f8f20597db2bab3a67d50287f0ac137907a5b97ffd"
+      },
+      "current": "8895c303c02e30df4b10e0dba6500771c4cdbb5e816a0aeea09dbe165d856bf9",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/semantic_loop/test_delivered_quote_references.py",
+      "sources": {
+        "whatsapp": "083f8986092cafbe2cf147acf6fd5c3ef86dc26c8385208ea0ee14d809f5e486",
+        "shaurya": "684994303e1567b84e8707a3dc9f523db5a9caf964c1a096cd71672c0fc88e19"
+      },
+      "current": "083f8986092cafbe2cf147acf6fd5c3ef86dc26c8385208ea0ee14d809f5e486",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/app/test_catalog_state_lookup_flow.py",
+      "sources": {
+        "whatsapp": "26fc2cb93fc3f5c3305653aad6daabfa3ec0d03f4225368f7a3b96ee41835278",
+        "shaurya": "99b60bd82b1628a317668b7b339bd658f533a0c5379653a96d38b69cb3592055"
+      },
+      "current": "26fc2cb93fc3f5c3305653aad6daabfa3ec0d03f4225368f7a3b96ee41835278",
+      "matching_sources": [
+        "whatsapp:exact"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/semantic_loop/test_explicit_state_read_selection.py",
+      "sources": {
+        "whatsapp": "f7ef84226953426e3fba2bad23f10655249a4698e0f572cde1954c8573e90279",
+        "shaurya": "83302707f8fda539ea38c76badc42c03a3497a43b9e38444e1278c91b8b1c973"
+      },
+      "current": "f7ef84226953426e3fba2bad23f10655249a4698e0f572cde1954c8573e90279",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/app/test_native_staging_full_flow.py",
+      "sources": {
+        "whatsapp": "20f4e7a790e0400d39b0641c73a4718b35c9e38b7e4e68aec6880be668dfe520",
+        "shaurya": "11f20c8ae3f26fda323421a58b376b4ee2fb1c8e7b281ed18d5973d86770312b"
+      },
+      "current": "20f4e7a790e0400d39b0641c73a4718b35c9e38b7e4e68aec6880be668dfe520",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/app/test_review_only_source_reads.py",
+      "sources": {
+        "whatsapp": "1c69c8e4f241f01f0f511dec9d1576025b4c090fa4b7c9e61800e88bfa27fc07",
+        "shaurya": "7ca4831f29b8eb3b83faa07cf91eb581c8ade4819e1e572c6a209be592d51fed"
+      },
+      "current": "610b53aaa0249b40095588f00be91beb7abea02fef615cc2478a0abafa617286",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/app/test_created_identity_context.py",
+      "sources": {
+        "whatsapp": "bbddc007f6edcf5c36033a2711ba5a654ec48d4b80944444159b7359769bcf76",
+        "shaurya": "9cd3d2d8e951ab7b38f4d535d557f96583f7bff6ab993980ebd503908d04fad8"
+      },
+      "current": "bbddc007f6edcf5c36033a2711ba5a654ec48d4b80944444159b7359769bcf76",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/app/test_native_review_state_impact.py",
+      "sources": {
+        "whatsapp": "6a5a7025bb8194042920f8e52e61a1cfa9629759ff3f7a2b240c138eb1d4f8ad",
+        "shaurya": "08ca7410fd5fe532ab3f470f2d4971c5af2094cd6327cbe85073a176407bfce0"
+      },
+      "current": "ea35cd202d81830e8ad909d17b0929af9c131e697bca904b0d0a344f26a5bd02",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/app/test_background_learning.py",
+      "sources": {
+        "whatsapp": "a693f511b1b1cfd04fae22de0885a8da3695e1718ba0f85324b3f9264f2df017",
+        "shaurya": "e7048ecf6ef964d68159b444767e91695501370676ebaefc846624e74c934c41"
+      },
+      "current": "d82b2282de911fd95ba1acc9e6fc06c531627203ad8e4b7277551499fec882ec",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/semantic_loop/test_learning_source_identity_contract.py",
+      "sources": {
+        "whatsapp": "f1f60083099d6e410e1024798b23f794fef255f12f28cff1164c523dd4723928",
+        "shaurya": "278bd2cf184e09918588af443ecc972f38ea663b0688cfcda2eb3a0d816f5ea8"
+      },
+      "current": "f1f60083099d6e410e1024798b23f794fef255f12f28cff1164c523dd4723928",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/semantic_loop/test_learning_bounded_coverage.py",
+      "sources": {
+        "whatsapp": "9682e5b2d08172e9cfaab3aed3ab01d6f8b2bc956f2f24bd43c8ef5841d57fb8",
+        "shaurya": "7a850cad102705544918101c653b521cd9abc9cc216fa55dba7a0b5e81b1d5b6"
+      },
+      "current": "9682e5b2d08172e9cfaab3aed3ab01d6f8b2bc956f2f24bd43c8ef5841d57fb8",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/capabilities/test_learning_coverage_records.py",
+      "sources": {
+        "whatsapp": "679d06c1698f9067dbf39b890e66ea6a19fc3a7498648136bf86396fac316a59",
+        "shaurya": "03db9fbfcd7b3eb73ca9c8a0877ef89de2d0d280d823014e2a38995ce76331ee"
+      },
+      "current": "679d06c1698f9067dbf39b890e66ea6a19fc3a7498648136bf86396fac316a59",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_learning_capability_authoring_contract.py",
+      "sources": {
+        "whatsapp": "a682c21e1e4a9c073454e56a3ead907c516d94f3b736fd7eee84478be16dbe02",
+        "shaurya": "5e326cc009a14bd7f0faf3ca1c76a8a8e8cf8326b47878f562c829077650d7b4"
+      },
+      "current": "a682c21e1e4a9c073454e56a3ead907c516d94f3b736fd7eee84478be16dbe02",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/semantic_loop/test_state_context_codec.py",
+      "sources": {
+        "whatsapp": "05a87d9b34a3b54ac0ac64132c85ae56b22f33cf69753505b2906e1ec004d049",
+        "shaurya": "106cf20a59792d32d2c1ab05667f4c473d1bf530e4e0536b01cfc85afdbdd050"
+      },
+      "current": "05a87d9b34a3b54ac0ac64132c85ae56b22f33cf69753505b2906e1ec004d049",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_native_goal_hardening.py",
+      "sources": {
+        "whatsapp": "dbc0042133b54be3c914c2e689c7b822216a6b219e658599ccda17385b55ac23",
+        "shaurya": "d887009b4827516acb44715ce946b928e07feda8bf0fa616b7154624e99d6042"
+      },
+      "current": "a0507e1de44654f24305d284c9e5a7ea8d13086ad6a69a7dc69e4de58660a139",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_goal_gap_grounding_projection.py",
+      "sources": {
+        "whatsapp": "0fbad4aba81f1547506cf4c4d8313512fd027e3a261af4749a42711af59e53a2",
+        "shaurya": "416119f045bd63147a8db2bd374ba910652407a8d57a927a4bcbe39933a58d87"
+      },
+      "current": "0fbad4aba81f1547506cf4c4d8313512fd027e3a261af4749a42711af59e53a2",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_learning_retirement_diagnostics.py",
+      "sources": {
+        "whatsapp": "66f30e4c6f0cd7b5a6fbd375e93f511f347198eae80025f87c0278ebd71a4a74",
+        "shaurya": "14e4ebde3ebcf7965ab4a526af24c6a164d6e8e5a0b94142ab24f3dc00f74250"
+      },
+      "current": "66f30e4c6f0cd7b5a6fbd375e93f511f347198eae80025f87c0278ebd71a4a74",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/goals/test_goal_gap_failure_diagnostics.py",
+      "sources": {
+        "whatsapp": "ac92942f960c0a1d23234e5392b4430a5d6a8a5b590a0acd4c83fcc32d20b1e6",
+        "shaurya": "03b5d72f4383bfa4b3d6491d2e24d616678a92c1024b7b17bdc67d93d8975c90"
+      },
+      "current": "ac92942f960c0a1d23234e5392b4430a5d6a8a5b590a0acd4c83fcc32d20b1e6",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_shared_learning_native_hardening.py",
+      "sources": {
+        "whatsapp": "9ea80e01817ae31e8c72b8678517a2e7fede6a4aec49a690791700542ef6082f",
+        "shaurya": "40ae7d6c5cd1d37211a4d3b2cdc3fc7387eba389c1077d720edfc867d33360a2"
+      },
+      "current": "9ea80e01817ae31e8c72b8678517a2e7fede6a4aec49a690791700542ef6082f",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_goal_reference_continuity.py",
+      "sources": {
+        "whatsapp": "21742426bde3579ba8949b4e64ca6dddeed372bdbfcb7fdaa04dcc2c145c53f8",
+        "shaurya": "40c5d17dbb8d45b162aa7548cc0dc4bd2828645e44fb78a3e481cdd1f4cd1262"
+      },
+      "current": "21742426bde3579ba8949b4e64ca6dddeed372bdbfcb7fdaa04dcc2c145c53f8",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_learning_support_continuity.py",
+      "sources": {
+        "whatsapp": "a7f5f4d1616855c3fcc68e85a37b8f0c2c54b4de3524f5058de6b731ae46a1a9",
+        "shaurya": "f612565d26aa9b010cfb4925dac92f09d93fb4523dd22ef6678b40b8804fe9eb"
+      },
+      "current": "a7f5f4d1616855c3fcc68e85a37b8f0c2c54b4de3524f5058de6b731ae46a1a9",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_goal_gap_answer.py",
+      "sources": {
+        "whatsapp": "6fce3e4bad295e6fcbf555c704bc3508b6314c68ab2cdfd4c4d6692e2577eb6a",
+        "shaurya": "2ba93440650c631e71d6399f320f74a37b6e243e986271789430635f561e8284"
+      },
+      "current": "c709d503adbdcaeb16f2111446362c6904767c3aba6e9493534c339396ec60ca",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/support/observed_states.py",
+      "sources": {
+        "whatsapp": "86b0bf8ac7ad65dfc018259ef2cfe1e88633ab79c3fa4163586b4f549914b9e1",
+        "shaurya": "62abe359730814658dfd6c35ccfd7c627c0f422e49d17b55dd50ef5623ca7bd7"
+      },
+      "current": "3b5c27eadabdcc7d60598a8d8a575ed9e76e3c49f8a0c2fe9b1076cf1f352f45",
+      "matching_sources": [],
+      "review": "Combined source retains both independent additions; see conflict-resolution inventory, scoped executed gates and per-file preservation inventory. No fixture is replaced by a stub or smaller workload."
+    },
+    {
+      "path": "tests/providers/test_goal_source_prerequisites.py",
+      "sources": {
+        "whatsapp": "d1b56a009b1de3033c0e90b1430ac46e4d8db0e65884d52bb8e6d22a6649c5e5",
+        "shaurya": "84aa87702cca86ceb6ec411dda823ffa61efa3565a47022b908497fe8dae4bf7"
+      },
+      "current": "d1b56a009b1de3033c0e90b1430ac46e4d8db0e65884d52bb8e6d22a6649c5e5",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_learning_semantic_publication.py",
+      "sources": {
+        "whatsapp": "54072b2797f6da1bc4377f349a0d87b4e649074880eeb5ea5677c28e63e77ac6",
+        "shaurya": "8801a9879eb895f57f9f728de5e05e15142bffdc64071167ebcb75ee32395dc1"
+      },
+      "current": "e7d0cef6a57c16fb6025d3e31bb5decf4ba8e42059ccb10b11ebe3011cd9db26",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_native_owner_correction.py",
+      "sources": {
+        "whatsapp": "6a89d46dec3a00fa6426915bfe2a09ebc0cd9911ed0c8853f35e9a59152dee25",
+        "shaurya": "7dd06aa21556462d21837147a569ddb9f5cb48c4463788e7149a8ec86d5b06a5"
+      },
+      "current": "6a89d46dec3a00fa6426915bfe2a09ebc0cd9911ed0c8853f35e9a59152dee25",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/execution/test_work_identities.py",
+      "sources": {
+        "whatsapp": "954c36cd1e8464e9898cd556327d6406a91c8760c3115e03d399a92f6fc91016",
+        "shaurya": "b713bfecd62fef2e58e8560dfb2345a9c5b20344df3a3f9be297056aee654779"
+      },
+      "current": "954c36cd1e8464e9898cd556327d6406a91c8760c3115e03d399a92f6fc91016",
+      "matching_sources": [
+        "whatsapp:exact"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/execution/test_goal_next_selection.py",
+      "sources": {
+        "whatsapp": "5cc6aa21c2acf70c7f3a069e0a787389c077aefc4c8e6c468921a12058f96714",
+        "shaurya": "c4204b512f825c882c0cd180e15951683eff90950bfb9805723f4f0dd2150f2e"
+      },
+      "current": "5cc6aa21c2acf70c7f3a069e0a787389c077aefc4c8e6c468921a12058f96714",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/app/test_identity_occurrence_choices.py",
+      "sources": {
+        "whatsapp": "52f2ba2445488b66750cf9f05619a299b6dcf0412e6ec65175f6573430d41fa9",
+        "shaurya": "4fb51ea1fcdc353736b9c087b75272b0e909ae0de1ae289817342e1adb739102"
+      },
+      "current": "52f2ba2445488b66750cf9f05619a299b6dcf0412e6ec65175f6573430d41fa9",
+      "matching_sources": [
+        "whatsapp:exact"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/app/test_exact_state_question_recovery.py",
+      "sources": {
+        "whatsapp": "a6832b2e6d12bf9ab0eaf479067b5bf7e43b6177775598d6210e958e7d58165a",
+        "shaurya": "30429c888ef0db8d2efaac91439f3f67265aae494ce5f1ad730371b9e04e107d"
+      },
+      "current": "a6832b2e6d12bf9ab0eaf479067b5bf7e43b6177775598d6210e958e7d58165a",
+      "matching_sources": [
+        "whatsapp:exact"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/app/test_host_owned_author_version.py",
+      "sources": {
+        "whatsapp": "d600ee16f637548e5ea2605d9b0b48f3ca18a98013ba9921038b196410d5ffed",
+        "shaurya": "f5691fd6d8c9d143d237b4388e29713ebe94a6bc5d7df0407a5e329d68033a63"
+      },
+      "current": "d600ee16f637548e5ea2605d9b0b48f3ca18a98013ba9921038b196410d5ffed",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_host_owned_draft_edits.py",
+      "sources": {
+        "whatsapp": "76006e39fd014411aa9bf5de2bf60fb6caa9662e3c41273b562517c005a6fc18",
+        "shaurya": "702519374ffcd2f4e90cc6426d3171913cf2a5afb21c56e341ea66e703a12c1a"
+      },
+      "current": "76006e39fd014411aa9bf5de2bf60fb6caa9662e3c41273b562517c005a6fc18",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/answering/service.py",
+      "sources": {
+        "whatsapp": "0f11a7ff43ad373c28783f6f2ae39ff2431bf8c916ae20a13f0b5bc2d3068e85",
+        "shaurya": "f90434f65affa8bf892d7bc3a28387d8ce98f136963fc4ec700d2bd1dd1917f1"
+      },
+      "current": "44ed36e118da0f13fad1b1b0fd3156100b955dc2b7dd2d238d8e9bd3077a0c76",
+      "matching_sources": [],
+      "review": "Combined source retains both independent additions; see conflict-resolution inventory, scoped executed gates and per-file preservation inventory. No fixture is replaced by a stub or smaller workload."
+    },
+    {
+      "path": "src/fyralis/app/goal_next.py",
+      "sources": {
+        "whatsapp": "2ccd3c7c2bf2729cb171eedde0f3e79e366338c1b35b9017fb5a492c81c4fb24",
+        "shaurya": "95205f9d8b99de490ca9d1bc2b50c3bbe5f6197f6ca15be4980162b697bc275a"
+      },
+      "current": "60ae374a8865168598bc6071b268cd18c39fc8b76e3d499d02c82bbc8d657a7c",
+      "matching_sources": [],
+      "review": "Combined source retains both independent additions; see conflict-resolution inventory, scoped executed gates and per-file preservation inventory. No fixture is replaced by a stub or smaller workload."
+    },
+    {
+      "path": "src/fyralis/app/goal_outcomes.py",
+      "sources": {
+        "whatsapp": "00a348fa4bd2d1801c45cec4b4ac68ce636e238d037fb84972492c00e48dcfab",
+        "shaurya": "e76322dffad0a16fb03b811c030e3afbc4657e5553990edffc050eb07e5f6219"
+      },
+      "current": "9066c5ae39d1bc0356de4523807113628f8ae9d55a3ce35109a55ebbac72b90f",
+      "matching_sources": [],
+      "review": "Combined source retains both independent additions; see conflict-resolution inventory, scoped executed gates and per-file preservation inventory. No fixture is replaced by a stub or smaller workload."
+    },
+    {
+      "path": "src/fyralis/providers/codex_cli.py",
+      "sources": {
+        "whatsapp": "2170b42f1bc0b3ca5bc8e5270e2f01ca16d039c9086f5047bf387af35efc5b78",
+        "shaurya": "58803f2d66f34b038a459fc8185823cd23661125ccd33a403b78b36d36bd984b"
+      },
+      "current": "26fb0aea86e2973b03a03e911419cfbcd669186b9ebaa9768129c100cbe0dade",
+      "matching_sources": [],
+      "review": "Combined source retains both independent additions; see conflict-resolution inventory, scoped executed gates and per-file preservation inventory. No fixture is replaced by a stub or smaller workload."
+    },
+    {
+      "path": "src/fyralis/providers/codex_search_mcp.py",
+      "sources": {
+        "whatsapp": "b6ff426a47b6f0a91f655eef1c855d56b6cac9c48ba7a7f8203631ec8920fe09",
+        "shaurya": "d204337be826018ef4dfab68355e097af3e80e5377524b06cd9ec14a57a4453a"
+      },
+      "current": "3032dc8b8c6eae295540a98ca76bf4f5b00b4686a0f676eee879dae194cec923",
+      "matching_sources": [],
+      "review": "Combined source retains both independent additions; see conflict-resolution inventory, scoped executed gates and per-file preservation inventory. No fixture is replaced by a stub or smaller workload."
+    },
+    {
+      "path": "src/fyralis/providers/goal_gap_wire.py",
+      "sources": {
+        "whatsapp": "67d0b24a7658c7d73e63140acb83ac54dc19b9c71970d4f3f133ec3cda9d8719",
+        "shaurya": "cab343cc637ed421cfbeea98ad07001c5da12dcd4a248b5c5090b89424deb609"
+      },
+      "current": "78e02462bbae43b7f62803a6174df1cdce8d13a886c40e6ad1547f0ec90a8fb4",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/providers/goal_next_wire.py",
+      "sources": {
+        "whatsapp": "18eaab8c60a3c03adb516a8cc8cf9b29ca8240751727334e1ae6c5ca072ea726",
+        "shaurya": "25840c60d08b84b6d98eeedf7c428b3ab435667a9e71185ad7f4dbffe55d120d"
+      },
+      "current": "a758dd91dec7b7f0480c7281da115f2ecd39cfc42d5fc5c68b84927382870257",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/providers/learning_wire.py",
+      "sources": {
+        "whatsapp": "5b40eb5804099e0cbd919e9d4caba5332a8bf65289d7d169c2a5ed2e6e19109f",
+        "shaurya": "57a602b145aaacc2b4df3ca5dbcbd9edb7165b735a1c245ef3bcbf19cf7affa8"
+      },
+      "current": "2e76632551f10e79b59d31882b213e522e439b00f62209d9be463434e60f666e",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/retrieval/postgres.py",
+      "sources": {
+        "whatsapp": "3ff79d26f8e2aea49f3e097f5b840d6aa4ba987f38edd8416a211239eaaeff03",
+        "shaurya": "3708e3e69220b49a3a8a00ada8a49b24a5a5958bc8ccd302de6bc3a9a8012da1"
+      },
+      "current": "2cf121431e0a16473de684666ed74f9987724c7ef55b1fd7c40a3ec8bfc3a3ac",
+      "matching_sources": [],
+      "review": "Combined source retains both independent additions; see conflict-resolution inventory, scoped executed gates and per-file preservation inventory. No fixture is replaced by a stub or smaller workload."
+    },
+    {
+      "path": "src/fyralis/semantic_loop/capabilities.py",
+      "sources": {
+        "whatsapp": "a9b4e7224394f563ac149612fa010320b44ee9a71209d7d9c9eb56c9f5294740",
+        "shaurya": "df59bdcbaae0c374e1d111b7bfd36d2c29fb42fc72af3586e776b63155f2f0f3"
+      },
+      "current": "a9b4e7224394f563ac149612fa010320b44ee9a71209d7d9c9eb56c9f5294740",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/semantic_loop/goal_gap_admission.py",
+      "sources": {
+        "whatsapp": "a3adb520cfcf7484482c2ac8c161bd34b96a2be095f7f8454636c25317cbc9bd",
+        "shaurya": "02ad71969c1a61f0bbfd4157cd09a05bc770152627a38adff637917ef159883c"
+      },
+      "current": "01306a0bc39f47eb00ac24d9ab0018d37f49a8b6118e7d9b98765d0d875a01f2",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/semantic_loop/prompts.py",
+      "sources": {
+        "whatsapp": "01c0ab75386b2e1e2005a2dd86f996dc24ca496c13b96011d4f12997c15a9adc",
+        "shaurya": "2ff52e0ae328d68d19b1539a5fb5eb710dc0f2946f97bcadbf091f1eb8077a7b"
+      },
+      "current": "aa02143c345bcaf961c8bcc5cc0429ea40fe94d2b83b80c3fe4b739786fa12a1",
+      "matching_sources": [],
+      "review": "Combined source retains both independent additions; see conflict-resolution inventory, scoped executed gates and per-file preservation inventory. No fixture is replaced by a stub or smaller workload."
+    },
+    {
+      "path": "src/fyralis/semantic_loop/runtime.py",
+      "sources": {
+        "whatsapp": "226e5e1748d9c0877e0c2e2a498bf6cfcb09a107959beec9b17230a4a8c105e4",
+        "shaurya": "fdf0a849385939d76cbee6dfd70a39c2aea4c3da7dce517f6dccd2c814f53b29"
+      },
+      "current": "0ee88d72fa89421a7f23f5139bcbc1a2f735d474b6ee50cbaca5cb4a079cbd1a",
+      "matching_sources": [],
+      "review": "Combined source retains both independent additions; see conflict-resolution inventory, scoped executed gates and per-file preservation inventory. No fixture is replaced by a stub or smaller workload."
+    },
+    {
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "sources": {
+        "whatsapp": "f0ebabfa188d413ec656b0c6add224ccfa31466df6befd600684db31b84990a0",
+        "shaurya": "19f6cf60a24d3108bb1e628b991207e560484686ad445bb9c3347eb037be1b28"
+      },
+      "current": "985df69b3cef3486f1838aeaf64e3bacdc95171cb3e22549688fe05ea54211b9",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/execution/test_work_provider.py",
+      "sources": {
+        "whatsapp": "1804ae4ba3c6ddb1da00d6bbe2b825504dc9f7e8bacfcab3b6af83646e7b6ac3",
+        "shaurya": "d830a3227b0777b6b42ca2b9174c46d0076e09371921c44976e9fbce30de6bc6"
+      },
+      "current": "1804ae4ba3c6ddb1da00d6bbe2b825504dc9f7e8bacfcab3b6af83646e7b6ac3",
+      "matching_sources": [
+        "whatsapp:exact"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/capabilities/test_inquiry_loop.py",
+      "sources": {
+        "whatsapp": "9fd2812415678fbd7b049fa835bc1d3e642a8950fa33a26e5f00444dafd13276",
+        "shaurya": "1b604d0ba9aac6a3e3520cc588b365eb3670db8bd463edbff08984e0b5170aeb"
+      },
+      "current": "9fd2812415678fbd7b049fa835bc1d3e642a8950fa33a26e5f00444dafd13276",
+      "matching_sources": [
+        "whatsapp:exact"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/app/test_existing_binding_context.py",
+      "sources": {
+        "whatsapp": "e1714e861110bc2aa27e8aba6f9392b063fdd36c14d8c3f3c4ad3b176440f4b4",
+        "shaurya": "1219949e90634f265b72c7ef256ef7f5d2bb8a7aab7363ebff4ef3934d1c8ac1"
+      },
+      "current": "e1714e861110bc2aa27e8aba6f9392b063fdd36c14d8c3f3c4ad3b176440f4b4",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/semantic_loop/test_state_history_shared_text.py",
+      "sources": {
+        "whatsapp": "af23ba54e7317dce3bbfec09331e0792c940f90a9b6365606692b6cb2ba1fc30",
+        "shaurya": "aeecc0beef85af4e74995037b31cfd2e4cf6b810c4f62d015690d735c36531fd"
+      },
+      "current": "af23ba54e7317dce3bbfec09331e0792c940f90a9b6365606692b6cb2ba1fc30",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/semantic_loop/test_oversized_state_history.py",
+      "sources": {
+        "whatsapp": "13bff59b46d84bf3004c14ad77706424b64b7b008dc5645b2b8fb7778ed77e89",
+        "shaurya": "01dd3054db7bee1c4a2ff6fa242b40f73fdb3650ed6c558a3a89819d8acafc5f"
+      },
+      "current": "13bff59b46d84bf3004c14ad77706424b64b7b008dc5645b2b8fb7778ed77e89",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_common_state_precheck_laws.py",
+      "sources": {
+        "whatsapp": "495a97c43b81f28d037e83fb2513187de1a855b6ef29c6e71e2270636b51b0ef",
+        "shaurya": "90dc914856825fbd06de1edafc75d45faf49d54ffda1daada3e98c3bf46727b1"
+      },
+      "current": "495a97c43b81f28d037e83fb2513187de1a855b6ef29c6e71e2270636b51b0ef",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_common_sibling_prechecks.py",
+      "sources": {
+        "whatsapp": "f50cd43a4efd2a7ee4388c5dc50632bb9e6e7ad126980e4ca6fdd0bf0a08f358",
+        "shaurya": "373a4a52a7f6411a80a9ea0008d480cc79e0f1a86fe1ed0b232864f31aba999f"
+      },
+      "current": "f50cd43a4efd2a7ee4388c5dc50632bb9e6e7ad126980e4ca6fdd0bf0a08f358",
+      "matching_sources": [
+        "whatsapp:exact"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_required_state_review_boundaries.py",
+      "sources": {
+        "whatsapp": "15dbeb4042a29ec8ea464fc376012a2d5c14f20bb5c2c987310fef978745778f",
+        "shaurya": "113f7ef202a7dd54f426c4db216c114de34893e17e21b74db9daf76bda90f017"
+      },
+      "current": "15dbeb4042a29ec8ea464fc376012a2d5c14f20bb5c2c987310fef978745778f",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_assimilation_draft_currentness.py",
+      "sources": {
+        "whatsapp": "589cea77035607c1082de3a722c38a8c9e28afcfa44f07f8007883801ca25b33",
+        "shaurya": "401a92c9b6c59387b5f8297e5069d41d986c3f86f67401d76165d3c1b4ca4723"
+      },
+      "current": "589cea77035607c1082de3a722c38a8c9e28afcfa44f07f8007883801ca25b33",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_assimilation_last_settled.py",
+      "sources": {
+        "whatsapp": "2c4656d5fa87a90eba17f1114169d5c98753238205eb2fe433b5d80a01a4041a",
+        "shaurya": "adba6e93e21f3b2267974b97084f4429a9ff230fe6f9ac1488299b83747dffbb"
+      },
+      "current": "2c4656d5fa87a90eba17f1114169d5c98753238205eb2fe433b5d80a01a4041a",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_assimilation_historical_schema.py",
+      "sources": {
+        "whatsapp": "c1608c0051ff8a28b08a5644b74ff658c1c334677a9d069052486fcb067dd4a0",
+        "shaurya": "98d11284985a4e1c5bc7ec0766d55f99f4307085569ba6d205ffe1ec53aca4d9"
+      },
+      "current": "c1608c0051ff8a28b08a5644b74ff658c1c334677a9d069052486fcb067dd4a0",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_assimilation_refresh_transport.py",
+      "sources": {
+        "whatsapp": "52617e42c89307289ad31af4744dbb0f04cba83094b00ce62aaff8b67ed59fb7",
+        "shaurya": "342a6176df1337670b4ef1bd6d7b46fa7356562ea46869869f3baee2702974c0"
+      },
+      "current": "52617e42c89307289ad31af4744dbb0f04cba83094b00ce62aaff8b67ed59fb7",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_assimilation_contact_budget.py",
+      "sources": {
+        "whatsapp": "f8cb60ac143f9ecd72ab561c68f964d1581645894b97f792b17c033da4d78c2b",
+        "shaurya": "ae271e33386cc7c84591dfd832f9eb3ee27288fa5bce0cbf8bb1d64575bba3e7"
+      },
+      "current": "f8cb60ac143f9ecd72ab561c68f964d1581645894b97f792b17c033da4d78c2b",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_lookup_only_assimilation.py",
+      "sources": {
+        "whatsapp": "a6e2b78610c0d0e01082a3c2a5a3a99031cc34ccf14cdb3aa2b6172ac8e28dd9",
+        "shaurya": "7e0cdee600e1ae1299384953610afe28b3c8378886258f1f385ca5bbd77928f4"
+      },
+      "current": "a6e2b78610c0d0e01082a3c2a5a3a99031cc34ccf14cdb3aa2b6172ac8e28dd9",
+      "matching_sources": [
+        "whatsapp:exact"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/app/test_assimilation_contact_preparation.py",
+      "sources": {
+        "whatsapp": "fb1dfb77049813d12e967c250d727fbf97fe6e5310929b2e532cd5b84262429f",
+        "shaurya": "d49ad9e2a87b58cebe0f24d2bbfdc93df323584f6ec3d6ed0328a1c6fd93b768"
+      },
+      "current": "fb1dfb77049813d12e967c250d727fbf97fe6e5310929b2e532cd5b84262429f",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/app/test_native_required_review_contract.py",
+      "sources": {
+        "whatsapp": "3620b0d015d8a6e15c383fa97f55491589c9ba1814d651d1a6c9c919c525241f",
+        "shaurya": "c59b7995d8d6f936f3b6a1a2df6841f8632e5ae98c4b827a74adae57b2279281"
+      },
+      "current": "3620b0d015d8a6e15c383fa97f55491589c9ba1814d651d1a6c9c919c525241f",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/app/test_late_required_review_recovery.py",
+      "sources": {
+        "whatsapp": "a22fb543d038fc0434747273c496639c83501fd716c1556d3519f0f70c404cfa",
+        "shaurya": "7870d889e77083a776ba7365baee771df2ad80a50454aebd31251820bb8b3989"
+      },
+      "current": "a22fb543d038fc0434747273c496639c83501fd716c1556d3519f0f70c404cfa",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/app/test_lookup_name_scope.py",
+      "sources": {
+        "whatsapp": "55e84bf0ac29d13243ea9c382210c7c956ba1c1b8ebb5e3e893860338b66d19f",
+        "shaurya": "416d71582f23bc66cefb2e6ace8c0b6e1a772b4648d7895f5d5a332a1c95ccb3"
+      },
+      "current": "55e84bf0ac29d13243ea9c382210c7c956ba1c1b8ebb5e3e893860338b66d19f",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/objects/test_authorized_resolution_paths.py",
+      "sources": {
+        "whatsapp": "01c932464051d73827b37ea82fa14b7ad19199760c5cf52d757cd3eeb09f6ad9",
+        "shaurya": "8bf75bd89ad2c5d9d809d1b32e9cba6894a9432b6fe776f8ee326d80f4638aee"
+      },
+      "current": "01c932464051d73827b37ea82fa14b7ad19199760c5cf52d757cd3eeb09f6ad9",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/objects/test_native_binding_reference_work.py",
+      "sources": {
+        "whatsapp": "73128f6b6c08376b41e71245526dffe2ea0b31f57762453381e9218cc3ecb77a",
+        "shaurya": "0515966fc87d304ab440e4fc4a92160497dd0eabe5711f97d4c83feee56ffaad"
+      },
+      "current": "73128f6b6c08376b41e71245526dffe2ea0b31f57762453381e9218cc3ecb77a",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/objects/test_resolution_path_publication.py",
+      "sources": {
+        "whatsapp": "c54bec465fbb4e2d35b5cf84dc815638f3b33f5f9a40c0e084cce824fefc44b5",
+        "shaurya": "f0c687264f82172caf21a2ae3e5e49d393161ba59545fa1b7a95b9b438b51454"
+      },
+      "current": "c54bec465fbb4e2d35b5cf84dc815638f3b33f5f9a40c0e084cce824fefc44b5",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_state_read_recipe_modes.py",
+      "sources": {
+        "whatsapp": "cd93cea4d8df7a891dce8a8978da54c41b6b4abba51d86eb99aa21ff145b96a2",
+        "shaurya": "11c2cf6df8c276a21aa7d513797af1ccc8d4fe1fed78b322d2d68427c465d850"
+      },
+      "current": "cd93cea4d8df7a891dce8a8978da54c41b6b4abba51d86eb99aa21ff145b96a2",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/app/test_semantic_workspace.py",
+      "sources": {
+        "whatsapp": "8e5633c3fad68e15877f2016cd920a8be366afec4f6e87456758b37c2a693bfb",
+        "shaurya": "0975f249a73fb9431c2f84ab655fa428e1e681d6149b0669598233278440a150"
+      },
+      "current": "8e5633c3fad68e15877f2016cd920a8be366afec4f6e87456758b37c2a693bfb",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/goals/test_goal_callback_read_boundaries.py",
+      "sources": {
+        "whatsapp": "c11c95e1915fa7eba1d460087a3f697c70da2b3774822463d6c4b2df569e61f7",
+        "shaurya": "26f92af0e525d71eb00081b7ee3a94957ac7e0e941dd1485d1e4bc7af1f28bb9"
+      },
+      "current": "c11c95e1915fa7eba1d460087a3f697c70da2b3774822463d6c4b2df569e61f7",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/app/test_state_original_selection.py",
+      "sources": {
+        "whatsapp": "658668a9946d27f13f88203feac92cb69b176f18281292336b3bc91987a94215",
+        "shaurya": "36d084ee30c53faf84ff1b443fdafcaaa74f56a8dbc05893378093dfe6b741d7"
+      },
+      "current": "658668a9946d27f13f88203feac92cb69b176f18281292336b3bc91987a94215",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/app/test_state_original_selection_postgres.py",
+      "sources": {
+        "whatsapp": "f028470a5fa9042527108d3a297b2f415800b1f3d43d9fe90d6df3c942296c47",
+        "shaurya": "bd4a09417a3f25f1b86ab4c23359e9e8d9e7f7825110af8a6d4ebd44855decee"
+      },
+      "current": "f028470a5fa9042527108d3a297b2f415800b1f3d43d9fe90d6df3c942296c47",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_state_originals_native.py",
+      "sources": {
+        "whatsapp": "548fc3a5a8b64143e1c664e2db3707d49e6308d299314cf17edc8a831264d1be",
+        "shaurya": "0829a7f48676a4fbdd805dfdd3efc6ef1ee58381c8a8243f41008ba699dcc0c1"
+      },
+      "current": "548fc3a5a8b64143e1c664e2db3707d49e6308d299314cf17edc8a831264d1be",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_state_source_review.py",
+      "sources": {
+        "whatsapp": "359ae4995687eba69fb96d1ff360168db7d0bd33b93e1e20237302198a17757a",
+        "shaurya": "d9fd802a71476b7c3bce05ac679149bacfa6df3d96ef9efb8ee4a3bef7887ba9"
+      },
+      "current": "359ae4995687eba69fb96d1ff360168db7d0bd33b93e1e20237302198a17757a",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/app/test_source_review_native_recovery.py",
+      "sources": {
+        "whatsapp": "2744a24f057c6063a574ce4ff7dc0e0819f2cedcb6ce283b71c2eee25bd28de1",
+        "shaurya": "4c907023e9ca97c04f15e0112338e69631e75dcd332db6de2a344a58cdcd4fd6"
+      },
+      "current": "2744a24f057c6063a574ce4ff7dc0e0819f2cedcb6ce283b71c2eee25bd28de1",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_learning_restore.py",
+      "sources": {
+        "whatsapp": "9e8d2391ef81e195d0bb758209790addf50f1ac69fe4776d12fa7f2029cae5c3",
+        "shaurya": "26b730b7f9b2e4830984a5fd35facaeff564b01d35512c93374a4aba000112ce"
+      },
+      "current": "277a73bdf1d790c895f2b7026598c2ca7881d3f433e746f952dd02f2a9fc0d92",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/answering/test_feedback_visibility_work.py",
+      "sources": {
+        "whatsapp": "19000ad6ac002362a23bc156c09a64443a2fc92cfc57b5e2f58607e6b57bd7ed",
+        "shaurya": "88883b6a56db68617f5b8454a11365ea6f7f706cc0611c418ad7eeb3bbe61ae4"
+      },
+      "current": "19000ad6ac002362a23bc156c09a64443a2fc92cfc57b5e2f58607e6b57bd7ed",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/evidence/postgres.py",
+      "sources": {
+        "whatsapp": "9bf30c0a12f1587b26252190bb23082cd01bd5da2e79dfd723b3181dd5576cc6",
+        "shaurya": "211195f14314eee89e3e6ab0df8a957437c7cfbad064922eb38678fd74d08c58"
+      },
+      "current": "6eaa9c27ab91b1d29a1f24889153ae7dc94f7d758aebb2cf57c13a823d47a492",
+      "matching_sources": [],
+      "review": "Combined source retains both independent additions; see conflict-resolution inventory, scoped executed gates and per-file preservation inventory. No fixture is replaced by a stub or smaller workload."
+    },
+    {
+      "path": "src/fyralis/objects/identity_views.py",
+      "sources": {
+        "whatsapp": "0c235b0231f6f414d5d026ec6f8cf075c1d7ced0114003ef935a4f7d83c10403",
+        "shaurya": "48bac73be9b5d1e80125418b5175b59b0dfb6d94b7af759ee31d970a404f5a85"
+      },
+      "current": "3054277fa714fd912210c7dcc78a2782b752d031c81b4e5fbd6f922cf332f8f2",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/objects/postgres.py",
+      "sources": {
+        "whatsapp": "c5ec6437a29f2f9ba30ab4c39417dffee3328dbb3022cb60947226ecd11eb96c",
+        "shaurya": "ae6553845eb443ec4eedfbc9be2ae184281759dd200bc5ab2678282e8f9cb812"
+      },
+      "current": "b10a44602f18d81c2d3bd2b6e295c579bb11a580b4550da49ac65f8f8f624cc6",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/objects/__init__.py",
+      "sources": {
+        "whatsapp": "f9669bbe47138424596443792e52a227d0e5b6a9f6708f59ce84011f636f5bf8",
+        "shaurya": "5b2eb2c3acf5f956d2ed3668cc3fac38c0ae8383e77271c6464a65d737ba06bc"
+      },
+      "current": "f9669bbe47138424596443792e52a227d0e5b6a9f6708f59ce84011f636f5bf8",
+      "matching_sources": [
+        "whatsapp:exact"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/providers/codex_transport.py",
+      "sources": {
+        "whatsapp": "90cb0cdb216bcfed0bad3d767ebca9a518921b68529d5466eb44e04645decc70",
+        "shaurya": "e3b267220d03c236dcf0ca2deb20aae21e382d7db35f7311b18e83c4fdb56c42"
+      },
+      "current": "228003239c49d1801987935ea3731c5a20a22d5e37389674bed76611004554ce",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/app/goal_reasoning.py",
+      "sources": {
+        "whatsapp": "2b8cc335a07a2a2d868a1e88353de6a96f6b02b87a917c031a4f5a71c666f002",
+        "shaurya": "a2ddae20d01dfe8c985382208aa5b933922f3a69de05b73c9f5ff733149100c5"
+      },
+      "current": "2b362ecfff4b7e4108a89db94de1740c4062b3f9ceacafc9862749c87373c86a",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/app/compose.py",
+      "sources": {
+        "whatsapp": "6c8772c855f84a7bc8faefa29168d6274fff1f89e073e41ea0de957e08103380",
+        "shaurya": "a0b179377c55a21482464b772ad398eb6f2567c4441fb59fefa7c1655096b365"
+      },
+      "current": "5d549ce060f64656d18db6275f3c3d0a2488d60056620ca018484ce92ea6978a",
+      "matching_sources": [],
+      "review": "Combined source retains both independent additions; see conflict-resolution inventory, scoped executed gates and per-file preservation inventory. No fixture is replaced by a stub or smaller workload."
+    },
+    {
+      "path": "scripts/serve_company_preview.py",
+      "sources": {
+        "whatsapp": "8922bf6b5cefe59b0f117b7c742bff63d9c1b58754c6a0623d01f906f1e75d06",
+        "shaurya": "d6ee32b30f502ddb06d71bcc6c8076645132839e599fe74b72b8910373662511"
+      },
+      "current": "26188b7722bc901b23b15092f124b5c0e4023d97040f1797e1c83adb18442b9d",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "Makefile",
+      "sources": {
+        "whatsapp": "dd325c40345286184f8c2c8a498e580b76d26f8886a65b1888860f3d4b2bc7d5",
+        "shaurya": "3eed9c134fbb6fd422e279bc48031353a4993d99971ef5914fa3cdaf4c37bcde"
+      },
+      "current": "1a31847a1ea965a003b3e424a361e8d8f3f0a67678ccc6d4c59f349118693b69",
+      "matching_sources": [],
+      "review": "Combined source retains both independent additions; see conflict-resolution inventory, scoped executed gates and per-file preservation inventory. No fixture is replaced by a stub or smaller workload."
+    },
+    {
+      "path": "tests/providers/test_learning_phase_deadlines.py",
+      "sources": {
+        "whatsapp": "a36103332fe8b893f6edee9e84244551c0b0dddd2474ad60dcd202a97f6b28f5",
+        "shaurya": "c55425802a6e87e991906218f1f7b207ef5f5b7ae3ff23dd1a9af895c5b78379"
+      },
+      "current": "421fbf2aa361bc581ed2c67b8aba713acf2f80a5a0fe064e533a559982c9fafa",
+      "matching_sources": [],
+      "review": "Combined source retains both independent additions; see conflict-resolution inventory, scoped executed gates and per-file preservation inventory. No fixture is replaced by a stub or smaller workload."
+    },
+    {
+      "path": "tests/support/native_learning_checkpoint_cold.py",
+      "sources": {
+        "whatsapp": "bbdfff7cd4c9a6a49e1ae5b22d6b79a7664479fcf1ff250f811e31d5a07072c0",
+        "shaurya": "1747e54a1c4768f7893120c1fa15175ec88afdf1f7689f79b962b8a268f45e1f"
+      },
+      "current": "bbdfff7cd4c9a6a49e1ae5b22d6b79a7664479fcf1ff250f811e31d5a07072c0",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/app/goal_gaps.py",
+      "sources": {
+        "whatsapp": "ea8a068d05179e60deab49d6750c487b23bbede3b715b402a9bc389acdf716a3",
+        "shaurya": "bda7b5e18704931af05e9a74fe6d20e9f890dba3476cab572a4363b8f35e7c0b"
+      },
+      "current": "e1ee79bf5215d96652335893b6240521432df67da98d40e59cfc4a6d670454a4",
+      "matching_sources": [],
+      "review": "Combined source retains both independent additions; see conflict-resolution inventory, scoped executed gates and per-file preservation inventory. No fixture is replaced by a stub or smaller workload."
+    },
+    {
+      "path": "src/fyralis/app/capability_inquiries.py",
+      "sources": {
+        "whatsapp": "e2b1003a36ed1349a9aadfb2461958156b2a1610d377f0625a2cf4bd1b218c27",
+        "shaurya": "90b1789527cbfc286fd93a1981f23365c20b37842a139f9d0d5257a0efaa0cc0"
+      },
+      "current": "e2b1003a36ed1349a9aadfb2461958156b2a1610d377f0625a2cf4bd1b218c27",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/app/capability_requests.py",
+      "sources": {
+        "whatsapp": "96e451159bf052a472a49cac34e5a36e8a54776737863dd33b12983241f5b628",
+        "shaurya": "cfe575fceb2dc79cb0f4cdc0e709e7b4a92fef05835234211ed32dd3e4dada86"
+      },
+      "current": "96e451159bf052a472a49cac34e5a36e8a54776737863dd33b12983241f5b628",
+      "matching_sources": [
+        "whatsapp:exact"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/app/capability_execution.py",
+      "sources": {
+        "whatsapp": "cb37dcbf7688801d7732f53811ca88241c0b2135856441d09449ed094c6aa146",
+        "shaurya": "ed691226cf0aa263a7fb6f4d10e1d57717f651850186aaf9df4930879587bcfa"
+      },
+      "current": "a077b6eea3bcdbbad0ea1ab35797ca577e5ef5ca00847ab430b35e8f84a7492a",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/app/source_trial.py",
+      "sources": {
+        "whatsapp": "dcd5f8e73cea9caf45db0d5ed77678634e4e74ae76359ab1c15ed442cb5b75e5",
+        "shaurya": "3cd4eb43f3a65c4111cc862b0834882c4521d1193c9227c24acef10bf2f78dc3"
+      },
+      "current": "dcd5f8e73cea9caf45db0d5ed77678634e4e74ae76359ab1c15ed442cb5b75e5",
+      "matching_sources": [
+        "whatsapp:exact"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/app/company_sources.py",
+      "sources": {
+        "whatsapp": "731cb939e5decdf4d802c9ed3d587bf68630f5b3aa89422e702e5d7ae22f9054",
+        "shaurya": "7b07fdbccfe9cd01071860d13667e2a91aa94c9981512993620e925a0fdafd2e"
+      },
+      "current": "731cb939e5decdf4d802c9ed3d587bf68630f5b3aa89422e702e5d7ae22f9054",
+      "matching_sources": [
+        "whatsapp:exact"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/ingestion/observation.py",
+      "sources": {
+        "whatsapp": "f2236416877fa23f02fbaa9acac5e89e754b4f0a5ebf68a85c28e4d05ca2b83d",
+        "shaurya": "301793605de5d32f276e47b0ba737e705f16852bc66f9b9d2783820b743bd246"
+      },
+      "current": "f2236416877fa23f02fbaa9acac5e89e754b4f0a5ebf68a85c28e4d05ca2b83d",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/connectors/notion/normalizer.py",
+      "sources": {
+        "whatsapp": "bffa17aff4108f1eea95a40f6b2d3cd0a93066b71b66a944500f6148ba6e306e",
+        "shaurya": "89ea32a8fd9339878a1780db7e5434b3157416b0b4bd697b0c1240f76c77f0f4"
+      },
+      "current": "bffa17aff4108f1eea95a40f6b2d3cd0a93066b71b66a944500f6148ba6e306e",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/system/test_company_learning_conformance.py",
+      "sources": {
+        "whatsapp": "97f29d43e8bc0808c5daf2670890e97045006091827616902e72d4dff28baef4",
+        "shaurya": "19368e55da1819a0f8d3d0e8cc812e3be4466be306e3dc6c09e1c39d05da15bd"
+      },
+      "current": "45e5e49a9730596a86de998b026d9d0e7f772ccd87d53557cb0e3269d7e70849",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_learning_intent_boundaries.py",
+      "sources": {
+        "whatsapp": "80b0d5ca0a6145717e75774b19fc708f52abf708099db6d51ac160ded7b914d5",
+        "shaurya": "0190d421cfcd33211d494b0ef092b7cf9e2efb070f2f79346ec367364357d426"
+      },
+      "current": "80b0d5ca0a6145717e75774b19fc708f52abf708099db6d51ac160ded7b914d5",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/semantic_loop/test_learning_intent_dispositions.py",
+      "sources": {
+        "whatsapp": "70d9a5bf37ff6759fcaaa7a7560aaf484864635f0f2165741e6965d780e684c6",
+        "shaurya": "773ad20ba61d05873e5f40957fb72c65d74d95032f0ead078f1469bc1c505632"
+      },
+      "current": "70d9a5bf37ff6759fcaaa7a7560aaf484864635f0f2165741e6965d780e684c6",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/app/test_learning_intent_host_progress.py",
+      "sources": {
+        "whatsapp": "2a8ddad215c958e1dba94cd4143c480016929af72ef395c2a1d026df2a455d88",
+        "shaurya": "24479b20e73c925550145ddc5c4bade119fc393ef4d10e300c133046633d8034"
+      },
+      "current": "2a8ddad215c958e1dba94cd4143c480016929af72ef395c2a1d026df2a455d88",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/connectors/test_notion_trial_lifecycle.py",
+      "sources": {
+        "whatsapp": "8fa135ee97ffb3ce9b2f7be998444baf9cabfd6b1b6bbc855c96810fad6413c5",
+        "shaurya": "bac5babc83a29ec76ee03b6ee8ec8a8196f0a43865382d320a32a6c5ac39a8e3"
+      },
+      "current": "8fa135ee97ffb3ce9b2f7be998444baf9cabfd6b1b6bbc855c96810fad6413c5",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/app/test_notion_revision_import.py",
+      "sources": {
+        "whatsapp": "8aaccc536f8aac31b9541af512fe4d675e32f99aa1b861effc4ae7d2fb1580e1",
+        "shaurya": "a1a220cf60a69e78bb783b55666cffdf173367576421c11e79a4d42932a24fc4"
+      },
+      "current": "8aaccc536f8aac31b9541af512fe4d675e32f99aa1b861effc4ae7d2fb1580e1",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/ingestion/trial_adapter.py",
+      "sources": {
+        "whatsapp": "aa228d8617b3de04d7e06d3d6d07b24fc5d5da976664adc45921c33d3b18eb6c",
+        "shaurya": "90a4a74f1f790c0b0c1fe2f45b7ec998e421ee235798edd2317e1fb1cb8018c1"
+      },
+      "current": "aa228d8617b3de04d7e06d3d6d07b24fc5d5da976664adc45921c33d3b18eb6c",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/connectors/notion/__init__.py",
+      "sources": {
+        "whatsapp": "f698ee5362534fb697a69e956adec8699920b96353d39bdf8dc6e97f3708934b",
+        "shaurya": "30fa864b6560a1dd612d5e13fc932c3abd6d61f7426194ce6d1f63ddf6dc263e"
+      },
+      "current": "f698ee5362534fb697a69e956adec8699920b96353d39bdf8dc6e97f3708934b",
+      "matching_sources": [
+        "whatsapp:exact"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/ingestion/__init__.py",
+      "sources": {
+        "whatsapp": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+        "shaurya": "f207ddf08ee3b1dd7431608d9b84abda0a80edbe45a197fa4c59ef7aae11242d"
+      },
+      "current": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+      "matching_sources": [],
+      "review": "Combined source retains both independent additions; see conflict-resolution inventory, scoped executed gates and per-file preservation inventory. No fixture is replaced by a stub or smaller workload."
+    },
+    {
+      "path": "tests/goals/test_current_inquiries.py",
+      "sources": {
+        "whatsapp": "ce520c398de5f19e79f59dc931210e28aaac592dadd6cde341c44ad7b5ee57b0",
+        "shaurya": "9968c0d0aad47a8d9750eb7b00899a1cdde9a3f6d849be8df63c52600ef49d1f"
+      },
+      "current": "ce520c398de5f19e79f59dc931210e28aaac592dadd6cde341c44ad7b5ee57b0",
+      "matching_sources": [
+        "whatsapp:exact"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/semantic_loop/test_learning_hydration_scope.py",
+      "sources": {
+        "whatsapp": "a0746581b4a97690d4b6e33d4e39f8c4929a171a0f1c5026af1d1438804de985",
+        "shaurya": "852f69b6a11ebdceb474c966f7dfe6c507fe5c8757d582cbf44e8752c09ceeae"
+      },
+      "current": "a0746581b4a97690d4b6e33d4e39f8c4929a171a0f1c5026af1d1438804de985",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/app/test_company_sources.py",
+      "sources": {
+        "whatsapp": "837534c50735b148c48770c73b2552509bf0e1f4f81d1ef9ec106c69d7b1e9bd",
+        "shaurya": "df93526d506e63d944a0a76f62837b16c0033d62fa163c1bee35758315e9fbc6"
+      },
+      "current": "837534c50735b148c48770c73b2552509bf0e1f4f81d1ef9ec106c69d7b1e9bd",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/providers/wire_references.py",
+      "sources": {
+        "whatsapp": "ace63de21e8b870f86a83606fb36d928e4e5bf6aeb821da33751944b08b5bf76",
+        "shaurya": "6f147fdf9f1039c61b4715759f68ca8c414cb9544ee77ca9969611932915f9a5"
+      },
+      "current": "ace63de21e8b870f86a83606fb36d928e4e5bf6aeb821da33751944b08b5bf76",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_goal_identity_choices.py",
+      "sources": {
+        "whatsapp": "12d7208e6cc900b3c47c52ad33971db4e30198b671a0ad3c8742d84eb2623db8",
+        "shaurya": "a6963b6467b6d5051973738b8f008ae62d1a289da867c1133015893b8ff1ea4f"
+      },
+      "current": "12d7208e6cc900b3c47c52ad33971db4e30198b671a0ad3c8742d84eb2623db8",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_goal_object_reference_continuity.py",
+      "sources": {
+        "whatsapp": "a891e4aa79a79d3f7594788812c9bb3d9b31e243ad41edc1350820c8721faf05",
+        "shaurya": "bfbb93b67f6d1696fac7b860dabcdc6b89b91cac090d4fe3af1684f28edbce08"
+      },
+      "current": "a891e4aa79a79d3f7594788812c9bb3d9b31e243ad41edc1350820c8721faf05",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/goals/test_goal_identity_continuity.py",
+      "sources": {
+        "whatsapp": "a65eaaf00dce4589b9ee914cfce8cbe79be85c522d0b4ac0b444ea8376c83485",
+        "shaurya": "bcfaa0d4cd2261310e957ce69530f89edcaf02fbb5389357bd7a59aacb6e104d"
+      },
+      "current": "a65eaaf00dce4589b9ee914cfce8cbe79be85c522d0b4ac0b444ea8376c83485",
+      "matching_sources": [
+        "whatsapp:exact"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_goal_next_answer.py",
+      "sources": {
+        "whatsapp": "35edb7eff28657b5d5f10e28bc40d0f994f2b034b1eb1c4abf5f3380c2cd8207",
+        "shaurya": "b23b75228ecbe3521d8fb9bc735918ddac3a1f1aec35883dd381bf50e8049f8b"
+      },
+      "current": "d2cf1b874b94920c65099f3353ec91e197720099f73250a170e685ab661c7807",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "scripts/check_consolidation_preservation.py",
+      "sources": {
+        "whatsapp": "399706a0033ebb7ff2d846f2d727b0ed76178c32b21b68ac5c0aaa2101c5fd45",
+        "shaurya": "55455b3757fec0e1a8f6c8f8862d7389fe52bc0a66bb1e0bab57b0dfef269d89"
+      },
+      "current": "399706a0033ebb7ff2d846f2d727b0ed76178c32b21b68ac5c0aaa2101c5fd45",
+      "matching_sources": [
+        "whatsapp:exact"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/semantic_loop/capability_store.py",
+      "sources": {
+        "whatsapp": "78eda5ce78f6860a3f5c7a3367df242fed75d30d9ac7d015c5c2dd529f240a5e",
+        "shaurya": "aedb5f2e08ec6f66a963040e101d6eee9dc47fea888c1fb43b99cf63a2282785"
+      },
+      "current": "f772c3fd49c1ec332a3da5fb36b253e32915b2135499ec0d593124f806dac8da",
+      "matching_sources": [],
+      "review": "Combined source retains both independent additions; see conflict-resolution inventory, scoped executed gates and per-file preservation inventory. No fixture is replaced by a stub or smaller workload."
+    },
+    {
+      "path": "src/fyralis/providers/product_ask_cli.py",
+      "sources": {
+        "whatsapp": "2119183780b99b2233c1734b186e177c4b5be01f01edce77f80d08f1a807180b",
+        "shaurya": "4ee22868b16d7c4bfecb042e1e44a9be522410d5f4fb94dda9e68b536ccf94d5"
+      },
+      "current": "1daafc06b39b10ffdcb7d779ff1ae5e1af7e5a67a764fa5d8dacc1c128fb60fe",
+      "matching_sources": [],
+      "review": "Combined source retains both independent additions; see conflict-resolution inventory, scoped executed gates and per-file preservation inventory. No fixture is replaced by a stub or smaller workload."
+    },
+    {
+      "path": "src/fyralis/answering/goal_gap_store.py",
+      "sources": {
+        "whatsapp": "63bc2a7c9b5d2b939a0e89ee2e3a60103cda90cc191298b066ec38a47ad53826",
+        "shaurya": "8c703fdaff9bdf70f3dc87270a96c4972d017697ebbd64f31b3b30962cccc359"
+      },
+      "current": "2e683f0f2f146bbd02fb0e049c3d3eee8148219c6a2a8d35a69604b3373be093",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/semantic_loop/investigations.py",
+      "sources": {
+        "whatsapp": "fe996121b149c447ca02e015dfbe658272ac7fb7e98a411852942e0343ad64e9",
+        "shaurya": "4c0bc3e73d3c6d85646d0d257ef5bff1bd68f61ea4c96e4f31db79eb9fa19447"
+      },
+      "current": "eaed85eb0a77336caa97e65e5e5a7fb75f87186821e357b4057a8bb28f8c8910",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/semantic_loop/object_states.py",
+      "sources": {
+        "whatsapp": "e2f49923f845efd2aa68461c53cbe3930c08b02d6cab37537ee251f9f5675178",
+        "shaurya": "ebcf87c308441bd1b1b109a02bb2b37295dfe261a048e521cf85f7d1047396b7"
+      },
+      "current": "0cdffb612bd9360a45c2c42455da595a8accb4552a0a538ad61025fc0dcd6d6f",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/app/test_atomic_joint_validator.py",
+      "sources": {
+        "whatsapp": "1b52ec869b9e30a754850fc011546a938d99a358f326dd1191671d06e18e3a93",
+        "shaurya": "45623482107d6782f476b11843e7412bcbfdbcafb9fc17171eed08ffa871cb6a"
+      },
+      "current": "1b52ec869b9e30a754850fc011546a938d99a358f326dd1191671d06e18e3a93",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/app/test_inquiry_delivery_work.py",
+      "sources": {
+        "whatsapp": "dd5189c3b54e73b04c3b7e96c67757eeb47b056df651cdc705e776a070628bc7",
+        "shaurya": "be47db557939ad4905317475fc62b9e15473dda67fabb045976402d79e09118a"
+      },
+      "current": "dd5189c3b54e73b04c3b7e96c67757eeb47b056df651cdc705e776a070628bc7",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/app/test_inquiry_update_handoff.py",
+      "sources": {
+        "whatsapp": "3dce299a9d42fc93b6169d8d7acd17c65d405cc309b52c3be263924e66db96e2",
+        "shaurya": "75c137916e6bc603ea05a76f0ed9e90dbaee1fb18a359e82e4426cc146c63dd8"
+      },
+      "current": "3dce299a9d42fc93b6169d8d7acd17c65d405cc309b52c3be263924e66db96e2",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/app/test_prepared_identity_context.py",
+      "sources": {
+        "whatsapp": "c4bc17fad5a602b6c06af7d0f595955cf735a0f81adb3d57342b7ae2229672bc",
+        "shaurya": "ed6c34071f4701ad962373ddbe1644190e46a32ad30cd2433a23176a872d2855"
+      },
+      "current": "c4bc17fad5a602b6c06af7d0f595955cf735a0f81adb3d57342b7ae2229672bc",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/app/test_shared_context_reuse.py",
+      "sources": {
+        "whatsapp": "37400add17c81a8e9424c60c646ad3b4feaaf06c52b17d64c6f4dc72fa11b0f2",
+        "shaurya": "518013dae71f7e3c3ce9a5b54b9db83fd6d8985e3e43839aff73cf3e5ecba22c"
+      },
+      "current": "37400add17c81a8e9424c60c646ad3b4feaaf06c52b17d64c6f4dc72fa11b0f2",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/semantic_loop/test_investigations.py",
+      "sources": {
+        "whatsapp": "784b278146bc978aeff2cff3d8f45b317e7a8122c08ffdf6f6f00bdc1d5bd332",
+        "shaurya": "43013db5116b88c6f7dc66db1f418c8f5738f77e87c95c239baadb77e4bc6f1f"
+      },
+      "current": "784b278146bc978aeff2cff3d8f45b317e7a8122c08ffdf6f6f00bdc1d5bd332",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/semantic_loop/test_native_search_shared_discovery.py",
+      "sources": {
+        "whatsapp": "167a22b25b865b5ebc320eb164902341830f630f0481c753a8220ab9ef3accdc",
+        "shaurya": "7ba1bd635dd1da563a78c27fb3906405fc360e62299135c6ed01ee538931d219"
+      },
+      "current": "167a22b25b865b5ebc320eb164902341830f630f0481c753a8220ab9ef3accdc",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/goals/test_goal_store.py",
+      "sources": {
+        "whatsapp": "497230d521df58b18da2593a00693d0b1fbbbfd0faf20504580040a99471f8f6",
+        "shaurya": "b19fb825e3bc10e16c91b9f96b324fb7ea08e5e180eb4fd96c80229ad1a3fb0e"
+      },
+      "current": "4c5152714270414ac4e0c95abb8615fff20100a58fed61075b3018ff9529db2c",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/goals/test_goal_watch_work.py",
+      "sources": {
+        "whatsapp": "21b4272e2eab2dbe77da8ba246e7762b4b6489e308bfd6bec62857676d3ab66b",
+        "shaurya": "517ef8d2c5b50b1e8e46607a54a51fab49d8ea7d5d375f84f9be6d51b0d24769"
+      },
+      "current": "21b4272e2eab2dbe77da8ba246e7762b4b6489e308bfd6bec62857676d3ab66b",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/answering/product_requests.py",
+      "sources": {
+        "whatsapp": "9f41d74e7208abb35d8de1a40f1d200ea8d615814a5246541b66a38e8f608d0a",
+        "shaurya": "1e41bf53f57a21ac66ae00002e5c35bc0356487230759be2518e9e9789beb408"
+      },
+      "current": "958430f3eddb6a4f4d75f477389d84e7e4fde84ce9a196d1a474618f6debefe9",
+      "matching_sources": [],
+      "review": "Combined source retains both independent additions; see conflict-resolution inventory, scoped executed gates and per-file preservation inventory. No fixture is replaced by a stub or smaller workload."
+    },
+    {
+      "path": "src/fyralis/product/ask.py",
+      "sources": {
+        "whatsapp": "d326365b57e2fa70dc96752c5c1a2955e91ab4bf34f960ef9a113a58332eb59d",
+        "shaurya": "f202482fb9a46e200bad30f841cbb298558e4d51942fe1595344fac459c22839"
+      },
+      "current": "a793d6bbd7495bc3c8819e558a7c5a22600aa73b8169318f72499a95c4d86a2c",
+      "matching_sources": [],
+      "review": "Combined source retains both independent additions; see conflict-resolution inventory, scoped executed gates and per-file preservation inventory. No fixture is replaced by a stub or smaller workload."
+    },
+    {
+      "path": "tests/answering/test_product_comparison_packet.py",
+      "sources": {
+        "whatsapp": "6b64f53b90ab194cf7612a5005e169353d4a6640b30fa51ebd9dd06886435c29",
+        "shaurya": "890f1cbb530a2fd9b1f00ea099223929b8e5f5dbdbe7e114d7782ddad3176a44"
+      },
+      "current": "6b64f53b90ab194cf7612a5005e169353d4a6640b30fa51ebd9dd06886435c29",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/semantic_loop/types.py",
+      "sources": {
+        "whatsapp": "06bb76726e1093558a6e5487b53a67da0df56d48667f17fc785333267bfc48e8",
+        "shaurya": "f3d85517487e67a87380171c1427cd0c504ea833137f944da02cfdc0990e8747"
+      },
+      "current": "8eb03345b2d071ac8a457a7ed4ef1e8c33685e7f9973c1f7f150c9c20d024dc8",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/answering/test_product_context_budget.py",
+      "sources": {
+        "whatsapp": "955ec50d80ec2b3ca41b7760cfe28a0425447d22dad020d05ca670ae01f0c372",
+        "shaurya": "9c97fbea56b4445dc420c44d2be752c1aac69211f3fd15c6c470d9fd90a80ea0"
+      },
+      "current": "955ec50d80ec2b3ca41b7760cfe28a0425447d22dad020d05ca670ae01f0c372",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_ask_responses.py",
+      "sources": {
+        "whatsapp": "963afa85626d27c1f19ca80ed17dcf9abc24d42e2e48dc93e1cdcbbd163775d2",
+        "shaurya": "f223c31d7b3461c20a6f03240f3179133b3a48d1f66e846792373a9b9360217a"
+      },
+      "current": "963afa85626d27c1f19ca80ed17dcf9abc24d42e2e48dc93e1cdcbbd163775d2",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/providers/ask_responses.py",
+      "sources": {
+        "whatsapp": "ad467842edf2794df1064eaa45ff61ad519a30139f207221057d88bf1b1eba1e",
+        "shaurya": "dacf85bb215e5e6d232644d70d84fbc6fe47ab502081542a3c1da6941e2e8f28"
+      },
+      "current": "ad467842edf2794df1064eaa45ff61ad519a30139f207221057d88bf1b1eba1e",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/app/test_pilot_automation.py",
+      "sources": {
+        "whatsapp": "f26c124b7f9eb5fea289598828bf8f824e6737002c64895af3f687653408eb7c",
+        "shaurya": "37e11d423ea2b0ceda4f3d6fd094dad2fff944858ea22f1f8306bcf9de8029a7"
+      },
+      "current": "f26c124b7f9eb5fea289598828bf8f824e6737002c64895af3f687653408eb7c",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/product/test_company_preview.py",
+      "sources": {
+        "whatsapp": "b173310278d94d27be9017a0db8edc5dbcc002e76e4985ed24cab05f53fb367c",
+        "shaurya": "b11c3a053ec74e764d5e5c9c7c1f044f08d5f0b762a14ef1b8203aa602cfdefb"
+      },
+      "current": "b173310278d94d27be9017a0db8edc5dbcc002e76e4985ed24cab05f53fb367c",
+      "matching_sources": [
+        "whatsapp:exact"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/product/test_goal_ask_cli_journey.py",
+      "sources": {
+        "whatsapp": "dad05c6069ef6550a054447909d40ec2b2f2aaa7ea0990959972c865606dbacb",
+        "shaurya": "f36485c00b9b86c8fe6a3a0a9000471c1046d2c9b0804e54375dc45181b60774"
+      },
+      "current": "a392f4b546c5d3af428967ca0880d0044eb56555866c5d319e9ed521443690b8",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/product/test_pilot_tenant_scope.py",
+      "sources": {
+        "whatsapp": "924c7362d570d8107d3fbf0de1a000844d937d29c562f7c57c1a3a6cf93341fe",
+        "shaurya": "04ed8df7f4dc346af67ba1e7a2e3ba43ec634e0d5ce8b0f4e63300b43a74e555"
+      },
+      "current": "924c7362d570d8107d3fbf0de1a000844d937d29c562f7c57c1a3a6cf93341fe",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/support/pilot_cli_journey.py",
+      "sources": {
+        "whatsapp": "208606825468bc54698307e4f5fe2da6cd8158a48f3186b5a94b316fc7bf13f0",
+        "shaurya": "9203d3c7684bf4f662bd991283c1beac0fd09663e3e778fa5c49ad2bdc2ff932"
+      },
+      "current": "1444a229d5285b1886c790421d7c66fe6aae4f8577f2c70ded2baf8164b1a756",
+      "matching_sources": [],
+      "review": "Combined source retains both independent additions; see conflict-resolution inventory, scoped executed gates and per-file preservation inventory. No fixture is replaced by a stub or smaller workload."
+    },
+    {
+      "path": "tests/app/test_pilot_cadence_migration.py",
+      "sources": {
+        "whatsapp": "f51346ed6444690ff9993078fc2272850a744ce0f148a31fea0d2e84a7078fcd",
+        "shaurya": "f31b9205372a03f9780c2fe3e1b7c620411bd9310a2a15fcb81ed261432d9523"
+      },
+      "current": "33b3f3ba88cdd21cf90371fc79a1de5bf2825d8cce9d207f879dd1872ce5a3c4",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "migrations/manifest.json",
+      "sources": {
+        "whatsapp": "6dfcc47110b4a328a904cd4cdcb934d1c332d9f5b307158fba5597ad6e334b25",
+        "shaurya": "5fc54853e5eedd4b481bcbf2c6eb0da7bfd394556562f8b239660d295f547c62"
+      },
+      "current": "6e470fceabba562ee9074af0b5206db27ab8d59f86bc4ee7a53661b1ada86cd7",
+      "matching_sources": [],
+      "review": "Combined source retains both independent additions; see conflict-resolution inventory, scoped executed gates and per-file preservation inventory. No fixture is replaced by a stub or smaller workload."
+    },
+    {
+      "path": "tests/semantic_loop/test_state_discovery.py",
+      "sources": {
+        "whatsapp": "0bd86a92ddcddd1bb880b6bd289aea2c7f742b67a516c0fe1403ce166239c2d0",
+        "shaurya": "36be21bb3239ca92925b290a374695bf958dc490401e565f1168ee9fc1020cc9"
+      },
+      "current": "b7de05e3a965da90b1ac2d58c07d19a8741d4756e532accde5aa1709be28ca38",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_original_source_choices.py",
+      "sources": {
+        "whatsapp": "175c69e2443ef36cfa05e75a7f02246a758177b90c30c36312f80dce91cac3eb",
+        "shaurya": "fcd6816a2fbd6fa3aae09f88093c9ace24040051e2a271a8911ce46482fd98dd"
+      },
+      "current": "175c69e2443ef36cfa05e75a7f02246a758177b90c30c36312f80dce91cac3eb",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/app/test_goal_budget_http.py",
+      "sources": {
+        "whatsapp": "d4597b2f0aded4decd2349b97666e455cee5e6705fbc41f91f6a7cde6e80e7cd",
+        "shaurya": "726a87ad83dc3504d1b784e701708d206239961a1e621ebcc8af8c41bca93f8b"
+      },
+      "current": "d4597b2f0aded4decd2349b97666e455cee5e6705fbc41f91f6a7cde6e80e7cd",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/answering/test_followup_source_references.py",
+      "sources": {
+        "whatsapp": "754216a246302d56d43371f2fa67827784ff28eb01fdb44b881f87adfcd864b4",
+        "shaurya": "7ab245838d44822b8abdc617cb59eff7506c1c4eaee2fe969a0cbff0f56ac2ca"
+      },
+      "current": "754216a246302d56d43371f2fa67827784ff28eb01fdb44b881f87adfcd864b4",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_goal_source_batches.py",
+      "sources": {
+        "whatsapp": "cec7f28774ff1f0b2013936e69fcc5a6a9d4516b47ffec663996e26466b98254",
+        "shaurya": "675173125f17597d4e1336107e31c37d7a56c84930303e02ace993769bc9838b"
+      },
+      "current": "cec7f28774ff1f0b2013936e69fcc5a6a9d4516b47ffec663996e26466b98254",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_interaction_path_coverage.py",
+      "sources": {
+        "whatsapp": "81aae6897bf45196943387f9784965e7ae225ec8f41c140f17202f6e9d02db44",
+        "shaurya": "5997ee03267013b36b63287acc8871ed3de962691f3900b60e65fc20517832bd"
+      },
+      "current": "81aae6897bf45196943387f9784965e7ae225ec8f41c140f17202f6e9d02db44",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_goal_handoff_correction.py",
+      "sources": {
+        "whatsapp": "4d8f7aa72a83f6265a4bca51c7b0f11a5334b51415aa3d4e598129c8a9c187b1",
+        "shaurya": "8e9c40949733b0529c0666e6f5222c26a1c99493497019697e87bb612eb1afb6"
+      },
+      "current": "4d8f7aa72a83f6265a4bca51c7b0f11a5334b51415aa3d4e598129c8a9c187b1",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/answering/types.py",
+      "sources": {
+        "whatsapp": "46dac83184856e1c054b2a8f5823bc325c54e5bc0acc70b81149e577726c45dc",
+        "shaurya": "8712161643b6a6123f970ed126bf3d8deddabd52c7c680448b1d5b9c25cf319f"
+      },
+      "current": "c092897b073949343e9f7ee9db0861822d1ad24ec3c70972e0f9c5fb8041710a",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/product/goals.py",
+      "sources": {
+        "whatsapp": "4dd51885b455c81a2f1cf09fc1aa03629d7b32f24602f25c361e8cea2a97de2f",
+        "shaurya": "c1ca101b79029affaa469f777de649ff43d1cbb5f4e71a5aca5e46c336710506"
+      },
+      "current": "089c8f840e4bf21559b40bf62db6f0a0d7a37eb5f8b73c90a4b05a76d0768b5b",
+      "matching_sources": [],
+      "review": "Combined source retains both independent additions; see conflict-resolution inventory, scoped executed gates and per-file preservation inventory. No fixture is replaced by a stub or smaller workload."
+    },
+    {
+      "path": "src/fyralis/app/__init__.py",
+      "sources": {
+        "whatsapp": "744fa2a31bf37e32ac80e144fe4a116fd3347547ce0d2a57bf4f157303eef318",
+        "shaurya": "a9305306a0ff8282c8ffdb4f3fa4d79d4f18fb869be151b3cd3f77add70d9371"
+      },
+      "current": "ae47914a7ed4baa9a4167554ed0f5d8b411246f7cb516b732bb8663ab10cb8fb",
+      "matching_sources": [],
+      "review": "Combined source retains both independent additions; see conflict-resolution inventory, scoped executed gates and per-file preservation inventory. No fixture is replaced by a stub or smaller workload."
+    },
+    {
+      "path": "src/fyralis/semantic_loop/__init__.py",
+      "sources": {
+        "whatsapp": "59900d6d2ba08d39cd788ee75019041678e696388c6345aa07ea82773a984d45",
+        "shaurya": "24b88497959509fd436b17f6883d0f2c365ece976fa3466bce281084b2324379"
+      },
+      "current": "7438547c459cd3e3a1c45a713bed8f7671248161f829a86bad7c471747de552f",
+      "matching_sources": [],
+      "review": "Combined source retains both independent additions; see conflict-resolution inventory, scoped executed gates and per-file preservation inventory. No fixture is replaced by a stub or smaller workload."
+    },
+    {
+      "path": "tests/providers/test_goal_deadlines.py",
+      "sources": {
+        "whatsapp": "865859de6dc5a8b0691c2bf0187a6100e92432f3506fa3047d5598f5f5ae8d38",
+        "shaurya": "47f68d1ae338b6b4f1ed680ff78f8d30feb63e6e39988bb1c85c39b79897a1dd"
+      },
+      "current": "865859de6dc5a8b0691c2bf0187a6100e92432f3506fa3047d5598f5f5ae8d38",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/product/test_saved_goal_assessment_ask.py",
+      "sources": {
+        "whatsapp": "ed8b84c423564f225c8f58f6439578b1fb48f1423b43d7df78a9634c51c66327",
+        "shaurya": "51073c94d72e98f164b3d949bf6d23ed24cae564fc132ac73dd6f29c20dd9d40"
+      },
+      "current": "26b4fcff370231f860d85871ec9f8bc2c4d9554dd3d92273aeb3b950392e33d7",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/answering/stored_answers.py",
+      "sources": {
+        "whatsapp": "1f21d047b6844ced40744d0ad52b43c20c2882e10992d2b8e90463f372764221",
+        "shaurya": "8b475e07a390892e62544b6692be5c708f1a9150e94c37c9f03e481252d56dc3"
+      },
+      "current": "30e36a028989cb74b684845d2adeb468bdb4692b539241cd60d144abb35a213c",
+      "matching_sources": [],
+      "review": "Combined source retains both independent additions; see conflict-resolution inventory, scoped executed gates and per-file preservation inventory. No fixture is replaced by a stub or smaller workload."
+    },
+    {
+      "path": "tests/system/test_goal_flow_core.py",
+      "sources": {
+        "whatsapp": "24166db94cd24dc47b9d81ea1b5f4b2dbbd536e11008a74e533cfcb7575c6e2f",
+        "shaurya": "ae8171911c89eca51c96c0b79220ecfaa03e21b371a966db659e01c972f6c13a"
+      },
+      "current": "ba3598fb7b9b3ab4db102440297a731fb4cbeb9ea256e8d4b5c44aeb275aa8c6",
+      "matching_sources": [],
+      "review": "Combined source retains both independent additions; see conflict-resolution inventory, scoped executed gates and per-file preservation inventory. No fixture is replaced by a stub or smaller workload."
+    },
+    {
+      "path": "tests/providers/test_goal_batch_work.py",
+      "sources": {
+        "whatsapp": "6a78aec4bca843d160f94510cb76e0dfb813559da992ffcd4e0b57d0b32a77aa",
+        "shaurya": "37adc225f0738710a59fae287760b9256b208e45d9f2c5d2871845c5625fd122"
+      },
+      "current": "6a78aec4bca843d160f94510cb76e0dfb813559da992ffcd4e0b57d0b32a77aa",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/semantic_loop/test_question_inquiry_authorization_work.py",
+      "sources": {
+        "whatsapp": "2a16ecd9e433f417e23ddf122bf6e818ca00b4247fa321acb2854fe35bef3659",
+        "shaurya": "75730b66e8e4b70ea4c79dfb6f10067f9ec404895a4e5e34cfed7b1422e39029"
+      },
+      "current": "1506e92f154f92f48c3f8d81656f18364aaee0ada2e4186d3f77e56523366df2",
+      "matching_sources": [],
+      "review": "Combined source retains both independent additions; see conflict-resolution inventory, scoped executed gates and per-file preservation inventory. No fixture is replaced by a stub or smaller workload."
+    },
+    {
+      "path": "tests/product/test_goal_host_read_work.py",
+      "sources": {
+        "whatsapp": "f429028edd1baf7e6e7b67e3c77ae5e8b8b1a6229e1709c0d52f415a370ea06f",
+        "shaurya": "ff15d389f1834f8e5048d07ac6ec66ce5f0debe7864108fd5a624ef2e56fe391"
+      },
+      "current": "f429028edd1baf7e6e7b67e3c77ae5e8b8b1a6229e1709c0d52f415a370ea06f",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/goals/test_goal_change_scan_work.py",
+      "sources": {
+        "whatsapp": "3cde20d493b82dd6dc166de917a2f69ff7df8c46f8a9ffce889de37790df8ca6",
+        "shaurya": "f06bf8c6ed5ea606eef0e0ce839be6270206af1b439862d591c5aa51bd2f9770"
+      },
+      "current": "bbc19ac82e6d9ececadb557d350955265a17647675de44e9dc7daf890b0ac412",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/retrieval/test_candidate_visibility_work.py",
+      "sources": {
+        "whatsapp": "230ff7ccfe710ef7253620ad01d150b8da1774e7b337a75c2a8c6d2d259fae80",
+        "shaurya": "0ddf8d7c2ca5340b134d842d9325e03874434fe0116e4d2545c964c3834ec63e"
+      },
+      "current": "230ff7ccfe710ef7253620ad01d150b8da1774e7b337a75c2a8c6d2d259fae80",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/retrieval/execution.py",
+      "sources": {
+        "whatsapp": "ae3c0c1fb975c088bec66a9854d02971c6e67b70a5f6fec817ad43993e010758",
+        "shaurya": "0532ff5a83f534205523e762d4b00a2d69039472f6ed73cf1d8890ad7b33a823"
+      },
+      "current": "ae3c0c1fb975c088bec66a9854d02971c6e67b70a5f6fec817ad43993e010758",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/retrieval/test_source_lexicon_work.py",
+      "sources": {
+        "whatsapp": "47121d1a1d08b2c948764908b0fa5dae337d839b384a9b2880dcadc26407dcd6",
+        "shaurya": "1f8128da5b0e642ceb95d853e7cb1869404dd499ff6f50b9f907c0e8f8f2dde4"
+      },
+      "current": "47121d1a1d08b2c948764908b0fa5dae337d839b384a9b2880dcadc26407dcd6",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/semantic_loop/test_inquiry_admission_authorization_work.py",
+      "sources": {
+        "whatsapp": "af7b5c16cbfffe9b8273868f6f1ccd714dfd6bff5fd8d1c1ab611caadefebbf5",
+        "shaurya": "ea05b33919989c6f15d5f392e5978a0ca2f7702f7420f72f2bb920bf22de179d"
+      },
+      "current": "af7b5c16cbfffe9b8273868f6f1ccd714dfd6bff5fd8d1c1ab611caadefebbf5",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/semantic_loop/test_goal_parallel_search.py",
+      "sources": {
+        "whatsapp": "f99f079f0b8033795196e77e3ad23e179978d0405dd010ee41537301cb6afc92",
+        "shaurya": "1d8962f39e8f25e30d1564e98cd48d331994f68c883a317e78ce2ebfd227b352"
+      },
+      "current": "ef3d4b902084b80f2654eda4df784ac3de99d217f440c4f89ac57003fb24b02b",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/workflows/test_coverage_authorization_work.py",
+      "sources": {
+        "whatsapp": "91c67eff393c4a4d880e2dee486bc0fdb80ed6912878bef16563f64af0aa065c",
+        "shaurya": "7b2ac4af6da1abc9a98b4312a0a2d9e6338b5ebe913ce56058eb0ca50c22b2d9"
+      },
+      "current": "91c67eff393c4a4d880e2dee486bc0fdb80ed6912878bef16563f64af0aa065c",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/workflows/reconcile.py",
+      "sources": {
+        "whatsapp": "169f29e9469c26499ce0cb776d315e7d8f09f5bfeb2320d6b1b1546c24fcf2a3",
+        "shaurya": "b5c2fbe7f6d1589553aca7a7711c6020866f4499371c4d52de92ce2db61e3a65"
+      },
+      "current": "da48671333cce994ccc24b93eebe58851c0f5f778c6df21010945e6b5b24451d",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/workflows/test_recovered_processing_coverage.py",
+      "sources": {
+        "whatsapp": "e39c1c0960495d63f80e3e6ed2a2de3e0da21fac660b60e8751575d7051522f6",
+        "shaurya": "0b04b725f90fd4f1ed2bf8f257e8f66a5feaf9f4813a629023cd049a44baf70e"
+      },
+      "current": "e39c1c0960495d63f80e3e6ed2a2de3e0da21fac660b60e8751575d7051522f6",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/goals/test_saved_next_denial.py",
+      "sources": {
+        "whatsapp": "a5447310abbcaf4553a49cb40df837372cc3b9516621b0054df57220e2bc071a",
+        "shaurya": "0804bd4ab922d50d4aefd4f3790310bd489eea1829eca725f225d41d9da39bba"
+      },
+      "current": "a5447310abbcaf4553a49cb40df837372cc3b9516621b0054df57220e2bc071a",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/semantic_loop/test_comparison_content_coverage.py",
+      "sources": {
+        "whatsapp": "08f0b029daf1209e08a17ed3820fd1ce37b143055acf856364aa09bd6353d486",
+        "shaurya": "b2099d03a6e87e299dcd56fabddc7ca0af78fb40b7e9cf8ca1672077a21be57c"
+      },
+      "current": "08f0b029daf1209e08a17ed3820fd1ce37b143055acf856364aa09bd6353d486",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/retrieval/types.py",
+      "sources": {
+        "whatsapp": "12c7b0fa7d75ec94bbf2f004355d5d5009c982d7828a09c76c21c402ed6371b6",
+        "shaurya": "ae3c4c9ef79e93f29668e68b741b5e880decc79b068e2917f1e548805019fc22"
+      },
+      "current": "dac257659e6c9dd8b4ba42e1d219c5808e3ecd81ae18f10fe8371722a1b46c69",
+      "matching_sources": [],
+      "review": "Combined source retains both independent additions; see conflict-resolution inventory, scoped executed gates and per-file preservation inventory. No fixture is replaced by a stub or smaller workload."
+    },
+    {
+      "path": "src/fyralis/semantic_loop/admission.py",
+      "sources": {
+        "whatsapp": "b444877eabd9175ec06576ad7b8352a29e18be134f68ca9dba57b591706dafcf",
+        "shaurya": "772a8ad4c8c381ade9dd4fbf0d838f5bfd35c4c2304d0e6fc73c909ff8f72e16"
+      },
+      "current": "b444877eabd9175ec06576ad7b8352a29e18be134f68ca9dba57b591706dafcf",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/semantic_loop/test_state_identity_support.py",
+      "sources": {
+        "whatsapp": "ba6fd11f2b681fb7eb6fb9d2829de85f65f0a853045d16b058b44016243dce83",
+        "shaurya": "17fd3c7ed479cc4dfdc65c6118ad769943a57b988e830057876fe1f8fbecd771"
+      },
+      "current": "ba6fd11f2b681fb7eb6fb9d2829de85f65f0a853045d16b058b44016243dce83",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/semantic_loop/test_state_identity_support_admission.py",
+      "sources": {
+        "whatsapp": "275da537de778749ef75f54ff4c6617ff413b263b072396ea4832fe124ac1c92",
+        "shaurya": "2695bf6b3c5eff8bebb84facd14cc2ba57ca57a33fc35754fe8442bf2d414809"
+      },
+      "current": "275da537de778749ef75f54ff4c6617ff413b263b072396ea4832fe124ac1c92",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_search_budget_feedback.py",
+      "sources": {
+        "whatsapp": "65bbe68af7323cc0df3227db36c50e070d9ce16e448b1045580aeaeea65919d0",
+        "shaurya": "edc5d9c13ef296bca8f1e88cb65cfe6cab4a4949017deb95d414af25a74ef15f"
+      },
+      "current": "65bbe68af7323cc0df3227db36c50e070d9ce16e448b1045580aeaeea65919d0",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/answering/test_product_state_first.py",
+      "sources": {
+        "whatsapp": "c5bb314bce2d6c2807233fd5a09a71da090efe89343810a811b5eb7d0b07cff6",
+        "shaurya": "e4945cd27da6b65cbcfa6dc4d1e6dcb9bd4652991d7892bd2f2e182f57b9b2f5"
+      },
+      "current": "c5bb314bce2d6c2807233fd5a09a71da090efe89343810a811b5eb7d0b07cff6",
+      "matching_sources": [
+        "whatsapp:exact"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "web/src/app/GoalConversation.tsx",
+      "sources": {
+        "whatsapp": "3c4881559c1e22e65344d2bc664d78f9b852007089dfe1001b0da9d17dd449d8",
+        "shaurya": "3bd3a33bbe600949f75e24be10ba95284d4d394334bef73f6ba507e9ede4dc26"
+      },
+      "current": "3c4881559c1e22e65344d2bc664d78f9b852007089dfe1001b0da9d17dd449d8",
+      "matching_sources": [
+        "whatsapp:exact"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "web/src/api/client.ts",
+      "sources": {
+        "whatsapp": "c97f07048916ee28d48601479ffef5b8859a3cdbd8084645f634b9474de401b6",
+        "shaurya": "de71bffa13298d509e05b3c761727ae24ca81bb921b63318fd1863806aaeb899"
+      },
+      "current": "a8a54391af87873ec32c1be42471fca9f3917e36d23a75b1321cd5c4aeed2b2e",
+      "matching_sources": [],
+      "review": "Combined source retains both independent additions; see conflict-resolution inventory, scoped executed gates and per-file preservation inventory. No fixture is replaced by a stub or smaller workload."
+    },
+    {
+      "path": "web/src/app/GoalConversationRecovery.test.tsx",
+      "sources": {
+        "whatsapp": "2e6db17d4abc8abf08055376b6bf456e57a91520e9680733e20734e3a3065b7d",
+        "shaurya": "f58cdac7afa5e3d0217d6c11929f487b25f6abe4a2428d062fa2b7127c5d5b9d"
+      },
+      "current": "2e6db17d4abc8abf08055376b6bf456e57a91520e9680733e20734e3a3065b7d",
+      "matching_sources": [
+        "whatsapp:exact"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_learning_graceful_budget_stop.py",
+      "sources": {
+        "whatsapp": "cf3849833982e68ecfc1530457348a1f8c09d80c161e3dba6b2f8e5104ecf56c",
+        "shaurya": "d23b554e6c96da8b29203145d7e4fadc665280c41a35e7d93f703b78b889c331"
+      },
+      "current": "2b10bf27a8e10c0b6f291f2036754b1fed34a7bb5d7babe9e31117f1b4d08ce0",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_learning_accounting_handoff.py",
+      "sources": {
+        "whatsapp": "910373ef8cc6aa4f6e56aa008ba914b39a86af12d2d63dfa55771ee9749983be",
+        "shaurya": "14c7610417607a7d21b6d17f7a19c58a473021ecb9a227e9017ac0650a5a3f9b"
+      },
+      "current": "b5799b6006038d562807cc865208c6913ed9ced0840fb03e238f25a70a8f3d01",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/semantic_loop/test_learning_source_page_batches.py",
+      "sources": {
+        "whatsapp": "dcd51a494e69dc1322390ce8b5911d242bb732affdb499d281008a2a4828e34d",
+        "shaurya": "81d9cda54f920017f54c19ed5cb75a9ea983bd00a25397699fe4c0bf1d23738d"
+      },
+      "current": "dcd51a494e69dc1322390ce8b5911d242bb732affdb499d281008a2a4828e34d",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/providers/state_review_session.py",
+      "sources": {
+        "whatsapp": "ec38682b4899c8c95a6b59beb331051ce311566a85b4baad0fd9ae63190fd2f8",
+        "shaurya": "da0626e91855b72db89a3050ea29131292d6a7e66c693beaf48e5476e8459eb7"
+      },
+      "current": "23e72deccca57cc07f5bc9a006a2349691635e34f49d560aead5a940b873c872",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_learning_delivery_budget.py",
+      "sources": {
+        "whatsapp": "8ca3b055c7d7fd3281a3db56d1a3504a823cba29b9c41606b3a008b5f5434c6d",
+        "shaurya": "7a864bded815b10d5b38c4340a6267e176a9ef686dcd115680699c5e27d621f1"
+      },
+      "current": "8ca3b055c7d7fd3281a3db56d1a3504a823cba29b9c41606b3a008b5f5434c6d",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/providers/goal_wire.py",
+      "sources": {
+        "whatsapp": "df2bc8e20c8b1b28a3eea1b333f9df99107175679b4dbe9af15cf8b4fced95b2",
+        "shaurya": "69813b9be8f7aa220dfb7c03a028e73bf158dd169d7cf561a3653d6ef48fb165"
+      },
+      "current": "df2bc8e20c8b1b28a3eea1b333f9df99107175679b4dbe9af15cf8b4fced95b2",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_product_ask_host_contract.py",
+      "sources": {
+        "whatsapp": "3145048acc7e94802163dfde91233266a78a204e7e7aa066258b888d0518123e",
+        "shaurya": "4eb2099d72c0b26ae86416c50cbfcfdc0986c185d57b3a9a98b6e0bd6c043488"
+      },
+      "current": "3145048acc7e94802163dfde91233266a78a204e7e7aa066258b888d0518123e",
+      "matching_sources": [
+        "whatsapp:exact"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/providers/answer_wire.py",
+      "sources": {
+        "whatsapp": "3a8985756e4f8aa432b59376bdae54e5448508c75b9554cc735c6ee75eaa83ad",
+        "shaurya": "5690bdb03a55dfc6b5e3b728ab8da2c2bd3ad96c6a3644e85571dc85099b778d"
+      },
+      "current": "3a8985756e4f8aa432b59376bdae54e5448508c75b9554cc735c6ee75eaa83ad",
+      "matching_sources": [
+        "whatsapp:exact"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/providers/question_quotes.py",
+      "sources": {
+        "whatsapp": "1623b94ecb8655f0eda304fcc1951dfd9ddaf9b69dfd6292bedb3f87d42c01ab",
+        "shaurya": "673c4cb1cdf419acb952e2e643c7af003806d678110c223aab5233a6067b8a30"
+      },
+      "current": "1623b94ecb8655f0eda304fcc1951dfd9ddaf9b69dfd6292bedb3f87d42c01ab",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_assimilation_intent_ownership.py",
+      "sources": {
+        "whatsapp": "07b80107612e92e23ea355f1696e92085237b1eaae4badb1f7d6fea08ac1861e",
+        "shaurya": "bb72ea852ab238167d2fc9cf6095fbe4dc98c70b8cceb1f84c275e350efe0e7a"
+      },
+      "current": "07b80107612e92e23ea355f1696e92085237b1eaae4badb1f7d6fea08ac1861e",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/providers/native_joint_wire.py",
+      "sources": {
+        "whatsapp": "1477623078ac99e307c222e0533fa559d3591de6a198db49de97f6e044f21c42",
+        "shaurya": "fc6c5312d52bb21243fc406e60e0950665dd3ec6a160c59d946afa09e2f5565c"
+      },
+      "current": "1477623078ac99e307c222e0533fa559d3591de6a198db49de97f6e044f21c42",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/providers/assimilation_handles.py",
+      "sources": {
+        "whatsapp": "66c539395d1122b6460bc6522f9e3dbfe2ba3bab43e01c103566c28571468422",
+        "shaurya": "afc76e8f3811742dd5a12e8c9d25ab13ac2889791771487804df1ae2bb111394"
+      },
+      "current": "f3d4c88272797b5e90635f8534b9c7efc73d318f976f658482a5ffddec9372cc",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/providers/identity_batch.py",
+      "sources": {
+        "whatsapp": "a371d871ed6cff725d1954475b92f09b40145f8e18852eae6a1be24051f7fc29",
+        "shaurya": "0a90aa9ea563ed7817078a5b42fdfb3d0b5610b9e4fdd39c8fb7f828d341e022"
+      },
+      "current": "a371d871ed6cff725d1954475b92f09b40145f8e18852eae6a1be24051f7fc29",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/app/shared_identity_batch.py",
+      "sources": {
+        "whatsapp": "4f84a0ad7c1f2ec5610a5215c8f145f6c4393bd7fe7a1802be0f4ab3fcc40af0",
+        "shaurya": "6b1883ed3fb4f31f760089ae569f7669edbcb2aa5ae42addac96a40ff4ee8756"
+      },
+      "current": "86af31db17c2a5e40670a81da46a4f6b4b27c73e172ccf53109150f3dee82802",
+      "matching_sources": [],
+      "review": "Combined source retains both independent additions; see conflict-resolution inventory, scoped executed gates and per-file preservation inventory. No fixture is replaced by a stub or smaller workload."
+    },
+    {
+      "path": "src/fyralis/providers/identity_wire.py",
+      "sources": {
+        "whatsapp": "bed5c498bd202e535e5fb2c38040fe2fcaf6e3ff630377e2d2eca545a68c5860",
+        "shaurya": "e263705c9443d97187f0d116d7856a758b6112ae7bd47b78111e1e63accc760a"
+      },
+      "current": "bed5c498bd202e535e5fb2c38040fe2fcaf6e3ff630377e2d2eca545a68c5860",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_goal_fixed_fields.py",
+      "sources": {
+        "whatsapp": "e42d37312c49b9c632d2147785a2036faa996f4856b731385084a6ae99e608d1",
+        "shaurya": "7cdf866e5591af8c1b27c03a953ecd84ef53244c118d0d6c37486ac08b96a2d8"
+      },
+      "current": "a624a9350d50de0744e5452833cb59bf7d0adfcbca5e02216a1f52929d308329",
+      "matching_sources": [],
+      "review": "Combined source retains both independent additions; see conflict-resolution inventory, scoped executed gates and per-file preservation inventory. No fixture is replaced by a stub or smaller workload."
+    },
+    {
+      "path": "tests/providers/test_learning_semantic_support.py",
+      "sources": {
+        "whatsapp": "1f1b360acdcc518fc85ce4597add7f622c2163a3e3d7a4b99e6683d96e31564e",
+        "shaurya": "e667a7600d20b9def4998cee650103534fea0e43ffb2db2d1ff664234e0cce22"
+      },
+      "current": "1f1b360acdcc518fc85ce4597add7f622c2163a3e3d7a4b99e6683d96e31564e",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/system/test_connected_company_flow.py",
+      "sources": {
+        "whatsapp": "b6d0f8c8b6c80110d722a84706d7da164e032e8fb755cd54fda12167bc0f49fb",
+        "shaurya": "5aaff4234ed8af391dee0057f0f2949d076f53bc001c4869f91fc83ad8e7bc6a"
+      },
+      "current": "78e6d566fe54e322b47a579165a5a75fd87d4087ecf759ea68563fe9443e6177",
+      "matching_sources": [],
+      "review": "Combined source retains both independent additions; see conflict-resolution inventory, scoped executed gates and per-file preservation inventory. No fixture is replaced by a stub or smaller workload."
+    },
+    {
+      "path": "tests/product/test_unified_ask.py",
+      "sources": {
+        "whatsapp": "0240402eecadfe60b94c9e3e7d85f44ad46230f7cbf5c30d201f5eb750e68cbc",
+        "shaurya": "7e1704e71450b81194c6e4cf4445c9ee3ad24e04f8da5dc691756856c3f73422"
+      },
+      "current": "3db60583e2ebe3c0ff02193919a61f6b806028195ba5bc1c12adaf97c77cb156",
+      "matching_sources": [],
+      "review": "Combined source retains both independent additions; see conflict-resolution inventory, scoped executed gates and per-file preservation inventory. No fixture is replaced by a stub or smaller workload."
+    },
+    {
+      "path": "tests/architecture/test_consolidation_preservation.py",
+      "sources": {
+        "whatsapp": "30a84b9027ea1785ad5cb74fe8a79df6e6b27f9c2c82d96e6149dab5fcdab6e6",
+        "shaurya": "286e5f3028374b8641ec7bf0d3b3720b4e02aa34a3d90b8871f4c7d49eb3af13"
+      },
+      "current": "30a84b9027ea1785ad5cb74fe8a79df6e6b27f9c2c82d96e6149dab5fcdab6e6",
+      "matching_sources": [
+        "whatsapp:exact"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/semantic_loop/test_learning_provider_inquiry_batches.py",
+      "sources": {
+        "whatsapp": "f4f415c9acb9b34bdeb2050d55ad38866c6413332c6ce3bf21484d359fddd408",
+        "shaurya": "fb0883246b47b88071f378c3ea2381893b45aa61982eeb165239b30ed8252700"
+      },
+      "current": "f4f415c9acb9b34bdeb2050d55ad38866c6413332c6ce3bf21484d359fddd408",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/semantic_loop/test_capability_verified_receipts.py",
+      "sources": {
+        "whatsapp": "d4a35fc8edc6a2be3c0d87bb20021efda7afca6ad6087b14d5c933ef8d8586ba",
+        "shaurya": "18b5483c08d75b94c00563a398039b5779b61c4f1ea1e86c711c0a6ab9b1d951"
+      },
+      "current": "d4a35fc8edc6a2be3c0d87bb20021efda7afca6ad6087b14d5c933ef8d8586ba",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/retrieval/test_notion_lookup_work.py",
+      "sources": {
+        "whatsapp": "29651f09e36de8079601897dd3bfb6cc7410e0f87f7eb771b503bd260b857e47",
+        "shaurya": "142db8b33a3316bbad3b98b4a7a10f447d56e59dae72ac66ca48213c7b0600e7"
+      },
+      "current": "29651f09e36de8079601897dd3bfb6cc7410e0f87f7eb771b503bd260b857e47",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/app/test_state_original_batching.py",
+      "sources": {
+        "whatsapp": "5153a9029b4acdc86e440341bdce51d480c1a5f3f4aa8e728e0f0fc295fa5487",
+        "shaurya": "44147896884144b2f11a8cca716ec40f4da7c1b3f49b78a311c92257b4468f17"
+      },
+      "current": "5153a9029b4acdc86e440341bdce51d480c1a5f3f4aa8e728e0f0fc295fa5487",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/providers/evidence_navigation.py",
+      "sources": {
+        "whatsapp": "72be465a7dc44c7167126f252ac03b2c3cab419c9f9cccc423a9d76fb28d263f",
+        "shaurya": "26800070f8c1c44ed6f46306477dccf588f064fe3451e330636bdb7fd55b6844"
+      },
+      "current": "ef498155b7769ef316a688785c09471135545ea1d79db65bf79d7aa88ec40563",
+      "matching_sources": [
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_native_projection_work.py",
+      "sources": {
+        "whatsapp": "0126dbaae2f23a2c5ec6824b8df3894434b6dfc01e6825fb779edfc2aad115c6",
+        "shaurya": "79f13c1c9671e25ff219bcb8517c0f5d7acdf18146adeb5f17137e2575e9de5f"
+      },
+      "current": "0126dbaae2f23a2c5ec6824b8df3894434b6dfc01e6825fb779edfc2aad115c6",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_product_preparation_owner.py",
+      "sources": {
+        "whatsapp": "21e661caba0db0b798c657b349b7556e0643330f3abf3513d1beda17c3c6abb3",
+        "shaurya": "65f3df723d2450c792d786bf03cfb3875bb0b0f8ae1392793979cd3303ae11ae"
+      },
+      "current": "21e661caba0db0b798c657b349b7556e0643330f3abf3513d1beda17c3c6abb3",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "web/src/app/answerContext.ts",
+      "sources": {
+        "whatsapp": "65304e768010a05ab2c0b59ba45d2c3fc6825fb2324ab18cb6cc207f70d91631",
+        "shaurya": "83d61a3dd0d46e881a44fc41be63232a2b3a22f75029e5f05ca888a1a6bae99a"
+      },
+      "current": "65304e768010a05ab2c0b59ba45d2c3fc6825fb2324ab18cb6cc207f70d91631",
+      "matching_sources": [
+        "whatsapp:exact"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_state_source_support.py",
+      "sources": {
+        "whatsapp": "9fab19a9fdcf17b0fe35282f6de3010b707d25a667796ea3dc45d44b3ceb52d3",
+        "shaurya": "b4610d98f1f3703b15fc69ae4186495f903cb21638fcfb248987776a35a52adf"
+      },
+      "current": "9fab19a9fdcf17b0fe35282f6de3010b707d25a667796ea3dc45d44b3ceb52d3",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/capabilities/test_human_inquiry_loop.py",
+      "sources": {
+        "whatsapp": "1fdc4fddd1845b66aad04e3fdebdf155d7cad36a0fc3f25fe1b90de5a247b5ae",
+        "shaurya": "d4b70451030aa3dda4e537f40a019298a1ceaeedc35ddf5d4709b1b212a50d07"
+      },
+      "current": "1fdc4fddd1845b66aad04e3fdebdf155d7cad36a0fc3f25fe1b90de5a247b5ae",
+      "matching_sources": [
+        "whatsapp:exact"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "src/fyralis/providers/native_joint_policy.py",
+      "sources": {
+        "whatsapp": "ac74048feb333bfdb1d7c4b2cd4167c44aee99f583115e96cb79e1f216a488ff",
+        "shaurya": "348814f2939b4c3e641a12793d2c1722f2b90fbf5af84d473146fd23e57eb4f0"
+      },
+      "current": "ac74048feb333bfdb1d7c4b2cd4167c44aee99f583115e96cb79e1f216a488ff",
+      "matching_sources": [
+        "whatsapp:exact"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/product/test_state_reconciliation_loop.py",
+      "sources": {
+        "whatsapp": "029964c9dbd338e7fb5246153a943c68346b7aa9ecf56542ba9485cb5344c360",
+        "shaurya": "721a283ebfe9ddb023aa1940d75b93700b44607481bdae029933556f833d23cb"
+      },
+      "current": "029964c9dbd338e7fb5246153a943c68346b7aa9ecf56542ba9485cb5344c360",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/product/test_state_normalization_loop.py",
+      "sources": {
+        "whatsapp": "845b4f888f329d6992fcd0e7be49cc819999a5bd57297169092d385b55130efc",
+        "shaurya": "52eeb8571597ec36f69ee4ffd5d0ea02b63c428df2ffae8e713794f5faa035d2"
+      },
+      "current": "845b4f888f329d6992fcd0e7be49cc819999a5bd57297169092d385b55130efc",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    },
+    {
+      "path": "tests/providers/test_state_composition.py",
+      "sources": {
+        "whatsapp": "88819fc8d7fc4dfe00e13739ac73abcdd55dbf37d13ae2e2dd2f02e2cb311467",
+        "shaurya": "18efe4319399dbc693b2ca103021ae3e3c1c1aa7ec6496db65c3dffde8717500"
+      },
+      "current": "88819fc8d7fc4dfe00e13739ac73abcdd55dbf37d13ae2e2dd2f02e2cb311467",
+      "matching_sources": [
+        "whatsapp:exact",
+        "shaurya:same-AST"
+      ],
+      "review": "Exact source/AST preserved."
+    }
+  ],
+  "prior_assertion_replacements": {
+    "tests/app/test_document_continuation.py::test_document_continuation_recovers_and_publishes_only_trigger": [
+      "len(initial_reads) == before_read + int(len(calls) == 1)"
+    ],
+    "tests/app/test_native_review_state_impact.py::test_late_source_acquisition_publishes_without_disjoint_author_repair": [
+      "'seed-kiln-1' in seen",
+      "kiln == {'seed-kiln-0', 'seed-kiln-1'}",
+      "{b.belief.token for _, b in unseen} == {'seed-kiln-0', 'seed-kiln-1'}"
+    ],
+    "tests/providers/test_author_only_provider.py::test_current_author_guidance_preserves_roles_without_promising_a_later_semantic_review": [
+      "'The host rechecks mechanical admission and atomic publication' in prompt"
+    ],
+    "tests/providers/test_atomic_joint_contract.py::test_atomic_saved_checkpoint_recovers_through_native_read_and_empty_amendment": [
+      "MISSING TEST"
+    ],
+    "tests/app/test_canonical_read_versions.py::test_stored_evidence_vectors_preserve_parse_and_rank": [
+      "hashlib.sha256(body.encode()).hexdigest() == 'fc7d0ccc3512f9d7b3bc1a48ed69a45bf236f4649329ced81faa7fbea79daa92'"
+    ],
+    "tests/app/test_native_staging_full_flow.py::test_native_stage_amend_publication_and_cold_replay_bound_total_work[compact_search]": [
+      "MISSING TEST"
+    ],
+    "tests/providers/test_native_goal_hardening.py::test_sdk_default_next_search_is_bounded_and_delta_view_matches_fresh_restore": [
+      "properties['view']['enum'] == ['changes', 'restore']"
+    ],
+    "tests/providers/test_model_host_ownership.py::test_structured_presentation_keeps_authored_claims_and_extra_prose_separate": [
+      "_project_structured_goal_grounding(rendered) == rendered"
+    ],
+    "tests/providers/test_model_host_ownership.py::test_outcome_renders_each_authored_layer_with_only_its_selected_support": [
+      "_project_structured_goal_grounding(rendered) == rendered"
+    ],
+    "tests/providers/test_goal_context_pagination.py::test_page_finishes_the_crossing_record_and_stops": [
+      "MISSING TEST"
+    ],
+    "tests/providers/test_goal_context_pagination.py::test_sdk_preserves_one_oversized_catalog_record_then_continues_and_retries": [
+      "MISSING TEST"
+    ],
+    "tests/product/test_workflow_teaching_preview.py::test_corrected_app_proposal_qualifies_without_discarding_earlier_custody": [
+      "independent_supplier_review(pilot.host, pilot.recipient, recipient_work)['passed']"
+    ],
+    "tests/product/test_preview_cli_ask.py::test_actual_entrypoint_cli_ask_saved_source_withdrawal_and_restoration": [
+      "json.loads((tmp_path / 'calls/usage.json').read_text())['physical_calls'] == 1",
+      "len(calls) == 1",
+      "status == 200 and replay['segments'] == result['segments'] and (len(calls) == 1)",
+      "status in {200, 202}"
+    ],
+    "tests/semantic_loop/test_inquiry_lookup_visibility_work.py::test_lookup_104_inputs_preserves_exact_pages_and_bounds_each_fresh_read": [
+      "sum(('SELECT item.evidence_id FROM evidence.items' in q for q in queries)) == 4"
+    ],
+    "tests/product/test_goal_ask_cli_journey.py::test_current_cli_goal_ask_source_correction_reassessment_and_recovery": [
+      "usage['physical_calls'] == model.calls + source.calls == 12"
+    ],
+    "tests/app/test_pilot_cadence_migration.py::test_cadence_upgrade_preserves_old_jobs_checksums_and_other_constraints": [
+      "(len(model.discovery_requests), len(model.hypothesis_requests)) == calls",
+      "current_bundle.migration_count == old_bundle.migration_count + 1",
+      "extension.startswith('semantic_runs/105_')",
+      "len(after_receipts) == len(before_receipts) + 1",
+      "len(model.discovery_requests) == 1"
+    ],
+    "tests/product/test_saved_goal_assessment_ask.py::test_post_replay_reads_frozen_request_before_new_goal_enrichment": [
+      "observed == ['same frozen request']",
+      "request == frozen and body_digest == digest",
+      "status == 422 and observed == ['same frozen request']"
+    ],
+    "tests/system/test_goal_flow_core.py::test_goal_handoff_correction_saved_assessment_ask_and_recovery": [
+      "usage['physical_calls'] == 2 and usage['unknown_input_calls'] == 0"
+    ],
+    "tests/semantic_loop/test_question_inquiry_authorization_work.py::test_current_and_historical_exact_receipts_use_one_fresh_union": [
+      "len(queries) == 4"
+    ],
+    "tests/semantic_loop/test_native_learning_pass.py::test_actual_mcp_question_contacts_preserve_whole_pass": [
+      "{tool.name for tool in (await session.list_tools()).tools} == {'lookup_investigations', 'select_learning_questions', 'read_learning_capabilities', 'publish_learning_capabilities', 'prepare_learning_question', 'read_learning_material', 'read_learning_history', 'read_learning_source', 'finish_learning_explanation', 'search_state_history', 'submit_learning_result'}"
+    ],
+    "tests/deployment/test_migration_bundle.py::test_source_migration_bundle_matches_the_immutable_hash_lock": [
+      "bundle.migration_count == 284"
+    ],
+    "tests/deployment/test_migration_bundle.py::test_fresh_wheel_runs_outside_the_checkout": [
+      "'\"migration_count\":284' in inspection.stdout",
+      "'\"migration_count\":284' in release.stdout"
+    ],
+    "tests/semantic_loop/test_learning_inquiry_input_reuse.py::test_inquiry_reuse_keeps_fresh_source_and_changed_record_checks": [
+      "checks.call_count == 3"
+    ],
+    "tests/product/test_qualified_findings_loop.py::test_current_product_corrects_an_old_answer_shape_and_cold_reads_complete_findings": [
+      "row['question_request']['config']['prompt_version'] == 'product-ask-v37-source-wording'"
+    ]
+  },
+  "legacy_test_restoration": {
+    "path": "tests/providers/test_atomic_joint_contract.py::test_atomic_saved_checkpoint_recovers_through_native_read_and_empty_amendment",
+    "source": "29748e7cdb613ed2db40127c5367f26afd4583fd",
+    "contract_mapping": "Restored full author/corrector and current/historical parametrization. Current host revalidates/delivers the complete retained draft before contact; unissued terminal denial, exact draft, explicit empty amendment, final normalization and support receipts remain checked."
+  },
+  "post_review_import_cleanup": [
+    {
+      "path": "src/fyralis/app/goal_next.py",
+      "before": "60ae374a8865168598bc6071b268cd18c39fc8b76e3d499d02c82bbc8d657a7c",
+      "after": "c8a634261a688dee9ae2ff25698f8263683abe9273be123bd12834ff349816c9",
+      "reason": "Reviewed duplicate import removal only, plus retained source test restoration. No runtime definition or declared assertion was removed."
+    }
+  ],
+  "format_only_fixture_updates": {
+    "reason": "Ruff formatting only after previously recorded import/test contract review; full witness bodies and assertions retained.",
+    "files": {
+      "tests/providers/test_goal_fixed_fields.py": {
+        "before": "a624a9350d50de0744e5452833cb59bf7d0adfcbca5e02216a1f52929d308329",
+        "after": "0eef6e5f3278835abd83ac2178ca79615e933a0ec9dbc77751bda8cb66025cb9"
+      }
+    }
+  }
+}

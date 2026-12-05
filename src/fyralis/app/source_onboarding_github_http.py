@@ -21,7 +21,7 @@ from fyralis.app.source_onboarding_github_manifest import (
     GitHubAppRegistrationContextV1,
 )
 from fyralis.connectors import GitHubInstallationAuthorityV1
-from fyralis.connectors.github.errors import GitHubAcquisitionError
+from fyralis.connectors import GitHubAcquisitionError
 
 _FORM = "application/x-www-form-urlencoded"
 _MAX_FORM_BYTES = 131_072

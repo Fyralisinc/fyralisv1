@@ -24,8 +24,9 @@ from tests.support.modular_company_teaching import (
 from tests.support.modular_company_workflows import default_seed_abilities
 
 
+@pytest.mark.parametrize("check_denials", [False, True], ids=["positive", "denials"])
 def test_app_capture_native_state_learning_same_capability_and_held_out_transfer(
-    connection_factory, tmp_path
+    connection_factory, tmp_path, check_denials
 ):
     now = datetime(2026, 10, 29, 19, tzinfo=UTC)
     abilities = (supplier_rule_ability(False), *default_seed_abilities()[1:])
@@ -136,18 +137,19 @@ def test_app_capture_native_state_learning_same_capability_and_held_out_transfer
     )
     assert host.work.read(p, initial.request.command_id) == initial
     assert host.execution.read(p, old_binding.capability, 1, current=False) == old_binding
-    with pytest.raises(PermissionError):
-        host.execution.read(p, old_binding.capability, 1)
     before_contacts = len(model.calls)
-    with pytest.raises((WorkPreparationNeeded, PermissionError)):
-        host.work.prepare_intent(
-            p,
-            "blocked-before-correction-review",
-            original.definition.name,
-            original.definition.outcome,
-            "execute",
-        )
-    assert len(model.calls) == before_contacts
+    if check_denials:
+        with pytest.raises(PermissionError):
+            host.execution.read(p, old_binding.capability, 1)
+        with pytest.raises((WorkPreparationNeeded, PermissionError)):
+            host.work.prepare_intent(
+                p,
+                "blocked-before-correction-review",
+                original.definition.name,
+                original.definition.outcome,
+                "execute",
+            )
+        assert len(model.calls) == before_contacts
 
     revision = learn_supplier_correction(
         connection_factory,

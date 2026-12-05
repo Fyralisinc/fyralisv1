@@ -1,10 +1,24 @@
 import { MediaOriginal } from "./MediaOriginal";
-import { WorkUnderstanding } from "./WorkUnderstanding";
 import { HumanQuestions } from "./HumanQuestions";
 import { AskConversation, type ConversationEntry } from "./AskConversation";
 import { privateWritingIdentity, sessionIdentity } from "../api/session";
-import { HomeWorkAttention } from "./HomeWorkAttention";
+import { HomeReplyHandoff, HomeWorkAttention } from "./HomeWorkAttention";
 import { WorkHub } from "./WorkHub";
+import { StaffCases } from "./StaffCases";
+import { StaffQuestions } from "./StaffQuestions";
+import { CommitmentQueue } from "./CommitmentQueue";
+import { InvoicePilot } from "./InvoicePilot";
+import { AnalyticsWorkspace } from "./AnalyticsWorkspace";
+import {
+  canOpenWorkspaceEntry,
+  ShauryaNavigation,
+  ShauryaWorkflowDirectory,
+  useShauryaIndex,
+} from "./ShauryaNavigation";
+import { WorkflowWorkspace } from "./WorkflowWorkspace";
+import { ShauryaInbox, useWorkspaceAttention } from "./ShauryaInbox";
+import { MorningBrief } from "./MorningBrief";
+import { StaffPresetSetup } from "./StaffPresetSetup";
 import { isAssignment } from "./WorkAssignment";
 import { CapabilityRequests, type PreparedRequest } from "./CapabilityRequests";
 import { RuntimeSettingsDialog } from "./RuntimeSettings";
@@ -21,7 +35,20 @@ import type {
   WorkFrame,
   ProductSession,
 } from "../model";
-import { resetIdentityNavigation, useUI } from "../state/ui";
+import {
+  bindDecisionHistoryScope,
+  decisionAtLocation,
+  resetIdentityNavigation,
+  setWorkspaceSourceParams,
+  useUI,
+  workspaceHref,
+  workspaceSourceParams,
+  workspaceWorkflowTitle,
+  type ProductSection,
+  type WorkspaceLocation,
+  type WorkspaceWorkflow,
+} from "../state/ui";
+import { workflowWorkspaceKind } from "../api/workflowWorkspace";
 import {
   ApiError,
   api,
@@ -30,6 +57,7 @@ import {
   clearSavedAskRequest,
   activateBrowserSession,
   cancelBrowserLogin,
+  type WorkspaceAskScope,
 } from "../api/client";
 import {
   useCommitDecision,
@@ -68,9 +96,14 @@ import {
   useGoalDraft,
   useUnsavedGoalDrafts,
   useDraftRecovery,
+  useWritingPersistence,
 } from "./GoalDrafts";
 import { DraftRecovery } from "./DraftRecovery";
-import type { DraftRecovery as PrivateDraftRecovery } from "./goalReplies";
+import {
+  assignmentDraftKey,
+  assignmentDraftRecovery,
+  type DraftRecovery as PrivateDraftRecovery,
+} from "./goalReplies";
 import { GoalBrief } from "./GoalBrief";
 import type { GoalExplainRequest } from "./GoalExplainButton";
 import { ProductIcon, FyralisMark } from "./ProductIcon";
@@ -88,6 +121,7 @@ import {
   matchingSourcePassages,
   SourceFinder,
   sourceReading,
+  workflowOriginal,
   type SourceContext,
 } from "./SourceReading";
 import { AnswerSources, CitedAnswer } from "./CitedAnswer";
@@ -101,6 +135,7 @@ import { AnswerProgress } from "./AnswerProgress";
 import "../design/ask-reading.css";
 import "../design/digestible.css";
 import "../design/ask-dock.css";
+import "../design/priority-surfaces.css";
 import { ExactDecisionReview, readExactDecision } from "./ExactDecisionReview";
 import { AnswerGoalLinks } from "./AnswerGoalLinks";
 import { goalsUsingEvidence, type AnswerGoalRecord } from "./answerGoals";
@@ -137,6 +172,54 @@ type SourceOrigin = {
   utility?: ReturnType<typeof useUI.getState>["utility"];
 };
 
+function conversationAtLocation(
+  workspace = false,
+): ConversationEntry | undefined {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("view") === "morning-brief") return;
+  const id = params.get("thread");
+  if (id)
+    return {
+      key: id,
+      threadId: id,
+      focusRequestId: params.get("reply") ?? undefined,
+      title: "Back to your work",
+    };
+  if (
+    workspace &&
+    params.get("view") === "ask" &&
+    params.get("mode") === "history" &&
+    !params.has("panel")
+  )
+    return { key: "workspace-history", title: "Your company", history: true };
+}
+
+function threadScopeKey(goalId?: string, workspace?: WorkspaceAskScope) {
+  if (workspace)
+    return JSON.stringify([workspace.subscription_id, workspace.case_id]);
+  return goalId ?? "company";
+}
+
+function sourceContextAtLocation(
+  params: URLSearchParams,
+): SourceContext | undefined {
+  const workflow = workflowWorkspaceKind.safeParse(
+    params.get("sourceWorkflow"),
+  );
+  const subscriptionId = params.get("sourceSubscription");
+  const snapshotId = params.get("sourceSnapshot");
+  if (!workflow.success || !subscriptionId || !snapshotId) return undefined;
+  const base = { kind: workflow.data, subscriptionId, snapshotId };
+  if (params.get("sourceCoverage") === "1")
+    return { workflowEvidence: { ...base, coverage: true } };
+  const caseId = params.get("sourceCase");
+  if (caseId) return { workflowEvidence: { ...base, caseId } };
+  const metricId = params.get("sourceMetric");
+  const recordId = params.get("sourceRecord");
+  if (metricId && recordId)
+    return { workflowEvidence: { ...base, metricId, recordId } };
+}
+
 export function App() {
   useSessionGuard();
   const session = useSession();
@@ -163,6 +246,13 @@ export function App() {
       key={owner ?? "signed-out"}
       owner={owner ?? undefined}
       scope={session.isSuccess ? sessionIdentity(session.data) : null}
+      persistAssignment={
+        session.isSuccess &&
+        session.data.operations?.shaurya_workspace === true &&
+        session.data.operations.shaurya_workflow_home === true &&
+        session.data.operations.work === true &&
+        session.data.operations.ask === true
+      }
     >
       <SessionGate previousIdentity={owner} />
     </GoalDraftProvider>
@@ -324,7 +414,13 @@ function SessionGate({
 
 function ProductApp() {
   const visibleThread = useRef<
-    { entryKey: string; id: string; goalId?: string } | undefined
+    | {
+        entryKey: string;
+        id: string;
+        goalId?: string;
+        workspace?: WorkspaceAskScope;
+      }
+    | undefined
   >(undefined);
   const sourceConversation = useRef<
     { sourceId: string; threadId?: string; goalId?: string } | undefined
@@ -337,21 +433,44 @@ function ProductApp() {
   const adoptedAnswers = useRef(new Set<string>());
   const [conversationReturn, setConversationReturn] =
     useState<ConversationEntry>();
-  const [conversationEntry, setConversationEntry] = useState<
-    ConversationEntry | undefined
-  >(() => {
-    const id = new URLSearchParams(window.location.search).get("thread");
-    return id
-      ? { key: id, threadId: id, title: "Back to your work" }
-      : undefined;
-  });
+  const session = useSession();
+  const shaurya =
+    session.isSuccess && session.data.operations?.shaurya_workspace === true;
+  const workflowHome =
+    shaurya && session.data.operations?.shaurya_workflow_home === true;
+  const morningBrief =
+    shaurya && session.data.operations?.shaurya_morning_brief === true;
+  const workspaceIdentity = session.data ? sessionIdentity(session.data) : "";
+  // Restore open decision overlays only for this mounted signed identity.
+  const decisionHistoryScope = useMemo(
+    () => crypto.randomUUID(),
+    [workspaceIdentity],
+  );
+  useLayoutEffect(
+    () =>
+      shaurya ? bindDecisionHistoryScope(decisionHistoryScope) : undefined,
+    [shaurya, decisionHistoryScope],
+  );
+  const decisionFromHistory = decisionAtLocation(decisionHistoryScope);
+  const [conversationEntry, setConversationEntry] = useState(() =>
+    conversationAtLocation(shaurya),
+  );
   const activeEntryKey = useRef(conversationEntry?.key);
   activeEntryKey.current = conversationEntry?.key;
   const conversationOpener = useRef<HTMLElement | null>(null);
   const removeThreadBookmark = () => {
     const url = new URL(window.location.href);
     url.searchParams.delete("thread");
+    url.searchParams.delete("reply");
+    if (shaurya) url.searchParams.delete("mode");
     window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+  };
+  const bookmarkAcceptedWorkspaceThread = (id: string) => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("thread") === id) return;
+    for (const key of ["ask", "reply", "mode"]) url.searchParams.delete(key);
+    url.searchParams.set("thread", id);
+    window.history.pushState({ shauryaThread: true }, "", url);
   };
   const openConversation = (
     entry: Omit<ConversationEntry, "key">,
@@ -371,9 +490,14 @@ function ProductApp() {
       opener ?? (document.activeElement as HTMLElement);
     const id =
       entry.threadId ??
-      (entry.history || entry.savedAnswer
+      (entry.history ||
+      entry.savedAnswer ||
+      entry.context?.invoice ||
+      entry.context?.analytics
         ? undefined
-        : activeThreads.current.get(entry.goalId ?? "company"));
+        : activeThreads.current.get(
+            threadScopeKey(entry.goalId, entry.workspace),
+          ));
     const localThread = Boolean(id && localThreads.current.has(id));
     const writing = localThread
       ? privateWriting.entries.find(
@@ -402,13 +526,14 @@ function ProductApp() {
       key: crypto.randomUUID(),
     });
   };
-  const rememberConversation = () => {
+  const rememberConversation = (threadId?: string) => {
     if (!conversationEntry || conversationEntry.composeOnly) return;
     const active =
       visibleThread.current?.entryKey === conversationEntry.key
         ? visibleThread.current
         : undefined;
-    const id = active?.id ?? conversationEntry.threadId;
+    const id = threadId ?? active?.id ?? conversationEntry.threadId;
+    if (conversationEntry.history && !id) return;
     const writing = privateWriting.entries.find(
       ([key, entry]) =>
         key.endsWith(":draft") && entry.recovery?.threadId === id,
@@ -421,6 +546,7 @@ function ProductApp() {
       ...conversationEntry,
       threadId: id,
       goalId: active?.goalId ?? conversationEntry.goalId,
+      workspace: active?.workspace ?? conversationEntry.workspace,
       autoSend: false,
       question: undefined,
       history: false,
@@ -446,6 +572,10 @@ function ProductApp() {
       return;
     }
     rememberConversation();
+    if (shaurya && window.history.state?.shauryaThread) {
+      window.history.back();
+      return;
+    }
     removeThreadBookmark();
     setConversationEntry(undefined);
   };
@@ -482,7 +612,38 @@ function ProductApp() {
   }, [conversationEntry]);
   const queryClient = useQueryClient();
   useProductEvents();
-  const ui = useUI();
+  const route = useUI();
+  const workspaceRoute =
+    route.section === "ask" ||
+    route.section === "workflow" ||
+    route.section === "alerts";
+  const params = new URLSearchParams(window.location.search);
+  const defaultWorkspace =
+    route.section === "home" &&
+    !route.utility &&
+    !route.inspectorOpen &&
+    !["view", "goal", "home", "work", "ask"].some((key) => params.has(key));
+  const briefRoute =
+    route.section === "brief" ||
+    (morningBrief &&
+      (params.get("view") === "morning-brief" ||
+        (defaultWorkspace &&
+          !["thread", "reply", "approval"].some((key) => params.has(key)) &&
+          (!params.has("source") || Boolean(decisionFromHistory)))));
+  const ui = briefRoute
+    ? { ...route, section: "brief" as const }
+    : !shaurya && workspaceRoute
+      ? { ...route, section: "home" as const }
+      : route;
+  const returnToBrief =
+    morningBrief &&
+    ui.section === "workflow" &&
+    window.history.state?.fromMorningBrief === true;
+  const askLanding =
+    shaurya &&
+    !ui.utility &&
+    !ui.inspectorOpen &&
+    (ui.section === "ask" || (!briefRoute && defaultWorkspace));
   const initialSavedAnswer = useRef({
     id: savedAskRequest(),
     section: ui.section,
@@ -529,9 +690,9 @@ function ProductApp() {
     company?: string;
     person?: string;
   }>({});
-  const session = useSession();
   const writes = useOperation("company_write");
   const canAsk = useOperation("ask");
+  const canUseModelAsk = canAsk && !workflowHome;
   const canRefresh = useOperation("assessment_refresh");
   const canNext = useOperation("next_resolve");
   const canAcceptNext = useOperation("next_accept");
@@ -540,6 +701,34 @@ function ProductApp() {
   const canDelegation = useOperation("delegation_transition");
   const canCreate = useOperation("goal_create");
   const canRevise = useOperation("goal_revise");
+  const canBrowseWork = useOperation("work_read");
+  const canTrackCommitments = useOperation("commitment_tracking");
+  const canRunWork = useOperation("work");
+  const canUseStaffInbox =
+    session.isSuccess &&
+    session.data.operations?.simulated_staff_questions === true;
+  const canUseWebStaffInbox =
+    session.data?.operations?.web_staff_questions === true;
+  const canReviewStaffCases =
+    session.isSuccess &&
+    session.data.operations?.staff_case_subscriptions === true;
+  const staffIdentity =
+    session.data?.session_context ?? session.data?.actor_object_id ?? "";
+  const workspaceIndex = useShauryaIndex(shaurya, workspaceIdentity);
+  const workspaceAttention = useWorkspaceAttention(workspaceIdentity, shaurya);
+  const workspaceIndexData = workspaceIndex.isSuccess
+    ? workspaceIndex.data
+    : undefined;
+  const workflowIndexEntry = workspaceIndexData?.workflows.find(
+    ({ kind }) => kind === ui.workflow,
+  );
+  const canOpenWork =
+    canRunWork ||
+    canBrowseWork ||
+    canTrackCommitments ||
+    canUseStaffInbox ||
+    canUseWebStaffInbox ||
+    canReviewStaffCases;
   const [goalEditor, setGoalEditor] = useState<"new" | "edit">();
   const [catalogSearch, setCatalogSearch] = useState(
     new URLSearchParams(window.location.search).get("search") ?? "",
@@ -550,9 +739,9 @@ function ProductApp() {
   const [companyContextRequested, setCompanyContextRequested] = useState(false);
   const company = useCompany(
     fixture() ||
-      companyContextRequested ||
+      (companyContextRequested && ui.inspectorOpen) ||
       ui.utility === "notifications" ||
-      (ui.section !== "home" && !(ui.section === "goals" && ui.selectedGoalId)),
+      (ui.section === "goals" && !ui.selectedGoalId),
     ui.section === "goals" ? catalogSearch : "",
     ui.section === "goals" && catalogPinned,
     ui.section === "goals",
@@ -599,12 +788,32 @@ function ProductApp() {
         ...decisionOptions.filter((option) => option.option_id === "approve"),
       ]
     : decisionOptions;
-  const [sourceId, setSourceId] = useState<string>();
-  const [sourceContext, setSourceContext] = useState<SourceContext>();
+  const [sourceId, setSourceId] = useState<string | undefined>(() =>
+    shaurya ? params.get("source") || undefined : undefined,
+  );
+  const [sourceContext, setSourceContext] = useState(() =>
+    shaurya ? sourceContextAtLocation(params) : undefined,
+  );
   const [sourceQuery, setSourceQuery] = useState("");
   const sourceAskOrigin = useRef<SourceOrigin | undefined>(undefined);
   const sourceRestore = useRef<number | undefined>(undefined);
   const openSource = (id: string, context?: SourceContext) => {
+    if (shaurya) {
+      const url = new URL(window.location.href);
+      if (
+        briefRoute &&
+        context?.workflowEvidence &&
+        !url.searchParams.has("view")
+      )
+        url.searchParams.set("view", "morning-brief");
+      setWorkspaceSourceParams(url, id, context?.workflowEvidence);
+      if (url.href !== window.location.href)
+        window.history.pushState(
+          { ...window.history.state, shauryaSource: true },
+          "",
+          url,
+        );
+    }
     sourceConversation.current = undefined;
     sourceRestore.current = undefined;
     setSourceQuery("");
@@ -613,10 +822,43 @@ function ProductApp() {
   };
   const [sourceSelection, setSourceSelection] = useState<string>();
   useEffect(() => setSourceSelection(undefined), [sourceId]);
-  const source = useEvidence(sourceId);
+  useEffect(() => {
+    if (!shaurya) return;
+    const restore = () => {
+      const restoredParams = new URLSearchParams(window.location.search);
+      const nextSource = restoredParams.get("source") || undefined;
+      setSourceId(nextSource);
+      setSourceContext(sourceContextAtLocation(restoredParams));
+      setSourceQuery("");
+      setConversationEntry((current) => {
+        const next = conversationAtLocation(true);
+        const active = visibleThread.current;
+        if (
+          next?.threadId &&
+          current?.key === active?.entryKey &&
+          next.threadId === active?.id &&
+          !current?.composeOnly
+        )
+          return current;
+        return next;
+      });
+    };
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, [shaurya]);
+  const source = useEvidence(sourceId, sourceContext?.workflowEvidence);
   const sourceView = source.data
     ? sourceReading(source.data, sourceContext?.humanReport)
     : undefined;
+  const acceptedOriginal = source.data
+    ? workflowOriginal(source.data, sourceContext?.workflowEvidence)
+    : undefined;
+  const sourceClaim = sourceContext?.claim && (
+    <details className="source-claim" open={!acceptedOriginal}>
+      <summary>Claim being checked</summary>
+      <p>{sourceContext.claim}</p>
+    </details>
+  );
   const [reviewedChoice, setChoiceToConfirm] = useState<{
     option: DecisionOption;
     decision: NonNullable<typeof decision.data>;
@@ -765,6 +1007,9 @@ function ProductApp() {
           if (openSaved && !fixture()) {
             openConversation({
               threadId: answer.thread_id,
+              focusRequestId: answer.thread_id
+                ? answer.conversation_id
+                : undefined,
               savedAnswer: answer.thread_id ? undefined : answer,
               goalId: answer.goal_id ?? undefined,
               title: answer.goal_id
@@ -870,23 +1115,71 @@ function ProductApp() {
     : askScopeOverride === undefined
       ? ui.selectedGoalId
       : (askScopeOverride ?? undefined);
-  const questionScope = askWorkId
-    ? `work:${askWorkId}`
-    : askGoalId
-      ? `goal:${askGoalId}`
-      : "company";
+  const [askEntryMode, setAskEntryMode] = useState<
+    "global" | "goal" | "assignment" | "workflow"
+  >("global");
+  const editingAssignment = ui.askOpen && askEntryMode === "assignment";
+  const questionScope = editingAssignment
+    ? "assignment"
+    : askWorkId
+      ? `work:${askWorkId}`
+      : askGoalId
+        ? `goal:${askGoalId}`
+        : "company";
   const openWork = (id: string) => {
     if (conversationEntry) {
       rememberConversation();
-      removeThreadBookmark();
+      if (!shaurya) removeThreadBookmark();
       setConversationEntry(undefined);
     }
     deferReply.current = true;
     setExploringAnswer(true);
     ui.setAskOpen(false);
-    ui.openWork(id);
+    if (shaurya) {
+      setSourceId(undefined);
+      ui.openWorkResource(undefined, id);
+    } else ui.openWork(id);
   };
-  const openMainView = (section: "home" | "goals" | "work" | "requests") => {
+  const navigateWorkspace = (location: WorkspaceLocation) => {
+    rememberConversation();
+    deferReply.current = true;
+    setExploringAnswer(true);
+    setSourceId(undefined);
+    if (ui.workflowSetup) void workspaceIndex.refetch();
+    const fromMorningBrief =
+      location.section === "workflow" && (briefRoute || returnToBrief);
+    ui.openWorkspace(
+      location,
+      fromMorningBrief ? { fromMorningBrief: true } : undefined,
+    );
+    setConversationEntry(conversationAtLocation(true));
+    const changedPage =
+      location.section !== ui.section ||
+      location.workflow !== ui.workflow ||
+      Boolean(location.setup) !== Boolean(ui.workflowSetup);
+    if (
+      changedPage &&
+      (location.section === "brief" ||
+        location.section === "workflow" ||
+        location.section === "alerts" ||
+        (location.section === "ask" &&
+          workflowHome &&
+          !location.history &&
+          !location.threadId)) &&
+      !location.caseId
+    ) {
+      requestAnimationFrame(() =>
+        document
+          .querySelector<HTMLElement>(".shaurya-route-page")
+          ?.focus({ preventScroll: true }),
+      );
+    }
+  };
+  const openMainView = (section: ProductSection) => {
+    if (shaurya) {
+      navigateWorkspace({ section });
+      return;
+    }
     removeThreadBookmark();
     rememberConversation();
     setConversationEntry(undefined);
@@ -899,18 +1192,16 @@ function ProductApp() {
   };
   const openUpdates = () => {
     rememberConversation();
-    removeThreadBookmark();
+    if (!shaurya) removeThreadBookmark();
     setConversationEntry(undefined);
-    ui.setUtility("notifications");
+    if (shaurya) setSourceId(undefined);
+    ui.setUtility("notifications", shaurya);
   };
   const [goalConversationState, setGoalConversationState] = useState<{
     goalId: string;
     version: string;
     available: boolean;
   }>();
-  const [askEntryMode, setAskEntryMode] = useState<
-    "global" | "goal" | "assignment"
-  >("global");
   const [goalAskHost, setGoalAskHost] = useState<HTMLDivElement | null>(null);
   const [goalAskSelection, setGoalAskSelection] = useState<{
     id: string;
@@ -919,6 +1210,7 @@ function ProductApp() {
     version: string;
   }>();
   const openDefaultAsk = (event?: { currentTarget: HTMLElement }) => {
+    if (workflowHome) return;
     if (conversationEntry) {
       document
         .querySelector<HTMLTextAreaElement>(".ask-conversation textarea")
@@ -950,7 +1242,8 @@ function ProductApp() {
             ([key, entry]) =>
               key.endsWith(":draft") &&
               entry.recovery?.threadId &&
-              entry.recovery.goalId === goalId,
+              entry.recovery.goalId === goalId &&
+              !entry.recovery.workspace,
           )
         : undefined;
       openConversation(
@@ -991,24 +1284,23 @@ function ProductApp() {
         ?.focus({ preventScroll: true });
       return;
     }
+    if (ui.section === "work" && ui.selectedWorkId && !ui.utility) {
+      if (isAssignment(ui.selectedWorkId)) {
+        openAssignmentAsk(ui.selectedWorkId);
+      } else {
+        openReadingAsk({
+          workId: ui.selectedWorkId,
+          label: "Selected work",
+          text: "Use the selected work’s current saved context.",
+        });
+      }
+      return;
+    }
     if (displayedAnswer && !exploringAnswer && !ui.utility) {
       const input = answerRef.current?.querySelector<HTMLTextAreaElement>(
         ".ask-inline textarea",
       );
       input?.focus({ preventScroll: true });
-      return;
-    }
-    if (
-      ui.section === "work" &&
-      ui.selectedWorkId &&
-      !isAssignment(ui.selectedWorkId) &&
-      !ui.utility
-    ) {
-      openReadingAsk({
-        workId: ui.selectedWorkId,
-        label: "Selected work",
-        text: `Selected work reference: ${ui.selectedWorkId}. Resolve its current native record before answering.`,
-      });
       return;
     }
     const continuingGoal = Boolean(
@@ -1054,6 +1346,82 @@ function ProductApp() {
     }
     ui.setAskOpen(true);
   };
+  useEffect(() => {
+    if (
+      askLanding &&
+      canUseModelAsk &&
+      !conversationEntry &&
+      !ui.selectedDecisionId &&
+      !sourceId
+    )
+      openDefaultAsk();
+  }, [
+    askLanding,
+    canUseModelAsk,
+    conversationEntry,
+    ui.selectedDecisionId,
+    sourceId,
+  ]);
+  const openWorkspaceAsk = (scope: WorkspaceAskScope, label: string) => {
+    if (!canUseModelAsk) return;
+    const key = threadScopeKey(undefined, scope);
+    const held = !activeThreads.current.has(key)
+      ? privateWriting.entries.find(
+          ([draftKey, entry]) =>
+            draftKey.endsWith(":draft") &&
+            entry.recovery?.threadId &&
+            entry.recovery.workspace &&
+            threadScopeKey(undefined, entry.recovery.workspace) === key,
+        )
+      : undefined;
+    openConversation({
+      composeOnly: true,
+      title: label,
+      returnLabel: "Back to workflow",
+      workspace: scope,
+      threadId: held?.[1].recovery?.threadId,
+      recoveredDraft: held ? { text: String(held[1].value) } : undefined,
+    });
+  };
+  const openConversationGoal = (id: string, threadId?: string) => {
+    if (shaurya) {
+      navigateWorkspace({ section: "goals", goalId: id });
+      return;
+    }
+    removeThreadBookmark();
+    rememberConversation(threadId);
+    setConversationEntry(undefined);
+    ui.selectGoal(id);
+  };
+  const openStaffCase = (
+    workflow: WorkspaceWorkflow,
+    caseId: string,
+    subscriptionId?: string,
+  ) =>
+    navigateWorkspace({
+      section: "workflow",
+      workflow,
+      caseId,
+      subscriptionId,
+    });
+  const openInbox = (questionId?: string) =>
+    navigateWorkspace({ section: "alerts", questionId });
+  const openInboxDecision = (id: string) => {
+    rememberConversation();
+    setConversationEntry(undefined);
+    if (decisionFromHistory !== id)
+      window.history.pushState(
+        { shauryaDecision: { scope: decisionHistoryScope, id } },
+        "",
+      );
+    ui.openDecision(id);
+  };
+  const openNewWorkspaceConversation = () => {
+    navigateWorkspace({ section: "ask" });
+    const threadId = crypto.randomUUID();
+    localThreads.current.add(threadId);
+    openConversation({ composeOnly: true, title: "Your company", threadId });
+  };
   useEffect(
     () => setAskScopeOverride(undefined),
     [ui.selectedGoalId, ui.section],
@@ -1073,21 +1441,25 @@ function ProductApp() {
     return goal ? goalTitle(goal) : "this goal";
   };
   const [question, setQuestion] = useGoalDraft(
-    `ask:${questionScope}:draft`,
+    editingAssignment ? assignmentDraftKey : `ask:${questionScope}:draft`,
     "",
     (value) => Boolean(value.trim()),
-    (value) => ({
-      title: askWorkId
-        ? "Ask · selected work"
-        : askGoalId
-          ? `Ask · ${titleForGoal(askGoalId)}`
-          : "Ask · your company",
-      resume: "ask" as const,
-      goalId: askGoalId,
-      workId: askWorkId,
-      content: value,
-    }),
+    (value) =>
+      editingAssignment
+        ? assignmentDraftRecovery(value)
+        : {
+            title: askWorkId
+              ? "Ask · selected work"
+              : askGoalId
+                ? `Ask · ${titleForGoal(askGoalId)}`
+                : "Ask · your company",
+            resume: "ask" as const,
+            goalId: askGoalId,
+            workId: askWorkId,
+            content: value,
+          },
   );
+  const assignmentPersistence = useWritingPersistence(assignmentDraftKey);
   const [readingContext, setReadingContext] = useGoalDraft<
     ReadingContext | undefined
   >(`ask:${questionScope}:context`, undefined);
@@ -1145,6 +1517,25 @@ function ProductApp() {
     setAskWorkId(context.workId);
     setIncomingReading({ scope, context, initialQuestion });
     setAskScopeOverride(context.goalId ?? null);
+    ui.setAskOpen(true);
+  };
+  const openAssignmentAsk = (id: string, title?: string) => {
+    const saved = queryClient.getQueryData<{ assignment: { title: string } }>([
+      "assignment",
+      session.data?.actor_object_id,
+      id,
+    ]);
+    setExploringAnswer(true);
+    openReadingAsk({
+      workId: id,
+      label: title ?? saved?.assignment.title ?? "This assignment",
+      text: "Use the selected assignment’s current saved context.",
+    });
+  };
+  const openExplicitWorkAsk = () => {
+    setAskWorkId(undefined);
+    setAskScopeOverride(null);
+    setAskEntryMode("assignment");
     ui.setAskOpen(true);
   };
   const [decisionReceipt, setDecisionReceipt] = useState<{
@@ -1325,6 +1716,10 @@ function ProductApp() {
     const decisionId = ui.selectedDecisionId;
     const goalId = ui.selectedGoalId;
     const section = ui.section;
+    if (decisionId && decisionFromHistory === decisionId) {
+      window.history.back();
+      return;
+    }
     ui.openDecision(undefined);
     requestAnimationFrame(() => {
       const current = useUI.getState();
@@ -1350,6 +1745,14 @@ function ProductApp() {
     });
   };
   const closeSource = () => {
+    if (shaurya && new URLSearchParams(window.location.search).has("source")) {
+      if (window.history.state?.shauryaSource) window.history.back();
+      else {
+        const url = new URL(window.location.href);
+        for (const key of workspaceSourceParams) url.searchParams.delete(key);
+        window.history.replaceState(window.history.state, "", url);
+      }
+    }
     setSourceId(undefined);
     if (
       conversationEntry?.returnLabel === "Back to source" &&
@@ -1386,9 +1789,13 @@ function ProductApp() {
       !sourceDialogRef.current
     )
       return;
+    const search = sourceDialogRef.current.querySelector<HTMLDetailsElement>(
+      ".source-original-search",
+    );
+    if (sourceQuery && search) search.open = true;
     sourceDialogRef.current.scrollTop = sourceRestore.current;
     sourceRestore.current = undefined;
-  }, [sourceId, source.data, source.isError]);
+  }, [sourceId, source.data, source.isError, sourceQuery]);
   useLayoutEffect(() => {
     if (!choiceToConfirm || !decisionVisible) return;
     const review = decisionConfirmationRef.current;
@@ -1468,6 +1875,7 @@ function ProductApp() {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented) return;
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        if (workflowHome) return;
         event.preventDefault();
         // A visible modal keeps its writing and keyboard layer. Its own explicit Ask
         // handoff can carry the right source/context without opening a hidden composer.
@@ -1497,6 +1905,7 @@ function ProductApp() {
     displayedAnswer,
     exploringAnswer,
     conversationEntry,
+    workflowHome,
   ]);
   const personalProjection = personalCompany(personal.data);
   const goals = [
@@ -1851,6 +2260,7 @@ function ProductApp() {
       identity.current.person;
   }
   const companyName =
+    (shaurya ? session.data?.company_name : undefined) ??
     identity.current.company ??
     session.data?.capability_provider_options?.[0]?.name ??
     "Company";
@@ -1908,8 +2318,8 @@ function ProductApp() {
     ...new Set(selected?.source_evidence_ids ?? []),
   ];
   const renderAskComposer = (inline = false) => {
-    const assigning =
-      !inline && askEntryMode === "assignment" && !readingContext;
+    const assigning = !inline && editingAssignment;
+    const teaching = !inline && askEntryMode === "workflow" && !readingContext;
     const continuesConversation = Boolean(
       displayedAnswer && (inline || (!exploringAnswer && readingContext)),
     );
@@ -1919,7 +2329,9 @@ function ProductApp() {
           (answer) => answer.conversation_id === answerScope.firstTurnId,
         )
       : -1;
-    const composedContext: ReadingContext | undefined = continuesConversation
+    const assignmentScope =
+      askWorkId && isAssignment(askWorkId) ? askWorkId : undefined;
+    const readContext: ReadingContext | undefined = continuesConversation
       ? {
           text: conversationContext(
             turns
@@ -1937,6 +2349,12 @@ function ProductApp() {
           workId: readingContext?.workId,
         }
       : readingContext;
+    const composedContext = assignmentScope
+      ? {
+          ...(readContext ?? { text: "", label: "This assignment" }),
+          workId: assignmentScope,
+        }
+      : readContext;
     const questionLimit = Math.max(
       1,
       4000 - questionWithContext("", composedContext).length,
@@ -1948,7 +2366,7 @@ function ProductApp() {
         onSubmit={(event) => {
           event.preventDefault();
           if (
-            canAsk &&
+            canUseModelAsk &&
             question.trim() &&
             question.length <= questionLimit &&
             !ask.isPending
@@ -1984,6 +2402,11 @@ function ProductApp() {
                 goalId: askGoalId,
                 goalVersionId: composerGoal?.version_id,
                 context: composedContext,
+                options: teaching
+                  ? { message_intent: "add_workflow" }
+                  : assigning
+                    ? { message_intent: "start_work" }
+                    : undefined,
               },
               {
                 onSuccess: (answer) => {
@@ -2064,18 +2487,24 @@ function ProductApp() {
           <strong>
             {inline
               ? "Continue this conversation"
-              : assigning
-                ? "Assign work to Fyralis"
-                : "Ask Fyralis"}
+              : teaching
+                ? "Add workflow"
+                : assigning
+                  ? workflowHome
+                    ? "Draft an assignment"
+                    : "Assign work to Fyralis"
+                  : "Ask Fyralis"}
           </strong>
           <p className="ask-scope">
             {inline
               ? "Follow-up · "
-              : assigning
+              : assigning || teaching
                 ? "Workspace · "
                 : "Asking about: "}
             {askWorkId
-              ? "this work"
+              ? isAssignment(askWorkId)
+                ? (readingContext?.label ?? "this assignment")
+                : "this work"
               : askGoalId
                 ? composerGoal
                   ? composerGoal.goal_id === selected?.goal_id
@@ -2089,6 +2518,32 @@ function ProductApp() {
               Describe what you want delivered and any limits that matter.
             </p>
           )}
+          {assigning &&
+            workflowHome &&
+            (question.trim() ||
+              assignmentPersistence.status?.state === "failed") && (
+              <p role="status" className="ask-scope">
+                {assignmentPersistence.status?.state === "conflict" ? (
+                  "This draft changed in another tab. Copy this text before reopening the saved draft."
+                ) : assignmentPersistence.status?.state === "failed" ? (
+                  <>
+                    {question.trim()
+                      ? "Assignment draft hasn’t saved."
+                      : "Assignment draft couldn’t be loaded."}{" "}
+                    <button
+                      type="button"
+                      onClick={() => assignmentPersistence.retry()}
+                    >
+                      Try again
+                    </button>
+                  </>
+                ) : assignmentPersistence.saved ? (
+                  "Assignment draft saved."
+                ) : (
+                  "Saving assignment draft…"
+                )}
+              </p>
+            )}
         </div>
         {ask.data &&
           exploringAnswer &&
@@ -2107,33 +2562,39 @@ function ProductApp() {
               </button>
             </div>
           )}
-        {readingContext && !(inline && answerScope?.explanationContext) && (
-          <div
-            className={`ask-reading-context${inline ? " ask-inline-context" : ""}`}
-          >
-            <div>
-              <small>{readingContext.label}</small>
-              <button
-                type="button"
-                aria-label="Remove reading context"
-                onClick={() => setReadingContext(undefined)}
-              >
-                <ProductIcon name="close" />
-              </button>
+        {readingContext &&
+          !(
+            assignmentScope &&
+            readingContext.workId === assignmentScope &&
+            !readingContext.evidenceId
+          ) &&
+          !(inline && answerScope?.explanationContext) && (
+            <div
+              className={`ask-reading-context${inline ? " ask-inline-context" : ""}`}
+            >
+              <div>
+                <small>{readingContext.label}</small>
+                <button
+                  type="button"
+                  aria-label="Remove reading context"
+                  onClick={() => setReadingContext(undefined)}
+                >
+                  <ProductIcon name="close" />
+                </button>
+              </div>
+              <details>
+                <summary>Read selected context</summary>
+                <blockquote>{readingContext.text}</blockquote>
+              </details>
+              {readingContext.goalVersionId &&
+                composerGoal?.version_id !== readingContext.goalVersionId && (
+                  <small>
+                    This passage is from an earlier goal version. Ask will check
+                    the current records.
+                  </small>
+                )}
             </div>
-            <details>
-              <summary>Read selected context</summary>
-              <blockquote>{readingContext.text}</blockquote>
-            </details>
-            {readingContext.goalVersionId &&
-              composerGoal?.version_id !== readingContext.goalVersionId && (
-                <small>
-                  This passage is from an earlier goal version. Ask will check
-                  the current records.
-                </small>
-              )}
-          </div>
-        )}
+          )}
         <>
           <textarea
             data-dialog-initial-focus
@@ -2143,9 +2604,11 @@ function ProductApp() {
             placeholder={
               inline
                 ? "Ask a follow-up…"
-                : assigning
-                  ? "Prepare a review brief for the next release…"
-                  : "Ask a question, share an update, or assign work…"
+                : teaching
+                  ? "Describe how your team does the work, including what to check…"
+                  : assigning
+                    ? "Prepare a review brief for the next release…"
+                    : "Ask a question, share an update, or assign work…"
             }
             value={question}
             onChange={(event) => setQuestion(event.target.value)}
@@ -2170,10 +2633,11 @@ function ProductApp() {
                 : `${questionLimit - question.length} characters remaining with this context.`}
             </p>
           )}
-          {!canAsk && (
+          {!canUseModelAsk && (
             <p role="status">
-              Ask is unavailable in this workspace. Saved goals and sources
-              remain available.
+              {workflowHome && assigning
+                ? "You can save a draft here. Submitting an assignment requires model access."
+                : "Ask is unavailable in this workspace. Saved goals and sources remain available."}
             </p>
           )}
           <div className="ask-mode-shortcuts">
@@ -2181,20 +2645,34 @@ function ProductApp() {
               className="ask-composer-hint"
               id={inline ? "ask-followup-hint" : "ask-entry-hint"}
             >
-              Enter to send · Shift + Enter for a new line
+              {canUseModelAsk
+                ? "Enter to send · Shift + Enter for a new line"
+                : "Shift + Enter for a new line"}
             </p>
             <button
               type="submit"
-              aria-label="Send to Fyralis"
+              aria-label={
+                teaching
+                  ? "Draft workflow"
+                  : assigning
+                    ? "Start work"
+                    : "Send to Fyralis"
+              }
               className="primary"
               disabled={
-                !canAsk ||
+                !canUseModelAsk ||
                 !question.trim() ||
                 question.length > questionLimit ||
                 ask.isPending
               }
             >
-              <span>Send</span>
+              <span>
+                {teaching
+                  ? "Draft workflow"
+                  : assigning
+                    ? "Start work"
+                    : "Send"}
+              </span>
               <svg
                 width="16"
                 height="16"
@@ -2241,17 +2719,212 @@ function ProductApp() {
       </form>
     );
   };
+  const inlineWorkspaceAsk =
+    askLanding && (!conversationEntry || conversationEntry.composeOnly);
+  const inboxProps = {
+    identity: workspaceIdentity,
+    webStaffQuestions: canUseWebStaffInbox,
+    simulatedStaffQuestions: canUseStaffInbox,
+    reportingTimezone: session.data?.reporting_timezone,
+    onOpenDecision: openInboxDecision,
+    onOpenWork: openWork,
+    onOpenCase: openStaffCase,
+    onOpenInbox: openInbox,
+    onOpenFollowUp: (followUpId: string) =>
+      navigateWorkspace({ section: "alerts", followUpId }),
+  };
+  const workflowLocation = ui.workflow && {
+    section: "workflow" as const,
+    workflow: ui.workflow,
+    subscriptionId: ui.workflowSubscriptionId,
+    tab: ui.workflowTab,
+  };
+  const conversationContent = conversationEntry && (
+    <AskConversation
+      key={conversationEntry.key}
+      entry={conversationEntry}
+      onConversationStarted={() =>
+        setConversationEntry((current) =>
+          current?.key === conversationEntry.key
+            ? { ...current, composeOnly: false }
+            : current,
+        )
+      }
+      canAsk={
+        canUseModelAsk ||
+        (canAsk &&
+          Boolean(
+            conversationEntry.context?.invoice ||
+            conversationEntry.context?.analytics,
+          ))
+      }
+      allowNewConversation={!workflowHome}
+      onOpenHistory={
+        shaurya
+          ? () => navigateWorkspace({ section: "ask", history: true })
+          : undefined
+      }
+      onHistoryThreadOpen={
+        shaurya
+          ? (threadId, replyId) =>
+              navigateWorkspace({ section: "ask", threadId, replyId })
+          : undefined
+      }
+      onOpenNewConversation={
+        shaurya && askLanding && canUseModelAsk
+          ? openNewWorkspaceConversation
+          : undefined
+      }
+      onRemoveWorkspaceScope={
+        shaurya && !workflowHome ? openNewWorkspaceConversation : undefined
+      }
+      onBookmarkAcceptedThread={
+        shaurya ? bookmarkAcceptedWorkspaceThread : undefined
+      }
+      recentConversation={
+        conversationEntry.history && conversationReturn
+          ? {
+              threadId: conversationReturn.threadId,
+              title: conversationReturn.title,
+              open: () => {
+                const threadId = conversationReturn.threadId;
+                if (
+                  shaurya &&
+                  threadId &&
+                  !localThreads.current.has(threadId)
+                ) {
+                  navigateWorkspace({ section: "ask", threadId });
+                  return;
+                }
+                if (shaurya) navigateWorkspace({ section: "ask" });
+                else ui.setUtility(undefined);
+                openConversation(
+                  conversationReturn,
+                  conversationOpener.current ?? undefined,
+                );
+              },
+            }
+          : undefined
+      }
+      onOpenWork={openWork}
+      onClose={closeConversation}
+      onOpenEvidence={(id, context, workspace) => {
+        const kind =
+          workspace &&
+          workspaceIndexData?.workflows.find(({ subscriptions }) =>
+            subscriptions?.some(
+              ({ subscription_id }) =>
+                subscription_id === workspace.subscription_id,
+            ),
+          )?.kind;
+        if (kind && workspace?.case_id)
+          context = {
+            ...context,
+            workflowEvidence: {
+              kind,
+              caseId: workspace.case_id,
+              subscriptionId: workspace.subscription_id,
+              snapshotId: workspace.snapshot_id,
+            },
+          };
+        openSource(id, context);
+        const active =
+          visibleThread.current?.entryKey === conversationEntry.key
+            ? visibleThread.current
+            : undefined;
+        sourceConversation.current = {
+          sourceId: id,
+          threadId: active?.id,
+          goalId: active?.goalId ?? conversationEntry.goalId,
+        };
+      }}
+      onRefresh={() => {
+        if (ui.selectedGoalId) void focus.refetch();
+      }}
+      goalTitle={titleForGoal}
+      onSelectThread={(id, goalId, persisted, workspace) => {
+        if (persisted) localThreads.current.delete(id);
+        else localThreads.current.add(id);
+        if (activeEntryKey.current !== conversationEntry.key) return;
+        const scope = workspace ?? conversationEntry.workspace;
+        activeThreads.current.set(threadScopeKey(goalId, scope), id);
+        visibleThread.current = {
+          entryKey: conversationEntry.key,
+          id,
+          goalId,
+          workspace: scope,
+        };
+      }}
+      onReply={(answer, threadId) => {
+        replyThreads.current.set(answer.conversation_id, {
+          threadId,
+          goalId: conversationEntry.goalId,
+          title: conversationEntry.title,
+        });
+        if (answer.message_receipt?.report?.status === "saved_for_processing")
+          for (const key of ["focus", "state-context", "evidence"])
+            void queryClient.invalidateQueries({ queryKey: [key] });
+      }}
+      resumeWorkflow={resumeWorkflow}
+      onWorkflowResumeHandled={workflowResumeHandled}
+      relatedGoals={(ids, threadId) => (
+        <AnswerGoalLinks
+          records={goalsUsingEvidence(ids, answerRecords).filter(
+            ({ goal }) => goal.goal_id !== conversationEntry.goalId,
+          )}
+          onOpen={(id) => openConversationGoal(id, threadId)}
+        />
+      )}
+      onOpenGoal={openConversationGoal}
+    />
+  );
+  const workspaceFrontDoor = {
+    section: morningBrief ? "brief" : "ask",
+  } as const;
   return (
-    <div className="app-shell">
-      <header className="topbar">
+    <div className={`app-shell${shaurya ? " shaurya-shell" : ""}`}>
+      <header className={`topbar${shaurya ? " shaurya-topbar" : ""}`}>
         <div className="brand">
-          <span className="brand-mark">
-            <FyralisMark />
-          </span>
-          <strong>Fyralis</strong>
+          {shaurya ? (
+            <a
+              className="shaurya-brand-link"
+              aria-label="Fyralis home"
+              href={workspaceHref(workspaceFrontDoor)}
+              onClick={(event) => {
+                if (
+                  event.metaKey ||
+                  event.ctrlKey ||
+                  event.shiftKey ||
+                  event.altKey
+                )
+                  return;
+                event.preventDefault();
+                navigateWorkspace(workspaceFrontDoor);
+              }}
+            >
+              <span className="brand-mark">
+                <FyralisMark />
+              </span>
+              <strong>Fyralis</strong>
+            </a>
+          ) : (
+            <>
+              <span className="brand-mark">
+                <FyralisMark />
+              </span>
+              <strong>Fyralis</strong>
+            </>
+          )}
           <span className="company-name">{companyName}</span>
           {!writes &&
             !session.data?.operations?.capability_requests &&
+            !session.data?.operations?.invoice_import &&
+            !session.data?.operations?.invoice_review &&
+            !session.data?.operations?.invoice_reconcile &&
+            !session.data?.operations?.analytics &&
+            !canUseStaffInbox &&
+            !canUseWebStaffInbox &&
+            !canReviewStaffCases &&
             !session.data?.operations?.work &&
             !session.data?.operations?.feedback && (
               <small className="brief-scope-note">
@@ -2259,81 +2932,159 @@ function ProductApp() {
               </small>
             )}
         </div>
-        <nav className="home-nav" aria-label="Main views" ref={mainNavRef}>
-          <button
-            aria-current={
-              ui.section === "home" && !ui.utility && !showingAnswer
-                ? "page"
+        {shaurya ? (
+          <ShauryaNavigation
+            current={
+              ui.utility
+                ? undefined
+                : {
+                    section: askLanding ? "ask" : ui.section,
+                    workflow: ui.workflow,
+                  }
+            }
+            index={workspaceIndexData}
+            unread={
+              workspaceAttention.isSuccess
+                ? workspaceAttention.data.items.filter((item) => item.unread)
+                    .length
                 : undefined
             }
-            className={
-              ui.section === "home" && !ui.utility && !showingAnswer
-                ? "active"
-                : ""
+            navRef={mainNavRef}
+            onNavigate={navigateWorkspace}
+            onNewConversation={
+              canUseModelAsk ? openNewWorkspaceConversation : undefined
             }
-            onClick={() => openMainView("home")}
-          >
-            <ProductIcon name="home" />
-            Home
-          </button>
-          <button
-            aria-current={
-              ui.section === "goals" && !ui.utility && !showingAnswer
-                ? "page"
-                : undefined
-            }
-            className={
-              ui.section === "goals" && !ui.utility && !showingAnswer
-                ? "active"
-                : ""
-            }
-            onClick={() => openMainView("goals")}
-          >
-            <ProductIcon name="goals" />
-            Company goals
-          </button>
-          {session.data?.operations?.work ? (
+            workflowHome={workflowHome}
+            morningBrief={morningBrief}
+            nativeLinks={[
+              { section: "home", label: "Home" },
+              { section: "goals", label: "Company goals" },
+              ...(canOpenWork || session.data?.operations?.work_navigation
+                ? [{ section: "work" as const, label: "Work" }]
+                : []),
+              ...(session.data?.operations?.invoices
+                ? [{ section: "invoices" as const, label: "Invoices" }]
+                : []),
+              ...(session.data?.operations?.analytics
+                ? [{ section: "analytics" as const, label: "Analytics" }]
+                : []),
+              ...(session.data?.operations?.capability_requests
+                ? [{ section: "requests" as const, label: "Delivery requests" }]
+                : []),
+            ]}
+          />
+        ) : (
+          <nav className="home-nav" aria-label="Main views" ref={mainNavRef}>
             <button
               aria-current={
-                ui.section === "work" && !ui.utility && !showingAnswer
+                ui.section === "home" && !ui.utility && !showingAnswer
                   ? "page"
                   : undefined
               }
               className={
-                ui.section === "work" && !ui.utility && !showingAnswer
+                ui.section === "home" && !ui.utility && !showingAnswer
                   ? "active"
                   : ""
               }
-              onClick={() => openMainView("work")}
+              onClick={() => openMainView("home")}
             >
-              Work
+              <ProductIcon name="home" />
+              Home
             </button>
-          ) : (
-            session.data?.operations?.work_navigation && (
-              <a href="/?view=work">Work</a>
-            )
-          )}
-          {session.data?.operations?.decisions_navigation && (
-            <a href="/?home=decisions">Decisions</a>
-          )}
-          {session.data?.operations?.capability_requests && (
             <button
               aria-current={
-                ui.section === "requests" && !ui.utility && !showingAnswer
+                ui.section === "goals" && !ui.utility && !showingAnswer
                   ? "page"
                   : undefined
               }
               className={
-                ui.section === "requests" && !ui.utility && !showingAnswer
+                ui.section === "goals" && !ui.utility && !showingAnswer
                   ? "active"
                   : ""
               }
-              onClick={() => openMainView("requests")}
+              onClick={() => openMainView("goals")}
             >
-              Delivery requests
+              <ProductIcon name="goals" />
+              Company goals
             </button>
-          )}
-        </nav>
+            {canOpenWork ? (
+              <button
+                aria-current={
+                  ui.section === "work" && !ui.utility && !showingAnswer
+                    ? "page"
+                    : undefined
+                }
+                className={
+                  ui.section === "work" && !ui.utility && !showingAnswer
+                    ? "active"
+                    : ""
+                }
+                onClick={() => openMainView("work")}
+              >
+                Work
+              </button>
+            ) : (
+              session.data?.operations?.work_navigation && (
+                <a href="/?view=work">Work</a>
+              )
+            )}
+            {session.data?.operations?.decisions_navigation && (
+              <a href="/?home=decisions">Decisions</a>
+            )}
+            {session.data?.operations?.invoices && (
+              <button
+                aria-current={
+                  ui.section === "invoices" && !ui.utility && !showingAnswer
+                    ? "page"
+                    : undefined
+                }
+                className={
+                  ui.section === "invoices" && !ui.utility && !showingAnswer
+                    ? "active"
+                    : ""
+                }
+                onClick={() => openMainView("invoices")}
+              >
+                Invoices
+              </button>
+            )}
+            {session.data?.operations?.analytics && (
+              <button
+                aria-current={
+                  ui.section === "analytics" && !ui.utility && !showingAnswer
+                    ? "page"
+                    : undefined
+                }
+                className={
+                  ui.section === "analytics" && !ui.utility && !showingAnswer
+                    ? "active"
+                    : ""
+                }
+                onClick={() => openMainView("analytics")}
+              >
+                Analytics
+              </button>
+            )}
+            {session.data?.operations?.capability_requests && (
+              <button
+                aria-current={
+                  ui.section === "requests" && !ui.utility && !showingAnswer
+                    ? "page"
+                    : undefined
+                }
+                className={
+                  ui.section === "requests" && !ui.utility && !showingAnswer
+                    ? "active"
+                    : ""
+                }
+                onClick={() => openMainView("requests")}
+              >
+                <span className="nav-request-full">Delivery requests</span>
+                <span className="nav-request-short">Requests</span>
+              </button>
+            )}
+          </nav>
+        )}
 
         <div className="top-actions">
           <button
@@ -2393,7 +3144,7 @@ function ProductApp() {
                 >
                   Company updates
                 </button>
-                {unsavedDrafts && (
+                {privateWriting.entries.length > 0 && (
                   <button onClick={() => setShowDrafts(true)}>
                     Unsent writing
                   </button>
@@ -2433,16 +3184,6 @@ function ProductApp() {
           />
         </div>
       )}
-      {session.data?.operations?.understanding && (
-        <div className="human-questions-slot">
-          <WorkUnderstanding
-            key={sessionIdentity(session.data)}
-            onOpenEvidence={openSource}
-            canAsk={session.data.operations.ask === true}
-            canReport={session.data.operations.human_reports === true}
-          />
-        </div>
-      )}
       {privateWriting.loadFailed && (
         <p className="private-draft-load-error" role="alert">
           Saved follow-up drafts couldn’t be loaded.{" "}
@@ -2460,7 +3201,9 @@ function ProductApp() {
       {showDrafts && (
         <DraftRecovery
           onClose={() => setShowDrafts(false)}
-          onOpenGoal={(id) => ui.selectGoal(id)}
+          onOpenGoal={(id) =>
+            shaurya ? openConversationGoal(id) : ui.selectGoal(id)
+          }
           onResumeWork={openWork}
           onResumeWorkHub={() => {
             openMainView("work");
@@ -2475,7 +3218,9 @@ function ProductApp() {
             void queryClient.invalidateQueries({
               queryKey: ["focus", draft.goalId],
             });
-            ui.selectGoal(draft.goalId);
+            if (shaurya)
+              navigateWorkspace({ section: "goals", goalId: draft.goalId });
+            else ui.selectGoal(draft.goalId);
             setFollowUpResume({
               ...draft,
               request: ++followUpResumeSequence.current,
@@ -2530,6 +3275,7 @@ function ProductApp() {
                 threadId: draft.threadId,
                 goalId: draft.goalId,
                 title: draft.title,
+                workspace: draft.workspace,
                 recoveredDraft: {
                   text: writing ? String(writing[1].value) : "",
                   context: context?.[1].value as ReadingContext | undefined,
@@ -2548,6 +3294,27 @@ function ProductApp() {
               ui.setAskOpen(true);
             }
           }}
+          onResumeAssignment={
+            canAsk && canRunWork
+              ? () => {
+                  if (
+                    shaurya &&
+                    workspaceIndexData?.workflows.some(
+                      (entry) =>
+                        entry.kind === "management" &&
+                        entry.management_delegation_available,
+                    )
+                  ) {
+                    if (ui.workflow !== "management")
+                      navigateWorkspace({
+                        section: "workflow",
+                        workflow: "management",
+                      });
+                  } else if (ui.section !== "work") openMainView("work");
+                  openExplicitWorkAsk();
+                }
+              : undefined
+          }
           onResumeGoal={
             canRevise || canCreate
               ? (id) => {
@@ -2673,7 +3440,7 @@ function ProductApp() {
                 }
                 onOpenEvidence={openSource}
                 loading={updates.isFetching}
-                readFailed={updates.isError}
+                readError={updates.error}
                 onRetry={() => void updates.refetch()}
                 hasMore={updates.hasNextPage}
                 onLoadMore={() => void updates.fetchNextPage()}
@@ -3135,21 +3902,192 @@ function ProductApp() {
           </div>
         </div>
       )}
+      {briefRoute && !ui.utility && !showingAnswer && !conversationEntry && (
+        <main
+          aria-label="Morning brief"
+          className="shaurya-page shaurya-route-page"
+          tabIndex={-1}
+        >
+          {morningBrief ? (
+            <MorningBrief
+              identity={workspaceIdentity}
+              actorId={session.data?.actor_object_id ?? undefined}
+              reportingTimezone={session.data?.reporting_timezone}
+              index={workspaceIndex}
+              onNavigate={navigateWorkspace}
+              onOpenDecision={openInboxDecision}
+              onOpenSource={openSource}
+            />
+          ) : (
+            <div className="shaurya-route-message">
+              <h1>Morning brief</h1>
+              <p>Morning brief is unavailable for this account.</p>
+            </div>
+          )}
+        </main>
+      )}
+      {shaurya &&
+        !ui.utility &&
+        !showingAnswer &&
+        (!conversationEntry || conversationEntry.composeOnly) &&
+        (ui.section === "alerts" ? (
+          <div className="shaurya-page shaurya-route-page" tabIndex={-1}>
+            <ShauryaInbox
+              {...inboxProps}
+              questionId={params.get("question") || undefined}
+              followUpId={params.get("followUp") || undefined}
+              sharedFollowUpId={params.get("sharedFollowUp") || undefined}
+            />
+          </div>
+        ) : ui.section === "workflow" ? (
+          <div className="shaurya-page shaurya-route-page" tabIndex={-1}>
+            {returnToBrief && (
+              <a
+                className="shaurya-brief-return"
+                href={workspaceHref(workspaceFrontDoor)}
+                onClick={(event) => {
+                  if (
+                    event.button !== 0 ||
+                    event.metaKey ||
+                    event.ctrlKey ||
+                    event.shiftKey ||
+                    event.altKey
+                  )
+                    return;
+                  event.preventDefault();
+                  navigateWorkspace(workspaceFrontDoor);
+                }}
+              >
+                <ProductIcon name="back" size={17} /> Back to morning brief
+              </a>
+            )}
+            {workflowLocation && ui.workflowSetup ? (
+              <>
+                <div className="shaurya-setup-back">
+                  <button
+                    type="button"
+                    onClick={() => navigateWorkspace(workflowLocation)}
+                  >
+                    <ProductIcon name="back" />{" "}
+                    {workspaceWorkflowTitle(
+                      workflowLocation.workflow,
+                      workflowIndexEntry?.management_delegation_available,
+                    )}
+                  </button>
+                </div>
+                <StaffPresetSetup
+                  key={`${inboxProps.identity}:${workflowLocation.workflow}`}
+                  identity={inboxProps.identity}
+                  preset={workflowLocation.workflow}
+                  onConfirmed={(subscriptionId) =>
+                    navigateWorkspace({
+                      ...workflowLocation,
+                      subscriptionId,
+                      tab: "overview",
+                    })
+                  }
+                />
+              </>
+            ) : workflowLocation &&
+              workflowIndexEntry &&
+              canOpenWorkspaceEntry(workflowIndexEntry) ? (
+              <WorkflowWorkspace
+                key={workflowLocation.workflow}
+                identity={inboxProps.identity}
+                kind={workflowLocation.workflow}
+                pageTitle={workspaceWorkflowTitle(
+                  workflowLocation.workflow,
+                  workflowIndexEntry.management_delegation_available,
+                )}
+                actorId={session.data?.actor_object_id ?? undefined}
+                onOpenFollowUp={inboxProps.onOpenFollowUp}
+                canRequestFollowUp={
+                  session.data?.operations?.shaurya_follow_up_issuer === true
+                }
+                subscriptionId={ui.workflowSubscriptionId}
+                caseId={ui.workflowCaseId}
+                tab={ui.workflowTab}
+                onSelectSubscription={(subscriptionId) =>
+                  navigateWorkspace({
+                    ...workflowLocation,
+                    subscriptionId,
+                    tab: ui.workflowTab,
+                  })
+                }
+                onSelectTab={(tab) =>
+                  navigateWorkspace({ ...workflowLocation, tab })
+                }
+                onSelectCase={(caseId, subscriptionId) =>
+                  navigateWorkspace({
+                    ...workflowLocation,
+                    subscriptionId:
+                      subscriptionId ?? workflowLocation.subscriptionId,
+                    tab: ui.workflowTab,
+                    caseId: caseId ?? undefined,
+                  })
+                }
+                onOpenAsk={canUseModelAsk ? openWorkspaceAsk : undefined}
+                onOpenWork={openWork}
+                onOpenEvidence={openSource}
+                onOpenSetup={
+                  workflowIndexEntry.setup_available
+                    ? () =>
+                        navigateWorkspace({ ...workflowLocation, setup: true })
+                    : undefined
+                }
+                onStartWork={
+                  canRunWork && canAsk ? openExplicitWorkAsk : undefined
+                }
+                onOpenConversation={(requestId, threadId) =>
+                  threadId
+                    ? navigateWorkspace({
+                        ...workflowLocation,
+                        threadId,
+                        replyId: requestId,
+                      })
+                    : openConversation({
+                        title: "Management",
+                        returnLabel: "Back to Management",
+                        savedRequestId: requestId,
+                      })
+                }
+              />
+            ) : (
+              <div className="shaurya-route-message" role="main">
+                <h1>
+                  {ui.workflow
+                    ? workspaceWorkflowTitle(
+                        ui.workflow,
+                        workflowIndexEntry?.management_delegation_available,
+                      )
+                    : "Workflows"}
+                </h1>
+                {workspaceIndex.isPending ? (
+                  <p role="status">Opening workflows…</p>
+                ) : workspaceIndex.isError ? (
+                  <p role="alert">
+                    Workflows could not be loaded.{" "}
+                    <button
+                      type="button"
+                      onClick={() => void workspaceIndex.refetch()}
+                    >
+                      Try again
+                    </button>
+                  </p>
+                ) : (
+                  <p>This workflow is unavailable in your current workspace.</p>
+                )}
+              </div>
+            )}
+          </div>
+        ) : null)}
       <div
         className="legacy-workspace"
-        hidden={Boolean(conversationEntry && !conversationEntry.composeOnly)}
+        hidden={
+          (briefRoute && !ui.utility) ||
+          Boolean(conversationEntry && !conversationEntry.composeOnly)
+        }
       >
-        {!conversationEntry?.composeOnly && conversationReturn && (
-          <button
-            className="conversation-return"
-            onClick={() => {
-              ui.setUtility(undefined);
-              openConversation(conversationReturn);
-            }}
-          >
-            Return to conversation
-          </button>
-        )}
         {failedSavedAskId && (
           <aside
             className="answer-return"
@@ -3191,6 +4129,9 @@ function ProductApp() {
                   ) {
                     openConversation({
                       threadId: displayedAnswer.thread_id,
+                      focusRequestId: displayedAnswer.thread_id
+                        ? displayedAnswer.conversation_id
+                        : undefined,
                       savedAnswer: displayedAnswer.thread_id
                         ? undefined
                         : displayedAnswer,
@@ -3304,15 +4245,56 @@ function ProductApp() {
             </button>
           </section>
         )}
-        {(ui.section === "work" || workVisited) &&
-          session.data?.operations?.work && (
-            <div
-              className={`home-surface ${ui.section !== "work" || ui.inspectorOpen || showingAnswer || ui.utility === "notifications" ? "workspace-hidden" : ""}`}
-            >
+        {(ui.section === "work" || workVisited) && canOpenWork && (
+          <div
+            className={`home-surface ${ui.section !== "work" || ui.inspectorOpen || showingAnswer || ui.utility === "notifications" ? "workspace-hidden" : ""}`}
+          >
+            {canReviewStaffCases &&
+              ui.section === "work" &&
+              !ui.selectedWorkId && (
+                <StaffCases key={staffIdentity} identity={staffIdentity} />
+              )}
+            {canUseStaffInbox &&
+              ui.section === "work" &&
+              !ui.selectedWorkId && (
+                <StaffQuestions
+                  key={staffIdentity}
+                  identity={staffIdentity}
+                  reportingTimezone={session.data?.reporting_timezone}
+                />
+              )}
+            {canUseWebStaffInbox &&
+              ui.section === "work" &&
+              !ui.selectedWorkId && (
+                <StaffQuestions
+                  key={`web:${staffIdentity}`}
+                  identity={staffIdentity}
+                  channel="web"
+                  reportingTimezone={session.data?.reporting_timezone}
+                />
+              )}
+            {canTrackCommitments &&
+              ui.section === "work" &&
+              !ui.selectedWorkId && (
+                <CommitmentQueue
+                  key={session.data?.actor_object_id ?? "signedout"}
+                  identity={session.data?.actor_object_id ?? ""}
+                  lead={Boolean(session.data?.operations?.commitment_review)}
+                />
+              )}
+            {(canRunWork || canBrowseWork) && (
               <WorkHub
-                key={session.data.actor_object_id ?? "signedout"}
+                key={session.data?.actor_object_id ?? "signedout"}
+                readOnly={!canRunWork}
+                active={
+                  ui.section === "work" &&
+                  !ui.inspectorOpen &&
+                  !showingAnswer &&
+                  ui.utility !== "notifications"
+                }
                 selectedWorkId={ui.selectedWorkId}
                 resumeWritingRequest={privateWorkResume}
+                onAskAssignment={canUseModelAsk ? openAssignmentAsk : undefined}
                 onSelectWork={(id) => {
                   deferReply.current = true;
                   setExploringAnswer(true);
@@ -3323,25 +4305,30 @@ function ProductApp() {
                   useUI.getState().selectGoal(id);
                 }}
                 onOpenEvidence={openSource}
-                onAsk={(work?: WorkFrame) => {
-                  if (work)
-                    openReadingAsk({
-                      workId: work.request.command_id,
-                      goalId: work.request.goal_id ?? undefined,
-                      label: "Selected work",
-                      text: `Work reference: ${work.request.command_id}\nRequested outcome: ${work.request.outcome}\nRead the current native job before answering or proposing an action.`,
-                    });
-                  else {
-                    setAskWorkId(undefined);
-                    setAskScopeOverride(null);
-                    setReadingContext(undefined);
-                    setAskEntryMode("assignment");
-                    ui.setAskOpen(true);
-                  }
-                }}
+                onAsk={
+                  canUseModelAsk
+                    ? (work, intent) => {
+                        if (intent === "teaching") {
+                          setAskWorkId(undefined);
+                          setAskScopeOverride(null);
+                          setReadingContext(undefined);
+                          setAskEntryMode("workflow");
+                          ui.setAskOpen(true);
+                        } else if (work)
+                          openReadingAsk({
+                            workId: work.request.command_id,
+                            goalId: work.request.goal_id ?? undefined,
+                            label: "Selected work",
+                            text: `Work reference: ${work.request.command_id}\nRequested outcome: ${work.request.outcome}\nRead the current native job before answering or proposing an action.`,
+                          });
+                        else openExplicitWorkAsk();
+                      }
+                    : undefined
+                }
               />
-            </div>
-          )}
+            )}
+          </div>
+        )}
         {(ui.section === "requests" || requestsVisited) &&
           session.data?.operations?.capability_requests && (
             <div
@@ -3365,17 +4352,85 @@ function ProductApp() {
               />
             </div>
           )}
+        {ui.section === "invoices" && session.data?.operations?.invoices && (
+          <div
+            className={`home-surface ${showingAnswer || conversationEntry || openingSavedAnswer || ui.utility ? "workspace-hidden" : ""}`}
+          >
+            <InvoicePilot
+              identity={sessionIdentity(session.data)}
+              canImport={Boolean(session.data.operations.invoice_import)}
+              canReview={Boolean(session.data.operations.invoice_review)}
+              onOpenWork={
+                session.data.operations.invoice_reconcile ? openWork : undefined
+              }
+              onAskReceipts={
+                canAsk
+                  ? (invoice) =>
+                      openReadingAsk(
+                        { label: "Selected ERP invoice", text: "", invoice },
+                        "Which receipts make up the posted quantity?",
+                      )
+                  : undefined
+              }
+              onAsk={
+                canAsk && canRunWork
+                  ? (instruction) =>
+                      openConversation({
+                        question: instruction,
+                        title: "Invoice reconciliation",
+                        returnLabel: "Invoices",
+                      })
+                  : undefined
+              }
+            />
+          </div>
+        )}
+        {ui.section === "analytics" && session.data?.operations?.analytics && (
+          <div
+            className={`home-surface ${showingAnswer || conversationEntry || openingSavedAnswer || ui.utility ? "workspace-hidden" : ""}`}
+          >
+            <AnalyticsWorkspace
+              identity={sessionIdentity(session.data)}
+              operations={session.data.operations}
+              onAsk={
+                canAsk
+                  ? (analytics, question) =>
+                      openConversation({
+                        title: "ERP analytics",
+                        returnLabel: "Analytics",
+                        context: {
+                          label: "Selected ERP analysis",
+                          text: "",
+                          analytics,
+                        },
+                        question,
+                      })
+                  : undefined
+              }
+            />
+          </div>
+        )}
         {!showingAnswer &&
           !ui.inspectorOpen &&
           !ui.utility &&
-          ((ui.section === "work" && !session.data?.operations?.work) ||
+          ((ui.section === "work" && !canOpenWork) ||
             (ui.section === "requests" &&
-              !session.data?.operations?.capability_requests)) && (
+              !session.data?.operations?.capability_requests) ||
+            (ui.section === "invoices" &&
+              !session.data?.operations?.invoices) ||
+            (ui.section === "analytics" &&
+              !session.data?.operations?.analytics)) && (
             <main className="goal-home" aria-label="Feature unavailable">
               <div className="goal-home-inner">
                 <h1>
-                  {ui.section === "work" ? "Work" : "Delivery requests"} isn’t
-                  available in this workspace
+                  {ui.section === "work"
+                    ? "Work"
+                    : ui.section === "invoices"
+                      ? "Invoices"
+                      : ui.section === "analytics"
+                        ? "Analytics"
+                        : "Delivery requests"}{" "}
+                  isn’t available in this workspace
                 </h1>
                 <p className="brief-scope-note">
                   Your saved records remain unchanged. Return Home to continue
@@ -3398,7 +4453,7 @@ function ProductApp() {
           </main>
         )}
         <div
-          className={`home-surface ${ui.section === "requests" || ui.section === "work" || ui.inspectorOpen || showingAnswer || openingSavedAnswer || ui.utility === "notifications" ? "workspace-hidden" : ""}`}
+          className={`home-surface ${briefRoute || ui.section === "requests" || ui.section === "work" || ui.section === "invoices" || ui.section === "analytics" || (shaurya && (workspaceRoute || askLanding)) || ui.inspectorOpen || showingAnswer || openingSavedAnswer || ui.utility === "notifications" ? "workspace-hidden" : ""}`}
         >
           <div
             className={`home-surface ${ui.section !== "home" ? "workspace-hidden" : ""}`}
@@ -3422,6 +4477,23 @@ function ProductApp() {
                 session.data?.operations?.work ||
                 session.data?.operations?.capability_requests,
               )}
+              recentReply={
+                session.data?.operations?.work &&
+                session.data.actor_object_id &&
+                ui.section === "home" &&
+                ui.homeFilter !== "decisions" &&
+                !ui.inspectorOpen &&
+                !showingAnswer &&
+                !openingSavedAnswer &&
+                !ui.utility ? (
+                  <HomeReplyHandoff
+                    key={session.data.actor_object_id}
+                    actor={session.data.actor_object_id}
+                    onOpenWork={openWork}
+                  />
+                ) : null
+              }
+              onOpenEvidence={openSource}
               additionalAttention={
                 <HomeWorkAttention
                   onCountChange={setOperationalAttentionCount}
@@ -3498,6 +4570,7 @@ function ProductApp() {
           >
             <GoalHome
               assessmentsLoading={company.assessmentsLoading}
+              unloadedAssessmentGoalIds={company.unloadedAssessmentGoalIds}
               appliedSearch={catalogSearch}
               reviewSuspended={readingInAsk}
               company={company.data}
@@ -3592,12 +4665,21 @@ function ProductApp() {
                   </button>
                   <details
                     className="goal-tools"
+                    onKeyDown={(event) => {
+                      if (event.key !== "Escape" || !event.currentTarget.open)
+                        return;
+                      event.preventDefault();
+                      event.currentTarget.open = false;
+                      event.currentTarget.querySelector("summary")?.focus();
+                    }}
                     onToggle={(event) => {
                       if (event.currentTarget.open)
                         setCompanyContextRequested(true);
                     }}
                   >
-                    <summary>Goal options</summary>
+                    <summary>
+                      Goal options <ProductIcon name="chevron" size={16} />
+                    </summary>
                     <div>
                       <button onClick={() => ui.setUtility("delegations")}>
                         Review delegated permissions
@@ -4437,7 +5519,15 @@ function ProductApp() {
         <footer
           className={`ask-dock${ui.askOpen ? " is-open" : ""}${ui.inspectorOpen && selected && !ui.utility ? " ask-dock-goal" : ""}`}
           data-motion={askInstant ? "instant" : "pointer"}
-          hidden={Boolean(conversationEntry) || (showingAnswer && !ui.askOpen)}
+          hidden={
+            askLanding ||
+            ((briefRoute ||
+              workflowHome ||
+              (shaurya && ui.section === "workflow")) &&
+              !ui.askOpen) ||
+            Boolean(conversationEntry) ||
+            (showingAnswer && !ui.askOpen)
+          }
         >
           <div className="ask-dock-inner">
             <div
@@ -4496,9 +5586,10 @@ function ProductApp() {
                         ? "Ask a follow-up…"
                         : ui.section === "work" &&
                             ui.selectedWorkId &&
-                            !isAssignment(ui.selectedWorkId) &&
                             !ui.utility
-                          ? "Ask about this work…"
+                          ? isAssignment(ui.selectedWorkId)
+                            ? "Ask about this assignment…"
+                            : "Ask about this work…"
                           : ui.selectedGoalId && ui.utility !== "notifications"
                             ? "Ask about this goal…"
                             : "Ask about your company…"}
@@ -4511,7 +5602,26 @@ function ProductApp() {
                   Draft
                 </span>
               )}
-              <kbd aria-hidden="true">⌘ K</kbd>
+              {!ui.askOpen &&
+              (!ui.inspectorOpen || !selected || ui.utility) &&
+              (canAsk || conversationReturn) ? (
+                <button
+                  type="button"
+                  className="ask-history-entry"
+                  aria-label="Conversations"
+                  title="Conversations"
+                  onClick={(event) =>
+                    openConversation(
+                      { title: "Your company", history: true },
+                      event.currentTarget,
+                    )
+                  }
+                >
+                  <ProductIcon name="history" size={18} />
+                </button>
+              ) : (
+                <kbd aria-hidden="true">⌘ K</kbd>
+              )}
             </div>
             <div
               id="ask-entry"
@@ -4532,84 +5642,73 @@ function ProductApp() {
           </div>
         </footer>
       </div>
-      {conversationEntry && (
-        <AskConversation
-          key={conversationEntry.key}
-          entry={conversationEntry}
-          onConversationStarted={() =>
-            setConversationEntry((current) =>
-              current?.key === conversationEntry.key
-                ? { ...current, composeOnly: false }
-                : current,
-            )
+      {shaurya ? (
+        <div
+          className={
+            inlineWorkspaceAsk ? "shaurya-page" : "shaurya-conversation-wrap"
           }
-          canAsk={canAsk}
-          onOpenWork={openWork}
-          onClose={closeConversation}
-          onOpenEvidence={(id, context?: SourceContext) => {
-            openSource(id, context);
-            const active = visibleThread.current;
-            sourceConversation.current = {
-              sourceId: id,
-              threadId:
-                active?.entryKey === conversationEntry.key
-                  ? active.id
-                  : undefined,
-              goalId:
-                active?.entryKey === conversationEntry.key
-                  ? active.goalId
-                  : conversationEntry.goalId,
-            };
-          }}
-          onRefresh={() => {
-            if (ui.selectedGoalId) void focus.refetch();
-          }}
-          goalTitle={titleForGoal}
-          onSelectThread={(id, goal, persisted) => {
-            if (persisted) localThreads.current.delete(id);
-            else localThreads.current.add(id);
-            if (activeEntryKey.current !== conversationEntry.key) return;
-            activeThreads.current.set(goal ?? "company", id);
-            visibleThread.current = {
-              entryKey: conversationEntry.key,
-              id,
-              goalId: goal,
-            };
-          }}
-          onReply={(answer, threadId) => {
-            replyThreads.current.set(answer.conversation_id, {
-              threadId,
-              goalId: conversationEntry.goalId,
-              title: conversationEntry.title,
-            });
-            if (
-              answer.message_receipt?.report?.status === "saved_for_processing"
-            )
-              for (const key of ["focus", "state-context", "evidence"])
-                void queryClient.invalidateQueries({ queryKey: [key] });
-          }}
-          resumeWorkflow={resumeWorkflow}
-          onWorkflowResumeHandled={workflowResumeHandled}
-          relatedGoals={(ids, threadId) => (
-            <AnswerGoalLinks
-              records={goalsUsingEvidence(ids, answerRecords).filter(
-                ({ goal }) => goal.goal_id !== conversationEntry.goalId,
-              )}
-              onOpen={(id) => {
-                removeThreadBookmark();
-                setConversationReturn({ ...conversationEntry, threadId });
-                setConversationEntry(undefined);
-                ui.selectGoal(id);
-              }}
-            />
-          )}
-          onOpenGoal={(id, threadId) => {
-            removeThreadBookmark();
-            setConversationReturn({ ...conversationEntry, threadId });
-            setConversationEntry(undefined);
-            ui.selectGoal(id);
-          }}
-        />
+        >
+          <div
+            className={
+              inlineWorkspaceAsk
+                ? "shaurya-ask-layout shaurya-route-page"
+                : "shaurya-conversation-wrap"
+            }
+            tabIndex={inlineWorkspaceAsk ? -1 : undefined}
+            role={inlineWorkspaceAsk ? "main" : undefined}
+            aria-label={
+              inlineWorkspaceAsk
+                ? workflowHome
+                  ? "Workflows"
+                  : "Ask workspace"
+                : undefined
+            }
+          >
+            {inlineWorkspaceAsk &&
+              (workflowHome ? (
+                <header className="shaurya-workflow-home-heading">
+                  <div>
+                    <h1>Workflows</h1>
+                    <p>Open-ended Ask is unavailable in this demo.</p>
+                  </div>
+                  {canAsk && (
+                    <a
+                      href={workspaceHref({ section: "ask", history: true })}
+                      onClick={(event) => {
+                        if (
+                          event.metaKey ||
+                          event.ctrlKey ||
+                          event.shiftKey ||
+                          event.altKey
+                        )
+                          return;
+                        event.preventDefault();
+                        navigateWorkspace({ section: "ask", history: true });
+                      }}
+                    >
+                      <ProductIcon name="history" /> Conversations
+                    </a>
+                  )}
+                </header>
+              ) : (
+                <h1>Ask Fyralis</h1>
+              ))}
+            {conversationContent}
+            {inlineWorkspaceAsk && !workflowHome && !canAsk && (
+              <p>Ask is unavailable for your current session.</p>
+            )}
+            {inlineWorkspaceAsk && (
+              <ShauryaWorkflowDirectory
+                index={workspaceIndex}
+                onNavigate={navigateWorkspace}
+                isHome={workflowHome}
+              />
+            )}
+            {inlineWorkspaceAsk && <ShauryaInbox {...inboxProps} compact />}
+          </div>
+        </div>
+      ) : (
+        conversationContent
       )}
       {decisionVisible && (
         <div
@@ -4719,8 +5818,9 @@ function ProductApp() {
                   )}
                   {!canDecision && decision.data.status === "open" && (
                     <p role="status">
-                      You can review this decision. Recording a choice is
-                      unavailable in this workspace.
+                      {briefRoute
+                        ? "Review only. Bring your preferred option to the meeting."
+                        : "You can review this decision. Recording a choice is unavailable in this workspace."}
                     </p>
                   )}
                   {(!exactApproval ||
@@ -4874,7 +5974,12 @@ function ProductApp() {
                                     committed.decision_id
                                   ) {
                                     setChoiceToConfirm(undefined);
-                                    ui.openDecision(undefined);
+                                    if (
+                                      decisionFromHistory ===
+                                      committed.decision_id
+                                    )
+                                      closeDecisionReview();
+                                    else ui.openDecision(undefined);
                                   }
                                   requestAnimationFrame(() => {
                                     const current = useUI.getState();
@@ -4956,7 +6061,7 @@ function ProductApp() {
           onClick={closeSource}
         >
           <section
-            className="source-drawer"
+            className={`source-drawer${sourceContext?.workflowEvidence ? " source-drawer--workflow" : ""}`}
             ref={sourceDialogRef}
             tabIndex={-1}
             role="dialog"
@@ -4965,6 +6070,12 @@ function ProductApp() {
             onClick={(event) => event.stopPropagation()}
           >
             <div className="source-drawer-head">
+              {acceptedOriginal && (
+                <div className="source-original-identity">
+                  <h2>{acceptedOriginal.artifact}</h2>
+                  <p>{acceptedOriginal.revision}</p>
+                </div>
+              )}
               <button aria-label="Close source" onClick={closeSource}>
                 <ProductIcon name="close" />
               </button>
@@ -4976,7 +6087,11 @@ function ProductApp() {
               <p className="local-error" role="alert">
                 {source.error instanceof ApiError && source.error.status === 403
                   ? "This source is not available with your current access."
-                  : "This source could not be loaded."}
+                  : sourceContext?.workflowEvidence &&
+                      source.error instanceof ApiError &&
+                      source.error.status === 409
+                    ? "This source version changed. Return to the record and refresh it to open the current source."
+                    : "This source could not be loaded."}
                 <button
                   onClick={() => {
                     const panel = sourceDialogRef.current;
@@ -4993,35 +6108,38 @@ function ProductApp() {
             )}
             {source.data && (
               <>
-                <h2>
-                  {sourceView?.ticket ??
-                    sourceContext?.title ??
-                    sourceView?.title}
-                </h2>
-                {sourceView?.ticket && (
-                  <p className="source-title">{sourceView.title}</p>
-                )}
-                <p className="source-date">
-                  {source.data.source_updated_at ||
-                  source.data.source_created_at
-                    ? `${source.data.source_updated_at ? "Updated" : "Created"} ${new Date(
-                        (source.data.source_updated_at ||
-                          source.data.source_created_at)!,
-                      ).toLocaleDateString(undefined, {
-                        month: "long",
-                        day: "numeric",
-                        year: "numeric",
-                      })}`
-                    : "Source dates not recorded"}
-                </p>
-                {sourceContext?.claim && (
-                  <details className="source-claim" open>
-                    <summary>Claim being checked</summary>
-                    <p>{sourceContext.claim}</p>
-                  </details>
+                {!acceptedOriginal && (
+                  <>
+                    <h2>
+                      {sourceView?.ticket ??
+                        sourceContext?.title ??
+                        sourceView?.title}
+                    </h2>
+                    {sourceView?.ticket && (
+                      <p className="source-title">{sourceView.title}</p>
+                    )}
+                    <p className="source-date">
+                      {source.data.source_updated_at ||
+                      source.data.source_created_at
+                        ? `${source.data.source_updated_at ? "Updated" : "Created"} ${new Date(
+                            (source.data.source_updated_at ||
+                              source.data.source_created_at)!,
+                          ).toLocaleDateString(undefined, {
+                            month: "long",
+                            day: "numeric",
+                            year: "numeric",
+                          })}`
+                        : "Source dates not recorded"}
+                    </p>
+                    {sourceClaim}
+                  </>
                 )}
                 <div
-                  className="source-content"
+                  className={
+                    acceptedOriginal
+                      ? "source-content source-original-content"
+                      : "source-content"
+                  }
                   data-ask-passage
                   onMouseUp={(event) => {
                     const passage = selectedPassage(
@@ -5039,16 +6157,37 @@ function ProductApp() {
                   }}
                   tabIndex={0}
                 >
-                  <SourceFinder
-                    text={source.data.content}
-                    query={sourceQuery}
-                    onQuery={setSourceQuery}
-                  >
-                    <SourceReading
-                      text={sourceView?.body ?? source.data.content}
-                    />
-                  </SourceFinder>
+                  {acceptedOriginal ? (
+                    <>
+                      {acceptedOriginal.body.startsWith("Row ") ? (
+                        <section aria-label="Cited rows">
+                          <p>{acceptedOriginal.body}</p>
+                        </section>
+                      ) : (
+                        <p>{acceptedOriginal.body}</p>
+                      )}
+                      <details className="source-original-search">
+                        <summary>Search original text</summary>
+                        <SourceFinder
+                          text={source.data.content}
+                          query={sourceQuery}
+                          onQuery={setSourceQuery}
+                        />
+                      </details>
+                    </>
+                  ) : (
+                    <SourceFinder
+                      text={source.data.content}
+                      query={sourceQuery}
+                      onQuery={setSourceQuery}
+                    >
+                      <SourceReading
+                        text={sourceView?.body ?? source.data.content}
+                      />
+                    </SourceFinder>
+                  )}
                 </div>
+                {acceptedOriginal && sourceClaim}
                 <details className="source-exact">
                   <summary>Exact original text</summary>
                   <pre>{source.data.content}</pre>
@@ -5088,12 +6227,14 @@ function ProductApp() {
                 {source.data.source_locator.startsWith("fyralis://media/") && (
                   <MediaOriginal locator={source.data.source_locator} />
                 )}
-                <p className="home-scope-note">
-                  This is the recorded source passage. Interpretations elsewhere
-                  in the workspace should be checked against it and newer
-                  evidence.
-                </p>
-                {canAsk && (
+                {!acceptedOriginal && (
+                  <p className="home-scope-note">
+                    This is the recorded source passage. Interpretations
+                    elsewhere in the workspace should be checked against it and
+                    newer evidence.
+                  </p>
+                )}
+                {canUseModelAsk && (
                   <div className="source-conversation-actions">
                     {sourceSelection && (
                       <small>

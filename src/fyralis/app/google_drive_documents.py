@@ -24,7 +24,7 @@ from fyralis.evidence import (
     EntitlementCapability,
     EvidenceLedger,
 )
-from fyralis.evidence.postgres import ConnectionFactory
+from fyralis.evidence import ConnectionFactory
 from fyralis.foundation import AccessLabel, Contract, PrincipalContext
 from fyralis.ingestion import SourceGroundedPrimaryObjectClaimV1
 

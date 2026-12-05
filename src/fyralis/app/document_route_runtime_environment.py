@@ -21,9 +21,9 @@ from fyralis.app.source_onboarding_runtime import load_source_onboarding_runtime
 from fyralis.app.source_poll_runtime_environment import load_current_notion_configuration_v1
 from fyralis.app.worker import PollingRoleRuntime, RoleProcess
 from fyralis.connectors import GoogleDriveInstallationAuthorityV1
-from fyralis.connectors.fireflies import FirefliesInstallationConfigV1
-from fyralis.connectors.gmail import GmailInstallationConfigV1
-from fyralis.connectors.google_calendar import GoogleCalendarInstallationConfigV1
+from fyralis.connectors import FirefliesInstallationConfigV1
+from fyralis.connectors import GmailInstallationConfigV1
+from fyralis.connectors import GoogleCalendarInstallationConfigV1
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import Clock, TenantId
 from fyralis.workflows import DocumentRouteCoordinator

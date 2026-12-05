@@ -28,7 +28,7 @@ from fyralis.app.source_onboarding_credential_custody import (
     KubernetesSecretTargetV1,
     SourceCredentialCustodyError,
 )
-from fyralis.connectors.github import (
+from fyralis.connectors import (
     GITHUB_NATIVE_WEBHOOK_EVENTS_V1,
     GitHubAccountTypeV1,
     GitHubCapabilityV1,

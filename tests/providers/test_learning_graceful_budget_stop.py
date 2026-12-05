@@ -335,7 +335,23 @@ def test_standalone_terminal_pause_restarts_only_pending_questions_with_fresh_au
         )
         return subprocess.CompletedProcess(command, 0, "", "")
 
-    provider = CodexCliProvider(
+    class LegacyTerminalProvider(CodexCliProvider):
+        def run_learning_pass_with_tools(self, request, select, prepare, **kwargs):
+            # Exercise the legacy terminal protocol when the adapter has no host
+            # material callbacks. Native selection and restart authority stay active.
+            kwargs.pop("authorize_discovery", None)
+
+            def prepare_legacy_question(seed_id):
+                return replace(prepare(seed_id), authorize_context=None)
+
+            return super().run_learning_pass_with_tools(
+                request,
+                select,
+                prepare_legacy_question,
+                **kwargs,
+            )
+
+    provider = LegacyTerminalProvider(
         CodexCliConfig(executable="/providers-disabled/codex", timeout_seconds=240),
         runner=forbidden,
         tool_runner=driver,
@@ -606,7 +622,7 @@ def test_standalone_reserve_keeps_exact_read_correction_and_atomic_submission():
                 "read_learning_source",
                 {
                     "seed_id": "seed",
-                    "source_locator": "selected-source",
+                    "source_locator": "jira://fixture/RELEASE-21",
                     "continuation": continuation,
                 },
             )

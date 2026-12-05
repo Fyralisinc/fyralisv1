@@ -582,6 +582,34 @@ retired. Exactly the five requested local and remote branches remain. All pre-cl
 recoverable from the verified phase-two bundle and backup refs. No cleanup TODO remains for this
 repository-consolidation operation.
 
+## 2026-12-04 — Full CI qualification for Shaurya
+
+The Shaurya pilot check exercises signed records, staff handoffs and the overnight browser journey. The repository-wide Current system workflow is also required for a full release verdict. After the provider inventory fix it reaches the consolidation evidence check. Requalify the affected guarantees against the intended source and review the outstanding lint, type, architecture and public-contract findings before a customer release. The isolated synthetic pilot can be rehearsed independently. [Pilot check](../../.github/workflows/shaurya-pilot.yml) · [Current system check](../../.github/workflows/current.yml)
+
+## 2026-11-21 — Connected core pilot verification complete on R13
+
+The local synthetic case completed from Assimilation through Work approval, independent readback and canonical Goal closure with a real model on one package. Formal production activation and hosted operation remain outside this verification. [Backend proof](../reports/pilot-consolidation-20261120.md#november-21-r13-goal-selection-state-citations)
+
+## 2026-11-21 — Connected core verification stopped at Goal assessment
+
+R9 verified Assimilation through explicit Goal admission in one model run. The connected case still needs a settled Goal assessment, Work approval and independent readback on a packaged build with the new stream guard. The one authorized run is closed. [Checks and receipts](../reports/pilot-consolidation-20261120.md#november-21-r9-connected-backend)
+
+## 2026-11-21 — Restore the native Goal reply and Work assessment proofs for activation
+
+The R8 Goal activation gate fails because the correlated external-reply fixture never establishes a native wait. A successor qualification needs the normal pre-wait reply route and authorized correlation through reassessment. It also needs a native Work capability-request assessment that completes under host-owned target binding and proceeds through launch, correction, report acceptance, and replay. The focused real-model Work result and the packaged browser result retain their original scope. [Activation evidence](../reports/pilot-consolidation-20261120.md)
+
+## 2026-11-21 — Goal selection and focused Work verification complete
+
+R8 closes the full-catalog Goal selection overflow and passes the focused real-model Work check through exact approval, independent readback, and cold reopen. Formal Work and Goal activation receipts and hosted deployment remain open. [Evidence](../reports/pilot-consolidation-20261120.md)
+
+## 2026-11-21 — Pilot core follow-up
+
+R6 closes the reproduced conversation-source leak and default-wheel startup defect through installed native proof. R7 closes the ranked merged-Search overflow and preserves retrieval of an omitted original. Remaining broad staging and Learning failures need separate adjudication. Goal selection with the wide operator tool catalog exceeds its 100,000-character request limit before Work starts. Autonomous Work on the connected case, full source-bound operator activation and hosted deployment remain open. [Core repair and proof](../reports/pilot-consolidation-20261120.md)
+
+## 2026-11-20 — Requalify the repaired pilot
+
+The replacement package passed the focused Work and Goal repair checks. The full native suites were stopped after the request to finish faster. Source-bound activation proofs and hosted deployment remain open. [Pilot integration](../reports/pilot-consolidation-20261120.md)
+
 ## 2026-11-20 — Complete the founder pilot Work integration
 
 The integrated source and portable pilot package are complete. The human deployment hold remains in effect. Fresh G15 and Goal activation proofs, actual pilot configuration and hosted operation remain open. [Pilot integration and release evidence](../reports/pilot-consolidation-20261120.md)

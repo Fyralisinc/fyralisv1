@@ -18,22 +18,22 @@ from fyralis.app.source_connection_lifecycle import (
     SourceConnectionLifecycleV1,
     SourceConnectionStateV1,
 )
-from fyralis.connectors.http import SourceRuntimeCredentialV1
-from fyralis.connectors.miro import (
+from fyralis.connectors import SourceRuntimeCredentialV1
+from fyralis.connectors import (
     MiroCheckpointV1,
     MiroInstallationV1,
     MiroReadOnlyClientV1,
     MiroRejected,
-    authority_digest,
+    miro_authority_digest as authority_digest,
     capture_next,
 )
-from fyralis.connectors.runtime import (
+from fyralis.connectors import (
     AcquisitionInstallationV1,
     PostgresAcquisitionState,
     RawBroker,
     RawObjectStore,
 )
-from fyralis.connectors.runtime.normalization import RawObjectReader
+from fyralis.connectors import RawObjectReader
 
 LoadMiroConfigurationV1 = Callable[[], MiroInstallationV1 | None]
 LoadMiroLifecycleV1 = Callable[[MiroInstallationV1], SourceConnectionLifecycleV1 | None]

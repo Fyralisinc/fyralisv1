@@ -16,6 +16,7 @@ export function HumanReportComposer({
   investigationId,
   initialOwner = "",
   initialSubject = "",
+  draftScope,
 }: {
   correction?: Correction;
   mediaCorrection?: {
@@ -27,9 +28,16 @@ export function HumanReportComposer({
   investigationId?: string;
   initialOwner?: string;
   initialSubject?: string;
+  draftScope?: string;
 }) {
+  const scope =
+    mediaCorrection?.submission_id ??
+    correction?.evidence_id ??
+    investigationId ??
+    draftScope ??
+    "new";
   const [draft, setDraft] = useGoalDraft(
-    `human-explanation:${mediaCorrection?.submission_id ?? correction?.evidence_id ?? investigationId ?? "new"}`,
+    `human-explanation:${scope}`,
     {
       text: "",
       command: crypto.randomUUID(),
@@ -46,11 +54,7 @@ export function HumanReportComposer({
     },
     (v) => !!v.text,
   );
-  const media = useMediaAttachments(
-    `report:${mediaCorrection?.submission_id ?? correction?.evidence_id ?? investigationId ?? "new"}`,
-    draft,
-    setDraft,
-  );
+  const media = useMediaAttachments(`report:${scope}`, draft, setDraft);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [saved, setSaved] = useState(false);

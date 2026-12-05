@@ -14,6 +14,7 @@ from fyralis.execution.preparation_contracts import (
     PreparationTemplate,
     ResourceSelector,
     SlotArgument,
+    SlotValue,
 )
 from fyralis.execution.workflow_authoring import (
     TrustedVerificationProfile,
@@ -189,6 +190,35 @@ def reuse_candidate(value):
     return WorkflowCompilation(None, feedback) if feedback else compile_candidate(value)
 
 
+def test_alp_644_scoped_reference_compiles_to_the_installed_issue_predicate():
+    candidate = draft()
+    check = candidate.preparation.checks[0].model_copy(update={
+        "pointer": "/native_id", "expected": SlotValue(slot="report", field="native_id"),
+    })
+    candidate = draft(preparation=candidate.preparation.model_copy(update={"checks": (check,)}))
+    offered = TOOLS[-1].model_copy(update={
+        "resource_ids": ("100",),
+        "output_schema_json": '{"type":"object","properties":{"native_id":{"type":"string"}}}',
+    })
+    profile = PROFILE.model_copy(update={"pointer": "/native_id", "expected": LiteralValue(value="100")})
+
+    def compile_scoped(tool, receipt="alp-644-draft"):
+        return compile_workflow(candidate, tools=(TOOLS[0], tool), profiles=(profile,),
+                                draft_evidence_id="alp-644-evidence", proposal_receipt_id=receipt)
+
+    compiled = compile_scoped(offered)
+    assert compiled.ok, compiled.feedback
+    effective, = compiled.compiled.recipe.template.checks
+    assert effective.expected == profile.expected and effective.resources == check.resources
+    assert candidate.preparation.checks == (check,)
+    for invalid in (
+        compile_scoped(offered, receipt=None),
+        compile_scoped(offered.model_copy(update={"resource_ids": ("101",)})),
+        compile_scoped(offered.model_copy(update={"resource_ids": ("100", "101")})),
+    ):
+        assert not invalid.ok and any(row.code == "weakened_verifier" for row in invalid.feedback)
+
+
 def test_five_parts_compile_to_existing_recipe_without_canonical_capability():
     candidate = draft()
     result = compile_candidate(candidate)
@@ -224,6 +254,67 @@ def test_wrong_pointer_gives_editable_path_then_explicit_correction_compiles():
     assert "declared" in pointer.correction
     assert compile_candidate(candidate).ok
     assert mistaken.digest != candidate.digest
+
+
+def test_export_revision_guard_requires_destination_evidence():
+    from fyralis.connectors.operations.workbench import (
+        ArtifactDestination,
+        ArtifactExport,
+        ArtifactHead,
+        DestinationState,
+        ExportReceipt,
+    )
+    from fyralis.tools import ArtifactOutput
+
+    head = ToolRef(tool_id="artifact.head", version=1)
+    export = ToolRef(tool_id="artifact.export", version=1)
+    destination = ToolRef(tool_id="artifact.destination", version=1)
+    available = (
+        *TOOLS,
+        _tool(head, "read", ArtifactHead.model_json_schema(), ArtifactOutput.model_json_schema()),
+        _tool(
+            export, "write", ArtifactExport.model_json_schema(), ExportReceipt.model_json_schema(),
+        ),
+        _tool(
+            destination, "read",
+            ArtifactDestination.model_json_schema(), DestinationState.model_json_schema(),
+        ),
+    )
+    original = draft()
+    method = original.method.model_copy(update={"steps": (
+        *original.method.steps,
+        WorkflowStep(key="source", action="Read the managed artifact.", tools=(head,)),
+        WorkflowStep(
+            key="destination", action="Read the destination revision.", tools=(destination,),
+        ),
+        WorkflowStep(
+            key="export", action="Export to a local file.", tools=(export,),
+            depends_on=("source", "destination"),
+        ),
+    )})
+    source = ArgumentHandoff(
+        source_step="source", source_tool=head, output_pointer="/artifacts/0",
+        target_step="export", target_tool=export, argument_pointer="/source",
+    )
+    wrong = source.model_copy(update={
+        "output_pointer": "/artifacts/0/sha256", "argument_pointer": "/expected_sha256",
+    })
+    params = original.preparation
+    malformed = draft(method=method, preparation=params.model_copy(update={
+        "handoffs": (source, wrong),
+    }))
+    result = compile_workflow(malformed, tools=available, profiles=(PROFILE,),
+                              draft_evidence_id="native-evidence-1")
+    assert not result.ok
+    assert any("destination" in item.message for item in result.feedback)
+
+    corrected = draft(method=method, preparation=params.model_copy(update={
+        "handoffs": (source, wrong.model_copy(update={
+            "source_step": "destination", "source_tool": destination, "output_pointer": "/sha256",
+        })),
+    }))
+    assert compile_workflow(corrected, tools=available, profiles=(PROFILE,),
+                            draft_evidence_id="native-evidence-1").ok
 
 
 def test_model_cannot_make_wrong_report_pass_by_selecting_false_or_untrusted_check():
@@ -330,6 +421,29 @@ def test_installed_verifier_can_require_companion_coverage_and_unresolved_questi
     assert "source-current-v1" in feedback.message
     unresolved = draft(question="Which reporting timezone should apply?")
     assert any(item.code == "decision_required" for item in compile_candidate(unresolved).feedback)
+
+
+def test_structural_rules_use_native_bindings_without_unrelated_verifier_coverage():
+    candidate = draft()
+    original, = candidate.method.rules
+    check_rule = original.model_copy(update={
+        "key": "source_verified", "enforcement": "check",
+        "target": candidate.preparation.checks[0].key,
+    })
+    coverage, = candidate.checks.coverage
+    revised = draft(
+        method=candidate.method.model_copy(update={"rules": (original, check_rule)}),
+        checks=candidate.checks.model_copy(update={
+            "coverage": (coverage.model_copy(update={"rule_key": check_rule.key}),),
+        }),
+    )
+    assert not compile_candidate(revised).feedback
+    bad_binding = original.model_copy(update={"target": "reconcile:/missing"})
+    invalid = draft(
+        method=candidate.method.model_copy(update={"rules": (bad_binding, check_rule)}),
+        checks=revised.checks,
+    )
+    assert any(item.code == "unbound_rule" for item in compile_candidate(invalid).feedback)
 
 
 def test_check_rule_requires_its_exact_covered_check_not_an_unrelated_positive_predicate():

@@ -12,14 +12,21 @@ import {
   pendingAskRequest,
   type AskThreadSummary,
   type AskThreadView,
+  type WorkspaceAskScope,
 } from "../api/client";
 import type { AskResponse } from "../model";
+import type { WorkflowProjection } from "../api/workflows";
+import { analyticsApi } from "../api/analytics";
+import { analyticsRowReferences } from "./analyticsViews";
+import { ArtifactDownload } from "./ArtifactDownload";
 import { AnswerSources, CitedAnswer } from "./CitedAnswer";
 import { ConversationReceipt } from "./ConversationReceipt";
 import { useGoalDraft } from "./GoalDrafts";
 import { advanceSubmittedWorkflow, useFocus } from "./useProductData";
 import { ReadingArrow } from "./ReadingArrow";
 import { ProductIcon, FyralisMark } from "./ProductIcon";
+import type { SourceContext } from "./SourceReading";
+import { StaffCaseAskPreview } from "./StaffCaseActivation";
 import { questionWithContext, type ReadingContext } from "./readingContext";
 import "../design/ask-conversation.css";
 
@@ -29,9 +36,11 @@ export type ConversationEntry = {
   goalVersionId?: string;
   title: string;
   context?: ReadingContext;
+  workspace?: WorkspaceAskScope;
   question?: string;
   displayQuestion?: string;
   threadId?: string;
+  focusRequestId?: string;
   history?: boolean;
   autoSend?: boolean;
   savedAnswer?: AskResponse;
@@ -47,6 +56,19 @@ const pendingDraftSaves = new Map<string, Promise<boolean>>();
 const draftSaveKey = (session: number, threadId: string) =>
   `${session}:${threadId}`;
 
+type OpenEvidence = (
+  id: string,
+  context?: SourceContext,
+  workspace?: WorkspaceAskScope,
+) => void;
+
+function sameWorkspace(left?: WorkspaceAskScope, right?: WorkspaceAskScope) {
+  return (
+    left?.subscription_id === right?.subscription_id &&
+    left?.case_id === right?.case_id
+  );
+}
+
 function contextIdentity(context?: ReadingContext | null) {
   return context
     ? JSON.stringify(
@@ -57,6 +79,34 @@ function contextIdentity(context?: ReadingContext | null) {
         ),
       )
     : "null";
+}
+
+function AnalyticsAnswerSource({
+  answer,
+}: {
+  answer: NonNullable<AskResponse["analytics_answer"]>;
+}) {
+  const { context, data, original, sheet } = answer;
+  if (context.revision === undefined) return null;
+  const revision = context.revision;
+  const rows = answer.referenced_rows ?? analyticsRowReferences(data);
+  return (
+    <div className="conversation-note">
+      <ArtifactDownload
+        file={original}
+        load={(signal) =>
+          analyticsApi.original(context.domain, revision, signal)
+        }
+      >
+        Download the original ERP export
+      </ArtifactDownload>
+      <p>
+        Revision {revision}
+        {sheet && <> · Sheet {sheet}</>}
+        {rows.length > 0 && <> · ERP rows {rows.join(", ")}</>}
+      </p>
+    </div>
+  );
 }
 
 function ThreadReceipt({
@@ -87,12 +137,18 @@ function ThreadReceipt({
   );
 }
 
-function bookmark(id?: string) {
+function bookmark(id?: string, reply?: string) {
   const url = new URL(window.location.href);
   url.searchParams.delete("ask");
   if (id) url.searchParams.set("thread", id);
   else url.searchParams.delete("thread");
-  window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+  if (id && reply) url.searchParams.set("reply", reply);
+  else url.searchParams.delete("reply");
+  window.history.replaceState(
+    window.history.state,
+    "",
+    url.pathname + url.search + url.hash,
+  );
 }
 
 export function AskConversation({
@@ -110,15 +166,27 @@ export function AskConversation({
   onReply,
   relatedGoals,
   onConversationStarted,
+  recentConversation,
+  onOpenHistory,
+  onHistoryThreadOpen,
+  onBookmarkAcceptedThread,
+  onOpenNewConversation,
+  onRemoveWorkspaceScope,
+  allowNewConversation = true,
 }: {
   entry: ConversationEntry;
   onClose: () => void;
-  onOpenEvidence: (id: string) => void;
+  onOpenEvidence: OpenEvidence;
   onRefresh: () => void;
   onOpenGoal: (goalId: string, threadId: string) => void;
   onOpenWork?: (id: string) => void;
   goalTitle: (id: string) => string;
-  onSelectThread?: (id: string, goalId?: string, persisted?: boolean) => void;
+  onSelectThread?: (
+    id: string,
+    goalId?: string,
+    persisted?: boolean,
+    workspace?: WorkspaceAskScope,
+  ) => void;
   canAsk?: boolean;
   resumeWorkflow?: {
     conversationId: string;
@@ -129,6 +197,13 @@ export function AskConversation({
   onReply?: (answer: AskResponse, threadId: string) => void;
   relatedGoals?: (ids: string[], threadId: string) => ReactNode;
   onConversationStarted?: () => void;
+  recentConversation?: { threadId?: string; title: string; open: () => void };
+  onOpenHistory?: () => void;
+  onHistoryThreadOpen?: (id: string, focusRequestId?: string) => void;
+  onBookmarkAcceptedThread?: (id: string) => void;
+  onOpenNewConversation?: () => void;
+  onRemoveWorkspaceScope?: () => void;
+  allowNewConversation?: boolean;
 }) {
   const [threads, setThreads] = useState<AskThreadSummary[]>([]);
   const [listLoading, setListLoading] = useState(false);
@@ -143,42 +218,87 @@ export function AskConversation({
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
   const [view, setView] = useState<AskThreadView>();
+  const [focusedReply, setFocusedReply] = useState<string>();
   const contextTitle =
-    entry.title === "Back to your work"
-      ? loaded
-        ? goalId
-          ? goalTitle(goalId)
-          : "Your company"
-        : "Back to your work"
-      : entry.title;
+    view?.workspace_scope && !entry.workspace
+      ? (view.workspace_label ?? "Selected workspace")
+      : entry.title === "Back to your work"
+        ? loaded
+          ? goalId
+            ? goalTitle(goalId)
+            : "Your company"
+          : "Back to your work"
+        : entry.title;
+  const recentThread = recentConversation?.threadId
+    ? threads.find((thread) => thread.thread_id === recentConversation.threadId)
+    : undefined;
+  const recentTitle =
+    recentThread?.title ||
+    (recentConversation?.title !== contextTitle
+      ? recentConversation?.title
+      : undefined);
   const [fresh, setFresh] = useState(false);
   const epoch = useRef(0);
   const mounted = useRef(true);
   const selectedThread = useRef(threadId);
   selectedThread.current = threadId;
   const historyHeading = useRef<HTMLHeadingElement>(null);
-  const loadThread = async (id: string) => {
+  const loadThread = async (id: string, focusRequestId?: string) => {
     const generation = ++epoch.current;
+    const sessionVersion = currentSessionVersion();
+    const current = () =>
+      generation === epoch.current &&
+      sessionVersion === currentSessionVersion();
     setError("");
     setLoaded(false);
     setThreadId(id);
     setHistory(false);
     try {
-      const next = await (entry.composeOnly
+      let next = await (entry.composeOnly
         ? api.askDraft(id)
         : api.askThread(id));
       if (!next.messages.length && entry.savedAnswer)
         next.messages = [
           await api.readAskReply(entry.savedAnswer.conversation_id),
         ];
-      if (generation !== epoch.current) return;
+      while (
+        current() &&
+        focusRequestId &&
+        next.earlier_cursor &&
+        !next.messages.some(
+          (message) => message.conversation_id === focusRequestId,
+        )
+      ) {
+        const earlier = await api.askThread(id, next.earlier_cursor);
+        next = {
+          ...next,
+          messages: [...earlier.messages, ...next.messages],
+          earlier_cursor: earlier.earlier_cursor,
+        };
+      }
+      if (!current()) return;
+      const focus = next.messages.some(
+        (message) => message.conversation_id === focusRequestId,
+      )
+        ? focusRequestId
+        : undefined;
+      if (focusRequestId && !focus)
+        setError(
+          "The linked reply is no longer available in this conversation.",
+        );
+      setFocusedReply(focus);
       setGoalId(next.goal_id ?? undefined);
       setView(next);
       setLoaded(true);
-      if (!entry.composeOnly) bookmark(id);
-      onSelectThread?.(id, next.goal_id ?? undefined, true);
+      if (!entry.composeOnly) bookmark(id, focus);
+      onSelectThread?.(
+        id,
+        next.goal_id ?? undefined,
+        true,
+        next.workspace_scope,
+      );
     } catch {
-      if (generation === epoch.current) {
+      if (current()) {
         if (entry.localThread && entry.savedAnswer) {
           try {
             const original = await api.readAskReply(
@@ -255,6 +375,7 @@ export function AskConversation({
     setHistory(false);
     setLoaded(true);
     setError("");
+    setFocusedReply(undefined);
     setView({
       thread_id: id,
       goal_id: goalId ?? null,
@@ -263,8 +384,9 @@ export function AskConversation({
       draft: "",
       draft_revision: 0,
       messages: [],
+      workspace_scope: entry.workspace,
     });
-    onSelectThread?.(id, goalId);
+    onSelectThread?.(id, goalId, false, entry.workspace);
     bookmark();
   };
   useEffect(() => {
@@ -273,8 +395,12 @@ export function AskConversation({
     if (entry.savedRequestId) {
       void api
         .readAskReply(entry.savedRequestId)
-        .then((answer) => {
+        .then(async (answer) => {
           if (!active) return;
+          if (answer.thread_id) {
+            await loadThread(answer.thread_id, answer.conversation_id);
+            return;
+          }
           const id = crypto.randomUUID();
           setThreadId(id);
           setView({
@@ -347,10 +473,11 @@ export function AskConversation({
             draft_context: entry.recoveredDraft?.context,
             draft_revision: 0,
             messages: [],
+            workspace_scope: entry.workspace,
           });
           setLoaded(true);
         } else {
-          await loadThread(id);
+          await loadThread(id, entry.focusRequestId);
         }
       };
       void open();
@@ -362,10 +489,14 @@ export function AskConversation({
     }
     void list().then((rows) => {
       if (!active) return;
+      const recent = rows.find((row) =>
+        sameWorkspace(row.workspace_scope, entry.workspace),
+      );
       if (entry.history) {
         setHistory(true);
         setLoaded(true);
-      } else if (rows[0]) void loadThread(rows[0].thread_id);
+      } else if (!entry.context?.analytics && recent)
+        void loadThread(recent.thread_id);
       else newThread();
     });
     return () => {
@@ -377,6 +508,14 @@ export function AskConversation({
   useEffect(() => {
     if (history) historyHeading.current?.focus();
   }, [history]);
+  const openHistory = () => {
+    if (onOpenHistory) onOpenHistory();
+    else {
+      onConversationStarted?.();
+      setHistory(true);
+      void list();
+    }
+  };
   return (
     <main
       className={`ask-conversation${entry.composeOnly ? " is-composing" : ""}${entry.goalId ? " is-goal" : ""}`}
@@ -392,16 +531,14 @@ export function AskConversation({
               <FyralisMark size={18} />
               <strong>Ask Fyralis</strong>
               <span>
-                {goalId ? `About ${contextTitle}` : "About your company"}
+                {goalId || entry.workspace || view?.workspace_scope
+                  ? `About ${contextTitle}`
+                  : "About your company"}
               </span>
             </div>
             <button
               className="conversation-inline-history"
-              onClick={() => {
-                onConversationStarted?.();
-                setHistory(true);
-                void list();
-              }}
+              onClick={openHistory}
             >
               Conversations
             </button>
@@ -425,14 +562,17 @@ export function AskConversation({
           <div className="conversation-tools">
             <button
               aria-current={history ? "page" : undefined}
-              onClick={() => {
-                setHistory(true);
-                void list();
-              }}
+              onClick={openHistory}
             >
               Conversations
             </button>
-            <button onClick={() => newThread(true)}>New conversation</button>
+            {allowNewConversation && (
+              <button
+                onClick={onOpenNewConversation ?? (() => newThread(true))}
+              >
+                New conversation
+              </button>
+            )}
           </div>
         </header>
         {error && (
@@ -440,7 +580,9 @@ export function AskConversation({
             {error}{" "}
             <button
               onClick={() =>
-                threadId && !history ? void loadThread(threadId) : void list()
+                threadId && !history
+                  ? void loadThread(threadId, entry.focusRequestId)
+                  : void list()
               }
             >
               Try again
@@ -455,28 +597,53 @@ export function AskConversation({
             <p className="conversation-note">
               {goalId ? `About ${contextTitle}` : "About your company"}
             </p>
+            {recentConversation && (
+              <button
+                type="button"
+                className="conversation-history-row"
+                onClick={recentConversation.open}
+                aria-label="Continue conversation"
+                aria-describedby={
+                  recentTitle ? "recent-conversation-title" : undefined
+                }
+              >
+                <strong>Continue conversation</strong>
+                {recentTitle && (
+                  <span id="recent-conversation-title">{recentTitle}</span>
+                )}
+              </button>
+            )}
             {listLoading && <p role="status">Loading conversations…</p>}
-            {!threads.length &&
+            {!recentConversation &&
+              !threads.length &&
               !olderAnswers.length &&
               loaded &&
               !listLoading &&
               !error && <p>Your conversations will be saved here.</p>}
-            {threads.map((thread) => (
-              <button
-                key={thread.thread_id}
-                className="conversation-history-row"
-                onClick={() => void loadThread(thread.thread_id)}
-              >
-                <strong>{thread.title || "Unfinished conversation"}</strong>
-                <span>
-                  {thread.has_draft ? "Draft · " : ""}
-                  {new Date(thread.updated_at).toLocaleDateString(undefined, {
-                    month: "short",
-                    day: "numeric",
-                  })}
-                </span>
-              </button>
-            ))}
+            {threads
+              .filter(
+                (thread) => thread.thread_id !== recentConversation?.threadId,
+              )
+              .map((thread) => (
+                <button
+                  key={thread.thread_id}
+                  className="conversation-history-row"
+                  onClick={() =>
+                    onHistoryThreadOpen
+                      ? onHistoryThreadOpen(thread.thread_id)
+                      : void loadThread(thread.thread_id)
+                  }
+                >
+                  <strong>{thread.title || "Unfinished conversation"}</strong>
+                  <span>
+                    {thread.has_draft ? "Draft · " : ""}
+                    {new Date(thread.updated_at).toLocaleDateString(undefined, {
+                      month: "short",
+                      day: "numeric",
+                    })}
+                  </span>
+                </button>
+              ))}
             {cursor && (
               <button onClick={() => void list(true)}>
                 More conversations
@@ -547,6 +714,7 @@ export function AskConversation({
               view={view}
               entry={{
                 ...entry,
+                focusRequestId: focusedReply,
                 title: contextTitle,
                 goalId,
                 ...(fresh
@@ -559,6 +727,7 @@ export function AskConversation({
                     view.thread_id,
                     view.goal_id ?? undefined,
                     true,
+                    view.workspace_scope,
                   );
                 if (mounted.current && !entry.composeOnly) void list();
               }}
@@ -574,6 +743,8 @@ export function AskConversation({
               relatedGoals={relatedGoals}
               onNewThread={() => newThread()}
               onBegin={() => onConversationStarted?.()}
+              onBookmarkAcceptedThread={onBookmarkAcceptedThread ?? bookmark}
+              onRemoveWorkspaceScope={onRemoveWorkspaceScope}
             />
           )
         )}
@@ -598,11 +769,13 @@ function ConversationThread({
   relatedGoals,
   onNewThread,
   onBegin,
+  onBookmarkAcceptedThread,
+  onRemoveWorkspaceScope,
 }: {
   view: AskThreadView;
   entry: ConversationEntry;
   onSaved: () => void;
-  onOpenEvidence: (id: string) => void;
+  onOpenEvidence: OpenEvidence;
   onRefresh: () => void;
   onOpenGoal: (id: string, thread: string) => void;
   onOpenWork?: (id: string) => void;
@@ -618,8 +791,25 @@ function ConversationThread({
   relatedGoals?: (ids: string[], threadId: string) => ReactNode;
   onNewThread: () => void;
   onBegin: () => void;
+  onBookmarkAcceptedThread: (id: string) => void;
+  onRemoveWorkspaceScope?: () => void;
 }) {
   const scope = `thread:${view.thread_id}`;
+  const launchMatches =
+    entry.workspace &&
+    (!view.workspace_scope ||
+      sameWorkspace(entry.workspace, view.workspace_scope));
+  const workspaceRef = useRef(
+    launchMatches ? entry.workspace : view.workspace_scope,
+  );
+  const [workspaceExpired, setWorkspaceExpired] = useState(
+    Boolean(
+      view.workspace_scope_expired &&
+      workspaceRef.current?.snapshot_id === view.workspace_scope?.snapshot_id,
+    ),
+  );
+  const [refreshingWorkspace, setRefreshingWorkspace] = useState(false);
+  const [workspaceRefreshError, setWorkspaceRefreshError] = useState("");
   const [draft, setDraft, markSafe, unsaved, draftGeneration, replaceDraft] =
     useGoalDraft(
       `${scope}:draft`,
@@ -630,6 +820,7 @@ function ConversationThread({
         resume: "ask",
         threadId: view.thread_id,
         goalId: entry.goalId,
+        workspace: workspaceRef.current,
         content: text,
       }),
     );
@@ -649,6 +840,7 @@ function ConversationThread({
       resume: "ask",
       threadId: view.thread_id,
       goalId: entry.goalId,
+      workspace: workspaceRef.current,
       content: value?.text ?? "",
     }),
   );
@@ -670,6 +862,15 @@ function ConversationThread({
       setDraftContext(entry.context);
   }, []);
   const [messages, setMessages] = useState(view.messages);
+  const visibleInvoiceReview = useRef<WorkflowProjection | undefined>(
+    undefined,
+  );
+  const currentInvoiceTurn = messages
+    .filter(
+      (message) =>
+        message.invoice_workflow_text && message.message_receipt?.workflow,
+    )
+    .at(-1);
   const [historyLoading, setHistoryLoading] = useState(false);
   useEffect(() => {
     if (entry.composeOnly || !view.latest_request_id) return;
@@ -716,6 +917,28 @@ function ConversationThread({
   const [newReply, setNewReply] = useState(false);
   const [stopping, setStopping] = useState(false);
   const [stopNotice, setStopNotice] = useState("");
+  const refreshWorkspace = async () => {
+    setRefreshingWorkspace(true);
+    setWorkspaceRefreshError("");
+    const version = currentSessionVersion();
+    try {
+      const current = await api.refreshAskWorkspace(view.thread_id);
+      if (!alive.current || version !== currentSessionVersion()) return;
+      workspaceRef.current = current;
+      setWorkspaceExpired(false);
+      setFailed(undefined);
+      input.current?.focus({ preventScroll: true });
+    } catch (error) {
+      if (!alive.current || version !== currentSessionVersion()) return;
+      setWorkspaceRefreshError(
+        error instanceof ApiError && error.status === 403
+          ? "This workspace or case is unavailable under your current access."
+          : "Open the selected workspace to check whether current data is available.",
+      );
+    } finally {
+      if (alive.current) setRefreshingWorkspace(false);
+    }
+  };
   const input = useRef<HTMLTextAreaElement>(null);
   useLayoutEffect(() => {
     const fit = () => {
@@ -735,14 +958,22 @@ function ConversationThread({
     end: boolean;
     anchor?: string;
     offset?: number;
-  }>(`${scope}:reading`, { top: 0, end: view.messages.length === 0 });
-  const readingPlace = useRef(reading);
-  const followEnd = useRef(reading.end);
+  }>(`${scope}:reading`, {
+    top: 0,
+    end:
+      view.messages.length === 0 ||
+      view.messages.at(-1)?.message_receipt?.workflow?.phase === "needs_input",
+  });
+  const requestedPlace = entry.focusRequestId
+    ? { top: 0, end: false, anchor: entry.focusRequestId }
+    : reading;
+  const readingPlace = useRef(requestedPlace);
+  const followEnd = useRef(requestedPlace.end);
   const [readingReady, setReadingReady] = useState(
     Boolean(entry.composeOnly) ||
-      !reading.anchor ||
+      !requestedPlace.anchor ||
       view.messages.some(
-        (message) => message.conversation_id === reading.anchor,
+        (message) => message.conversation_id === requestedPlace.anchor,
       ),
   );
   useEffect(() => () => setReading(readingPlace.current), []);
@@ -790,6 +1021,8 @@ function ConversationThread({
           node.getBoundingClientRect().top -
           (place.offset ?? 0)
         : place.top;
+    if (anchor && entry.focusRequestId === place.anchor)
+      anchor.focus({ preventScroll: true });
   }, [readingReady]);
   const revision = useRef(view.draft_revision);
   const latest = useRef(draft);
@@ -806,7 +1039,8 @@ function ConversationThread({
     alive.current = true;
     if (entry.composeOnly || !view.messages.length)
       input.current?.focus({ preventScroll: true });
-    else transcript.current?.focus({ preventScroll: true });
+    else if (!entry.focusRequestId)
+      transcript.current?.focus({ preventScroll: true });
     return () => {
       alive.current = false;
     };
@@ -827,6 +1061,7 @@ function ConversationThread({
         entry.savedAnswer?.conversation_id ??
           view.origin_request_id ??
           undefined,
+        workspaceRef.current,
       );
       revision.current = result.draft_revision;
       persisted.current = text;
@@ -924,6 +1159,16 @@ function ConversationThread({
   };
   const lastReply = messages.at(-1);
   const replyRevision = `${lastReply?.conversation_id}:${lastReply?.status}:${lastReply?.saved_reply_unavailable}`;
+  useLayoutEffect(() => {
+    const node = transcript.current;
+    const last = node?.lastElementChild;
+    if (!node || !last || entry.composeOnly || !window.ResizeObserver) return;
+    const observer = new ResizeObserver(() => {
+      if (followEnd.current) node.scrollTop = node.scrollHeight;
+    });
+    observer.observe(last);
+    return () => observer.disconnect();
+  }, [replyRevision, pending, entry.composeOnly]);
   const seenReply = useRef(replyRevision);
   useEffect(() => {
     if (!readingReady) {
@@ -1015,6 +1260,7 @@ function ConversationThread({
             (message) =>
               message.status === "pending" || message.status === "running",
           ))) ||
+      (!resumeId && workspaceExpired) ||
       (!preserveDraft && text.length > messageLimit) ||
       !text.trim() ||
       session.current !== currentSessionVersion()
@@ -1029,6 +1275,25 @@ function ConversationThread({
     setStopNotice("");
     const version = currentSessionVersion();
     const selectedContext = preserveDraft ? explicitContext : draftContext;
+    const previousMessage = messages.at(-1);
+    const followUpDomain = previousMessage?.follow_up?.domain;
+    const visibleReview = visibleInvoiceReview.current;
+    const receivedReview = currentInvoiceTurn?.message_receipt?.workflow;
+    const invoiceReview =
+      visibleReview &&
+      receivedReview &&
+      visibleReview.authoring_id === receivedReview.authoring_id &&
+      visibleReview.revision >= receivedReview.revision
+        ? visibleReview
+        : receivedReview;
+    const invoiceBasis =
+      !selectedContext && invoiceReview
+        ? {
+            authoring_id: invoiceReview.authoring_id,
+            revision: invoiceReview.revision,
+            review_digest: invoiceReview.review_digest ?? null,
+          }
+        : undefined;
     const submittedDraftGeneration = draftGeneration;
     const submittedContextGeneration = contextGeneration;
     const clearAcceptedDraft = () => {
@@ -1046,6 +1311,7 @@ function ConversationThread({
               preserveDraft && entry.autoSend ? "quick_answer" : "auto",
               {
                 thread_id: view.thread_id,
+                workspace_scope: workspaceRef.current,
                 parent_request_id:
                   messages.at(-1)?.conversation_id ?? view.latest_request_id,
                 message_text:
@@ -1053,6 +1319,16 @@ function ConversationThread({
                     ? (entry.displayQuestion ?? text)
                     : text,
                 message_context: selectedContext?.text.slice(0, 2200),
+                invoice_context:
+                  selectedContext?.invoice ??
+                  messages.at(-1)?.invoice_answer?.context,
+                invoice_workflow_basis: invoiceBasis,
+                analytics_context:
+                  selectedContext?.analytics ??
+                  (!selectedContext && !entry.goalId
+                    ? (previousMessage?.analytics_answer?.context ??
+                      (followUpDomain ? { domain: followUpDomain } : undefined))
+                    : undefined),
                 goal_version_id: entry.goalVersionId,
               },
               scope,
@@ -1061,7 +1337,7 @@ function ConversationThread({
                 clearAcceptedDraft();
                 onSaved();
                 if (alive.current) {
-                  bookmark(view.thread_id);
+                  onBookmarkAcceptedThread(view.thread_id);
                   if (
                     document.activeElement === document.body ||
                     document.activeElement?.closest(".conversation-composer")
@@ -1091,11 +1367,18 @@ function ConversationThread({
             : [...all, answer],
         );
 
-        bookmark(view.thread_id);
+        onBookmarkAcceptedThread(view.thread_id);
         onSaved();
       }
     } catch (error) {
       if (version === currentSessionVersion() && alive.current) {
+        if (
+          error instanceof ApiError &&
+          error.code === "workspace_scope_expired"
+        ) {
+          setWorkspaceExpired(true);
+          return;
+        }
         if (error instanceof ApiError && error.code === "ask_cancelled") {
           setFailed(undefined);
           setStopNotice("Reply stopped. Your writing is preserved.");
@@ -1116,6 +1399,8 @@ function ConversationThread({
                       [
                         "conversation_changed",
                         "conversation_context_limit",
+                        "invoice_question_not_supported",
+                        "workspace_scope_changed",
                       ].includes(error.code)
                     ? error.message
                     : "The reply could not be completed. Your writing is preserved.",
@@ -1150,8 +1435,11 @@ function ConversationThread({
     setStopNotice("");
     const version = currentSessionVersion();
     try {
-      await api.cancelAsk(scope, id);
-      const result = await api.readAskReply(id);
+      const cancelled = await api.cancelAsk(scope, id);
+      const result =
+        workspaceRef.current && cancelled?.status === "cancelled"
+          ? cancelled
+          : await api.readAskReply(id);
       if (!alive.current || version !== currentSessionVersion()) return;
       setMessages((all) => [
         ...all.filter((message) => message.conversation_id !== id),
@@ -1265,6 +1553,7 @@ function ConversationThread({
             className="conversation-turn"
             key={message.conversation_id}
             data-message-id={message.conversation_id}
+            tabIndex={-1}
           >
             <p className="conversation-question">{message.query}</p>
             {(message.answer_as_of || message.requested_at) && (
@@ -1315,6 +1604,26 @@ function ConversationThread({
                   ? "Reply stopped."
                   : "This reply could not be completed."}{" "}
                 Your question is saved.
+                {message.status === "failed" &&
+                  message === messages.at(-1) &&
+                  canAsk &&
+                  !failed &&
+                  !pending &&
+                  !draft &&
+                  !draftContext && (
+                    <>
+                      {" "}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDraft(message.query);
+                          input.current?.focus({ preventScroll: true });
+                        }}
+                      >
+                        Use question again
+                      </button>
+                    </>
+                  )}
               </p>
             ) : (
               <>
@@ -1331,6 +1640,64 @@ function ConversationThread({
                   answer={message}
                   onOpenEvidence={onOpenEvidence}
                 />
+                {message.invoice_answer && (
+                  <div className="conversation-note">
+                    <ArtifactDownload file={message.invoice_answer.source}>
+                      Download the original ERP export
+                    </ArtifactDownload>
+                    <p>
+                      {message.invoice_answer.sheet && (
+                        <>Sheet {message.invoice_answer.sheet} · </>
+                      )}
+                      Rows{" "}
+                      {Array.from(
+                        new Set(
+                          message.invoice_answer.rows.map((entry) => entry.row),
+                        ),
+                      ).join(", ")}
+                    </p>
+                  </div>
+                )}
+                {message.analytics_answer && (
+                  <AnalyticsAnswerSource answer={message.analytics_answer} />
+                )}
+                {message.workspace_sources?.map((source) => (
+                  <button
+                    type="button"
+                    className="conversation-note"
+                    key={`${source.evidence_id}:${source.revision}`}
+                    onClick={() =>
+                      onOpenEvidence(
+                        source.evidence_id,
+                        undefined,
+                        message.workspace_scope,
+                      )
+                    }
+                  >
+                    Open original source · Revision {source.revision}
+                    {source.rows?.length
+                      ? ` · Rows ${source.rows.join(", ")}`
+                      : ""}
+                  </button>
+                ))}
+                {onOpenWork &&
+                  message.workspace_work_ids?.map((id) => (
+                    <button
+                      type="button"
+                      className="conversation-note"
+                      key={id}
+                      onClick={() => onOpenWork(id)}
+                    >
+                      Open related Work
+                    </button>
+                  ))}
+                {message.staff_case_preview && (
+                  <StaffCaseAskPreview
+                    key={message.staff_case_preview.token}
+                    review={message.staff_case_preview}
+                    canActivate={canAsk}
+                  />
+                )}
                 <ThreadReceipt
                   onOpenWork={onOpenWork}
                   answer={message}
@@ -1344,6 +1711,14 @@ function ConversationThread({
                   onOpenEvidence={onOpenEvidence}
                   onRefresh={onRefresh}
                   onOpenGoal={(id) => onOpenGoal(id, view.thread_id)}
+                  showInvoiceWorkflow={message === currentInvoiceTurn}
+                  onInvoiceWorkflowChange={
+                    message === currentInvoiceTurn
+                      ? (workflow) => {
+                          visibleInvoiceReview.current = workflow;
+                        }
+                      : undefined
+                  }
                 />
                 {message.current_view && (
                   <p className="conversation-note">
@@ -1477,6 +1852,34 @@ function ConversationThread({
         {stopNotice && (
           <p role="status" className="conversation-note">
             {stopNotice}
+          </p>
+        )}
+        {workspaceRef.current && onRemoveWorkspaceScope && (
+          <div className="conversation-selection">
+            <span>{entry.title}</span>
+            <button type="button" onClick={onRemoveWorkspaceScope}>
+              Remove workspace scope
+            </button>
+          </div>
+        )}
+        {workspaceExpired && (
+          <p className="conversation-note" role="status">
+            The selected workspace changed. Refresh the sources before
+            continuing.{" "}
+            <button
+              type="button"
+              onClick={() => void refreshWorkspace()}
+              disabled={refreshingWorkspace}
+            >
+              {refreshingWorkspace
+                ? "Refreshing…"
+                : "Refresh workspace context"}
+            </button>
+          </p>
+        )}
+        {workspaceRefreshError && (
+          <p className="conversation-note" role="alert">
+            {workspaceRefreshError}
           </p>
         )}
         {entry.composeOnly &&
@@ -1620,6 +2023,7 @@ function ConversationThread({
             type="submit"
             disabled={
               !canAsk ||
+              workspaceExpired ||
               draft.length > messageLimit ||
               !draft.trim() ||
               Boolean(pending) ||

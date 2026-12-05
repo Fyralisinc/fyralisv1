@@ -71,6 +71,24 @@
   font-size: var(--type-meta);
   color: var(--muted);
 }
+.ask-launcher-row > .ask-history-entry {
+  position: absolute;
+  inset-inline-end: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  color: var(--accent);
+  background: transparent;
+}
+.ask-launcher-row > .ask-history-entry:hover {
+  background: var(--paper);
+}
 .ask-dock.is-open .ask-launcher {
   min-height: 0;
   height: 0;

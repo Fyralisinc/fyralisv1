@@ -261,7 +261,12 @@ def test_original_read_is_citable_through_native_writers_correction_and_cold_rec
                         "SELECT count(*) FROM semantic_runs.goal_versions"
                     ).fetchone() == (2,)
 
-            if "NATIVE RUNTIME BINDING (atomic-joint-v3-acquisition)" in prompt:
+            # The compact recovery prompt omits the initial author binding. It
+            # still carries the recovered draft and uses the same author schema.
+            recovered_author = (
+                self.restored is not None and "NATIVE DRAFT RECOVERY JSON BEGIN" in prompt
+            )
+            if "NATIVE RUNTIME BINDING (atomic-joint-v3-acquisition)" in prompt or recovered_author:
                 self.contacts.append("author")
                 proposal = {
                     "identity_batch": None,
@@ -297,9 +302,16 @@ def test_original_read_is_citable_through_native_writers_correction_and_cold_rec
                         tools = {t.name for t in (await sdk.list_tools()).tools}
                         assert "read_evidence" in tools
                         if self.restored:
-                            saved = (
-                                await sdk.call_tool("read_state_draft", {"query": {}})
-                            ).structured_content
+                            if recovered_author:
+                                saved = json.loads(
+                                    prompt.split("NATIVE DRAFT RECOVERY JSON BEGIN", 1)[1].split(
+                                        "NATIVE DRAFT RECOVERY JSON END", 1
+                                    )[0]
+                                )
+                            else:
+                                saved = (
+                                    await sdk.call_tool("read_state_draft", {"query": {}})
+                                ).structured_content
                             assert saved["submission"]["response"]["goal_updates"][0][
                                 "basis_evidence"
                             ] == [basis]
@@ -382,14 +394,10 @@ def test_original_read_is_citable_through_native_writers_correction_and_cold_rec
                                 if mode in {"recover_read", "revoked"} and not self.interrupted:
                                     self.interrupted = True
                                     return {"interrupted": "exact original acquisition"}
-                            receipt = (
-                                await assess_fixture_support(
-                                    sdk,
-                                    await sdk.call_tool(
-                                        "stage_state_changes", {"submission": proposal}
-                                    ),
-                                )
-                            ).structured_content
+                            staged = await sdk.call_tool(
+                                "stage_state_changes", {"submission": proposal}
+                            )
+                            receipt = (await assess_fixture_support(sdk, staged)).structured_content
                         assert receipt.get("settled"), receipt
                         if mode == "recover_draft" and not self.interrupted:
                             self.interrupted = True

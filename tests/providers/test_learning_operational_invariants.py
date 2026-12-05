@@ -175,3 +175,19 @@ def test_accounting_distinguishes_context_work_from_reported_tokens():
     assert work["completed_tool_operations"] == 2
     assert budget.snapshot()["input_tokens"] is None
     assert work["is_backend_token_usage"] is False
+
+
+def test_recovered_question_without_publication_delivers_only_scientific_submission():
+    question = replace(_question(), publish_capabilities=None)
+    question.reject.side_effect = AssertionError("unavailable action used a correction")
+
+    def actor(tools):
+        first = tools["prepare_learning_question"]({"seed_id": "seed"})
+        assert first["submission_schema"]
+        assert not first.get("capability_publication_schema")
+        assert "submit_learning_result" in first["publication_instructions"]
+        result = tools["publish_learning_capabilities"]({"seed_id": "seed", "publication": {}})
+        assert result["status"] == "unavailable"
+        assert "submit_learning_result" in result["instruction"]
+
+    _drive(actor, Mock(), Mock(return_value=question), resume_seed_ids=("seed",))

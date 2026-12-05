@@ -1,4 +1,5 @@
 import { ProductIcon } from "./ProductIcon";
+import { StaffCaseActivation } from "./StaffCaseActivation";
 import { ArtifactDownload } from "./ArtifactDownload";
 import { useEffect, useRef, useState, type SetStateAction } from "react";
 import { ApiError, currentSessionVersion } from "../api/client";
@@ -11,6 +12,10 @@ import {
 } from "../api/workflows";
 import { workApi, type ArtifactRef } from "../api/work";
 import { WorkReceipt } from "./WorkReceipt";
+import {
+  InvoiceQualificationComparison,
+  InvoiceQualificationForm,
+} from "./InvoiceQualification";
 import { PreparationFields } from "./PreparationFields";
 import { useGoalDraft } from "./GoalDrafts";
 import "../design/workflow-review.css";
@@ -97,6 +102,96 @@ function TextList({ values }: { values: string[] }) {
   ) : null;
 }
 
+function QualificationCase({
+  workflow,
+  disabled,
+  submit,
+}: {
+  workflow: WorkflowProjection;
+  disabled: boolean;
+  submit: (payload: WorkflowCommand["payload"]) => void;
+}) {
+  const [workspace, setWorkspace] = useState("");
+  const [file, setFile] = useState("");
+  const [format, setFormat] = useState<"csv" | "json" | "text">("csv");
+  const [expected, setExpected] = useState("");
+  const [error, setError] = useState("");
+  const workspaces = workflow.policy?.scope ?? [];
+  const trialWorkspaces = workflow.trial_work?.request.resource_ids?.filter(
+    (key) => workspaces.includes(key),
+  ) ?? [];
+  const defaultResource = trialWorkspaces.length === 1
+    ? trialWorkspaces[0]
+    : workspaces.length === 1 ? workspaces[0] : "";
+  const resource = workspaces.includes(workspace) ? workspace : defaultResource;
+  const slots = workflow.draft?.preparation.slots ?? [];
+
+  return (
+    <details className="workflow-reviewed-approach">
+      <summary>{workflow.qualification_status ? "Run another independent case" : "Set up an independent case"}</summary>
+      <p>Change a case input and enter the expected output before starting the trial. This runs the reviewed method with the new inputs.</p>
+      <label>
+        Output workspace
+        <select disabled={disabled} value={resource} onChange={(event) => setWorkspace(event.target.value)}>
+          <option value="" disabled>Choose an output workspace</option>
+          {workspaces.map((key) => <option key={key} value={key}>{key}</option>)}
+        </select>
+      </label>
+      <label>
+        Expected output filename
+        <input value={file} maxLength={200} disabled={disabled} onChange={(event) => setFile(event.target.value)} />
+      </label>
+      <label>
+        Output format
+        <select disabled={disabled} value={format} onChange={(event) => {
+          const value = event.target.value;
+          if (value === "csv" || value === "json" || value === "text") setFormat(value);
+        }}>
+          <option value="csv">CSV</option>
+          <option value="json">JSON</option>
+          <option value="text">Plain text</option>
+        </select>
+      </label>
+      <label>
+        Expected output
+        <textarea value={expected} maxLength={64000} disabled={disabled} onChange={(event) => setExpected(event.target.value)} />
+      </label>
+      <PreparationFields
+        feedback={{
+          status: "needs_clarification",
+          message: "Inputs for the independent case",
+          inputs: { slots, values: workflow.values, locked_values: {}, unknown_keys: [] },
+        }}
+        disabled={disabled}
+        submitLabel="Run independent case"
+        onSubmit={(values) => {
+          try {
+            if (!resource || !file.trim() || !expected.trim()) {
+              throw new Error("Enter the output workspace, filename and expected contents.");
+            }
+            const changed = Object.fromEntries(Object.entries(values).filter(
+              ([key, value]) => JSON.stringify(value) !== JSON.stringify(workflow.values[key]),
+            ));
+            submit({
+              values: changed,
+              expected_artifacts: [{
+                resource_id: resource,
+                artifact_id: file.trim(),
+                format,
+                expected_json: JSON.stringify(format === "json" ? JSON.parse(expected) : expected),
+              }],
+            });
+            setError("");
+          } catch (problem) {
+            setError(problem instanceof SyntaxError ? "Enter valid JSON for the expected output." : problemMessage(problem));
+          }
+        }}
+      />
+      {error && <p role="alert">{error}</p>}
+    </details>
+  );
+}
+
 /** One native authoring journal, with explicit effects and read-only recovery. */
 export function WorkflowReview({
   initial,
@@ -106,6 +201,8 @@ export function WorkflowReview({
   conversationId,
   resumeRequest,
   onResumeHandled,
+  textFirst = false,
+  canActivateStaffCases = false,
 }: {
   initial: WorkflowProjection;
   onOpenEvidence?: (id: string) => void;
@@ -114,6 +211,8 @@ export function WorkflowReview({
   conversationId?: string;
   resumeRequest?: number;
   onResumeHandled?: (request: number) => void;
+  textFirst?: boolean;
+  canActivateStaffCases?: boolean;
 }) {
   const sessionVersion = currentSessionVersion();
   const identity = `${initial.authoring_id}:${actorId ?? ""}:${sessionVersion}`;
@@ -342,7 +441,11 @@ export function WorkflowReview({
   );
   // Polling reads actual Work progress only. It never advances authoring or starts a trial.
   useEffect(() => {
-    if (!workflow || workflow.phase !== "trial" || busy) return;
+    const checkingIndependentCase =
+      workflow?.phase === "save_review" &&
+      (workflow.qualification_status === "queued" ||
+        workflow.qualification_status === "running");
+    if (!workflow || busy || (workflow.phase !== "trial" && !checkingIndependentCase)) return;
     const owner = identity;
     const version = sessionVersion;
     const timer = setTimeout(() => {
@@ -492,6 +595,7 @@ export function WorkflowReview({
         "revise_case",
         "revise_method",
         "approve_trial",
+        "qualify_case",
         "save_method",
       ].includes(operation)
     )
@@ -537,9 +641,10 @@ export function WorkflowReview({
           403,
           "The current employee changed. Read this method again.",
         );
+      const readable = context.artifact_index_workspace_ids ?? context.workspace_ids;
       const requests = more
-        ? examplePages
-        : context.workspace_ids.map((resource) => ({ resource, cursor: 0 }));
+        ? examplePages.filter(({ resource }) => readable.includes(resource))
+        : readable.map((resource) => ({ resource, cursor: 0 }));
       const pages = await Promise.all(
         requests.map(async ({ resource, cursor }) => ({
           resource,
@@ -652,7 +757,7 @@ export function WorkflowReview({
     return (
       <section
         className="workflow-review"
-        aria-label="Workflow teaching"
+        aria-label={conversationId ? undefined : "Workflow teaching"}
         ref={sectionRef}
         tabIndex={-1}
       >
@@ -677,6 +782,13 @@ export function WorkflowReview({
   const draft = workflow.draft;
   const review = workflow.review;
   const question = workflow.question ?? review?.question ?? draft?.question;
+  const clarificationHeading =
+    workflow.phase === "needs_input" &&
+    !draft &&
+    !workflow.method &&
+    !workflow.selection_only
+      ? question
+      : undefined;
   const disabled = busy || refreshing || readState !== "current" || !!pending;
   const canContinue =
     (workflow.can_continue ?? workflow.can_author) &&
@@ -696,6 +808,14 @@ export function WorkflowReview({
     !workflow.feedback.length &&
     review.draft_digest === draft?.digest &&
     !writingNeedsReview;
+  const invoiceBinding = workflow.invoice_qualification;
+  const invoiceQualification = invoiceBinding?.invoice_slot && invoiceBinding.output_slot
+    ? {
+        invoice_slot: invoiceBinding.invoice_slot,
+        output_slot: invoiceBinding.output_slot,
+        resource_id: invoiceBinding.resource_id,
+      }
+    : undefined;
   const canSave =
     workflow.can_promote &&
     !disabled &&
@@ -704,6 +824,9 @@ export function WorkflowReview({
     workflow.trial_work?.status === "completed" &&
     !!workflow.trial_work_id &&
     !!workflow.review_digest &&
+    !workflow.qualification_differences?.length &&
+    (workflow.qualification_status === "completed" ||
+      (!workflow.qualification_status && !workflow.requires_qualification_case)) &&
     !!reuseScope.trim() &&
     reuseScope === draft?.limits.scope &&
     !writingNeedsReview;
@@ -884,9 +1007,11 @@ export function WorkflowReview({
           );
       }}
     >
-      <p className="workflow-correction-intro">
-        Update the approach shown above.
-      </p>
+      {workflow.phase !== "needs_input" && (
+        <p className="workflow-correction-intro">
+          Update the approach shown above.
+        </p>
+      )}
       <label>
         {workflow.phase === "needs_input"
           ? "Your answer"
@@ -1121,13 +1246,13 @@ export function WorkflowReview({
       </dl>
     </div>
   );
-  return (
+  const fullReview = (
     <section
       className="workflow-review"
       ref={sectionRef}
       tabIndex={-1}
       data-phase={workflow.phase}
-      aria-label="Workflow teaching"
+      aria-label={conversationId ? undefined : "Workflow teaching"}
     >
       <div className="workflow-review-heading">
         <div>
@@ -1136,16 +1261,18 @@ export function WorkflowReview({
               ? "Saved company method"
               : workflow.phase === "reusable"
                 ? "Your company's method"
-                : "Proposed method"}
+                : draft
+                  ? "Proposed method"
+                  : "Work request"}
           </p>
-          <h3>
+          <h2>
             {review?.name ??
               draft?.name ??
               workflow.trial_work?.request.outcome ??
               (workflow.selection_only || (workflow.method && !draft)
                 ? "Use a saved company method"
-                : "Teach Fyralis through this work")}
-          </h3>
+                : (clarificationHeading ?? "Plan this work"))}
+          </h2>
         </div>
         <span className="workflow-phase" role="status">
           {workflow.selection_only && workflow.phase === "drafting"
@@ -1202,12 +1329,12 @@ export function WorkflowReview({
                   : "Saving your correction…"}
         </p>
       )}
-      {!workflow.trial_work && controls}
-      {!workflow.trial_work && question && (
+      {!workflow.trial_work && question && !clarificationHeading && (
         <p className="workflow-question">
           <strong>{question}</strong>
         </p>
       )}
+      {!workflow.trial_work && workflow.phase !== "needs_input" && controls}
       {!workflow.trial_work && workflow.preparation_feedback?.inputs ? (
         <PreparationFields
           feedback={workflow.preparation_feedback}
@@ -1225,6 +1352,7 @@ export function WorkflowReview({
       ) : (
         !workflow.trial_work && correctionForm
       )}
+      {!workflow.trial_work && workflow.phase === "needs_input" && controls}
       {workflow.trial_work && (
         <WorkReceipt
           key={workflow.trial_work.request.command_id}
@@ -1371,9 +1499,55 @@ export function WorkflowReview({
       {workflow.phase === "save_review" && (
         <section className="workflow-save" aria-label="Save for future work">
           <p>
-            The trial is complete. Saving this method needs your separate
-            approval of its future scope.
+            The first trial is complete. Saving this method requires an independent
+            case and your approval of its future scope.
           </p>
+          {workflow.qualification_work && (
+            <section aria-label="Independent case">
+              <h4>Independent case</h4>
+              <WorkReceipt key={workflow.qualification_work.request.command_id} initial={workflow.qualification_work} compact />
+              {!["completed", "failed", "cancelled"].includes(workflow.qualification_status ?? "") && (
+                <button type="button" disabled={disabled} onClick={() => void refresh()}>Refresh case status</button>
+              )}
+            </section>
+          )}
+          {workflow.qualification_status === "starting" && (
+            <button type="button" disabled={disabled} onClick={() => command("advance")}>Recover independent case</button>
+          )}
+          {workflow.qualification_issue_error && <p role="alert">{workflow.qualification_issue_error}</p>}
+          {workflow.invoice_qualification && (
+            <InvoiceQualificationComparison
+              expectation={workflow.qualification_expectation}
+              differences={workflow.qualification_differences}
+            />
+          )}
+          {workflow.can_author && workflow.can_promote &&
+            (!workflow.qualification_status || ["completed", "failed", "cancelled"].includes(workflow.qualification_status)) && (
+              workflow.invoice_qualification ? (
+                workflow.qualification_expectation ? (
+                  workflow.qualification_status !== "completed" && (
+                    <button
+                      type="button"
+                      disabled={disabled || writingNeedsReview}
+                      onClick={() => command("qualify_case", {})}
+                    >
+                      Rerun independent case
+                    </button>
+                  )
+                ) : invoiceQualification ? (
+                  <InvoiceQualificationForm
+                    key={identity}
+                    binding={invoiceQualification}
+                    disabled={disabled || writingNeedsReview}
+                    submit={(payload) => command("qualify_case", payload)}
+                  />
+                ) : (
+                  <p>The reviewed method needs a selectable invoice and report output before validation.</p>
+                )
+              ) : (
+                <QualificationCase key={identity} workflow={workflow} disabled={disabled || writingNeedsReview} submit={(payload) => command("qualify_case", payload)} />
+              )
+            )}
           <label>
             Use this method when
             <input
@@ -1418,10 +1592,14 @@ export function WorkflowReview({
           )}
         </section>
       )}
+      {workflow.phase === "reusable" && workflow.method && canActivateStaffCases && readState === "current" && (
+        <StaffCaseActivation key={identity} authoringId={workflow.authoring_id} method={workflow.method} />
+      )}
       {workflow.phase === "reusable" && (
         <p className="workflow-saved">
-          This exact method is available for applicable future requests. New
-          work gets its own inputs and permissions.
+          {invoiceBinding && workflow.method
+            ? `Version ${workflow.method.capability_version} is available for future invoice requests.`
+            : "This exact method is available for applicable future requests. New work gets its own inputs and permissions."}
         </p>
       )}
       {pending && !busy && (
@@ -1445,5 +1623,97 @@ export function WorkflowReview({
           </button>
         )}
     </section>
+  );
+  if (!textFirst) return fullReview;
+  return (
+    <section className="invoice-workflow-reply" aria-label="Invoice workflow">
+      {readState === "stale" ? (
+        <p role="status">{error || "Read the current plan before sending another instruction."}</p>
+      ) : (
+        <InvoiceWorkflowText workflow={workflow} />
+      )}
+      <details>
+        <summary>Workflow details and controls</summary>
+        {fullReview}
+      </details>
+    </section>
+  );
+}
+
+function InvoiceWorkflowText({ workflow }: { workflow: WorkflowProjection }) {
+  const comparison = workflow.invoice_comparison;
+  const failed = comparison && comparison.differences.length > 0;
+  const report = workflow.qualification_status
+    ? (!failed ? comparison?.report : undefined)
+    : workflow.invoice_report;
+  const trialStatus = workflow.trial_work?.status;
+  const stopped = trialStatus && ["failed", "cancelled", "needs_attention", "waiting"].includes(trialStatus);
+  let next: string | undefined;
+  if (workflow.phase === "review") next = "Tell me to run the plan when you’re ready, or describe what you’d like to change.";
+  else if (workflow.phase === "needs_input") next = "You can answer here in Ask.";
+  else if (workflow.phase === "blocked") next = workflow.message ?? "Open the workflow details to see what needs attention.";
+  else if (workflow.phase === "save_review" && workflow.qualification_issue_error)
+    next = workflow.qualification_issue_error;
+  else if (workflow.phase === "save_review" && failed)
+    next = "Which of these lines should the workflow leave out or include next time?";
+  else if (workflow.phase === "save_review" && comparison)
+    next = "If this looks right, tell me to save it for next time.";
+  else if (workflow.phase === "save_review" && workflow.qualification_expectation &&
+    !workflow.qualification_status)
+    next = "Ask me to try the second invoice again. I’ll keep the result you confirmed.";
+  else if (workflow.phase === "save_review" && !workflow.qualification_status)
+    next = "What other invoice should we try this on?";
+  else if (workflow.phase === "drafting") next = "You can ask me to continue preparing the plan.";
+
+  return (
+    <div aria-live="polite">
+      {workflow.phase === "review" && workflow.draft && (
+        <>
+          <p><strong>{workflow.review?.name ?? workflow.draft.name}</strong></p>
+          <ul>{workflow.draft.method.steps.map((step) => <li key={step.key}>{step.action}</li>)}</ul>
+        </>
+      )}
+      {workflow.phase === "needs_input" && workflow.question && <p>{workflow.question}</p>}
+      {workflow.phase === "trial" && !report && (
+        <p>{stopped
+          ? "The trial stopped before producing a verified result. Open its details to see what needs attention."
+          : trialStatus === "completed"
+          ? "Work is complete. Open its details to inspect the result."
+          : "The reviewed invoice trial is running."}</p>
+      )}
+      {report && (
+        <div>
+          <p><strong>{report.invoice_id}</strong> · {comparison ? "Passed validation" : "Verified result"}</p>
+          {report.rows.length ? <ul>{report.rows.map((row) => (
+            <li key={row.line_id}>
+              {row.line_id} · {row.gap} {row.unit}
+              {row.receipt_ids.length > 0 && <> · {row.receipt_ids.join(", ")}</>}
+            </li>
+          ))}</ul> : <p>No lines met this method’s rule.</p>}
+          <ArtifactDownload file={report.source}>Download original ERP export</ArtifactDownload>
+        </div>
+      )}
+      {workflow.qualification_status && ["queued", "running", "starting"].includes(workflow.qualification_status) && (
+        <p>I’m testing the draft on the second invoice. I’ll compare the report with the result you confirmed.</p>
+      )}
+      {failed && comparison && (
+        <div>
+          <p><strong>{comparison.invoice_id} didn’t match your expected result.</strong></p>
+          <ul>{comparison.differences.map(({line_id, expected, actual}) => (
+            <li key={line_id}>
+              {line_id} · Expected {expected ? `${expected.gap} ${expected.unit}` : "no line"} ·
+              Found {actual ? `${actual.gap} ${actual.unit}` : "no line"}
+            </li>
+          ))}</ul>
+        </div>
+      )}
+      {workflow.phase === "reusable" && workflow.method && (
+        <p>Method saved as version {workflow.method.capability_version}. Ask to run the saved method on another invoice.</p>
+      )}
+      {workflow.phase === "save_review" && comparison && !failed && workflow.draft && (
+        <p>Future use is limited to {workflow.draft.limits.scope}</p>
+      )}
+      {next && <p>{next}</p>}
+    </div>
   );
 }

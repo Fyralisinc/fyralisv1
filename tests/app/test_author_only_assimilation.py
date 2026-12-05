@@ -22,6 +22,7 @@ from fyralis.semantic_loop import (
     SemanticModelPreflightError,
     reconciliation_request,
 )
+from fyralis.workflows.errors import AssimilationEventConflict
 from tests.retrieval.conftest import bind_objects, register_object
 from tests.support.app_shared_identity_batch import CONFIG, staged
 from tests.support.draft_edit_choices import assess_fixture_support, draft_choice
@@ -58,6 +59,8 @@ class OneNativeAuthor(ForbiddenReviewer):
         self.contacts += 1
         assert self.contacts == 1, "one author contact must complete the workflow"
         assert "NATIVE RUNTIME BINDING (atomic-joint-v3-acquisition)" in prompt
+        for feature in ("code_mode", "code_mode_only"):
+            assert command[command.index(feature) - 1] == "--disable"
         context = self.context
         objects = {o.canonical_name: o.object.token for o in context.object_catalog}
         project, maya = objects["Project Lantern"], objects["Maya"]
@@ -459,3 +462,116 @@ def test_historical_reviewed_pending_requires_reassessment(
     ):
         _cold(connection_factory).run(viewer, ids)
     assert _rows(connection_factory) == before and model.contacts == 1
+
+
+def test_interrupted_source_decisions_reassesses_the_same_frozen_batch(
+    connection_factory, tenant, monkeypatch,
+):
+    app, ids, viewer, _, _ = _case(connection_factory, tenant)
+    with connection_factory() as connection:
+        routes = tuple(row[0] for row in connection.execute(
+            "UPDATE evidence.route_outbox SET identity_ready=true WHERE tenant_id=%s "
+            "AND evidence_id=%s AND semantic_route='assimilate' RETURNING event_id", (str(tenant), str(ids[0])),
+        ).fetchall())
+    assert len(routes) == 1
+    old = SharedIdentityBatchRunner(app, OneNativeAuthor(), CONFIG)
+
+    def interrupt(*args):
+        raise RuntimeError("interrupted before authoring")
+
+    monkeypatch.setattr(old, "prepare_context", interrupt)
+    with pytest.raises(RuntimeError, match="interrupted before authoring"):
+        old.run(viewer, ids, route_event_ids=routes)
+    with connection_factory() as connection:
+        batch_id, original = connection.execute(
+            "SELECT batch_id,request_json FROM workflow_assimilation.shared_identity_sessions "
+            "WHERE tenant_id=%s", (str(tenant),),
+        ).fetchone()
+        original.pop("native_author_contract")
+        original["contract"] = "shared-identity-batch-v27-source-decisions"
+        connection.execute(
+            "UPDATE workflow_assimilation.shared_identity_sessions SET request_json=%s "
+            "WHERE tenant_id=%s AND batch_id=%s", (Jsonb(original), str(tenant), batch_id),
+        )
+        connection.execute(
+            "UPDATE workflow_assimilation.batches SET policy_id=%s WHERE tenant_id=%s "
+            "AND batch_id=%s", (original["contract"], str(tenant), batch_id),
+        )
+    saved = old.sessions.load(tenant, batch_id)
+    previous = old.app.assimilation_batches.get_batch(tenant, batch_id)
+    cold = _cold(connection_factory)
+    with pytest.raises(AssimilationEventConflict, match="changed membership, Principal, or configuration"):
+        cold.run(viewer, ids, route_event_ids=routes)
+    prepared = cold.prepare_interrupted_reassessment(viewer, batch_id)
+    assert prepared.members == previous.members
+    assert prepared.current_attempt.attempt_number == 1
+    assert cold.sessions.load(tenant, batch_id) is None
+    assert cold.prepare_interrupted_reassessment(viewer, batch_id) == prepared
+    with connection_factory() as connection:
+        assert connection.execute(
+            "SELECT attempt_record->'shared_session'->'request_json' "
+            "FROM workflow_assimilation.batch_interruptions WHERE batch_id=%s", (batch_id,),
+        ).fetchall() == [(saved["request"],)]
+
+    author = OneNativeAuthor()
+    current = SharedIdentityBatchRunner(app, author, CONFIG)
+    completed = current.run(viewer, ids, route_event_ids=routes)
+    assert completed.batch.batch_id == batch_id and completed.batch.members == previous.members
+    assert completed.batch.current_attempt.attempt_number == 2
+    assert completed.acknowledged and author.contacts == 1
+    replay = cold.run(viewer, ids, route_event_ids=routes)
+    assert replay.replayed and replay.acknowledged and replay.batch == completed.batch
+
+
+@pytest.mark.parametrize("usage_settled", [True, False, "input_reservation"])
+def test_native_author_recovers_staged_draft_only_after_accounted_timeout(
+    connection_factory, tenant, usage_settled,
+):
+    from fyralis.providers.codex_transport import CodexCliInputReservation, CodexCliTimeout
+
+    app, ids, viewer, _, _ = _case(connection_factory, tenant)
+
+    class InterruptedAuthor(OneNativeAuthor):
+        def transport(self, command, prompt, workspace, timeout, environment, abort=None):
+            if self.contacts == 0:
+                super().transport(command, prompt, workspace, timeout, environment, abort)
+                error = CodexCliInputReservation if usage_settled == "input_reservation" else CodexCliTimeout
+                failure = error("Author ended after native staging")
+                failure.usage_settled = bool(usage_settled)
+                raise failure
+            self.contacts += 1
+            assert self.contacts == 2
+            assert "tool_output_token_limit=24000" in command
+            assert "BELIEF_RECONCILIATION_REQUEST_JSON_BEGIN" not in prompt
+            draft = json.loads(
+                prompt.split("NATIVE DRAFT RECOVERY JSON BEGIN\n")[1].split(
+                    "\nNATIVE DRAFT RECOVERY JSON END"
+                )[0]
+            )
+            assert draft.get("settled", draft.get("feedback", {}).get("settled")) is True
+            assert draft["submission"]["response"]["goal_updates"]
+            response = Path(command[command.index("--output-last-message") + 1])
+            response.write_text('{"result":{"done":true}}')
+            return subprocess.CompletedProcess(command, 0, "", "")
+
+    author = InterruptedAuthor()
+    runner = SharedIdentityBatchRunner(app, author, CONFIG)
+    if not usage_settled:
+        with pytest.raises(CodexCliTimeout):
+            runner.run(viewer, ids)
+        assert author.contacts == 1
+        assert _rows(connection_factory)["semantic_runs.goal_versions"] == []
+        with connection_factory() as connection:
+            assert connection.execute(
+                "select b.status,b.current_attempt,s.recovery_json #>> "
+                "'{state_draft,native_staging,feedback,settled}' from workflow_assimilation.batches b join "
+                "workflow_assimilation.shared_identity_sessions s using(tenant_id,batch_id) "
+                "where b.tenant_id=%s",
+                (tenant,),
+            ).fetchall() == [("retryable", 1, "true")]
+        return
+    completed = runner.run(viewer, ids)
+    assert completed.acknowledged and completed.batch.status.value == "complete"
+    assert completed.batch.current_attempt.attempt_number == 1 and author.contacts == 2
+    cold = _cold(connection_factory).run(viewer, ids)
+    assert cold.replayed and cold.batch == completed.batch
