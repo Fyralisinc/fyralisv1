@@ -768,7 +768,7 @@
         "feat/whatsapp-voice-questions": "7ab5722d5ea559c5fe83006fa99a5430f6baa46f",
         "codex/fyralisv1-consolidated": "aaef7ba2dcf0533c620bdf62deb3009c87503c6d"
       },
-      "current_blob": "a9bc1c335999738b7c1da6184e4143f5584b55e8",
+      "current_blob": "27ba906ff6eadd16b61653a84bc617404d7ab830",
       "matching_sources": [],
       "disposition": "combined; see preservation review and executed checks"
     },
@@ -15981,7 +15981,7 @@
         "feat/whatsapp-voice-questions": "b7533201a5cce0d5779813ab990ba0cbfe5071d4",
         "codex/fyralisv1-consolidated": "f218317bd2453e1751633b01381aae8e59e7adfd"
       },
-      "current_blob": "ec2f0ba353a53bab9963e3288a87d5655d2a1cb1",
+      "current_blob": "67af3aa4cec0f06288bde77a6c8ff0a2e9ce7dd2",
       "matching_sources": [],
       "disposition": "combined; see preservation review and executed checks"
     },
@@ -20793,12 +20793,9 @@
         "codex/shaurya-live-pilot-preflight": "48f6bdc755ea806a01e2ca16d028157ad68b4245",
         "codex/shaurya-workspace": "48f6bdc755ea806a01e2ca16d028157ad68b4245"
       },
-      "current_blob": "48f6bdc755ea806a01e2ca16d028157ad68b4245",
-      "matching_sources": [
-        "codex/shaurya-live-pilot-preflight",
-        "codex/shaurya-workspace"
-      ],
-      "disposition": "retained exact source"
+      "current_blob": "cb3b8cca66eff863f250ad72cbe46b837c2eea6d",
+      "matching_sources": [],
+      "disposition": "combined; see preservation review and executed checks"
     },
     {
       "path": "tests/app/test_jira_byoc_broker_core.py",
@@ -21399,7 +21396,7 @@
         "feat/whatsapp-voice-questions": "c7412265186912cc25f99c6c37017084ab10230a",
         "codex/fyralisv1-consolidated": "c7412265186912cc25f99c6c37017084ab10230a"
       },
-      "current_blob": "7655b9e033a66ac2798d1e8f48186cbf84d126f1",
+      "current_blob": "8e3658f9e34267bdf72bb25c494dd87c4dfa8aaa",
       "matching_sources": [],
       "disposition": "combined; see preservation review and executed checks"
     },

@@ -52,13 +52,39 @@ this integration.
 
 ## Verification
 
-Executed results and command groups will be recorded in `verification.json` beside the inventory.
+Executed results are recorded in [verification.json](artifacts/fyralis-saurya-20261205/verification.json).
+
+| Focused check | Result |
+| --- | --- |
+| Shaurya signed API/workspace/Collections |36 passed |
+| Frontend pilot screens, inbox, brief and state |76 passed |
+| Atomic author/corrector recovery |39 passed |
+| Migration/policy/review/Goal boundaries |26 passed |
+| Source participation/revocation/restart |7 passed |
+| ERP/SAP forward/body-preserving migrations |3 passed |
+| WhatsApp media and intake schema |22 passed, 1 optional skip |
+| WhatsApp gateway and native receive ACK |46 passed, 1 optional skip |
+| Production web build, public contracts, static preservation |Passed |
+
+The full native consolidation gate stopped after 91 passes at an older zero-correction fixture
+expectation for a newly delivered Goal. Restoring the incoming exact expectation passed all 7
+participation variants. The user then explicitly requested skipping CI checks; the full frontend
+run was stopped and the full native gate was not repeated. Neither is reported as a complete pass.
+The larger ERP/SAP runs retained their executed positive cases; their historical-prefix fixture
+failures were corrected and all three exact forward-migration witnesses passed separately.
+
+A further producer/consumer review caught native `voice_note=true` reaching spoken-question
+routing inside intake-only mode. The native intake fixture reproduced the constraint failure;
+the mode fence now preserves that recording as source Evidence without Ask or outbound delivery.
+The final focused regression passed both cases: native voice intake without outbound delivery,
+and ordinary spoken Ask. Temporary test databases were retired and the isolated server stopped.
+Generated synthetic fixture outputs remain under `/tmp/fyralis-saurya-generated-fixtures`, outside Git.
 The ordinary preservation gate must run before the native consolidation behavior gate. Test
 PostgreSQL is an independent local PG17/pgvector cluster with disposable fabricated databases.
 Original local PostgreSQL and other running services are untouched.
 
 Architecture was also measured on clean source-only archives of both exact input tips. The merged
-129 unbaselined occurrences are inherited from their union (WhatsApp47, Shaurya83), with no new
+129 unbaselined occurrences are inherited from their union (WhatsApp 47, Shaurya 83), with no new
 path/diagnostic multiplicity beyond that union. The raw architecture gate remains failing; its
 baseline was not expanded. [Comparison](artifacts/fyralis-saurya-20261205/architecture-comparison.json).
 
@@ -72,3 +98,12 @@ upgrade requires a separately reviewed plan. No automatic ledger bypass was adde
 
 Full frontend and native gate outcomes are recorded separately from focused pilot checks. No
 inherited failure baseline is widened or hidden to make this branch appear qualified.
+
+## Git closeout
+
+Branch: `codex/fyralis-saurya`, base `origin/codex/whatsapp-gateway-integration` at `29748e7c`.
+Merge: `7b2b60f2`, with every requested source tip retained as ancestry. The final focused correction
+and verification records are committed on the same branch. No source branch or `main` changed.
+Not pushed; no PR opened. Four learning records were updated meaningfully; existing TODOs and
+qualification deferrals remain preserved. No owner action is required for local consolidation.
+Full CI remains skipped at the user's explicit request; architecture debt is inherited and visible.

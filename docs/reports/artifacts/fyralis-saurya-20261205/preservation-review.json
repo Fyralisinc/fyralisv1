@@ -3363,5 +3363,10 @@
         "after": "0eef6e5f3278835abd83ac2178ca79615e933a0ec9dbc77751bda8cb66025cb9"
       }
     }
+  },
+  "final_focused_corrections": {
+    "changes": {},
+    "late_goal_review": "Incoming Shaurya fixture requires exactly one same-author correction for a newly acquired Goal and zero for incidental State; all7 signed source/revocation/restart cases passed. No independent reviewer added.",
+    "voice_intake": "New voice_note producer metadata must never route intake-only media into a spoken Ask. The native intake fixture now includes that actual flag, preserving original recording, source reads, Finance correction and no outbound delivery."
   }
 }

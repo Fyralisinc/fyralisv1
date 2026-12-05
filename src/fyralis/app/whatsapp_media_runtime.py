@@ -685,7 +685,7 @@ class WhatsAppMediaWorkerV1:
                     failure_category="media_unreadable",
                 )
                 return
-            if message.voice_note and (
+            if self.intake_audience is None and message.voice_note and (
                 message.admission_mode == "bot"
                 or (message.admission_mode == "self-chat" and self.questions is not None)
             ):

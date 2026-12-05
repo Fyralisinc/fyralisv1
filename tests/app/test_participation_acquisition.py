@@ -303,7 +303,7 @@ def test_acquired_uncited_original_is_checked_at_publication_and_reauthorized(
     assert saved["recovery"]["state_draft"].get("core_participation_review") is None
     assert len(saved["searches"]) == 1
     assert model.authors == 1
-    assert model.corrections == 0
+    assert model.corrections == int(new_context == "goal")
     assert model.reviews == 0
     cold = SharedIdentityBatchRunner(app, Model(forbidden=True), CONFIG)
     assert cold.run(viewer, ids).replayed

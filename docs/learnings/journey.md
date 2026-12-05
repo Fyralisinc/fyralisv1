@@ -2,6 +2,11 @@
 
 ## 2026-12-05 — Consolidate the five requested Fyralis branches
 
+Final focused verification found and corrected the native voice/intake crossing and restored the
+incoming exact late-Goal correction expectation. The user explicitly requested skipping CI checks:
+stop the broad frontend run and leave full-CI qualification open. Retain the executed focused
+passes and failed-then-corrected receipts; do not represent the interrupted/full gates as passing.
+
 Current position: `codex/fyralis-saurya` starts from WhatsApp integration29748e7c and merges
 Shaurya preflight7ddbc0b2. Their ancestors already cover workspace, voice questions and consolidated;
 shared commits are not reapplied. All source-tip paths, immutable SQL and109 consolidation IDs are

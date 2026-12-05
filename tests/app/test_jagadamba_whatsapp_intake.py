@@ -312,6 +312,7 @@ def test_intake_custody_evidence_denial_and_replay_without_whatsapp_sends(
             sender_identity_digest="b" * 64,
             received_at=NOW,
             message_kind=message_kind,
+            voice_note=message_kind == "audio",
             caption="@ask-fyralis do not run a question from this caption",
             media=WhatsAppGatewayMediaV1(
                 sha256=digest,
