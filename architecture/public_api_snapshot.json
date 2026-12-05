@@ -137817,6 +137817,53 @@
       "content_length"
     ]
   },
+  "fyralis.connectors.sap_b1.types.SapB1ConfigV1": {
+    "additionalProperties": false,
+    "properties": {
+      "company_db": {
+        "maxLength": 256,
+        "minLength": 1,
+        "title": "Company Db",
+        "type": "string"
+      },
+      "credential_ref": {
+        "default": "secret://sap-b1",
+        "pattern": "^secret://[^\\s]{1,500}$",
+        "title": "Credential Ref",
+        "type": "string"
+      },
+      "database_engine": {
+        "default": "hana",
+        "enum": [
+          "hana",
+          "sql"
+        ],
+        "title": "Database Engine",
+        "type": "string"
+      },
+      "resource": {
+        "enum": [
+          "Items",
+          "BusinessPartners",
+          "Orders",
+          "Invoices"
+        ],
+        "title": "Resource",
+        "type": "string"
+      },
+      "service_root": {
+        "maxLength": 2048,
+        "minLength": 1,
+        "title": "Service Root",
+        "type": "string"
+      }
+    },
+    "required": [
+      "service_root",
+      "company_db",
+      "resource"
+    ]
+  },
   "fyralis.connectors.signal.normalization.SignalNativeControlV1": {
     "$defs": {
       "SignalAttachmentMetadataV1": {
