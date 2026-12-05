@@ -1,5 +1,20 @@
 # Engineering learnings
 
+## LRN-20261205-SAP-PREFLIGHT-SEAM — Reuse native validation through its public owner
+
+Behavioral tests and strict types did not detect a new app gate's private connector import.
+The scoped architecture checker did. Promote the existing native class/definitions through the
+connector facade, preserve exact identity and update the one affected contract snapshot; do not
+duplicate validation or add an architecture-baseline exception. Retain the original failing import
+proof and the corrected identity/schema/boundary checks. Call the checker with a resolved file
+path and its actual source root; a guessed `src` root invents the wrong component owner.
+
+Independent subprocess tests import dependencies afresh. Pin every affected dependency or record
+changes honestly: unchanged module/script hashes alone do not make a facade-changing aggregate a
+fully frozen runtime receipt. Map the final import-only change explicitly and prove its exact
+identity, unchanged schemas, scoped behavior and actual corrected CLI boundary before acceptance.
+[Execution and proof mapping](../reports/sap-b1-partner-execution-20261205.md).
+
 ## 2026-12-05 — Independent schema constraints require a behavioral union
 
 Textually merging intake-only and voice/terminal-reply migrations leaves mutually restrictive

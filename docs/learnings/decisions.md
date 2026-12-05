@@ -1,5 +1,27 @@
 # Decision record
 
+## DEC-20261205-SAP-PARTNER-PREFLIGHT — Offline declarations carry no activation authority
+
+The owner has no selected partner and explicitly requests the offline onboarding gate first.
+Keep G0 profile classification in a closed versioned app contract and bounded repository checker,
+before existing native source registration, credential custody and acquisition. The report contains
+fixed diagnostics and required conditional packages, with `activation_authorized=false`; eligibility
+means only eligibility to request separately authorized sandbox qualification. Independent company,
+known-record and visibility references are declarations requiring later remote proof, not observed
+SAP facts. Discovery does not expand approved resources, and unknown counts are not verified zero.
+
+This contract is needed because the existing one-resource SAP runtime config cannot express partner
+approval, identity attestations, independent controls and numeric acceptance targets. Reuse the
+existing Contract and SAP endpoint/resource validation. Add no database schema, migration, dependency,
+credential resolver, lifecycle transition, alternate ingestion/canonical path or runtime activation.
+Promote the existing SAP config/resource definitions through the connector public facade and
+snapshot that existing config; prove exact identity rather than importing connector internals
+from a new app owner or duplicating validation. Existing config semantics remain unchanged.
+G0's actual partner exit and G1 onward stay blocked on their original prerequisites. Preserve the
+CI skip and separately deferred ERP performance gate. Master owns architecture and integration;
+independent QA owns acceptance witnesses in a separate worktree.
+[Scope, ownership and evidence](../reports/sap-b1-partner-execution-20261205.md).
+
 ## DEC-20261205-FIVE-BRANCH-CONSOLIDATION — Preserve independent runtime behavior
 
 Use an ordinary merge of the two ancestry-maximal requested tips, retaining all five inputs as

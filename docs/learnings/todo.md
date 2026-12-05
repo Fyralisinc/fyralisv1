@@ -1,5 +1,15 @@
 # Explicitly deferred work
 
+## 2026-12-05 — Resume only offline partner-hosted SAP onboarding
+
+The owner explicitly selects “No partner selected; build and test the offline onboarding gate
+first.” This resumes G0 declaration/classification engineering and scoped independent local QA.
+It does not close the actual partner contract, authorize live SAP/credentials, or satisfy G1–G8.
+Conditional G9–G11 require an evidenced partner/workflow need. Keep the historical ERP3.507275s
+against2s performance failure and its optimization/reruns deferred, preserve paused runs and
+allowances, and keep CI skipped. The [execution register](../reports/sap-b1-partner-execution-20261205.md)
+owns current package status; no simulator or offline-profile pass retires these prerequisites.
+
 ## 2026-11-27 — Continuous SAP simulator synchronization completed locally
 
 Completion update2026-11-27: current sync-qualification-v3 passed141component/18native cases with

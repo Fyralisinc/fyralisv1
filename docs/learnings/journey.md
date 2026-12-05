@@ -1,5 +1,34 @@
 # Implementation journey
 
+## 2026-12-05 — Complete the offline partner-hosted SAP B1 onboarding gate
+
+Current position: the owner has no partner selected and explicitly chose the offline G0 gate
+first. `53317c6d` adds a closed declaration/report contract, bounded JSON checker, correction tests
+and operator runbook; `bd645440` integrates independent QA. Reports contain fixed diagnostics and
+`activation_authorized=false`. Identity/known-record/visibility references remain externally
+asserted inputs, not observed SAP facts. Missing/unknown counts cannot establish affirmative zero,
+and discovery cannot expand native grants. G9/G10/G11 requirements remain explicit blockers.
+
+Requirement → affected paths → proof: the app gate reuses exact native SAP validation through
+the connector public facade; the existing config alone is added to its public snapshot. Existing
+onboarding, credential, acquisition, cursor, custody, canonical, business, SQL and runtime owners
+retain their behavior. Master’s 22 core/contract and 2 actual CLI correction nodes pass on final bytes;
+strict types, scoped lint/format and architecture pass. Facade lint retains exactly 93 inherited
+diagnostics with no additions. Independent 67-case receipt, 10 safety probes, three tester reviews,
+source pins and the import-only successor mapping are in the
+[execution register](../reports/sap-b1-partner-execution-20261205.md). The 67-case aggregate is explicitly
+not a fully frozen dependency receipt; its facade changed during execution. Preserve interrupted
+runs and original typing/private-import/harness failures rather than claiming them qualified.
+
+Master configuration was verified as GPT 6.1 Sol/high; implementation/QA specialists used explicit
+GPT 6.1 Sol/medium overrides. All 58 plan IDs remain tracked; 4 local declaration subsets pass, 54 later
+cases remain unexecuted/conditional, and the actual partner G0 exit is still blocked. No real SAP,
+credentials, live models, deployment or production activation. CI stays skipped and the separately
+deferred 3.507275s/2s ERP performance gate remains unchanged. Decisions records the zero-authority
+preflight/public-owner choice, TODO records the exact resumed offline scope, and learnings records
+the native-seam/dependency-custody correction. No database schema, migration or dependency added;
+no old runtime or compatibility path removed. Overall: BLOCKED — PARTNER ACCESS OR INFORMATION.
+
 ## 2026-12-05 — Plan partner-hosted SAP B1 ingestion closure
 
 Current position: the partner-hosted ingestion plan proposes P0 direct connection, authority,
