@@ -60,7 +60,7 @@ def prepared(native, version):
     return replace(native.executor(), config=config, alternate_page_reader=read)
 
 
-def captured_delivery(native, executor, offset):
+def captured_delivery(native, executor, offset, *, observe=True):
     capture = executor.process_one(resource_id=native.resource.resource_id)
     raw = native.objects.read(capture.receipt.object_receipt.object_key)
     wire = native.broker.messages[-1]
@@ -84,7 +84,8 @@ def captured_delivery(native, executor, offset):
         bindings=bindings,
     )
     authority = registration.authority_loader(envelope.authority_assertion)
-    registration.authority_observer(envelope, authority)
+    if observe:
+        registration.authority_observer(envelope, authority)
     canonical = NormalizedDeliveryV1(
         cluster_id="cached-native-effects",
         stream_name="fyralis.v1.normalized.sap_b1",
@@ -347,3 +348,189 @@ def test_queued_pause_waits_for_canonical_effect_then_queued_reader_rechecks(
         registration.coordinator(delivery, fresh, descriptor).outcome
         == "EVIDENCE_STORED_PENDING_GROUNDING"
     )
+
+
+def test_cleanup_pause_waits_for_existing_effect_guard_then_preserves_custody(
+    native: Native, monkeypatch
+):
+    import threading
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+
+    from fyralis.connectors import guard_acquisition_effects_v1
+    from fyralis.connectors.runtime import PostgresAcquisitionState
+    from fyralis.connectors.sap_b1 import acquisition
+
+    native.raw = b'{"value":[{"ItemCode":"cleanup","ItemName":"literal retained page"}]}'
+    original = acquisition.read_page
+
+    def cleanup(*args, **kwargs):
+        return replace(original(*args, **kwargs), session_cleanup_required=True)
+
+    monkeypatch.setattr(acquisition, "read_page", cleanup)
+    receipt_ready = threading.Event()
+    pids = []
+
+    def connect():
+        connection = native.connect()
+        pids.append(connection.info.backend_pid)
+        return connection
+
+    def stage(value):
+        if value == "receipt_persisted":
+            receipt_ready.set()
+
+    executor = replace(
+        native.executor(), state=PostgresAcquisitionState(connect), after_stage=stage
+    )
+    queued = False
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        with guard_acquisition_effects_v1(native.connect, native.installation):
+            future = pool.submit(executor.process_one, resource_id=native.resource.resource_id)
+            assert receipt_ready.wait(4), "custody boundary did not complete"
+            end = time.monotonic() + 2
+            while time.monotonic() < end:
+                with native.connect() as connection:
+                    waiting = connection.execute(
+                        "SELECT 1 FROM pg_locks WHERE pid=ANY(%s) AND locktype='advisory' AND NOT granted",
+                        (pids,),
+                    ).fetchone()
+                if waiting:
+                    queued = True
+                    break
+                if future.done():
+                    break
+                time.sleep(0.01)
+            print(
+                "CACHED_CLEANUP_OBSERVATION "
+                + json.dumps(
+                    {
+                        "exclusive_writer_queued": queued,
+                        "completed_while_shared_guard": future.done(),
+                    }
+                )
+            )
+        capture = future.result(timeout=5)
+    assert queued, "cleanup pause bypassed the active publication effect guard"
+    assert capture.cursor.cursor_version == 1
+    assert capture.attempt.provider_condition == "sap_session_cleanup_required"
+    assert native.objects.write_count == native.broker.publish_count == 1
+    with native.connect() as connection:
+        assert connection.execute(
+            "SELECT paused FROM connector_runtime.ingestion_installations WHERE connector_installation_id=%s",
+            (native.installation.connector_installation_id,),
+        ).fetchone() == (True,)
+    before = list(native.calls)
+    native.state.set_paused(
+        native.installation,
+        paused=False,
+        operator_id="fixture",
+        reason="external session cleanup explicitly completed",
+        now=NOW,
+    )
+    assert native.executor().process_one(resource_id=native.resource.resource_id) is None
+    assert native.calls == before
+
+
+@pytest.mark.parametrize("version", ("service_layer", "database-v2"))
+def test_worker_pause_after_canonical_before_observer_recovers_retained_delivery_to_app(
+    native: Native, version, monkeypatch
+):
+    from fyralis.app.evidence_coordinator import (
+        EvidenceCoordinatorWorker,
+        PostgresPipelineDeliveryStore,
+        StaticEvidenceCapabilityRegistry,
+    )
+    from fyralis.foundation import FrozenClock
+    from tests.app.test_evidence_coordinator_worker import FakeConsumer
+    from tests.deployment.test_sap_b1_demo import demo
+
+    executor = prepared(native, version)
+    registration, authority, descriptor, envelope, canonical = captured_delivery(
+        native, executor, 0, observe=False
+    )
+    retained = RawDeliveryV1(
+        stream_name=canonical.stream_name,
+        partition=canonical.partition,
+        offset=canonical.offset,
+        message=canonical.envelope_bytes,
+    )
+    paused = []
+
+    def commit_then_pause(*args):
+        result = registration.coordinator(*args)
+        if not paused:
+            native.state.set_paused(
+                native.installation,
+                paused=True,
+                operator_id="fixture",
+                reason="pause after canonical receipt before observer",
+                now=NOW,
+            )
+            paused.append(result)
+        return result
+
+    patched = replace(registration, coordinator=commit_then_pause)
+    registry = StaticEvidenceCapabilityRegistry((patched,))
+    first_consumer = FakeConsumer([retained])
+    first = EvidenceCoordinatorWorker(
+        first_consumer,
+        registry,
+        PostgresPipelineDeliveryStore(native.connect, clock=lambda: NOW),
+        canonical.cluster_id,
+    )
+    with pytest.raises(PermissionError):
+        first.process_one()
+    assert first_consumer.commits == [] and len(paused) == 1
+    with native.connect() as connection:
+        assert connection.execute("SELECT count(*) FROM evidence.items").fetchone() == (1,)
+        assert connection.execute(
+            "SELECT count(*) FROM ingestion.normalized_delivery_receipts WHERE evidence_id IS NOT NULL"
+        ).fetchone() == (1,)
+        for table in (
+            "installation_authorization_heads",
+            "scope_authorization_heads",
+            "primary_lifecycle_heads",
+            "item_lifecycle_heads",
+        ):
+            assert connection.execute("SELECT count(*) FROM ingestion." + table).fetchone() == (0,)
+    calls = list(native.calls)
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError(
+            "canonical retained-delivery recovery cannot read source or raw objects"
+        )
+
+    monkeypatch.setattr(native.objects, "read", forbidden)
+    from fyralis.connectors.sap_b1 import acquisition
+
+    monkeypatch.setattr(acquisition, "read_page", forbidden)
+    native.state.set_paused(
+        native.installation,
+        paused=False,
+        operator_id="fixture",
+        reason="explicit corrected worker resume",
+        now=NOW,
+    )
+    retry_consumer = FakeConsumer([retained])
+    retry = EvidenceCoordinatorWorker(
+        retry_consumer,
+        registry,
+        PostgresPipelineDeliveryStore(native.connect, clock=lambda: NOW),
+        canonical.cluster_id,
+    )
+    recovered = retry.process_one()
+    assert recovered == paused[0] and len(retry_consumer.commits) == 1
+    assert native.calls == calls
+    with native.connect() as connection:
+        assert connection.execute("SELECT count(*) FROM evidence.items").fetchone() == (1,)
+        assert connection.execute(
+            "SELECT count(*) FROM ingestion.normalized_delivery_receipts WHERE evidence_id IS NOT NULL"
+        ).fetchone() == (1,)
+    clock = FrozenClock(NOW)
+    grounded = demo.ground_pending(native.connect, native.installation, clock=clock)
+    app = demo.read_existing_app(native.connect, native.installation, clock=clock)
+    assert len(grounded["decisions"]) == 1
+    assert [o["candidate"]["content"] for o in app["originals"]] == [envelope.root.payload.content]
+    assert app["outbox_consumed"] is False and app["observed_handoff"]["tenant_semantic_runs"] == 0
+    assert native.calls == calls
