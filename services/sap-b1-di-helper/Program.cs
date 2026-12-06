@@ -56,15 +56,12 @@ interface IReadItems
 }
 sealed class FakeItems : IReadItems
 {
-    readonly JsonElement request, fixture; readonly string fault; readonly Trace trace; readonly Encoding encoding;
+    readonly JsonElement request; JsonElement fixture; readonly string fixturePath; readonly string fault; readonly Trace trace; readonly Encoding encoding;
     string[] keys = [];
     public FakeItems(JsonElement request, string path, string fault, Trace trace)
     {
         this.request = request; this.fault = fault; this.trace = trace;
-        if (new FileInfo(path).Length > 65536) throw new SafeFailure("di_invalid_result");
-        using var parsed = JsonDocument.Parse(File.ReadAllBytes(path), new JsonDocumentOptions { MaxDepth = 16 }); fixture = parsed.RootElement.Clone();
-        Wire.Fields(fixture, "company", "records");
-        if (fixture.GetProperty("records").GetArrayLength() != 32) throw new SafeFailure("di_invalid_result");
+        fixturePath = path;
         encoding = request.GetProperty("dbServerType").GetString() == "dst_MSSQL2019" ? Encoding.Unicode : Encoding.BigEndianUnicode;
     }
     void Fault(string phase)
@@ -75,7 +72,17 @@ sealed class FakeItems : IReadItems
         if (fault == "death" && phase == "read") Environment.Exit(7);
     }
     int Compare(string a, string b) => encoding.GetBytes(a).AsSpan().SequenceCompareTo(encoding.GetBytes(b));
-    public void Connect() { trace.Event("connect"); Fault("connect"); }
+    public void Connect()
+    {
+        trace.Event("connect"); Fault("connect");
+        // Provider bytes are inaccessible until the parent grants Connect.
+        if (new FileInfo(fixturePath).Length > 65536) throw new SafeFailure("di_invalid_result");
+        using var parsed = JsonDocument.Parse(File.ReadAllBytes(fixturePath), new JsonDocumentOptions { MaxDepth = 16 });
+        fixture = parsed.RootElement.Clone();
+        Wire.Fields(fixture, "company", "records");
+        if (fixture.GetProperty("records").GetArrayLength() != 32) throw new SafeFailure("di_invalid_result");
+        trace.Event("fixture_preparation_records", 32);
+    }
     public void Identity() { trace.Event("identity"); Fault("identity"); if (fixture.GetProperty("company").GetString() != request.GetProperty("company").GetString()) throw new SafeFailure("di_identity_mismatch"); }
     public string[] Enumerate()
     {
@@ -100,7 +107,11 @@ static class Program
     {
         int result = 1; Thread owner = new(() => result = Run(args));
         if (OperatingSystem.IsWindows()) owner.SetApartmentState(ApartmentState.STA);
-        owner.Start(); owner.Join(); return result;
+        owner.Start();
+        // This independent process watchdog also runs when the supervising parent dies.
+        // Never release COM from this thread: terminate the isolated hung process.
+        if (!owner.Join(TimeSpan.FromSeconds(28))) Environment.Exit(124);
+        return result;
     }
     static int Run(string[] args)
     {
@@ -157,7 +168,16 @@ static class Program
                 }
                 return 0;
             }
-            finally { trace.Event("owner_exit"); }
+            finally
+            {
+                // Lost/malformed IPC still tears down on the owning thread, exactly once.
+                if (connected && !cleanup)
+                {
+                    cleanup = true;
+                    try { backend.Cleanup(); } catch { }
+                }
+                trace.Event("owner_exit");
+            }
         }
         catch (Exception error)
         {

@@ -59,6 +59,8 @@ def helper():
         str(artifact),
         hashlib.sha256(artifact.read_bytes()).hexdigest(),
         hashlib.sha256(executable.read_bytes()).hexdigest(),
+        hashlib.sha256(artifact.with_suffix(".runtimeconfig.json").read_bytes()).hexdigest(),
+        hashlib.sha256(artifact.with_suffix(".deps.json").read_bytes()).hexdigest(),
     )
 
 
@@ -274,3 +276,309 @@ def test_closed_composition_rejects_arbitrary_flags_before_secrets(helper):
                 helper_command=replace(helper, argv=argv),
             )
     assert calls == []
+
+
+def test_denied_authority_precedes_file_pin_reads_and_child(helper, monkeypatch):
+    import fyralis.connectors.sap_b1.di_api as reader
+
+    calls = []
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "read_bytes", lambda _: calls.append("file"))
+        patch.setattr(reader.subprocess, "Popen", lambda *a, **k: calls.append("child"))
+
+        def deny():
+            raise PermissionError("authority-withdrawn")
+
+        with pytest.raises(PermissionError, match="authority-withdrawn"):
+            read_di_api_page(
+                di_config(),
+                "",
+                lambda _: calls.append("secret"),
+                check_authority=deny,
+                helper_command=helper,
+            )
+        assert calls == []
+    assert len(read(helper).records) == 8
+
+
+@pytest.mark.parametrize("field", ["runtimeconfig_sha256", "deps_sha256"])
+def test_managed_support_file_pin_failure_before_secret_or_child(helper, monkeypatch, field):
+    import fyralis.connectors.sap_b1.di_api as reader
+
+    calls = []
+    with monkeypatch.context() as patch:
+        patch.setattr(reader.subprocess, "Popen", lambda *a, **k: calls.append("child"))
+        with pytest.raises(SapB1Failure, match="di_helper_pin_mismatch"):
+            read_di_api_page(
+                di_config(),
+                "",
+                lambda _: calls.append("secret"),
+                check_authority=lambda: None,
+                helper_command=replace(helper, **{field: "0" * 64}),
+            )
+        assert calls == []
+    assert len(read(helper).records) == 8
+
+
+def test_consistency_profile_is_bound_to_helper_backend(helper):
+    with pytest.raises(SapB1Failure, match="di_profile_mismatch"):
+        read(helper, di_config(consistency="owner_stable_extract"))
+    com = replace(helper, argv=(*helper.argv[:2], "--com"))
+    with pytest.raises(SapB1Failure, match="di_profile_mismatch"):
+        read(com)
+    assert len(read(helper).records) == 8
+
+
+def test_child_environment_excludes_hooks_additional_deps_and_central_secrets(helper, monkeypatch):
+    import fyralis.connectors.sap_b1.di_api as reader
+
+    actual = reader.subprocess.Popen
+    observed = []
+    for name in (
+        "DOTNET_STARTUP_HOOKS",
+        "DOTNET_ADDITIONAL_DEPS",
+        "DOTNET_SHARED_STORE",
+        "CORECLR_PROFILER_PATH",
+        "FYRALIS_CENTRAL_PASSWORD",
+    ):
+        monkeypatch.setenv(name, "vendor-secret-marker-invalid-injection")
+
+    def spawn(*args, **kwargs):
+        observed.append(kwargs["env"])
+        return actual(*args, **kwargs)
+
+    monkeypatch.setattr(reader.subprocess, "Popen", spawn)
+    assert len(read(helper).records) == 8
+    assert len(observed) == 1
+    assert set(observed[0]) <= {
+        "DOTNET_CLI_TELEMETRY_OPTOUT",
+        "DOTNET_MULTILEVEL_LOOKUP",
+        "DOTNET_EnableDiagnostics",
+        "SYSTEMROOT",
+    }
+    assert "vendor-secret-marker" not in json.dumps(observed)
+
+
+def test_permission_error_midphase_preserved_and_cleanup_fresh(helper, tmp_path):
+    trace = tmp_path / "permission.jsonl"
+    calls = 0
+
+    def check():
+        nonlocal calls
+        calls += 1
+        if calls >= 7:
+            raise PermissionError("authority-withdrawn")
+
+    with pytest.raises(PermissionError, match="authority-withdrawn"):
+        read(replace(helper, argv=(*helper.argv, "--trace", str(trace))), check=check)
+    assert calls == 8
+    events = [json.loads(line) for line in trace.read_text().splitlines()]
+    assert sum(e["operation"] == "read" for e in events) == 1
+    assert sum(e["operation"] == "cleanup" for e in events) == 1
+    assert len({e["thread"] for e in events}) == 1
+    assert len(read(helper).records) == 8
+
+
+def _wire_request():
+    # Independently authored protocol fields, no reader request encoder under test.
+    return dict(
+        protocol="sap-b1-di-helper-v1",
+        command="readItems",
+        company="DI_FIXTURE_ALPHA",
+        server="fixture.invalid",
+        sldServer="sld.invalid",
+        sldPort=40000,
+        dbServerType="dst_MSSQL2019",
+        after=None,
+        user="fixture-user",
+        password="fixture-password",
+        bitness=64,
+        sdkVersion="fake-offline",
+        b1Patch="fake-offline",
+        windowsVersion="fake-offline",
+    )
+
+
+def _send(stream, value):
+    import struct
+
+    raw = json.dumps(value, separators=(",", ":")).encode()
+    stream.write(struct.pack(">I", len(raw)) + raw)
+    stream.flush()
+
+
+def _receive(stream):
+    import struct
+
+    header = stream.read(4)
+    assert len(header) == 4
+    size = struct.unpack(">I", header)[0]
+    assert size <= 65536
+    return json.loads(stream.read(size))
+
+
+def test_ready_does_not_open_provider_fixture_then_connect_is_classified(helper, tmp_path):
+    import subprocess
+
+    missing = tmp_path / "does-not-exist.json"
+    process = subprocess.Popen(
+        (*helper.argv[:2], "--fake", str(missing)),
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    try:
+        _send(process.stdin, _wire_request())
+        assert _receive(process.stdout) == dict(kind="ready")
+        _send(process.stdin, dict(permit="connect", sequence=0))
+        assert _receive(process.stdout) == dict(kind="error", condition="di_connect_failed")
+        _send(process.stdin, dict(permit="cleanup", sequence=1))
+        assert _receive(process.stdout) == dict(kind="ok", phase="cleanup")
+        assert process.wait(timeout=3) == 0
+        assert process.stderr.read() == b""
+    finally:
+        if process.poll() is None:
+            process.kill()
+        process.wait(timeout=3)
+    assert len(read(helper).records) == 8
+
+
+def test_connected_ipc_eof_cleans_once_on_owner_thread(helper, tmp_path):
+    import subprocess
+
+    trace = tmp_path / "eof.jsonl"
+    process = subprocess.Popen(
+        (*helper.argv, "--trace", str(trace)),
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    try:
+        _send(process.stdin, _wire_request())
+        assert _receive(process.stdout) == dict(kind="ready")
+        _send(process.stdin, dict(permit="connect", sequence=0))
+        assert _receive(process.stdout) == dict(kind="ok", phase="connect")
+        process.stdin.close()
+        assert process.wait(timeout=3) != 0
+        assert process.stderr.read() == b""
+    finally:
+        if process.poll() is None:
+            process.kill()
+        process.wait(timeout=3)
+    events = [json.loads(line) for line in trace.read_text().splitlines()]
+    assert [e["operation"] for e in events].count("cleanup") == 1
+    assert [e["operation"] for e in events].count("release") == 1
+    assert len({e["thread"] for e in events}) == 1
+
+
+def test_stderr_8193rd_byte_is_detected_promptly():
+    import subprocess
+    import sys
+
+    from fyralis.connectors.sap_b1.di_api import _Pipe
+
+    child = subprocess.Popen(
+        (sys.executable, "-c", 'import os,time;os.write(2,b"x"*8193);time.sleep(3)'),
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    pipe = _Pipe(child)
+    start = time.monotonic()
+    try:
+        with pytest.raises(SapB1Failure, match="di_protocol_failed"):
+            pipe.receive(start + 1)
+        assert pipe.stderr_overflow.is_set() and time.monotonic() - start < 1
+    finally:
+        child.kill()
+        child.wait(timeout=2)
+        pipe.outgoing.put_nowait(None)
+        for stream in (child.stdin, child.stdout, child.stderr):
+            stream.close()
+        for thread in pipe.threads:
+            thread.join(0.1)
+
+
+def test_independent_watchdog_terminates_hung_owner_after_lost_ipc(helper):
+    import subprocess
+
+    child = subprocess.Popen(
+        (*helper.argv, "--fault", "hang_read"),
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    start = time.monotonic()
+    try:
+        _send(child.stdin, _wire_request())
+        assert _receive(child.stdout) == dict(kind="ready")
+        for sequence, phase in enumerate(("connect", "identity", "enumerate")):
+            _send(child.stdin, dict(permit=phase, sequence=sequence))
+            response = _receive(child.stdout)
+            assert response["kind"] == "ok" and response["phase"] == phase
+        _send(child.stdin, dict(permit="read", sequence=3, index=0))
+        child.stdin.close()
+        assert child.wait(timeout=31) == 124
+        assert 26 <= time.monotonic() - start < 31
+        assert child.stderr.read() == b""
+    finally:
+        if child.poll() is None:
+            child.kill()
+        child.wait(timeout=3)
+
+
+def test_unreaped_child_never_blocks_on_buffered_stream_close(helper, monkeypatch):
+    import queue
+    import subprocess
+
+    import fyralis.connectors.sap_b1.di_api as reader
+
+    calls = []
+
+    class BlockedStream:
+        def close(self):
+            calls.append("closed-buffered-stream")
+            raise AssertionError("closing this stream could block on its reader lock")
+
+    class UnreapedProcess:
+        stdin = stdout = stderr = BlockedStream()
+
+        def poll(self):
+            return None
+
+        def kill(self):
+            calls.append("kill")
+
+        def wait(self, timeout):
+            calls.append(("wait", timeout))
+            raise subprocess.TimeoutExpired("pinned-helper", timeout)
+
+    class ControlledPipe:
+        outgoing = queue.Queue(maxsize=1)
+        threads = ()
+
+        def __init__(self, _):
+            self.responses = iter(
+                [
+                    dict(kind="ready"),
+                    dict(kind="error", condition="di_connect_failed"),
+                    dict(kind="ok", phase="cleanup"),
+                ]
+            )
+
+        def send(self, _):
+            pass
+
+        def receive(self, _):
+            return next(self.responses)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(reader.subprocess, "Popen", lambda *a, **k: UnreapedProcess())
+        patch.setattr(reader, "_Pipe", ControlledPipe)
+        start = time.monotonic()
+        with pytest.raises(SapB1Failure, match="di_connect_failed"):
+            read(helper)
+        assert time.monotonic() - start < 0.5
+    assert calls[0] == "kill" and len(calls) == 2
+    assert calls[1][0] == "wait" and 0 < calls[1][1] <= 2
+    assert len(read(helper).records) == 8

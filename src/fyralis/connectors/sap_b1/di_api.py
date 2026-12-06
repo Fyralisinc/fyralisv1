@@ -9,6 +9,7 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import json
+import os
 import queue
 import re
 import struct
@@ -34,6 +35,8 @@ class DiApiHelperCommand:
     artifact_path: str
     artifact_sha256: str
     executable_sha256: str
+    runtimeconfig_sha256: str
+    deps_sha256: str
 
 
 def di_api_key_order(config: SapB1DiApiConfigV1, key: str) -> bytes:
@@ -128,9 +131,7 @@ def _pinned(command: DiApiHelperCommand) -> tuple[str, ...]:
             or hashlib.sha256(artifact.read_bytes()).hexdigest() != command.artifact_sha256
         ):
             raise ValueError()
-        if executable == artifact:
-            options = command.argv[1:]
-        elif (
+        if (
             executable.name in {"dotnet", "dotnet.exe"}
             and len(command.argv) > 1
             and command.argv[1] == str(artifact)
@@ -138,6 +139,21 @@ def _pinned(command: DiApiHelperCommand) -> tuple[str, ...]:
         ):
             options = command.argv[2:]
         else:
+            raise ValueError()
+        # These exact files are loaded before Main. Reject unpinned development probing.
+        for suffix, expected in (
+            (".runtimeconfig.json", command.runtimeconfig_sha256),
+            (".deps.json", command.deps_sha256),
+        ):
+            sibling = artifact.with_suffix(suffix)
+            if (
+                not re.fullmatch("[0-9a-f]{64}", expected)
+                or not sibling.is_file()
+                or sibling.stat().st_size > 65536
+                or hashlib.sha256(sibling.read_bytes()).hexdigest() != expected
+            ):
+                raise ValueError()
+        if artifact.with_suffix(".runtimeconfig.dev.json").exists():
             raise ValueError()
         if options == ("--com",):
             return command.argv
@@ -173,6 +189,20 @@ def _pinned(command: DiApiHelperCommand) -> tuple[str, ...]:
         return command.argv
     except (ValueError, OSError, TypeError):
         raise SapB1Failure("di_helper_pin_mismatch") from None
+
+
+def _child_environment() -> dict[str, str]:
+    """No central credentials, .NET startup hooks, added deps or probing inherited."""
+    environment = {
+        "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+        "DOTNET_MULTILEVEL_LOOKUP": "0",
+        "DOTNET_EnableDiagnostics": "0",
+    }
+    if os.name == "nt":
+        system_root = os.environ.get("SYSTEMROOT", "")
+        if system_root and Path(system_root).is_absolute():
+            environment["SYSTEMROOT"] = system_root
+    return environment
 
 
 class _Pipe:
@@ -217,16 +247,19 @@ class _Pipe:
         assert self.process.stderr is not None
         # Drain incrementally; never retain or emit vendor text.
         total = 0
-        while True:
-            raw = self.process.stderr.read(1024)
-            if not raw:
-                return
-            total += len(raw)
-            if total > 8192:
-                self.stderr_overflow.set()
-                with contextlib.suppress(queue.Full):
-                    self.events.put_nowait(ValueError())
-                return
+        try:
+            while True:
+                raw = os.read(self.process.stderr.fileno(), min(1024, 8193 - total))
+                if not raw:
+                    return
+                total += len(raw)
+                if total > 8192:
+                    self.stderr_overflow.set()
+                    with contextlib.suppress(queue.Full):
+                        self.events.put_nowait(ValueError())
+                    return
+        except OSError:
+            return
 
     def send(self, value: dict[str, Any]) -> None:
         raw = json.dumps(value, ensure_ascii=True, separators=(",", ":")).encode()
@@ -305,8 +338,11 @@ def read_di_api_page(
     key = decode_key_cursor(config, cursor)
     if key is not None:
         di_api_key_order(config, key)
-    argv = _pinned(helper_command)
     check_authority()
+    argv = _pinned(helper_command)
+    mode = "com" if argv[2:] == ("--com",) else "fake"
+    if config.consistency != {"fake": "immutable_fixture", "com": "owner_stable_extract"}[mode]:
+        raise SapB1Failure("di_profile_mismatch")
     try:
         credentials = resolve_credential(config.credential_ref)
     except Exception:
@@ -344,7 +380,12 @@ def read_di_api_page(
     start = time.monotonic()
     try:
         process = subprocess.Popen(
-            argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=False
+            argv,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            shell=False,
+            env=_child_environment(),
         )
     except OSError:
         raise SapB1Failure("di_worker_failed") from None
@@ -363,7 +404,11 @@ def read_di_api_page(
         ) -> dict[str, Any]:
             nonlocal active, sequence
             active = phase
-            if not cleanup:
+            if cleanup:
+                # Teardown needs a fresh observation but remains permitted after revocation.
+                with contextlib.suppress(BaseException):
+                    check_authority()
+            else:
                 check_authority()
             counts[phase] += 1
             if sum(counts.values()) > 12 or counts[phase] > (8 if phase == "read" else 1):
@@ -412,9 +457,6 @@ def read_di_api_page(
         complete = len(records) < 8
         after = FINAL_CURSOR if complete else encode_key_cursor(config, keys[-1])
         page = encode_extraction(config, tuple(records), cursor, after, complete)
-        # Cleanup remains allowed even after revocation; it never reads source content.
-        with contextlib.suppress(BaseException):
-            check_authority()
         if contact("cleanup", cleanup=True) != {"kind": "ok", "phase": "cleanup"}:
             raise SapB1Failure("di_protocol_failed")
         pipe.outgoing.put_nowait(None)
@@ -451,19 +493,23 @@ def read_di_api_page(
                 logout_contacts=counts["cleanup"],
                 session_cleanup_required=True,
             )
-        if isinstance(error, (OSError, EOFError, ValueError, subprocess.TimeoutExpired)):
+        if type(error) in (OSError, EOFError, ValueError, subprocess.TimeoutExpired):
             raise SapB1Failure("di_worker_failed") from None
         raise
     finally:
         if process.poll() is None:
-            process.kill()
+            with contextlib.suppress(OSError):
+                process.kill()
         with contextlib.suppress(subprocess.TimeoutExpired):
             process.wait(timeout=max(0.001, min(2, start + 28 - time.monotonic())))
         with contextlib.suppress(queue.Full):
             pipe.outgoing.put_nowait(None)
-        for stream in (process.stdin, process.stdout, process.stderr):
-            if stream is not None:
-                with contextlib.suppress(OSError):
-                    stream.close()
+        # Closing a buffered stream while a failed-to-reap child still owns the pipe
+        # can wait forever on the reader lock. Daemon I/O threads never block return.
+        if process.poll() is not None:
+            for stream in (process.stdin, process.stdout, process.stderr):
+                if stream is not None:
+                    with contextlib.suppress(OSError):
+                        stream.close()
         for thread in pipe.threads:
             thread.join(0.01)

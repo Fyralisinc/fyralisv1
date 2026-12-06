@@ -13,12 +13,18 @@ credentials or process creation. Runtime packaging owns the eventual manifest.
 
 Python entry: `read_di_api_page(config, cursor, resolve_credential, *, check_authority,
 helper_command)`; composition supplies a frozen `DiApiHelperCommand` containing an
-absolute argv, artifact path, artifact hash and executable hash. No source config can
+absolute argv, artifact path, artifact hash, executable hash and hashes of the exact
+`.runtimeconfig.json` and `.deps.json` siblings. Direct apphost execution is refused;
+managed development probing files are refused. The child receives a minimal environment
+with no inherited central credentials, startup hooks or additional dependency paths. No source config can
 supply an executable, free-form setting, SQL string, object name or method name.
 
 Protocol v1 uses four-byte unsigned big-endian frame lengths and strict UTF-8 JSON.
 Exactly one `readItems` request precedes strictly sequenced parent permits for connect,
-identity, enumeration, up to eight indexed reads, then cleanup. Permission is freshly
+identity, enumeration, up to eight indexed reads, then cleanup. Fake fixture bytes are
+opened and parsed only after the Connect permit; Ready does not access the provider.
+Fake execution requires `immutable_fixture`; COM composition requires
+`owner_stable_extract`. Permission is freshly
 checked before credentials and every source phase. Cleanup is permitted after a denied
 source phase. Unknown operations, duplicate fields and wrong sequence are rejected.
 No Add/Update/Remove or arbitrary SDK dispatch exists.
@@ -27,7 +33,11 @@ Bounds: initial request 16 KiB; permit 1 KiB; individual output frame 64 KiB; ag
 stdout 128 KiB; aggregate input 32 KiB; stderr 8 KiB, never retained or returned; JSON
 depth 16. Each source phase is at most two seconds including property access and
 serialization. Work ends within 26 seconds and termination/reaping within 28 seconds.
-The parent uses bounded pipe queues and kills a hung child. There is no retry.
+The parent uses bounded pipe queues and kills a hung child. A helper-owned 28-second
+watchdog also terminates a hung owner if parent IPC is lost. Lost or malformed IPC after
+connect performs teardown once on the owning thread; a hung owner is never released
+from the watchdog thread. There is no retry. If reaping itself fails, the parent does
+not wait on buffered stream locks during finalization.
 
 A page has connect/identity/enumeration/cleanup once and at most eight object reads:
 12 top-level operations. Nested property/iterator/release work remains bounded within
