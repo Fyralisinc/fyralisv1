@@ -89,3 +89,20 @@ def test_sap_real_profile_public_aliases_retain_exact_owner():
     ):
         assert getattr(connectors, name) is getattr(real_types, name)
         assert name in connectors.__all__
+
+
+def test_sap_native_codec_public_aliases_retain_exact_owner():
+    from fyralis import connectors
+    from fyralis.connectors.sap_b1 import extraction_v2
+
+    for name in (
+        "EXTRACTION_VERSION_V2",
+        "decode_native_cursor_v2",
+        "decode_native_extraction_v2",
+        "decode_projected_record_v2",
+        "encode_native_cursor_v2",
+        "encode_native_extraction_v2",
+        "native_key_order_for_config_v2",
+    ):
+        assert getattr(connectors, name) is getattr(extraction_v2, name)
+        assert name in connectors.__all__

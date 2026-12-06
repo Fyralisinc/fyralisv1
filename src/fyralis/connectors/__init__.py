@@ -6,6 +6,15 @@ from fyralis.connectors.sap_b1.alternate_types import (
     sap_b1_alternate_authority_digest,
 )
 from fyralis.connectors.sap_b1.extraction import decode_extraction, decode_projected_record_v1
+from fyralis.connectors.sap_b1.extraction_v2 import (
+    EXTRACTION_VERSION_V2,
+    decode_native_cursor_v2,
+    decode_native_extraction_v2,
+    decode_projected_record_v2,
+    encode_native_cursor_v2,
+    encode_native_extraction_v2,
+    native_key_order_for_config_v2,
+)
 from fyralis.connectors.sap_b1.real_types import (
     REAL_CONFIG_ADAPTER,
     SapB1DatabaseBoundsV2,
@@ -789,6 +798,7 @@ from fyralis.connectors.telegram_media import (
 
 __all__ = [
     "DISCORD_API_BASE",
+    "EXTRACTION_VERSION_V2",
     "GMAIL_READONLY_SCOPE",
     "GOOGLE_CALENDAR_ACLS_READONLY_SCOPE",
     "GOOGLE_CALENDAR_EVENTS_READONLY_SCOPE",
@@ -1299,7 +1309,10 @@ __all__ = [
     "custody_google_drive_permission_fence_v1",
     "custody_google_drive_root_capture_v1",
     "decode_extraction",
+    "decode_native_cursor_v2",
+    "decode_native_extraction_v2",
     "decode_projected_record_v1",
+    "decode_projected_record_v2",
     "deliver_raw_message_v1",
     "derive_fireflies_meeting_access_v1",
     "derive_google_drive_document_entitlement_v1",
@@ -1314,6 +1327,8 @@ __all__ = [
     "discover_github_repositories_v1",
     "discover_hibob_employee_ids",
     "discover_hibob_fields",
+    "encode_native_cursor_v2",
+    "encode_native_extraction_v2",
     "finalize_telegram_installation_v1",
     "fireflies_acquisition_installation_v1",
     "fireflies_authority_digest_v1",
@@ -1350,6 +1365,7 @@ __all__ = [
     "mint_github_installation_token_v1",
     "mint_github_repository_discovery_token_v1",
     "miro_authority_digest",
+    "native_key_order_for_config_v2",
     "normalize_document",
     "normalize_fireflies_transcript_capture_v1",
     "normalize_github_resource_page_v3",
