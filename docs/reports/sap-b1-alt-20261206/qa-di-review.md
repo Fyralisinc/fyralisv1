@@ -57,3 +57,20 @@ full/strengthened/repaired logs, original manifest and AST source snapshots insp
 
 No PG/Docker/model/SAP/credential access or shared source changes by Lead. CI skip and held ERP
 performance prerequisite remain unchanged. Tester 3 preparation awaits source freeze and slot.
+
+Followup review completed: `242d791a` preserves the original manifest and records explicit test
+versus generator interpreter fields; `50791b39` resolves `FYRALIS_DI_TEST_DOTNET` inside the
+fixture, uses the pinned fixture executable for COM, and retains explicit Release-build input.
+Actual followup diff is limited to this QA portability/metadata change. Retained
+`pytest-portable-startup.log` records **1 passed / 43 deselected**, 0.32s, including corrected fake
+success. `portable-manifest.json` records final QA source and unchanged reader pins. Donor chain
+`c6eba0ff → 242d791a → 50791b39` is suitable for master integration at its declared OFFLINE scope.
+No aggregate final 44-case pass is claimed; explicit missing-runtime skip is a prerequisite signal,
+never a qualifying execution. No unchanged case rerun was requested.
+
+Tester 3 spawned explicitly gpt-6.1-sol / medium, fork-none, isolated `qa-native` worktree at
+1886a37a, branch `test/sap-b1-alt-qa-native-20261206`. Lead independently verified actual session
+`01a24a32-ef34-7131-963a-7ef04e9e13c5`, agent path `/root/alt_qa_lead/tester3`, turn
+`01a24a32-ef3f-74e1-a7a7-cc66ae38fc82`: model gpt-6.1-sol, effort/reasoning medium. Its initial
+assignment is read-only stage-hook/oracle preparation; substantive native tests wait for a named
+frozen A2/coverage-order seam and coordinated PG ownership. No competing Docker is authorized.
