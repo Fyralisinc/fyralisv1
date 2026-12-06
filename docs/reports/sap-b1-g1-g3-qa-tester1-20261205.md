@@ -108,3 +108,13 @@ BASELINE REGRESSION CONFIRMED — 2 expected failures; corrected freeze/green pe
 CON-02 TLS supplement:4passed on unchanged baseline protocol.
 Tester1 is idle so the next progressive tester can audit. No test is skipped or allowance reset. No commit, push or PR by
 Tester1. Shared records/aggregate remain owned by master and QA lead; no empty learning edits.
+
+## Recovery and current rerun — 2026-12-06
+
+QA lead safely recovered authored files from exact session records and original compact receipts
+from tool output. Historical shell/test commands were inspected, never executed as recovery input.
+Current isolated QA runtime (base883e37e8) executed both receipt-recovery parameters and all four
+TLS corrections: **6passed**, zero skips/setup/teardown errors.4,241 selected source/harness/config
+file hashes match before/after; current compact receipt is `qa-recovered-current-20261206.json`.
+This replaces the need to rely on the lost full historical green manifest for these six checks.
+Final integrated candidate proof and new operator-withdrawal custody race remain pending.
