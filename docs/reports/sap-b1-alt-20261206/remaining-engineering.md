@@ -55,6 +55,62 @@ facade Ruff diagnostics remain identical, with no additions.
 Root review reproduced an empty comparison corpus accepting an unknown current format. The pure
 cutover preflight now checks closed format and both bounded tuple corpora before iteration; five
 fault/corrected cases pass. This does not grant activation authority. Mapping scalar/query/child,
-SL comparison and loss checks use the final reviewed manifest SHA
+SL comparison and loss checks initially used business manifest SHA
 `6fbc8bb09cfc0f314b81e78775ff6e94eb522eb5c1cc6e647c5c923a3dd0eaa0`.
-Native cutover integration and independent QA remain in progress.
+The current shared projection/query manifest is73578bytes, SHA
+`01ed44ddeb78cbb2925a02f4ec1f592a4d517e2ad8578d10bc3c4f1460b980d4`.
+It adds the same selected-metadata SQL templates for Python and C#; all prior business entries
+remain exact after removing that addition. This projection hash differs from the separately
+pinned Windows SDK registration-manifest hash. No accepted historical V1 extraction is rewritten.
+
+## Reviewed current implementation and executed checks
+
+Actual optional factories now construct supervised V1/V2 SQL Server and HANA sessions. The HANA
+factory pins the complete installed wrapper/native-client layout, version, origins and explicit
+trust/key material before import, disables reconnect/topology fallback and preserves trailing
+spaces. Identity checks bind both tenant database and company schema. Fixed selected metadata,
+parameterized header/child queries and strict native codecs cover all four resources. No actual
+HANA client import has occurred; SAP client license review remains an explicit prerequisite.
+
+The production Windows COM source includes pinned registration/Windows identity preflight,
+late-bound STA activation, a bounded session/RCW release ledger, fixed Recordset text/null-flag
+queries, GetByKey identity checks and a strict private V2 helper protocol. Scalar Unicode is
+serialized as exact UTF8, avoiding false page overflow from supplementary-character escaping.
+The Linux OFFLINE automation backend substitutes the COM automation boundary while executing
+the same production session, row, projection and protocol code. This does not execute Windows COM.
+
+DB and DI supervisors preserve a fully acknowledged page when cleanup transport is lost and mark
+cleanup required; truncated/malformed/trailing output and authorization denial cannot create a
+candidate. Confirmed unsent cleanup permits do not count as source contacts, and cleanup is never
+retried implicitly. Original failure bundles and corrected-success receipts remain separately pinned.
+
+Cached canonical publication and authorization metadata now use one fresh native shared effect
+guard. Installation replacement, explicit pause/resource withdrawal and automatic cleanup pause
+serialize through its exclusive counterpart. A retained worker delivery can recover after an
+explicit authorized resume without source or raw-object refetch. The paused-predecessor CAS binds
+the exact installation, latest operator event and all native resource state before a disabled
+successor can replace it. No new persistence or migration was needed.
+
+The configured runtime now selects explicit versioned methods, passes all resource bindings and
+loads provider files only for a fresh source read. Local artifact inspection performs no client
+import, helper launch, secret resolution or source connection. Root review found and corrected the
+HANA parser/factory package-member mismatch: package pins use safe relative package members,
+while trust/key paths remain absolute. The supported configured Python role is Linux; Windows
+Python ACL handling/outbound deployment is not qualified by POSIX file checks.
+
+| Executed proof | Result / source scope | Evidence |
+| --- | --- | --- |
+| Independent DB reader gate | Exact current four-file55PASS once; unchanged DB source through15598fd1 | [Tester1 report](extension-tester1-db.md) |
+| Independent DB oracles | Initial20PASS/14FAIL from invalid Orders fixture retained; corrected34PASS, then added wide-catalog2PASS separately | Same report; no36-case aggregate claim |
+| Root native authority/CAS | Final29PASS in63.44s on frozen c902c44e: five profiles, withdrawal/correction, read-only role, lock ordering, worker recovery and predecessor CAS | Private `root-native-c902c44e/{native.xml,before.json,after.json}` |
+| Retained capture extraction | Existing coverage13 plus new corruption/correction2PASS, frozen32535e46 | Private `native-cutover-retained-reader` receipts; identical old ordering/checks |
+| Runtime/public seams/snapshot | Root67PASS; global repository architecture test1FAIL on inherited debt | Private `root-runtime-seams.xml` |
+| Architecture preservation | Baseline316004e7 has125 unbaselined violations; current123, no added path/message multiplicity | Private `architecture-baseline-316004e7/receipt.json`; baseline unchanged |
+| Strict typing / facade debt | Four changed runtime/DI modules pass; facade retains93 inherited Ruff diagnostics | Private root receipts; no blanket formatter/baseline waiver |
+
+These counts overlap earlier component runs and are not added together. The root runtime aggregate
+includes48 deployment cases. The whole-repository architecture gate remains red; the two removed
+violations came from replacing private runtime imports with exact public owners. Unrelated debt is
+not repaired or hidden by this SAP task. CI remains skipped and the held ERP performance gate is
+unchanged. Complete cutover/rollback, installed packaging and independent COM/native QA acceptance
+remain in progress until their final receipts are reviewed here.
