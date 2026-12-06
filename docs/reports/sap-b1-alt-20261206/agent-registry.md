@@ -29,3 +29,20 @@ Private receipt `final-model-verification.json` records individual context count
 All 11 clean worktrees (including historical Tester1 worktree) were retired after source/report
 integration; all donor branches/heads and immutable proofs are preserved. Mapping/runtime agents
 contributed read-only findings; no unexecuted implementation or qualification is attributed to them.
+
+## Resumed remaining engineering — 2026-12-06
+
+New isolated worktrees are under `.sap-b1-ext-worktrees/`; historical initial-core entries above remain historical. Root independently re-read actual session turn contexts for contracts, database, DI, mapping and native: all exact `gpt-6.1-sol` / `medium`; root remains exact `gpt-6.1-sol` / `high`.
+
+| Agent | New tree | Current responsibility/status |
+| --- | --- | --- |
+| root | main | Architecture/review/shared records/public facades; active |
+| alt_contracts | contracts | V2 declarations/budgets reviewed and integrated; focused59 pass |
+| alt_database | database | Optional HANA V1 factory reviewed/integrated; mocked14 pass; V2 pending |
+| alt_di | di | Shared production COM rowset reviewed/integrated, seven console cases pass; activation/session/IPC active |
+| alt_mapping | mapping | Shared real-schema manifest, strict four-resource mapping/semantic/loss work active |
+| alt_native | native | V2 codec/authority/native dispatch active, one writer for shared consumers |
+| alt_runtime | not yet resumed | Explicit method/readiness/installed packaging next |
+| alt_qa_lead and three testers | qa reserved | Independent acceptance planned; not yet executed for resumed scope |
+
+The SAP HANA client license/import gate is retained separately: no actual SAP client import or redistribution occurred. New proof outputs live outside Git in `.sap-b1-ext-runtime-20261206`.
