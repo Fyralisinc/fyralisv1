@@ -18,7 +18,10 @@ from fyralis.connectors.sap_b1.extraction_v2 import (
     encode_native_extraction_v2,
     native_key_order_for_config_v2,
 )
-from fyralis.connectors.sap_b1.mapping import require_projection_compatibility_v2
+from fyralis.connectors.sap_b1.mapping import (
+    require_projection_compatibility_v2,
+    service_layer_projection_v2,
+)
 from fyralis.connectors.sap_b1.real_types import (
     REAL_CONFIG_ADAPTER,
     SapB1DatabaseBoundsV2,
@@ -2450,10 +2453,13 @@ from fyralis.connectors.sap_b1.coverage import (  # noqa: E402
     SapB1CoverageReportV1,
     SapB1CoverageVerifierV1,
 )
+from fyralis.connectors.sap_b1.normalization import SapB1RawNormalizerV1  # noqa: E402
 
 __all__ += [
     "SapB1CloudExecutorV1",
     "SapB1CoverageControlV1",
     "SapB1CoverageReportV1",
     "SapB1CoverageVerifierV1",
+    "SapB1RawNormalizerV1",
+    "service_layer_projection_v2",
 ]
