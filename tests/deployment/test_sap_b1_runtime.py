@@ -985,3 +985,41 @@ def test_hana_package_member_grammar_refuses_unsafe_names_then_corrects(
         adapter_parameters(config, adapter)
     adapter["parameters"]["package_pins"] = [["dbapi.py", "a" * 64]]
     assert adapter_parameters(config, adapter)["package_pins"] == (("dbapi.py", "a" * 64),)
+
+
+def test_packaged_helper_source_inventory_is_exact_and_contains_no_build_outputs() -> None:
+    import tomllib
+
+    root = Path(__file__).resolve().parents[2]
+    configured = tomllib.loads((root / "pyproject.toml").read_text())["tool"]["hatch"]["build"][
+        "targets"
+    ]["wheel"]["force-include"]
+    expected = {
+        "Program.cs",
+        "ComAutomation.cs",
+        "ComFixtureAutomation.cs",
+        "ComJson.cs",
+        "ComMetadata.cs",
+        "ComProjection.cs",
+        "ComRows.cs",
+        "ComSdkPreflight.cs",
+        "ComSession.cs",
+        "ComV2Protocol.cs",
+        "ComWindows.cs",
+        "SapB1DiHelper.csproj",
+        "global.json",
+        "README.md",
+        "COM-V2.md",
+    }
+    helper = {
+        source: target
+        for source, target in configured.items()
+        if source.startswith("services/sap-b1-di-helper/")
+    }
+    assert helper == {
+        f"services/sap-b1-di-helper/{name}": f"fyralis/sap_b1_helper/{name}" for name in expected
+    }
+    assert {p.name for p in (root / "services/sap-b1-di-helper").glob("*.cs")} == {
+        name for name in expected if name.endswith(".cs")
+    }
+    assert all((root / source).is_file() for source in helper)

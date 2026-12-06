@@ -83,3 +83,33 @@ connects to a database, imports the optional client, launches a helper, activate
 SDK/ENGINE/REAL qualification. Source and native authority checks still run during actual reads.
 The ordinary role readiness callback remains separate so missing provider files cannot prevent
 native pending recovery. No scheduler, outbound agent, VPN or production activation is added.
+
+## Installed helper source build
+
+The wheel includes exactly the reviewed C# source files, project, SDK-version declaration and
+helper documentation under `fyralis/sap_b1_helper`. It includes no `bin`/`obj` tree, compiled helper,
+SAP SDK DLL, native database client or .NET SDK. Supply the independently pinned .NET10.0.404 SDK
+and inspect its license/provenance before executing it. The projection manifest is the installed
+`fyralis/connectors/sap_b1/real_schema_v2.json`, not a hand-maintained copy.
+
+Build from an installed wheel outside the source checkout. Set an absolute
+`SapB1ProjectionManifest` property for both restore and build, and keep intermediate/output files
+outside the installed package. For example, with explicitly approved absolute paths:
+
+```sh
+dotnet restore /installed/fyralis/sap_b1_helper/SapB1DiHelper.csproj \
+  --configfile /proof/NuGet.Config --packages /proof/nuget \
+  -p:SapB1ProjectionManifest=/installed/fyralis/connectors/sap_b1/real_schema_v2.json \
+  -p:BaseIntermediateOutputPath=/proof/obj/
+dotnet build /installed/fyralis/sap_b1_helper/SapB1DiHelper.csproj --no-restore \
+  --configuration Release --output /proof/helper-bin \
+  -p:SapB1ProjectionManifest=/installed/fyralis/connectors/sap_b1/real_schema_v2.json \
+  -p:BaseIntermediateOutputPath=/proof/obj/
+```
+
+The proof's NuGet configuration clears all package sources; the helper has no SAP interop package.
+Hash the resulting managed DLL, `.runtimeconfig.json`, `.deps.json` and approved `dotnet` executable
+before use, then install that artifact and its matching local adapter pins together. A different
+build may legitimately have different assembly metadata and hashes. Never reuse a different build's
+pins. Successful OFFLINE automation exercises the production session algorithm, while actual Windows
+registration, licensed company login, SDK marshaling and source permissions remain separate gates.
