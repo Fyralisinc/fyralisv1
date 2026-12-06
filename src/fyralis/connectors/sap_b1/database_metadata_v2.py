@@ -7,6 +7,7 @@ Actual dialect/catalog behavior requires separate ENGINE qualification.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -15,74 +16,51 @@ from .real_types import SapB1DatabaseConfigV2
 from .types import SapB1Failure
 
 
-def _tables(config: SapB1DatabaseConfigV2) -> tuple[dict[str, Any], ...]:
-    spec = resource_manifest_v2(config.resource)
+def _tables(resource: str) -> tuple[dict[str, Any], ...]:
+    spec = resource_manifest_v2(resource)
     return (spec, spec["child"]) if "child" in spec else (spec,)
 
 
-def metadata_query_v2(config: SapB1DatabaseConfigV2) -> tuple[str, tuple[str]]:
-    """At most 19 selected metadata rows plus one rejection sentinel, one SELECT."""
-    predicates, unique = [], []
-    for spec in _tables(config):
-        table, keys = spec["table"], spec["required_unique_key"]
-        names = ", ".join("'" + f["name"] + "'" for f in spec["fields"])
-        if config.engine == "sqlserver":
-            predicates.append(f"(t.name = '{table}' AND c.name IN ({names}))")
-            matches = " AND ".join(
-                "EXISTS (SELECT 1 FROM sys.index_columns ic JOIN sys.columns kc "
-                "ON kc.object_id = ic.object_id AND kc.column_id = ic.column_id "
-                "WHERE ic.object_id = i.object_id AND ic.index_id = i.index_id "
-                f"AND ic.key_ordinal = {ordinal} AND kc.name = '{name}')"
-                for ordinal, name in enumerate(keys, 1)
-            )
-            unique.append(
-                f"(t.name = '{table}' AND EXISTS (SELECT 1 FROM sys.indexes i "
-                "WHERE i.object_id = t.object_id AND i.is_unique = 1 AND i.is_disabled = 0 "
-                "AND i.is_hypothetical = 0 AND i.has_filter = 0 AND "
-                + matches
-                + " AND NOT EXISTS (SELECT 1 FROM sys.index_columns extra WHERE "
-                f"extra.object_id = i.object_id AND extra.index_id = i.index_id AND extra.key_ordinal > {len(keys)})))"
-            )
-        else:
-            predicates.append(f"(c.TABLE_NAME = '{table}' AND c.COLUMN_NAME IN ({names}))")
-            matches = " AND ".join(
-                "EXISTS (SELECT 1 FROM SYS.CONSTRAINTS kc WHERE kc.SCHEMA_NAME = k.SCHEMA_NAME "
-                "AND kc.TABLE_NAME = k.TABLE_NAME AND kc.CONSTRAINT_NAME = k.CONSTRAINT_NAME "
-                f"AND kc.POSITION = {ordinal} AND kc.COLUMN_NAME = '{name}')"
-                for ordinal, name in enumerate(keys, 1)
-            )
-            unique.append(
-                f"(c.TABLE_NAME = '{table}' AND EXISTS (SELECT 1 FROM SYS.CONSTRAINTS k "
-                "WHERE k.SCHEMA_NAME = c.SCHEMA_NAME AND k.TABLE_NAME = c.TABLE_NAME "
-                "AND (k.IS_PRIMARY_KEY = 'TRUE' OR k.IS_UNIQUE_KEY = 'TRUE') AND "
-                + matches
-                + " AND NOT EXISTS (SELECT 1 FROM SYS.CONSTRAINTS extra WHERE extra.SCHEMA_NAME = k.SCHEMA_NAME "
-                "AND extra.TABLE_NAME = k.TABLE_NAME AND extra.CONSTRAINT_NAME = k.CONSTRAINT_NAME "
-                f"AND extra.POSITION > {len(keys)})))"
-            )
-    unique_sql = "CASE WHEN " + " OR ".join(unique) + " THEN 1 ELSE 0 END"
-    if config.engine == "sqlserver":
-        sql = "SELECT TOP (20) t.name, c.name, TYPE_NAME(c.user_type_id), "
-        sql += "CASE WHEN TYPE_NAME(c.user_type_id) = 'nvarchar' THEN c.max_length / 2 ELSE c.max_length END, "
-        sql += "c.precision, c.scale, c.is_nullable, " + unique_sql + ", c.is_computed "
-        sql += "FROM sys.tables t JOIN sys.schemas s ON s.schema_id = t.schema_id "
-        sql += "JOIN sys.columns c ON c.object_id = t.object_id WHERE s.name = ? AND ("
-        sql += " OR ".join(predicates) + ") ORDER BY t.name, c.column_id"
-    else:
-        sql = "SELECT c.TABLE_NAME, c.COLUMN_NAME, c.DATA_TYPE_NAME, c.LENGTH, "
-        sql += "CASE WHEN c.DATA_TYPE_NAME = 'DECIMAL' THEN c.LENGTH ELSE 0 END, "
-        sql += "c.SCALE, c.IS_NULLABLE, " + unique_sql + ", c.GENERATION_TYPE "
-        sql += "FROM SYS.TABLE_COLUMNS c WHERE c.SCHEMA_NAME = ? AND ("
-        sql += " OR ".join(predicates) + ") ORDER BY c.TABLE_NAME, c.POSITION LIMIT 20"
-    return sql, (config.schema_name,)
+def metadata_query_for_resource_v2(
+    resource: str, engine: str, schema: str, *, sdk_text: bool = False
+) -> tuple[str, tuple[str, ...]]:
+    """One shared closed template for database binding or SDK literal execution.
+
+    SDK SQL Server metadata uses dbo only. HANA callers bind the approved company
+    schema, never a discovered namespace. No SQL text crosses helper IPC.
+    """
+    try:
+        if (
+            type(engine) is not str
+            or engine not in ("sqlserver", "hana")
+            or type(schema) is not str
+            or re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,127}", schema) is None
+            or type(sdk_text) is not bool
+            or (sdk_text and engine == "sqlserver" and schema != "dbo")
+        ):
+            raise ValueError()
+        query = resource_manifest_v2(resource)["metadata_queries"][engine][
+            "sdk_text" if sdk_text else "database"
+        ]
+        if sdk_text:
+            return query.replace("{schema}", schema), ()
+        return query, (schema,)
+    except (ValueError, TypeError, KeyError):
+        raise SapB1Failure("invalid_real_query") from None
 
 
-def validate_metadata_v2(config: SapB1DatabaseConfigV2, rows: object) -> None:
+def metadata_query_v2(config: SapB1DatabaseConfigV2) -> tuple[str, tuple[str, ...]]:
+    return metadata_query_for_resource_v2(config.resource, config.engine, config.schema_name)
+
+
+def validate_selected_metadata_v2(resource: str, engine: str, rows: object) -> None:
     """Canonical 9-tuple: table,column,type,length,precision,scale,null,unique,generated."""
     try:
+        if type(engine) is not str or engine not in ("sqlserver", "hana"):
+            raise ValueError()
         expected = {
             (spec["table"], f["name"]): (f, spec["required_unique_key"])
-            for spec in _tables(config)
+            for spec in _tables(resource)
             for f in spec["fields"]
         }
         if type(rows) is not tuple or len(rows) != len(expected):
@@ -104,7 +82,7 @@ def validate_metadata_v2(config: SapB1DatabaseConfigV2, rows: object) -> None:
             ):
                 raise ValueError()
             field_spec, keys = expected[(table, name)]
-            if kind not in field_spec["engine_types"][config.engine] or type(kind) is not str:
+            if kind not in field_spec["engine_types"][engine] or type(kind) is not str:
                 raise ValueError()
             if name in keys and nullable:
                 raise ValueError()
@@ -124,6 +102,10 @@ def validate_metadata_v2(config: SapB1DatabaseConfigV2, rows: object) -> None:
             raise ValueError()
     except (ValueError, TypeError, KeyError):
         raise SapB1Failure("database_schema_mismatch") from None
+
+
+def validate_metadata_v2(config: SapB1DatabaseConfigV2, rows: object) -> None:
+    validate_selected_metadata_v2(config.resource, config.engine, rows)
 
 
 @dataclass

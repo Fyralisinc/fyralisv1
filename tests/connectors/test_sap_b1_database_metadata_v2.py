@@ -6,10 +6,11 @@ import pytest
 
 from fyralis.connectors.sap_b1.database_metadata_v2 import (
     RealDatabaseSessionV2,
+    metadata_query_for_resource_v2,
     metadata_query_v2,
     validate_metadata_v2,
 )
-from fyralis.connectors.sap_b1.mapping import fixed_query_v2
+from fyralis.connectors.sap_b1.mapping import fixed_query_v2, manifest_bytes_v2
 from fyralis.connectors.sap_b1.real_types import SapB1DatabaseConfigV2
 from fyralis.connectors.sap_b1.types import SapB1Failure
 
@@ -274,3 +275,74 @@ def test_odbc_pinned_factory_selects_real_session_after_existing_connection(monk
         config.database,
         config.schema_name,
     )
+
+
+def test_shared_metadata_manifest_addition_preserves_every_prior_business_byte():
+    import hashlib
+    import json
+
+    original = json.loads(manifest_bytes_v2())
+    for spec in original["resources"].values():
+        assert set(spec.pop("metadata_queries")) == {"sqlserver", "hana"}
+    before = (json.dumps(original, ensure_ascii=False, indent=2) + "\n").encode()
+    assert (
+        hashlib.sha256(before).hexdigest()
+        == "6fbc8bb09cfc0f314b81e78775ff6e94eb522eb5c1cc6e647c5c923a3dd0eaa0"
+    )
+
+
+@pytest.mark.parametrize(
+    "resource,engine,expected",
+    [
+        ("Items", "sqlserver", "64e8d6952b3ace27f4e2875b83733869f0aa88f5a81835ba8e399d1abb129e4b"),
+        ("Items", "hana", "2d294e6c2e42330eab9219f2997f00fcc6512eb60630637847d362511ba565af"),
+        (
+            "BusinessPartners",
+            "sqlserver",
+            "9b6c934ad1b8ada86fb440780583267a5d8d82821753532cdbfa9307da007034",
+        ),
+        (
+            "BusinessPartners",
+            "hana",
+            "8a37234dd6693f8816446f01d058bab5435ea4bd70ff8fcccb983569784176eb",
+        ),
+        ("Orders", "sqlserver", "ef44fa3bf75d44c0b1d1e26cea3060ccdd974b9ccd2bc2048d9b5e111dc24fc5"),
+        ("Orders", "hana", "30469ef58c9e832260f7c9621672291d025a622e1ea74248c2303da82c761862"),
+        (
+            "Invoices",
+            "sqlserver",
+            "d73fa03a3411c536fd93297b6344b7459f5288b2aae43d8f78f6381ea468e978",
+        ),
+        ("Invoices", "hana", "b7c41ff531e506b0f934c2b3476cfc3644287017959c2d54286d5e73e1743044"),
+    ],
+)
+def test_database_metadata_templates_match_original_reviewed_builder_and_sdk_scope(
+    resource, engine, expected
+):
+    import hashlib
+
+    sql, values = metadata_query_for_resource_v2(
+        resource, engine, "dbo" if engine == "sqlserver" else "FIXTURE_ALPHA"
+    )
+    assert hashlib.sha256(sql.encode()).hexdigest() == expected
+    assert len(values) == 1
+    sdk, values = metadata_query_for_resource_v2(
+        resource, engine, "dbo" if engine == "sqlserver" else "FIXTURE_ALPHA", sdk_text=True
+    )
+    assert not values and "?" not in sdk and "{schema}" not in sdk
+    assert "THEN 'TRUE' ELSE 'FALSE' END" in sdk and "SELECT *" not in sdk
+    assert "TOP (20)" in sdk if engine == "sqlserver" else sdk.endswith("LIMIT 20")
+
+
+@pytest.mark.parametrize(
+    "engine,schema,sdk_text",
+    [
+        ("sqlite", "dbo", False),
+        ("hana", "X';DROP TABLE OITM--", True),
+        ("sqlserver", "OTHER", True),
+        ("hana", "Company", 1),
+    ],
+)
+def test_shared_metadata_builder_rejects_unknown_scope_before_sql(engine, schema, sdk_text):
+    with pytest.raises(SapB1Failure, match="invalid_real_query"):
+        metadata_query_for_resource_v2("Items", engine, schema, sdk_text=sdk_text)
