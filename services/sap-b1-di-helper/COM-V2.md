@@ -2,13 +2,17 @@
 
 The new `Com*` files add the production automation facade and shared bounded row
 materializer. The same materializer runs with the console test automation facade.
-The V1 entrypoint and protocol are preserved. Full V2 session/IPC integration is a
-separate next unit. Linux compilation and the portable tests do not qualify Windows
+The V1 entrypoint and protocol are preserved. The shared ComSession now performs connection, independent company/version checks,
+selected metadata checks, header lookahead, bounded children and explicit identity-only
+GetByKey reads. V2 IPC entry integration remains a separate next unit. Linux compilation and the portable tests do not qualify Windows
 activation, SDK SQL syntax, COM marshaling, licensing or a company installation.
 
 A closed `sap-b1-sdk-registration-v2` manifest binds the fixed Company ProgID, exact
 CLSID, local DLL path/hash, numeric file version, SDK/Windows profile labels, observed
-OS version, bitness and apartment model. Its exact byte hash must match the approved
+OS version, bitness, apartment model, approved Windows identity reference and SID.
+The actual token SID is checked locally before secrets and again before activation;
+only the trusted hashed registration manifest supplies the expected SID. Actual SIDs
+are never returned in diagnostics or Ready frames. Its exact byte hash must match the approved
 source SDK profile. Preflight reads the corresponding registry view without invoking
 CLSIDFromProgID or activating SAP. The native DLL remains open without write/delete
 sharing until worker completion. Registry redirection, per-user overrides, AppID or
@@ -48,3 +52,18 @@ Primary requirements:
 - [Registry views](https://learn.microsoft.com/en-us/windows/win32/sysinfo/32-bit-and-64-bit-application-data-in-the-registry)
 - [CLSIDFromProgID side effect](https://learn.microsoft.com/en-us/windows/win32/api/combaseapi/nf-combaseapi-clsidfromprogid)
 - [FinalReleaseComObject](https://learn.microsoft.com/en-us/dotnet/api/system.runtime.interopservices.marshal.finalreleasecomobject)
+
+The manifest is the single shared resource for business fields and fixed business and
+metadata SELECT templates; C# embeds the exact same bytes consumed by Python. Local
+embedded-manifest input has a separate 128 KiB limit. It does not increase 64 KiB capture
+or IPC budgets. SQL schemas are never discovered. The installed source build passes
+`-p:SapB1ProjectionManifest=<absolute installed package manifest>`; no manual map copy.
+
+V2 header queries read at most nine rows, validate the sentinel header too, select eight,
+and mark has-more only for the ninth. Exactly 32 records normally finish in four pages;
+the historical V1 five-page/empty-terminal fixture remains unchanged. Document pages
+read at most 129 child rows and refuse overflow, foreign membership, duplicate/order
+errors or missing required lines. One business RCW is reused for up to eight GetByKey
+calls; False is checked before any identity getter because SDK properties remain stale.
+Metadata has nine columns including generated-column denial. The actual SQL wrapper
+maximum is 58 RCWs with this one-object reuse, within the unchanged cap of 64.

@@ -85,16 +85,7 @@ internal sealed class WindowsCompany : IComCompany
     {
         int code;
         try { code = LastErrorCode(); } catch (Exception) { return new(fallback); }
-        return new(code switch
-        {
-            -107 or -8023 => "di_authentication_failed",
-            -104 or -8007 or -8010 => "di_license_failed",
-            -3000 or -3001 or -8018 => "di_permission_denied",
-            -8004 or -8005 => "di_connection_lost",
-            -8012 => "di_company_version_mismatch",
-            -8021 => "di_timeout",
-            _ => fallback
-        });
+        return SdkErrors.FromCode(code, fallback);
     }
     public int Connect(CompanyConnection connection, CompanyCredentials credentials) => Call(() =>
     {

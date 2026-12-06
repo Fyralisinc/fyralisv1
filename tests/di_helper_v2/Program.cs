@@ -132,6 +132,7 @@ static class Proof
             for (int i = 0; i < 6; i++) ledger.Release(OwnedComKind.Field);
             Refused(() => ledger.Release(OwnedComKind.Field), "di_nested_budget");
         });
+        passed += SessionProof.Run();
         Console.WriteLine($"OFFLINE shared production rowset proof: {passed} passed; no Windows/SDK qualification");
         return 0;
     }

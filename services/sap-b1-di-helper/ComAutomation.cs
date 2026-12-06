@@ -82,3 +82,17 @@ internal interface IComRowset : IDisposable
     object? Value(int ordinal);
     void MoveNext();
 }
+
+internal static class SdkErrors
+{
+    internal static DiAutomationFailure FromCode(int code, string fallback) => new(code switch
+    {
+        -107 or -8023 => "di_authentication_failed",
+        -104 or -8007 or -8010 => "di_license_failed",
+        -3000 or -3001 or -8018 => "di_permission_denied",
+        -8004 or -8005 => "di_connection_lost",
+        -8012 => "di_company_version_mismatch",
+        -8021 => "di_timeout",
+        _ => fallback
+    });
+}

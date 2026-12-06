@@ -6,5 +6,9 @@
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <RestoreSources></RestoreSources>
+    <SapB1ProjectionManifest Condition="'$(SapB1ProjectionManifest)' == ''">$(MSBuildThisFileDirectory)../../src/fyralis/connectors/sap_b1/real_schema_v2.json</SapB1ProjectionManifest>
   </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="$(SapB1ProjectionManifest)" LogicalName="SapB1.real_schema_v2.json" />
+  </ItemGroup>
 </Project>
