@@ -362,3 +362,21 @@ def test_native_document_update_ts_is_retained_without_master_data_time_inferenc
     assert validate_native_record_v2("Invoices", native)["UpdateTS"] == 999999
     assert compare_semantic_records_v2("Invoices", (native,), (native,))
     assert "not storage" in json.loads(manifest_bytes_v2())["metadata_policy"]
+
+
+@pytest.mark.parametrize(
+    "current,proposed,format",
+    [
+        ((), (), "unknown"),
+        ([], (), "native"),
+        ((), [], "native"),
+        (({},) * 513, (), "native"),
+        ((), ({},) * 513, "native"),
+    ],
+)
+def test_cutover_preflight_checks_closed_format_and_corpus_before_iteration(
+    current, proposed, format
+):
+    with pytest.raises(SapB1Failure, match="invalid_real_semantics"):
+        require_projection_compatibility_v2("Items", current, proposed, current_format=format)
+    require_projection_compatibility_v2("Items", (), (), current_format="native")

@@ -39,3 +39,22 @@ passing mocks do not qualify the actual engine or SDK.
 
 CI remains skipped. The held ERP3.507275s/2s performance gate and unrelated paused work remain held.
 No push/PR is requested. Current implementation and QA receipts will be recorded here as reviewed.
+
+## Reviewed integration so far
+
+V2 declarations (59 cases), optional HANA V1 API construction (14 mocked cases), shared production
+COM row materializer (seven linked-source console cases) and real-schema mapping (45 cases after
+root correction) pass focused root checks. These are component results; source/runtime overlap
+prevents aggregation. No actual HANA client or Windows COM activation was executed.
+
+Public facade review exposed the expected missing snapshot entries for eight newly exported V2
+models. All1024 old model schemas are byte-for-byte equal as JSON; only the eight new schemas were
+added. Exact public identity/cold import and architecture contract tests pass; all93 inherited
+facade Ruff diagnostics remain identical, with no additions.
+
+Root review reproduced an empty comparison corpus accepting an unknown current format. The pure
+cutover preflight now checks closed format and both bounded tuple corpora before iteration; five
+fault/corrected cases pass. This does not grant activation authority. Mapping scalar/query/child,
+SL comparison and loss checks use the final reviewed manifest SHA
+`6fbc8bb09cfc0f314b81e78775ff6e94eb522eb5c1cc6e647c5c923a3dd0eaa0`.
+Native cutover integration and independent QA remain in progress.

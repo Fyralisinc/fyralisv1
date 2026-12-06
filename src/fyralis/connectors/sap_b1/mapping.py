@@ -490,6 +490,14 @@ def require_projection_compatibility_v2(
         or type(proposed_records) is not tuple
     ):
         raise SapB1Failure("invalid_real_semantics")
+    if (
+        current_format not in ("native", "service_layer")
+        or type(current_records) is not tuple
+        or type(proposed_records) is not tuple
+        or len(current_records) > 512
+        or len(proposed_records) > 512
+    ):
+        raise SapB1Failure("invalid_real_semantics")
     if type(approved_loss_paths) is not tuple or any(
         type(path) is not str or not path.startswith("/") for path in approved_loss_paths
     ):
