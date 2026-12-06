@@ -50,6 +50,31 @@ internal static class SessionProof
                 Check(factory.Company!.ObjectCreations == 1 && factory.Company.Business.Reads == 8);
                 Check(session.Work.Counts["recordset_rows"] == 156 && session.Work.Counts["field_cells"] == (engine == "hana" ? 2157 : 2156));
             });
+        Case("canonical-UTF8-dense-Unicode-page-fits-and-true-overflow-refuses", () =>
+        {
+            string description = string.Concat(Enumerable.Repeat("🪷", 70));
+            Fixture Input(int repeats)
+            {
+                Fixture input = new(BusinessKind.Orders, "sqlserver");
+                input.Keys = Enumerable.Range(1, 8).Cast<object>().ToArray();
+                input.Headers = Enumerable.Range(1, 8).Select(i => Pairs(i.ToString(), (1000 + i).ToString(), "I", "C-001", "2026-12-06", "USD", "150.000001", "1.000001", "2.000001", "N", "2026-12-06", "235959")).ToArray();
+                input.Children = Enumerable.Range(1, 8).SelectMany(i => Enumerable.Range(0, 16).Select(line => Pairs(i.ToString(), line.ToString(), "A", string.Concat(Enumerable.Repeat("🪷", repeats)), "1.000001", "0.100001", "USD"))).ToArray();
+                return input;
+            }
+            // Literal UTF8 line shape, independent of ComProjection serialization.
+            string lineJson = "{\"DocEntry\":1,\"LineNum\":0,\"ItemCode\":\"A\",\"Dscription\":\"" + description + "\",\"Quantity\":1.000001,\"PriceBefDi\":0.100001,\"Currency\":\"USD\"}";
+            Check(System.Text.Encoding.UTF8.GetByteCount(lineJson) * 128 + 8192 < 65536);
+            using ComProjection plan = new(BusinessKind.Orders, "sqlserver", "SDK_FIXTURE_ALPHA");
+            using (ComSession session = Create(new Factory(Input(70)), plan))
+            {
+                Prepare(session);
+                for (int i = 0; i < 8; i++) Check(session.Read(i).GetProperty("DocumentLines")[0].GetProperty("Dscription").GetString() == description);
+                session.Cleanup();
+            }
+            using ComSession oversized = Create(new Factory(Input(100)), plan);
+            oversized.Connect(); oversized.Identity(); oversized.Schema(); oversized.Headers(null);
+            Refused(oversized.Children, "di_page_limit"); oversized.Cleanup();
+        });
         Case("HANA-wrong-tenant-same-schema-refusal-and-corrected", () =>
         {
             using ComProjection plan = new(BusinessKind.Items, "hana", "SDK_FIXTURE_ALPHA");

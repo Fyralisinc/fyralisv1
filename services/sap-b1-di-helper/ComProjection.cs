@@ -111,10 +111,10 @@ internal sealed class ComProjection : IDisposable
                         if (value.Length > field.GetProperty("length").GetInt32() || value.Contains('\0')
                             || (spec.GetProperty("key").EnumerateArray().Any(k => k.GetString() == name) && (value.Length == 0 || value.Any(c => c < 32 || c == 127))))
                             throw new DiAutomationFailure("di_invalid_projection");
-                        writer.WriteStringValue(value); break;
+                        ComJson.String(writer, value); break;
                     case "enum":
                         if (!field.GetProperty("values").EnumerateArray().Any(v => v.GetString() == value)) throw new DiAutomationFailure("di_invalid_projection");
-                        writer.WriteStringValue(value); break;
+                        ComJson.String(writer, value); break;
                     case "integer":
                         if (!Regex.IsMatch(value, "^(?:0|[1-9][0-9]{0,9})$") || !int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int integer)
                             || integer < field.GetProperty("minimum").GetInt32() || integer > field.GetProperty("maximum").GetInt32())
@@ -123,7 +123,7 @@ internal sealed class ComProjection : IDisposable
                     case "date":
                         if (!DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
                             || date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) != value) throw new DiAutomationFailure("di_invalid_projection");
-                        writer.WriteStringValue(value); break;
+                        ComJson.String(writer, value); break;
                     case "decimal":
                         int integral = field.GetProperty("precision").GetInt32() - field.GetProperty("scale").GetInt32();
                         int scale = field.GetProperty("scale").GetInt32();
@@ -143,9 +143,9 @@ internal sealed class ComProjection : IDisposable
         using MemoryStream bytes = new();
         using (Utf8JsonWriter writer = new(bytes))
         {
-            writer.WriteStartObject(); foreach (var property in header.EnumerateObject()) property.WriteTo(writer);
+            writer.WriteStartObject(); foreach (var property in header.EnumerateObject()) { writer.WritePropertyName(property.Name); ComJson.Copy(writer, property.Value); }
             writer.WritePropertyName(Spec.GetProperty("child").GetProperty("property").GetString()!);
-            writer.WriteStartArray(); foreach (var line in lines) line.WriteTo(writer); writer.WriteEndArray(); writer.WriteEndObject();
+            writer.WriteStartArray(); foreach (var line in lines) ComJson.Copy(writer, line); writer.WriteEndArray(); writer.WriteEndObject();
         }
         using var parsed = JsonDocument.Parse(bytes.ToArray()); return parsed.RootElement.Clone();
     }

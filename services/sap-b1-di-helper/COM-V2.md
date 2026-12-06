@@ -69,3 +69,5 @@ Metadata has nine columns including generated-column denial. The actual SQL wrap
 maximum is 58 RCWs with this one-object reuse, within the unchanged cap of 64.
 
 HANA identity uses fixed `SELECT DATABASE_NAME, CURRENT_SCHEMA FROM SYS.M_DATABASE` and verifies the approved tenant catalog plus company schema before metadata or header queries. SQL identity remains `DB_NAME()`; CompanyDB and Company.Version readbacks remain required. The extra HANA identity column makes the maximal SQL-style wrapper release ledger 59, within 64. SDK execution remains unqualified.
+
+V2 projection and private framed responses use validated scalar UTF8 JSON strings. Built-in .NET encoders still escape supplementary-plane characters; `ComJson` explicitly escapes quotes, backslashes and JSON controls, preserves valid Unicode scalars, and rejects invalid UTF16 before encoding. This avoids inflating a valid dense Unicode page beyond the unchanged64KiB capture/frame and128KiB stdout bounds. V1 keeps its original serializer. The production-session proof retains dense Unicode positive and true overflow negative controls.

@@ -12,6 +12,7 @@
     <Compile Include="../../services/sap-b1-di-helper/ComRows.cs" Link="Production/ComRows.cs" />
     <Compile Include="../../services/sap-b1-di-helper/ComSdkPreflight.cs" Link="Production/ComSdkPreflight.cs" />
     <Compile Include="../../services/sap-b1-di-helper/ComWindows.cs" Link="Production/ComWindows.cs" />
+    <Compile Include="../../services/sap-b1-di-helper/ComJson.cs" Link="Production/ComJson.cs" />
     <Compile Include="../../services/sap-b1-di-helper/ComProjection.cs" Link="Production/ComProjection.cs" />
     <Compile Include="../../services/sap-b1-di-helper/ComMetadata.cs" Link="Production/ComMetadata.cs" />
     <Compile Include="../../services/sap-b1-di-helper/ComSession.cs" Link="Production/ComSession.cs" />
