@@ -14,6 +14,7 @@ from fyralis.connectors.sap_b1.alternate_types import (
     SapB1ServiceLayerMethodV1,
 )
 from fyralis.connectors.sap_b1.normalization import SapB1RawNormalizerV1
+from fyralis.connectors.sap_b1.real_types import REAL_CONFIG_ADAPTER
 from fyralis.connectors.sap_b1.types import SapB1ConfigV1
 
 
@@ -28,7 +29,10 @@ def replay_bundle(path: Path) -> list[str]:
         configs = []
         for value in row["configs"]:
             config = (
-                METHOD_CONFIG_ADAPTER.validate_python(value)
+                REAL_CONFIG_ADAPTER.validate_python(value)
+                if value.get("schema_version")
+                in {"sap-b1-database-config-v2", "sap-b1-di-api-config-v2"}
+                else METHOD_CONFIG_ADAPTER.validate_python(value)
                 if "method" in value
                 else SapB1ConfigV1.model_validate(value)
             )

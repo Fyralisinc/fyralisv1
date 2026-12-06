@@ -24,6 +24,11 @@ from fyralis.connectors.sap_b1.alternate_types import (
     alternate_ingress,
     sap_b1_alternate_authority_digest,
 )
+from fyralis.connectors.sap_b1.real_types import (
+    SapB1DatabaseConfigV2,
+    SapB1DiApiConfigV2,
+    sap_b1_real_authority_digest,
+)
 from fyralis.connectors.sap_b1.types import SapB1ConfigV1, SapB1CredentialsV1
 from fyralis.foundation import SourceInstanceId, TenantId
 from tests.support.erp_synthetic import kafka_config, s3_config
@@ -68,6 +73,8 @@ def approved(
         authority_digest=(
             sap_b1_authority_digest(config)
             if isinstance(config, SapB1ConfigV1)
+            else sap_b1_real_authority_digest(config)
+            if isinstance(config, (SapB1DatabaseConfigV2, SapB1DiApiConfigV2))
             else sap_b1_alternate_authority_digest(config)
         ),
         credential_reference=config.credential_ref,
@@ -191,6 +198,10 @@ def native_pipeline(
                 approved_ingresses=frozenset(
                     "sap_b1_poll"
                     if isinstance(binding, SapB1ConfigV1)
+                    else {"database": "sap_b1_database_poll", "di_api": "sap_b1_di_api_poll"}[
+                        binding.method
+                    ]
+                    if isinstance(binding, (SapB1DatabaseConfigV2, SapB1DiApiConfigV2))
                     else alternate_ingress(binding)
                     for configs in bindings.values()
                     for binding in configs

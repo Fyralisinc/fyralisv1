@@ -31,6 +31,13 @@ from .alternate_types import (
     sap_b1_alternate_authority_digest,
 )
 from .extraction import decode_extraction
+from .extraction_v2 import decode_native_extraction_v2
+from .real_types import (
+    SapB1DatabaseConfigV2,
+    SapB1DiApiConfigV2,
+    SapB1RealConfigV2,
+    sap_b1_real_authority_digest,
+)
 from .service_layer import decode_page, read_page
 from .types import SapB1BoundsV1, SapB1ConfigV1, SapB1CredentialsV1, SapB1Failure, SapB1PageV1
 
@@ -51,7 +58,7 @@ class ObjectReader(Protocol):
 class SapB1CloudExecutorV1:
     state: PostgresAcquisitionState
     installation: AcquisitionInstallationV1
-    config: SapB1ConfigV1 | SapB1AlternateConfig
+    config: SapB1ConfigV1 | SapB1AlternateConfig | SapB1RealConfigV2
     resolve_credential: Callable[[str], SapB1CredentialsV1]
     objects: RawObjectStore
     reader: ObjectReader
@@ -69,6 +76,8 @@ class SapB1CloudExecutorV1:
         return (
             sap_b1_authority_digest(self.config)
             if isinstance(self.config, SapB1ConfigV1)
+            else sap_b1_real_authority_digest(self.config)
+            if isinstance(self.config, (SapB1DatabaseConfigV2, SapB1DiApiConfigV2))
             else sap_b1_alternate_authority_digest(self.config)
         )
 
@@ -77,12 +86,20 @@ class SapB1CloudExecutorV1:
         return (
             "sap_b1_poll"
             if isinstance(self.config, SapB1ConfigV1)
+            else {"database": "sap_b1_database_poll", "di_api": "sap_b1_di_api_poll"}[
+                self.config.method
+            ]
+            if isinstance(self.config, (SapB1DatabaseConfigV2, SapB1DiApiConfigV2))
             else alternate_ingress(self.config)
         )
 
     def decode_retained_page(self, raw: bytes, *, cursor_before: str | None = None) -> SapB1PageV1:
         if isinstance(self.config, SapB1ConfigV1):
             return decode_page(self.config, raw, self.bounds)
+        if isinstance(self.config, (SapB1DatabaseConfigV2, SapB1DiApiConfigV2)):
+            return decode_native_extraction_v2(
+                self.config, raw, expected_cursor_before=cursor_before
+            )
         return decode_extraction(self.config, raw, expected_cursor_before=cursor_before)
 
     def _validate(self) -> None:

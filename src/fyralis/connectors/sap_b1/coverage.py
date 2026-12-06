@@ -22,7 +22,9 @@ from fyralis.connectors.runtime.types import RawCustodyReceiptV3, raw_object_key
 
 from .acquisition import SapB1CloudExecutorV1
 from .alternate_types import SapB1DatabaseConfigV1, SapB1DiApiConfigV1
+from .extraction_v2 import native_key_order_for_config_v2
 from .normalization import canonical
+from .real_types import SapB1DatabaseConfigV2, SapB1DiApiConfigV2
 from .types import RESOURCE_KEYS, SapB1ConfigV1, SapB1Failure
 
 CoverageState = Literal["incomplete", "unreconciled", "verified_under_declared_controls"]
@@ -119,6 +121,15 @@ class SapB1CoverageVerifierV1:
             executor.installation != self.executors[0].installation for executor in self.executors
         ):
             raise AcquisitionStateConflict("SAP coverage requires one exact installation")
+        real = tuple(
+            e
+            for e in self.executors
+            if isinstance(e.config, (SapB1DatabaseConfigV2, SapB1DiApiConfigV2))
+        )
+        if real and (
+            len(real) != len(self.executors) or len({e.authority_digest for e in real}) != 1
+        ):
+            raise AcquisitionStateConflict("SAP coverage schema bindings differ")
         selected: list[
             tuple[SapB1CloudExecutorV1, AcquisitionResourceV1, tuple[AcquisitionCursorV1, int]]
         ] = []
@@ -303,7 +314,25 @@ class SapB1CoverageVerifierV1:
             for record in page.records:
                 key = record[RESOURCE_KEYS[executor.config.resource]]
                 assert isinstance(key, (str, int))
-                if previous is not None and isinstance(executor.config, SapB1DatabaseConfigV1):
+                if previous is not None and isinstance(
+                    executor.config, (SapB1DatabaseConfigV2, SapB1DiApiConfigV2)
+                ):
+                    order = native_key_order_for_config_v2(executor.config, key)
+                    previous_order = native_key_order_for_config_v2(executor.config, previous)
+                    if not (
+                        (
+                            isinstance(order, bytes)
+                            and isinstance(previous_order, bytes)
+                            and order > previous_order
+                        )
+                        or (
+                            type(order) is int
+                            and type(previous_order) is int
+                            and order > previous_order
+                        )
+                    ):
+                        return replace(report, state="unreconciled", reason="member_order_differs")
+                elif previous is not None and isinstance(executor.config, SapB1DatabaseConfigV1):
                     from .database import database_key_order
 
                     if (

@@ -1,6 +1,11 @@
 """Exact four-resource V2 bindings through existing raw and canonical boundaries."""
 
+import base64
 import hashlib
+import json
+import os
+import subprocess
+import sys
 from datetime import UTC, datetime
 from types import SimpleNamespace
 
@@ -37,7 +42,7 @@ from tests.connectors.test_sap_b1_real_extraction import records
 RESOURCES = ("Items", "BusinessPartners", "Orders", "Invoices")
 
 
-def native_envelope(method, resource):
+def native_envelope(method, resource, *, bundle_path=None):
     configs = tuple(REAL_CONFIG_ADAPTER.validate_python(profile(method, r)) for r in RESOURCES)
     config = next(c for c in configs if c.resource == resource)
     page = encode_native_extraction_v2(config, records(resource), "", FINAL_CURSOR, True)
@@ -75,6 +80,28 @@ def native_envelope(method, resource):
     message = deserialize_raw_capture_message(delivery.message)
     first = normalizer(message, page.raw_response, delivery)
     assert first == normalizer(message, page.raw_response, delivery)
+    if bundle_path is not None:
+        bundle_path.write_text(
+            json.dumps(
+                {
+                    "bindings": [
+                        {
+                            "tenant_id": "real-tenant",
+                            "source_instance_id": "real-source",
+                            "configs": [c.model_dump(mode="json") for c in configs],
+                        }
+                    ],
+                    "deliveries": [
+                        {
+                            "message": base64.b64encode(delivery.message).decode(),
+                            "raw": base64.b64encode(page.raw_response).decode(),
+                            "partition": delivery.partition,
+                            "offset": delivery.offset,
+                        }
+                    ],
+                }
+            )
+        )
     return configs, deserialize_normalized_envelope(first[0].payload)
 
 
@@ -156,3 +183,81 @@ def test_real_config_set_closed_to_generation_schema_and_unique_resources(method
             authority_digest=sap_b1_real_authority_digest(configs[0]),
             approved_configs=(configs[0],),
         )
+
+
+@pytest.mark.parametrize("method", ["database", "di_api"])
+@pytest.mark.parametrize("resource", RESOURCES)
+def test_real_cold_replay_uses_exact_versioned_codec_without_clients(method, resource, tmp_path):
+    from fyralis.connectors.sap_b1.replay import replay_bundle
+
+    path = tmp_path / "real-native.json"
+    native_envelope(method, resource, bundle_path=path)
+    expected = replay_bundle(path)
+    cold = subprocess.run(
+        [sys.executable, "-m", "fyralis.connectors.sap_b1.replay", str(path)],
+        capture_output=True,
+        text=True,
+        timeout=20,
+        env={"PATH": os.environ["PATH"], "PYTHONPATH": "src:."},
+    )
+    assert cold.returncode == 0, cold.stderr
+    assert json.loads(cold.stdout) == expected
+    assert len(expected) == len(records(resource))
+
+
+@pytest.mark.parametrize("method", ["database", "di_api"])
+def test_real_native_factory_intersects_grants_and_rechecks_exact_installation(method, monkeypatch):
+    from fyralis.app import sap_b1_authority as owner
+    from fyralis.app.sap_b1_ingestion_capability import sap_b1_evidence_registration_v1
+    from fyralis.connectors.runtime import AcquisitionInstallationV1
+    from fyralis.ingestion.sap_b1 import SAP_NORMALIZER_VERSION
+
+    configs, envelope = native_envelope(method, "Items")
+    base, _ = authority_and_descriptor(envelope)
+    base = base.model_copy(update={"authority_digest": sap_b1_real_authority_digest(configs[0])})
+    calls = []
+
+    def connect():
+        raise AssertionError("component proof must not open metadata")
+
+    def fresh(connect, expected):
+        calls.append(expected)
+        return base
+
+    monkeypatch.setattr(owner, "current_sap_b1_authority_v1", fresh)
+    installation = AcquisitionInstallationV1(
+        **envelope.authority_assertion.model_dump(),
+        authority_digest=base.authority_digest,
+        credential_reference=configs[0].credential_ref,
+        enabled=True,
+    )
+    registration = sap_b1_evidence_registration_v1(
+        connect,
+        (installation,),
+        authority_connect=connect,
+        clock=lambda: datetime(2026, 12, 6, tzinfo=UTC),
+        bindings={("real-tenant", "real-source"): (configs[0],)},
+    )
+    assert registration.accepted_normalizer_versions == frozenset(
+        {
+            SAP_NORMALIZER_VERSION,
+            sap_b1_registered_format_v2(configs[0]).versions.normalizer_version,
+        }
+    )
+    trusted = registration.authority_loader(envelope.authority_assertion)
+    assert isinstance(trusted, TrustedSapB1RealAuthorityV2)
+    assert trusted.allowed_resources == ("Items",) and trusted.approved_configs == (configs[0],)
+    assert calls == [installation]
+    # Other approvals survive a single resource withdrawal using the same fresh owner.
+    base = base.model_copy(update={"allowed_resources": ("BusinessPartners", "Orders", "Invoices")})
+    trusted = owner.current_sap_b1_real_authority_v2(connect, installation, configs)
+    assert (
+        trusted.allowed_resources == base.allowed_resources and trusted.approved_configs == configs
+    )
+    for update in ({"authority_digest": "e" * 64}, {"credential_reference": "secret://wrong"}):
+        before = len(calls)
+        with pytest.raises(PermissionError):
+            owner.current_sap_b1_real_authority_v2(
+                connect, installation.model_copy(update=update), configs
+            )
+        assert len(calls) == before

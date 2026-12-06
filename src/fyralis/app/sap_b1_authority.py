@@ -20,14 +20,18 @@ from fyralis.connectors import (
     AcquisitionLaneV1,
     PostgresAcquisitionState,
     SapB1AlternateConfig,
+    SapB1RealConfigV2,
     sap_b1_alternate_authority_digest,
+    sap_b1_real_authority_digest,
 )
 from fyralis.ingestion.sap_b1 import (
     SAP_REFERENCE_NAMESPACE,
     SAP_RESOURCES,
     TrustedSapB1AlternateAuthorityV1,
     TrustedSapB1AuthorityV1,
+    TrustedSapB1RealAuthorityV2,
     sap_b1_envelope_format_matches,
+    sap_b1_real_binding_configs_v2,
     sap_compartments,
     sap_source_prefix,
 )
@@ -145,6 +149,29 @@ def current_sap_b1_alternate_authority_v1(
     current = current_sap_b1_authority_v1(connect, expected)
     return TrustedSapB1AlternateAuthorityV1(
         **current.model_dump(mode="python"), approved_config=config
+    )
+
+
+def current_sap_b1_real_authority_v2(
+    connect: ConnectionFactory,
+    expected: AcquisitionInstallationV1,
+    configs: tuple[SapB1RealConfigV2, ...],
+) -> TrustedSapB1RealAuthorityV2:
+    configs = sap_b1_real_binding_configs_v2(configs)
+    if (
+        expected.authority_digest != sap_b1_real_authority_digest(configs[0])
+        or expected.credential_reference != configs[0].credential_ref
+    ):
+        raise PermissionError("SAP V2 approved configuration differs")
+    current = current_sap_b1_authority_v1(connect, expected)
+    approved_resources = {c.resource for c in configs}
+    allowed = tuple(r for r in current.allowed_resources if r in approved_resources)
+    if not allowed:
+        raise PermissionError("SAP V2 approved resources absent")
+    return TrustedSapB1RealAuthorityV2(
+        **current.model_dump(mode="python", exclude={"allowed_resources"}),
+        allowed_resources=allowed,
+        approved_configs=configs,
     )
 
 
