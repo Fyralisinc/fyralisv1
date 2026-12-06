@@ -49,7 +49,13 @@ STA before starting it; Linux fake execution claims only serialized ownership.
 is independent of requested company. Its immutable bounded JSON preparation uses no
 SAP interop. SQL2019 ordering is exact UTF-16LE bytes; HANA fake ordering is UTF-16BE.
 Case, trailing spaces, Unicode keys and hostile literal keys stay distinct. Four full
-pages plus terminal empty page have 52 operations. JSON numeric tokens avoid .NET
+pages plus terminal empty page have 52 operations. Nested work is counted separately:
+32 candidates are inspected on each of five enumeration calls (160 iterator steps and
+160 key property reads); 32 object lookups each scan all 32 candidates for uniqueness
+(1024 lookup steps and 1024 lookup key reads). The selected 32 records have 192 actual
+projected field accesses and 32 projection serializations; five session releases remain
+separate. Earlier receipts reporting only 32 enumeration steps are undercounted and
+retained as invalidated nested-work evidence; their 52 top-level operation count stands. JSON numeric tokens avoid .NET
 Double/Decimal conversion; Python validates the exact Decimal38 typed projection.
 
 The scoped Python test file requires `FYRALIS_DI_TEST_DOTNET` to identify the isolated

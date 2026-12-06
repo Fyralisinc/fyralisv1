@@ -87,16 +87,42 @@ sealed class FakeItems : IReadItems
     public string[] Enumerate()
     {
         trace.Event("enumerate"); Fault("enumerate"); var after = request.GetProperty("after").GetString();
-        keys = fixture.GetProperty("records").EnumerateArray().Select(r => r.GetProperty("ItemCode").GetString()!)
-         .Where(k => after is null || Compare(k, after) > 0).Order(Comparer<string>.Create(Compare)).Take(8).ToArray();
-        trace.Event("iterator_steps", keys.Length); trace.Event("key_property_reads", keys.Length); return keys;
+        // Order must inspect every bounded fixture candidate, not just selected keys.
+        keys = fixture.GetProperty("records").EnumerateArray().Select(r =>
+        {
+            trace.Event("iterator_steps"); trace.Event("key_property_reads");
+            return r.GetProperty("ItemCode").GetString()!;
+        }).Where(k => after is null || Compare(k, after) > 0)
+          .Order(Comparer<string>.Create(Compare)).Take(8).ToArray();
+        trace.Event("selected_keys", keys.Length); return keys;
     }
     public JsonElement Read(int index)
     {
         trace.Event("read"); Fault("read");
         if (index < 0 || index >= keys.Length) throw new SafeFailure("di_missing_item");
-        trace.Event("property_reads", 6);
-        return fixture.GetProperty("records").EnumerateArray().Single(r => r.GetProperty("ItemCode").GetString() == keys[index]).Clone();
+        // Single traverses all candidates to prove uniqueness, even after a match.
+        var record = fixture.GetProperty("records").EnumerateArray().Single(r =>
+        {
+            trace.Event("lookup_steps"); trace.Event("lookup_key_property_reads");
+            return r.GetProperty("ItemCode").GetString() == keys[index];
+        });
+        // These are six actual selected-field accesses, distinct from lookup keys.
+        JsonElement Field(string name)
+        {
+            trace.Event("property_reads");
+            return record.GetProperty(name);
+        }
+        var projection = new
+        {
+            ItemCode = Field("ItemCode"),
+            ItemName = Field("ItemName"),
+            Valid = Field("Valid"),
+            UpdateDate = Field("UpdateDate"),
+            UpdateTime = Field("UpdateTime"),
+            AvgPrice = Field("AvgPrice")
+        };
+        trace.Event("projection_serializations");
+        return JsonSerializer.SerializeToElement(projection);
     }
     public void Cleanup() { trace.Event("cleanup"); trace.Event("release"); Fault("cleanup"); }
 }

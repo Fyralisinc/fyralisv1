@@ -121,7 +121,13 @@ def test_32_items_five_pages_exact_values_and_finite_trace(helper, tmp_path, eng
         ("read", 32),
         ("cleanup", 5),
         ("property_reads", 192),
-        ("iterator_steps", 32),
+        ("iterator_steps", 160),
+        ("key_property_reads", 160),
+        ("selected_keys", 32),
+        ("lookup_steps", 1024),
+        ("lookup_key_property_reads", 1024),
+        ("projection_serializations", 32),
+        ("release", 5),
     ]:
         assert sum(e["count"] for e in events if e["operation"] == op) == count
     assert sum(e["operation"] == "owner_exit" for e in events) == 5
