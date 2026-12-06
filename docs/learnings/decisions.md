@@ -1,5 +1,22 @@
 # Decision record
 
+## DEC-20261206-SAP-CUTOVER — Audit paused history, then activate atomically
+
+Keep the cutover assessment ephemeral and reuse exact retained custody/normalizer/receipt owners.
+Bind completed canonical/control/grounding effects to the exact output stream as well as wire hash;
+an unrelated topic's quarantine is not drained SAP publication. Require the latest complete alias
+cycles, exact target semantics/loss consent and explicit scope/approval/extract/cutoff declarations.
+Those declarations do not qualify remote visibility or consistency.
+
+CAS the paused predecessor under the registrar's native exclusive guard. Reuse the existing state
+methods on one borrowed connection/outer transaction with nested savepoints; never create another
+SQL writer or nest guards on different connections. Activation failure rolls back the entire switch,
+preserving the original paused token/grants and allowing the corrected SAME assessment to retry.
+Validate operator/clock before mutation. Rollback always uses a strictly higher generation; retain
+old slots, raw, canonical observations and passive model routes. The defined lab audit refuses beyond
+256 captures/16MiB rather than partially approving or deleting history. Windows file-role/outbound
+deployment and larger-history operation are separate unselected engineering profiles.
+
 ## DEC-20261206-SAP-EFFECTS — Serialize current authority and retain acknowledged cleanup recovery
 
 Use the existing native installation identity, excluding generation, for a transaction advisory

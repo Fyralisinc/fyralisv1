@@ -2,7 +2,20 @@
 
 ## 2026-12-06 — Resume remaining SAP adapter engineering
 
-Current position: actual COM source, HANA factory, V2 four-resource schemas/readers/mapping and installed source packaging are implemented and independently reviewed at their declared offline scopes. The first full native reader/application proof passes; cutover/rollback and final independent acceptance remain in progress. Initial Items OFFLINE acceptance remains intact. Actual CLIENT_IMPORT/ENGINE/SDK/REAL qualification stays separate. See [remaining engineering](../reports/sap-b1-alt-20261206/remaining-engineering.md).
+Current position: **ACCEPTED — defined OFFLINE extension lab profile complete**, production source `f8990f1c`. Actual COM source, HANA factory, V2 four-resource schemas/readers/mapping, atomic cutover/rollback and installed Linux-role/source packaging pass independent review. Initial Items OFFLINE acceptance remains intact. HANA CLIENT_IMPORT/ENGINE/SDK/REAL, Windows file-role and larger-history limits stay separate. See [final extension report](../reports/sap-b1-alt-20261206/remaining-engineering.md).
+
+### 2026-12-06 — Close four-resource native cutover and installed extension acceptance
+
+Independent actual-reader proof reaches72 issued originals; a separate four-generation SQL-shaped
+DB→COM-HANA automation→local TLS Service Layer→HANA-shaped DB proof retains144 observations,
+36 logical keys and32 captures with zero Think/outbox consumption. Atomic activation rollback
+preserves the original paused token and permits the same assessment's corrected retry. Exact-stream
+receipt binding prevents unrelated quarantines from falsely draining SAP. Pending raw/control/
+grounding corrections and explicit257-capture refusal pass separately. Current installed wheel
+loads576 Fyralis modules from its installed target and reads all four resources through the compiled
+production kernel. QA Lead independently accepts the bounded profile; actual vendor qualification
+is NOT RUN. All10 clean worktrees and owned fixture DB/topologies are retired; owned PG17 is empty
+and smart-stopped. Branches, tool inputs and original failed proofs remain; no push/PR.
 
 ### 2026-12-06 — Preserve acknowledged SAP pages and freshly fence cached effects
 

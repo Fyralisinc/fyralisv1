@@ -1,5 +1,10 @@
 # SAP B1 alternate ingestion — initial engineering acceptance
 
+This is the historical initial Items checkpoint. The subsequently authorized actual COM/HANA,
+four-resource and packaging delivery is accepted separately in the
+[current extension report](remaining-engineering.md) and [independent assessment](extension-qa-assessment.md).
+Statements below about then-unimplemented engineering remain historical, not current status.
+
 2026-12-06. Branch: `codex/fyralis-saurya`. Execution base: `1d257239`, containing planning ancestor
 `116e7bde`. Accepted production source: `9b61331be1fc2948af289c8f733dbac70563f7f1`; subsequent commits
 add independent QA and records. Master personally reviewed every changed integration boundary. The master final engineering

@@ -41,12 +41,12 @@ New isolated worktrees are under `.sap-b1-ext-worktrees/`; historical initial-co
 | alt_database | database | Actual HANA/ODBC factories, selected metadata and V2 readers integrated; independent DB evidence reviewed |
 | alt_di | di | Actual Windows COM/session/protocol and Python supervision integrated; independent production-kernel OFFLINE evidence reviewed |
 | alt_mapping | mapping | Shared real-schema/query manifest and four-resource native/SL semantic/loss mapping integrated |
-| alt_native | native | V2 dispatch, retained custody and fresh publication/CAS guards integrated; cutover/rollback implementation active |
+| alt_native | native | V2 dispatch, retained custody, fresh guards and atomic cutover/rollback integrated; final pending/history gates accepted |
 | alt_runtime | runtime | Explicit method/readiness and exact helper-source wheel inventory integrated; installed proof reviewed |
-| alt_qa_lead | qa | Independent QA1/QA2/package checkpoints reviewed; final native acceptance pending |
+| alt_qa_lead | qa | Final independent defined OFFLINE extension ACCEPTED, commit8adcc296 |
 | tester1 | qa-db | Independent DB55, corrected34 and added2 evidence reviewed; clean QA-only donor integrated |
 | tester2 | qa-di | Independent COM44, reused protocol31 and console26 evidence reviewed; clean QA-only donor integrated |
-| tester3 | qa-native | Preparing current all-resource native/parity/cutover/package acceptance |
+| tester3 | qa-native | Actual reader72/native four-generation144 and final installed-wheel proof accepted; donor f24090b1 integrated |
 
 The SAP HANA client license/import gate is retained separately: no actual SAP client import or redistribution occurred. New proof outputs live outside Git in `.sap-b1-ext-runtime-20261206`.
 
@@ -55,3 +55,7 @@ Root independently verified all11 latest actual session contexts again in
 `gpt-6.1-sol`/`medium`. Progressive reuse of the requested hierarchy stays within four slots.
 No production files were assigned to QA. Source/test donors were reviewed as actual diffs rather
 than restoring older branch directories; original branches and failed receipts remain preserved.
+
+All10 new clean worktrees are retired after final integration. Nine consumed compiled proof/support
+files were archived outside Git; all donor branches/heads, immutable artifacts and failed receipts
+remain. No active child work or proof infrastructure remains. Root owns the final records and closeout.

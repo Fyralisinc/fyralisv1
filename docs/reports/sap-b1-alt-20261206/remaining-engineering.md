@@ -5,8 +5,11 @@ profiles, four-resource mapping and installed packaging without partner access. 
 A4/A5/A6 engineering; the initial Items OFFLINE acceptance at316004e7 remains historical evidence.
 OFFLINE, CLIENT_IMPORT, ENGINE, SDK and REAL are separate qualification states.
 
-Implementation is complete for the bounded profile described below. Final independent acceptance
-and owned-resource closeout are being recorded; no real SAP qualification is implied.
+**ACCEPTED — DEFINED OFFLINE EXTENSION LAB PROFILE COMPLETE.** Implementation and independent
+acceptance are complete for the bounded profile below. Production source is frozen at `f8990f1c`;
+subsequent changes are QA/records. [Independent final decision](extension-qa-assessment.md#final-independent-decision--2026-12-06)
+and [Git/resource closeout](extension-git-closeout.md) retain exact proof and limits. No real SAP
+qualification is implied.
 
 ## Lifecycle and affected paths
 
@@ -115,8 +118,7 @@ These counts overlap earlier component runs and are not added together. The root
 includes48 deployment cases. The whole-repository architecture gate remains red; the two removed
 violations came from replacing private runtime imports with exact public owners. Unrelated debt is
 not repaired or hidden by this SAP task. CI remains skipped and the held ERP performance gate is
-unchanged. Complete cutover/rollback, installed packaging and independent COM/native QA acceptance
-remain in progress until their final receipts are reviewed here.
+unchanged. The complete native/cutover/installed acceptance that followed this checkpoint is below.
 
 ## Complete native and installed evidence
 
@@ -134,7 +136,7 @@ to the existing [configured runtime](../../../src/fyralis/app/sap_b1_runtime.py)
 | Independent actual reader → native app | One operation91.482s: spawned SQL-shaped DB reader and compiled production COM automation, four resources × nine records each;16 captures and72 Evidence observations/issued originals | SQL Server profiles; external DB/COM boundary fabricated, native TLS/KMS S3/Kafka/PG and app are actual |
 | Independent cutover/rollback | One corrected operation171.204s: DB(SQL)gen1 → COM(HANA)gen2 → actual local TLS Service Layer richergen3 → DB(HANA-shaped)gen4;144 observations,36 stable logical keys,32 retained captures | HANA-shaped fake vendor and COM automation, not actual HANA/SDK; source identities and history persist |
 | Cutover adversarial correction | Actual generic worker's36 wrong-topic quarantines cannot drain pending SAP publication; exact-topic resume succeeds. A real staged resource INSERT interruption rolls back; SAME assessment retry succeeds | No hand-seeded completion receipts in this independent native proof; old source/raw/canonical/app remain fenced |
-| Root-reviewed cutover component corrections | Six native cases pass on frozen1c3a55e4: invalid operators, two activation interruptions, wrong-topic drain | Original REDs retained; no source/custody retry during correction |
+| Root-reviewed cutover component corrections | Six native cases pass on frozen1c3a55e4: invalid operators, two activation interruptions, wrong-topic drain | Original REDs retained; no source read or new custody write during correction |
 | Additional retained-boundary gates | Five cases pass63.10s after test-helper reuse: pending raw, pending grounding, empty control,257 actual retained cycles, four-resource SL↔DB positive | Explicit resume/drain/correction;257-capture case refuses before any partial object audit and retains all rows |
 | Final installed current wheel | `1f3c62932405de2448a82630668b85d4bed43af98a87a927c7e891a9e13c2106`:576 module origins under installed target; exact15 helper source files/manifest/cutover/runtime bytes; four resources × nine compiled-reader records, pages8+1 | Outside checkout; no optional vendor client import or native-pipeline claim in this installed reader probe |
 
@@ -183,3 +185,26 @@ unchanged. The11 new snapshot entries add eight V2 and three already-existing V1
 test definitions were not removed; reviewed fixture extensions only select an isolated helper binary
 or add exact V2 digest/ingress branches. Physical proof resources are retired after receipts, with
 donor branches and immutable original failed evidence preserved.
+
+## Final ownership, lifecycle and closeout
+
+Root reviewed actual source and assertion diffs; six specialists and three independent testers
+reported under the requested QA Lead. All11 actual latest session configurations were verified:
+root GPT6.1Sol/high, ten children GPT6.1Sol/medium. The final independent decision is accepted at
+the defined OFFLINE level. Source/test pin manifests and failed approaches remain immutable audit
+evidence outside Git; named report links preserve their exact attribution.
+
+Added explicit V2 contracts/codec/profile manifest, optional client factory, production COM source,
+mapping, cutover API, lazy role selection and exact source-wheel inventory. Modified only existing
+native custody/normalization/authority/recovery owners where required. Removed duplicated retained
+validation by sharing its original owner; no old protocol, test definition, migration or store was
+retired. Existing SL/synthetic V1, immutable SQL, prior receipts and donor branches remain preserved.
+No compatibility bridge, extra scheduler, VPN, write-back or second canonical architecture remains.
+
+Every owned fixture database was retired after exact OID/client checks. The final owned PG17 catalog
+contains only postgres/template defaults and its original lab role; zero other clients preceded a
+successful smart stop. No database files were manually deleted. All three QA3 owned topology attempts
+retired their containers/networks and preserved all79 preexisting container identities/states. All10
+new clean worktrees were removed; nine compiled proof/support files were archived outside Git before
+removal. Branches, source snapshots, tool inputs and compact proofs remain. No company data copy or
+owned live proof process remains. The original CI skip, ERP3.507275s/2s hold and other pauses persist.

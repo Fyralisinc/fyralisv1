@@ -1,6 +1,6 @@
 # SAP B1 database and DI API implementation tracking
 
-## Resumed remaining engineering — IN PROGRESS
+## Resumed remaining engineering — ACCEPTED defined OFFLINE profile
 
 The latest owner request resumes actual COM/HANA source implementation, real-schema four-resource
 mapping and packaging. [Current scope/lifecycle/review](remaining-engineering.md) owns this phase;
@@ -8,7 +8,10 @@ the initial accepted Items core below remains historical. Contracts, HANA API mo
 production COM Windows/session/protocol source, V2 readers, native dispatch and configured runtime
 are integrated. Independent DB and production-COM-kernel evidence plus outside-checkout installed
 packaging are reviewed. Actual Windows activation is NOT RUN; complete cutover/rollback and final
-all-resource native QA remain in progress. No new scope is accepted from initial-core receipts.
+all-resource native QA now pass their own final [extension acceptance](extension-qa-assessment.md).
+The implemented Windows helper is distinct from the unsupported Windows file-based Python role;
+larger-history and real ENGINE/SDK/partner release limits remain explicit. No new scope is accepted
+from initial-core receipts. [Current final scope and closeout](remaining-engineering.md).
 
 
 Date: 2026-12-06. Integration owner: master. Branch `codex/fyralis-saurya`.

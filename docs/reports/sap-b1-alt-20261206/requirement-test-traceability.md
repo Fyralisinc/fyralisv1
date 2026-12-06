@@ -9,11 +9,23 @@ Current component witnesses: `test_sap_b1_real_contracts.py` (closed V2 scope/bu
 semantics, child bounds, exact loss and correction). `test_public_seam_parity.py` and the contract
 snapshot preserve all1024 old model schemas while adding eight new V2 models.
 
-Current independent DB/schema/COM and installed-package evidence is reviewed in the
+Current independent DB/schema/COM/native and installed-package evidence is accepted in the
 [extension QA assessment](extension-qa-assessment.md). Actual reader/supervisor/COM production
-kernel executes; full native cutover/rollback and QA3 application acceptance remain in progress.
+kernel executes; full native cutover/rollback and QA3 application acceptance pass for the defined lab profile.
 Root's frozen29-case authority/CAS and full legacyDI54-case transport gates pass separately.
 No ENGINE, SDK or REAL obligation is discharged by mock results. [Current review](remaining-engineering.md).
+
+| Resumed obligation | Current executable evidence | Accepted boundary / open gate |
+| --- | --- | --- |
+| ALT-01..03, DB-01..03 | Independent `test_sap_b1_extension_qa_database.py`, current55 reader gate; strict V2 contracts/mapping/codec and native lineage | OFFLINE four-resource/two-dialect components; ENGINE/REAL remain |
+| DI-01..03 | Independent `test_sap_b1_extension_qa_di_com.py`44, existing protocol31 and console26 separately; current V1 DI54 | OFFLINE production kernel/IPC; actual Windows SDK/company remains |
+| CORE-01..05 | `test_sap_b1_extension_qa_native.py`: actual encrypted native72-record flow, receipt-only recovery; existing29 authority/CAS controls retained | OFFLINE custody/canonical/grounding/issued app; actual hoster conditions remain |
+| MAP-01..03 | Same independent four-generation native workflow; `test_sap_b1_cutover_postgres.py` operator/topic/atomic/pending/history correction gates | OFFLINE semantic/loss, generation fencing, stable keys and richer SL rollback; declared corpus/scope only |
+| OPS-01/03 | Final current installed wheel,576 actual installed module origins, four-resource compiled reader; exact15-source asset inventory,49 deployment checks | Declared Linux file-role/source package; Windows file-role/outbound/large-history limits explicit |
+| DB-04, DI-04, REAL-01..03 | No actual vendor environment execution | NOT RUN; client/license/engine/SDK/company/partner/Finance prerequisites remain |
+
+Counts overlap and are never aggregated. Exact commands/pins and original failed proofs are linked
+from the independent reports; CI, held performance and conditional OPS-02 remain unchanged.
 
 ## Historical initial Items traceability — source9b61331b
 

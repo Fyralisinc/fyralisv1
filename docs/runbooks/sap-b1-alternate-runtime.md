@@ -41,6 +41,9 @@ local composition input; it grants no resource, company, method or generation au
 put passwords or arbitrary connection strings in it. The reader owners enforce the actual pins,
 TLS and fixed queries at every new read.
 
+Native S3/Kafka roles also require the existing `ingestion-runtime` extra. The SQL Server extra
+provides only its Python bridge; neither extra installs a vendor database driver or SAP SDK.
+
 For HANA, use `engine: "hana"` and the exact factory parameters `package_pins` (a list of
 `[relative_package_member, sha256]` pairs), `ca_ref`, `trust_store_path`, `trust_store_sha256`,
 `key_store_path`, and `key_store_sha256`. Members are exactly `__init__.py`, `dbapi.py`, `resultrow.py` and safe single-file
@@ -113,3 +116,39 @@ before use, then install that artifact and its matching local adapter pins toget
 build may legitimately have different assembly metadata and hashes. Never reuse a different build's
 pins. Successful OFFLINE automation exercises the production session algorithm, while actual Windows
 registration, licensed company login, SDK marshaling and source permissions remain separate gates.
+
+## Explicit method cutover and rollback
+
+Trusted operators use `fyralis.app.sap_b1_cutover.assess_sap_b1_cutover_v2` and
+`activate_sap_b1_cutover_v2` with the existing native connection factory and approved executors.
+Neither function contacts SAP or resolves credentials; assessment reads retained raw custody. Finish raw, normalized
+control/canonical and grounding work, then explicitly pause the current installation. If assessment
+reports pending work, explicitly resume/drain/pause and reassess; passive eligible model-route rows
+are retained and never consumed to satisfy this gate.
+
+Supply a disabled, strictly higher-generation successor, exact target configs and bounded independent
+target records for every resource, exact approved loss paths, scope-equivalence/approval references
+and explicit target extract/cutoff references. V2 references must equal the typed target profile;
+Service Layer references are separately declared. Richer SL fields require exact loss consent when
+switching to the narrower native projection. Declarations are not observed SAP identity/visibility/
+consistency or customer/Finance approval. Synthetic alternate V1 is not reinterpreted as real V2.
+
+Assessment validates all existing aliases and retained custody, regenerates outputs and checks exact
+stream-bound completed effects plus semantic membership. The lab audit refuses more than12aliases,
+256captures/16MiB or512proposed members/resource, and never partially approves, deletes history or
+resets slots. Keep its returned frozen assessment for activation. Any intervening native operator
+event, resource/cursor or predecessor change invalidates it and requires a fresh assessment.
+
+Activation validates operator/clock before mutation, CASes the predecessor and stages all existing
+grants through the existing owners in one backend transaction. Failure rolls back to the original
+paused generation/token; after correcting the cause, the SAME assessment can retry. Success records
+the digest/approval in existing pause/resume audit events and returns the enabled successor. Apply
+its approved target bindings through the normal configuration process before restarting source
+roles. Old workers/raw/canonical/app releases remain fenced; capture and ground the newly approved
+generation before expecting current originals. Rollback also requires a newly approved higher
+generation, including a return to richer SL; old history and logical source keys persist.
+
+This runbook's file-based Python roles target Linux. The actual Windows helper/backend is provided
+as source with its versioned reader API; Windows Python file ACL/CLI/service installation and an
+outbound agent are not implemented by this profile. Actual SDK/company execution requires its
+authorized Windows deployment and qualification; POSIX file checks are not silently disabled.

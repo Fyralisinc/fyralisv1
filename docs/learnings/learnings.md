@@ -1,5 +1,17 @@
 # Engineering learnings
 
+## LRN-20261206-SAP-CUTOVER — Safe refusal also needs an executable correction
+
+A failed multi-step switch can be safely disabled yet impossible to retry if its generation was
+already committed. Inject failure after a real staging INSERT and after enable-before-resume;
+require full rollback plus SAME-assessment success after correction. Reusing existing state owners
+with one connection/savepoints closes this without duplicated SQL or a persistent job system.
+
+A payload hash is not a complete receipt identity. A generic worker can correctly quarantine the
+same SAP bytes on another source's topic; that receipt must not satisfy SAP drain preflight. Bind the
+exact stream and prove wrong-topic rejection followed by the actual correct-topic worker, grounding,
+app read and successful cutover. Preserve original REDs rather than merely testing final rejection.
+
 ## LRN-20261206-SAP-COMPOSITION-RECOVERY — Exercise the actual boundary and the failed work
 
 A successful factory unit test cannot establish that configured input reaches it. The HANA runtime

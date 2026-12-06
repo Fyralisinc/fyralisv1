@@ -2,7 +2,18 @@
 
 ## 2026-12-06 — Resume A4/A5/A6 engineering; retain actual qualification gates
 
-The owner resumes remaining offline-buildable COM, HANA, real schema, four-resource and packaging work. These source components and installed packaging are now implemented; final cutover/rollback and independent native acceptance remain active. Actual HANA CLIENT_IMPORT is not run pending license review; actual ENGINE, Windows SAP SDK and partner REAL remain distinct unexecuted qualification. No partner access is required for source/mocks/installed Fyralis verification. CI skip, held ERP performance and paused work remain unchanged.
+The requested bounded OFFLINE extension is complete and independently accepted at production
+source `f8990f1c`: actual COM source/HANA factory, real-schema four-resource mapping/readers,
+atomic native cutover/rollback and installed Linux-role/source packaging. All owned proof DBs/
+topologies and10 clean worktrees are retired; the empty owned PG17 cluster is smart-stopped.
+Original evidence/branches remain. [Exact final scope and closeout](../reports/sap-b1-alt-20261206/remaining-engineering.md).
+
+Actual HANA CLIENT_IMPORT is NOT RUN pending license review; actual ENGINE, Windows SDK/company
+and partner REAL remain distinct qualification gates. Windows Python file-based CLI/service/
+outbound profiles are not implemented/selected by this Linux-role delivery; audit history above
+256 captures and larger source/volume profiles need separate engineering/scale review, not a reset
+or qualification label. These are explicit profile limits, not a claim that credentials alone
+close all deployment work. CI skip, held ERP performance, G4–G11 and other pauses remain unchanged.
 
 ## 2026-12-06 — Authorize DB and DI adapter engineering while preserving held work
 

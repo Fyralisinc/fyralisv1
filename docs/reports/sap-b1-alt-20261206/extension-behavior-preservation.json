@@ -1,0 +1,60 @@
+{
+  "baseline": "316004e7",
+  "old_model_count": 1024,
+  "current_model_count": 1035,
+  "changed_old_models": [],
+  "new_models": [
+    "fyralis.connectors.sap_b1.alternate_types.SapB1DatabaseConfigV1",
+    "fyralis.connectors.sap_b1.alternate_types.SapB1DiApiConfigV1",
+    "fyralis.connectors.sap_b1.alternate_types.SapB1ServiceLayerMethodV1",
+    "fyralis.connectors.sap_b1.real_types.SapB1DatabaseBoundsV2",
+    "fyralis.connectors.sap_b1.real_types.SapB1DatabaseConfigV2",
+    "fyralis.connectors.sap_b1.real_types.SapB1DiApiBoundsV2",
+    "fyralis.connectors.sap_b1.real_types.SapB1DiApiConfigV2",
+    "fyralis.connectors.sap_b1.real_types.SapB1HanaEndpointV2",
+    "fyralis.connectors.sap_b1.real_types.SapB1RealBoundsV2",
+    "fyralis.connectors.sap_b1.real_types.SapB1SdkProfileV2",
+    "fyralis.connectors.sap_b1.real_types.SapB1SqlServerEndpointV2"
+  ],
+  "external_package_changes": [],
+  "new_packages": [
+    "pyodbc"
+  ],
+  "old_test_definition_changes": [
+    [
+      "tests/connectors/test_sap_b1_di_api.py",
+      "helper"
+    ],
+    [
+      "tests/e2e/test_sap_b1_backbone.py",
+      "approved"
+    ],
+    [
+      "tests/e2e/test_sap_b1_backbone.py",
+      "native_pipeline"
+    ]
+  ],
+  "removed_test_definitions": [],
+  "historical_migration_changes": [],
+  "reviewed_fixture_changes": [
+    {
+      "path": "tests/connectors/test_sap_b1_di_api.py",
+      "name": "helper",
+      "reason": "Optional explicit artifact path preserves historical helper binary; all old assertion bodies unchanged."
+    },
+    {
+      "path": "tests/e2e/test_sap_b1_backbone.py",
+      "name": "approved",
+      "reason": "Adds exact V2 authority digest branch; unchanged Service Layer and synthetic V1 branches."
+    },
+    {
+      "path": "tests/e2e/test_sap_b1_backbone.py",
+      "name": "native_pipeline",
+      "reason": "Adds exact two V2 ingress names; unchanged Service Layer and synthetic V1 ingress branches."
+    }
+  ],
+  "inventory_failure": "Initial expected-one-fixture assertion omitted the two already-reviewed V2 e2e fixture branches; original inventory retained. No runtime test failed.",
+  "status": "PASS_AFTER_ACTUAL_THREE_FIXTURE_REVIEW",
+  "source_freeze": "f8990f1cbdf013415c8f4672da315e65bd4ae894",
+  "additional_proof": "Independent QA3 verifies all current production source pins and stable logical keys/history across four generations; no later production source changes."
+}

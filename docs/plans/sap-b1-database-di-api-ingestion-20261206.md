@@ -1,6 +1,13 @@
 # SAP B1 direct database and DI API ingestion implementation plan
 
 Date: 2026-12-06. Planning baseline: `codex/fyralis-saurya`, `116e7bde`.
+Current status: **defined OFFLINE extension lab profile accepted**, production source `f8990f1c`.
+Actual COM source, HANA factory, V2 four-resource profiles/mapping, native atomic cutover/rollback
+and installed Linux-role/source package are implemented and independently reviewed. See the
+[current implementation, tests and explicit limits](../reports/sap-b1-alt-20261206/remaining-engineering.md).
+Actual client/ENGINE/Windows SDK/REAL qualification and unselected deployment/scale profiles remain separate.
+
+Historical initial checkpoint:
 Status: initial A0/A1/A2/A3 OFFLINE Items core accepted after the December 6 execution directive.
 Final production source `9b61331b` passes SQL-shaped/fake-DI native app/replay and preserved Service
 Layer gates, independent QA and deterministic security/recovery checks. ENGINE/SDK/REAL and wider

@@ -13,6 +13,20 @@ business algorithm qualifies it. Actual activation/SDK fidelity stays separate. 
 installation/import is held for license review; OFFLINE API mocks do not accept SAP license rights.
 [Current integration/lifecycle](remaining-engineering.md).
 
+Final extension acceptance at production `f8990f1c` retains these decisions. Fresh cached canonical
+and observer effects share the existing native guard; operator and automatic cleanup pauses take
+its exclusive counterpart. Cutover audits exact retained outputs while paused and binds receipt
+stream plus digest, requiring canonical/control/grounding drain. Its ephemeral declarations hash
+scope/approval/target extract/cutoff/corpus/losses and carry no remote qualification.
+
+Activation reuses existing registrar/resource/pause methods with one connection and outer
+transaction; nested method transactions become savepoints. The state factory annotation accepts
+its actual context-manager interface; ordinary connection factories and global effect guards are
+unchanged. No duplicate SQL or new persistence is added. Failed staging fully rolls back, and the
+same assessment retries after explicit correction. Rollback is a newly approved higher generation.
+Larger-history and Windows file-role profiles remain explicit limits; the defined OFFLINE profile
+is accepted separately from CLIENT_IMPORT/ENGINE/SDK/REAL.
+
 
 2026-12-06: master-approved A0 core shape, before implementation.
 
