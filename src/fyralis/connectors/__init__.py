@@ -6,6 +6,19 @@ from fyralis.connectors.sap_b1.alternate_types import (
     sap_b1_alternate_authority_digest,
 )
 from fyralis.connectors.sap_b1.extraction import decode_extraction, decode_projected_record_v1
+from fyralis.connectors.sap_b1.real_types import (
+    REAL_CONFIG_ADAPTER,
+    SapB1DatabaseBoundsV2,
+    SapB1DatabaseConfigV2,
+    SapB1DiApiBoundsV2,
+    SapB1DiApiConfigV2,
+    SapB1HanaEndpointV2,
+    SapB1RealBoundsV2,
+    SapB1RealConfigV2,
+    SapB1SdkProfileV2,
+    SapB1SqlServerEndpointV2,
+    sap_b1_real_authority_digest,
+)
 from fyralis.connectors.sap_b1.types import RESOURCE_KEYS as SAP_B1_RESOURCE_KEYS
 from fyralis.connectors.sap_b1.types import (
     SapB1ConfigV1,
@@ -787,6 +800,7 @@ __all__ = [
     "GRAFANA_ALERT_NAMESPACE_V1",
     "GRAFANA_ANNOTATION_NAMESPACE_V1",
     "METHOD_CONFIG_ADAPTER",
+    "REAL_CONFIG_ADAPTER",
     "SAP_B1_RESOURCE_KEYS",
     "AcquisitionCaptureAttemptV1",
     "AcquisitionInstallationV1",
@@ -1168,8 +1182,17 @@ __all__ = [
     "S3RawObjectStoreConfig",
     "SapB1AlternateConfig",
     "SapB1ConfigV1",
+    "SapB1DatabaseBoundsV2",
+    "SapB1DatabaseConfigV2",
+    "SapB1DiApiBoundsV2",
+    "SapB1DiApiConfigV2",
     "SapB1Failure",
+    "SapB1HanaEndpointV2",
     "SapB1PageV1",
+    "SapB1RealBoundsV2",
+    "SapB1RealConfigV2",
+    "SapB1SdkProfileV2",
+    "SapB1SqlServerEndpointV2",
     "SignalNativeAuthorityV1",
     "SlackAcquisitionError",
     "SlackClientV1",
@@ -1386,6 +1409,7 @@ __all__ = [
     "run_miro_canary_v2",
     "sap_b1_alternate_authority_digest",
     "sap_b1_canonical_json",
+    "sap_b1_real_authority_digest",
     "select_telegram_dialogs_v1",
     "slack_acquisition_installation_v1",
     "slack_incremental_public_resources_v1",
