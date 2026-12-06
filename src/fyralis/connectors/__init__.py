@@ -9,6 +9,7 @@ from fyralis.connectors.sap_b1.extraction import decode_extraction, decode_proje
 from fyralis.connectors.sap_b1.types import RESOURCE_KEYS as SAP_B1_RESOURCE_KEYS
 from fyralis.connectors.sap_b1.types import (
     SapB1ConfigV1,
+    SapB1Failure,
     SapB1PageV1,
     sap_b1_canonical_json,
 )
@@ -1167,6 +1168,7 @@ __all__ = [
     "S3RawObjectStoreConfig",
     "SapB1AlternateConfig",
     "SapB1ConfigV1",
+    "SapB1Failure",
     "SapB1PageV1",
     "SignalNativeAuthorityV1",
     "SlackAcquisitionError",

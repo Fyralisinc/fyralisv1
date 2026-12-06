@@ -62,7 +62,9 @@ def test_access_scope_digest_retains_order_and_unicode_bytes():
 
 
 def test_sap_projected_record_public_alias_retains_exact_codec_owner():
-    from fyralis.connectors import decode_projected_record_v1
+    from fyralis.connectors import SapB1Failure, decode_projected_record_v1
     from fyralis.connectors.sap_b1.extraction import decode_projected_record_v1 as implementation
+    from fyralis.connectors.sap_b1.types import SapB1Failure as failure_owner
 
     assert decode_projected_record_v1 is implementation
+    assert SapB1Failure is failure_owner
