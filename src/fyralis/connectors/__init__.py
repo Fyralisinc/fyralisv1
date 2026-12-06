@@ -6,12 +6,12 @@ from fyralis.connectors.sap_b1.alternate_types import (
     sap_b1_alternate_authority_digest,
 )
 from fyralis.connectors.sap_b1.extraction import decode_extraction
+from fyralis.connectors.sap_b1.types import RESOURCE_KEYS as SAP_B1_RESOURCE_KEYS
 from fyralis.connectors.sap_b1.types import (
     SapB1ConfigV1,
     SapB1PageV1,
     sap_b1_canonical_json,
 )
-from fyralis.connectors.sap_b1.types import RESOURCE_KEYS as SAP_B1_RESOURCE_KEYS
 
 # isort: split
 from fyralis.connectors.api import SourceConnector
@@ -786,12 +786,6 @@ __all__ = [
     "GRAFANA_ALERT_NAMESPACE_V1",
     "GRAFANA_ANNOTATION_NAMESPACE_V1",
     "METHOD_CONFIG_ADAPTER",
-    "SapB1AlternateConfig",
-    "alternate_ingress",
-    "sap_b1_alternate_authority_digest",
-    "SapB1PageV1",
-    "sap_b1_canonical_json",
-    "decode_extraction",
     "SAP_B1_RESOURCE_KEYS",
     "AcquisitionCaptureAttemptV1",
     "AcquisitionInstallationV1",
@@ -1171,7 +1165,9 @@ __all__ = [
     "S3CodeObjectStore",
     "S3RawObjectStore",
     "S3RawObjectStoreConfig",
+    "SapB1AlternateConfig",
     "SapB1ConfigV1",
+    "SapB1PageV1",
     "SignalNativeAuthorityV1",
     "SlackAcquisitionError",
     "SlackClientV1",
@@ -1239,6 +1235,7 @@ __all__ = [
     "adapt_notion_page_tombstone_v1",
     "adapt_telegram_media_v1",
     "adapt_telegram_message_v1",
+    "alternate_ingress",
     "aws_authority_digest",
     "bind_notion_data_source_resource_delivery_v1",
     "bind_notion_resource_delivery_v1",
@@ -1276,6 +1273,7 @@ __all__ = [
     "custody_google_drive_file_read_v1",
     "custody_google_drive_permission_fence_v1",
     "custody_google_drive_root_capture_v1",
+    "decode_extraction",
     "deliver_raw_message_v1",
     "derive_fireflies_meeting_access_v1",
     "derive_google_drive_document_entitlement_v1",
@@ -1383,6 +1381,8 @@ __all__ = [
     "retrieve_grafana_context_v1",
     "run_miro_canary",
     "run_miro_canary_v2",
+    "sap_b1_alternate_authority_digest",
+    "sap_b1_canonical_json",
     "select_telegram_dialogs_v1",
     "slack_acquisition_installation_v1",
     "slack_incremental_public_resources_v1",
