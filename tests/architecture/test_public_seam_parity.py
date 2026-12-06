@@ -130,6 +130,12 @@ def test_sap_source_composition_aliases_retain_exact_owners():
         ("database_hana", ("HdbcliFactory",)),
         ("database_odbc", ("Odbc18Factory",)),
         ("di_api", ("DiApiHelperCommand", "read_di_api_page")),
+        (
+            "di_api_v2",
+            ("DiApiHelperCommandV2", "read_di_api_page_v2", "verify_local_helper_artifacts_v2"),
+        ),
+        ("mapping", ("service_layer_projection_v2",)),
+        ("normalization", ("SapB1RawNormalizerV1",)),
     ):
         owner = importlib.import_module("fyralis.connectors.sap_b1." + module)
         for name in names:
