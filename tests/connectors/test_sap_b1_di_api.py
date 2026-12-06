@@ -582,3 +582,25 @@ def test_unreaped_child_never_blocks_on_buffered_stream_close(helper, monkeypatc
     assert calls[0] == "kill" and len(calls) == 2
     assert calls[1][0] == "wait" and 0 < calls[1][1] <= 2
     assert len(read(helper).records) == 8
+
+
+def test_unimplemented_com_refused_before_credentials_or_child_then_fake_succeeds(
+    helper, monkeypatch
+):
+    import fyralis.connectors.sap_b1.di_api as reader
+
+    calls = []
+    com = replace(helper, argv=(*helper.argv[:2], "--com"))
+    with monkeypatch.context() as patch:
+        patch.setattr(reader.subprocess, "Popen", lambda *a, **k: calls.append("child"))
+        with pytest.raises(SapB1Failure) as failure:
+            read_di_api_page(
+                di_config(consistency="owner_stable_extract"),
+                "",
+                lambda _: calls.append("credentials"),
+                check_authority=lambda: calls.append("authority"),
+                helper_command=com,
+            )
+        assert failure.value.kind == "di_profile_unsupported"
+        assert calls == ["authority"]
+    assert len(read(helper).records) == 8

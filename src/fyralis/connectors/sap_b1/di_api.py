@@ -343,6 +343,10 @@ def read_di_api_page(
     mode = "com" if argv[2:] == ("--com",) else "fake"
     if config.consistency != {"fake": "immutable_fixture", "com": "owner_stable_extract"}[mode]:
         raise SapB1Failure("di_profile_mismatch")
+    # No COM backend exists for the current fabricated exact-field profile.
+    # Refuse statically before touching credentials or creating a helper process.
+    if mode == "com":
+        raise SapB1Failure("di_profile_unsupported")
     try:
         credentials = resolve_credential(config.credential_ref)
     except Exception:

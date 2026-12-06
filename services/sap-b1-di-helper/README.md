@@ -57,7 +57,11 @@ SDK executable and a previously built helper DLL. It executes the actual compile
 helper, including framing, command closure, safe faults, hung processes, cleanup,
 fresh fences, pinning and explicit corrected success. It supplies no SDK qualification.
 
-Windows/SDK/company access is unavailable. SAP `AvgStdPrice` is Double, so the current
+The actual COM backend is not implemented: this is an engineering gap, separate from
+missing Windows/SDK/company infrastructure. A trusted `--com` command with the required
+`owner_stable_extract` consistency receives `di_profile_unsupported` before credential
+resolution or process creation. Corrected immutable fake composition remains usable.
+SAP `AvgStdPrice` is Double, so the current
 exact Decimal38/null contract cannot be claimed from COM properties. HANA's real server
 address and SQL named instances also exceed the admitted host-only endpoint profile.
 Actual profile readiness must refuse unsupported exact mappings. SDK/REAL remain
