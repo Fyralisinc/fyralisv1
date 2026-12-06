@@ -113,3 +113,25 @@ def test_sap_cutover_preflight_public_alias_retains_exact_mapping_owner():
     from fyralis.connectors.sap_b1.mapping import require_projection_compatibility_v2 as owner
 
     assert require_projection_compatibility_v2 is owner
+
+
+def test_sap_source_composition_aliases_retain_exact_owners():
+    from fyralis import connectors
+
+    for module, names in (
+        (
+            "alternate_types",
+            ("SapB1DatabaseConfigV1", "SapB1DiApiConfigV1", "SapB1ServiceLayerMethodV1"),
+        ),
+        ("types", ("SapB1CredentialsV1",)),
+        ("acquisition", ("sap_b1_authority_digest",)),
+        ("database", ("read_database_page",)),
+        ("database_v2", ("read_database_page_v2",)),
+        ("database_hana", ("HdbcliFactory",)),
+        ("database_odbc", ("Odbc18Factory",)),
+        ("di_api", ("DiApiHelperCommand", "read_di_api_page")),
+    ):
+        owner = importlib.import_module("fyralis.connectors.sap_b1." + module)
+        for name in names:
+            assert getattr(connectors, name) is getattr(owner, name)
+            assert name in connectors.__all__
