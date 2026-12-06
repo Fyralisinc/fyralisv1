@@ -71,6 +71,13 @@ static class Proof
             FakeRowset valid = new(new(), [["1.25"]]) { FailRelease = true };
             Check(Refused(() => ComRows.ReadAndRelease(valid, 1, 1, new()), "di_release_failed").CleanupRequired);
         });
+        Case("strict-UTF16-text-refusal-and-corrected-Unicode", () =>
+        {
+            FakeRowset invalid = new(new(), [["\uD800"]]);
+            Refused(() => ComRows.ReadAndRelease(invalid, 1, 1, new()), "di_invalid_unicode");
+            Check(invalid.Releases == 1);
+            Check(ComRows.ReadAndRelease(new FakeRowset(new(), [["नेपाल 🪷"]]), 1, 1, new())[0][0].Text == "नेपाल 🪷");
+        });
         Case("closed-SDK-manifest-digest-and-registration", () =>
         {
             var manifest = new Dictionary<string, object>
@@ -85,17 +92,20 @@ static class Proof
                 ["windows_version"] = "windows-fixture",
                 ["os_version"] = "10.0.19045.0",
                 ["bitness"] = 64,
-                ["threading_model"] = "Both"
+                ["threading_model"] = "Both",
+                ["windows_identity_ref"] = "fixture-windows",
+                ["windows_identity_sid"] = "S-1-5-21-111-222-333-1001"
             };
             byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(manifest);
-            SdkExpectation expected = new(Convert.ToHexStringLower(SHA256.HashData(bytes)), "sdk-fixture", "windows-fixture", 64);
+            SdkExpectation expected = new(Convert.ToHexStringLower(SHA256.HashData(bytes)), "sdk-fixture", "windows-fixture", 64, "fixture-windows");
             var approved = SdkRegistrationVerifier.Parse(expected, bytes);
-            var actual = new SdkSnapshot(approved.Clsid, approved.DllPath, new string('a', 64), "10.0.270.0", "10.0.19045.0", 64, 64, "Both", false);
+            var actual = new SdkSnapshot(approved.Clsid, approved.DllPath, new string('a', 64), "10.0.270.0", "10.0.19045.0", 64, 64, "Both", false, WindowsIdentitySid: "S-1-5-21-111-222-333-1001");
             using var verified = SdkRegistrationVerifier.Verify(approved, actual);
             Check(verified.Registration == approved);
             Refused(() => SdkRegistrationVerifier.Parse(expected with { ManifestSha256 = new string('0', 64) }, bytes), "di_sdk_manifest_mismatch");
-            foreach (var bad in new[] { actual with { PerUserOverride = true }, actual with { Redirected = true }, actual with { ReparsePath = true }, actual with { ProcessBitness = 32 }, actual with { DllBitness = 32 }, actual with { DllSha256 = new string('b', 64) }, actual with { ThreadingModel = "Free" }, actual with { FileVersion = "10.0.271.0" } })
+            foreach (var bad in new[] { actual with { PerUserOverride = true }, actual with { WindowsIdentitySid = "S-1-5-21-111-222-333-2001" }, actual with { Redirected = true }, actual with { ReparsePath = true }, actual with { ProcessBitness = 32 }, actual with { DllBitness = 32 }, actual with { DllSha256 = new string('b', 64) }, actual with { ThreadingModel = "Free" }, actual with { FileVersion = "10.0.271.0" } })
                 Refused(() => SdkRegistrationVerifier.Verify(approved, bad), "di_sdk_registration_mismatch");
+            Refused(() => SdkRegistrationVerifier.Parse(expected with { WindowsIdentityRef = "other-worker" }, bytes), "di_sdk_profile_mismatch");
             manifest["arbitrary_setting"] = "denied";
             byte[] unknown = JsonSerializer.SerializeToUtf8Bytes(manifest);
             Refused(() => SdkRegistrationVerifier.Parse(expected with { ManifestSha256 = Convert.ToHexStringLower(SHA256.HashData(unknown)) }, unknown), "di_sdk_manifest_mismatch");
@@ -106,19 +116,20 @@ static class Proof
             ComWorkLedger ledger = new();
             object?[][] Data(int rows, int columns) => Enumerable.Range(0, rows).Select(_ => Enumerable.Repeat<object?>("field", columns).ToArray()).ToArray();
             ComRows.ReadAndRelease(new FakeRowset(ledger, Data(1, 1)), 1, 1, ledger);
-            ComRows.ReadAndRelease(new FakeRowset(ledger, Data(20, 8)), 8, 20, ledger);
+            ComRows.ReadAndRelease(new FakeRowset(ledger, Data(20, 9)), 9, 20, ledger);
             var headers = ComRows.ReadAndRelease(new FakeRowset(ledger, Data(9, 24)), 24, 9, ledger);
             var children = ComRows.ReadAndRelease(new FakeRowset(ledger, Data(128, 14)), 14, 129, ledger);
             Check(headers.Take(8).Count() == 8 && children.Length == 128);
             Check(ledger.Counts["recordset_rows"] == 158 && ledger.Counts["move_next"] == 158);
-            Check(ledger.Counts["eof_checks"] == 162 && ledger.Counts["field_cells"] == 2169);
+            Check(ledger.Counts["eof_checks"] == 162 && ledger.Counts["field_cells"] == 2189);
             // Four Recordsets already released. Exact SQL wrapper worst case adds
-            // 47 ordinal Field RCWs, four Fields collections, eight business RCWs, one Company.
-            for (int i = 0; i < 47; i++) ledger.Release(OwnedComKind.Field);
+            // 48 ordinal Field RCWs, four Fields collections, ONE cached business RCW, one Company.
+            for (int i = 0; i < 48; i++) ledger.Release(OwnedComKind.Field);
             for (int i = 0; i < 4; i++) ledger.Release(OwnedComKind.Fields);
-            for (int i = 0; i < 8; i++) ledger.Release(OwnedComKind.BusinessObject);
+            for (int i = 0; i < 1; i++) ledger.Release(OwnedComKind.BusinessObject);
             ledger.Release(OwnedComKind.Company);
-            Check(ledger.Counts["release_calls"] == 64);
+            Check(ledger.Counts["release_calls"] == 58);
+            for (int i = 0; i < 6; i++) ledger.Release(OwnedComKind.Field);
             Refused(() => ledger.Release(OwnedComKind.Field), "di_nested_budget");
         });
         Console.WriteLine($"OFFLINE shared production rowset proof: {passed} passed; no Windows/SDK qualification");

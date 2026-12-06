@@ -1,3 +1,4 @@
+using System.Text;
 namespace SapB1DiHelper.V2;
 
 internal readonly struct SdkTextCell
@@ -5,12 +6,14 @@ internal readonly struct SdkTextCell
     internal bool IsSqlNull { get; }
     internal string? Text { get; }
     SdkTextCell(bool isSqlNull, string? text) { IsSqlNull = isSqlNull; Text = text; }
-    internal static SdkTextCell FromVariant(object? value) => value switch
+    internal static SdkTextCell FromVariant(object? value)
     {
-        null or DBNull => new(true, null),
-        string text when text.Length <= 4096 => new(false, text),
-        _ => throw new DiAutomationFailure("di_string_variant_required")
-    };
+        if (value is null or DBNull) return new(true, null);
+        if (value is not string text || text.Length > 4096) throw new DiAutomationFailure("di_string_variant_required");
+        try { _ = new UnicodeEncoding(false, false, true).GetByteCount(text); }
+        catch (EncoderFallbackException) { throw new DiAutomationFailure("di_invalid_unicode"); }
+        return new(false, text);
+    }
     // SQL NULL is preserved as a tag, never guessed from an unsupported Variant.
     // Only the independently returned exact null flag can authorize semantic null.
     internal string? WithNullFlag(SdkTextCell flag)

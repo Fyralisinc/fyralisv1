@@ -2,18 +2,20 @@ using System.Diagnostics;
 using System.Reflection.PortableExecutable;
 using System.Runtime.Versioning;
 using System.Security.Cryptography;
+using System.Security.Principal;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.Win32;
 
 namespace SapB1DiHelper.V2;
 
-internal sealed record SdkExpectation(string ManifestSha256, string SdkVersion, string WindowsVersion, int Bitness);
+internal sealed record SdkExpectation(string ManifestSha256, string SdkVersion, string WindowsVersion, int Bitness, string WindowsIdentityRef);
 internal sealed record SdkRegistration(Guid Clsid, string DllPath, string DllSha256, string FileVersion,
-    string SdkVersion, string WindowsVersion, string OsVersion, int Bitness, string ThreadingModel);
+    string SdkVersion, string WindowsVersion, string OsVersion, int Bitness, string ThreadingModel,
+    string WindowsIdentityRef, string WindowsIdentitySid);
 internal sealed record SdkSnapshot(Guid Clsid, string DllPath, string DllSha256, string FileVersion,
     string OsVersion, int ProcessBitness, int DllBitness, string ThreadingModel, bool PerUserOverride,
-    bool Redirected = false, bool ReparsePath = false);
+    bool Redirected = false, bool ReparsePath = false, string WindowsIdentitySid = "");
 
 internal sealed class VerifiedSdkRegistration(SdkRegistration registration) : IDisposable
 {
@@ -24,7 +26,7 @@ internal sealed class VerifiedSdkRegistration(SdkRegistration registration) : ID
 
 internal static class SdkRegistrationVerifier
 {
-    static readonly string[] Fields = ["schema_version", "progid", "clsid", "dll_path", "dll_sha256", "file_version", "sdk_version", "windows_version", "os_version", "bitness", "threading_model"];
+    static readonly string[] Fields = ["schema_version", "progid", "clsid", "dll_path", "dll_sha256", "file_version", "sdk_version", "windows_version", "os_version", "bitness", "threading_model", "windows_identity_ref", "windows_identity_sid"];
     internal static SdkRegistration Parse(SdkExpectation expected, byte[] bytes)
     {
         try
@@ -56,8 +58,9 @@ internal static class SdkRegistrationVerifier
             if (!Version.TryParse(fileVersion, out Version? file) || file.ToString() != fileVersion
                 || !Version.TryParse(osVersion, out Version? os) || os.ToString() != osVersion)
                 throw new DiAutomationFailure("di_sdk_manifest_mismatch");
-            var value = new SdkRegistration(clsid, path, hash, fileVersion, Text("sdk_version"), Text("windows_version"), osVersion, bitness, model);
-            if (value.SdkVersion != expected.SdkVersion || value.WindowsVersion != expected.WindowsVersion || value.Bitness != expected.Bitness)
+            var value = new SdkRegistration(clsid, path, hash, fileVersion, Text("sdk_version"), Text("windows_version"), osVersion, bitness, model, Text("windows_identity_ref"), Text("windows_identity_sid"));
+            if (value.SdkVersion != expected.SdkVersion || value.WindowsVersion != expected.WindowsVersion || value.Bitness != expected.Bitness || value.WindowsIdentityRef != expected.WindowsIdentityRef
+                || !Regex.IsMatch(value.WindowsIdentitySid, "^S-1-(?:[0-9]+-){1,14}[0-9]+$"))
                 throw new DiAutomationFailure("di_sdk_profile_mismatch");
             return value;
         }
@@ -70,7 +73,8 @@ internal static class SdkRegistrationVerifier
             || !StringComparer.OrdinalIgnoreCase.Equals(actual.DllPath, approved.DllPath)
             || actual.DllSha256 != approved.DllSha256 || actual.FileVersion != approved.FileVersion
             || actual.OsVersion != approved.OsVersion || actual.ProcessBitness != approved.Bitness
-            || actual.DllBitness != approved.Bitness || actual.ThreadingModel != approved.ThreadingModel)
+            || actual.DllBitness != approved.Bitness || actual.ThreadingModel != approved.ThreadingModel
+            || actual.WindowsIdentitySid != approved.WindowsIdentitySid)
             throw new DiAutomationFailure("di_sdk_registration_mismatch");
         return new VerifiedSdkRegistration(approved);
     }
@@ -129,8 +133,11 @@ internal static class WindowsSdkPreflight
             dllBitness = pe.PEHeaders.CoffHeader.Machine switch { Machine.Amd64 => 64, Machine.I386 => 32, _ => 0 };
         var version = FileVersionInfo.GetVersionInfo(registry.Path);
         string fileVersion = new Version(version.FileMajorPart, version.FileMinorPart, version.FileBuildPart, version.FilePrivatePart).ToString();
+        using WindowsIdentity identity = WindowsIdentity.GetCurrent();
+        string sid = identity.User?.Value ?? throw new DiAutomationFailure("di_windows_identity_mismatch");
         return new(registry.Clsid, registry.Path, hash, fileVersion, Environment.OSVersion.Version.ToString(),
-            Environment.Is64BitProcess ? 64 : 32, dllBitness, registry.ThreadingModel, registry.PerUserOverride, registry.Redirected);
+            Environment.Is64BitProcess ? 64 : 32, dllBitness, registry.ThreadingModel, registry.PerUserOverride, registry.Redirected,
+            WindowsIdentitySid: sid);
     }
     internal static VerifiedSdkRegistration Inspect(SdkExpectation expected, byte[] manifestBytes)
     {
