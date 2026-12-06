@@ -1,0 +1,54 @@
+# Bounded SAP B1 DI helper — OFFLINE engineering
+
+This helper and Python `di_api` reader add a single private local acquisition boundary.
+They preserve existing native leases, attempts, exact extraction, custody, cursor,
+canonical ingestion, grounding and authorized application reads. No existing runtime,
+contract, migration or historical Service Layer implementation is replaced or retired.
+No compatibility bridge, scheduler, source business write or network listener is added.
+
+Build in this directory with the isolated official .NET SDK pinned by `global.json`:
+`dotnet build --nologo`. There are no NuGet or SAP references. `bin/` and `obj/` are
+local ignored build output. The caller pins both executable and DLL SHA-256 before
+credentials or process creation. Runtime packaging owns the eventual manifest.
+
+Python entry: `read_di_api_page(config, cursor, resolve_credential, *, check_authority,
+helper_command)`; composition supplies a frozen `DiApiHelperCommand` containing an
+absolute argv, artifact path, artifact hash and executable hash. No source config can
+supply an executable, free-form setting, SQL string, object name or method name.
+
+Protocol v1 uses four-byte unsigned big-endian frame lengths and strict UTF-8 JSON.
+Exactly one `readItems` request precedes strictly sequenced parent permits for connect,
+identity, enumeration, up to eight indexed reads, then cleanup. Permission is freshly
+checked before credentials and every source phase. Cleanup is permitted after a denied
+source phase. Unknown operations, duplicate fields and wrong sequence are rejected.
+No Add/Update/Remove or arbitrary SDK dispatch exists.
+
+Bounds: initial request 16 KiB; permit 1 KiB; individual output frame 64 KiB; aggregate
+stdout 128 KiB; aggregate input 32 KiB; stderr 8 KiB, never retained or returned; JSON
+depth 16. Each source phase is at most two seconds including property access and
+serialization. Work ends within 26 seconds and termination/reaping within 28 seconds.
+The parent uses bounded pipe queues and kills a hung child. There is no retry.
+
+A page has connect/identity/enumeration/cleanup once and at most eight object reads:
+12 top-level operations. Nested property/iterator/release work remains bounded within
+the owning phase and has a content-free trace. Counts are SDK operations, not network
+packets or evidence of hidden SDK reconnect behavior. Windows sets a dedicated thread
+STA before starting it; Linux fake execution claims only serialized ownership.
+
+`--fake <absolute fixture>` is explicitly OFFLINE. The literal 32-Item fixture company
+is independent of requested company. Its immutable bounded JSON preparation uses no
+SAP interop. SQL2019 ordering is exact UTF-16LE bytes; HANA fake ordering is UTF-16BE.
+Case, trailing spaces, Unicode keys and hostile literal keys stay distinct. Four full
+pages plus terminal empty page have 52 operations. JSON numeric tokens avoid .NET
+Double/Decimal conversion; Python validates the exact Decimal38 typed projection.
+
+The scoped Python test file requires `FYRALIS_DI_TEST_DOTNET` to identify the isolated
+SDK executable and a previously built helper DLL. It executes the actual compiled
+helper, including framing, command closure, safe faults, hung processes, cleanup,
+fresh fences, pinning and explicit corrected success. It supplies no SDK qualification.
+
+Windows/SDK/company access is unavailable. SAP `AvgStdPrice` is Double, so the current
+exact Decimal38/null contract cannot be claimed from COM properties. HANA's real server
+address and SQL named instances also exceed the admitted host-only endpoint profile.
+Actual profile readiness must refuse unsupported exact mappings. SDK/REAL remain
+pending independently from OFFLINE helper and native proof. No XML route is approved.
