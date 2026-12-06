@@ -1,0 +1,262 @@
+{
+  "qualification": "OFFLINE only",
+  "production_source_revision": "9b61331be1fc2948af289c8f733dbac70563f7f1",
+  "runs": [
+    {
+      "prefix": "final-native-sl",
+      "method": "service_layer",
+      "resource": "Items, BusinessPartners, Orders, Invoices",
+      "fabricated_records": 128,
+      "pages": 16,
+      "command": [
+        "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/.venv/bin/python",
+        "deploy/local/erp-core/run.py",
+        "--receipt",
+        "/home/prajwal-adhikari/Desktop/saurya fyralis/.sap-b1-alt-runtime-20261206/final-native-sl-infrastructure.json",
+        "--",
+        "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/e2e/test_sap_b1_lab_verified_cycle.py::test_four_resource_verified_cycle_and_corrected_controls_have_native_app_lineage",
+        "--tb=short",
+        "-x",
+        "--junitxml=/home/prajwal-adhikari/Desktop/saurya fyralis/.sap-b1-alt-runtime-20261206/final-native-sl.xml"
+      ],
+      "source_revision": "9b61331be1fc2948af289c8f733dbac70563f7f1",
+      "source_count": 4298,
+      "source_manifest_sha256": "fc2d55dd77fc04eb56728cbbb5be05a98d530e3fe7ebab69ce0a27a23001d9ed",
+      "changed_sources": [],
+      "artifacts": {
+        "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/.venv/bin/python": "339de109f072e52523066d97a2b3372e358a10cc00c6a9df62c28a6618061900",
+        "/home/prajwal-adhikari/Desktop/saurya fyralis/.sap-b1-alt-runtime-20261206/dotnet/dotnet": "99eb018192769d9964612afa04914e3c56187d87de1918426c0ade866db467a8",
+        "/home/prajwal-adhikari/Desktop/saurya fyralis/.sap-b1-alt-runtime-20261206/run-native-final-master.py": "8d0d976e7e9c8ea32776fbe5749d1b12a7d925aff9e77fc704a7bf369052ba48",
+        "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/services/sap-b1-di-helper/bin/Debug/net10.0/SapB1DiHelper.dll": "dcffa07470523e25198af14b615e2c759430fb5d8d48336fe5f1a304315c1174",
+        "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/services/sap-b1-di-helper/bin/Debug/net10.0/SapB1DiHelper.runtimeconfig.json": "f9bc8e9f0c46247078ed47309f19a7576b4b94e4300e9de0003917d6bd2d667a",
+        "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/services/sap-b1-di-helper/bin/Debug/net10.0/SapB1DiHelper.deps.json": "101e80a3705b2eeeca9fca73d87b1bcbb35f3910907421ba044a6e7a783698e6"
+      },
+      "changed_artifacts": [],
+      "junit": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "1",
+        "time": "98.692",
+        "timestamp": "2026-12-06T13:33:33.248521+05:45",
+        "hostname": "Anton"
+      },
+      "infrastructure": {
+        "child_exit_code": 0,
+        "claim": "synthetic-local-infrastructure-only",
+        "edge_client_certificates_rejected_by_kafka": [
+          "a",
+          "b"
+        ],
+        "images": {
+          "kafka": "apache/kafka@sha256:836cafdad9f4825880d7cf1d5a21202915ae2527bd0ef1c3600c526ed7814d1f",
+          "postgres": "pgvector/pgvector:0.8.6-pg16-bookworm@sha256:eac621400b7b7ff52493883e41e930e3d104695fea5b68cc0c42370cf7880067",
+          "s3": "rustfs/rustfs@sha256:ed9210d6411d77ffceb70d94b964a3cb7d225983368bc25bebe01e995293dcc2"
+        },
+        "isolated_gateway_network": true,
+        "kafka_client_certificate_required": true,
+        "kafka_port": 58571,
+        "kafka_tls_version": "TLSv1.3",
+        "kafka_untrusted_certificate_rejected": true,
+        "owned_resources_retired": true,
+        "postgres_port": 60525,
+        "postgres_transport": "native-TLS-verify-full",
+        "s3_encryption": "aws:kms",
+        "s3_port": 41069,
+        "s3_roundtrip_bytes": 44,
+        "s3_roundtrip_sha256": "5b8973ffa309fcefa48b1365b6bc67bcccd9fbb924cc038150040bb397320deb",
+        "s3_stored_plaintext_absent": true,
+        "s3_transport": "native-https-verified",
+        "s3_untrusted_certificate_rejected": true,
+        "schema_version": "erp-native-tls-infrastructure-v1"
+      }
+    },
+    {
+      "prefix": "final-native-sql",
+      "method": "database",
+      "resource": "Items",
+      "fabricated_records": 32,
+      "pages": 5,
+      "command": [
+        "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/.venv/bin/python",
+        "deploy/local/erp-core/run.py",
+        "--receipt",
+        "/home/prajwal-adhikari/Desktop/saurya fyralis/.sap-b1-alt-runtime-20261206/final-native-sql-infrastructure.json",
+        "--",
+        "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/e2e/test_sap_b1_lab_verified_cycle.py::test_sqlserver_items_native_custody_coverage_app_and_credential_free_replay",
+        "--tb=short",
+        "-x",
+        "--junitxml=/home/prajwal-adhikari/Desktop/saurya fyralis/.sap-b1-alt-runtime-20261206/final-native-sql.xml"
+      ],
+      "source_revision": "9b61331be1fc2948af289c8f733dbac70563f7f1",
+      "source_count": 4298,
+      "source_manifest_sha256": "fc2d55dd77fc04eb56728cbbb5be05a98d530e3fe7ebab69ce0a27a23001d9ed",
+      "changed_sources": [],
+      "artifacts": {
+        "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/.venv/bin/python": "339de109f072e52523066d97a2b3372e358a10cc00c6a9df62c28a6618061900",
+        "/home/prajwal-adhikari/Desktop/saurya fyralis/.sap-b1-alt-runtime-20261206/dotnet/dotnet": "99eb018192769d9964612afa04914e3c56187d87de1918426c0ade866db467a8",
+        "/home/prajwal-adhikari/Desktop/saurya fyralis/.sap-b1-alt-runtime-20261206/run-native-final-master.py": "8d0d976e7e9c8ea32776fbe5749d1b12a7d925aff9e77fc704a7bf369052ba48",
+        "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/services/sap-b1-di-helper/bin/Debug/net10.0/SapB1DiHelper.dll": "dcffa07470523e25198af14b615e2c759430fb5d8d48336fe5f1a304315c1174",
+        "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/services/sap-b1-di-helper/bin/Debug/net10.0/SapB1DiHelper.runtimeconfig.json": "f9bc8e9f0c46247078ed47309f19a7576b4b94e4300e9de0003917d6bd2d667a",
+        "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/services/sap-b1-di-helper/bin/Debug/net10.0/SapB1DiHelper.deps.json": "101e80a3705b2eeeca9fca73d87b1bcbb35f3910907421ba044a6e7a783698e6"
+      },
+      "changed_artifacts": [],
+      "junit": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "1",
+        "time": "65.049",
+        "timestamp": "2026-12-06T13:35:35.868428+05:45",
+        "hostname": "Anton"
+      },
+      "infrastructure": {
+        "child_exit_code": 0,
+        "claim": "synthetic-local-infrastructure-only",
+        "edge_client_certificates_rejected_by_kafka": [
+          "a",
+          "b"
+        ],
+        "images": {
+          "kafka": "apache/kafka@sha256:836cafdad9f4825880d7cf1d5a21202915ae2527bd0ef1c3600c526ed7814d1f",
+          "postgres": "pgvector/pgvector:0.8.6-pg16-bookworm@sha256:eac621400b7b7ff52493883e41e930e3d104695fea5b68cc0c42370cf7880067",
+          "s3": "rustfs/rustfs@sha256:ed9210d6411d77ffceb70d94b964a3cb7d225983368bc25bebe01e995293dcc2"
+        },
+        "isolated_gateway_network": true,
+        "kafka_client_certificate_required": true,
+        "kafka_port": 50447,
+        "kafka_tls_version": "TLSv1.3",
+        "kafka_untrusted_certificate_rejected": true,
+        "owned_resources_retired": true,
+        "postgres_port": 53641,
+        "postgres_transport": "native-TLS-verify-full",
+        "s3_encryption": "aws:kms",
+        "s3_port": 56399,
+        "s3_roundtrip_bytes": 44,
+        "s3_roundtrip_sha256": "5b8973ffa309fcefa48b1365b6bc67bcccd9fbb924cc038150040bb397320deb",
+        "s3_stored_plaintext_absent": true,
+        "s3_transport": "native-https-verified",
+        "s3_untrusted_certificate_rejected": true,
+        "schema_version": "erp-native-tls-infrastructure-v1"
+      }
+    },
+    {
+      "prefix": "final-native-di",
+      "method": "di_api",
+      "resource": "Items",
+      "fabricated_records": 32,
+      "pages": 5,
+      "command": [
+        "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/.venv/bin/python",
+        "deploy/local/erp-core/run.py",
+        "--receipt",
+        "/home/prajwal-adhikari/Desktop/saurya fyralis/.sap-b1-alt-runtime-20261206/final-native-di-infrastructure.json",
+        "--",
+        "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/e2e/test_sap_b1_lab_verified_cycle.py::test_di_api_items_native_helper_custody_coverage_app_and_credential_free_replay",
+        "--tb=short",
+        "-x",
+        "--junitxml=/home/prajwal-adhikari/Desktop/saurya fyralis/.sap-b1-alt-runtime-20261206/final-native-di.xml"
+      ],
+      "source_revision": "9b61331be1fc2948af289c8f733dbac70563f7f1",
+      "source_count": 4298,
+      "source_manifest_sha256": "fc2d55dd77fc04eb56728cbbb5be05a98d530e3fe7ebab69ce0a27a23001d9ed",
+      "changed_sources": [],
+      "artifacts": {
+        "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/.venv/bin/python": "339de109f072e52523066d97a2b3372e358a10cc00c6a9df62c28a6618061900",
+        "/home/prajwal-adhikari/Desktop/saurya fyralis/.sap-b1-alt-runtime-20261206/dotnet/dotnet": "99eb018192769d9964612afa04914e3c56187d87de1918426c0ade866db467a8",
+        "/home/prajwal-adhikari/Desktop/saurya fyralis/.sap-b1-alt-runtime-20261206/run-native-final-master.py": "8d0d976e7e9c8ea32776fbe5749d1b12a7d925aff9e77fc704a7bf369052ba48",
+        "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/services/sap-b1-di-helper/bin/Debug/net10.0/SapB1DiHelper.dll": "dcffa07470523e25198af14b615e2c759430fb5d8d48336fe5f1a304315c1174",
+        "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/services/sap-b1-di-helper/bin/Debug/net10.0/SapB1DiHelper.runtimeconfig.json": "f9bc8e9f0c46247078ed47309f19a7576b4b94e4300e9de0003917d6bd2d667a",
+        "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/services/sap-b1-di-helper/bin/Debug/net10.0/SapB1DiHelper.deps.json": "101e80a3705b2eeeca9fca73d87b1bcbb35f3910907421ba044a6e7a783698e6"
+      },
+      "changed_artifacts": [],
+      "junit": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "1",
+        "time": "46.648",
+        "timestamp": "2026-12-06T13:37:06.277702+05:45",
+        "hostname": "Anton"
+      },
+      "infrastructure": {
+        "child_exit_code": 0,
+        "claim": "synthetic-local-infrastructure-only",
+        "edge_client_certificates_rejected_by_kafka": [
+          "a",
+          "b"
+        ],
+        "images": {
+          "kafka": "apache/kafka@sha256:836cafdad9f4825880d7cf1d5a21202915ae2527bd0ef1c3600c526ed7814d1f",
+          "postgres": "pgvector/pgvector:0.8.6-pg16-bookworm@sha256:eac621400b7b7ff52493883e41e930e3d104695fea5b68cc0c42370cf7880067",
+          "s3": "rustfs/rustfs@sha256:ed9210d6411d77ffceb70d94b964a3cb7d225983368bc25bebe01e995293dcc2"
+        },
+        "isolated_gateway_network": true,
+        "kafka_client_certificate_required": true,
+        "kafka_port": 59367,
+        "kafka_tls_version": "TLSv1.3",
+        "kafka_untrusted_certificate_rejected": true,
+        "owned_resources_retired": true,
+        "postgres_port": 45673,
+        "postgres_transport": "native-TLS-verify-full",
+        "s3_encryption": "aws:kms",
+        "s3_port": 42753,
+        "s3_roundtrip_bytes": 44,
+        "s3_roundtrip_sha256": "5b8973ffa309fcefa48b1365b6bc67bcccd9fbb924cc038150040bb397320deb",
+        "s3_stored_plaintext_absent": true,
+        "s3_transport": "native-https-verified",
+        "s3_untrusted_certificate_rejected": true,
+        "schema_version": "erp-native-tls-infrastructure-v1"
+      }
+    }
+  ],
+  "common_handoff": {
+    "source_revision": "9b61331be1fc2948af289c8f733dbac70563f7f1",
+    "command": [
+      "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/.venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/ingestion/test_coordinator_postgres.py::test_crash_after_append_replays_to_complete_handoff",
+      "tests/ingestion/test_coordinator_postgres.py::test_transactional_handoff_crash_rolls_back_and_replays_exactly_once",
+      "--tb=short",
+      "--junitxml=/home/prajwal-adhikari/Desktop/saurya fyralis/.sap-b1-alt-runtime-20261206/final-common-handoff.xml"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 10.249422196999149,
+    "source_count": 4298,
+    "changed_sources": [],
+    "junit": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "4",
+      "time": "5.791",
+      "timestamp": "2026-12-06T13:40:27.358495+05:45",
+      "hostname": "Anton"
+    },
+    "scope": "Unchanged shared coordinator after native Evidence append and transactional handoff; Jira fixture, not SAP SDK proof"
+  },
+  "limits": [
+    "Actual source SQL Server/HANA engines not executed",
+    "Actual COM backend not implemented; Windows/SDK/company qualification unexecuted",
+    "A5 four-resource alternate mapping/cutover and A6 installed packaging not qualified",
+    "CI skipped and held ERP performance unchanged"
+  ]
+}

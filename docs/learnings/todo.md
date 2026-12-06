@@ -2,16 +2,20 @@
 
 ## 2026-12-06 — Authorize DB and DI adapter engineering while preserving held work
 
-The owner explicitly authorizes the December 6 adapter packages and initial two-method OFFLINE
-Items core through ordinary app reads, with six progressive specialists and independent QA.
-This supersedes planning-only status for that bounded engineering scope. A0 has passed admission/
-native binding/cold replay; SQL Items OFFLINE/native passed and DI helper is under review.
-ENGINE, SDK and REAL acceptance require their actual inputs and remain tracked, not silently passed or treated as human-agreed new deferrals.
+The authorized initial A0/A1/A2/A3 OFFLINE Items objective is complete and independently accepted.
+Source `9b61331b` passed final SQL/fake-DI/SL native app and replay checks plus security/recovery QA.
+All current test databases/topologies were retired, PG17 smart-stopped and 11 clean worktrees removed;
+donor branches, immutable proofs and SDK/main helper build inputs are retained. No company copy remains.
 
-The original G4–G11, 3.507275s/2s ERP optimization/capacity reruns, CI skip, other paused runs,
-model/provider allowances, production activation and SAP writes remain outside authorization.
-No outbound agent, VPN provisioning or recurring scheduler is selected. Owned empty test infrastructure
-has a concrete retirement owner and gate in the [execution register](../reports/sap-b1-alt-20261206/implementation-tracking.md).
+Remaining authorized-plan stages are explicitly unexecuted, not newly human-agreed deferrals:
+real B1 query/projection profiles, official HANA factory, actual COM/exact decimal/null mapping and
+actual ENGINE/SDK; four-resource parity/children/cutover (A5); configured alternate CLI/installed
+packaging/foreground qualification (A6); exact partner REAL acceptance. These are engineering and
+qualification gaps, not merely missing credentials. See the [final report](../reports/sap-b1-alt-20261206/executive-implementation-report.md).
+
+Original G4–G11, ERP 3.507275s/2s optimization/capacity reruns, CI skip, other paused runs, model/provider
+allowances, production activation and SAP writes remain held/outside this scope. No outbound agent,
+VPN or scheduler is selected. Initial OFFLINE completion does not satisfy any actual hoster release gate.
 
 ## 2026-12-06 — G1–G3 LAB resumed and completed; REAL gates remain pending
 

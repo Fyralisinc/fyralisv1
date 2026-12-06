@@ -12,6 +12,18 @@ A fake SDK can also hide real work: reporting selected keys as iterator steps un
 LINQ scan and per-key Single lookup. Trace the actual candidate/lookup work independently from
 selected records and top-level source phases; preserve the original misleading-count receipt.
 
+A correct raw codec is insufficient when canonical/observer APIs consume normalized records. Test
+broader native grants against the narrower approved profile, malformed typed content and body/key
+identity mismatches. Both boundaries must reject before metadata/Evidence and permit explicit valid
+correction; a decoder-only or adapter-only test misses the other path. Integer-valued Decimal JSON
+requires the same strict numeric parser, and extreme exponents can raise DecimalException outside
+ordinary JSON ValueError handling. Cover the shared page/cursor/protocol family.
+
+Freeze QA source before execution as well as runtime: post-exit hashes can capture later test edits.
+Keep original receipts, compare exact bodies/parameters, then pin immutable before/after sources.
+Use unique artifact names; an overwritten unaccepted pin is a disclosed custody gap, not recreated
+original evidence. Distinguish the test interpreter from its receipt generator.
+
 SDK connection profiles cannot infer database type or SLD port. A property exposed as Double does
 not prove preservation of database decimal/null semantics; a fake exact-decimal test cannot qualify
 that real SDK mapping. Native key order also follows the declared engine/query, not Python case

@@ -4,30 +4,35 @@ Date: 2026-12-06. Obligations from the [authoritative plan](../../plans/sap-b1-d
 
 | ID | Engineering / independent QA | Required level | Status | Executed proof and gap |
 | --- | --- | --- | --- | --- |
-| ALT-01 | Contracts + native / QA Lead + T1/T2 | OFFLINE | ACCEPTED | A0 contract/native and independent QA; [review](qa-a0-review.md), [Tester 1](tester1-a0.md) |
-| ALT-02 | Contracts + native / QA Lead + T1/T2/T3 | OFFLINE | IN PROGRESS | Prior A0 raw/native binding passed; later canonical broad-grant profile/resource finding reopens final acceptance; A3 repair/independent denial + correction required |
-| ALT-03 | Contracts + native / QA Lead + T1/T2/T3 | OFFLINE | IN PROGRESS | A0 codec/cold replay passed; alternate canonical strict typed-content check pending A3 repair and independent QA |
-| DB-01 | Database / T1 | OFFLINE | IN PROGRESS | [32 independent reader cases](tester1-reader.md), [Lead review](qa-reader-review.md); SQL native pass separately; final native fault QA pending |
-| DB-02 | Database / T1 | OFFLINE | IN PROGRESS | [32 independent reader cases](tester1-reader.md), [Lead review](qa-reader-review.md); SQL native pass separately; final native fault QA pending |
-| DB-03 | Database / T1 | OFFLINE | IN PROGRESS | [32 independent reader cases](tester1-reader.md), [Lead review](qa-reader-review.md); SQL native pass separately; final native fault QA pending |
-| DB-04 | Database / T1 | ENGINE | BLOCKED — infrastructure/authorization | No executed proof yet |
-| DI-01 | DI / T2 | OFFLINE | IN PROGRESS | Compiled fake helper under master security repair; independent QA pending |
-| DI-02 | DI / T2 | OFFLINE | IN PROGRESS | Compiled fake helper under master security repair; independent QA pending |
-| DI-03 | DI / T2 | OFFLINE | IN PROGRESS | Compiled fake helper under master security repair; independent QA pending |
-| DI-04 | DI / T2 | SDK | BLOCKED — infrastructure/authorization | No executed proof yet |
-| CORE-01 | Native / T3 | OFFLINE | IN PROGRESS | [SQL](sql-items-native-receipt.json) and [DI](di-items-native-receipt.json) native paths passed, 32 ordinary app reads each; independent shared QA pending |
-| CORE-02 | Native / T3 | OFFLINE | NOT STARTED | No executed proof yet |
-| CORE-03 | Native / T3 | OFFLINE | NOT STARTED | No executed proof yet |
-| CORE-04 | Native / T3 | OFFLINE | NOT STARTED | No executed proof yet |
-| CORE-05 | Native / T3 | OFFLINE | NOT STARTED | No executed proof yet |
-| MAP-01 | Mapping / T3 | OFFLINE | NOT STARTED | No executed proof yet |
-| MAP-02 | Mapping / T3 | OFFLINE | NOT STARTED | No executed proof yet |
-| MAP-03 | Mapping / T3 | OFFLINE | NOT STARTED | No executed proof yet |
-| OPS-01 | Runtime / T3 | OFFLINE | NOT STARTED | No executed proof yet |
-| OPS-02 | Runtime / T3 | OFFLINE | NOT STARTED — conditional topology not selected | No executed proof yet |
-| OPS-03 | Runtime / T3 | OFFLINE | NOT STARTED | No executed proof yet |
+| ALT-01 | Contracts + native / QA Lead + T1/T2 | OFFLINE | OFFLINE QUALIFIED — initial Items scope | Closed admission/bounds/secret refusal; independent A0 + DI startup correction; declarations only |
+| ALT-02 | Contracts + native / QA Lead + T1/T2/T3 | OFFLINE | OFFLINE QUALIFIED — initial Items scope | Exact source/config/resource/generation/bytes and canonical profile/key; native36 + supplemental4; wider cutover remains MAP-03 |
+| ALT-03 | Contracts + native / QA Lead + T1/T2/T3 | OFFLINE | OFFLINE QUALIFIED — initial Items scope | Strict codec/numeric conditions, registered tuples and credential-free replay; final native SQL/DI + retained SL |
+| DB-01 | Database / T1 | OFFLINE | OFFLINE QUALIFIED — initial Items scope | [Reader32](tester1-reader.md), independent literal order/types; [final SQL native32](final-native-receipts.json) |
+| DB-02 | Database / T1 | OFFLINE | OFFLINE QUALIFIED — initial Items scope | Fixed parameterized query/driver/CA/bridge admission; fake containment only; ENGINE grants/TLS unexecuted |
+| DB-03 | Database / T1 | OFFLINE | OFFLINE QUALIFIED — initial Items scope | Reader phase/cleanup/schema faults and corrected positives; native slot/recovery controls; live driver/snapshot unqualified |
+| DB-04 | Database / T1 | ENGINE | BLOCKED | Actual engines unavailable; official HANA factory and real B1 schema/profile engineering remain |
+| DI-01 | DI / T2 | OFFLINE | OFFLINE QUALIFIED — initial Items scope | Actual compiled fake helper/explicit reads/native32; actual COM not implemented |
+| DI-02 | DI / T2 | OFFLINE | OFFLINE QUALIFIED — initial Items scope | Independent helper framing/company/pin/secret errors + corrected startup; SDK/licensing/serialization unexecuted |
+| DI-03 | DI / T2 | OFFLINE | OFFLINE QUALIFIED — initial Items scope | Bounded process/IPC/watchdog/cleanup plus native receipt recovery; actual COM lifecycle unexecuted |
+| DI-04 | DI / T2 | SDK | BLOCKED | Actual COM unimplemented, exact mapping engineering and authorized Windows/SDK/company unavailable |
+| CORE-01 | Native / T3 | OFFLINE | OFFLINE QUALIFIED — initial Items scope | [Final SQL/DI native32 each](final-native-receipts.json): exact custody/lineage/canonical/grounding/issued app reads, no Think |
+| CORE-02 | Native / T3 | OFFLINE | OFFLINE QUALIFIED — initial Items scope | [Native36 + four interleavings](tester3-native.md): zero malformed effects, fresh withdrawal/restoration through workers and app |
+| CORE-03 | Native / T3 | OFFLINE | OFFLINE QUALIFIED — initial Items scope | Seven crash stages, exhausted slots, original-byte/receipt-only recovery, canonical replay; shared-owner handoff4 separately |
+| CORE-04 | Native / T3 | OFFLINE | OFFLINE QUALIFIED — initial Items scope | Independent exact membership/content/window/alias/pending/final-freshness controls and explicit correction; declared fixtures only |
+| CORE-05 | Native / T3 | OFFLINE | OFFLINE QUALIFIED — initial Items scope | Final full SL TLS/KMS native128 + current retained SL4 and unchanged old test bodies; no all-history inference |
+| MAP-01 | Mapping / T3 | OFFLINE | NOT STARTED | A5 four-resource parity/children/cutover not implemented; initial six-field Items only |
+| MAP-02 | Mapping / T3 | OFFLINE | NOT STARTED | A5 four-resource parity/children/cutover not implemented; initial six-field Items only |
+| MAP-03 | Mapping / T3 | OFFLINE | NOT STARTED | A5 four-resource parity/children/cutover not implemented; initial six-field Items only |
+| OPS-01 | Runtime / T3 | OFFLINE | NOT STARTED | A6 installed distribution/configured alternate CLI/platform/foreground qualification not complete |
+| OPS-02 | Runtime / T3 | OFFLINE | NOT STARTED — conditional topology not selected | Outbound topology not selected; no agent/VPN/scheduler introduced |
+| OPS-03 | Runtime / T3 | OFFLINE | NOT STARTED | A6 installed distribution/configured alternate CLI/platform/foreground qualification not complete |
 | REAL-01 | Master + SAP owner / QA Lead | REAL | BLOCKED — infrastructure/authorization | No executed proof yet |
 | REAL-02 | Master + SAP owner / QA Lead | REAL | BLOCKED — infrastructure/authorization | No executed proof yet |
 | REAL-03 | Master + SAP owner / QA Lead | REAL | BLOCKED — infrastructure/authorization | No executed proof yet |
 
 A shared ID needs both database and DI paths where applicable. Partial component proof does not close native app, actual engine, SDK or REAL obligations. Every successor records exact test nodes, source/runtime/environment pins, fault/correction results and remaining gaps.
+
+Final acceptance is [initial OFFLINE core only](qa-consolidated-assessment.md). Mixed-level obligations
+in DB-02/03 and DI-02/03 retain actual engine/SDK conditions as NOT RUN; the row label qualifies only
+the declared fabricated initial profile. No whole-resource/Finance/production completeness follows.
+Exact commands, failed/corrected receipts, source/runtime pins and cleanup are in the linked reports.

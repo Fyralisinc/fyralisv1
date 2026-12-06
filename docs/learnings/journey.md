@@ -2,13 +2,13 @@
 
 ## 2026-12-06 — Execute alternate SAP adapters through the native pipeline
 
-Current position: the owner explicitly authorizes the December 6 adapter execution directive.
-A0 is independently accepted for bounded OFFLINE admission, method binding and registered cold
-replay; SQL Server-shaped Items passed OFFLINE/native S3/Kafka/app acceptance at `74051d49`.
-DI helper hardening/native proof and independent final recovery QA remain in progress.
-No ENGINE, SDK, real partner or production qualification is claimed at this checkpoint.
-The [execution register](../reports/sap-b1-alt-20261206/implementation-tracking.md) tracks exact
-ownership, dependencies, independent QA, failures and remaining gates.
+Current position: **ACCEPTED — OFFLINE CORE COMPLETE** for the owner-authorized initial A0/A1/A2/A3
+Items objective. SQL-shaped and compiled fake-DI each deliver 32 fabricated Items through native
+TLS/KMS custody, canonical Evidence, grounding and ordinary app reads. Final current-consumer SL,
+SQL and DI runs pass on production source `9b61331b`; QA Lead and all three independent testers accepted.
+[Final report/architecture](../reports/sap-b1-alt-20261206/executive-implementation-report.md) and
+[execution register](../reports/sap-b1-alt-20261206/implementation-tracking.md) distinguish actual
+OFFLINE proof from unexecuted engine/SDK/partner and later A5/A6 work.
 
 Master actual metadata verifies GPT 6.1 Sol/high; specialists and QA use explicit GPT 6.1 Sol/medium
 with individual session verification. A0 keeps Service Layer V1 and its public snapshot unchanged.
@@ -24,8 +24,9 @@ database enum/SLD port were added after actual SDK documentation review, with in
 proof. Strict typing, scoped architecture/public identity and original-source preservation checks
 pass for the accepted boundaries. No historical SQL or migration was changed.
 
-An isolated official hash-verified .NET SDK enables future OFFLINE helper builds. The owned empty
-PG17 cluster and persistent worktrees/proofs have explicit master cleanup ownership. Actual HANA/SQL
+An isolated official hash-verified .NET SDK enables OFFLINE helper builds. The owned empty PG17
+cluster was smart-stopped after exact catalog/client checks; 11 clean worktrees retired with branch
+heads preserved, while immutable proof/tool inputs remain. Actual HANA/SQL
 engines, Windows SDK/company access, DI HANA endpoint mapping and SDK Double/null fidelity remain
 separate limitations. A baseline-reproduced generic ingestion-first import cycle is retained as
 inherited; actual SAP cold entrypoints pass. Two new facade lint findings were corrected narrowly,
@@ -33,7 +34,15 @@ preserving all 93 inherited diagnostics and avoiding unrelated formatter changes
 
 Decision, TODO and learning records carry concrete authorization, architecture and reusable lessons.
 No model calls, SAP business writes, recurring scheduling, CI resumption, live access or held ERP
-performance rerun is authorized. Later phase status replaces this in-progress checkpoint explicitly.
+performance rerun is authorized.
+
+Closeout 2026-12-06: independent RED exposed canonical resource/content and observer identity gaps;
+shared strict codec/profile/key checks now reject before metadata/Evidence and explicit corrected
+inputs succeed. Native36 plus four actual-worker interleavings, retained SL four, final three full native runs and
+shared handoff four pass with narrow source/runtime pins. Original failures are retained. No migration,
+Python dependency-lock or CI change; no company copy, new active proof worker or unresolved critical
+demonstrated defect remains in the accepted profile. All changes/records are committed locally; no
+push/PR. Actual COM/HANA factory/real-schema, A5/A6 and ENGINE/SDK/REAL delivery remains open.
 
 ## 2026-12-06 — Plan direct database and DI API ingestion
 

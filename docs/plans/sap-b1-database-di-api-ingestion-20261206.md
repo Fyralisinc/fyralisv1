@@ -1,10 +1,11 @@
 # SAP B1 direct database and DI API ingestion implementation plan
 
 Date: 2026-12-06. Planning baseline: `codex/fyralis-saurya`, `116e7bde`.
-Status: execution authorized by the later December 6 directive. A0 OFFLINE admission/native-binding/
-cold-replay gate passed; SQL Items OFFLINE/native app proof passed. DI helper/native proof and
-independent final recovery QA are in progress. ENGINE/SDK/REAL remain unqualified. Existing Service
-Layer G1–G3 LAB results remain scoped to it.
+Status: initial A0/A1/A2/A3 OFFLINE Items core accepted after the December 6 execution directive.
+Final production source `9b61331b` passes SQL-shaped/fake-DI native app/replay and preserved Service
+Layer gates, independent QA and deterministic security/recovery checks. ENGINE/SDK/REAL and wider
+A5/A6 remain unqualified; actual COM and HANA/real-schema engineering gaps are explicit in the
+[final report](../reports/sap-b1-alt-20261206/executive-implementation-report.md).
 
 Add two read-only acquisition methods to the existing SAP B1 pipeline: direct SQL Server/HANA
 reads and a Windows DI API reader. Build and prove each smallest path through an ordinary authorized
@@ -23,7 +24,8 @@ QA records supersede planning-only status; acceptance tests below retain their o
 
 Record a separate result for every method, resource, engine, schema/B1 patch, driver/SDK build,
 OS and topology. Each result includes source/runtime pins, workload, exact executed cases and
-limitations. All new results start **NOT RUN**. No aggregate test count establishes support.
+limitations. Unexecuted profiles remain **NOT RUN**. The accepted initial profile is recorded
+separately from those gaps; no aggregate test count establishes support.
 
 | Level | Inputs | What a pass establishes | Can proceed without a partner? |
 | --- | --- | --- | --- |
@@ -166,8 +168,9 @@ only if current constraints cannot express the evidenced correction path.
 ## 4. Prioritized work packages and acceptance tests
 
 P0 establishes the usable core for both methods. P1 completes engine/platform, four-resource and
-deployment coverage. P2 is conditional expansion. Suggested roles are ownership responsibilities,
-not a request to start agents. The acceptance IDs below are proposed tests, not installed commands.
+deployment coverage. P2 is conditional expansion. The owner later explicitly activated the hierarchical agent roster for execution.
+Acceptance IDs below remain the original obligations; actual commands, results and verification
+levels are in the execution report and traceability matrix.
 Every refusal with an intended correction includes an explicit corrected-success witness.
 
 | Package | Priority and owner | Dependencies | Deliverable and acceptance |

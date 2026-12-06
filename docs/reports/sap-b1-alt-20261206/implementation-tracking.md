@@ -7,20 +7,18 @@ Authority: the owner's December 6 execution directive and
 
 ## Current position
 
-A0 raw/native binding and cold replay passed earlier independent review; later canonical profile
-findings reopen final ALT-02/03 acceptance until A3 repair. SQL Server-shaped Items
-has passed OFFLINE/native acceptance at `74051d49`: 32 fabricated records, five source pages,
-ordinary authorized app reads, independent coverage correction and credential-free cold/broker replay.
-The DI helper/native Items path also passed at `0c0beeea`; shared A3 security/recovery remains the
-blocking final gate. All six specialists have been spawned progressively with verified actual configurations. Tester 1 has
-independently passed 32 reader cases. Tester 2 and Lead reviewed DI security history and corrected
-startup subsets; Tester 3 has reproduced the canonical defects and begun independent native QA.
-The nested fake-helper trace undercount was corrected before the A2 freeze.
+**ACCEPTED — OFFLINE CORE COMPLETE** for the initial A0/A1/A2/A3 Items objective.
+Final production source is `9b61331b`; subsequent integration adds QA and records only. SQL and
+compiled fake-DI each deliver 32 fabricated Items through native TLS/KMS custody, canonical Evidence,
+grounding and ordinary authorized app reads. Final Service Layer regression passes. Independent
+QA Lead and all three testers reported; demonstrated security defects are corrected.
 
-Preserve Service Layer V1, historical SQL, native guards, CI skip, held 3.507275s/2s ERP performance
-work and all live/production/model/scheduling restrictions. The initial engineering exit is the
-OFFLINE Items core through ordinary authorized application reads for both methods, with independent
-QA and preserved Service Layer behavior. Wider packages remain explicitly tracked.
+[Final implementation/architecture report](executive-implementation-report.md),
+[independent acceptance](qa-consolidated-assessment.md) and [final receipts](final-native-receipts.json)
+carry exact proof and limitations. ENGINE/SDK/REAL remain unqualified. Actual COM and official HANA
+factory/real-schema profiles need engineering; A5/A6 mapping/cutover/installed packaging remain later
+stages. Preserve Service Layer V1, immutable SQL, CI skip and held ERP 3.507275s/2s work. No live SAP,
+model execution, SAP writes, production activation, scheduler, VPN or outbound agent was introduced.
 
 ## Architecture and ownership
 
@@ -54,14 +52,14 @@ later A3 acceptance still requires both complete paths. A8/outbound-only mode re
 
 | Package | Status | Owner | Tests / acceptance | Blocker or next gate |
 | --- | --- | --- | --- | --- |
-| A0 | IN PROGRESS | Specialist 1 + native owner + master | ALT-01..03 | Earlier raw/native binding accepted; later canonical findings reopen final ALT-02/03 until A3 correction |
-| A1 | OFFLINE QUALIFIED | Specialist 2 + native owner | DB-01..03, SQL CORE-01 | Master native run passed; independent reader QA passed, lead consolidation pending |
-| A2 | OFFLINE QUALIFIED | Specialist 3 + native owner | DI-01..03, CORE-01 | Functional helper/native Items pass; shared canonical security and native fault QA remain blocking |
-| A3 | IN PROGRESS | Specialist 4 + master + independent Tester 3 | CORE-02..05 | Canonical resource/typed-profile defects require repair; native fault/correction and preserved SL gate pending |
-| A4 ENGINE | BLOCKED | Specialists 2/3 | DB-04 | No supplied authorized SQL Server/HANA instance/driver |
-| A4 SDK | BLOCKED | Specialist 3 | DI-04 | Linux; no Windows/DI SDK/licensed B1 test company |
-| A5 | NOT STARTED | Specialist 5 | MAP-01..03 | Items core and explicit projection/cutover review |
-| A6 | NOT STARTED | Specialist 6 | OPS-01/03; OPS-02 conditional | Design inspected; proven two-method core before runtime changes |
+| A0 | ACCEPTED | Specialist 1 + native owner + master | ALT-01..03 | Final exact resource, typed content and identity guards; independent correction proof |
+| A1 | OFFLINE QUALIFIED | Specialist 2 + native owner | DB-01..03, SQL CORE-01 | SQL-shaped driver/native32 pass; actual engine/B1 schema/grants/TLS unqualified |
+| A2 | OFFLINE QUALIFIED | Specialist 3 + native owner | DI-01..03, CORE-01 | Compiled fake-helper/native32 pass; actual COM unimplemented, SDK unqualified |
+| A3 | ACCEPTED | Specialist 4 + master + independent QA | CORE-02..05 | Native36 + supplemental4 interleavings, final3 full-native runs and shared handoff4 passed |
+| A4 ENGINE | BLOCKED | Specialist 2 | DB-04 | Infrastructure unavailable; real B1 profile and official HANA factory engineering remain |
+| A4 SDK | BLOCKED | Specialist 3 | DI-04 | Actual COM/backend/profile engineering plus Windows/SDK/licensed company unavailable |
+| A5 | NOT STARTED | Specialist 5 | MAP-01..03 | Read-only design only; relevant real/versioned profiles and four-resource/cutover engineering remain |
+| A6 | NOT STARTED | Specialist 6 | OPS-01/03; OPS-02 conditional | Read-only design only; configured alternate CLI/installed artifact qualification remain |
 | A7 | BLOCKED | Master + actual SAP/data owner | REAL-01..03 | No partner/company access or authorization |
 | A8 | NOT STARTED | No assignment | Conditional separate requirement | No justified expansion |
 
@@ -166,3 +164,23 @@ was involved. Preserve the actual historical A0 acceptance scope rather than rel
 One unaccepted early DI sanity artifact-pin file was overwritten; its script/log/traces and later
 red proof survive, but complete original artifact-pin custody is not claimed. Final GREEN native
 source/artifact pins above are complete and separate.
+
+## Final acceptance and retirement — 2026-12-06
+
+QA Lead final donor `d306ad9c` accepts the initial OFFLINE core. Current production source matches
+`9b61331b` exactly. Source-held native36 and four appended actual-worker interleavings pass with
+zero skips and unchanged pins; 34+4 exact owned QA databases are absent. Final serial native SL,
+SQL and DI cases pass with 4298 sources and six artifacts unchanged per run. Shared coordinator
+append/handoff recovery4 passes; this uses a Jira fixture at the common owner and is not SDK proof.
+The codec may decode retained raw while paused; fresh canonical/grounding/app fences deny release.
+No arbitrary-concurrency stress or production latency claim is made.
+
+Final cleanup found only postgres/template0/template1, zero other clients; owned PG17 was smart-
+stopped and its PID/port closure verified. All current proof topologies report retirement. Eleven
+clean agent worktrees were removed with donor branch heads preserved; nine built helper artifacts
+were archived. Main helper/.NET SDK and immutable receipts remain current offline build/proof inputs.
+No company copy remains. Pre-existing stopped November27 inspection containers were not this task's
+resources and remain unchanged. Historical migrations, Python dependency lockfiles and CI configuration have no task delta.
+
+All four learning records and the plan are updated. No push/PR was requested or performed. Initial
+engineering acceptance does not certify the unexecuted A4/A5/A6/REAL release work.

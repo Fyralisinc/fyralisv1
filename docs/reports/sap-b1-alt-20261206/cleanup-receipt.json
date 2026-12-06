@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-06",
+  "postgres": {
+    "cluster": "owned empty PG17",
+    "databases_before_stop": [
+      "postgres",
+      "template0",
+      "template1"
+    ],
+    "other_clients_before_stop": 0,
+    "shutdown": "pg_ctl smart, waited, exit0",
+    "postmaster_pid_absent": true,
+    "port_closed": true,
+    "company_copies": 0,
+    "data_files_deleted": false,
+    "retained": "stopped empty cluster files, private immutable proof/runtime tools"
+  },
+  "clean_worktrees_retired": 11,
+  "branches_preserved": [
+    {
+      "branch": "refs/heads/feat/sap-b1-alt-contracts-20261206",
+      "head": "d025cde670794691a382c7cbe6357cc9a8bee295"
+    },
+    {
+      "branch": "refs/heads/feat/sap-b1-alt-database-20261206",
+      "head": "cee96a757d5ff39140fe01a7788160ce180111e5"
+    },
+    {
+      "branch": "refs/heads/feat/sap-b1-alt-di-20261206",
+      "head": "afc64fc18131c88dce41d396d06a25435985b73d"
+    },
+    {
+      "branch": "refs/heads/feat/sap-b1-alt-mapping-20261206",
+      "head": "ac4831e67b7661de1882fab07e1fb833170cd37d"
+    },
+    {
+      "branch": "refs/heads/fix/sap-b1-alt-canonical-a3-20261206",
+      "head": "8e3da3f676ef0cf9d9f70ecc1bed28a6f486af0b"
+    },
+    {
+      "branch": "refs/heads/test/sap-b1-alt-qa-20261206",
+      "head": "d306ad9c3978cb380b9190f7301081dca06f658f"
+    },
+    {
+      "branch": "refs/heads/test/sap-b1-alt-qa-db-20261206",
+      "head": "6b79d1473dfd0606417966a9556c77b2f108a7a9"
+    },
+    {
+      "branch": "refs/heads/test/sap-b1-alt-qa-db-reader-20261206",
+      "head": "ab71a53b8014f8dc0831da95a114e89830cb2bdf"
+    },
+    {
+      "branch": "refs/heads/test/sap-b1-alt-qa-di-20261206",
+      "head": "50791b393eeafcaf5f718fe49d80de56266c2d87"
+    },
+    {
+      "branch": "refs/heads/test/sap-b1-alt-qa-native-20261206",
+      "head": "1dbcecf6b1c047db50eb9203eeac5ecb4059df8c"
+    },
+    {
+      "branch": "refs/heads/feat/sap-b1-alt-runtime-20261206",
+      "head": "ac4831e67b7661de1882fab07e1fb833170cd37d"
+    }
+  ],
+  "archived_helper_artifacts": 9,
+  "free_space_bytes_after_retirement": 16618455040,
+  "current_proof_topologies": "All five master SQL/DI/final SL-SQL-DI infrastructure receipts report child0/owned retirementtrue",
+  "preexisting_inspection_resources": "November27 stopped owners27df88dbc928 and7f7449577375 preserved; not created by this task",
+  "retained_current_inputs": "main checkout helper build and pinned private .NET SDK; immutable proof receipts",
+  "company_copies": 0,
+  "forced_clients_or_history_deletion": false
+}

@@ -19,6 +19,13 @@ DI company connection requires an explicit reviewed database enum and SLD port, 
 or SDK defaults. SDK Double properties do not establish exact SQL Decimal38 or null fidelity; unsupported
 profiles fail closed until a declared mapping and independent actual proof exist. Full SDK/hoster
 compatibility remains separate from the fabricated typed-property profile.
+Final decision2026-12-06: canonical acceptance and observer metadata must independently bind the
+exact approved alternate resource, strict typed content and decoded ItemCode identity. Promote the
+existing codec/error through exact public aliases; reuse its one field schema, not a second mapper.
+Huge Decimal exponent parsing has one fixed error family across page/cursor/protocol paths. Pure
+retained-byte normalization remains credential-free while fresh native publication/release fences
+apply. Exact-profile OFFLINE acceptance does not promote actual COM, real schema, SDK or hoster use.
+
 [Architecture and review decisions](../reports/sap-b1-alt-20261206/architecture-decisions.md).
 
 ## DEC-20261206-SAP-LAB-CLOSURE — Separate declared lab proof from real installation acceptance

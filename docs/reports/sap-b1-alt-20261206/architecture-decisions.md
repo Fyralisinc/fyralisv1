@@ -110,3 +110,18 @@ the existing extraction `_json`/`_record`, with 64 KiB UTF-8 bound and canonical
 preserve integer-valued Decimal tokens by using the extraction numeric parser. Master-approved
 proposal; implementation/native denial/correction and independent QA are pending. Do not duplicate
 field schemas or alter legacy Service Layer full-record semantics.
+
+## Final accepted implementation
+
+The proposed strict codec is wired through exact public aliases into both alternate observer and
+canonical adapter. Exact decoded ItemCode also binds metadata identity before I/O. Independent
+original eleven-case challenges per method now produce zero Evidence/metadata and corrected
+integer-decimal originals succeed. Typed-content, source-key and numeric errors retain fixed
+conditions; old SL matching/parsing is unchanged. All demonstrated initial-profile defects are closed.
+
+Normalization may decode retained raw while paused; it grants no authority. Actual reader-pause
+interleavings demonstrate fresh canonical denial and same-byte corrected delivery. Actual object
+registration/finalization pause denies grounding completion, then explicit redrive completes the
+same object/work and app read. These deterministic witnesses preserve the existing sole owners.
+Final master3 native cases and common handoff4 pass; QA Lead accepts initial OFFLINE Items core.
+[Final engineering report](executive-implementation-report.md) records narrower support and cleanup.

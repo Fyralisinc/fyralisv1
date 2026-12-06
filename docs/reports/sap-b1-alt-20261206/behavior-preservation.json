@@ -1,0 +1,32 @@
+{
+  "base": "1d257239",
+  "final_production_source": "9b61331b",
+  "old_test_functions_classes_removed": [],
+  "old_functions_classes_retained_ast_identically": 58,
+  "reviewed_helper_changes": [
+    {
+      "file": "tests/e2e/test_sap_b1_backbone.py",
+      "changed_existing_helpers": [
+        "approved",
+        "native_pipeline"
+      ]
+    },
+    {
+      "file": "tests/support/sap_b1_trace.py",
+      "changed_existing_helpers": [
+        "NativeSapTrace"
+      ]
+    }
+  ],
+  "helper_behavior_mapping": [
+    "approved chooses explicit old/alternate digest; old default retained",
+    "native_pipeline adds exact alternate bindings/ingress scope; old SL default retained",
+    "NativeSapTrace explicit approved ingress set; original singleton default retained"
+  ],
+  "proof": "Final native SL128 + SQL32 + DI32 and scoped default/registration witnesses; no consolidation fingerprint weakened",
+  "historical_migration_python_lock_ci_delta": [],
+  "document_check": {
+    "new_missing_links": 0,
+    "unchanged_inherited_missing_artifact_links": 90
+  }
+}
