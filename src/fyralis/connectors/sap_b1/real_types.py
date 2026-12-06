@@ -61,10 +61,10 @@ class SapB1DatabaseBoundsV2(SapB1RealBoundsV2):
 
 
 class SapB1DiApiBoundsV2(SapB1RealBoundsV2):
-    """32 seconds includes startup, every phase, and the two-second teardown."""
+    """14 source calls; local startup and two-second teardown fit within 32 seconds."""
 
-    max_startup_calls: Literal[1] = 1
     max_enumeration_calls: Literal[1] = 1
+    max_child_calls: Literal[1] = 1
     max_object_read_calls: Literal[8] = 8
     max_physical_calls: Literal[14] = 14
     deadline_seconds: float = Field(default=32.0, ge=32.0, le=32.0)
@@ -107,7 +107,7 @@ class _RealConfigV2(Contract):
     credential_ref: SecretRef
     profile_version: Literal["sap-b1-real-schema-v2"]
     projection_version: Literal["sap-b1-four-resource-core-v2"]
-    udf_policy: Literal["exclude"]
+    udf_policy: Literal["exclude_all_v2"]
     visibility_policy_ref: Ref
     independent_control_ref: Ref
     stable_extract_id: Ref

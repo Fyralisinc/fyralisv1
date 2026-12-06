@@ -20,7 +20,7 @@ def profile(method="database", resource="Items"):
         credential_ref="secret://fixture/sap",
         profile_version="sap-b1-real-schema-v2",
         projection_version="sap-b1-four-resource-core-v2",
-        udf_policy="exclude",
+        udf_policy="exclude_all_v2",
         visibility_policy_ref="fixture:visibility",
         independent_control_ref="fixture:controls",
         stable_extract_id="fixture:extract",
@@ -69,7 +69,7 @@ def test_explicit_four_resource_profile_one_installation_digest(method, resource
     assert sap_b1_real_authority_digest(config) == sap_b1_real_authority_digest(
         REAL_CONFIG_ADAPTER.validate_python(profile(method))
     )
-    assert config.udf_policy == "exclude"
+    assert config.udf_policy == "exclude_all_v2"
     assert config.bounds.max_records == 8 and config.bounds.max_header_rows == 9
     assert config.bounds.max_document_lines == 16 and config.bounds.max_page_lines == 128
     assert config.bounds.max_child_rows == 129 and config.bounds.max_response_bytes == 65536
@@ -153,6 +153,15 @@ def test_di_exact_endpoint_manifest_and_nested_work():
     config = SapB1DiApiConfigV2.model_validate(value)
     assert config.server.db_server_type == "dst_HANADB"
     bounds = config.bounds
+    assert bounds.max_physical_calls == (
+        bounds.max_connect_calls
+        + bounds.max_identity_calls
+        + bounds.max_schema_calls
+        + bounds.max_enumeration_calls
+        + bounds.max_child_calls
+        + bounds.max_object_read_calls
+        + bounds.max_cleanup_calls
+    )
     assert (
         bounds.max_physical_calls,
         bounds.deadline_seconds,
@@ -187,6 +196,8 @@ def test_di_exact_endpoint_manifest_and_nested_work():
         {"sld_port": 40000.0},
         {"bounds": {"max_recordset_rows": 161}},
         {"bounds": {"max_release_calls": 65}},
+        {"bounds": {"max_child_calls": 2}},
+        {"bounds": {"max_startup_calls": 1}},
         {"bounds": {"deadline_seconds": 34.0}},
     ],
 )
