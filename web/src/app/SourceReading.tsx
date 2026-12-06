@@ -7,6 +7,7 @@ export interface SourceContext {
   claim?: string;
   humanReport?: boolean;
   workflowEvidence?: WorkflowEvidenceScope;
+  askRequestId?: string;
 }
 
 export function workflowOriginal(

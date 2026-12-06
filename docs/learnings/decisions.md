@@ -1,5 +1,9 @@
 # Decision record
 
+## 2026-12-04 — Use the existing workflow and evidence owners for company Ask
+
+An installed workflow owns the quantity it computes and the originals that establish it. Company Ask can retrieve these records from the signed user's permitted installations. An accepted observation enters the existing document and Assimilation path so an explicitly authorized colleague can also find it through company understanding. Employee reports retain their speaker, audience and date. A late-payment check has one signed Work question. Learning can use the reply and pursue a different uncertainty under its own inquiry authority. A stored answer must recheck its original sources on reopening. [Implementation and acceptance plan](../plans/shaurya-workspace.md#connect-the-six-workflows-to-company-understanding)
+
 ## 2026-12-04 — Share one invoice handoff with a named reviewer
 
 The requester chooses one colleague to review a Collections handoff and can revoke the share. The stored share identifies the record, owner and due date. The acceptance comes from the existing receipt. The reviewer’s own current permissions govern each cited original. Private instructions and staff reports remain accessible to the requester and assignee. This supports management oversight without assigning a Finance identity to the CEO. [Migration](../../migrations/tool_execution/030_record_follow_up_shares.sql) · [Signed three-role check](../../tests/product/test_shaurya_three_role_followup.py)

@@ -1,4 +1,5 @@
 import { MediaOriginal } from "./MediaOriginal";
+import { ArtifactDownload } from "./ArtifactDownload";
 import { HumanQuestions } from "./HumanQuestions";
 import { AskConversation, type ConversationEntry } from "./AskConversation";
 import { privateWritingIdentity, sessionIdentity } from "../api/session";
@@ -13,6 +14,7 @@ import { canOpenWorkspaceEntry, ShauryaNavigation, ShauryaWorkflowDirectory, use
 import { WorkflowWorkspace } from "./WorkflowWorkspace";
 import { ShauryaInbox, useWorkspaceAttention } from "./ShauryaInbox";
 import { MorningBrief } from "./MorningBrief";
+import { BusinessUnderstanding } from "./BusinessUnderstanding";
 import { StaffPresetSetup } from "./StaffPresetSetup";
 import { isAssignment } from "./WorkAssignment";
 import { CapabilityRequests, type PreparedRequest } from "./CapabilityRequests";
@@ -153,7 +155,6 @@ type SourceOrigin = {
 
 function conversationAtLocation(workspace = false): ConversationEntry | undefined {
   const params = new URLSearchParams(window.location.search);
-  if (params.get("view") === "morning-brief") return;
   const id = params.get("thread");
   if (id) return { key: id, threadId: id, focusRequestId: params.get("reply") ?? undefined, title: "Back to your work" };
   if (workspace && params.get("view") === "ask" && params.get("mode") === "history" && !params.has("panel"))
@@ -169,7 +170,10 @@ function sourceContextAtLocation(params: URLSearchParams): SourceContext | undef
   const workflow = workflowWorkspaceKind.safeParse(params.get("sourceWorkflow"));
   const subscriptionId = params.get("sourceSubscription");
   const snapshotId = params.get("sourceSnapshot");
-  if (!workflow.success || !subscriptionId || !snapshotId) return undefined;
+  if (!workflow.success || !subscriptionId || !snapshotId) {
+    const askRequestId = params.get("sourceAskRequest");
+    return askRequestId ? { askRequestId } : undefined;
+  }
   const base = { kind: workflow.data, subscriptionId, snapshotId };
   if (params.get("sourceCoverage") === "1") return { workflowEvidence: { ...base, coverage: true } };
   const caseId = params.get("sourceCase");
@@ -444,7 +448,8 @@ function ProductApp() {
   const queryClient = useQueryClient();
   useProductEvents();
   const route = useUI();
-  const workspaceRoute = route.section === "ask" || route.section === "workflow" || route.section === "alerts";
+  const workspaceRoute = route.section === "ask" || route.section === "workflow" ||
+    route.section === "alerts" || route.section === "understanding";
   const params = new URLSearchParams(window.location.search);
   const defaultWorkspace = route.section === "home" && !route.utility && !route.inspectorOpen &&
     !["view", "goal", "home", "work", "ask"].some((key) => params.has(key));
@@ -508,6 +513,7 @@ function ProductApp() {
   }>({});
   const writes = useOperation("company_write");
   const canAsk = useOperation("ask");
+  const canReadUnderstanding = useOperation("understanding");
   const canUseModelAsk = canAsk && !workflowHome;
   const canRefresh = useOperation("assessment_refresh");
   const canNext = useOperation("next_resolve");
@@ -576,6 +582,7 @@ function ProductApp() {
   const acceptNext = useAcceptNext();
   const decision = useDecision(ui.selectedDecisionId);
   const exactApproval = readExactDecision(decision.data);
+  const decisionQuestion = exactApproval?.title ?? decision.data?.question;
   const decisionOptions = decision.data?.options ?? [];
   const approvalOptions = exactApproval
     ? [
@@ -593,7 +600,7 @@ function ProductApp() {
       const url = new URL(window.location.href);
       if (briefRoute && context?.workflowEvidence && !url.searchParams.has("view"))
         url.searchParams.set("view", "morning-brief");
-      setWorkspaceSourceParams(url, id, context?.workflowEvidence);
+      setWorkspaceSourceParams(url, id, context?.workflowEvidence, context?.askRequestId);
       if (url.href !== window.location.href)
         window.history.pushState({ ...window.history.state, shauryaSource: true }, "", url);
     }
@@ -623,7 +630,11 @@ function ProductApp() {
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
   }, [shaurya]);
-  const source = useEvidence(sourceId, sourceContext?.workflowEvidence);
+  const source = useEvidence(
+    sourceId, sourceContext?.workflowEvidence, shaurya ? sourceContext?.askRequestId : undefined,
+    ui.section === "understanding" ? workspaceIdentity : undefined,
+  );
+  const citedArtifact = source.data?.artifact;
   const sourceView = source.data ? sourceReading(source.data, sourceContext?.humanReport) : undefined;
   const acceptedOriginal = source.data ? workflowOriginal(source.data, sourceContext?.workflowEvidence) : undefined;
   const sourceClaim = sourceContext?.claim && (
@@ -911,6 +922,7 @@ function ProductApp() {
     const changedPage = location.section !== ui.section || location.workflow !== ui.workflow ||
       Boolean(location.setup) !== Boolean(ui.workflowSetup);
     if (changedPage && (location.section === "brief" || location.section === "workflow" || location.section === "alerts" ||
+      location.section === "understanding" ||
       (location.section === "ask" && workflowHome && !location.history && !location.threadId)) && !location.caseId) {
       requestAnimationFrame(() => document.querySelector<HTMLElement>(".shaurya-route-page")?.focus({ preventScroll: true }));
     }
@@ -947,10 +959,15 @@ function ProductApp() {
     goalId: string;
     version: string;
   }>();
+  const [workflowAskTarget, setWorkflowAskTarget] = useState<{ scope: WorkspaceAskScope; label: string } | null>(null);
   const openDefaultAsk = (event?: {currentTarget: HTMLElement}) => {
-    if (workflowHome) return;
+    if (shaurya && !canUseModelAsk) return;
     if (conversationEntry) {
       document.querySelector<HTMLTextAreaElement>('.ask-conversation textarea')?.focus();
+      return;
+    }
+    if (workflowAskTarget && ui.section === "workflow" && !ui.utility) {
+      openWorkspaceAsk(workflowAskTarget.scope, workflowAskTarget.label);
       return;
     }
     const retainedGoalWriting = goalConversationState?.available && goalConversationState.goalId===selected?.goal_id && goalConversationState.version===selected?.version_id;
@@ -1515,7 +1532,7 @@ function ProductApp() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [ui, sourceId, utilityChoice, displayedAnswer, exploringAnswer, conversationEntry, workflowHome]);
+  }, [ui, sourceId, utilityChoice, displayedAnswer, exploringAnswer, conversationEntry, workflowHome, workflowAskTarget, canUseModelAsk]);
   const personalProjection = personalCompany(personal.data);
   const goals = [
     ...new Map(
@@ -2328,6 +2345,118 @@ function ProductApp() {
     resumeWorkflow={resumeWorkflow} onWorkflowResumeHandled={workflowResumeHandled}
     relatedGoals={(ids,threadId)=><AnswerGoalLinks records={goalsUsingEvidence(ids,answerRecords).filter(({goal})=>goal.goal_id!==conversationEntry.goalId)} onOpen={(id)=>openConversationGoal(id,threadId)}/>}
     onOpenGoal={openConversationGoal}/>;
+  const askDock = (
+      <footer
+        className={`ask-dock${ui.askOpen ? " is-open" : ""}${ui.inspectorOpen && selected && !ui.utility ? " ask-dock-goal" : ""}`}
+        data-motion={askInstant ? "instant" : "pointer"}
+        hidden={(shaurya && !canUseModelAsk && !ui.askOpen) || (askLanding && !conversationEntry?.history) || (Boolean(conversationEntry) && !(shaurya && conversationEntry?.history)) || (showingAnswer && !ui.askOpen)}
+      >
+        <div className="ask-dock-inner">
+          <div
+            className="ask-launcher-row"
+            aria-hidden={ui.askOpen}
+            inert={ui.askOpen}
+          >
+            <button
+              className="ask-launcher"
+              aria-label={
+                ui.inspectorOpen && selected && !ui.utility
+                  ? `Ask Fyralis about ${selectedTitle}`
+                  : undefined
+              }
+              onMouseDown={(event) => {
+                if (ui.inspectorOpen && selected && !ui.utility) event.preventDefault();
+              }}
+              aria-hidden={ui.askOpen}
+              aria-describedby={hasAskDraft ? "ask-retained-draft" : undefined}
+              aria-keyshortcuts="Control+K Meta+K"
+              inert={ui.askOpen}
+              onClick={shaurya && conversationEntry?.history ? openNewWorkspaceConversation : openDefaultAsk}
+              aria-expanded={ui.askOpen || (showingAnswer ? undefined : false)}
+              aria-controls={
+                ui.askOpen || !showingAnswer ? "ask-entry" : undefined
+              }
+            >
+              <svg
+                className="ask-icon"
+                viewBox="0 0 20 20"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                aria-hidden="true"
+              >
+                <path d="M5 3.5h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8l-4 3v-3a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z" />
+                <path d="M6 7.5h8M6 10.5h5" />
+              </svg>
+              {ui.inspectorOpen && selected && !ui.utility ? (
+                <span className="ask-goal-identity">
+                  <strong>Ask Fyralis</strong>{" "}
+                  <small>about {selectedTitle}</small>
+                </span>
+              ) : (
+                <span className="ask-goal-identity">
+                  <strong>Ask Fyralis</strong>{" "}
+                  <small>
+                    {showingAnswer
+                      ? "Ask a follow-up…"
+                      : ui.section === "work" &&
+                          ui.selectedWorkId &&
+                          !ui.utility
+                        ? isAssignment(ui.selectedWorkId)
+                          ? "Ask about this assignment…"
+                          : "Ask about this work…"
+                        : ui.selectedGoalId && ui.utility !== "notifications"
+                          ? "Ask about this goal…"
+                          : workflowAskTarget && ui.section === "workflow" && !ui.utility
+                            ? workflowAskTarget.label
+                            : "Ask about your company…"}
+                  </small>
+                </span>
+              )}
+            </button>
+            {hasAskDraft && (
+              <span className="ask-draft-indicator" id="ask-retained-draft">
+                Draft
+              </span>
+            )}
+            {!ui.askOpen && (!ui.inspectorOpen || !selected || ui.utility) && (canAsk || conversationReturn) ? (
+              <button
+                type="button"
+                className="ask-history-entry"
+                aria-label="Conversations"
+                title="Conversations"
+                onClick={(event) => openConversation(
+                  { title: "Your company", history: true },
+                  event.currentTarget,
+                )}
+              >
+                <ProductIcon name="history" size={18} />
+              </button>
+            ) : (
+              <kbd aria-hidden="true">⌘ K</kbd>
+            )}
+          </div>
+          <div
+            id="ask-entry"
+            className={`ask-entry${ui.askOpen ? " is-open" : ""}`}
+            role="region"
+            aria-label="Ask Fyralis"
+            aria-hidden={!ui.askOpen}
+            inert={!ui.askOpen}
+            ref={askEntryRef}
+          >
+            <div className="ask-entry-reveal">
+              {(ui.askOpen || askEntryPresent) &&
+                !usingGoalDock &&
+                renderAskComposer()}
+              <div className="goal-ask-slot" ref={setGoalAskHost} />
+            </div>
+          </div>
+        </div>
+      </footer>
+  );
   const workspaceFrontDoor = { section: morningBrief ? "brief" : "ask" } as const;
   return (
     <div className={`app-shell${shaurya ? " shaurya-shell" : ""}`}>
@@ -2366,6 +2495,7 @@ function ProductApp() {
           nativeLinks={[
             { section: "home", label: "Home" },
             { section: "goals", label: "Company goals" },
+            ...(canReadUnderstanding ? [{ section: "understanding" as const, label: "Business understanding" }] : []),
             ...(canOpenWork || session.data?.operations?.work_navigation ? [{ section: "work" as const, label: "Work" }] : []),
             ...(session.data?.operations?.invoices ? [{ section: "invoices" as const, label: "Invoices" }] : []),
             ...(session.data?.operations?.analytics ? [{ section: "analytics" as const, label: "Analytics" }] : []),
@@ -3231,7 +3361,7 @@ function ProductApp() {
           </div>
         </div>
       )}
-      {briefRoute && !ui.utility && !showingAnswer && !conversationEntry && (
+      {briefRoute && !ui.utility && !showingAnswer && (!conversationEntry || conversationEntry.composeOnly) && (
         <main aria-label="Morning brief" className="shaurya-page shaurya-route-page" tabIndex={-1}>
           {morningBrief ? <MorningBrief identity={workspaceIdentity} actorId={session.data?.actor_object_id ?? undefined}
             reportingTimezone={session.data?.reporting_timezone}
@@ -3242,6 +3372,14 @@ function ProductApp() {
               <p>Morning brief is unavailable for this account.</p>
             </div>}
         </main>
+      )}
+      {shaurya && ui.section === "understanding" && !ui.utility && !showingAnswer && !conversationEntry && (
+        canReadUnderstanding ? <BusinessUnderstanding key={workspaceIdentity} identity={workspaceIdentity}
+          onOpenEvidence={(id, author) => openSource(id, { title: author ? `Reply from ${author}` : "Employee reply" })} /> :
+          <main className="shaurya-page shaurya-route-page" aria-label="Business understanding" tabIndex={-1}>
+            <h1>Business understanding</h1>
+            <p>Business understanding is unavailable for this account.</p>
+          </main>
       )}
       {shaurya && !ui.utility && !showingAnswer && (!conversationEntry || conversationEntry.composeOnly) && (
         ui.section === "alerts" ? <div className="shaurya-page shaurya-route-page" tabIndex={-1}>
@@ -3276,6 +3414,7 @@ function ProductApp() {
                 tab: ui.workflowTab, caseId: caseId ?? undefined,
               })}
               onOpenAsk={canUseModelAsk ? openWorkspaceAsk : undefined}
+              onAskTargetChange={setWorkflowAskTarget}
               onOpenWork={openWork} onOpenEvidence={openSource}
               onOpenSetup={workflowIndexEntry.setup_available ? () => navigateWorkspace({ ...workflowLocation, setup: true }) : undefined}
               onStartWork={canRunWork && canAsk ? openExplicitWorkAsk : undefined}
@@ -4564,133 +4703,25 @@ function ProductApp() {
           )}
         </main>
       )}
-      <footer
-        className={`ask-dock${ui.askOpen ? " is-open" : ""}${ui.inspectorOpen && selected && !ui.utility ? " ask-dock-goal" : ""}`}
-        data-motion={askInstant ? "instant" : "pointer"}
-        hidden={askLanding || ((briefRoute || workflowHome || (shaurya && ui.section === "workflow")) && !ui.askOpen) || Boolean(conversationEntry) || (showingAnswer && !ui.askOpen)}
-      >
-        <div className="ask-dock-inner">
-          <div
-            className="ask-launcher-row"
-            aria-hidden={ui.askOpen}
-            inert={ui.askOpen}
-          >
-            <button
-              className="ask-launcher"
-              aria-label={
-                ui.inspectorOpen && selected && !ui.utility
-                  ? `Ask Fyralis about ${selectedTitle}`
-                  : undefined
-              }
-              onMouseDown={(event) => {
-                if (ui.inspectorOpen && selected && !ui.utility) event.preventDefault();
-              }}
-              aria-hidden={ui.askOpen}
-              aria-describedby={hasAskDraft ? "ask-retained-draft" : undefined}
-              aria-keyshortcuts="Control+K Meta+K"
-              inert={ui.askOpen}
-              onClick={openDefaultAsk}
-              aria-expanded={ui.askOpen || (showingAnswer ? undefined : false)}
-              aria-controls={
-                ui.askOpen || !showingAnswer ? "ask-entry" : undefined
-              }
-            >
-              <svg
-                className="ask-icon"
-                viewBox="0 0 20 20"
-                width="18"
-                height="18"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                aria-hidden="true"
-              >
-                <path d="M5 3.5h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8l-4 3v-3a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z" />
-                <path d="M6 7.5h8M6 10.5h5" />
-              </svg>
-              {ui.inspectorOpen && selected && !ui.utility ? (
-                <span className="ask-goal-identity">
-                  <strong>Ask Fyralis</strong>{" "}
-                  <small>about {selectedTitle}</small>
-                </span>
-              ) : (
-                <span className="ask-goal-identity">
-                  <strong>Ask Fyralis</strong>{" "}
-                  <small>
-                    {showingAnswer
-                      ? "Ask a follow-up…"
-                      : ui.section === "work" &&
-                          ui.selectedWorkId &&
-                          !ui.utility
-                        ? isAssignment(ui.selectedWorkId)
-                          ? "Ask about this assignment…"
-                          : "Ask about this work…"
-                        : ui.selectedGoalId && ui.utility !== "notifications"
-                          ? "Ask about this goal…"
-                          : "Ask about your company…"}
-                  </small>
-                </span>
-              )}
-            </button>
-            {hasAskDraft && (
-              <span className="ask-draft-indicator" id="ask-retained-draft">
-                Draft
-              </span>
-            )}
-            {!ui.askOpen && (!ui.inspectorOpen || !selected || ui.utility) && (canAsk || conversationReturn) ? (
-              <button
-                type="button"
-                className="ask-history-entry"
-                aria-label="Conversations"
-                title="Conversations"
-                onClick={(event) => openConversation(
-                  { title: "Your company", history: true },
-                  event.currentTarget,
-                )}
-              >
-                <ProductIcon name="history" size={18} />
-              </button>
-            ) : (
-              <kbd aria-hidden="true">⌘ K</kbd>
-            )}
-          </div>
-          <div
-            id="ask-entry"
-            className={`ask-entry${ui.askOpen ? " is-open" : ""}`}
-            role="region"
-            aria-label="Ask Fyralis"
-            aria-hidden={!ui.askOpen}
-            inert={!ui.askOpen}
-            ref={askEntryRef}
-          >
-            <div className="ask-entry-reveal">
-              {(ui.askOpen || askEntryPresent) &&
-                !usingGoalDock &&
-                renderAskComposer()}
-              <div className="goal-ask-slot" ref={setGoalAskHost} />
-            </div>
-          </div>
-        </div>
-      </footer>
+      {!shaurya && askDock}
       </div>
-      {shaurya ? <div className={inlineWorkspaceAsk ? "shaurya-page" : "shaurya-conversation-wrap"}>
-        <div className={inlineWorkspaceAsk ? "shaurya-ask-layout shaurya-route-page" : "shaurya-conversation-wrap"}
-          tabIndex={inlineWorkspaceAsk ? -1 : undefined} role={inlineWorkspaceAsk ? "main" : undefined}
-          aria-label={inlineWorkspaceAsk ? (workflowHome ? "Workflows" : "Ask workspace") : undefined}>
-          {inlineWorkspaceAsk && (workflowHome ? <header className="shaurya-workflow-home-heading">
+      {shaurya && inlineWorkspaceAsk && <div className="shaurya-page">
+        <main className="shaurya-ask-layout shaurya-route-page" tabIndex={-1} aria-label={workflowHome ? "Workflows" : "Ask workspace"}>
+          {workflowHome ? <header className="shaurya-workflow-home-heading">
             <div><h1>Workflows</h1><p>Open-ended Ask is unavailable in this demo.</p></div>
             {canAsk && <a href={workspaceHref({ section: "ask", history: true })} onClick={(event) => {
               if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
               event.preventDefault();
               navigateWorkspace({ section: "ask", history: true });
             }}><ProductIcon name="history" /> Conversations</a>}
-          </header> : <h1>Ask Fyralis</h1>)}
-          {conversationContent}
-          {inlineWorkspaceAsk && !workflowHome && !canAsk && <p>Ask is unavailable for your current session.</p>}
-          {inlineWorkspaceAsk && <ShauryaWorkflowDirectory index={workspaceIndex} onNavigate={navigateWorkspace} isHome={workflowHome} />}
-          {inlineWorkspaceAsk && <ShauryaInbox {...inboxProps} compact />}
-        </div>
-      </div> : conversationContent}
+          </header> : <h1>Ask Fyralis</h1>}
+          {!workflowHome && !canAsk && <p>Ask is unavailable for your current session.</p>}
+          <ShauryaWorkflowDirectory index={workspaceIndex} onNavigate={navigateWorkspace} isHome={workflowHome} />
+          <ShauryaInbox {...inboxProps} compact />
+        </main>
+      </div>}
+      {conversationContent}
+      {shaurya && askDock}
       {decisionVisible && (
         <div
           className="ask-overlay decision-overlay"
@@ -4734,7 +4765,7 @@ function ProductApp() {
             {decision.data && (
               <>
                 <div className="decision-review-header">
-                  <h2>{exactApproval?.title ?? decision.data.question}</h2>
+                  <h2>{decisionQuestion}</h2>
                   <p>
                     {exactApproval && decision.data.status === "open"
                       ? exactApproval.consequence
@@ -5011,6 +5042,14 @@ function ProductApp() {
                 </div>
               </>
             )}
+            {shaurya && canUseModelAsk && decisionQuestion && !choiceToConfirm && (
+              <div className="shaurya-decision-ask">
+                <button type="button" className="ask-launcher" onClick={event => {
+                  openConversation({ composeOnly: true, title: decisionQuestion, returnLabel: "Back to decision",
+                    context: { label: "Decision for review", text: decisionQuestion } }, event.currentTarget);
+                }}><ProductIcon name="chat" size={18} /> Ask about this decision</button>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -5081,7 +5120,8 @@ function ProductApp() {
                 {!acceptedOriginal && (
                   <>
                     <h2>
-                      {sourceView?.ticket ??
+                      {citedArtifact?.artifact_id ??
+                        sourceView?.ticket ??
                         sourceContext?.title ??
                         sourceView?.title}
                     </h2>
@@ -5104,48 +5144,56 @@ function ProductApp() {
                     {sourceClaim}
                   </>
                 )}
-                <div
-                  className={acceptedOriginal ? "source-content source-original-content" : "source-content"}
-                  data-ask-passage
-                  onMouseUp={(event) => {
-                    const passage = selectedPassage(
-                      event.currentTarget,
-                      window.getSelection(),
-                    );
-                    setSourceSelection(passage?.text);
-                  }}
-                  onKeyUp={(event) => {
-                    const passage = selectedPassage(
-                      event.currentTarget,
-                      window.getSelection(),
-                    );
-                    setSourceSelection(passage?.text);
-                  }}
-                  tabIndex={0}
-                >
-                  {acceptedOriginal ? (
-                    <>
-                      {acceptedOriginal.body.startsWith("Row ") ? (
-                        <section aria-label="Cited rows">
-                          <p>{acceptedOriginal.body}</p>
-                        </section>
-                      ) : <p>{acceptedOriginal.body}</p>}
-                      <details className="source-original-search">
-                        <summary>Search original text</summary>
-                        <SourceFinder text={source.data.content} query={sourceQuery} onQuery={setSourceQuery} />
-                      </details>
-                    </>
-                  ) : (
-                    <SourceFinder text={source.data.content} query={sourceQuery} onQuery={setSourceQuery}>
-                      <SourceReading text={sourceView?.body ?? source.data.content} />
-                    </SourceFinder>
-                  )}
-                </div>
+                {citedArtifact ? (
+                  <ArtifactDownload file={citedArtifact}>
+                    Download original · Revision {citedArtifact.logical_revision}
+                  </ArtifactDownload>
+                ) : (
+                  <div
+                    className={acceptedOriginal ? "source-content source-original-content" : "source-content"}
+                    data-ask-passage
+                    onMouseUp={(event) => {
+                      const passage = selectedPassage(
+                        event.currentTarget,
+                        window.getSelection(),
+                      );
+                      setSourceSelection(passage?.text);
+                    }}
+                    onKeyUp={(event) => {
+                      const passage = selectedPassage(
+                        event.currentTarget,
+                        window.getSelection(),
+                      );
+                      setSourceSelection(passage?.text);
+                    }}
+                    tabIndex={0}
+                  >
+                    {acceptedOriginal ? (
+                      <>
+                        {acceptedOriginal.body.startsWith("Row ") ? (
+                          <section aria-label="Cited rows">
+                            <p>{acceptedOriginal.body}</p>
+                          </section>
+                        ) : <p>{acceptedOriginal.body}</p>}
+                        <details className="source-original-search">
+                          <summary>Search original text</summary>
+                          <SourceFinder text={source.data.content} query={sourceQuery} onQuery={setSourceQuery} />
+                        </details>
+                      </>
+                    ) : (
+                      <SourceFinder text={source.data.content} query={sourceQuery} onQuery={setSourceQuery}>
+                        <SourceReading text={sourceView?.body ?? source.data.content} />
+                      </SourceFinder>
+                    )}
+                  </div>
+                )}
                 {acceptedOriginal && sourceClaim}
-                <details className="source-exact">
-                  <summary>Exact original text</summary>
-                  <pre>{source.data.content}</pre>
-                </details>
+                {!citedArtifact && (
+                  <details className="source-exact">
+                    <summary>Exact original text</summary>
+                    <pre>{source.data.content}</pre>
+                  </details>
+                )}
                 <details className="source-metadata">
                   <summary>Source details</summary>
                   {sourceView?.metadata.map((line) => (

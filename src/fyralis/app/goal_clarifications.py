@@ -1,15 +1,15 @@
 """Authenticated factual replies become original source events, never Goal mutations."""
 
+import json
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import datetime
-import json
 from typing import Annotated, Any, Literal, cast
 
 from psycopg import Connection
-from psycopg.types.json import Jsonb
 from psycopg.errors import SerializationFailure
-from pydantic import Field, model_validator
+from psycopg.types.json import Jsonb
+from pydantic import AwareDatetime, Field, model_validator
 
 from fyralis.answering import (
     PostgresGoalGapStore,
@@ -71,6 +71,15 @@ class GoalClarificationDenied(PermissionError):
 
 class GoalClarificationConflict(ValueError):
     pass
+
+
+class HumanFeedbackOrigin(Contract):
+    """Provenance supplied by a trusted input path, never by a feedback request."""
+
+    channel: Literal["ask", "whatsapp"]
+    locator: str | None = None
+    received_at: AwareDatetime | None = None
+    digest: str | None = None
 
 
 class HumanFeedbackRequest(Contract):
@@ -149,6 +158,7 @@ class GoalClarificationService:
         request: HumanFeedbackRequest,
         *,
         owner_object_ids: frozenset[ObjectId],
+        origin: HumanFeedbackOrigin | None = None,
     ) -> dict[str, Any]:
         """Record an attributed claim/proposal without requiring an assessed Goal."""
         if not owner_object_ids:
@@ -159,6 +169,11 @@ class GoalClarificationService:
                 [str(principal.tenant_id), str(principal.principal_id), request.command_id]
             )[:32]
         )
+        request_digest = request.request_digest()
+        if origin is not None and origin.locator is not None:
+            request_digest = goal_digest(
+                {"request": request_digest, "origin": origin.model_dump(mode="json")}
+            )
         try:
             with self._connect() as connection, connection.transaction():
                 connection.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
@@ -181,8 +196,12 @@ class GoalClarificationService:
                 attributes = [
                     ("authenticated_principal_id", str(principal.principal_id)),
                     ("feedback_kind", request.kind),
-                    ("feedback_request_digest", request.request_digest()),
+                    ("feedback_request_digest", request_digest),
                 ]
+                if origin is not None:
+                    attributes.append(("source_channel", origin.channel))
+                    if origin.digest is not None:
+                        attributes.append(("original_digest", origin.digest))
                 if request.goal_id:
                     goals = (
                         PostgresGoalStore(connect)
@@ -268,6 +287,12 @@ class GoalClarificationService:
                         raise GoalClarificationDenied(
                             "Correction requires your original report in this scope"
                         )
+                    if original.get("source_channel") == "whatsapp" and set(
+                        request.subject_object_ids
+                    ) != set(json.loads(original.get("subject_object_ids", "[]"))):
+                        raise GoalClarificationConflict(
+                            "Select the original invoice to correct this WhatsApp report."
+                        )
                 if request.investigation_id:
                     from fyralis.semantic_loop import PostgresInvestigationStore
 
@@ -285,7 +310,7 @@ class GoalClarificationService:
                         is None
                     ):
                         raise GoalClarificationDenied("Report is no longer accessible")
-                    if saved.get("feedback_request_digest") != request.request_digest():
+                    if saved.get("feedback_request_digest") != request_digest:
                         raise GoalClarificationConflict(
                             "Report command payload changed; submit a new report."
                         )
@@ -348,6 +373,8 @@ class GoalClarificationService:
                     evidence_ids=references,
                     object_ids=tuple(dict.fromkeys((owner, *request.subject_object_ids))),
                     snapshot=snapshot,
+                    source_locator=origin.locator if origin else None,
+                    source_created_at=origin.received_at if origin else None,
                 )
                 connection.execute(
                     "INSERT INTO semantic_runs.human_request_events(tenant_id,principal_id,command_id,"
@@ -357,7 +384,7 @@ class GoalClarificationService:
                         str(principal.tenant_id),
                         str(principal.principal_id),
                         command,
-                        request.request_digest(),
+                        request_digest,
                         Jsonb(request.model_dump(mode="json")),
                         str(appended.evidence.evidence_id),
                         self._clock.now(),

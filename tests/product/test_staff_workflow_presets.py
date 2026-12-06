@@ -66,6 +66,11 @@ async def _run_work(
 ):
     principal = host.principals[host.owner]
     installation = host.work
+    inbox_path = (
+        "/api/work/web-staff-questions"
+        if host.mailbox.channel == "web"
+        else "/api/work/staff-questions"
+    )
     delivered = {}
     review_by_reply = {
         tuple(case["replies"][review["reply_index"]]): review for review in case.get("reviews", [])
@@ -85,13 +90,13 @@ async def _run_work(
         ]
         (question,) = [item for item in sends if item["native_id"] not in delivered]
         role, question_id = question["recipient"], question["native_id"]
-        inbox, _ = await staff[role]("GET", "/api/work/staff-questions")
+        inbox, _ = await staff[role]("GET", inbox_path)
         assert any(item["question_id"] == question_id for item in inbox["questions"]), inbox
         if not delivered:
             other = next(device for employee, device in staff.items() if employee != role)
             denied, _ = await other(
                 "POST",
-                "/api/work/staff-questions/" + question_id,
+                inbox_path + "/" + question_id,
                 {"message_id": "wrong-actor", "text": "I cannot reply for this employee."},
                 status=403,
             )
@@ -105,7 +110,7 @@ async def _run_work(
         for i, reply in enumerate(replies):
             receipt, _ = await staff[role](
                 "POST",
-                "/api/work/staff-questions/" + question_id,
+                inbox_path + "/" + question_id,
                 {"message_id": f"{question_id[:16]}-{i}", "text": reply},
             )
             assert receipt["reply"]["text"] == reply

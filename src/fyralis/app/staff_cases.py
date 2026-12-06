@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+from collections.abc import Callable
 from contextlib import contextmanager, suppress
 from contextvars import ContextVar
 from dataclasses import dataclass, replace
@@ -16,13 +17,21 @@ from typing import TYPE_CHECKING, Annotated, Literal
 from psycopg.types.json import Jsonb
 from pydantic import AwareDatetime, Field, JsonValue, model_validator
 
+from fyralis.app.jagadamba_staff_presets import require_daily_opening
 from fyralis.app.staff_case_monitor import admissions_paused, record_monitor_check
-from fyralis.connectors.operations.workflow_records import (
+from fyralis.app.staff_collection_cutoff import (
+    KATHMANDU,
+    CollectionsCutoff,
+    approved_collections_cutoff,
+    latest_collections_cutoff,
+)
+from fyralis.connectors import (
     RECORDS_CHECK,
     RecordCheck,
     RecordRow,
-    _decimal,
     evaluate_records,
+    parse_record_decimal,
+    read_table_with_rows,
 )
 from fyralis.execution import (
     AskPreparationContext,
@@ -85,12 +94,27 @@ class StaffCaseSubscription(Contract):
     )
     progress_source: int | None = Field(default=None, ge=0, lt=8)
     follow_up_seconds: int | None = Field(default=None, ge=1, le=31536000)
+    collections_cutoff: CollectionsCutoff | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    collections_promises: tuple[Key, Key] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     ends_at: AwareDatetime
     max_cases: int = Field(default=10, ge=1, le=100)
     max_runs: int = Field(default=20, ge=1, le=500)
 
     @model_validator(mode="after")
     def mappings(self) -> StaffCaseSubscription:
+        if (self.collections_cutoff is not None or self.collections_promises is not None) and (
+            self.authoring_id != STAFF_PRESET_PREFIX + "collections"
+            or self.collections_cutoff is None
+            or self.collections_promises is None
+            or self.follow_up_seconds is not None
+            or self.progress_source != 1
+            or self.values.get("staff_channel") != "web"
+        ):
+            raise ValueError("Use the reviewed signed Collections promise and cutoff policy.")
         if self.progress_source is not None and self.progress_source >= len(
             self.settlement.sources
         ):
@@ -152,8 +176,41 @@ class StaffCaseReport(StaffCaseReplyReview):
     received_at: AwareDatetime
 
 
+class CollectionsPromiseReview(Contract):
+    logical_revision: int = Field(ge=1)
+    row_number: int = Field(ge=2)
+
+
+class CollectionsPromiseTerms(Contract):
+    account: Key
+    bill: Key
+    currency: Literal["NPR"]
+    staff: Key
+    amount: Amount
+    due_at: AwareDatetime
+    reported_at: AwareDatetime
+    text: Annotated[str, Field(min_length=1, max_length=2000, pattern=r"\S")]
+
+    @model_validator(mode="after")
+    def terms(self) -> CollectionsPromiseTerms:
+        if parse_record_decimal(self.amount) <= 0 or self.due_at <= self.reported_at:
+            raise ValueError("Use a positive amount and a cutoff following the staff report.")
+        return self
+
+
+class ReviewedCollectionsPromise(CollectionsPromiseTerms):
+    source: ArtifactRef
+    source_row: int = Field(ge=2)
+
+    @model_validator(mode="after")
+    def accepted_source(self) -> ReviewedCollectionsPromise:
+        if not self.source.evidence_id or not self.source.payload_digest:
+            raise ValueError("The Sales report requires an accepted original.")
+        return self
+
+
 class StaffCaseProgress(Contract):
-    question_id: Key
+    question_id: Key | None
     message_id: Key
     promised: str
     baseline: str
@@ -197,6 +254,7 @@ class StaffCaseProgress(Contract):
 
 class StaffCaseCommitment(StaffCaseProgress):
     commitment_id: Key
+    question_id: Key
 
 
 class StaffCaseMeasurement(Contract):
@@ -216,6 +274,12 @@ class StaffCase(Contract):
     value: str | None = None
     work_ids: tuple[str, ...] = ()
     reports: tuple[StaffCaseReport, ...] = ()
+    collection_promise: ReviewedCollectionsPromise | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    collection_inquiry_work_id: Key | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     progress: StaffCaseProgress | None = Field(default=None, exclude_if=lambda value: value is None)
     commitments: tuple[StaffCaseCommitment, ...] = Field(
         default=(), exclude_if=lambda value: not value
@@ -253,6 +317,20 @@ def _observations(case, index, row, sources, now):
         "progress": case.progress.observed(index, row, sources, now) if case.progress else None,
         "commitments": _observed_commitments(case.commitments, index, row, sources, now),
     }
+
+
+def _unverified_case(case, spec, now):
+    return case.model_copy(update={
+        "status": "unknown",
+        "value": None,
+        "opening": None,
+        "settlement": None,
+        "sources": (),
+        "measurements": (),
+        **_observations(case, spec.progress_source, None, (), now),
+        "pending": None,
+        "needs_run": case.needs_run or case.status == "verified" or case.pending is not None,
+    })
 
 
 def _next_follow_up(commitments, after, follow_up=None):
@@ -315,6 +393,11 @@ class StaffCaseService:
     def __init__(self, host, authoring):
         self.host, self.authoring, self.connect = host, authoring, host.connect
         self.presets: StaffPresetRuntime | None = None
+        self.collection_evidence = None
+        self.workflow_evidence = None
+        self._workspace_read_authorizer: ContextVar[
+            tuple[PrincipalContext, Callable[[str, bool], None]] | None
+        ] = ContextVar("staff_case_workspace_read_authorizer", default=None)
         self._issuing: ContextVar[PreparationCommand | None] = ContextVar(
             "staff_case_issuing", default=None
         )
@@ -334,7 +417,37 @@ class StaffCaseService:
     def _owner(p):
         return str(p.tenant_id), str(p.principal_id)
 
-    def _binding(self, p, spec, expected=None):
+    @contextmanager
+    def workspace_read_authority(self, p: PrincipalContext):
+        """Share current preset references within one synchronous signed read."""
+        presets = self.presets
+        if presets is None:
+            yield
+            return
+        token = self._workspace_read_authorizer.set((p, presets.read_authorizer(p)))
+        try:
+            yield
+        finally:
+            self._workspace_read_authorizer.reset(token)
+
+    def _current_workspace_authorizer(self, p: PrincipalContext):
+        scope = self._workspace_read_authorizer.get()
+        return scope[1] if scope is not None and scope[0] == p else None
+
+    def _workspace_binding(self, p, spec, expected, *, require_sales_report=True):
+        authorize = self._current_workspace_authorizer(p)
+        if authorize is not None:
+            return self._binding(
+                p, spec, expected, require_sales_report=require_sales_report,
+                preset_authorizer=authorize,
+            )
+        if require_sales_report:
+            return self._binding(p, spec, expected)
+        return self._binding(p, spec, expected, require_sales_report=False)
+
+    def _binding(
+        self, p, spec, expected=None, *, require_sales_report=True, preset_authorizer=None,
+    ):
         self.authoring.operator(p, "use")
         if spec.authoring_id.startswith(STAFF_PRESET_PREFIX):
             if self.presets is None:
@@ -342,7 +455,11 @@ class StaffCaseService:
             method = self.presets.pin(spec.authoring_id)
             if expected is not None and method != expected:
                 raise PermissionError("The reviewed built-in workflow version changed.")
-            self.presets.validate_plan(p, spec)
+            if preset_authorizer is None:
+                self.presets.validate_plan(p, spec, require_sales_report=require_sales_report)
+            else:
+                self.presets.check_plan(spec)
+                preset_authorizer(spec.authoring_id, require_sales_report)
             self._authorize_sources(p, spec)
             title = self.presets.title(spec.authoring_id)
             return _CaseMethod(method, f"Run {title}", f"Verify the case records for {title}.")
@@ -467,14 +584,20 @@ class StaffCaseService:
         if not now < spec.ends_at <= self.authoring.policy.expires_at:
             raise ValueError("Choose a future end within the reviewed policy.")
         frame = self._binding(p, spec)
+        reviewed_sources = {}
         for rule in (spec.opening, spec.settlement):
             for selector in rule.sources:
                 if not self.host.artifacts.is_current(p, selector.source):
                     raise ValueError(
                         "A reviewed source revision changed. Review the current original."
                     )
-                self._accepted(p, selector.source)
+                reviewed_sources[selector.source] = self._accepted(p, selector.source)
             evaluate_records(self.host.artifacts, p, rule)
+        if spec.collections_cutoff is not None:
+            approved_collections_cutoff(
+                self.host.artifacts, p, tuple(reviewed_sources.values()),
+                spec.collections_cutoff, now,
+            )
         return frame.method
 
     def subscribe(self, p, command_id: str, spec: StaffCaseSubscription, *, expected_method=None):
@@ -549,12 +672,30 @@ class StaffCaseService:
         self, p: PrincipalContext, authoring_id: str | None = None,
     ) -> tuple[tuple[tuple[str, str, datetime, bool], ...], frozenset[str]]:
         """Read and authorize the owner's installed preset index and available setup entries."""
-        self.authoring.operator(p, "use")
+        shared = self.shared_workspace_owner(p)
+        try:
+            owned, setup = self._workspace_presets_for_owner(p, p, authoring_id)
+        except PermissionError:
+            if shared is None:
+                raise
+            owned, setup = (), frozenset()
+        if shared is None:
+            return owned, setup
+        visible, _ = self._workspace_presets_for_owner(p, shared, authoring_id)
+        owned_ids = {entry[0] for entry in owned}
+        return (*owned, *(entry for entry in visible if entry[0] not in owned_ids)), setup
+
+    def _workspace_presets_for_owner(self, p, owner, authoring_id):
+        shared = p != owner
+        if not shared:
+            self.authoring.operator(p, "use")
         presets = self.presets
         if presets is None:
             return (), frozenset()
-        authorize = presets.read_authorizer(p)
-        with self._db(p) as conn:
+        authorize = None if shared else (
+            self._current_workspace_authorizer(p) or presets.read_authorizer(p)
+        )
+        with self._db(owner) as conn:
             matcher = " = %s" if authoring_id else " LIKE %s"
             rows = conn.execute(
                 "SELECT s.subscription_id,s.specification::text,s.method::text,s.paused OR "
@@ -566,7 +707,7 @@ class StaffCaseService:
                 "FROM tool_execution.staff_case_subscriptions s WHERE s.tenant_id=%s "
                 "AND s.principal_id=%s AND s.specification->>'authoring_id'" + matcher
                 + " ORDER BY s.subscription_id",
-                (*self._owner(p), authoring_id or STAFF_PRESET_PREFIX + "%"),
+                (*self._owner(owner), authoring_id or STAFF_PRESET_PREFIX + "%"),
             ).fetchall()
         visible = []
         for sid, plan, binding, paused in rows:
@@ -576,12 +717,15 @@ class StaffCaseService:
                 if pin != presets.pin(spec.authoring_id):
                     continue
                 presets.check_plan(spec)
-                authorize(spec.authoring_id)
-                self._authorize_sources(p, spec)
+                if authorize is None:
+                    self._authorize_shared_workspace(p, spec)
+                else:
+                    authorize(spec.authoring_id, False)
+                    self._authorize_sources(p, spec)
             except (LookupError, PermissionError, ToolRejected):
                 continue
             visible.append((sid, spec.authoring_id, spec.ends_at, paused))
-        if self.host.saved_reads_only:
+        if self.host.saved_reads_only or shared:
             return tuple(visible), frozenset()
         try:
             self.authoring.operator(p, "author")
@@ -596,7 +740,7 @@ class StaffCaseService:
             if not {source.resource_id for source in config.sources.values()} <= readable:
                 continue
             try:
-                authorize(candidate)
+                authorize(candidate, True)
             except PermissionError:
                 continue
             setup.add(candidate)
@@ -613,25 +757,86 @@ class StaffCaseService:
             )
         )
 
-    def cases(self, p, subscription_id):
+    def cases(self, p: PrincipalContext, subscription_id: str) -> tuple[StaffCase, ...]:
         with self._db(p) as conn:
             spec, pin, _ = self._subscription(conn, p, subscription_id)
             self._binding(p, spec, pin)
-            return self._cases(conn, p, subscription_id)
+            entries = self._cases(conn, p, subscription_id)
+        return self._visible_entries(p, spec, entries)
+
+    def _visible_entries(self, p, spec, entries):
+        if spec.collections_cutoff is None or not entries:
+            return entries
+        now = self.host.clock.now()
+        try:
+            refs = {
+                ref for result in self._results(p, spec, now=now) for ref in result.sources
+            }
+        except (PermissionError, ValueError, OSError, LookupError):
+            refs = set()
+        return tuple(
+            case if refs and set(case.sources) == refs else _unverified_case(case, spec, now)
+            for case in entries
+        )
+
+    def shared_workspace_owner(self, p: PrincipalContext) -> PrincipalContext | None:
+        owner = self.host.workflow_workspace_owner
+        if (
+            owner is not None and owner != p and owner.tenant_id == p.tenant_id
+            and str(p.principal_id) in self.host.workflow_workspace_readers
+            and str(p.principal_id) in self.host.workflow_evidence_readers
+        ):
+            return owner
+        return None
+
+    def _authorize_shared_workspace(self, p, spec):
+        resources = {source.source.resource_id for rule in (spec.opening, spec.settlement)
+                     for source in rule.sources}
+        if not resources or not resources <= self.host.artifact_read_resources(p, "preview"):
+            raise PermissionError("Workflow reading requires all reviewed original grants.")
 
     def workspace_subscription(self, p, subscription_id, *, with_cases=False):
-        """Read the exact signed owner's reviewed subscription and its committed case rows."""
+        return self._workspace_subscription(p, subscription_id, with_cases=with_cases)[:4]
+
+    def workspace_read_subscription(self, p, subscription_id, *, with_cases=False):
+        return self._workspace_subscription(p, subscription_id, with_cases=with_cases, shared=True)
+
+    def _workspace_subscription(self, p, subscription_id, *, with_cases, shared=False):
         if not 1 <= len(subscription_id) <= 200:
             raise ValueError("Select a bounded subscription ID.")
-        with self._db(p) as conn:
-            spec, pin, paused = self._subscription(conn, p, subscription_id)
+        owner = p
+        try:
+            with self._db(p) as conn:
+                spec, pin, paused = self._subscription(conn, p, subscription_id)
+        except PermissionError:
+            shared_owner = self.shared_workspace_owner(p) if shared else None
+            if shared_owner is None:
+                raise
+            owner = shared_owner
+            with self._db(owner) as conn:
+                spec, pin, paused = self._subscription(conn, owner, subscription_id)
+        read_only = owner != p
         # Live binding checks use the pool independently of the subscription read.
-        self._binding(p, spec, pin)
+        if read_only:
+            if self.presets is None or pin != self.presets.pin(spec.authoring_id):
+                raise PermissionError("The reviewed workflow is unavailable.")
+            self.presets.check_plan(spec)
+            self._authorize_shared_workspace(p, spec)
+        else:
+            self._workspace_binding(
+                p, spec, pin, require_sales_report=spec.collections_promises is None,
+            )
         entries = ()
         if with_cases:
-            with self._db(p) as conn:
-                entries = self._cases(conn, p, subscription_id)
-        return spec, pin, paused, entries
+            with self._db(owner) as conn:
+                entries = self._cases(conn, owner, subscription_id)
+            if read_only:
+                entries = tuple(StaffCase(
+                    case_id=case.case_id, key=case.key, status=case.status,
+                    opening=case.opening, settlement=case.settlement, sources=case.sources,
+                    measurements=case.measurements,
+                ) for case in entries)
+        return spec, pin, paused, entries, read_only
 
     def _save(self, conn, p, sid, case):
         # Revalidate the full wire contract before persistence.
@@ -647,10 +852,12 @@ class StaffCaseService:
     def _accepted(self, p, head):
         return accepted_staff_case_source(self.host, p, head)
 
-    def _results(self, p, spec):
+    def _results(self, p, spec, *, now=None):
         heads = {}
         results = []
         for rule in (spec.opening, spec.settlement):
+            if spec.authoring_id == STAFF_PRESET_PREFIX + "daily":
+                rule = require_daily_opening(rule)
             selectors = []
             for selector in rule.sources:
                 ref = selector.source
@@ -665,6 +872,11 @@ class StaffCaseService:
                 self.host.artifacts, p, rule.model_copy(update={"sources": tuple(selectors)})
             )
             results.append(result)
+        if spec.collections_cutoff is not None:
+            approved_collections_cutoff(
+                self.host.artifacts, p, tuple(heads.values()), spec.collections_cutoff,
+                self.host.clock.now() if now is None else now,
+            )
         if any(not self.host.artifacts.is_current(p, head) for head in heads.values()):
             raise ValueError("A source changed during the comparison. Read it again.")
         return results[0], results[1]
@@ -684,6 +896,24 @@ class StaffCaseService:
             return "open"
         return "unknown"
 
+    def _current_collection_inquiry(self, p, case, spec, results, now):
+        if case.collection_promise is None or case.progress is None:
+            return False
+        promise = case.collection_promise
+        if not self.host.artifacts.is_current(p, promise.source):
+            return False
+        opened, settled = (
+            next((row for row in result.rows if row.key == case.key), None)
+            for result in results
+        )
+        cutoff = latest_collections_cutoff(now, spec.collections_cutoff)
+        return (
+            self._status(opened, settled, tracked=True) == "open"
+            and case.progress.observed(
+                spec.progress_source, settled, results[1].sources, cutoff
+            ).status == "missed"
+        )
+
     def _command(self, spec, frame, case, results, work_id):
         values = dict(spec.values)
         values.update({name: case.key[index] for name, index in spec.key_slots.items()})
@@ -694,6 +924,15 @@ class StaffCaseService:
         values.update(
             {slot: template.format_map(fields) for slot, template in spec.text_slots.items()}
         )
+        if spec.collections_cutoff is not None and case.collection_promise is not None:
+            promise = case.collection_promise
+            due = promise.due_at.astimezone(KATHMANDU).strftime("%A, %d %B %Y")
+            values["question0"] = (
+                f"For {case.key[0]}, invoice {case.key[1]}, the Sales report recorded a "
+                f"promise of NPR {Decimal(promise.amount):,f} for {due}. "
+                "Finance's current cutoff still shows the promise was not fully covered. "
+                "What changed, and when does the customer expect to pay the remainder?"
+            )
         for name, slot in spec.source_slots.items():
             result = results[0 if slot.check == "opening" else 1]
             ref = result.sources[slot.index]
@@ -725,6 +964,26 @@ class StaffCaseService:
                 message="Source settlement or the reviewed follow-up retired this assignment.",
             )
 
+    def _settle_collection_inquiry(self, p, case, now):
+        from fyralis.app.staff_question_work import SEND
+
+        work_id = case.collection_inquiry_work_id
+        work = self.host.work.read_saved(p, work_id)
+        for question in self._questions(p, case):
+            if not question.closed:
+                self.host.staff_questions.close_settled(p, question.question_id, case.case_id, now)
+        self._retire(p, work, "settled")
+        if not any(invocation.tool == SEND for invocation in work.invocations):
+            # A scheduler cancellation is durable. It can release this unsent slot on a
+            # later correction, even if the worker stopped before saving the case again.
+            with suppress(WorkNotFound):
+                acknowledgement = self.host.work.store.control_acknowledgement(
+                    p, work_id, f"{work_id}:retire:settled"
+                )
+                if acknowledgement.operation == "cancel":
+                    return None
+        return work_id
+
     def _reserve(self, p, sid):
         now = self.host.clock.now()
         with self._db(p) as conn:
@@ -737,8 +996,17 @@ class StaffCaseService:
             if admissions_paused(conn, owner, sid):
                 # An earlier admission may have committed Work before its case acknowledged it.
                 return tuple(case.pending for case in saved.values() if case.pending is not None)
+            if spec.collections_cutoff is not None:
+                committed = []
+                for case in saved.values():
+                    if case.pending is not None:
+                        with suppress(WorkNotFound):
+                            self.host.work.read_saved(p, case.pending.command_id)
+                            committed.append(case.pending)
+                if committed:
+                    return tuple(committed)
             try:
-                results = self._results(p, spec)
+                results = self._results(p, spec, now=now)
                 measurements: dict[tuple[str, ...], list[StaffCaseMeasurement]] = {}
                 if self.presets is not None and spec.authoring_id.startswith(STAFF_PRESET_PREFIX):
                     for label, measure in self.presets.measurements(p, spec, results):
@@ -750,27 +1018,17 @@ class StaffCaseService:
                 record_monitor_check(conn, owner, sid, now, succeeded=False)
                 # Keep the last due and action history, but withdraw evidence-derived claims.
                 for prior in saved.values():
-                    unknown = prior.model_copy(
-                        update={
-                            "status": "unknown",
-                            "value": None,
-                            "opening": None,
-                            "settlement": None,
-                            "sources": (),
-                            "measurements": (),
-                            **_observations(prior, spec.progress_source, None, (), now),
-                            "pending": None,
-                            "needs_run": prior.needs_run
-                            or prior.status == "verified"
-                            or prior.pending is not None,
-                        }
-                    )
+                    unknown = _unverified_case(prior, spec, now)
                     if unknown != prior:
                         self._save(conn, p, sid, unknown)
                 return ()
             record_monitor_check(conn, owner, sid, now, succeeded=True)
             opening, settlement = ({row.key: row for row in result.rows} for result in results)
             sources = tuple(dict.fromkeys(ref for result in results for ref in result.sources))
+            cutoff = (
+                latest_collections_cutoff(now, spec.collections_cutoff)
+                if spec.collections_cutoff is not None else None
+            )
             issued = sum(
                 len(case.work_ids) + int(case.pending is not None) for case in saved.values()
             )
@@ -787,11 +1045,12 @@ class StaffCaseService:
                         canonical_json([*self._owner(p), sid, key]).encode()
                     ).hexdigest()[:40]
                     prior = StaffCase(
-                        case_id=_WORK_PREFIX + business_id, key=key, status="open", needs_run=True
+                        case_id=_WORK_PREFIX + business_id, key=key, status="open",
+                        needs_run=cutoff is None,
                     )
                     saved[key] = prior
                 observations = _observations(
-                    prior, spec.progress_source, settled, results[1].sources, now
+                    prior, spec.progress_source, settled, results[1].sources, cutoff or now
                 )
                 commitments = observations["commitments"]
                 due = prior.due_at
@@ -811,10 +1070,25 @@ class StaffCaseService:
                         due = None
                 needs = prior.needs_run or (prior.status == "verified" and status != "verified")
                 candidate = prior.pending
+                inquiry = prior.collection_inquiry_work_id
+                if cutoff is not None:
+                    progress = observations["progress"]
+                    needs = bool(
+                        prior.collection_promise and prior.collection_inquiry_work_id is None
+                        and progress and progress.status == "missed"
+                        and progress.due_at <= cutoff
+                        and self.host.artifacts.is_current(p, prior.collection_promise.source)
+                    )
+                    if not needs or (candidate is not None and prior.sources != sources):
+                        candidate = None
+                    if inquiry and (
+                        status == "verified" or (progress and progress.status == "kept")
+                    ):
+                        inquiry = self._settle_collection_inquiry(p, prior, now)
                 if status != "open":
                     if status == "verified":
                         due, needs = None, False
-                        if prior.work_ids and prior.status != "verified":
+                        if cutoff is None and prior.work_ids and prior.status != "verified":
                             with suppress(PermissionError, LookupError, WorkConflict):
                                 self._retire(
                                     p, self.host.work.read(p, prior.work_ids[-1]), "settled"
@@ -823,8 +1097,8 @@ class StaffCaseService:
                         needs = True
                     # A reserved command whose effects have not yet run can be suppressed.
                     candidate = None
-                elif (
-                    candidate is None and issued < spec.max_runs and (needs or (due and due <= now))
+                elif candidate is None and issued < spec.max_runs and (
+                    needs or (cutoff is None and due and due <= now)
                 ):
                     ready = not prior.work_ids or needs
                     if not ready:
@@ -865,6 +1139,7 @@ class StaffCaseService:
                         value=settled.value if settled else None,
                         pending=candidate,
                         needs_run=needs,
+                        collection_inquiry_work_id=inquiry,
                         **observations,
                     )
                 )
@@ -890,12 +1165,25 @@ class StaffCaseService:
             case = StaffCase.model_validate_json(row[0])
             if case.pending != command or case.status != "open":
                 return
-            if admissions_paused(conn, self._owner(p), sid):
-                try:
+            paused_admission = admissions_paused(conn, self._owner(p), sid)
+            result = None
+            if spec.collections_cutoff is not None or paused_admission:
+                with suppress(WorkNotFound):
                     result = self.host.work.read_saved(p, command.command_id)
-                except WorkNotFound:
+            if result is None and paused_admission:
+                return
+            if result is None and spec.collections_cutoff is not None:
+                now = self.host.clock.now()
+                results = self._results(p, spec, now=now)
+                refs = tuple(dict.fromkeys(ref for result in results for ref in result.sources))
+                if not self._current_collection_inquiry(p, case, spec, results, now):
                     return
-            else:
+                if tuple(
+                    ArtifactRef.model_validate_json(command.values[f"source{i}"])
+                    for i in range(len(refs))
+                ) != refs:
+                    return
+            if result is None:
                 token = self._issuing.set(command) if self._preset_selection(command) else None
                 try:
                     result = self.host.work.prepare_command(p, command)
@@ -922,7 +1210,13 @@ class StaffCaseService:
                 p,
                 sid,
                 case.model_copy(
-                    update={"pending": None, "work_ids": (*case.work_ids, command.command_id)}
+                    update={
+                        "pending": None,
+                        "work_ids": (*case.work_ids, command.command_id),
+                        "collection_inquiry_work_id": (
+                            command.command_id if spec.collections_cutoff is not None else None
+                        ),
+                    }
                 ),
             )
 
@@ -933,6 +1227,10 @@ class StaffCaseService:
             try:
                 for command in self._reserve(p, sid):
                     self._issue(p, sid, command)
+                if self.collection_evidence is not None:
+                    self.collection_evidence.publish_subscription(p, sid)
+                if self.workflow_evidence is not None:
+                    self.workflow_evidence.publish_subscription(p, sid)
             except (PermissionError, ValueError, LookupError, WorkConflict):
                 # One missing grant, retired method or incomplete source cannot block other methods.
                 logging.getLogger(__name__).info(
@@ -985,7 +1283,13 @@ class StaffCaseService:
                     and case.work_ids[-1:] == (work_id,)
                 ):
                     self._authorize_sources(p, spec)
-                    results = self._results(p, spec)
+                    now = self.host.clock.now()
+                    try:
+                        results = self._results(p, spec, now=now)
+                    except (ValueError, OSError, LookupError) as exc:
+                        raise ToolRejected(
+                            "case_changed", "Reconcile the current source before writing."
+                        ) from exc
                     opened, settled = (
                         next((r for r in result.rows if r.key == case.key), None)
                         for result in results
@@ -993,13 +1297,21 @@ class StaffCaseService:
                     if (
                         self._status(opened, settled, tracked=True) == "open"
                         and case.status == "open"
+                        and (
+                            spec.collections_cutoff is None
+                            or invocation.tool != SEND
+                            or (
+                                case.collection_inquiry_work_id == work_id
+                                and self._current_collection_inquiry(p, case, spec, results, now)
+                            )
+                        )
                     ):
                         return
         raise ToolRejected(
             "case_changed", "The source or subscription no longer authorizes this case action."
         )
 
-    def _questions(self, p, case):
+    def _question_deliveries(self, p, case):
         from fyralis.app.staff_question_work import SEND, SentQuestion
 
         mailbox = self.host.staff_questions
@@ -1022,8 +1334,11 @@ class StaffCaseService:
                     raise PermissionError(
                         "The delivered question no longer matches this Work case."
                     )
-                questions[question.question_id] = question
+                questions[question.question_id] = (work_id, question)
         return tuple(questions.values())
+
+    def _questions(self, p, case):
+        return tuple(question for _, question in self._question_deliveries(p, case))
 
     def questions(self, p, subscription_id, case_id):
         case = next(
@@ -1044,6 +1359,83 @@ class StaffCaseService:
                 "AND principal_id=%s AND subscription_id=%s",
                 (*self._owner(p), subscription_id),
             )
+
+    def review_collection_promise(
+        self, p, subscription_id, case_id, review: CollectionsPromiseReview
+    ) -> StaffCase:
+        if self.host.saved_reads_only:
+            raise PermissionError("This installation permits saved reads only.")
+        self.authoring.operator(p, "author")
+        with self._db(p) as conn:
+            spec, pin, paused = self._subscription(conn, p, subscription_id, lock=True)
+            self._binding(p, spec, pin)
+            case = next(
+                (entry for entry in self._cases(conn, p, subscription_id)
+                 if entry.case_id == case_id),
+                None,
+            )
+            if case is None or spec.collections_promises is None:
+                raise PermissionError("Choose the exact reviewed Collections case.")
+            current = case.collection_promise
+            if current and (
+                current.source.logical_revision, current.source_row
+            ) == (review.logical_revision, review.row_number):
+                self.host.artifacts.manifest(p, current.source)
+                return self._visible_entries(p, spec, (case,))[0]
+            now = self.host.clock.now()
+            if (
+                paused or admissions_paused(conn, self._owner(p), subscription_id)
+                or case.status != "open" or now >= spec.ends_at
+                or case.pending is not None or case.collection_inquiry_work_id is not None
+            ):
+                raise ValueError("Review an open Collections promise before its inquiry is issued.")
+            store = self.host.artifacts
+            head = store.head(p, *spec.collections_promises)
+            if head is None or head.logical_revision != review.logical_revision:
+                raise ValueError("Open the current accepted Sales report before reviewing it.")
+            source = self._accepted(p, head)
+            rows = read_table_with_rows(store.read(p, source), source.media_type)
+            row = next((row for number, row in rows if number == review.row_number), None)
+            if row is None:
+                raise ValueError("Choose an actual data row in the accepted Sales report.")
+            terms = CollectionsPromiseTerms.model_validate_json(canonical_json(row))
+            if (terms.account, terms.bill) != case.key or terms.staff != spec.values["recipient0"]:
+                raise ValueError("Choose the Sales report for this exact account and invoice.")
+            if not (
+                terms.reported_at <= now < terms.due_at < spec.ends_at
+                and terms.due_at.astimezone(KATHMANDU).time() == spec.collections_cutoff
+            ):
+                raise ValueError("Use a reported promise with a future reviewed reporting cutoff.")
+            if current and terms.reported_at < current.reported_at:
+                raise ValueError("A newer Sales report has already been reviewed for this case.")
+            _, result = self._results(p, spec, now=now)
+            settled = next((item for item in result.rows if item.key == case.key), None)
+            index = spec.progress_source
+            if settled is None or settled.status != "unmet" or settled.operands[index] is None:
+                raise ValueError("The current Finance originals cannot establish a baseline.")
+            promise = ReviewedCollectionsPromise(
+                **terms.model_dump(), source=source, source_row=review.row_number
+            )
+            previous = case.progress
+            progress = StaffCaseProgress(
+                question_id=None,
+                message_id=hashlib.sha256(
+                    canonical_json([source.evidence_id, review.row_number]).encode()
+                ).hexdigest(),
+                promised=promise.amount,
+                baseline=previous.baseline if previous else settled.operands[index],
+                baseline_sources=previous.baseline_sources if previous else result.sources,
+                baseline_rows=previous.baseline_rows if previous else settled.source_rows[index],
+                unit=settled.units[index],
+                due_at=promise.due_at,
+            ).observed(index, settled, result.sources, now)
+            if not store.is_current(p, source):
+                raise ValueError("The Sales report changed. Open its current revision.")
+            updated = case.model_copy(update={
+                "collection_promise": promise, "progress": progress, "due_at": promise.due_at,
+            })
+            self._save(conn, p, subscription_id, updated)
+            return updated
 
     def review_reply(self, p, subscription_id, case_id, review: StaffCaseReplyReview) -> StaffCase:
         if self.host.saved_reads_only:
@@ -1073,7 +1465,7 @@ class StaffCaseService:
                     != review.model_dump()
                 ):
                     raise ValueError("The same reply was already reviewed with different terms.")
-                return case
+                return self._visible_entries(p, spec, (case,))[0]
             now = self.host.clock.now()
             dates = [term.due_at for term in review.installments]
             if review.due_at is not None:
@@ -1101,7 +1493,16 @@ class StaffCaseService:
                 text=reply.text,
                 received_at=reply.received_at,
             )
-            measurements = self._review_measurements(p, case, spec, review, now)
+            # This reply describes the next expected action. Keep the exact original
+            # Sales promise and its Finance baseline for reconciliation.
+            if spec.collections_cutoff is not None:
+                if review.installments or (
+                    review.amount is not None and parse_record_decimal(review.amount) <= 0
+                ):
+                    raise ValueError("Review a dated status and a positive amount if reported.")
+                measurements = {}
+            else:
+                measurements = self._review_measurements(p, case, spec, review, now)
             due = review.due_at
             commitments = measurements.get("commitments", case.commitments)
             if commitments:
@@ -1122,7 +1523,7 @@ class StaffCaseService:
                 }
             )
             self._save(conn, p, subscription_id, updated)
-            return updated
+            return self._visible_entries(p, spec, (updated,))[0]
 
     def _review_measurements(self, p, case, spec, review, now):
         index = spec.progress_source
@@ -1135,7 +1536,7 @@ class StaffCaseService:
         amounts = [term.amount for term in review.installments]
         if review.amount is not None:
             amounts.append(review.amount)
-        if any(_decimal(amount) <= 0 for amount in amounts):
+        if any(parse_record_decimal(amount) <= 0 for amount in amounts):
             raise ValueError("Review a positive promised quantity in the source's units.")
         _, result = self._results(p, spec)
         row = next((item for item in result.rows if item.key == case.key), None)

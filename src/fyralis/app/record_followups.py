@@ -17,7 +17,7 @@ from pydantic import (
 )
 
 from fyralis.app.staff_questions import Key, StaffQuestions
-from fyralis.execution.operating_inputs import StaffPresetName
+from fyralis.execution import StaffPresetName
 from fyralis.foundation import Contract, PrincipalContext
 from fyralis.tools import canonical_json
 

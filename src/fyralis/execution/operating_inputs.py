@@ -67,7 +67,7 @@ class InvoiceConversationIntent(Contract):
 class AskTurnIntent(Contract):
     route: Literal[
         "answer", "action", "data", "saved_view", "invoice_workflow", "follow_up", "clarify",
-        "teach_workflow", "reuse_workflow", "staff_preset",
+        "teach_workflow", "reuse_workflow", "staff_preset", "workspace_data",
     ]
     search_question: Annotated[str, Field(min_length=1, max_length=500)] | None = None
     reply: Annotated[str, Field(min_length=1, max_length=2000)] | None = None
@@ -76,6 +76,10 @@ class AskTurnIntent(Contract):
     follow_up: FollowUpIntent | None = None
     staff_preset: StaffPresetName | None = None
     evidence_rows: Annotated[tuple[Annotated[int, Field(ge=2)], ...], Field(max_length=20)] = ()
+
+    workspace_record_refs: tuple[Annotated[int, Field(ge=1)], ...] = Field(
+        default=(), strict=False, max_length=12
+    )
 
     @model_validator(mode="after")
     def coherent(self) -> "AskTurnIntent":
@@ -89,6 +93,10 @@ class AskTurnIntent(Contract):
             raise ValueError("An installed staff workflow must select one offered preset")
         if self.route == "saved_view" and self.saved_view is None:
             raise ValueError("Saved-view turns must name the saved record")
-        if self.route in {"data", "clarify"} and self.reply is None:
+        if self.route in {"data", "clarify", "workspace_data"} and self.reply is None:
             raise ValueError("Data and clarification turns require a reply")
+        if (self.route == "workspace_data") != bool(self.workspace_record_refs):
+            raise ValueError("A workspace discovery reply requires issued record references")
+        if len(set(self.workspace_record_refs)) != len(self.workspace_record_refs):
+            raise ValueError("Workspace discovery record references must be distinct")
         return self

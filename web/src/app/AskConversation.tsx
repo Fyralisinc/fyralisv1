@@ -30,6 +30,18 @@ import { StaffCaseAskPreview } from "./StaffCaseActivation";
 import { questionWithContext, type ReadingContext } from "./readingContext";
 import "../design/ask-conversation.css";
 
+function artifactCitationContext(
+  message: AskResponse, id: string, context?: SourceContext,
+): SourceContext | undefined {
+  const hasArtifact = [
+    ...(message.segments ?? []),
+    ...(message.summary_segment ? [message.summary_segment] : []),
+  ].some(({ citations }) => citations.some((citation) =>
+    citation.evidence_id === id && citation.source_locator?.startsWith("workspace-artifact:"),
+  ));
+  return hasArtifact ? { ...context, askRequestId: message.conversation_id } : context;
+}
+
 export type ConversationEntry = {
   key: string;
   goalId?: string;
@@ -1400,10 +1412,17 @@ function ConversationThread({
                     segments={message.segments}
                     summary={message.summary_segment}
                     fallback={message.answer}
-                    onOpenEvidence={onOpenEvidence}
+                    onOpenEvidence={(id, context) => onOpenEvidence(
+                      id, artifactCitationContext(message, id, context),
+                    )}
                   />
                 </div>
-                <AnswerSources answer={message} onOpenEvidence={onOpenEvidence} />
+                <AnswerSources
+                  answer={message}
+                  onOpenEvidence={(id, context) => onOpenEvidence(
+                    id, artifactCitationContext(message, id, context),
+                  )}
+                />
                 {message.invoice_answer && (
                   <div className="conversation-note">
                     <ArtifactDownload file={message.invoice_answer.source}>
@@ -1418,14 +1437,27 @@ function ConversationThread({
                 {message.analytics_answer && (
                   <AnalyticsAnswerSource answer={message.analytics_answer} />
                 )}
-                {message.workspace_sources?.map((source) => (
-                  <button type="button" className="conversation-note"
-                    key={`${source.evidence_id}:${source.revision}`}
-                    onClick={() => onOpenEvidence(source.evidence_id, undefined, message.workspace_scope)}>
-                    Open original source · Revision {source.revision}
-                    {source.rows?.length ? ` · Rows ${source.rows.join(", ")}` : ""}
-                  </button>
-                ))}
+                {message.workspace_sources?.map((source) => {
+                  const workflowEvidence = source.kind && source.scope?.case_id
+                    ? {
+                        kind: source.kind,
+                        caseId: source.scope.case_id,
+                        subscriptionId: source.scope.subscription_id,
+                        snapshotId: source.scope.snapshot_id,
+                      }
+                    : undefined;
+                  return (
+                    <button type="button" className="conversation-note"
+                      key={`${source.evidence_id}:${source.revision}:${source.scope?.case_id ?? ""}`}
+                      onClick={() => onOpenEvidence(
+                        source.evidence_id, workflowEvidence ? { workflowEvidence } : undefined,
+                        message.workspace_scope,
+                      )}>
+                      Open {source.artifact_id ?? "original source"} · Revision {source.revision}
+                      {source.rows?.length ? ` · Rows ${source.rows.join(", ")}` : ""}
+                    </button>
+                  );
+                })}
                 {onOpenWork && message.workspace_work_ids?.map((id) => (
                   <button type="button" className="conversation-note" key={id} onClick={() => onOpenWork(id)}>
                     Open related Work

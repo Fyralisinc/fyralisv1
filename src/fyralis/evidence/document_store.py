@@ -996,6 +996,12 @@ def claim_document_outbox(
                   AND (%s::text IS NULL OR source_instance_id=%s)
                   AND (status = 'pending' OR (status = 'processing' AND lease_until <= %s))
                   AND NOT EXISTS (
+                      SELECT 1 FROM evidence.document_route_ordering_neighbors(
+                          tenant_id, source_instance_id, document_key, generation
+                      ) AS earlier
+                      WHERE earlier.is_predecessor AND earlier.unsettled
+                  )
+                  AND NOT EXISTS (
                       SELECT 1 FROM evidence.document_route_members member
                       WHERE member.tenant_id=document_route_outbox.tenant_id
                         AND member.event_id=document_route_outbox.event_id
@@ -1083,9 +1089,16 @@ def acknowledge_document_outbox(
             SELECT new_evidence_id
             FROM evidence.document_route_members
             WHERE tenant_id = %s AND event_id = %s AND new_evidence_id IS NOT NULL
+              AND NOT EXISTS (
+                  SELECT 1 FROM evidence.document_route_ordering_neighbors(%s,%s,%s,%s)
+                  WHERE NOT is_predecessor
+              )
             ORDER BY ordinal
             """,
-            (str(tenant_id), event_id),
+            (
+                str(tenant_id), event_id, str(tenant_id), event["source_instance_id"],
+                event["document_key"], event["generation"],
+            ),
         )
         members = cursor.fetchall()
         # A queued delta may mix an unchanged current section with a replaced sibling.

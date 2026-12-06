@@ -542,14 +542,17 @@ def _lexical_evidence_rows(
             WHERE item.content_search_document
                   @@ websearch_to_tsquery('simple', %s)
               AND {" AND ".join(where)}
-        ), candidate_document_keys AS MATERIALIZED (
-            SELECT DISTINCT section.source_instance_id,section.document_key
+        ), candidate_document_members AS MATERIALIZED (
+            SELECT DISTINCT section.tenant_id,section.source_instance_id,section.document_key,
+                            section.revision_key,section.evidence_id
             FROM evidence.document_revision_sections section
             JOIN (
                 SELECT evidence_id FROM unfiltered_content_matches
                 UNION SELECT evidence_id FROM title_documents
             ) candidate ON candidate.evidence_id=section.evidence_id
             WHERE section.tenant_id=%s
+        ), candidate_document_keys AS MATERIALIZED (
+            SELECT DISTINCT source_instance_id,document_key FROM candidate_document_members
         ), document_heads_at_cutoff AS MATERIALIZED (
             SELECT DISTINCT ON (source_instance_id,document_key)
                    tenant_id,source_instance_id,document_key,revision_key,is_active
@@ -560,8 +563,7 @@ def _lexical_evidence_rows(
               )
             ORDER BY source_instance_id,document_key,catalog_version DESC
         ), visible_document_heads AS MATERIALIZED (
-            -- Same policy as document_evidence_visible_at, evaluated per document.
-            -- Its native equivalence and function-body tripwire must move together.
+            -- The pinned arrival and ACL policy can be calculated once per document.
             SELECT head.* FROM document_heads_at_cutoff head
             JOIN LATERAL (
                 SELECT entitlement.* FROM evidence.document_entitlement_transitions entitlement
@@ -582,13 +584,43 @@ def _lexical_evidence_rows(
                         OR (acl.entry_kind='group' AND acl.entry_value=ANY(%s::text[])))
                 )
             )
-        ), visible_document_evidence AS MATERIALIZED (
-            SELECT DISTINCT section.evidence_id FROM visible_document_heads head
-            JOIN evidence.document_revision_sections section
+        ), arrival_visible_document_evidence AS MATERIALIZED (
+            SELECT DISTINCT section.tenant_id,section.evidence_id FROM visible_document_heads head
+            JOIN candidate_document_members section
               ON section.tenant_id=head.tenant_id
              AND section.source_instance_id=head.source_instance_id
              AND section.document_key=head.document_key
              AND section.revision_key=head.revision_key
+        ), hidden_media_documents AS MATERIALIZED (
+            SELECT evidence_id FROM evidence.hidden_media_evidence_ids(
+                %s, ARRAY(SELECT evidence_id FROM arrival_visible_document_evidence), %s::text[]
+            ) AS hidden(evidence_id)
+        ), visible_document_evidence AS MATERIALIZED (
+            -- Fresh source authority can narrow an otherwise readable snapshot.
+            SELECT visible.evidence_id FROM arrival_visible_document_evidence visible
+            JOIN evidence.items item USING (tenant_id,evidence_id)
+            JOIN evidence.source_descriptors descriptor
+              ON (descriptor.tenant_id,descriptor.source_instance_id,descriptor.descriptor_version)
+                 = (item.tenant_id,item.source_instance_id,item.source_descriptor_version)
+            LEFT JOIN hidden_media_documents hidden USING (evidence_id)
+            WHERE hidden.evidence_id IS NULL AND CASE
+                WHEN descriptor.source_type IN ('github', 'notion')
+                  OR item.source_instance_id='fyralis:jagadamba-receivables-case:v1'
+                  OR EXISTS (
+                      SELECT 1 FROM evidence.evidence_authorization_heads authority
+                      WHERE authority.tenant_id=item.tenant_id
+                        AND authority.evidence_id=item.evidence_id
+                  ) OR EXISTS (
+                      SELECT 1 FROM candidate_document_members member
+                      WHERE member.evidence_id=item.evidence_id
+                        AND member.source_instance_id IN (
+                            'fyralis:staff-collections-case:v1', 'fyralis:staff-workflow-record:v1'
+                        )
+                  )
+                THEN evidence.document_evidence_visible_at(
+                    item.tenant_id,item.evidence_id,%s,%s::text[],%s,%s
+                ) ELSE evidence.current_native_source_authority_valid(item.tenant_id,item.evidence_id)
+            END
         ), content_matches AS MATERIALIZED (
             SELECT item.*,ts_rank_cd(
                 item.query_document,websearch_to_tsquery('simple', %s)
@@ -757,6 +789,9 @@ def _lexical_evidence_rows(
             str(tenant_id), snapshot.document_catalog_version,
             snapshot.document_entitlement_version,
             str(principal.principal_id), sorted(principal.compartments),
+            str(tenant_id), sorted(principal.compartments),
+            str(principal.principal_id), sorted(principal.compartments),
+            snapshot.document_catalog_version, snapshot.document_entitlement_version,
             lexical_query,
             re.findall(r'"([^"]+)"', focus_query or lexical_query),
             " " + " ".join(_LEXICAL_TOKEN.findall(question.casefold())) + " ",

@@ -1447,9 +1447,11 @@ from fyralis.connectors.operations.local_formats import (
     CSV,
     DOCX,
     PDF,
+    XLSX,
+    checked_zip,
 )
 
-__all__ += ['CSV', 'DOCX', 'PDF']
+__all__ += ['CSV', 'DOCX', 'PDF', 'XLSX', 'checked_zip']
 
 from fyralis.connectors.operations.document_handoff import (
     document_handoff_bindings,
@@ -2338,4 +2340,46 @@ from fyralis.connectors.operations.jagadamba_sales import (
 
 __all__ += [
     "sales_validate_cutoff",
+]
+
+from fyralis.connectors.operations.workflow_records import (
+    MEASURE_RECORDS,
+    RECORDS_CHECK,
+    RECORDS_REPORT,
+    REPORTS_RESOURCE,
+    VERIFY_RECORDS,
+    Compare as RecordComparison,
+    NumericPredicate,
+    ProductTerm,
+    RecordCheck,
+    RecordGroupAnchor,
+    RecordMeasurements,
+    RecordMeasurementsResult,
+    RecordReport,
+    RecordResult,
+    RecordRow,
+    RecordSource,
+    _decimal as parse_record_decimal,
+    evaluate_records,
+)
+
+__all__ += [
+    "MEASURE_RECORDS",
+    "RECORDS_CHECK",
+    "RECORDS_REPORT",
+    "REPORTS_RESOURCE",
+    "VERIFY_RECORDS",
+    "NumericPredicate",
+    "ProductTerm",
+    "RecordCheck",
+    "RecordComparison",
+    "RecordGroupAnchor",
+    "RecordMeasurements",
+    "RecordMeasurementsResult",
+    "RecordReport",
+    "RecordResult",
+    "RecordRow",
+    "RecordSource",
+    "evaluate_records",
+    "parse_record_decimal",
 ]

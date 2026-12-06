@@ -11,15 +11,14 @@ from zoneinfo import ZoneInfo
 
 from pydantic import AwareDatetime, Field, model_validator
 
-from fyralis.app.jagadamba_analytics import (
+from fyralis.app import (
     AnalyticsDomain,
     AnalyticsNotFound,
     AnalyticsResult,
     AnalyticsService,
+    CollectionSource,
+    ReviewPending,
 )
-from fyralis.app.staff_case_activation import ReviewPending
-from fyralis.connectors import read_table_with_rows
-from fyralis.connectors.operations.jagadamba_receivables import ReceivableRow
 from fyralis.foundation import Contract, PrincipalContext
 from fyralis.tools import ArtifactRef, canonical_json
 
@@ -271,8 +270,9 @@ def _receivables(result: AnalyticsResult, scope: WorkflowAnalyticsScope) -> Iter
 def _receipts(
     result: AnalyticsResult,
     scope: WorkflowAnalyticsScope,
-    ledger: tuple[ReceivableRow, ...],
+    source: CollectionSource,
 ) -> Iterator[_MetricRows]:
+    ledger = source.rows
     cutoff = result.source_as_of.astimezone(_NEPAL).date()
     last_day = cutoff.replace(day=1) - timedelta(days=1)
     first_day = last_day.replace(day=1)
@@ -487,7 +487,7 @@ class WorkflowWorkspaceAnalytics:
                 source = self.service.collection_source(principal, result.snapshot.logical_revision)
                 if source is None or source.snapshot != result.snapshot:
                     raise AnalyticsNotFound("Accepted Finance source changed")
-                metrics = (*_receivables(result, scope), *_receipts(result, scope, source.rows))
+                metrics = (*_receivables(result, scope), *_receipts(result, scope, source))
             elif scope.domain == "sales":
                 metrics = tuple(_sales(result, scope))
             else:
@@ -616,28 +616,21 @@ class WorkflowWorkspaceAnalytics:
         result, record = self._record(
             principal, subscription_id, kind, metric_id, snapshot_id, record_id
         )
-        source, content = self.service.read_original(
-            principal, result.domain, result.snapshot.logical_revision
-        )
-        if source != result.original:
-            raise PermissionError("Accepted ERP original changed.")
-        locators = set(record.source_rows)
         rows = tuple(
-            WorkflowAnalyticsOriginalRow(
-                number=number,
-                cells={
-                    key: str(value) if value is not None else None for key, value in cells.items()
-                },
+            WorkflowAnalyticsOriginalRow(number=number, cells=cells)
+            for number, cells in self.service.read_original_rows(
+                principal,
+                result.domain,
+                result.snapshot.logical_revision,
+                expected=result.original,
+                sheet=result.sheet,
+                locators=record.source_rows,
             )
-            for number, cells in read_table_with_rows(content, source.media_type, result.sheet)
-            if number in locators
         )
-        if {row.number for row in rows} != locators:
-            raise PermissionError("Accepted ERP row locations changed.")
         return WorkflowAnalyticsOriginal(
             snapshot_id=snapshot_id,
             source_revision=result.snapshot.logical_revision,
-            original=source,
+            original=result.original,
             sheet=result.sheet,
             rows=rows,
         )

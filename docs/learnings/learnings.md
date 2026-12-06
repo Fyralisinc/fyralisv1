@@ -1,5 +1,17 @@
 # Engineering learnings
 
+## 2026-12-05 — Trace the source through each reader
+
+An original can appear in a CEO citation while its posting date is missing from the record sent to Learning. Compare the original row, the actual model input and the saved inquiry. Check which worker recorded the update before asking another worker to repeat it. [Tamarind](../plans/shaurya-workspace.md#december-5-real-model-results)
+
+## 2026-12-04 — Check the model’s actual recipient list
+
+The Tamarind scripted model could use the native employee directory and deliver a signed question. The real model received names in the source documents and a list of owners, but its request omitted the eligible recipients and the evidence linking each to a responsibility. Inspect the outgoing request and the signed employee inbox when qualifying a Learning handoff. [Case](../plans/shaurya-workspace.md#blind-tamarind-learning-rehearsal)
+
+After the directory was included, the model cited the right employee and drafted a relevant question. The validator required the question’s condition to repeat the investigation’s next step exactly. Its correction identified a different field, and the retry dropped the question. Keep the draft, rejection, retry and actual inbox delivery distinguishable in the trial record.
+
+The inbox had a second wording comparison that could retire an otherwise valid question. Comparing the current investigation with its issued resolution test preserves stale-question retirement while allowing an employee to receive a more specific question. Verify both the first delivery and retirement after an actual change to the investigation.
+
 ## 2026-11-21 — Verify the native result of a handoff
 
 A Learning case can publish a grounded capability while continuing an existing inquiry. Verify the exact durable output and source batch through current reads. A host-rendered rationale also needs the complete originals for its selected State. The host can bind them directly using the same authorized snapshot that release validates. [Backend proof](../reports/pilot-consolidation-20261120.md#november-21-r13-goal-selection-state-citations)

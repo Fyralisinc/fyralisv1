@@ -47,6 +47,7 @@ from fyralis.foundation import (
     EvidenceId,
     ObjectId,
     PrincipalContext,
+    SourceInstanceId,
     SystemClock,
 )
 from fyralis.objects import BindEvidenceRequest, Mention, ObjectKind
@@ -55,7 +56,7 @@ from fyralis.tools import ToolBinding, ToolContext, ToolRef
 
 if TYPE_CHECKING:
     from fyralis.app.staff_questions import StaffQuestions
-    from fyralis.app.whatsapp_intake_review import WhatsAppIntakeReviewApi
+    from fyralis.app.whatsapp_intake_review import WhatsAppIntakeReviewApi, WhatsAppTextReportProfile
 
 Key = Annotated[str, Field(min_length=1, max_length=200)]
 
@@ -93,6 +94,12 @@ class LocalWorkConfig(Contract):
     workflow_import_only: bool = Field(default=False, exclude_if=lambda value: not value)
     staff_workflow_presets: dict[Key, StaffPresetInputs] = Field(
         default_factory=dict, max_length=6, exclude_if=lambda value: not value
+    )
+    workflow_evidence_readers: frozenset[Key] = Field(
+        default=frozenset(), max_length=20, exclude_if=lambda value: not value
+    )
+    workflow_workspace_readers: frozenset[Key] = Field(
+        default=frozenset(), max_length=20, exclude_if=lambda value: not value
     )
     web_staff_recipients: tuple[Key, ...] = Field(
         default=(), max_length=20, exclude_if=lambda value: not value
@@ -259,6 +266,10 @@ class LocalWorkConfig(Contract):
         ):
             raise ValueError("Record checks need distinct reviewed source and report workspaces")
         resources |= operational_resources | staff_resources
+        if self.workflow_evidence_readers and not self.staff_workflow_presets:
+            raise ValueError("Evidence readers require installed reviewed workflows")
+        if not self.workflow_workspace_readers <= self.workflow_evidence_readers:
+            raise ValueError("Workflow workspace readers must be reviewed evidence readers")
         if self.staff_workflow_presets:
             from fyralis.app.jagadamba_staff_presets import PRESETS
 
@@ -356,6 +367,7 @@ class ReviewedCompanyWork:
         saved_reads_only: bool = False,
         invoice_tools: bool = False,
         invoice_review: bool = False,
+        whatsapp_text_report_profile: WhatsAppTextReportProfile | None = None,
         staff_questions: StaffQuestions | None = None,
         import_targets: frozenset[tuple[str, str]] | None = None,
     ) -> None:
@@ -468,6 +480,9 @@ class ReviewedCompanyWork:
             },
             **({"staff_questions": staff_questions} if config.staff_recipients else {}),
             staff_workflow_presets=config.staff_workflow_presets,
+            workflow_evidence_readers=config.workflow_evidence_readers,
+            workflow_workspace_readers=config.workflow_workspace_readers,
+            workflow_workspace_owner=policy.principal,
             import_targets=import_targets,
             reply_poll_seconds=config.reply_poll_seconds,
             goal_completion_scope=config.goal_completion_scope,
@@ -503,7 +518,7 @@ class ReviewedCompanyWork:
             for spec in config.maintained_reconciliations
         )
         self.invoice_review: WhatsAppIntakeReviewApi | None = None
-        if invoice_review:
+        if invoice_review or whatsapp_text_report_profile is not None:
             from fyralis.app.whatsapp_gateway_runtime import (
                 compose_environment_whatsapp_intake_review_v1,
             )
@@ -517,12 +532,15 @@ class ReviewedCompanyWork:
                     return False
 
             review = compose_environment_whatsapp_intake_review_v1(
-                str(policy.principal.tenant_id), can_read_invoice
+                str(policy.principal.tenant_id), can_read_invoice,
+                text_report_profile=whatsapp_text_report_profile,
+                text_only=not invoice_review,
             )
             self.invoice_review = review
-            self.installation.modules += (
-                lambda connection_id, store: reviewed_media_bindings(connection_id, store, review),
-            )
+            if invoice_review:
+                self.installation.modules += (
+                    lambda connection_id, store: reviewed_media_bindings(connection_id, store, review),
+                )
 
     def _integer_module(self, connection_id: str, store: Any) -> tuple[ToolBinding, ...]:
         profiles = {p.profile_id: p for p in self.config.integer_profiles}
@@ -706,14 +724,57 @@ class FiniteWorkLoop:
         *,
         seconds: int,
         join_timeout: float,
+        document_sources: tuple[SourceInstanceId, ...] = (),
+        assimilation_admission: Callable[[PrincipalContext, SourceInstanceId], None] | None = None,
     ) -> None:
         if not 1 <= seconds <= 3600:
             raise ValueError("Choose a finite worker duration from 1 to 3600 seconds")
+        if assimilation_admission is not None and not document_sources:
+            raise ValueError("Automatic Assimilation requires an exact document source")
         self.worker = installation.worker(
             principal=lambda t, p: (
                 principal if (t, p) == (principal.tenant_id, principal.principal_id) else None
             )
         )
+        self.evidence_polls: tuple[Callable[[], object], ...] = ()
+        if document_sources:
+            runtime = installation.runtime
+            if runtime is None:
+                raise ValueError("Document routing requires the installed runtime")
+
+            def release_documents(source: SourceInstanceId) -> object:
+                return runtime.document_routes.run_once(
+                    principal.tenant_id, "company-preview-work", limit=1, source_instance_id=source,
+                )
+
+            self.evidence_polls = tuple(
+                partial(release_documents, source) for source in document_sources
+            )
+            if assimilation_admission is not None:
+                def assimilate_documents(source: SourceInstanceId) -> None:
+                    assimilation_admission(principal, source)
+                    runtime.assimilation.run_once(
+                        principal.tenant_id, principal, "company-preview-work", limit=1,
+                        source_instance_id=source,
+                    )
+
+                self.evidence_polls += tuple(
+                    partial(assimilate_documents, source) for source in document_sources
+                )
+                if runtime.human_inquiry_worker is not None:
+                    from fyralis.app.staff_collections_evidence import STAFF_COLLECTIONS_SOURCE
+                    from fyralis.app.staff_workflow_evidence import STAFF_WORKFLOW_RECORD_SOURCE
+                    from fyralis.app.workflow_evidence_needs import process_workflow_evidence_needs
+
+                    def review_evidence_needs(source: SourceInstanceId) -> None:
+                        assimilation_admission(principal, source)
+                        process_workflow_evidence_needs(installation, runtime, principal, source)
+
+                    self.evidence_polls = (
+                        *(partial(review_evidence_needs, source) for source in document_sources
+                          if source in {STAFF_COLLECTIONS_SOURCE, STAFF_WORKFLOW_RECORD_SOURCE}),
+                        *self.evidence_polls,
+                    )
         self.seconds, self.join_timeout = seconds, join_timeout
         self.stopping = threading.Event()
         self.thread = threading.Thread(target=self._run, name="company-preview-work", daemon=True)
@@ -723,6 +784,15 @@ class FiniteWorkLoop:
         while not self.stopping.is_set() and time.monotonic() < end:
             try:
                 self.worker.run_once(limit=1)
+                for poll in self.evidence_polls:
+                    if self.stopping.is_set() or time.monotonic() >= end:
+                        break
+                    try:
+                        poll()
+                    except Exception:
+                        logging.exception(
+                            "Company evidence poll failed; saved work remains available"
+                        )
             except Exception:
                 logging.exception("Company work poll failed; saved work remains available")
             self.stopping.wait(1)

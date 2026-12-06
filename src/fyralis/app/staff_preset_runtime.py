@@ -7,12 +7,13 @@ from collections.abc import Callable, Mapping
 from decimal import Decimal
 from typing import TYPE_CHECKING, Literal
 
-from pydantic import JsonValue
+from pydantic import Field, JsonValue
 
-from fyralis.app.jagadamba_staff_presets import PRESETS, StaffWorkflowPreset
+from fyralis.app.jagadamba_staff_presets import PRESETS, StaffWorkflowPreset, require_daily_opening
 from fyralis.app.staff_cases import STAFF_PRESET_PREFIX, CaseSourceSlot, Key, StaffCaseSubscription
+from fyralis.app.staff_collection_cutoff import CollectionsCutoff
 from fyralis.app.staff_question_work import READ, SEND, SendQuestion
-from fyralis.connectors.operations.workflow_records import (
+from fyralis.connectors import (
     MEASURE_RECORDS,
     RECORDS_CHECK,
     RECORDS_REPORT,
@@ -24,14 +25,14 @@ from fyralis.connectors.operations.workflow_records import (
     RecordResult,
     evaluate_records,
 )
-from fyralis.execution.preparation import PreparationRecipe
-from fyralis.execution.preparation_contracts import (
+from fyralis.execution import (
     ArgumentHandoff,
     BoundStep,
     CapabilityBindingRef,
     CompletionCheckTemplate,
     LiteralValue,
     PreparationCommand,
+    PreparationRecipe,
     PreparationSlot,
     PreparationTemplate,
     QualifiedStep,
@@ -58,6 +59,12 @@ class PresetSource(Contract):
 class StaffPresetInputs(Contract):
     sources: dict[Key, PresetSource]
     staff: dict[Key, Key]
+    collections_cutoff: CollectionsCutoff | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    collections_promises: PresetSource | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 def _identity(ref: PresetSource | ArtifactRef) -> tuple[str, str]:
@@ -145,6 +152,16 @@ class StaffPresetRuntime:
                 preset.sources
             ):
                 raise ValueError("Each reviewed source must identify a separate original.")
+            pilot = config.collections_cutoff is not None or config.collections_promises is not None
+            if pilot and (
+                name != "collections"
+                or mailbox.channel != "web"
+                or config.collections_cutoff is None
+                or config.collections_promises is None
+                or _identity(config.collections_promises)
+                in {_identity(source) for source in config.sources.values()}
+            ):
+                raise ValueError("Bind a separate signed Sales record and Collections cutoff.")
 
     def _definition(self, authoring_id: str) -> StaffWorkflowPreset:
         name = authoring_id.removeprefix(STAFF_PRESET_PREFIX)
@@ -209,7 +226,11 @@ class StaffPresetRuntime:
             },
             text_slots={f"question{i}": text for i, text in enumerate(preset.questions)},
             progress_source=preset.progress_source,
-            follow_up_seconds=86400,
+            follow_up_seconds=86400 if config.collections_cutoff is None else None,
+            collections_cutoff=config.collections_cutoff,
+            collections_promises=(
+                _identity(config.collections_promises) if config.collections_promises else None
+            ),
             ends_at=self.cases.authoring.policy.expires_at,
         )
 
@@ -220,18 +241,21 @@ class StaffPresetRuntime:
             frozenset(self.mailbox.resource_id(recipient) for recipient in config.staff.values()),
         )
 
-    def _authorize(self, p: PrincipalContext, authoring_id: str) -> None:
-        self.read_authorizer(p)(authoring_id)
+    def _authorize(
+        self, p: PrincipalContext, authoring_id: str, *, require_sales_report: bool = True,
+    ) -> None:
+        self.read_authorizer(p)(authoring_id, require_sales_report)
 
-    def read_authorizer(self, p: PrincipalContext) -> Callable[[str], None]:
+    def read_authorizer(self, p: PrincipalContext) -> Callable[[str, bool], None]:
         """Reuse current discovery within one signed read; never retain it on the service."""
         tools = self.cases.authoring._tools(p)
         scopes = {tool.tool: frozenset(tool.resource_ids) for tool in tools}
         offers: set[tuple[str, str]] | None = None
 
-        def authorize(authoring_id: str) -> None:
+        def authorize(authoring_id: str, require_sales_report: bool) -> None:
             nonlocal offers
             sources, channels = self._scopes(authoring_id)
+            promise = self._inputs(authoring_id).collections_promises
             reports = sources | {REPORTS_RESOURCE}
             required = {
                 RECORDS_CHECK: sources,
@@ -255,6 +279,11 @@ class StaffPresetRuntime:
             required_refs = {("workspace", name) for name in reports} | {
                 ("staff_channel", name) for name in channels
             }
+            if promise and require_sales_report:
+                preview = ToolRef(tool_id="artifact.preview", version=1)
+                if promise.resource_id not in scopes.get(preview, frozenset()):
+                    raise PermissionError("The reviewed Sales report source is unavailable.")
+                required_refs.add(("workspace", promise.resource_id))
             if not required_refs <= offers:
                 raise PermissionError(
                     "The reviewed workflow requires the exact workspace and staff references."
@@ -282,10 +311,10 @@ class StaffPresetRuntime:
         return self._plan(authoring_id, refs)
 
     def validate_plan(
-        self, p: PrincipalContext, spec: StaffCaseSubscription
+        self, p: PrincipalContext, spec: StaffCaseSubscription, *, require_sales_report: bool = True,
     ) -> CapabilityBindingRef:
         self.check_plan(spec)
-        self._authorize(p, spec.authoring_id)
+        self._authorize(p, spec.authoring_id, require_sales_report=require_sales_report)
         return self.pin(spec.authoring_id)
 
     def check_plan(self, spec: StaffCaseSubscription) -> None:
@@ -297,6 +326,11 @@ class StaffPresetRuntime:
                 source.source for rule in (spec.opening, spec.settlement) for source in rule.sources
             ),
         )
+        if spec.authoring_id == STAFF_PRESET_PREFIX + "daily":
+            spec = spec.model_copy(update={
+                "opening": require_daily_opening(spec.opening),
+                "settlement": require_daily_opening(spec.settlement),
+            })
         if spec != self._plan(spec.authoring_id, refs):
             raise PermissionError("The subscription differs from the reviewed built-in workflow.")
 
@@ -307,6 +341,7 @@ class StaffPresetRuntime:
         results: tuple[RecordResult, RecordResult],
         *,
         for_workspace: bool = False,
+        workspace_shared_view: bool = False,
     ) -> tuple[tuple[str, RecordResult], ...]:
         preset = self._definition(spec.authoring_id)
         refs = self._ref_map(
@@ -318,15 +353,18 @@ class StaffPresetRuntime:
             spec.authoring_id.removeprefix(STAFF_PRESET_PREFIX), refs, for_workspace=for_workspace
         )
         command = RecordMeasurements(checks=tuple(rule for _, rule in checks))
-        self.host.dispatcher.reauthorize(
-            p,
-            ToolInvocation(
-                tool=MEASURE_RECORDS,
-                command_id="staff-case-measurements",
-                arguments_json=command.model_dump_json(),
-            ),
-            resource_ids=self.cases.authoring.policy.resource_ids,
-        )
+        if for_workspace and workspace_shared_view:
+            self.cases._authorize_shared_workspace(p, spec)
+        else:
+            self.host.dispatcher.reauthorize(
+                p,
+                ToolInvocation(
+                    tool=MEASURE_RECORDS,
+                    command_id="staff-case-measurements",
+                    arguments_json=command.model_dump_json(),
+                ),
+                resource_ids=self.cases.authoring.policy.resource_ids,
+            )
         return tuple(
             (label, evaluate_records(self.host.artifacts, p, rule))
             for label, rule in checks

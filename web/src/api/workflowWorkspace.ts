@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { ApiError, request } from "./client";
 import { workflowMonitorSchema } from "./workflowMonitor";
-import { caseUnderstandingSchema } from "./workflowUnderstanding";
+import { caseInquiryReplySchema, caseUnderstandingSchema } from "./workflowUnderstanding";
 import { workflowAnalyticsSummarySchema } from "./workflowWorkspaceAnalytics";
 
 export const workflowWorkspaceKind = z.enum([
@@ -64,6 +64,13 @@ const domainRecord = z.object({
   native_case_id: id.nullable(),
   source_record_id: id,
   in_current_cohort: z.boolean(),
+  record_coverage: z.enum(["known", "unknown"]).optional(),
+  finance_postings: z.array(z.object({
+    posting: label,
+    amount: z.string(),
+    posted_at: instant.nullable(),
+    source_row: z.number().int().positive(),
+  })).optional(),
   key: z.array(label).min(1),
   label,
   status: z.string(),
@@ -145,6 +152,8 @@ const workspaceSchema = z.object({
   subscription_id: id.nullable(),
   snapshot_id: id.nullable(),
   as_of: instant.nullable(),
+  finance_reporting_cutoff: instant.optional(),
+  read_only: z.boolean().optional(),
   source_revision: z.string().nullable(),
   stale: z.boolean(),
   coverage: z.enum(["current", "stale", "unknown"]),
@@ -153,6 +162,7 @@ const workspaceSchema = z.object({
   cases: z.array(caseSchema),
   selected_case: caseSchema.nullable(),
   selected_record: domainRecord.nullable(),
+  latest_inquiry_reply: caseInquiryReplySchema.nullish(),
   selection_id: id.nullable(),
   offset,
   next_offset: offset.nullable(),

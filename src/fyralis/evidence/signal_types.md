@@ -1,6 +1,6 @@
 # Fyralis signal types
 
-Catalog-Version: `signal-types-v16`
+Catalog-Version: `signal-types-v18`
 
 Each definition describes the exact native content projection admitted as Evidence. It is
 interpretation context, not Evidence, State basis or a source-wide trust score.
@@ -543,3 +543,32 @@ Transcription confidence does not certify names, numbers, negation, speaker iden
 scope. Uploader, channel and work context do not locate an incident. Printed bills do not prove
 receipt, payment or approval. Inspect the original or seek targeted clarification when a
 consequential claim depends on ambiguous speech or pixels; never silently repair it from context.
+
+## `staff_workflow_record.document.reconciliation`
+
+Epistemic-Ceiling: `attributed_report`
+
+A workflow reconciliation against accepted company records. Preserve its exact originals,
+matched rows and coverage. A missing input leaves the corresponding value unknown.
+
+## `staff_role_directory.document.responsibilities`
+
+Epistemic-Ceiling: `attributed_report`
+
+A reviewed directory of employee responsibilities. It identifies who maintains a record.
+It does not certify a shipment, payment or other event.
+
+## `workspace.artifact.custody`
+
+Epistemic-Ceiling: `attributed_report`
+
+An exact workspace artifact occurrence with a resource, logical revision, and byte digest.
+It establishes what the workspace captured. Use separately admitted records to verify the
+file's contents or a business event.
+
+## `workspace.directory.entry`
+
+Epistemic-Ceiling: `attributed_report`
+
+A reviewed association between a workspace name and its resource. It establishes the
+recorded workspace identity. It does not describe the contents of the workspace.

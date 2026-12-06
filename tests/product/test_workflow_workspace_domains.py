@@ -10,14 +10,14 @@ import pytest
 from fyralis.app.jagadamba_staff_presets import PRESETS
 from fyralis.app.staff_cases import StaffCase, StaffCaseProgress
 from fyralis.app.staff_preset_runtime import preset_measurement_checks
+from fyralis.app.staff_workflow_records import (
+    build_workflow_domain,
+    read_preset_observations,
+)
 from fyralis.app.work_artifacts import WorkArtifactService
 from fyralis.connectors.operations.local_formats import CSV
 from fyralis.connectors.operations.workflow_records import evaluate_records
 from fyralis.foundation import AccessLabel
-from fyralis.product.workflow_workspace_domains import (
-    build_workflow_domain,
-    read_preset_observations,
-)
 from tests.app.test_jagadamba_staff_presets import CASES, P
 
 NOW = datetime(2026, 12, 8, tzinfo=UTC)

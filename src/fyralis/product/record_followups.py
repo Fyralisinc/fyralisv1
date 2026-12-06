@@ -9,8 +9,10 @@ from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, Field, PositiveInt, ValidationError
 
-from fyralis.app import measure_reviewed_collections_amounts
-from fyralis.app.record_followups import (
+from fyralis.app import (
+    STAFF_EXPORT_MEDIA_TYPE,
+    DecimalText,
+    DomainRecord,
     FollowUpConflict,
     FollowUpFinanceOpening,
     FollowUpRecord,
@@ -20,18 +22,17 @@ from fyralis.app.record_followups import (
     IssueFollowUp,
     RecordFollowUp,
     RecordFollowUps,
+    ReviewPending,
     SharedFollowUpStatus,
     VerifiedFollowUpSource,
+    accepted_staff_case_source,
+    measure_reviewed_collections_amounts,
 )
-from fyralis.app.staff_case_activation import ReviewPending
-from fyralis.app.staff_cases import accepted_staff_case_source
-from fyralis.connectors.operations.local_formats import CSV
-from fyralis.execution.operating_inputs import StaffPresetName
+from fyralis.execution import StaffPresetName
 from fyralis.foundation import Contract, EvidenceId, PrincipalContext
 from fyralis.product.ask import ProductAskHttpApp
 from fyralis.product.staff_cases import _workspace_query
 from fyralis.product.workflow_workspace import WorkflowWorkspace, WorkflowWorkspaceDetail
-from fyralis.product.workflow_workspace_domains import DecimalText, DomainRecord
 from fyralis.tools import ArtifactRef, ToolRejected
 
 Key = Annotated[str, Field(min_length=1, max_length=200, pattern=r"\S")]
@@ -511,7 +512,7 @@ class WorkspaceFollowUps:
             original = host.artifacts.reference(
                 principal, source.resource_id, source.artifact_id, source.logical_revision,
             )
-            if original.media_type != CSV or not host.artifacts.is_current(principal, original):
+            if original.media_type != STAFF_EXPORT_MEDIA_TYPE or not host.artifacts.is_current(principal, original):
                 return None
             accepted = accepted_staff_case_source(host, principal, original)
         except (LookupError, ReviewPending, ToolRejected, OSError, ValueError):

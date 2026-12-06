@@ -49,6 +49,7 @@ from scripts.company_work_preview import (
 from scripts.serve_company_preview import NoModel, compose_company_profile, preview_host
 from scripts.serve_company_work_team import validate_jagadamba_roster
 from tests.retrieval.conftest import commit_evidence
+from tests.support.app_identity_ingestion import NoModel as NoIdentityModel
 
 TENANT = TenantId("synthetic-staff-workflows")
 IMPORTER = "source-importer"
@@ -123,6 +124,7 @@ class StaffWorkflowHost:
         self, role, *, shaurya_workspace: bool = False, analytics_access=None,
         workflow_analytics_scopes=None, runtime=None, importer_setups=None,
         shaurya_follow_up_issuer: bool = False,
+        company_ask_reader: bool = False,
     ):
         secret = SecretStr("synthetic-staff-testing-credential-only-" + role)
         policy = self.policies[role]
@@ -139,21 +141,26 @@ class StaffWorkflowHost:
             workflow_analytics_scopes=workflow_analytics_scopes,
             importer_setups=importer_setups,
             operation_availability={
-                "ask": role == self.owner,
+                "ask": role == self.owner or company_ask_reader,
                 "goal_create": False,
                 "goal_revise": False,
             },
             staff_questions=self.mailbox if role in self.mailbox.members else None,
             **({"case_planner": self.case_planner} if self.case_planner is not None else {}),
         )
-        app = preview_host(browser, self.web, work_writes=True,
-                           analytics_writes=analytics_access is not None)
+        app = preview_host(
+            browser,
+            self.web,
+            work_writes=True,
+            analytics_writes=analytics_access is not None,
+            human_report_writes=bool(policy.human_report_owner_object_ids),
+        )
         headers = [
             (b"origin", ORIGIN.encode()),
             (b"authorization", f"Bearer {secret.get_secret_value()}".encode()),
         ]
 
-        async def request(method, path, body=None, *, status=200):
+        async def request(method, path, body=None, *, status=200, raw=False):
             parts = urlsplit(path)
             events = []
 
@@ -168,7 +175,8 @@ class StaffWorkflowHost:
                     "type": "http",
                     "method": method,
                     "path": parts.path,
-                    "headers": headers,
+                    "headers": [*headers, (b"content-type", b"application/json")]
+                    if body is not None else headers,
                     "query_string": parts.query.encode(),
                 },
                 receive,
@@ -181,7 +189,8 @@ class StaffWorkflowHost:
                 events[0]["status"],
                 events[1]["body"],
             )
-            return json.loads(events[1]["body"]), dict(events[0]["headers"])
+            content = events[1]["body"]
+            return content if raw else json.loads(content), dict(events[0]["headers"])
 
         data, cookies = await request("POST", "/api/session", status=201)
         headers.pop()
@@ -211,6 +220,16 @@ def mount_staff_workflow_host(
     staff_display_names: dict[str, str] | None = None,
     case_planner=None,
     staff_workflow_presets: dict[str, StaffPresetInputs] | None = None,
+    semantic_config: SemanticExecutionConfig | None = None,
+    learning_model=None,
+    runtime_settings=None,
+    workflow_evidence_readers: tuple[str, ...] = (),
+    workflow_workspace_readers: tuple[str, ...] = (),
+    human_reporters: tuple[str, ...] = (),
+    understanding_readers: tuple[str, ...] = (),
+    human_intake_model=None,
+    human_processing_gate=None,
+    human_processing_authorized: bool = False,
 ) -> StaffWorkflowHost:
     """Compose the same reviewed team host over a fresh or persisted synthetic installation."""
     if not sources or not staff or IMPORTER in (*staff, owner) or REPORTS_RESOURCE in sources:
@@ -224,12 +243,20 @@ def mount_staff_workflow_host(
         expiry_file.write_text((clock.now() + timedelta(days=90)).isoformat())
     deadline = datetime.fromisoformat(expiry_file.read_text())
     members = frozenset((owner, *staff))
+    learning_team = frozenset((*human_reporters, *understanding_readers))
+    if not learning_team <= members:
+        raise ValueError("Human learning profiles must belong to the synthetic team")
     mailbox = StaffQuestions(
         connect, str(TENANT), members, channel=staff_channel, display_names=staff_display_names,
         clock=clock,
     )
     principals = {
-        name: PrincipalContext(tenant_id=TENANT, principal_id=PrincipalId(name), policy_version=1)
+        name: PrincipalContext(
+            tenant_id=TENANT,
+            principal_id=PrincipalId(name),
+            policy_version=1,
+            compartments=frozenset({"synthetic-human-learning"}) if name in learning_team else frozenset(),
+        )
         for name in (*sorted(members), IMPORTER)
     }
     issuer = principals[IMPORTER]
@@ -250,6 +277,8 @@ def mount_staff_workflow_host(
             actor_object_id=actors[name].object_id,
             capability_provider_object_id=company.object_id if name == owner else None,
             company_name=company.canonical_name,
+            human_report_owner_object_ids=frozenset({company.object_id}) if name in human_reporters else frozenset(),
+            product_goal_owner_object_ids=frozenset({company.object_id}) if name in understanding_readers else frozenset(),
         )
         for name, p in principals.items()
     }
@@ -274,6 +303,10 @@ def mount_staff_workflow_host(
             source="reviewed-staff-directory",
             item=f"{kind}:{identifier}",
             content=obj.canonical_name,
+            attributes=(("native_signal_type", (
+                "workspace.directory.entry" if kind == "workspace"
+                else "staff_role_directory.document.responsibilities"
+            )),),
         )
         mention = Mention(text=obj.canonical_name, start=0, end=len(obj.canonical_name))
         registry.bind(
@@ -335,6 +368,8 @@ def mount_staff_workflow_host(
         references=tuple(mappings),
         workspaces=tuple(workspaces),
         staff_workflow_presets=staff_workflow_presets or {},
+        workflow_evidence_readers=frozenset(workflow_evidence_readers),
+        workflow_workspace_readers=frozenset(workflow_workspace_readers),
         workflow_authoring=WorkflowAuthoringPolicy(
             policy_id="staff-authoring",
             version=1,
@@ -375,9 +410,14 @@ def mount_staff_workflow_host(
         staff_questions=mailbox,
         invoice_tools=True,
     )
-    semantic_config = SemanticExecutionConfig(
+    semantic_config = semantic_config or SemanticExecutionConfig(
         provider_id="synthetic-staff", model_version="staff-teaching-v1"
     )
+
+    def team_inquiry_authorizer(p, scope):
+        policy = policies.get(str(p.principal_id))
+        return policy.human_inquiry_authorizer(p, scope) if policy is not None else None
+
     runtime = compose_company_profile(
         connect,
         ask_model,
@@ -386,8 +426,15 @@ def mount_staff_workflow_host(
         semantic_config=semantic_config,
         goal_gap_config=semantic_config,
         learning_principal=principals[owner],
-        scientific_learning_model=NoModel(),
-        identity_model=NoModel(),
+        scientific_learning_model=learning_model if learning_model is not None else NoModel(),
+        identity_model=NoIdentityModel(),
+        runtime_settings=runtime_settings,
+        human_inquiry_authorizer=team_inquiry_authorizer if human_reporters else None,
+        human_intake_model=human_intake_model,
+        human_processing_gate=human_processing_gate,
+        human_processing_authorized=human_processing_authorized,
+        human_processing_owner_object_ids=frozenset({company.object_id})
+        if human_processing_authorized else None,
     )
     work = reviewed.installation
     control = PostgresToolAuthority(

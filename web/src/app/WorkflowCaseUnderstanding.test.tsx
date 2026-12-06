@@ -110,6 +110,55 @@ it("reads Understanding through the signed Finance record and clears it on a fre
   expect(screen.queryByText(information.subject_name)).not.toBeInTheDocument();
 });
 
+it("saves an attributed update only when the operator confirms the invoice report", async () => {
+  const fetch = vi.fn().mockImplementation(async (url: string) => {
+    if (url.startsWith("/api/human-reports/context")) {
+      return Response.json({
+        owners: [{ object_id: "shaurya", name: "Shaurya" }],
+        subjects: [{ object_id: "invoice-t940", name: "Tamarind T-940" }],
+      });
+    }
+    return Response.json({
+      evidence_id: "report-t940",
+      status: "saved_for_processing",
+    });
+  });
+  vi.stubGlobal("fetch", fetch);
+  const user = userEvent.setup();
+  const text =
+    "I spoke to Tamarind about T-940. They expect a Monday transfer.";
+  render(
+    <WorkflowCaseUnderstanding
+      understanding={{
+        ...information,
+        subject_object_id: "invoice-t940",
+        subject_name: "Tamarind T-940",
+        report_owner_object_id: "shaurya",
+      }}
+    />,
+  );
+  const reportCalls = () =>
+    fetch.mock.calls.filter(
+      ([path, request]) =>
+        path === "/api/ask/feedback" && request?.method === "POST",
+    );
+  await user.click(screen.getByText("Provide evidence or a correction"));
+  await user.type(
+    await screen.findByRole("textbox", { name: "Your explanation" }),
+    text,
+  );
+  expect(reportCalls()).toHaveLength(0);
+  await user.click(screen.getByRole("button", { name: "Save explanation" }));
+  expect(await screen.findByText(/saved for review/)).toBeVisible();
+  expect(reportCalls()).toHaveLength(1);
+  expect(JSON.parse(String(reportCalls()[0][1].body))).toMatchObject({
+    text,
+    kind: "update",
+    owner_object_id: "shaurya",
+    subject_object_ids: ["invoice-t940"],
+  });
+});
+
 it("opens the shared evidence reader with the precise contribution scope", async () => {
   const source = {
     evidence_id: "source-corrected",

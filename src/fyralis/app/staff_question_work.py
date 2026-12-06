@@ -25,8 +25,8 @@ from fyralis.execution import (
     WorkInput,
     WorkWait,
     operation_id,
+    require_step_ready,
 )
-from fyralis.execution.runner import require_step_ready
 from fyralis.foundation import AccessLabel, Contract, EvidenceId, PrincipalContext, SourceInstanceId
 from fyralis.tools import (
     ToolBinding,

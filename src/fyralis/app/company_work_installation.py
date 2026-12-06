@@ -25,7 +25,7 @@ from fyralis.app.demonstrations import DemonstrationService
 from fyralis.app.improvement import ImprovementResult, ImprovementService
 from fyralis.app.preparation import CompanyWorkPreparation
 from fyralis.app.work_artifacts import WorkArtifactService, digest
-from fyralis.connectors import local_format_bindings, read_table
+from fyralis.connectors import RECORDS_CHECK, local_format_bindings, read_table
 from fyralis.evidence import (
     Evidence,
     EvidenceCandidate,
@@ -144,6 +144,9 @@ class CompanyWorkInstallation:
         reply_poll_seconds: int | None = None,
         staff_questions: StaffQuestions | None = None,
         staff_workflow_presets: Mapping[str, StaffPresetInputs] | None = None,
+        workflow_evidence_readers: frozenset[str] = frozenset(),
+        workflow_workspace_readers: frozenset[str] = frozenset(),
+        workflow_workspace_owner: PrincipalContext | None = None,
         import_targets: frozenset[tuple[str, str]] | None = None,
         deferred_jobs: tuple["DeferredJobRoute", ...] = (),
         goal_completion_scope: str | None = None,
@@ -177,6 +180,9 @@ class CompanyWorkInstallation:
         self.knowledge_scopes = dict(knowledge_scopes or {})
         self.staff_questions = staff_questions
         self.staff_workflow_presets = dict(staff_workflow_presets or {})
+        self.workflow_evidence_readers = workflow_evidence_readers
+        self.workflow_workspace_readers = workflow_workspace_readers
+        self.workflow_workspace_owner = workflow_workspace_owner
         self.staff_presets: StaffPresetRuntime | None = None
         self.staff_question_intake: StaffQuestionIntake | None = None
         self.reply_poll_seconds = reply_poll_seconds
@@ -280,6 +286,44 @@ class CompanyWorkInstallation:
         return SourceInstanceId(
             "fyralis:workspace:" + hashlib.sha256(resource.encode()).hexdigest()[:32]
         )
+
+    def cited_original(
+        self, principal: PrincipalContext, evidence_id: EvidenceId,
+    ) -> tuple[Evidence, ArtifactRef]:
+        """Resolve a native import citation under the viewer's whole-file preview grant."""
+        from fyralis.app.staff_cases import accepted_staff_case_source
+
+        if self.evidence is None:
+            raise PermissionError("The cited original is unavailable.")
+        record = self.evidence.get(principal.tenant_id, evidence_id, principal)
+        if record is None or record.candidate.author_locator != "fyralis:artifact-custody:v1":
+            raise PermissionError("The cited original is unavailable.")
+        try:
+            original = ArtifactRef.model_validate_json(
+                canonical_json(json.loads(record.candidate.content)["artifact"]),
+            )
+        except (KeyError, TypeError, ValueError) as error:
+            raise PermissionError("The cited original is unavailable.") from error
+        key = (original.resource_id, original.artifact_id)
+        if (
+            record.candidate.source_instance_id != self.artifact_source(original.resource_id)
+            or (self.import_targets is not None and key not in self.import_targets)
+            or not self.authorize_artifact_read(principal, original.resource_id, "preview")
+        ):
+            raise PermissionError("The cited original is unavailable.")
+        try:
+            ref = self.artifacts.reference(principal, *key, original.logical_revision)
+            accepted = accepted_staff_case_source(self, principal, ref)
+        except (LookupError, OSError, ValueError) as error:
+            raise PermissionError("The cited original is unavailable.") from error
+        if (
+            accepted.evidence_id != str(evidence_id)
+            or accepted.payload_digest != record.stable_payload_digest
+            or self.artifacts._base(accepted) != original
+            or not self.authorize_artifact_read(principal, original.resource_id, "preview")
+        ):
+            raise PermissionError("The cited original is unavailable.")
+        return record, accepted
 
     def _artifact_evidence(self, p: PrincipalContext, ref: ArtifactRef) -> bool:
         if self.evidence is None or ref.evidence_id is None:
@@ -826,7 +870,6 @@ class CompanyWorkInstallation:
                 qualify=self.workflow_qualify,
             )
             from fyralis.app.staff_cases import StaffCaseService
-            from fyralis.connectors.operations.workflow_records import RECORDS_CHECK
 
             if RECORDS_CHECK in workflow_authoring.policy.tools and not self.saved_reads_only:
                 self.staff_cases = StaffCaseService(self, workflow_authoring)
@@ -839,6 +882,24 @@ class CompanyWorkInstallation:
                         self, self.staff_cases, self.staff_workflow_presets
                     )
                     self.staff_cases.presets = presets
+                    if "collections" in self.staff_workflow_presets:
+                        from functools import partial
+
+                        from fyralis.app.staff_collections_evidence import StaffCollectionsEvidence
+                        from fyralis.app.staff_collections_learning import already_asked_by_collections
+
+                        self.staff_cases.collection_evidence = StaffCollectionsEvidence(
+                            self.staff_cases, runtime.objects
+                        )
+                        runtime.human_inquiries.existing_staff_question = partial(
+                            already_asked_by_collections, self.staff_cases.collection_evidence
+                        )
+                    if self.staff_workflow_presets.keys() - {"collections"}:
+                        from fyralis.app.staff_workflow_evidence import StaffWorkflowEvidence
+
+                        self.staff_cases.workflow_evidence = StaffWorkflowEvidence(
+                            self.staff_cases, runtime.objects
+                        )
                     self.preparation.staff_case_recipe = self.staff_cases.preset_recipe
                     self.preparation.staff_case_authority = self.staff_cases.preset_authority
 

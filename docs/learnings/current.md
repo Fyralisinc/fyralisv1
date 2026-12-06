@@ -1,5 +1,37 @@
 # Current implementation context
 
+## 2026-12-05 — Carry reviewed evidence needs through the shared inquiry
+
+The accepted Collections and Dispatch workflow records now carry the evidence needed to resolve their respective gaps. The worker uses the native inquiry and signed inbox to issue one scoped question, adds a signed reply to that inquiry as a staff report, and resolves the inquiry when the accepted source supplies the missing evidence. Ordinary Learning uses the existing inbox and inquiry paths. The provider-free journeys cover the same inquiry, both original source permissions, and Tamarind’s morning brief before and after the bank import. [Plan](../plans/shaurya-workspace.md#shared-evidence-inquiry)
+
+## 2026-12-05 — Identify the missing Collections bank cutoff
+
+A private Tamarind run processed the Friday inputs, recognized no question, and left every signed inbox empty. The evidence publisher now names the older bank cutoff and explains which due promise cannot be verified. Learning receives the exact blockage through its ordinary source records. The morning brief reads an authorized signed reply from the exact invoice inquiry and presents it as a staff report beside the independently verified Finance figures. The provider-free journey showed the reply before and after the corrected export. One blind model run sent Kiran a question and saved his signed reply, but intake failed before model contact because the worker lacked the native Search protocol. The worker now selects that protocol. The next blind run left the bank inquiry open and deferred staff contact. The full real-model handoff remains unverified. [Signed cutoff regression](../../tests/product/test_collections_ask_cutoff.py)
+
+## 2026-12-05 — Run the private Collections loop end to end
+
+The reviewed team launcher can start Collections Work, Assimilation, Learning and signed reply processing for a Finance owner. A named CEO reads the same workflow from a separate login with its own source grants. Private HTTPS staging exercised signed imports, Kiran’s reply, the same CEO inquiry, and the next morning brief. One real Ask question verified the resulting balance against the originals. [Rehearsal](../plans/shaurya-workspace.md#private-https-collections-rehearsal)
+
+## 2026-12-05 — Sunday Tamarind visibility
+
+The CEO’s morning brief and Ask can read the signed Finance exports under the CEO’s own grants. Sunday’s real-model trials correctly showed a settled invoice in one case and NPR 1,550,000 overdue in the other. The paid investigation stayed open. The no-match investigation was updated automatically by Assimilation. The corrected Collections evidence now carries the exact bank posting and its recorded time into both native Learning model inputs. [Trial](../plans/shaurya-workspace.md#december-5-real-model-results)
+
+Puja’s signed Dispatch reply retains the source requirements of the issued question. In the provider-free rehearsal, the native worker updated the same CEO inquiry. Withdrawing the receiving-register grant hid the reply and inquiry update from the affected viewer. Restoring the CEO’s grant reopened the saved update. [Dispatch rehearsal](../plans/shaurya-workspace.md#dispatch-reply-and-source-access)
+
+## 2026-12-04 — Tamarind payment investigation
+
+Shaurya’s CEO can open Company workspace → Business understanding to read an invoice investigation and its authorized employee sources. In the blind Tamarind simulation, real Learning noticed the missing payment update and asked Kiran in Finance for the bank record. His signed reply reported feed ticket BANK-883. Learning incorporated it into the same CEO inquiry with a link to the original. The transfer remained unverified. [Trial](../plans/shaurya-workspace.md#blind-tamarind-learning-rehearsal)
+
+## 2026-12-04 — Ask from Shaurya’s morning brief
+
+An unscoped CEO question can use the current records from all six installed workflows. Opening a cited row from the sticky bar and closing it returns to the same conversation. A signed phone rehearsal opened Tamarind’s bank posting TR-60 and reopened the answer after a refresh. Ask checks access again after the model selects sources and when a saved answer is read. [Six-workflow plan and rehearsal](../plans/shaurya-workspace.md#connect-the-six-workflows-to-company-understanding)
+
+Daily reconciliation needs an opening balance for the same yard and cutoff before it can compute closing stock. When that opening is missing, the CEO can still see recorded movement. A real Ask reply distinguished Rewa’s transfer-only D8 from its matched 377-tonne D9. [Stock regression](../../tests/product/test_daily_ask_evidence.py)
+
+## 2026-12-04 — Confirm attributed invoice reports from simulated WhatsApp
+
+A reviewed intake profile can let a signed employee confirm their own text against a published invoice available to the reporting group. The source reader retains the original sender, message and receipt time. The employee can correct that report in Ask and reopen both originals. This passed on a synthetic signed host with access withdrawn and restored. Live delivery and customer-site setup remain unverified. [Rehearsal](../runbooks/jagadamba-synthetic-staging.md#rehearse-an-attributed-whatsapp-text-report)
+
 ## 2026-12-04 — Prepare Shaurya's first live Collections import
 
 The site pilot needs two independent checks. Finance compares one partially paid invoice with a balance from its books at the same cutoff. IT checks that the signed workspace actually serves both files Finance reviewed. A recent worker poll can read the previous files. The pilot still needs a Shaurya-approved host, staff accounts and an agreed export schedule. [Private-site instructions](../runbooks/shaurya-collections-pilot.md)

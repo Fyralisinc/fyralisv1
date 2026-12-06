@@ -723,16 +723,40 @@ export function useStateContext(goalId?: string, enabled = true) {
   };
 }
 
-export function useEvidence(evidenceId?: string, scope?: WorkflowEvidenceScope) {
+export function useEvidence(
+  evidenceId?: string,
+  scope?: WorkflowEvidenceScope,
+  askRequestId?: string,
+  freshIdentity?: string,
+) {
+  const scoped = Boolean(scope || askRequestId || freshIdentity);
   const read = readResult(
     useQuery({
-      queryKey: scope ? ["evidence", evidenceId, scope] : ["evidence", evidenceId],
+      queryKey: scoped ? ["evidence", evidenceId, scope, askRequestId, freshIdentity] : ["evidence", evidenceId],
       queryFn: async ({ signal }) => {
         if (scope && evidenceId) {
           const source = await request<EvidenceSource>(workflowEvidencePath(scope, evidenceId), {
             cache: "no-store", signal,
           });
           if (source.evidence_id !== evidenceId) throw new ApiError(502, "invalid_workflow_evidence");
+          return source;
+        }
+        if (askRequestId && evidenceId && !fixture()) {
+          const requestId = encodeURIComponent(askRequestId);
+          const sourceId = encodeURIComponent(evidenceId);
+          const source = await request<EvidenceSource>(`/ask/${requestId}/evidence/${sourceId}`, {
+            cache: "no-store", signal,
+          });
+          if (source.evidence_id !== evidenceId || !source.artifact) {
+            throw new ApiError(502, "invalid_ask_evidence");
+          }
+          return source;
+        }
+        if (freshIdentity && evidenceId && !fixture()) {
+          const source = await request<EvidenceSource>(`/evidence/${encodeURIComponent(evidenceId)}`, {
+            cache: "no-store", signal,
+          });
+          if (source.evidence_id !== evidenceId) throw new ApiError(502, "invalid_evidence");
           return source;
         }
         if (!fixture()) return api.evidence(evidenceId!);
@@ -743,10 +767,10 @@ export function useEvidence(evidenceId?: string, scope?: WorkflowEvidenceScope) 
       },
       enabled: Boolean(evidenceId),
       retry: false,
-      ...(scope ? { staleTime: 0, gcTime: 0 } : {}),
+      ...(scoped ? { staleTime: 0, gcTime: 0 } : {}),
     }),
   );
-  return scope && read.isFetching ? { ...read, data: undefined } : read;
+  return scoped && read.isFetching ? { ...read, data: undefined } : read;
 }
 export function useWaiting(refetchInterval?: number) {
   return readResult(

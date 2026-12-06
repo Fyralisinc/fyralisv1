@@ -78,7 +78,7 @@ export const workflowTasks: Record<WorkspaceWorkflow, WorkflowTask> = {
     subject: "Yard and cutoff",
     measure: "Stock difference",
     cell: "ledger_less_count",
-    caseFigures: ["expected_ledger", "reported_count"],
+    caseFigures: ["expected_ledger", "net_recorded_movement", "reported_count"],
   },
 };
 

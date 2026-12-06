@@ -8,7 +8,7 @@ from threading import Event, Thread
 from typing import Any
 
 from fyralis.app.runtime_settings import AutomationSettings
-from fyralis.foundation import PrincipalContext
+from fyralis.foundation import ObjectId, PrincipalContext
 
 
 class PilotAutomationLoop:
@@ -21,6 +21,8 @@ class PilotAutomationLoop:
         authorized: bool,
         record: Callable[[dict[str, Any]], None],
         human_reports_only: bool = False,
+        learning_owner_object_id: ObjectId | None = None,
+        learning_admission: Callable[[PrincipalContext], None] | None = None,
     ) -> None:
         if not authorized:
             raise PermissionError("Automatic pilot work needs an explicit host grant")
@@ -45,6 +47,12 @@ class PilotAutomationLoop:
             raise ValueError("Automatic Work requires an explicitly installed Work service")
         self.runtime, self.principal, self.settings = runtime, principal, settings
         self.record = record
+        self.learning_owner_options = (
+            {"fallback_owner_object_id": learning_owner_object_id}
+            if learning_owner_object_id is not None
+            else {}
+        )
+        self.learning_admission = learning_admission
         self.stopping = Event()
         self.work = (
             runtime.work_installation.worker(
@@ -100,10 +108,18 @@ class PilotAutomationLoop:
                         result["status"] = "needs_attention"
                         self.stopping.set()
                     return self._save(result)
+                if self.learning_admission is not None:
+                    self.learning_admission(self.principal)
+                    if self.stopping.is_set() or (
+                        self.deadline is not None and time.monotonic() >= self.deadline
+                    ):
+                        self.stopping.set()
+                        return self._save(result)
                 learning = self.runtime.learning_worker.run_once(
                     self.principal,
                     max_passes=self.settings.learning_max_passes_per_cycle,
                     hold_on_failure=True,
+                    **self.learning_owner_options,
                 )
                 result["learning"] = learning
                 ordinary_checkpoint = learning["status"] == "budget_paused" and learning.get(

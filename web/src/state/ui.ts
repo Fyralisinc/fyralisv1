@@ -22,19 +22,20 @@ export function workspaceWorkflowTitle(kind: WorkspaceWorkflow, hasAssignments?:
 }
 export type WorkflowTab = "overview" | "records" | "activity" | "settings";
 type NativeSection = "home" | "goals" | "requests" | "work" | "invoices" | "analytics";
-export type ProductSection = NativeSection | "ask" | "workflow" | "alerts" | "brief";
+export type ProductSection = NativeSection | "ask" | "workflow" | "alerts" | "brief" | "understanding";
 
 const sectionViews = {
   home: "home", goals: "company", requests: "requests", work: "work",
   invoices: "invoices", analytics: "analytics", ask: "ask", workflow: "workflow", alerts: "alerts",
-  brief: "morning-brief",
+  brief: "morning-brief", understanding: "understanding",
 } satisfies Record<ProductSection, string>;
-export const workspaceSourceParams = ["source", "sourceWorkflow", "sourceSubscription", "sourceSnapshot", "sourceCase", "sourceMetric", "sourceRecord", "sourceCoverage"] as const;
+export const workspaceSourceParams = ["source", "sourceWorkflow", "sourceSubscription", "sourceSnapshot", "sourceCase", "sourceMetric", "sourceRecord", "sourceCoverage", "sourceAskRequest"] as const;
 
 export function setWorkspaceSourceParams(
   url: URL,
   evidenceId: string,
   scope?: WorkflowEvidenceScope,
+  askRequestId?: string,
 ) {
   const params = url.searchParams;
   for (const key of workspaceSourceParams) params.delete(key);
@@ -49,11 +50,13 @@ export function setWorkspaceSourceParams(
       params.set("sourceMetric", scope.metricId);
       params.set("sourceRecord", scope.recordId);
     }
+  } else if (askRequestId) {
+    params.set("sourceAskRequest", askRequestId);
   }
   return url;
 }
 
-const navigationKeys = ["goal", "work", "resource", "ask", "thread", "reply", "view", "panel", "home", "approval", "workflow", "subscription", "case", "setup", "mode", "question", "followUp", "sharedFollowUp", "tab", ...workspaceSourceParams];
+const navigationKeys = ["goal", "work", "resource", "ask", "thread", "reply", "view", "panel", "home", "approval", "workflow", "subscription", "case", "setup", "mode", "question", "followUp", "sharedFollowUp", "tab", "understandingOwner", "understandingSubject", ...workspaceSourceParams];
 
 export type WorkspaceLocation = {
   section: ProductSection;
@@ -140,7 +143,7 @@ function navigate(
 ) {
   const url = new URL(window.location.href);
   const currentView = url.searchParams.get("view");
-  for (const key of ["workflow", "subscription", "case", "setup", "mode", "question", "followUp", "sharedFollowUp", "tab", ...workspaceSourceParams]) url.searchParams.delete(key);
+  for (const key of ["workflow", "subscription", "case", "setup", "mode", "question", "followUp", "sharedFollowUp", "tab", "understandingOwner", "understandingSubject", ...workspaceSourceParams]) url.searchParams.delete(key);
   if (currentView === "ask" || currentView === "workflow" || currentView === "alerts" || currentView === "notifications") {
     url.searchParams.delete("thread");
     url.searchParams.delete("reply");

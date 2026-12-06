@@ -500,6 +500,7 @@ export interface StateChange {
 
 export interface EvidenceSource {
   evidence_id: string;
+  artifact?: import("./api/work").ArtifactRef;
   content: string;
   kind: string;
   source_locator: string;
@@ -732,7 +733,14 @@ export interface StaffCasePreview {
 export interface AskResponse {
   error?: string;
   workspace_scope?: import("./api/client").WorkspaceAskScope;
-  workspace_sources?: { evidence_id: string; revision: number; rows?: number[] }[];
+  workspace_sources?: {
+    evidence_id: string;
+    revision: number;
+    rows?: number[];
+    artifact_id?: string;
+    kind?: import("./api/workflowWorkspace").WorkflowWorkspaceKind;
+    scope?: import("./api/client").WorkspaceAskScope;
+  }[];
   workspace_work_ids?: string[];
   invoice_workflow_text?: boolean;
   follow_up?: { domain: AnalyticsAskContext["domain"] };

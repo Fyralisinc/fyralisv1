@@ -6,9 +6,19 @@ from typing import Any
 from psycopg.types.json import Jsonb
 
 from fyralis.foundation import EvidenceId, ObjectId, PostgresSessionLocks, PrincipalContext
-from fyralis.semantic_loop import state_access_scope_digest
+from fyralis.semantic_loop import (
+    INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+    INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    state_access_scope_digest,
+)
 
-from .capability_inquiries import HumanInquiryService, HumanProcessingHold, HumanReportNeedsContext
+from .capability_inquiries import (
+    ORDINARY_QUESTION_OWNER_KINDS,
+    HumanInquiryService,
+    HumanProcessingHold,
+    HumanReportNeedsContext,
+    WorkflowAnswerApplied,
+)
 from .human_inquiry_qualification import HumanInquiryDispatchGate
 from .shared_identity_batch import SharedIdentityBatchRunner
 
@@ -31,6 +41,17 @@ class HumanInquiryWorker:
             )
         if dispatch_gate.root.resolve() != Path(__file__).resolve().parents[3]:
             raise PermissionError("Dispatch proof must bind the installed runtime")
+        if runner.atomic_joint and runner.config.protocol_version != INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION:
+            runner = SharedIdentityBatchRunner(
+                runner.app,
+                runner.model,
+                runner.config.model_copy(update={
+                    "prompt_version": INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+                    "protocol_version": INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+                }),
+                execution_mode=runner.execution_mode,
+                fault=runner.fault,
+            )
         self.service, self.runner, self.gate = service, runner, dispatch_gate
         self._session_locks = session_locks or PostgresSessionLocks(service._connect)
         self.owner_object_ids = owner_object_ids
@@ -40,6 +61,7 @@ class HumanInquiryWorker:
         if not 1 <= limit <= 20:
             raise ValueError("Use a bounded reply count between 1 and 20")
         service = self.service
+        owners = sorted(self.owner_object_ids) if self.owner_object_ids is not None else None
         results = []
         # Same worker scope has one owner; no model work happens while a row lock is held.
         key = f"human-worker:{principal.tenant_id}"
@@ -63,6 +85,24 @@ class HumanInquiryWorker:
                     "SELECT 1 FROM semantic_runs.human_request_events original "
                     "WHERE original.tenant_id=e.tenant_id AND original.result->>'investigation_id'=r.investigation_id "
                     "AND original.payload->>'owner_object_id'=ANY(%s::text[])) OR "
+                    "(e.action='observation' AND EXISTS ("
+                    "SELECT 1 FROM evidence.items source "
+                    "CROSS JOIN LATERAL jsonb_array_elements(source.attributes) AS attr(pair) "
+                    "WHERE source.tenant_id=e.tenant_id AND source.evidence_id=e.evidence_id "
+                    "AND source.source_instance_id='fyralis:human-feedback:v1' "
+                    "AND pair->>0='owner_object_id' AND pair->>1=ANY(%s::text[]))) OR "
+                    # Scope issued replies by their report owner or first ordinary business owner.
+                    "(e.action='answer' AND EXISTS ("
+                    "SELECT 1 FROM semantic_runs.learning_conversations issued "
+                    "WHERE issued.tenant_id=e.tenant_id AND issued.seed_id=e.question_id "
+                    "AND issued.issued_context->>'capability_need' IS NULL "
+                    "AND COALESCE(issued.issued_context#>>'{human_need,report_owner_object_id}', "
+                    "CASE WHEN issued.issued_context->>'human_need' IS NULL THEN ("
+                    "SELECT choice->>'object_id' FROM "
+                    "jsonb_array_elements(issued.issued_context->'owner_candidates') "
+                    "WITH ORDINALITY AS candidates(choice, position) "
+                    "WHERE choice->>'object_kind'=ANY(%s::text[]) "
+                    "ORDER BY position LIMIT 1) END) = ANY(%s::text[]))) OR "
                     "(e.action='media_source' AND e.media_context->>'origin'='slack'))) AND "
                     "(r.seed_request IS NULL OR "
                     "(r.seed_request->'principal'->>'principal_id'=%s "
@@ -71,15 +111,12 @@ class HumanInquiryWorker:
                     (
                         str(principal.tenant_id),
                         Jsonb(principal.model_dump(mode="json")),
-                        sorted(self.owner_object_ids)
-                        if self.owner_object_ids is not None
-                        else None,
-                        sorted(self.owner_object_ids)
-                        if self.owner_object_ids is not None
-                        else None,
-                        sorted(self.owner_object_ids)
-                        if self.owner_object_ids is not None
-                        else None,
+                        owners,
+                        owners,
+                        owners,
+                        owners,
+                        list(ORDINARY_QUESTION_OWNER_KINDS),
+                        owners,
                         str(principal.principal_id),
                         state_access_scope_digest(principal),
                         limit,
@@ -143,7 +180,7 @@ class HumanInquiryWorker:
                         principal, EvidenceId(evidence), runner=self.runner
                     )
                     result_json = result.model_dump(mode="json")
-                    status = result.result.status
+                    status = "completed" if isinstance(result, WorkflowAnswerApplied) else result.result.status
                 if status != "completed":
                     results.append({"evidence_id": evidence, "status": status})
                     break

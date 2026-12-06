@@ -76,7 +76,9 @@ def retire_database(admin, database, identity):
 
 
 @contextmanager
-def isolated_database(pg_socket: Path):
+def isolated_database(
+    pg_socket: Path, *, preserve_failure: bool = False, preserve_success: bool = False,
+):
     database = "fyralis_shaurya_demo_" + secrets.token_hex(8)
     connect = partial(psycopg.connect, host=str(pg_socket), connect_timeout=5)
     with connect(dbname="postgres", autocommit=True) as admin:
@@ -89,6 +91,7 @@ def isolated_database(pg_socket: Path):
             "SELECT oid FROM pg_database WHERE datname=%s", (database,)
         ).fetchone()
         print(f"Created synthetic database {database} (OID {identity[0]})", flush=True)
+        failed = False
         try:
             with connect(dbname=database) as connection:
                 apply_migrations(connection)
@@ -100,8 +103,17 @@ def isolated_database(pg_socket: Path):
                 application_name="fyralis-shaurya-demo",
                 options="-c statement_timeout=10000",
             )
+        except BaseException:
+            failed = True
+            raise
         finally:
-            retire_database(admin, database, identity)
+            if (failed and preserve_failure) or (not failed and preserve_success):
+                print(
+                    f"Preserved synthetic database {database} (OID {identity[0]})",
+                    flush=True,
+                )
+            else:
+                retire_database(admin, database, identity)
 
 
 class DemoMorningClock:

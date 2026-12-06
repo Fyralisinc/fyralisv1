@@ -113,7 +113,8 @@ def main() -> int:
             "src/app/MediaAttachments.test.tsx",
             "src/app/HumanQuestions.test.tsx",
             "src/app/HumanReportComposer.test.tsx",
-            "src/app/WorkUnderstanding.test.tsx",
+            "src/app/WorkflowCaseUnderstanding.test.tsx",
+            "src/app/AskConversationContext.test.tsx",
         ],
     }
     results = {}

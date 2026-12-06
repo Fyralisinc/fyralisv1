@@ -7,7 +7,7 @@ from hashlib import sha256
 from psycopg.types.json import Jsonb
 from pydantic import AwareDatetime, JsonValue
 
-from fyralis.execution.preparation_contracts import CapabilityBindingRef
+from fyralis.execution import CapabilityBindingRef
 from fyralis.foundation import Contract, PrincipalContext
 from fyralis.tools import canonical_json
 

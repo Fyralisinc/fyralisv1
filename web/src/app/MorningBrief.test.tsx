@@ -155,6 +155,34 @@ it("uses exact installations and keeps addressed decisions separate from workflo
       }
       expect(url.pathname).toBe(indexPath + "/collections");
       const subscriptionId = url.searchParams.get("subscription_id");
+      if (url.searchParams.has("case_id")) {
+        expect(subscriptionId).toBe("flow-a");
+        expect(url.searchParams.get("case_id")).toBe(workflowCase.case_id);
+        if (revokeFirst) return Response.json({}, { status: 403 });
+        return Response.json({
+          ...projection,
+          selection_id: workflowCase.case_id,
+          selected_case: {
+            ...workflowCase,
+            understanding: {
+              subject_object_id: "amber-invoice",
+              subject_name: "Amber Metals invoice",
+              status: "current",
+              entries: [],
+              history: [],
+              original_evidence_ids: [],
+              report_owner_object_id: null,
+              latest_inquiry_reply: {
+                investigation_id: "invoice-inquiry",
+                evidence_id: "original-staff-reply",
+                author: "Finance desk",
+                reported_at: day,
+                text: "Finance has logged a ticket for the late file.",
+              },
+            },
+          },
+        });
+      }
       reads.push(subscriptionId ?? "unqualified");
       if (subscriptionId === "flow-a")
         return revokeFirst
@@ -175,7 +203,7 @@ it("uses exact installations and keeps addressed decisions separate from workflo
   );
 
   const user = userEvent.setup();
-  const { onNavigate, onOpenDecision } = mount();
+  const { onNavigate, onOpenDecision, onOpenSource } = mount();
   await user.click(
     await screen.findByRole("button", { name: /Approve the revised limit/ }),
   );
@@ -206,6 +234,9 @@ it("uses exact installations and keeps addressed decisions separate from workflo
     subscriptionId: "flow-a",
     caseId: "invoice-case",
   });
+  expect(await screen.findByText("Finance has logged a ticket for the late file.")).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Open original reply" }));
+  expect(onOpenSource).toHaveBeenCalledWith("original-staff-reply", { title: "Signed staff reply" });
   expect(reads).toEqual(["flow-a", "flow-b"]);
 
   denied = false;
@@ -219,6 +250,7 @@ it("uses exact installations and keeps addressed decisions separate from workflo
   await user.click(screen.getByRole("button", { name: "Refresh brief" }));
   expect(await screen.findByText("Access unavailable.")).toBeVisible();
   expect(screen.queryByRole("link", { name: /INV-42/ })).toBeNull();
+  expect(screen.queryByText("Finance has logged a ticket for the late file.")).toBeNull();
 });
 
 it("revalidates a newly restored installation before showing its previously cached cases", async () => {
@@ -241,6 +273,7 @@ it("revalidates a newly restored installation before showing its previously cach
       }
       if (url.pathname === attentionPath) return Response.json({ items: [] });
       expect(url.searchParams.get("subscription_id")).toBe("flow-a");
+      if (url.searchParams.has("case_id")) return Response.json({}, { status: 403 });
       detailReads += 1;
       if (detailReads === 1) return Response.json(projection);
       expect(visible).toBe(true);
@@ -495,11 +528,18 @@ it("identifies the exact yard and cutoff in the visible evidence gap", async () 
               key: ["Rewa", "D8"],
               label: "Rewa / D8",
               status: "unknown",
+              record_coverage: "unknown",
               cells: [
                 {
                   id: "expected_ledger",
                   label: "Expected",
-                  value: "500",
+                  value: null,
+                  unit: "tonnes",
+                },
+                {
+                  id: "net_recorded_movement",
+                  label: "Net recorded movement",
+                  value: "-10",
                   unit: "tonnes",
                 },
               ],
@@ -528,6 +568,7 @@ it("identifies the exact yard and cutoff in the visible evidence gap", async () 
   expect(
     await within(region).findByText("Rewa · D8 — Stock difference is unknown."),
   ).toBeVisible();
+  expect(within(region).getByText(/The opening balance is missing/)).toBeVisible();
   await user.click(
     within(region).getByRole("link", { name: "Open Rewa · D8" }),
   );

@@ -48,7 +48,14 @@ class FollowUpAsk:
     def __init__(self, preferences: AnalyticsPreferences) -> None:
         self.preferences = preferences
 
-    def context(self, principal, domain, *, finding_id=None, snapshot_revision=None):
+    def context(
+        self,
+        principal: PrincipalContext,
+        domain: AnalyticsPreferenceDomain,
+        *,
+        finding_id: str | None = None,
+        snapshot_revision: int | None = None,
+    ) -> dict[str, object]:
         view, visible = self.preferences.follow_up_context(principal, domain)
         if finding_id is not None:
             selected = visible.get(finding_id)

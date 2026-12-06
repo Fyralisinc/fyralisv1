@@ -13,6 +13,14 @@ const entry = z.object({
   evidence_ids: z.array(id).min(1),
 });
 
+export const caseInquiryReplySchema = z.object({
+  investigation_id: id,
+  evidence_id: id,
+  author: z.string().nullable(),
+  reported_at: date,
+  text: z.string().min(1),
+});
+
 export const caseUnderstandingSchema = z.object({
   subject_object_id: id,
   subject_name: z.string().min(1),
@@ -21,6 +29,7 @@ export const caseUnderstandingSchema = z.object({
   history: z.array(entry).max(5),
   original_evidence_ids: z.array(id),
   report_owner_object_id: id.nullable(),
+  latest_inquiry_reply: caseInquiryReplySchema.nullish(),
 });
 
 export type CaseUnderstanding = z.infer<typeof caseUnderstandingSchema>;

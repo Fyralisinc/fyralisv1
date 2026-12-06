@@ -10,18 +10,20 @@ from typing import TYPE_CHECKING, get_args
 
 from pydantic import Field, JsonValue
 
-from fyralis.connectors.operations.local_formats import CSV, XLSX, checked_zip
-from fyralis.connectors.operations.workflow_records import (
+from fyralis.connectors import (
+    CSV,
     RECORDS_CHECK,
+    XLSX,
     NumericPredicate,
     RecordCheck,
     RecordSource,
+    checked_zip,
 )
-from fyralis.execution.staff_subscription import (
-    Label,
+from fyralis.execution import (
     ProposedCheck,
     ProposedSource,
     StaffSubscriptionDraft,
+    StaffSubscriptionLabel,
 )
 from fyralis.foundation import Contract, PrincipalContext
 from fyralis.tools import ArtifactRef
@@ -33,8 +35,8 @@ if TYPE_CHECKING:
 
 class IssuedTable(Contract):
     ref: ArtifactRef
-    sheet: Label | None = None
-    columns: tuple[Label, ...] = Field(min_length=1, max_length=128)
+    sheet: StaffSubscriptionLabel | None = None
+    columns: tuple[StaffSubscriptionLabel, ...] = Field(min_length=1, max_length=128)
 
 
 def _bind_source(source: ProposedSource, tables: Sequence[IssuedTable]) -> RecordSource:

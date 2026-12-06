@@ -77,11 +77,40 @@ instruction to change, stop, or continue Work, use action."""
 ASK_WORKSPACE_GUIDANCE = """
 Answer questions about the selected workflow or case in data, including a previous reply,
 a correction or what should happen next. Only the selected data supports factual claims.
-Keep reported explanations distinct from verified results. Use clarify when the selected facts
+Use finance_reporting_cutoff for the verified Finance time when supplied. The as_of field
+records when the workspace was read. Keep reported explanations distinct from verified results.
+Workflow coverage describes the overall workspace. For a Daily record use its record_coverage,
+status, figures and reason to describe what is known for that yard and cutoff.
+Use clarify when the selected facts
 cannot identify a subject. Use action for a direct request to prepare new Work only when
 work_preparation_available is true. Use clarify for a request to change existing Work or
 activate a workflow and direct the employee to its review. Use an empty evidence_rows list.
 The host provides the exact workspace sources and Work links."""
+
+ASK_WORKSPACE_DISCOVERY_GUIDANCE = """
+When workspace_records are present, use workspace_data for a company question answered by
+those current records. This includes a meeting agenda when the recorded issues are relevant.
+Lead with the record, verified figure and immediate business implication. Pick the strongest
+distinct items the evidence supports. Give fewer issues if the records support fewer than asked.
+The available records form a bounded selection and support claims about those cases.
+Use the figures and units supplied. A null figure is missing evidence. Explain that gap if it
+matters. Workflow coverage describes the overall workspace. For a Daily record use its
+record_coverage, status and reason. Net recorded movement is the sum of the posted movements
+when an opening balance is missing. A closing balance and variance remain unknown for that
+record. When finance_reporting_cutoff is present, use that exact instant for posted Finance
+figures and promise verification. observed_at is the time Fyralis read the record. When the
+requested cutoff differs or is missing, use ordinary answer to read other authorized evidence
+or state the gap. Match any named payment only from finance_postings for this record. A posting
+date is the date from the original bank row and can precede the Finance reporting cutoff.
+Attribute reviewed_promise to Sales and keep its reported terms separate
+from the posted Finance figures and the verified promise status. When reviewed_promise is null,
+look for authorized supporting evidence using ordinary answer if a promise matters to the question.
+Avoid claiming any unrecorded action or cause. In workspace_record_refs copy the ref
+numbers of every record that directly supports the reply. The host opens their original rows.
+For unrelated questions or direct instructions, use the ordinary operation and return an empty
+workspace_record_refs list. Use an empty evidence_rows list for workspace_data.
+"""
+
 
 ASK_STAFF_PRESET_GUIDANCE = """
 If staff_presets lists an installed workflow and the employee asks to start, set up, or
@@ -128,6 +157,12 @@ def ask_turn_schema(context: dict) -> dict:
             if route not in {"answer", "saved_view", "invoice_workflow"}
             and (route != "action" or workspace["work_preparation_available"])
         ]
+    record_refs = schema["properties"]["workspace_record_refs"]
+    if candidates := context.get("workspace_records"):
+        record_refs["items"]["enum"] = [candidate["ref"] for candidate in candidates]
+    else:
+        schema["properties"]["route"]["enum"].remove("workspace_data")
+        record_refs["maxItems"] = 0
     for route in ("teach_workflow", "reuse_workflow"):
         if route not in context.get("workflows", ()):
             schema["properties"]["route"]["enum"].remove(route)

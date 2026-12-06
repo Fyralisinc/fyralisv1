@@ -263,7 +263,7 @@ class _LearningQuestionDelivery:
 
 
 if TYPE_CHECKING:
-    from fyralis.execution.staff_subscription import StaffSubscriptionDraft
+    from fyralis.execution import StaffSubscriptionDraft
     from fyralis.providers.ask_turn import AskTurnIntent
     from fyralis.providers.state_review_session import StateReviewSession
 
@@ -2744,7 +2744,7 @@ treat an existing Object as new.
     def propose_staff_subscription(
         self, *, instruction: str, context: dict[str, Any]
     ) -> "StaffSubscriptionDraft":
-        from fyralis.execution.staff_subscription import StaffSubscriptionDraft
+        from fyralis.execution import StaffSubscriptionDraft
         from fyralis.providers.workflow_authoring import _strict_schema
 
         schema = _strict_schema(StaffSubscriptionDraft)
@@ -2789,7 +2789,8 @@ treat an existing Object as new.
     def interpret_ask_turn(self, *, message: str, context: dict[str, Any]) -> "AskTurnIntent":
         from fyralis.providers.ask_turn import (
             ASK_FOLLOW_UP_GUIDANCE, ASK_STAFF_PRESET_GUIDANCE, ASK_TURN_GUIDANCE,
-            ASK_WORK_GUIDANCE, ASK_WORKSPACE_GUIDANCE, AskTurnIntent,
+            ASK_WORK_GUIDANCE, ASK_WORKSPACE_DISCOVERY_GUIDANCE, ASK_WORKSPACE_GUIDANCE,
+            AskTurnIntent,
             FollowUpIntent,
             FollowUpDraftReading, FollowUpUpdateReading,
             ask_turn_schema, follow_up_draft_schema, requested_follow_up_draft,
@@ -2862,6 +2863,7 @@ treat an existing Object as new.
         raw = self._run_structured_stage(
             prompt=ASK_TURN_GUIDANCE + (ASK_WORK_GUIDANCE if "work" in context else "")
             + (ASK_WORKSPACE_GUIDANCE if "selected_workspace" in context else "")
+            + (ASK_WORKSPACE_DISCOVERY_GUIDANCE if context.get("workspace_records") else "")
             + (ASK_STAFF_PRESET_GUIDANCE if context.get("staff_presets") else "")
             + (ASK_FOLLOW_UP_GUIDANCE if "follow_up" in context else "") + "\n" + json.dumps(
                 {"message": message, "context": context}, ensure_ascii=False
@@ -6989,6 +6991,8 @@ treat an existing Object as new.
                 len(context.open_inquiry_candidates)
                 + sum(len(page.get("items", [])) for page in inquiry_pages)
             )
+            if context.question_recipients is not None:
+                packet["question_recipients"] = []
             # Keep the complete issued original pages together. Fit whole State records
             # in the remaining allowance, in exact target/trigger/history order.
             delivered: set[str] = set()
@@ -6998,10 +7002,27 @@ treat an existing Object as new.
                     return True
                 record = handles.issue(candidates[identifier].model_dump(mode="json"))
                 packet["state"].append(record)
+                delivered.add(identifier)
+                previous_recipients = packet.get("question_recipients")
+                if previous_recipients is not None:
+                    # Routing choices need complete State in this question's packet.
+                    packet["question_recipients"] = handles.issue({
+                        "question_recipients": [
+                            recipient.model_copy(update={"state_entry_version_ids": links})
+                            .model_dump(mode="json")
+                            for recipient in context.question_recipients or ()
+                            if (links := tuple(
+                                ref for ref in recipient.state_entry_version_ids
+                                if ref in delivered
+                            ))
+                        ],
+                    })["question_recipients"]
                 if len(encode_host_learning(packet)) > limit:
                     packet["state"].pop()
+                    delivered.remove(identifier)
+                    if previous_recipients is not None:
+                        packet["question_recipients"] = previous_recipients
                     return False
-                delivered.add(identifier)
                 return True
 
             required = tuple(
@@ -7039,6 +7060,15 @@ treat an existing Object as new.
                 return None
             return packet, delivered
 
+        question_guidance = (
+            "A human_question is optional. If asking is the next useful evidence step, choose an "
+            "issued Person from question_recipients and cite an exact participation or "
+            "responsibility quote from their linked State. For ordinary investigations, give "
+            "this question's evidence need or contact condition in human_question.condition. "
+            "Use next_needed for the broader inquiry. When assessing a capability request, "
+            "match one assessed missing condition.\n"
+        )
+
         def settle_host_owned_question(
             seed_id: str, question: NativeLearningQuestion, feedback: dict[str, Any],
         ) -> bool:
@@ -7060,6 +7090,7 @@ treat an existing Object as new.
                 "observed support and the supplied publication contract; otherwise assess "
                 "the existing capability basis in the result. Resolve local $ref choices "
                 "in each contract's own $defs.\n"
+                f"{question_guidance}"
                 "Return action=result and encode the effect object in payload_json. "
                 "If missing material would change the result, action=evidence can request "
                 "one batched follow-up: payload_json is an object with questions (one to "
@@ -7238,6 +7269,7 @@ treat an existing Object as new.
                 "result, give the specific need in explanation and leave result_json empty. "
                 "For a reference repair return only the replacements allowed by result_contract. "
                 "Resolve local $ref choices in each contract's own $defs.\n"
+                f"{question_guidance}"
                 "HOST LEARNING BATCH\n"
             )
             limit = (

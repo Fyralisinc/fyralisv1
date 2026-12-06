@@ -32,7 +32,7 @@ def test_catalog_exactly_covers_every_current_native_content_projection() -> Non
         "github.pull_request_review_comment.authored_content",
     }
 
-    assert catalog.version == "signal-types-v16"
+    assert catalog.version == "signal-types-v18"
     assert len(catalog.digest) == 64
     assert len(profile_keys) == 48
     assert {
@@ -42,6 +42,10 @@ def test_catalog_exactly_covers_every_current_native_content_projection() -> Non
     } | {
         "media.derived_source.reading",
         "human_inquiry_answer.event.content",
+        "staff_workflow_record.document.reconciliation",
+        "staff_role_directory.document.responsibilities",
+        "workspace.artifact.custody",
+        "workspace.directory.entry",
         "slack.conversations.message.text",
         "slack.message.authored_content",
         "gmail.message.document",
@@ -202,3 +206,12 @@ def test_authorized_document_format_projects_conservative_meaning_without_payloa
         )
         is None
     )
+
+
+def test_workspace_custody_projects_only_from_the_registered_native_source():
+    source = "fyralis:workspace:" + "e" * 32
+    key = "workspace.artifact.custody"
+    assert resolve_native_signal_type(source, (), source_type="local_artifact") == key
+    assert resolve_native_signal_type(source, (), source_type="synthetic") is None
+    assert resolve_native_signal_type(source + ":foreign", (), source_type="local_artifact") is None
+    assert signal_type_epistemic_ceiling(key) == SignalTypeEpistemicCeiling.ATTRIBUTED_REPORT

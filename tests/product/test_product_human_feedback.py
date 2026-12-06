@@ -17,7 +17,7 @@ ORIGIN = "http://127.0.0.1:5199"
 SECRET = "native-human-feedback-browser-secret-0123456789"
 
 
-def browser(runtime, policy, *, shaurya_workspace=False):
+def browser(runtime, policy, *, shaurya_workspace=False, invoice_review=None):
     app = ProductGoalBrowserHttpApp(
         runtime,
         bearer_secret=SecretStr(SECRET),
@@ -25,6 +25,7 @@ def browser(runtime, policy, *, shaurya_workspace=False):
         origin=ORIGIN,
         secure_cookie=False,
         shaurya_workspace=shaurya_workspace,
+        invoice_review=invoice_review,
     )
     status, headers, raw = invoke(
         app,

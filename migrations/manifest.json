@@ -16,7 +16,8 @@
         "evidence/010_current_document_visibility.sql",
         "evidence/009_document_revision_attributes.sql",
         "evidence/010_slack_thread_projection.sql",
-        "evidence/011_github_work_references.sql"
+        "evidence/011_github_work_references.sql",
+        "evidence/012_document_route_ordering.sql"
       ]
     },
     {
@@ -318,7 +319,8 @@
         "tool_execution/027_staff_question_channels.sql",
         "tool_execution/028_record_follow_ups.sql",
         "tool_execution/029_record_follow_up_updates.sql",
-        "tool_execution/030_record_follow_up_shares.sql"
+        "tool_execution/030_record_follow_up_shares.sql",
+        "tool_execution/031_staff_question_settlement.sql"
       ]
     },
     {
@@ -351,7 +353,10 @@
         "security/025_current_evidence_visibility_sets.sql",
         "security/026_batch_read_authority.sql",
         "security/027_assimilation_lease_read_revision.sql",
-        "security/028_receivables_evidence_authority.sql"
+        "security/028_receivables_evidence_authority.sql",
+        "security/029_staff_collections_evidence_authority.sql",
+        "security/030_staff_workflow_record_authority.sql",
+        "security/031_human_inquiry_reply_authority.sql"
       ]
     }
   ]

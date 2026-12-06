@@ -18,24 +18,30 @@ from pydantic import Field
 from fyralis.foundation import Contract
 from fyralis.semantic_loop import scientific_learning_digest as digest
 
-# The canonical writer chooses the evidence need. A prior question is no longer a
-# pending contact when that exact condition changes; its immutable history/reply stays valid.
+# The reviewed workflow owns the need for its evidence. An unrelated Learning
+# review can restate the next step while the same source is still missing.
+_WORKFLOW_NEED = "((r.frontier #>> '{human_need,workflow_evidence_need_key}') IS NOT NULL)"
+
+# Other inquiries still use the issued condition to retire obsolete contact.
 _OBSOLETE = """EXISTS (
     SELECT 1 FROM semantic_runs.investigations i
     WHERE i.tenant_id=r.tenant_id AND i.investigation_id=r.investigation_id
-      AND (i.status!='open' OR EXISTS (
+      AND (i.status!='open' OR (NOT """ + _WORKFLOW_NEED + """ AND EXISTS (
           SELECT 1 FROM semantic_runs.attempts a
           WHERE a.tenant_id=r.tenant_id AND a.semantic_run_id=r.question_id
             AND a.status='completed'
             AND a.response_json->'human_question'->>'condition' IS NOT NULL
-            AND COALESCE(i.next_needed,i.resolution_need) IS DISTINCT FROM
-                a.response_json->'human_question'->>'condition'
+            AND COALESCE(i.next_needed,i.resolution_need) IS DISTINCT FROM CASE
+                WHEN a.response_json->>'request_assessment' IS NULL
+                THEN a.response_json->'proposal'->>'resolution_test'
+                ELSE a.response_json->'human_question'->>'condition'
+            END
             AND NOT EXISTS (
                 SELECT 1 FROM semantic_runs.attempts newer
                 WHERE newer.tenant_id=a.tenant_id AND newer.semantic_run_id=a.semantic_run_id
                   AND newer.status='completed' AND newer.attempt_number>a.attempt_number
             )
-      ))
+      )))
 )"""
 
 
@@ -60,6 +66,8 @@ class HumanRequestStore:
         frontier: ScientificLearningFrontierRequest,
         seed: ScientificLearningSeedRequest,
         question: "CapabilityIssuedQuestion",
+        *,
+        covered_by_staff_work: bool = False,
     ) -> None:
         now = self.clock.now()
         tenant = str(frontier.tenant_id)
@@ -98,7 +106,7 @@ class HumanRequestStore:
                 (tenant, person, question.investigation_id, now - timedelta(days=1)),
             ).fetchall()
             # No repeated unanswered request; no verbatim repeat after an answer/decline.
-            blocked = any(
+            blocked = covered_by_staff_work or any(
                 state in {"open", "snoozed"}
                 or ((state != "superseded" or revision > 1) and text == question.question)
                 for state, text, _, revision in rows
@@ -142,20 +150,21 @@ class HumanRequestStore:
         """
         with self.connect() as c, c.transaction():
             current = c.execute(
-                "SELECT last_effect_run FROM semantic_runs.investigations WHERE "
+                "SELECT last_effect_run,status FROM semantic_runs.investigations WHERE "
                 "tenant_id=%s AND investigation_id=%s FOR SHARE",
                 (str(seed.tenant_id), investigation_id),
             ).fetchone()
             if current is None or current[0] != review_seed_id:
                 return  # Replaying an older review must not withdraw newer contact.
             c.execute(
-                "UPDATE semantic_runs.human_requests SET state='superseded',revision=revision+1 "
+                "UPDATE semantic_runs.human_requests r SET state='superseded',revision=revision+1 "
                 "WHERE tenant_id=%s AND investigation_id=%s AND state IN ('open','snoozed') "
-                "AND seed_request->'principal'=%s",
+                "AND seed_request->'principal'=%s AND (%s OR NOT " + _WORKFLOW_NEED + ")",
                 (
                     str(seed.tenant_id),
                     investigation_id,
                     Jsonb(seed.principal.model_dump(mode="json")),
+                    current[1] != "open",
                 ),
             )
 

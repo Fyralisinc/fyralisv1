@@ -8,6 +8,7 @@ from typing import Any
 from pydantic import ValidationError
 
 from fyralis.app import GoalClarificationConflict, GoalClarificationService, HumanFeedbackRequest
+from fyralis.app import HumanFeedbackOrigin
 from fyralis.foundation import ObjectId, PrincipalContext
 from fyralis.product.ask import ProductAskHttpApp
 
@@ -54,7 +55,11 @@ class ProductFeedbackHttpApp:
                     break
             request = HumanFeedbackRequest.model_validate_json(bytes(body))
             result = await asyncio.to_thread(
-                self._service.submit_feedback, principal, request, owner_object_ids=self._owners
+                self._service.submit_feedback,
+                principal,
+                request,
+                owner_object_ids=self._owners,
+                origin=HumanFeedbackOrigin(channel="ask"),
             )
             await send_json(send, 200 if result["replayed"] else 201, result)
         except ValidationError:

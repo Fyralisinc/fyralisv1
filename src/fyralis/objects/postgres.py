@@ -1,6 +1,6 @@
 import json
 from collections.abc import Callable, Iterator
-from contextlib import AbstractContextManager, contextmanager
+from contextlib import AbstractContextManager, contextmanager, nullcontext
 from datetime import datetime
 from typing import Any, Protocol
 
@@ -102,21 +102,21 @@ class ObjectRegistry:
             return self._evidence_reader.on_connection(connection)
         return self._evidence_reader
 
+    def on_connection(self, connection: Connection[Any]) -> "ObjectRegistry":
+        """Use the caller's transaction for a source observation and its identity."""
+        return ObjectRegistry(
+            lambda: nullcontext(connection),
+            self._evidence_on(connection),
+            clock=self._clock,
+            fault_injector=self._fault_injector,
+        )
+
     @contextmanager
     def atomic(self) -> Iterator["ObjectRegistry"]:
         """Reuse existing writers on savepoints under one outer commit."""
         with self._connect() as connection, connection.transaction():
 
-            @contextmanager
-            def borrowed() -> Iterator[Connection[Any]]:
-                yield connection
-
-            yield ObjectRegistry(
-                borrowed,
-                self._evidence_on(connection),
-                clock=self._clock,
-                fault_injector=self._fault_injector,
-            )
+            yield self.on_connection(connection)
 
     def register(self, request: RegisterObjectRequest, command_id: str) -> ObjectMutationResult:
         _validate_command_id(command_id)

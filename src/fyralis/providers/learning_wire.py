@@ -1329,7 +1329,12 @@ def decode_learning_effect(
         try:
             validate_capability_need_result(context, output)
         except ValueError as error:
-            issues.append({"path": "/result/request_assessment", "message": str(error)})
+            path = (
+                "/result/human_question"
+                if context.capability_need is None and output.human_question is not None
+                else "/result/request_assessment"
+            )
+            issues.append({"path": path, "message": str(error)})
     issues = [*capability_issues, *issues]
     if issues:
         output = None

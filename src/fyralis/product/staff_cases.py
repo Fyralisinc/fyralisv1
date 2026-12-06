@@ -7,21 +7,21 @@ from urllib.parse import parse_qs
 
 from pydantic import AwareDatetime, Field, field_serializer
 
-from fyralis.app.staff_case_activation import ActivationReview, ActivationReviews, ReviewPending
-from fyralis.app.staff_case_monitor import (
+from fyralis.app import (
+    STAFF_PRESET_PREFIX,
+    ActivationReview,
+    ActivationReviews,
+    CollectionsPromiseReview,
     MonitorConflict,
     MonitorControl,
-    control_monitor,
-    monitor_view,
-)
-from fyralis.app.staff_cases import (
-    STAFF_PRESET_PREFIX,
+    ReviewPending,
     StaffCaseReplyReview,
     StaffCaseService,
     StaffCaseSubscription,
+    control_monitor,
+    monitor_view,
 )
-from fyralis.execution.operating_inputs import StaffPresetName
-from fyralis.execution.preparation_contracts import CapabilityBindingRef
+from fyralis.execution import CapabilityBindingRef, StaffPresetName
 from fyralis.foundation import Contract, PrincipalContext
 from fyralis.tools import ToolRejected, canonical_json
 
@@ -295,6 +295,12 @@ async def staff_case_response(
                 review = StaffCaseReplyReview.model_validate_json(body)
                 entry = await asyncio.to_thread(
                     cases.review_reply, principal, path[0], path[1], review
+                )
+                result = {"case": entry.model_dump(mode="json", exclude=_INTERNAL_CASE_FIELDS)}
+            elif len(path) == 3 and path[-1] == "promise-review":
+                review = CollectionsPromiseReview.model_validate_json(body)
+                entry = await asyncio.to_thread(
+                    cases.review_collection_promise, principal, path[0], path[1], review
                 )
                 result = {"case": entry.model_dump(mode="json", exclude=_INTERNAL_CASE_FIELDS)}
             elif len(path) == 3 and path[:2] == ["workspace", "monitor"]:

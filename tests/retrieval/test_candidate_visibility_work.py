@@ -87,6 +87,7 @@ def test_lexical_document_visibility_matches_function_and_bounds_document_work(
     connection_factory, tenant,
 ):
     import hashlib
+    import re
     from datetime import UTC, datetime
     from pathlib import Path
     from types import SimpleNamespace
@@ -131,16 +132,44 @@ def test_lexical_document_visibility_matches_function_and_bounds_document_work(
             FROM evidence.document_revision_sections
             WHERE tenant_id=%s AND document_key='public' AND ordinal=1
         """, (str(tenant),))
-        body = connection.execute("SELECT prosrc FROM pg_proc WHERE oid="
-            "'evidence.document_evidence_visible_at(text,text,text,text[],bigint,bigint)'"
-            "::regprocedure").fetchone()[0]
-    migration = Path(__file__).parents[2] / "migrations/evidence/005_document_entitlements.sql"
-    historical = migration.read_text()
-    function_marker = "CREATE OR REPLACE FUNCTION evidence.document_evidence_visible_at("
-    expected_body = historical.split(function_marker, 1)[1].split("AS $$", 1)[1].split("$$;", 1)[0]
-    assert body.strip() == expected_body.strip(), (
-        "Document policy changed: update set-query equivalence together"
-    )
+        migrations = Path(__file__).parents[2] / "migrations"
+        versions = (
+            ("document_evidence_visible_at", "security/029_staff_collections_evidence_authority.sql"),
+            ("document_evidence_visible_before_staff_collections_at",
+             "security/028_receivables_evidence_authority.sql"),
+            ("document_evidence_visible_before_receivables_at",
+             "security/023_pilot_consolidation_rls.sql"),
+            ("document_evidence_visible_before_media_at",
+             "security/023_pilot_consolidation_rls.sql"),
+            ("document_evidence_arrival_visible_at", "ingestion/005_current_authorization.sql"),
+            ("media_source_visible", "security/026_batch_read_authority.sql"),
+        )
+        for installed, file in versions:
+            declared = (
+                "document_evidence_visible_at"
+                if "_before_" in installed and not installed.endswith("_media_at") else installed
+            )
+            signature = "text,text,text[]" if installed == "media_source_visible" else (
+                "text,text,text,text[],bigint,bigint"
+            )
+            body = connection.execute(
+                "SELECT prosrc FROM pg_proc WHERE oid=%s::regprocedure",
+                (f"evidence.{installed}({signature})",),
+            ).fetchone()[0]
+            sql = (migrations / file).read_text()
+            definition = re.split(rf"CREATE (?:OR REPLACE )?FUNCTION evidence\.{declared}\(", sql)
+            expected_body = definition[1].split("AS $$", 1)[1].split("$$;", 1)[0]
+            if installed.endswith("_before_media_at"):
+                plans = (migrations / "security/024_evidence_visibility_gate_plans.sql").read_text()
+                combined = plans.split("$old$")[1]
+                separate = plans.split("$new$")[1]
+                assert combined in expected_body
+                expected_body = expected_body.replace("DECLARE permitted boolean;\n", "").replace(
+                    combined, separate,
+                )
+            assert body.strip() == expected_body.strip(), (
+                f"Document policy {installed} changed: update set-query equivalence together"
+            )
 
     retrieval = PostgresRetrieval(connection_factory)
     viewer = principal(tenant).model_copy(update={"principal_id": "reader"})
@@ -226,3 +255,95 @@ def test_lexical_document_visibility_matches_function_and_bounds_document_work(
     latest = snapshot(retrieval, tenant)
     assert len(verify(viewer, latest)) == 1
     assert verify(viewer, restored) == original_ids
+
+
+def test_lexical_content_and_title_recheck_native_original_grants(connection_factory, tenant):
+    from datetime import UTC, datetime, timedelta
+
+    from fyralis.connectors import normalize_document
+    from fyralis.evidence import RevisionCapability, SourceDescriptor
+    from fyralis.foundation import PrincipalId, SourceInstanceId
+    from fyralis.objects import ObjectPublicationFence
+    from fyralis.retrieval import PostgresRetrieval
+    from fyralis.tools import PostgresToolAuthority, ToolConnection, ToolGrant, ToolRef
+    from tests.retrieval.test_document_retrieval import _section_blocks
+    from tests.support.retrieval_document_retrieval import _entitlement, _ledger, _occurrence
+
+    reader = principal(tenant).model_copy(update={"principal_id": PrincipalId("reader")})
+    importer = principal(tenant).model_copy(update={"principal_id": PrincipalId("issuer")})
+    authority = PostgresToolAuthority(
+        connection_factory,
+        can_manage=lambda p, t: p == importer and t == tenant,
+        publication_fence=ObjectPublicationFence(),
+    )
+    connection_id = "lexical-native-originals"
+    authority.put_connection(importer, ToolConnection(
+        connection_id=connection_id, tenant_id=tenant, provider="local_workspace",
+        actor_id=str(importer.principal_id), generation=1,
+    ))
+    grant = ToolGrant(
+        grant_id="lexical-originals", tenant_id=tenant, issuer_id=importer.principal_id,
+        principal_id=reader.principal_id, tool=ToolRef(tool_id="artifact.preview", version=1),
+        connection_id=connection_id, connection_generation=1, effect="read",
+        resource_ids=frozenset({"erp-receivables", "staff-bank", "daily-survey"}),
+        valid_until=datetime.now(UTC) + timedelta(days=1),
+    )
+    authority.put_grant(importer, grant, expected=None)
+    ledger = _ledger(connection_factory, tenant)
+    expected = {}
+    for source, source_type, resource in (
+        ("fyralis:jagadamba-receivables-case:v1", "jagadamba_receivables_case", "erp-receivables"),
+        ("fyralis:staff-collections-case:v1", "staff_collections_case", "staff-bank"),
+        ("fyralis:staff-workflow-record:v1", "staff_workflow_record", "daily-survey"),
+    ):
+        source_id = SourceInstanceId(source)
+        ledger.register_source(SourceDescriptor(
+            tenant_id=tenant, source_instance_id=source_id, descriptor_version=1,
+            source_type=source_type, semantic_role="Native observation",
+            authority_notes="Live original grant", freshness_notes="Accepted fixture",
+            revision_capability=RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER,
+        ))
+        for suffix, title, text, result_kind in (
+            ("body", "Accepted observation", "Quasar verified observation.", "document_section_match"),
+            ("title", "Quasar reference", "Accepted entries.", "document_title_navigation"),
+        ):
+            key = f"{resource}-{suffix}"
+            native = _occurrence(
+                tenant, _entitlement("reader"), document_key=key, title=title,
+                blocks=_section_blocks(("Source", text)),
+            ).model_copy(update={
+                "source_instance_id": source_id,
+                "attributes": (("authority_connection", connection_id),
+                               ("authority_resource_0", resource)),
+            })
+            receipt = ledger.append_document_revision(normalize_document(native), key)
+            (admitted,) = receipt.inserted_evidence
+            expected[str(admitted.evidence_id)] = (result_kind, resource)
+
+    retrieval = PostgresRetrieval(connection_factory)
+    cutoff = snapshot(retrieval, tenant)
+    program = build_program(
+        need_id="need-1", candidate_domain=CandidateDomain.EVIDENCE,
+        relaxation=RelaxationLevel.HARD_ONLY, pathway=RetrievalPathway.LEXICAL, full_text="Quasar",
+    )
+
+    def candidates():
+        with connection_factory() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            rows, omissions = _evidence_rows(
+                cursor, tenant, reader, cutoff, program, exact_ids={},
+                object_scope=ObjectConstraintScope(), max_candidates=20,
+            )
+            assert not omissions
+            return {str(row["evidence_id"]): row["document_match_kind"] for row in rows}
+
+    admitted = {evidence_id: kind for evidence_id, (kind, _) in expected.items()}
+    assert candidates() == admitted
+    for denied in grant.resource_ids:
+        reduced = grant.model_copy(update={"resource_ids": grant.resource_ids - {denied}})
+        authority.put_grant(importer, reduced, expected=grant)
+        assert candidates() == {
+            evidence_id: kind for evidence_id, (kind, resource) in expected.items()
+            if resource != denied
+        }
+        authority.put_grant(importer, grant, expected=reduced)
+        assert candidates() == admitted

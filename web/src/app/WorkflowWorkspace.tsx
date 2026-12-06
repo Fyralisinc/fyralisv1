@@ -48,6 +48,7 @@ export interface WorkflowWorkspaceProps {
   onSelectSubscription?: (id: string) => void;
   onSelectCase: (id: string | null, subscriptionId?: string) => void;
   onOpenAsk?: (scope: WorkspaceAskScope, label: string) => void;
+  onAskTargetChange?: (target: { scope: WorkspaceAskScope; label: string } | null) => void;
   onOpenWork: (id: string) => void;
   onOpenEvidence: (id: string, context?: SourceContext) => void;
   onOpenSetup?: () => void;
@@ -310,13 +311,13 @@ function CaseInspector({
     subscriptionId && snapshotId && selectionId && !data.stale
       ? { kind: data.kind, subscriptionId, snapshotId, caseId: selectionId }
       : undefined;
-  const caseScope = data.coverage === "current" ? sourceScope : undefined;
+  const caseScope = data.coverage === "current" && !data.read_only ? sourceScope : undefined;
   const exactRecord = data.selected_record;
   const task = workflowTasks[data.kind];
   const isCollections = data.kind === "collections";
   // Offer to check an invoice or a visible evidence gap while the signed request context loads.
   const showRequestWhileLoading = Boolean(
-    exactRecord?.in_current_cohort && !data.stale &&
+    exactRecord?.in_current_cohort && !data.stale && !data.read_only &&
     data.monitor?.state !== "paused" && data.monitor?.state !== "disabled" &&
     exactRecord.source_refs.some(ref => ref.evidence_id && ref.row_numbers.length) &&
     (isCollections || exactRecord.reason || exactRecord.status === "unknown" ||
@@ -434,6 +435,8 @@ function CaseInspector({
     ? "These figures may be out of date. Refresh to check for changes."
     : data.coverage === "current"
       ? null
+      : data.kind === "daily" && exactRecord?.record_coverage === "known"
+        ? "This cutoff has both checked inputs. Other records in the workflow may be incomplete."
       : exactCountAvailable
         ? "Some workflow sources are unavailable. The reported count below is available for this yard."
         : "Some source records are unavailable. Figures may be incomplete.";
@@ -1272,6 +1275,22 @@ export function WorkflowWorkspace(props: WorkflowWorkspaceProps) {
   const entry =
     caseData?.selected_case ??
     (retainedRecord ? sourceOnlyCase(retainedRecord) : null);
+  // The bottom Ask bar uses the same issued snapshot as the page's own Ask action.
+  const dockData = caseId ? caseData : canOpenAsk && !viewingAssignments ? data : undefined;
+  const dockSelection = caseId ? dockData?.selection_id : undefined;
+  const dockSubscription = onOpenAsk && dockData?.coverage === "current" && !dockData.stale &&
+    (!caseId || (dockSelection && entry)) ? dockData.subscription_id : undefined;
+  const dockSnapshot = dockData?.snapshot_id;
+  const dockLabel = caseId ? entry?.key.join(" · ") : kind === "management" ? "Electricity investigation" : title;
+  const publishAskTarget = props.onAskTargetChange;
+  useLayoutEffect(() => {
+    if (!publishAskTarget) return;
+    publishAskTarget(dockSubscription && dockSnapshot && dockLabel ? {
+      scope: { subscription_id: dockSubscription, snapshot_id: dockSnapshot, ...(dockSelection ? { case_id: dockSelection } : {}) },
+      label: dockLabel,
+    } : null);
+    return () => publishAskTarget(null);
+  }, [publishAskTarget, dockSubscription, dockSnapshot, dockSelection, dockLabel]);
   const queue = (data?.cases ?? []).filter(
     (item) =>
       !(

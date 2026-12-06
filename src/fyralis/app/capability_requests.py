@@ -848,6 +848,8 @@ class CapabilityRequestService:
             ),
         )
         review = self._inquiries.process_answer(origin, answer.evidence_id, runner=runner)
+        if not isinstance(review, CapabilityInquiryReview):
+            raise CapabilityRequestConflict("Capability clarification requires its own assessment")
         return self._link_review(
             principal,
             origin,

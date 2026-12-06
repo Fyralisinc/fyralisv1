@@ -978,8 +978,14 @@ class EvidenceLedger:
         *,
         semantic_route: SemanticRoute | None = None,
         minimum: int = 1,
+        source_instance_id: SourceInstanceId | None = None,
+        source_principal: PrincipalContext | None = None,
     ) -> tuple[EvidenceRouteEvent, ...]:
         now = self._clock.now()
+        if (source_instance_id is None) != (source_principal is None) or (
+            source_principal is not None and source_principal.tenant_id != tenant_id
+        ):
+            raise ValueError("A scoped route claim requires an exact source and tenant principal")
         if not worker_id.strip():
             raise ValueError("worker_id cannot be blank")
         if not 1 <= limit <= 100:
@@ -988,6 +994,7 @@ class EvidenceLedger:
             raise ValueError("outbox claim minimum must be between 1 and limit")
         if lease_until.tzinfo is None or lease_until <= now:
             raise ValueError("lease_until must be a future timezone-aware instant")
+        source_groups = sorted(source_principal.compartments) if source_principal else []
         with (
             self._connect() as connection,
             connection.transaction(),
@@ -1002,6 +1009,15 @@ class EvidenceLedger:
                           AND evidence.current_native_source_authority_valid(
                               route_outbox.tenant_id, route_outbox.evidence_id)
                           AND (%s::text IS NULL OR semantic_route = %s)
+                          AND (%s::text IS NULL OR EXISTS (
+                              SELECT 1 FROM evidence.items item
+                              WHERE item.tenant_id = route_outbox.tenant_id
+                                AND item.evidence_id = route_outbox.evidence_id
+                                AND item.source_instance_id = %s
+                                AND item.access_compartments <@ %s::text[]
+                                AND evidence.current_grounding_evidence_visible(
+                                    item.tenant_id, item.evidence_id, %s, %s::text[])
+                          ))
                           AND (
                               route_readiness_policy IS NULL
                               OR (
@@ -1050,6 +1066,11 @@ class EvidenceLedger:
                     str(tenant_id),
                     None if semantic_route is None else semantic_route.value,
                     None if semantic_route is None else semantic_route.value,
+                    source_instance_id,
+                    source_instance_id,
+                    source_groups,
+                    source_principal.principal_id if source_principal is not None else None,
+                    source_groups,
                     now,
                     limit,
                     minimum,

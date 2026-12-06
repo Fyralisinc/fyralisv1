@@ -212,14 +212,14 @@ it("signs into the executive front door without flashing a legacy page, and retu
   expect(fetch.mock.calls.every(([, init]) => !init?.method || init.method === "GET")).toBe(true);
 });
 
-it("opens the executive bookmark and keeps Ask available for a configured session", async () => {
+it("opens Ask directly from the executive brief and sends without opening the menu", async () => {
   window.history.replaceState({}, "", "/?view=morning-brief");
   window.dispatchEvent(new PopStateEvent("popstate"));
   const { user, fetch } = openApp(true, true, false, undefined, { morningBrief: true });
   expect(await screen.findByRole("main", { name: "Morning brief" })).toBeVisible();
   expect(window.location.search).toBe("?view=morning-brief");
-  await user.click(screen.getByRole("button", { name: "Workspace menu" }));
-  await user.click(screen.getByRole("link", { name: "Ask" }));
+  await user.click(screen.getByRole("button", { name: /^Ask Fyralis/ }));
+  expect(screen.getByRole("main", { name: "Morning brief" })).toBeVisible();
   const composer = await screen.findByRole("region", { name: "Ask Fyralis" });
   fireEvent.change(within(composer).getByRole("textbox", { name: "Ask Fyralis" }),
     { target: { value: "What should I focus on first?" } });

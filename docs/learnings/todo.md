@@ -1,5 +1,13 @@
 # Explicitly deferred work
 
+## 2026-12-05 — Qualify Sunday payment closure before Dispatch
+
+The signed balances and saved answers passed. Real automatic closure after the matched Sunday posting remains open. Both corrected Sunday provider-free cases passed. Dispatch reply permissions passed a provider-free signed rehearsal. Corrected real-model runs remain open. [Results](../plans/shaurya-workspace.md#december-5-real-model-results)
+
+## 2026-12-04 — Closed the Tamarind employee-question handoff
+
+The previously rejected draft reached Kiran unchanged. A fresh blind real-model trial then verified delivery, Kiran’s signed reply and the CEO’s revised investigation. [Trial](../plans/shaurya-workspace.md#blind-tamarind-learning-rehearsal)
+
 ## 2026-12-04 — Full CI qualification for Shaurya
 
 The Shaurya pilot check exercises signed records, staff handoffs and the overnight browser journey. The repository-wide Current system workflow is also required for a full release verdict. After the provider inventory fix it reaches the consolidation evidence check. Requalify the affected guarantees against the intended source and review the outstanding lint, type, architecture and public-contract findings before a customer release. The isolated synthetic pilot can be rehearsed independently. [Pilot check](../../.github/workflows/shaurya-pilot.yml) · [Current system check](../../.github/workflows/current.yml)
