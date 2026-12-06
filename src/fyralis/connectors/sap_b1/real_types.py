@@ -1,0 +1,166 @@
+"""Explicit V2 real-schema profiles; permanent historical V1 contracts stay unchanged."""
+
+from __future__ import annotations
+
+import hashlib
+from typing import Annotated, Literal
+
+from pydantic import Field, TypeAdapter, model_validator
+
+from fyralis.foundation import Contract
+
+from .alternate_types import (
+    Host,
+    Identifier,
+    Ref,
+    SapB1DriverProfileV1,
+    SapB1SdkProfileV1,
+    SapB1TlsProfileV1,
+    SecretRef,
+)
+from .types import SapB1Resource, sap_b1_canonical_json
+
+Sha256 = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+Port = Annotated[int, Field(ge=1, le=65535)]
+
+
+class SapB1RealBoundsV2(Contract):
+    """Finite total page work, including identity/metadata and failed cleanup."""
+
+    max_records: Literal[8] = 8
+    max_header_rows: Literal[9] = 9
+    max_document_lines: Literal[16] = 16
+    max_page_lines: Literal[128] = 128
+    max_child_rows: Literal[129] = 129
+    max_response_bytes: Literal[65536] = 65536
+    max_pages: Literal[1] = 1
+    contact_timeout_seconds: float = Field(default=2.0, ge=2.0, le=2.0)
+    max_retries: Literal[0] = 0
+    max_connect_calls: Literal[1] = 1
+    max_identity_calls: Literal[1] = 1
+    max_schema_calls: Literal[1] = 1
+    max_cleanup_calls: Literal[1] = 1
+
+    @model_validator(mode="before")
+    @classmethod
+    def exact_budget_types(cls, value: object) -> object:
+        if isinstance(value, dict):
+            for name, item in value.items():
+                if name in cls.model_fields and type(item) is not type(
+                    cls.model_fields[name].default
+                ):
+                    raise ValueError("budget numeric type differs")
+        return value
+
+
+class SapB1DatabaseBoundsV2(SapB1RealBoundsV2):
+    max_header_calls: Literal[1] = 1
+    max_child_calls: Literal[1] = 1
+    max_physical_calls: Literal[6] = 6
+    deadline_seconds: float = Field(default=16.0, ge=16.0, le=16.0)
+
+
+class SapB1DiApiBoundsV2(SapB1RealBoundsV2):
+    """32 seconds includes startup, every phase, and the two-second teardown."""
+
+    max_startup_calls: Literal[1] = 1
+    max_enumeration_calls: Literal[1] = 1
+    max_object_read_calls: Literal[8] = 8
+    max_physical_calls: Literal[14] = 14
+    deadline_seconds: float = Field(default=32.0, ge=32.0, le=32.0)
+    termination_grace_seconds: float = Field(default=2.0, ge=2.0, le=2.0)
+    max_recordset_rows: Literal[160] = 160
+    max_move_next_calls: Literal[160] = 160
+    max_eof_checks: Literal[163] = 163
+    max_field_cells: Literal[4096] = 4096
+    max_release_calls: Literal[64] = 64
+
+
+class SapB1SdkProfileV2(SapB1SdkProfileV1):
+    """Manifest bytes are independently trusted composition inputs, never discovered grants."""
+
+    expected_company_version: Annotated[int, Field(gt=0, le=2147483647)]
+    approved_manifest_sha256: Sha256
+
+
+class SapB1SqlServerEndpointV2(Contract):
+    db_server_type: Literal["dst_MSSQL2019"]
+    host: Host
+
+
+class SapB1HanaEndpointV2(Contract):
+    db_server_type: Literal["dst_HANADB"]
+    host: Host
+    system_port: Port
+    tenant_database: Identifier
+
+
+SapB1DiServerV2 = Annotated[
+    SapB1SqlServerEndpointV2 | SapB1HanaEndpointV2,
+    Field(discriminator="db_server_type"),
+]
+
+
+class _RealConfigV2(Contract):
+    company_db: Identifier
+    resource: SapB1Resource
+    credential_ref: SecretRef
+    profile_version: Literal["sap-b1-real-schema-v2"]
+    projection_version: Literal["sap-b1-four-resource-core-v2"]
+    udf_policy: Literal["exclude"]
+    visibility_policy_ref: Ref
+    independent_control_ref: Ref
+    stable_extract_id: Ref
+    cutoff_ref: Ref
+    consistency: Literal["owner_stable_extract", "immutable_fixture"]
+
+
+class SapB1DatabaseConfigV2(_RealConfigV2):
+    schema_version: Literal["sap-b1-database-config-v2"]
+    method: Literal["database"]
+    engine: Literal["sqlserver", "hana"]
+    host: Host
+    port: Port
+    database: Identifier
+    schema_name: Identifier
+    driver_profile: SapB1DriverProfileV1
+    tls: SapB1TlsProfileV1
+    authentication: Literal["database_credentials"]
+    query_set_version: Literal["sap-b1-four-resource-select-v2"]
+    bounds: SapB1DatabaseBoundsV2 = Field(default_factory=SapB1DatabaseBoundsV2)
+
+    @model_validator(mode="after")
+    def exact_database_profile(self) -> SapB1DatabaseConfigV2:
+        if self.driver_profile.name != {"sqlserver": "odbc18", "hana": "hdbcli"}[self.engine]:
+            raise ValueError("engine driver profile differs")
+        company_namespace = self.database if self.engine == "sqlserver" else self.schema_name
+        if company_namespace != self.company_db:
+            raise ValueError("company namespace differs")
+        return self
+
+
+class SapB1DiApiConfigV2(_RealConfigV2):
+    schema_version: Literal["sap-b1-di-api-config-v2"]
+    method: Literal["di_api"]
+    server: SapB1DiServerV2
+    sld_server: Host
+    sld_port: Port
+    windows_identity_ref: Ref
+    sdk_profile: SapB1SdkProfileV2
+    authentication: Literal["sld_company_credentials"]
+    enumeration_version: Literal["sap-b1-four-resource-select-v2"]
+    bounds: SapB1DiApiBoundsV2 = Field(default_factory=SapB1DiApiBoundsV2)
+
+
+SapB1RealConfigV2 = Annotated[
+    SapB1DatabaseConfigV2 | SapB1DiApiConfigV2,
+    Field(discriminator="schema_version"),
+]
+REAL_CONFIG_ADAPTER: TypeAdapter[SapB1RealConfigV2] = TypeAdapter(SapB1RealConfigV2)
+
+
+def sap_b1_real_authority_digest(config: SapB1RealConfigV2) -> str:
+    """One installation-wide manifest across resources; native grants bind resource separately."""
+    return hashlib.sha256(
+        sap_b1_canonical_json(config.model_dump(mode="json", exclude={"resource"})).encode()
+    ).hexdigest()
