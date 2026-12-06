@@ -87,3 +87,16 @@ No push/PR. No learning record edits: integration owner owns shared closeout rec
 No owned helper remains running; no databases/containers were created. Successor focused proof
 and new pins are retained; unchanged43case behavior was not redundantly rerun. No shared learning
 record edits are needed from tester2 beyond this scoped report.
+
+
+Receipt metadata clarification, 2026-12-06: original `manifest.json` top-level
+`python: 3.14.4` was the system Python receipt-generator version, incorrectly ambiguous as a
+qualification runtime label. Actual pytest ran with the explicitly invoked main-root
+`fyralisv1/.venv/bin/python`, CPython **3.12.13**, as recorded in both pytest session headers.
+The original resolved-executable SHA256 correctly pins CPython3.12.13:
+`339de109f072e52523066d97a2b3372e358a10cc00c6a9df62c28a6618061900`.
+Preserved original manifest unchanged; private successor `manifest-corrected.json` separates
+`original_receipt_generator_python`, `test_interpreter` and correction-generator metadata,
+and pins the original manifest itself. Rechecked current1886a37a reader SHA256 against
+`repaired-manifest.json`: exact match `e44f7a864dd359ef856ba06daf7b50e4bfeb6464c75d68f8218304ced97e5dbe`.
+Only metadata and this report changed; no qualification tests rerun and no result changed.
