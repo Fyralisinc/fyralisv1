@@ -746,6 +746,11 @@ from fyralis.connectors.sap_b1.database_hana import HdbcliFactory
 from fyralis.connectors.sap_b1.database_odbc import Odbc18Factory
 from fyralis.connectors.sap_b1.database_v2 import read_database_page_v2
 from fyralis.connectors.sap_b1.di_api import DiApiHelperCommand, read_di_api_page
+from fyralis.connectors.sap_b1.di_api_v2 import (
+    DiApiHelperCommandV2,
+    read_di_api_page_v2,
+    verify_local_helper_artifacts_v2,
+)
 from fyralis.connectors.signal import SignalNativeAuthorityV1
 from fyralis.connectors.slack import (
     SlackAcquisitionError,
@@ -844,6 +849,7 @@ __all__ = [
     "AwsStepV1",
     "Boto3AwsSdkV1",
     "DiApiHelperCommand",
+    "DiApiHelperCommandV2",
     "DiscordNativeAuthorityV1",
     "DiscordNativeExchangeV1",
     "DiscordNativeRequestV1",
@@ -1433,6 +1439,7 @@ __all__ = [
     "read_database_page",
     "read_database_page_v2",
     "read_di_api_page",
+    "read_di_api_page_v2",
     "read_figma_canary_v1",
     "replay_github_pull_code_context_v1",
     "replay_gmail_attachment_payloads_v1",
@@ -2462,4 +2469,5 @@ __all__ += [
     "SapB1CoverageVerifierV1",
     "SapB1RawNormalizerV1",
     "service_layer_projection_v2",
+    "verify_local_helper_artifacts_v2",
 ]
