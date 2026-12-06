@@ -692,7 +692,12 @@ from fyralis.connectors.runtime import (
     raw_broker_message_bytes_v3,
 )
 from fyralis.connectors.runtime.local_objects import LocalRawObjectStore
-from fyralis.connectors.sap_b1.alternate_types import METHOD_CONFIG_ADAPTER
+from fyralis.connectors.sap_b1.alternate_types import (
+    METHOD_CONFIG_ADAPTER,
+    SapB1AlternateConfig,
+    alternate_ingress,
+    sap_b1_alternate_authority_digest,
+)
 from fyralis.connectors.sap_b1.types import SapB1ConfigV1
 from fyralis.connectors.sap_b1.types import RESOURCE_KEYS as SAP_B1_RESOURCE_KEYS
 from fyralis.connectors.signal import SignalNativeAuthorityV1
@@ -773,6 +778,9 @@ __all__ = [
     "GRAFANA_ALERT_NAMESPACE_V1",
     "GRAFANA_ANNOTATION_NAMESPACE_V1",
     "METHOD_CONFIG_ADAPTER",
+    "SapB1AlternateConfig",
+    "alternate_ingress",
+    "sap_b1_alternate_authority_digest",
     "SAP_B1_RESOURCE_KEYS",
     "AcquisitionCaptureAttemptV1",
     "AcquisitionInstallationV1",
