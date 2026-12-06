@@ -94,3 +94,102 @@ no PG commands. Parent reports isolated .NET 10.0.404 installed; this is not hel
 No credentials, model/SAP calls, writes, database copies, containers, schedules or CI were used.
 Held ERP `3.507275s/2s` performance prerequisite remains unchanged. Shared learning/plan/status
 records remain master-owned. This checkpoint creates no proof resource requiring retirement.
+
+## Successor checkpoint — native review and required DI profile correction
+
+The preceding nine-case receipt and Tester 1's separate 66-case receipt are historical executed
+checkpoints against `02f6e636`. They are not a new full-suite result after profile expansion.
+Tester 1's database-only profile and production DB contracts are unchanged; its 66 cases were not
+repeated. Native candidate reviewed: `4890c68fee9d2f15210e63040711bd76c27af06a`, integrated by
+master as `0c5e77df`. QA read that actual diff and retained proof, without executing native/PG work.
+
+Independent review found that acquisition re-decodes original bytes against native cursor-before,
+ignores forged callback records/digest/cursor, validates prepared V3 command headers even for
+receipt-only handoff, retains the native one-slot/cursor-last owner and checks bounded reported
+contact counters. Alternate trusted authority obtains existing current native authority after exact
+config digest/credential checks. Raw normalization selects resource plus explicit ingress; alternate
+ingestion requires the complete registered ingress/connector/parser/normalizer tuple. Optional
+normalizer-version sets preserve singleton defaults for unrelated source capabilities. Existing
+V1 Service Layer trusted authority/config/schema and historical SQL are unchanged.
+
+Native witnesses reviewed include `test_alt02_exact_binding_denies_before_reader_then_corrected_native_capture`,
+`test_alt02_exact_bytes_own_native_progress_not_callback_metadata`,
+`test_alt02_handoff_fences_withdrawal_and_receipt_first_recovery`,
+`test_alt02_receipt_handoff_rejects_stored_other_method_before_any_reads`,
+`test_alt02_invalid_physical_accounting_never_reaches_custody`,
+`test_alt03_native_registration_rejects_unknown_then_exact_bytes_reach_canonical`, and
+`test_alt03_registered_exact_format_cold_replay_and_strict_adapter` with their actual fixtures.
+Their positive/correction assertions, zero-effect denial state and retained exhausted slots are
+meaningful; the original accounting test's missing paired correction is being repaired separately.
+
+Reviewed XML under `.sap-b1-alt-runtime-20261206`: `native-a0-first.xml` preserves two cold-replay
+failures; `native-a0-corrected.xml` records 24 passes; `native-a0-final.xml` records 84 executed
+passes and five fixture setup errors, not 89 passes; `native-a0-coverage.xml` records the five
+corrected explicit-fixture cases passing; `native-a0-import-replay.xml` records two passes after
+the public-import correction. No skip is relabeled as qualification. Every SHA-256 in
+`native-a0-final-import-pins.json` matches the actual frozen `4890c68f` file. Earlier
+`native-a0-final-pins.json` differs only in `ingestion/sap_b1.py`'s later public-import change,
+which has the separate import/cold-replay receipt. These are reviewed implementation receipts,
+distinct from QA's independently authored component tests.
+
+DI expert identified missing explicit database server type and SLD port. Contract successor
+`d025cde670794691a382c7cbe6357cc9a8bee295` now requires `db_server_type` in
+`dst_MSSQL2019 | dst_HANADB` and strict integer `sld_port` in 1..65535. QA copied it as `3e80a9a3`
+without modification and updated only its DI literal declaration to `dst_MSSQL2019` / `40000`.
+Independent new probes reject each missing field, unknown type, boolean/string/float/out-of-range
+port, then prove corrected readiness; changing either valid field changes the authority digest
+and refuses original extraction bytes while exact approved bytes replay successfully.
+
+Executed the affected subset only:
+
+```text
+PYTHONPATH=src:. '/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/.venv/bin/python' -m pytest -q tests/connectors/test_sap_b1_alt_qa_lead_contracts.py -k 'di_api or cross_method or di_profile'
+```
+
+Result: 15 passed, exit 0, 6.08s tool wall time; no skips (four unchanged DB-only cases deliberately
+deselected). Five existing affected cases plus ten new cases. Scoped Ruff format/check pass before
+execution. Runtime remains Python 3.12.13 on Linux; no engine, helper or SDK was executed.
+Successor hashes: `alternate_types.py` =
+`c25dc0946eb4c18090f1f4e4871ab699fbf6548ae8e379084b51b7d2c6c27dce`;
+QA test = `2b0802d0d18605e3d6c60fa5f82ea153c39a442241fdad543d215f074b73f3ca`.
+Extraction/onboarding hashes above remain unchanged.
+
+Acceptance decision: reviewed A0 native seams conform to approved architecture; final driver GO
+requires the separately running DI native-fixture/accounting corrected-success receipt on this
+expanded contract. This is no CORE-01 actual encrypted S3/Kafka/application-read proof and no DB,
+ENGINE, SDK or REAL qualification. Actual SDK HANA endpoint syntax and exact Double/Decimal
+serialization remain explicit engineering qualification gaps, in addition to infrastructure gaps.
+No tester 2 is started before the new fake-helper architecture and SQL gate pass.
+
+Ten-field successor handoff: (1) work package: narrow A0 native review + DI contract correction;
+(2) inspected: actual 489 diff, named witness bodies/XML/pins, d025 contract diff;
+(3) changed: QA DI declaration, ten independent probes, this report only;
+(4) decision: conditional native-seam agreement, pending corrected native followup;
+(5) added: ten cases; (6) executed: exact 15-case affected command above plus scoped Ruff;
+(7) results: 15 passes, no skip, actual source-pin match reviewed;
+(8) failures: historical cold/fixture errors preserved; no new QA failure;
+(9) blockers: native DI/accounting followup, later SQL/fake-helper/SDK engineering and qualification;
+(10) evidence: exact source commits/hashes and receipts above. No PG access, credentials, proof
+resource creation, shared learning edit or runtime implementation change by QA.
+
+## Final A0 binding/cold checkpoint
+
+Independent QA accepts A0 at the **OFFLINE native binding and registered cold-replay level**,
+subject to master's coherent integration of the reviewed contract/native/QA commits. This permits
+bounded DB reader engineering; it does not qualify that reader, CORE-01, engine/SDK behavior or
+production use. The wider ALT method-switch/history and A3 authorization/recovery obligations
+remain in their later native packages; the initial A0 seam is not a claim that every later ID is done.
+
+Reviewed followup `ed012107adb3f13f8752390cf78269137bedde34`: exactly 20 added test lines pair
+every invalid-counter denial with an approved successor, exact retained digest, one custody effect,
+one cursor advancement and SQL assertion that the old generation's exhausted slot remains 1.
+`native-a0-di-profile-followup.xml` contains 20 passes, zero errors/failures/skips, with 60 unrelated
+cases deliberately deselected. Every SHA-256 in `native-a0-di-profile-followup-pins.json` matches
+the actual ed012107 source, including the explicit DI server type/SLD port profile. No runtime
+algorithm changed in that followup. The original accounting negative witnesses remain intact.
+
+The first pin-file inspection guessed a dot-delimited `.pins.json` name and failed with file-not-found;
+the actual retained name uses `-pins.json`. Corrected read and hash comparison succeeded. This was
+an inspection error, not a test or source failure. QA issued no PG command or duplicate native run.
+Independent DI fixture/probe change is commit `ea44d241`; runtime-copy `3e80a9a3` is not a QA
+implementation change and must not be reintegrated as a duplicate of d025.

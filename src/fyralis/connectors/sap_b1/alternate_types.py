@@ -136,6 +136,8 @@ class SapB1DiApiConfigV1(_AlternateConfig):
     method: Literal["di_api"]
     server: Host
     sld_server: Host
+    sld_port: Annotated[int, Field(ge=1, le=65535)]
+    db_server_type: Literal["dst_MSSQL2019", "dst_HANADB"]
     windows_identity_ref: Ref
     sdk_profile: SapB1SdkProfileV1
     authentication: Literal["company_credentials"] = "company_credentials"

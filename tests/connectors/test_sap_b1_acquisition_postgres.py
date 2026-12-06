@@ -1035,3 +1035,23 @@ def test_alt02_invalid_physical_accounting_never_reaches_custody(
         executor.process_one(resource_id="Items:live")
     assert native.cursor_version() == 0 and native.slot() == 1
     assert native.objects.write_count == native.broker.publish_count == 0
+    exhausted_generation = native.installation.installation_generation
+    native.advance_generation()
+    corrected_page = replace(
+        page, physical_contacts=5, login_contacts=1, read_contacts=3, logout_contacts=1
+    )
+    corrected = replace(
+        executor,
+        installation=native.installation,
+        alternate_page_reader=lambda before, check: corrected_page,
+    ).process_one(resource_id="Items:live")
+    assert corrected.cursor.cycle_complete and native.cursor_version() == 1
+    assert corrected.attempt.page_digest == page.raw_digest and native.slot() == 0
+    assert native.objects.write_count == native.broker.publish_count == 1
+    with native.connect() as connection:
+        retained_slot = connection.execute(
+            "SELECT provider_attempts_for_cursor FROM connector_runtime.ingestion_resources "
+            "WHERE connector_installation_id=%s AND installation_generation=%s",
+            (native.installation.connector_installation_id, exhausted_generation),
+        ).fetchone()
+    assert retained_slot == (1,)

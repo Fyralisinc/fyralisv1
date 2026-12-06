@@ -55,6 +55,8 @@ def profile(method="database"):
         **common,
         "server": "sap.fixture.test",
         "sld_server": "sld.fixture.test",
+        "sld_port": 40000,
+        "db_server_type": "dst_MSSQL2019",
         "windows_identity_ref": "fixture:windows-user",
         "sdk_profile": {
             "b1_patch": "10.0-FP2608",
@@ -301,3 +303,44 @@ def test_alt03_del_native_key_refused_and_corrected():
     with pytest.raises(SapB1Failure, match="invalid_extraction"):
         encode_extraction(config, (record("I-\x7f"),), "", FINAL_CURSOR, True)
     assert encode_extraction(config, (record(),), "", FINAL_CURSOR, True).records == (record(),)
+
+
+@pytest.mark.parametrize("field", ["sld_port", "db_server_type"])
+def test_alt01_di_connection_fields_required_and_explicitly_corrected(field):
+    value = profile("di_api")
+    del value[field]
+    assert evaluate_sap_b1_alternate_onboarding(value).status == "invalid_profile"
+    assert evaluate_sap_b1_alternate_onboarding(profile("di_api")).status == "offline_ready"
+
+
+@pytest.mark.parametrize(
+    "field,replacement",
+    [
+        ("sld_port", 0),
+        ("sld_port", 65536),
+        ("sld_port", True),
+        ("sld_port", 40000.0),
+        ("sld_port", "40000"),
+        ("db_server_type", "dst_MSSQL"),
+        ("db_server_type", 15),
+    ],
+)
+def test_alt01_di_connection_fields_closed_and_strict(field, replacement):
+    assert (
+        evaluate_sap_b1_alternate_onboarding({**profile("di_api"), field: replacement}).status
+        == "invalid_profile"
+    )
+    assert evaluate_sap_b1_alternate_onboarding(profile("di_api")).status == "offline_ready"
+
+
+def test_alt02_di_authority_binds_exact_sld_port_and_database_server_type():
+    config = SapB1DiApiConfigV1.model_validate(profile("di_api"))
+    page = encode_extraction(config, (record(),), "", FINAL_CURSOR, True)
+    for field, replacement in (("sld_port", 40001), ("db_server_type", "dst_HANADB")):
+        changed = SapB1DiApiConfigV1.model_validate({**profile("di_api"), field: replacement})
+        assert sap_b1_alternate_authority_digest(changed) != sap_b1_alternate_authority_digest(
+            config
+        )
+        with pytest.raises(SapB1Failure, match="invalid_extraction"):
+            decode_extraction(changed, page.raw_response)
+    assert decode_extraction(config, page.raw_response).records == (record(),)

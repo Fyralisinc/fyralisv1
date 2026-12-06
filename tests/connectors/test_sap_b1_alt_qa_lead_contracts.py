@@ -43,6 +43,8 @@ def declaration(method):
         **common,
         "server": "qa.invalid",
         "sld_server": "qa-sld.invalid",
+        "sld_port": 40000,
+        "db_server_type": "dst_MSSQL2019",
         "windows_identity_ref": "qa:service-identity",
         "sdk_profile": {
             "b1_patch": "qa-patch",
@@ -168,3 +170,39 @@ def test_independent_ambiguous_json_and_float_rejected_before_corrected_success(
     assert decode_extraction(config, raw).records[0]["AvgPrice"] == Decimal(
         "99999999999999999999.000000000000000001"
     )
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("db_server_type", None),
+        ("sld_port", None),
+        ("db_server_type", "dst_MSSQL"),
+        ("sld_port", True),
+        ("sld_port", "40000"),
+        ("sld_port", 40000.0),
+        ("sld_port", 0),
+        ("sld_port", 65536),
+    ],
+)
+def test_di_profile_requires_exact_server_type_and_sld_port_then_corrects(field, value):
+    invalid = declaration("di_api")
+    if value is None:
+        del invalid[field]
+    else:
+        invalid[field] = value
+    denied = evaluate_sap_b1_alternate_onboarding(invalid)
+    assert denied.status == "invalid_profile" and denied.activation_authorized is False
+    corrected = evaluate_sap_b1_alternate_onboarding(declaration("di_api"))
+    assert corrected.status == "offline_ready" and corrected.activation_authorized is False
+
+
+@pytest.mark.parametrize("field,value", [("db_server_type", "dst_HANADB"), ("sld_port", 40001)])
+def test_di_profile_server_type_and_sld_port_bind_retained_bytes(field, value):
+    original = METHOD_CONFIG_ADAPTER.validate_python(declaration("di_api"))
+    changed = METHOD_CONFIG_ADAPTER.validate_python({**declaration("di_api"), field: value})
+    assert sap_b1_alternate_authority_digest(original) != sap_b1_alternate_authority_digest(changed)
+    raw = encode_extraction(original, (literal_item(),), "", FINAL_CURSOR, True).raw_response
+    with pytest.raises(SapB1Failure, match="invalid_extraction"):
+        decode_extraction(changed, raw)
+    assert decode_extraction(original, raw).records == (literal_item(),)
