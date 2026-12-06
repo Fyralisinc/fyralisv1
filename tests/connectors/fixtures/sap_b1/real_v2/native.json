@@ -1,0 +1,21 @@
+{
+  "Items": [
+    {"ItemCode":"A' सामग्री","ItemName":"नेपाल सामग्री","validFor":"Y","UpdateDate":"2026-12-06","UpdateTS":93005,"AvgPrice":1234567890123.123456},
+    {"ItemCode":"a","ItemName":null,"validFor":"N","UpdateDate":null,"UpdateTS":null,"AvgPrice":null}
+  ],
+  "BusinessPartners": [
+    {"CardCode":"C-001","CardName":"ग्राहक","CardType":"C","UpdateDate":"2026-12-06","UpdateTS":5},
+    {"CardCode":"V-001","CardName":null,"CardType":"S","UpdateDate":null,"UpdateTS":null}
+  ],
+  "Orders": [
+    {"DocEntry":7,"DocNum":1007,"DocType":"I","CardCode":"C-001","DocDate":"2026-12-06","DocCur":"USD","DocTotal":150.000001,"DocTotalFC":1.000001,"DocTotalSy":2.000001,"CANCELED":"Y","UpdateDate":"2026-12-06","UpdateTS":235959,"DocumentLines":[
+      {"DocEntry":7,"LineNum":0,"ItemCode":"A' सामग्री","Dscription":"पहिलो","Quantity":1.000001,"PriceBefDi":0.100001,"Currency":"USD"},
+      {"DocEntry":7,"LineNum":3,"ItemCode":"a","Dscription":null,"Quantity":0.000001,"PriceBefDi":null,"Currency":null}
+    ]}
+  ],
+  "Invoices": [
+    {"DocEntry":9,"DocNum":1009,"DocType":"S","CardCode":"C-001","DocDate":"2026-12-06","DocCur":"EUR","DocTotal":99.999999,"DocTotalFC":1.999999,"DocTotalSy":2.999999,"CANCELED":"C","UpdateDate":null,"UpdateTS":null,"DocumentLines":[
+      {"DocEntry":9,"LineNum":0,"ItemCode":null,"Dscription":"सेवा","Quantity":1.000000,"PriceBefDi":1.999999,"Currency":"EUR"}
+    ]}
+  ]
+}
