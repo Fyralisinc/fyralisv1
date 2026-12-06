@@ -118,3 +118,16 @@ TLS corrections: **6passed**, zero skips/setup/teardown errors.4,241 selected so
 file hashes match before/after; current compact receipt is `qa-recovered-current-20261206.json`.
 This replaces the need to rely on the lost full historical green manifest for these six checks.
 Final integrated candidate proof and new operator-withdrawal custody race remain pending.
+
+### Operator custody withdrawal check — 2026-12-06
+
+QA lead authored and executed `test_sap_b1_g123_qa_withdrawal.py` against MAINaff16400 with
+MAIN runtime/migration imports asserted and only the absolute QA file collected. **1passed**:
+operator withdrawal after receipt persistence blocks cursor handoff, disabled cold retry rejects,
+original receipt/raw digest and slot remain; explicit restoration completes the same capture with
+zero credential/provider/object/broker I/O.8,481 MAIN+QA source/SQL/harness/config hashes and
+Python/installed package metadata match before/after. Persistent full receipt/JUnit and compact
+`qa-withdrawal-current-20261206.json` retain command/output. One anyio assertion-rewrite warning
+comes from prior import-path validation; no skip/setup/teardown errors. Final integrated aggregate
+remains pending coverage promotion. Together with restored6checks, Tester1 scope now has7current
+focused passes, without implying full18-row closure or any REAL qualification.

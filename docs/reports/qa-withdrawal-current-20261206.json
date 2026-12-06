@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-06",
+  "scope": "independent operator withdrawal at persisted receipt then corrected zero-I/O replay",
+  "main_revision": "aff1640053f8a449c8f620c9b471e5cea7433015",
+  "command": [
+    "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/.venv/bin/python",
+    "-c",
+    "from pathlib import Path; import scripts.migrate as m; import fyralis.connectors.sap_b1.acquisition as a; import fyralis.app.sap_b1_authority as s; import pytest,sys; root=Path.cwd(); assert Path(m.__file__).is_relative_to(root); assert Path(a.__file__).is_relative_to(root); assert Path(s.__file__).is_relative_to(root); sys.exit(pytest.main(sys.argv[1:]))",
+    "-o",
+    "pythonpath=",
+    "/home/prajwal-adhikari/Desktop/saurya fyralis/.sap-b1-lab-worktrees/qa/tests/connectors/test_sap_b1_g123_qa_withdrawal.py",
+    "-q",
+    "--junitxml=/home/prajwal-adhikari/Desktop/saurya fyralis/.sap-b1-lab-runtime-20261206/qa-withdrawal-current-20261206.xml"
+  ],
+  "exit_code": 0,
+  "dependency_count": 8481,
+  "changed_dependencies": [],
+  "installed_environment_unchanged": true,
+  "output": ".                                                                        [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1290\n  /home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1290: PytestAssertRewriteWarning: Module already imported so cannot be rewritten; anyio\n    self._mark_plugins_for_rewrite(hook, disable_autoload)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n- generated xml file: /home/prajwal-adhikari/Desktop/saurya fyralis/.sap-b1-lab-runtime-20261206/qa-withdrawal-current-20261206.xml -\n",
+  "real": "all 18 pending",
+  "full_receipt_sha256": "90c1642c482f6c77a5f3e0f69ca332a724b9bfc13f825e8e1178d6f27490cf3c"
+}
