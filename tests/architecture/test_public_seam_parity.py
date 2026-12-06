@@ -106,3 +106,10 @@ def test_sap_native_codec_public_aliases_retain_exact_owner():
     ):
         assert getattr(connectors, name) is getattr(extraction_v2, name)
         assert name in connectors.__all__
+
+
+def test_sap_cutover_preflight_public_alias_retains_exact_mapping_owner():
+    from fyralis.connectors import require_projection_compatibility_v2
+    from fyralis.connectors.sap_b1.mapping import require_projection_compatibility_v2 as owner
+
+    assert require_projection_compatibility_v2 is owner

@@ -15,6 +15,7 @@ from fyralis.connectors.sap_b1.extraction_v2 import (
     encode_native_extraction_v2,
     native_key_order_for_config_v2,
 )
+from fyralis.connectors.sap_b1.mapping import require_projection_compatibility_v2
 from fyralis.connectors.sap_b1.real_types import (
     REAL_CONFIG_ADAPTER,
     SapB1DatabaseBoundsV2,
@@ -1416,6 +1417,7 @@ __all__ = [
     "replay_google_drive_permission_custody_v1",
     "replay_google_drive_root_custody_v1",
     "replay_miro_control",
+    "require_projection_compatibility_v2",
     "reset_google_calendar_expired_sync_v1",
     "resolve_google_drive_membership_v1",
     "restrictive_notion_authority_delta_v1",

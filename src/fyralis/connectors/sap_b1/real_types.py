@@ -80,6 +80,7 @@ class SapB1SdkProfileV2(SapB1SdkProfileV1):
     """Manifest bytes are independently trusted composition inputs, never discovered grants."""
 
     expected_company_version: Annotated[int, Field(gt=0, le=2147483647)]
+    # SDK registration manifest (CLSID/DLL/OS), distinct from the projection/query manifest.
     approved_manifest_sha256: Sha256
 
 
