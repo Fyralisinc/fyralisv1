@@ -14,6 +14,7 @@ from fyralis.connectors.runtime.acquisition import (
     capture_and_advance_raw_page_v1,
     capture_and_advance_raw_page_v2,
     capture_and_advance_raw_page_v3,
+    guard_acquisition_effects_v1,
 )
 from fyralis.connectors.runtime.aws_sdk import Boto3AwsSdkV1
 from fyralis.connectors.runtime.code_snapshot_s3 import (
@@ -224,6 +225,7 @@ __all__ = [
     "deserialize_raw_capture_message_v1",
     "deserialize_raw_capture_message_v2",
     "deserialize_raw_capture_message_v3",
+    "guard_acquisition_effects_v1",
     "ingestion_topic_v1",
     "provision_ingestion_topics_v1",
     "raw_broker_message_bytes_v1",

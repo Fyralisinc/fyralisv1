@@ -135,3 +135,11 @@ def test_sap_source_composition_aliases_retain_exact_owners():
         for name in names:
             assert getattr(connectors, name) is getattr(owner, name)
             assert name in connectors.__all__
+
+
+def test_native_effect_guard_public_aliases_retain_one_runtime_owner():
+    from fyralis.connectors import guard_acquisition_effects_v1
+    from fyralis.connectors.runtime import guard_acquisition_effects_v1 as runtime
+    from fyralis.connectors.runtime.acquisition import guard_acquisition_effects_v1 as owner
+
+    assert guard_acquisition_effects_v1 is runtime is owner
