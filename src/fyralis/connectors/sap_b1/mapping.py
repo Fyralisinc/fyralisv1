@@ -89,6 +89,19 @@ def _validate_fields(spec: dict[str, Any], record: object) -> dict[str, Any]:
     return record.copy()
 
 
+def validate_native_header_v2(resource: str, record: object) -> dict[str, Any]:
+    """Validate selected header/lookahead fields before any child query.
+
+    A document header is not a complete document. This never invents children and
+    cannot substitute for assemble_native_documents_v2 or full-record validation.
+    """
+    spec = resource_manifest_v2(resource)
+    try:
+        return _validate_fields(spec, record)
+    except (ValueError, TypeError, KeyError, UnicodeError, DecimalException):
+        raise SapB1Failure("invalid_real_projection") from None
+
+
 def validate_native_record_v2(resource: str, record: object) -> dict[str, Any]:
     """Validate exactly the native projection, retaining explicit nulls and decimals."""
     spec = resource_manifest_v2(resource)

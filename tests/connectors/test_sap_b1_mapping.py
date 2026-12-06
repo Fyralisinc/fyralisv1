@@ -37,6 +37,7 @@ from fyralis.connectors.sap_b1.mapping import (
     require_projection_compatibility_v2,
     resource_manifest_v2,
     service_layer_projection_v2,
+    validate_native_header_v2,
     validate_native_record_v2,
     validate_native_records_v2,
 )
@@ -380,3 +381,19 @@ def test_cutover_preflight_checks_closed_format_and_corpus_before_iteration(
     with pytest.raises(SapB1Failure, match="invalid_real_semantics"):
         require_projection_compatibility_v2("Items", current, proposed, current_format=format)
     require_projection_compatibility_v2("Items", (), (), current_format="native")
+
+
+@pytest.mark.parametrize("resource", ["Items", "BusinessPartners", "Orders", "Invoices"])
+def test_header_lookahead_validation_never_invents_document_children(resource):
+    record = copy.deepcopy(corpus()[resource][0])
+    record.pop("DocumentLines", None)
+    assert validate_native_header_v2(resource, record) == record
+    key = resource_manifest_v2(resource)["key"][0]
+    missing = {name: value for name, value in record.items() if name != key}
+    for wrong in (missing, {**record, "U_Unapproved": "hidden"}):
+        with pytest.raises(SapB1Failure, match="invalid_real_projection"):
+            validate_native_header_v2(resource, wrong)
+    if resource in ("Orders", "Invoices"):
+        with pytest.raises(SapB1Failure, match="invalid_real_projection"):
+            validate_native_record_v2(resource, record)
+    assert validate_native_header_v2(resource, record) == record
