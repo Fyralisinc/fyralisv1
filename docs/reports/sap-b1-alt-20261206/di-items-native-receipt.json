@@ -1,0 +1,97 @@
+{
+  "source_revision": "0c0beeea26fb4b0d987ad750c112e84be61f3506",
+  "command": [
+    "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/.venv/bin/python",
+    "deploy/local/erp-core/run.py",
+    "--receipt",
+    "/home/prajwal-adhikari/Desktop/saurya fyralis/.sap-b1-alt-runtime-20261206/native-a2-di-master-infrastructure.json",
+    "--",
+    "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/.venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/e2e/test_sap_b1_lab_verified_cycle.py::test_di_api_items_native_helper_custody_coverage_app_and_credential_free_replay",
+    "--tb=short",
+    "-x",
+    "--junitxml=/home/prajwal-adhikari/Desktop/saurya fyralis/.sap-b1-alt-runtime-20261206/native-a2-di-master.xml"
+  ],
+  "exit_code": 0,
+  "source_count": 4298,
+  "changed_sources": [],
+  "changed_artifacts": [],
+  "artifacts_after": {
+    "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/.venv/bin/python": "339de109f072e52523066d97a2b3372e358a10cc00c6a9df62c28a6618061900",
+    "/home/prajwal-adhikari/Desktop/saurya fyralis/.sap-b1-alt-runtime-20261206/dotnet/dotnet": "99eb018192769d9964612afa04914e3c56187d87de1918426c0ade866db467a8",
+    "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/services/sap-b1-di-helper/bin/Debug/net10.0/SapB1DiHelper.dll": "dcffa07470523e25198af14b615e2c759430fb5d8d48336fe5f1a304315c1174",
+    "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/services/sap-b1-di-helper/bin/Debug/net10.0/SapB1DiHelper.runtimeconfig.json": "f9bc8e9f0c46247078ed47309f19a7576b4b94e4300e9de0003917d6bd2d667a",
+    "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/services/sap-b1-di-helper/bin/Debug/net10.0/SapB1DiHelper.deps.json": "101e80a3705b2eeeca9fca73d87b1bcbb35f3910907421ba044a6e7a783698e6"
+  },
+  "qualification": "OFFLINE Items native path passed; final shared security/recovery acceptance pending",
+  "method": "di_api",
+  "resource": "Items",
+  "runtime": "Linux, .NET SDK10.0.404, actual compiled fake helper; no COM",
+  "source_manifest_sha256": "934deb4b49b752b0fb7d57c956caefbf5959b6b00c1e8deb0a1e73a12e8f6d82",
+  "junit": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "1",
+    "time": "46.739",
+    "timestamp": "2026-12-06T13:11:09.906551+05:45",
+    "hostname": "Anton"
+  },
+  "infrastructure": {
+    "child_exit_code": 0,
+    "claim": "synthetic-local-infrastructure-only",
+    "edge_client_certificates_rejected_by_kafka": [
+      "a",
+      "b"
+    ],
+    "images": {
+      "kafka": "apache/kafka@sha256:836cafdad9f4825880d7cf1d5a21202915ae2527bd0ef1c3600c526ed7814d1f",
+      "postgres": "pgvector/pgvector:0.8.6-pg16-bookworm@sha256:eac621400b7b7ff52493883e41e930e3d104695fea5b68cc0c42370cf7880067",
+      "s3": "rustfs/rustfs@sha256:ed9210d6411d77ffceb70d94b964a3cb7d225983368bc25bebe01e995293dcc2"
+    },
+    "isolated_gateway_network": true,
+    "kafka_client_certificate_required": true,
+    "kafka_port": 38709,
+    "kafka_tls_version": "TLSv1.3",
+    "kafka_untrusted_certificate_rejected": true,
+    "owned_resources_retired": true,
+    "postgres_port": 45345,
+    "postgres_transport": "native-TLS-verify-full",
+    "s3_encryption": "aws:kms",
+    "s3_port": 33213,
+    "s3_roundtrip_bytes": 44,
+    "s3_roundtrip_sha256": "5b8973ffa309fcefa48b1365b6bc67bcccd9fbb924cc038150040bb397320deb",
+    "s3_stored_plaintext_absent": true,
+    "s3_transport": "native-https-verified",
+    "s3_untrusted_certificate_rejected": true,
+    "schema_version": "erp-native-tls-infrastructure-v1"
+  },
+  "workload": {
+    "records": 32,
+    "page_sizes": [
+      8,
+      8,
+      8,
+      8,
+      0
+    ],
+    "top_level_operations": 52,
+    "enumeration_candidates": 160,
+    "lookup_candidates": 1024,
+    "projected_field_accesses": 192,
+    "projection_serializations": 32,
+    "issued_app_reads": 32,
+    "stable_evidence_after_replay": 32,
+    "delivery_receipts_after_replay": 64
+  },
+  "limitations": [
+    "Actual COM backend not implemented",
+    "Actual Windows/SDK/company qualification not executed",
+    "Canonical exact-resource/typed-profile security repair and independent shared native QA pending",
+    "No ENGINE/SDK/REAL qualification"
+  ]
+}

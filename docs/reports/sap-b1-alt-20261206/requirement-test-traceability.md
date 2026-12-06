@@ -15,7 +15,7 @@ Date: 2026-12-06. Obligations from the [authoritative plan](../../plans/sap-b1-d
 | DI-02 | DI / T2 | OFFLINE | IN PROGRESS | Compiled fake helper under master security repair; independent QA pending |
 | DI-03 | DI / T2 | OFFLINE | IN PROGRESS | Compiled fake helper under master security repair; independent QA pending |
 | DI-04 | DI / T2 | SDK | BLOCKED — infrastructure/authorization | No executed proof yet |
-| CORE-01 | Native / T3 | OFFLINE | IN PROGRESS | [SQL native pass](sql-items-native-receipt.json), 32 ordinary app reads; DI native pending |
+| CORE-01 | Native / T3 | OFFLINE | IN PROGRESS | [SQL](sql-items-native-receipt.json) and [DI](di-items-native-receipt.json) native paths passed, 32 ordinary app reads each; independent shared QA pending |
 | CORE-02 | Native / T3 | OFFLINE | NOT STARTED | No executed proof yet |
 | CORE-03 | Native / T3 | OFFLINE | NOT STARTED | No executed proof yet |
 | CORE-04 | Native / T3 | OFFLINE | NOT STARTED | No executed proof yet |

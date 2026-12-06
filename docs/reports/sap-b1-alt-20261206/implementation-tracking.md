@@ -7,14 +7,15 @@ Authority: the owner's December 6 execution directive and
 
 ## Current position
 
-A0 contracts/native binding/cold replay are independently accepted. SQL Server-shaped Items
+A0 raw/native binding and cold replay passed earlier independent review; later canonical profile
+findings reopen final ALT-02/03 acceptance until A3 repair. SQL Server-shaped Items
 has passed OFFLINE/native acceptance at `74051d49`: 32 fabricated records, five source pages,
 ordinary authorized app reads, independent coverage correction and credential-free cold/broker replay.
-The DI helper first unit is undergoing master security review; its native path is next. All six
-specialists have been spawned progressively with verified actual configurations. Tester 1 has
+The DI helper/native Items path also passed at `0c0beeea`; shared A3 security/recovery remains the
+blocking final gate. All six specialists have been spawned progressively with verified actual configurations. Tester 1 has
 independently passed 32 reader cases. Tester 2 and Lead reviewed DI security history and corrected
-startup subsets; Tester 3 is preparing native QA. A nested fake-helper trace undercount found by
-master is being corrected before A2 freeze.
+startup subsets; Tester 3 has reproduced the canonical defects and begun independent native QA.
+The nested fake-helper trace undercount was corrected before the A2 freeze.
 
 Preserve Service Layer V1, historical SQL, native guards, CI skip, held 3.507275s/2s ERP performance
 work and all live/production/model/scheduling restrictions. The initial engineering exit is the
@@ -53,10 +54,10 @@ later A3 acceptance still requires both complete paths. A8/outbound-only mode re
 
 | Package | Status | Owner | Tests / acceptance | Blocker or next gate |
 | --- | --- | --- | --- | --- |
-| A0 | ACCEPTED | Specialist 1 + native owner + master | ALT-01..03 | Independent QA accepted bounded OFFLINE/native binding and cold replay; real profiles unqualified |
+| A0 | IN PROGRESS | Specialist 1 + native owner + master | ALT-01..03 | Earlier raw/native binding accepted; later canonical findings reopen final ALT-02/03 until A3 correction |
 | A1 | OFFLINE QUALIFIED | Specialist 2 + native owner | DB-01..03, SQL CORE-01 | Master native run passed; independent reader QA passed, lead consolidation pending |
-| A2 | IN PROGRESS | Specialist 3 + native owner | DI-01..03, CORE-01 | Real compiled .NET fake helper; master security repair under review, native proof pending |
-| A3 | NOT STARTED | Specialist 4 | CORE-02..05 | Both paths and independent QA |
+| A2 | OFFLINE QUALIFIED | Specialist 3 + native owner | DI-01..03, CORE-01 | Functional helper/native Items pass; shared canonical security and native fault QA remain blocking |
+| A3 | IN PROGRESS | Specialist 4 + master + independent Tester 3 | CORE-02..05 | Canonical resource/typed-profile defects require repair; native fault/correction and preserved SL gate pending |
 | A4 ENGINE | BLOCKED | Specialists 2/3 | DB-04 | No supplied authorized SQL Server/HANA instance/driver |
 | A4 SDK | BLOCKED | Specialist 3 | DI-04 | Linux; no Windows/DI SDK/licensed B1 test company |
 | A5 | NOT STARTED | Specialist 5 | MAP-01..03 | Items core and explicit projection/cutover review |
@@ -146,3 +147,22 @@ retained a failing independent trace assertion against the old helper; 52 top-le
 valid, while nested-work qualification is held for truthful candidate/lookup/property counters.
 The explicit projection introduced for tracing must preserve prior extra/missing/duplicate-field
 rejection. Actual COM remains unimplemented engineering, independently from absent Windows SDK.
+
+## A2 native functional checkpoint
+
+Master executed `test_di_api_items_native_helper_custody_coverage_app_and_credential_free_replay`
+on `0c0beeea`: 1 passed / 0 skipped, 46.739s. All 4298 tracked source inputs and five binary/support
+artifacts were unchanged before/after. Actual compiled .NET helper and `read_di_api_page` produced
+five pages, 32 exact records, 52 top-level operations and the corrected nested-work trace. Native
+TLS/KMS custody, canonical Evidence, grounding, 32 issued app originals, wrong-control rejection/
+correction and credential-free cold/broker replay passed. Stable Evidence/source items remained32;
+replay delivery receipts64; Think/outbox consumption0. Infrastructure child0 and owned retirementtrue.
+[Compact receipt](di-items-native-receipt.json). This is OFFLINE, not actual COM or SDK qualification.
+
+A3 begins now. Read-only probes found canonical resource and typed-profile gaps despite raw codec
+containment. Final ALT-02/03/shared security acceptance is reopened until exact canonical guards,
+zero-effect denials and explicit corrected Items successes pass independently. No production data
+was involved. Preserve the actual historical A0 acceptance scope rather than relabeling its old proof.
+One unaccepted early DI sanity artifact-pin file was overwritten; its script/log/traces and later
+red proof survive, but complete original artifact-pin custody is not claimed. Final GREEN native
+source/artifact pins above are complete and separate.
