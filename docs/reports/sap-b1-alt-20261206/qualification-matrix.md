@@ -1,5 +1,17 @@
 # Qualification matrix
 
+## Resumed scope — 2026-12-06
+
+| Profile | Current executed status | Unexecuted qualification |
+| --- | --- | --- |
+| V2 declaration/strict four-resource mapping | Focused OFFLINE components pass; independent QA pending | ENGINE/SDK/REAL |
+| Optional HANA factory, V1 synthetic projection | API construction, pins, TLS and lifecycle mocks pass | CLIENT_IMPORT held for license review; ENGINE/REAL |
+| Shared production COM row materializer | Linked-source offline console proof passes | Actual activation/SDK/company/REAL |
+| V2 complete DB/COM/native/runtime/package path | IN PROGRESS; no complete path acceptance yet | ENGINE/SDK/REAL |
+
+No resumed profile is accepted by historical initial-core results below. See [current review](remaining-engineering.md).
+
+
 All entries refer to new database/DI methods. Existing Service Layer LAB evidence is preserved
 separately and is not a pass for either adapter. Missing prerequisites mean no qualification.
 

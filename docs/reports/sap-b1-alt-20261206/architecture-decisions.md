@@ -1,5 +1,19 @@
 # Architecture decisions
 
+## Resumed real-schema V2 decisions — 2026-12-06
+
+Preserve all historical SL/synthetic V1 contracts and use explicit V2 configs, manifest and wire
+versions on the existing method ingress names. One literal manifest binds queries/types and Python/
+helper package bytes. Native DB column names retain all three amount bases; UDF omission is explicit
+`exclude_all_v2`. Selected metadata allows extra unselected columns and nonkey storage nullability;
+keys require exact unique identity. Required semantic enum nulls fail value validation.
+
+Same production COM algorithm is tested behind a narrow automation interface; no alternate fake
+business algorithm qualifies it. Actual activation/SDK fidelity stays separate. Actual HANA client
+installation/import is held for license review; OFFLINE API mocks do not accept SAP license rights.
+[Current integration/lifecycle](remaining-engineering.md).
+
+
 2026-12-06: master-approved A0 core shape, before implementation.
 
 1. Keep existing Service Layer V1 config, authority digest, codec and snapshots unchanged. Add closed

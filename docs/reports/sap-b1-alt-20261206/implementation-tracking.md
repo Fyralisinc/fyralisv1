@@ -1,5 +1,15 @@
 # SAP B1 database and DI API implementation tracking
 
+## Resumed remaining engineering — IN PROGRESS
+
+The latest owner request resumes actual COM/HANA source implementation, real-schema four-resource
+mapping and packaging. [Current scope/lifecycle/review](remaining-engineering.md) owns this phase;
+the initial accepted Items core below remains historical. Contracts, HANA API mock construction,
+production COM row materializer and mapping are integrated with focused component checks. Actual
+COM activation/session protocol, V2 DB/native integration, installed runtime and independent QA
+are still in progress; they are not accepted from the initial-core receipts.
+
+
 Date: 2026-12-06. Integration owner: master. Branch `codex/fyralis-saurya`.
 Execution base `1d257239`, containing required planning ancestor `116e7bde`.
 Authority: the owner's December 6 execution directive and

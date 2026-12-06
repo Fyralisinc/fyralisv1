@@ -1,5 +1,19 @@
 # Requirement and test traceability
 
+## Resumed obligations — 2026-12-06
+
+The same ALT/DB/DI/CORE/MAP/OPS acceptance IDs now require explicit V2 source/runtime evidence.
+Current component witnesses: `test_sap_b1_real_contracts.py` (closed V2 scope/budgets),
+`test_sap_b1_database_hana.py` (optional-client API/pins/TLS mocks), `tests/di_helper_v2`
+(shared production row materializer), and `test_sap_b1_mapping.py` (four-resource native/SL
+semantics, child bounds, exact loss and correction). `test_public_seam_parity.py` and the contract
+snapshot preserve all1024 old model schemas while adding eight new V2 models.
+
+These are component checks, with overlapping cases. Complete V2 native custody/application reads,
+security/recovery/cutover and installed packaging plus independent QA remain required. No ENGINE,
+SDK or REAL obligation is discharged by mock results. [Current review](remaining-engineering.md).
+
+
 Date: 2026-12-06. Obligations from the [authoritative plan](../../plans/sap-b1-database-di-api-ingestion-20261206.md); independent oracles and existing witness inventory are in the [QA strategy](qa-strategy.md). Partial results below are bounded by their named proof; unexecuted rows remain obligations.
 
 | ID | Engineering / independent QA | Required level | Status | Executed proof and gap |
