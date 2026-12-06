@@ -377,7 +377,9 @@ def _supervise_database_page(
                 while clock.monotonic() < until and parent.poll(max(0, until - clock.monotonic())):
                     if parent.recv_bytes(128) in (b"ok", b"cancelled"):
                         break
-        cleanup_transport_lost = outstanding and type(error) in (
+        # A cleanup permit send can fail before outstanding is set. Its count
+        # advances only after the fresh authority check; denial keeps count zero.
+        cleanup_transport_lost = type(error) in (
             EOFError,
             OSError,
             BrokenPipeError,

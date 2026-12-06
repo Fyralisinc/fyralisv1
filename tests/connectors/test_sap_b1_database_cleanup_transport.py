@@ -3,6 +3,7 @@
 import multiprocessing
 import os
 from dataclasses import dataclass
+from types import SimpleNamespace
 
 import pytest
 
@@ -127,3 +128,61 @@ def test_cleanup_authority_withdrawal_still_propagates_after_page_ack(tmp_path, 
             driver_factory=ExitOnCloseFactory(factory),
         )
     assert not multiprocessing.active_children()
+
+
+@pytest.mark.parametrize("version", [1, 2])
+def test_worker_death_before_cleanup_send_preserves_page_and_does_not_reread(
+    tmp_path, monkeypatch, version
+):
+    config, reader, decoder, factory, _, contacts = setup(version, tmp_path / "trace")
+    real_context = multiprocessing.get_context("spawn")
+    processes = []
+
+    class ParentPipe:
+        def __init__(self, pipe):
+            self.pipe = pipe
+
+        def send(self, command):
+            if command == "cleanup":
+                processes[-1].terminate()
+                processes[-1].join(1)
+                assert not processes[-1].is_alive()
+                self.pipe.send(command)  # The real peer is dead: raises BrokenPipeError.
+                raise AssertionError("dead cleanup peer unexpectedly accepted send")
+            self.pipe.send(command)
+
+        def poll(self, timeout):
+            return self.pipe.poll(timeout)
+
+        def recv_bytes(self, maximum):
+            return self.pipe.recv_bytes(maximum)
+
+        def close(self):
+            self.pipe.close()
+
+    def pipe():
+        parent, child = real_context.Pipe()
+        return ParentPipe(parent), child
+
+    def process(**kwargs):
+        child = real_context.Process(**kwargs)
+        processes.append(child)
+        return child
+
+    context = SimpleNamespace(Pipe=pipe, Process=process)
+    monkeypatch.setattr(
+        "fyralis.connectors.sap_b1.database.multiprocessing.get_context", lambda _: context
+    )
+    page = reader(
+        config,
+        "",
+        lambda _: SapB1CredentialsV1(config.company_db, "reader", "secret"),
+        check_authority=lambda: None,
+        driver_factory=factory,
+    )
+    assert page.session_cleanup_required and page.logout_contacts == 1
+    assert page.physical_contacts == contacts and len(page.records) == 8
+    original = trace(tmp_path / "trace")
+    assert original.count("connect") == 1 and original.count("close") == 0
+    assert decoder(config, page.raw_response).records == page.records
+    assert trace(tmp_path / "trace") == original and not multiprocessing.active_children()
