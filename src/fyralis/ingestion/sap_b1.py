@@ -132,10 +132,12 @@ def sap_b1_envelope_format_matches(
         ):
             return False
         try:
-            decode_projected_record_v1(envelope.root.payload.content)
+            record = decode_projected_record_v1(envelope.root.payload.content)
         except SapB1Failure:
             return False
-        return True
+        source = sap_source_prefix(str(authority.installation.source_instance_id))
+        item = f"{source}/{authority.approved_config.resource}/{quote(record['ItemCode'], safe='')}"
+        return envelope.root.payload.source_item_key == item
     return (
         envelope.raw_lineage.ingress_kind == "sap_b1_poll"
         and envelope.producer_versions.normalizer_version == SAP_NORMALIZER_VERSION

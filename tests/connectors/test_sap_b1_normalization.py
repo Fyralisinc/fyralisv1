@@ -716,3 +716,81 @@ def test_alternate_canonical_projection_refuses_before_observer_then_corrected_i
     )
     assert isinstance(accepted, AdaptedEvidenceCommandV1)
     assert '"AvgPrice":5,' in accepted.candidate.content
+
+
+@pytest.mark.parametrize("method", ["database", "di_api"])
+def test_alternate_observer_identity_matches_decoded_key_before_metadata(method):
+    from fyralis.app.sap_b1_authority import observe_sap_b1_authority_v1
+    from fyralis.connectors.sap_b1.alternate_types import METHOD_CONFIG_ADAPTER
+    from fyralis.connectors.sap_b1.extraction import encode_extraction
+    from fyralis.connectors.sap_b1.types import FINAL_CURSOR
+    from fyralis.ingestion.sap_b1 import (
+        TrustedSapB1AlternateAuthorityV1,
+        sap_b1_envelope_format_matches,
+        sap_b1_registered_format,
+    )
+    from tests.connectors.test_sap_b1_alternate_contracts import profile, record
+
+    config = METHOD_CONFIG_ADAPTER.validate_python(profile(method))
+    page = encode_extraction(config, (record(),), "", FINAL_CURSOR, True)
+    _, delivery, _, _, _ = setup()
+    registered = sap_b1_registered_format(config)
+    message = deserialize_raw_capture_message(delivery.message).model_copy(
+        update={
+            "ingress_kind": registered.ingress_kind,
+            "object_content_digest": page.raw_digest,
+            "object_content_length": len(page.raw_response),
+        }
+    )
+    envelope = deserialize_normalized_envelope(
+        SapB1RawNormalizerV1(
+            {
+                ("sap-tenant", "sap-fixture-source-a"): (config,),
+            }
+        )(message, page.raw_response, delivery)[0].payload
+    )
+    base, descriptor = authority_and_descriptor(envelope)
+    authority = TrustedSapB1AlternateAuthorityV1(
+        **base.model_dump(exclude={"authority_digest"}),
+        authority_digest=registered.authority_digest,
+        approved_config=config,
+    )
+    forged = envelope.model_copy(
+        update={
+            "root": envelope.root.model_copy(
+                update={
+                    "payload": envelope.root.payload.model_copy(
+                        update={
+                            "source_item_key": envelope.root.payload.source_item_key + "-mismatch",
+                        }
+                    ),
+                }
+            )
+        }
+    )
+    attempts = []
+
+    class MetadataAttempt(Exception):
+        pass
+
+    def metadata():
+        attempts.append("metadata")
+        raise MetadataAttempt()
+
+    assert not sap_b1_envelope_format_matches(forged, authority)
+    assert isinstance(
+        adapt_sap_b1_snapshot_v1(forged, authority=authority, active_descriptor=descriptor),
+        RejectedNormalizedEnvelopeV1,
+    )
+    with pytest.raises(PermissionError, match="observation authority"):
+        observe_sap_b1_authority_v1(metadata, forged, authority)
+    assert attempts == []
+    assert sap_b1_envelope_format_matches(envelope, authority)
+    assert isinstance(
+        adapt_sap_b1_snapshot_v1(envelope, authority=authority, active_descriptor=descriptor),
+        AdaptedEvidenceCommandV1,
+    )
+    # Corrected identity reaches the unchanged existing metadata owner.
+    with pytest.raises(MetadataAttempt):
+        observe_sap_b1_authority_v1(metadata, envelope, authority)
+    assert attempts == ["metadata"]
