@@ -1,0 +1,93 @@
+using SapB1DiHelper.V2;
+
+static class Proof
+{
+    static int passed;
+    static void Check(bool condition) { if (!condition) throw new Exception("offline assertion failed"); }
+    static void Case(string name, Action action)
+    {
+        action(); passed++; Console.WriteLine("PASS " + name);
+    }
+    static DiAutomationFailure Refused(Action action, string condition)
+    {
+        try { action(); } catch (DiAutomationFailure error) { Check(error.Condition == condition); return error; }
+        throw new Exception("expected fixed refusal");
+    }
+    static int Main()
+    {
+        Case("exact-string-values-owner-release", () =>
+        {
+            ComWorkLedger ledger = new();
+            FakeRowset rows = new(ledger, [["1234567890123.123456", "0"], ["", "1"]]);
+            SdkTextCell[][] actual = ComRows.ReadAndRelease(rows, 2, 2, ledger);
+            Check(actual[0][0].WithNullFlag(actual[0][1]) == "1234567890123.123456");
+            Check(actual[1][0].WithNullFlag(actual[1][1]) is null);
+            Check(ledger.Counts["recordset_rows"] == 2 && ledger.Counts["field_cells"] == 4);
+            Check(ledger.Counts["move_next"] == 2 && ledger.Counts["eof_checks"] == 3);
+            Check(ledger.Counts["release_calls"] == 1 && rows.Releases == 1);
+        });
+        Case("reject-double-without-coercion-and-correct", () =>
+        {
+            ComWorkLedger ledger = new(); FakeRowset rows = new(ledger, [[1.25]]);
+            Refused(() => ComRows.ReadAndRelease(rows, 1, 1, ledger), "di_string_variant_required");
+            Check(rows.Releases == 1);
+            Check(ComRows.ReadAndRelease(new FakeRowset(new(), [["1.25"]]), 1, 1, new())[0][0].Text == "1.25");
+        });
+        Case("SQL-null-needs-exact-null-flag", () =>
+        {
+            FakeRowset rows = new(new(), [[DBNull.Value, "1"]]);
+            var cells = ComRows.ReadAndRelease(rows, 2, 1, new());
+            Check(cells[0][0].IsSqlNull && cells[0][0].WithNullFlag(cells[0][1]) is null);
+            Refused(() => cells[0][0].WithNullFlag(SdkTextCell.FromVariant("0")), "di_null_flag_mismatch");
+            Refused(() => SdkTextCell.FromVariant("known-text").WithNullFlag(cells[0][1]), "di_null_flag_mismatch");
+            Refused(() => default(SdkTextCell).WithNullFlag(SdkTextCell.FromVariant("0")), "di_null_flag_mismatch");
+            Check(rows.Releases == 1);
+        });
+        Case("empty-and-sentinel-cap", () =>
+        {
+            Check(ComRows.ReadAndRelease(new FakeRowset(new(), []), 2, 9, new()).Length == 0);
+            FakeRowset rows = new(new(), [["a"], ["b"]]);
+            Refused(() => ComRows.ReadAndRelease(rows, 1, 1, new()), "di_row_limit"); Check(rows.Releases == 1);
+        });
+        Case("wrong-column-count-and-correction", () =>
+        {
+            FakeRowset rows = new(new(), [["a"]]);
+            Refused(() => ComRows.ReadAndRelease(rows, 2, 1, new()), "di_schema_mismatch"); Check(rows.Releases == 1);
+            Check(ComRows.ReadAndRelease(new FakeRowset(new(), [["a", "b"]]), 2, 1, new()).Length == 1);
+        });
+        Case("global-row-budget-across-queries", () =>
+        {
+            ComWorkLedger ledger = new();
+            ComRows.ReadAndRelease(new FakeRowset(ledger, Enumerable.Range(0, 160).Select(_ => new object?[] { "x" }).ToArray()), 1, 160, ledger);
+            FakeRowset extra = new(ledger, [["x"]]);
+            Refused(() => ComRows.ReadAndRelease(extra, 1, 1, ledger), "di_nested_budget"); Check(extra.Releases == 1);
+        });
+        Case("release-failure-preserves-primary", () =>
+        {
+            FakeRowset rows = new(new(), [[1.25]]) { FailRelease = true };
+            var error = Refused(() => ComRows.ReadAndRelease(rows, 1, 1, new()), "di_string_variant_required"); Check(error.CleanupRequired && rows.Releases == 1);
+            FakeRowset valid = new(new(), [["1.25"]]) { FailRelease = true };
+            Check(Refused(() => ComRows.ReadAndRelease(valid, 1, 1, new()), "di_release_failed").CleanupRequired);
+        });
+        Console.WriteLine($"OFFLINE shared production rowset proof: {passed} passed; no Windows/SDK qualification");
+        return 0;
+    }
+
+    sealed class FakeRowset(ComWorkLedger ledger, object?[][] values) : IComRowset
+    {
+        readonly int owner = Environment.CurrentManagedThreadId;
+        int position;
+        internal int Releases { get; private set; }
+        internal bool FailRelease { get; init; }
+        void Owner() => Check(owner == Environment.CurrentManagedThreadId);
+        public int ColumnsCount { get { Owner(); return values.Length == 0 ? 2 : values[0].Length; } }
+        public bool Eof { get { Owner(); return position == values.Length; } }
+        public object? Value(int ordinal) { Owner(); return values[position][ordinal]; }
+        public void MoveNext() { Owner(); position++; }
+        public void Dispose()
+        {
+            Owner(); Releases++; Check(Releases == 1); ledger.Release(OwnedComKind.Recordset);
+            if (FailRelease) throw new Exception("secret vendor text must not escape");
+        }
+    }
+}
