@@ -20,6 +20,10 @@ from fyralis.connectors.runtime import (
     provision_ingestion_topics_v1,
 )
 from fyralis.connectors.sap_b1.acquisition import SapB1CloudExecutorV1, sap_b1_authority_digest
+from fyralis.connectors.sap_b1.alternate_types import (
+    alternate_ingress,
+    sap_b1_alternate_authority_digest,
+)
 from fyralis.connectors.sap_b1.types import SapB1ConfigV1, SapB1CredentialsV1
 from fyralis.foundation import SourceInstanceId, TenantId
 from tests.support.erp_synthetic import kafka_config, s3_config
@@ -61,7 +65,11 @@ def approved(
         connector_installation_id=installation_id or "sap-fixture-" + uuid.uuid4().hex,
         installation_generation=generation,
         source_type="sap_b1",
-        authority_digest=sap_b1_authority_digest(config),
+        authority_digest=(
+            sap_b1_authority_digest(config)
+            if isinstance(config, SapB1ConfigV1)
+            else sap_b1_alternate_authority_digest(config)
+        ),
         credential_reference=config.credential_ref,
         enabled=True,
     )
@@ -177,7 +185,17 @@ def native_pipeline(
                 accepted_stages=("normalized", "control"),
             )
             stack.callback(canonical.close)
-            trace = NativeSapTrace(connect, group)
+            trace = NativeSapTrace(
+                connect,
+                group,
+                approved_ingresses=frozenset(
+                    "sap_b1_poll"
+                    if isinstance(binding, SapB1ConfigV1)
+                    else alternate_ingress(binding)
+                    for configs in bindings.values()
+                    for binding in configs
+                ),
+            )
             raw_recorded = RecordedConsumer(raw)
             raw_worker = build_sap_b1_raw_worker_v1(
                 bindings=bindings,
@@ -196,6 +214,7 @@ def native_pipeline(
                 consumer=recorded,
                 cluster_id="sap-b1-native",
                 clock=lambda: NOW,
+                bindings=bindings,
             )
 
             def observed_canonical():

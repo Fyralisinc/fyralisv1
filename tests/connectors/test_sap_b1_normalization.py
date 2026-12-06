@@ -499,3 +499,33 @@ def test_alt03_registered_exact_format_cold_replay_and_strict_adapter(method, tm
     )
     assert cold.returncode == 0, cold.stderr
     assert json.loads(cold.stdout) == [hashlib.sha256(o.payload).hexdigest() for o in outputs]
+
+
+@pytest.mark.parametrize("ingress", ["sap_b1_database_poll", "sap_b1_di_api_poll"])
+def test_native_trace_default_scope_refuses_alternate_then_explicit_scope_accepts(ingress):
+    from tests.support.sap_b1_trace import NativeSapTrace
+
+    _, delivery, _, _, _ = setup()
+    legacy = NativeSapTrace(None, "default-scope")
+    assert legacy._raw_metadata(delivery, None)["ingress_kind"] == "sap_b1_poll"
+    message = deserialize_raw_capture_message(delivery.message).model_copy(
+        update={"ingress_kind": ingress}
+    )
+    altered = delivery.model_copy(
+        update={
+            "message": json.dumps(
+                message.model_dump(mode="json"),
+                sort_keys=True,
+                ensure_ascii=False,
+                separators=(",", ":"),
+            ).encode()
+        }
+    )
+    with pytest.raises(AssertionError):
+        legacy._raw_metadata(altered, None)
+    exact = NativeSapTrace(None, "explicit-scope", approved_ingresses=frozenset({ingress}))
+    assert exact._raw_metadata(altered, None)["ingress_kind"] == ingress
+    with pytest.raises(AssertionError):
+        exact._raw_metadata(delivery, None)
+    with pytest.raises(ValueError):
+        NativeSapTrace(None, "unknown-scope", approved_ingresses=frozenset({"unknown"}))
