@@ -100,3 +100,16 @@ Preserved original manifest unchanged; private successor `manifest-corrected.jso
 and pins the original manifest itself. Rechecked current1886a37a reader SHA256 against
 `repaired-manifest.json`: exact match `e44f7a864dd359ef856ba06daf7b50e4bfeb6464c75d68f8218304ced97e5dbe`.
 Only metadata and this report changed; no qualification tests rerun and no result changed.
+
+
+QA harness portability follow-up: the runtime executable is now supplied explicitly through
+`FYRALIS_DI_TEST_DOTNET`, resolved inside the `inputs` fixture; importing/collecting the module
+requires no environment lookup. No nested-worktree location is assumed. Missing opt-in runtime
+skips with an explicit prerequisite reason; qualification execution must set the variable.
+The helper DLL build target remains explicitly `services/sap-b1-di-helper/bin/Release/net10.0/SapB1DiHelper.dll`;
+run the documented `dotnet build --configuration Release` first. COM argv reuses the pinned
+`command.argv[0]`. Scoped command adds
+`FYRALIS_DI_TEST_DOTNET=<isolated-runtime>/dotnet/dotnet` and selects only
+`-k unimplemented_com`; that single case also runs the corrected fake read. Receipt
+`pytest-portable-startup.log` records the pass; `portable-manifest.json` pins the final QA source
+and unchanged1886 reader. Ruff check/format and whitespace checks pass. No other behavior rerun.

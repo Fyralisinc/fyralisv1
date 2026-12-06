@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import struct
 import subprocess
 import time
@@ -16,7 +17,6 @@ from fyralis.connectors.sap_b1.di_api import DiApiHelperCommand, read_di_api_pag
 from fyralis.connectors.sap_b1.types import FINAL_CURSOR, SapB1CredentialsV1, SapB1Failure
 
 ROOT = Path(__file__).resolve().parents[2]
-DOTNET = ROOT.parent.parent / ".sap-b1-alt-runtime-20261206/dotnet/dotnet"
 DLL = ROOT / "services/sap-b1-di-helper/bin/Release/net10.0/SapB1DiHelper.dll"
 SECRET = "QA_DI_PRIVATE_SENTINEL_7821"
 
@@ -48,6 +48,12 @@ def config():
 
 @pytest.fixture
 def inputs(tmp_path):
+    runtime = os.environ.get("FYRALIS_DI_TEST_DOTNET")
+    if not runtime:
+        pytest.skip("Set FYRALIS_DI_TEST_DOTNET to the explicit isolated SDK executable")
+    dotnet = Path(runtime)
+    assert dotnet.is_absolute() and dotnet.is_file()
+    assert DLL.is_file(), "Build services/sap-b1-di-helper with --configuration Release first"
     # The source numeric token is authored literally, never through the production mapper.
     records = [
         dict(
@@ -68,10 +74,10 @@ def inputs(tmp_path):
     )
     trace = tmp_path / "trace.jsonl"
     command = DiApiHelperCommand(
-        (str(DOTNET), str(DLL), "--fake", str(fixture), "--trace", str(trace)),
+        (str(dotnet), str(DLL), "--fake", str(fixture), "--trace", str(trace)),
         str(DLL),
         sha(DLL),
-        sha(DOTNET),
+        sha(dotnet),
         sha(DLL.with_suffix(".runtimeconfig.json")),
         sha(DLL.with_suffix(".deps.json")),
     )
@@ -369,7 +375,7 @@ def test_helper_independent_watchdog_bounds_hang_after_parent_eof(inputs):
 
 def test_unimplemented_com_startup_preserves_safe_actionable_classification(inputs, monkeypatch):
     _, trace, command = inputs
-    com = replace(command, argv=(str(DOTNET), str(DLL), "--com"))
+    com = replace(command, argv=(command.argv[0], str(DLL), "--com"))
     cfg = config().model_copy(update={"consistency": "owner_stable_extract"})
     resolutions, children = [], []
     original = subprocess.Popen
