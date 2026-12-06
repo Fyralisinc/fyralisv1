@@ -4,15 +4,21 @@
 
 | Profile | Current executed status | Unexecuted qualification |
 | --- | --- | --- |
-| V2 declaration/strict four-resource mapping | Focused OFFLINE components pass; independent QA pending | ENGINE/SDK/REAL |
-| Optional HANA factory, V1 synthetic projection | API construction, pins, TLS and lifecycle mocks pass | CLIENT_IMPORT held for license review; ENGINE/REAL |
-| Shared production COM row materializer | Linked-source offline console proof passes | Actual activation/SDK/company/REAL |
-| V2 complete DB/COM/native/runtime/package path | IN PROGRESS; no complete path acceptance yet | ENGINE/SDK/REAL |
+| V2 declarations/four-resource native and SL mapping | Focused components and independent DB/schema/COM semantic oracles pass | ENGINE/SDK/REAL |
+| Actual optional HANA factory, V1/V2 | Pins, identity, TLS options, metadata, bounded supervised reads and recovery OFFLINE proof reviewed | CLIENT_IMPORT held for license review; ENGINE/REAL |
+| Actual Windows COM backend/session/IPC | Production kernel executes with fake automation: independent44, protocol31, console26; legacy DI54 separately pass | Actual Windows activation/SDK/company/REAL NOT RUN |
+| Linux configured runtime / source wheel | Final deployment49; outside-checkout installed helper builds and reads32 per resource; local artifact check is nonexecuting | Windows Python role ACL/topology and ENGINE/SDK/REAL NOT RUN |
+| Optional pyodbc5.5.0 Python bridge | CLIENT_IMPORT verified in isolated and installed package targets, pinned native SHA | Microsoft ODBC driver connection/ENGINE/REAL NOT RUN |
+| Complete V2 native cutover/rollback and final app acceptance | IN PROGRESS; QA3 active, root native authority/CAS29 pass separately | ENGINE/SDK/REAL |
 
 No resumed profile is accepted by historical initial-core results below. See [current review](remaining-engineering.md).
 
 
-All entries refer to new database/DI methods. Existing Service Layer LAB evidence is preserved
+## Historical initial Items acceptance — source9b61331b
+
+The following rows preserve the original accepted checkpoint and its then-unimplemented gaps;
+the resumed-scope table above and final extension report own current engineering status.
+All historical entries refer to new database/DI methods. Existing Service Layer LAB evidence is preserved
 separately and is not a pass for either adapter. Missing prerequisites mean no qualification.
 
 | Method / resource | Engine or SDK | Profile / runtime | OFFLINE | ENGINE | SDK | REAL |

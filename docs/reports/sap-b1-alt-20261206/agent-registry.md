@@ -38,11 +38,20 @@ New isolated worktrees are under `.sap-b1-ext-worktrees/`; historical initial-co
 | --- | --- | --- |
 | root | main | Architecture/review/shared records/public facades; active |
 | alt_contracts | contracts | V2 declarations/budgets reviewed and integrated; focused59 pass |
-| alt_database | database | Optional HANA V1 factory reviewed/integrated; mocked14 pass; V2 pending |
-| alt_di | di | Shared production COM rowset reviewed/integrated, seven console cases pass; activation/session/IPC active |
-| alt_mapping | mapping | Shared real-schema manifest, strict four-resource mapping/semantic/loss work active |
-| alt_native | native | V2 codec/authority/native dispatch active, one writer for shared consumers |
-| alt_runtime | not yet resumed | Explicit method/readiness/installed packaging next |
-| alt_qa_lead and three testers | qa reserved | Independent acceptance planned; not yet executed for resumed scope |
+| alt_database | database | Actual HANA/ODBC factories, selected metadata and V2 readers integrated; independent DB evidence reviewed |
+| alt_di | di | Actual Windows COM/session/protocol and Python supervision integrated; independent production-kernel OFFLINE evidence reviewed |
+| alt_mapping | mapping | Shared real-schema/query manifest and four-resource native/SL semantic/loss mapping integrated |
+| alt_native | native | V2 dispatch, retained custody and fresh publication/CAS guards integrated; cutover/rollback implementation active |
+| alt_runtime | runtime | Explicit method/readiness and exact helper-source wheel inventory integrated; installed proof reviewed |
+| alt_qa_lead | qa | Independent QA1/QA2/package checkpoints reviewed; final native acceptance pending |
+| tester1 | qa-db | Independent DB55, corrected34 and added2 evidence reviewed; clean QA-only donor integrated |
+| tester2 | qa-di | Independent COM44, reused protocol31 and console26 evidence reviewed; clean QA-only donor integrated |
+| tester3 | qa-native | Preparing current all-resource native/parity/cutover/package acceptance |
 
 The SAP HANA client license/import gate is retained separately: no actual SAP client import or redistribution occurred. New proof outputs live outside Git in `.sap-b1-ext-runtime-20261206`.
+
+Root independently verified all11 latest actual session contexts again in
+`remaining-model-verification.json`: exact root `gpt-6.1-sol`/`high`, all ten children
+`gpt-6.1-sol`/`medium`. Progressive reuse of the requested hierarchy stays within four slots.
+No production files were assigned to QA. Source/test donors were reviewed as actual diffs rather
+than restoring older branch directories; original branches and failed receipts remain preserved.

@@ -9,9 +9,16 @@ Current component witnesses: `test_sap_b1_real_contracts.py` (closed V2 scope/bu
 semantics, child bounds, exact loss and correction). `test_public_seam_parity.py` and the contract
 snapshot preserve all1024 old model schemas while adding eight new V2 models.
 
-These are component checks, with overlapping cases. Complete V2 native custody/application reads,
-security/recovery/cutover and installed packaging plus independent QA remain required. No ENGINE,
-SDK or REAL obligation is discharged by mock results. [Current review](remaining-engineering.md).
+Current independent DB/schema/COM and installed-package evidence is reviewed in the
+[extension QA assessment](extension-qa-assessment.md). Actual reader/supervisor/COM production
+kernel executes; full native cutover/rollback and QA3 application acceptance remain in progress.
+Root's frozen29-case authority/CAS and full legacyDI54-case transport gates pass separately.
+No ENGINE, SDK or REAL obligation is discharged by mock results. [Current review](remaining-engineering.md).
+
+## Historical initial Items traceability — source9b61331b
+
+The following rows preserve the initial checkpoint. Their then-unimplemented wider gaps are
+being closed by the resumed scope above; historical OFFLINE acceptance is not a new-profile pass.
 
 
 Date: 2026-12-06. Obligations from the [authoritative plan](../../plans/sap-b1-database-di-api-ingestion-20261206.md); independent oracles and existing witness inventory are in the [QA strategy](qa-strategy.md). Partial results below are bounded by their named proof; unexecuted rows remain obligations.
