@@ -48,8 +48,23 @@ internal static class SessionProof
                 session.Cleanup();
                 Check(session.Contacts.Values.Sum() == 14 && session.Contacts["read"] == 8);
                 Check(factory.Company!.ObjectCreations == 1 && factory.Company.Business.Reads == 8);
-                Check(session.Work.Counts["recordset_rows"] == 156 && session.Work.Counts["field_cells"] == 2156);
+                Check(session.Work.Counts["recordset_rows"] == 156 && session.Work.Counts["field_cells"] == (engine == "hana" ? 2157 : 2156));
             });
+        Case("HANA-wrong-tenant-same-schema-refusal-and-corrected", () =>
+        {
+            using ComProjection plan = new(BusinessKind.Items, "hana", "SDK_FIXTURE_ALPHA");
+            Fixture wrong = new(BusinessKind.Items, "hana") { Tenant = "OTHER_TENANT" };
+            using (ComSession session = Create(new Factory(wrong), plan))
+            {
+                session.Connect(); Refused(session.Identity, "di_identity_mismatch");
+                Check(!session.Contacts.ContainsKey("schema") && !session.Contacts.ContainsKey("headers"));
+                session.Cleanup();
+            }
+            using ComSession corrected = Create(new Factory(new(BusinessKind.Items, "hana")), plan);
+            Prepare(corrected); Check(corrected.Read(0).GetProperty("ItemCode").GetString() == "A' सामग्री");
+            corrected.Cleanup();
+            Check(plan.IdentityQuery == "SELECT DATABASE_NAME, CURRENT_SCHEMA FROM SYS.M_DATABASE");
+        });
         Case("GetByKey-false-never-reads-stale-identity-no-retry", () =>
         {
             Fixture input = new(BusinessKind.Items, "sqlserver") { MissingSecond = true };
@@ -90,7 +105,7 @@ internal static class SessionProof
         });
         return passed;
     }
-    static ComSession Create(Factory factory, ComProjection plan) => new(factory, new("fixture", "sld:40000", "SDK_FIXTURE_ALPHA", plan.Engine == "hana" ? 9 : 15), new("fixture-user", "fixture-password"), 1000270, plan);
+    static ComSession Create(Factory factory, ComProjection plan) => new(factory, new("fixture", "sld:40000", "SDK_FIXTURE_ALPHA", plan.Engine == "hana" ? 9 : 15, plan.Engine == "hana" ? "TENANT_ALPHA" : null), new("fixture-user", "fixture-password"), 1000270, plan);
     static void Prepare(ComSession session) { session.Connect(); session.Identity(); session.Schema(); session.Headers(null); if (session.NeedsChildren) session.Children(); }
     static object?[] Pairs(params string?[] values) => values.SelectMany(v => new object?[] { v, v is null ? "1" : "0" }).ToArray();
     static object?[] Meta(string table, string name, string type, string length, string nullable = "TRUE", string precision = "0", string scale = "0")
@@ -102,8 +117,11 @@ internal static class SessionProof
         internal object[] Keys;
         internal int HeaderColumns;
         internal bool MissingSecond, FailDisconnect;
+        internal string Tenant = "TENANT_ALPHA";
+        internal bool Hana;
         internal Fixture(BusinessKind resource, string engine)
         {
+            Hana = engine == "hana";
             string date = engine == "hana" ? "DATE" : "DATETIME", integer = engine == "hana" ? "INTEGER" : "INT";
             if (resource == BusinessKind.Items)
             {
@@ -148,7 +166,7 @@ internal static class SessionProof
             Check(sql.StartsWith("SELECT ", StringComparison.Ordinal) && !sql.Contains('{'));
             return kind switch
             {
-                QueryKind.Identity => new Rows(ledger, [["SDK_FIXTURE_ALPHA"]], 1),
+                QueryKind.Identity => input.Hana ? new Rows(ledger, [[input.Tenant, "SDK_FIXTURE_ALPHA"]], 2) : new Rows(ledger, [["SDK_FIXTURE_ALPHA"]], 1),
                 QueryKind.Schema => new Rows(ledger, input.Metadata, 9),
                 QueryKind.Headers => new Rows(ledger, input.Headers, input.HeaderColumns),
                 QueryKind.Children => new Rows(ledger, input.Children, 14),

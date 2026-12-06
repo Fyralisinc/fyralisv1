@@ -42,7 +42,7 @@ internal sealed class ComProjection : IDisposable
     string Template(string name) => Spec.GetProperty("queries").GetProperty(Engine).GetProperty("sdk_text").GetProperty(name).GetString()!;
     internal string MetadataQuery => Spec.GetProperty("metadata_queries").GetProperty(Engine).GetProperty("sdk_text").GetString()!
         .Replace("{schema}", Schema, StringComparison.Ordinal);
-    internal string IdentityQuery => Engine == "sqlserver" ? "SELECT DB_NAME()" : "SELECT CURRENT_SCHEMA FROM DUMMY";
+    internal string IdentityQuery => Engine == "sqlserver" ? "SELECT DB_NAME()" : "SELECT DATABASE_NAME, CURRENT_SCHEMA FROM SYS.M_DATABASE";
     internal string HeaderQuery(JsonElement? after)
     {
         string sql = Template(after is null ? "header_first" : "header_after").Replace("{schema}", Schema, StringComparison.Ordinal);

@@ -48,8 +48,11 @@ internal sealed class ComSession : IDisposable
     });
     internal void Identity() => Source("identity", Stage.Connected, () =>
     {
-        var rows = ComRows.ReadAndRelease(company!.Query(QueryKind.Identity, plan.IdentityQuery), 1, 1, Work);
-        if (rows.Length != 1 || rows[0][0].IsSqlNull || rows[0][0].Text != connection.CompanyDatabase
+        bool hana = plan.Engine == "hana";
+        if (hana && string.IsNullOrEmpty(connection.TenantDatabase)) throw new DiAutomationFailure("di_profile_mismatch");
+        var rows = ComRows.ReadAndRelease(company!.Query(QueryKind.Identity, plan.IdentityQuery), hana ? 2 : 1, 1, Work);
+        if (rows.Length != 1 || rows[0][0].IsSqlNull || rows[0][0].Text != (hana ? connection.TenantDatabase : connection.CompanyDatabase)
+            || (hana && (rows[0][1].IsSqlNull || rows[0][1].Text != connection.CompanyDatabase))
             || company.CompanyDatabase != connection.CompanyDatabase || company.CompanyVersion != expectedCompanyVersion)
             throw new DiAutomationFailure("di_identity_mismatch");
         stage = Stage.Identity; return true;

@@ -67,3 +67,5 @@ errors or missing required lines. One business RCW is reused for up to eight Get
 calls; False is checked before any identity getter because SDK properties remain stale.
 Metadata has nine columns including generated-column denial. The actual SQL wrapper
 maximum is 58 RCWs with this one-object reuse, within the unchanged cap of 64.
+
+HANA identity uses fixed `SELECT DATABASE_NAME, CURRENT_SCHEMA FROM SYS.M_DATABASE` and verifies the approved tenant catalog plus company schema before metadata or header queries. SQL identity remains `DB_NAME()`; CompanyDB and Company.Version readbacks remain required. The extra HANA identity column makes the maximal SQL-style wrapper release ledger 59, within 64. SDK execution remains unqualified.

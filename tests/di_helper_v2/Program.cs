@@ -115,21 +115,21 @@ static class Proof
         {
             ComWorkLedger ledger = new();
             object?[][] Data(int rows, int columns) => Enumerable.Range(0, rows).Select(_ => Enumerable.Repeat<object?>("field", columns).ToArray()).ToArray();
-            ComRows.ReadAndRelease(new FakeRowset(ledger, Data(1, 1)), 1, 1, ledger);
+            ComRows.ReadAndRelease(new FakeRowset(ledger, Data(1, 2)), 2, 1, ledger);
             ComRows.ReadAndRelease(new FakeRowset(ledger, Data(20, 9)), 9, 20, ledger);
             var headers = ComRows.ReadAndRelease(new FakeRowset(ledger, Data(9, 24)), 24, 9, ledger);
             var children = ComRows.ReadAndRelease(new FakeRowset(ledger, Data(128, 14)), 14, 129, ledger);
             Check(headers.Take(8).Count() == 8 && children.Length == 128);
             Check(ledger.Counts["recordset_rows"] == 158 && ledger.Counts["move_next"] == 158);
-            Check(ledger.Counts["eof_checks"] == 162 && ledger.Counts["field_cells"] == 2189);
+            Check(ledger.Counts["eof_checks"] == 162 && ledger.Counts["field_cells"] == 2190);
             // Four Recordsets already released. Exact SQL wrapper worst case adds
-            // 48 ordinal Field RCWs, four Fields collections, ONE cached business RCW, one Company.
-            for (int i = 0; i < 48; i++) ledger.Release(OwnedComKind.Field);
+            // 49 ordinal Field RCWs, four Fields collections, ONE cached business RCW, one Company.
+            for (int i = 0; i < 49; i++) ledger.Release(OwnedComKind.Field);
             for (int i = 0; i < 4; i++) ledger.Release(OwnedComKind.Fields);
             for (int i = 0; i < 1; i++) ledger.Release(OwnedComKind.BusinessObject);
             ledger.Release(OwnedComKind.Company);
-            Check(ledger.Counts["release_calls"] == 58);
-            for (int i = 0; i < 6; i++) ledger.Release(OwnedComKind.Field);
+            Check(ledger.Counts["release_calls"] == 59);
+            for (int i = 0; i < 5; i++) ledger.Release(OwnedComKind.Field);
             Refused(() => ledger.Release(OwnedComKind.Field), "di_nested_budget");
         });
         passed += SessionProof.Run();

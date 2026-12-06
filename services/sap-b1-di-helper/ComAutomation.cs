@@ -46,7 +46,7 @@ internal sealed class CompanyCredentials(string userName, string password)
     public override string ToString() => "[company credentials redacted]";
 }
 
-internal sealed record CompanyConnection(string Server, string SldServer, string CompanyDatabase, int DbServerType);
+internal sealed record CompanyConnection(string Server, string SldServer, string CompanyDatabase, int DbServerType, string? TenantDatabase = null);
 
 internal interface IComActivationFactory
 {
