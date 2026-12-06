@@ -206,6 +206,58 @@ def _command_values(
     return cast(dict[str, object], command.model_dump(mode="json"))
 
 
+class _AcquisitionEffectIdentityV1(Protocol):
+    @property
+    def tenant_id(self) -> str: ...
+
+    @property
+    def source_instance_id(self) -> str: ...
+
+    @property
+    def connector_installation_id(self) -> str: ...
+
+
+def _lock_acquisition_effects_v1(
+    cursor: Any, identity: _AcquisitionEffectIdentityV1, *, exclusive: bool
+) -> None:
+    # Generation is deliberately excluded: a successor must fence the predecessor.
+    key = (
+        "acquisition-effects-v1:"
+        + hashlib.sha256(
+            _canonical_bytes(
+                [
+                    str(identity.tenant_id),
+                    str(identity.source_instance_id),
+                    identity.connector_installation_id,
+                ]
+            )
+        ).hexdigest()
+    )
+    cursor.execute(
+        "SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))"
+        if exclusive
+        else "SELECT pg_advisory_xact_lock_shared(hashtextextended(%s, 0))",
+        (key,),
+    )
+
+
+@contextmanager
+def guard_acquisition_effects_v1(
+    connect: ConnectionFactory,
+    identity: _AcquisitionEffectIdentityV1,
+    *,
+    exclusive: bool = False,
+) -> Iterator[None]:
+    """Serialize effects and authority replacement without requiring row UPDATE grants.
+
+    Acquire this guard before native row locks. Do not nest it on another connection:
+    an intervening queued writer would wait for the outer shared guard indefinitely.
+    """
+    with connect() as connection, connection.transaction(), connection.cursor() as cursor:
+        _lock_acquisition_effects_v1(cursor, identity, exclusive=exclusive)
+        yield
+
+
 class PostgresAcquisitionState:
     def __init__(self, connect: ConnectionFactory) -> None:
         self._connect = connect
@@ -220,6 +272,7 @@ class PostgresAcquisitionState:
             connection.transaction(),
             connection.cursor(row_factory=dict_row) as cursor,
         ):
+            _lock_acquisition_effects_v1(cursor, installation, exclusive=True)
             cursor.execute(
                 """
                 SELECT * FROM connector_runtime.ingestion_installations
@@ -1073,6 +1126,8 @@ class PostgresAcquisitionState:
             connection.transaction(),
             connection.cursor(row_factory=dict_row) as cursor,
         ):
+            if installation.source_type == "sap_b1":
+                _lock_acquisition_effects_v1(cursor, installation, exclusive=True)
             # Serialize registration and operator decisions before locking resource rows.
             cursor.execute(
                 """SELECT 1 FROM connector_runtime.ingestion_installations
@@ -1138,6 +1193,8 @@ class PostgresAcquisitionState:
             connection.transaction(),
             connection.cursor(row_factory=dict_row) as cursor,
         ):
+            if installation.source_type == "sap_b1":
+                _lock_acquisition_effects_v1(cursor, installation, exclusive=True)
             current = self._current_installation(cursor, installation, now=now)
             if bool(current["paused"]) == paused:
                 return
