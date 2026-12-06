@@ -16,8 +16,8 @@ Four concurrent slots require progressive implementation and tester assignment.
 | `/root/alt_runtime` | gpt-6.1-sol / medium | Specialist 6, runtime/package | `.sap-b1-alt-worktrees/runtime` | Read-only design completed; implementation awaits two Items cores; session `01a24a03-df4a-7b91-ad00-440a72779609` verified |
 | `/root/alt_qa_lead` | gpt-6.1-sol / medium | Independent QA strategy and acceptance | `.sap-b1-alt-worktrees/qa` | A0 and reader donor reviewed; session `01a249cc-4b88-7781-b0b6-a69a9f81c581` verified |
 | `/root/alt_qa_lead/tester1` | gpt-6.1-sol / medium | Tester 1, DB and engine | `.sap-b1-alt-worktrees/qa-db-reader`; historical qa-db retained | A0 + 32 independent reader cases passed; session `01a249da-85f8-7c50-bd3d-e08f404b8a2a` verified |
-| `/root/alt_qa_lead/tester2` | gpt-6.1-sol / medium | Tester 2, DI and security | `.sap-b1-alt-worktrees/qa-di` | Read-only preparation at 74051d49; actual session `01a24a27-269b-7b83-aa95-ebd0611129f8` independently verified; awaits frozen DI source |
-| Not spawned | Required gpt-6.1-sol / medium | Tester 3, native/mapping/release | QA-owned isolated path | NOT STARTED |
+| `/root/alt_qa_lead/tester2` | gpt-6.1-sol / medium | Tester 2, DI and security | `.sap-b1-alt-worktrees/qa-di` | Independent 43-case history + corrected startup/portability subsets reviewed; actual session `01a24a27-269b-7b83-aa95-ebd0611129f8` verified |
+| `/root/alt_qa_lead/tester3` | gpt-6.1-sol / medium | Tester 3, native/mapping/release | `.sap-b1-alt-worktrees/qa-native` | Read-only native preparation; actual session `01a24a32-ef34-7131-963a-7ef04e9e13c5` independently verified |
 
 No substitute model/effort or fake agent is permitted. Implementation agents do not accept their own
 qualification on QA's behalf. Main records/exports are master-owned; shared native files have one

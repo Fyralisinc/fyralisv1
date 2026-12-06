@@ -12,7 +12,9 @@ has passed OFFLINE/native acceptance at `74051d49`: 32 fabricated records, five 
 ordinary authorized app reads, independent coverage correction and credential-free cold/broker replay.
 The DI helper first unit is undergoing master security review; its native path is next. All six
 specialists have been spawned progressively with verified actual configurations. Tester 1 has
-independently passed 32 reader cases; QA Lead review and testers 2/3 remain in progress.
+independently passed 32 reader cases. Tester 2 and Lead reviewed DI security history and corrected
+startup subsets; Tester 3 is preparing native QA. A nested fake-helper trace undercount found by
+master is being corrected before A2 freeze.
 
 Preserve Service Layer V1, historical SQL, native guards, CI skip, held 3.507275s/2s ERP performance
 work and all live/production/model/scheduling restrictions. The initial engineering exit is the
@@ -122,3 +124,25 @@ Native helper changes are narrow: exact allowed ingress set defaults to the orig
 alternate record-count decoder is injected explicitly; old Service Layer decoder remains default.
 A fresh legacy Service Layer native regression and independent native/security QA remain required
 before final acceptance. Original failures remain in private proof receipts, not relabeled passes.
+
+## DI independent QA checkpoint
+
+Reviewed/integrated DI reader and actual .NET fake helper with bounded framed IPC, exact managed
+artifact/support pins, minimal child environment, fresh permits, owner-thread lost-IPC cleanup and
+independent process watchdog. Original 36 implementation cases passed; later startup repair used
+four affected checks. Master strict types/changed-file architecture/lint/format passed.
+[Component receipt](di-helper-review-receipt.json) is historical component scope, not native acceptance.
+
+Independent Tester 2's 44-case history was 43 pass / 1 meaningful startup failure. The known absent
+COM backend had resolved credentials/launched before refusal. `1886a37a` statically returns
+`di_profile_unsupported` before either side effect. The strengthened negative and corrected startup/
+company subsets are separately retained; no final aggregate 44-pass run is claimed. Lead verified
+unchanged AST bodies/parameters for the 43 historical passes, corrected the generator-versus-test
+Python metadata ambiguity and reviewed explicit runtime-path portability. See
+[Tester 2](tester2-di.md) and [Lead](qa-di-review.md).
+
+Master subsequently found selected-key counts mislabeled as actual nested iterations. Native owner
+retained a failing independent trace assertion against the old helper; 52 top-level operations stay
+valid, while nested-work qualification is held for truthful candidate/lookup/property counters.
+The explicit projection introduced for tracing must preserve prior extra/missing/duplicate-field
+rejection. Actual COM remains unimplemented engineering, independently from absent Windows SDK.

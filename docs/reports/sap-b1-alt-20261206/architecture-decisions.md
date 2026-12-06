@@ -79,3 +79,34 @@ unreachable COM business code behind an unconditional refusal and call it implem
 closed, versioned actual profile must prove exact mapping (potential fixed Recordset SELECT with
 numeric-to-text/null flags plus GetByKey identity) and actual SDK behavior. This remains an
 engineering gap distinct from missing Windows/SDK infrastructure.
+
+Independent DI QA confirmed an actionable-readiness defect: the known unimplemented COM path
+resolved a credential and launched the fake-only helper, then reported a generic protocol error.
+`1886a37a` statically refuses it as `di_profile_unsupported` before credentials or process creation.
+Original 43-pass/1-failure QA evidence, the strengthened failing startup and corrected focused
+executions remain separate. QA runtime-path and interpreter-receipt corrections preserve originals.
+
+Master subsequently found a trace-accounting defect: the fake helper's LINQ enumeration scans all
+32 candidates per page and its Single lookup scans the fixture, while iteration counters reported
+selected keys. The 52 top-level operations are correct; the nested-work claim is invalidated until
+actual candidate/lookup counters and affected executable assertions are corrected. Do not optimize
+or relabel the metric merely to preserve the old count. A2 native acceptance waits for this repair.
+
+Trace repair integrated at `d265e557`: five affected both-engine/drift cases passed with actual
+160 candidate iterations, 1024 lookup iterations, 32 selected keys, 192 selected getters and 32
+serializations. Exact field multiplicity rejects extra/missing/duplicate fields before projection.
+Original trace-red/native-sanity and component receipts are retained with explicit invalidation.
+
+Read-only A3 inventory found a blocking canonical resource-binding defect: a forged Orders envelope
+with the correct alternate producer tuple could adapt under an approved Items config when native
+grants included both resources. Raw normalization already rejects it; canonical acceptance must
+independently enforce exact approved profile resource. A minimal alternate-only adapter check,
+zero-effect native denial and corrected Items success for both methods are required before final
+acceptance. Existing Service Layer policy is preserved. A2 Items workload itself is unaffected.
+
+The same canonical-profile review also requires strict typed content validation for alternate Items,
+not just ItemCode and canonical JSON. Reuse one public pure `decode_projected_record_v1` seam over
+the existing extraction `_json`/`_record`, with 64 KiB UTF-8 bound and canonical equality. It must
+preserve integer-valued Decimal tokens by using the extraction numeric parser. Master-approved
+proposal; implementation/native denial/correction and independent QA are pending. Do not duplicate
+field schemas or alter legacy Service Layer full-record semantics.

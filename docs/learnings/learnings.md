@@ -8,6 +8,10 @@ Decode progress from approved original bytes and exact requested cursor; separat
 transport accounting. Negative metadata tests need explicit corrected-success paths and old-slot
 retention, not just exception assertions.
 
+A fake SDK can also hide real work: reporting selected keys as iterator steps undercounts a full
+LINQ scan and per-key Single lookup. Trace the actual candidate/lookup work independently from
+selected records and top-level source phases; preserve the original misleading-count receipt.
+
 SDK connection profiles cannot infer database type or SLD port. A property exposed as Double does
 not prove preservation of database decimal/null semantics; a fake exact-decimal test cannot qualify
 that real SDK mapping. Native key order also follows the declared engine/query, not Python case

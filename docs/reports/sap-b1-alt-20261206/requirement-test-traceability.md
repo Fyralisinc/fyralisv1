@@ -5,8 +5,8 @@ Date: 2026-12-06. Obligations from the [authoritative plan](../../plans/sap-b1-d
 | ID | Engineering / independent QA | Required level | Status | Executed proof and gap |
 | --- | --- | --- | --- | --- |
 | ALT-01 | Contracts + native / QA Lead + T1/T2 | OFFLINE | ACCEPTED | A0 contract/native and independent QA; [review](qa-a0-review.md), [Tester 1](tester1-a0.md) |
-| ALT-02 | Contracts + native / QA Lead + T1/T2 | OFFLINE | ACCEPTED | A0 contract/native and independent QA; [review](qa-a0-review.md), [Tester 1](tester1-a0.md) |
-| ALT-03 | Contracts + native / QA Lead + T1/T2 | OFFLINE | ACCEPTED | A0 contract/native and independent QA; [review](qa-a0-review.md), [Tester 1](tester1-a0.md) |
+| ALT-02 | Contracts + native / QA Lead + T1/T2/T3 | OFFLINE | IN PROGRESS | Prior A0 raw/native binding passed; later canonical broad-grant profile/resource finding reopens final acceptance; A3 repair/independent denial + correction required |
+| ALT-03 | Contracts + native / QA Lead + T1/T2/T3 | OFFLINE | IN PROGRESS | A0 codec/cold replay passed; alternate canonical strict typed-content check pending A3 repair and independent QA |
 | DB-01 | Database / T1 | OFFLINE | IN PROGRESS | [32 independent reader cases](tester1-reader.md), [Lead review](qa-reader-review.md); SQL native pass separately; final native fault QA pending |
 | DB-02 | Database / T1 | OFFLINE | IN PROGRESS | [32 independent reader cases](tester1-reader.md), [Lead review](qa-reader-review.md); SQL native pass separately; final native fault QA pending |
 | DB-03 | Database / T1 | OFFLINE | IN PROGRESS | [32 independent reader cases](tester1-reader.md), [Lead review](qa-reader-review.md); SQL native pass separately; final native fault QA pending |
