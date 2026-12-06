@@ -35,8 +35,19 @@ def records(resource):
 @pytest.mark.parametrize("resource", ["Items", "BusinessPartners", "Orders", "Invoices"])
 def test_real_codec_exact_bytes_context_and_native_key_types(method, resource):
     config = REAL_CONFIG_ADAPTER.validate_python(profile(method, resource))
-    rows = records(resource)
     key_name = {"Items": "ItemCode", "BusinessPartners": "CardCode"}.get(resource, "DocEntry")
+    full_page = []
+    for index in range(8):
+        row = copy.deepcopy(records(resource)[0])
+        row[key_name] = index + 100 if key_name == "DocEntry" else f"KEY-{index}"
+        for child in row.get("DocumentLines", []):
+            child["DocEntry"] = row[key_name]
+        full_page.append(row)
+    rows = tuple(full_page)
+    with pytest.raises(SapB1Failure, match="invalid_extraction"):
+        encode_native_extraction_v2(
+            config, rows[:7], "", encode_native_cursor_v2(config, rows[6][key_name]), False
+        )
     cursor = encode_native_cursor_v2(config, rows[-1][key_name])
     page = encode_native_extraction_v2(config, rows, "", cursor, False)
     assert decode_native_extraction_v2(config, page.raw_response, expected_cursor_before="") == page
@@ -133,6 +144,13 @@ def test_document_projection_errors_refuse_then_correct(mutation):
 
 def test_cursor_cross_resource_wrong_type_and_v1_confusion_refused():
     config = REAL_CONFIG_ADAPTER.validate_python(profile("database", "Orders"))
+
+    class StringSubclass(str):
+        pass
+
+    with pytest.raises(SapB1Failure, match="invalid_continuation"):
+        decode_native_cursor_v2(config, StringSubclass(""))
+    assert decode_native_cursor_v2(config, "") is None
     cursor = encode_native_cursor_v2(config, 7)
     wrong = REAL_CONFIG_ADAPTER.validate_python(profile("database", "Invoices"))
     with pytest.raises(SapB1Failure, match="invalid_continuation"):

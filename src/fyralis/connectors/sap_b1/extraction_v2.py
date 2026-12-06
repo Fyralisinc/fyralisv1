@@ -175,9 +175,11 @@ def encode_native_cursor_v2(config: SapB1RealConfigV2, key: str | int) -> str:
 def decode_native_cursor_v2(config: SapB1RealConfigV2, cursor: str) -> str | int | None:
     try:
         config = _config(config)
+        if type(cursor) is not str:
+            raise ValueError()
         if cursor == "":
             return None
-        if type(cursor) is not str or len(cursor) > 4096 or not cursor.startswith(CURSOR_PREFIX_V2):
+        if len(cursor) > 4096 or not cursor.startswith(CURSOR_PREFIX_V2):
             raise ValueError()
         value = _json(
             base64.b64decode(cursor[len(CURSOR_PREFIX_V2) :], altchars=b"-_", validate=True)
@@ -282,7 +284,11 @@ def decode_native_extraction_v2(
         if type(complete) is not bool:
             raise ValueError()
         if (complete and after != FINAL_CURSOR) or (
-            not complete and (not keys or after != encode_native_cursor_v2(config, keys[-1]))
+            not complete
+            and (
+                len(keys) != config.bounds.max_records
+                or after != encode_native_cursor_v2(config, keys[-1])
+            )
         ):
             raise ValueError()
         # Validate canonical typed values after schema-guided decimal number recovery.
