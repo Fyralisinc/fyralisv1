@@ -54,7 +54,9 @@ pages plus terminal empty page have 52 operations. Nested work is counted separa
 160 key property reads); 32 object lookups each scan all 32 candidates for uniqueness
 (1024 lookup steps and 1024 lookup key reads). The selected 32 records have 192 actual
 projected field accesses and 32 projection serializations; five session releases remain
-separate. Earlier receipts reporting only 32 enumeration steps are undercounted and
+separate. Before explicit projection, exact field count and unique names reject extra,
+missing or duplicate provider fields; this preserves the earlier raw-record rejection.
+Earlier receipts reporting only 32 enumeration steps are undercounted and
 retained as invalidated nested-work evidence; their 52 top-level operation count stands. JSON numeric tokens avoid .NET
 Double/Decimal conversion; Python validates the exact Decimal38 typed projection.
 

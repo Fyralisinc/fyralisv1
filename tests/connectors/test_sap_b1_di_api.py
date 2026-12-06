@@ -610,3 +610,26 @@ def test_unimplemented_com_refused_before_credentials_or_child_then_fake_succeed
         assert failure.value.kind == "di_profile_unsupported"
         assert calls == ["authority"]
     assert len(read(helper).records) == 8
+
+
+@pytest.mark.parametrize("mutation", ["extra", "missing", "duplicate"])
+def test_explicit_projection_preserves_strict_provider_field_set(helper, tmp_path, mutation):
+    original = FIXTURE.read_text()
+    if mutation == "extra":
+        raw = original.replace(
+            '"ItemName": null,', '"ItemName": null, "UnexpectedField": "must-not-drop",', 1
+        )
+    elif mutation == "missing":
+        raw = original.replace('"ItemName": null,', "", 1)
+    else:
+        raw = original.replace(
+            '"ItemName": null,', '"ItemName": null, "ItemName": "must-not-hide-duplicate",', 1
+        )
+    assert raw != original
+    changed = tmp_path / "provider-drift.json"
+    changed.write_text(raw)
+    command = replace(helper, argv=(*helper.argv[:3], str(changed)))
+    with pytest.raises(SapB1Failure) as failure:
+        read(command)
+    assert failure.value.kind == "di_invalid_result"
+    assert len(read(helper).records) == 8

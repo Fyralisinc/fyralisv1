@@ -29,7 +29,10 @@ static class Wire
     }
     public static void Fields(JsonElement element, params string[] names)
     {
-        if (element.ValueKind != JsonValueKind.Object || !element.EnumerateObject().Select(p => p.Name).ToHashSet().SetEquals(names)) throw new SafeFailure("di_invalid_result");
+        if (element.ValueKind != JsonValueKind.Object) throw new SafeFailure("di_invalid_result");
+        var fields = element.EnumerateObject().Select(p => p.Name).ToArray();
+        // A set alone would hide duplicate provider fields before projection.
+        if (fields.Length != names.Length || !fields.ToHashSet().SetEquals(names)) throw new SafeFailure("di_invalid_result");
     }
     public static void Send(object value)
     {
@@ -106,6 +109,8 @@ sealed class FakeItems : IReadItems
             trace.Event("lookup_steps"); trace.Event("lookup_key_property_reads");
             return r.GetProperty("ItemCode").GetString() == keys[index];
         });
+        // Preserve the old raw-record codec's refusal of extra/missing/duplicate fields.
+        Wire.Fields(record, "ItemCode", "ItemName", "Valid", "UpdateDate", "UpdateTime", "AvgPrice");
         // These are six actual selected-field accesses, distinct from lookup keys.
         JsonElement Field(string name)
         {
