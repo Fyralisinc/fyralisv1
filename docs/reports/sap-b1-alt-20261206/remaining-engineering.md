@@ -5,6 +5,9 @@ profiles, four-resource mapping and installed packaging without partner access. 
 A4/A5/A6 engineering; the initial Items OFFLINE acceptance at316004e7 remains historical evidence.
 OFFLINE, CLIENT_IMPORT, ENGINE, SDK and REAL are separate qualification states.
 
+Implementation is complete for the bounded profile described below. Final independent acceptance
+and owned-resource closeout are being recorded; no real SAP qualification is implied.
+
 ## Lifecycle and affected paths
 
 Add versioned V2 declarations, one shared fixed schema/query manifest, strict native-field codec,
@@ -114,3 +117,69 @@ violations came from replacing private runtime imports with exact public owners.
 not repaired or hidden by this SAP task. CI remains skipped and the held ERP performance gate is
 unchanged. Complete cutover/rollback, installed packaging and independent COM/native QA acceptance
 remain in progress until their final receipts are reviewed here.
+
+## Complete native and installed evidence
+
+Production freezes at `f8990f1cbdf013415c8f4672da315e65bd4ae894`; later additions are QA and
+records. The reviewed actual source adds [cutover assessment/activation](../../../src/fyralis/app/sap_b1_cutover.py)
+to the existing [configured runtime](../../../src/fyralis/app/sap_b1_runtime.py),
+[native state](../../../src/fyralis/connectors/runtime/acquisition.py),
+[HANA factory](../../../src/fyralis/connectors/sap_b1/database_hana.py),
+[V2 DB reader](../../../src/fyralis/connectors/sap_b1/database_v2.py),
+[V2 DI supervisor](../../../src/fyralis/connectors/sap_b1/di_api_v2.py) and
+[production Windows COM facade](../../../services/sap-b1-di-helper/ComWindows.cs).
+
+| Gate | Actual executed result | Distinction |
+| --- | --- | --- |
+| Independent actual reader → native app | One operation91.482s: spawned SQL-shaped DB reader and compiled production COM automation, four resources × nine records each;16 captures and72 Evidence observations/issued originals | SQL Server profiles; external DB/COM boundary fabricated, native TLS/KMS S3/Kafka/PG and app are actual |
+| Independent cutover/rollback | One corrected operation171.204s: DB(SQL)gen1 → COM(HANA)gen2 → actual local TLS Service Layer richergen3 → DB(HANA-shaped)gen4;144 observations,36 stable logical keys,32 retained captures | HANA-shaped fake vendor and COM automation, not actual HANA/SDK; source identities and history persist |
+| Cutover adversarial correction | Actual generic worker's36 wrong-topic quarantines cannot drain pending SAP publication; exact-topic resume succeeds. A real staged resource INSERT interruption rolls back; SAME assessment retry succeeds | No hand-seeded completion receipts in this independent native proof; old source/raw/canonical/app remain fenced |
+| Root-reviewed cutover component corrections | Six native cases pass on frozen1c3a55e4: invalid operators, two activation interruptions, wrong-topic drain | Original REDs retained; no source/custody retry during correction |
+| Additional retained-boundary gates | Five cases pass63.10s after test-helper reuse: pending raw, pending grounding, empty control,257 actual retained cycles, four-resource SL↔DB positive | Explicit resume/drain/correction;257-capture case refuses before any partial object audit and retains all rows |
+| Final installed current wheel | `1f3c62932405de2448a82630668b85d4bed43af98a87a927c7e891a9e13c2106`:576 module origins under installed target; exact15 helper source files/manifest/cutover/runtime bytes; four resources × nine compiled-reader records, pages8+1 | Outside checkout; no optional vendor client import or native-pipeline claim in this installed reader probe |
+
+The original failed cutover attempt was a QA import from the wrong facade, before source execution;
+it and its fully retired owned topology remain a separate failed harness receipt. The corrected
+node alone was rerun. Existing component and native counts overlap and are not added together.
+Elapsed walls above describe these functional workloads, not a latency qualification or performance
+improvement. Think and route-outbox consumption remain zero.
+
+Assessment uses one exclusive native effect guard while already paused. It validates exact retained
+custody through the same coverage reader, regenerates normalizer outputs and requires completed
+canonical/control/grounding effects. Passive eligible model-route rows are retained, not consumed
+or cancelled. It compares each alias's latest complete cycle against the declared target corpus with
+the single existing semantic/loss gate. The assessment hashes source/target declarations, corpus,
+loss paths, scope equivalence, approval and explicit extract/cutoff references; those references
+attest declarations and do not observe a remote company or grant external authority.
+
+Activation CASes the paused predecessor's exact installation, latest operator event and resource
+state, then runs the existing registrar/resource/pause owners on one connection and outer transaction.
+Inner transactions are savepoints; the registrar owns the exclusive lock. A failure leaves the
+original paused generation/token/grants/history intact, so the corrected same assessment can retry.
+No new SQL writer/store, nested connection guard or migration is introduced. Rollback creates a
+strictly newer generation, including return to richer Service Layer records. Old leases, source
+executors, raw bindings, canonical delivery and app access remain fenced until newly approved data
+is captured and grounded. Logical keys persist while each generation's observations remain history.
+
+## Delivered profile and remaining qualification
+
+| Area | Delivered engineering limit / remaining obligation |
+| --- | --- |
+| Resources | Items/OITM, BusinessPartners/OCRD, Orders/ORDR+RDR1, Invoices/OINV+INV1; selected core fields only, explicit `exclude_all_v2` UDF policy |
+| Values | Exact Decimal19.6, all three document amount bases, native typed keys, nullable values, dates, enums, ordered parent/line membership; no FX or financial reconciliation inference |
+| Source bounds | Eight records/page plus ninth-header sentinel;16 lines/document,128/page,64KiB capture; DB6 top-level operations/16s, DI14/32s, no retries; counts are not packets or hidden SDK reconnect guarantees |
+| Audit bounds | At most12 exact aliases,256 retained captures/16MiB and512 proposed members/resource. Exceedance refuses; it never partially approves, deletes history or resets slots. Larger-history/volume operation remains an engineering/scale profile limit |
+| Direct DB profile | Linux ODBC18 or pinned hdbcli2.28.22; dedicated database credentials, explicit approved TLS material and selected schemas/queries. Actual dialect, grants, casts, isolation, TLS and cancellation remain ENGINE/REAL NOT RUN |
+| DI profile | Local Windows helper, approved identity/SID and exact SDK registration, declared SQL2019 or HANA/SLD endpoint. Actual registry/activation/marshaling/RCW behavior, SDK text/null fidelity, login/license and company permissions remain SDK/REAL NOT RUN |
+| Runtime/package | Linux file-based configured roles and portable helper sources are delivered. The Windows helper/backend is implemented; Windows Python file ACL/CLI profile and service/outbound installation are not implemented/qualified by POSIX checks. No VPN, scheduler or automatic fallback |
+| Actual client imports | Python pyodbc5.5.0 bridge CLIENT_IMPORT passed separately with no DB connection. HANA client installation/import remains NOT RUN pending license review; no SAP materials redistributed |
+| External approval | No partner/company selected, credentials used or hoster access approved. Exact scope/visibility, B1 patch/localization, network/account/license, consistency, Finance controls and volume/recovery acceptance require the actual approved environment |
+
+The delivery closes the requested core engineering for this declared profile. It does not claim
+universal B1 deployment, unlimited company sizes, all fields/authentication schemes, actual Windows
+role deployment or partner production readiness. Historical SL V1/synthetic alternate V1 bytes,
+all1024 prior model schemas, all old external lock entries and every historical migration remain
+unchanged. The11 new snapshot entries add eight V2 and three already-existing V1 contracts. Old
+test definitions were not removed; reviewed fixture extensions only select an isolated helper binary
+or add exact V2 digest/ingress branches. Physical proof resources are retired after receipts, with
+donor branches and immutable original failed evidence preserved.
