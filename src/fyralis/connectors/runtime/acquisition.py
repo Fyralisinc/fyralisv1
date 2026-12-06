@@ -4,7 +4,7 @@ import hashlib
 import json
 import secrets
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from contextlib import AbstractContextManager, contextmanager
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
 from typing import Annotated, Any, Literal, Protocol, cast
@@ -298,7 +298,7 @@ def _paused_installation_token_v1(
 
 
 class PostgresAcquisitionState:
-    def __init__(self, connect: ConnectionFactory) -> None:
+    def __init__(self, connect: Callable[[], AbstractContextManager[Connection[Any]]]) -> None:
         self._connect = connect
 
     def register_installation(

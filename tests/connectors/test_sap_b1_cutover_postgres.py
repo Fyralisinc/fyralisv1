@@ -205,3 +205,394 @@ def test_retained_capture_reader_reuses_exact_custody_and_refuses_corruption_the
         assert page.raw_response == native.objects.read(captured.receipt.object_receipt.object_key)
     assert len(reads) == 2
     assert before == (native.calls, native.objects.write_count, native.broker.publish_count)
+
+
+def declared_rows(resource, *, service_layer=False, richer=False):
+    import copy
+    from decimal import Decimal
+    from pathlib import Path
+
+    path = (
+        Path(__file__).parent
+        / "fixtures/sap_b1/real_v2"
+        / ("service_layer.json" if service_layer else "native.json")
+    )
+    rows = copy.deepcopy(json.loads(path.read_bytes(), parse_float=Decimal)[resource])
+    if richer:
+        for row in rows:
+            row["U_OperatorNote"] = "approved richer observation"
+    return tuple(rows)
+
+
+def configs_for(native, method, resources=("Items",)):
+    from fyralis.connectors import REAL_CONFIG_ADAPTER
+    from tests.connectors.test_sap_b1_real_contracts import profile
+
+    return tuple(
+        native.config.model_copy(update={"resource": resource})
+        if method == "service_layer"
+        else REAL_CONFIG_ADAPTER.validate_python(profile(method, resource))
+        for resource in resources
+    )
+
+
+def digest_for(config):
+    from fyralis.connectors import (
+        SapB1ConfigV1,
+        sap_b1_authority_digest,
+        sap_b1_real_authority_digest,
+    )
+
+    return (
+        sap_b1_authority_digest(config)
+        if isinstance(config, SapB1ConfigV1)
+        else sap_b1_real_authority_digest(config)
+    )
+
+
+def run_current_pipeline(native, configs, *, richer=False, drain=True):
+    from datetime import timedelta
+
+    from fyralis.app.sap_b1_runtime import (
+        build_sap_b1_evidence_worker_v1,
+        build_sap_b1_raw_worker_v1,
+    )
+    from fyralis.connectors import (
+        RawDeliveryV1,
+        SapB1ConfigV1,
+        encode_native_extraction_v2,
+        sap_b1_canonical_json,
+    )
+    from fyralis.connectors.runtime import InMemoryNormalizationBroker
+    from fyralis.connectors.sap_b1.types import FINAL_CURSOR
+    from fyralis.evidence import EvidenceLedger
+    from fyralis.foundation import FrozenClock
+    from fyralis.ingestion import deserialize_normalized_envelope
+    from tests.connectors.test_sap_b1_normalization import authority_and_descriptor
+    from tests.deployment.test_sap_b1_demo import demo
+    from tests.support.sap_b1_native import QueueConsumer
+
+    now = NOW + timedelta(seconds=100 * native.installation.installation_generation)
+    raw_deliveries, executors = [], []
+    for config in configs:
+        resource = native.resource.model_copy(update={"resource_id": config.resource + ":live"})
+        native.state.register_resource(resource, now=now)
+        if isinstance(config, SapB1ConfigV1):
+            native.raw = sap_b1_canonical_json(
+                {"value": declared_rows(config.resource, service_layer=True, richer=richer)}
+            ).encode()
+            executor = replace(native.executor(), config=config, clock=lambda: now)
+        else:
+            page = encode_native_extraction_v2(
+                config, declared_rows(config.resource), "", FINAL_CURSOR, True
+            )
+
+            def read(before, check, *, page=page, config=config):
+                check()
+                assert before == ""
+                native.calls.append("cutover:" + config.resource)
+                return page
+
+            executor = replace(
+                native.executor(), config=config, clock=lambda: now, alternate_page_reader=read
+            )
+        captured = executor.process_one(resource_id=resource.resource_id)
+        raw_deliveries.append(
+            RawDeliveryV1(
+                stream_name="fyralis.v1.raw.sap_b1",
+                partition=captured.receipt.broker_receipt.partition,
+                offset=captured.receipt.broker_receipt.offset,
+                message=native.broker.messages[-1],
+            )
+        )
+        executors.append(executor)
+    bindings = {
+        (str(native.installation.tenant_id), str(native.installation.source_instance_id)): configs
+    }
+    normalized = InMemoryNormalizationBroker()
+    raw_consumer = QueueConsumer(raw_deliveries)
+    raw = build_sap_b1_raw_worker_v1(
+        bindings=bindings,
+        consumer=raw_consumer,
+        objects=native.objects,
+        broker=normalized,
+        broker_for_delivery=lambda _: normalized,
+    )
+    assert len(raw.run_bounded(max_messages=len(raw_deliveries))) == len(configs)
+    assert len(raw_consumer.commits) == len(configs)
+    envelope = deserialize_normalized_envelope(normalized.messages[0].payload)
+    _, descriptor = authority_and_descriptor(envelope)
+    EvidenceLedger(native.connect).register_source(descriptor)
+    if not drain:
+        return tuple(executors), normalized.messages, envelope
+    consumer = QueueConsumer(
+        [
+            RawDeliveryV1(
+                stream_name=output.stream_name,
+                partition=0,
+                offset=native.installation.installation_generation * 10000 + index,
+                message=output.payload,
+            )
+            for index, output in enumerate(normalized.messages)
+        ]
+    )
+    worker = build_sap_b1_evidence_worker_v1(
+        connect=native.connect,
+        authority_connect=native.connect,
+        installations=(native.installation,),
+        consumer=consumer,
+        cluster_id="cutover-native",
+        clock=lambda: now,
+        bindings=bindings,
+    )
+    outcomes = worker.run_bounded(max_messages=len(normalized.messages))
+    assert all(o.outcome == "EVIDENCE_STORED_PENDING_GROUNDING" for o in outcomes)
+    assert len(consumer.commits) == len(normalized.messages)
+    demo.ground_pending(native.connect, native.installation, clock=FrozenClock(now))
+    app = demo.read_existing_app(native.connect, native.installation, clock=FrozenClock(now))
+    assert app["outbox_consumed"] is False and app["observed_handoff"]["tenant_semantic_runs"] == 0
+    return tuple(executors), app, envelope
+
+
+def assessment_for(native, executors, targets, *, losses=None, richer=False):
+    from fyralis.app.sap_b1_cutover import assess_sap_b1_cutover_v2
+    from fyralis.connectors import SapB1ConfigV1
+
+    target = targets[0]
+    legacy = isinstance(target, SapB1ConfigV1)
+    successor = native.installation.model_copy(
+        update={
+            "installation_generation": native.installation.installation_generation + 1,
+            "authority_digest": digest_for(target),
+            "credential_reference": target.credential_ref,
+            "enabled": False,
+        }
+    )
+    return assess_sap_b1_cutover_v2(
+        native.connect,
+        executors,
+        successor,
+        targets,
+        {
+            c.resource: declared_rows(c.resource, service_layer=legacy, richer=richer)
+            for c in targets
+        },
+        {c.resource: (losses or {}).get(c.resource, ()) for c in targets},
+        scope_equivalence_ref="fixture:same-approved-company-scope",
+        approval_ref="fixture:reviewed-cutover",
+        target_extract_ref="fixture:SL-extract" if legacy else target.stable_extract_id,
+        target_cutoff_ref="fixture:SL-cutoff" if legacy else target.cutoff_ref,
+        now=NOW,
+    )
+
+
+@pytest.mark.parametrize("operator", ("", "  ", 7))
+def test_cutover_operator_refusal_has_no_mutation_and_same_assessment_corrects(
+    native: Native, operator
+):
+    from fyralis.app.sap_b1_cutover import activate_sap_b1_cutover_v2
+
+    current = configs_for(native, "database")
+    native.installation = native.installation.model_copy(
+        update={
+            "authority_digest": digest_for(current[0]),
+            "credential_reference": current[0].credential_ref,
+        }
+    )
+    native.advance_generation()
+    executors, _, _ = run_current_pipeline(native, current)
+    pause(native)
+    assessment = assessment_for(native, executors, configs_for(native, "service_layer"))
+    before = native.state.paused_installation_state_v1(native.installation)
+    with pytest.raises((ValueError, TypeError, AttributeError)):
+        activate_sap_b1_cutover_v2(native.connect, assessment, operator_id=operator, now=NOW)
+    with native.connect() as connection:
+        row = connection.execute(
+            "SELECT installation_generation,enabled,paused FROM connector_runtime.ingestion_installations WHERE connector_installation_id=%s",
+            (native.installation.connector_installation_id,),
+        ).fetchone()
+    print(
+        "CUTOVER_OPERATOR_OBSERVATION "
+        + json.dumps(
+            {
+                "operator_type": type(operator).__name__,
+                "generation": row[0],
+                "expected_predecessor_generation": native.installation.installation_generation,
+                "enabled": row[1],
+                "paused": row[2],
+            }
+        )
+    )
+    assert row == (native.installation.installation_generation, True, True)
+    assert native.state.paused_installation_state_v1(native.installation) == before
+    enabled = activate_sap_b1_cutover_v2(
+        native.connect, assessment, operator_id="fixture-operator", now=NOW
+    )
+    assert (
+        enabled.enabled
+        and enabled.installation_generation == native.installation.installation_generation + 1
+    )
+
+
+@pytest.mark.parametrize("stage", ("after_disabled_registration", "after_enable_before_resume"))
+def test_cutover_interrupted_activation_remains_disabled_or_paused_with_old_history(
+    native: Native, stage, monkeypatch
+):
+    from fyralis.app.sap_b1_cutover import activate_sap_b1_cutover_v2
+
+    current = configs_for(native, "database")
+    native.installation = native.installation.model_copy(
+        update={
+            "authority_digest": digest_for(current[0]),
+            "credential_reference": current[0].credential_ref,
+        }
+    )
+    native.advance_generation()
+    executors, _, _ = run_current_pipeline(native, current)
+    pause(native)
+    assessment = assessment_for(native, executors, configs_for(native, "service_layer"))
+    before = (list(native.calls), native.objects.write_count, native.broker.publish_count)
+    token = native.state.paused_installation_state_v1(native.installation)
+    with monkeypatch.context() as fault:
+        if stage == "after_disabled_registration":
+
+            def fail(*args, **kwargs):
+                raise RuntimeError("injected disabled successor interruption")
+
+            fault.setattr(PostgresAcquisitionState, "register_resource", fail)
+        else:
+            original = PostgresAcquisitionState.set_paused
+
+            def fail(self, installation, **kwargs):
+                if kwargs["paused"] is False:
+                    raise RuntimeError("injected enabled but paused interruption")
+                return original(self, installation, **kwargs)
+
+            fault.setattr(PostgresAcquisitionState, "set_paused", fail)
+        with pytest.raises(RuntimeError, match="interruption"):
+            activate_sap_b1_cutover_v2(
+                native.connect, assessment, operator_id="fixture-operator", now=NOW
+            )
+    with native.connect() as connection:
+        current_row = connection.execute(
+            "SELECT installation_generation,enabled,paused FROM connector_runtime.ingestion_installations WHERE connector_installation_id=%s",
+            (native.installation.connector_installation_id,),
+        ).fetchone()
+        print(
+            "CUTOVER_STAGING_OBSERVATION "
+            + json.dumps(
+                {
+                    "stage": stage,
+                    "current_generation": current_row[0],
+                    "predecessor_generation": native.installation.installation_generation,
+                }
+            )
+        )
+        assert current_row == (native.installation.installation_generation, True, True)
+        assert connection.execute(
+            "SELECT count(*) FROM connector_runtime.ingestion_resources WHERE connector_installation_id=%s AND installation_generation=%s",
+            (
+                native.installation.connector_installation_id,
+                assessment.successor.installation_generation,
+            ),
+        ).fetchone() == (0,)
+        assert connection.execute(
+            "SELECT count(*) FROM connector_runtime.raw_capture_attempts WHERE connector_installation_id=%s AND installation_generation=%s",
+            (
+                native.installation.connector_installation_id,
+                native.installation.installation_generation,
+            ),
+        ).fetchone() == (1,)
+        assert connection.execute("SELECT count(*) FROM evidence.items").fetchone() == (2,)
+    assert native.state.paused_installation_state_v1(native.installation) == token
+    assert before == (native.calls, native.objects.write_count, native.broker.publish_count)
+    corrected = activate_sap_b1_cutover_v2(
+        native.connect, assessment, operator_id="fixture-operator", now=NOW
+    )
+    assert (
+        corrected.enabled
+        and corrected.installation_generation == assessment.successor.installation_generation
+    )
+    assert before == (native.calls, native.objects.write_count, native.broker.publish_count)
+
+
+def test_foreign_topic_quarantine_cannot_drain_sap_canonical_then_correct_topic_completes(
+    native: Native,
+):
+    from fyralis.app.evidence_coordinator import PostgresPipelineDeliveryStore
+    from fyralis.app.sap_b1_cutover import activate_sap_b1_cutover_v2
+    from fyralis.app.sap_b1_runtime import build_sap_b1_evidence_worker_v1
+    from fyralis.connectors import RawDeliveryV1
+    from fyralis.foundation import FrozenClock
+    from tests.deployment.test_sap_b1_demo import demo
+    from tests.support.sap_b1_native import QueueConsumer
+
+    current = configs_for(native, "database")
+    native.installation = native.installation.model_copy(
+        update={
+            "authority_digest": digest_for(current[0]),
+            "credential_reference": current[0].credential_ref,
+        }
+    )
+    native.advance_generation()
+    executors, outputs, _ = run_current_pipeline(native, current, drain=False)
+    store = PostgresPipelineDeliveryStore(native.connect, clock=lambda: NOW)
+    for index, output in enumerate(outputs):
+        store.quarantine(
+            RawDeliveryV1(
+                stream_name="fyralis.v1.normalized.jira",
+                partition=0,
+                offset=index,
+                message=output.payload,
+            ),
+            cluster_id="foreign-topic",
+            reason="source_topic_mismatch",
+        )
+    pause(native)
+    before = (list(native.calls), native.objects.write_count, native.broker.publish_count)
+    targets = configs_for(native, "service_layer")
+    with pytest.raises(AcquisitionStateConflict, match="canonical"):
+        assessment_for(native, executors, targets)
+    native.state.set_paused(
+        native.installation,
+        paused=False,
+        operator_id="fixture",
+        reason="explicit correct-topic drain",
+        now=NOW,
+    )
+    consumer = QueueConsumer(
+        [
+            RawDeliveryV1(stream_name=o.stream_name, partition=0, offset=index, message=o.payload)
+            for index, o in enumerate(outputs)
+        ]
+    )
+    worker = build_sap_b1_evidence_worker_v1(
+        connect=native.connect,
+        authority_connect=native.connect,
+        installations=(native.installation,),
+        consumer=consumer,
+        cluster_id="correct-topic",
+        clock=lambda: NOW,
+        bindings={
+            (
+                str(native.installation.tenant_id),
+                str(native.installation.source_instance_id),
+            ): current
+        },
+    )
+    assert len(worker.run_bounded(max_messages=len(outputs))) == len(outputs)
+    demo.ground_pending(native.connect, native.installation, clock=FrozenClock(NOW))
+    assert (
+        len(
+            demo.read_existing_app(native.connect, native.installation, clock=FrozenClock(NOW))[
+                "originals"
+            ]
+        )
+        == 2
+    )
+    pause(native)
+    assessment = assessment_for(native, executors, targets)
+    assert activate_sap_b1_cutover_v2(
+        native.connect, assessment, operator_id="fixture", now=NOW
+    ).enabled
+    assert before == (native.calls, native.objects.write_count, native.broker.publish_count)
