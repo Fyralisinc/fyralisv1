@@ -250,27 +250,16 @@ def digest_for(config):
     )
 
 
-def run_current_pipeline(native, configs, *, richer=False, drain=True):
+def run_current_pipeline(native, configs, *, richer=False, drain=True, ground=True):
     from datetime import timedelta
 
-    from fyralis.app.sap_b1_runtime import (
-        build_sap_b1_evidence_worker_v1,
-        build_sap_b1_raw_worker_v1,
-    )
     from fyralis.connectors import (
         RawDeliveryV1,
         SapB1ConfigV1,
         encode_native_extraction_v2,
         sap_b1_canonical_json,
     )
-    from fyralis.connectors.runtime import InMemoryNormalizationBroker
     from fyralis.connectors.sap_b1.types import FINAL_CURSOR
-    from fyralis.evidence import EvidenceLedger
-    from fyralis.foundation import FrozenClock
-    from fyralis.ingestion import deserialize_normalized_envelope
-    from tests.connectors.test_sap_b1_normalization import authority_and_descriptor
-    from tests.deployment.test_sap_b1_demo import demo
-    from tests.support.sap_b1_native import QueueConsumer
 
     now = NOW + timedelta(seconds=100 * native.installation.installation_generation)
     raw_deliveries, executors = [], []
@@ -306,6 +295,31 @@ def run_current_pipeline(native, configs, *, richer=False, drain=True):
             )
         )
         executors.append(executor)
+    return drain_captures(
+        native,
+        configs,
+        raw_deliveries,
+        executors=tuple(executors),
+        now=now,
+        drain=drain,
+        ground=ground,
+    )
+
+
+def drain_captures(native, configs, raw_deliveries, *, executors, now, drain=True, ground=True):
+    from fyralis.app.sap_b1_runtime import (
+        build_sap_b1_evidence_worker_v1,
+        build_sap_b1_raw_worker_v1,
+    )
+    from fyralis.connectors import RawDeliveryV1
+    from fyralis.connectors.runtime import InMemoryNormalizationBroker
+    from fyralis.evidence import EvidenceLedger
+    from fyralis.foundation import FrozenClock
+    from fyralis.ingestion import deserialize_normalized_envelope
+    from tests.connectors.test_sap_b1_normalization import authority_and_descriptor
+    from tests.deployment.test_sap_b1_demo import demo
+    from tests.support.sap_b1_native import QueueConsumer
+
     bindings = {
         (str(native.installation.tenant_id), str(native.installation.source_instance_id)): configs
     }
@@ -348,6 +362,8 @@ def run_current_pipeline(native, configs, *, richer=False, drain=True):
     outcomes = worker.run_bounded(max_messages=len(normalized.messages))
     assert all(o.outcome == "EVIDENCE_STORED_PENDING_GROUNDING" for o in outcomes)
     assert len(consumer.commits) == len(normalized.messages)
+    if not ground:
+        return tuple(executors), outcomes, envelope
     demo.ground_pending(native.connect, native.installation, clock=FrozenClock(now))
     app = demo.read_existing_app(native.connect, native.installation, clock=FrozenClock(now))
     assert app["outbox_consumed"] is False and app["observed_handoff"]["tenant_semantic_runs"] == 0
@@ -764,3 +780,238 @@ def test_four_resource_loss_member_refusal_corrected_cutover_and_strictly_newer_
         ).fetchone() == (0,)
         assert connection.execute("SELECT count(*) FROM semantic_runs.runs").fetchone() == (0,)
     assert restored["outbox_consumed"] is False
+
+
+def test_pending_raw_refuses_cutover_then_retained_object_recovery_drains_without_source_retry(
+    native: Native,
+):
+    from fyralis.app.sap_b1_cutover import activate_sap_b1_cutover_v2
+    from fyralis.connectors import RawDeliveryV1
+    from fyralis.connectors.runtime.custody import RawCustodyError
+    from tests.connectors.test_sap_b1_cached_effects_postgres import prepared
+
+    executor = prepared(native, "database-v2")
+    current = (executor.config,)
+    native.broker.fail_publishes = True
+    with pytest.raises(RawCustodyError):
+        executor.process_one(resource_id="Items:live")
+    assert native.objects.write_count == 1 and native.broker.publish_count == 0
+    pause(native)
+    targets = configs_for(native, "service_layer")
+    with pytest.raises(AcquisitionStateConflict, match="quiescent"):
+        assessment_for(native, (executor,), targets)
+    calls = list(native.calls)
+    native.state.set_paused(
+        native.installation,
+        paused=False,
+        operator_id="fixture",
+        reason="explicit retained-object drain",
+        now=NOW,
+    )
+    native.broker.fail_publishes = False
+
+    def forbidden(*args):
+        raise AssertionError("pending raw correction must use retained bytes")
+
+    capture = replace(
+        executor, alternate_page_reader=forbidden, resolve_credential=forbidden
+    ).process_one(resource_id="Items:live")
+    assert native.calls == calls and capture.cursor.cursor_version == 1
+    delivery = RawDeliveryV1(
+        stream_name="fyralis.v1.raw.sap_b1",
+        partition=capture.receipt.broker_receipt.partition,
+        offset=capture.receipt.broker_receipt.offset,
+        message=native.broker.messages[-1],
+    )
+    drain_captures(native, current, (delivery,), executors=(executor,), now=NOW)
+    pause(native)
+    assessment = assessment_for(native, (executor,), targets)
+    assert activate_sap_b1_cutover_v2(
+        native.connect, assessment, operator_id="fixture", now=NOW
+    ).enabled
+    assert native.calls == calls and native.objects.write_count == native.broker.publish_count == 1
+
+
+def test_pending_grounding_refuses_cutover_then_existing_grounding_completes_without_think(
+    native: Native,
+):
+    from fyralis.app.sap_b1_cutover import activate_sap_b1_cutover_v2
+    from fyralis.foundation import FrozenClock
+    from tests.deployment.test_sap_b1_demo import demo
+
+    current = configs_for(native, "database")
+    native.installation = native.installation.model_copy(
+        update={
+            "authority_digest": digest_for(current[0]),
+            "credential_reference": current[0].credential_ref,
+        }
+    )
+    native.advance_generation()
+    executors, _, _ = run_current_pipeline(native, current, ground=False)
+    pause(native)
+    targets = configs_for(native, "service_layer")
+    before = (list(native.calls), native.objects.write_count, native.broker.publish_count)
+    with pytest.raises(AcquisitionStateConflict, match="grounding"):
+        assessment_for(native, executors, targets)
+    native.state.set_paused(
+        native.installation,
+        paused=False,
+        operator_id="fixture",
+        reason="explicit grounding drain",
+        now=NOW,
+    )
+    demo.ground_pending(native.connect, native.installation, clock=FrozenClock(NOW))
+    app = demo.read_existing_app(native.connect, native.installation, clock=FrozenClock(NOW))
+    assert len(app["originals"]) == 2 and app["outbox_consumed"] is False
+    assert app["observed_handoff"]["tenant_semantic_runs"] == 0
+    pause(native)
+    assessment = assessment_for(native, executors, targets)
+    assert activate_sap_b1_cutover_v2(
+        native.connect, assessment, operator_id="fixture", now=NOW
+    ).enabled
+    assert before == (native.calls, native.objects.write_count, native.broker.publish_count)
+
+
+def test_pending_empty_control_requires_durable_control_receipt_then_affirmative_empty_cutover(
+    native: Native,
+):
+    from fyralis.app.sap_b1_cutover import activate_sap_b1_cutover_v2, assess_sap_b1_cutover_v2
+    from fyralis.app.sap_b1_runtime import (
+        build_sap_b1_evidence_worker_v1,
+        build_sap_b1_raw_worker_v1,
+    )
+    from fyralis.connectors import RawDeliveryV1, encode_native_extraction_v2
+    from fyralis.connectors.runtime import InMemoryNormalizationBroker
+    from fyralis.connectors.sap_b1.types import FINAL_CURSOR
+    from tests.connectors.test_sap_b1_cached_effects_postgres import prepared
+    from tests.support.sap_b1_native import QueueConsumer
+
+    executor = prepared(native, "database-v2")
+    empty = encode_native_extraction_v2(executor.config, (), "", FINAL_CURSOR, True)
+
+    def read(before, check):
+        check()
+        assert before == ""
+        native.calls.append("empty-v2")
+        return empty
+
+    executor = replace(executor, alternate_page_reader=read)
+    capture = executor.process_one(resource_id="Items:live")
+    delivery = RawDeliveryV1(
+        stream_name="fyralis.v1.raw.sap_b1",
+        partition=capture.receipt.broker_receipt.partition,
+        offset=capture.receipt.broker_receipt.offset,
+        message=native.broker.messages[-1],
+    )
+    bindings = {
+        (str(native.installation.tenant_id), str(native.installation.source_instance_id)): (
+            executor.config,
+        )
+    }
+    normalized = InMemoryNormalizationBroker()
+    raw = build_sap_b1_raw_worker_v1(
+        bindings=bindings,
+        consumer=QueueConsumer([delivery]),
+        objects=native.objects,
+        broker=normalized,
+        broker_for_delivery=lambda _: normalized,
+    )
+    assert raw.process_one() is not None
+    assert len(normalized.messages) == 1 and normalized.messages[0].kind.value == "control"
+    target = configs_for(native, "service_layer")
+    successor = native.installation.model_copy(
+        update={
+            "installation_generation": native.installation.installation_generation + 1,
+            "authority_digest": digest_for(target[0]),
+            "credential_reference": target[0].credential_ref,
+            "enabled": False,
+        }
+    )
+
+    def assess():
+        return assess_sap_b1_cutover_v2(
+            native.connect,
+            (executor,),
+            successor,
+            target,
+            {"Items": ()},
+            {"Items": ()},
+            scope_equivalence_ref="fixture:empty-scope",
+            approval_ref="fixture:empty-approval",
+            target_extract_ref="fixture:empty-extract",
+            target_cutoff_ref="fixture:empty-cutoff",
+            now=NOW,
+        )
+
+    pause(native)
+    before = (list(native.calls), native.objects.write_count, native.broker.publish_count)
+    with pytest.raises(AcquisitionStateConflict, match="control"):
+        assess()
+    native.state.set_paused(
+        native.installation,
+        paused=False,
+        operator_id="fixture",
+        reason="explicit control drain",
+        now=NOW,
+    )
+    output = normalized.messages[0]
+    consumer = QueueConsumer(
+        [
+            RawDeliveryV1(
+                stream_name=output.stream_name, partition=0, offset=0, message=output.payload
+            )
+        ]
+    )
+    worker = build_sap_b1_evidence_worker_v1(
+        connect=native.connect,
+        authority_connect=native.connect,
+        installations=(native.installation,),
+        consumer=consumer,
+        cluster_id="empty-control",
+        clock=lambda: NOW,
+        bindings=bindings,
+    )
+    assert worker.process_one().outcome == "CONTROL_COMPLETE" and len(consumer.commits) == 1
+    pause(native)
+    assert activate_sap_b1_cutover_v2(
+        native.connect, assess(), operator_id="fixture", now=NOW
+    ).enabled
+    assert before == (native.calls, native.objects.write_count, native.broker.publish_count)
+    with native.connect() as connection:
+        assert connection.execute("SELECT count(*) FROM evidence.items").fetchone() == (0,)
+
+
+def test_257_actual_retained_captures_refuse_lab_audit_without_partial_read_or_history_reset(
+    native: Native,
+):
+    from datetime import timedelta
+
+    from tests.connectors.test_sap_b1_cached_effects_postgres import prepared
+
+    executor = prepared(native, "database-v2")
+    for index in range(257):
+        captured = replace(
+            executor, clock=lambda index=index: NOW + timedelta(seconds=index)
+        ).process_one(resource_id="Items:live", start_new_cycle=index > 0)
+        assert captured.cursor.cursor_version == index + 1
+    pause(native)
+    before = (list(native.calls), native.objects.write_count, native.broker.publish_count)
+
+    class NoRead:
+        def read(self, key):
+            raise AssertionError("over-bound history must refuse before any partial audit")
+
+    with pytest.raises(AcquisitionStateConflict, match="history exceeds declared lab audit bound"):
+        assessment_for(
+            native, (replace(executor, reader=NoRead()),), configs_for(native, "service_layer")
+        )
+    assert before == (native.calls, native.objects.write_count, native.broker.publish_count)
+    with native.connect() as connection:
+        assert connection.execute(
+            "SELECT count(*) FROM connector_runtime.raw_capture_attempts WHERE installation_generation=%s",
+            (native.installation.installation_generation,),
+        ).fetchone() == (257,)
+        assert connection.execute(
+            "SELECT cursor_version,provider_attempts_for_cursor FROM connector_runtime.ingestion_resources WHERE installation_generation=%s",
+            (native.installation.installation_generation,),
+        ).fetchone() == (257, 0)
