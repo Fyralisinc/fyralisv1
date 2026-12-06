@@ -7,16 +7,16 @@ Four concurrent slots require progressive implementation and tester assignment.
 
 | Identity | Actual model / effort | Responsibility | Worktree | Status / verification |
 | --- | --- | --- | --- | --- |
-| `/root` | gpt-6.1-sol / high | Architecture, integration and final acceptance | Main checkout | IN PROGRESS; actual current session verified |
-| `/root/alt_contracts` | gpt-6.1-sol / medium | Specialist 1, A0 | `.sap-b1-alt-worktrees/contracts` outside repo | IN PROGRESS; session `01a249cc-8bb4-79d3-bf8b-3ebab43acf29` verified |
-| Not spawned | Required gpt-6.1-sol / medium | Specialist 2, DB | To assign | NOT STARTED |
-| Not spawned | Required gpt-6.1-sol / medium | Specialist 3, DI helper | To assign | NOT STARTED |
-| Not spawned | Required gpt-6.1-sol / medium | Specialist 4, native integration | To assign | NOT STARTED |
-| Not spawned | Required gpt-6.1-sol / medium | Specialist 5, mapping | To assign | NOT STARTED |
-| Not spawned | Required gpt-6.1-sol / medium | Specialist 6, runtime/package | To assign | NOT STARTED |
-| `/root/alt_qa_lead` | gpt-6.1-sol / medium | Independent QA strategy and acceptance | `.sap-b1-alt-worktrees/qa` outside repo | IN PROGRESS; session `01a249cc-4b88-7781-b0b6-a69a9f81c581`, turn `01a249cc-4b91-7841-ad59-0a7e838a1659` verified; strategy agreed |
-| Not spawned | Required gpt-6.1-sol / medium | Tester 1, DB and engine | QA-owned isolated path | NOT STARTED |
-| Not spawned | Required gpt-6.1-sol / medium | Tester 2, DI and security | QA-owned isolated path | NOT STARTED |
+| `/root` | gpt-6.1-sol / high | Architecture, integration and final acceptance | Main checkout | IN PROGRESS; current actual session verified |
+| `/root/alt_contracts` | gpt-6.1-sol / medium | Specialist 1, A0 | `.sap-b1-alt-worktrees/contracts` | ACCEPTED A0 contribution; session `01a249cc-8bb4-79d3-bf8b-3ebab43acf29` verified |
+| `/root/alt_database` | gpt-6.1-sol / medium | Specialist 2, DB | `.sap-b1-alt-worktrees/database` | OFFLINE reader integrated; session `01a249d1-99bc-7df0-ad61-9535ccde20d7` verified |
+| `/root/alt_di` | gpt-6.1-sol / medium | Specialist 3, DI helper | `.sap-b1-alt-worktrees/di` | IN PROGRESS master review corrections; session `01a249e5-f019-7063-8769-f120a85f1d92` verified |
+| `/root/alt_native` | gpt-6.1-sol / medium | Specialist 4, native integration | `.sap-b1-alt-worktrees/native` | A0 and SQL native integrated; DI native next; session `01a249d1-0090-7d33-a146-970935bd07dc` verified |
+| `/root/alt_mapping` | gpt-6.1-sol / medium | Specialist 5, mapping | `.sap-b1-alt-worktrees/mapping` | Read-only design completed; implementation awaits two Items cores; session `01a249f7-91f4-73c3-9167-1af48e4bc89d` verified |
+| `/root/alt_runtime` | gpt-6.1-sol / medium | Specialist 6, runtime/package | `.sap-b1-alt-worktrees/runtime` | Read-only design completed; implementation awaits two Items cores; session `01a24a03-df4a-7b91-ad00-440a72779609` verified |
+| `/root/alt_qa_lead` | gpt-6.1-sol / medium | Independent QA strategy and acceptance | `.sap-b1-alt-worktrees/qa` | A0 and reader donor reviewed; session `01a249cc-4b88-7781-b0b6-a69a9f81c581` verified |
+| `/root/alt_qa_lead/tester1` | gpt-6.1-sol / medium | Tester 1, DB and engine | `.sap-b1-alt-worktrees/qa-db-reader`; historical qa-db retained | A0 + 32 independent reader cases passed; session `01a249da-85f8-7c50-bd3d-e08f404b8a2a` verified |
+| `/root/alt_qa_lead/tester2` | gpt-6.1-sol / medium | Tester 2, DI and security | `.sap-b1-alt-worktrees/qa-di` | Read-only preparation at 74051d49; actual session `01a24a27-269b-7b83-aa95-ebd0611129f8` independently verified; awaits frozen DI source |
 | Not spawned | Required gpt-6.1-sol / medium | Tester 3, native/mapping/release | QA-owned isolated path | NOT STARTED |
 
 No substitute model/effort or fake agent is permitted. Implementation agents do not accept their own

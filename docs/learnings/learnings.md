@@ -1,5 +1,23 @@
 # Engineering learnings
 
+## LRN-20261206-SAP-ALTERNATE-BOUNDARIES — Check durable headers and actual SDK types
+
+A receipt-first path still needs the stored native command's exact method/source/resource header
+before cursor advance. This requires a native metadata lookup, not an object or provider refetch.
+Decode progress from approved original bytes and exact requested cursor; separately bound and retain
+transport accounting. Negative metadata tests need explicit corrected-success paths and old-slot
+retention, not just exception assertions.
+
+SDK connection profiles cannot infer database type or SLD port. A property exposed as Double does
+not prove preservation of database decimal/null semantics; a fake exact-decimal test cannot qualify
+that real SDK mapping. Native key order also follows the declared engine/query, not Python case
+folding or an assumed common collation. Fail unsupported profiles explicitly.
+
+Public facade changes can require deliberate bootstrap order. Compare new lint/architecture findings
+against exact inherited multiplicities, then retain only task-owned fixes. An unrestricted formatter
+may rewrite unrelated known debt. Check cold actual entrypoints and reproduce baseline failures
+before claiming a newly introduced cycle. [Concrete A0 evidence](../reports/sap-b1-alt-20261206/qa-a0-review.md).
+
 ## LRN-20261206-SAP-LAB-CUSTODY — Keep independent controls, proof fixtures and retained custody distinct
 
 A terminal native cursor can coexist with a reserved, failed next refresh. Verify current slots,

@@ -1,5 +1,18 @@
 # Explicitly deferred work
 
+## 2026-12-06 — Authorize DB and DI adapter engineering while preserving held work
+
+The owner explicitly authorizes the December 6 adapter packages and initial two-method OFFLINE
+Items core through ordinary app reads, with six progressive specialists and independent QA.
+This supersedes planning-only status for that bounded engineering scope. A0 has passed admission/
+native binding/cold replay; SQL Items OFFLINE/native passed and DI helper is under review.
+ENGINE, SDK and REAL acceptance require their actual inputs and remain tracked, not silently passed or treated as human-agreed new deferrals.
+
+The original G4–G11, 3.507275s/2s ERP optimization/capacity reruns, CI skip, other paused runs,
+model/provider allowances, production activation and SAP writes remain outside authorization.
+No outbound agent, VPN provisioning or recurring scheduler is selected. Owned empty test infrastructure
+has a concrete retirement owner and gate in the [execution register](../reports/sap-b1-alt-20261206/implementation-tracking.md).
+
 ## 2026-12-06 — G1–G3 LAB resumed and completed; REAL gates remain pending
 
 The owner explicitly resumes G1–G3 engineering without partner access, superseding the earlier

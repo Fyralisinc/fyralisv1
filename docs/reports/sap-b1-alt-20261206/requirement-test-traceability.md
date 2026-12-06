@@ -1,21 +1,21 @@
 # Requirement and test traceability
 
-Date: 2026-12-06. Obligations from the [authoritative plan](../../plans/sap-b1-database-di-api-ingestion-20261206.md); independent oracles and existing witness inventory are in the [QA strategy](qa-strategy.md). These rows are not passing receipts.
+Date: 2026-12-06. Obligations from the [authoritative plan](../../plans/sap-b1-database-di-api-ingestion-20261206.md); independent oracles and existing witness inventory are in the [QA strategy](qa-strategy.md). Partial results below are bounded by their named proof; unexecuted rows remain obligations.
 
 | ID | Engineering / independent QA | Required level | Status | Executed proof and gap |
 | --- | --- | --- | --- | --- |
-| ALT-01 | Contracts + native / QA Lead + T1/T2 | OFFLINE | NOT STARTED | No executed proof yet |
-| ALT-02 | Contracts + native / QA Lead + T1/T2 | OFFLINE | NOT STARTED | No executed proof yet |
-| ALT-03 | Contracts + native / QA Lead + T1/T2 | OFFLINE | NOT STARTED | No executed proof yet |
-| DB-01 | Database / T1 | OFFLINE | NOT STARTED | No executed proof yet |
-| DB-02 | Database / T1 | OFFLINE | NOT STARTED | No executed proof yet |
-| DB-03 | Database / T1 | OFFLINE | NOT STARTED | No executed proof yet |
+| ALT-01 | Contracts + native / QA Lead + T1/T2 | OFFLINE | ACCEPTED | A0 contract/native and independent QA; [review](qa-a0-review.md), [Tester 1](tester1-a0.md) |
+| ALT-02 | Contracts + native / QA Lead + T1/T2 | OFFLINE | ACCEPTED | A0 contract/native and independent QA; [review](qa-a0-review.md), [Tester 1](tester1-a0.md) |
+| ALT-03 | Contracts + native / QA Lead + T1/T2 | OFFLINE | ACCEPTED | A0 contract/native and independent QA; [review](qa-a0-review.md), [Tester 1](tester1-a0.md) |
+| DB-01 | Database / T1 | OFFLINE | IN PROGRESS | [32 independent reader cases](tester1-reader.md), [Lead review](qa-reader-review.md); SQL native pass separately; final native fault QA pending |
+| DB-02 | Database / T1 | OFFLINE | IN PROGRESS | [32 independent reader cases](tester1-reader.md), [Lead review](qa-reader-review.md); SQL native pass separately; final native fault QA pending |
+| DB-03 | Database / T1 | OFFLINE | IN PROGRESS | [32 independent reader cases](tester1-reader.md), [Lead review](qa-reader-review.md); SQL native pass separately; final native fault QA pending |
 | DB-04 | Database / T1 | ENGINE | BLOCKED — infrastructure/authorization | No executed proof yet |
-| DI-01 | DI / T2 | OFFLINE | NOT STARTED | No executed proof yet |
-| DI-02 | DI / T2 | OFFLINE | NOT STARTED | No executed proof yet |
-| DI-03 | DI / T2 | OFFLINE | NOT STARTED | No executed proof yet |
+| DI-01 | DI / T2 | OFFLINE | IN PROGRESS | Compiled fake helper under master security repair; independent QA pending |
+| DI-02 | DI / T2 | OFFLINE | IN PROGRESS | Compiled fake helper under master security repair; independent QA pending |
+| DI-03 | DI / T2 | OFFLINE | IN PROGRESS | Compiled fake helper under master security repair; independent QA pending |
 | DI-04 | DI / T2 | SDK | BLOCKED — infrastructure/authorization | No executed proof yet |
-| CORE-01 | Native / T3 | OFFLINE | NOT STARTED | No executed proof yet |
+| CORE-01 | Native / T3 | OFFLINE | IN PROGRESS | [SQL native pass](sql-items-native-receipt.json), 32 ordinary app reads; DI native pending |
 | CORE-02 | Native / T3 | OFFLINE | NOT STARTED | No executed proof yet |
 | CORE-03 | Native / T3 | OFFLINE | NOT STARTED | No executed proof yet |
 | CORE-04 | Native / T3 | OFFLINE | NOT STARTED | No executed proof yet |

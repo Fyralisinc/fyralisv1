@@ -26,3 +26,56 @@
 Remaining per-reader interfaces, optional drivers, helper build/runtime packaging and new native
 dispatch changes require master review before dependent work. No broad plugin framework, persistent
 coverage projection, scheduler or outbound-agent topology is selected.
+
+## A0 review and approved native integration
+
+Contract commits `e4eaaad5` / `10cb0312` preserve old V1 and bind HANA company identity to the
+company schema rather than the distinct tenant database. Master review reproduced 11 strict
+typing errors, then the corrected three source files passed. Native extraction now accepts an
+explicit expected cursor-before context; acquisition must compare it before custody. Codec tests
+also reject DEL keys and coerced SDK bitness. Public-owner commit `02f6e636` exposes the exact
+method adapter and removes the new app's private connector import. Five public-boundary/contract
+cases, scoped architecture/types/lint/format pass; facade Ruff debt is exactly 93 unchanged findings.
+
+Native specialist's approved design:
+
+- Extend the existing executor with a closed config union and an injected alternate page reader;
+  preserve the original Service Layer branch. Re-decode returned bytes under the exact config and
+  requested cursor rather than trusting callback digest/cursor fields. Keep current leases, one
+  native read slot, raw V3, custody, receipt-first recovery and cursor-last completion.
+- Add only explicit method/ingress/connector/parser/normalizer/decoder registrations. Existing
+  normalization output/replay stays exact. Alternate formats never pass through OData decoding.
+- The existing capability and coordinator each accept one normalizer version per source. Add a
+  narrow explicit accepted-version set, retaining singleton defaults for every old source. SAP's
+  bounded registered set is followed by exact trusted method-specific checks, never a global waiver.
+- Keep `TrustedSapB1AuthorityV1` unchanged. A new alternate subclass holds the approved config and
+  exact producer binding; construct it only after the unchanged fresh current-authority check and
+  exact config digest/credential binding. No raw message can select its own trusted method.
+- Extend replay/coverage through the registered codec. Retain independent controls, native attempt/
+  receipt integrity and final all-resource freshness; alternate stable-extract controls must match
+  the approved extraction identity. SQL authority's persisted installation/digest shape is unchanged.
+
+The new native seam and ALT-02/03 actual handoff/cold normalization are not yet accepted by these
+component results. No database or DI reader implementation starts until that A0 exit passes.
+
+## A1 and DI review decisions
+
+A0 native proof and independent QA have now passed; the earlier component-only limitation above
+is historical. Preserve the original Service Layer key order. DB scans/coverage use declared
+SQL UTF-16LE/HANA UTF-16BE byte ordering and exact native cursor context. Source driver operations
+are bounded top-level phases, never mislabeled wire-packet counts. Validate credentials before
+child creation and pin the optional Python driver bridge before importing it.
+
+The DI fake helper is a separate, explicitly immutable-fixture profile. It cannot qualify actual
+COM. Master review requires authority before pin I/O, no provider open before Connect grant,
+owner-thread cleanup on IPC loss, independent process watchdog, complete .NET support-file pins,
+a minimal child environment and bounded stderr/reaping. Native custody may only see exact decoded
+bytes from the approved helper. The first implementation is not accepted until these corrections
+and independent QA pass.
+
+Actual SAP SDK numeric properties often expose Double, while the synthetic core promises exact
+Decimal/null semantics. Actual OITM fields also differ from the six-column fixture. Do not add
+unreachable COM business code behind an unconditional refusal and call it implemented. A future
+closed, versioned actual profile must prove exact mapping (potential fixed Recordset SELECT with
+numeric-to-text/null flags plus GetByKey identity) and actual SDK behavior. This remains an
+engineering gap distinct from missing Windows/SDK infrastructure.

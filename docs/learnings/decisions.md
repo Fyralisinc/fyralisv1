@@ -1,5 +1,26 @@
 # Decision record
 
+## DEC-20261206-SAP-ALTERNATE-OWNERS — Version acquisition formats and retain native authority
+
+The authorized DB/DI adapters share existing native custody, slot, cursor, canonical and grounding
+owners. Add closed method-specific configs and typed extraction bytes; preserve old Service Layer
+V1 schema/digests/replay. Exact approved config, native resource, cursor-before and stored raw command
+headers bind handoff, including the receipt-only fast path. A callback's metadata cannot select
+progress or grant authority. No new SQL requirement is demonstrated.
+
+Alternate authority is a distinct trusted subclass created only after the current native check.
+The existing single-source capability/coordinator needs a bounded explicitly registered version set,
+followed by exact method/ingress/producer tuple matching; every other source keeps singleton defaults.
+Pure SAP value aliases initialize before provider imports and expose exact owners publicly.
+Do not hide new private crossings in a baseline. The inherited global ingestion-first cycle is
+distinct from the new SAP boundary; do not expand this task into unrelated facade restructuring.
+
+DI company connection requires an explicit reviewed database enum and SLD port, not inferred engine
+or SDK defaults. SDK Double properties do not establish exact SQL Decimal38 or null fidelity; unsupported
+profiles fail closed until a declared mapping and independent actual proof exist. Full SDK/hoster
+compatibility remains separate from the fabricated typed-property profile.
+[Architecture and review decisions](../reports/sap-b1-alt-20261206/architecture-decisions.md).
+
 ## DEC-20261206-SAP-LAB-CLOSURE — Separate declared lab proof from real installation acceptance
 
 The owner authorizes G1–G3 without partner access. Preserve genuine partner-onboarding approval

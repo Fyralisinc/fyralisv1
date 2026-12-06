@@ -1,0 +1,81 @@
+{
+  "source_revision": "74051d49420e07b46dceed2660cdc4de9636abe0",
+  "command": [
+    "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/.venv/bin/python",
+    "deploy/local/erp-core/run.py",
+    "--receipt",
+    "/home/prajwal-adhikari/Desktop/saurya fyralis/.sap-b1-alt-runtime-20261206/native-a1-sql-master-infrastructure.json",
+    "--",
+    "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/.venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/e2e/test_sap_b1_lab_verified_cycle.py::test_sqlserver_items_native_custody_coverage_app_and_credential_free_replay",
+    "--tb=short",
+    "-x",
+    "--junitxml=/home/prajwal-adhikari/Desktop/saurya fyralis/.sap-b1-alt-runtime-20261206/native-a1-sql-master.xml"
+  ],
+  "exit_code": 0,
+  "source_count": 4257,
+  "changed_sources": [],
+  "source_manifest_sha256": "bf366972c77a7baf3f0ea264477d4406f52f742ebf240c88e00afeedaa800f04",
+  "qualification": "OFFLINE only",
+  "method": "database",
+  "resource": "Items",
+  "source_engine": "synthetic SQL Server-shaped driver; no actual engine",
+  "workload": {
+    "records": 32,
+    "page_sizes": [
+      8,
+      8,
+      8,
+      8,
+      0
+    ],
+    "driver_operations": 25,
+    "issued_app_reads": 32,
+    "replayed_raw_commands": 5,
+    "stable_evidence_after_replay": 32
+  },
+  "junit": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": "72.656"
+  },
+  "infrastructure": {
+    "child_exit_code": 0,
+    "claim": "synthetic-local-infrastructure-only",
+    "edge_client_certificates_rejected_by_kafka": [
+      "a",
+      "b"
+    ],
+    "images": {
+      "kafka": "apache/kafka@sha256:836cafdad9f4825880d7cf1d5a21202915ae2527bd0ef1c3600c526ed7814d1f",
+      "postgres": "pgvector/pgvector:0.8.6-pg16-bookworm@sha256:eac621400b7b7ff52493883e41e930e3d104695fea5b68cc0c42370cf7880067",
+      "s3": "rustfs/rustfs@sha256:ed9210d6411d77ffceb70d94b964a3cb7d225983368bc25bebe01e995293dcc2"
+    },
+    "isolated_gateway_network": true,
+    "kafka_client_certificate_required": true,
+    "kafka_port": 33645,
+    "kafka_tls_version": "TLSv1.3",
+    "kafka_untrusted_certificate_rejected": true,
+    "owned_resources_retired": true,
+    "postgres_port": 41729,
+    "postgres_transport": "native-TLS-verify-full",
+    "s3_encryption": "aws:kms",
+    "s3_port": 36133,
+    "s3_roundtrip_bytes": 44,
+    "s3_roundtrip_sha256": "5b8973ffa309fcefa48b1365b6bc67bcccd9fbb924cc038150040bb397320deb",
+    "s3_stored_plaintext_absent": true,
+    "s3_transport": "native-https-verified",
+    "s3_untrusted_certificate_rejected": true,
+    "schema_version": "erp-native-tls-infrastructure-v1"
+  },
+  "limitations": [
+    "No actual SQL Server or HANA engine",
+    "No SAP schema/patch/company qualification",
+    "No Windows DI SDK or partner qualification"
+  ]
+}

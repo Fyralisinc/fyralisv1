@@ -1,8 +1,10 @@
 # SAP B1 direct database and DI API ingestion implementation plan
 
 Date: 2026-12-06. Planning baseline: `codex/fyralis-saurya`, `116e7bde`.
-Status: proposed implementation; no new adapter, dependency, runtime or qualification is installed
-by this planning task. Existing Service Layer G1–G3 LAB results remain scoped to that adapter.
+Status: execution authorized by the later December 6 directive. A0 OFFLINE admission/native-binding/
+cold-replay gate passed; SQL Items OFFLINE/native app proof passed. DI helper/native proof and
+independent final recovery QA are in progress. ENGINE/SDK/REAL remain unqualified. Existing Service
+Layer G1–G3 LAB results remain scoped to it.
 
 Add two read-only acquisition methods to the existing SAP B1 pipeline: direct SQL Server/HANA
 reads and a Windows DI API reader. Build and prove each smallest path through an ordinary authorized
@@ -12,8 +14,10 @@ engineering; available infrastructure determines which verification levels can a
 
 This plan supplements the [partner-hosted plan](sap-b1-partner-hosted-ingestion-20261205.md).
 It does not resume its G4–G11 packages, CI, held ERP performance work, model calls, live credentials,
-production deployment, recurring schedules or SAP business writes. A later implementation request
-can authorize these adapter packages without granting real environment access or production use.
+production deployment, recurring schedules or SAP business writes. The later implementation directive
+authorizes these adapter packages without granting real environment access or production use.
+The [execution register](../reports/sap-b1-alt-20261206/implementation-tracking.md) and independent
+QA records supersede planning-only status; acceptance tests below retain their original obligations.
 
 ## 1. Verification levels and achievable support
 

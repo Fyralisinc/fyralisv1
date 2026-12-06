@@ -7,8 +7,13 @@ Authority: the owner's December 6 execution directive and
 
 ## Current position
 
-Phase 0 reconnaissance complete; A0 contract engineering begins after independent QA strategy
-agreement and actual model verification. No adapter implementation or qualification is yet accepted.
+A0 contracts/native binding/cold replay are independently accepted. SQL Server-shaped Items
+has passed OFFLINE/native acceptance at `74051d49`: 32 fabricated records, five source pages,
+ordinary authorized app reads, independent coverage correction and credential-free cold/broker replay.
+The DI helper first unit is undergoing master security review; its native path is next. All six
+specialists have been spawned progressively with verified actual configurations. Tester 1 has
+independently passed 32 reader cases; QA Lead review and testers 2/3 remain in progress.
+
 Preserve Service Layer V1, historical SQL, native guards, CI skip, held 3.507275s/2s ERP performance
 work and all live/production/model/scheduling restrictions. The initial engineering exit is the
 OFFLINE Items core through ordinary authorized application reads for both methods, with independent
@@ -46,14 +51,14 @@ later A3 acceptance still requires both complete paths. A8/outbound-only mode re
 
 | Package | Status | Owner | Tests / acceptance | Blocker or next gate |
 | --- | --- | --- | --- | --- |
-| A0 | IN PROGRESS | Specialist 1 + native owner + master | ALT-01..03 | Closed interfaces, finite budgets, native binding and cold replay review |
-| A1 | NOT STARTED | Specialist 2 + native owner | DB-01..03, CORE-01 | A0 accepted before reader implementation |
-| A2 | NOT STARTED | Specialist 3 + native owner | DI-01..03, CORE-01 | Proven SQL Items path, bounded helper/fake backend |
+| A0 | ACCEPTED | Specialist 1 + native owner + master | ALT-01..03 | Independent QA accepted bounded OFFLINE/native binding and cold replay; real profiles unqualified |
+| A1 | OFFLINE QUALIFIED | Specialist 2 + native owner | DB-01..03, SQL CORE-01 | Master native run passed; independent reader QA passed, lead consolidation pending |
+| A2 | IN PROGRESS | Specialist 3 + native owner | DI-01..03, CORE-01 | Real compiled .NET fake helper; master security repair under review, native proof pending |
 | A3 | NOT STARTED | Specialist 4 | CORE-02..05 | Both paths and independent QA |
 | A4 ENGINE | BLOCKED | Specialists 2/3 | DB-04 | No supplied authorized SQL Server/HANA instance/driver |
 | A4 SDK | BLOCKED | Specialist 3 | DI-04 | Linux; no Windows/DI SDK/licensed B1 test company |
 | A5 | NOT STARTED | Specialist 5 | MAP-01..03 | Items core and explicit projection/cutover review |
-| A6 | NOT STARTED | Specialist 6 | OPS-01/03; OPS-02 conditional | Proven runtime; .NET SDK absent initially but installable engineering dependency |
+| A6 | NOT STARTED | Specialist 6 | OPS-01/03; OPS-02 conditional | Design inspected; proven two-method core before runtime changes |
 | A7 | BLOCKED | Master + actual SAP/data owner | REAL-01..03 | No partner/company access or authorization |
 | A8 | NOT STARTED | No assignment | Conditional separate requirement | No justified expansion |
 
@@ -77,3 +82,43 @@ builds; installing .NET does not create Windows/COM/SAP qualification. No real c
 
 Phase completion updates, failures, executed commands and final acceptance will be appended here
 and in the independent QA report. Current matrices are obligations, not passing test receipts.
+
+## A0 component checkpoint
+
+Integrated contracts `e4eaaad5`, exact cursor/typing correction `10cb0312`, public-owner binding
+`02f6e636`. Specialist proof: final 38 new component cases pass. Earlier 33-new plus 51 unchanged
+Service Layer cases passed before the final additional strict/cursor/HANA cases; these overlapping
+counts are not one final aggregate. Master executed five public-readiness/contract snapshot cases,
+strict mypy on three source files, scoped architecture/lint and four-file formatting: pass. Facade
+retains the same 93 Ruff diagnostics, with exact rule/message/source-line multiplicities.
+Native binding, registered cold normalization and independent QA remain the A0 exit; no reader
+implementation is accepted yet. Original failures and corrective guardrails are retained.
+
+An isolated official .NET SDK 10.0.404 archive (2026-11-10) was downloaded from Microsoft's release
+metadata and verified against its published SHA512 before extraction outside Git. Private runtime
+receipt: `.sap-b1-alt-runtime-20261206/dotnet-source.json` outside the repository. This enables
+OFFLINE helper builds only. A separately owned empty PG17 cluster is running on loopback for scoped
+native tests, with credentials in a mode0600 state file outside Git; no company data/copy is used.
+Master owns final client/catalog checks and smart server stop. No ENGINE/SDK/REAL level has passed.
+
+## A1 native checkpoint
+
+Integrated fixed synthetic SQL Server/HANA dialect reader, optional pinned Linux ODBC18 factory,
+pre-spawn credential validation and pre-import bridge pinning. SQL Server and HANA order keys by
+explicit engine byte expressions, not Python lexical order. HANA actual client factory remains an
+engineering gap; both actual engines remain unavailable. Six-column fabricated OITM is not a claim
+about real B1 schema/patch compatibility or database grants.
+
+Master executed `test_sqlserver_items_native_custody_coverage_app_and_credential_free_replay` at
+`74051d49`: 1 passed, 0 skipped, 72.656s; all 4257 tracked runtime/test/deploy/migration source inputs
+unchanged before/after. Independent literal canonical expectations include Unicode key ordering,
+null/date/time and exact Decimal. Five reader pages produced 32 Evidence/source items and 32 ordinary
+issued app reads, 0 Think/model consumption. An incorrect independent content control was rejected;
+corrected controls completed with no new source/Evidence. Cold CLI replay (33 hashes) and broker
+replay retained 32 stable Evidence with 64 delivery receipts. Existing TLS/KMS infrastructure
+reported child exit 0 and owned resources retired. [Compact receipt](sql-items-native-receipt.json).
+
+Native helper changes are narrow: exact allowed ingress set defaults to the original singleton;
+alternate record-count decoder is injected explicitly; old Service Layer decoder remains default.
+A fresh legacy Service Layer native regression and independent native/security QA remain required
+before final acceptance. Original failures remain in private proof receipts, not relabeled passes.
