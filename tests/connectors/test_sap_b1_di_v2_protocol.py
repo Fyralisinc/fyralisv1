@@ -320,3 +320,262 @@ def test_ready_does_not_open_missing_provider(executable, tmp_path):
         if process.poll() is None:
             process.kill()
         process.wait(timeout=2)
+
+
+def config_from_request(request):
+    from fyralis.connectors.sap_b1.real_types import SapB1DiApiConfigV2
+
+    names = (
+        "resource",
+        "company_db",
+        "server",
+        "sld_server",
+        "sld_port",
+        "windows_identity_ref",
+        "sdk_profile",
+        "profile_version",
+        "projection_version",
+        "enumeration_version",
+        "udf_policy",
+        "consistency",
+    )
+    return SapB1DiApiConfigV2.model_validate(
+        {
+            **{name: request[name] for name in names},
+            "schema_version": "sap-b1-di-api-config-v2",
+            "method": "di_api",
+            "credential_ref": "secret://fixture/company",
+            "authentication": "sld_company_credentials",
+            "visibility_policy_ref": "fixture:visibility",
+            "independent_control_ref": "fixture:control",
+            "stable_extract_id": "fixture:extract",
+            "cutoff_ref": "fixture:cutoff",
+        }
+    )
+
+
+def pinned_command(executable, public, directory, mode="--automation-v2"):
+    from fyralis.connectors.sap_b1.di_api_v2 import DiApiHelperCommandV2
+
+    binary, artifact = map(Path, executable)
+
+    def digest(path):
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    argv = (
+        (*executable, mode, str(public), str(directory))
+        if mode == "--automation-v2"
+        else (*executable, mode, str(public))
+    )
+    return DiApiHelperCommandV2(
+        argv,
+        str(artifact),
+        digest(artifact),
+        digest(binary),
+        digest(artifact.with_suffix(".runtimeconfig.json")),
+        digest(artifact.with_suffix(".deps.json")),
+    )
+
+
+@pytest.mark.parametrize("engine", ["sqlserver", "hana"])
+@pytest.mark.parametrize("resource", ["Items", "BusinessPartners", "Orders", "Invoices"])
+def test_public_reader_exact_native_capture(executable, tmp_path, engine, resource):
+    from decimal import Decimal
+
+    from fyralis.connectors.sap_b1.di_api_v2 import read_di_api_page_v2
+    from fyralis.connectors.sap_b1.extraction_v2 import decode_native_extraction_v2
+    from fyralis.connectors.sap_b1.types import FINAL_CURSOR, SapB1CredentialsV1
+
+    public, request = prepare(tmp_path, resource, engine)
+    provider(tmp_path, resource, engine)
+    config = config_from_request(request)
+    command = pinned_command(executable, public, tmp_path)
+    cursor, total, contacts = "", 0, 0
+    for page_number in range(4):
+        page = read_di_api_page_v2(
+            config,
+            cursor,
+            lambda _: SapB1CredentialsV1(config.company_db, "fixture-user", "fixture-password"),
+            check_authority=lambda: None,
+            helper_command=command,
+        )
+        decoded = decode_native_extraction_v2(
+            config, page.raw_response, expected_cursor_before=cursor
+        )
+        assert len(decoded.records) == 8
+        if resource == "Items":
+            assert decoded.records[0]["AvgPrice"] == Decimal("1234567890123.123456")
+        assert page.cycle_complete is (page_number == 3)
+        total += len(decoded.records)
+        contacts += page.physical_contacts
+        cursor = page.cursor_after
+    assert total == 32 and cursor == FINAL_CURSOR
+    assert contacts == (56 if resource in ("Orders", "Invoices") else 52)
+
+
+def test_authority_before_hashes_and_ready_before_credentials(executable, tmp_path, monkeypatch):
+    from fyralis.connectors.sap_b1.di_api_v2 import (
+        read_di_api_page_v2,
+        verify_local_helper_artifacts_v2,
+    )
+    from fyralis.connectors.sap_b1.types import SapB1Failure
+
+    public, request = prepare(tmp_path)
+    config = config_from_request(request)
+    command = pinned_command(executable, public, tmp_path / "absent")
+
+    def denied():
+        raise PermissionError("revoked")
+
+    def no_credentials(_):
+        raise AssertionError("credential accessed")
+
+    original_read = Path.read_bytes
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "read_bytes", lambda _: pytest.fail("hash I/O before authority"))
+        with pytest.raises(PermissionError, match="revoked"):
+            read_di_api_page_v2(
+                config, "", no_credentials, check_authority=denied, helper_command=command
+            )
+    assert Path.read_bytes is original_read
+    verify_local_helper_artifacts_v2(config, command)  # No provider file required.
+    # Bad public SDK observation is refused before secret resolver; no provider payload exists.
+    value = json.loads(public.read_text())
+    value["observation"]["windows_identity_sid"] = "S-1-5-21-999-222-333-1001"
+    # Preserve the exact independently hashed registration bytes.
+    raw = public.read_text().split(',"observation":')[0]
+    public.write_text(raw + ',"observation":' + json.dumps(value["observation"]) + "}")
+    with pytest.raises(SapB1Failure, match="di_sdk_registration_mismatch"):
+        read_di_api_page_v2(
+            config, "", no_credentials, check_authority=lambda: None, helper_command=command
+        )
+
+
+def test_dense_unicode_frames_and_true_overflow_corrected(executable, tmp_path):
+    from fyralis.connectors.sap_b1.di_api_v2 import read_di_api_page_v2
+    from fyralis.connectors.sap_b1.types import SapB1CredentialsV1, SapB1Failure
+
+    public, request = prepare(tmp_path, "Orders")
+    path = provider(tmp_path, "Orders")
+    config, command = config_from_request(request), pinned_command(executable, public, tmp_path)
+    source = json.loads(path.read_text())
+
+    def capture():
+        return read_di_api_page_v2(
+            config,
+            "",
+            lambda _: SapB1CredentialsV1(config.company_db, "fixture-user", "fixture-password"),
+            check_authority=lambda: None,
+            helper_command=command,
+        )
+
+    for count in (70, 100, 50):
+        for row in source["children"]:
+            row[6] = "🪷" * count
+        path.write_text(json.dumps(source))
+        if count == 100:
+            with pytest.raises(SapB1Failure, match="di_page_limit"):
+                capture()
+        else:
+            page = capture()
+            assert len(page.raw_response) <= 65536
+            assert page.records[0]["DocumentLines"][0]["Dscription"] == "🪷" * count
+            assert ("🪷" * count).encode() in page.raw_response
+
+
+def test_midphase_permission_preserved_cleanup_and_corrected(executable, tmp_path):
+    from dataclasses import replace
+
+    from fyralis.connectors.sap_b1.di_api_v2 import read_di_api_page_v2
+    from fyralis.connectors.sap_b1.types import SapB1CredentialsV1
+
+    public, request = prepare(tmp_path)
+    provider(tmp_path)
+    config = config_from_request(request)
+    trace = tmp_path / "trace.jsonl"
+    command = pinned_command(executable, public, tmp_path)
+    command = replace(command, argv=(*command.argv, "--trace", str(trace)))
+    observations = 0
+
+    def authority():
+        nonlocal observations
+        observations += 1
+        if observations == 7:
+            raise PermissionError("revoked in schema phase")
+
+    def capture(check):
+        return read_di_api_page_v2(
+            config,
+            "",
+            lambda _: SapB1CredentialsV1(config.company_db, "fixture-user", "fixture-password"),
+            check_authority=check,
+            helper_command=command,
+        )
+
+    with pytest.raises(PermissionError, match="revoked in schema phase"):
+        capture(authority)
+    assert [json.loads(line)["operation"] for line in trace.read_text().splitlines()] == [
+        "connect",
+        "identity",
+        "cleanup",
+    ]
+    assert observations == 8  # Fresh cleanup observation even after revocation.
+    assert len(capture(lambda: None).records) == 8
+
+
+def test_invalid_exact_numeric_source_no_retry_then_corrected(executable, tmp_path):
+    from dataclasses import replace
+
+    from fyralis.connectors.sap_b1.di_api_v2 import read_di_api_page_v2
+    from fyralis.connectors.sap_b1.types import SapB1CredentialsV1, SapB1Failure
+
+    public, request = prepare(tmp_path)
+    path = provider(tmp_path)
+    source = json.loads(path.read_text())
+    source["headers"][0][10] = "1e999999999999999999999999999999"
+    path.write_text(json.dumps(source))
+    config = config_from_request(request)
+    command = pinned_command(executable, public, tmp_path)
+    trace = tmp_path / "numeric.jsonl"
+    command = replace(command, argv=(*command.argv, "--trace", str(trace)))
+
+    def capture():
+        return read_di_api_page_v2(
+            config,
+            "",
+            lambda _: SapB1CredentialsV1(config.company_db, "fixture-user", "fixture-password"),
+            check_authority=lambda: None,
+            helper_command=command,
+        )
+
+    with pytest.raises(SapB1Failure, match="di_invalid_projection"):
+        capture()
+    assert [json.loads(line)["operation"] for line in trace.read_text().splitlines()] == [
+        "connect",
+        "identity",
+        "schema",
+        "headers",
+        "cleanup",
+    ]
+    provider(tmp_path)
+    assert len(capture().records) == 8
+
+
+def test_linux_com_preflight_is_actionable_before_secret(executable, tmp_path):
+    from fyralis.connectors.sap_b1.di_api_v2 import read_di_api_page_v2
+    from fyralis.connectors.sap_b1.types import SapB1Failure
+
+    if os.name == "nt":
+        pytest.skip("Linux platform refusal control")
+    public, request = prepare(tmp_path)
+    request["consistency"] = "owner_stable_extract"
+    config = config_from_request(request)
+    command = pinned_command(executable, public, tmp_path, "--com-v2")
+
+    def forbidden(_):
+        pytest.fail("credential resolution before supported preflight")
+
+    with pytest.raises(SapB1Failure, match="di_platform_unsupported"):
+        read_di_api_page_v2(
+            config, "", forbidden, check_authority=lambda: None, helper_command=command
+        )

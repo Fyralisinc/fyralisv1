@@ -98,7 +98,9 @@ def _decode(raw: bytes) -> dict[str, Any]:
     return value
 
 
-def _pinned(command: DiApiHelperCommand) -> tuple[str, ...]:
+def _pinned_managed(
+    command: DiApiHelperCommand,
+) -> tuple[tuple[str, ...], tuple[str, ...]]:
     try:
         if (
             type(command) is not DiApiHelperCommand
@@ -159,6 +161,14 @@ def _pinned(command: DiApiHelperCommand) -> tuple[str, ...]:
                 raise ValueError()
         if artifact.with_suffix(".runtimeconfig.dev.json").exists():
             raise ValueError()
+        return command.argv, options
+    except (ValueError, OSError, TypeError):
+        raise SapB1Failure("di_helper_pin_mismatch") from None
+
+
+def _pinned(command: DiApiHelperCommand) -> tuple[str, ...]:
+    try:
+        _, options = _pinned_managed(command)
         if options == ("--com",):
             return command.argv
         if (

@@ -50,7 +50,12 @@ def di_config(**changes):
 @pytest.fixture(scope="module")
 def helper():
     executable = Path(os.environ["FYRALIS_DI_TEST_DOTNET"])
-    artifact = ROOT / "services/sap-b1-di-helper/bin/Debug/net10.0/SapB1DiHelper.dll"
+    artifact = Path(
+        os.environ.get(
+            "FYRALIS_DI_TEST_ARTIFACT",
+            str(ROOT / "services/sap-b1-di-helper/bin/Debug/net10.0/SapB1DiHelper.dll"),
+        )
+    )
     assert executable.is_file() and artifact.is_file(), (
         "Build the pinned helper before this explicit test target"
     )

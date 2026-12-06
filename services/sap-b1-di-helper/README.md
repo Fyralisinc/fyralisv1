@@ -65,8 +65,7 @@ SDK executable and a previously built helper DLL. It executes the actual compile
 helper, including framing, command closure, safe faults, hung processes, cleanup,
 fresh fences, pinning and explicit corrected success. It supplies no SDK qualification.
 
-The actual COM backend is not implemented: this is an engineering gap, separate from
-missing Windows/SDK/company infrastructure. A trusted `--com` command with the required
+The historical V1 fabricated Items profile has no COM backend. A trusted `--com` command with the required
 `owner_stable_extract` consistency receives `di_profile_unsupported` before credential
 resolution or process creation. Corrected immutable fake composition remains usable.
 SAP `AvgStdPrice` is Double, so the current
@@ -74,3 +73,27 @@ exact Decimal38/null contract cannot be claimed from COM properties. HANA's real
 address and SQL named instances also exceed the admitted host-only endpoint profile.
 Actual profile readiness must refuse unsupported exact mappings. SDK/REAL remain
 pending independently from OFFLINE helper and native proof. No XML route is approved.
+
+
+The separate V2 implementation in [COM-V2.md](COM-V2.md) provides the production
+Windows late-bound COM activation/session path and an offline automation facade using
+the same algorithm. V2 uses the real four-resource manifest and fixed SELECT casts to
+text before the COM numeric boundary. Actual Windows activation, SDK query syntax,
+SDK precision/null fidelity, licensing and real-company access remain **NOT RUN**.
+V1 remains separate and retains its static COM refusal and five-page fixture proof.
+
+Python V2 exposes `DiApiHelperCommandV2` (the same six pinned artifact fields),
+`read_di_api_page_v2(config,cursor,resolve_credential,*,check_authority,helper_command)`
+and `verify_local_helper_artifacts_v2(config,command)`. The last checks only local
+executed artifacts and argv/profile binding; it opens no SDK registration/provider
+payload, starts no child and resolves no credentials. Source acquisition fences before
+artifact I/O, starts public preflight, validates Ready, then fences credential resolution
+and secret transfer separately. Native code owns custody, evidence, storage and cursors.
+V2 has fourteen source operations at most and thirty-two seconds total including two
+seconds termination; V1 retains twelve operations and twenty-eight seconds.
+
+Build with `--output <private-owned-directory>` to retain previously pinned binaries.
+The explicit tests accept `FYRALIS_DI_TEST_ARTIFACT` (V1) and
+`FYRALIS_DI_TEST_OUTPUT` (V2) for these isolated outputs. Installed builds set the
+`SapB1ProjectionManifest` MSBuild property to the installed exact reviewed JSON path.
+No SAP SDK binaries or interop packages are redistributed.
