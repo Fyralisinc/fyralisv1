@@ -22,6 +22,7 @@ from fyralis.connectors import (
     SapB1DiApiConfigV2,
     SapB1RealConfigV2,
     alternate_ingress,
+    guard_acquisition_effects_v1,
 )
 from fyralis.connectors.runtime import AcquisitionInstallationV1, RawDeliveryV1
 from fyralis.connectors.runtime.kafka import KafkaConfirmedPublisher, KafkaNormalizationBroker
@@ -201,9 +202,13 @@ def sap_b1_evidence_registration_v1(
     ) -> IngestionDeliveryOutcomeV1:
         if not isinstance(authority, TrustedSapB1AuthorityV1):
             raise TypeError("SAP capability requires SAP authority")
-        return coordinator.coordinate_sap_b1_v1(
-            delivery, authority=authority, active_descriptor=descriptor
-        )
+        with guard_acquisition_effects_v1(authority_connect, authority.installation):
+            fresh = load(
+                AuthorityAssertionV1(**authority.installation.model_dump(exclude={"active"}))
+            )
+            return coordinator.coordinate_sap_b1_v1(
+                delivery, authority=fresh, active_descriptor=descriptor
+            )
 
     def observe(envelope: NormalizedEnvelopeV1, authority: TrustedAuthorityV1) -> None:
         if not isinstance(authority, TrustedSapB1AuthorityV1):

@@ -21,6 +21,7 @@ from fyralis.connectors import (
     PostgresAcquisitionState,
     SapB1AlternateConfig,
     SapB1RealConfigV2,
+    guard_acquisition_effects_v1,
     sap_b1_alternate_authority_digest,
     sap_b1_real_authority_digest,
 )
@@ -80,6 +81,23 @@ def set_sap_b1_collection_access_v1(
 def current_sap_b1_authority_v1(
     connect: ConnectionFactory, expected: AcquisitionInstallationV1
 ) -> TrustedSapB1AuthorityV1:
+    return _current_sap_b1_scope_v1(
+        connect,
+        TrustedSourceAuthorityV1(
+            active=True,
+            tenant_id=expected.tenant_id,
+            source_instance_id=expected.source_instance_id,
+            connector_installation_id=expected.connector_installation_id,
+            installation_generation=expected.installation_generation,
+            source_type="sap_b1",
+        ),
+        expected.authority_digest,
+    )
+
+
+def _current_sap_b1_scope_v1(
+    connect: ConnectionFactory, expected: TrustedSourceAuthorityV1, authority_digest: str
+) -> TrustedSapB1AuthorityV1:
     with connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
         cursor.execute(
             """SELECT * FROM connector_runtime.ingestion_installations
@@ -93,7 +111,7 @@ def current_sap_b1_authority_v1(
             or not row["enabled"]
             or row["paused"]
             or row["installation_generation"] != expected.installation_generation
-            or row["authority_digest"] != expected.authority_digest
+            or row["authority_digest"] != authority_digest
         ):
             raise PermissionError("SAP current installation authority differs")
         cursor.execute(
@@ -122,15 +140,8 @@ def current_sap_b1_authority_v1(
         raise PermissionError("SAP approved resources absent")
     source = str(expected.source_instance_id)
     return TrustedSapB1AuthorityV1(
-        installation=TrustedSourceAuthorityV1(
-            active=True,
-            tenant_id=expected.tenant_id,
-            source_instance_id=expected.source_instance_id,
-            connector_installation_id=expected.connector_installation_id,
-            installation_generation=expected.installation_generation,
-            source_type="sap_b1",
-        ),
-        authority_digest=expected.authority_digest,
+        installation=expected,
+        authority_digest=authority_digest,
         required_compartments=sap_compartments(source),
         allowed_resources=tuple(sorted(resources)),
     )
@@ -199,67 +210,71 @@ def observe_sap_b1_authority_v1(
         or root.payload.revision_order is None
     ):
         raise PermissionError("SAP observation scope differs")
-    owner = AuthorizationCoordinator(connect)
-    owner.record_installation(
-        InstallationAuthorizationV1(
-            tenant_id=source.tenant_id,
-            source_instance_id=source.source_instance_id,
-            connector_installation_id=source.connector_installation_id,
-            installation_generation=source.installation_generation,
-            authority_version=source.installation_generation,
-            active=True,
+    with guard_acquisition_effects_v1(connect, source):
+        current = _current_sap_b1_scope_v1(connect, source, authority.authority_digest)
+        if resource not in current.allowed_resources:
+            raise PermissionError("SAP current observation resource differs")
+        owner = AuthorizationCoordinator(connect)
+        owner.record_installation(
+            InstallationAuthorizationV1(
+                tenant_id=source.tenant_id,
+                source_instance_id=source.source_instance_id,
+                connector_installation_id=source.connector_installation_id,
+                installation_generation=source.installation_generation,
+                authority_version=source.installation_generation,
+                active=True,
+            )
         )
-    )
-    owner.record_scope_access(
-        ScopeAuthorizationV1(
-            tenant_id=source.tenant_id,
-            source_instance_id=source.source_instance_id,
-            scope_kind="installation",
-            reference_namespace="connector.installation.id",
-            reference_value=source.connector_installation_id,
-            authority_version=source.installation_generation,
-            access_state="allowed",
-            required_compartments=authority.required_compartments,
+        owner.record_scope_access(
+            ScopeAuthorizationV1(
+                tenant_id=source.tenant_id,
+                source_instance_id=source.source_instance_id,
+                scope_kind="installation",
+                reference_namespace="connector.installation.id",
+                reference_value=source.connector_installation_id,
+                authority_version=source.installation_generation,
+                access_state="allowed",
+                required_compartments=authority.required_compartments,
+            )
         )
-    )
-    owner.record_primary_lifecycle(
-        PrimaryLifecycleAuthorizationV1(
-            tenant_id=source.tenant_id,
-            source_instance_id=source.source_instance_id,
-            reference_namespace=SAP_REFERENCE_NAMESPACE,
-            reference_value=f"{source_prefix}/{resource}",
-            authority_version=source.installation_generation,
-            lifecycle_state="active",
+        owner.record_primary_lifecycle(
+            PrimaryLifecycleAuthorizationV1(
+                tenant_id=source.tenant_id,
+                source_instance_id=source.source_instance_id,
+                reference_namespace=SAP_REFERENCE_NAMESPACE,
+                reference_value=f"{source_prefix}/{resource}",
+                authority_version=source.installation_generation,
+                lifecycle_state="active",
+            )
         )
-    )
-    owner.record_scope_access(
-        ScopeAuthorizationV1(
-            tenant_id=source.tenant_id,
-            source_instance_id=source.source_instance_id,
-            scope_kind="primary",
-            reference_namespace=SAP_REFERENCE_NAMESPACE,
-            reference_value=f"{source_prefix}/{resource}",
-            authority_version=source.installation_generation,
-            access_state="allowed",
-            required_compartments=authority.required_compartments,
+        owner.record_scope_access(
+            ScopeAuthorizationV1(
+                tenant_id=source.tenant_id,
+                source_instance_id=source.source_instance_id,
+                scope_kind="primary",
+                reference_namespace=SAP_REFERENCE_NAMESPACE,
+                reference_value=f"{source_prefix}/{resource}",
+                authority_version=source.installation_generation,
+                access_state="allowed",
+                required_compartments=authority.required_compartments,
+            )
         )
-    )
-    owner.record_item_snapshot(
-        ScopeAuthorizationV1(
-            tenant_id=source.tenant_id,
-            source_instance_id=source.source_instance_id,
-            scope_kind="item",
-            reference_namespace="source.item.key",
-            reference_value=root.payload.source_item_key,
-            authority_version=root.payload.revision_order,
-            access_state="allowed",
-            required_compartments=authority.required_compartments,
-        ),
-        ItemLifecycleAuthorizationV1(
-            tenant_id=source.tenant_id,
-            source_instance_id=source.source_instance_id,
-            source_item_key=root.payload.source_item_key,
-            authority_version=root.payload.revision_order,
-            lifecycle_state="active",
-        ),
-    )
+        owner.record_item_snapshot(
+            ScopeAuthorizationV1(
+                tenant_id=source.tenant_id,
+                source_instance_id=source.source_instance_id,
+                scope_kind="item",
+                reference_namespace="source.item.key",
+                reference_value=root.payload.source_item_key,
+                authority_version=root.payload.revision_order,
+                access_state="allowed",
+                required_compartments=authority.required_compartments,
+            ),
+            ItemLifecycleAuthorizationV1(
+                tenant_id=source.tenant_id,
+                source_instance_id=source.source_instance_id,
+                source_item_key=root.payload.source_item_key,
+                authority_version=root.payload.revision_order,
+                lifecycle_state="active",
+            ),
+        )
