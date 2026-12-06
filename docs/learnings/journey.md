@@ -1,5 +1,39 @@
 # Implementation journey
 
+## 2026-12-06 — Close declared-profile SAP B1 G1–G3 LAB gates
+
+Current position: partner access is no longer an engineering prerequisite for the explicitly
+authorized lab scope. The plan now separates LAB/REAL gates. `883e37e8` resumes confirmed custody
+through the sole native cursor owner without object/provider refetch and rejects disabled leased
+resources. `aff16400` adds audited collection withdrawal/restoration across existing aliases/lanes;
+forward 064 expands the native audit constraint without changing historical SQL or resetting state.
+`e46e4ff0` derives coverage from existing native history/raw custody and independent content/member/
+cutoff controls, with a verified-cycle consumer. No coverage table, second cursor/writer or scheduler.
+
+Requirement → affected paths → proof: native operator reads/claim/ACK and restoration, exact raw
+recovery and fresh authority, incomplete/reserved refresh handling, source successor/control fences,
+mixed windows and missing/extra/content/order differences are verified. Root's native four-resource
+case reaches 128 ordinary app originals in 16 pages/48 contacts, with 0 Think/outbox consumption; source
+isolation passes in its own fresh encrypted native harness. Existing component/protocol/normalization/
+sync/contracts 84 pass; independent QA 14+2 pass with unchanged runtime/environment pins. Security 39,
+coverage 19 and connector 17 scoped proofs are source-mapped; migration/preservation/package 5 and
+static checks pass. Counts overlap and are not an aggregate coverage percentage.
+
+The interruption removed temporary worktrees/receipts. Committed recovery code survived; QA and
+security recovered literal authored data safely from specific session logs, distinguished lost
+full manifests from retained compact receipts, and reran current proofs. Final evidence/worktrees
+used persistent storage. Preserve the failed collection/shared-topic attempts; isolate fixtures
+rather than weaken normalizer denial. The manifest fingerprint was refreshed only after unchanged
+native migration/mutation witnesses and exact one-path delta review. All prior guarantees remain.
+
+[Execution/cleanup and limitations](../reports/sap-b1-g1-g3-lab-20261205.md),
+[independent QA](../reports/sap-b1-g1-g3-qa-20261205.md).
+All 18 REAL gates remain pending. Manual collection withdrawal is not automatic SAP ACL mirroring;
+identical silent backups require external attestation; AUTH-06 does not qualify G5 publication.
+CI, G4–G11, actual SAP/credentials, application inference, production activation and the separately
+deferred 3.507275s/2s ERP performance work remain untouched. All four learning records change for
+concrete scope/decision/evidence updates; no old runtime or historical proof is retired.
+
 ## 2026-12-05 — Complete the offline partner-hosted SAP B1 onboarding gate
 
 Current position: the owner has no partner selected and explicitly chose the offline G0 gate

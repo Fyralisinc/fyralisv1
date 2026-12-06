@@ -1,5 +1,26 @@
 # Decision record
 
+## DEC-20261206-SAP-LAB-CLOSURE — Separate declared lab proof from real installation acceptance
+
+The owner authorizes G1–G3 without partner access. Preserve genuine partner-onboarding approval
+requirements and give each package separate LAB/REAL states. Use existing source-specific TLS,
+acquisition/custody, normalization, sole canonical and ordinary grounding/authorization owners.
+Confirmed custody resumes through native advance; disabled state is part of every lease fence.
+Explicit upstream collection decisions use one atomic existing-resource action, covering all
+supported registered lanes while preserving cursors/allowances and unaffected collections.
+
+Native audit schema 002 could not express resource-scoped pause/resume. Forward 064 is the minimum
+constraint expansion preserving old rows/global events/cursor-reset checks and partial-null denial.
+It is registered/hash-locked with fresh/predecessor/idempotency/package proof; no historical edits.
+Coverage uses current native cursor/slot/history/raw receipts and independent exact member/content/
+cutoff controls, not a new store. One exact installation is verified at a time; pending refresh,
+partial scans, new aliases and fresh authority/progress changes cannot reuse an old complete label.
+The existing transport API remains useful and explicit; the verified wrapper adds no second loop.
+
+Reports grant no authority and do not certify a remote snapshot, automatic SAP permissions or
+unobservable identical backup restores. Original SQL/business workflow owners and all REAL gates
+remain separate. [Architecture, proof and preservation mapping](../reports/sap-b1-g1-g3-lab-20261205.md).
+
 ## DEC-20261205-SAP-PARTNER-PREFLIGHT — Offline declarations carry no activation authority
 
 The owner has no selected partner and explicitly requests the offline onboarding gate first.

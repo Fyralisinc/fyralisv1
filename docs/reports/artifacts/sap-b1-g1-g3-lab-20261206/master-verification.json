@@ -1,0 +1,753 @@
+{
+  "date": "2026-12-06",
+  "scope": "G1-G3 LAB declared controlled-extract/manual-withdrawal profile",
+  "baseline": "bb9a0d06",
+  "runtime_candidate": "1540063c",
+  "feature_integrations": [
+    "883e37e8",
+    "aff16400",
+    "e46e4ff0",
+    "1540063c"
+  ],
+  "metadata_followup": "5c89611d updates only reviewed manifest fixture fingerprint and review link; runtime/test bodies unchanged",
+  "qa_integrations": [
+    "39a55e57",
+    "b3e6dc81",
+    "cb24d9fa",
+    "bd537556",
+    "a5fcb287"
+  ],
+  "models": {
+    "master": "gpt-6.1-sol/high verified current session",
+    "implementation_and_QA": "gpt-6.1-sol/medium explicit fork-none tool settings"
+  },
+  "source_sha256": {
+    "src/fyralis/connectors/runtime/acquisition.py": "e2788015f9c76955b100e88e8aabe1d7956c6eb3e48a395bd38afc7f2393e906",
+    "src/fyralis/connectors/sap_b1/acquisition.py": "ab16d4bb09e0fc8a81e873f37a92d1906193cf5a346e19a23cac7dd5f343e4ec",
+    "src/fyralis/connectors/sap_b1/coverage.py": "fcc6e311df2d540585cae899250e02d5936ad613f0c39979fb1b2935736c6836",
+    "src/fyralis/app/sap_b1_authority.py": "08a21ef481c0b0f95c41b9bea2d2b8bc98b85ac4de99981d6e8f57e92433d41b",
+    "src/fyralis/app/sap_b1_sync.py": "554891318d2a25f709991687c6f6af65dbb0e487ab58e1d4ec34fbe3bfac6001",
+    "src/fyralis/connectors/__init__.py": "41e38cf702b913e39645e153949d350c1dedfb72523d810cd5295c2e8d0d0a97",
+    "migrations/manifest.json": "e2670ac4e90d99fb01bd0a96c4e8f76044dd2efe9320302efb7bbe7c5b599865",
+    "migrations/connector_runtime/064_sap_b1_resource_access_audit.sql": "51c273693ebd4e16396c9719b44b0c94d8a8681a158662421b47669296b31172",
+    "deploy/release/migrations.sha256": "6a8c42767a47448d4b7f44073777feae0156aae85ad221d1c0aa59da8bdf0d00",
+    "scripts/consolidation_guarantees.json": "e2ae6d9dc923c06c06da598428b2e2eeef9cd341098b3249b58082ff552ee5a1",
+    "tests/e2e/test_sap_b1_lab_verified_cycle.py": "da326d2d402dc432b7196bc85fcfdab883bb57fef4b6d92e54f69a53b414e226"
+  },
+  "executed_proofs": {
+    "components": {
+      "source": "final-components.xml",
+      "sha256": "11d798e6ae31b889113b27f744f1ae2b095067cbb9d40eb24e3e2b0b3d4696fd",
+      "passed": 84,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_exact_bytes_keys_and_opaque_etag[Items-record0]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_exact_bytes_keys_and_opaque_etag[BusinessPartners-record1]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_exact_bytes_keys_and_opaque_etag[Orders-record2]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_exact_bytes_keys_and_opaque_etag[Invoices-record3]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_version_specific_continuation[v1-odata.nextLink]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_version_specific_continuation[v2-@odata.nextLink]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_continuation_denied_before_credentials[https://foreign.test/proxy/b1s/v2/Items?$orderby=ItemCode&$skip=1]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_continuation_denied_before_credentials[https://u:p@sap.test/proxy/b1s/v2/Items?$orderby=ItemCode&$skip=1]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_continuation_denied_before_credentials[/b1s/v2/Items?$orderby=ItemCode&$skip=1]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_continuation_denied_before_credentials[../v2/Items?$orderby=ItemCode&$skip=1]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_continuation_denied_before_credentials[%2e%2e/Items?$orderby=ItemCode&$skip=1]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_continuation_denied_before_credentials[Orders?$orderby=DocEntry&$skip=1]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_continuation_denied_before_credentials[Items?$orderby=ItemCode&$skip=1#fragment]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_continuation_denied_before_credentials[Items?$orderby=ItemCode&$skip=1&$skip=2]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_continuation_denied_before_credentials[Items?$orderby=ItemCode&$skip=1&$filter=1]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_continuation_denied_before_credentials[Items?$skip=1]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_continuation_denied_before_credentials[Items?$orderby=ItemCode&$skip=-1]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_continuation_denied_before_credentials[Items?$orderby=ItemCode&$skip=1&$top=0]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_continuation_denied_before_credentials[sap-b1:cycle-complete:v1]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_strict_page_failure[{\"value\":[],\"value\":[]}-malformed_response]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_strict_page_failure[{\"value\":[{\"ItemCode\":\"I1\",\"x\":NaN}]}-malformed_response]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_strict_page_failure[{\"value\":[{\"ItemCode\":\"I1\",\"x\":Infinity}]}-malformed_response]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_strict_page_failure[\\xff-malformed_response]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_strict_page_failure[{}-malformed_response]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_strict_page_failure[{\"value\": [{\"ItemCode\": \"I2\"}, {\"ItemCode\": \"I1\"}]}-invalid_record_order]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_strict_page_failure[{\"value\": [{\"ItemCode\": \"I1\"}, {\"ItemCode\": \"I1\"}]}-invalid_record_order]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_strict_page_failure[{\"value\": [{\"ItemCode\": \"0\"}, {\"ItemCode\": \"1\"}, {\"ItemCode\": \"2\"}, {\"ItemCode\": \"3\"}, {\"ItemCode\": \"4\"}, {\"ItemCode\": \"5\"}, {\"ItemCode\": \"6\"}, {\"ItemCode\": \"7\"}, {\"ItemCode\": \"8\"}]}-record_limit]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_strict_page_failure[{\"value\": [], \"odata.nextLink\": \"Items?$orderby=ItemCode&$skip=1\"}-malformed_response]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_bounds_tls_scope_and_redaction",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_config_rejects_unsupported_roots[http://sap.test/b1s/v2]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_config_rejects_unsupported_roots[https://sap.test/b1s/v2/]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_config_rejects_unsupported_roots[https://u:p@sap.test/b1s/v2]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_config_rejects_unsupported_roots[https://sap.test/x/../b1s/v2]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_config_rejects_unsupported_roots[https://sap.test/%2e/b1s/v2]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_config_rejects_unsupported_roots[https://sap.test/b1s/v2?q=1]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_config_rejects_unsupported_roots[https://sap.test/b1s/v2#f]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_one_login_one_get_cookie_scope_and_explicit_expiry_correction",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_transport_faults_no_hidden_retry[302-headers0--redirect_denied-None]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_transport_faults_no_hidden_retry[403-headers1--authorization_denied-None]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_transport_faults_no_hidden_retry[429-headers2--rate_limited-3]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_transport_faults_no_hidden_retry[503-headers3--unavailable-None]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_transport_faults_no_hidden_retry[200-headers4--compression_unsupported-None]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_transport_faults_no_hidden_retry[200-headers5--payload_limit-None]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_independent_tls_simulator_exact_pages_and_closed_sessions[v1]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_independent_tls_simulator_exact_pages_and_closed_sessions[v2]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_logout_failure_preserves_exact_page_and_reports_cleanup",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_timeout_has_one_physical_request_and_no_refresh",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_insufficient_full_lifecycle_budget_rejects_before_secret",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_each_physical_contact_requires_fresh_native_authority_and_counts_attempts[after_resolver]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_each_physical_contact_requires_fresh_native_authority_and_counts_attempts[after_login]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_service_layer::test_each_physical_contact_requires_fresh_native_authority_and_counts_attempts[after_get]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_normalization::test_exact_credential_free_replay_udf_cancellation_honest_authority[Items]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_normalization::test_exact_credential_free_replay_udf_cancellation_honest_authority[BusinessPartners]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_normalization::test_exact_credential_free_replay_udf_cancellation_honest_authority[Orders]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_normalization::test_exact_credential_free_replay_udf_cancellation_honest_authority[Invoices]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_normalization::test_native_outcome_boundary_empty_malformed_and_duplicate[{\"value\":[]}-control]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_normalization::test_native_outcome_boundary_empty_malformed_and_duplicate[{\"value\":[}-dlq]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_normalization::test_native_outcome_boundary_empty_malformed_and_duplicate[{\"value\":[],\"value\":[]}-dlq]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_normalization::test_adapter_rejects_fabricated_observation_semantics[kind-message]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_normalization::test_adapter_rejects_fabricated_observation_semantics[source_created_at-value1]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_normalization::test_adapter_rejects_fabricated_observation_semantics[source_updated_at-value2]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_normalization::test_adapter_rejects_fabricated_observation_semantics[source_locator-sap-b1://forged]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_normalization::test_adapter_rejects_fabricated_observation_semantics[revision_key-forged]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_normalization::test_adapter_rejects_fabricated_observation_semantics[revision_order-1]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_normalization::test_adapter_rejects_fabricated_observation_semantics[content-{\"ItemCode\":\"foreign\"}]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_normalization::test_normalizer_rejects_unapproved_tenant_config_and_integrity",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_normalization::test_adapter_rejects_source_and_active_authority_mutations",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_normalization::test_default_protocol_config_constructs_native_installation_and_raw_command[Items]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_normalization::test_default_protocol_config_constructs_native_installation_and_raw_command[BusinessPartners]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_normalization::test_default_protocol_config_constructs_native_installation_and_raw_command[Orders]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_normalization::test_default_protocol_config_constructs_native_installation_and_raw_command[Invoices]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_normalization::test_precise_monetary_and_nested_udf_numbers_remain_json_numbers",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_normalization::test_independent_precision_fixture_preserves_exact_number_semantics",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_normalization::test_same_company_keys_at_distinct_approved_sources_have_no_identity_or_access_alias[sources0]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_normalization::test_same_company_keys_at_distinct_approved_sources_have_no_identity_or_access_alias[sources1]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_sync::test_recovery_precedes_scan_and_each_capture_is_delivered_then_grounded[False]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_sync::test_recovery_precedes_scan_and_each_capture_is_delivered_then_grounded[True]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_sync::test_completed_backfill_stays_done_and_shutdown_does_no_work",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_sync::test_recovery_failure_stops_before_provider_and_shutdown_keeps_pending_grounding",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_sync::test_explicit_page_bound_preserves_unfinished_native_cursor",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_sync::test_verified_cycle_shutdown_does_not_read_previous_coverage",
+          "result": "passed"
+        },
+        {
+          "node": "tests.architecture.test_contract_snapshot::test_public_contract_snapshot_matches",
+          "result": "passed"
+        },
+        {
+          "node": "tests.architecture.test_contract_snapshot::test_every_exported_pydantic_contract_is_snapshotted",
+          "result": "passed"
+        },
+        {
+          "node": "tests.architecture.test_contract_snapshot::test_nested_contract_definitions_are_self_contained",
+          "result": "passed"
+        }
+      ]
+    },
+    "migration_preservation_package": {
+      "source": "final-migration-preservation-package.xml",
+      "sha256": "18627255a51098fef7dc81c6204c181532ea2d44273a89083838899554a43daa",
+      "passed": 5,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "node": "tests.app.test_pilot_cadence_migration::test_cadence_upgrade_preserves_old_jobs_checksums_and_other_constraints",
+          "result": "passed"
+        },
+        {
+          "node": "tests.architecture.test_consolidation_preservation::test_source_shaped_fixture_cannot_change_under_an_unchanged_witness",
+          "result": "passed"
+        },
+        {
+          "node": "tests.deployment.test_migration_bundle::test_source_migration_bundle_matches_the_immutable_hash_lock",
+          "result": "passed"
+        },
+        {
+          "node": "tests.deployment.test_migration_bundle::test_migration_execution_rejects_bytes_changed_after_bundle_load",
+          "result": "passed"
+        },
+        {
+          "node": "tests.deployment.test_migration_bundle::test_wheel_build_is_reproducible_and_carries_exact_migration_bytes",
+          "result": "passed"
+        }
+      ]
+    },
+    "native_verified_and_shared_topic_failure": {
+      "source": "attempt2-shared-topic-final-native-pipeline.xml",
+      "sha256": "039259808c6d8b1969ba3f49b73d7e19b9ed2b69c6323050f39c99bf4b007597",
+      "passed": 1,
+      "failed": 1,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "node": "tests.e2e.test_sap_b1_lab_verified_cycle::test_four_resource_verified_cycle_and_corrected_controls_have_native_app_lineage",
+          "result": "passed"
+        },
+        {
+          "node": "tests.e2e.test_sap_b1_source_isolation::test_same_company_and_item_keys_at_two_opaque_sources_are_isolated_natively",
+          "result": "failed"
+        }
+      ]
+    },
+    "native_isolation": {
+      "source": "final-native-isolation.xml",
+      "sha256": "d79b3695c045b68f3e649041b15f9e0c22aea728cb87a181c461f9b910ad2ce5",
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "node": "tests.e2e.test_sap_b1_source_isolation::test_same_company_and_item_keys_at_two_opaque_sources_are_isolated_natively",
+          "result": "passed"
+        }
+      ]
+    },
+    "security_engineer": {
+      "source": "security-final-native.xml",
+      "sha256": "59c1557a7dd831324e3b51a5d025ba70dd60683f01704169633911935c2153e0",
+      "passed": 39,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "node": "tests.app.test_sap_b1_resource_access_postgres::test_collection_access_action_exists",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_resource_access_postgres::test_withdrawal_native_reads_claim_ack_and_restoration",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_resource_access_postgres::test_reject_wrong_exact_installation_without_effect[change0]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_resource_access_postgres::test_reject_wrong_exact_installation_without_effect[change1]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_resource_access_postgres::test_reject_wrong_exact_installation_without_effect[change2]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_resource_access_postgres::test_reject_wrong_exact_installation_without_effect[change3]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_resource_access_postgres::test_reject_wrong_exact_installation_without_effect[change4]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_resource_access_postgres::test_reject_wrong_exact_installation_without_effect[change5]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_resource_access_postgres::test_reject_wrong_exact_installation_without_effect[change6]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_resource_access_postgres::test_reject_wrong_exact_installation_without_effect[change7]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_resource_access_postgres::test_invalid_decision_does_not_grant_scope[arguments0]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_resource_access_postgres::test_invalid_decision_does_not_grant_scope[arguments1]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_resource_access_postgres::test_invalid_decision_does_not_grant_scope[arguments2]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_resource_access_postgres::test_invalid_decision_does_not_grant_scope[arguments3]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_resource_access_postgres::test_invalid_decision_does_not_grant_scope[arguments4]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_resource_access_postgres::test_invalid_decision_does_not_grant_scope[arguments5]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_resource_access_postgres::test_invalid_decision_does_not_grant_scope[arguments6]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_resource_access_postgres::test_collection_restoration_preserves_global_state_and_missing_aliases[True-True]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_resource_access_postgres::test_collection_restoration_preserves_global_state_and_missing_aliases[False-False]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_resource_access_postgres::test_native_resource_bindings_rejected_before_database[bindings0]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_resource_access_postgres::test_native_resource_bindings_rejected_before_database[bindings1]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_resource_access_postgres::test_native_resource_bindings_rejected_before_database[bindings2]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_resource_access_postgres::test_native_resource_bindings_rejected_before_database[bindings3]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_resource_access_postgres::test_native_resource_bindings_rejected_before_database[bindings4]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_resource_access_postgres::test_resource_audit_forward_upgrade_and_reapply_preserves_old_events",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_authority_postgres::test_native_reads_claims_and_ack_reload_before_python_reprojection[paused]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_authority_postgres::test_native_reads_claims_and_ack_reload_before_python_reprojection[digest]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_authority_postgres::test_native_reads_claims_and_ack_reload_before_python_reprojection[generation]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_authority_postgres::test_native_reads_claims_and_ack_reload_before_python_reprojection[resource_scope]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_authority_postgres::test_native_reads_claims_and_ack_reload_before_python_reprojection[scope_access]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_authority_postgres::test_native_reads_claims_and_ack_reload_before_python_reprojection[missing_runtime]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_authority_postgres::test_native_reads_claims_and_ack_reload_before_python_reprojection[missing_witness]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_authority_postgres::test_native_reads_claims_and_ack_reload_before_python_reprojection[missing_resource]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_authority_postgres::test_native_guard_rejects_pending_custody_then_allows_explicit_completed_authority_fixture",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_authority_postgres::test_native_canonical_receipt_is_sap_and_has_exact_independent_record",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_authority_postgres::test_sap_cannot_use_synthetic_budget_correction",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_authority_postgres::test_sap_guard_forward_migration_preserves_old_body_and_invoker",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_authority_postgres::test_resource_withdrawal_preserves_unaffected_read_and_atomic_batch_ack",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_authority_postgres::test_native_support_commands_construct_all_four_lowercase_wire_resources",
+          "result": "passed"
+        }
+      ]
+    },
+    "coverage_engineer": {
+      "source": "qa-retained-data-engineer-final-20261206.xml",
+      "sha256": "fb9f890340d5fae5eaa605c80897a0eaff278fe966157c011b7a0d0101d79207",
+      "passed": 19,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "node": "tests.connectors.test_sap_b1_coverage_postgres::test_terminal_transport_requires_independent_membership_and_content",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_coverage_postgres::test_empty_requires_affirmative_control_and_unknown_is_not_zero",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_coverage_postgres::test_equal_count_ids_changed_content_and_stale_scan_cannot_verify",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_coverage_postgres::test_reserved_refresh_slot_never_falls_back_to_old_terminal",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_coverage_postgres::test_raw_integrity_and_current_permission_are_fresh",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_coverage_postgres::test_cross_page_duplicate_or_mutation_cannot_verify",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_coverage_postgres::test_native_sync_consumer_reports_transport_separately",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_coverage_postgres::test_all_resources_need_compatible_controls_and_final_fresh_status",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_coverage_postgres::test_wrong_source_group_is_refused_before_io_and_correct_group_can_verify",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_coverage_postgres::test_unknown_duplicate_and_oversized_controls_are_refused",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_coverage_postgres::test_partial_cycle_recovers_native_receipt_then_reconciles_without_provider_retry",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_coverage_postgres::test_readonly_status_rejects_changed_window_and_explicit_withdrawal_then_restores",
+          "result": "passed"
+        },
+        {
+          "node": "tests.connectors.test_sap_b1_coverage_postgres::test_new_registered_alias_during_read_requires_explicit_corrected_coverage",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_sync::test_recovery_precedes_scan_and_each_capture_is_delivered_then_grounded[False]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_sync::test_recovery_precedes_scan_and_each_capture_is_delivered_then_grounded[True]",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_sync::test_completed_backfill_stays_done_and_shutdown_does_no_work",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_sync::test_recovery_failure_stops_before_provider_and_shutdown_keeps_pending_grounding",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_sync::test_explicit_page_bound_preserves_unfinished_native_cursor",
+          "result": "passed"
+        },
+        {
+          "node": "tests.app.test_sap_b1_sync::test_verified_cycle_shutdown_does_not_read_previous_coverage",
+          "result": "passed"
+        }
+      ]
+    }
+  },
+  "independent_QA": {
+    "aggregate": 14,
+    "supplement": 2,
+    "prior_dependencies_unchanged": 8486,
+    "supplement_dependencies_unchanged": 8487,
+    "installed_environment_unchanged": true,
+    "aggregate_compact": "../../qa-final-g123-20261206.json",
+    "supplement_compact": "../../qa-membership-g123-20261206.json",
+    "no_claim_of_single_16_node_execution": true
+  },
+  "native_workload": {
+    "collections": 4,
+    "records_per_collection": 32,
+    "pages": 16,
+    "lifecycle_contacts": 48,
+    "ordinary_issued_app_reads": 128,
+    "bad_content_control": "unreconciled; explicit corrected control verifies without new SAP contacts or Evidence effects",
+    "Think_or_outbox_consumption": false
+  },
+  "static_checks": {
+    "mypy": "5 changed source files pass",
+    "format": "9 changed source/test files pass",
+    "scoped_lint": "changed files pass; facade retains93 exact inherited findings/no additions",
+    "architecture": "5 affected paths clean; sap_b1_authority retains2 inherited private ingestion imports/no additions",
+    "historical_SQL": "all baseline SQL byte-identical; only approved064 added; inventory308 to309",
+    "preservation": "exact unchanged cadence witness and input mutation law pass; reviewed one input fingerprint only; static check passes"
+  },
+  "failure_custody": {
+    "attempt1": "test helper import mistake caused collection error; corrected test-only import",
+    "attempt2": "new verified-cycle case passed; subsequent isolation case consumed first case retained raw from shared topic and correctly DLQed unbound source; original failed command retained, isolated fresh-harness rerun passed",
+    "earlier": "missing module/API/receipt shortcut and disabled lease reproduced; native audit constraint failure justified064; lost tmp receipts distinguished from recovered exact compact data; startup Unix socket path-length failure corrected to owned loopback TCP",
+    "no_failure_relabelled_as_full_command_pass": true
+  },
+  "not_run": [
+    "REAL qualification all18pending",
+    "actual HANA/SQL/B1patch/loadbalancer/partner permissions",
+    "G4-G11 package closure; only necessary064 packaging checks executed",
+    "full CI (human skip)",
+    "held ERP3.507275s versus2s performance reruns",
+    "application model inference, real credentials, SAP writes, deployment, recurring schedules"
+  ],
+  "limits": [
+    "manual collection-level withdrawal; no automatic SAP ACL mirroring",
+    "stable independent controls are asserted inputs, not authenticated remote guarantees",
+    "identical silent source backup restore is unobservable without external attestation",
+    "AUTH06 covers native read/claim/ACK freshness; G5 business publication not implemented",
+    "HTML bytes with JSON MIME exercised; real hoster MIME/gateway compatibility not certified"
+  ],
+  "decision": {
+    "LAB": "PASS for declared bounded profile",
+    "REAL": "PENDING all18",
+    "overall": "BLOCKED \u2014 PARTNER ACCESS OR INFORMATION"
+  },
+  "cleanup": "resource-retirement.json:0testDBs/0otherclients;PG17smartstopped;0nativecontainers;3cleanworktreesretired;allbrancheskept"
+}

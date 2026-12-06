@@ -1,5 +1,20 @@
 # Engineering learnings
 
+## LRN-20261206-SAP-LAB-CUSTODY — Keep independent controls, proof fixtures and retained custody distinct
+
+A terminal native cursor can coexist with a reserved, failed next refresh. Verify current slots,
+exact retained raw/capture history and independent member/content/window controls; do not turn
+transport completion or observed zero into complete business coverage. Recheck all selected
+aliases/status after raw reads and fence one exact installation, avoiding unlabeled company joins.
+
+Temporary worktrees vanished during interruption. Commit bounded green work and keep active proof
+source/receipts persistently; recover literal source/evidence only from known session records,
+never blindly execute old shell commands or invent a lost full manifest. Retain failed attempts.
+Independent Kafka groups can consume earlier fixture messages in a shared topic and correctly DLQ
+foreign bindings. Isolate the proof topology rather than weaken normalizer authority or relabel a
+failed combined command green. Review full input deltas and execute preserved witnesses before
+updating a migration-manifest fingerprint. [Concrete proof](../reports/sap-b1-g1-g3-lab-20261205.md).
+
 ## LRN-20261205-SAP-PREFLIGHT-SEAM — Reuse native validation through its public owner
 
 Behavioral tests and strict types did not detect a new app gate's private connector import.

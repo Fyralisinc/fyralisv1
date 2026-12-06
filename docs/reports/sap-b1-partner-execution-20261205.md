@@ -2,8 +2,18 @@
 
 Date: 2026-12-05. Integration owner: master agent. Authoritative scope:
 [implementation plan](../plans/sap-b1-partner-hosted-ingestion-20261205.md).
-User's execution directive is narrowed by the subsequent instruction:
+The initial execution directive was narrowed by the subsequent instruction:
 **No partner selected; build and test the offline onboarding gate first.**
+
+## Latest position — 2026-12-06
+
+The owner subsequently authorized G1–G3 LAB closure without partner access. That work is complete
+for the declared controlled-extract/manual-withdrawal profile; all 18 REAL gates remain pending.
+The [updated plan](../plans/sap-b1-partner-hosted-ingestion-20261205.md),
+[lab execution report](sap-b1-g1-g3-lab-20261205.md),
+[independent QA matrix](sap-b1-g1-g3-qa-20261205.md) and
+[operator runbook](../runbooks/sap-b1-g1-g3-lab.md) contain the current engineering state.
+The G0 results below remain historical evidence, not the latest limit on offline engineering.
 
 ## Executive result
 
@@ -128,9 +138,9 @@ records a missing package input, not completion or an instruction to resume defe
 | Package | Status | Owner | Dependencies | Implementation | Tests | QA / evidence | Blocker / exact exit |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | G0 | Blocked (offline subset passed) | Connector + master + partner/data owner | None | Closed offline gate, checker and runbook implemented | ON-01..04 local subsets pass | QA Lead + all3testers reviewed; receipts below | Actual named partner and independent confirmations absent; full exit not passed |
-| G1 | Blocked | Connector engineer, not yet dispatched | G0 + authorized sandbox | Existing simulator only | CON-01..05 | Historical tests are anchors, not current partner proof | No exact profile / sandbox; no gate pass |
-| G2 | Blocked | Security engineer, not yet dispatched | G1 | Existing native fences | AUTH-01..06 | New qualification not run | G1 and permission protocol absent |
-| G3 | Blocked | Data engineer, not yet dispatched | G1/G2 | Existing cursor/custody/replay | DATA-01..07 | New qualification not run | Independent controls and consistent-extract protocol absent |
+| G1 | LAB passed; REAL pending | Connector + master + independent QA | G0-LAB; actual G0 for REAL | Native TLS/app path and confirmed-custody recovery verified | CON-01..05 LAB | Current lab report/source-pinned matrix | Actual SAP engine/patch/profile qualification absent |
+| G2 | LAB passed; REAL pending | Security + independent QA | G1-LAB | Enabled-state native fence; audited collection withdrawal/restoration across existing lanes | AUTH-01..06 LAB subsets | Native read/claim/ACK and correction proof | Manual protocol only; actual SAP permissions/G5 publication not qualified |
+| G3 | LAB passed; REAL pending | Data + master + independent QA | G1/G2-LAB | Read-only native history/control reconciliation and verified-cycle consumer | DATA-01..07 LAB subsets | Exact controls, partial/recovery/source fencing and native app proof | Actual stable extract/source history/customer controls absent |
 | G4 | Blocked | Scale engineer, not yet dispatched | G0–G3 + failing complete baseline | Existing simulator bounds retained | SCALE-01..05 | Not run; historical ERP deferral preserved | No numeric partner profile or authorized scale gate |
 | G5 | Blocked | Domain engineer + Finance, not yet dispatched | G2–G4 (+ G11 if needed) | Existing export workflow retained | BIZ-01..05 | Not run | No independently specified Finance semantics |
 | G6 | Blocked | Runtime engineer, not yet dispatched | G1–G4 | Existing foreground sync retained | OPS-01..05 | Not run | Core not qualified; no operations profile |
@@ -142,12 +152,12 @@ records a missing package input, not completion or an instruction to resume defe
 
 ## Requirement-to-test traceability
 
-ON-01..04 receive local tests for declaration, classification and explicit correction.
+At the original G0 checkpoint, ON-01..04 received local declaration/classification/correction tests.
 ON-02's known-record matching remains an external attestation, never an actual SAP read.
 ON-03's declared controls do not prove current remote visibility. ON-04's corrected
 offline profile does not prove network access. G1/G8 must independently test those claims.
-Every other acceptance ID above remains proposed/unexecuted in this scope. Existing test
-anchors must not be relabeled as these acceptance cases without behavior-level review.
+Later G1–G3 LAB proof is recorded separately above; other package IDs remain unexecuted here.
+Existing witnesses are mapped by behavior/source, not relabeled as REAL qualification.
 
 ## Execution evidence and final decision
 

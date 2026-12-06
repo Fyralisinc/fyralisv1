@@ -1,5 +1,15 @@
 # Explicitly deferred work
 
+## 2026-12-06 — G1–G3 LAB resumed and completed; REAL gates remain pending
+
+The owner explicitly resumes G1–G3 engineering without partner access, superseding the earlier
+offline-G0-only execution limit for this lab scope. Declared-profile LAB behavior is now verified;
+all 18 REAL gates still require actual installation/partner controls and acceptance. G4–G11 are not
+resumed by this task. Preserve the old ERP 3.507275s/2s failed gate and its optimization/rerun deferral,
+CI skip, model/provider allowances, other paused runs and all production activation restrictions.
+Current [LAB execution register](../reports/sap-b1-g1-g3-lab-20261205.md) records actual proof and
+manual-permission/source-history limitations. No new human agreement to defer cleanup is invented.
+
 ## 2026-12-05 — Resume only offline partner-hosted SAP onboarding
 
 The owner explicitly selects “No partner selected; build and test the offline onboarding gate

@@ -1,7 +1,63 @@
 # Partner-hosted SAP Business One ingestion implementation plan
 
 Date: 2026-12-05. Baseline: `codex/fyralis-saurya`, `74e39b11`.
-Status: proposed delivery plan; implementation and qualification are not complete.
+Status: G0 offline gate and G1–G3 declared-profile LAB verification complete. All REAL qualification remains pending.
+
+## 2026-12-05 execution amendment — lab verification and real qualification
+
+The owner explicitly authorizes G1–G3 engineering and local verification without partner access.
+This supersedes the original planning-only scope and the earlier offline-G0-only execution limit
+for this bounded work. It does not authorize G4–G11 implementation, real SAP credentials/endpoints,
+CI resumption, paid application inference, production activation or deferred ERP performance work.
+Keep the original real-installation acceptance criteria below; do not mark them passed by simulation.
+
+Every package now records two independent gates:
+
+| Gate | Meaning | Required inputs / dependencies |
+| --- | --- | --- |
+| LAB | Engineering behavior under an independently specified fabricated protocol, data and controls | Labeled lab profile; existing native TLS simulator, PostgreSQL, encrypted object/broker custody and ordinary app/authority owners |
+| REAL | Qualification of the exact SAP/partner installation and customer workflow | Actual G0 agreement, authorized access, exact engine/patch/auth/network/resources and independently confirmed real controls |
+
+LAB dependency order: **G0-LAB → G1-LAB → G2-LAB/G3-LAB**; G3's authorized-read exit also
+requires G2-LAB. The completed G0 declaration checker and an explicit fabricated test profile
+satisfy only engineering prerequisites. They never create a partner approval or production grant.
+REAL dependencies remain **G0-REAL → G1-REAL → G2/G3-REAL → G4 → G5/G6 → G7 → G8**;
+conditional G9/G10/G11 still require an evidenced actual requirement. No real G0 is fabricated.
+
+The `sap-b1-g1-g3-lab-v1` profile uses only the independent checked-in FIXTURE_ALPHA/BETA
+corpus or explicitly declared test mutations. Each standard collection has 32 records, 8/page,
+4 pages, at most 65,536 response bytes/page, 2 seconds/contact and 3 lifecycle contacts/page. A
+four-resource unmutated scan is 16 pages/48 contacts; existing hard 64 pages/resource and 256 pages/cycle
+limits remain unchanged. Test-specific faults, empty sets and mutation controls declare exact
+membership/content and finite contact expectations before execution. Native leases remain 60s.
+These are test envelopes, not production volumes, company-scale targets or latency qualification.
+The profile is test metadata, not an accepted input to the production partner-onboarding checker.
+
+G1-LAB reuses current one-record TLS → exact encrypted custody → normalization/canonical →
+ordinary grounding/fresh authority → issued app-read witnesses. G2-LAB adds only missing native
+security actions/proofs, including explicit resource-level withdrawal/restoration across all
+registered lanes, with old Evidence and claim/ACK denial and unaffected-resource positives.
+Upstream permission loss is modeled explicitly; no automatic SAP permission-mirroring claim.
+G3-LAB adds only missing coverage/recovery behavior: derive scan evidence from current native
+attempt/cursor receipts, verify exact original raw bytes and independent membership/content/cutoff
+controls, distinguish partial/unreconciled/verified coverage, retain old observations and recover
+without duplicate effects or new provider reads after confirmed custody. Missing rows never imply
+deletion. Multi-resource verification requires compatible independently declared cutoffs.
+
+Acceptance IDs remain `CON-01..05`, `AUTH-01..06`, `DATA-01..07`; record LAB and REAL outcomes
+separately for each. CON-03-LAB tests v1/v2 wire decoding only; engine/patch support is REAL-only.
+LAB failure injection must include corrected success through native boundaries. Existing passing
+work is reused with exact behavior/source mapping; no duplicate pipelines, cursor, canonical
+writer, coverage database or speculative compatibility infrastructure. Any necessary new public
+contract/mutation requires the master's explicit architecture review; prefer existing receipts.
+
+The [G1–G3 lab execution report](../reports/sap-b1-g1-g3-lab-20261205.md) owns current proof and
+the [overall register](../reports/sap-b1-partner-execution-20261205.md) retains package-level status.
+Completion update, 2026-12-06: native recovery/security/coverage changes and independent LAB
+proof are integrated. One justified forward audit-constraint migration is registered and packaged;
+all historical SQL remains unchanged. The 18 G1–G3 IDs map to executed/reused LAB witnesses in the
+report/matrix. Their REAL columns remain pending, including actual engine/patch/load-balancer,
+upstream permission and source-history evidence. G4–G11 and held performance work are not resumed.
 
 ## 1. Outcome, scope and authority
 
@@ -10,7 +66,8 @@ Evidence with verified coverage, recoverable checkpoints and observable freshnes
 workflow must reconcile against independently supplied SAP controls before users rely on its figures.
 Partner differences receive explicit supported, unsupported or pending-qualification outcomes.
 
-This document authorizes no execution by itself. The current request is planning only. Preserve the
+The original plan did not authorize execution by itself. The amendment above records the later
+explicit G1–G3 lab authorization. Preserve the
 human's CI skip, paused runs, provider allowances and the existing ERP performance-work deferral.
 Real tenant access, credential use, production deployment and any separately held performance work
 need their own explicit scope. No model calls or SAP business writes are needed for ingestion proof.
@@ -84,7 +141,9 @@ unproven provider connection. Independent engineering can overlap; complete scal
 
 ## 4. Work packages and executable acceptance
 
-All test names introduced below are proposed additions, not commands or tests already installed.
+The filenames below originated as proposals. G1–G3 acceptance IDs now map to actual existing and
+new tests through the LAB report; do not create duplicate files to match an old proposed filename.
+Other package test names remain proposed additions, not installed commands or completed tests.
 Use fabricated independent inputs first. Every negative case must also prove a corrected successful
 path where correction is intended, with original failures and budgets preserved.
 
@@ -470,15 +529,17 @@ customer activation until required coverage, authority, business meaning and ope
 | Temporary compatibility | None authorized now | Any later bridge names its owner, current consumer, removal evidence and exact gate before implementation |
 | Documentation | New plan now; package-specific runbook/support records later | Historical simulator qualifications remain historical; no retrospective live claims |
 
-This planning task changes no executable runtime, public contract, schema, migration, dependency,
-deployment configuration, test or proof receipt. It does not reopen explicitly deferred work.
+The original planning task changed no executable runtime. The later execution amendment permits
+the scoped G1–G3 lab implementation and proof described above, with lifecycle accounting in its
+execution report. It does not reopen explicitly deferred work.
 
 ## 8. Planning validation and authoritative references
 
-Validation for this document: review scenario coverage and gate dependencies, validate existing local
+Original planning validation: review scenario coverage and gate dependencies, validate existing local
 links and named existing test files, and run scoped whitespace/diff checks. No application tests,
 CI, provider calls or infrastructure are needed for this documentation-only change. Acceptance
-criteria above are future work, not executed results.
+criteria were future work at that checkpoint. The execution amendment and LAB report record later
+authorized implementation/results; they do not retroactively certify REAL qualification.
 
 - [SAP Service Layer API reference](https://help.sap.com/doc/056f69366b5345a386bb8149f1700c19/10.0/en-US/Service%20Layer%20API%20Reference.html)
 - [SAP Service Layer deployment](https://learning.sap.com/courses/leveraging-the-sap-business-one-service-layer/installing-sap-business-one-service-layer)
