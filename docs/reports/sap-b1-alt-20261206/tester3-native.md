@@ -2,6 +2,8 @@
 
 The independently demonstrated canonical profile/content security defect is corrected on frozen
 `9b61331be1fc2948af289c8f733dbac70563f7f1`: final source-held execution passed **36 tests, zero skips**.
+An appended, separately source-held run passed **four normalization/grounding withdrawal cases, zero
+skips**, closing the previously disclosed CORE-02 interleaving gap without rerunning the original 36.
 Four retained Service Layer replay/canonical resource cases also passed. This is **OFFLINE** scoped
 native proof. QA Lead/master own consolidated CORE acceptance; ENGINE/SDK/REAL, A5/A6 and production
 readiness remain separate. Original failing source `0c0beeea` and every failed receipt are preserved.
@@ -18,6 +20,8 @@ Repository AGENTS, git workflow, complete December 6 plan and execution directiv
 current learning records and applicable December 5 partner release constraints. Reviewed acquisition,
 ERP completion, native state, extraction, normalization, canonical adapter/capability, authority,
 grounding and coverage owners; existing native PostgreSQL, coverage, authority and demo app helpers.
+The supplemental grounding cases reuse the actual registration/finalization boundary demonstrated by
+`tests/app/test_sap_b1_grounding_postgres.py::test_fresh_pause_between_registration_and_finalization_denies_then_recovers`.
 
 Actual session `01a24a32-ef34-7131-963a-7ef04e9e13c5`, agent `/root/alt_qa_lead/tester3`, latest verified
 turn `01a24a50-3e77-7631-b800-e621c05c5fb9` records `gpt-6.1-sol` / `medium`. This is observed metadata.
@@ -59,6 +63,8 @@ Owned independent nodes (each parameterized over both methods):
 - `test_equal_key_companies_and_successor_keep_history_but_fence_old_raw_canonical_app`
 - `test_empty_alternate_scan_needs_affirmative_independent_zero`
 - `test_typed_item_identity_mismatch_denied_before_metadata_then_corrects`
+- `test_normalization_pause_after_retained_object_read_denies_canonical_then_restores`
+- `test_grounding_finalize_pause_after_actual_registration_denies_then_redrives`
 
 These challenge current public/native owners. They reuse the existing `Native`/connection factory and
 actual grounding/app helpers, with in-memory raw transports for these scoped controls. They do not
@@ -84,6 +90,7 @@ Each receipt retains the full command, exit and elapsed time; XML records exact 
 | `qa-native-company-app-first` (log/XML/receipt) | `-k 'equal_key or empty_alternate or native_grounding'` | six passed |
 | `qa-native-final` (log/XML/receipt + pre/post manifests + immutable source) | complete owned module on `9b61331b` | **36 passed, zero skips/errors/failures**, 85.279s |
 | `qa-native-retained-sl` (log/XML/receipt) | `tests/connectors/test_sap_b1_normalization.py::test_exact_credential_free_replay_udf_cancellation_honest_authority` | **four passed, zero skips**, 6.520s |
+| `qa-native-interleaved` (log/XML/receipt + pre/post manifests + immutable source) | `-k 'normalization_pause or grounding_finalize_pause'` | **four passed, zero skips/errors/failures**, 13.605s; original 36 source preserved byte-for-byte |
 
 Counts overlap and are not a coverage percentage. The explicit canonical acknowledgement-loss wrapper
 and database-identity stdout recorder executed in the final source-held run. Earlier wrappers calculated whole-file hashes after
@@ -108,7 +115,19 @@ object/broker recovery without source refetch; receipt-only zero-read handoff; c
 withdrawal and explicit restoration; native grounding and issued ordinary app reads; fresh read/claim/
 ACK guards; equal keys in distinct companies; generation fencing and retained history; affirmative
 empty controls; exact member/content/order controls; mixed alias cutoffs; pending refresh and final
-permission changes. These are bounded OFFLINE native checks, not engine or sustained operation proof.
+permission changes. Supplemental actual-worker interleavings close the initial normalization/grounding
+gap: a raw reader pauses the native installation after reading retained bytes and before pure decoding;
+the decoder emits untrusted normalized bytes, but the fresh canonical worker quarantines with
+`source_authority_denied`, zero Evidence/grounding work/permission heads and zero app originals. Explicit
+restore processes the identical normalized payload at a new delivery position, grounds and reads the
+literal original. No source contact, cursor rewind or allowance reset occurs.
+
+During grounding, the actual worker registers the collection object, then the test pauses immediately
+before native `_finalize`. Both methods retain exactly one registered object, zero completion/reference
+decisions and one `RETRYABLE_FAILURE`; app original release is denied. Explicit resume/redrive completes
+the same work with one object/reference decision/redrive and an ordinary issued original read. Think
+and outbox consumption remain off. These are deterministic tested interleavings, not an arbitrary
+concurrency-stress claim. These are bounded OFFLINE native checks, not engine or sustained operation proof.
 
 ## 8. Failures and corrections
 
@@ -129,10 +148,10 @@ approved resource, strict content and exact ItemCode identity. Retained Service 
 UDF/cancellation semantics and canonical adapter paths passed for four resources on the same candidate.
 TLS/full encrypted S3/Kafka execution remains master-owned; no TLS test was run by Tester3. Existing
 SL session/recovery/coverage/isolation assertions and immutable migrations remain preserved; this run
-does not claim fresh execution of all historical suites. Native grounding succeeded through the actual
-worker; withdrawal was injected at source/custody and app read/claim/ACK gates, rather than inside a
-concurrently running normalizer or grounding transaction. Consolidated CORE-02 coverage must retain
-the corresponding existing/master concurrency witnesses; successful grounding alone is not that proof.
+does not claim fresh execution of all historical suites. The initially disclosed normalization/grounding
+interleaving gap is now covered by the four separately executed supplemental cases above. No production
+hook, synthetic completed-grounding seed or migration was added to obtain that result. Credential-free
+raw decoding intentionally remains possible while paused; fresh native publication/release is the fence.
 
 Actual SDK/COM, official HANA factory, SQL/HANA TLS/grants/type behavior and SDK Double/null/decimal
 fidelity remain explicit engineering/qualification gaps. No actual ENGINE/SDK/REAL qualification,
@@ -142,11 +161,18 @@ G4–G11/release prerequisites, CI hold and ERP `3.507275s` versus `2s` failure 
 ## 10. Source/runtime pins, resource custody and Git closeout
 
 Branch `test/sap-b1-alt-qa-native-20261206`, initial base `0c0beeea`, final runtime freeze
-`9b61331be1fc2948af289c8f733dbac70563f7f1`. Final QA SHA-256 is
+`9b61331be1fc2948af289c8f733dbac70563f7f1`. Original coherent 36-test QA SHA-256 is
 `17a8d55456dcd5ba5000633d99267c65541bd336130db8631f4084c46dfa2731`, identical before/after.
 All **1,284** selected runtime/support file digests matched before/after; manifest SHA-256 is
 `da5ce2332a51d3c16d425eb87be92440cdcd08e50d4c951ddbddd01d0b7d10c4`. Manifests include all tracked
 `src`, migrations, native acquisition fixture/connection fixture and the actual demo app helper.
+Original owned QA commit is `80c8bf5bd9635e4096858e13cb4d736b193f004f`. The supplemental four-test run
+started from that commit with appended owned tests only; its original 36-test source is a byte-identical
+prefix. Supplemental pre/post QA SHA-256 is
+`d8e84616945cd30d17bb8cdc6f121d65b1506c9f90031c2ca8c2c19ad0d0e710`; all 1,284 runtime/support pins
+again matched. Supplemental manifest SHA-256 is
+`a75735efae882647dab0618d04aa588f3808a56d412ecd9a8575067faad47b64`. No source edits occurred during either
+run; the complete appended source is retained as `qa-native-interleaved-frozen-test-source.py`.
 Only the owned test/report are committed for master review. No push or PR.
 No work was lost. Reconstructed RED source matches its retained receipt; all failed/corrected
 observations listed above remain outside Git. No shared runtime was changed or infrastructure started.
@@ -155,7 +181,8 @@ Existing per-test fixtures create empty schema databases, record/check exact OID
 only their owned database and verify absence. No full company copy was made. Earlier runs did not
 emit database identities to the external receipt. The final recorder captured **34 exact database
 names/OIDs**, and the post-process admin catalog check confirmed every owned target absent. No clients
-were forced off. Master retains PG cluster lifecycle ownership. No owned database, container or worker
+were forced off. The supplemental run separately captured and verified retirement of **four** more exact
+name/OID-owned schema databases. Master retains PG cluster lifecycle ownership. No owned database, container or worker
 remains for Tester3. Runtime pins: CPython 3.12.13, pytest 8.4.2, psycopg 3.3.4, PostgreSQL 17.9
 (Ubuntu 17.9-0ubuntu0.25.10.1), OpenSSL 3.5.6, Linux x86_64; these are not SAP/SDK pins.
 Scoped Ruff format/check and whitespace checks pass. Shared learning records remain master-owned.

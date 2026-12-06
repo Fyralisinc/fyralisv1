@@ -771,3 +771,220 @@ def test_typed_item_identity_mismatch_denied_before_metadata_then_corrects(nativ
         coordinate(registration, authority, descriptor, envelope, 2).outcome
         == "EVIDENCE_STORED_PENDING_GROUNDING"
     )
+
+
+@pytest.mark.parametrize("method", ["database", "di_api"])
+def test_normalization_pause_after_retained_object_read_denies_canonical_then_restores(
+    native: Native, method
+):
+    from fyralis.app.evidence_coordinator import (
+        EvidenceCoordinatorWorker,
+        PostgresPipelineDeliveryStore,
+        StaticEvidenceCapabilityRegistry,
+    )
+    from fyralis.app.raw_normalizer import RawNormalizerWorker, StaticRawNormalizerRegistry
+    from fyralis.app.sap_b1_ingestion_capability import sap_b1_raw_registration_v1
+    from fyralis.connectors.runtime import InMemoryNormalizationBroker
+    from fyralis.foundation import FrozenClock
+    from tests.deployment.test_sap_b1_demo import demo
+    from tests.support.sap_b1_native import QueueConsumer
+
+    executor, page = qa_executor(native, method)
+    captured = executor.process_one(resource_id="Items:live")
+    bindings = {
+        (str(native.installation.tenant_id), str(native.installation.source_instance_id)): (
+            executor.config,
+        )
+    }
+    raw_consumer = QueueConsumer(
+        [
+            RawDeliveryV1(
+                stream_name="fyralis.v1.raw.sap_b1",
+                partition=0,
+                offset=0,
+                message=native.broker.messages[-1],
+            )
+        ]
+    )
+    normalized_broker = InMemoryNormalizationBroker()
+    reads = []
+
+    class PauseAfterObjectRead:
+        def read(self, key):
+            original = native.objects.read(key)
+            reads.append(key)
+            native.state.set_paused(
+                native.installation,
+                paused=True,
+                operator_id="qa",
+                reason="permission withdrawn after raw read before decoding",
+                now=NOW,
+            )
+            return original
+
+    normalizer = RawNormalizerWorker(
+        raw_consumer,
+        PauseAfterObjectRead(),
+        normalized_broker,
+        StaticRawNormalizerRegistry((sap_b1_raw_registration_v1(bindings),)),
+    )
+    receipt = normalizer.process_one()
+    assert receipt is not None and len(raw_consumer.commits) == 1
+    assert reads == [captured.receipt.object_receipt.object_key]
+    assert len(normalized_broker.messages) == 1
+    # Raw decoding is deliberately credential-free; its bytes do not authorize Evidence.
+    output = normalized_broker.messages[0]
+    envelope = deserialize_normalized_envelope(output.payload)
+    assert envelope.root.payload.content == EXPECTED_A
+    assert envelope.raw_lineage.raw_content_digest == hashlib.sha256(page.raw_response).hexdigest()
+    registration = sap_b1_evidence_registration_v1(
+        native.connect,
+        (native.installation,),
+        authority_connect=native.connect,
+        clock=lambda: NOW,
+        bindings=bindings,
+    )
+    canonical_consumer = QueueConsumer(
+        [
+            RawDeliveryV1(
+                stream_name=output.stream_name, partition=0, offset=0, message=output.payload
+            )
+        ]
+    )
+    canonical = EvidenceCoordinatorWorker(
+        canonical_consumer,
+        StaticEvidenceCapabilityRegistry((registration,)),
+        PostgresPipelineDeliveryStore(native.connect, clock=lambda: NOW),
+        "qa-normalization-pause",
+    )
+    denied = canonical.process_one()
+    assert denied.outcome == "QUARANTINED" and denied.reason == "source_authority_denied"
+    assert len(canonical_consumer.commits) == 1
+    with native.connect() as connection:
+        for table in (
+            "evidence.items",
+            "ingestion.grounding_readiness_work",
+            "ingestion.installation_authorization_heads",
+            "ingestion.scope_authorization_heads",
+        ):
+            assert connection.execute("SELECT count(*) FROM " + table).fetchone() == (0,)
+    assert (
+        demo.read_existing_app(native.connect, native.installation, clock=FrozenClock(NOW))[
+            "originals"
+        ]
+        == []
+    )
+    assert native.cursor_version() == 1 and native.slot() == 0 and native.calls == ["qa-source"]
+    native.state.set_paused(
+        native.installation,
+        paused=False,
+        operator_id="qa",
+        reason="explicit independently approved normalization restore",
+        now=NOW,
+    )
+    # A new delivery position retries the ORIGINAL normalized bytes, not a new extraction.
+    canonical_consumer.deliveries.append(
+        RawDeliveryV1(stream_name=output.stream_name, partition=0, offset=1, message=output.payload)
+    )
+    corrected = canonical.process_one()
+    assert corrected.outcome == "EVIDENCE_STORED_PENDING_GROUNDING"
+    demo.ground_pending(native.connect, native.installation, clock=FrozenClock(NOW))
+    app = demo.read_existing_app(native.connect, native.installation, clock=FrozenClock(NOW))
+    assert [item["candidate"]["content"] for item in app["originals"]] == [EXPECTED_A]
+    assert not app["outbox_consumed"] and app["observed_handoff"]["tenant_semantic_runs"] == 0
+    assert native.objects.read(reads[0]) == page.raw_response
+    assert native.calls == ["qa-source"] and native.cursor_version() == 1 and native.slot() == 0
+
+
+@pytest.mark.parametrize("method", ["database", "di_api"])
+def test_grounding_finalize_pause_after_actual_registration_denies_then_redrives(
+    native: Native, monkeypatch, method
+):
+    from fyralis.app.grounding import ExactGroundingWorker
+    from fyralis.foundation import FrozenClock
+    from tests.deployment.test_sap_b1_demo import demo
+
+    executor, page = qa_executor(native, method)
+    captured, envelope, descriptor, registration = normalized(native, executor, page)
+    authority = registration.authority_loader(envelope.authority_assertion)
+    registration.authority_observer(envelope, authority)
+    stored = coordinate(registration, authority, descriptor, envelope, 0)
+    assert stored.outcome == "EVIDENCE_STORED_PENDING_GROUNDING"
+    owner = ExactGroundingWorker(
+        native.connect,
+        EvidenceLedger(native.connect),
+        clock=FrozenClock(NOW),
+        max_workers=1,
+        tenant_id=native.installation.tenant_id,
+        source_instance_id=native.installation.source_instance_id,
+    )
+    finalize = owner._finalize
+    interleaved = []
+
+    def pause_before_finalize(*args, **kwargs):
+        if kwargs["decision"] == "GROUNDING_COMPLETE_PENDING_AUTHORIZATION":
+            with native.connect() as connection:
+                assert connection.execute("SELECT count(*) FROM objects.objects").fetchone() == (1,)
+            interleaved.append("actual-object-registered")
+            native.state.set_paused(
+                native.installation,
+                paused=True,
+                operator_id="qa",
+                reason="permission withdrawn after registration before finalization",
+                now=NOW,
+            )
+        return finalize(*args, **kwargs)
+
+    monkeypatch.setattr(owner, "_finalize", pause_before_finalize)
+    denied = owner.run_batch(
+        worker_id="qa-finalize-paused", limit=1, lease_until=NOW + timedelta(minutes=1)
+    )
+    assert interleaved == ["actual-object-registered"]
+    assert denied.claimed == 1 and denied.completed_pending_authorization == 0
+    assert denied.retryable_failure == 1
+    with native.connect() as connection:
+        assert connection.execute("SELECT count(*) FROM objects.objects").fetchone() == (1,)
+        assert connection.execute(
+            "SELECT count(*) FROM ingestion.grounding_reference_decisions"
+        ).fetchone() == (0,)
+        assert connection.execute(
+            "SELECT current_state FROM ingestion.grounding_readiness_work"
+        ).fetchone() == ("RETRYABLE_FAILURE",)
+        assert connection.execute(
+            "SELECT count(*) FROM ingestion.grounding_attempts WHERE decision='GROUNDING_COMPLETE_PENDING_AUTHORIZATION'"
+        ).fetchone() == (0,)
+    with pytest.raises(RuntimeError, match="unavailable"):
+        demo.read_existing_app(native.connect, native.installation, clock=FrozenClock(NOW))
+    assert native.calls == ["qa-source"] and native.cursor_version() == 1 and native.slot() == 0
+    native.state.set_paused(
+        native.installation,
+        paused=False,
+        operator_id="qa",
+        reason="explicit independently approved grounding restore",
+        now=NOW,
+    )
+    monkeypatch.setattr(owner, "_finalize", finalize)
+    owner.redrive(
+        tenant_id=native.installation.tenant_id,
+        grounding_work_id=stored.grounding_work_id,
+        requested_by="qa",
+        reason="restored exact native authority after finalize denial",
+    )
+    corrected = owner.run_batch(
+        worker_id="qa-finalize-corrected", limit=1, lease_until=NOW + timedelta(minutes=1)
+    )
+    assert corrected.completed_pending_authorization == 1 and corrected.retryable_failure == 0
+    demo.ground_pending(native.connect, native.installation, clock=FrozenClock(NOW))
+    app = demo.read_existing_app(native.connect, native.installation, clock=FrozenClock(NOW))
+    assert [item["candidate"]["content"] for item in app["originals"]] == [EXPECTED_A]
+    assert not app["outbox_consumed"] and app["observed_handoff"]["tenant_semantic_runs"] == 0
+    with native.connect() as connection:
+        assert connection.execute("SELECT count(*) FROM objects.objects").fetchone() == (1,)
+        assert connection.execute(
+            "SELECT count(*) FROM ingestion.grounding_reference_decisions"
+        ).fetchone() == (1,)
+        assert connection.execute(
+            "SELECT count(*) FROM ingestion.grounding_redrives"
+        ).fetchone() == (1,)
+    assert native.objects.read(captured.receipt.object_receipt.object_key) == page.raw_response
+    assert native.calls == ["qa-source"] and native.cursor_version() == 1 and native.slot() == 0
