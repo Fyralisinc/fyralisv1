@@ -596,3 +596,171 @@ def test_foreign_topic_quarantine_cannot_drain_sap_canonical_then_correct_topic_
         native.connect, assessment, operator_id="fixture", now=NOW
     ).enabled
     assert before == (native.calls, native.objects.write_count, native.broker.publish_count)
+
+
+def test_four_resource_loss_member_refusal_corrected_cutover_and_strictly_newer_sl_rollback(
+    native: Native,
+):
+    from datetime import timedelta
+    from decimal import Decimal
+
+    from fyralis.app.sap_b1_cutover import activate_sap_b1_cutover_v2, assess_sap_b1_cutover_v2
+    from fyralis.app.sap_b1_ingestion_capability import sap_b1_evidence_registration_v1
+    from fyralis.connectors import (
+        RawDeliveryV1,
+        SapB1Failure,
+        SapB1RawNormalizerV1,
+        deserialize_raw_capture_message,
+    )
+    from fyralis.foundation import FrozenClock
+    from fyralis.ingestion import serialize_normalized_envelope_v1
+    from fyralis.ingestion.outcomes import NormalizedDeliveryV1
+    from tests.connectors.test_sap_b1_normalization import authority_and_descriptor
+    from tests.deployment.test_sap_b1_demo import demo
+
+    resources = ("Items", "BusinessPartners", "Orders", "Invoices")
+    legacy = configs_for(native, "service_layer", resources)
+    old_executors, old_app, envelope = run_current_pipeline(native, legacy, richer=True)
+    keys = {o["candidate"]["source_item_key"] for o in old_app["originals"]}
+    assert len(keys) == 6
+    old_installation = native.installation
+    _, descriptor = authority_and_descriptor(envelope)
+    old_registration = sap_b1_evidence_registration_v1(
+        native.connect,
+        (old_installation,),
+        authority_connect=native.connect,
+        clock=lambda: NOW,
+        bindings={
+            (str(old_installation.tenant_id), str(old_installation.source_instance_id)): legacy
+        },
+    )
+    old_authority = old_registration.authority_loader(envelope.authority_assertion)
+    old_wire = native.broker.messages[0]
+    old_message = deserialize_raw_capture_message(old_wire)
+    old_raw = native.objects.read(old_message.object_key)
+    lease = native.state.acquire_next_lease(
+        old_installation,
+        owner_id="cutover-old-lease",
+        now=NOW + timedelta(seconds=101),
+        ttl=timedelta(seconds=60),
+        resource_id="Items:live",
+    )
+    pause(native)
+    target = configs_for(native, "database", resources)
+    before = (list(native.calls), native.objects.write_count, native.broker.publish_count)
+    with pytest.raises(SapB1Failure, match="projection_loss"):
+        assessment_for(native, old_executors, target)
+    losses = {resource: ("/U_OperatorNote",) for resource in resources}
+    assessed = assessment_for(native, old_executors, target, losses=losses)
+    changed = {r: declared_rows(r) for r in resources}
+    changed["Items"][0]["AvgPrice"] = Decimal("17")
+    with pytest.raises(SapB1Failure, match="incompatible_real_projection"):
+        assess_sap_b1_cutover_v2(
+            native.connect,
+            old_executors,
+            assessed.successor,
+            target,
+            changed,
+            losses,
+            scope_equivalence_ref=assessed.scope_equivalence_ref,
+            approval_ref=assessed.approval_ref,
+            target_extract_ref=assessed.target_extract_ref,
+            target_cutoff_ref=assessed.target_cutoff_ref,
+            now=NOW,
+        )
+    with pytest.raises(ValueError, match="digest"):
+        activate_sap_b1_cutover_v2(
+            native.connect,
+            replace(assessed, target_cutoff_ref="wrong:cutoff"),
+            operator_id="fixture",
+            now=NOW,
+        )
+    assert before == (native.calls, native.objects.write_count, native.broker.publish_count)
+    # A real resume/re-pause invalidates the assessment even when no source call occurs.
+    native.state.set_paused(
+        old_installation,
+        paused=False,
+        operator_id="fixture",
+        reason="intervening review resume",
+        now=NOW,
+    )
+    pause(native)
+    with pytest.raises(AcquisitionStateConflict, match="changed"):
+        activate_sap_b1_cutover_v2(native.connect, assessed, operator_id="fixture", now=NOW)
+    assessed = assessment_for(native, old_executors, target, losses=losses)
+    native.installation = activate_sap_b1_cutover_v2(
+        native.connect, assessed, operator_id="fixture", now=NOW
+    )
+    native.resource = native.resource.model_copy(
+        update={"installation_generation": native.installation.installation_generation}
+    )
+    assert (
+        native.installation.installation_generation == old_installation.installation_generation + 1
+    )
+    with pytest.raises(AcquisitionStateConflict):
+        native.state.assert_lease(old_installation, lease, now=NOW + timedelta(seconds=102))
+    with pytest.raises(PermissionError):
+        old_registration.coordinator(
+            NormalizedDeliveryV1(
+                cluster_id="stale-cutover",
+                stream_name="fyralis.v1.normalized.sap_b1",
+                partition=0,
+                offset=1,
+                envelope_bytes=serialize_normalized_envelope_v1(envelope),
+            ),
+            old_authority,
+            descriptor,
+        )
+    with pytest.raises(AcquisitionStateConflict):
+        old_executors[0].process_one(resource_id="Items:live")
+    bindings = {
+        (str(native.installation.tenant_id), str(native.installation.source_instance_id)): target
+    }
+    with pytest.raises(ValueError):
+        SapB1RawNormalizerV1(bindings)(
+            old_message,
+            old_raw,
+            RawDeliveryV1(
+                stream_name=old_message.stream_name, partition=0, offset=0, message=old_wire
+            ),
+        )
+    with pytest.raises(RuntimeError, match="unavailable"):
+        demo.read_existing_app(native.connect, native.installation, clock=FrozenClock(NOW))
+    new_executors, new_app, _ = run_current_pipeline(native, target)
+    assert {o["candidate"]["source_item_key"] for o in new_app["originals"]} == keys
+    assert all(
+        "U_OperatorNote" not in json.loads(o["candidate"]["content"]) for o in new_app["originals"]
+    )
+    pause(native)
+    rollback = assessment_for(native, new_executors, legacy, richer=True)
+    assert (
+        rollback.target_extract_ref == "fixture:SL-extract"
+        and rollback.target_cutoff_ref == "fixture:SL-cutoff"
+    )
+    previous_generation = native.installation.installation_generation
+    native.installation = activate_sap_b1_cutover_v2(
+        native.connect, rollback, operator_id="fixture-rollback", now=NOW
+    )
+    native.resource = native.resource.model_copy(
+        update={"installation_generation": native.installation.installation_generation}
+    )
+    assert native.installation.installation_generation == previous_generation + 1
+    _, restored, _ = run_current_pipeline(native, legacy, richer=True)
+    assert {o["candidate"]["source_item_key"] for o in restored["originals"]} == keys
+    assert all(
+        json.loads(o["candidate"]["content"])["U_OperatorNote"] == "approved richer observation"
+        for o in restored["originals"]
+    )
+    with native.connect() as connection:
+        assert connection.execute("SELECT count(*) FROM evidence.items").fetchone() == (18,)
+        assert connection.execute(
+            "SELECT count(*) FROM connector_runtime.raw_capture_attempts"
+        ).fetchone() == (12,)
+        assert connection.execute(
+            "SELECT installation_generation,count(*) FROM connector_runtime.ingestion_resources GROUP BY installation_generation ORDER BY installation_generation"
+        ).fetchall() == [(1, 4), (2, 4), (3, 4)]
+        assert connection.execute(
+            "SELECT count(*) FROM evidence.route_outbox WHERE status='published'"
+        ).fetchone() == (0,)
+        assert connection.execute("SELECT count(*) FROM semantic_runs.runs").fetchone() == (0,)
+    assert restored["outbox_consumed"] is False
