@@ -1,5 +1,27 @@
 # Implementation journey
 
+## 2026-12-06 — Plan direct database and DI API ingestion
+
+Current position: the owner requests a plan for two additional SAP B1 acquisition methods, including
+work possible without partner access. The [extension plan](../plans/sap-b1-database-di-api-ingestion-20261206.md)
+prioritizes versioned native admission, SQL Server Items and fake-DI Items through actual authorized
+app reads, then security/recovery/coverage, HANA/Windows SDK, four-resource mapping and exact release
+qualification. OFFLINE, actual ENGINE, actual SDK and REAL results are separate; all new cases are
+unexecuted. A legitimately available owned B1 sandbox can advance SDK work without certifying a hoster.
+
+Source inspection identifies Service Layer-specific config/digests, decoder/normalizer/replay,
+coverage executor, ingress/version assertions and runtime registration as affected boundaries.
+Reuse the sole native custody/cursor/canonical/grounding/authority owners. Require explicit DB
+visibility controls, read-only grants, stable extraction, serialized Windows COM access and approved
+method cutover; no arbitrary SQL, silent fallback or duplicate logical source. The existing synthetic
+edge is a reuse candidate, not a qualified SAP/Windows agent. All architecture choices are proposed.
+
+Documentation only: no executable, schema, driver/SDK dependency, migration or qualification change.
+Validate local references, acceptance traceability and whitespace; no application tests are needed.
+Existing G1–G3 LAB evidence, all REAL gaps, CI skip and the held ERP performance work remain intact.
+Decision/TODO/learning records need no new entry: no implementation choice is accepted, no new
+deferral is agreed and the existing custody/permission lessons are applied without changing them.
+
 ## 2026-12-06 — Close declared-profile SAP B1 G1–G3 LAB gates
 
 Current position: partner access is no longer an engineering prerequisite for the explicitly

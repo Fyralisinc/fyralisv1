@@ -3,6 +3,11 @@
 Date: 2026-12-05. Baseline: `codex/fyralis-saurya`, `74e39b11`.
 Status: G0 offline gate and G1–G3 declared-profile LAB verification complete. All REAL qualification remains pending.
 
+The [direct database and DI API extension plan](sap-b1-database-di-api-ingestion-20261206.md)
+proposes additional read-only acquisition methods and separate OFFLINE/ENGINE/SDK/REAL gates.
+These methods are not implemented or covered by the existing Service Layer LAB pass. Its versioned
+admission work must preserve this plan's original partner, visibility and release prerequisites.
+
 ## 2026-12-05 execution amendment — lab verification and real qualification
 
 The owner explicitly authorizes G1–G3 engineering and local verification without partner access.
