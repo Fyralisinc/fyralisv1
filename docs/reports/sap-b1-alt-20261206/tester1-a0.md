@@ -58,6 +58,16 @@
    test_alt03_truncation_whitespace_duplicate_fields_and_corrected_bytes.
    Scoped git diff/whitespace review also executed before commit.
 
+   **Formatting follow-up:** after the 66-case test execution, scoped Ruff format
+   reformatted the owned test file. Initial Ruff check found I001 import order;
+   Ruff check --fix corrected only that import order. Final Ruff format --check
+   reported 1 file already formatted; final Ruff check reported All checks passed.
+   Commands used the same venv's ruff executable and only the owned test path.
+   No assertions, fixtures, parameters or runtime source changed. Tests were not
+   repeated for this formatting/import-only follow-up. The test SHA256 below is
+   the final formatted file; the executed pre-format test SHA256 remains
+   12bbbf51ff389b4f9c324335899287d2aed63b61544b769c79a0845f00cc7f5c.
+
 7. **Results:** no confirmed defect in reviewed DB components. Full ALT-01..03 are not
    discharged by these passes: native admission/read-slot/handoff, tenant/source/alias/
    generation/method bindings, durable method switch/history, raw ingress registration,
@@ -87,7 +97,7 @@
     alternate_types.py f753a791c3dee32b95cb7fac15f87203148ff3edf5c7e6fd1cfa4fda95a85e2c
     extraction.py da0bb13d3b45b381418889ae7ccf8573f32e59218618cda4967ebc86ddf73748
     sap_b1_alternate_onboarding.py ff2e13655bcef1642fb17e8c5640fd5fc542cafe242ea6a8c81b9e3c148af974
-    test_sap_b1_alt_qa_database_contracts.py 12bbbf51ff389b4f9c324335899287d2aed63b61544b769c79a0845f00cc7f5c
+    test_sap_b1_alt_qa_database_contracts.py e0d60280942c6ed8710457b4d6a80295a47c5275a39f032aab02c5018096000e
     ```
 
 Git closeout: bounded tests/report commit on named test branch; no push or PR. No owner
