@@ -390,6 +390,9 @@ media-ingestion = [
     { name = "pillow" },
     { name = "pypdfium2" },
 ]
+sap-b1-sqlserver = [
+    { name = "pyodbc", marker = "sys_platform == 'linux'" },
+]
 
 [package.dev-dependencies]
 build = [
@@ -423,6 +426,7 @@ requires-dist = [
     { name = "psycopg", extras = ["binary", "pool"], specifier = ">=3.2,<4" },
     { name = "pydantic", specifier = ">=2.11,<3" },
     { name = "pyjwt", extras = ["crypto"], specifier = "==2.14.0" },
+    { name = "pyodbc", marker = "sys_platform == 'linux' and extra == 'sap-b1-sqlserver'", specifier = "==5.5.0" },
     { name = "pypdf", specifier = "==6.21.4" },
     { name = "pypdfium2", marker = "extra == 'media-ingestion'", specifier = "==5.15.2" },
     { name = "python-dateutil", specifier = "==2.9.0.post0" },
@@ -439,7 +443,7 @@ requires-dist = [
     { name = "wasmtime", specifier = ">=49,<50" },
     { name = "websockets", specifier = "==17.4" },
 ]
-provides-extras = ["code-embeddings", "code-index", "ingestion-runtime", "media-ingestion"]
+provides-extras = ["code-embeddings", "code-index", "ingestion-runtime", "media-ingestion", "sap-b1-sqlserver"]
 
 [package.metadata.requires-dev]
 build = [{ name = "hatchling", specifier = "==1.32.0" }]
@@ -1082,6 +1086,18 @@ wheels = [
 [package.optional-dependencies]
 crypto = [
     { name = "cryptography" },
+]
+
+[[package]]
+name = "pyodbc"
+version = "5.5.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/fb/59/f5ccca0627e6a17de95ed7689276efa172864314ead446f1d0290bf8ef03/pyodbc-5.5.0.tar.gz", hash = "sha256:7a78873cac66b2857bf490a24a3e3aada24f839534e97c67e177f691e7d701ac", size = 158895, upload-time = "2026-11-08T01:17:15.478Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/38/c7/137f545c5bcccb001cd722bd47f401d09aa0e2d778ba59f58993897fa70f/pyodbc-5.5.0-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:3e4cd0c9909e79a0c2100f374a0d190abcd5546d9c03b3a728fc2d26adea488a", size = 408316, upload-time = "2026-11-08T01:16:10.493Z" },
+    { url = "https://files.pythonhosted.org/packages/6c/d5/e7d282f48b384edfcbecd9b406316e84c2ab14cd126773896872e03a2740/pyodbc-5.5.0-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:4ee64db80a3cdcf87be2234d3793833b324fbd11fbe738afdaba46ca478cac13", size = 417233, upload-time = "2026-11-08T01:16:11.698Z" },
+    { url = "https://files.pythonhosted.org/packages/ec/ba/18bb6858b7826318fd281d47f8c583e634209d5fb812fb68dbfd9f782867/pyodbc-5.5.0-cp312-cp312-musllinux_1_2_aarch64.whl", hash = "sha256:490a863524ff528594a565b29c80ad0fae57e7b3178a54f53fadfa50dbab2739", size = 1379989, upload-time = "2026-11-08T01:16:13.266Z" },
+    { url = "https://files.pythonhosted.org/packages/a5/36/d91d9d51a35533b2b9b7b75cbe90f2047abb72d08d5dd9f2439f2daac4b1/pyodbc-5.5.0-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:8ca944a5a69c3507823cc110cc7d34018847e8b1d562e7061eb9936377161f9d", size = 1439813, upload-time = "2026-11-08T01:16:14.977Z" },
 ]
 
 [[package]]
