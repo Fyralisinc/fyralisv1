@@ -225,7 +225,11 @@ def read_database_page(
     check_authority: Callable[[], None],
     driver_factory: DriverFactory | None = None,
 ) -> SapB1PageV1:
-    """No retries. Five source phases, each <=2s, complete subprocess <=12s."""
+    """No retries. Five source phases, each <=2s, complete subprocess <=12s.
+
+    Page contact counters count top-level driver operations (connect, identity,
+    schema, query and cleanup), not wire packets or internal cursor API methods.
+    """
     if type(config) is not SapB1DatabaseConfigV1 or (
         bounds is not None and bounds != config.bounds
     ):
@@ -245,7 +249,15 @@ def read_database_page(
         credentials = resolve_credential(config.credential_ref)
     except Exception:
         raise SapB1Failure("database_credentials_unavailable") from None
-    if type(credentials) is not SapB1CredentialsV1 or credentials.company_db != config.company_db:
+    if (
+        type(credentials) is not SapB1CredentialsV1
+        or type(credentials.company_db) is not str
+        or credentials.company_db != config.company_db
+        or any(
+            type(value) is not str or not 1 <= len(value) <= 4096 or "\x00" in value
+            for value in (credentials.user_name, credentials.password)
+        )
+    ):
         raise SapB1Failure("database_credentials_mismatch")
     start = clock.monotonic()
     context = multiprocessing.get_context("spawn")

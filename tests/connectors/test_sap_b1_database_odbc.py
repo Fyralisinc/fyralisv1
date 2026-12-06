@@ -1,6 +1,7 @@
 """Driver composition containment only. Mocks cannot qualify TLS or SQL Server."""
 
 import hashlib
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -67,10 +68,12 @@ def test_offline_pinned_driver_tls_retry_identity_schema_and_fixed_select(monkey
     monkeypatch.setattr(
         "fyralis.connectors.sap_b1.database_odbc.importlib.import_module", lambda _: module
     )
+    monkeypatch.setattr(
+        "fyralis.connectors.sap_b1.database_odbc.find_spec",
+        lambda _: SimpleNamespace(origin=str(bridge)),
+    )
     monkeypatch.setenv("SSL_CERT_FILE", "/unapproved/ca")
     monkeypatch.setenv("SSL_CERT_DIR", "/unapproved")
-    from pathlib import Path
-
     factory = Odbc18Factory(
         str(native),
         hashlib.sha256(bridge.read_bytes()).hexdigest(),
@@ -113,3 +116,59 @@ def test_offline_driver_pin_mismatch_never_imports_or_connects(monkeypatch, tmp_
     with pytest.raises(SapB1Failure, match="database_driver_profile_mismatch"):
         factory(db_config(), SapB1CredentialsV1("FIXTURE_ALPHA", "reader", "password"))
     assert not called
+
+
+@pytest.mark.parametrize(
+    "bad_spec",
+    [
+        "wrong_hash",
+        "missing_origin",
+        "missing_spec",
+        "changed_origin",
+        "loaded_wrong_origin",
+        "loaded_missing_origin",
+    ],
+)
+def test_offline_bridge_pin_and_origin_reject_before_connect(monkeypatch, tmp_path, bad_spec):
+    native, bridge = tmp_path / "driver.so", tmp_path / "bridge.so"
+    native.write_bytes(b"native")
+    bridge.write_bytes(b"unapproved bridge marker")
+    config = db_config().model_copy(
+        update={
+            "driver_profile": db_config().driver_profile.model_copy(
+                update={"artifact_sha256": hashlib.sha256(native.read_bytes()).hexdigest()}
+            )
+        }
+    )
+    imported = []
+    expected_hash = hashlib.sha256(bridge.read_bytes()).hexdigest()
+    origin = str(bridge)
+    if bad_spec == "wrong_hash":
+        expected_hash = "a" * 64
+    elif bad_spec == "changed_origin":
+        origin = str(tmp_path / "not-installed.so")
+    spec = (
+        None
+        if bad_spec == "missing_spec"
+        else SimpleNamespace(origin=None if bad_spec == "missing_origin" else origin)
+    )
+    monkeypatch.setattr("fyralis.connectors.sap_b1.database_odbc.find_spec", lambda _: spec)
+
+    def import_bridge(name):
+        imported.append(name)
+        return SimpleNamespace(
+            __file__=None if bad_spec == "loaded_missing_origin" else str(tmp_path / "different.so")
+        )
+
+    monkeypatch.setattr(
+        "fyralis.connectors.sap_b1.database_odbc.importlib.import_module", import_bridge
+    )
+    factory = Odbc18Factory(
+        str(native),
+        expected_hash,
+        "fixture-ca",
+        hashlib.sha256(Path("/etc/ssl/certs/ca-certificates.crt").read_bytes()).hexdigest(),
+    )
+    with pytest.raises(SapB1Failure, match="database_driver_profile_mismatch"):
+        factory(config, SapB1CredentialsV1(config.company_db, "reader", "secret"))
+    assert imported == (["pyodbc"] if bad_spec.startswith("loaded_") else [])

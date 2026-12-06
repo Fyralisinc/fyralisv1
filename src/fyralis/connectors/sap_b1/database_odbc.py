@@ -14,6 +14,7 @@ import importlib
 import os
 import sys
 from dataclasses import dataclass, field
+from importlib.util import find_spec
 from pathlib import Path
 from typing import Any
 
@@ -79,8 +80,17 @@ class Odbc18Factory:
             trust = Path("/etc/ssl/certs/ca-certificates.crt")
             if hashlib.sha256(trust.read_bytes()).hexdigest() != self.system_ca_sha256:
                 raise ValueError()
+            spec = find_spec("pyodbc")
+            if spec is None or type(spec.origin) is not str:
+                raise ValueError()
+            bridge = Path(spec.origin).resolve(strict=True)
+            if hashlib.sha256(bridge.read_bytes()).hexdigest() != self.bridge_sha256:
+                raise ValueError()
             module: Any = importlib.import_module("pyodbc")
-            if hashlib.sha256(Path(module.__file__).read_bytes()).hexdigest() != self.bridge_sha256:
+            loaded_origin = getattr(module, "__file__", None)
+            if type(loaded_origin) is not str or Path(loaded_origin).resolve(strict=True) != bridge:
+                raise ValueError()
+            if hashlib.sha256(bridge.read_bytes()).hexdigest() != self.bridge_sha256:
                 raise ValueError()
         except (OSError, ImportError, ValueError):
             raise SapB1Failure("database_driver_profile_mismatch") from None

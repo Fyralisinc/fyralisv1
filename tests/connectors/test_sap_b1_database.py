@@ -285,3 +285,31 @@ def test_db03_preflight_rejects_profiles_cursor_credentials_and_missing_driver_w
     with pytest.raises(SapB1Failure, match="database_driver_unavailable"):
         read_database_page(config, "", lambda _: resolved.append(1), check_authority=lambda: None)
     assert not resolved and not trace(path)
+
+
+def test_db03_malformed_credentials_rejected_before_worker_then_corrected(tmp_path, monkeypatch):
+    config, path, spawned = db_config(), tmp_path / "trace", []
+    with monkeypatch.context() as scoped:
+        scoped.setattr(
+            "fyralis.connectors.sap_b1.database.multiprocessing.get_context", spawned.append
+        )
+        for field in ("user_name", "password"):
+            for invalid in ("", None, 7, b"secret", "secret\x00marker", "secret" * 683):
+                values = {
+                    "company_db": config.company_db,
+                    "user_name": "reader",
+                    "password": "secret",
+                }
+                values[field] = invalid
+                with pytest.raises(SapB1Failure) as caught:
+                    read_database_page(
+                        config,
+                        "",
+                        lambda _, v=values: SapB1CredentialsV1(**v),
+                        check_authority=lambda: None,
+                        driver_factory=FixtureFactory(str(path)),
+                    )
+                assert caught.value.kind == "database_credentials_mismatch"
+                assert str(caught.value) == "sap_b1 database_credentials_mismatch"
+        assert not spawned and not trace(path)
+    assert read(config, tmp_path / "corrected").records
