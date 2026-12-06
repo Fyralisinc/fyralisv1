@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text.Json;
 using SapB1DiHelper.V2;
 
 static class Proof
@@ -68,6 +70,56 @@ static class Proof
             var error = Refused(() => ComRows.ReadAndRelease(rows, 1, 1, new()), "di_string_variant_required"); Check(error.CleanupRequired && rows.Releases == 1);
             FakeRowset valid = new(new(), [["1.25"]]) { FailRelease = true };
             Check(Refused(() => ComRows.ReadAndRelease(valid, 1, 1, new()), "di_release_failed").CleanupRequired);
+        });
+        Case("closed-SDK-manifest-digest-and-registration", () =>
+        {
+            var manifest = new Dictionary<string, object>
+            {
+                ["schema_version"] = "sap-b1-sdk-registration-v2",
+                ["progid"] = "SAPbobsCOM.Company",
+                ["clsid"] = "11111111-1111-1111-1111-111111111111",
+                ["dll_path"] = @"C:\SDK\SAPbobsCOM.dll",
+                ["dll_sha256"] = new string('a', 64),
+                ["file_version"] = "10.0.270.0",
+                ["sdk_version"] = "sdk-fixture",
+                ["windows_version"] = "windows-fixture",
+                ["os_version"] = "10.0.19045.0",
+                ["bitness"] = 64,
+                ["threading_model"] = "Both"
+            };
+            byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(manifest);
+            SdkExpectation expected = new(Convert.ToHexStringLower(SHA256.HashData(bytes)), "sdk-fixture", "windows-fixture", 64);
+            var approved = SdkRegistrationVerifier.Parse(expected, bytes);
+            var actual = new SdkSnapshot(approved.Clsid, approved.DllPath, new string('a', 64), "10.0.270.0", "10.0.19045.0", 64, 64, "Both", false);
+            using var verified = SdkRegistrationVerifier.Verify(approved, actual);
+            Check(verified.Registration == approved);
+            Refused(() => SdkRegistrationVerifier.Parse(expected with { ManifestSha256 = new string('0', 64) }, bytes), "di_sdk_manifest_mismatch");
+            foreach (var bad in new[] { actual with { PerUserOverride = true }, actual with { Redirected = true }, actual with { ReparsePath = true }, actual with { ProcessBitness = 32 }, actual with { DllBitness = 32 }, actual with { DllSha256 = new string('b', 64) }, actual with { ThreadingModel = "Free" }, actual with { FileVersion = "10.0.271.0" } })
+                Refused(() => SdkRegistrationVerifier.Verify(approved, bad), "di_sdk_registration_mismatch");
+            manifest["arbitrary_setting"] = "denied";
+            byte[] unknown = JsonSerializer.SerializeToUtf8Bytes(manifest);
+            Refused(() => SdkRegistrationVerifier.Parse(expected with { ManifestSha256 = Convert.ToHexStringLower(SHA256.HashData(unknown)) }, unknown), "di_sdk_manifest_mismatch");
+            using var corrected = SdkRegistrationVerifier.Verify(approved, actual);
+        });
+        Case("combined-header-child-and-SQL-RCW-budgets", () =>
+        {
+            ComWorkLedger ledger = new();
+            object?[][] Data(int rows, int columns) => Enumerable.Range(0, rows).Select(_ => Enumerable.Repeat<object?>("field", columns).ToArray()).ToArray();
+            ComRows.ReadAndRelease(new FakeRowset(ledger, Data(1, 1)), 1, 1, ledger);
+            ComRows.ReadAndRelease(new FakeRowset(ledger, Data(20, 8)), 8, 20, ledger);
+            var headers = ComRows.ReadAndRelease(new FakeRowset(ledger, Data(9, 24)), 24, 9, ledger);
+            var children = ComRows.ReadAndRelease(new FakeRowset(ledger, Data(128, 14)), 14, 129, ledger);
+            Check(headers.Take(8).Count() == 8 && children.Length == 128);
+            Check(ledger.Counts["recordset_rows"] == 158 && ledger.Counts["move_next"] == 158);
+            Check(ledger.Counts["eof_checks"] == 162 && ledger.Counts["field_cells"] == 2169);
+            // Four Recordsets already released. Exact SQL wrapper worst case adds
+            // 47 ordinal Field RCWs, four Fields collections, eight business RCWs, one Company.
+            for (int i = 0; i < 47; i++) ledger.Release(OwnedComKind.Field);
+            for (int i = 0; i < 4; i++) ledger.Release(OwnedComKind.Fields);
+            for (int i = 0; i < 8; i++) ledger.Release(OwnedComKind.BusinessObject);
+            ledger.Release(OwnedComKind.Company);
+            Check(ledger.Counts["release_calls"] == 64);
+            Refused(() => ledger.Release(OwnedComKind.Field), "di_nested_budget");
         });
         Console.WriteLine($"OFFLINE shared production rowset proof: {passed} passed; no Windows/SDK qualification");
         return 0;

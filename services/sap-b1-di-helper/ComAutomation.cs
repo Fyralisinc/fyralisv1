@@ -21,6 +21,11 @@ internal sealed class ComWorkLedger
         if (next > limit) throw new DiAutomationFailure("di_nested_budget");
         counts[name] = next;
     }
+    internal void Own() => Event("owned_rcws", 64);
+    internal void Activation() => Event("activations", 1);
+    internal void ErrorCode() => Event("error_code_reads", 14);
+    internal void PropertyRead() => Event("identity_property_reads", 16);
+    internal void PropertySet() => Event("connection_property_sets", 7);
     internal void Row() => Event("recordset_rows", 160);
     internal void Eof() => Event("eof_checks", 163);
     internal void Move() => Event("move_next", 160);

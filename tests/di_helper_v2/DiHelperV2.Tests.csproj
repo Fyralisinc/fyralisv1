@@ -10,5 +10,7 @@
   <ItemGroup>
     <Compile Include="../../services/sap-b1-di-helper/ComAutomation.cs" Link="Production/ComAutomation.cs" />
     <Compile Include="../../services/sap-b1-di-helper/ComRows.cs" Link="Production/ComRows.cs" />
+    <Compile Include="../../services/sap-b1-di-helper/ComSdkPreflight.cs" Link="Production/ComSdkPreflight.cs" />
+    <Compile Include="../../services/sap-b1-di-helper/ComWindows.cs" Link="Production/ComWindows.cs" />
   </ItemGroup>
 </Project>
