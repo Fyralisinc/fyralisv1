@@ -254,3 +254,50 @@ def test_alt01_hana_company_schema_distinct_from_tenant_database():
         == "invalid_profile"
     )
     assert evaluate_sap_b1_alternate_onboarding(value).status == "offline_ready"
+
+
+@pytest.mark.parametrize("method", ["database", "di_api"])
+def test_alt02_native_cursor_context_rejects_valid_foreign_previous_key(method):
+    config = METHOD_CONFIG_ADAPTER.validate_python(profile(method))
+    foreign = encode_key_cursor(config, "I-000")
+    page = encode_extraction(config, (record(),), foreign, FINAL_CURSOR, True)
+    # Cold replay may lack native cursor state; acquisition must supply exact context.
+    assert decode_extraction(config, page.raw_response).records == (record(),)
+    with pytest.raises(SapB1Failure, match="invalid_extraction"):
+        decode_extraction(config, page.raw_response, expected_cursor_before="")
+    correct = encode_extraction(config, (record(),), "", FINAL_CURSOR, True)
+    assert decode_extraction(config, correct.raw_response, expected_cursor_before="").records == (
+        record(),
+    )
+    assert decode_extraction(config, page.raw_response, expected_cursor_before=foreign).records == (
+        record(),
+    )
+
+
+def test_alt01_exact_sdk_bitness_and_fixed_float_budget():
+    for bitness in (64.0, True, "64"):
+        value = profile("di_api")
+        value["sdk_profile"]["bitness"] = bitness
+        assert evaluate_sap_b1_alternate_onboarding(value).status == "invalid_profile"
+    for budget in (1.0, 3.0, 2, True):
+        assert (
+            evaluate_sap_b1_alternate_onboarding(
+                {**profile(), "bounds": {"contact_timeout_seconds": budget}}
+            ).status
+            == "invalid_profile"
+        )
+    assert (
+        evaluate_sap_b1_alternate_onboarding(
+            {**profile(), "bounds": {"contact_timeout_seconds": 2.0}}
+        ).status
+        == "offline_ready"
+    )
+
+
+def test_alt03_del_native_key_refused_and_corrected():
+    config = SapB1DatabaseConfigV1.model_validate(profile())
+    with pytest.raises(ValueError, match="invalid native key"):
+        encode_key_cursor(config, "I-\x7f")
+    with pytest.raises(SapB1Failure, match="invalid_extraction"):
+        encode_extraction(config, (record("I-\x7f"),), "", FINAL_CURSOR, True)
+    assert encode_extraction(config, (record(),), "", FINAL_CURSOR, True).records == (record(),)

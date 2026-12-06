@@ -26,7 +26,7 @@ class SapB1AlternateBoundsV1(Contract):
     max_records: Literal[8] = 8
     max_response_bytes: Literal[65536] = 65536
     max_pages: Literal[1] = 1
-    contact_timeout_seconds: Literal[2.0] = 2.0
+    contact_timeout_seconds: float = Field(default=2.0, ge=2.0, le=2.0)
     max_connect_calls: Literal[1] = 1
     max_identity_calls: Literal[1] = 1
     max_cleanup_calls: Literal[1] = 1
@@ -48,15 +48,15 @@ class SapB1DatabaseBoundsV1(SapB1AlternateBoundsV1):
     max_schema_calls: Literal[1] = 1
     max_query_calls: Literal[1] = 1
     max_physical_calls: Literal[5] = 5
-    deadline_seconds: Literal[12.0] = 12.0
+    deadline_seconds: float = Field(default=12.0, ge=12.0, le=12.0)
 
 
 class SapB1DiApiBoundsV1(SapB1AlternateBoundsV1):
     max_enumeration_calls: Literal[1] = 1
     max_object_read_calls: Literal[8] = 8
     max_physical_calls: Literal[12] = 12
-    deadline_seconds: Literal[28.0] = 28.0
-    termination_grace_seconds: Literal[2.0] = 2.0
+    deadline_seconds: float = Field(default=28.0, ge=28.0, le=28.0)
+    termination_grace_seconds: float = Field(default=2.0, ge=2.0, le=2.0)
 
 
 class SapB1DriverProfileV1(Contract):
@@ -86,6 +86,13 @@ class SapB1SdkProfileV1(Contract):
     sdk_version: Ref
     bitness: Literal[32, 64]
     windows_version: Ref
+
+    @model_validator(mode="before")
+    @classmethod
+    def exact_bitness(cls, value: object) -> object:
+        if isinstance(value, dict) and "bitness" in value and type(value["bitness"]) is not int:
+            raise ValueError("SDK bitness type differs")
+        return value
 
 
 class _AlternateConfig(Contract):
@@ -146,7 +153,7 @@ SapB1MethodConfigV1 = Annotated[
     SapB1ServiceLayerMethodV1 | SapB1DatabaseConfigV1 | SapB1DiApiConfigV1,
     Field(discriminator="method"),
 ]
-METHOD_CONFIG_ADAPTER = TypeAdapter(SapB1MethodConfigV1)
+METHOD_CONFIG_ADAPTER: TypeAdapter[SapB1MethodConfigV1] = TypeAdapter(SapB1MethodConfigV1)
 
 
 def sap_b1_alternate_authority_digest(config: SapB1AlternateConfig) -> str:

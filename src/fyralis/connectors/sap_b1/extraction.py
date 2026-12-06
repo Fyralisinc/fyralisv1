@@ -7,8 +7,13 @@ import hashlib
 import json
 from datetime import date, time
 from decimal import Decimal
+from typing import Any
 
-from .alternate_types import SapB1AlternateConfig, sap_b1_alternate_authority_digest
+from .alternate_types import (
+    SapB1AlternateBoundsV1,
+    SapB1AlternateConfig,
+    sap_b1_alternate_authority_digest,
+)
 from .types import FINAL_CURSOR, SapB1Failure, SapB1PageV1, sap_b1_canonical_json
 
 EXTRACTION_VERSION = "sap-b1-typed-extraction-v1"
@@ -23,7 +28,7 @@ FIELD_TYPES = {
 CURSOR_PREFIX = "sap-b1-key:v1:"
 
 
-def _binding(config: SapB1AlternateConfig) -> dict:
+def _binding(config: SapB1AlternateConfig) -> dict[str, Any]:
     return {
         "schema_version": EXTRACTION_VERSION,
         "method": config.method,
@@ -39,7 +44,7 @@ def _binding(config: SapB1AlternateConfig) -> dict:
     }
 
 
-def _pairs(values: list[tuple[str, object]]) -> dict:
+def _pairs(values: list[tuple[str, object]]) -> dict[str, Any]:
     result = {}
     for key, value in values:
         if key in result:
@@ -62,7 +67,11 @@ def _json(raw: bytes) -> object:
 
 
 def _key(value: object) -> str:
-    if type(value) is not str or not 1 <= len(value) <= 256 or any(ord(c) < 32 for c in value):
+    if (
+        type(value) is not str
+        or not 1 <= len(value) <= 256
+        or any(ord(c) < 32 or ord(c) == 127 for c in value)
+    ):
         raise ValueError("invalid native key")
     return value
 
@@ -91,7 +100,7 @@ def decode_key_cursor(config: SapB1AlternateConfig, cursor: str) -> str | None:
         raise SapB1Failure("invalid_continuation") from None
 
 
-def _record(value: object) -> dict:
+def _record(value: object) -> dict[str, Any]:
     if type(value) is not dict or set(value) != set(FIELD_TYPES):
         raise ValueError("projection differs")
     _key(value["ItemCode"])
@@ -112,7 +121,8 @@ def _record(value: object) -> dict:
         type(number) is not Decimal
         or not number.is_finite()
         or len(number.as_tuple().digits) > 38
-        or abs(number.as_tuple().exponent) > 38
+        or not isinstance(number.as_tuple().exponent, int)
+        or abs(int(number.as_tuple().exponent)) > 38
     ):
         raise ValueError("invalid exact decimal")
     return value.copy()
@@ -120,7 +130,7 @@ def _record(value: object) -> dict:
 
 def encode_extraction(
     config: SapB1AlternateConfig,
-    records: tuple[dict, ...],
+    records: tuple[dict[str, Any], ...],
     cursor_before: str,
     cursor_after: str,
     cycle_complete: bool,
@@ -148,7 +158,13 @@ def encode_extraction(
     return decode_extraction(config, raw)
 
 
-def decode_extraction(config: SapB1AlternateConfig, raw: bytes, bounds=None) -> SapB1PageV1:
+def decode_extraction(
+    config: SapB1AlternateConfig,
+    raw: bytes,
+    bounds: SapB1AlternateBoundsV1 | None = None,
+    *,
+    expected_cursor_before: str | None = None,
+) -> SapB1PageV1:
     """Credential-free cold decoding; exact approved config is mandatory."""
     try:
         if bounds is not None and bounds != config.bounds:
@@ -176,6 +192,8 @@ def decode_extraction(config: SapB1AlternateConfig, raw: bytes, bounds=None) -> 
         keys = [record["ItemCode"] for record in records]
         if value["ordered_native_keys"] != keys or len(keys) != len(set(keys)):
             raise ValueError("native key sequence differs")
+        if expected_cursor_before is not None and value["cursor_before"] != expected_cursor_before:
+            raise ValueError("native cursor before differs")
         before = decode_key_cursor(config, value["cursor_before"])
         if before is not None and before in keys:
             raise ValueError("repeated cursor key")
