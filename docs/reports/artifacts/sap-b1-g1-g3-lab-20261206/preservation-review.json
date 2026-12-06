@@ -1,0 +1,32 @@
+{
+  "scope": "single reviewed fixture fingerprint; no rule or assertion change",
+  "baseline": "bb9a0d06",
+  "guarantee": "pilot-native-interaction-qualification",
+  "requirement": "Pilot interactions preserve complete transport selection/correction, cross-tenant/purpose authority, atomic/replay custody, configured cadence and acknowledged-pending versus failed-budget holds. Full CLI scripted and live behavior remain separately qualified.",
+  "witness": "tests/app/test_pilot_cadence_migration.py::test_cadence_upgrade_preserves_old_jobs_checksums_and_other_constraints",
+  "unchanged_witness_body_sha256": "84824ab8c8640034bf665c65cfc895a611d5580ed157fb5195872f31f2d09897",
+  "witness_file_sha256": "33b3f3ba88cdd21cf90371fc79a1de5bf2825d8cce9d207f879dd1872ce5a3c4",
+  "fixture": "migrations/manifest.json",
+  "before_sha256": "6e470fceabba562ee9074af0b5206db27ab8d59f86bc4ee7a53661b1ada86cd7",
+  "after_sha256": "e2670ac4e90d99fb01bd0a96c4e8f76044dd2efe9320302efb7bbe7c5b599865",
+  "exact_input_delta": "append connector_runtime/064_sap_b1_resource_access_audit.sql only; every prior field/path/order and SQL byte retained",
+  "review": "Witness slices semantic/security predecessor components; connector064 is identical in both old/current fixtures. Exact unchanged native witness passes historical jobs, receipts, checksums, constraints, reapply and no-model assertions. No prefix bypass.",
+  "executed": [
+    "exact native cadence migration witness",
+    "fixture-input mutation rejection law",
+    "migration source/hash lock",
+    "post-load mutation rejection",
+    "reproducible exact-byte wheel"
+  ],
+  "receipt": "final-migration-preservation-package.xml",
+  "outcome": "5 passed;0 skipped",
+  "preserved_implementations": [
+    "src/fyralis/providers/product_ask_cli.py",
+    "src/fyralis/semantic_loop/runtime.py",
+    "src/fyralis/app/pilot_worker.py",
+    "scripts/serve_company_preview.py",
+    "src/fyralis/app/learning_worker.py",
+    "src/fyralis/providers/product_ask_cli.py"
+  ],
+  "metadata_only_followup_to_QA_candidate": "1540063c; no runtime or test body changes"
+}

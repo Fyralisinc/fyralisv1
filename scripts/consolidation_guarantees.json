@@ -39498,8 +39498,9 @@
             },
             {
               "path": "migrations/manifest.json",
-              "sha256": "6e470fceabba562ee9074af0b5206db27ab8d59f86bc4ee7a53661b1ada86cd7",
-              "review": "artifacts/pilot-parallel-qualification-20261101/preservation-review.json"
+              "sha256": "e2670ac4e90d99fb01bd0a96c4e8f76044dd2efe9320302efb7bbe7c5b599865",
+              "review": "artifacts/pilot-parallel-qualification-20261101/preservation-review.json",
+              "sap_b1_resource_audit_review": "docs/reports/artifacts/sap-b1-g1-g3-lab-20261206/preservation-review.json"
             },
             {
               "path": "migrations/semantic_runs/034_background_learning.sql",
