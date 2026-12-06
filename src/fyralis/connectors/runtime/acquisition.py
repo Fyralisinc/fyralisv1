@@ -2104,6 +2104,7 @@ class PostgresAcquisitionState:
             if cleanup_required:
                 if installation.source_type != "sap_b1":
                     raise AcquisitionStateConflict("SAP capture condition source differs")
+                _lock_acquisition_effects_v1(cursor, installation, exclusive=True)
                 cursor.execute(
                     "SELECT 1 FROM connector_runtime.ingestion_installations WHERE tenant_id=%s "
                     "AND source_instance_id=%s AND connector_installation_id=%s FOR UPDATE",
