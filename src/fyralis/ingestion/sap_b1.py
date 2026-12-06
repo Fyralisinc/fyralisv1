@@ -2,6 +2,8 @@
 
 import hashlib
 import json
+from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal, DecimalException
 from typing import Final, Literal
@@ -9,7 +11,14 @@ from urllib.parse import quote
 
 from pydantic import Field, model_validator
 
-from fyralis.connectors.sap_b1.types import sap_b1_canonical_json
+from fyralis.connectors import (
+    SapB1AlternateConfig,
+    SapB1PageV1,
+    alternate_ingress,
+    decode_extraction,
+    sap_b1_alternate_authority_digest,
+    sap_b1_canonical_json,
+)
 from fyralis.evidence import (
     EvidenceCandidate,
     EvidenceKind,
@@ -24,6 +33,7 @@ from fyralis.ingestion.types import (
     AdaptedEvidenceCommandV1,
     EvidenceSnapshotEnvelopeV1,
     NormalizedEnvelopeV1,
+    ProducerVersionsV1,
     TrustedSourceAuthorityV1,
 )
 
@@ -67,6 +77,59 @@ class TrustedSapB1AuthorityV1(Contract):
         return self
 
 
+@dataclass(frozen=True)
+class SapB1RegisteredFormatV1:
+    method: str
+    authority_digest: str
+    ingress_kind: str
+    versions: ProducerVersionsV1
+    decoder: Callable[[SapB1AlternateConfig, bytes], SapB1PageV1]
+
+
+def sap_b1_registered_format(config: SapB1AlternateConfig) -> SapB1RegisteredFormatV1:
+    # Closed method registration; callers cannot supply versions or a decoder.
+    method_name = {"database": "database", "di_api": "di-api"}[config.method]
+    return SapB1RegisteredFormatV1(
+        method=config.method,
+        authority_digest=sap_b1_alternate_authority_digest(config),
+        ingress_kind=alternate_ingress(config),
+        versions=ProducerVersionsV1(
+            connector_version=f"sap-b1-{method_name}-capture-v1",
+            parser_version="sap-b1-typed-extraction-v1",
+            normalizer_version=f"sap-b1-{method_name}-observation-normalizer-v1",
+        ),
+        decoder=decode_extraction,
+    )
+
+
+class TrustedSapB1AlternateAuthorityV1(TrustedSapB1AuthorityV1):
+    approved_config: SapB1AlternateConfig
+
+    @model_validator(mode="after")
+    def exact_alternate_binding(self) -> "TrustedSapB1AlternateAuthorityV1":
+        if (
+            self.authority_digest != sap_b1_alternate_authority_digest(self.approved_config)
+            or self.approved_config.resource not in self.allowed_resources
+        ):
+            raise ValueError("SAP alternate authority binding differs")
+        return self
+
+
+def sap_b1_envelope_format_matches(
+    envelope: NormalizedEnvelopeV1, authority: TrustedSapB1AuthorityV1
+) -> bool:
+    if isinstance(authority, TrustedSapB1AlternateAuthorityV1):
+        registered = sap_b1_registered_format(authority.approved_config)
+        return (
+            envelope.raw_lineage.ingress_kind == registered.ingress_kind
+            and envelope.producer_versions == registered.versions
+        )
+    return (
+        envelope.raw_lineage.ingress_kind == "sap_b1_poll"
+        and envelope.producer_versions.normalizer_version == SAP_NORMALIZER_VERSION
+    )
+
+
 def adapt_sap_b1_snapshot_v1(
     envelope: NormalizedEnvelopeV1,
     *,
@@ -76,9 +139,12 @@ def adapt_sap_b1_snapshot_v1(
     def reject(reason: AdapterRejectionReasonV1) -> RejectedNormalizedEnvelopeV1:
         return RejectedNormalizedEnvelopeV1(outcome="rejected", reason=reason)
 
-    trusted = TrustedSapB1AuthorityV1.model_validate(
-        authority.model_dump(mode="python"), strict=True
+    authority_type = (
+        TrustedSapB1AlternateAuthorityV1
+        if isinstance(authority, TrustedSapB1AlternateAuthorityV1)
+        else TrustedSapB1AuthorityV1
     )
+    trusted = authority_type.model_validate(authority.model_dump(mode="python"), strict=True)
     installation = trusted.installation
     root = envelope.root
     if not isinstance(root, EvidenceSnapshotEnvelopeV1):
@@ -153,9 +219,8 @@ def adapt_sap_b1_snapshot_v1(
             + ":"
             + hashlib.sha256(payload.content.encode()).hexdigest()
             and payload.revision_order == observation_order
-            and root.raw_lineage.ingress_kind == "sap_b1_poll"
+            and sap_b1_envelope_format_matches(envelope, trusted)
             and root.raw_lineage.raw_topic == "fyralis.v1.raw.sap_b1"
-            and root.producer_versions.normalizer_version == SAP_NORMALIZER_VERSION
         )
     except (ValueError, TypeError, KeyError, RecursionError, DecimalException):
         valid = False

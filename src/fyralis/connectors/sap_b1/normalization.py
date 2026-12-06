@@ -19,6 +19,7 @@ from fyralis.ingestion.sap_b1 import (
     SAP_NORMALIZER_VERSION,
     SAP_REFERENCE_NAMESPACE,
     SAP_RELATIONSHIP,
+    sap_b1_registered_format,
     sap_compartments,
     sap_source_prefix,
 )
@@ -36,6 +37,7 @@ from fyralis.ingestion.types import (
 )
 from fyralis.ingestion.wire import serialize_normalized_envelope_v1
 
+from .alternate_types import SapB1AlternateConfig, alternate_ingress
 from .service_layer import decode_page
 from .types import RESOURCE_KEYS, SapB1ConfigV1, SapB1Failure, sap_b1_canonical_json
 
@@ -45,7 +47,9 @@ def canonical(value: object) -> bytes:
 
 
 class SapB1RawNormalizerV1:
-    def __init__(self, bindings: dict[tuple[str, str], tuple[SapB1ConfigV1, ...]]):
+    def __init__(
+        self, bindings: dict[tuple[str, str], tuple[SapB1ConfigV1 | SapB1AlternateConfig, ...]]
+    ):
         self.bindings = bindings
 
     def __call__(
@@ -55,11 +59,14 @@ class SapB1RawNormalizerV1:
             raise ValueError("SAP requires raw V3")
         configs = self.bindings.get((str(message.tenant_id), str(message.source_instance_id)), ())
         selected = [
-            config for config in configs if config.resource.lower() == message.resource_kind
+            config
+            for config in configs
+            if config.resource.lower() == message.resource_kind
+            and message.ingress_kind
+            == ("sap_b1_poll" if isinstance(config, SapB1ConfigV1) else alternate_ingress(config))
         ]
         if (
             len(selected) != 1
-            or message.ingress_kind != "sap_b1_poll"
             or message.stream_name != "fyralis.v1.raw.sap_b1"
             or delivery.stream_name != message.stream_name
             or message.resource_id
@@ -74,7 +81,11 @@ class SapB1RawNormalizerV1:
             raise ValueError("SAP raw approval/integrity differs")
         config = selected[0]
         try:
-            page = decode_page(config, raw_page)
+            page = (
+                decode_page(config, raw_page)
+                if isinstance(config, SapB1ConfigV1)
+                else sap_b1_registered_format(config).decoder(config, raw_page)
+            )
         except SapB1Failure:
             raise ValueError("SAP raw page invalid") from None
         if not page.records:
@@ -164,10 +175,14 @@ class SapB1RawNormalizerV1:
                         ingress_kind=message.ingress_kind,
                         delivery_id=message.capture_id,
                     ),
-                    producer_versions=ProducerVersionsV1(
-                        connector_version="sap-b1-capture-v1",
-                        parser_version="sap-b1-page-v1",
-                        normalizer_version=SAP_NORMALIZER_VERSION,
+                    producer_versions=(
+                        ProducerVersionsV1(
+                            connector_version="sap-b1-capture-v1",
+                            parser_version="sap-b1-page-v1",
+                            normalizer_version=SAP_NORMALIZER_VERSION,
+                        )
+                        if isinstance(config, SapB1ConfigV1)
+                        else sap_b1_registered_format(config).versions
                     ),
                     normalized_at=message.captured_at,
                     command_domain=command.basis.domain,

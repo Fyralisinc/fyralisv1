@@ -105,6 +105,7 @@ class IngestionCoordinator:
         source_grounding_policy_version: str | None = None,
         accepted_normalizer_version: str = "jira-normalizer-v1",
         fault_injector: CoordinatorFaultInjector | None = None,
+        accepted_normalizer_versions: frozenset[str] | None = None,
     ) -> None:
         if (
             source_authority_version < 1
@@ -115,6 +116,16 @@ class IngestionCoordinator:
             or not accepted_normalizer_version.strip()
         ):
             raise ValueError("coordinator policy versions must be explicit and valid")
+        if accepted_normalizer_versions is not None and (
+            type(accepted_normalizer_versions) is not frozenset
+            or not accepted_normalizer_versions
+            or any(not isinstance(v, str) or not v.strip() for v in accepted_normalizer_versions)
+            or accepted_normalizer_version not in accepted_normalizer_versions
+        ):
+            raise ValueError("coordinator registered versions must be explicit and valid")
+        self._accepted_normalizer_versions = accepted_normalizer_versions or frozenset(
+            {accepted_normalizer_version}
+        )
         self._connect = connect
         self._ledger = ledger
         self._clock = clock
@@ -269,7 +280,7 @@ class IngestionCoordinator:
             )
         producer_versions = envelope.producer_versions.model_dump(mode="json")
         raw_lineage = envelope.raw_lineage.model_dump(mode="json")
-        if envelope.producer_versions.normalizer_version != self._accepted_normalizer_version:
+        if envelope.producer_versions.normalizer_version not in self._accepted_normalizer_versions:
             return self._quarantine(
                 delivery,
                 authority=authority,

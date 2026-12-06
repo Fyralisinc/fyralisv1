@@ -19,12 +19,15 @@ from fyralis.connectors import (
     AcquisitionInstallationV1,
     AcquisitionLaneV1,
     PostgresAcquisitionState,
+    SapB1AlternateConfig,
+    sap_b1_alternate_authority_digest,
 )
 from fyralis.ingestion.sap_b1 import (
-    SAP_NORMALIZER_VERSION,
     SAP_REFERENCE_NAMESPACE,
     SAP_RESOURCES,
+    TrustedSapB1AlternateAuthorityV1,
     TrustedSapB1AuthorityV1,
+    sap_b1_envelope_format_matches,
     sap_compartments,
     sap_source_prefix,
 )
@@ -129,6 +132,22 @@ def current_sap_b1_authority_v1(
     )
 
 
+def current_sap_b1_alternate_authority_v1(
+    connect: ConnectionFactory,
+    expected: AcquisitionInstallationV1,
+    config: SapB1AlternateConfig,
+) -> TrustedSapB1AlternateAuthorityV1:
+    if (
+        expected.authority_digest != sap_b1_alternate_authority_digest(config)
+        or expected.credential_reference != config.credential_ref
+    ):
+        raise PermissionError("SAP alternate approved configuration differs")
+    current = current_sap_b1_authority_v1(connect, expected)
+    return TrustedSapB1AlternateAuthorityV1(
+        **current.model_dump(mode="python"), approved_config=config
+    )
+
+
 def observe_sap_b1_authority_v1(
     connect: ConnectionFactory, envelope: NormalizedEnvelopeV1, authority: TrustedSapB1AuthorityV1
 ) -> None:
@@ -139,7 +158,7 @@ def observe_sap_b1_authority_v1(
         or not isinstance(root, EvidenceSnapshotEnvelopeV1)
         or envelope.authority_assertion.model_dump(mode="json")
         != source.model_dump(mode="json", exclude={"active"})
-        or envelope.producer_versions.normalizer_version != SAP_NORMALIZER_VERSION
+        or not sap_b1_envelope_format_matches(envelope, authority)
     ):
         raise PermissionError("SAP observation authority differs")
     source_prefix = sap_source_prefix(str(source.source_instance_id))

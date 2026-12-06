@@ -387,3 +387,115 @@ def test_same_company_keys_at_distinct_approved_sources_have_no_identity_or_acce
             adapt_sap_b1_snapshot_v1(forged, authority=authority, active_descriptor=descriptor),
             RejectedNormalizedEnvelopeV1,
         )
+
+
+@pytest.mark.parametrize("method", ["database", "di_api"])
+def test_alt03_registered_exact_format_cold_replay_and_strict_adapter(method, tmp_path):
+    import base64
+    import os
+    import subprocess
+    import sys
+
+    from fyralis.connectors.sap_b1.alternate_types import METHOD_CONFIG_ADAPTER, alternate_ingress
+    from fyralis.connectors.sap_b1.extraction import encode_extraction
+    from fyralis.connectors.sap_b1.types import FINAL_CURSOR
+    from fyralis.ingestion.sap_b1 import TrustedSapB1AlternateAuthorityV1, sap_b1_registered_format
+    from tests.connectors.test_sap_b1_alternate_contracts import profile, record
+
+    config = METHOD_CONFIG_ADAPTER.validate_python(profile(method))
+    page = encode_extraction(config, (record(),), "", FINAL_CURSOR, True)
+    # Reuse original raw V3 custody setup; change only the exact approved ingress.
+    _, legacy_delivery, _, legacy_config, _ = setup()
+    original = deserialize_raw_capture_message(legacy_delivery.message)
+    message = original.model_copy(
+        update={
+            "ingress_kind": alternate_ingress(config),
+            "object_content_digest": page.raw_digest,
+            "object_content_length": len(page.raw_response),
+        }
+    )
+    wire = json.dumps(
+        message.model_dump(mode="json"), ensure_ascii=False, sort_keys=True, separators=(",", ":")
+    ).encode()
+    delivery = legacy_delivery.model_copy(update={"message": wire})
+    bindings = {("sap-tenant", "sap-fixture-source-a"): (config,)}
+    normalizer = SapB1RawNormalizerV1(bindings)
+    outputs = normalizer(message, page.raw_response, delivery)
+    envelope = deserialize_normalized_envelope(outputs[0].payload)
+    base, descriptor = authority_and_descriptor(envelope)
+    registered = sap_b1_registered_format(config)
+    alternate = TrustedSapB1AlternateAuthorityV1(
+        **base.model_dump(exclude={"authority_digest"}),
+        authority_digest=registered.authority_digest,
+        approved_config=config,
+    )
+    assert isinstance(
+        adapt_sap_b1_snapshot_v1(envelope, authority=alternate, active_descriptor=descriptor),
+        AdaptedEvidenceCommandV1,
+    )
+    assert isinstance(
+        adapt_sap_b1_snapshot_v1(envelope, authority=base, active_descriptor=descriptor),
+        RejectedNormalizedEnvelopeV1,
+    )
+    for field, wrong in [
+        ("normalizer_version", "unknown-v99"),
+        ("parser_version", "sap-b1-page-v1"),
+        ("connector_version", "sap-b1-capture-v1"),
+    ]:
+        forged = envelope.model_copy(
+            update={
+                "root": envelope.root.model_copy(
+                    update={
+                        "producer_versions": envelope.producer_versions.model_copy(
+                            update={field: wrong}
+                        )
+                    }
+                )
+            }
+        )
+        assert isinstance(
+            adapt_sap_b1_snapshot_v1(forged, authority=alternate, active_descriptor=descriptor),
+            RejectedNormalizedEnvelopeV1,
+        )
+    for mutation in [
+        {"ingress_kind": "sap_b1_poll"},
+        {"object_content_length": 1},
+        {"object_content_digest": "f" * 64},
+    ]:
+        with pytest.raises(ValueError):
+            normalizer(message.model_copy(update=mutation), page.raw_response, delivery)
+    with pytest.raises(ValueError):
+        SapB1RawNormalizerV1({("sap-tenant", "sap-fixture-source-a"): (legacy_config,)})(
+            message, page.raw_response, delivery
+        )
+    bundle = tmp_path / "alternate-cold.json"
+    bundle.write_text(
+        json.dumps(
+            {
+                "bindings": [
+                    {
+                        "tenant_id": "sap-tenant",
+                        "source_instance_id": "sap-fixture-source-a",
+                        "configs": [config.model_dump(mode="json")],
+                    }
+                ],
+                "deliveries": [
+                    {
+                        "message": base64.b64encode(wire).decode(),
+                        "raw": base64.b64encode(page.raw_response).decode(),
+                        "partition": delivery.partition,
+                        "offset": delivery.offset,
+                    }
+                ],
+            }
+        )
+    )
+    cold = subprocess.run(
+        [sys.executable, "-m", "fyralis.connectors.sap_b1.replay", str(bundle)],
+        capture_output=True,
+        text=True,
+        timeout=20,
+        env={"PATH": os.environ["PATH"], "PYTHONPATH": "src:."},
+    )
+    assert cold.returncode == 0, cold.stderr
+    assert json.loads(cold.stdout) == [hashlib.sha256(o.payload).hexdigest() for o in outputs]

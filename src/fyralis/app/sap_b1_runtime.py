@@ -29,6 +29,7 @@ from fyralis.app.sap_b1_ingestion_capability import (
 )
 from fyralis.app.settings import load_role_settings
 from fyralis.app.worker import RoleProcess, compose_ingestion_role_process
+from fyralis.connectors import SapB1AlternateConfig
 from fyralis.connectors.runtime import (
     AcquisitionCaptureResultV1,
     AcquisitionInstallationV1,
@@ -125,7 +126,7 @@ def compose_sap_b1_poll_role_process(
 
 def build_sap_b1_raw_worker_v1(
     *,
-    bindings: dict[tuple[str, str], tuple[SapB1ConfigV1, ...]],
+    bindings: dict[tuple[str, str], tuple[SapB1ConfigV1 | SapB1AlternateConfig, ...]],
     consumer: RawDeliveryConsumer,
     objects: RawObjectReader,
     broker: NormalizationBroker,
@@ -171,9 +172,10 @@ def build_sap_b1_evidence_worker_v1(
     consumer: DurableDeliveryConsumer,
     cluster_id: str,
     clock: Callable[[], datetime],
+    bindings: dict[tuple[str, str], tuple[SapB1ConfigV1 | SapB1AlternateConfig, ...]] | None = None,
 ) -> EvidenceCoordinatorWorker:
     registration = sap_b1_evidence_registration_v1(
-        connect, installations, authority_connect=authority_connect, clock=clock
+        connect, installations, authority_connect=authority_connect, clock=clock, bindings=bindings
     )
     return EvidenceCoordinatorWorker(
         consumer=consumer,

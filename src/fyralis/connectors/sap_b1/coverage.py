@@ -20,10 +20,9 @@ from fyralis.connectors.runtime import (
 )
 from fyralis.connectors.runtime.types import RawCustodyReceiptV3, raw_object_key_v3
 
-from .acquisition import SapB1CloudExecutorV1, sap_b1_authority_digest
+from .acquisition import SapB1CloudExecutorV1
 from .normalization import canonical
-from .service_layer import decode_page
-from .types import RESOURCE_KEYS, SapB1Failure
+from .types import RESOURCE_KEYS, SapB1ConfigV1, SapB1Failure
 
 CoverageState = Literal["incomplete", "unreconciled", "verified_under_declared_controls"]
 
@@ -129,8 +128,7 @@ class SapB1CoverageVerifierV1:
         for executor in self.executors:
             if (
                 executor.installation.source_type != "sap_b1"
-                or executor.installation.authority_digest
-                != sap_b1_authority_digest(executor.config)
+                or executor.installation.authority_digest != executor.authority_digest
                 or executor.installation.credential_reference != executor.config.credential_ref
             ):
                 raise AcquisitionStateConflict("SAP approved configuration differs")
@@ -238,6 +236,7 @@ class SapB1CoverageVerifierV1:
         members: list[tuple[str, str]] = []
         previous: str | int | None = None
         observed: list[datetime] = []
+        cursor_before = ""
         for attempt in attempts:
             command = executor.state.capture_command(executor.installation, attempt.capture_id)
             receipt = attempt.receipt
@@ -266,7 +265,7 @@ class SapB1CoverageVerifierV1:
                 or any(
                     getattr(receipt, name) != value for name, value in command.model_dump().items()
                 )
-                or command.ingress_kind != "sap_b1_poll"
+                or command.ingress_kind != executor.ingress_kind
                 or command.stream_name != "fyralis.v1.raw.sap_b1"
                 or command.resource_kind != executor.config.resource.lower()
                 or hashlib.sha256(canonical(command.model_dump(mode="json"))).hexdigest()
@@ -291,7 +290,7 @@ class SapB1CoverageVerifierV1:
             ):
                 raise AcquisitionStateConflict("SAP coverage raw integrity differs")
             try:
-                page = decode_page(executor.config, raw)
+                page = executor.decode_retained_page(raw, cursor_before=cursor_before)
             except SapB1Failure:
                 return replace(report, state="unreconciled", reason="invalid_raw_page")
             if (
@@ -299,6 +298,7 @@ class SapB1CoverageVerifierV1:
                 or page.cycle_complete != attempt.cycle_complete
             ):
                 raise AcquisitionStateConflict("SAP coverage page cursor differs")
+            cursor_before = page.cursor_after
             for record in page.records:
                 key = record[RESOURCE_KEYS[executor.config.resource]]
                 assert isinstance(key, (str, int))
@@ -335,6 +335,11 @@ class SapB1CoverageVerifierV1:
             or control.expected_members is None
         ):
             return report
+        if not isinstance(executor.config, SapB1ConfigV1) and (
+            control.stable_extract_window != executor.config.stable_extract_id
+            or control.control_reference != executor.config.independent_control_ref
+        ):
+            return replace(report, reason="extract_control_binding_differs")
         if tuple(members) != control.expected_members:
             return replace(report, reason="membership_or_content_differs")
         return replace(
