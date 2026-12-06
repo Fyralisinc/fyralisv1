@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import ValidationError
 
-from fyralis.connectors.sap_b1.alternate_types import METHOD_CONFIG_ADAPTER
+from fyralis.connectors import METHOD_CONFIG_ADAPTER
 from fyralis.foundation import Contract
 
 
