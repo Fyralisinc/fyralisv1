@@ -1,4 +1,7 @@
-# Independent extension QA Lead review — component and installed checkpoints
+# Independent extension QA assessment
+
+The component checkpoint below is preserved as interim history. The final independent decision
+and its additional native/cutover/installed evidence follow it; initial Items acceptance is unchanged.
 
 2026-12-06. Status: **IN PROGRESS**, not final extension acceptance. Lead actual session
 `01a249cc-4b88-7781-b0b6-a69a9f81c581`, latest reviewed turn
@@ -104,3 +107,114 @@ schema change, automatic fallback, business write, scheduler or VPN is selected.
 
 CI and held ERP3.507275s/2s work remain untouched. No push/PR. Prior accepted initial Items scope
 and all original failed evidence remain preserved, without promotion to the broader extension.
+
+## Final independent decision — 2026-12-06
+
+**ACCEPTED — DEFINED OFFLINE EXTENSION LAB PROFILE COMPLETE** on frozen production source
+`f8990f1cbdf013415c8f4672da315e65bd4ae894`. This accepts implemented HANA/COM algorithms under
+the documented fake-provider/automation boundary, four-resource mapping/native ingestion,
+bounded explicit cutover/rollback and installed Linux-role artifacts. It is not actual engine,
+Windows SDK, real SAP company or production deployment acceptance. Windows Python file-based
+CLI remains unsupported; larger-history cutover beyond the declared bound refuses. These are
+explicit engineering profile limits, not silently satisfied qualification requirements.
+
+Lead's final actual turn `01a24b13-0936-7d60-9d57-6fb11cf0a6a8` again records
+`gpt-6.1-sol` / `medium`. All three independent testers have reported and their actual source,
+oracles and receipts were reviewed. Final QA3 donor is
+`f24090b13db9b61d0249117407d9b89a9064303d`, integrated by root as c48bb6d2. No demonstrated
+unresolved critical security/integrity defect remains in this defined profile. Root retains final
+engineering integration and resource/record ownership. No tests were rerun by Lead for totals.
+
+## Final actual-source and oracle review
+
+Lead read all 487 lines of the new application cutover owner and all 1,224 lines of the independent
+QA3 native test, plus its ten-field report and installed_proof.py. Actual fake-vendor DB worker and
+compiled production ComSession query/materializer/protocol execute; no completed-page callback
+stands in for either backend. Separate source rows, semantic dictionaries, SL property dictionaries
+and JSON/member hashes are independently authored. Literal null/Unicode/Decimal19.6/date/enum and
+parent/line identity are checked through issued application originals. Nine headers force 8+1 pages.
+
+Cutover assesses retained exact raw history only after paused/quiescent cursor/attempt/lease state;
+requires exact output stream, canonical/control/grounding terminal receipt and declared scope/profile/
+membership/projection compatibility. Activation stages all resources through existing native owners
+in one shared backend transaction/savepoints. The acquisition state constructor changes only import/
+annotation to accept an existing context manager; executable constructor body and other state methods
+remain unchanged. Existing CAS/authority laws remain the owners, with no new schema, checkpoint,
+cursor, canonical writer or source connection. Invalid operator preflight precedes mutation.
+
+Independent actual-worker cases persist 36 wrong-topic quarantines and prove they cannot falsely
+drain pending SAP publication; explicit resume/correct topic then drains. A real successor resource
+INSERT is interrupted: rollback preserves predecessor pause/token and zero successor grants, then
+the SAME assessment retries successfully. Resume/re-pause invalidates stale assessment. Delayed old
+executors/raw/canonical/app release is fenced without old SL/source contact; retained bytes remain.
+Newly approved rollback preserves source keys/history; exact `/U_Keep` loss refuses until consent.
+
+Root's original operator/topic/staging REDs and explicit corrected positives remain retained, as do
+QA3's import-only initial cutover and wheel installer PATH failures. The same built wheel was resumed
+offline without rebuilding. These QA setup errors did not execute source reads or alter production.
+Global architecture remains red at 123 inherited findings versus baseline125, with no added
+path/message multiplicities; facade Ruff retains93. No baseline or historical SQL was weakened.
+
+## Final evidence independently inspected
+
+All paths below are private persistent receipts under `.sap-b1-ext-runtime-20261206/qa-native`,
+unless another root is stated. JUnit time and full wrapper time are deliberately distinct.
+
+| Proof | Exact receipt/result | Meaning |
+| --- | --- | --- |
+| Actual DB/COM SQL profiles → native/app | `reader`: 1 pass, zero skips; JUnit82.921s, wrapper91.482s | Two methods × four resources × nine records, 16 captures, 72 canonical/grounded/issued originals, independent SL parity and receipt-only authority recovery |
+| Four-generation actual source cutover | `cutover-corrected`: 1 pass, zero skips; JUnit164.655s, wrapper171.204s | DB-SQL → COM-HANA automation → actual TLS SL richer rollback → DB-HANA-shaped vendor; 144 observations, 36 stable logical keys, 32 captures |
+| Initial cutover attempt | `cutover`: 1 import-only failure, JUnit5.358s, wrapper12.099s | Preserved QA import error before source execution; never relabeled passing |
+| Final installed wheel | `wheel-final/{receipt,execution-receipt}.json` | Exact f899 wheel, 576 Fyralis module origins under installed site, four resources each 8+1 records, eight credential resolutions/112 authority callbacks; no optional client import |
+| Pending boundaries/history | alt-runtime `native-cutover-pending-boundaries`: 5 pass, zero skips; JUnit62.997s, wrapper68.570s | Four missing-boundary cases plus repeated four-resource positive after fixture extraction, not additive positive coverage |
+| Operator/atomic/topic corrections | alt-runtime `native-cutover-atomic-corrected`: 6 pass, zero skips; JUnit17.430s, wrapper23.460s | Operator3 + atomic staging2 + exact-topic drain1; not six CAS cases |
+
+Lead independently checked source before/after map equality for reader8,268 and corrected-cutover8,270
+tracked+QA inputs, and the final wheel8,270 inputs. Original reader test bytes remain an unchanged
+prefix; corrected donor QA SHA256 is
+`071591cf06a0b0d6c5d0ac8b04a04094dba8dc66e5d101da479343742004f365`, matching executed source.
+Critical cutover/state/DB/DI/manifest file hashes match actual f899 Git bytes. Root29 retained
+authority/CAS proof reuse has explicit AST-body/constructor-annotation attribution, separately from
+new actual atomic activation tests. No unchanged 29-case rerun is invented.
+
+Wheel SHA256 `1f3c62932405de2448a82630668b85d4bed43af98a87a927c7e891a9e13c2106` independently
+matches its file. All 15 packaged helper source/project/docs assets match both recorded hashes and
+actual frozen Git bytes; cutover/runtime/shared manifest inside the wheel also match f899. SDK or
+compiled helper vendor binaries are not distributed in that wheel. Earlier installed32/resource
+proof and pyodbc5.5 CLIENT_IMPORT remain separate historical/current-component receipts.
+
+Pending raw proof recovers original retained object without new provider/credential read; pending
+grounding completes through the actual worker; pending empty control requires durable control
+receipt before affirmative zero cutover. All correct explicitly. A real 257-capture history refuses
+before any partial audit/object read and retains all history/cursor/attempt state. This is a bounded
+lab audit, not large-history or sustained-capacity qualification. Root's five/six exact source-pin maps
+are unchanged and their actual cutover/state hashes match f899.
+
+## Acceptance boundary, cleanup and closeout
+
+OFFLINE A4 algorithm/profile engineering, MAP-01..03 four-resource semantic/cutover and OPS-01/03
+declared Linux installed-role scope are accepted by this review. OPS-02 outbound topology remains
+unselected. HANA CLIENT_IMPORT remains license-held; actual SQL/HANA engine/catalog/TLS/grants/type
+conversion, Windows COM activation/registration/RCW/STA and SDK Variant fidelity/licensing/company
+access remain NOT RUN. REAL partner/customer/Finance/operational acceptance and original release
+prerequisites remain open. Declared visibility/cutoff/stable extract references do not establish
+observed SAP ACLs, replica consistency or silent-restore detection. Deterministic tested interleavings
+are not arbitrary concurrency stress. Native timings do not close held ERP3.507275s/2s performance.
+
+Each of three QA3 topology attempts records exact owned DB name/OID with post-catalog absence.
+Before/after all79 preexisting container inventories match; both cutover attempts'14 network
+inventories match. New owned containers/networks are absent. Initial preflight protected all actual
+preexisting IDs/names/states and mutated none. Native supplemental five/six DB target catalogs and
+temporary-role catalogs are empty afterward. Root reports final owned PG17 catalog is only defaults,
+zero other clients and smart shutdown; Lead performed read-only proof review only. Donor branches,
+failed receipts and immutable artifacts remain retained. No company database copy was made.
+
+Final ten-field amendment: (1) package: final independent extension acceptance; (2) inspected:
+actual final source/test bodies, original/corrected XML/pins/retirement and installed wheel;
+(3) changed: this owned assessment only; (4) decision: defined OFFLINE profile accepted;
+(5) new Lead tests: none; (6) executed: read-only source/AST/hash/XML checks, no duplicate suite;
+(7) results: all stated intended paths and corrections pass at their exact levels;
+(8) failures: original RED/setup/profile limits retained; (9) open: actual client/ENGINE/SDK/REAL,
+Windows Python CLI and larger-history limits above; (10) custody: exact named pins/donors/receipts
+and retirement reviewed. Root owns shared final records/integration. QA branch is clean after this
+documentation commit; no push/PR or further permission needed for the completed local scope.
