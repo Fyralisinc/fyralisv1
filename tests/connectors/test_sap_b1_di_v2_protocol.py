@@ -579,3 +579,161 @@ def test_linux_com_preflight_is_actionable_before_secret(executable, tmp_path):
         read_di_api_page_v2(
             config, "", forbidden, check_authority=lambda: None, helper_command=command
         )
+
+
+@pytest.mark.parametrize("loss", ["eof", "unsent"])
+def test_validated_candidate_survives_only_cleanup_transport_loss(
+    executable, tmp_path, monkeypatch, loss
+):
+    import signal
+
+    from fyralis.connectors.sap_b1 import di_api_v2 as reader
+    from fyralis.connectors.sap_b1.extraction_v2 import decode_native_extraction_v2
+    from fyralis.connectors.sap_b1.types import SapB1CredentialsV1
+
+    public, request = prepare(tmp_path)
+    provider(tmp_path)
+    config, command = config_from_request(request), pinned_command(executable, public, tmp_path)
+    original = reader._V2Pipe.send
+    children = []
+
+    def interrupted(pipe, value):
+        if value.get("permit") == "cleanup":
+            children.append(pipe.process)
+            if loss == "eof":
+                os.kill(pipe.process.pid, signal.SIGSTOP)
+                original(pipe, value)  # A queued cleanup attempt, no ACK.
+            pipe.process.kill()
+            pipe.process.wait(timeout=2)
+            if loss == "unsent":
+                raise BrokenPipeError("local unsent cleanup")
+            return
+        original(pipe, value)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(reader._V2Pipe, "send", interrupted)
+        page = reader.read_di_api_page_v2(
+            config,
+            "",
+            lambda _: SapB1CredentialsV1(config.company_db, "fixture-user", "fixture-password"),
+            check_authority=lambda: None,
+            helper_command=command,
+        )
+    assert page.session_cleanup_required and len(page.records) == 8
+    assert page.logout_contacts == (0 if loss == "unsent" else 1)
+    assert len(children) == 1 and children[0].poll() is not None
+    # Custodied bytes remain independently decodable without invoking source again.
+    with monkeypatch.context() as patch:
+        patch.setattr(reader.subprocess, "Popen", lambda *a, **kw: pytest.fail("source reread"))
+        recovered = decode_native_extraction_v2(
+            config, page.raw_response, expected_cursor_before=""
+        )
+        assert recovered.raw_digest == page.raw_digest and recovered.records == page.records
+
+
+def test_cleanup_authority_denial_propagates_without_candidate(executable, tmp_path):
+    from fyralis.connectors.sap_b1.di_api_v2 import read_di_api_page_v2
+    from fyralis.connectors.sap_b1.types import SapB1CredentialsV1
+
+    public, request = prepare(tmp_path)
+    provider(tmp_path)
+    config, command = config_from_request(request), pinned_command(executable, public, tmp_path)
+    calls = 0
+
+    def authority():
+        nonlocal calls
+        calls += 1
+        if calls == 17:
+            raise PermissionError("cleanup authority revoked")
+
+    with pytest.raises(PermissionError, match="cleanup authority revoked"):
+        read_di_api_page_v2(
+            config,
+            "",
+            lambda _: SapB1CredentialsV1(config.company_db, "fixture-user", "fixture-password"),
+            check_authority=authority,
+            helper_command=command,
+        )
+    assert calls == 17
+
+
+def test_failed_fixture_child_sort_reports_all_1536_key_reads(executable, tmp_path):
+    public, request = prepare(tmp_path, "Orders")
+    path = provider(tmp_path, "Orders")
+    source = json.loads(path.read_text())
+    # All512 bounded local candidates match selectedDocEntry0 and sort before Take129.
+    for i, row in enumerate(source["children"]):
+        row[0], row[2] = "0", str(i)
+    path.write_text(json.dumps(source))
+    process = start(executable, public, tmp_path, request)
+    try:
+        send(
+            process, dict(kind="credentials", user_name="fixture-user", password="fixture-password")
+        )
+        for sequence, phase in enumerate(("connect", "identity", "schema", "headers")):
+            send(process, dict(permit=phase, sequence=sequence))
+            assert receive(process)["kind"] == "ok"
+        send(process, dict(permit="children", sequence=4))
+        assert receive(process) == dict(
+            kind="error", condition="di_child_limit", cleanup_required=False
+        )
+        send(process, dict(permit="cleanup", sequence=5))
+        done = receive(process)
+        assert done["local_work"]["fixture_child_candidates"] == 512
+        assert done["local_work"]["fixture_child_key_reads"] == 1536
+        assert done["work"]["recordset_rows"] == 158
+        assert done["work"]["field_cells"] == 2194
+        assert process.wait(timeout=2) == 0
+    finally:
+        if process.poll() is None:
+            process.kill()
+        process.wait(timeout=2)
+
+
+@pytest.mark.parametrize("defect", ["json", "truncated", "unexpected", "trailing", "stderr"])
+def test_cleanup_transport_recovery_never_accepts_invalid_output(
+    executable, tmp_path, monkeypatch, defect
+):
+    from fyralis.connectors.sap_b1 import di_api_v2 as reader
+    from fyralis.connectors.sap_b1.types import SapB1CredentialsV1, SapB1Failure
+
+    public, request = prepare(tmp_path)
+    provider(tmp_path)
+    config, command = config_from_request(request), pinned_command(executable, public, tmp_path)
+    original = reader._V2Pipe.send
+
+    def injected(pipe, value):
+        if value.get("permit") != "cleanup":
+            return original(pipe, value)
+        pipe.process.kill()
+        pipe.process.wait(timeout=2)
+        for thread in pipe.threads[:2]:
+            thread.join(1)
+        # Record ACKs came from the actual compiled helper; inject the adverse
+        # post-candidate transport boundary, not a substitute business algorithm.
+        with pipe.events.mutex:
+            pipe.events.queue.clear()
+        if defect == "json":
+            pipe.events.put_nowait(b'{"kind":')
+        elif defect == "unexpected":
+            pipe.events.put_nowait(b'{"kind":"ok","phase":"read"}')
+        elif defect == "truncated":
+            pipe.invalid_output.set()
+            pipe.events.put_nowait(ValueError())
+        else:
+            pipe.events.put_nowait(EOFError())
+            if defect == "trailing":
+                pipe.events.put_nowait(b"{}")
+            else:
+                pipe.stderr_overflow.set()
+
+    with monkeypatch.context() as patch:
+        patch.setattr(reader._V2Pipe, "send", injected)
+        with pytest.raises(SapB1Failure, match="di_protocol_failed"):
+            reader.read_di_api_page_v2(
+                config,
+                "",
+                lambda _: SapB1CredentialsV1(config.company_db, "fixture-user", "fixture-password"),
+                check_authority=lambda: None,
+                helper_command=command,
+            )

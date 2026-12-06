@@ -97,3 +97,19 @@ The explicit tests accept `FYRALIS_DI_TEST_ARTIFACT` (V1) and
 `FYRALIS_DI_TEST_OUTPUT` (V2) for these isolated outputs. Installed builds set the
 `SapB1ProjectionManifest` MSBuild property to the installed exact reviewed JSON path.
 No SAP SDK binaries or interop packages are redistributed.
+
+After every record ACK is validated and encoded, cleanup transport recovery may return
+that exact candidate with `session_cleanup_required`. Only local frame-boundary EOF or
+confirmed local pipe loss qualifies; the child is stopped/drained before acceptance.
+Malformed/truncated frames or JSON, unexpected/trailing output and stderr overflow
+remain rejection. A fresh cleanup authority denial permits teardown but propagates
+and publishes no candidate. An explicitly unsent cleanup permit counts zero source/
+logout contacts and is separately marked attempted, preventing a retry. A successfully
+queued permit without ACK is conservatively an attempted contact; it does not prove
+an SDK call, successful logout, network packet or hidden reconnect behavior. Retained
+receipt replay and native cleanup pause/resume remain the native owner's separate gate.
+
+The offline child-sort telemetry maximum is1536 key reads (512filter candidates plus
+512primary and512secondary sort getters), including a failed129-row overflow response.
+This corrects the earlier770 valid-page-only bound within the unchanged512-row local
+fixture input. Source row/cell/contact/capture/native budgets are unchanged.

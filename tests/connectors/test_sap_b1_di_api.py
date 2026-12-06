@@ -681,3 +681,115 @@ def test_decimal_decoder_reclassifies_extreme_exponent_as_value_error():
 
     with pytest.raises(ValueError, match="invalid protocol number"):
         _decode(b'{"AvgPrice":1e999999999999999999999999999999}')
+
+
+@pytest.mark.parametrize("loss", ["eof", "unsent"])
+def test_legacy_validated_candidate_survives_cleanup_transport_loss(helper, monkeypatch, loss):
+    import signal
+
+    from fyralis.connectors.sap_b1 import di_api as reader
+    from fyralis.connectors.sap_b1.extraction import decode_extraction
+
+    original = reader._Pipe.send
+    children = []
+
+    def interrupted(pipe, value):
+        if value.get("permit") == "cleanup":
+            children.append(pipe.process)
+            if loss == "eof":
+                os.kill(pipe.process.pid, signal.SIGSTOP)
+                original(pipe, value)
+            pipe.process.kill()
+            pipe.process.wait(timeout=2)
+            if loss == "unsent":
+                raise BrokenPipeError("local unsent cleanup")
+            return
+        original(pipe, value)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(reader._Pipe, "send", interrupted)
+        page = read(helper)
+    assert page.session_cleanup_required and len(page.records) == 8
+    assert page.logout_contacts == (0 if loss == "unsent" else 1)
+    assert len(children) == 1 and children[0].poll() is not None
+    with monkeypatch.context() as patch:
+        patch.setattr(reader.subprocess, "Popen", lambda *a, **kw: pytest.fail("source reread"))
+        recovered = decode_extraction(di_config(), page.raw_response, expected_cursor_before="")
+        assert recovered.raw_digest == page.raw_digest
+
+
+def test_legacy_cleanup_authority_denial_returns_no_candidate(helper):
+    calls = 0
+
+    def authority():
+        nonlocal calls
+        calls += 1
+        if calls == 14:
+            raise PermissionError("cleanup authority revoked")
+
+    with pytest.raises(PermissionError, match="cleanup authority revoked"):
+        read(helper, check=authority)
+    assert calls == 14
+
+
+@pytest.mark.parametrize("defect", ["json", "truncated", "unexpected", "trailing", "stderr"])
+def test_legacy_cleanup_transport_recovery_rejects_invalid_output(helper, monkeypatch, defect):
+    from fyralis.connectors.sap_b1 import di_api as reader
+
+    original = reader._Pipe.send
+
+    def injected(pipe, value):
+        if value.get("permit") != "cleanup":
+            return original(pipe, value)
+        pipe.process.kill()
+        pipe.process.wait(timeout=2)
+        for thread in pipe.threads[:2]:
+            thread.join(1)
+        with pipe.events.mutex:
+            pipe.events.queue.clear()
+        if defect == "json":
+            pipe.events.put_nowait(b'{"kind":')
+        elif defect == "unexpected":
+            pipe.events.put_nowait(b'{"kind":"ok","phase":"read"}')
+        elif defect == "truncated":
+            pipe.invalid_output.set()
+            pipe.events.put_nowait(ValueError())
+        else:
+            pipe.events.put_nowait(EOFError())
+            if defect == "trailing":
+                pipe.events.put_nowait(b"{}")
+            else:
+                pipe.stderr_overflow.set()
+
+    with monkeypatch.context() as patch:
+        patch.setattr(reader._Pipe, "send", injected)
+        with pytest.raises(SapB1Failure, match="di_protocol_failed"):
+            read(helper)
+
+
+@pytest.mark.parametrize(
+    "output", [b"\x00\x00\x00", b"\x00\x00\x00\x03x", b"\x00\x01\x00\x01", b"\x00\x00\x00\x01{"]
+)
+def test_actual_pipe_malformed_bytes_are_never_transport_loss(output):
+    import subprocess
+    import sys
+
+    from fyralis.connectors.sap_b1.di_api import _Pipe
+
+    child = subprocess.Popen(
+        (sys.executable, "-c", "import os;os.write(1," + repr(output) + ")"),
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    pipe = _Pipe(child)
+    try:
+        with pytest.raises(SapB1Failure, match="di_protocol_failed"):
+            pipe.receive(time.monotonic() + 2)
+    finally:
+        child.wait(timeout=2)
+        pipe.outgoing.put_nowait(None)
+        for thread in pipe.threads:
+            thread.join(0.2)
+        for stream in (child.stdin, child.stdout, child.stderr):
+            stream.close()

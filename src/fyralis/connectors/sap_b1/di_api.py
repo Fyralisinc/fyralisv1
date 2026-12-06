@@ -219,6 +219,10 @@ def _child_environment() -> dict[str, str]:
     return environment
 
 
+class _LocalTransportLost(Exception):
+    """Local pipe loss, never malformed or untrusted protocol content."""
+
+
 class _Pipe:
     def __init__(self, process: subprocess.Popen[bytes]):
         self.process = process
@@ -226,6 +230,7 @@ class _Pipe:
         self.stderr_overflow = threading.Event()
         self.outgoing: queue.Queue[bytes | None] = queue.Queue(maxsize=1)
         self.write_error = threading.Event()
+        self.invalid_output = threading.Event()
         self.threads = [
             threading.Thread(target=self._stdout, daemon=True),
             threading.Thread(target=self._stderr, daemon=True),
@@ -255,7 +260,14 @@ class _Pipe:
             raise ValueError()
         except Exception as error:
             with contextlib.suppress(queue.Full):
-                self.events.put_nowait(EOFError() if type(error) is EOFError else ValueError())
+                if type(error) is EOFError:
+                    event: Exception = EOFError()
+                elif isinstance(error, OSError):
+                    event = _LocalTransportLost()
+                else:
+                    self.invalid_output.set()
+                    event = ValueError()
+                self.events.put_nowait(event)
 
     def _stderr(self) -> None:
         assert self.process.stderr is not None
@@ -276,6 +288,8 @@ class _Pipe:
             return
 
     def send(self, value: dict[str, Any]) -> None:
+        if self.process.poll() is not None or self.write_error.is_set():
+            raise _LocalTransportLost()
         raw = json.dumps(value, ensure_ascii=True, separators=(",", ":")).encode()
         if len(raw) > 16384:
             raise SapB1Failure("di_request_limit")
@@ -296,7 +310,7 @@ class _Pipe:
         except (OSError, ValueError):
             self.write_error.set()
             with contextlib.suppress(queue.Full):
-                self.events.put_nowait(ValueError())
+                self.events.put_nowait(_LocalTransportLost())
 
     def receive(self, until: float) -> dict[str, Any]:
         remaining = until - time.monotonic()
@@ -306,12 +320,38 @@ class _Pipe:
             raw = self.events.get(timeout=remaining)
         except queue.Empty:
             raise SapB1Failure("di_timeout") from None
-        if isinstance(raw, Exception) or self.stderr_overflow.is_set() or self.write_error.is_set():
+        if self.stderr_overflow.is_set() or self.invalid_output.is_set():
+            raise SapB1Failure("di_protocol_failed")
+        if type(raw) is EOFError or isinstance(raw, _LocalTransportLost):
+            raise _LocalTransportLost()
+        if isinstance(raw, Exception) or self.write_error.is_set():
             raise SapB1Failure("di_protocol_failed")
         try:
             return _decode(raw)
         except (ValueError, UnicodeError, RecursionError):
             raise SapB1Failure("di_protocol_failed") from None
+
+
+def _clean_transport_loss(pipe: _Pipe, until: float) -> bool:
+    """Stop/drain before preserving: late malformed output or stderr still rejects."""
+    process = pipe.process
+    if process.poll() is None:
+        with contextlib.suppress(OSError):
+            process.kill()
+    with contextlib.suppress(subprocess.TimeoutExpired):
+        process.wait(timeout=max(0.001, min(2.0, until - time.monotonic())))
+    for thread in pipe.threads[:2]:
+        thread.join(max(0.0, min(0.2, until - time.monotonic())))
+    return (
+        process.poll() is not None
+        and not pipe.invalid_output.is_set()
+        and not pipe.stderr_overflow.is_set()
+        and not any(thread.is_alive() for thread in pipe.threads[:2])
+        and all(
+            type(item) is EOFError or isinstance(item, _LocalTransportLost)
+            for item in list(pipe.events.queue)
+        )
+    )
 
 
 _ERRORS = {
@@ -412,6 +452,8 @@ def read_di_api_page(
     page = None
     active = ""
     sequence = 0
+    cleanup_attempted = False
+    cleanup_denial: BaseException | None = None
     try:
         pipe.send(request)
         if pipe.receive(start + 2) != {"kind": "ready"}:
@@ -420,12 +462,15 @@ def read_di_api_page(
         def contact(
             phase: str, index: int | None = None, *, cleanup: bool = False
         ) -> dict[str, Any]:
-            nonlocal active, sequence
+            nonlocal active, sequence, cleanup_attempted, cleanup_denial
             active = phase
             if cleanup:
-                # Teardown needs a fresh observation but remains permitted after revocation.
-                with contextlib.suppress(BaseException):
+                cleanup_attempted = True
+                # Teardown remains permitted, but revocation never publishes a candidate.
+                try:
                     check_authority()
+                except BaseException as denied:
+                    cleanup_denial = denied
             else:
                 check_authority()
             counts[phase] += 1
@@ -435,7 +480,11 @@ def read_di_api_page(
             if index is not None:
                 permit["index"] = index
             sequence += 1
-            pipe.send(permit)
+            try:
+                pipe.send(permit)
+            except (_LocalTransportLost, BrokenPipeError):
+                counts[phase] -= 1  # Confirmed unsent permit, not a source contact.
+                raise _LocalTransportLost() from None
             response = pipe.receive(min(start + 26, time.monotonic() + 2))
             if response.get("kind") == "error":
                 if set(response) != {"kind", "condition"} or response["condition"] not in _ERRORS:
@@ -477,6 +526,8 @@ def read_di_api_page(
         page = encode_extraction(config, tuple(records), cursor, after, complete)
         if contact("cleanup", cleanup=True) != {"kind": "ok", "phase": "cleanup"}:
             raise SapB1Failure("di_protocol_failed")
+        if cleanup_denial is not None:
+            raise cleanup_denial from None
         pipe.outgoing.put_nowait(None)
         process.wait(timeout=max(0.001, min(0.2, start + 26 - time.monotonic())))
         if process.returncode != 0 or pipe.stderr_overflow.is_set():
@@ -494,14 +545,23 @@ def read_di_api_page(
             logout_contacts=counts["cleanup"],
         )
     except BaseException as error:
-        if not counts["cleanup"] and process.poll() is None and active:
+        if not cleanup_attempted and process.poll() is None and active:
             with contextlib.suppress(BaseException):
                 contact("cleanup", cleanup=True)
+        if cleanup_denial is not None:
+            raise cleanup_denial from None
+        transport_loss = isinstance(error, _LocalTransportLost)
         if (
             page is not None
             and active == "cleanup"
-            and type(error) is SapB1Failure
-            and error.kind in {"di_timeout", "di_cleanup_failed"}
+            and (
+                transport_loss
+                or (
+                    type(error) is SapB1Failure
+                    and error.kind in {"di_timeout", "di_cleanup_failed"}
+                )
+            )
+            and _clean_transport_loss(pipe, start + 28)
         ):
             return replace(
                 page,
@@ -511,6 +571,8 @@ def read_di_api_page(
                 logout_contacts=counts["cleanup"],
                 session_cleanup_required=True,
             )
+        if transport_loss:
+            raise SapB1Failure("di_protocol_failed") from None
         if type(error) in (OSError, EOFError, ValueError, subprocess.TimeoutExpired):
             raise SapB1Failure("di_worker_failed") from None
         raise

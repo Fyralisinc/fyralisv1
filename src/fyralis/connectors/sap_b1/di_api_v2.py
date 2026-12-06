@@ -13,7 +13,14 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
-from .di_api import DiApiHelperCommand, _child_environment, _pinned_managed, _Pipe
+from .di_api import (
+    DiApiHelperCommand,
+    _child_environment,
+    _clean_transport_loss,
+    _LocalTransportLost,
+    _pinned_managed,
+    _Pipe,
+)
 from .extraction_v2 import (
     _json,
     _wire_record,
@@ -82,6 +89,8 @@ def verify_local_helper_artifacts_v2(
 
 class _V2Pipe(_Pipe):
     def send(self, value: dict[str, Any]) -> None:
+        if self.process.poll() is not None or self.write_error.is_set():
+            raise _LocalTransportLost()
         raw = json.dumps(value, ensure_ascii=True, separators=(",", ":")).encode()
         if len(raw) > 16384:
             raise SapB1Failure("di_request_limit")
@@ -99,7 +108,11 @@ class _V2Pipe(_Pipe):
             raw = self.events.get(timeout=remaining)
         except queue.Empty:
             raise SapB1Failure("di_timeout") from None
-        if isinstance(raw, Exception) or self.stderr_overflow.is_set() or self.write_error.is_set():
+        if self.stderr_overflow.is_set() or self.invalid_output.is_set():
+            raise SapB1Failure("di_protocol_failed")
+        if type(raw) is EOFError or isinstance(raw, _LocalTransportLost):
+            raise _LocalTransportLost()
+        if isinstance(raw, Exception) or self.write_error.is_set():
             raise SapB1Failure("di_protocol_failed")
         try:
             result = _json(raw)
@@ -200,7 +213,7 @@ _LOCAL_CAPS = {
     "fixture_child_candidates": 512,
     "fixture_lookup_candidates": 256,
     "fixture_key_reads": 288,
-    "fixture_child_key_reads": 770,
+    "fixture_child_key_reads": 1536,
 }
 
 
@@ -320,6 +333,8 @@ def read_di_api_page_v2(
     sequence = 0
     active = ""
     page = None
+    cleanup_attempted = False
+    cleanup_denial: BaseException | None = None
 
     def receive(deadline: float | None = None) -> dict[str, Any]:
         answer = pipe.receive(
@@ -337,10 +352,13 @@ def read_di_api_page_v2(
         return answer
 
     def contact(phase: str, index: int | None = None) -> dict[str, Any]:
-        nonlocal sequence, active
+        nonlocal sequence, active, cleanup_attempted, cleanup_denial
         if phase == "cleanup":
-            with contextlib.suppress(BaseException):
+            cleanup_attempted = True
+            try:
                 check_authority()
+            except BaseException as denied:
+                cleanup_denial = denied
         else:
             check_authority()
         active = phase
@@ -352,7 +370,11 @@ def read_di_api_page_v2(
             permit["index"] = index
         sequence += 1
         deadline = time.monotonic() + 2
-        pipe.send(permit)
+        try:
+            pipe.send(permit)
+        except (_LocalTransportLost, BrokenPipeError):
+            counts[phase] -= 1
+            raise _LocalTransportLost() from None
         result = receive(deadline)
         if result.get("kind") != "ok" or result.get("phase") != phase:
             raise SapB1Failure("di_protocol_failed")
@@ -446,6 +468,8 @@ def read_di_api_page_v2(
         page = encode_native_extraction_v2(config, tuple(records), cursor, after, complete)
         done = contact("cleanup")
         _work(config, done, keys, header["has_more"], records)
+        if cleanup_denial is not None:
+            raise cleanup_denial from None
         pipe.outgoing.put_nowait(None)
         process.wait(timeout=max(0.001, min(0.2, started + 30 - time.monotonic())))
         pipe.threads[0].join(0.2)
@@ -459,16 +483,27 @@ def read_di_api_page_v2(
             raise SapB1Failure("di_protocol_failed")
         return counted()
     except BaseException as error:
-        if active and not counts["cleanup"] and process.poll() is None:
+        if active and not cleanup_attempted and process.poll() is None:
             with contextlib.suppress(BaseException):
                 contact("cleanup")
+        if cleanup_denial is not None:
+            raise cleanup_denial from None
+        transport_loss = isinstance(error, _LocalTransportLost)
         if (
             page is not None
             and active == "cleanup"
-            and type(error) is SapB1Failure
-            and error.kind in {"di_timeout", "di_cleanup_failed", "di_release_failed"}
+            and (
+                transport_loss
+                or (
+                    type(error) is SapB1Failure
+                    and error.kind in {"di_timeout", "di_cleanup_failed", "di_release_failed"}
+                )
+            )
+            and _clean_transport_loss(pipe, started + 32)
         ):
             return counted(True)
+        if transport_loss:
+            raise SapB1Failure("di_protocol_failed") from None
         if type(error) in (OSError, EOFError, ValueError, subprocess.TimeoutExpired):
             raise SapB1Failure("di_worker_failed") from None
         raise
