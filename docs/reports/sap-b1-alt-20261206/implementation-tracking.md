@@ -5,9 +5,10 @@
 The latest owner request resumes actual COM/HANA source implementation, real-schema four-resource
 mapping and packaging. [Current scope/lifecycle/review](remaining-engineering.md) owns this phase;
 the initial accepted Items core below remains historical. Contracts, HANA API mock construction,
-production COM row materializer and mapping are integrated with focused component checks. Actual
-COM activation/session protocol, V2 DB/native integration, installed runtime and independent QA
-are still in progress; they are not accepted from the initial-core receipts.
+production COM Windows/session/protocol source, V2 readers, native dispatch and configured runtime
+are integrated. Independent DB and production-COM-kernel evidence plus outside-checkout installed
+packaging are reviewed. Actual Windows activation is NOT RUN; complete cutover/rollback and final
+all-resource native QA remain in progress. No new scope is accepted from initial-core receipts.
 
 
 Date: 2026-12-06. Integration owner: master. Branch `codex/fyralis-saurya`.
@@ -15,7 +16,7 @@ Execution base `1d257239`, containing required planning ancestor `116e7bde`.
 Authority: the owner's December 6 execution directive and
 [complete implementation plan](../../plans/sap-b1-database-di-api-ingestion-20261206.md).
 
-## Current position
+## Historical initial Items position — source9b61331b
 
 **ACCEPTED — OFFLINE CORE COMPLETE** for the initial A0/A1/A2/A3 Items objective.
 Final production source is `9b61331b`; subsequent integration adds QA and records only. SQL and

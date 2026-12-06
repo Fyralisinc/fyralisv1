@@ -4,7 +4,8 @@ The new `Com*` files add the production automation facade and shared bounded row
 materializer. The same materializer runs with the console test automation facade.
 The V1 entrypoint and protocol are preserved. The shared ComSession now performs connection, independent company/version checks,
 selected metadata checks, header lookahead, bounded children and explicit identity-only
-GetByKey reads. V2 IPC entry integration remains a separate next unit. Linux compilation and the portable tests do not qualify Windows
+GetByKey reads. The private V2 entrypoint and supervised Python reader implement the
+sequenced acquisition protocol described below. Linux compilation and the portable tests do not qualify Windows
 activation, SDK SQL syntax, COM marshaling, licensing or a company installation.
 
 A closed `sap-b1-sdk-registration-v2` manifest binds the fixed Company ProgID, exact
