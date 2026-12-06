@@ -1,5 +1,9 @@
 # Implementation journey
 
+## 2026-12-06 — Resume remaining SAP adapter engineering
+
+Current position: implementation in progress for the owner-authorized actual COM backend, HANA factory, versioned real-schema four-resource profiles and installed packaging. Initial Items OFFLINE acceptance remains intact; new offline verification and actual CLIENT_IMPORT/ENGINE/SDK/REAL qualification remain separate. See [remaining engineering](../reports/sap-b1-alt-20261206/remaining-engineering.md).
+
 ## 2026-12-06 — Execute alternate SAP adapters through the native pipeline
 
 Current position: **ACCEPTED — OFFLINE CORE COMPLETE** for the owner-authorized initial A0/A1/A2/A3

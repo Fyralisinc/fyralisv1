@@ -1,5 +1,9 @@
 # Decision record
 
+## DEC-20261206-SAP-REAL-V2 — Version real native schemas without rewriting historical evidence
+
+Use new explicit V2 configs and one shared literal query/schema manifest. Retain native DB column names and exact Decimal19.6; preserve richer Service Layer records and all historical V1 bytes. DI text/null-flag Recordset conversion is the actual production algorithm under offline automation tests, with real SDK syntax/fidelity qualification separate. Startup consumes total wall time, not source contacts; DI14 includes the child query. HANA client installation/import remains held pending actual license review; source/mocks continue without accepting or redistributing SAP materials.
+
 ## DEC-20261206-SAP-ALTERNATE-OWNERS — Version acquisition formats and retain native authority
 
 The authorized DB/DI adapters share existing native custody, slot, cursor, canonical and grounding
