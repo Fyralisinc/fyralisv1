@@ -1,6 +1,7 @@
-"""Optional Linux hdbcli 2.28.22 factory for the V1 synthetic Items projection.
+"""Optional Linux hdbcli 2.28.22 factory for explicit V1/V2 database profiles.
 
-Not a real SAP schema mapping or ENGINE qualification. Existing database.py owns
+V1 is synthetic; V2 uses the documented selected schema, still ENGINE-unqualified.
+Existing database.py owns
 per-phase authorization, deadlines and process termination. Manifest/TLS file pins
 are trusted local composition, never arbitrary source-config paths or SQL.
 
