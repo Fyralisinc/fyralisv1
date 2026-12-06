@@ -34,10 +34,11 @@ static class Wire
         // A set alone would hide duplicate provider fields before projection.
         if (fields.Length != names.Length || !fields.ToHashSet().SetEquals(names)) throw new SafeFailure("di_invalid_result");
     }
-    public static void Send(object value)
+    public static void Send(object value) => SendEncoded(JsonSerializer.SerializeToUtf8Bytes(value));
+    public static void SendV2(object value) => SendEncoded(V2.ComJson.Serialize(value));
+    static void SendEncoded(byte[] bytes)
     {
-        // JsonElement retains JSON numeric tokens; never convert fake Decimal38 to Double/decimal.
-        byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(value);
+        // JsonElement retains numeric tokens; V1 keeps its original serializer options.
         if (bytes.Length > 65536 || written + bytes.Length + 4 > 131072) throw new SafeFailure("di_invalid_result");
         written += bytes.Length + 4;
         Span<byte> header = stackalloc byte[4]; BinaryPrimitives.WriteUInt32BigEndian(header, (uint)bytes.Length);
@@ -136,12 +137,13 @@ static class Program
     static readonly HashSet<string> Faults = ["", "connect", "identity", "enumerate", "read", "cleanup", "secret_error", "death", "hang_connect", "hang_read", "hang_cleanup"];
     static int Main(string[] args)
     {
-        int result = 1; Thread owner = new(() => result = Run(args));
+        bool v2 = args.Length > 0 && args[0] is "--com-v2" or "--automation-v2";
+        int result = 1; Thread owner = new(() => result = v2 ? V2.ComV2Protocol.Run(args) : Run(args));
         if (OperatingSystem.IsWindows()) owner.SetApartmentState(ApartmentState.STA);
         owner.Start();
         // This independent process watchdog also runs when the supervising parent dies.
         // Never release COM from this thread: terminate the isolated hung process.
-        if (!owner.Join(TimeSpan.FromSeconds(28))) Environment.Exit(124);
+        if (!owner.Join(TimeSpan.FromSeconds(v2 ? 32 : 28))) Environment.Exit(124);
         return result;
     }
     static int Run(string[] args)
