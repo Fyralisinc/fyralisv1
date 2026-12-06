@@ -974,7 +974,7 @@
       ]
     }
   },
-  "metadata_policy": "Selected columns only; allow extra unselected columns. Require exact listed engine type, length/precision/scale; source NOT NULL may strengthen nullable projection. Keys require NOT NULL and listed ordered unique key.",
+  "metadata_policy": "nullable describes projected values, not storage. Nonkey source column nullability may be either; required native unique keys must be NOT NULL. Exact selected engine type/length/precision/scale still required. Actual NULL for required semantic enum rejected by value validator.",
   "primary_sources": {
     "Items": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/oitm.html",
     "BusinessPartners": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/ocrd.html",

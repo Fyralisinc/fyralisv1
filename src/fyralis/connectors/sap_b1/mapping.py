@@ -11,7 +11,7 @@ import copy
 import hashlib
 import json
 import re
-from datetime import date
+from datetime import date, time
 from decimal import Decimal, DecimalException
 from pathlib import Path
 from typing import Any
@@ -271,3 +271,249 @@ def assemble_native_documents_v2(
         return validate_native_records_v2(resource, tuple(result))
     except (ValueError, TypeError, KeyError, UnicodeError, DecimalException):
         raise SapB1Failure("invalid_real_children") from None
+
+
+# An explicit comparison profile, not a transformation of stored SL observations.
+# SDK names and the three-state CancelStatus enum are documented SAP properties.
+# Exact SL metadata/patch compatibility remains a separate qualification.
+_SL_NAMES = {
+    "Items": {"validFor": "Valid", "AvgPrice": "AvgStdPrice", "UpdateTS": "UpdateTime"},
+    "BusinessPartners": {"UpdateTS": "UpdateTime"},
+    "Orders": {
+        "DocCur": "DocCurrency",
+        "DocTotalFC": "DocTotalFc",
+        "DocTotalSy": "DocTotalSys",
+        "CANCELED": "CancelStatus",
+        "UpdateTS": "UpdateTime",
+    },
+    "Invoices": {
+        "DocCur": "DocCurrency",
+        "DocTotalFC": "DocTotalFc",
+        "DocTotalSy": "DocTotalSys",
+        "CANCELED": "CancelStatus",
+        "UpdateTS": "UpdateTime",
+    },
+}
+_SL_ENUMS = {
+    "validFor": {"tYES": "Y", "tNO": "N"},
+    "CardType": {"cCustomer": "C", "cSupplier": "S", "cLid": "L"},
+    "DocType": {"dDocument_Items": "I", "dDocument_Service": "S"},
+    "CANCELED": {"csNo": "N", "csYes": "Y", "csCancellation": "C"},
+}
+_SL_LINE_NAMES = {"Dscription": "ItemDescription", "PriceBefDi": "UnitPrice"}
+
+
+def _time_number(value: object) -> int | None:
+    if value is None:
+        return None
+    if type(value) is not str or len(value) != 8 or time.fromisoformat(value).isoformat() != value:
+        raise ValueError()
+    return int(value.replace(":", ""))
+
+
+def _semantic_time(resource: str, record: dict[str, Any]) -> None:
+    # Only master-data hhmmss interpretation is independently documented. Documents
+    # retain their native UpdateTS integer; a raw/native comparison must not infer it.
+    if resource not in ("Items", "BusinessPartners"):
+        return
+    value = record["UpdateTS"]
+    if value is not None:
+        digits = str(value).zfill(6)
+        if len(digits) != 6:
+            raise ValueError()
+        if _time_number(digits[:2] + ":" + digits[2:4] + ":" + digits[4:]) != value:
+            raise ValueError()
+
+
+def _sl_value(field: dict[str, Any], value: Any) -> Any:
+    if field["name"] == "UpdateTS":
+        return _time_number(value)
+    if field["name"] in _SL_ENUMS:
+        if type(value) is not str or value not in _SL_ENUMS[field["name"]]:
+            raise ValueError()
+        return _SL_ENUMS[field["name"]][value]
+    # Integer JSON tokens are exact decimal values only in a declared decimal field.
+    if field["kind"] == "decimal" and type(value) is int:
+        return Decimal(value)
+    return value
+
+
+def service_layer_projection_v2(resource: str, record: object) -> dict[str, Any]:
+    """Strict common meaning only; absent required properties never become null.
+
+    For documents CancelStatus is mandatory: Cancelled/Canceled alone cannot
+    distinguish a cancelled original from a cancellation document. Line DocEntry
+    is inherited from the required parent identity, not an invented field default.
+    Native amount columns are compared separately, without conversion/recalculation.
+    """
+    spec = resource_manifest_v2(resource)
+    try:
+        if type(record) is not dict:
+            raise ValueError()
+        names = _SL_NAMES[resource]
+        result = {
+            f["name"]: _sl_value(f, record[names.get(f["name"], f["name"])]) for f in spec["fields"]
+        }
+        if "child" in spec:
+            lines = record["DocumentLines"]
+            if type(lines) is not list or not 1 <= len(lines) <= 16:
+                raise ValueError()
+            children = []
+            for line in lines:
+                if type(line) is not dict:
+                    raise ValueError()
+                if "DocEntry" in line and (
+                    type(line["DocEntry"]) is not int or line["DocEntry"] != result["DocEntry"]
+                ):
+                    raise ValueError()
+                child = {"DocEntry": result["DocEntry"]}
+                for field in spec["child"]["fields"]:
+                    if field["name"] != "DocEntry":
+                        source = _SL_LINE_NAMES.get(field["name"], field["name"])
+                        child[field["name"]] = _sl_value(field, line[source])
+                children.append(child)
+            result["DocumentLines"] = children
+        checked = validate_native_record_v2(resource, result)
+        _semantic_time(resource, checked)
+        return checked
+    except (ValueError, TypeError, KeyError, UnicodeError, DecimalException, SapB1Failure):
+        raise SapB1Failure("invalid_real_semantics") from None
+
+
+def _semantic_records(
+    resource: str, records: object, source_format: str
+) -> dict[str | int, dict[str, Any]]:
+    spec = resource_manifest_v2(resource)
+    if source_format not in ("native", "service_layer") or type(records) is not tuple:
+        raise SapB1Failure("invalid_real_semantics")
+    # Bounded comparison corpus, independently authored; not a runtime source scan.
+    if len(records) > 512:
+        raise SapB1Failure("invalid_real_semantics")
+    result = {}
+    for record in records:
+        value = (
+            service_layer_projection_v2(resource, record)
+            if source_format == "service_layer"
+            else validate_native_record_v2(resource, record)
+        )
+        try:
+            _semantic_time(resource, value)
+        except ValueError:
+            raise SapB1Failure("invalid_real_semantics") from None
+        key = value[spec["key"][0]]
+        if key in result:
+            raise SapB1Failure("invalid_real_semantics")
+        result[key] = value
+    return result
+
+
+def compare_semantic_records_v2(
+    resource: str,
+    left: tuple[dict[str, Any], ...],
+    right: tuple[dict[str, Any], ...],
+    *,
+    left_format: str = "native",
+    right_format: str = "native",
+) -> bool:
+    """Exact membership and declared values, independent of page order/raw hashes."""
+    return _semantic_records(resource, left, left_format) == _semantic_records(
+        resource, right, right_format
+    )
+
+
+def _pointer(value: str) -> str:
+    return value.replace("~", "~0").replace("/", "~1")
+
+
+def projection_loss_paths_v2(
+    resource: str, record: object, *, source_format: str
+) -> tuple[str, ...]:
+    """Find omitted content paths, including UDFs/children; no value is logged.
+
+    Document child paths use a wildcard to denote a field contract, not a row
+    position. An unknown container is reported as a whole subtree, even if empty.
+    This function reports field loss only; identity/meaning/authority checks remain
+    mandatory at the existing native cutover owner.
+    """
+    spec = resource_manifest_v2(resource)
+    if source_format not in ("native", "service_layer") or type(record) is not dict:
+        raise SapB1Failure("invalid_real_semantics")
+    if source_format == "service_layer":
+        service_layer_projection_v2(resource, record)
+        names = _SL_NAMES[resource]
+        kept = {names.get(f["name"], f["name"]) for f in spec["fields"]}
+    else:
+        kept = {f["name"] for f in spec["fields"]}
+        reduced = {k: v for k, v in record.items() if k in kept or k == "DocumentLines"}
+        if "child" in spec and type(reduced.get("DocumentLines")) is list:
+            child_fields = {f["name"] for f in spec["child"]["fields"]}
+            reduced["DocumentLines"] = [
+                {k: v for k, v in line.items() if k in child_fields} if type(line) is dict else line
+                for line in reduced["DocumentLines"]
+            ]
+        validate_native_record_v2(resource, reduced)
+    if "child" in spec:
+        kept.add("DocumentLines")
+    if any(type(name) is not str for name in record):
+        raise SapB1Failure("invalid_real_semantics")
+    losses = {"/" + _pointer(name) for name in record if name not in kept}
+    if "child" in spec:
+        child_fields = {f["name"] for f in spec["child"]["fields"]}
+        if source_format == "service_layer":
+            child_fields = {_SL_LINE_NAMES.get(name, name) for name in child_fields}
+        for line in record["DocumentLines"]:
+            if any(type(name) is not str for name in line):
+                raise SapB1Failure("invalid_real_semantics")
+            losses.update(
+                "/DocumentLines/*/" + _pointer(name) for name in line if name not in child_fields
+            )
+    return tuple(sorted(losses))
+
+
+def require_projection_compatibility_v2(
+    resource: str,
+    current_records: tuple[dict[str, Any], ...],
+    proposed_records: tuple[dict[str, Any], ...],
+    *,
+    current_format: str = "native",
+    approved_loss_paths: tuple[str, ...] = (),
+) -> None:
+    """Pure preflight: explicit loss declarations grant no activation authority.
+
+    The caller must independently establish same company/scope, review the loss
+    declaration and use a newly approved generation through existing native owners.
+    This never checks credentials or creates/switches an installation.
+    """
+    if (
+        type(current_records) is not tuple
+        or len(current_records) > 512
+        or type(proposed_records) is not tuple
+    ):
+        raise SapB1Failure("invalid_real_semantics")
+    if type(approved_loss_paths) is not tuple or any(
+        type(path) is not str or not path.startswith("/") for path in approved_loss_paths
+    ):
+        raise SapB1Failure("projection_loss")
+    losses: set[str] = set()
+    reduced = []
+    for record in current_records:
+        losses.update(projection_loss_paths_v2(resource, record, source_format=current_format))
+        if current_format == "service_layer":
+            reduced.append(service_layer_projection_v2(resource, record))
+        else:
+            spec = resource_manifest_v2(resource)
+            kept = {f["name"] for f in spec["fields"]}
+            value = {k: v for k, v in record.items() if k in kept or k == "DocumentLines"}
+            if "child" in spec:
+                fields = {f["name"] for f in spec["child"]["fields"]}
+                value["DocumentLines"] = [
+                    {k: v for k, v in line.items() if k in fields}
+                    for line in record["DocumentLines"]
+                ]
+            reduced.append(value)
+    if tuple(sorted(set(approved_loss_paths))) != approved_loss_paths or losses != set(
+        approved_loss_paths
+    ):
+        raise SapB1Failure("projection_loss")
+    if not compare_semantic_records_v2(resource, tuple(reduced), proposed_records):
+        raise SapB1Failure("incompatible_real_projection")

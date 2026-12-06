@@ -1,0 +1,21 @@
+{
+  "Items": [
+    {"ItemCode":"A' सामग्री","ItemName":"नेपाल सामग्री","Valid":"tYES","UpdateDate":"2026-12-06","UpdateTime":"09:30:05","AvgStdPrice":1234567890123.123456},
+    {"ItemCode":"a","ItemName":null,"Valid":"tNO","UpdateDate":null,"UpdateTime":null,"AvgStdPrice":null}
+  ],
+  "BusinessPartners": [
+    {"CardCode":"C-001","CardName":"ग्राहक","CardType":"cCustomer","UpdateDate":"2026-12-06","UpdateTime":"00:00:05"},
+    {"CardCode":"V-001","CardName":null,"CardType":"cSupplier","UpdateDate":null,"UpdateTime":null}
+  ],
+  "Orders": [
+    {"DocEntry":7,"DocNum":1007,"DocType":"dDocument_Items","CardCode":"C-001","DocDate":"2026-12-06","DocCurrency":"USD","DocTotal":150.000001,"DocTotalFc":1.000001,"DocTotalSys":2.000001,"CancelStatus":"csYes","UpdateDate":"2026-12-06","UpdateTime":"23:59:59","DocumentLines":[
+      {"LineNum":0,"ItemCode":"A' सामग्री","ItemDescription":"पहिलो","Quantity":1.000001,"UnitPrice":0.100001,"Currency":"USD"},
+      {"LineNum":3,"ItemCode":"a","ItemDescription":null,"Quantity":0.000001,"UnitPrice":null,"Currency":null}
+    ]}
+  ],
+  "Invoices": [
+    {"DocEntry":9,"DocNum":1009,"DocType":"dDocument_Service","CardCode":"C-001","DocDate":"2026-12-06","DocCurrency":"EUR","DocTotal":99.999999,"DocTotalFc":1.999999,"DocTotalSys":2.999999,"CancelStatus":"csCancellation","UpdateDate":null,"UpdateTime":null,"DocumentLines":[
+      {"LineNum":0,"ItemCode":null,"ItemDescription":"सेवा","Quantity":1.000000,"UnitPrice":1.999999,"Currency":"EUR"}
+    ]}
+  ]
+}

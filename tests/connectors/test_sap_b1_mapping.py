@@ -3,6 +3,16 @@
 SAP 10.0 table references: OITM/OCRD/ORDR/OINV/RDR1/INV1 under
 https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/ .
 CAST/CASE via DoQuery remains actual SDK qualification work.
+
+Declared comparison property spellings (actual SL metadata is still NOT RUN):
+https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/SAPbobsCOM~Items~AvgStdPrice.html
+https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/SAPbobsCOM~Documents~DocTotalFc.html
+https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/SAPbobsCOM~Documents~DocTotalSys.html
+https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/SAPbobsCOM~Enumerations~CancelStatusEnum_EN.html
+The RDR1/INV1 references call PriceBefDi the unit price. The SDK UnitPrice
+property describes raw unit price but names UnitPrice, not PriceBefDi; this
+declared comparison correspondence needs independent exact SL/SDK proof.
+https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/SAPbobsCOM~Document_Lines~UnitPrice.html
 """
 
 from __future__ import annotations
@@ -17,12 +27,16 @@ import pytest
 
 from fyralis.connectors.sap_b1.mapping import (
     assemble_native_documents_v2,
+    compare_semantic_records_v2,
     decode_sdk_text_row_v2,
     fixed_query_v2,
     manifest_bytes_v2,
     manifest_sha256_v2,
     native_key_order_v2,
+    projection_loss_paths_v2,
+    require_projection_compatibility_v2,
     resource_manifest_v2,
+    service_layer_projection_v2,
     validate_native_record_v2,
     validate_native_records_v2,
 )
@@ -226,3 +240,125 @@ def test_sdk_row_is_literal_string_pairs_before_decimal_conversion():
         decode_sdk_text_row_v2(
             "Items", ("A", "0", "hidden", "1", "Y", "0", None, "1", None, "1", None, "1")
         )
+
+
+def sl_corpus():
+    return json.loads(FIXTURE.with_name("service_layer.json").read_text(), parse_float=Decimal)
+
+
+@pytest.mark.parametrize("resource", ["Items", "BusinessPartners", "Orders", "Invoices"])
+def test_independent_sl_native_semantic_projection_preserves_exact_values(resource):
+    native, sl = corpus()[resource], sl_corpus()[resource]
+    original = copy.deepcopy(sl)
+    assert [service_layer_projection_v2(resource, record) for record in sl] == native
+    assert sl == original  # Stored full SL content is not transformed or mutated.
+    assert compare_semantic_records_v2(
+        resource, tuple(sl), tuple(reversed(native)), left_format="service_layer"
+    )
+    require_projection_compatibility_v2(
+        resource, tuple(sl), tuple(native), current_format="service_layer"
+    )
+    assert not compare_semantic_records_v2(resource, tuple(native), ())
+    with pytest.raises(SapB1Failure, match="invalid_real_semantics"):
+        compare_semantic_records_v2(resource, tuple(native) * 2, tuple(native))
+
+
+def test_semantics_compares_children_currency_amount_basis_and_native_membership():
+    native = corpus()["Orders"][0]
+    for field, value in (("DocEntry", 8), ("DocCur", "NPR"), ("DocTotalFC", Decimal("2.000001"))):
+        changed = copy.deepcopy(native)
+        changed[field] = value
+        if field == "DocEntry":
+            for line in changed["DocumentLines"]:
+                line["DocEntry"] = value
+        assert not compare_semantic_records_v2("Orders", (native,), (changed,))
+    changed = copy.deepcopy(native)
+    changed["DocumentLines"][0]["Quantity"] = Decimal("2.000001")
+    assert not compare_semantic_records_v2("Orders", (native,), (changed,))
+
+
+def test_sl_required_fields_cancellation_role_and_dates_have_no_fallback():
+    sl = sl_corpus()["Invoices"][0]
+    for field in ("DocTotalFc", "DocCurrency", "UpdateTime", "CancelStatus"):
+        changed = copy.deepcopy(sl)
+        del changed[field]
+        changed["Cancelled"] = "tYES"
+        with pytest.raises(SapB1Failure, match="invalid_real_semantics"):
+            service_layer_projection_v2("Invoices", changed)
+    for value in ("24:00:00", "09:30:05+00:00", "093005", 93005):
+        with pytest.raises(SapB1Failure, match="invalid_real_semantics"):
+            service_layer_projection_v2("Items", {**sl_corpus()["Items"][0], "UpdateTime": value})
+    missing = copy.deepcopy(sl)
+    del missing["DocumentLines"][0]["UnitPrice"]
+    with pytest.raises(SapB1Failure, match="invalid_real_semantics"):
+        service_layer_projection_v2("Invoices", missing)
+    with pytest.raises(SapB1Failure, match="invalid_real_semantics"):
+        service_layer_projection_v2("Invoices", {**sl, "CancelStatus": "tYES"})
+
+
+def test_richer_sl_field_loss_blocks_then_exact_explicit_reconciliation_succeeds():
+    sl = copy.deepcopy(sl_corpus()["Orders"][0])
+    sl["U_Custom"] = {"label": "सामग्री", "nested": [Decimal("1.000001")]}
+    sl["DocumentLines"][0]["U_Line"] = "required historic child content"
+    sl["DocumentSpecialLines"] = []
+    expected = ("/DocumentLines/*/U_Line", "/DocumentSpecialLines", "/U_Custom")
+    assert projection_loss_paths_v2("Orders", sl, source_format="service_layer") == expected
+    native = tuple(corpus()["Orders"])
+    for approval in ((), ("/U_Custom",), (*expected, "/not-present"), ("/*",)):
+        with pytest.raises(SapB1Failure, match="projection_loss"):
+            require_projection_compatibility_v2(
+                "Orders",
+                (sl,),
+                native,
+                current_format="service_layer",
+                approved_loss_paths=approval,
+            )
+    # This is a pure declaration check; the native owner still approves/fences the switch.
+    require_projection_compatibility_v2(
+        "Orders", (sl,), native, current_format="service_layer", approved_loss_paths=expected
+    )
+    changed = copy.deepcopy(native[0])
+    changed["DocTotal"] = Decimal("1.000001")
+    with pytest.raises(SapB1Failure, match="incompatible_real_projection"):
+        require_projection_compatibility_v2(
+            "Orders",
+            (sl,),
+            (changed,),
+            current_format="service_layer",
+            approved_loss_paths=expected,
+        )
+
+
+def test_native_richer_record_loss_and_escaped_paths_are_explicit():
+    richer = copy.deepcopy(corpus()["Invoices"][0])
+    richer["a/b~c"] = {}
+    richer["DocumentLines"][0]["U_Extra"] = None
+    expected = ("/DocumentLines/*/U_Extra", "/a~1b~0c")
+    assert projection_loss_paths_v2("Invoices", richer, source_format="native") == expected
+    with pytest.raises(SapB1Failure, match="projection_loss"):
+        require_projection_compatibility_v2("Invoices", (richer,), tuple(corpus()["Invoices"]))
+    require_projection_compatibility_v2(
+        "Invoices", (richer,), tuple(corpus()["Invoices"]), approved_loss_paths=expected
+    )
+
+
+def test_common_projection_rejects_wrong_parent_float_and_uninterpretable_time():
+    sl = copy.deepcopy(sl_corpus()["Orders"][0])
+    sl["DocumentLines"][0]["DocEntry"] = 99
+    with pytest.raises(SapB1Failure, match="invalid_real_semantics"):
+        service_layer_projection_v2("Orders", sl)
+    sl = copy.deepcopy(sl_corpus()["Items"][0])
+    sl["AvgStdPrice"] = 1.000001
+    with pytest.raises(SapB1Failure, match="invalid_real_semantics"):
+        service_layer_projection_v2("Items", sl)
+    native = {**corpus()["Items"][0], "UpdateTS": 999999}
+    assert validate_native_record_v2("Items", native)["UpdateTS"] == 999999
+    with pytest.raises(SapB1Failure, match="invalid_real_semantics"):
+        compare_semantic_records_v2("Items", (native,), (native,))
+
+
+def test_native_document_update_ts_is_retained_without_master_data_time_inference():
+    native = {**corpus()["Invoices"][0], "UpdateTS": 999999}
+    assert validate_native_record_v2("Invoices", native)["UpdateTS"] == 999999
+    assert compare_semantic_records_v2("Invoices", (native,), (native,))
+    assert "not storage" in json.loads(manifest_bytes_v2())["metadata_policy"]
