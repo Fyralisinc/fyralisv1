@@ -446,7 +446,7 @@ def test_worker_pause_after_canonical_before_observer_recovers_retained_delivery
     from tests.deployment.test_sap_b1_demo import demo
 
     executor = prepared(native, version)
-    registration, authority, descriptor, envelope, canonical = captured_delivery(
+    registration, _authority, _descriptor, envelope, canonical = captured_delivery(
         native, executor, 0, observe=False
     )
     retained = RawDeliveryV1(
