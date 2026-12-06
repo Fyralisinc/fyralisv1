@@ -5,7 +5,7 @@ import json
 import secrets
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from enum import StrEnum
 from typing import Annotated, Any, Literal, Protocol, cast
 
@@ -258,14 +258,85 @@ def guard_acquisition_effects_v1(
         yield
 
 
+def _paused_installation_token_v1(
+    cursor: Any, expected: AcquisitionInstallationV1, current: dict[str, Any]
+) -> tuple[int, str]:
+    if not bool(current["paused"]) or any(
+        current[name] != value for name, value in expected.model_dump(mode="python").items()
+    ):
+        raise AcquisitionStateConflict("paused predecessor authority differs")
+    cursor.execute(
+        "SELECT event_id FROM connector_runtime.ingestion_operator_events "
+        "WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s "
+        "AND installation_generation=%s ORDER BY event_id DESC LIMIT 1",
+        (*_installation_key(expected), expected.installation_generation),
+    )
+    event = cursor.fetchone()
+    if event is None:
+        raise AcquisitionStateConflict("paused predecessor has no audited operator boundary")
+    cursor.execute(
+        "SELECT * FROM connector_runtime.ingestion_resources "
+        "WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s "
+        "AND installation_generation=%s ORDER BY resource_id,lane LIMIT 13",
+        (*_installation_key(expected), expected.installation_generation),
+    )
+    resources = cursor.fetchall()
+    if len(resources) > 12:
+        raise AcquisitionStateConflict("paused predecessor exceeds twelve native resource aliases")
+
+    def encode(value: object) -> str:
+        if isinstance(value, datetime) and value.tzinfo is not None:
+            return value.astimezone(UTC).isoformat()
+        raise TypeError("unsupported native resource state")
+
+    digest = hashlib.sha256(
+        json.dumps(
+            resources, ensure_ascii=False, sort_keys=True, separators=(",", ":"), default=encode
+        ).encode()
+    ).hexdigest()
+    return int(event["event_id"]), digest
+
+
 class PostgresAcquisitionState:
     def __init__(self, connect: ConnectionFactory) -> None:
         self._connect = connect
 
     def register_installation(
-        self, installation: AcquisitionInstallationV1, *, now: datetime
+        self,
+        installation: AcquisitionInstallationV1,
+        *,
+        now: datetime,
+        expected_paused_predecessor: AcquisitionInstallationV1 | None = None,
+        expected_operator_event_id: int | None = None,
+        expected_resource_state_digest: str | None = None,
     ) -> None:
         _require_aware(now, "installation clock")
+        supplied = (
+            expected_paused_predecessor is not None,
+            expected_operator_event_id is not None,
+            expected_resource_state_digest is not None,
+        )
+        if any(supplied) and not all(supplied):
+            raise ValueError("cutover predecessor preconditions must be supplied together")
+        if expected_paused_predecessor is not None:
+            expected_paused_predecessor = AcquisitionInstallationV1.model_validate(
+                expected_paused_predecessor.model_dump(mode="python"), strict=True
+            )
+            installation = AcquisitionInstallationV1.model_validate(
+                installation.model_dump(mode="python"), strict=True
+            )
+            if (
+                type(expected_operator_event_id) is not int
+                or expected_operator_event_id < 1
+                or type(expected_resource_state_digest) is not str
+                or len(expected_resource_state_digest) != 64
+                or any(c not in "0123456789abcdef" for c in expected_resource_state_digest)
+                or _installation_key(installation) != _installation_key(expected_paused_predecessor)
+                or installation.installation_generation
+                <= expected_paused_predecessor.installation_generation
+                or installation.enabled is not False
+            ):
+                raise ValueError("cutover requires an exact disabled successor and native token")
         key = _installation_key(installation)
         with (
             self._connect() as connection,
@@ -283,6 +354,12 @@ class PostgresAcquisitionState:
                 key,
             )
             current = cursor.fetchone()
+            if expected_paused_predecessor is not None and (
+                current is None
+                or _paused_installation_token_v1(cursor, expected_paused_predecessor, current)
+                != (expected_operator_event_id, expected_resource_state_digest)
+            ):
+                raise AcquisitionStateConflict("cutover predecessor native state changed")
             if current is None:
                 cursor.execute(
                     """
@@ -356,6 +433,24 @@ class PostgresAcquisitionState:
                         *key,
                     ),
                 )
+
+    def paused_installation_state_v1(self, expected: AcquisitionInstallationV1) -> tuple[int, str]:
+        """Read an audited paused boundary; activation must CAS it under its own lock.
+
+        This read takes no advisory guard and grants no activation authority. A caller
+        assessing quiescence holds its one exclusive effect guard and reads this token
+        before and after inspection; the registrar owns the activation guard separately.
+        """
+        expected = AcquisitionInstallationV1.model_validate(
+            expected.model_dump(mode="python"), strict=True
+        )
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            current = self._current_installation(cursor, expected)
+            return _paused_installation_token_v1(cursor, expected, current)
 
     def register_resource(self, resource: AcquisitionResourceV1, *, now: datetime) -> None:
         _require_aware(now, "resource clock")
