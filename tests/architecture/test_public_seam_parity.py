@@ -68,3 +68,24 @@ def test_sap_projected_record_public_alias_retains_exact_codec_owner():
 
     assert decode_projected_record_v1 is implementation
     assert SapB1Failure is failure_owner
+
+
+def test_sap_real_profile_public_aliases_retain_exact_owner():
+    from fyralis import connectors
+    from fyralis.connectors.sap_b1 import real_types
+
+    for name in (
+        "REAL_CONFIG_ADAPTER",
+        "SapB1DatabaseBoundsV2",
+        "SapB1DatabaseConfigV2",
+        "SapB1DiApiBoundsV2",
+        "SapB1DiApiConfigV2",
+        "SapB1HanaEndpointV2",
+        "SapB1RealBoundsV2",
+        "SapB1RealConfigV2",
+        "SapB1SdkProfileV2",
+        "SapB1SqlServerEndpointV2",
+        "sap_b1_real_authority_digest",
+    ):
+        assert getattr(connectors, name) is getattr(real_types, name)
+        assert name in connectors.__all__
