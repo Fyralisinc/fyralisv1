@@ -1038,6 +1038,91 @@ class PostgresAcquisitionState:
                 (next_eligible_at, now, *_lease_key(lease)),
             )
 
+    def set_resource_access(
+        self,
+        installation: AcquisitionInstallationV1,
+        *,
+        resource_bindings: tuple[tuple[str, AcquisitionLaneV1], ...],
+        enabled: bool,
+        operator_id: str,
+        reason: str,
+        now: datetime,
+    ) -> None:
+        """Audit an explicit access decision for existing bindings, without registering scope."""
+        if not isinstance(operator_id, str) or not isinstance(reason, str):
+            raise TypeError("operator and reason must be strings")
+        _validate_operator(operator_id, reason, now)
+        if type(enabled) is not bool:
+            raise TypeError("resource access enabled must be a boolean")
+        if not isinstance(resource_bindings, tuple) or not 1 <= len(resource_bindings) <= 3:
+            raise ValueError("resource access requires one to three explicit bindings")
+        for binding in resource_bindings:
+            if (
+                not isinstance(binding, tuple)
+                or len(binding) != 2
+                or not isinstance(binding[0], str)
+                or not binding[0].strip()
+                or len(binding[0]) > 512
+                or not isinstance(binding[1], AcquisitionLaneV1)
+            ):
+                raise ValueError("resource access binding is malformed")
+        if len(set(resource_bindings)) != len(resource_bindings):
+            raise ValueError("resource access bindings must be unique")
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            # Serialize registration and operator decisions before locking resource rows.
+            cursor.execute(
+                """SELECT 1 FROM connector_runtime.ingestion_installations
+                WHERE tenant_id=%s AND source_instance_id=%s
+                  AND connector_installation_id=%s FOR UPDATE""",
+                _installation_key(installation),
+            )
+            self._current_installation(cursor, installation, lock=False)
+            predicates = " OR ".join("(resource_id=%s AND lane=%s)" for _ in resource_bindings)
+            cursor.execute(
+                """SELECT * FROM connector_runtime.ingestion_resources
+                WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s
+                  AND installation_generation=%s AND ("""
+                + predicates
+                + """ )
+                ORDER BY resource_id,lane FOR UPDATE""",
+                (
+                    *_installation_key(installation),
+                    installation.installation_generation,
+                    *(value for name, lane in resource_bindings for value in (name, lane.value)),
+                ),
+            )
+            rows = cursor.fetchall()
+            if not rows:
+                raise AcquisitionStateConflict("resource access requires an existing binding")
+            for row in rows:
+                if bool(row["enabled"]) == enabled:
+                    continue
+                resource = _resource_from_row(row)
+                cursor.execute(
+                    """UPDATE connector_runtime.ingestion_resources SET enabled=%s,
+                    lease_owner_id=CASE WHEN %s THEN lease_owner_id ELSE NULL END,
+                    lease_token_digest=CASE WHEN %s THEN lease_token_digest ELSE NULL END,
+                    lease_expires_at=CASE WHEN %s THEN lease_expires_at ELSE NULL END,
+                    lease_fencing_token=lease_fencing_token + CASE WHEN %s THEN 0 ELSE 1 END,
+                    updated_at=%s WHERE tenant_id=%s AND source_instance_id=%s
+                    AND connector_installation_id=%s AND installation_generation=%s
+                    AND resource_id=%s AND lane=%s""",
+                    (enabled, enabled, enabled, enabled, enabled, now, *_resource_key(resource)),
+                )
+                self._insert_operator_event(
+                    cursor,
+                    installation,
+                    event_kind="resume" if enabled else "pause",
+                    operator_id=operator_id,
+                    reason=reason,
+                    now=now,
+                    resource=resource,
+                )
+
     def set_paused(
         self,
         installation: AcquisitionInstallationV1,

@@ -1,6 +1,7 @@
 """SAP-specific trusted native scope; no synthetic correction or transition powers."""
 
 from collections.abc import Callable
+from datetime import datetime
 from typing import Any, Literal
 
 from psycopg import Connection
@@ -13,7 +14,12 @@ from fyralis.app.authorization import (
     PrimaryLifecycleAuthorizationV1,
     ScopeAuthorizationV1,
 )
-from fyralis.connectors.runtime.acquisition import AcquisitionInstallationV1
+from fyralis.connectors import (
+    SAP_B1_RESOURCE_KEYS,
+    AcquisitionInstallationV1,
+    AcquisitionLaneV1,
+    PostgresAcquisitionState,
+)
 from fyralis.ingestion.sap_b1 import (
     SAP_NORMALIZER_VERSION,
     SAP_REFERENCE_NAMESPACE,
@@ -29,6 +35,39 @@ from fyralis.ingestion.types import (
 )
 
 ConnectionFactory = Callable[[], Connection[Any]]
+
+
+def set_sap_b1_collection_access_v1(
+    connect: ConnectionFactory,
+    expected: AcquisitionInstallationV1,
+    *,
+    resource: str,
+    enabled: bool,
+    operator_id: str,
+    reason: str,
+    now: datetime,
+) -> None:
+    """Audit reported permission loss or explicitly validated restoration.
+
+    This manual operator decision does not discover or prove remote SAP permissions.
+    Only existing aliases change; installation pause state remains independent.
+    """
+    if expected.source_type != "sap_b1":
+        raise PermissionError("SAP resource access requires a SAP installation")
+    if not isinstance(resource, str) or resource not in SAP_B1_RESOURCE_KEYS:
+        raise ValueError("SAP resource access requires an approved collection")
+    PostgresAcquisitionState(connect).set_resource_access(
+        expected,
+        resource_bindings=(
+            (resource, AcquisitionLaneV1.LIVE),
+            (resource + ":live", AcquisitionLaneV1.LIVE),
+            (resource + ":backfill", AcquisitionLaneV1.BACKFILL),
+        ),
+        enabled=enabled,
+        operator_id=operator_id,
+        reason=reason,
+        now=now,
+    )
 
 
 def current_sap_b1_authority_v1(
