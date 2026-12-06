@@ -578,3 +578,141 @@ def test_alternate_exact_resource_refuses_broader_grant_before_observation(metho
     with pytest.raises(PermissionError, match="observation authority"):
         observe_sap_b1_authority_v1(no_io, forged, authority)
     assert not sap_b1_envelope_format_matches(SimpleNamespace(root=object()), authority)
+
+
+def rewrite_alternate_snapshot(envelope, resource, value, *, content=None):
+    """Forge self-consistent command metadata so schema tests reach the intended guard."""
+    from urllib.parse import quote
+
+    from fyralis.connectors.sap_b1.types import sap_b1_canonical_json
+    from fyralis.ingestion.commands import derive_evidence_append_command_assertion_v1
+    from fyralis.ingestion.types import TrustedSourceAuthorityV1
+
+    content = sap_b1_canonical_json(value) if content is None else content
+    source = sap_source_prefix(str(envelope.authority_assertion.source_instance_id))
+    key = value["DocEntry"] if resource == "Orders" else value["ItemCode"]
+    item = f"{source}/{resource}/{quote(str(key), safe='')}"
+    revision = envelope.raw_lineage.delivery_id + ":" + hashlib.sha256(content.encode()).hexdigest()
+    authority = TrustedSourceAuthorityV1(active=True, **envelope.authority_assertion.model_dump())
+    command = derive_evidence_append_command_assertion_v1(
+        authority, source_item_key=item, revision_key=revision
+    )
+    payload = envelope.root.payload.model_copy(
+        update={
+            "content": content,
+            "source_item_key": item,
+            "source_locator": "sap-b1://" + item,
+            "revision_key": revision,
+            "attributes": (("sap_b1_resource", resource),),
+            "primary_object_claim": envelope.root.payload.primary_object_claim.model_copy(
+                update={"reference_value": f"{source}/{resource}"}
+            ),
+        }
+    )
+    return envelope.model_copy(
+        update={
+            "root": envelope.root.model_copy(
+                update={
+                    "payload": payload,
+                    "command_domain": command.basis.domain,
+                    "command_id_assertion": command.command_id,
+                }
+            )
+        }
+    )
+
+
+@pytest.mark.parametrize("method", ["database", "di_api"])
+@pytest.mark.parametrize(
+    "case",
+    [
+        "missing",
+        "extra",
+        "valid",
+        "date",
+        "time",
+        "key",
+        "name",
+        "money_string",
+        "money_precision",
+        "byte_bound",
+        "duplicate",
+        "huge_exponent",
+    ],
+)
+def test_alternate_canonical_projection_refuses_before_observer_then_corrected_integer(
+    method, case
+):
+    from decimal import Decimal
+
+    from fyralis.app.sap_b1_authority import observe_sap_b1_authority_v1
+    from fyralis.connectors.sap_b1.alternate_types import METHOD_CONFIG_ADAPTER
+    from fyralis.connectors.sap_b1.extraction import encode_extraction
+    from fyralis.connectors.sap_b1.types import FINAL_CURSOR, sap_b1_canonical_json
+    from fyralis.ingestion.sap_b1 import TrustedSapB1AlternateAuthorityV1, sap_b1_registered_format
+    from tests.connectors.test_sap_b1_alternate_contracts import profile, record
+
+    config = METHOD_CONFIG_ADAPTER.validate_python(profile(method))
+    page = encode_extraction(config, (record(),), "", FINAL_CURSOR, True)
+    _, delivery, _, _, _ = setup()
+    registered = sap_b1_registered_format(config)
+    message = deserialize_raw_capture_message(delivery.message).model_copy(
+        update={
+            "ingress_kind": registered.ingress_kind,
+            "object_content_digest": page.raw_digest,
+            "object_content_length": len(page.raw_response),
+        }
+    )
+    outputs = SapB1RawNormalizerV1({("sap-tenant", "sap-fixture-source-a"): (config,)})(
+        message, page.raw_response, delivery
+    )
+    envelope = deserialize_normalized_envelope(outputs[0].payload)
+    base, descriptor = authority_and_descriptor(envelope)
+    authority = TrustedSapB1AlternateAuthorityV1(
+        **base.model_dump(exclude={"authority_digest"}),
+        authority_digest=registered.authority_digest,
+        approved_config=config,
+    )
+    value = record()
+    if case == "missing":
+        del value["ItemName"]
+    elif case == "extra":
+        value["Unexpected"] = "field"
+    elif case == "valid":
+        value["Valid"] = "tMAYBE"
+    elif case == "date":
+        value["UpdateDate"] = "not-a-date"
+    elif case == "time":
+        value["UpdateTime"] = "25:00:00"
+    elif case == "key":
+        value["ItemCode"] = "X" * 257
+    elif case == "name":
+        value["ItemName"] = "X" * 4097
+    elif case == "money_string":
+        value["AvgPrice"] = "12.34"
+    elif case == "money_precision":
+        value["AvgPrice"] = Decimal("1" * 39)
+    elif case == "byte_bound":
+        value["ItemName"] = "X" * 65536
+    content = sap_b1_canonical_json(value)
+    if case == "duplicate":
+        content = content[:-1] + ',"ItemName":null}'
+    elif case == "huge_exponent":
+        content = content.replace(str(value["AvgPrice"]), "1e999999999999999999999999999999")
+    forged = rewrite_alternate_snapshot(envelope, "Items", value, content=content)
+    assert isinstance(
+        adapt_sap_b1_snapshot_v1(forged, authority=authority, active_descriptor=descriptor),
+        RejectedNormalizedEnvelopeV1,
+    )
+
+    def no_io():
+        raise AssertionError("malformed profile cannot issue authority writes")
+
+    with pytest.raises(PermissionError, match="observation authority"):
+        observe_sap_b1_authority_v1(no_io, forged, authority)
+    corrected = rewrite_alternate_snapshot(envelope, "Items", record() | {"AvgPrice": Decimal("5")})
+    accepted = adapt_sap_b1_snapshot_v1(
+        corrected, authority=authority, active_descriptor=descriptor
+    )
+    assert isinstance(accepted, AdaptedEvidenceCommandV1)
+    assert '"AvgPrice":5,' in accepted.candidate.content

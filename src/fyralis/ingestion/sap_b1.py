@@ -13,9 +13,11 @@ from pydantic import Field, model_validator
 
 from fyralis.connectors import (
     SapB1AlternateConfig,
+    SapB1Failure,
     SapB1PageV1,
     alternate_ingress,
     decode_extraction,
+    decode_projected_record_v1,
     sap_b1_alternate_authority_digest,
     sap_b1_canonical_json,
 )
@@ -122,12 +124,18 @@ def sap_b1_envelope_format_matches(
         if not isinstance(envelope.root, EvidenceSnapshotEnvelopeV1):
             return False
         registered = sap_b1_registered_format(authority.approved_config)
-        return (
+        if not (
             dict(envelope.root.payload.attributes).get("sap_b1_resource")
             == authority.approved_config.resource
             and envelope.raw_lineage.ingress_kind == registered.ingress_kind
             and envelope.producer_versions == registered.versions
-        )
+        ):
+            return False
+        try:
+            decode_projected_record_v1(envelope.root.payload.content)
+        except SapB1Failure:
+            return False
+        return True
     return (
         envelope.raw_lineage.ingress_kind == "sap_b1_poll"
         and envelope.producer_versions.normalizer_version == SAP_NORMALIZER_VERSION
@@ -188,7 +196,11 @@ def adapt_sap_b1_snapshot_v1(
     ):
         return reject(AdapterRejectionReasonV1.ACCESS_ASSERTION_MISMATCH)
     try:
-        record = json.loads(payload.content, parse_float=Decimal)
+        record = (
+            decode_projected_record_v1(payload.content)
+            if isinstance(trusted, TrustedSapB1AlternateAuthorityV1)
+            else json.loads(payload.content, parse_float=Decimal)
+        )
         if not isinstance(record, dict):
             raise ValueError()
         canonical_content = sap_b1_canonical_json(record)
@@ -226,7 +238,7 @@ def adapt_sap_b1_snapshot_v1(
             and sap_b1_envelope_format_matches(envelope, trusted)
             and root.raw_lineage.raw_topic == "fyralis.v1.raw.sap_b1"
         )
-    except (ValueError, TypeError, KeyError, RecursionError, DecimalException):
+    except (ValueError, TypeError, KeyError, RecursionError, DecimalException, SapB1Failure):
         valid = False
     if not valid:
         return reject(AdapterRejectionReasonV1.NATIVE_SIGNAL_SEMANTICS_MISMATCH)
