@@ -377,11 +377,24 @@ def _supervise_database_page(
                 while clock.monotonic() < until and parent.poll(max(0, until - clock.monotonic())):
                     if parent.recv_bytes(128) in (b"ok", b"cancelled"):
                         break
+        cleanup_transport_lost = outstanding and type(error) in (
+            EOFError,
+            OSError,
+            BrokenPipeError,
+            ConnectionResetError,
+            ConnectionAbortedError,
+        )
         if (
             page is not None
             and active == "cleanup"
-            and type(error) is SapB1Failure
-            and error.kind in ("database_cleanup_failed", "database_timeout")
+            and counts["cleanup"] == 1
+            and (
+                cleanup_transport_lost
+                or (
+                    type(error) is SapB1Failure
+                    and error.kind in ("database_cleanup_failed", "database_timeout")
+                )
+            )
         ):
             return replace(
                 page,
