@@ -20,6 +20,8 @@ from typing import Any
 
 from .alternate_types import SapB1DatabaseConfigV1
 from .database import items_query
+from .database_metadata_v2 import RealDatabaseSessionV2
+from .real_types import SapB1DatabaseConfigV2
 from .types import SapB1CredentialsV1, SapB1Failure
 
 IDENTITY_SQL = "SELECT DB_NAME(), SCHEMA_NAME(schema_id) FROM sys.schemas WHERE name = ?"
@@ -59,8 +61,8 @@ class Odbc18Factory:
     system_ca_sha256: str
 
     def __call__(
-        self, config: SapB1DatabaseConfigV1, credentials: SapB1CredentialsV1
-    ) -> _OdbcSession:
+        self, config: SapB1DatabaseConfigV1 | SapB1DatabaseConfigV2, credentials: SapB1CredentialsV1
+    ) -> _OdbcSession | RealDatabaseSessionV2:
         if (
             sys.platform != "linux"
             or config.engine != "sqlserver"
@@ -106,6 +108,8 @@ class Odbc18Factory:
             "ApplicationIntent=ReadOnly;MultipleActiveResultSets=no;"
         )
         connection = module.connect(connection_string, timeout=2, readonly=True, autocommit=True)
+        if isinstance(config, SapB1DatabaseConfigV2):
+            return RealDatabaseSessionV2(connection, config, module)
         return _OdbcSession(connection, module, config)
 
 
