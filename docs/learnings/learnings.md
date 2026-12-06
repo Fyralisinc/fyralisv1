@@ -1,5 +1,18 @@
 # Engineering learnings
 
+## LRN-20261206-SAP-REAL-PROFILES — Separate projected values from source storage
+
+A semantic non-null enum does not prove a database NOT NULL constraint. Real SAP profiles must
+validate selected native types and unique non-null keys while allowing nonkey storage nullability;
+actual null values still fail the required semantic projection. Extra unselected columns are normal
+on wide SAP tables. A synthetic six-column schema cannot be promoted by renaming it real.
+
+Versioned helper and Python mapping must share exact immutable manifest bytes. Keep qualification
+status in separate reports; changing status text inside an accepted manifest would invalidate old
+captured-byte replay. Pure cutover checks also validate format and finite corpus before iteration:
+an empty loop must not bypass closed-contract validation. Activation still belongs to the native
+owner, with fresh generation/lease/authority fences and explicit richer-field loss approval.
+
 ## LRN-20261206-SAP-ALTERNATE-BOUNDARIES — Check durable headers and actual SDK types
 
 A receipt-first path still needs the stored native command's exact method/source/resource header
