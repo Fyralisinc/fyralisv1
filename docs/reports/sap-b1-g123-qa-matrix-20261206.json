@@ -1,0 +1,168 @@
+{
+  "date": "2026-12-06",
+  "kind": "preliminary source-pinned witness map; inspected assertions are not executed passes",
+  "rows": [
+    {
+      "id": "CON-01",
+      "lab": "pending final source-frozen acceptance",
+      "real": "pending actual approved partner",
+      "source": "tests/e2e/test_sap_b1_app_flow.py",
+      "node": "test_sap_native_page_grounding_app_and_credential_free_replay",
+      "sha256": "d839c8e1f52a613ec5ab54aac1826d00930834d18d20eb60ad04159a5608bd99",
+      "scope_note": "Native TLS/object/broker/canonical/grounding/app baseline reported; frozen candidate run pending"
+    },
+    {
+      "id": "CON-02",
+      "lab": "pending final source-frozen acceptance",
+      "real": "pending actual approved partner",
+      "source": "tests/connectors/test_sap_b1_g123_qa_tls.py",
+      "node": "test_actual_tls_rejects_wrong_trust_then_explicit_approved_correction",
+      "sha256": "932125875f3bfec0f7e8c5912f4cb04c0d17d5889e8e0fbefbe523b21847ecc2",
+      "scope_note": "Current restored wrongCA/hostname/prefix/HTML body run active; redirect/foreign-link reuse pending"
+    },
+    {
+      "id": "CON-03",
+      "lab": "pending final source-frozen acceptance",
+      "real": "pending actual approved partner",
+      "source": "tests/connectors/test_sap_b1_service_layer.py",
+      "node": "test_version_specific_continuation",
+      "sha256": "0a6553db8e1002117e23b9f057fdfc83b9375a08b90273c7f3013336b83a80ee",
+      "scope_note": "LAB wire profiles only; engine/patch REAL-only"
+    },
+    {
+      "id": "CON-04",
+      "lab": "pending final source-frozen acceptance",
+      "real": "pending actual approved partner",
+      "source": "tests/connectors/test_sap_b1_service_layer.py",
+      "node": "test_one_login_one_get_cookie_scope_and_explicit_expiry_correction",
+      "sha256": "0a6553db8e1002117e23b9f057fdfc83b9375a08b90273c7f3013336b83a80ee",
+      "scope_note": "Cookie/logout bounded wire witness; real load balancer pending"
+    },
+    {
+      "id": "CON-05",
+      "lab": "pending final source-frozen acceptance",
+      "real": "pending actual approved partner",
+      "source": "tests/connectors/test_sap_b1_acquisition_postgres.py",
+      "node": "test_denied_native_state_precedes_secret_and_provider",
+      "sha256": "8626b6d4f8670080b826c8c95ceb0c6101a5cd5b15ad2f81e3c226146fa8d7b9",
+      "scope_note": "Zero-contact scope and finite lifecycle witness pending frozen run"
+    },
+    {
+      "id": "AUTH-01",
+      "lab": "pending final source-frozen acceptance",
+      "real": "pending actual approved partner",
+      "source": "tests/e2e/test_sap_b1_source_isolation.py",
+      "node": "test_same_company_and_item_keys_at_two_opaque_sources_are_isolated_natively",
+      "sha256": "f9b22861c9297b5fe7668901c624033236a8dcd3985514f3a4fa88627fc198ae",
+      "scope_note": "Native exact-source reads/citations; no business mapping claim"
+    },
+    {
+      "id": "AUTH-02",
+      "lab": "pending final source-frozen acceptance",
+      "real": "pending actual approved partner",
+      "source": "tests/connectors/test_sap_b1_simulator.py",
+      "node": "test_top_eight_is_only_a_subset_and_empty_page_is_not_a_collection_proof",
+      "sha256": "af22ed8ca5ab89822b57c1853afcf65cbc877de02a896c5ed459de499cd81da8",
+      "scope_note": "Coverage evaluator independent control mismatch/empty proof pending API"
+    },
+    {
+      "id": "AUTH-03",
+      "lab": "pending final source-frozen acceptance",
+      "real": "pending actual approved partner",
+      "source": "tests/connectors/test_sap_b1_g123_qa_withdrawal.py",
+      "node": "test_operator_withdrawal_after_receipt_preserves_custody_and_corrected_zero_io",
+      "sha256": "fd0852856e5389db4622027e222a16c750df3cd15a1fb7466c77917e69a4d0b0",
+      "scope_note": "New independent custody race test authored; security API promotion pending"
+    },
+    {
+      "id": "AUTH-04",
+      "lab": "pending final source-frozen acceptance",
+      "real": "pending actual approved partner",
+      "source": "tests/app/test_sap_b1_authority_postgres.py",
+      "node": "test_resource_withdrawal_preserves_unaffected_read_and_atomic_batch_ack",
+      "sha256": "322f89b00b15682ef9243d672c7c9434d54e58eb4436b39a54c71a756b8bc74b",
+      "scope_note": "Audited withdrawal and silent-reduction evaluator proof pending"
+    },
+    {
+      "id": "AUTH-05",
+      "lab": "pending final source-frozen acceptance",
+      "real": "pending actual approved partner",
+      "source": "tests/connectors/test_sap_b1_acquisition_postgres.py",
+      "node": "test_one_durable_slot_survives_restart_action_feedback_and_successor_correction",
+      "sha256": "8626b6d4f8670080b826c8c95ceb0c6101a5cd5b15ad2f81e3c226146fa8d7b9",
+      "scope_note": "Active generation/config fences and original-receipt mapping pending"
+    },
+    {
+      "id": "AUTH-06",
+      "lab": "pending final source-frozen acceptance",
+      "real": "pending actual approved partner",
+      "source": "tests/app/test_sap_b1_authority_postgres.py",
+      "node": "test_native_reads_claims_and_ack_reload_before_python_reprojection",
+      "sha256": "322f89b00b15682ef9243d672c7c9434d54e58eb4436b39a54c71a756b8bc74b",
+      "scope_note": "Native read/claim/ACK only; business calculation G5 excluded"
+    },
+    {
+      "id": "DATA-01",
+      "lab": "pending final source-frozen acceptance",
+      "real": "pending actual approved partner",
+      "source": "tests/connectors/test_sap_b1_simulator.py",
+      "node": "test_top_eight_is_only_a_subset_and_empty_page_is_not_a_collection_proof",
+      "sha256": "af22ed8ca5ab89822b57c1853afcf65cbc877de02a896c5ed459de499cd81da8",
+      "scope_note": "Independent exact member/content and affirmative zero evaluator pending"
+    },
+    {
+      "id": "DATA-02",
+      "lab": "pending final source-frozen acceptance",
+      "real": "pending actual approved partner",
+      "source": "tests/connectors/test_sap_b1_g123_qa_connector.py",
+      "node": "test_confirmed_receipt_recovery_needs_no_object_and_retains_pause_correction",
+      "sha256": "1730e5633fb0052540f8c65f9b2d82e1b2cd8939a88409797738fbfefa974ef8",
+      "scope_note": "Current restored two-case no-refetch run active; coverage incomplete\u2192complete pending"
+    },
+    {
+      "id": "DATA-03",
+      "lab": "pending final source-frozen acceptance",
+      "real": "pending actual approved partner",
+      "source": "tests/connectors/test_sap_b1_simulator.py",
+      "node": "test_mutable_skip_paging_does_not_claim_complete_snapshot",
+      "sha256": "af22ed8ca5ab89822b57c1853afcf65cbc877de02a896c5ed459de499cd81da8",
+      "scope_note": "Native evaluator insert/edit/remove/overlap controls pending"
+    },
+    {
+      "id": "DATA-04",
+      "lab": "pending final source-frozen acceptance",
+      "real": "pending actual approved partner",
+      "source": "tests/app/test_sap_b1_sync.py",
+      "node": "test_explicit_page_bound_preserves_unfinished_native_cursor",
+      "sha256": "283a769334409bb685c1b3dfa1eda5b849b21d60f6302579a7f5f82e17229cf3",
+      "scope_note": "Compatible cutoff/current-resource consumer tests pending"
+    },
+    {
+      "id": "DATA-05",
+      "lab": "pending final source-frozen acceptance",
+      "real": "pending actual approved partner",
+      "source": "tests/e2e/test_sap_b1_backbone.py",
+      "node": "test_complete_sap_collections_native_canonical_and_cold_replay",
+      "sha256": "a2f250abc6b887904f08f628ae2c126d45959dbb9cb42ae42349b21747fff95c",
+      "scope_note": "Exact raw/canonical replay and unchanged observation mapping pending"
+    },
+    {
+      "id": "DATA-06",
+      "lab": "pending final source-frozen acceptance",
+      "real": "pending actual approved partner",
+      "source": "tests/connectors/test_sap_b1_normalization.py",
+      "node": "test_exact_credential_free_replay_udf_cancellation_honest_authority",
+      "sha256": "1cf431e90417ccda8ff5f84fb21c5b9561e6f878fc63bf3c02a9e9de42ae3c09",
+      "scope_note": "Cancellation/absence/access loss distinct; no deletion inferred"
+    },
+    {
+      "id": "DATA-07",
+      "lab": "pending final source-frozen acceptance",
+      "real": "pending actual approved partner",
+      "source": "tests/connectors/test_sap_b1_normalization.py",
+      "node": "test_adapter_rejects_source_and_active_authority_mutations",
+      "sha256": "1cf431e90417ccda8ff5f84fb21c5b9561e6f878fc63bf3c02a9e9de42ae3c09",
+      "scope_note": "Coverage successor/continuity and clock/cutoff refusal proof pending"
+    }
+  ]
+}
