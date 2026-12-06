@@ -633,3 +633,46 @@ def test_explicit_projection_preserves_strict_provider_field_set(helper, tmp_pat
         read(command)
     assert failure.value.kind == "di_invalid_result"
     assert len(read(helper).records) == 8
+
+
+def test_huge_exponent_is_a_fixed_protocol_failure_with_cleanup_and_corrected_fake(
+    helper, tmp_path
+):
+    original = FIXTURE.read_text()
+    raw = original.replace(
+        "12345678901234567890.123456789012345678", "1e999999999999999999999999999999", 1
+    )
+    assert raw != original and len(json.loads(raw, parse_float=str)["records"]) == 32
+    changed = tmp_path / "huge-exponent.json"
+    changed.write_text(raw)
+    trace = tmp_path / "huge-exponent-trace.jsonl"
+    command = replace(helper, argv=(*helper.argv[:3], str(changed), "--trace", str(trace)))
+    with pytest.raises(SapB1Failure) as failure:
+        read(command)
+    assert failure.value.kind == "di_protocol_failed"
+    events = [json.loads(line) for line in trace.read_text().splitlines()]
+    counts = {
+        operation: sum(e["count"] for e in events if e["operation"] == operation)
+        for operation in (
+            "connect",
+            "identity",
+            "enumerate",
+            "read",
+            "cleanup",
+            "release",
+            "owner_exit",
+        )
+    }
+    assert counts == dict(
+        connect=1, identity=1, enumerate=1, read=5, cleanup=1, release=1, owner_exit=1
+    )
+    corrected = read(helper)
+    assert len(corrected.records) == 8 and corrected.physical_contacts == 12
+    assert not corrected.session_cleanup_required
+
+
+def test_decimal_decoder_reclassifies_extreme_exponent_as_value_error():
+    from fyralis.connectors.sap_b1.di_api import _decode
+
+    with pytest.raises(ValueError, match="invalid protocol number"):
+        _decode(b'{"AvgPrice":1e999999999999999999999999999999}')

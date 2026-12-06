@@ -18,7 +18,7 @@ import threading
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, replace
-from decimal import Decimal
+from decimal import Decimal, DecimalException
 from pathlib import Path
 from typing import Any
 
@@ -70,13 +70,17 @@ def _decode(raw: bytes) -> dict[str, Any]:
     def invalid(_: str) -> None:
         raise ValueError()
 
-    value = json.loads(
-        raw.decode("utf-8"),
-        object_pairs_hook=_pairs,
-        parse_float=Decimal,
-        parse_int=Decimal,
-        parse_constant=invalid,
-    )
+    try:
+        value = json.loads(
+            raw.decode("utf-8"),
+            object_pairs_hook=_pairs,
+            parse_float=Decimal,
+            parse_int=Decimal,
+            parse_constant=invalid,
+        )
+    except DecimalException:
+        # Invalid decimal exponents are malformed protocol numbers, not vendor errors.
+        raise ValueError("invalid protocol number") from None
 
     def depth(item: Any, level: int = 0) -> None:
         if level > 16:
