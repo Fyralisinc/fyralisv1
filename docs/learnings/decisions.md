@@ -1,5 +1,20 @@
 # Decision record
 
+## DEC-20261206-SAP-EFFECTS — Serialize current authority and retain acknowledged cleanup recovery
+
+Use the existing native installation identity, excluding generation, for a transaction advisory
+effect guard. Canonical acceptance and observer metadata each freshly check scope under a shared
+guard. Installation replacement, resource withdrawal, explicit pause and automatic cleanup pause
+take its exclusive counterpart before native row locks. Never nest separate connection guards:
+a queued writer can deadlock a second reader. A paused worker recovers its retained receipt after
+explicit resume without source/object refetch. No role grant, migration or second ledger is added.
+
+Only a fully validated DB/DI page survives local cleanup transport loss; malformed/trailing bytes
+and authorization denial remain rejection. Stop/drain the child before returning a candidate.
+Distinguish a confirmed unsent cleanup permit from an ambiguously queued attempt, without claiming
+network-call counts or increasing source/native allowances. Optional Linux pyodbc5.5.0 is an explicit
+MIT-0 extra; existing dependency versions remain unchanged. HANA client rights/import stay held.
+
 ## DEC-20261206-SAP-REAL-V2 — Version real native schemas without rewriting historical evidence
 
 Use new explicit V2 configs and one shared literal query/schema manifest. Retain native DB column names and exact Decimal19.6; preserve richer Service Layer records and all historical V1 bytes. DI text/null-flag Recordset conversion is the actual production algorithm under offline automation tests, with real SDK syntax/fidelity qualification separate. Startup consumes total wall time, not source contacts; DI14 includes the child query. HANA client installation/import remains held pending actual license review; source/mocks continue without accepting or redistributing SAP materials.

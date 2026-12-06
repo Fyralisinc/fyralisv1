@@ -2,7 +2,17 @@
 
 ## 2026-12-06 — Resume remaining SAP adapter engineering
 
-Current position: implementation in progress for the owner-authorized actual COM backend, HANA factory, versioned real-schema four-resource profiles and installed packaging. Initial Items OFFLINE acceptance remains intact; new offline verification and actual CLIENT_IMPORT/ENGINE/SDK/REAL qualification remain separate. See [remaining engineering](../reports/sap-b1-alt-20261206/remaining-engineering.md).
+Current position: actual COM source, HANA factory, V2 four-resource schemas/readers/mapping and installed source packaging are implemented and independently reviewed at their declared offline scopes. The first full native reader/application proof passes; cutover/rollback and final independent acceptance remain in progress. Initial Items OFFLINE acceptance remains intact. Actual CLIENT_IMPORT/ENGINE/SDK/REAL qualification stays separate. See [remaining engineering](../reports/sap-b1-alt-20261206/remaining-engineering.md).
+
+### 2026-12-06 — Preserve acknowledged SAP pages and freshly fence cached effects
+
+DB/DI cleanup EOF or an unsent permit now retains only a fully decoded page, flags external session
+cleanup and never retries implicitly. Invalid output or revoked cleanup authority returns no new
+candidate. The existing V1 DI path passes54 current checks after its shared pipe changed. Cached
+canonical publication and authority observation independently recheck native state under one shared
+effect guard; operators and automatic cleanup pause use the exclusive counterpart. Root's current29
+native withdrawal/correction/worker/CAS cases pass. Independent DB and COM-kernel evidence, installed
+32-record-per-resource proof and all original failure receipts remain separately attributed.
 
 ## 2026-12-06 — Execute alternate SAP adapters through the native pipeline
 

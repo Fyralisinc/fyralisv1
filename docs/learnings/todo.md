@@ -2,7 +2,7 @@
 
 ## 2026-12-06 — Resume A4/A5/A6 engineering; retain actual qualification gates
 
-The owner resumes remaining offline-buildable COM, HANA, real schema, four-resource and packaging work. These engineering gaps are active rather than deferred. Actual HANA CLIENT_IMPORT is not run pending license review; actual ENGINE, Windows SAP SDK and partner REAL remain distinct unexecuted qualification. No partner access is required for source/mocks/installed Fyralis verification. CI skip, held ERP performance and paused work remain unchanged.
+The owner resumes remaining offline-buildable COM, HANA, real schema, four-resource and packaging work. These source components and installed packaging are now implemented; final cutover/rollback and independent native acceptance remain active. Actual HANA CLIENT_IMPORT is not run pending license review; actual ENGINE, Windows SAP SDK and partner REAL remain distinct unexecuted qualification. No partner access is required for source/mocks/installed Fyralis verification. CI skip, held ERP performance and paused work remain unchanged.
 
 ## 2026-12-06 — Authorize DB and DI adapter engineering while preserving held work
 

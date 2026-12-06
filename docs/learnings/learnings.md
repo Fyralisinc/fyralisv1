@@ -1,5 +1,19 @@
 # Engineering learnings
 
+## LRN-20261206-SAP-COMPOSITION-RECOVERY — Exercise the actual boundary and the failed work
+
+A successful factory unit test cannot establish that configured input reaches it. The HANA runtime
+parser required absolute package pin paths while its factory required relative package members;
+an actual CLI→parser→factory inert-file proof reproduced the failure, then proved correction without
+importing a SAP client. Installed source/helper tests must assert origins outside the checkout and
+pin the specific build; identical C# sources can produce different DLL hashes from assembly metadata.
+
+Cleanup EOF is not malformed framing. Preserve the distinction through the real pipe and prove both
+retained acknowledged bytes and rejection of malformed/trailing output. Fresh authority denial still
+wins during teardown. The earlier fake-enumeration undercount lesson also applies before rejection:
+sorting512 matching child candidates performs1536 key reads before a129-row overflow refusal.
+Measure failed work as well as successful pages; this corrects telemetry, not provider allowances.
+
 ## LRN-20261206-SAP-REAL-PROFILES — Separate projected values from source storage
 
 A semantic non-null enum does not prove a database NOT NULL constraint. Real SAP profiles must
