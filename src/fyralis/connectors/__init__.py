@@ -2459,6 +2459,7 @@ from fyralis.connectors.sap_b1.coverage import (  # noqa: E402
     SapB1CoverageControlV1,
     SapB1CoverageReportV1,
     SapB1CoverageVerifierV1,
+    read_sap_b1_retained_capture_v1,
 )
 from fyralis.connectors.sap_b1.normalization import SapB1RawNormalizerV1  # noqa: E402
 
@@ -2468,6 +2469,7 @@ __all__ += [
     "SapB1CoverageReportV1",
     "SapB1CoverageVerifierV1",
     "SapB1RawNormalizerV1",
+    "read_sap_b1_retained_capture_v1",
     "service_layer_projection_v2",
     "verify_local_helper_artifacts_v2",
 ]

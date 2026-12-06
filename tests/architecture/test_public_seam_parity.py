@@ -136,6 +136,7 @@ def test_sap_source_composition_aliases_retain_exact_owners():
         ),
         ("mapping", ("service_layer_projection_v2",)),
         ("normalization", ("SapB1RawNormalizerV1",)),
+        ("coverage", ("read_sap_b1_retained_capture_v1",)),
     ):
         owner = importlib.import_module("fyralis.connectors.sap_b1." + module)
         for name in names:
