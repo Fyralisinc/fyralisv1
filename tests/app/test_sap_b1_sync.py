@@ -94,3 +94,18 @@ def test_explicit_page_bound_preserves_unfinished_native_cursor():
     with pytest.raises(AcquisitionStateConflict, match="resume unfinished scan"):
         runner.run_cycle()
     assert events == ["delivery", "ground", "capture", "delivery", "ground"]
+
+
+def test_verified_cycle_shutdown_does_not_read_previous_coverage():
+    events = []
+    runner = SapB1SyncRunnerV1(
+        (executor(events, complete=True),),
+        lambda: events.append("delivery"),
+        lambda: events.append("ground"),
+        shutdown_requested=lambda: True,
+    )
+    result = runner.run_verified_cycle(())
+    assert result.transport.stopped
+    assert result.coverage.state == "incomplete"
+    assert not result.coverage.verified_collection_eligible
+    assert events == []

@@ -2354,3 +2354,17 @@ from fyralis.connectors.operations.jagadamba_sales import (
 __all__ += [
     "sales_validate_cutoff",
 ]
+
+from fyralis.connectors.sap_b1.acquisition import SapB1CloudExecutorV1  # noqa: E402
+from fyralis.connectors.sap_b1.coverage import (  # noqa: E402
+    SapB1CoverageControlV1,
+    SapB1CoverageReportV1,
+    SapB1CoverageVerifierV1,
+)
+
+__all__ += [
+    "SapB1CloudExecutorV1",
+    "SapB1CoverageControlV1",
+    "SapB1CoverageReportV1",
+    "SapB1CoverageVerifierV1",
+]

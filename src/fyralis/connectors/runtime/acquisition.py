@@ -1205,6 +1205,38 @@ class PostgresAcquisitionState:
                 (until, now, *_installation_key(installation)),
             )
 
+    def capture_status(
+        self,
+        installation: AcquisitionInstallationV1,
+        resource: AcquisitionResourceV1,
+        *,
+        now: datetime,
+    ) -> tuple[AcquisitionCursorV1, int]:
+        """Read current capture progress under fresh installation/resource fences.
+
+        A reserved provider slot may precede a refresh's first cursor advance.
+        It is never safe to infer a complete current scan from the cursor alone.
+        No lease, allowance, cursor or authority is changed by this read.
+        """
+        _require_aware(now, "capture status clock")
+        _validate_authority(installation, resource)
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            self._current_installation(cursor, installation, now=now, require_ready=True)
+            row = self._resource_row(cursor, resource, for_update=True)
+            if not bool(row["enabled"]):
+                raise AcquisitionStateConflict("acquisition resource is disabled")
+            if (
+                not resource.enabled
+                or row["range_start"] != resource.range_start
+                or row["range_end"] != resource.range_end
+            ):
+                raise AcquisitionStateConflict("acquisition resource changed in place")
+            return _cursor_from_row(row), int(row["provider_attempts_for_cursor"])
+
     def cursor(
         self,
         installation: AcquisitionInstallationV1,
