@@ -5,7 +5,7 @@ from fyralis.connectors.sap_b1.alternate_types import (
     alternate_ingress,
     sap_b1_alternate_authority_digest,
 )
-from fyralis.connectors.sap_b1.extraction import decode_extraction
+from fyralis.connectors.sap_b1.extraction import decode_extraction, decode_projected_record_v1
 from fyralis.connectors.sap_b1.types import RESOURCE_KEYS as SAP_B1_RESOURCE_KEYS
 from fyralis.connectors.sap_b1.types import (
     SapB1ConfigV1,
@@ -1274,6 +1274,7 @@ __all__ = [
     "custody_google_drive_permission_fence_v1",
     "custody_google_drive_root_capture_v1",
     "decode_extraction",
+    "decode_projected_record_v1",
     "deliver_raw_message_v1",
     "derive_fireflies_meeting_access_v1",
     "derive_google_drive_document_entitlement_v1",

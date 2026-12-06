@@ -59,3 +59,10 @@ def test_access_scope_digest_retains_order_and_unicode_bytes():
     )
     expected = hashlib.sha256('["tenant-élan","person-Δ",1,["café","z"]]'.encode()).hexdigest()
     assert state_access_scope_digest(principal) == expected
+
+
+def test_sap_projected_record_public_alias_retains_exact_codec_owner():
+    from fyralis.connectors import decode_projected_record_v1
+    from fyralis.connectors.sap_b1.extraction import decode_projected_record_v1 as implementation
+
+    assert decode_projected_record_v1 is implementation
