@@ -1,5 +1,84 @@
 # SAP B1 G1–G3 QA Tester2 — bounded G3 audit
 
+Final executed update2026-12-06: QA lead ran these5independently authored nodes in the source-frozen14-node aggregate against MAIN1540063c; all5PASS, no skips/setup/teardown errors.8,486 MAIN+QA source/SQL/harness/config pins and Python/installed distribution metadata match before/after. Actual runtime imports and scripts.migrate asserted MAIN; harness provenance retained. Full persistent JSON/JUnit: `.sap-b1-lab-runtime-20261206/qa-final-g123-20261206.*`; compact exact node/case output: `qa-final-g123-20261206.json`. The authoring-only statements below remain historical; final native execution is now complete. All18REAL rows remain pending.
+## 2026-12-06 resumed independent coverage proof
+
+### scope
+
+Bounded G3 LAB acceptance at the approved native read-only coverage API. Five independently
+collected nodes use the historical QA-A/QA-B literal JSON and fixed per-member SHA256 controls.
+All REAL gates remain pending. No live SAP, real credentials, models, CI, G4+, ERP performance,
+feature, SQL, migration, configuration or shared learning-record change is authorized here.
+
+### inspected
+
+Read repository AGENTS, git workflow, current relevant SAP learnings, MAIN amended partner plan
+and MAIN G1–G3 lab report; recovered historical Tester2 audit/JSON and current QA lead report.
+Read Data's approved API and complete `test_sap_b1_coverage_postgres.py` assertion bodies.
+Existing engineer witnesses already assert reserved refresh→incomplete, raw integrity refusal,
+fresh pause refusal, cross-page overlap, stale start cursor, source binding, all-resource final
+status recheck and native sync consumption. Those are mapped for final aggregate reuse rather
+than independently duplicated. No historical shell or database command was executed.
+
+### changed
+
+Added only `tests/connectors/test_sap_b1_g123_qa_coverage.py` and this current report section.
+The historical report and compact literal controls below remain preserved. No feature owner,
+persistence owner, runtime wiring, original receipt or existing regression was replaced.
+
+### decisions
+
+Use historical exact literal record hashes, never production `canonical()`, decoded records,
+report output or an engineer's expected-value helper. Reuse only the existing native infrastructure
+fixture. New assertions prove: equal native IDs/count with changed content remains unreconciled,
+then corrected bytes plus explicit current scan start succeeds; empty absent/unknown controls
+remain unreconciled until an affirmative independent zero is supplied; mixed cutoff and mixed
+extract labels each fail, then compatible same-company resource controls succeed. Two genuine
+separately registered company scans with identical IDs and controls must reject a combined
+unlabelled report; correcting the grouping allows each exact installation to verify separately.
+This cross-company check is the independent acceptance witness for the QA lead's static finding.
+All verification-only corrections assert zero additional provider work.
+
+### commands
+
+Executed source/report reads and scoped Ruff format/check for the new file. Ruff: all checks pass.
+No pytest execution or collection yet: main source promotion/freeze is awaited as instructed.
+Required final command must use MAIN cwd/interpreter, MAIN/src:MAIN PYTHONPATH with pytest
+`-o pythonpath=`, and collect only this absolute QA file. Check `scripts.migrate` and runtime
+`__file__` resolve MAIN before execution; use private PG17 metadata without emitting its DSN.
+
+### results
+
+Five nodes authored (four functions, one two-case cutoff/extract parametrization). Static formatting
+and lint pass. No current behavioral pass count, native database result or closure is claimed.
+Final source-frozen aggregate remains the QA lead/master's gate.
+
+### failures
+
+No application tests executed, so no red/green behavioral classification. A read-only exploratory
+search for a nonexistent connectors conftest returned exit2; the fixture owner is root conftest,
+which was then inspected. No runtime change was made in response.
+
+### blockers
+
+Approved Data source is inspected in its persistent worktree but not yet promoted/frozen in MAIN.
+Parent must greenlight exact source readiness before Tester2 execution. This does not block authored
+witness handoff or progressive Tester3 work. Actual partner inputs continue to block REAL only.
+
+### evidence
+
+New file retains independent literal full response bytes and fixed QA-A/QA-B hashes matching
+`tester2-sap-g123-audit-20261205.json`. The engineer witness map above is inspected-source evidence,
+not executed acceptance. Existing `tests/conftest.py` owns synthetic DB OID/client/absence cleanup;
+Tester2 has created no database or infrastructure. Historical compact receipts remain historical.
+
+### status
+
+AUTHORED; STATIC CHECKS PASS; FROZEN NATIVE EXECUTION PENDING. No commit/push/PR by Tester2;
+QA lead owns reviewed commit after completed proof. Shared learning records remain master-owned.
+
+## Historical recovered audit
+
 Recovery note 2026-12-06: historical authored content recovered from the exact authorized session log. Temporary worktree and full receipts disappeared. Referenced compact red/TLS/audit JSON was recovered from original tool output; the corrected-green summary survives but its full manifest does not. Historical commands and pass claims below were not rerun during recovery. Current persistent branch is `test/sap-b1-g123-lab-20261206`; final source-frozen proof remains required.
 Date: 2026-12-05. QA checkout `/tmp/fyralis-sap-g123-qa-20261205`, baseline
 `bb9a0d06`, branch `test/sap-b1-g123-lab`.
@@ -98,3 +177,11 @@ original receipts; Tester2 created no synthetic database and performed no cleanu
 AUDIT COMPLETE; DATA-01..07 EVALUATOR PROOF PENDING. Idle for progressive Tester3 and later
 resume on approved frozen source. No commit/push/PR. Learning records unchanged because this
 bounded independent audit is owned by the QA report and shared records are master-owned.
+
+### Final DATA-03 supplemental finding and correction
+
+After the14-node aggregate, QA lead identified missing explicit native offset-page dropped/extra
+member proof. Master approved a separate two-parameter independent membership file; both PASS
+with negative→corrected scan and retained original capture/raw evidence. Existing5Tester2nodes
+and all prior14source/helper bytes remain unchanged. Actual final independent proof is14+2distinct
+runs; no single16node run is claimed. See `qa-membership-g123-20261206.json`.

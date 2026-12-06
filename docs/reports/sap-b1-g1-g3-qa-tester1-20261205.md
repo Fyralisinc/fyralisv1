@@ -1,5 +1,6 @@
 # SAP B1 G1–G3 independent QA — Tester1
 
+Final executed update2026-12-06: all7Tester1/lead connector, actualTLS and operator-withdrawal nodes PASS in final14-node MAIN1540063c aggregate; no skips/setup/teardown errors.8,486 selected MAIN+QA source/SQL/harness/config files and installed Python/packages match before/after. Exact nodes/outputs and imports are in current compact `qa-final-g123-20261206.json` and persistent full JSON/JUnit. Earlier6+1runs are retained separately; final aggregate supersedes their need for current-source qualification. All18REAL rows remain pending.
 Recovery note 2026-12-06: historical authored content recovered from the exact authorized session log. Temporary worktree and full receipts disappeared. Referenced compact red/TLS/audit JSON was recovered from original tool output; the corrected-green summary survives but its full manifest does not. Historical commands and pass claims below were not rerun during recovery. Current persistent branch is `test/sap-b1-g123-lab-20261206`; final source-frozen proof remains required.
 Date: 2026-12-05. QA baseline `bb9a0d065b08cf39494ca5949952fbe16d1dc5a5`.
 Branch `test/sap-b1-g123-lab`; worktree `/tmp/fyralis-sap-g123-qa-20261205`.

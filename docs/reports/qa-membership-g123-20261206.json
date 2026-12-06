@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-06",
+  "scope": "DATA03 missing/extra native offset member2 supplement; no canonical deletion claim",
+  "main_revision": "1540063c83f787b859abedad5f0f9340264fa231",
+  "exit_code": 0,
+  "collected_nodes": [
+    "tests/connectors/test_sap_b1_g123_qa_membership.py::test_offset_membership_change_requires_explicit_corrected_scan[missing]",
+    "tests/connectors/test_sap_b1_g123_qa_membership.py::test_offset_membership_change_requires_explicit_corrected_scan[extra]"
+  ],
+  "cases": [
+    {
+      "name": "test_offset_membership_change_requires_explicit_corrected_scan[missing]",
+      "status": "passed"
+    },
+    {
+      "name": "test_offset_membership_change_requires_explicit_corrected_scan[extra]",
+      "status": "passed"
+    }
+  ],
+  "dependency_count": 8487,
+  "changed_dependencies": [],
+  "installed_environment_unchanged": true,
+  "prior14_existing_dependency_changes": [],
+  "new_source_since_prior14": [
+    "qa/tests/connectors/test_sap_b1_g123_qa_membership.py"
+  ],
+  "prior14_environment_unchanged": true,
+  "output": "..                                                                       [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1290\n  /home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1290: PytestAssertRewriteWarning: Module already imported so cannot be rewritten; anyio\n    self._mark_plugins_for_rewrite(hook, disable_autoload)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n- generated xml file: /home/prajwal-adhikari/Desktop/saurya fyralis/.sap-b1-lab-runtime-20261206/qa-membership-g123-20261206.xml -\n",
+  "full_receipt_sha256": "f41586ef4bdddb31f0179914705498400d5bcd0a26c1a24999952427cec2bdde"
+}

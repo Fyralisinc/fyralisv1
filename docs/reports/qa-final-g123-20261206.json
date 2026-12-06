@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-06",
+  "scope": "final independent G1-G3 LAB14; all REAL18 pending",
+  "main_revision": "1540063c83f787b859abedad5f0f9340264fa231",
+  "qa_revision_before_commit": "3f2fefe1fa39c2a8332c03458c0df67c930bc251",
+  "collection_exit_code": 0,
+  "collected_nodes": [
+    "tests/connectors/test_sap_b1_g123_qa_connector.py::test_confirmed_receipt_recovery_needs_no_object_and_retains_pause_correction[False]",
+    "tests/connectors/test_sap_b1_g123_qa_connector.py::test_confirmed_receipt_recovery_needs_no_object_and_retains_pause_correction[True]",
+    "tests/connectors/test_sap_b1_g123_qa_tls.py::test_actual_tls_rejects_wrong_trust_then_explicit_approved_correction[untrusted_ca]",
+    "tests/connectors/test_sap_b1_g123_qa_tls.py::test_actual_tls_rejects_wrong_trust_then_explicit_approved_correction[hostname]",
+    "tests/connectors/test_sap_b1_g123_qa_tls.py::test_actual_tls_wrong_reverse_prefix_then_explicit_endpoint_correction",
+    "tests/connectors/test_sap_b1_g123_qa_tls.py::test_actual_tls_html_page_then_explicit_upstream_correction",
+    "tests/connectors/test_sap_b1_g123_qa_withdrawal.py::test_operator_withdrawal_after_receipt_preserves_custody_and_corrected_zero_io",
+    "tests/connectors/test_sap_b1_g123_qa_coverage.py::test_literal_same_ids_and_count_edit_requires_corrected_native_scan",
+    "tests/connectors/test_sap_b1_g123_qa_coverage.py::test_literal_empty_needs_affirmative_independent_zero_without_refetch",
+    "tests/connectors/test_sap_b1_g123_qa_coverage.py::test_compatible_company_resources_require_corrected_window[cutoff]",
+    "tests/connectors/test_sap_b1_g123_qa_coverage.py::test_compatible_company_resources_require_corrected_window[extract]",
+    "tests/connectors/test_sap_b1_g123_qa_coverage.py::test_valid_distinct_company_scans_cannot_form_one_unlabelled_verified_group",
+    "tests/connectors/test_sap_b1_g123_qa_reliability.py::test_approved_config_and_credential_successor_requires_new_literal_controls",
+    "tests/connectors/test_sap_b1_g123_qa_reliability.py::test_multi_page_clock_regression_needs_explicit_corrected_scan"
+  ],
+  "executed": true,
+  "exit_code": 0,
+  "dependency_count": 8486,
+  "changed_dependencies": [],
+  "installed_environment_unchanged": true,
+  "output": "..............                                                           [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1290\n  /home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1290: PytestAssertRewriteWarning: Module already imported so cannot be rewritten; anyio\n    self._mark_plugins_for_rewrite(hook, disable_autoload)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n- generated xml file: /home/prajwal-adhikari/Desktop/saurya fyralis/.sap-b1-lab-runtime-20261206/qa-final-g123-20261206.xml -\n",
+  "cases": [
+    {
+      "classname": "tests.connectors.test_sap_b1_g123_qa_connector",
+      "name": "test_confirmed_receipt_recovery_needs_no_object_and_retains_pause_correction[False]",
+      "status": "passed"
+    },
+    {
+      "classname": "tests.connectors.test_sap_b1_g123_qa_connector",
+      "name": "test_confirmed_receipt_recovery_needs_no_object_and_retains_pause_correction[True]",
+      "status": "passed"
+    },
+    {
+      "classname": "tests.connectors.test_sap_b1_g123_qa_tls",
+      "name": "test_actual_tls_rejects_wrong_trust_then_explicit_approved_correction[untrusted_ca]",
+      "status": "passed"
+    },
+    {
+      "classname": "tests.connectors.test_sap_b1_g123_qa_tls",
+      "name": "test_actual_tls_rejects_wrong_trust_then_explicit_approved_correction[hostname]",
+      "status": "passed"
+    },
+    {
+      "classname": "tests.connectors.test_sap_b1_g123_qa_tls",
+      "name": "test_actual_tls_wrong_reverse_prefix_then_explicit_endpoint_correction",
+      "status": "passed"
+    },
+    {
+      "classname": "tests.connectors.test_sap_b1_g123_qa_tls",
+      "name": "test_actual_tls_html_page_then_explicit_upstream_correction",
+      "status": "passed"
+    },
+    {
+      "classname": "tests.connectors.test_sap_b1_g123_qa_withdrawal",
+      "name": "test_operator_withdrawal_after_receipt_preserves_custody_and_corrected_zero_io",
+      "status": "passed"
+    },
+    {
+      "classname": "tests.connectors.test_sap_b1_g123_qa_coverage",
+      "name": "test_literal_same_ids_and_count_edit_requires_corrected_native_scan",
+      "status": "passed"
+    },
+    {
+      "classname": "tests.connectors.test_sap_b1_g123_qa_coverage",
+      "name": "test_literal_empty_needs_affirmative_independent_zero_without_refetch",
+      "status": "passed"
+    },
+    {
+      "classname": "tests.connectors.test_sap_b1_g123_qa_coverage",
+      "name": "test_compatible_company_resources_require_corrected_window[cutoff]",
+      "status": "passed"
+    },
+    {
+      "classname": "tests.connectors.test_sap_b1_g123_qa_coverage",
+      "name": "test_compatible_company_resources_require_corrected_window[extract]",
+      "status": "passed"
+    },
+    {
+      "classname": "tests.connectors.test_sap_b1_g123_qa_coverage",
+      "name": "test_valid_distinct_company_scans_cannot_form_one_unlabelled_verified_group",
+      "status": "passed"
+    },
+    {
+      "classname": "tests.connectors.test_sap_b1_g123_qa_reliability",
+      "name": "test_approved_config_and_credential_successor_requires_new_literal_controls",
+      "status": "passed"
+    },
+    {
+      "classname": "tests.connectors.test_sap_b1_g123_qa_reliability",
+      "name": "test_multi_page_clock_regression_needs_explicit_corrected_scan",
+      "status": "passed"
+    }
+  ],
+  "runtime_module_paths_asserted_main": true,
+  "full_receipt_sha256": "0fa7149e92f7998e82176bb2c074f5faf0e0d287e627c3b6bcc2c7f8eda53b09"
+}
