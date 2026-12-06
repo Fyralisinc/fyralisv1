@@ -19,7 +19,9 @@ from fyralis.ingestion.sap_b1 import (
     SAP_NORMALIZER_VERSION,
     SAP_REFERENCE_NAMESPACE,
     SAP_RELATIONSHIP,
+    sap_b1_real_binding_configs_v2,
     sap_b1_registered_format,
+    sap_b1_registered_format_v2,
     sap_compartments,
     sap_source_prefix,
 )
@@ -38,6 +40,7 @@ from fyralis.ingestion.types import (
 from fyralis.ingestion.wire import serialize_normalized_envelope_v1
 
 from .alternate_types import SapB1AlternateConfig, alternate_ingress
+from .real_types import SapB1DatabaseConfigV2, SapB1DiApiConfigV2, SapB1RealConfigV2
 from .service_layer import decode_page
 from .types import RESOURCE_KEYS, SapB1ConfigV1, SapB1Failure, sap_b1_canonical_json
 
@@ -48,8 +51,19 @@ def canonical(value: object) -> bytes:
 
 class SapB1RawNormalizerV1:
     def __init__(
-        self, bindings: dict[tuple[str, str], tuple[SapB1ConfigV1 | SapB1AlternateConfig, ...]]
+        self,
+        bindings: dict[
+            tuple[str, str], tuple[SapB1ConfigV1 | SapB1AlternateConfig | SapB1RealConfigV2, ...]
+        ],
     ):
+        for configs in bindings.values():
+            real = tuple(
+                c for c in configs if isinstance(c, (SapB1DatabaseConfigV2, SapB1DiApiConfigV2))
+            )
+            if real:
+                if len(real) != len(configs):
+                    raise ValueError("SAP raw bindings cannot mix schema versions")
+                sap_b1_real_binding_configs_v2(real)
         self.bindings = bindings
 
     def __call__(
@@ -63,7 +77,13 @@ class SapB1RawNormalizerV1:
             for config in configs
             if config.resource.lower() == message.resource_kind
             and message.ingress_kind
-            == ("sap_b1_poll" if isinstance(config, SapB1ConfigV1) else alternate_ingress(config))
+            == (
+                "sap_b1_poll"
+                if isinstance(config, SapB1ConfigV1)
+                else sap_b1_registered_format_v2(config).ingress_kind
+                if isinstance(config, (SapB1DatabaseConfigV2, SapB1DiApiConfigV2))
+                else alternate_ingress(config)
+            )
         ]
         if (
             len(selected) != 1
@@ -84,6 +104,8 @@ class SapB1RawNormalizerV1:
             page = (
                 decode_page(config, raw_page)
                 if isinstance(config, SapB1ConfigV1)
+                else sap_b1_registered_format_v2(config).decoder(config, raw_page)
+                if isinstance(config, (SapB1DatabaseConfigV2, SapB1DiApiConfigV2))
                 else sap_b1_registered_format(config).decoder(config, raw_page)
             )
         except SapB1Failure:
@@ -182,6 +204,8 @@ class SapB1RawNormalizerV1:
                             normalizer_version=SAP_NORMALIZER_VERSION,
                         )
                         if isinstance(config, SapB1ConfigV1)
+                        else sap_b1_registered_format_v2(config).versions
+                        if isinstance(config, (SapB1DatabaseConfigV2, SapB1DiApiConfigV2))
                         else sap_b1_registered_format(config).versions
                     ),
                     normalized_at=message.captured_at,
