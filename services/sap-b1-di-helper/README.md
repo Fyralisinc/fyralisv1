@@ -9,8 +9,8 @@ No compatibility bridge, scheduler, source business write or network listener is
 Build in this directory with the isolated official .NET SDK pinned by `global.json`:
 `dotnet build --nologo`. There are no NuGet or SAP references. `bin/` and `obj/` are
 local ignored build output. The caller pins both executable and DLL SHA-256 before
-credentials or process creation. Installed source packaging and artifact-manifest setup are
-documented in the [runtime runbook](../../docs/runbooks/sap-b1-alternate-runtime.md).
+credentials or process creation. The wheel includes these sources; see [COM-V2.md](COM-V2.md)
+and the source repository's `docs/runbooks/sap-b1-alternate-runtime.md` for installed build and pins.
 
 Python entry: `read_di_api_page(config, cursor, resolve_credential, *, check_authority,
 helper_command)`; composition supplies a frozen `DiApiHelperCommand` containing an
