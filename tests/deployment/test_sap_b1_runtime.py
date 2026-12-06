@@ -433,3 +433,555 @@ def test_configured_same_company_two_endpoints_accepts_distinct_approved_opaque_
         ("sap-fixture-source-b", "https://127.0.0.1:4444/proxy/b1s/v2"),
     ]
     assert local_boundaries.count("sap-capture:Items") == 2
+
+
+def real_public_file(tmp_path: Path, method: str = "database") -> Path:
+    from fyralis.app.sap_b1_source_composition import authority_digest, parse_config
+
+    common = {
+        "method": method,
+        "company_db": "FIXTURE_ALPHA",
+        "credential_ref": "secret://fixture/sap",
+        "profile_version": "sap-b1-real-schema-v2",
+        "projection_version": "sap-b1-four-resource-core-v2",
+        "udf_policy": "exclude_all_v2",
+        "visibility_policy_ref": "fixture:visibility",
+        "independent_control_ref": "fixture:controls",
+        "stable_extract_id": "fixture:extract",
+        "cutoff_ref": "fixture:cutoff",
+        "consistency": "immutable_fixture",
+    }
+    if method == "database":
+        common.update(
+            {
+                "schema_version": "sap-b1-database-config-v2",
+                "engine": "sqlserver",
+                "host": "db.fixture.test",
+                "port": 1433,
+                "database": "FIXTURE_ALPHA",
+                "schema_name": "dbo",
+                "driver_profile": {
+                    "name": "odbc18",
+                    "version": "18.5.1",
+                    "artifact_sha256": "a" * 64,
+                },
+                "tls": {"ca_ref": "fixture:ca"},
+                "authentication": "database_credentials",
+                "query_set_version": "sap-b1-four-resource-select-v2",
+            }
+        )
+    else:
+        common.update(
+            {
+                "schema_version": "sap-b1-di-api-config-v2",
+                "server": {"db_server_type": "dst_MSSQL2019", "host": "sap.fixture.test"},
+                "sld_server": "sld.fixture.test",
+                "sld_port": 40000,
+                "windows_identity_ref": "fixture:windows",
+                "authentication": "sld_company_credentials",
+                "enumeration_version": "sap-b1-four-resource-select-v2",
+                "sdk_profile": {
+                    "b1_patch": "10.0-FP2608",
+                    "sdk_version": "10.0.2608",
+                    "bitness": 64,
+                    "windows_version": "Windows2022",
+                    "expected_company_version": 1000260,
+                    "approved_manifest_sha256": "b" * 64,
+                },
+            }
+        )
+    configs = [
+        {**common, "resource": r} for r in ("Items", "BusinessPartners", "Orders", "Invoices")
+    ]
+    config = parse_config(configs[0])
+    public, _ = approved_file(tmp_path)
+    installation = json.loads(public.read_text())["installation"]
+    installation.update(
+        authority_digest=authority_digest(config), credential_reference=config.credential_ref
+    )
+    public.write_text(json.dumps({"installation": installation, "configs": configs}))
+    return public
+
+
+@pytest.mark.parametrize("method", ["database", "di_api"])
+@pytest.mark.parametrize(
+    "role",
+    [RuntimeRole.POLL_BACKFILL, RuntimeRole.RAW_NORMALIZER, RuntimeRole.EVIDENCE_COORDINATOR],
+)
+def test_real_configuration_composes_without_source_files_or_dependencies(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    local_boundaries: list[str],
+    method: str,
+    role: RuntimeRole,
+) -> None:
+    import builtins
+
+    public = real_public_file(tmp_path, method)
+    original_import = builtins.__import__
+
+    def guarded(name: str, *args: Any, **kwargs: Any) -> Any:
+        assert name not in {
+            "pyodbc",
+            "hdbcli",
+            "win32com",
+            "fyralis.connectors.sap_b1.database_v2",
+            "fyralis.connectors.sap_b1.di_api_v2",
+        }
+        return original_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", guarded)
+    seen = []
+    if role == RuntimeRole.POLL_BACKFILL:
+
+        def recover(self: SapB1CloudExecutorV1, **kwargs: Any) -> object:
+            self._validate()
+            assert self.alternate_page_reader is not None
+            seen.append(self.config.resource)
+            return object()
+
+        monkeypatch.setattr(SapB1CloudExecutorV1, "process_one", recover)
+    if role == RuntimeRole.EVIDENCE_COORDINATOR:
+        original = runtime.build_sap_b1_evidence_worker_v1
+
+        def evidence(**kwargs: Any) -> Any:
+            assert len(next(iter(kwargs["bindings"].values()))) == 4
+            seen.append("bindings")
+            return original(**kwargs)
+
+        monkeypatch.setattr(runtime, "build_sap_b1_evidence_worker_v1", evidence)
+    process = runtime.compose_configured_sap_b1_role_process(
+        role,
+        environment(role),
+        config_path=str(public),
+        credential_file=None,
+        ca_file="/missing/provider-ca",
+        adapter_file="/missing/local-adapter",
+        shutdown_requested=lambda: False,
+        idle_wait=lambda: None,
+        readiness=lambda: True,
+    )
+    assert process.runtime is not None
+    for _ in range(4):
+        process.runtime.process_one()
+    process.close()
+    if role == RuntimeRole.POLL_BACKFILL:
+        assert seen == ["Items", "BusinessPartners", "Orders", "Invoices"]
+    if role == RuntimeRole.EVIDENCE_COORDINATOR:
+        assert seen == ["bindings"]
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "version",
+        "missing_version",
+        "schema_type",
+        "method_type",
+        "method",
+        "credential",
+        "digest",
+        "duplicate",
+    ],
+)
+def test_real_configuration_rejects_changed_binding_before_transports_then_corrects(
+    tmp_path: Path, local_boundaries: list[str], fault: str
+) -> None:
+    public = real_public_file(tmp_path)
+    correct = public.read_text()
+    value = json.loads(correct)
+    if fault == "version":
+        value["configs"][0]["schema_version"] = "unknown"
+    elif fault == "missing_version":
+        del value["configs"][0]["schema_version"]
+    elif fault == "schema_type":
+        value["configs"][0]["schema_version"] = ["must-not-leak"]
+    elif fault == "method_type":
+        value["configs"][0]["method"] = {"Password": "must-not-leak"}
+    elif fault == "method":
+        value["configs"][0]["method"] = "service_layer"
+    elif fault == "credential":
+        value["configs"][0]["credential_ref"] = "secret://other"
+    elif fault == "digest":
+        value["configs"][0]["host"] = "other.test"
+    else:
+        value["configs"][1] = value["configs"][0]
+    public.write_text(json.dumps(value))
+
+    def compose() -> Any:
+        return runtime.compose_configured_sap_b1_role_process(
+            RuntimeRole.RAW_NORMALIZER,
+            environment(RuntimeRole.RAW_NORMALIZER),
+            config_path=str(public),
+            credential_file=None,
+            ca_file=None,
+            shutdown_requested=lambda: False,
+            idle_wait=lambda: None,
+            readiness=lambda: True,
+        )
+
+    with pytest.raises(ValueError) as error:
+        compose()
+    assert str(error.value) == "SAP approved configuration binding differs"
+    assert local_boundaries == []
+    public.write_text(correct)
+    process = compose()
+    assert process.runtime is not None
+    process.runtime.process_one()
+    process.close()
+    assert "poll" in local_boundaries
+
+
+def test_explicit_service_layer_wrapper_preserves_legacy_config_and_digest(tmp_path: Path) -> None:
+    public, _ = approved_file(tmp_path)
+    original = runtime._approved_configuration(str(public))
+    value = json.loads(public.read_text())
+    value["configs"] = [{"method": "service_layer", "config": value["configs"][0]}]
+    public.write_text(json.dumps(value))
+    assert runtime._approved_configuration(str(public)) == original
+
+
+class _RuntimeDatabaseSession:
+    def __init__(self, trace_path: str):
+        self.trace = Path(trace_path)
+
+    def event(self, name: str) -> None:
+        with self.trace.open("a") as stream:
+            stream.write(name + "\n")
+
+    def identity(self) -> tuple[str, str]:
+        self.event("identity")
+        return "FIXTURE_ALPHA", "dbo"
+
+    def schema(self) -> tuple[Any, ...]:
+        self.event("schema")
+        # Independent selected SQL catalog fields; no production mapper oracle.
+        return tuple(
+            ("OITM", *row, True, False)
+            for row in (
+                ("ItemCode", "NVARCHAR", 50, 0, 0, False),
+                ("ItemName", "NVARCHAR", 200, 0, 0, True),
+                ("validFor", "VARCHAR", 1, 0, 0, True),
+                ("UpdateDate", "DATETIME", 8, 0, 0, True),
+                ("UpdateTS", "INT", 4, 10, 0, True),
+                ("AvgPrice", "DECIMAL", 17, 19, 6, True),
+            )
+        )
+
+    def select(self, sql: str, parameters: tuple[Any, ...]) -> tuple[Any, ...]:
+        assert "[dbo].[OITM]" in sql and parameters == ()
+        self.event("query")
+        from decimal import Decimal
+
+        return (("RUNTIME-001", "सामग्री", "Y", None, None, Decimal("1.000001")),)
+
+    def cancel(self) -> None:
+        self.event("cancel")
+
+    def close(self) -> None:
+        self.event("cleanup")
+
+
+class _RuntimeDatabaseFactory:
+    def __init__(self, trace_path: str):
+        self.trace_path = trace_path
+
+    def __call__(self, config: Any, credentials: Any) -> _RuntimeDatabaseSession:
+        assert config.resource == "Items" and credentials.password == "fabricated-only"
+        session = _RuntimeDatabaseSession(self.trace_path)
+        session.event("connect")
+        return session
+
+
+def test_lazy_adapter_refusal_and_explicit_correction_reaches_selected_callback(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, local_boundaries: list[str]
+) -> None:
+    from decimal import Decimal
+
+    from fyralis import connectors
+    from fyralis.connectors import SapB1Failure
+
+    public = real_public_file(tmp_path)
+    value = json.loads(public.read_text())
+    value["configs"] = value["configs"][:1]
+    public.write_text(json.dumps(value))
+    secret = tmp_path / "mounted-secret.json"
+    credential = json.loads(secret.read_text())
+    credential["credential_reference"] = value["installation"]["credential_reference"]
+    secret.write_text(json.dumps(credential))
+    adapter = tmp_path / "adapter.json"
+    trace = tmp_path / "driver-trace.txt"
+
+    # Replace only the optional vendor connection boundary; use the actual V2 worker/codec.
+    monkeypatch.setattr(
+        connectors, "Odbc18Factory", lambda **kwargs: _RuntimeDatabaseFactory(str(trace))
+    )
+
+    def capture(self: SapB1CloudExecutorV1, **kwargs: Any) -> Any:
+        self._validate()
+        assert self.alternate_page_reader is not None
+        return self.alternate_page_reader("", lambda: None)
+
+    monkeypatch.setattr(SapB1CloudExecutorV1, "process_one", capture)
+    process = runtime.compose_configured_sap_b1_role_process(
+        RuntimeRole.POLL_BACKFILL,
+        environment(RuntimeRole.POLL_BACKFILL),
+        config_path=str(public),
+        credential_file=str(secret),
+        ca_file=None,
+        adapter_file=str(adapter),
+        shutdown_requested=lambda: False,
+        idle_wait=lambda: None,
+        readiness=lambda: True,
+    )
+    assert process.runtime is not None
+    with pytest.raises(SapB1Failure, match="local_adapter_configuration_invalid"):
+        process.runtime.process_one()
+    assert not trace.exists()
+    adapter.write_text(
+        json.dumps(
+            {
+                "schema_version": "sap-b1-local-adapter-v1",
+                "method": "database",
+                "engine": "sqlserver",
+                "parameters": {
+                    "driver_path": "/approved/driver.so",
+                    "bridge_sha256": "a" * 64,
+                    "ca_ref": "fixture:ca",
+                    "system_ca_sha256": "b" * 64,
+                },
+            }
+        )
+    )
+    page = process.runtime.process_one()
+    assert page.records == (
+        {
+            "ItemCode": "RUNTIME-001",
+            "ItemName": "सामग्री",
+            "validFor": "Y",
+            "UpdateDate": None,
+            "UpdateTS": None,
+            "AvgPrice": Decimal("1.000001"),
+        },
+    )
+    assert page.cycle_complete and page.physical_contacts == 5
+    assert trace.read_text().splitlines() == ["connect", "identity", "schema", "query", "cleanup"]
+    process.close()
+    assert local_boundaries[-2:] == ["publisher-close", "objects-close"]
+
+
+def test_local_artifact_check_refusal_and_correction_does_not_compose_roles_or_resolve_secrets(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from fyralis.app import sap_b1_source_composition as composition
+
+    public = real_public_file(tmp_path)
+    adapter = tmp_path / "local.json"
+    args = [
+        "--role",
+        "poll-backfill",
+        "--config",
+        str(public),
+        "--adapter-file",
+        str(adapter),
+        "--credential-file",
+        "/must/not/read",
+        "--check-provider-readiness",
+    ]
+    monkeypatch.setattr(
+        runtime,
+        "compose_configured_sap_b1_role_process",
+        lambda *a, **k: pytest.fail("role composition forbidden"),
+    )
+    assert runtime.main(args) == 2
+    assert json.loads(capsys.readouterr().out) == {
+        "source": "sap_b1",
+        "local_artifacts_verified": False,
+    }
+    adapter.write_text("{}")
+    seen: list[str] = []
+    monkeypatch.setattr(
+        composition, "verify_local_artifacts", lambda config, value: seen.append(config.resource)
+    )
+    assert runtime.main(args) == 0
+    assert seen == ["Items", "BusinessPartners", "Orders", "Invoices"]
+    assert json.loads(capsys.readouterr().out) == {
+        "source": "sap_b1",
+        "local_artifacts_verified": True,
+    }
+
+
+@pytest.mark.parametrize("fault", ["extra", "method", "engine", "parameter", "relative", "hash"])
+def test_closed_adapter_manifest_corrects_without_resolving_or_importing_driver(
+    tmp_path: Path, fault: str
+) -> None:
+    from fyralis.app.sap_b1_source_composition import adapter_parameters
+    from fyralis.connectors import SapB1Failure
+
+    public = real_public_file(tmp_path)
+    _, configs = runtime._approved_configuration(str(public))
+    value = {
+        "schema_version": "sap-b1-local-adapter-v1",
+        "method": "database",
+        "engine": "sqlserver",
+        "parameters": {
+            "driver_path": "/approved/driver.so",
+            "bridge_sha256": "a" * 64,
+            "ca_ref": "fixture:ca",
+            "system_ca_sha256": "b" * 64,
+        },
+    }
+    correct = json.loads(json.dumps(value))
+    if fault == "extra":
+        value["Password"] = "must-not-leak"
+    elif fault == "method":
+        value["method"] = "di_api"
+    elif fault == "engine":
+        value["engine"] = "hana"
+    elif fault == "parameter":
+        value["parameters"]["connection_string"] = "must-not-leak"
+    elif fault == "relative":
+        value["parameters"]["driver_path"] = "relative.so"
+    else:
+        value["parameters"]["bridge_sha256"] = "must-not-leak"
+    with pytest.raises(SapB1Failure) as error:
+        adapter_parameters(configs[0], value)
+    assert str(error.value) == "sap_b1 local_adapter_configuration_invalid"
+    assert adapter_parameters(configs[0], correct) == correct["parameters"]
+
+
+def test_configured_hana_local_artifact_check_accepts_relative_members_without_import(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import hashlib
+    from types import SimpleNamespace
+
+    from fyralis.app.sap_b1_source_composition import authority_digest, parse_config
+    from fyralis.connectors.sap_b1 import database_hana
+
+    public = real_public_file(tmp_path)
+    package = tmp_path / "hdbcli"
+    package.mkdir()
+    pins = []
+    for name in ("__init__.py", "dbapi.py", "resultrow.py", "__pycache__/dbapi.cpython-312.pyc"):
+        path = package / name
+        path.parent.mkdir(exist_ok=True)
+        path.write_bytes(b"inert; never import or execute")
+        pins.append([name, hashlib.sha256(path.read_bytes()).hexdigest()])
+    native = tmp_path / "pyhdbcli.abi3.so"
+    native.write_bytes(b"inert native placeholder")
+    trust, key = tmp_path / "trust.pem", tmp_path / "key.pem"
+    trust.write_bytes(b"inert trust")
+    key.write_bytes(b"inert key")
+    value = json.loads(public.read_text())
+    for config in value["configs"]:
+        config.update(
+            engine="hana",
+            database="TENANTDB",
+            schema_name="FIXTURE_ALPHA",
+            driver_profile={
+                "name": "hdbcli",
+                "version": "2.28.22",
+                "artifact_sha256": hashlib.sha256(native.read_bytes()).hexdigest(),
+            },
+        )
+    value["installation"]["authority_digest"] = authority_digest(parse_config(value["configs"][0]))
+    public.write_text(json.dumps(value))
+    adapter = tmp_path / "hana-local.json"
+    adapter.write_text(
+        json.dumps(
+            {
+                "schema_version": "sap-b1-local-adapter-v1",
+                "method": "database",
+                "engine": "hana",
+                "parameters": {
+                    "package_pins": pins,
+                    "ca_ref": "fixture:ca",
+                    "trust_store_path": str(trust),
+                    "trust_store_sha256": hashlib.sha256(trust.read_bytes()).hexdigest(),
+                    "key_store_path": str(key),
+                    "key_store_sha256": hashlib.sha256(key.read_bytes()).hexdigest(),
+                },
+            }
+        )
+    )
+    monkeypatch.setattr(
+        database_hana,
+        "find_spec",
+        lambda name: SimpleNamespace(
+            origin=str(package / "__init__.py" if name == "hdbcli" else native)
+        ),
+    )
+    original_import = database_hana.importlib.import_module
+
+    def refuse_client_import(name: str, *args: Any, **kwargs: Any) -> Any:
+        if name in {"hdbcli", "hdbcli.dbapi", "pyhdbcli"}:
+            pytest.fail("local artifact verification imported the client")
+        return original_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(database_hana.importlib, "import_module", refuse_client_import)
+    assert (
+        runtime.main(
+            [
+                "--role",
+                "poll-backfill",
+                "--config",
+                str(public),
+                "--adapter-file",
+                str(adapter),
+                "--credential-file",
+                "/must/not/read",
+                "--check-provider-readiness",
+            ]
+        )
+        == 0
+    )
+    assert json.loads(capsys.readouterr().out) == {
+        "source": "sap_b1",
+        "local_artifacts_verified": True,
+    }
+
+
+@pytest.mark.parametrize(
+    "member",
+    [
+        "/tmp/dbapi.py",
+        "../dbapi.py",
+        "__pycache__/../dbapi.pyc",
+        "__pycache__/nested/file.pyc",
+        "__pycache__\\file.pyc",
+        "unapproved.py",
+    ],
+)
+def test_hana_package_member_grammar_refuses_unsafe_names_then_corrects(
+    tmp_path: Path, member: str
+) -> None:
+    from fyralis.app.sap_b1_source_composition import adapter_parameters, parse_config
+    from fyralis.connectors import SapB1Failure
+
+    public = real_public_file(tmp_path)
+    value = json.loads(public.read_text())["configs"][0]
+    value.update(
+        engine="hana",
+        database="TENANTDB",
+        schema_name="FIXTURE_ALPHA",
+        driver_profile={"name": "hdbcli", "version": "2.28.22", "artifact_sha256": "a" * 64},
+    )
+    config = parse_config(value)
+    adapter = {
+        "schema_version": "sap-b1-local-adapter-v1",
+        "method": "database",
+        "engine": "hana",
+        "parameters": {
+            "package_pins": [[member, "a" * 64]],
+            "ca_ref": "fixture:ca",
+            "trust_store_path": "/approved/trust",
+            "trust_store_sha256": "b" * 64,
+            "key_store_path": "/approved/key",
+            "key_store_sha256": "c" * 64,
+        },
+    }
+    with pytest.raises(SapB1Failure, match="local_adapter_configuration_invalid"):
+        adapter_parameters(config, adapter)
+    adapter["parameters"]["package_pins"] = [["dbapi.py", "a" * 64]]
+    assert adapter_parameters(config, adapter)["package_pins"] == (("dbapi.py", "a" * 64),)

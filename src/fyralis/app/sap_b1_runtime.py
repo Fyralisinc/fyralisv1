@@ -29,7 +29,14 @@ from fyralis.app.sap_b1_ingestion_capability import (
 )
 from fyralis.app.settings import load_role_settings
 from fyralis.app.worker import RoleProcess, compose_ingestion_role_process
-from fyralis.connectors import SapB1AlternateConfig, SapB1RealConfigV2
+from fyralis.connectors import (
+    SapB1AlternateConfig,
+    SapB1CloudExecutorV1,
+    SapB1ConfigV1,
+    SapB1CredentialsV1,
+    SapB1PageV1,
+    SapB1RealConfigV2,
+)
 from fyralis.connectors.runtime import (
     AcquisitionCaptureResultV1,
     AcquisitionInstallationV1,
@@ -40,8 +47,7 @@ from fyralis.connectors.runtime import (
     RawObjectReader,
     RawObjectStore,
 )
-from fyralis.connectors.sap_b1.acquisition import SapB1CloudExecutorV1
-from fyralis.connectors.sap_b1.types import SapB1BoundsV1, SapB1ConfigV1, SapB1CredentialsV1
+from fyralis.connectors.sap_b1.types import SapB1BoundsV1
 
 
 def _no_cleanup() -> None:
@@ -241,6 +247,40 @@ def _read_bounded_json(path: str, *, limit: int, private: bool = False) -> objec
             os.close(descriptor)
 
 
+def _approved_configuration(
+    config_path: str,
+) -> tuple[
+    AcquisitionInstallationV1, tuple[SapB1ConfigV1 | SapB1AlternateConfig | SapB1RealConfigV2, ...]
+]:
+    from fyralis.app.sap_b1_source_composition import authority_digest, parse_config
+
+    public = _read_bounded_json(config_path, limit=65536)
+    if not isinstance(public, dict) or set(public) != {"installation", "configs"}:
+        raise ValueError("SAP public configuration requires installation and configs")
+    if not isinstance(public["configs"], list):
+        raise ValueError("SAP configs must be a resource list")
+    try:
+        installation = AcquisitionInstallationV1.model_validate(public["installation"])
+        configs = tuple(parse_config(value) for value in public["configs"])
+    except ValueError:
+        raise ValueError("SAP approved configuration binding differs") from None
+    if (
+        not configs
+        or len(configs) > 4
+        or len({c.resource for c in configs}) != len(configs)
+        or len({type(c) for c in configs}) != 1
+        or installation.source_type != "sap_b1"
+        or any(
+            installation.authority_digest != authority_digest(c)
+            or installation.credential_reference != c.credential_ref
+            for c in configs
+        )
+    ):
+        raise ValueError("SAP approved configuration binding differs")
+
+    return installation, configs
+
+
 def compose_configured_sap_b1_role_process(
     role: RuntimeRole,
     environment: Mapping[str, str],
@@ -249,6 +289,7 @@ def compose_configured_sap_b1_role_process(
     refresh: bool = False,
     credential_file: str | None,
     ca_file: str | None,
+    adapter_file: str | None = None,
     shutdown_requested: Callable[[], bool],
     idle_wait: Callable[[], None],
     readiness: Callable[[], bool],
@@ -276,7 +317,6 @@ def compose_configured_sap_b1_role_process(
         KafkaNormalizationBroker,
         S3RawObjectStore,
     )
-    from fyralis.connectors.sap_b1.acquisition import sap_b1_authority_digest
 
     if role not in (
         RuntimeRole.POLL_BACKFILL,
@@ -291,25 +331,7 @@ def compose_configured_sap_b1_role_process(
         raise ValueError("SAP simulator roles require Think and route release disabled")
     if not settings.execution_enabled:
         return RoleProcess(settings=settings)
-    public = _read_bounded_json(config_path, limit=65536)
-    if not isinstance(public, dict) or set(public) != {"installation", "configs"}:
-        raise ValueError("SAP public configuration requires installation and configs")
-    installation = AcquisitionInstallationV1.model_validate(public["installation"])
-    if not isinstance(public["configs"], list):
-        raise ValueError("SAP configs must be a resource list")
-    configs = tuple(SapB1ConfigV1.model_validate(value) for value in public["configs"])
-    if (
-        not configs
-        or len(configs) > 4
-        or len({c.resource for c in configs}) != len(configs)
-        or installation.source_type != "sap_b1"
-        or any(
-            installation.authority_digest != sap_b1_authority_digest(c)
-            or installation.credential_reference != c.credential_ref
-            for c in configs
-        )
-    ):
-        raise ValueError("SAP approved configuration binding differs")
+    installation, configs = _approved_configuration(config_path)
 
     def clock() -> datetime:
         return datetime.now(UTC)
@@ -383,6 +405,9 @@ def compose_configured_sap_b1_role_process(
                 consumer=consumer,
                 cluster_id=environment.get("FYRALIS_KAFKA_CLUSTER_ID", "fyralis-native"),
                 clock=clock,
+                bindings={
+                    (str(installation.tenant_id), str(installation.source_instance_id)): configs
+                },
             )
             return compose_sap_b1_evidence_role_process(
                 environment,
@@ -392,11 +417,11 @@ def compose_configured_sap_b1_role_process(
                 readiness=readiness,
                 close=resources.close,
             )
-        if credential_file is None:
-            raise ValueError("SAP poll requires mounted credential file")
 
         # Read inside the existing fresh native credential fence on every call.
         def resolve(reference: str) -> SapB1CredentialsV1:
+            if credential_file is None:
+                raise ValueError("SAP poll requires mounted credential file")
             value = _read_bounded_json(credential_file, limit=16384, private=True)
             if (
                 not isinstance(value, dict)
@@ -412,6 +437,27 @@ def compose_configured_sap_b1_role_process(
         resources.callback(objects.close)
         publisher = KafkaConfirmedPublisher(kafka, sasl_password=raw_password)
         resources.callback(publisher.close)
+
+        def alternate_reader(
+            config: SapB1AlternateConfig | SapB1RealConfigV2,
+        ) -> Callable[[str, Callable[[], None]], SapB1PageV1]:
+            def read(cursor: str, check: Callable[[], None]) -> SapB1PageV1:
+                from fyralis.app.sap_b1_source_composition import read_source_page
+                from fyralis.connectors import SapB1Failure
+
+                check()
+                if adapter_file is None:
+                    raise SapB1Failure("local_adapter_configuration_required")
+                try:
+                    adapter = _read_bounded_json(adapter_file, limit=65536)
+                except ValueError:
+                    raise SapB1Failure("local_adapter_configuration_invalid") from None
+                return read_source_page(
+                    config, cursor, resolve, check_authority=check, adapter=adapter
+                )
+
+            return read
+
         executors = tuple(
             SapB1CloudExecutorV1(
                 state=PostgresAcquisitionState(connect),
@@ -422,7 +468,14 @@ def compose_configured_sap_b1_role_process(
                 reader=objects,
                 broker=publisher,
                 clock=clock,
-                provider_ssl_context=ssl.create_default_context(cafile=ca_file),
+                provider_ssl_context=(
+                    ssl.create_default_context(cafile=ca_file)
+                    if isinstance(config, SapB1ConfigV1)
+                    else None
+                ),
+                alternate_page_reader=(
+                    None if isinstance(config, SapB1ConfigV1) else alternate_reader(config)
+                ),
             )
             for config in configs
         )
@@ -475,7 +528,7 @@ def main(argv: list[str] | None = None) -> int:
     from dataclasses import replace
 
     parser = argparse.ArgumentParser(
-        description="Configured SAP Service Layer native roles (local simulator qualification)"
+        description="Configured SAP native roles with explicit approved acquisition methods"
     )
     parser.add_argument(
         "--role", required=True, choices=["poll-backfill", "raw-normalizer", "evidence-coordinator"]
@@ -483,13 +536,37 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--config", required=True)
     parser.add_argument("--credential-file")
     parser.add_argument("--ca-file")
+    parser.add_argument("--adapter-file", help="closed local source artifact manifest; read lazily")
     parser.add_argument("--once", action="store_true")
+    parser.add_argument(
+        "--check-provider-readiness",
+        action="store_true",
+        help="verify local artifacts only; never connect, import a client, launch SDK or resolve secrets",
+    )
     parser.add_argument(
         "--refresh",
         action="store_true",
         help="explicitly restart the first configured completed live resource once",
     )
     args = parser.parse_args(argv)
+    if args.check_provider_readiness:
+        import json
+
+        from fyralis.app.sap_b1_source_composition import verify_local_artifacts
+        from fyralis.connectors import SapB1Failure
+
+        try:
+            _, configs = _approved_configuration(args.config)
+            if args.adapter_file is None:
+                raise SapB1Failure("local_adapter_configuration_required")
+            adapter = _read_bounded_json(args.adapter_file, limit=65536)
+            for config in configs:
+                verify_local_artifacts(config, adapter)
+        except (ValueError, SapB1Failure):
+            print(json.dumps({"source": "sap_b1", "local_artifacts_verified": False}))
+            return 2
+        print(json.dumps({"source": "sap_b1", "local_artifacts_verified": True}))
+        return 0
     stopped = False
 
     def stop(signum: int, frame: object) -> None:
@@ -505,6 +582,7 @@ def main(argv: list[str] | None = None) -> int:
             refresh=args.refresh,
             credential_file=args.credential_file,
             ca_file=args.ca_file,
+            adapter_file=args.adapter_file,
             shutdown_requested=lambda: stopped,
             idle_wait=lambda: time.sleep(0.1),
             readiness=lambda: True,
