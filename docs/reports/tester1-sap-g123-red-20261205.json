@@ -1,0 +1,24 @@
+{
+  "stage": "red-baseline",
+  "baseline": "bb9a0d065b08cf39494ca5949952fbe16d1dc5a5",
+  "command": [
+    "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/.venv/bin/python",
+    "-m",
+    "pytest",
+    "tests/connectors/test_sap_b1_g123_qa_connector.py",
+    "-q"
+  ],
+  "exit_code": 1,
+  "pins": {
+    "src/fyralis/connectors/sap_b1/acquisition.py": "f8018192b4530ab3d2c416e6f5267e5cbe6de88fc332c0628c9d6355517a6f89",
+    "src/fyralis/connectors/runtime/acquisition.py": "71a727114c891c95f1cbdcb1912ed94d0244bf5db017d67fcf99471892a6a3d5",
+    "src/fyralis/connectors/erp/capture.py": "fe725286bd87bc48b439b58533161a87a2f8086848b8f7ad4de9dc1508fcfdc3",
+    "src/fyralis/connectors/sap_b1/service_layer.py": "12071c03a8ec7b5bf28926931e7a8895c85d4dfc7d34247f2438a704910620a5",
+    "src/fyralis/connectors/sap_b1/types.py": "7c40ab41750bca92a967f70599535d35f69706b28070aaf4f920566f329a0ba2",
+    "tests/conftest.py": "de1e6d1651b096837251d54258f2fea494a29d1727f9d9e52f312f8fe8be4940",
+    "tests/connectors/test_sap_b1_g123_qa_connector.py": "1730e5633fb0052540f8c65f9b2d82e1b2cd8939a88409797738fbfefa974ef8"
+  },
+  "source_unchanged": true,
+  "result": "2 expected failures: confirmed receipt recovery reads inaccessible raw object at acquisition.py:157",
+  "fixture_cleanup": "no teardown errors"
+}
