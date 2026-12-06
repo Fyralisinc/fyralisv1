@@ -529,3 +529,52 @@ def test_native_trace_default_scope_refuses_alternate_then_explicit_scope_accept
         exact._raw_metadata(delivery, None)
     with pytest.raises(ValueError):
         NativeSapTrace(None, "unknown-scope", approved_ingresses=frozenset({"unknown"}))
+
+
+@pytest.mark.parametrize("method", ["database", "di_api"])
+def test_alternate_exact_resource_refuses_broader_grant_before_observation(method):
+    from fyralis.app.sap_b1_authority import observe_sap_b1_authority_v1
+    from fyralis.connectors.sap_b1.alternate_types import METHOD_CONFIG_ADAPTER
+    from fyralis.ingestion.sap_b1 import (
+        TrustedSapB1AlternateAuthorityV1,
+        sap_b1_envelope_format_matches,
+        sap_b1_registered_format,
+    )
+    from tests.connectors.test_sap_b1_alternate_contracts import profile
+
+    _, delivery, raw, _, normalizer = setup("Orders")
+    envelope = deserialize_normalized_envelope(
+        normalizer(deserialize_raw_capture_message(delivery.message), raw, delivery)[0].payload
+    )
+    base, descriptor = authority_and_descriptor(envelope)
+    config = METHOD_CONFIG_ADAPTER.validate_python(profile(method))
+    registered = sap_b1_registered_format(config)
+    authority = TrustedSapB1AlternateAuthorityV1(
+        **base.model_dump(exclude={"authority_digest"}),
+        authority_digest=registered.authority_digest,
+        approved_config=config,
+    )
+    assert {"Items", "Orders"} <= set(authority.allowed_resources)
+    forged = envelope.model_copy(
+        update={
+            "root": envelope.root.model_copy(
+                update={
+                    "raw_lineage": envelope.raw_lineage.model_copy(
+                        update={"ingress_kind": registered.ingress_kind}
+                    ),
+                    "producer_versions": registered.versions,
+                }
+            )
+        }
+    )
+    assert isinstance(
+        adapt_sap_b1_snapshot_v1(forged, authority=authority, active_descriptor=descriptor),
+        RejectedNormalizedEnvelopeV1,
+    )
+
+    def no_io():
+        raise AssertionError("wrong profile cannot issue authority writes")
+
+    with pytest.raises(PermissionError, match="observation authority"):
+        observe_sap_b1_authority_v1(no_io, forged, authority)
+    assert not sap_b1_envelope_format_matches(SimpleNamespace(root=object()), authority)

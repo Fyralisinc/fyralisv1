@@ -344,3 +344,89 @@ def test_alt02_di_authority_binds_exact_sld_port_and_database_server_type():
         with pytest.raises(SapB1Failure, match="invalid_extraction"):
             decode_extraction(changed, page.raw_response)
     assert decode_extraction(config, page.raw_response).records == (record(),)
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "missing",
+        "extra",
+        "duplicate",
+        "enum",
+        "date",
+        "time",
+        "key",
+        "name",
+        "money_string",
+        "money_precision",
+        "money_exponent",
+        "noncanonical",
+        "byte_bound",
+    ],
+)
+def test_projected_record_validator_reuses_typed_schema_and_corrected_integer_money(mutation):
+    from fyralis.connectors.sap_b1.extraction import decode_projected_record_v1
+
+    value = record()
+    if mutation == "missing":
+        del value["ItemName"]
+    elif mutation == "extra":
+        value["Unexpected"] = "field"
+    elif mutation == "enum":
+        value["Valid"] = "tMAYBE"
+    elif mutation == "date":
+        value["UpdateDate"] = "not-a-date"
+    elif mutation == "time":
+        value["UpdateTime"] = "25:00:00"
+    elif mutation == "key":
+        value["ItemCode"] = "X" * 257
+    elif mutation == "name":
+        value["ItemName"] = "X" * 4097
+    elif mutation == "money_string":
+        value["AvgPrice"] = "12.34"
+    elif mutation == "money_precision":
+        value["AvgPrice"] = Decimal("1" * 39)
+    elif mutation == "byte_bound":
+        value["ItemName"] = "X" * 65536
+    content = sap_b1_canonical_json(value)
+    if mutation == "duplicate":
+        content = content[:-1] + ',"ItemName":null}'
+    elif mutation == "money_exponent":
+        content = content.replace(str(value["AvgPrice"]), "1e9999999999999999999999")
+    elif mutation == "noncanonical":
+        content = " " + content
+    with pytest.raises(SapB1Failure) as failure:
+        decode_projected_record_v1(content)
+    assert failure.value.kind == "invalid_extraction"
+    corrected = record() | {"AvgPrice": Decimal("5")}
+    assert decode_projected_record_v1(sap_b1_canonical_json(corrected)) == corrected
+    assert type(decode_projected_record_v1(sap_b1_canonical_json(corrected))["AvgPrice"]) is Decimal
+
+
+@pytest.mark.parametrize("method", ["database", "di_api"])
+@pytest.mark.parametrize("entry", ["page", "cursor"])
+def test_huge_numeric_exponent_has_fixed_codec_condition_then_corrected_positive(method, entry):
+    import base64
+
+    from fyralis.connectors.sap_b1.extraction import CURSOR_PREFIX
+
+    config = METHOD_CONFIG_ADAPTER.validate_python(profile(method))
+    page = encode_extraction(config, (record(),), "", FINAL_CURSOR, True)
+    cursor = encode_key_cursor(config, "I-001")
+    if entry == "page":
+        raw = page.raw_response.replace(
+            str(record()["AvgPrice"]).encode(), b"1e999999999999999999999999999999"
+        )
+        with pytest.raises(SapB1Failure) as failure:
+            decode_extraction(config, raw, expected_cursor_before="")
+        assert failure.value.kind == "invalid_extraction"
+    else:
+        raw = base64.urlsafe_b64decode(cursor[len(CURSOR_PREFIX) :]).replace(
+            b'"key":"I-001"', b'"key":1e999999999999999999999999999999'
+        )
+        corrupted = CURSOR_PREFIX + base64.urlsafe_b64encode(raw).decode()
+        with pytest.raises(SapB1Failure) as failure:
+            decode_key_cursor(config, corrupted)
+        assert failure.value.kind == "invalid_continuation"
+    assert decode_extraction(config, page.raw_response, expected_cursor_before="") == page
+    assert decode_key_cursor(config, cursor) == "I-001"

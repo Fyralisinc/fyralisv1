@@ -119,9 +119,13 @@ def sap_b1_envelope_format_matches(
     envelope: NormalizedEnvelopeV1, authority: TrustedSapB1AuthorityV1
 ) -> bool:
     if isinstance(authority, TrustedSapB1AlternateAuthorityV1):
+        if not isinstance(envelope.root, EvidenceSnapshotEnvelopeV1):
+            return False
         registered = sap_b1_registered_format(authority.approved_config)
         return (
-            envelope.raw_lineage.ingress_kind == registered.ingress_kind
+            dict(envelope.root.payload.attributes).get("sap_b1_resource")
+            == authority.approved_config.resource
+            and envelope.raw_lineage.ingress_kind == registered.ingress_kind
             and envelope.producer_versions == registered.versions
         )
     return (

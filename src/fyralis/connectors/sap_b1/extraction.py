@@ -6,7 +6,7 @@ import base64
 import hashlib
 import json
 from datetime import date, time
-from decimal import Decimal
+from decimal import Decimal, DecimalException
 from typing import Any
 
 from .alternate_types import (
@@ -57,13 +57,16 @@ def _json(raw: bytes) -> object:
     def invalid(_: str) -> None:
         raise ValueError("nonfinite number")
 
-    return json.loads(
-        raw.decode("utf-8"),
-        object_pairs_hook=_pairs,
-        parse_float=Decimal,
-        parse_int=Decimal,
-        parse_constant=invalid,
-    )
+    try:
+        return json.loads(
+            raw.decode("utf-8"),
+            object_pairs_hook=_pairs,
+            parse_float=Decimal,
+            parse_int=Decimal,
+            parse_constant=invalid,
+        )
+    except DecimalException:
+        raise ValueError("invalid numeric token") from None
 
 
 def _key(value: object) -> str:
@@ -126,6 +129,22 @@ def _record(value: object) -> dict[str, Any]:
     ):
         raise ValueError("invalid exact decimal")
     return value.copy()
+
+
+def decode_projected_record_v1(content: str) -> dict[str, Any]:
+    """Validate canonical Items V1 content with the same typed extraction schema."""
+    try:
+        if type(content) is not str:
+            raise ValueError()
+        raw = content.encode("utf-8")
+        if not 1 <= len(raw) <= 65536:
+            raise ValueError()
+        record = _record(_json(raw))
+        if sap_b1_canonical_json(record).encode() != raw:
+            raise ValueError()
+        return record
+    except (ValueError, TypeError, KeyError, UnicodeError, RecursionError, DecimalException):
+        raise SapB1Failure("invalid_extraction") from None
 
 
 def encode_extraction(
