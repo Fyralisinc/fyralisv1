@@ -60,9 +60,9 @@ class Odbc18Factory:
     ca_ref: str
     system_ca_sha256: str
 
-    def __call__(
-        self, config: SapB1DatabaseConfigV1 | SapB1DatabaseConfigV2, credentials: SapB1CredentialsV1
-    ) -> _OdbcSession | RealDatabaseSessionV2:
+    def _local_artifacts(
+        self, config: SapB1DatabaseConfigV1 | SapB1DatabaseConfigV2
+    ) -> tuple[Path, Path]:
         if (
             sys.platform != "linux"
             or config.engine != "sqlserver"
@@ -88,6 +88,19 @@ class Odbc18Factory:
             bridge = Path(spec.origin).resolve(strict=True)
             if hashlib.sha256(bridge.read_bytes()).hexdigest() != self.bridge_sha256:
                 raise ValueError()
+            return path, bridge
+        except (OSError, ImportError, ValueError):
+            raise SapB1Failure("database_driver_profile_mismatch") from None
+
+    def verify_local_artifacts(self, config: SapB1DatabaseConfigV1 | SapB1DatabaseConfigV2) -> None:
+        """Filesystem/spec pins only: no client import, credentials or connection."""
+        self._local_artifacts(config)
+
+    def __call__(
+        self, config: SapB1DatabaseConfigV1 | SapB1DatabaseConfigV2, credentials: SapB1CredentialsV1
+    ) -> _OdbcSession | RealDatabaseSessionV2:
+        path, bridge = self._local_artifacts(config)
+        try:
             module: Any = importlib.import_module("pyodbc")
             loaded_origin = getattr(module, "__file__", None)
             if type(loaded_origin) is not str or Path(loaded_origin).resolve(strict=True) != bridge:

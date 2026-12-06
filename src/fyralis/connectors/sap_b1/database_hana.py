@@ -73,9 +73,9 @@ class HdbcliFactory:
     key_store_path: str
     key_store_sha256: str
 
-    def __call__(
-        self, config: SapB1DatabaseConfigV1 | SapB1DatabaseConfigV2, credentials: SapB1CredentialsV1
-    ) -> _HanaSession | RealDatabaseSessionV2:
+    def _local_artifacts(
+        self, config: SapB1DatabaseConfigV1 | SapB1DatabaseConfigV2
+    ) -> tuple[Path, Path, Path, dict[str, str], Path, Path]:
         if (
             sys.platform != "linux"
             or type(config) not in (SapB1DatabaseConfigV1, SapB1DatabaseConfigV2)
@@ -122,6 +122,19 @@ class HdbcliFactory:
             _verify(native, config.driver_profile.artifact_sha256)
             trust = _verify(Path(self.trust_store_path), self.trust_store_sha256)
             key_store = _verify(Path(self.key_store_path), self.key_store_sha256)
+            return init, root, native, pins, trust, key_store
+        except (OSError, ImportError, ValueError):
+            raise SapB1Failure("database_driver_profile_mismatch") from None
+
+    def verify_local_artifacts(self, config: SapB1DatabaseConfigV1 | SapB1DatabaseConfigV2) -> None:
+        """Verify local pins without executing SAP code; CLIENT_IMPORT remains unproved."""
+        self._local_artifacts(config)
+
+    def __call__(
+        self, config: SapB1DatabaseConfigV1 | SapB1DatabaseConfigV2, credentials: SapB1CredentialsV1
+    ) -> _HanaSession | RealDatabaseSessionV2:
+        init, root, native, pins, trust, key_store = self._local_artifacts(config)
+        try:
             previous_bytecode_setting = sys.dont_write_bytecode
             sys.dont_write_bytecode = True
             try:
