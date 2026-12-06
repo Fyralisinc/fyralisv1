@@ -21,7 +21,7 @@ from fyralis.connectors.runtime import (
 from fyralis.connectors.runtime.types import RawCustodyReceiptV3, raw_object_key_v3
 
 from .acquisition import SapB1CloudExecutorV1
-from .alternate_types import SapB1DatabaseConfigV1
+from .alternate_types import SapB1DatabaseConfigV1, SapB1DiApiConfigV1
 from .normalization import canonical
 from .types import RESOURCE_KEYS, SapB1ConfigV1, SapB1Failure
 
@@ -311,6 +311,16 @@ class SapB1CoverageVerifierV1:
                         or not isinstance(previous, str)
                         or database_key_order(executor.config, key)
                         <= database_key_order(executor.config, previous)
+                    ):
+                        return replace(report, state="unreconciled", reason="member_order_differs")
+                elif previous is not None and isinstance(executor.config, SapB1DiApiConfigV1):
+                    from .di_api import di_api_key_order
+
+                    if (
+                        not isinstance(key, str)
+                        or not isinstance(previous, str)
+                        or di_api_key_order(executor.config, key)
+                        <= di_api_key_order(executor.config, previous)
                     ):
                         return replace(report, state="unreconciled", reason="member_order_differs")
                 elif previous is not None and (

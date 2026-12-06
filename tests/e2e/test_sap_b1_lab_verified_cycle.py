@@ -258,10 +258,9 @@ def test_sqlserver_items_native_custody_coverage_app_and_credential_free_replay(
     import subprocess
     import sys
 
-    from fyralis.connectors.sap_b1.database import read_database_page
-
     from fyralis.connectors.runtime import raw_broker_message_bytes_v3
     from fyralis.connectors.sap_b1.alternate_types import SapB1DatabaseConfigV1
+    from fyralis.connectors.sap_b1.database import read_database_page
     from fyralis.connectors.sap_b1.extraction import decode_extraction
     from tests.support.erp_synthetic import await_result
 
@@ -497,6 +496,332 @@ def test_sqlserver_items_native_custody_coverage_app_and_credential_free_replay(
             assert (tmp_path / "native-database-phases.jsonl").read_bytes() == phases and calls == [
                 "credential"
             ] * 5
+            assert _query(connection_factory, "SELECT count(*) FROM evidence.items") == [(32,)]
+            assert _query(connection_factory, "SELECT count(*) FROM evidence.source_items") == [
+                (32,)
+            ]
+            assert _query(
+                connection_factory,
+                "SELECT count(*) FROM ingestion.normalized_delivery_receipts WHERE outcome='EVIDENCE_STORED_PENDING_GROUNDING'",
+            ) == [(64,)]
+            repeated = demo.read_existing_app(connection_factory, installation, clock=clock)
+            assert repeated["originals"] == app["originals"]
+            assert repeated["observed_handoff"] == app["observed_handoff"]
+    finally:
+        publisher.close()
+
+
+def native_di_inputs(tmp_path):
+    """Independent provider data and exact managed artifact pins, with no native I/O."""
+    import os
+    from pathlib import Path
+
+    from fyralis.connectors.sap_b1.alternate_types import SapB1DiApiConfigV1
+    from fyralis.connectors.sap_b1.di_api import DiApiHelperCommand
+
+    binding = SapB1DiApiConfigV1.model_validate(
+        {
+            "method": "di_api",
+            "company_db": "DI_FIXTURE_ALPHA",
+            "server": "sap.fixture.test",
+            "sld_server": "sld.fixture.test",
+            "sld_port": 40000,
+            "db_server_type": "dst_MSSQL2019",
+            "windows_identity_ref": "fixture:managed-worker",
+            "credential_ref": "secret://fixture/di",
+            "sdk_profile": {
+                "b1_patch": "fake-offline",
+                "sdk_version": "fake-offline",
+                "bitness": 64,
+                "windows_version": "fake-offline",
+            },
+            "visibility_policy_ref": "fixture:items-visible",
+            "independent_control_ref": "fixture:di-items32-literal-controls",
+            "stable_extract_id": "fixture:di-items32-stable-extract",
+            "cutoff_ref": "fixture:2026-11-26-cutoff",
+            "consistency": "immutable_fixture",
+        }
+    )
+    expected = database_expected_originals()
+    assert len(expected) == 32 and tuple(key for key, _ in expected) != tuple(
+        sorted(key for key, _ in expected)
+    )
+    calls = []
+    # Provider fixture is authored from independent relational inputs. The literal
+    # expected semantic projection above is never used to make provider data.
+    provider_rows = []
+    fields = ("ItemCode", "ItemName", "Valid", "UpdateDate", "UpdateTime", "AvgPrice")
+    for row in DATABASE_ROWS:
+        tokens = []
+        for field_name, value in zip(fields, row, strict=True):
+            if isinstance(value, Decimal):
+                token = str(value)
+            elif isinstance(value, (date, time)):
+                token = json.dumps(value.isoformat())
+            else:
+                token = json.dumps(value, ensure_ascii=False)
+            tokens.append(json.dumps(field_name) + ":" + token)
+        provider_rows.append("{" + ",".join(tokens) + "}")
+    fixture = tmp_path / "native-di-provider.json"
+    fixture.write_text('{"company":"DI_FIXTURE_ALPHA","records":[' + ",".join(provider_rows) + "]}")
+    executable = Path(os.environ["FYRALIS_DI_TEST_DOTNET"]).resolve()
+    artifact = (
+        Path(__file__).resolve().parents[2]
+        / "services/sap-b1-di-helper/bin/Debug/net10.0/SapB1DiHelper.dll"
+    )
+    trace = tmp_path / "native-di-phases.jsonl"
+    helper = DiApiHelperCommand(
+        (str(executable), str(artifact), "--fake", str(fixture), "--trace", str(trace)),
+        str(artifact),
+        hashlib.sha256(artifact.read_bytes()).hexdigest(),
+        hashlib.sha256(executable.read_bytes()).hexdigest(),
+        hashlib.sha256(artifact.with_suffix(".runtimeconfig.json").read_bytes()).hexdigest(),
+        hashlib.sha256(artifact.with_suffix(".deps.json").read_bytes()).hexdigest(),
+    )
+
+    def credential(reference):
+        assert reference == binding.credential_ref
+        calls.append("credential")
+        return SapB1CredentialsV1("DI_FIXTURE_ALPHA", "fabricated_reader", "fabricated_only")
+
+    return binding, expected, calls, credential, trace, helper
+
+
+def test_di_api_items_native_helper_custody_coverage_app_and_credential_free_replay(
+    connection_factory, tmp_path
+):
+    import base64
+    import os
+    import subprocess
+    import sys
+
+    from fyralis.connectors.runtime import raw_broker_message_bytes_v3
+    from fyralis.connectors.sap_b1.di_api import read_di_api_page
+    from fyralis.connectors.sap_b1.extraction import decode_extraction
+    from tests.support.erp_synthetic import await_result
+
+    binding, expected, calls, credential, trace, helper = native_di_inputs(tmp_path)
+
+    broker_config = kafka_config()
+    provision_ingestion_topics_v1(broker_config)
+    publisher = KafkaConfirmedPublisher(broker_config)
+    try:
+        storage_config = s3_config()
+        assert storage_config.server_side_encryption == "aws:kms" and storage_config.kms_key_id
+        with S3RawObjectStore(storage_config) as objects:
+            state, installation, resource = approved(
+                connection_factory, binding, source_id="sap-di-fixture-source-a"
+            )
+            clock = FrozenClock(NOW)
+            bindings = {
+                (str(installation.tenant_id), str(installation.source_instance_id)): (binding,)
+            }
+            executor = SapB1CloudExecutorV1(
+                state,
+                installation,
+                binding,
+                credential,
+                objects,
+                objects,
+                publisher,
+                clock.now,
+                alternate_page_reader=lambda cursor, check: read_di_api_page(
+                    binding,
+                    cursor,
+                    credential,
+                    check_authority=check,
+                    helper_command=helper,
+                ),
+            )
+            control = SapB1CoverageControlV1(
+                installation,
+                resource,
+                0,
+                NOW,
+                binding.stable_extract_id,
+                binding.independent_control_ref,
+                tuple(
+                    (key, hashlib.sha256(content.encode()).hexdigest()) for key, content in expected
+                ),
+            )
+            group = "sap-di-native-" + uuid.uuid4().hex
+            with native_pipeline(
+                connection_factory, (installation,), bindings, objects, publisher, group
+            ) as pipeline:
+                runner = SapB1SyncRunnerV1(
+                    (executor,),
+                    lambda: demo.drain_sync_deliveries(
+                        pipeline,
+                        connection_factory,
+                        installation,
+                        objects,
+                        page_record_count=lambda raw: len(decode_extraction(binding, raw).records),
+                    ),
+                    lambda: demo.ground_pending(connection_factory, installation, clock=clock),
+                )
+                result = runner.run_verified_cycle((control,))
+            assert result.transport.pages == 5 and result.transport.completed_resources == (
+                "Items",
+            )
+            assert result.coverage.verified_collection_eligible
+            assert result.coverage.resources[0].member_count == 32
+            assert state.cursor(installation, resource).cursor_version == 5
+            phases = trace.read_bytes()
+            events = [json.loads(line) for line in phases.splitlines()]
+            expected_operations = {
+                "connect": 5,
+                "identity": 5,
+                "enumerate": 5,
+                "read": 32,
+                "cleanup": 5,
+                "release": 5,
+                "property_reads": 192,
+                "iterator_steps": 160,
+                "key_property_reads": 160,
+                "selected_keys": 32,
+                "lookup_steps": 1024,
+                "lookup_key_property_reads": 1024,
+                "projection_serializations": 32,
+                "fixture_preparation_records": 160,
+                "owner_exit": 5,
+            }
+            assert {event["operation"] for event in events} == set(expected_operations)
+            assert {
+                operation: sum(
+                    event["count"] for event in events if event["operation"] == operation
+                )
+                for operation in expected_operations
+            } == expected_operations
+            assert (
+                sum(
+                    event["count"]
+                    for event in events
+                    if event["operation"] in {"connect", "identity", "enumerate", "read", "cleanup"}
+                )
+                == 52
+            )
+            assert calls == ["credential"] * 5
+            attempts = state.completed_cycle_attempts(installation, resource)
+            assert len(attempts) == 5
+            raw_pages = [
+                objects.read(attempt.receipt.object_receipt.object_key) for attempt in attempts
+            ]
+            assert [len(decode_extraction(binding, raw).records) for raw in raw_pages] == [
+                8,
+                8,
+                8,
+                8,
+                0,
+            ]
+            assert all(
+                0 < len(raw) <= 65536 and hashlib.sha256(raw).hexdigest() == attempt.page_digest
+                for raw, attempt in zip(raw_pages, attempts, strict=True)
+            )
+            app = demo.read_existing_app(connection_factory, installation, clock=clock)
+            assert len(app["originals"]) == 32 and app["next_after_evidence_id"] is None
+            assert {
+                json.loads(original["candidate"]["content"])["ItemCode"]: original["candidate"][
+                    "content"
+                ]
+                for original in app["originals"]
+            } == dict(expected)
+            assert (
+                app["observed_handoff"]["tenant_semantic_runs"] == 0
+                and app["outbox_consumed"] is False
+            )
+            assert app["observed_handoff"]["routes"] == [
+                {"status": "pending", "count": 32, "attempts": 0}
+            ]
+            assert _query(connection_factory, "SELECT count(*) FROM evidence.items") == [(32,)]
+            assert _query(connection_factory, "SELECT count(*) FROM evidence.source_items") == [
+                (32,)
+            ]
+            lineage = _query(
+                connection_factory,
+                "SELECT raw_lineage, normalized_wire_digest FROM ingestion.normalized_delivery_receipts WHERE outcome='EVIDENCE_STORED_PENDING_GROUNDING'",
+            )
+            assert len(lineage) == 32
+            assert {row[0]["raw_content_digest"] for row in lineage} == {
+                attempt.page_digest for attempt in attempts[:-1]
+            }
+            assert all(
+                row[0]["ingress_kind"] == "sap_b1_di_api_poll"
+                and row[0]["raw_topic"] == "fyralis.v1.raw.sap_b1"
+                for row in lineage
+            )
+            verifier = SapB1CoverageVerifierV1((executor,))
+            wrong = replace(
+                control,
+                expected_members=((expected[0][0], "0" * 64), *control.expected_members[1:]),
+            )
+            assert verifier.verify((wrong,)).state == "unreconciled"
+            assert verifier.verify((control,)).verified_collection_eligible
+            assert trace.read_bytes() == phases and calls == ["credential"] * 5
+            assert _query(connection_factory, "SELECT count(*) FROM evidence.items") == [(32,)]
+            # A new interpreter owns only approved configuration and exact retained bytes.
+            bundle = tmp_path / "di-cold-replay.json"
+            bundle.write_text(
+                json.dumps(
+                    {
+                        "bindings": [
+                            {
+                                "tenant_id": str(installation.tenant_id),
+                                "source_instance_id": str(installation.source_instance_id),
+                                "configs": [binding.model_dump(mode="json")],
+                            }
+                        ],
+                        "deliveries": [
+                            {
+                                "message": base64.b64encode(
+                                    raw_broker_message_bytes_v3(attempt.receipt)
+                                ).decode(),
+                                "raw": base64.b64encode(raw).decode(),
+                                "partition": attempt.receipt.broker_receipt.partition,
+                                "offset": attempt.receipt.broker_receipt.offset,
+                            }
+                            for attempt, raw in zip(attempts, raw_pages, strict=True)
+                        ],
+                    }
+                )
+            )
+            cold = subprocess.run(
+                [sys.executable, "-m", "fyralis.connectors.sap_b1.replay", str(bundle)],
+                capture_output=True,
+                text=True,
+                timeout=20,
+                env={"PATH": os.environ["PATH"], "PYTHONPATH": "src:."},
+            )
+            assert cold.returncode == 0, cold.stderr
+            control_hashes = _query(
+                connection_factory,
+                "SELECT payload_digest FROM ingestion.pipeline_delivery_receipts WHERE outcome='CONTROL_COMPLETE'",
+            )
+            assert len(control_hashes) == 1
+            assert len(json.loads(cold.stdout)) == 33
+            assert set(json.loads(cold.stdout)) == {row[1] for row in lineage} | {
+                row[0] for row in control_hashes
+            }
+            # Fresh raw consumer, original canonical group: replay the new broker copies.
+            with native_pipeline(
+                connection_factory,
+                (installation,),
+                bindings,
+                objects,
+                publisher,
+                group + "-replay",
+                canonical_group=group + "-canonical",
+            ) as replay:
+                for _ in range(5):
+                    assert await_result(replay.raw_worker.process_one).outcome in {
+                        "normalized",
+                        "control",
+                    }
+                for _ in range(33):
+                    assert await_result(replay.canonical_worker.process_one).outcome in {
+                        "EVIDENCE_STORED_PENDING_GROUNDING",
+                        "CONTROL_COMPLETE",
+                    }
+            assert trace.read_bytes() == phases and calls == ["credential"] * 5
             assert _query(connection_factory, "SELECT count(*) FROM evidence.items") == [(32,)]
             assert _query(connection_factory, "SELECT count(*) FROM evidence.source_items") == [
                 (32,)
