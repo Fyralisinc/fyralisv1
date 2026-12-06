@@ -1,3 +1,19 @@
+# Pure SAP contracts must exist before provider imports can load the ingestion facade.
+from fyralis.connectors.sap_b1.alternate_types import (
+    METHOD_CONFIG_ADAPTER,
+    SapB1AlternateConfig,
+    alternate_ingress,
+    sap_b1_alternate_authority_digest,
+)
+from fyralis.connectors.sap_b1.extraction import decode_extraction
+from fyralis.connectors.sap_b1.types import (
+    SapB1ConfigV1,
+    SapB1PageV1,
+    sap_b1_canonical_json,
+)
+from fyralis.connectors.sap_b1.types import RESOURCE_KEYS as SAP_B1_RESOURCE_KEYS
+
+# isort: split
 from fyralis.connectors.api import SourceConnector
 from fyralis.connectors.ashby import (
     AshbyAcquiredPageV1,
@@ -692,14 +708,6 @@ from fyralis.connectors.runtime import (
     raw_broker_message_bytes_v3,
 )
 from fyralis.connectors.runtime.local_objects import LocalRawObjectStore
-from fyralis.connectors.sap_b1.alternate_types import (
-    METHOD_CONFIG_ADAPTER,
-    SapB1AlternateConfig,
-    alternate_ingress,
-    sap_b1_alternate_authority_digest,
-)
-from fyralis.connectors.sap_b1.types import SapB1ConfigV1
-from fyralis.connectors.sap_b1.types import RESOURCE_KEYS as SAP_B1_RESOURCE_KEYS
 from fyralis.connectors.signal import SignalNativeAuthorityV1
 from fyralis.connectors.slack import (
     SlackAcquisitionError,
@@ -781,6 +789,9 @@ __all__ = [
     "SapB1AlternateConfig",
     "alternate_ingress",
     "sap_b1_alternate_authority_digest",
+    "SapB1PageV1",
+    "sap_b1_canonical_json",
+    "decode_extraction",
     "SAP_B1_RESOURCE_KEYS",
     "AcquisitionCaptureAttemptV1",
     "AcquisitionInstallationV1",
