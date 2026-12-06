@@ -110,17 +110,21 @@ def _records(
 
 def _worker(
     pipe: Any,
-    factory: DriverFactory,
-    config: SapB1DatabaseConfigV1,
+    factory: Callable[..., DatabaseSession],
+    config: Any,
     credentials: SapB1CredentialsV1,
     cursor: str,
-    key: str | None,
+    key: Any,
+    *,
+    phases: tuple[str, ...] = ("connect", "identity", "schema", "query", "cleanup"),
+    schema_validator: Callable[[Any], None] | None = None,
+    read_phase: Callable[[str, DatabaseSession], bytes | str | None] | None = None,
 ) -> None:
     """Private child: one grant per phase, cancellation never permits another read."""
     session: DatabaseSession | None = None
     try:
         pipe.send_bytes(b"ready")
-        for phase in ("connect", "identity", "schema", "query", "cleanup"):
+        for phase in phases:
             command = pipe.recv()
             if command == "cleanup" and phase != "cleanup" and session is not None:
                 pipe.send_bytes(b"cleanup_started")
@@ -146,7 +150,9 @@ def _worker(
                     elif phase == "schema":
                         assert session is not None
                         actual_schema = session.schema()
-                        if (
+                        if schema_validator is not None:
+                            schema_validator(actual_schema)
+                        elif (
                             actual_schema != SCHEMA
                             or type(actual_schema) is not tuple
                             or any(
@@ -160,6 +166,9 @@ def _worker(
                         ):
                             raise SapB1Failure("database_schema_mismatch")
                         value = None
+                    elif read_phase is not None and phase in ("query", "children"):
+                        assert session is not None
+                        value = read_phase(phase, session)
                     elif phase == "query":
                         assert session is not None
                         sql, parameters = items_query(config, key)
@@ -198,8 +207,10 @@ def _worker(
                     return
                 thread.join(0.01)
             status, value = done.get_nowait()
-            if status == "ok" and phase == "query":
+            if status == "ok" and type(value) is bytes:
                 pipe.send_bytes(b"ok:" + value)
+            elif status == "ok" and value == "skip":
+                pipe.send_bytes(b"skip")
             else:
                 pipe.send_bytes((status + (":" + value if status == "error" else "")).encode())
             if status == "error":
@@ -259,14 +270,45 @@ def read_database_page(
         )
     ):
         raise SapB1Failure("database_credentials_mismatch")
+    return _supervise_database_page(
+        config,
+        cursor,
+        credentials,
+        key,
+        driver_factory,
+        check_authority,
+        worker_target=_worker,
+        phases=("connect", "identity", "schema", "query", "cleanup"),
+        decode=lambda raw: decode_extraction(config, raw, expected_cursor_before=cursor),
+    )
+
+
+def _supervise_database_page(
+    config: Any,
+    cursor: str,
+    credentials: SapB1CredentialsV1,
+    key: str | int | None,
+    driver_factory: Callable[..., DatabaseSession],
+    check_authority: Callable[[], None],
+    *,
+    worker_target: Callable[..., None],
+    phases: tuple[str, ...],
+    decode: Callable[[bytes], SapB1PageV1],
+    deadline_seconds: float = 12.0,
+    data_phases: tuple[str, ...] = ("query",),
+    safe_conditions: frozenset[str] = frozenset(),
+) -> SapB1PageV1:
+    """One parent supervisor for both versions; native admission/custody stay outside."""
     start = clock.monotonic()
     context = multiprocessing.get_context("spawn")
     parent, child = context.Pipe()
     process = context.Process(
-        target=_worker, args=(child, driver_factory, config, credentials, cursor, key), daemon=True
+        target=worker_target,
+        args=(child, driver_factory, config, credentials, cursor, key),
+        daemon=True,
     )
     page: SapB1PageV1 | None = None
-    counts = {"connect": 0, "identity": 0, "schema": 0, "query": 0, "cleanup": 0}
+    counts = dict.fromkeys(phases, 0)
     active = ""
     outstanding = False
     try:
@@ -274,7 +316,7 @@ def read_database_page(
         child.close()
         # Bootstrap/import is not a remote connect. It still consumes the total deadline.
         if (
-            not parent.poll(max(0, 11.0 - (clock.monotonic() - start)))
+            not parent.poll(max(0, deadline_seconds - 1.0 - (clock.monotonic() - start)))
             or parent.recv_bytes(16) != b"ready"
         ):
             raise SapB1Failure("database_worker_failed")
@@ -284,20 +326,22 @@ def read_database_page(
             counts[phase] += 1
             parent.send(phase)
             outstanding = True
-            timeout = min(2.0, 11.0 - (clock.monotonic() - start))
+            timeout = min(2.0, deadline_seconds - 1.0 - (clock.monotonic() - start))
             if timeout <= 0 or not parent.poll(timeout):
                 raise SapB1Failure("database_timeout")
             response = parent.recv_bytes(65539)
             outstanding = False
-            if phase == "query" and response.startswith(b"ok:"):
-                page = decode_extraction(config, response[3:], expected_cursor_before=cursor)
+            if phase == "children" and response == b"skip":
+                counts[phase] = 0
+            elif phase in data_phases and response.startswith(b"ok:"):
+                page = decode(response[3:])
             elif response != b"ok":
                 kind = (
                     response[6:].decode()
                     if response.startswith(b"error:")
                     else "database_protocol_failed"
                 )
-                if kind not in {
+                if kind not in safe_conditions | {
                     "database_identity_mismatch",
                     "database_schema_mismatch",
                     "database_invalid_result",
@@ -315,7 +359,9 @@ def read_database_page(
             page,
             physical_contacts=sum(counts.values()),
             login_contacts=1,
-            read_contacts=3,
+            read_contacts=sum(
+                value for name, value in counts.items() if name not in ("connect", "cleanup")
+            ),
             logout_contacts=1,
         )
     except BaseException as error:
@@ -327,7 +373,7 @@ def read_database_page(
                 parent.send("cancel" if outstanding else "cleanup")
                 if not counts["cleanup"]:
                     counts["cleanup"] = 1
-                until = min(start + 11.0, clock.monotonic() + 2.0)
+                until = min(start + deadline_seconds - 1.0, clock.monotonic() + 2.0)
                 while clock.monotonic() < until and parent.poll(max(0, until - clock.monotonic())):
                     if parent.recv_bytes(128) in (b"ok", b"cancelled"):
                         break
@@ -341,7 +387,9 @@ def read_database_page(
                 page,
                 physical_contacts=sum(counts.values()),
                 login_contacts=1,
-                read_contacts=3,
+                read_contacts=sum(
+                    value for name, value in counts.items() if name not in ("connect", "cleanup")
+                ),
                 logout_contacts=counts["cleanup"],
                 session_cleanup_required=True,
             )
