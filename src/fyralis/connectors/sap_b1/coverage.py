@@ -12,6 +12,7 @@ from datetime import datetime
 from typing import Literal
 
 from fyralis.connectors.runtime import (
+    AcquisitionCaptureAttemptV1,
     AcquisitionCursorV1,
     AcquisitionInstallationV1,
     AcquisitionResourceV1,
@@ -25,7 +26,7 @@ from .alternate_types import SapB1DatabaseConfigV1, SapB1DiApiConfigV1
 from .extraction_v2 import native_key_order_for_config_v2
 from .normalization import canonical
 from .real_types import SapB1DatabaseConfigV2, SapB1DiApiConfigV2
-from .types import RESOURCE_KEYS, SapB1ConfigV1, SapB1Failure
+from .types import RESOURCE_KEYS, SapB1ConfigV1, SapB1Failure, SapB1PageV1
 
 CoverageState = Literal["incomplete", "unreconciled", "verified_under_declared_controls"]
 
@@ -102,6 +103,89 @@ class SapB1CoverageReportV1:
     state: CoverageState
     resources: tuple[SapB1ResourceCoverageV1, ...]
     verified_collection_eligible: bool
+
+
+def _retained_capture_header_v1(
+    executor: SapB1CloudExecutorV1,
+    resource: AcquisitionResourceV1,
+    attempt: AcquisitionCaptureAttemptV1,
+) -> tuple[RawCaptureCommandV3, RawCustodyReceiptV3]:
+    command = executor.state.capture_command(executor.installation, attempt.capture_id)
+    receipt = attempt.receipt
+    if not isinstance(command, RawCaptureCommandV3) or not isinstance(receipt, RawCustodyReceiptV3):
+        raise AcquisitionStateConflict("SAP coverage requires original V3 custody")
+    expected = (
+        executor.installation.tenant_id,
+        executor.installation.source_instance_id,
+        executor.installation.connector_installation_id,
+        executor.installation.installation_generation,
+        attempt.capture_id,
+        resource.resource_id,
+    )
+    if (
+        (
+            command.tenant_id,
+            command.source_instance_id,
+            command.connector_installation_id,
+            command.installation_generation,
+            command.capture_id,
+            command.resource_id,
+        )
+        != expected
+        or any(getattr(receipt, name) != value for name, value in command.model_dump().items())
+        or command.ingress_kind != executor.ingress_kind
+        or command.stream_name != "fyralis.v1.raw.sap_b1"
+        or command.resource_kind != executor.config.resource.lower()
+        or hashlib.sha256(canonical(command.model_dump(mode="json"))).hexdigest()
+        != attempt.command_digest
+    ):
+        raise AcquisitionStateConflict("SAP coverage command binding differs")
+    if receipt.object_receipt.content_length > 65536:
+        raise AcquisitionStateConflict("SAP coverage raw page bound differs")
+    if receipt.object_receipt.object_key != raw_object_key_v3(command):
+        raise AcquisitionStateConflict("SAP coverage object binding differs")
+    return command, receipt
+
+
+def _read_retained_page_v1(
+    executor: SapB1CloudExecutorV1,
+    attempt: AcquisitionCaptureAttemptV1,
+    command: RawCaptureCommandV3,
+    receipt: RawCustodyReceiptV3,
+    *,
+    expected_cursor_before: str,
+) -> SapB1PageV1:
+    raw = executor.reader.read(receipt.object_receipt.object_key)
+    digest = hashlib.sha256(raw).hexdigest()
+    if (
+        receipt.object_receipt.object_key != raw_object_key_v3(command)
+        or len(raw) != receipt.object_receipt.content_length
+        or digest != receipt.object_receipt.content_digest
+        or digest != attempt.page_digest
+        or digest != receipt.page_digest
+    ):
+        raise AcquisitionStateConflict("SAP coverage raw integrity differs")
+    page = executor.decode_retained_page(raw, cursor_before=expected_cursor_before)
+    if page.cursor_after != attempt.cursor_after or page.cycle_complete != attempt.cycle_complete:
+        raise AcquisitionStateConflict("SAP coverage page cursor differs")
+    return page
+
+
+def read_sap_b1_retained_capture_v1(
+    executor: SapB1CloudExecutorV1,
+    resource: AcquisitionResourceV1,
+    attempt: AcquisitionCaptureAttemptV1,
+    *,
+    expected_cursor_before: str,
+) -> tuple[RawCaptureCommandV3, SapB1PageV1]:
+    """Read exact native custody under the caller's current authority/audit fence.
+
+    This neither contacts SAP nor grants publication or collection authority.
+    """
+    command, receipt = _retained_capture_header_v1(executor, resource, attempt)
+    return command, _read_retained_page_v1(
+        executor, attempt, command, receipt, expected_cursor_before=expected_cursor_before
+    )
 
 
 @dataclass(frozen=True)
@@ -250,66 +334,16 @@ class SapB1CoverageVerifierV1:
         observed: list[datetime] = []
         cursor_before = ""
         for attempt in attempts:
-            command = executor.state.capture_command(executor.installation, attempt.capture_id)
-            receipt = attempt.receipt
-            if not isinstance(command, RawCaptureCommandV3) or not isinstance(
-                receipt, RawCustodyReceiptV3
-            ):
-                raise AcquisitionStateConflict("SAP coverage requires original V3 custody")
-            expected = (
-                executor.installation.tenant_id,
-                executor.installation.source_instance_id,
-                executor.installation.connector_installation_id,
-                executor.installation.installation_generation,
-                attempt.capture_id,
-                resource.resource_id,
-            )
-            if (
-                (
-                    command.tenant_id,
-                    command.source_instance_id,
-                    command.connector_installation_id,
-                    command.installation_generation,
-                    command.capture_id,
-                    command.resource_id,
-                )
-                != expected
-                or any(
-                    getattr(receipt, name) != value for name, value in command.model_dump().items()
-                )
-                or command.ingress_kind != executor.ingress_kind
-                or command.stream_name != "fyralis.v1.raw.sap_b1"
-                or command.resource_kind != executor.config.resource.lower()
-                or hashlib.sha256(canonical(command.model_dump(mode="json"))).hexdigest()
-                != attempt.command_digest
-            ):
-                raise AcquisitionStateConflict("SAP coverage command binding differs")
-            if receipt.object_receipt.content_length > 65536:
-                raise AcquisitionStateConflict("SAP coverage raw page bound differs")
-            if receipt.object_receipt.object_key != raw_object_key_v3(command):
-                raise AcquisitionStateConflict("SAP coverage object binding differs")
+            command, receipt = _retained_capture_header_v1(executor, resource, attempt)
             if observed and command.captured_at < observed[-1]:
                 return replace(report, state="unreconciled", reason="observation_time_regressed")
             observed.append(command.captured_at)
-            raw = executor.reader.read(receipt.object_receipt.object_key)
-            digest = hashlib.sha256(raw).hexdigest()
-            if (
-                receipt.object_receipt.object_key != raw_object_key_v3(command)
-                or len(raw) != receipt.object_receipt.content_length
-                or digest != receipt.object_receipt.content_digest
-                or digest != attempt.page_digest
-                or digest != receipt.page_digest
-            ):
-                raise AcquisitionStateConflict("SAP coverage raw integrity differs")
             try:
-                page = executor.decode_retained_page(raw, cursor_before=cursor_before)
+                page = _read_retained_page_v1(
+                    executor, attempt, command, receipt, expected_cursor_before=cursor_before
+                )
             except SapB1Failure:
                 return replace(report, state="unreconciled", reason="invalid_raw_page")
-            if (
-                page.cursor_after != attempt.cursor_after
-                or page.cycle_complete != attempt.cycle_complete
-            ):
-                raise AcquisitionStateConflict("SAP coverage page cursor differs")
             cursor_before = page.cursor_after
             for record in page.records:
                 key = record[RESOURCE_KEYS[executor.config.resource]]

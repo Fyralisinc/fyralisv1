@@ -1,6 +1,7 @@
 """Paused native CAS, then explicit SAP profile cutover through existing owners."""
 
 import json
+from dataclasses import replace
 
 import pytest
 
@@ -153,3 +154,54 @@ def test_default_registration_does_not_query_cutover_tokens(native: Native, monk
             "SELECT enabled FROM connector_runtime.ingestion_installations WHERE connector_installation_id=%s",
             (native.installation.connector_installation_id,),
         ).fetchone() == (False,)
+
+
+@pytest.mark.parametrize("version", ("service_layer", "database-v2"))
+def test_retained_capture_reader_reuses_exact_custody_and_refuses_corruption_then_corrects(
+    native: Native, version
+):
+    from fyralis.connectors import guard_acquisition_effects_v1
+    from fyralis.connectors.sap_b1.coverage import read_sap_b1_retained_capture_v1
+    from tests.connectors.test_sap_b1_cached_effects_postgres import prepared
+
+    executor = prepared(native, version)
+    captured = executor.process_one(resource_id=native.resource.resource_id)
+    before = (list(native.calls), native.objects.write_count, native.broker.publish_count)
+    pause(native)
+    reads = []
+
+    class Reader:
+        corrupt = False
+
+        def read(self, key):
+            reads.append(key)
+            raw = native.objects.read(key)
+            return raw + b" " if self.corrupt else raw
+
+    reader = Reader()
+    executor = replace(executor, reader=reader)
+    with guard_acquisition_effects_v1(native.connect, native.installation, exclusive=True):
+        with pytest.raises(AcquisitionStateConflict, match="command binding"):
+            read_sap_b1_retained_capture_v1(
+                executor,
+                native.resource,
+                captured.attempt.model_copy(update={"command_digest": "f" * 64}),
+                expected_cursor_before="",
+            )
+        assert reads == []
+        reader.corrupt = True
+        with pytest.raises(AcquisitionStateConflict, match="raw integrity"):
+            read_sap_b1_retained_capture_v1(
+                executor, native.resource, captured.attempt, expected_cursor_before=""
+            )
+        assert len(reads) == 1
+        reader.corrupt = False
+        command, page = read_sap_b1_retained_capture_v1(
+            executor, native.resource, captured.attempt, expected_cursor_before=""
+        )
+        assert command.capture_id == captured.attempt.capture_id
+        assert page.raw_digest == captured.attempt.page_digest
+        assert page.cursor_after == captured.attempt.cursor_after
+        assert page.raw_response == native.objects.read(captured.receipt.object_receipt.object_key)
+    assert len(reads) == 2
+    assert before == (native.calls, native.objects.write_count, native.broker.publish_count)
