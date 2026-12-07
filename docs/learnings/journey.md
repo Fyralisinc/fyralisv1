@@ -1,5 +1,17 @@
 # Implementation journey
 
+## Current position — 2026-12-07 — Readiness halted; SAP carry-forward audit complete
+
+The human halted production-readiness and other-source work to prioritize SAP. Audited the clean
+foundation branch at e0873b6f against 3ae54d25: 33 commits, 24 runtime files plus shared tooling,
+qualification and records. Significant shared security/admission/custody/backup/restore hardening
+must survive a new repository; the underlying pipeline and model/product components largely
+predate this branch. No model-layer package changes in this branch. Recommend the complete audited
+snapshot as the preservation baseline, followed by explicit provider extraction; no new repository,
+SAP implementation, deployment, source disconnection or runtime shutdown performed. Last runtime
+facts remain December 4 historical observations. Readiness is unfinished and held, not certified.
+[Short report, concrete carry-forward packet and limits](../reports/production-readiness-carry-forward-20261207.md).
+
 ## Current position — 2026-12-04 — Managed manifest transport and shared-service restart pass
 
 Actual Jira V3 polling/raw/Evidence compositions now use real PostgreSQL/S3/Kafka fixtures and
@@ -40010,3 +40022,10 @@ Completed the exact opt-in native manifest integration and quiesced owned Postgr
 restart witness. Native DLQ/redrive semantics replace a failed fixture assumption; no production
 implementation changed. Compact failure custody precedes all owned resource retirement. Detailed
 requirement/path/proof/gap accounting is in the managed service restart report above.
+
+## 2026-12-07 — Production-readiness hold and SAP repository audit
+
+Recorded the explicit human hold in TODO and the closure plan. Completed a source/history audit
+separating new shared hardening, inherited backbone guarantees, source-specific deltas and absent
+model-layer changes. Carry-forward report binds the recommendation to e0873b6f and preserves
+outstanding qualification limits. Documentation only; no runtime/provider/model calls or tests.

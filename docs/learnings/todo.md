@@ -1,5 +1,18 @@
 # Explicitly deferred work
 
+## 2026-12-07 — Production-readiness campaign halted; SAP takes priority
+
+HUMAN-DIRECTED HOLD: pause the remaining cross-source production-readiness campaign and work on
+other source integrations while SAP becomes the next priority. Preserve all implemented changes,
+failed/successful receipts, source data and historical qualification boundaries. This is a workstream
+hold, not a claim that existing deployed workers/connections have been stopped. No runtime shutdown,
+source disconnection, cleanup, new repository creation or SAP implementation is performed by the
+branch/carry-forward audit. Remaining indexing/recovery/capacity/release/external gates stay open;
+resume them only under the new SAP scope or a later explicit instruction. The
+[carry-forward audit](../reports/production-readiness-carry-forward-20261207.md) identifies the shared
+fixes/proofs to preserve. Provider extraction and new-repository creation are recommendations,
+not implementation performed by this audit.
+
 ## 2026-12-04 — Selected managed manifest and shared-service restart core completed
 
 COMPLETED actual Jira V3 role roots with real manifest Kafka/S3/SQL, durable missing-custody DLQ,

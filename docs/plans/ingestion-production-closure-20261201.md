@@ -1,6 +1,10 @@
 # Ingestion production closure
 
-Status: active; base `codex/fyralisv1-consolidated` at `3ae54d25` (PR #25 merged).
+Status: **halted by the human on 2026-12-07**; SAP is the next priority. Remaining cross-source
+qualification is on hold, not completed. No deployed worker/source shutdown is implied. Base
+`codex/fyralisv1-consolidated` at `3ae54d25` (PR #25 merged). See the
+[branch and SAP carry-forward audit](../reports/production-readiness-carry-forward-20261207.md).
+The ordered execution below is retained history, not an instruction to resume it.
 
 ## Phase 0 — release contract and evidence baseline
 
