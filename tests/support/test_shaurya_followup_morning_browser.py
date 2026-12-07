@@ -118,9 +118,11 @@ def journey(browser, host, signed, clock):
         (record,) = [row for row in page["domain"]["records"] if row["key"] == key]
         sid, case_id = page["subscription_id"], record["id"]
         assert page["local_date"] == "2026-12-07" and record["native_case_id"] is None
+        exact_entry = kind != "collections"
         form = phase(
             "monday-issue-" + kind,
-            {**link(entry), "exact": kind != "collections"},
+            show("link", entry, exact=exact_entry),
+            {**link(entry), "exact": exact_entry},
             {"do": "identity", "params": {"workflow": kind, "case": case_id, "subscription": sid}},
             show("heading", " · ".join(key)),
             click("Request follow-up"),
