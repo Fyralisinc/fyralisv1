@@ -370,6 +370,7 @@ from fyralis.execution.operating_inputs import (
     Name as CommitmentName,
     PromiseAmount,
     PromiseReading,
+    StaffPresetName,
     SuggestedCommitment,
 )
 
@@ -383,5 +384,15 @@ __all__ += [
     "CommitmentName",
     "PromiseAmount",
     "PromiseReading",
+    "StaffPresetName",
     "SuggestedCommitment",
 ]
+
+from fyralis.execution.staff_subscription import (
+    Label as StaffSubscriptionLabel,
+    ProposedCheck,
+    ProposedSource,
+    StaffSubscriptionDraft,
+)
+
+__all__ += ["ProposedCheck", "ProposedSource", "StaffSubscriptionDraft", "StaffSubscriptionLabel"]

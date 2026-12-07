@@ -252,6 +252,14 @@ async function execute(session, action, role) {
       });
     case "click":
       return element(page, action).click();
+    case "download-sha256": {
+      const [download] = await Promise.all([
+        page.waitForEvent("download"), element(page, action).click(),
+      ]);
+      const bytes = await readFile(await download.path());
+      assert.equal(createHash("sha256").update(bytes).digest("hex"), action.sha256);
+      return;
+    }
     case "scroll-into-view":
       return element(page, action).scrollIntoViewIfNeeded();
     case "in-viewport":

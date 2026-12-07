@@ -246,3 +246,54 @@ def test_restricted_writes_maintain_scoped_markers_and_privileged_definitions_ar
         assert any(
             "media_source_visible" in defect and "unapproved" in defect for defect in defects
         )
+
+
+def test_consolidated_pending_receipts_enforce_bound_tenant_for_nonowner(
+    postgres_database_url: str,
+) -> None:
+    from uuid import uuid4
+
+    from psycopg import sql
+
+    role = sql.Identifier(f"fyralis_pending_scope_{uuid4().hex}")
+    with (
+        psycopg.connect(postgres_database_url) as connection,
+        connection.transaction(force_rollback=True),
+    ):
+        connection.execute(sql.SQL("CREATE ROLE {}").format(role))
+        connection.execute(
+            sql.SQL("GRANT USAGE ON SCHEMA workflow_assimilation TO {}").format(role)
+        )
+        connection.execute(
+            sql.SQL(
+                "GRANT SELECT, INSERT ON workflow_assimilation.learning_pending_receipts TO {}"
+            ).format(role)
+        )
+        connection.execute("""
+            INSERT INTO workflow_assimilation.learning_pending_receipts
+                (tenant_id,principal_digest,receipt_id)
+            VALUES ('scoped',repeat('a',64),'own'),('other',repeat('b',64),'foreign')
+        """)
+        connection.execute(sql.SQL("SET LOCAL ROLE {}").format(role))
+        connection.execute("SELECT set_config('fyralis.tenant_id','scoped',true)")
+        assert connection.execute(
+            "SELECT receipt_id FROM workflow_assimilation.learning_pending_receipts"
+        ).fetchall() == [("own",)]
+        connection.execute("""
+            INSERT INTO workflow_assimilation.learning_pending_receipts
+                (tenant_id,principal_digest,receipt_id)
+            VALUES ('scoped',repeat('a',64),'new-own')
+        """)
+        with pytest.raises(psycopg.errors.InsufficientPrivilege), connection.transaction():
+            connection.execute("""
+                INSERT INTO workflow_assimilation.learning_pending_receipts
+                    (tenant_id,principal_digest,receipt_id)
+                VALUES ('other',repeat('b',64),'new-foreign')
+            """)
+        connection.execute("SELECT set_config('fyralis.tenant_id','',true)")
+        assert (
+            connection.execute(
+                "SELECT receipt_id FROM workflow_assimilation.learning_pending_receipts"
+            ).fetchall()
+            == []
+        )

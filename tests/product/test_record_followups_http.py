@@ -330,6 +330,16 @@ def test_record_followup_signed_lifecycle(postgres_database_url, tmp_path):
         survey.append({"yard": "Rewa", "cutoff": "D8", "survey": "C10", "counted_tonnes": "0"})
         host.source("company-records", "physical-survey.csv", survey, expected_revision=1)
         host.work.staff_cases.poll(host.principals[host.owner])
+        missing_opening, _ = await ceo("GET", stock_url)
+        assert missing_opening["eligible"]
+        assert missing_opening["follow_up"]["id"] == stock_item["id"]
+
+        ledger = records(examples["daily"]["fresh"]["yard-movements.csv"])
+        ledger.append({
+            "yard": "Rewa", "cutoff": "D8", "event": "G6", "movement": "opening", "tonnes": "10",
+        })
+        host.source("company-records", "yard-movements.csv", ledger, expected_revision=1)
+        host.work.staff_cases.poll(host.principals[host.owner])
         resolved, _ = await ceo("GET", stock_url)
         assert not resolved["eligible"] and resolved["follow_up"]["id"] == stock_item["id"]
 

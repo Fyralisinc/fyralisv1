@@ -25,6 +25,49 @@ export const contribution = z.object({
   occurred_at: z.string().nullable(),
 });
 export type Contribution = z.infer<typeof contribution>;
+export const understanding = z.object({
+  owner_object_id: z.string(),
+  subject_object_id: z.string(),
+  subject_name: z.string(),
+  entries: z.array(
+    z.object({
+      entry_version_id: z.string(),
+      statement: z.string(),
+      formation: z.enum(["observed", "synthesized"]),
+      updated_at: z.string(),
+      effective_at: z.string().nullable(),
+      evidence_ids: z.array(z.string()),
+    }),
+  ),
+  practices: z.array(
+    z.object({
+      capability_id: z.string(),
+      version: z.number(),
+      name: z.string(),
+      outcome: z.string(),
+      conditions: z.array(z.string()),
+      exclusions: z.array(z.string()),
+      unknowns: z.array(z.string()),
+      steps: z.array(
+        z.object({ key: z.string(), action: z.string(), role: z.string() }),
+      ),
+      handoffs: z.array(
+        z.object({
+          source_step: z.string(),
+          target_step: z.string(),
+          condition: z.string(),
+          transferred: z.string(),
+        }),
+      ),
+      episodes: z.array(z.object({ key: z.string(), summary: z.string() })),
+      needs_review: z.boolean(),
+    }),
+  ),
+  inquiries: z.array(current),
+  next_offset: z.number().nullable(),
+  coverage: z.string(),
+});
+export type WorkUnderstanding = z.infer<typeof understanding>;
 export async function loadContext(path: string, query = "", selected = "") {
   return contextOptions.parse(
     await request<unknown>(

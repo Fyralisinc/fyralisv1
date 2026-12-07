@@ -1,0 +1,1285 @@
+{
+  "date": "2026-12-07",
+  "target_base": "331414226690066740c5d96005b5d24740d79df3",
+  "refs": [
+    {
+      "ref": "refs/consolidation/20261207/pr/1",
+      "sha": "abb264d4c0ee8550552ec041cbb229390f4978d2",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/consolidation/20261207/pr/10",
+      "sha": "4b9ed46ee942142a3951caf4112c24d8dff6973c",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/consolidation/20261207/pr/11",
+      "sha": "3dbc1e6c0217adb16ff3f720bce6b821513f4ca3",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/consolidation/20261207/pr/12",
+      "sha": "8d8da3b24e7f3ec487bcb67b7e7360233654fa32",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/consolidation/20261207/pr/13",
+      "sha": "efa7760260c02fc6ee60163048d2e4d518021826",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/consolidation/20261207/pr/14",
+      "sha": "1593448d4adfe1cc87dc06634fb401c17bc19fb0",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/consolidation/20261207/pr/15",
+      "sha": "990c42efbd6e2559903a5672ff7cb012e904cb18",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/consolidation/20261207/pr/16",
+      "sha": "e1e68f76a8fc5054ac8665502fbcdbb2273972b3",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/consolidation/20261207/pr/17",
+      "sha": "194f023a9c3d4fdeb9cd377ad4e566339c0f2309",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/consolidation/20261207/pr/18",
+      "sha": "4a999d21519a998d7bc06d818636fae5cf66c10a",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/consolidation/20261207/pr/19",
+      "sha": "d4933e02640c3ff6c05d199a7370f3733540f190",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/consolidation/20261207/pr/2",
+      "sha": "b551fa82adc5d3f35987e80f0cdd4f0f187a14cd",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/consolidation/20261207/pr/20",
+      "sha": "d9191cbf30d6988eef095473d4e6dd88398ffcf6",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/consolidation/20261207/pr/22",
+      "sha": "6f0c51c7fe042c64cf33fd875b8ee414aa3aab1a",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/consolidation/20261207/pr/23",
+      "sha": "54340503a8ea9b40a302cb6ebca70a592cd75178",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/consolidation/20261207/pr/24",
+      "sha": "e668d7cd5e4fd67dd7f3f260e3f0be0e2af0fe31",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/consolidation/20261207/pr/25",
+      "sha": "81f0797404d5ddecd5e3357117b52a208e61cbff",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/consolidation/20261207/pr/26",
+      "sha": "4b1855e9265a23ad9218e68f46ac51ea8acfc944",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/consolidation/20261207/pr/27",
+      "sha": "74e39b1182b66ead9b06c1b08f3fa588316c84ba",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/consolidation/20261207/pr/3",
+      "sha": "d434db476b335140dd72b40d32423acdb2cb3067",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/consolidation/20261207/pr/4",
+      "sha": "a3137765bf4c154d5d516c60577d229ea7f0c76c",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/consolidation/20261207/pr/5",
+      "sha": "eb5c3143f066596c7194e7cf9ff176c53783791e",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/consolidation/20261207/pr/6",
+      "sha": "33ca241b075a6ba62ed5319337b466e3c7aace49",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/consolidation/20261207/pr/7",
+      "sha": "70559694b258a14a7cc6a80a9bda8c402c63de8f",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/consolidation/20261207/pr/8",
+      "sha": "6985b12490918001948be7ea79727b6ab12e11ac",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/consolidation/20261207/pr/9",
+      "sha": "576f0bba0839fd9a7773492f908047aba3c41167",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/heads/codex/fyralis-saurya",
+      "sha": "2645a479de3f72569efe9ecfb954bdbedce178ef",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-alt-contracts-20261206",
+      "sha": "d025cde670794691a382c7cbe6357cc9a8bee295",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 3
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-alt-database-20261206",
+      "sha": "cee96a757d5ff39140fe01a7788160ce180111e5",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 3
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-alt-di-20261206",
+      "sha": "afc64fc18131c88dce41d396d06a25435985b73d",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 6
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-alt-mapping-20261206",
+      "sha": "ac4831e67b7661de1882fab07e1fb833170cd37d",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-alt-native-20261206",
+      "sha": "c66361a7956a58978db71d45fb2c8614f979d93a",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 11
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-alt-native-a2-20261206",
+      "sha": "345f7d693d1191d55c0ac31c8efa03d4ca6533dc",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 1
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-alt-runtime-20261206",
+      "sha": "ac4831e67b7661de1882fab07e1fb833170cd37d",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-com-backend-20261206",
+      "sha": "bf8ec699938ee5a07e4694fd40f10bc8ea81549a",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 17
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-coverage-lab-20261206",
+      "sha": "0dbefdb5236aa6a4dba284f873b6d7461d5d27a9",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 2
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-hana-factory-20261206",
+      "sha": "3b3d80297ba1233a919ce599b22593e5681cbc97",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 16
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-lab-coverage",
+      "sha": "883e37e8fc275a5b6649f36a1487938a576c2153",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-lab-resource-access",
+      "sha": "883e37e8fc275a5b6649f36a1487938a576c2153",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-partner-onboarding",
+      "sha": "21a6700db7c13da2a69b19c4694d61399f3b2fb1",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 3
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-real-contracts-20261206",
+      "sha": "050c4d7ad5092ed80385a3062590012259e98894",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 2
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-real-cutover-20261206",
+      "sha": "0cb852213968910e486e00847cdd80d702898af5",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 12
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-real-native-20261206",
+      "sha": "34a7f792a8c0fdbe0ee3a85c7d9a911b0f352a03",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 18
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-real-profiles-20261206",
+      "sha": "ad010a5a5390c6910e4702a7de3c622e4bce03b8",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 2
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-real-runtime-20261206",
+      "sha": "37530f9757c89f49477ba06ebad99bda14d602e7",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 5
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-resource-access-lab-20261206",
+      "sha": "7927aaeaf95defca2754d212a63451c4a17e3906",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 1
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-runtime-package-20261206",
+      "sha": "eb79d7751994cceca47731bb28b0741c465024af",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 3
+    },
+    {
+      "ref": "refs/heads/fix/sap-b1-alt-canonical-a3-20261206",
+      "sha": "8e3da3f676ef0cf9d9f70ecc1bed28a6f486af0b",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 2
+    },
+    {
+      "ref": "refs/heads/fix/sap-b1-alt-native-a3-20261206",
+      "sha": "7052f68050a5500272084e2b0ed58478420eab00",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 1
+    },
+    {
+      "ref": "refs/heads/fix/sap-b1-lab-recovery",
+      "sha": "49f8a840f51191db6d7d6d32e330f18af4c1baf9",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 1
+    },
+    {
+      "ref": "refs/heads/main",
+      "sha": "bf56e806814b49310a1dad0f80a8b99b549cfc1f",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 1
+    },
+    {
+      "ref": "refs/heads/test/sap-b1-alt-qa-20261206",
+      "sha": "d306ad9c3978cb380b9190f7301081dca06f658f",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 16
+    },
+    {
+      "ref": "refs/heads/test/sap-b1-alt-qa-db-20261206",
+      "sha": "6b79d1473dfd0606417966a9556c77b2f108a7a9",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 2
+    },
+    {
+      "ref": "refs/heads/test/sap-b1-alt-qa-db-reader-20261206",
+      "sha": "ab71a53b8014f8dc0831da95a114e89830cb2bdf",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 1
+    },
+    {
+      "ref": "refs/heads/test/sap-b1-alt-qa-di-20261206",
+      "sha": "50791b393eeafcaf5f718fe49d80de56266c2d87",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 3
+    },
+    {
+      "ref": "refs/heads/test/sap-b1-alt-qa-native-20261206",
+      "sha": "1dbcecf6b1c047db50eb9203eeac5ecb4059df8c",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 2
+    },
+    {
+      "ref": "refs/heads/test/sap-b1-extension-qa-20261206",
+      "sha": "8adcc296634d6ab33c1ca6dc0f49367cd8fe30ec",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 3
+    },
+    {
+      "ref": "refs/heads/test/sap-b1-extension-qa-database-20261206",
+      "sha": "91db3a5c11e8b9d565eeb8f0bef4c84ad182959c",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 1
+    },
+    {
+      "ref": "refs/heads/test/sap-b1-extension-qa-di-20261206",
+      "sha": "9d69e3820cd49de42ca03a2d0851c0be177c9b3f",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 1
+    },
+    {
+      "ref": "refs/heads/test/sap-b1-extension-qa-native-20261206",
+      "sha": "f24090b13db9b61d0249117407d9b89a9064303d",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 1
+    },
+    {
+      "ref": "refs/heads/test/sap-b1-g123-lab",
+      "sha": "bb9a0d065b08cf39494ca5949952fbe16d1dc5a5",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/heads/test/sap-b1-g123-lab-20261206",
+      "sha": "0b9be09fc17faba99e7d5493b3e15cec6b86bd68",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 5
+    },
+    {
+      "ref": "refs/heads/test/sap-b1-partner-onboarding",
+      "sha": "ca3c745566109ec09483d30b9b41cfe919ec5e31",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 1
+    },
+    {
+      "ref": "refs/remotes/origin/HEAD",
+      "sha": "bf56e806814b49310a1dad0f80a8b99b549cfc1f",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 1
+    },
+    {
+      "ref": "refs/remotes/origin/codex/design-partner-ingestion-v1",
+      "sha": "81f0797404d5ddecd5e3357117b52a208e61cbff",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/remotes/origin/codex/fyralis-saurya",
+      "sha": "2645a479de3f72569efe9ecfb954bdbedce178ef",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/remotes/origin/codex/fyralisv1-consolidated",
+      "sha": "331414226690066740c5d96005b5d24740d79df3",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 1
+    },
+    {
+      "ref": "refs/remotes/origin/codex/pilot-consolidation-20261120",
+      "sha": "c4c1d118a3ac5a4aec868d5c309e0203264e1532",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/remotes/origin/codex/shaurya-live-pilot-preflight",
+      "sha": "15dd9224ee8dae96bdc4d0efcdcc1f6e5592497e",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 4
+    },
+    {
+      "ref": "refs/remotes/origin/codex/shaurya-workspace",
+      "sha": "d204c929e87032064fbb142fe925273aa6b33372",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/remotes/origin/codex/whatsapp-gateway-integration",
+      "sha": "29748e7cdb613ed2db40127c5367f26afd4583fd",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/remotes/origin/feat/whatsapp-voice-questions",
+      "sha": "4b1855e9265a23ad9218e68f46ac51ea8acfc944",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/remotes/origin/fix/canonical-ci-baseline",
+      "sha": "54340503a8ea9b40a302cb6ebca70a592cd75178",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/remotes/origin/main",
+      "sha": "bf56e806814b49310a1dad0f80a8b99b549cfc1f",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 1
+    }
+  ],
+  "pull_requests": [
+    {
+      "number": 1,
+      "url": "https://github.com/Fyralisinc/fyralisv1/pull/1",
+      "title": "Add Codex MCP-native in-session search",
+      "state": "closed",
+      "merged": false,
+      "base": "main",
+      "base_sha": "80d980597569ecfc321fd303ab7d787f401539c9",
+      "head": "feature/codex-cli-mcp-native-search",
+      "head_sha": "abb264d4c0ee8550552ec041cbb229390f4978d2",
+      "merge_commit_sha": null,
+      "draft": false,
+      "head_repo_full_name": "Fyralisinc/fyralisv1"
+    },
+    {
+      "number": 2,
+      "url": "https://github.com/Fyralisinc/fyralisv1/pull/2",
+      "title": "Consolidate production hybrid entity resolution",
+      "state": "closed",
+      "merged": false,
+      "base": "feature/zero-seed-entity-resolution",
+      "base_sha": "74d2d40db00f629326640aaadce367b2cf0038fa",
+      "head": "feature/consolidated-hybrid-er",
+      "head_sha": "b551fa82adc5d3f35987e80f0cdd4f0f187a14cd",
+      "merge_commit_sha": "c056a249c6f048b0197ed94b5b9f76ba4ae3baf5",
+      "draft": false,
+      "head_repo_full_name": "Fyralisinc/fyralisv1"
+    },
+    {
+      "number": 3,
+      "url": "https://github.com/Fyralisinc/fyralisv1/pull/3",
+      "title": "Qualify bounded retry behavior for GitHub PR overlays",
+      "state": "closed",
+      "merged": false,
+      "base": "main",
+      "base_sha": "a20340c4d6bced681b869a20950f3a5fc494cd6f",
+      "head": "qualification/github-pr-overlay-20260918",
+      "head_sha": "d434db476b335140dd72b40d32423acdb2cb3067",
+      "merge_commit_sha": "10139a8d23b64aa1bfba0d7b112c96e92b3439a6",
+      "draft": false,
+      "head_repo_full_name": "Fyralisinc/fyralisv1"
+    },
+    {
+      "number": 4,
+      "url": "https://github.com/Fyralisinc/fyralisv1/pull/4",
+      "title": "feat: add provider-free Fireflies MCP ingestion",
+      "state": "closed",
+      "merged": true,
+      "base": "integration/v1-mcp-v3",
+      "base_sha": "f3b653593a0021fbde7754fd2e61bd0c1ab49e90",
+      "head": "codex/fireflies-mcp-v3",
+      "head_sha": "a3137765bf4c154d5d516c60577d229ea7f0c76c",
+      "merge_commit_sha": "d1203ad845a13b0057148694f37d5d089c92f02d",
+      "draft": false,
+      "head_repo_full_name": "Fyralisinc/fyralisv1"
+    },
+    {
+      "number": 5,
+      "url": "https://github.com/Fyralisinc/fyralisv1/pull/5",
+      "title": "Add provider-free Grafana MCP ingestion",
+      "state": "closed",
+      "merged": true,
+      "base": "integration/v1-mcp-v3",
+      "base_sha": "d1203ad845a13b0057148694f37d5d089c92f02d",
+      "head": "codex/grafana-mcp-v3",
+      "head_sha": "eb5c3143f066596c7194e7cf9ff176c53783791e",
+      "merge_commit_sha": "249ce152562b59bb1fbe1dc451baea1860d0ee8a",
+      "draft": false,
+      "head_repo_full_name": "Fyralisinc/fyralisv1"
+    },
+    {
+      "number": 6,
+      "url": "https://github.com/Fyralisinc/fyralisv1/pull/6",
+      "title": "Add provider-free Google Workspace and HR MCP sources",
+      "state": "closed",
+      "merged": true,
+      "base": "integration/v1-mcp-v3",
+      "base_sha": "249ce152562b59bb1fbe1dc451baea1860d0ee8a",
+      "head": "codex/google-workspace-hr-mcp-v3",
+      "head_sha": "33ca241b075a6ba62ed5319337b466e3c7aace49",
+      "merge_commit_sha": "79ecc2101fd23859384b1e10e8e7fd2437c3a3d9",
+      "draft": false,
+      "head_repo_full_name": "Fyralisinc/fyralisv1"
+    },
+    {
+      "number": 7,
+      "url": "https://github.com/Fyralisinc/fyralisv1/pull/7",
+      "title": "Add Jira, AWS, Figma, and Miro MCP ingestion",
+      "state": "closed",
+      "merged": true,
+      "base": "integration/v1-mcp-v3",
+      "base_sha": "79ecc2101fd23859384b1e10e8e7fd2437c3a3d9",
+      "head": "feature/mcp-jira-ingestion",
+      "head_sha": "70559694b258a14a7cc6a80a9bda8c402c63de8f",
+      "merge_commit_sha": "76a184fe5b54511e44d18454af068b53ec68c887",
+      "draft": false,
+      "head_repo_full_name": "Fyralisinc/fyralisv1"
+    },
+    {
+      "number": 8,
+      "url": "https://github.com/Fyralisinc/fyralisv1/pull/8",
+      "title": "Complete Telegram native onboarding",
+      "state": "closed",
+      "merged": true,
+      "base": "integration/v1-mcp-v3",
+      "base_sha": "76a184fe5b54511e44d18454af068b53ec68c887",
+      "head": "codex/telegram-native-connection-v1",
+      "head_sha": "6985b12490918001948be7ea79727b6ab12e11ac",
+      "merge_commit_sha": "b3704d718809646912a356024f3d6b53f42262cf",
+      "draft": false,
+      "head_repo_full_name": "Fyralisinc/fyralisv1"
+    },
+    {
+      "number": 9,
+      "url": "https://github.com/Fyralisinc/fyralisv1/pull/9",
+      "title": "Add native Discord and Signal ingestion cores",
+      "state": "closed",
+      "merged": true,
+      "base": "integration/v1-mcp-v3",
+      "base_sha": "b3704d718809646912a356024f3d6b53f42262cf",
+      "head": "codex/native-discord-signal-ingestion",
+      "head_sha": "576f0bba0839fd9a7773492f908047aba3c41167",
+      "merge_commit_sha": "63cdaf420f90973fe1ba869b0e3986a0d7ac38cb",
+      "draft": false,
+      "head_repo_full_name": "Fyralisinc/fyralisv1"
+    },
+    {
+      "number": 10,
+      "url": "https://github.com/Fyralisinc/fyralisv1/pull/10",
+      "title": "Add bounded MCP history and near-live runtime",
+      "state": "closed",
+      "merged": true,
+      "base": "integration/v1-mcp-v3",
+      "base_sha": "63cdaf420f90973fe1ba869b0e3986a0d7ac38cb",
+      "head": "codex/mcp-history-near-live-runtimes",
+      "head_sha": "4b9ed46ee942142a3951caf4112c24d8dff6973c",
+      "merge_commit_sha": "e5704385757ccd8273617069093a2ace4400dfa5",
+      "draft": false,
+      "head_repo_full_name": "Fyralisinc/fyralisv1"
+    },
+    {
+      "number": 11,
+      "url": "https://github.com/Fyralisinc/fyralisv1/pull/11",
+      "title": "feat(ingestion): gate MCP runtime by capability ownership",
+      "state": "closed",
+      "merged": true,
+      "base": "integration/v1-mcp-v3",
+      "base_sha": "e5704385757ccd8273617069093a2ace4400dfa5",
+      "head": "codex/mcp-ownership-integration",
+      "head_sha": "3dbc1e6c0217adb16ff3f720bce6b821513f4ca3",
+      "merge_commit_sha": "5d789a4d641044fdd7cdbf8335cd6dfedb03f326",
+      "draft": false,
+      "head_repo_full_name": "Fyralisinc/fyralisv1"
+    },
+    {
+      "number": 12,
+      "url": "https://github.com/Fyralisinc/fyralisv1/pull/12",
+      "title": "Add guarded real-source qualification runners",
+      "state": "closed",
+      "merged": false,
+      "base": "codex/company-harness-mcp-integration",
+      "base_sha": "9d6786ba52338bc7e8ee2d4d05af8b821ea6c270",
+      "head": "codex/real-source-qualification-readiness",
+      "head_sha": "8d8da3b24e7f3ec487bcb67b7e7360233654fa32",
+      "merge_commit_sha": null,
+      "draft": false,
+      "head_repo_full_name": "Fyralisinc/fyralisv1"
+    },
+    {
+      "number": 13,
+      "url": "https://github.com/Fyralisinc/fyralisv1/pull/13",
+      "title": "Consolidate V1 model harness, ingestion, and MCP qualification",
+      "state": "closed",
+      "merged": true,
+      "base": "codex/company-harness-mcp-integration",
+      "base_sha": "9d6786ba52338bc7e8ee2d4d05af8b821ea6c270",
+      "head": "codex/v1-consolidated-mcp-qualification-20261105",
+      "head_sha": "efa7760260c02fc6ee60163048d2e4d518021826",
+      "merge_commit_sha": "cc3508c0ea1eb271d9248585a090ef1e9107219f",
+      "draft": false,
+      "head_repo_full_name": "Fyralisinc/fyralisv1"
+    },
+    {
+      "number": 14,
+      "url": "https://github.com/Fyralisinc/fyralisv1/pull/14",
+      "title": "Restore native ingestion for Lane A sources",
+      "state": "closed",
+      "merged": true,
+      "base": "codex/native-ingestion-integration-v1",
+      "base_sha": "9dbd7967795ab5fd59be9bb61db3f5bf5c2c3aa6",
+      "head": "codex/native-ingestion-lane-a",
+      "head_sha": "1593448d4adfe1cc87dc06634fb401c17bc19fb0",
+      "merge_commit_sha": "b1640ab9ea5b696a45d1ccf0bf0fa1cd510a28f7",
+      "draft": false,
+      "head_repo_full_name": "Fyralisinc/fyralisv1"
+    },
+    {
+      "number": 15,
+      "url": "https://github.com/Fyralisinc/fyralisv1/pull/15",
+      "title": "Restore native ingestion Lane B",
+      "state": "closed",
+      "merged": true,
+      "base": "codex/native-ingestion-integration-v1",
+      "base_sha": "b1640ab9ea5b696a45d1ccf0bf0fa1cd510a28f7",
+      "head": "codex/native-ingestion-lane-b",
+      "head_sha": "990c42efbd6e2559903a5672ff7cb012e904cb18",
+      "merge_commit_sha": "1447beed41f00d12212c5ed23846ac3f115e3c9d",
+      "draft": false,
+      "head_repo_full_name": "Fyralisinc/fyralisv1"
+    },
+    {
+      "number": 16,
+      "url": "https://github.com/Fyralisinc/fyralisv1/pull/16",
+      "title": "Retire shared source MCP acquisition runtime",
+      "state": "closed",
+      "merged": true,
+      "base": "codex/native-ingestion-integration-v1",
+      "base_sha": "1447beed41f00d12212c5ed23846ac3f115e3c9d",
+      "head": "codex/native-ingestion-shared-cleanup",
+      "head_sha": "e1e68f76a8fc5054ac8665502fbcdbb2273972b3",
+      "merge_commit_sha": "9cbff04ddcedea772fa065499f344ae9836b2f88",
+      "draft": false,
+      "head_repo_full_name": "Fyralisinc/fyralisv1"
+    },
+    {
+      "number": 17,
+      "url": "https://github.com/Fyralisinc/fyralisv1/pull/17",
+      "title": "Record native ingestion Phase 4 handoff",
+      "state": "closed",
+      "merged": true,
+      "base": "codex/native-ingestion-integration-v1",
+      "base_sha": "9cbff04ddcedea772fa065499f344ae9836b2f88",
+      "head": "codex/native-ingestion-phase4",
+      "head_sha": "194f023a9c3d4fdeb9cd377ad4e566339c0f2309",
+      "merge_commit_sha": "48dacdef32866a2f396d38390e5cb7bfe086062d",
+      "draft": false,
+      "head_repo_full_name": "Fyralisinc/fyralisv1"
+    },
+    {
+      "number": 18,
+      "url": "https://github.com/Fyralisinc/fyralisv1/pull/18",
+      "title": "Complete provider-free all-source ingestion qualification",
+      "state": "closed",
+      "merged": true,
+      "base": "codex/native-ingestion-integration-v1",
+      "base_sha": "8780be9af543b23363c808d93bcd52e2292b5842",
+      "head": "codex/native-bounded-source-canonical",
+      "head_sha": "4a999d21519a998d7bc06d818636fae5cf66c10a",
+      "merge_commit_sha": "80943455dc77efc31bc7e6868c074f7e2e8e4b0d",
+      "draft": false,
+      "head_repo_full_name": "Fyralisinc/fyralisv1"
+    },
+    {
+      "number": 19,
+      "url": "https://github.com/Fyralisinc/fyralisv1/pull/19",
+      "title": "Qualify native ingestion against six live sources",
+      "state": "closed",
+      "merged": false,
+      "base": "codex/native-ingestion-integration-v1",
+      "base_sha": "80943455dc77efc31bc7e6868c074f7e2e8e4b0d",
+      "head": "codex/native-ingestion-live-testing",
+      "head_sha": "d4933e02640c3ff6c05d199a7370f3733540f190",
+      "merge_commit_sha": null,
+      "draft": false,
+      "head_repo_full_name": "Fyralisinc/fyralisv1"
+    },
+    {
+      "number": 20,
+      "url": "https://github.com/Fyralisinc/fyralisv1/pull/20",
+      "title": "Complete native source onboarding and activation",
+      "state": "closed",
+      "merged": true,
+      "base": "codex/native-ingestion-integration-v1",
+      "base_sha": "80943455dc77efc31bc7e6868c074f7e2e8e4b0d",
+      "head": "codex/source-onboarding-admin-v1",
+      "head_sha": "d9191cbf30d6988eef095473d4e6dd88398ffcf6",
+      "merge_commit_sha": "eff069427c1a2ea0889b2bec4d23ef9c655c6159",
+      "draft": false,
+      "head_repo_full_name": "Fyralisinc/fyralisv1"
+    },
+    {
+      "number": 22,
+      "url": "https://github.com/Fyralisinc/fyralisv1/pull/22",
+      "title": "docs: add repository contribution workflow",
+      "state": "closed",
+      "merged": true,
+      "base": "codex/fyralisv1-consolidated",
+      "base_sha": "eba62a5b1ee839fc1d651bdefcb45c18d6444137",
+      "head": "docs/repository-governance",
+      "head_sha": "6f0c51c7fe042c64cf33fd875b8ee414aa3aab1a",
+      "merge_commit_sha": "fc6e076bac6bce827c2af98d247b5b85028d1a1a",
+      "draft": false,
+      "head_repo_full_name": "Fyralisinc/fyralisv1"
+    },
+    {
+      "number": 23,
+      "url": "https://github.com/Fyralisinc/fyralisv1/pull/23",
+      "title": "ci: establish canonical current baseline",
+      "state": "closed",
+      "merged": true,
+      "base": "codex/fyralisv1-consolidated",
+      "base_sha": "fc6e076bac6bce827c2af98d247b5b85028d1a1a",
+      "head": "fix/canonical-ci-baseline",
+      "head_sha": "54340503a8ea9b40a302cb6ebca70a592cd75178",
+      "merge_commit_sha": "e668d7cd5e4fd67dd7f3f260e3f0be0e2af0fe31",
+      "draft": false,
+      "head_repo_full_name": "Fyralisinc/fyralisv1"
+    },
+    {
+      "number": 24,
+      "url": "https://github.com/Fyralisinc/fyralisv1/pull/24",
+      "title": "chore: promote consolidated system to main",
+      "state": "closed",
+      "merged": true,
+      "base": "main",
+      "base_sha": "e376cb59abce8a81739a0f30899e61be0169cc9b",
+      "head": "codex/fyralisv1-consolidated",
+      "head_sha": "e668d7cd5e4fd67dd7f3f260e3f0be0e2af0fe31",
+      "merge_commit_sha": "bf56e806814b49310a1dad0f80a8b99b549cfc1f",
+      "draft": false,
+      "head_repo_full_name": "Fyralisinc/fyralisv1"
+    },
+    {
+      "number": 25,
+      "url": "https://github.com/Fyralisinc/fyralisv1/pull/25",
+      "title": "feat(ingest): integrate onboarding and retrieval hardening",
+      "state": "closed",
+      "merged": true,
+      "base": "codex/fyralisv1-consolidated",
+      "base_sha": "e668d7cd5e4fd67dd7f3f260e3f0be0e2af0fe31",
+      "head": "codex/design-partner-ingestion-v1",
+      "head_sha": "81f0797404d5ddecd5e3357117b52a208e61cbff",
+      "merge_commit_sha": "3ae54d25cbb33ca7efc1f010d65f2a6cf459e1ef",
+      "draft": false,
+      "head_repo_full_name": "Fyralisinc/fyralisv1"
+    },
+    {
+      "number": 26,
+      "url": "https://github.com/Fyralisinc/fyralisv1/pull/26",
+      "title": "Feat/whatsapp voice questions",
+      "state": "closed",
+      "merged": true,
+      "base": "codex/whatsapp-gateway-integration",
+      "base_sha": "9b25b1e6aa4a8406a78c44362f80b70c476000ae",
+      "head": "feat/whatsapp-voice-questions",
+      "head_sha": "4b1855e9265a23ad9218e68f46ac51ea8acfc944",
+      "merge_commit_sha": "bb3269257bc6a5b8a3a54729ed4da4f320f1c5b8",
+      "draft": false,
+      "head_repo_full_name": "Fyralisinc/fyralisv1"
+    },
+    {
+      "number": 27,
+      "url": "https://github.com/Fyralisinc/fyralisv1/pull/27",
+      "title": "Codex/fyralis saurya",
+      "state": "closed",
+      "merged": true,
+      "base": "codex/fyralisv1-consolidated",
+      "base_sha": "3ae54d25cbb33ca7efc1f010d65f2a6cf459e1ef",
+      "head": "codex/fyralis-saurya",
+      "head_sha": "74e39b1182b66ead9b06c1b08f3fa588316c84ba",
+      "merge_commit_sha": "331414226690066740c5d96005b5d24740d79df3",
+      "draft": false,
+      "head_repo_full_name": "Fyralisinc/fyralisv1"
+    }
+  ],
+  "local_patch_inventory": [
+    {
+      "ref": "refs/heads/codex/fyralis-saurya",
+      "sha": "2645a479de3f72569efe9ecfb954bdbedce178ef",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-alt-contracts-20261206",
+      "sha": "d025cde670794691a382c7cbe6357cc9a8bee295",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 3,
+      "patch_equivalent_commits": [
+        "0b1c1dff3f25611f58c22374f83592be994556b3",
+        "91090a9b414a15d5f17297073b3280b84d5035e7"
+      ],
+      "unmatched_commits": [
+        "d025cde670794691a382c7cbe6357cc9a8bee295 fix(ingest): require explicit DI database and SLD profiles"
+      ]
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-alt-database-20261206",
+      "sha": "cee96a757d5ff39140fe01a7788160ce180111e5",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 3,
+      "patch_equivalent_commits": [
+        "c2dc6d224dbcf4f495bb2b225bdbc06370c3139c",
+        "d002afbfeb2874e2b227c5275b0c659c636d9804",
+        "cee96a757d5ff39140fe01a7788160ce180111e5"
+      ],
+      "unmatched_commits": []
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-alt-di-20261206",
+      "sha": "afc64fc18131c88dce41d396d06a25435985b73d",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 6,
+      "patch_equivalent_commits": [
+        "a8e7886fcad8c90dc603b6734964c1ab066b2b3b",
+        "ab7d397d14d0348ef163c0ffca6923b58211d4eb",
+        "7dbecf125ec40e4f83552eff6c8173427ef0a164",
+        "6d72dec9b375e7e16bcdfcf0ed9ff2c6293f0ff3",
+        "1e01115bf2767c72b2342884d891031f356be757",
+        "afc64fc18131c88dce41d396d06a25435985b73d"
+      ],
+      "unmatched_commits": []
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-alt-mapping-20261206",
+      "sha": "ac4831e67b7661de1882fab07e1fb833170cd37d",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-alt-native-20261206",
+      "sha": "c66361a7956a58978db71d45fb2c8614f979d93a",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 11,
+      "patch_equivalent_commits": [
+        "82100040a88a1ccc1b1df35eae6f038e245cd32c",
+        "b43ebe67ec025782ed0d2aeacb9c2930b73afa89",
+        "c570664acc2248914590d60ac32af19c31e01249",
+        "14068400e3c518cf4fffe7b7dc57c3fbc55b0116",
+        "6b6d66e88e52b5bf0584c7f9d26eaec3da62160f",
+        "4890c68fee9d2f15210e63040711bd76c27af06a",
+        "32f1b21a55a44b09a5b2c2f394fc06be090d3b4f",
+        "3cf4a2bca5acb42fe4c1a1f3c192040017a9c522",
+        "c66361a7956a58978db71d45fb2c8614f979d93a"
+      ],
+      "unmatched_commits": [
+        "02634976ba3dfc60758c05835ffcada25c572618 fix(ingest): require explicit DI database and SLD profiles",
+        "ed012107adb3f13f8752390cf78269137bedde34 test(ingest): prove corrected SAP contact accounting"
+      ]
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-alt-native-a2-20261206",
+      "sha": "345f7d693d1191d55c0ac31c8efa03d4ca6533dc",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 1,
+      "patch_equivalent_commits": [
+        "345f7d693d1191d55c0ac31c8efa03d4ca6533dc"
+      ],
+      "unmatched_commits": []
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-alt-runtime-20261206",
+      "sha": "ac4831e67b7661de1882fab07e1fb833170cd37d",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-com-backend-20261206",
+      "sha": "bf8ec699938ee5a07e4694fd40f10bc8ea81549a",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 17,
+      "patch_equivalent_commits": [
+        "b93f39428a36d3ae74c0726bab9b0881a5200bb8",
+        "9dd91728738958e3a00f18234f64132efc35426b",
+        "ad3907d9a00b8f422f0d3f524e273d814f41cc33",
+        "1cd77d98069f4b3629f9a2cddad5da7bed881ca1",
+        "34cd9c773de7bf1457793e0b416cf7e78830264a",
+        "407b4115594b9e4e9a26b533e8c7680ac32ab698",
+        "37bfbf2ce16868f4fa42accf741f2a7e1f01b5cc",
+        "34cfcdb69d69f8515cc88ba481cc45a333f3974e",
+        "a277ecd470f2252fead4e772303b7f930ff84e0a",
+        "b7a8331a2056c547725ffcbd0a079c1d2b7b3666",
+        "38f53d00aae353173a9c9e9eb3908bcb6498fa36",
+        "04287fcc61e8ee27a76518442941742d8eaf4cda",
+        "73fc2106bb0e295f29a93f2e0e4b5e9df42b8c4e",
+        "32303916246ee34cdec2e8402da9b06ee5e354c6",
+        "3e31ef9d1ca93462bfc07a0e3a55a43e3073ad66",
+        "bf8ec699938ee5a07e4694fd40f10bc8ea81549a"
+      ],
+      "unmatched_commits": [
+        "a7cced21db31e692a226fb6f07083e254a33a3a0 feat(ingest): validate selected SAP V2 database metadata"
+      ]
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-coverage-lab-20261206",
+      "sha": "0dbefdb5236aa6a4dba284f873b6d7461d5d27a9",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 2,
+      "patch_equivalent_commits": [
+        "3ea7f39f9c5031c2cf8a2718607e7a98fd3e2af1",
+        "0dbefdb5236aa6a4dba284f873b6d7461d5d27a9"
+      ],
+      "unmatched_commits": []
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-hana-factory-20261206",
+      "sha": "3b3d80297ba1233a919ce599b22593e5681cbc97",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 16,
+      "patch_equivalent_commits": [
+        "a1e80fc727d12bd7af5ed06f082db2af4f9a7909",
+        "f054138b8e712260f2501df40fda9538efec59ac",
+        "b8417d208c0c5f80c46701750f1a213cb47ce4de",
+        "7bfb8dd3e3315841900d074bb3c02e130f801e9a",
+        "0acdc65c3b0644f6302ba2a09833b730ce74afb9",
+        "836c8571e5d9c2037f535ec5cbf9b92d2fe4e685",
+        "d7bbdbae085ffe07a608bd679647ff3f00771b44",
+        "b7d6acbfea76a447d592e860bfe1612263429138",
+        "47e3a0dcdeeaa1d920adedff9d3af211d8fba82b",
+        "03a241d360de1b7a102587a0e832ea1571967821",
+        "63820ec692509ae6a3955692af6adce71df990a6",
+        "4e7a3f39faf28558ab95a244d2be99edf56bde96",
+        "536f1fbac6c765ed3198b46f741612e94048d0ae",
+        "3b3d80297ba1233a919ce599b22593e5681cbc97"
+      ],
+      "unmatched_commits": [
+        "b11110a63e8cb2cf9f0abaa8dde3d31a79ebdae4 feat(ingest): validate SAP header lookahead without child defaults",
+        "474e04d82c698d4ffe8a2e17b1d93741e2e12874 fix(ingest): gate cutover comparison before empty iteration"
+      ]
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-lab-coverage",
+      "sha": "883e37e8fc275a5b6649f36a1487938a576c2153",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-lab-resource-access",
+      "sha": "883e37e8fc275a5b6649f36a1487938a576c2153",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-partner-onboarding",
+      "sha": "21a6700db7c13da2a69b19c4694d61399f3b2fb1",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 3,
+      "patch_equivalent_commits": [],
+      "unmatched_commits": [
+        "649795c612a326a8e4a0a482500963e48110a11f feat(app): add offline SAP partner onboarding gate",
+        "4eb8b932d6d7070967ceba60f2ccb893aa312e42 fix(app): preserve strict onboarding report literal types",
+        "21a6700db7c13da2a69b19c4694d61399f3b2fb1 fix(app): reuse SAP config through public connector facade"
+      ]
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-real-contracts-20261206",
+      "sha": "050c4d7ad5092ed80385a3062590012259e98894",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 2,
+      "patch_equivalent_commits": [
+        "daeddd083f96eb4e91550f1183df822ff5dd7286",
+        "050c4d7ad5092ed80385a3062590012259e98894"
+      ],
+      "unmatched_commits": []
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-real-cutover-20261206",
+      "sha": "0cb852213968910e486e00847cdd80d702898af5",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 12,
+      "patch_equivalent_commits": [
+        "9ef90cb1485168630cce70cd2dd08cba1d5f3166",
+        "0cb852213968910e486e00847cdd80d702898af5"
+      ],
+      "unmatched_commits": [
+        "8cf4f7c1b8460754899ccb199c004f9e73b1b334 refactor(sap-b1): share exact retained capture validation for cutover",
+        "32535e462e6b4ae855c5cbed619c96d3835ef4f8 test(sap-b1): import retained reader fixture replacement",
+        "c9d1151e1edd3c590548612d4d7c835d9bcb22b3 feat(connectors): expose retained SAP custody reader",
+        "f4c0430191f58439691a8588ed9e20bfe11a9c59 feat(sap-b1): assess retained cutover declarations before disabled activation",
+        "3830a32334074351ba5cac4212431b0f0f40fdf9 fix(sap-b1): validate cutover operator before native mutation",
+        "1c948818715055b8e76bb1ed8b8700ff3d4c3276 test(sap-b1): retain safe cutover staging on activation interruptions",
+        "76be48e2d0a21c2e27852418eccbda89bdcfb10c test(sap-b1): refuse foreign-topic poison as canonical drain evidence",
+        "86542633d90c75b1ce78e00f355fc33d28353a9e fix(sap-b1): bind cutover drain receipts to exact native stream",
+        "e6f2e0f8f26d946ea7eafcb9ad1522f8da7bd0fe test(sap-b1): require same-assessment recovery after staging interruption",
+        "1c3a55e4afafe06ed285f92497ccfe6bdadb02ff fix(sap-b1): activate assessed successor atomically through native owners"
+      ]
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-real-native-20261206",
+      "sha": "34a7f792a8c0fdbe0ee3a85c7d9a911b0f352a03",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 18,
+      "patch_equivalent_commits": [
+        "0e38dc88432a0c933d2b3e20e33ff6cac1df5dc3",
+        "9e2ad47df73c3d98f0d9d76404981af5a4f3ffc1",
+        "5fa4faddb74aed03ebdacccc968d292f0551e727",
+        "fd5eb4e0d06ba5b3b841ad927730af3993185e3f",
+        "e815055c2ce523c116b3abc8b38d05040554d2bf",
+        "a4e6d8c6e83d5b247855e1b2548f35ae277a9f1b",
+        "319403757777de79fd4742dbce73847becbda1c4",
+        "e56236b31e50092d70fade30c2ddcbf90e32ce8a",
+        "b8b2771fd1a6cc2e462dfc591a63c3cc0d59ed0b",
+        "6e993a190c7ef975f04dbe1dcebbb8016907f4a4",
+        "156602aaff43305ed60f2fd4007aad47527dfab9",
+        "34a7f792a8c0fdbe0ee3a85c7d9a911b0f352a03"
+      ],
+      "unmatched_commits": [
+        "14ae0ddef85f390d257c334b60d4651505019fb5 test(sap-b1): prove four-resource native V2 custody and authority",
+        "0be3e01a868e6cf67cb054d1aabeee74a0c99ce7 test(sap-b1): assert existing native authority receipt metadata",
+        "d0aeaaf3c39f3a12baf81de824264adde11aee49 test(sap-b1): reproduce cached authority effects after withdrawal",
+        "0408867d1236a9719fd74960cdebfef3816df784 feat(ingest): expose the single native publication guard",
+        "28a47dfc6ee908eba84c9cf53759c5812ae43062 fix(sap-b1): refresh cached authority under serialized publication guard",
+        "c70002313b057ea91300d5eedc976c3eacc1fe27 test(sap-b1): bind tenant for SELECT-only authority guard proof"
+      ]
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-real-profiles-20261206",
+      "sha": "ad010a5a5390c6910e4702a7de3c622e4bce03b8",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 2,
+      "patch_equivalent_commits": [
+        "69b971afcb79368bf40f32428adc14506dabdab7",
+        "ad010a5a5390c6910e4702a7de3c622e4bce03b8"
+      ],
+      "unmatched_commits": []
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-real-runtime-20261206",
+      "sha": "37530f9757c89f49477ba06ebad99bda14d602e7",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 5,
+      "patch_equivalent_commits": [
+        "a487541077b2e1e108e93c1d70cac4e38bb5f971",
+        "5f938f89bd93c2317562a7d905cc90f63baf3355",
+        "0a83bfb007619e26fbd2dbc13bae02a4fdba67cb",
+        "ba79a5fe02aaf3ddadb6e6d49d10a0310a2fcdfc"
+      ],
+      "unmatched_commits": [
+        "37530f9757c89f49477ba06ebad99bda14d602e7 feat(app): compose explicit SAP acquisition methods lazily"
+      ]
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-resource-access-lab-20261206",
+      "sha": "7927aaeaf95defca2754d212a63451c4a17e3906",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 1,
+      "patch_equivalent_commits": [
+        "7927aaeaf95defca2754d212a63451c4a17e3906"
+      ],
+      "unmatched_commits": []
+    },
+    {
+      "ref": "refs/heads/feat/sap-b1-runtime-package-20261206",
+      "sha": "eb79d7751994cceca47731bb28b0741c465024af",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 3,
+      "patch_equivalent_commits": [
+        "eb79d7751994cceca47731bb28b0741c465024af"
+      ],
+      "unmatched_commits": [
+        "8c2910b7dbc724c4d0e7abd0aa776c99411e4251 feat(app): compose explicit SAP acquisition methods lazily",
+        "ebb31ee2343014584c2268ecc1b9787a48d9b221 fix(app): align HANA package pins with factory grammar"
+      ]
+    },
+    {
+      "ref": "refs/heads/fix/sap-b1-alt-canonical-a3-20261206",
+      "sha": "8e3da3f676ef0cf9d9f70ecc1bed28a6f486af0b",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 2,
+      "patch_equivalent_commits": [
+        "ecb0dcc704bde2bb0d2ae7a1cfe789eaa8a1bd6d",
+        "8e3da3f676ef0cf9d9f70ecc1bed28a6f486af0b"
+      ],
+      "unmatched_commits": []
+    },
+    {
+      "ref": "refs/heads/fix/sap-b1-alt-native-a3-20261206",
+      "sha": "7052f68050a5500272084e2b0ed58478420eab00",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 1,
+      "patch_equivalent_commits": [
+        "7052f68050a5500272084e2b0ed58478420eab00"
+      ],
+      "unmatched_commits": []
+    },
+    {
+      "ref": "refs/heads/fix/sap-b1-lab-recovery",
+      "sha": "49f8a840f51191db6d7d6d32e330f18af4c1baf9",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 1,
+      "patch_equivalent_commits": [
+        "49f8a840f51191db6d7d6d32e330f18af4c1baf9"
+      ],
+      "unmatched_commits": []
+    },
+    {
+      "ref": "refs/heads/main",
+      "sha": "bf56e806814b49310a1dad0f80a8b99b549cfc1f",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 1
+    },
+    {
+      "ref": "refs/heads/test/sap-b1-alt-qa-20261206",
+      "sha": "d306ad9c3978cb380b9190f7301081dca06f658f",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 16,
+      "patch_equivalent_commits": [
+        "eb94fac5acbf0e5ffb7e58595d3a6ca9d0fd7b23",
+        "48fc6de4da4d11933cf0b47db21f16a31e9f71e7",
+        "159a2c129f38aba3ea52ba00f68ad63260d2df08",
+        "3ef9fe97fbe99a304ae3f9b1ee8fd1a889cc7c5c",
+        "c50c15fc61ebec7b1c759f57aa8e478333e36f6f",
+        "bb5ac6b65cddf8d352a89e96b2dd1a8374603f41",
+        "f0822ead24dc8e9b8a04c125c416877810161a75",
+        "ebed0aa6cd967f49a36147aec3879398d9e4dab0",
+        "0a013766bd1d401db60bb3d8e4ea5d491eacd159",
+        "e1b796408e2d545e8e78585ccec00ea2befb9b8d",
+        "281ef99fad99278ef59750634f7effc5e23dae7e",
+        "67b24ea97152938f51d654d349c929186f59b93c",
+        "d306ad9c3978cb380b9190f7301081dca06f658f"
+      ],
+      "unmatched_commits": [
+        "3e80a9a3af89b916130696bedd773806236abe60 fix(ingest): require explicit DI database and SLD profiles",
+        "ea44d241bf3b36c50630b659e20a467da9117c53 test(ingest): verify explicit DI server and SLD bindings",
+        "5443d979892479373310891b4714a434655d5e74 docs: accept bounded SAP A0 binding and cold replay proof"
+      ]
+    },
+    {
+      "ref": "refs/heads/test/sap-b1-alt-qa-db-20261206",
+      "sha": "6b79d1473dfd0606417966a9556c77b2f108a7a9",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 2,
+      "patch_equivalent_commits": [
+        "14307dde86d93ce99b434cafda998156cbb97f1b",
+        "6b79d1473dfd0606417966a9556c77b2f108a7a9"
+      ],
+      "unmatched_commits": []
+    },
+    {
+      "ref": "refs/heads/test/sap-b1-alt-qa-db-reader-20261206",
+      "sha": "ab71a53b8014f8dc0831da95a114e89830cb2bdf",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 1,
+      "patch_equivalent_commits": [
+        "ab71a53b8014f8dc0831da95a114e89830cb2bdf"
+      ],
+      "unmatched_commits": []
+    },
+    {
+      "ref": "refs/heads/test/sap-b1-alt-qa-di-20261206",
+      "sha": "50791b393eeafcaf5f718fe49d80de56266c2d87",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 3,
+      "patch_equivalent_commits": [
+        "c6eba0ffd472583a9477ed37783836a55010dc8f",
+        "242d791aeddec7cb63c2b72c1b602708e7ce4c30",
+        "50791b393eeafcaf5f718fe49d80de56266c2d87"
+      ],
+      "unmatched_commits": []
+    },
+    {
+      "ref": "refs/heads/test/sap-b1-alt-qa-native-20261206",
+      "sha": "1dbcecf6b1c047db50eb9203eeac5ecb4059df8c",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 2,
+      "patch_equivalent_commits": [
+        "80c8bf5bd9635e4096858e13cb4d736b193f004f",
+        "1dbcecf6b1c047db50eb9203eeac5ecb4059df8c"
+      ],
+      "unmatched_commits": []
+    },
+    {
+      "ref": "refs/heads/test/sap-b1-extension-qa-20261206",
+      "sha": "8adcc296634d6ab33c1ca6dc0f49367cd8fe30ec",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 3,
+      "patch_equivalent_commits": [
+        "8adcc296634d6ab33c1ca6dc0f49367cd8fe30ec"
+      ],
+      "unmatched_commits": [
+        "4be93f1c06881e5dd840916abd3f3b561644a2b4 docs: review independent SAP extension component evidence",
+        "9d5e202ceb982d6bdac8e3086ddd134f3c8dcc7d docs: name interim extension QA assessment and retain V1 gate"
+      ]
+    },
+    {
+      "ref": "refs/heads/test/sap-b1-extension-qa-database-20261206",
+      "sha": "91db3a5c11e8b9d565eeb8f0bef4c84ad182959c",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 1,
+      "patch_equivalent_commits": [
+        "91db3a5c11e8b9d565eeb8f0bef4c84ad182959c"
+      ],
+      "unmatched_commits": []
+    },
+    {
+      "ref": "refs/heads/test/sap-b1-extension-qa-di-20261206",
+      "sha": "9d69e3820cd49de42ca03a2d0851c0be177c9b3f",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 1,
+      "patch_equivalent_commits": [
+        "9d69e3820cd49de42ca03a2d0851c0be177c9b3f"
+      ],
+      "unmatched_commits": []
+    },
+    {
+      "ref": "refs/heads/test/sap-b1-extension-qa-native-20261206",
+      "sha": "f24090b13db9b61d0249117407d9b89a9064303d",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 1,
+      "patch_equivalent_commits": [
+        "f24090b13db9b61d0249117407d9b89a9064303d"
+      ],
+      "unmatched_commits": []
+    },
+    {
+      "ref": "refs/heads/test/sap-b1-g123-lab",
+      "sha": "bb9a0d065b08cf39494ca5949952fbe16d1dc5a5",
+      "already_ancestor_of_saurya": true,
+      "unique_commit_count": 0
+    },
+    {
+      "ref": "refs/heads/test/sap-b1-g123-lab-20261206",
+      "sha": "0b9be09fc17faba99e7d5493b3e15cec6b86bd68",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 5,
+      "patch_equivalent_commits": [
+        "75f731c6833454488acf0bed42cc45d265d0b450",
+        "d862bcf09195a23775ebc1f506e44b221fe9fdaa",
+        "bcd33e56eeedcdc6e69ae8920590d3121ab714e2",
+        "3f2fefe1fa39c2a8332c03458c0df67c930bc251",
+        "0b9be09fc17faba99e7d5493b3e15cec6b86bd68"
+      ],
+      "unmatched_commits": []
+    },
+    {
+      "ref": "refs/heads/test/sap-b1-partner-onboarding",
+      "sha": "ca3c745566109ec09483d30b9b41cfe919ec5e31",
+      "already_ancestor_of_saurya": false,
+      "unique_commit_count": 1,
+      "patch_equivalent_commits": [],
+      "unmatched_commits": [
+        "ca3c745566109ec09483d30b9b41cfe919ec5e31 test(app): verify offline SAP partner onboarding independently"
+      ]
+    }
+  ]
+}

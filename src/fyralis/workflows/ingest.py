@@ -4,6 +4,7 @@ import uuid
 from collections.abc import Callable
 from contextlib import AbstractContextManager, nullcontext
 from datetime import timedelta
+from functools import partial
 from typing import Any, Literal, Protocol, overload
 
 from psycopg import Connection
@@ -16,6 +17,7 @@ from fyralis.foundation import (
     Clock,
     PrincipalContext,
     RunId,
+    SourceInstanceId,
     SystemClock,
     TenantId,
 )
@@ -497,6 +499,7 @@ class AssimilationWorker:
         *,
         limit: int = 10,
         drain: bool = False,
+        source_instance_id: SourceInstanceId | None = None,
     ) -> tuple[AssimilationWorkResult | AssimilationBatchWorkResult, ...]:
         if principal.tenant_id != tenant_id:
             raise ValueError("assimilation worker Principal and tenant must match")
@@ -505,6 +508,8 @@ class AssimilationWorker:
         if not 1 <= limit <= 100:
             raise ValueError("assimilation work limit must be between 1 and 100")
         if self._batches is not None and self._batch_policy.policy_id != "fixed-count-v1:1":
+            if source_instance_id is not None:
+                raise ValueError("Scoped Assimilation requires single-evidence processing")
             return self._run_batched(
                 tenant_id,
                 principal,
@@ -513,9 +518,14 @@ class AssimilationWorker:
                 drain=drain,
             )
         results: list[AssimilationWorkResult | AssimilationBatchWorkResult] = []
+        claim = self._outbox.claim_outbox
+        if source_instance_id is not None:
+            claim = partial(
+                claim, source_instance_id=source_instance_id, source_principal=principal,
+            )
         for _ in range(limit):
             claim_owner = f"{worker_id}:{uuid.uuid4().hex}"
-            events = self._outbox.claim_outbox(
+            events = claim(
                 tenant_id,
                 claim_owner,
                 1,

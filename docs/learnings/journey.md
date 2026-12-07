@@ -1,5 +1,9 @@
 # Implementation journey
 
+## 2026-12-07 — Reconcile every branch and pull-request head
+
+Inventoried 37 local branches, 10 remote heads and 26 PR heads. Merged current Saurya, retained main ancestry, and reconciled four newer preflight commits. Reviewed 34 unmatched historical donor commits against accepted implementations and full assertions; avoided reapplying corrected partial activation and incorrect fixtures. Preserved both documentation histories and all 109 guarantees. Fixed a clean-merge invoice/workflow constant collision, restored missing existing UI schema exports, and made SAP manifest loading work from a wheel without changing its bytes. Reviewed media facade comparisons against every historical defining object, preserving deduplication while retaining removal/rebinding mutations. Historical upgrade checks also found missing late-table generic tenant policies and a stale release function inventory. Added a forward-only convergence migration, kept existing WhatsApp forced policies, preserved role/table grants and added a non-owner pending-receipt regression. [Report and source ledger](../reports/fyralis-all-branch-consolidation-20261207.md).
+
 ## 2026-12-06 — Resume remaining SAP adapter engineering
 
 Current position: **ACCEPTED — defined OFFLINE extension lab profile complete**, production source `f8990f1c`. Actual COM source, HANA factory, V2 four-resource schemas/readers/mapping, atomic cutover/rollback and installed Linux-role/source packaging pass independent review. Initial Items OFFLINE acceptance remains intact. HANA CLIENT_IMPORT/ENGINE/SDK/REAL, Windows file-role and larger-history limits stay separate. See [final extension report](../reports/sap-b1-alt-20261206/remaining-engineering.md).
@@ -1796,6 +1800,41 @@ Lifecycle accounting: added one policy module and its unit test; modified the ex
 handler and operator runbook. Superseded the immediate unbounded reconnect path and the logout-only
 terminal classification. Preserved the existing encrypted revocation operation and all historical
 receipts. No compatibility path, feature flag, schema, migration or deferred cleanup was introduced.
+## 2026-12-06 — Route the restored survey with the queued originals
+
+The signed pilot check timed out after the survey was saved. A traced run needed six Work cycles because each cycle released one document. The host now uses the document router’s existing batch limit, and the acceptance test checks one real release poll followed by native Assimilation, staff correction, and source access withdrawal and restoration. [Stock regression](../../tests/product/test_staff_workflow_evidence.py)
+
+## 2026-12-05 — Run the private Collections loop end to end
+
+The signed Collections journey ran on a private HTTPS listener with separate accounts and background workers. Kiran’s reply updated the original CEO inquiry and the next bank revision moved the brief to NPR 1,200,000 overdue. A fresh Ask with the real model reopened the matching bank rows. [Rehearsal](../plans/shaurya-workspace.md#private-https-collections-rehearsal)
+
+## 2026-12-05 — Keep signed Dispatch replies under their source grants
+
+Puja’s signed W90 reply now follows the current permissions on the records behind her question. The provider-free worker posted her attributed update to the existing CEO inquiry. The CEO’s access disappeared when the receiving-register grant was removed and returned with the same saved content after regrant. [Signed regression](../../tests/product/test_shaurya_dispatch_reply_authority.py)
+
+## 2026-12-05 — Trace the Sunday bank file through to the CEO
+
+Ran the installed workers on two copies of the same Saturday investigation and opened both signed results in Chrome. The paid trial exposed a difference between the original bank row Ask could read and the summary Learning received. The no-match trial showed that Assimilation can update an inquiry before ordinary Learning evaluates it. [Results](../plans/shaurya-workspace.md#december-5-real-model-results)
+
+## 2026-12-04 — Deliver the Tamarind question and update the CEO
+
+Ordinary Learning questions can describe their own evidence need. Inbox retirement uses the investigation’s recorded next step, allowing a relevant question to survive differences in wording and retire when that step changes. The previously rejected draft reached Kiran unchanged in replay. On a fresh real-model trial he received one Finance question, and his signed reply updated the CEO inquiry with BANK-883 and its original source. [Case](../plans/shaurya-workspace.md#blind-tamarind-learning-rehearsal)
+
+## 2026-12-04 — Give Learning the authorized employee directory
+
+Single, batched and resumed Learning investigations now receive the eligible employees linked to the records included in each model request. In a fresh Tamarind trial, the model chose the Finance custodian for the missing bank update. It withdrew the drafted question after a condition validation error. A fresh CEO session displayed the open investigation. [Blind result](../plans/shaurya-workspace.md#blind-tamarind-learning-rehearsal)
+
+## 2026-12-04 — Run blind Learning on Tamarind
+
+Requalified the affected verification records and repaired a document-search path that returned revoked sources. The complete Learning audit and signed rehearsal then passed on the frozen trial code. The real model independently identified the Friday promise and missing bank update, but its saved investigation had no addressed question. [Case and result](../plans/shaurya-workspace.md#blind-tamarind-learning-rehearsal)
+
+## 2026-12-04 — Read an original and return to the CEO’s answer
+
+On a phone, the CEO could open a bank row from a new morning-brief conversation, but closing the row sent them back to the brief. The URL already held the right conversation. Restoring that thread now keeps the answer on Close, Back and reload. Chrome verified the signed source on a 390-pixel screen. On the same saved conversation, reusing permission checks within each read reduced one desktop reopen from 27.6 seconds to 7.8 seconds. Both timing runs used simulated records and made no model calls. [Conversation regression](../../web/src/app/AskConversationContext.test.tsx) · [Revocation regression](../../tests/product/test_company_ask_workflow_discovery.py)
+
+## 2026-12-04 — Carry an invoice report from signed intake into Ask
+
+The direct native adapter originally had no signed route. The reviewed team profile now pins the sender and exact native invoice, and the intake handler uses the existing human report service. In the synthetic signed journey, Sales confirmed the original Friday promise, reopened it and saved a Monday estimate as a correction in Ask. The test also exercised redelivery, attempted review by a different employee, and the original's permission withdrawal and restoration. The Sales role only needed its own reporting scope. [Native journey](../../tests/product/test_whatsapp_invoice_report.py)
 
 ## 2026-12-04 — Check the Collections files at the reporting cutoff
 
@@ -40518,3 +40557,15 @@ Six first-time Sol agents each received a separate staff task without navigation
 ## 2026-12-03 — Prepare the Shaurya CEO for a morning meeting
 
 The CEO can open a ranked briefing from the six authorized workflows, inspect an exact case or original, and return to the same decision. Blind trials on two synthetic mornings exposed a hidden large balance, a misleading staff-reply label, a decision source that lost its return path, and a large unsigned shipment buried among routine items. Two screenshot-only readers subsequently mistook bags lacking a signature for bags still to deliver. The agenda and order case now distinguish physical arrival from signed acceptance. Two simultaneous readers also exposed a database checkout held during a separate authority check. The repaired signed journey covers the CEO and Sales roles, a corrected payment, revoked and restored access, and keyboard return from an original. [Plan and trial criteria](../plans/shaurya-ceo-morning-brief.md) · [Signed browser journey](../../tests/support/test_shaurya_brief_browser.py) · [Concurrent first-open check](../../tests/support/packaged_pilot/browser/shaurya_brief_first_open.mjs)
+
+## 2026-12-05 — Keep an overdue commitment visible to Learning and the CEO
+
+A missed Tamarind discovery had the ordinary staff directory and older bank record. The Collections observation represented the unknown balance without naming the stale cutoff or its consequence for the due promise. Preserve that difference in source-backed State and keep staff replies attributed in the brief. A staff reply cannot verify a payment. Watch for the actual signed delivery and read the same inquiry and original through the CEO account.
+
+The real blind rerun reached Kiran's signed inbox. The reply intake stopped before model contact because the team launcher selected the ordinary State protocol, which cannot open native Search for signed-reply Assimilation. The native signed-reply runner now selects the inline Search prompt and protocol without changing the profile for ordinary Assimilation. Preserve the original reply and failed intake record.
+
+A fresh blind run with the corrected signed-reply profile kept the Tamarind bank inquiry open and chose to inspect more records before contacting Kiran. The signed inboxes remained empty once Learning consumed the full batch. The provider-free run showed the same inquiry and its reply in the next brief while Finance was unverified and again beside the verified NPR 1,200,000 overdue. Keep the autonomous outreach check open.
+
+## 2026-12-05 — Shared inquiry for missing workflow evidence
+
+Collections and Dispatch now admit evidence needs from reviewed source rows and use the native inquiry and inbox. A signed answer augments the same inquiry. The workflow resolves it on the matching bank export or receiving record. The signed provider-free gates check a single delivery, the reported reply, the distinct source resolution and read permissions.

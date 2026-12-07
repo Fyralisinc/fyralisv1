@@ -1,5 +1,9 @@
 # Engineering learnings
 
+## 2026-12-07 — Audit clean merges as well as conflict markers
+
+A facade can merge without markers and still overwrite a different owner using the same constant name. Check producer, importer and runtime destination, then preserve distinct public owners with an executable assertion. Semantic JSON merging must also retain tests added inside a list; matching guarantee counts alone misses that loss. A facade preservation test must check every original name and actual owner without demanding duplicate declarations from a historical release. A generic schema-policy migration recorded before a later table exists will not revisit that table on upgrade; compare the complete fresh and historical schemas and test non-owner access. Formatting normalization needs full Python AST checks before treating a conflict as cosmetic. [Review](../reports/fyralis-all-branch-consolidation-20261207.md).
+
 ## LRN-20261206-SAP-CUTOVER — Safe refusal also needs an executable correction
 
 A failed multi-step switch can be safely disabled yet impossible to retry if its generation was
@@ -522,6 +526,17 @@ recoverable. Do not revoke beneath a live predecessor unless every old writer is
 a stop-first live-lease precondition is the smaller reliable boundary. Expiry after irreversible
 replacement must reauthorize the same unpaired successor; allocating another successor or requiring
 the now-revoked predecessor would turn a temporary QR timeout into permanent operator lockout.
+## 2026-12-05 — Trace the source through each reader
+
+An original can appear in a CEO citation while its posting date is missing from the record sent to Learning. Compare the original row, the actual model input and the saved inquiry. Check which worker recorded the update before asking another worker to repeat it. [Tamarind](../plans/shaurya-workspace.md#december-5-real-model-results)
+
+## 2026-12-04 — Check the model’s actual recipient list
+
+The Tamarind scripted model could use the native employee directory and deliver a signed question. The real model received names in the source documents and a list of owners, but its request omitted the eligible recipients and the evidence linking each to a responsibility. Inspect the outgoing request and the signed employee inbox when qualifying a Learning handoff. [Case](../plans/shaurya-workspace.md#blind-tamarind-learning-rehearsal)
+
+After the directory was included, the model cited the right employee and drafted a relevant question. The validator required the question’s condition to repeat the investigation’s next step exactly. Its correction identified a different field, and the retry dropped the question. Keep the draft, rejection, retry and actual inbox delivery distinguishable in the trial record.
+
+The inbox had a second wording comparison that could retire an otherwise valid question. Comparing the current investigation with its issued resolution test preserves stale-question retirement while allowing an employee to receive a more specific question. Verify both the first delivery and retirement after an actual change to the investigation.
 
 ## 2026-11-21 — Verify the native result of a handoff
 

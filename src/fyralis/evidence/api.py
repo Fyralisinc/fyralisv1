@@ -197,6 +197,8 @@ class EvidenceOutbox(Protocol):
         *,
         semantic_route: SemanticRoute | None = None,
         minimum: int = 1,
+        source_instance_id: SourceInstanceId | None = None,
+        source_principal: PrincipalContext | None = None,
     ) -> tuple[EvidenceRouteEvent, ...]: ...
 
     def claim_outbox_events(

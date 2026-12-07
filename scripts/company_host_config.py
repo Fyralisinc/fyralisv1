@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from pydantic import Field, SecretStr, field_validator, model_validator
 
 from fyralis.app import ANALYTICS_RESOURCES, AnalyticsDomain, AnalyticsService, GoalHostPolicy
+from fyralis.app.whatsapp_intake_review import WhatsAppTextReportProfile
 from fyralis.app.work_artifacts import WorkArtifactService
 from fyralis.execution.operating_inputs import StaffPresetName
 from fyralis.foundation import AccessLabel, Contract
@@ -37,6 +38,9 @@ class CompanyOperator(Contract):
     web_staff_questions: bool = Field(default=False, exclude_if=lambda value: not value)
     simulated_staff_questions: bool = Field(default=False, exclude_if=lambda value: not value)
     invoice_review: bool = Field(default=False, exclude_if=lambda value: not value)
+    whatsapp_text_report_profile: WhatsAppTextReportProfile | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
     invoice_review_evidence: Literal["document_and_voice", "reviewed_document"] = Field(
         default="document_and_voice", exclude_if=lambda value: value == "document_and_voice"
     )
@@ -66,6 +70,13 @@ class CompanyOperator(Contract):
 
         if self.web_staff_questions and self.simulated_staff_questions:
             raise ValueError("Choose one staff channel per roster member")
+        text_reports = self.whatsapp_text_report_profile
+        if text_reports is not None and (
+            text_reports.company_object_id not in self.policy.human_report_owner_object_ids
+            or text_reports.compartment not in self.policy.principal.compartments
+            or set(text_reports.sender_digests) != {str(self.policy.principal.principal_id)}
+        ):
+            raise ValueError("WhatsApp text reports require a reviewed sender and signed report scope")
         return self
 
     @property

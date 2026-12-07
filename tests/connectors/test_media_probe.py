@@ -4,6 +4,8 @@ import ast
 import hashlib
 import json
 import subprocess
+from importlib import import_module
+from typing import NamedTuple
 
 import pytest
 
@@ -20,54 +22,108 @@ from tests.connectors.test_media_reading_core import (
     visual_reply,
 )
 
+_REVIEWED_RELEASE = "7ddbc0b229401ca611974d1b9ce1accbe646ab9b"
 
-def test_ingestion_public_surface_only_adds_media_contracts():
-    """Preserve incoming imports/exports and behavior without rerunning unrelated Learning."""
-    path = "src/fyralis/ingestion/__init__.py"
-    old = ast.parse(
+
+class ImportBinding(NamedTuple):
+    module: str
+    symbol: str
+    name: str
+
+
+class PublicSurface(NamedTuple):
+    bindings: tuple[ImportBinding, ...]
+    exports: tuple[str, ...]
+
+
+def _public_surface(source: str) -> PublicSurface:
+    bindings, exports = [], []
+    for node in ast.parse(source).body:
+        if isinstance(node, ast.ImportFrom) and node.module is not None:
+            bindings.extend(
+                ImportBinding(node.module, alias.name, alias.asname or alias.name)
+                for alias in node.names
+            )
+        elif isinstance(node, ast.Assign) and any(
+            isinstance(target, ast.Name) and target.id == "__all__" for target in node.targets
+        ):
+            exports = ast.literal_eval(node.value)
+        elif (
+            isinstance(node, ast.AugAssign)
+            and isinstance(node.op, ast.Add)
+            and isinstance(node.target, ast.Name)
+            and node.target.id == "__all__"
+        ):
+            exports.extend(ast.literal_eval(node.value))
+    return PublicSurface(tuple(bindings), tuple(exports))
+
+
+def _historical_surface(path: str, revision: str) -> PublicSurface:
+    return _public_surface(
         subprocess.check_output(
-            [
-                "git",
-                "show",
-                "89c4e68b125649ff4f6586fbb61097280489e929:" + path,
-            ],
+            ["git", "show", f"{revision}:{path}"],
             cwd=qualification.ROOT,
             text=True,
         )
     )
-    new = ast.parse((qualification.ROOT / path).read_text())
 
-    def nodes(tree):
-        return [
-            ast.dump(n)
-            for n in tree.body
-            if not (isinstance(n, ast.ImportFrom) and n.module == "fyralis.ingestion.media")
-            and not (
-                isinstance(n, ast.Assign)
-                and any(isinstance(t, ast.Name) and t.id == "__all__" for t in n.targets)
-            )
-        ]
 
-    def exports(tree):
-        return next(
-            ast.literal_eval(n.value)
-            for n in tree.body
-            if isinstance(n, ast.Assign)
-            and any(isinstance(t, ast.Name) and t.id == "__all__" for t in n.targets)
-        )
+def _assert_preserved_surface(original: PublicSurface, current: PublicSurface) -> None:
+    # The integrated release deduplicated and sorted facade declarations. Preserve
+    # every historical name and owner without reinstating duplicate declarations.
+    # Review: docs/reports/fyralis-all-branch-consolidation-20261207.md
+    for name in set(original.exports):
+        assert name in current.exports, f"Historical export removed: {name}"
+    for binding in set(original.bindings):
+        assert binding in current.bindings, f"Historical import removed: {binding}"
+    original_by_name = {binding.name: binding for binding in original.bindings}
+    current_by_name = {binding.name: binding for binding in current.bindings}
+    for name, binding in original_by_name.items():
+        assert current_by_name.get(name) == binding, f"Historical import rebound: {name}"
 
-    assert nodes(old) == nodes(new)
-    original, current = exports(old), exports(new)
-    assert [name for name in current if name in original] == original
-    assert set(current) - set(original) == {
-        "MediaFragment",
-        "MediaInspection",
-        "MediaInterpretation",
-        "MediaOccurrence",
-        "MediaPosition",
-        "MediaUnitReading",
-        "MediaUsage",
+
+def _assert_media_surface(
+    path: str, revision: str, modules: tuple[str, ...], added: set[str]
+) -> None:
+    original = _historical_surface(path, revision)
+    released = _historical_surface(path, _REVIEWED_RELEASE)
+    current = _public_surface((qualification.ROOT / path).read_text())
+    _assert_preserved_surface(original, current)
+    media = tuple(binding for binding in current.bindings if binding.module in modules)
+    released_media = tuple(binding for binding in released.bindings if binding.module in modules)
+    assert set(media) == set(released_media)
+    assert len(media) == len(set(media)), "Duplicate media import declaration"
+    media_names = {binding.name for binding in media}
+    assert {name for name in current.exports if name in media_names} == {
+        name for name in released.exports if name in media_names
     }
+    assert all(current.exports.count(name) == 1 for name in media_names)
+    assert added <= set(current.exports) - set(original.exports)
+    assert added <= media_names
+    package = path.removeprefix("src/").removesuffix("/__init__.py").replace("/", ".")
+    runtime = import_module(package)
+    assert tuple(runtime.__all__) == current.exports
+    for binding in {item.name: item for item in (*original.bindings, *media)}.values():
+        assert getattr(runtime, binding.name) is getattr(
+            import_module(binding.module), binding.symbol
+        ), f"Runtime export has a different defining object: {binding.name}"
+
+
+def test_ingestion_public_surface_only_adds_media_contracts():
+    _assert_media_surface(
+        "src/fyralis/ingestion/__init__.py",
+        "89c4e68b125649ff4f6586fbb61097280489e929",
+        ("fyralis.ingestion.media",),
+        {
+            "MediaFragment",
+            "MediaInspection",
+            "MediaInterpretation",
+            "MediaOccurrence",
+            "MediaPosition",
+            "MediaUnitReading",
+            "MediaUsage",
+        },
+    )
 
 
 @pytest.mark.parametrize(
@@ -103,22 +159,28 @@ def test_ingestion_public_surface_only_adds_media_contracts():
     ],
 )
 def test_cli_exports_preserve_existing_surface(path, module, added):
-    baseline = subprocess.check_output(
-        ["git", "show", "3b815cb1:" + path], cwd=qualification.ROOT, text=True
+    _assert_media_surface(path, "3b815cb1777624d56c2e1aa44cbeafc1b4ed3af6", module, added)
+
+
+def test_additive_media_surface_still_rejects_historical_removal_and_rebinding():
+    original = PublicSurface((ImportBinding("source", "Display", "Display"),), ("Display",))
+    added = ImportBinding("new_source", "Other", "Other")
+    current = PublicSurface((*original.bindings, added), (*original.exports, added.name))
+    _assert_preserved_surface(original, current)
+    with pytest.raises(AssertionError, match="Historical export removed"):
+        _assert_preserved_surface(original, current._replace(exports=(added.name,)))
+    other = ImportBinding("source", "Second", "Second")
+    duplicated = PublicSurface(
+        (*original.bindings, other, *original.bindings),
+        (*original.exports, "Second", *original.exports),
     )
-    old, new = ast.parse(baseline), ast.parse((qualification.ROOT / path).read_text())
-
-    def without_added(tree):
-        for node in tree.body:
-            if isinstance(node, ast.ImportFrom) and node.module in module:
-                continue
-            if isinstance(node, ast.Assign) and any(
-                isinstance(t, ast.Name) and t.id == "__all__" for t in node.targets
-            ):
-                node.value.elts = [e for e in node.value.elts if e.value not in added]
-            yield ast.dump(node)
-
-    assert list(without_added(old)) == list(without_added(new))
+    reordered = PublicSurface((other, *current.bindings), ("Second", *current.exports))
+    _assert_preserved_surface(duplicated, reordered)
+    with pytest.raises(AssertionError, match="Historical import removed"):
+        _assert_preserved_surface(duplicated, reordered._replace(bindings=current.bindings))
+    rebound = ImportBinding("other_source", "Display", "Display")
+    with pytest.raises(AssertionError, match="Historical import rebound"):
+        _assert_preserved_surface(original, current._replace(bindings=(*current.bindings, rebound)))
 
 
 def fixtures(directory):

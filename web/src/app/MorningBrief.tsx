@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from "react";
-import { useQueries, useQueryClient } from "@tanstack/react-query";
+import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "../api/client";
 import {
   readWorkflowWorkspace,
@@ -334,15 +334,63 @@ function exactLocation(
   };
 }
 
+function WorkflowReply({
+  identity,
+  workspace,
+  item,
+  onOpenSource,
+}: {
+  identity: string;
+  workspace: StaffWorkspace;
+  item: MorningBriefSignal;
+  onOpenSource: Props["onOpenSource"];
+}) {
+  const query = useQuery({
+    queryKey: ["workflow-brief-reply", identity, workspace.kind, item.subscriptionId, item.caseId],
+    queryFn: ({ signal }) => readWorkflowWorkspace(workspace.kind, {
+      subscriptionId: item.subscriptionId,
+      caseId: item.caseId,
+      signal,
+    }),
+    refetchOnMount: "always",
+    gcTime: 0,
+    retry: false,
+  });
+  const reply = query.isSuccess && query.isFetchedAfterMount && !query.isFetching
+    ? query.data.latest_inquiry_reply ?? query.data.selected_case?.understanding?.latest_inquiry_reply
+    : null;
+  if (!reply) return null;
+  return (
+    <div>
+      <p>
+        <strong>{reply.author ? `Reported by ${reply.author}` : "Signed staff reply"}</strong>
+        {" · "}<time dateTime={reply.reported_at}>{stamp(reply.reported_at, workspace.reporting_timezone)}</time>
+      </p>
+      <p>{reply.text}</p>
+      <button
+        type="button"
+        className="morning-brief-button"
+        onClick={() => onOpenSource(reply.evidence_id, { title: "Signed staff reply" })}
+      >
+        Open original reply
+      </button>
+    </div>
+  );
+}
+
 function SignalList({
+  identity,
   items,
   bySubscription,
   onNavigate,
+  onOpenSource,
   compact = false,
 }: {
+  identity: string;
   items: MorningBriefSignal[];
   bySubscription: Map<string, StaffWorkspace>;
   onNavigate: Props["onNavigate"];
+  onOpenSource: Props["onOpenSource"];
   compact?: boolean;
 }) {
   return (
@@ -366,6 +414,9 @@ function SignalList({
             </div>
             <p className="morning-brief-headline">{item.headline}</p>
             {item.comparison && <p>{item.comparison}</p>}
+            {(workspace.kind === "collections" || workspace.kind === "dispatch") && (
+              <WorkflowReply identity={identity} workspace={workspace} item={item} onOpenSource={onOpenSource} />
+            )}
             {!compact && item.importance && <p>{item.importance}</p>}
             {(item.owner || item.nextStep || (!compact && item.dueAt)) && (
               <p className="morning-brief-next">
@@ -618,6 +669,7 @@ export function MorningBrief({
           await client.invalidateQueries(filters);
         }),
       );
+      await client.invalidateQueries({ queryKey: ["collections-brief-reply", identity], type: "active" });
     } finally {
       setRefreshing(false);
     }
@@ -759,6 +811,8 @@ export function MorningBrief({
           <h2 id={`${heading}-agenda`}>Meeting agenda</h2>
           {facts.agenda.length > 0 && (
             <SignalList
+              identity={identity}
+              onOpenSource={onOpenSource}
               items={facts.agenda}
               bySubscription={bySubscription}
               onNavigate={onNavigate}
@@ -953,6 +1007,12 @@ export function MorningBrief({
                               {largestReviewedInvoice.headline}
                             </span>
                           </BriefLink>
+                          <WorkflowReply
+                            identity={identity}
+                            workspace={largestReviewedWorkspace}
+                            item={largestReviewedInvoice}
+                            onOpenSource={onOpenSource}
+                          />
                           {largestHasNoActiveFollowUp && (
                             <small>
                               Outside automatic collections follow-up.
@@ -987,6 +1047,9 @@ export function MorningBrief({
                 >
                   Open {visibilityGap.title}
                 </BriefLink>
+                {(gapWorkspace.kind === "collections" || gapWorkspace.kind === "dispatch") && (
+                  <WorkflowReply identity={identity} workspace={gapWorkspace} item={visibilityGap} onOpenSource={onOpenSource} />
+                )}
               </>
             ) : (
               <p>
@@ -1008,6 +1071,8 @@ export function MorningBrief({
         >
           <h2 id={`${heading}-outcomes`}>Verified follow-up outcomes</h2>
           <SignalList
+            identity={identity}
+            onOpenSource={onOpenSource}
             items={facts.outcomes}
             bySubscription={bySubscription}
             onNavigate={onNavigate}
@@ -1021,6 +1086,8 @@ export function MorningBrief({
           <section aria-labelledby={`${heading}-follow-ups`}>
             <h2 id={`${heading}-follow-ups`}>Other follow-ups</h2>
             <SignalList
+              identity={identity}
+              onOpenSource={onOpenSource}
               items={otherFollowUps}
               bySubscription={bySubscription}
               onNavigate={onNavigate}

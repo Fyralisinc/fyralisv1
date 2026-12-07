@@ -126,7 +126,7 @@
   overflow: auto;
   overscroll-behavior: contain;
 }
-.shaurya-conversation-wrap { display: contents; }
+
 .shaurya-setup-back { width: min(100%, 816px); margin: 0 auto; padding-inline: 16px; }
 .shaurya-setup-back button { min-height: 44px; border: 0; background: transparent; color: var(--muted); }
 .shaurya-brief-return {
@@ -156,16 +156,25 @@
   font-weight: 600;
   line-height: 1.2;
 }
-.shaurya-ask-layout > .ask-conversation.is-composing {
-  width: 100%;
-  max-height: none;
-  padding: 0;
-  margin-bottom: 28px;
+.shaurya-shell > .ask-dock {
+  padding: 8px clamp(12px, 3vw, 28px) max(10px, env(safe-area-inset-bottom));
+  border-block-start: 1px solid var(--line);
+  background: var(--paper);
 }
-.shaurya-ask-layout .conversation-content > .conversation-inline-header strong,
-.shaurya-ask-layout .conversation-inline-header > div > svg,
-.shaurya-ask-layout .conversation-inline-header button[aria-label="Close Ask Fyralis"] { display: none; }
-.shaurya-ask-layout .conversation-inline-header > div > span { font-size: var(--type-control); }
+.shaurya-shell > .ask-dock .ask-dock-inner {
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+.shaurya-shell > .ask-dock .ask-launcher { height: 48px; }
+.shaurya-shell > .ask-dock.is-open .ask-launcher { height: 0; }
+.shaurya-shell .shaurya-decision-ask,
+.shaurya-shell .source-drawer .source-conversation-actions {
+  position: sticky;
+  bottom: 0;
+  background: var(--surface);
+  z-index: 1;
+}
+.shaurya-decision-ask .ask-launcher { color: var(--accent); }
 .shaurya-route-message p { color: var(--muted); }
 .shaurya-workflow-home-heading {
   display: flex;

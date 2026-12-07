@@ -3,10 +3,8 @@
 from datetime import datetime
 from typing import TYPE_CHECKING, Any, Literal
 
-from fyralis.answering.product_requests import PostgresProductRequests
-from fyralis.app.decisions import DecisionService
-from fyralis.app.workflow_authoring import WorkflowAuthoringService
-from fyralis.app.workflow_authoring_store import AuthoringNotFound
+from fyralis.answering import PostgresProductRequests
+from fyralis.app import AuthoringNotFound, DecisionService, WorkflowAuthoringService
 from fyralis.execution import (
     AskPreparationContext,
     PreparationCommand,
@@ -14,13 +12,13 @@ from fyralis.execution import (
     WorkFrame,
     WorkNotFound,
     WorkService,
+    completion_satisfied,
 )
-from fyralis.execution.runner import completion_satisfied
 from fyralis.foundation import Contract, ObjectId, PrincipalContext
 from fyralis.product.work_assignments import list_assignments, read_assignment
 
 if TYPE_CHECKING:
-    from fyralis.app.company_work_installation import CompanyWorkInstallation
+    from fyralis.app import CompanyWorkInstallation
 
 State = Literal[
     "queued",

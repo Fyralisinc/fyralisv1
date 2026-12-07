@@ -25,7 +25,7 @@ from fyralis.app.capability_requests import (
     CapabilityRequestService,
     CapabilityReviewCommand,
 )
-from fyralis.app.company_work_installation import CompanyWorkInstallation
+from fyralis.app.company_work_installation import CompanyWorkInstallation, UploadIntent
 from fyralis.app.invoice_exports import InvoiceExports
 from fyralis.app.jagadamba_analytics import (
     ANALYTICS_RESOURCES,
@@ -83,6 +83,7 @@ from fyralis.app.goal_clarifications import (
     GoalClarificationDenied,
     GoalClarificationReceipt,
     GoalClarificationService,
+    HumanFeedbackOrigin,
     HumanFeedbackRequest,
     HumanGoalClarificationRequest,
 )
@@ -266,6 +267,7 @@ __all__ = [
     "GoalRelationWriteRequest",
     "GoalRouteWriteRequest",
     "GoalWithGap",
+    "HumanFeedbackOrigin",
     "HumanFeedbackRequest",
     "HumanGoalClarificationRequest",
     "IdentityIngestionResult",
@@ -410,4 +412,137 @@ from fyralis.app.release_profile import (
 
 __all__ += [
     "WHATSAPP_INTAKE_ONLY",
+]
+
+from fyralis.app.receivables_case_evidence import RESOURCE as RECEIVABLES_CASE_RESOURCE
+from fyralis.app.receivables_case_evidence import SOURCE as RECEIVABLES_CASE_SOURCE
+from fyralis.app.receivables_case_evidence import observation_key as receivables_observation_key
+from fyralis.app.collection_promises import CollectionSource
+from fyralis.app.jagadamba_staff_presets import PRESETS as STAFF_WORKFLOW_PRESETS
+from fyralis.app.record_followups import (
+    FollowUpConflict,
+    FollowUpFinanceOpening,
+    FollowUpRecord,
+    FollowUpSource,
+    FollowUpUpdate,
+    FollowUpUpdateCommand,
+    IssueFollowUp,
+    RecordFollowUp,
+    RecordFollowUps,
+    SharedFollowUpStatus,
+    VerifiedFollowUpSource,
+)
+from fyralis.app.staff_case_activation import ActivationReview, ActivationReviews, ReviewPending
+from fyralis.app.staff_case_monitor import (
+    MonitorConflict,
+    MonitorControl,
+    MonitorView,
+    control_monitor,
+    monitor_view,
+)
+from fyralis.app.staff_cases import (
+    STAFF_PRESET_PREFIX,
+    CollectionsPromiseReview,
+    StaffCase,
+    StaffCaseReplyReview,
+    StaffCaseService,
+    StaffCaseSubscription,
+    accepted_staff_case_source,
+)
+from fyralis.app.staff_collection_cutoff import REPORTING_CUTOFF_COLUMN, latest_collections_cutoff
+from fyralis.app.staff_collections_evidence import (
+    STAFF_COLLECTIONS_SOURCE,
+    StaffCollectionsEvidence,
+    staff_collection_case_key,
+    staff_collection_reference,
+)
+from fyralis.app.staff_preset_runtime import PresetSource
+from fyralis.app.staff_question_work import SEND as STAFF_QUESTION_SEND
+from fyralis.app.staff_question_work import SentQuestion
+from fyralis.app.staff_questions import ReplyCommand, StaffChannel, StaffQuestion, StaffQuestionClosed
+from fyralis.app.staff_subscription_plans import plan_subscription
+from fyralis.app.staff_workflow_evidence import (
+    STAFF_WORKFLOW_RECORD_SOURCE,
+    staff_workflow_record_reference,
+)
+from fyralis.app.staff_workflow_records import (
+    STAFF_EXPORT_MEDIA_TYPE,
+    DecimalText,
+    DomainObservation,
+    DomainProjection,
+    DomainRecord,
+    build_workflow_domain,
+    find_workflow_records,
+    historical_workflow_collection_postings,
+    inspect_staff_export,
+    read_preset_observations,
+    read_staff_original_rows,
+    source_record_id,
+    workflow_work_inputs_changed,
+)
+from fyralis.app.understanding import UnderstandingEntry
+
+__all__ += [
+    "RECEIVABLES_CASE_RESOURCE",
+    "RECEIVABLES_CASE_SOURCE",
+    "REPORTING_CUTOFF_COLUMN",
+    "STAFF_COLLECTIONS_SOURCE",
+    "STAFF_EXPORT_MEDIA_TYPE",
+    "STAFF_PRESET_PREFIX",
+    "STAFF_QUESTION_SEND",
+    "STAFF_WORKFLOW_PRESETS",
+    "STAFF_WORKFLOW_RECORD_SOURCE",
+    "ActivationReview",
+    "ActivationReviews",
+    "CollectionSource",
+    "CollectionsPromiseReview",
+    "DecimalText",
+    "DomainObservation",
+    "DomainProjection",
+    "DomainRecord",
+    "FollowUpConflict",
+    "FollowUpFinanceOpening",
+    "FollowUpRecord",
+    "FollowUpSource",
+    "FollowUpUpdate",
+    "FollowUpUpdateCommand",
+    "IssueFollowUp",
+    "MonitorConflict",
+    "MonitorControl",
+    "MonitorView",
+    "PresetSource",
+    "RecordFollowUp",
+    "RecordFollowUps",
+    "ReplyCommand",
+    "ReviewPending",
+    "SentQuestion",
+    "SharedFollowUpStatus",
+    "StaffCase",
+    "StaffCaseReplyReview",
+    "StaffCaseService",
+    "StaffCaseSubscription",
+    "StaffChannel",
+    "StaffCollectionsEvidence",
+    "StaffQuestion",
+    "StaffQuestionClosed",
+    "UnderstandingEntry",
+    "UploadIntent",
+    "VerifiedFollowUpSource",
+    "accepted_staff_case_source",
+    "build_workflow_domain",
+    "control_monitor",
+    "find_workflow_records",
+    "historical_workflow_collection_postings",
+    "inspect_staff_export",
+    "latest_collections_cutoff",
+    "monitor_view",
+    "plan_subscription",
+    "read_preset_observations",
+    "read_staff_original_rows",
+    "receivables_observation_key",
+    "source_record_id",
+    "staff_collection_case_key",
+    "staff_collection_reference",
+    "staff_workflow_record_reference",
+    "workflow_work_inputs_changed",
 ]

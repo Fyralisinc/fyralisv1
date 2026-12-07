@@ -47,6 +47,7 @@ def test_fresh_delivery_rechecks_authority_and_restoration_reads_without_rerun(o
                 "status": "pending",
                 "question_request": request.model_dump(mode="json"),
                 "elapsed_ms": 12,
+                "control_request": None,
                 "release_receipt": {} if origin == "synthesis" else None,
                 "body_digest": hashlib.sha256(
                     ProductAskRequest(question=request.question, request_id="delivery")

@@ -68973,6 +68973,41 @@
     },
     "required": []
   },
+  "fyralis.answering.types.WorkspaceAskScope": {
+    "additionalProperties": false,
+    "properties": {
+      "case_id": {
+        "anyOf": [
+          {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Case Id"
+      },
+      "snapshot_id": {
+        "maxLength": 512,
+        "minLength": 1,
+        "title": "Snapshot Id",
+        "type": "string"
+      },
+      "subscription_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Subscription Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "subscription_id",
+      "snapshot_id"
+    ]
+  },
   "fyralis.app.analytics_preferences.LogTaughtFollowUp": {
     "additionalProperties": false,
     "properties": {
@@ -72675,6 +72710,60 @@
       "evidence"
     ]
   },
+  "fyralis.app.company_work_installation.UploadIntent": {
+    "additionalProperties": false,
+    "properties": {
+      "artifact_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Artifact Id",
+        "type": "string"
+      },
+      "byte_count": {
+        "maximum": 16777216,
+        "minimum": 0,
+        "title": "Byte Count",
+        "type": "integer"
+      },
+      "expected_revision": {
+        "anyOf": [
+          {
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Expected Revision"
+      },
+      "media_type": {
+        "maxLength": 150,
+        "minLength": 1,
+        "title": "Media Type",
+        "type": "string"
+      },
+      "resource_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Resource Id",
+        "type": "string"
+      },
+      "sha256": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Sha256",
+        "type": "string"
+      }
+    },
+    "required": [
+      "resource_id",
+      "artifact_id",
+      "sha256",
+      "byte_count",
+      "media_type"
+    ]
+  },
   "fyralis.app.decisions.DecisionCommitRequest": {
     "additionalProperties": false,
     "properties": {
@@ -73982,6 +74071,59 @@
       "goal_version_id",
       "assessment_id",
       "question_id"
+    ]
+  },
+  "fyralis.app.goal_clarifications.HumanFeedbackOrigin": {
+    "additionalProperties": false,
+    "properties": {
+      "channel": {
+        "enum": [
+          "ask",
+          "whatsapp"
+        ],
+        "title": "Channel",
+        "type": "string"
+      },
+      "digest": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Digest"
+      },
+      "locator": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Locator"
+      },
+      "received_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Received At"
+      }
+    },
+    "required": [
+      "channel"
     ]
   },
   "fyralis.app.goal_clarifications.HumanFeedbackRequest": {
@@ -86717,6 +86859,685 @@
       "original_url"
     ]
   },
+  "fyralis.app.record_followups.FollowUpFinanceOpening": {
+    "$defs": {
+      "VerifiedFollowUpSource": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_id": {
+            "title": "Artifact Id",
+            "type": "string"
+          },
+          "evidence_id": {
+            "minLength": 1,
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "logical_revision": {
+            "exclusiveMinimum": 0,
+            "title": "Logical Revision",
+            "type": "integer"
+          },
+          "resource_id": {
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "row_numbers": {
+            "items": {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            "minItems": 1,
+            "title": "Row Numbers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "resource_id",
+          "artifact_id",
+          "logical_revision",
+          "evidence_id",
+          "row_numbers"
+        ],
+        "title": "VerifiedFollowUpSource",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "bank_source": {
+        "$ref": "#/$defs/VerifiedFollowUpSource"
+      },
+      "currency": {
+        "const": "NPR",
+        "title": "Currency",
+        "type": "string"
+      },
+      "net_posted": {
+        "pattern": "^-?\\d+(?:\\.\\d+)?$",
+        "title": "Net Posted",
+        "type": "string"
+      }
+    },
+    "required": [
+      "currency",
+      "net_posted",
+      "bank_source"
+    ]
+  },
+  "fyralis.app.record_followups.FollowUpRecord": {
+    "$defs": {
+      "FollowUpFinanceOpening": {
+        "additionalProperties": false,
+        "properties": {
+          "bank_source": {
+            "$ref": "#/$defs/VerifiedFollowUpSource"
+          },
+          "currency": {
+            "const": "NPR",
+            "title": "Currency",
+            "type": "string"
+          },
+          "net_posted": {
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Net Posted",
+            "type": "string"
+          }
+        },
+        "required": [
+          "currency",
+          "net_posted",
+          "bank_source"
+        ],
+        "title": "FollowUpFinanceOpening",
+        "type": "object"
+      },
+      "FollowUpSource": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_id": {
+            "title": "Artifact Id",
+            "type": "string"
+          },
+          "evidence_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Id"
+          },
+          "logical_revision": {
+            "title": "Logical Revision",
+            "type": "integer"
+          },
+          "resource_id": {
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "row_numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Row Numbers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "resource_id",
+          "artifact_id",
+          "logical_revision",
+          "evidence_id",
+          "row_numbers"
+        ],
+        "title": "FollowUpSource",
+        "type": "object"
+      },
+      "VerifiedFollowUpSource": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_id": {
+            "title": "Artifact Id",
+            "type": "string"
+          },
+          "evidence_id": {
+            "minLength": 1,
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "logical_revision": {
+            "exclusiveMinimum": 0,
+            "title": "Logical Revision",
+            "type": "integer"
+          },
+          "resource_id": {
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "row_numbers": {
+            "items": {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            "minItems": 1,
+            "title": "Row Numbers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "resource_id",
+          "artifact_id",
+          "logical_revision",
+          "evidence_id",
+          "row_numbers"
+        ],
+        "title": "VerifiedFollowUpSource",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "case_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Case Id",
+        "type": "string"
+      },
+      "finance_opening": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/FollowUpFinanceOpening"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "record_key": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Record Key",
+        "type": "array"
+      },
+      "record_label": {
+        "maxLength": 512,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Record Label",
+        "type": "string"
+      },
+      "snapshot_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Snapshot Id",
+        "type": "string"
+      },
+      "source_refs": {
+        "items": {
+          "$ref": "#/$defs/FollowUpSource"
+        },
+        "minItems": 1,
+        "title": "Source Refs",
+        "type": "array"
+      },
+      "subscription_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Subscription Id",
+        "type": "string"
+      },
+      "workflow": {
+        "enum": [
+          "collections",
+          "orders",
+          "lost_sales",
+          "dispatch",
+          "management",
+          "daily"
+        ],
+        "title": "Workflow",
+        "type": "string"
+      }
+    },
+    "required": [
+      "workflow",
+      "subscription_id",
+      "case_id",
+      "record_key",
+      "record_label",
+      "snapshot_id",
+      "source_refs"
+    ]
+  },
+  "fyralis.app.record_followups.FollowUpSource": {
+    "additionalProperties": false,
+    "properties": {
+      "artifact_id": {
+        "title": "Artifact Id",
+        "type": "string"
+      },
+      "evidence_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Evidence Id"
+      },
+      "logical_revision": {
+        "title": "Logical Revision",
+        "type": "integer"
+      },
+      "resource_id": {
+        "title": "Resource Id",
+        "type": "string"
+      },
+      "row_numbers": {
+        "items": {
+          "type": "integer"
+        },
+        "title": "Row Numbers",
+        "type": "array"
+      }
+    },
+    "required": [
+      "resource_id",
+      "artifact_id",
+      "logical_revision",
+      "evidence_id",
+      "row_numbers"
+    ]
+  },
+  "fyralis.app.record_followups.FollowUpUpdate": {
+    "additionalProperties": false,
+    "properties": {
+      "author_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Author Id",
+        "type": "string"
+      },
+      "posted_at": {
+        "format": "date-time",
+        "title": "Posted At",
+        "type": "string"
+      },
+      "text": {
+        "title": "Text",
+        "type": "string"
+      },
+      "update_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Update Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "update_id",
+      "author_id",
+      "text",
+      "posted_at"
+    ]
+  },
+  "fyralis.app.record_followups.FollowUpUpdateCommand": {
+    "additionalProperties": false,
+    "properties": {
+      "command_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Command Id",
+        "type": "string"
+      },
+      "text": {
+        "maxLength": 1000,
+        "minLength": 1,
+        "title": "Text",
+        "type": "string"
+      }
+    },
+    "required": [
+      "command_id",
+      "text"
+    ]
+  },
+  "fyralis.app.record_followups.IssueFollowUp": {
+    "additionalProperties": false,
+    "properties": {
+      "command_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Command Id",
+        "type": "string"
+      },
+      "due_date": {
+        "format": "date",
+        "title": "Due Date",
+        "type": "string"
+      },
+      "instruction": {
+        "anyOf": [
+          {
+            "maxLength": 500,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Instruction"
+      },
+      "owner_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Owner Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "command_id",
+      "owner_id",
+      "due_date"
+    ]
+  },
+  "fyralis.app.record_followups.RecordFollowUp": {
+    "additionalProperties": false,
+    "properties": {
+      "accepted_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Accepted At"
+      },
+      "due_date": {
+        "format": "date",
+        "title": "Due Date",
+        "type": "string"
+      },
+      "follow_up_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Follow Up Id",
+        "type": "string"
+      },
+      "instruction": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Instruction"
+      },
+      "latest_update_id": {
+        "anyOf": [
+          {
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Latest Update Id"
+      },
+      "owner_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Owner Id",
+        "type": "string"
+      },
+      "record_label": {
+        "title": "Record Label",
+        "type": "string"
+      },
+      "requested_at": {
+        "format": "date-time",
+        "title": "Requested At",
+        "type": "string"
+      },
+      "requested_by": {
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Requested By",
+        "type": "string"
+      },
+      "status": {
+        "enum": [
+          "requested",
+          "accepted"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "updated_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Updated At"
+      },
+      "workflow": {
+        "enum": [
+          "collections",
+          "orders",
+          "lost_sales",
+          "dispatch",
+          "management",
+          "daily"
+        ],
+        "title": "Workflow",
+        "type": "string"
+      }
+    },
+    "required": [
+      "follow_up_id",
+      "workflow",
+      "record_label",
+      "requested_by",
+      "owner_id",
+      "due_date",
+      "instruction",
+      "requested_at",
+      "accepted_at",
+      "status"
+    ]
+  },
+  "fyralis.app.record_followups.SharedFollowUpStatus": {
+    "$defs": {
+      "VerifiedFollowUpSource": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_id": {
+            "title": "Artifact Id",
+            "type": "string"
+          },
+          "evidence_id": {
+            "minLength": 1,
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "logical_revision": {
+            "exclusiveMinimum": 0,
+            "title": "Logical Revision",
+            "type": "integer"
+          },
+          "resource_id": {
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "row_numbers": {
+            "items": {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            "minItems": 1,
+            "title": "Row Numbers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "resource_id",
+          "artifact_id",
+          "logical_revision",
+          "evidence_id",
+          "row_numbers"
+        ],
+        "title": "VerifiedFollowUpSource",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "accepted_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Accepted At"
+      },
+      "bank_source": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/VerifiedFollowUpSource"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "due_date": {
+        "format": "date",
+        "title": "Due Date",
+        "type": "string"
+      },
+      "follow_up_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Follow Up Id",
+        "type": "string"
+      },
+      "owner_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Owner Id",
+        "type": "string"
+      },
+      "record_label": {
+        "title": "Record Label",
+        "type": "string"
+      },
+      "requested_at": {
+        "format": "date-time",
+        "title": "Requested At",
+        "type": "string"
+      },
+      "source": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/VerifiedFollowUpSource"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "follow_up_id",
+      "record_label",
+      "owner_id",
+      "due_date",
+      "requested_at",
+      "accepted_at",
+      "source",
+      "bank_source"
+    ]
+  },
+  "fyralis.app.record_followups.VerifiedFollowUpSource": {
+    "additionalProperties": false,
+    "properties": {
+      "artifact_id": {
+        "title": "Artifact Id",
+        "type": "string"
+      },
+      "evidence_id": {
+        "minLength": 1,
+        "title": "Evidence Id",
+        "type": "string"
+      },
+      "logical_revision": {
+        "exclusiveMinimum": 0,
+        "title": "Logical Revision",
+        "type": "integer"
+      },
+      "resource_id": {
+        "title": "Resource Id",
+        "type": "string"
+      },
+      "row_numbers": {
+        "items": {
+          "exclusiveMinimum": 0,
+          "type": "integer"
+        },
+        "minItems": 1,
+        "title": "Row Numbers",
+        "type": "array"
+      }
+    },
+    "required": [
+      "resource_id",
+      "artifact_id",
+      "logical_revision",
+      "evidence_id",
+      "row_numbers"
+    ]
+  },
   "fyralis.app.runtime_settings.RuntimeSettings": {
     "$defs": {
       "AssimilationSettings": {
@@ -93003,6 +93824,3812 @@
       "corpus_digest"
     ]
   },
+  "fyralis.app.staff_case_activation.ActivationReview": {
+    "$defs": {
+      "CapabilityBindingRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Capability Id",
+            "type": "string"
+          },
+          "capability_version": {
+            "minimum": 1,
+            "title": "Capability Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capability_id",
+          "capability_version",
+          "binding_version"
+        ],
+        "title": "CapabilityBindingRef",
+        "type": "object"
+      },
+      "JsonValue": {},
+      "PrincipalContext": {
+        "additionalProperties": false,
+        "properties": {
+          "compartments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "policy_version": {
+            "minimum": 1,
+            "title": "Policy Version",
+            "type": "integer"
+          },
+          "principal_id": {
+            "title": "Principal Id",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "principal_id",
+          "policy_version"
+        ],
+        "title": "PrincipalContext",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "expires_at": {
+        "format": "date-time",
+        "title": "Expires At",
+        "type": "string"
+      },
+      "method": {
+        "$ref": "#/$defs/CapabilityBindingRef"
+      },
+      "owner": {
+        "$ref": "#/$defs/PrincipalContext"
+      },
+      "plan": {
+        "additionalProperties": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "title": "Plan",
+        "type": "object"
+      }
+    },
+    "required": [
+      "owner",
+      "expires_at",
+      "method",
+      "plan"
+    ]
+  },
+  "fyralis.app.staff_case_monitor.MonitorControl": {
+    "additionalProperties": false,
+    "properties": {
+      "action": {
+        "enum": [
+          "pause",
+          "resume"
+        ],
+        "title": "Action",
+        "type": "string"
+      },
+      "command_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Command Id",
+        "type": "string"
+      },
+      "expected_revision": {
+        "minimum": 0,
+        "title": "Expected Revision",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "action",
+      "expected_revision",
+      "command_id"
+    ]
+  },
+  "fyralis.app.staff_case_monitor.MonitorView": {
+    "$defs": {
+      "CapabilityBindingRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Capability Id",
+            "type": "string"
+          },
+          "capability_version": {
+            "minimum": 1,
+            "title": "Capability Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capability_id",
+          "capability_version",
+          "binding_version"
+        ],
+        "title": "CapabilityBindingRef",
+        "type": "object"
+      },
+      "MonitorEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "pause",
+              "resume"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "actor_id": {
+            "title": "Actor Id",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "revision": {
+            "exclusiveMinimum": 0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision",
+          "action",
+          "actor_id",
+          "occurred_at"
+        ],
+        "title": "MonitorEvent",
+        "type": "object"
+      },
+      "MonitorRule": {
+        "additionalProperties": false,
+        "properties": {
+          "comparison": {
+            "title": "Comparison",
+            "type": "string"
+          },
+          "operation": {
+            "title": "Operation",
+            "type": "string"
+          },
+          "threshold": {
+            "title": "Threshold",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation",
+          "comparison",
+          "threshold"
+        ],
+        "title": "MonitorRule",
+        "type": "object"
+      },
+      "MonitorSettings": {
+        "additionalProperties": false,
+        "properties": {
+          "authoring_id": {
+            "title": "Authoring Id",
+            "type": "string"
+          },
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "follow_up_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follow Up Seconds"
+          },
+          "max_cases": {
+            "title": "Max Cases",
+            "type": "integer"
+          },
+          "max_runs": {
+            "title": "Max Runs",
+            "type": "integer"
+          },
+          "method": {
+            "$ref": "#/$defs/CapabilityBindingRef"
+          },
+          "next_check_at": {
+            "default": null,
+            "title": "Next Check At",
+            "type": "null"
+          },
+          "opening": {
+            "$ref": "#/$defs/MonitorRule"
+          },
+          "run_now_available": {
+            "const": false,
+            "default": false,
+            "title": "Run Now Available",
+            "type": "boolean"
+          },
+          "settlement": {
+            "$ref": "#/$defs/MonitorRule"
+          },
+          "source_resource_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Source Resource Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "authoring_id",
+          "method",
+          "ends_at",
+          "follow_up_seconds",
+          "max_cases",
+          "max_runs",
+          "source_resource_ids",
+          "opening",
+          "settlement"
+        ],
+        "title": "MonitorSettings",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "activity": {
+        "items": {
+          "$ref": "#/$defs/MonitorEvent"
+        },
+        "title": "Activity",
+        "type": "array"
+      },
+      "available_actions": {
+        "items": {
+          "enum": [
+            "pause",
+            "resume"
+          ],
+          "type": "string"
+        },
+        "title": "Available Actions",
+        "type": "array"
+      },
+      "last_checked_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Last Checked At"
+      },
+      "last_successful_input_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Last Successful Input At"
+      },
+      "revision": {
+        "minimum": 0,
+        "title": "Revision",
+        "type": "integer"
+      },
+      "settings": {
+        "$ref": "#/$defs/MonitorSettings"
+      },
+      "state": {
+        "enum": [
+          "active",
+          "paused",
+          "disabled",
+          "degraded",
+          "unknown"
+        ],
+        "title": "State",
+        "type": "string"
+      }
+    },
+    "required": [
+      "state",
+      "revision",
+      "available_actions",
+      "last_checked_at",
+      "last_successful_input_at",
+      "settings",
+      "activity"
+    ]
+  },
+  "fyralis.app.staff_cases.CollectionsPromiseReview": {
+    "additionalProperties": false,
+    "properties": {
+      "logical_revision": {
+        "minimum": 1,
+        "title": "Logical Revision",
+        "type": "integer"
+      },
+      "row_number": {
+        "minimum": 2,
+        "title": "Row Number",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "logical_revision",
+      "row_number"
+    ]
+  },
+  "fyralis.app.staff_cases.StaffCase": {
+    "$defs": {
+      "ArtifactRef": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Artifact Id",
+            "type": "string"
+          },
+          "byte_count": {
+            "maximum": 16777216,
+            "minimum": 0,
+            "title": "Byte Count",
+            "type": "integer"
+          },
+          "evidence_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Evidence Id"
+          },
+          "logical_revision": {
+            "minimum": 1,
+            "title": "Logical Revision",
+            "type": "integer"
+          },
+          "media_type": {
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Media Type",
+            "type": "string"
+          },
+          "payload_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Payload Digest"
+          },
+          "resource_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resource_id",
+          "artifact_id",
+          "logical_revision",
+          "sha256",
+          "media_type",
+          "byte_count"
+        ],
+        "title": "ArtifactRef",
+        "type": "object"
+      },
+      "AskPreparationContext": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "ask",
+            "default": "ask",
+            "title": "Kind",
+            "type": "string"
+          },
+          "question_run_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Question Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question_run_id"
+        ],
+        "title": "AskPreparationContext",
+        "type": "object"
+      },
+      "CapabilityBindingRef": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_version": {
+            "minimum": 1,
+            "title": "Binding Version",
+            "type": "integer"
+          },
+          "capability_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Capability Id",
+            "type": "string"
+          },
+          "capability_version": {
+            "minimum": 1,
+            "title": "Capability Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "capability_id",
+          "capability_version",
+          "binding_version"
+        ],
+        "title": "CapabilityBindingRef",
+        "type": "object"
+      },
+      "GoalCompletionBasis": {
+        "additionalProperties": false,
+        "properties": {
+          "approval_bindings": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "maxProperties": 100,
+            "title": "Approval Bindings",
+            "type": "object"
+          },
+          "assessment_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Assessment Id"
+          },
+          "criteria": {
+            "items": {
+              "$ref": "#/$defs/GoalCriterion"
+            },
+            "maxItems": 24,
+            "minItems": 1,
+            "title": "Criteria",
+            "type": "array"
+          },
+          "desired_state": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Desired State",
+            "type": "string"
+          },
+          "goal_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Goal Id",
+            "type": "string"
+          },
+          "goal_version": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Goal Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "goal_id",
+          "goal_version",
+          "desired_state",
+          "criteria"
+        ],
+        "title": "GoalCompletionBasis",
+        "type": "object"
+      },
+      "GoalCompletionPreparationContext": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "$ref": "#/$defs/GoalCompletionBasis"
+          },
+          "kind": {
+            "const": "goal_completion",
+            "default": "goal_completion",
+            "title": "Kind",
+            "type": "string"
+          },
+          "question_run_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Question Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question_run_id",
+          "basis"
+        ],
+        "title": "GoalCompletionPreparationContext",
+        "type": "object"
+      },
+      "GoalCriterion": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "title": "Evidence Ids",
+            "type": "array"
+          },
+          "initial_status": {
+            "default": "unknown",
+            "enum": [
+              "satisfied",
+              "unsatisfied",
+              "blocked",
+              "unknown"
+            ],
+            "title": "Initial Status",
+            "type": "string"
+          },
+          "key": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          },
+          "statement": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Statement",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "statement",
+          "evidence_ids"
+        ],
+        "title": "GoalCriterion",
+        "type": "object"
+      },
+      "GoalPreparationContext": {
+        "additionalProperties": false,
+        "properties": {
+          "goal_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Goal Id",
+            "type": "string"
+          },
+          "goal_step": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GoalStepBasis"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "goal_version": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Goal Version",
+            "type": "string"
+          },
+          "kind": {
+            "const": "goal_next",
+            "default": "goal_next",
+            "title": "Kind",
+            "type": "string"
+          },
+          "next_run_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Next Run Id",
+            "type": "string"
+          },
+          "proposal_digest": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Proposal Digest",
+            "type": "string"
+          }
+        },
+        "required": [
+          "goal_id",
+          "goal_version",
+          "next_run_id",
+          "proposal_digest"
+        ],
+        "title": "GoalPreparationContext",
+        "type": "object"
+      },
+      "GoalResultRequirement": {
+        "additionalProperties": false,
+        "properties": {
+          "connection_id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Connection Id"
+          },
+          "null_is_value": {
+            "default": false,
+            "title": "Null Is Value",
+            "type": "boolean"
+          },
+          "pointer": {
+            "maxLength": 1000,
+            "pattern": "^(?:/(?:[^~/]|~[01])*)*$",
+            "title": "Pointer",
+            "type": "string"
+          },
+          "producer_step": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Producer Step"
+          },
+          "query": {
+            "additionalProperties": {
+              "$ref": "#/$defs/JsonValue"
+            },
+            "title": "Query",
+            "type": "object"
+          },
+          "resource_ids": {
+            "default": [],
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Resource Ids",
+            "type": "array"
+          },
+          "tool": {
+            "$ref": "#/$defs/ToolRef"
+          }
+        },
+        "required": [
+          "tool",
+          "pointer"
+        ],
+        "title": "GoalResultRequirement",
+        "type": "object"
+      },
+      "GoalStepBasis": {
+        "additionalProperties": false,
+        "properties": {
+          "adoption_xid": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Adoption Xid"
+          },
+          "approval_bindings": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Approval Bindings",
+            "type": "object"
+          },
+          "assessment_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Assessment Id",
+            "type": "string"
+          },
+          "criterion_keys": {
+            "default": [],
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 8,
+            "title": "Criterion Keys",
+            "type": "array"
+          },
+          "expectation_id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expectation Id"
+          },
+          "goal_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Goal Id",
+            "type": "string"
+          },
+          "goal_version": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Goal Version",
+            "type": "string"
+          },
+          "next_run_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Next Run Id",
+            "type": "string"
+          },
+          "proposal_digest": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Proposal Digest",
+            "type": "string"
+          },
+          "pursuit_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Pursuit Id",
+            "type": "string"
+          },
+          "required_results": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/GoalResultRequirement"
+            },
+            "maxItems": 32,
+            "title": "Required Results",
+            "type": "array"
+          }
+        },
+        "required": [
+          "pursuit_id",
+          "goal_id",
+          "goal_version",
+          "assessment_id",
+          "next_run_id",
+          "proposal_digest"
+        ],
+        "title": "GoalStepBasis",
+        "type": "object"
+      },
+      "JsonValue": {},
+      "PreparationCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "command_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Command Id",
+            "type": "string"
+          },
+          "context": {
+            "discriminator": {
+              "mapping": {
+                "ask": "#/$defs/AskPreparationContext",
+                "goal_completion": "#/$defs/GoalCompletionPreparationContext",
+                "goal_next": "#/$defs/GoalPreparationContext",
+                "request_fulfillment": "#/$defs/RequestPreparationContext",
+                "request_gap": "#/$defs/RequestPreparationContext",
+                "workflow_trial": "#/$defs/WorkflowTrialPreparationContext"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/AskPreparationContext"
+              },
+              {
+                "$ref": "#/$defs/GoalPreparationContext"
+              },
+              {
+                "$ref": "#/$defs/GoalCompletionPreparationContext"
+              },
+              {
+                "$ref": "#/$defs/RequestPreparationContext"
+              },
+              {
+                "$ref": "#/$defs/WorkflowTrialPreparationContext"
+              }
+            ],
+            "title": "Context"
+          },
+          "format_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Format Version",
+            "type": "integer"
+          },
+          "instruction": {
+            "maxLength": 16000,
+            "minLength": 1,
+            "title": "Instruction",
+            "type": "string"
+          },
+          "kind": {
+            "default": "execute",
+            "enum": [
+              "execute",
+              "build_tool",
+              "learn_demonstration",
+              "maintain_outcome"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "outcome": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Outcome",
+            "type": "string"
+          },
+          "selection": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityBindingRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "values": {
+            "additionalProperties": {
+              "$ref": "#/$defs/JsonValue"
+            },
+            "maxProperties": 64,
+            "propertyNames": {
+              "maxLength": 200,
+              "minLength": 1
+            },
+            "title": "Values",
+            "type": "object"
+          }
+        },
+        "required": [
+          "command_id",
+          "instruction",
+          "outcome",
+          "context"
+        ],
+        "title": "PreparationCommand",
+        "type": "object"
+      },
+      "RecordRow": {
+        "additionalProperties": false,
+        "properties": {
+          "anchor_rows": {
+            "default": [],
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Anchor Rows",
+            "type": "array"
+          },
+          "key": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Key",
+            "type": "array"
+          },
+          "operands": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Operands",
+            "type": "array"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "source_rows": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "title": "Source Rows",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "met",
+              "unmet",
+              "unknown"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "units": {
+            "default": [],
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Units",
+            "type": "array"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "key",
+          "operands",
+          "source_rows",
+          "value",
+          "status",
+          "reason"
+        ],
+        "title": "RecordRow",
+        "type": "object"
+      },
+      "RequestPreparationContext": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_version": {
+            "minimum": 1,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "request_gap",
+              "request_fulfillment"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "request_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "request_id",
+          "expected_version"
+        ],
+        "title": "RequestPreparationContext",
+        "type": "object"
+      },
+      "ReviewedCollectionsPromise": {
+        "additionalProperties": false,
+        "properties": {
+          "account": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Account",
+            "type": "string"
+          },
+          "amount": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Amount",
+            "type": "string"
+          },
+          "bill": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Bill",
+            "type": "string"
+          },
+          "currency": {
+            "const": "NPR",
+            "title": "Currency",
+            "type": "string"
+          },
+          "due_at": {
+            "format": "date-time",
+            "title": "Due At",
+            "type": "string"
+          },
+          "reported_at": {
+            "format": "date-time",
+            "title": "Reported At",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "source_row": {
+            "minimum": 2,
+            "title": "Source Row",
+            "type": "integer"
+          },
+          "staff": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Staff",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "account",
+          "bill",
+          "currency",
+          "staff",
+          "amount",
+          "due_at",
+          "reported_at",
+          "text",
+          "source",
+          "source_row"
+        ],
+        "title": "ReviewedCollectionsPromise",
+        "type": "object"
+      },
+      "StaffCaseCommitment": {
+        "additionalProperties": false,
+        "properties": {
+          "baseline": {
+            "title": "Baseline",
+            "type": "string"
+          },
+          "baseline_rows": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Baseline Rows",
+            "type": "array"
+          },
+          "baseline_sources": {
+            "items": {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            "title": "Baseline Sources",
+            "type": "array"
+          },
+          "commitment_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Commitment Id",
+            "type": "string"
+          },
+          "due_at": {
+            "format": "date-time",
+            "title": "Due At",
+            "type": "string"
+          },
+          "message_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Message Id",
+            "type": "string"
+          },
+          "posted": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Posted"
+          },
+          "promised": {
+            "title": "Promised",
+            "type": "string"
+          },
+          "question_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Question Id",
+            "type": "string"
+          },
+          "sources": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "status": {
+            "default": "unknown",
+            "enum": [
+              "pending",
+              "partial",
+              "kept",
+              "missed",
+              "unknown"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "question_id",
+          "message_id",
+          "promised",
+          "baseline",
+          "baseline_sources",
+          "baseline_rows",
+          "unit",
+          "due_at",
+          "commitment_id"
+        ],
+        "title": "StaffCaseCommitment",
+        "type": "object"
+      },
+      "StaffCaseInstallment": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Amount",
+            "type": "string"
+          },
+          "commitment_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Commitment Id",
+            "type": "string"
+          },
+          "due_at": {
+            "format": "date-time",
+            "title": "Due At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "commitment_id",
+          "amount",
+          "due_at"
+        ],
+        "title": "StaffCaseInstallment",
+        "type": "object"
+      },
+      "StaffCaseMeasurement": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "row": {
+            "$ref": "#/$defs/RecordRow"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "label",
+          "row",
+          "sources"
+        ],
+        "title": "StaffCaseMeasurement",
+        "type": "object"
+      },
+      "StaffCaseProgress": {
+        "additionalProperties": false,
+        "properties": {
+          "baseline": {
+            "title": "Baseline",
+            "type": "string"
+          },
+          "baseline_rows": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Baseline Rows",
+            "type": "array"
+          },
+          "baseline_sources": {
+            "items": {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            "title": "Baseline Sources",
+            "type": "array"
+          },
+          "due_at": {
+            "format": "date-time",
+            "title": "Due At",
+            "type": "string"
+          },
+          "message_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Message Id",
+            "type": "string"
+          },
+          "posted": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Posted"
+          },
+          "promised": {
+            "title": "Promised",
+            "type": "string"
+          },
+          "question_id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question Id"
+          },
+          "sources": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "status": {
+            "default": "unknown",
+            "enum": [
+              "pending",
+              "partial",
+              "kept",
+              "missed",
+              "unknown"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "question_id",
+          "message_id",
+          "promised",
+          "baseline",
+          "baseline_sources",
+          "baseline_rows",
+          "unit",
+          "due_at"
+        ],
+        "title": "StaffCaseProgress",
+        "type": "object"
+      },
+      "StaffCaseReport": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Amount"
+          },
+          "due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Due At"
+          },
+          "installments": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/StaffCaseInstallment"
+            },
+            "maxItems": 20,
+            "title": "Installments",
+            "type": "array"
+          },
+          "message_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Message Id",
+            "type": "string"
+          },
+          "question_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Question Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Reason"
+          },
+          "received_at": {
+            "format": "date-time",
+            "title": "Received At",
+            "type": "string"
+          },
+          "recipient": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Recipient",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question_id",
+          "message_id",
+          "recipient",
+          "text",
+          "received_at"
+        ],
+        "title": "StaffCaseReport",
+        "type": "object"
+      },
+      "ToolRef": {
+        "additionalProperties": false,
+        "properties": {
+          "tool_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Tool Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tool_id",
+          "version"
+        ],
+        "title": "ToolRef",
+        "type": "object"
+      },
+      "WorkflowTrialPreparationContext": {
+        "additionalProperties": false,
+        "properties": {
+          "approval_reference": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Approval Reference",
+            "type": "string"
+          },
+          "authoring_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Authoring Id",
+            "type": "string"
+          },
+          "authoring_revision": {
+            "minimum": 1,
+            "title": "Authoring Revision",
+            "type": "integer"
+          },
+          "draft_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Draft Digest",
+            "type": "string"
+          },
+          "kind": {
+            "const": "workflow_trial",
+            "default": "workflow_trial",
+            "title": "Kind",
+            "type": "string"
+          },
+          "origin": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AskPreparationContext"
+              },
+              {
+                "$ref": "#/$defs/GoalPreparationContext"
+              },
+              {
+                "$ref": "#/$defs/RequestPreparationContext"
+              }
+            ],
+            "title": "Origin"
+          }
+        },
+        "required": [
+          "authoring_id",
+          "authoring_revision",
+          "draft_digest",
+          "approval_reference",
+          "origin"
+        ],
+        "title": "WorkflowTrialPreparationContext",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "case_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Case Id",
+        "type": "string"
+      },
+      "collection_inquiry_work_id": {
+        "anyOf": [
+          {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Collection Inquiry Work Id"
+      },
+      "collection_promise": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/ReviewedCollectionsPromise"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "commitments": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/StaffCaseCommitment"
+        },
+        "title": "Commitments",
+        "type": "array"
+      },
+      "due_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Due At"
+      },
+      "key": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Key",
+        "type": "array"
+      },
+      "measurements": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/StaffCaseMeasurement"
+        },
+        "title": "Measurements",
+        "type": "array"
+      },
+      "needs_run": {
+        "default": false,
+        "title": "Needs Run",
+        "type": "boolean"
+      },
+      "opening": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/RecordRow"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "pending": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/PreparationCommand"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "progress": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/StaffCaseProgress"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "reports": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/StaffCaseReport"
+        },
+        "title": "Reports",
+        "type": "array"
+      },
+      "settlement": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/RecordRow"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "sources": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "title": "Sources",
+        "type": "array"
+      },
+      "status": {
+        "enum": [
+          "open",
+          "verified",
+          "unknown"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "value": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Value"
+      },
+      "work_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Work Ids",
+        "type": "array"
+      }
+    },
+    "required": [
+      "case_id",
+      "key",
+      "status"
+    ]
+  },
+  "fyralis.app.staff_cases.StaffCaseReplyReview": {
+    "$defs": {
+      "StaffCaseInstallment": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Amount",
+            "type": "string"
+          },
+          "commitment_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Commitment Id",
+            "type": "string"
+          },
+          "due_at": {
+            "format": "date-time",
+            "title": "Due At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "commitment_id",
+          "amount",
+          "due_at"
+        ],
+        "title": "StaffCaseInstallment",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "amount": {
+        "anyOf": [
+          {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Amount"
+      },
+      "due_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Due At"
+      },
+      "installments": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/StaffCaseInstallment"
+        },
+        "maxItems": 20,
+        "title": "Installments",
+        "type": "array"
+      },
+      "message_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Message Id",
+        "type": "string"
+      },
+      "question_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Question Id",
+        "type": "string"
+      },
+      "reason": {
+        "anyOf": [
+          {
+            "maxLength": 2000,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Reason"
+      }
+    },
+    "required": [
+      "question_id",
+      "message_id"
+    ]
+  },
+  "fyralis.app.staff_cases.StaffCaseSubscription": {
+    "$defs": {
+      "ArtifactRef": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Artifact Id",
+            "type": "string"
+          },
+          "byte_count": {
+            "maximum": 16777216,
+            "minimum": 0,
+            "title": "Byte Count",
+            "type": "integer"
+          },
+          "evidence_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Evidence Id"
+          },
+          "logical_revision": {
+            "minimum": 1,
+            "title": "Logical Revision",
+            "type": "integer"
+          },
+          "media_type": {
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Media Type",
+            "type": "string"
+          },
+          "payload_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Payload Digest"
+          },
+          "resource_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resource_id",
+          "artifact_id",
+          "logical_revision",
+          "sha256",
+          "media_type",
+          "byte_count"
+        ],
+        "title": "ArtifactRef",
+        "type": "object"
+      },
+      "CaseSourceSlot": {
+        "additionalProperties": false,
+        "properties": {
+          "check": {
+            "enum": [
+              "opening",
+              "settlement"
+            ],
+            "title": "Check",
+            "type": "string"
+          },
+          "field": {
+            "enum": [
+              "resource_id",
+              "artifact_id",
+              "logical_revision",
+              "sha256",
+              "media_type",
+              "byte_count",
+              "evidence_id",
+              "payload_digest",
+              "reference_json"
+            ],
+            "title": "Field",
+            "type": "string"
+          },
+          "index": {
+            "exclusiveMaximum": 8,
+            "minimum": 0,
+            "title": "Index",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "check",
+          "index",
+          "field"
+        ],
+        "title": "CaseSourceSlot",
+        "type": "object"
+      },
+      "JsonValue": {},
+      "NumericPredicate": {
+        "additionalProperties": false,
+        "properties": {
+          "column": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "comparison": {
+            "enum": [
+              "eq",
+              "lt",
+              "le",
+              "gt",
+              "ge"
+            ],
+            "title": "Comparison",
+            "type": "string"
+          },
+          "threshold": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Threshold",
+            "type": "string"
+          }
+        },
+        "required": [
+          "column",
+          "comparison",
+          "threshold"
+        ],
+        "title": "NumericPredicate",
+        "type": "object"
+      },
+      "RecordCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "comparison": {
+            "enum": [
+              "eq",
+              "lt",
+              "le",
+              "gt",
+              "ge"
+            ],
+            "title": "Comparison",
+            "type": "string"
+          },
+          "operation": {
+            "description": "Use the keys in the first source. Difference subtracts later weighted operands from the first. Ratio divides the first weighted operand by the second. Sum adds all. Sum_products adds weighted terms defined by zero-based source indexes in products. For quantity progress supply requested, accepted and received, in that order, with matching units. accepted_pending is accepted minus received, unallocated is requested minus accepted, and unfulfilled is requested minus received.",
+            "enum": [
+              "difference",
+              "ratio",
+              "sum",
+              "sum_products",
+              "accepted_pending",
+              "unallocated",
+              "unfulfilled"
+            ],
+            "title": "Operation",
+            "type": "string"
+          },
+          "products": {
+            "default": [],
+            "description": "Each term is one operand or the product of two weighted operands.",
+            "items": {
+              "items": {
+                "maximum": 7,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 2,
+              "minItems": 1,
+              "type": "array"
+            },
+            "maxItems": 8,
+            "title": "Products",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/$defs/RecordSource"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          },
+          "threshold": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Threshold",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sources",
+          "operation",
+          "comparison",
+          "threshold"
+        ],
+        "title": "RecordCheck",
+        "type": "object"
+      },
+      "RecordGroupAnchor": {
+        "additionalProperties": false,
+        "properties": {
+          "column": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "value": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "column",
+          "value"
+        ],
+        "title": "RecordGroupAnchor",
+        "type": "object"
+      },
+      "RecordSource": {
+        "additionalProperties": false,
+        "properties": {
+          "aggregate": {
+            "default": "one",
+            "description": "Use one row per key, sum distinct rows, or average an exact row count.",
+            "enum": [
+              "one",
+              "sum",
+              "average"
+            ],
+            "title": "Aggregate",
+            "type": "string"
+          },
+          "expected_rows": {
+            "anyOf": [
+              {
+                "maximum": 50000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expected Rows"
+          },
+          "group_anchor": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RecordGroupAnchor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Require exactly one selected row with this column value in each group."
+          },
+          "keys": {
+            "description": "Exact match columns, in the same key order in each source.",
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Keys",
+            "type": "array"
+          },
+          "multiply_by": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Multiply the value by this column within each source row.",
+            "title": "Multiply By"
+          },
+          "row_id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Row Id"
+          },
+          "row_id_scope": {
+            "default": "source",
+            "description": "Choose group when row IDs are unique only within each exact key.",
+            "enum": [
+              "source",
+              "group"
+            ],
+            "title": "Row Id Scope",
+            "type": "string"
+          },
+          "sheet": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Sheet"
+          },
+          "source": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Unit"
+          },
+          "value": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Value",
+            "type": "string"
+          },
+          "weight": {
+            "default": "1",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Weight",
+            "type": "string"
+          },
+          "where": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "maxProperties": 12,
+            "propertyNames": {
+              "maxLength": 200,
+              "minLength": 1
+            },
+            "title": "Where",
+            "type": "object"
+          },
+          "where_numeric": {
+            "default": [],
+            "description": "All numeric filters must pass.",
+            "items": {
+              "$ref": "#/$defs/NumericPredicate"
+            },
+            "maxItems": 12,
+            "title": "Where Numeric",
+            "type": "array"
+          }
+        },
+        "required": [
+          "source",
+          "keys",
+          "value"
+        ],
+        "title": "RecordSource",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authoring_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Authoring Id",
+        "type": "string"
+      },
+      "case_slot": {
+        "anyOf": [
+          {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Case Slot"
+      },
+      "collections_cutoff": {
+        "anyOf": [
+          {
+            "format": "time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Collections Cutoff"
+      },
+      "collections_promises": {
+        "anyOf": [
+          {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              }
+            ],
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Collections Promises"
+      },
+      "ends_at": {
+        "format": "date-time",
+        "title": "Ends At",
+        "type": "string"
+      },
+      "follow_up_seconds": {
+        "anyOf": [
+          {
+            "maximum": 31536000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Follow Up Seconds"
+      },
+      "key_slots": {
+        "additionalProperties": {
+          "exclusiveMaximum": 4,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "maxProperties": 64,
+        "propertyNames": {
+          "maxLength": 200,
+          "minLength": 1
+        },
+        "title": "Key Slots",
+        "type": "object"
+      },
+      "max_cases": {
+        "default": 10,
+        "maximum": 100,
+        "minimum": 1,
+        "title": "Max Cases",
+        "type": "integer"
+      },
+      "max_runs": {
+        "default": 20,
+        "maximum": 500,
+        "minimum": 1,
+        "title": "Max Runs",
+        "type": "integer"
+      },
+      "opening": {
+        "$ref": "#/$defs/RecordCheck"
+      },
+      "progress_source": {
+        "anyOf": [
+          {
+            "exclusiveMaximum": 8,
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Progress Source"
+      },
+      "settlement": {
+        "$ref": "#/$defs/RecordCheck"
+      },
+      "source_slots": {
+        "additionalProperties": {
+          "$ref": "#/$defs/CaseSourceSlot"
+        },
+        "maxProperties": 64,
+        "propertyNames": {
+          "maxLength": 200,
+          "minLength": 1
+        },
+        "title": "Source Slots",
+        "type": "object"
+      },
+      "text_slots": {
+        "additionalProperties": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "maxProperties": 64,
+        "propertyNames": {
+          "maxLength": 200,
+          "minLength": 1
+        },
+        "title": "Text Slots",
+        "type": "object"
+      },
+      "values": {
+        "additionalProperties": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "maxProperties": 64,
+        "propertyNames": {
+          "maxLength": 200,
+          "minLength": 1
+        },
+        "title": "Values",
+        "type": "object"
+      }
+    },
+    "required": [
+      "authoring_id",
+      "opening",
+      "settlement",
+      "ends_at"
+    ]
+  },
+  "fyralis.app.staff_preset_runtime.PresetSource": {
+    "additionalProperties": false,
+    "properties": {
+      "artifact_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Artifact Id",
+        "type": "string"
+      },
+      "resource_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Resource Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "resource_id",
+      "artifact_id"
+    ]
+  },
+  "fyralis.app.staff_question_work.SentQuestion": {
+    "additionalProperties": false,
+    "properties": {
+      "case_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Case Id",
+        "type": "string"
+      },
+      "channel": {
+        "default": "simulated_whatsapp",
+        "enum": [
+          "simulated_whatsapp",
+          "web"
+        ],
+        "title": "Channel",
+        "type": "string"
+      },
+      "complete": {
+        "const": true,
+        "default": true,
+        "title": "Complete",
+        "type": "boolean"
+      },
+      "native_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Native Id",
+        "type": "string"
+      },
+      "owner_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Owner Id",
+        "type": "string"
+      },
+      "question": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Question",
+        "type": "string"
+      },
+      "recipient": {
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Recipient",
+        "type": "string"
+      },
+      "resource_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Resource Id",
+        "type": "string"
+      },
+      "sent_at": {
+        "format": "date-time",
+        "title": "Sent At",
+        "type": "string"
+      }
+    },
+    "required": [
+      "native_id",
+      "resource_id",
+      "owner_id",
+      "case_id",
+      "recipient",
+      "question",
+      "sent_at"
+    ]
+  },
+  "fyralis.app.staff_questions.ReplyCommand": {
+    "additionalProperties": false,
+    "properties": {
+      "message_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Message Id",
+        "type": "string"
+      },
+      "text": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Text",
+        "type": "string"
+      }
+    },
+    "required": [
+      "message_id",
+      "text"
+    ]
+  },
+  "fyralis.app.staff_questions.StaffQuestion": {
+    "$defs": {
+      "StaffReply": {
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "default": "simulated_whatsapp",
+            "enum": [
+              "simulated_whatsapp",
+              "web"
+            ],
+            "title": "Channel",
+            "type": "string"
+          },
+          "message_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Message Id",
+            "type": "string"
+          },
+          "received_at": {
+            "format": "date-time",
+            "title": "Received At",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message_id",
+          "text",
+          "received_at"
+        ],
+        "title": "StaffReply",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "case_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Case Id",
+        "type": "string"
+      },
+      "channel": {
+        "default": "simulated_whatsapp",
+        "enum": [
+          "simulated_whatsapp",
+          "web"
+        ],
+        "title": "Channel",
+        "type": "string"
+      },
+      "owner_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Owner Id",
+        "type": "string"
+      },
+      "question": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Question",
+        "type": "string"
+      },
+      "question_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Question Id",
+        "type": "string"
+      },
+      "recipient": {
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Recipient",
+        "type": "string"
+      },
+      "replies": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/StaffReply"
+        },
+        "title": "Replies",
+        "type": "array"
+      },
+      "sent_at": {
+        "format": "date-time",
+        "title": "Sent At",
+        "type": "string"
+      }
+    },
+    "required": [
+      "question_id",
+      "case_id",
+      "owner_id",
+      "recipient",
+      "question",
+      "sent_at"
+    ]
+  },
+  "fyralis.app.staff_workflow_records.DomainProjection": {
+    "$defs": {
+      "DomainCell": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Unit"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "value"
+        ],
+        "title": "DomainCell",
+        "type": "object"
+      },
+      "DomainCollectionsPromise": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "baseline_source": {
+            "$ref": "#/$defs/DomainSource"
+          },
+          "due_at": {
+            "format": "date-time",
+            "title": "Due At",
+            "type": "string"
+          },
+          "posted_since_baseline": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Posted Since Baseline"
+          },
+          "reported_at": {
+            "format": "date-time",
+            "title": "Reported At",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/$defs/DomainSource"
+          },
+          "staff": {
+            "title": "Staff",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "partial",
+              "kept",
+              "missed",
+              "unknown"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "staff",
+          "amount",
+          "due_at",
+          "reported_at",
+          "text",
+          "status",
+          "posted_since_baseline",
+          "source",
+          "baseline_source"
+        ],
+        "title": "DomainCollectionsPromise",
+        "type": "object"
+      },
+      "DomainFinancePosting": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Amount",
+            "type": "string"
+          },
+          "posted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Posted At"
+          },
+          "posting": {
+            "title": "Posting",
+            "type": "string"
+          },
+          "source_row": {
+            "title": "Source Row",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "posting",
+          "amount",
+          "posted_at",
+          "source_row"
+        ],
+        "title": "DomainFinancePosting",
+        "type": "object"
+      },
+      "DomainMetric": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of": {
+            "format": "date-time",
+            "title": "As Of",
+            "type": "string"
+          },
+          "case_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Case Ids",
+            "type": "array"
+          },
+          "definition_version": {
+            "const": "preset-v1",
+            "default": "preset-v1",
+            "title": "Definition Version",
+            "type": "string"
+          },
+          "denominator": {
+            "anyOf": [
+              {
+                "pattern": "^-?\\d+(?:\\.\\d+)?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Denominator"
+          },
+          "denominator_case_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Denominator Case Ids",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "numerator": {
+            "anyOf": [
+              {
+                "pattern": "^-?\\d+(?:\\.\\d+)?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Numerator"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "known",
+              "partial",
+              "unknown",
+              "not_applicable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "time_basis": {
+            "default": "snapshot",
+            "enum": [
+              "snapshot",
+              "forecast"
+            ],
+            "title": "Time Basis",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "pattern": "^-?\\d+(?:\\.\\d+)?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "value",
+          "unit",
+          "status",
+          "case_ids",
+          "as_of"
+        ],
+        "title": "DomainMetric",
+        "type": "object"
+      },
+      "DomainRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "case_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Case Ids",
+            "type": "array"
+          },
+          "cells": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/DomainCell"
+            },
+            "title": "Cells",
+            "type": "array"
+          },
+          "finance_postings": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/DomainFinancePosting"
+            },
+            "title": "Finance Postings",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "in_current_cohort": {
+            "title": "In Current Cohort",
+            "type": "boolean"
+          },
+          "key": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Key",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "native_case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Native Case Id"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Reason"
+          },
+          "record_coverage": {
+            "anyOf": [
+              {
+                "enum": [
+                  "known",
+                  "unknown"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Record Coverage"
+          },
+          "reports": {
+            "items": {
+              "$ref": "#/$defs/DomainReport"
+            },
+            "title": "Reports",
+            "type": "array"
+          },
+          "reviewed_promise": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/DomainCollectionsPromise"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "source_record_id": {
+            "title": "Source Record Id",
+            "type": "string"
+          },
+          "source_refs": {
+            "items": {
+              "$ref": "#/$defs/DomainSource"
+            },
+            "title": "Source Refs",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "unknown",
+              "outstanding",
+              "settled",
+              "pending",
+              "partial",
+              "kept",
+              "missed",
+              "awaiting_clearance",
+              "awaiting_acceptance",
+              "approved_quantity_fulfilled",
+              "fulfilled",
+              "decline",
+              "within_threshold",
+              "recovered",
+              "missing_receipt",
+              "reconciled",
+              "mismatch",
+              "measured",
+              "matched",
+              "shortage",
+              "surplus"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "work_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Work Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "status",
+          "case_ids",
+          "key",
+          "native_case_id",
+          "source_record_id",
+          "in_current_cohort",
+          "source_refs",
+          "work_ids",
+          "reports"
+        ],
+        "title": "DomainRecord",
+        "type": "object"
+      },
+      "DomainReport": {
+        "additionalProperties": false,
+        "properties": {
+          "message_id": {
+            "title": "Message Id",
+            "type": "string"
+          },
+          "question_id": {
+            "title": "Question Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "received_at": {
+            "format": "date-time",
+            "title": "Received At",
+            "type": "string"
+          },
+          "recipient": {
+            "title": "Recipient",
+            "type": "string"
+          },
+          "status": {
+            "const": "reported",
+            "default": "reported",
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question_id",
+          "message_id",
+          "recipient",
+          "text",
+          "reason",
+          "received_at"
+        ],
+        "title": "DomainReport",
+        "type": "object"
+      },
+      "DomainRow": {
+        "additionalProperties": false,
+        "properties": {
+          "case_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Case Ids",
+            "type": "array"
+          },
+          "cells": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/DomainCell"
+            },
+            "title": "Cells",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "unknown",
+              "outstanding",
+              "settled",
+              "pending",
+              "partial",
+              "kept",
+              "missed",
+              "awaiting_clearance",
+              "awaiting_acceptance",
+              "approved_quantity_fulfilled",
+              "fulfilled",
+              "decline",
+              "within_threshold",
+              "recovered",
+              "missing_receipt",
+              "reconciled",
+              "mismatch",
+              "measured",
+              "matched",
+              "shortage",
+              "surplus"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "status",
+          "case_ids"
+        ],
+        "title": "DomainRow",
+        "type": "object"
+      },
+      "DomainSource": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_id": {
+            "title": "Artifact Id",
+            "type": "string"
+          },
+          "evidence_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Id"
+          },
+          "logical_revision": {
+            "title": "Logical Revision",
+            "type": "integer"
+          },
+          "resource_id": {
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "row_numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Row Numbers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "resource_id",
+          "artifact_id",
+          "logical_revision",
+          "evidence_id",
+          "row_numbers"
+        ],
+        "title": "DomainSource",
+        "type": "object"
+      },
+      "DomainVisual": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "payment_calendar",
+              "receivable_balances",
+              "order_pipeline",
+              "sales_comparison",
+              "movement_table",
+              "electricity_comparison",
+              "reconciliation_matrix"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/$defs/DomainRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "label",
+          "rows"
+        ],
+        "title": "DomainVisual",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "coverage_label": {
+        "title": "Coverage Label",
+        "type": "string"
+      },
+      "eligible_count": {
+        "title": "Eligible Count",
+        "type": "integer"
+      },
+      "excluded_count": {
+        "title": "Excluded Count",
+        "type": "integer"
+      },
+      "inspected_count": {
+        "title": "Inspected Count",
+        "type": "integer"
+      },
+      "metrics": {
+        "items": {
+          "$ref": "#/$defs/DomainMetric"
+        },
+        "title": "Metrics",
+        "type": "array"
+      },
+      "records": {
+        "items": {
+          "$ref": "#/$defs/DomainRecord"
+        },
+        "title": "Records",
+        "type": "array"
+      },
+      "views": {
+        "items": {
+          "$ref": "#/$defs/DomainVisual"
+        },
+        "title": "Views",
+        "type": "array"
+      }
+    },
+    "required": [
+      "coverage_label",
+      "inspected_count",
+      "eligible_count",
+      "excluded_count",
+      "metrics",
+      "views",
+      "records"
+    ]
+  },
+  "fyralis.app.staff_workflow_records.DomainRecord": {
+    "$defs": {
+      "DomainCell": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Unit"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "value"
+        ],
+        "title": "DomainCell",
+        "type": "object"
+      },
+      "DomainCollectionsPromise": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "baseline_source": {
+            "$ref": "#/$defs/DomainSource"
+          },
+          "due_at": {
+            "format": "date-time",
+            "title": "Due At",
+            "type": "string"
+          },
+          "posted_since_baseline": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Posted Since Baseline"
+          },
+          "reported_at": {
+            "format": "date-time",
+            "title": "Reported At",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/$defs/DomainSource"
+          },
+          "staff": {
+            "title": "Staff",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "partial",
+              "kept",
+              "missed",
+              "unknown"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "staff",
+          "amount",
+          "due_at",
+          "reported_at",
+          "text",
+          "status",
+          "posted_since_baseline",
+          "source",
+          "baseline_source"
+        ],
+        "title": "DomainCollectionsPromise",
+        "type": "object"
+      },
+      "DomainFinancePosting": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "pattern": "^-?\\d+(?:\\.\\d+)?$",
+            "title": "Amount",
+            "type": "string"
+          },
+          "posted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Posted At"
+          },
+          "posting": {
+            "title": "Posting",
+            "type": "string"
+          },
+          "source_row": {
+            "title": "Source Row",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "posting",
+          "amount",
+          "posted_at",
+          "source_row"
+        ],
+        "title": "DomainFinancePosting",
+        "type": "object"
+      },
+      "DomainReport": {
+        "additionalProperties": false,
+        "properties": {
+          "message_id": {
+            "title": "Message Id",
+            "type": "string"
+          },
+          "question_id": {
+            "title": "Question Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "received_at": {
+            "format": "date-time",
+            "title": "Received At",
+            "type": "string"
+          },
+          "recipient": {
+            "title": "Recipient",
+            "type": "string"
+          },
+          "status": {
+            "const": "reported",
+            "default": "reported",
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question_id",
+          "message_id",
+          "recipient",
+          "text",
+          "reason",
+          "received_at"
+        ],
+        "title": "DomainReport",
+        "type": "object"
+      },
+      "DomainSource": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_id": {
+            "title": "Artifact Id",
+            "type": "string"
+          },
+          "evidence_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Id"
+          },
+          "logical_revision": {
+            "title": "Logical Revision",
+            "type": "integer"
+          },
+          "resource_id": {
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "row_numbers": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Row Numbers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "resource_id",
+          "artifact_id",
+          "logical_revision",
+          "evidence_id",
+          "row_numbers"
+        ],
+        "title": "DomainSource",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "case_ids": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Case Ids",
+        "type": "array"
+      },
+      "cells": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/DomainCell"
+        },
+        "title": "Cells",
+        "type": "array"
+      },
+      "finance_postings": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/DomainFinancePosting"
+        },
+        "title": "Finance Postings",
+        "type": "array"
+      },
+      "id": {
+        "title": "Id",
+        "type": "string"
+      },
+      "in_current_cohort": {
+        "title": "In Current Cohort",
+        "type": "boolean"
+      },
+      "key": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Key",
+        "type": "array"
+      },
+      "label": {
+        "title": "Label",
+        "type": "string"
+      },
+      "native_case_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Native Case Id"
+      },
+      "reason": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Reason"
+      },
+      "record_coverage": {
+        "anyOf": [
+          {
+            "enum": [
+              "known",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Record Coverage"
+      },
+      "reports": {
+        "items": {
+          "$ref": "#/$defs/DomainReport"
+        },
+        "title": "Reports",
+        "type": "array"
+      },
+      "reviewed_promise": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/DomainCollectionsPromise"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "source_record_id": {
+        "title": "Source Record Id",
+        "type": "string"
+      },
+      "source_refs": {
+        "items": {
+          "$ref": "#/$defs/DomainSource"
+        },
+        "title": "Source Refs",
+        "type": "array"
+      },
+      "status": {
+        "enum": [
+          "unknown",
+          "outstanding",
+          "settled",
+          "pending",
+          "partial",
+          "kept",
+          "missed",
+          "awaiting_clearance",
+          "awaiting_acceptance",
+          "approved_quantity_fulfilled",
+          "fulfilled",
+          "decline",
+          "within_threshold",
+          "recovered",
+          "missing_receipt",
+          "reconciled",
+          "mismatch",
+          "measured",
+          "matched",
+          "shortage",
+          "surplus"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "work_ids": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Work Ids",
+        "type": "array"
+      }
+    },
+    "required": [
+      "id",
+      "label",
+      "status",
+      "case_ids",
+      "key",
+      "native_case_id",
+      "source_record_id",
+      "in_current_cohort",
+      "source_refs",
+      "work_ids",
+      "reports"
+    ]
+  },
   "fyralis.app.understanding.UnderstandingContext": {
     "additionalProperties": false,
     "properties": {
@@ -93045,6 +97672,59 @@
     },
     "required": [
       "owner_object_id"
+    ]
+  },
+  "fyralis.app.understanding.UnderstandingEntry": {
+    "additionalProperties": false,
+    "properties": {
+      "effective_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Effective At"
+      },
+      "entry_version_id": {
+        "title": "Entry Version Id",
+        "type": "string"
+      },
+      "evidence_ids": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Evidence Ids",
+        "type": "array"
+      },
+      "formation": {
+        "enum": [
+          "observed",
+          "synthesized"
+        ],
+        "title": "Formation",
+        "type": "string"
+      },
+      "statement": {
+        "title": "Statement",
+        "type": "string"
+      },
+      "updated_at": {
+        "format": "date-time",
+        "title": "Updated At",
+        "type": "string"
+      }
+    },
+    "required": [
+      "entry_version_id",
+      "statement",
+      "formation",
+      "updated_at",
+      "effective_at",
+      "evidence_ids"
     ]
   },
   "fyralis.app.understanding.WorkUnderstanding": {
@@ -93341,6 +98021,38 @@
         "title": "CurrentInquiry",
         "type": "object"
       },
+      "InquiryEmployeeSource": {
+        "additionalProperties": false,
+        "properties": {
+          "author": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author"
+          },
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "reported_at": {
+            "format": "date-time",
+            "title": "Reported At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evidence_id",
+          "author",
+          "reported_at"
+        ],
+        "title": "InquiryEmployeeSource",
+        "type": "object"
+      },
       "OperatingKnowledge": {
         "additionalProperties": false,
         "properties": {
@@ -93547,6 +98259,16 @@
         },
         "title": "Inquiries",
         "type": "array"
+      },
+      "inquiry_sources": {
+        "additionalProperties": {
+          "items": {
+            "$ref": "#/$defs/InquiryEmployeeSource"
+          },
+          "type": "array"
+        },
+        "title": "Inquiry Sources",
+        "type": "object"
       },
       "next_offset": {
         "anyOf": [
@@ -134566,6 +139288,2065 @@
       "complete"
     ]
   },
+  "fyralis.connectors.operations.workflow_records.NumericPredicate": {
+    "additionalProperties": false,
+    "properties": {
+      "column": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Column",
+        "type": "string"
+      },
+      "comparison": {
+        "enum": [
+          "eq",
+          "lt",
+          "le",
+          "gt",
+          "ge"
+        ],
+        "title": "Comparison",
+        "type": "string"
+      },
+      "threshold": {
+        "maxLength": 100,
+        "minLength": 1,
+        "title": "Threshold",
+        "type": "string"
+      }
+    },
+    "required": [
+      "column",
+      "comparison",
+      "threshold"
+    ]
+  },
+  "fyralis.connectors.operations.workflow_records.RecordCheck": {
+    "$defs": {
+      "ArtifactRef": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Artifact Id",
+            "type": "string"
+          },
+          "byte_count": {
+            "maximum": 16777216,
+            "minimum": 0,
+            "title": "Byte Count",
+            "type": "integer"
+          },
+          "evidence_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Evidence Id"
+          },
+          "logical_revision": {
+            "minimum": 1,
+            "title": "Logical Revision",
+            "type": "integer"
+          },
+          "media_type": {
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Media Type",
+            "type": "string"
+          },
+          "payload_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Payload Digest"
+          },
+          "resource_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resource_id",
+          "artifact_id",
+          "logical_revision",
+          "sha256",
+          "media_type",
+          "byte_count"
+        ],
+        "title": "ArtifactRef",
+        "type": "object"
+      },
+      "NumericPredicate": {
+        "additionalProperties": false,
+        "properties": {
+          "column": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "comparison": {
+            "enum": [
+              "eq",
+              "lt",
+              "le",
+              "gt",
+              "ge"
+            ],
+            "title": "Comparison",
+            "type": "string"
+          },
+          "threshold": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Threshold",
+            "type": "string"
+          }
+        },
+        "required": [
+          "column",
+          "comparison",
+          "threshold"
+        ],
+        "title": "NumericPredicate",
+        "type": "object"
+      },
+      "RecordGroupAnchor": {
+        "additionalProperties": false,
+        "properties": {
+          "column": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "value": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "column",
+          "value"
+        ],
+        "title": "RecordGroupAnchor",
+        "type": "object"
+      },
+      "RecordSource": {
+        "additionalProperties": false,
+        "properties": {
+          "aggregate": {
+            "default": "one",
+            "description": "Use one row per key, sum distinct rows, or average an exact row count.",
+            "enum": [
+              "one",
+              "sum",
+              "average"
+            ],
+            "title": "Aggregate",
+            "type": "string"
+          },
+          "expected_rows": {
+            "anyOf": [
+              {
+                "maximum": 50000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expected Rows"
+          },
+          "group_anchor": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RecordGroupAnchor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Require exactly one selected row with this column value in each group."
+          },
+          "keys": {
+            "description": "Exact match columns, in the same key order in each source.",
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Keys",
+            "type": "array"
+          },
+          "multiply_by": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Multiply the value by this column within each source row.",
+            "title": "Multiply By"
+          },
+          "row_id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Row Id"
+          },
+          "row_id_scope": {
+            "default": "source",
+            "description": "Choose group when row IDs are unique only within each exact key.",
+            "enum": [
+              "source",
+              "group"
+            ],
+            "title": "Row Id Scope",
+            "type": "string"
+          },
+          "sheet": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Sheet"
+          },
+          "source": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Unit"
+          },
+          "value": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Value",
+            "type": "string"
+          },
+          "weight": {
+            "default": "1",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Weight",
+            "type": "string"
+          },
+          "where": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "maxProperties": 12,
+            "propertyNames": {
+              "maxLength": 200,
+              "minLength": 1
+            },
+            "title": "Where",
+            "type": "object"
+          },
+          "where_numeric": {
+            "default": [],
+            "description": "All numeric filters must pass.",
+            "items": {
+              "$ref": "#/$defs/NumericPredicate"
+            },
+            "maxItems": 12,
+            "title": "Where Numeric",
+            "type": "array"
+          }
+        },
+        "required": [
+          "source",
+          "keys",
+          "value"
+        ],
+        "title": "RecordSource",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "comparison": {
+        "enum": [
+          "eq",
+          "lt",
+          "le",
+          "gt",
+          "ge"
+        ],
+        "title": "Comparison",
+        "type": "string"
+      },
+      "operation": {
+        "description": "Use the keys in the first source. Difference subtracts later weighted operands from the first. Ratio divides the first weighted operand by the second. Sum adds all. Sum_products adds weighted terms defined by zero-based source indexes in products. For quantity progress supply requested, accepted and received, in that order, with matching units. accepted_pending is accepted minus received, unallocated is requested minus accepted, and unfulfilled is requested minus received.",
+        "enum": [
+          "difference",
+          "ratio",
+          "sum",
+          "sum_products",
+          "accepted_pending",
+          "unallocated",
+          "unfulfilled"
+        ],
+        "title": "Operation",
+        "type": "string"
+      },
+      "products": {
+        "default": [],
+        "description": "Each term is one operand or the product of two weighted operands.",
+        "items": {
+          "items": {
+            "maximum": 7,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "maxItems": 2,
+          "minItems": 1,
+          "type": "array"
+        },
+        "maxItems": 8,
+        "title": "Products",
+        "type": "array"
+      },
+      "sources": {
+        "items": {
+          "$ref": "#/$defs/RecordSource"
+        },
+        "maxItems": 8,
+        "minItems": 1,
+        "title": "Sources",
+        "type": "array"
+      },
+      "threshold": {
+        "maxLength": 100,
+        "minLength": 1,
+        "title": "Threshold",
+        "type": "string"
+      }
+    },
+    "required": [
+      "sources",
+      "operation",
+      "comparison",
+      "threshold"
+    ]
+  },
+  "fyralis.connectors.operations.workflow_records.RecordGroupAnchor": {
+    "additionalProperties": false,
+    "properties": {
+      "column": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Column",
+        "type": "string"
+      },
+      "value": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Value",
+        "type": "string"
+      }
+    },
+    "required": [
+      "column",
+      "value"
+    ]
+  },
+  "fyralis.connectors.operations.workflow_records.RecordMeasurements": {
+    "$defs": {
+      "ArtifactRef": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Artifact Id",
+            "type": "string"
+          },
+          "byte_count": {
+            "maximum": 16777216,
+            "minimum": 0,
+            "title": "Byte Count",
+            "type": "integer"
+          },
+          "evidence_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Evidence Id"
+          },
+          "logical_revision": {
+            "minimum": 1,
+            "title": "Logical Revision",
+            "type": "integer"
+          },
+          "media_type": {
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Media Type",
+            "type": "string"
+          },
+          "payload_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Payload Digest"
+          },
+          "resource_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resource_id",
+          "artifact_id",
+          "logical_revision",
+          "sha256",
+          "media_type",
+          "byte_count"
+        ],
+        "title": "ArtifactRef",
+        "type": "object"
+      },
+      "NumericPredicate": {
+        "additionalProperties": false,
+        "properties": {
+          "column": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "comparison": {
+            "enum": [
+              "eq",
+              "lt",
+              "le",
+              "gt",
+              "ge"
+            ],
+            "title": "Comparison",
+            "type": "string"
+          },
+          "threshold": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Threshold",
+            "type": "string"
+          }
+        },
+        "required": [
+          "column",
+          "comparison",
+          "threshold"
+        ],
+        "title": "NumericPredicate",
+        "type": "object"
+      },
+      "RecordCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "comparison": {
+            "enum": [
+              "eq",
+              "lt",
+              "le",
+              "gt",
+              "ge"
+            ],
+            "title": "Comparison",
+            "type": "string"
+          },
+          "operation": {
+            "description": "Use the keys in the first source. Difference subtracts later weighted operands from the first. Ratio divides the first weighted operand by the second. Sum adds all. Sum_products adds weighted terms defined by zero-based source indexes in products. For quantity progress supply requested, accepted and received, in that order, with matching units. accepted_pending is accepted minus received, unallocated is requested minus accepted, and unfulfilled is requested minus received.",
+            "enum": [
+              "difference",
+              "ratio",
+              "sum",
+              "sum_products",
+              "accepted_pending",
+              "unallocated",
+              "unfulfilled"
+            ],
+            "title": "Operation",
+            "type": "string"
+          },
+          "products": {
+            "default": [],
+            "description": "Each term is one operand or the product of two weighted operands.",
+            "items": {
+              "items": {
+                "maximum": 7,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 2,
+              "minItems": 1,
+              "type": "array"
+            },
+            "maxItems": 8,
+            "title": "Products",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/$defs/RecordSource"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          },
+          "threshold": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Threshold",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sources",
+          "operation",
+          "comparison",
+          "threshold"
+        ],
+        "title": "RecordCheck",
+        "type": "object"
+      },
+      "RecordGroupAnchor": {
+        "additionalProperties": false,
+        "properties": {
+          "column": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "value": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "column",
+          "value"
+        ],
+        "title": "RecordGroupAnchor",
+        "type": "object"
+      },
+      "RecordSource": {
+        "additionalProperties": false,
+        "properties": {
+          "aggregate": {
+            "default": "one",
+            "description": "Use one row per key, sum distinct rows, or average an exact row count.",
+            "enum": [
+              "one",
+              "sum",
+              "average"
+            ],
+            "title": "Aggregate",
+            "type": "string"
+          },
+          "expected_rows": {
+            "anyOf": [
+              {
+                "maximum": 50000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expected Rows"
+          },
+          "group_anchor": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RecordGroupAnchor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Require exactly one selected row with this column value in each group."
+          },
+          "keys": {
+            "description": "Exact match columns, in the same key order in each source.",
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Keys",
+            "type": "array"
+          },
+          "multiply_by": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Multiply the value by this column within each source row.",
+            "title": "Multiply By"
+          },
+          "row_id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Row Id"
+          },
+          "row_id_scope": {
+            "default": "source",
+            "description": "Choose group when row IDs are unique only within each exact key.",
+            "enum": [
+              "source",
+              "group"
+            ],
+            "title": "Row Id Scope",
+            "type": "string"
+          },
+          "sheet": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Sheet"
+          },
+          "source": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Unit"
+          },
+          "value": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Value",
+            "type": "string"
+          },
+          "weight": {
+            "default": "1",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Weight",
+            "type": "string"
+          },
+          "where": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "maxProperties": 12,
+            "propertyNames": {
+              "maxLength": 200,
+              "minLength": 1
+            },
+            "title": "Where",
+            "type": "object"
+          },
+          "where_numeric": {
+            "default": [],
+            "description": "All numeric filters must pass.",
+            "items": {
+              "$ref": "#/$defs/NumericPredicate"
+            },
+            "maxItems": 12,
+            "title": "Where Numeric",
+            "type": "array"
+          }
+        },
+        "required": [
+          "source",
+          "keys",
+          "value"
+        ],
+        "title": "RecordSource",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "checks": {
+        "items": {
+          "$ref": "#/$defs/RecordCheck"
+        },
+        "maxItems": 8,
+        "minItems": 1,
+        "title": "Checks",
+        "type": "array"
+      }
+    },
+    "required": [
+      "checks"
+    ]
+  },
+  "fyralis.connectors.operations.workflow_records.RecordMeasurementsResult": {
+    "$defs": {
+      "ArtifactRef": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Artifact Id",
+            "type": "string"
+          },
+          "byte_count": {
+            "maximum": 16777216,
+            "minimum": 0,
+            "title": "Byte Count",
+            "type": "integer"
+          },
+          "evidence_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Evidence Id"
+          },
+          "logical_revision": {
+            "minimum": 1,
+            "title": "Logical Revision",
+            "type": "integer"
+          },
+          "media_type": {
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Media Type",
+            "type": "string"
+          },
+          "payload_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Payload Digest"
+          },
+          "resource_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resource_id",
+          "artifact_id",
+          "logical_revision",
+          "sha256",
+          "media_type",
+          "byte_count"
+        ],
+        "title": "ArtifactRef",
+        "type": "object"
+      },
+      "RecordResult": {
+        "additionalProperties": false,
+        "properties": {
+          "complete": {
+            "title": "Complete",
+            "type": "boolean"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/$defs/RecordRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/$defs/ArtifactRef"
+            },
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sources",
+          "rows",
+          "complete"
+        ],
+        "title": "RecordResult",
+        "type": "object"
+      },
+      "RecordRow": {
+        "additionalProperties": false,
+        "properties": {
+          "anchor_rows": {
+            "default": [],
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Anchor Rows",
+            "type": "array"
+          },
+          "key": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Key",
+            "type": "array"
+          },
+          "operands": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Operands",
+            "type": "array"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "source_rows": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "title": "Source Rows",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "met",
+              "unmet",
+              "unknown"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "units": {
+            "default": [],
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Units",
+            "type": "array"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "key",
+          "operands",
+          "source_rows",
+          "value",
+          "status",
+          "reason"
+        ],
+        "title": "RecordRow",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "complete": {
+        "title": "Complete",
+        "type": "boolean"
+      },
+      "results": {
+        "items": {
+          "$ref": "#/$defs/RecordResult"
+        },
+        "maxItems": 8,
+        "minItems": 1,
+        "title": "Results",
+        "type": "array"
+      }
+    },
+    "required": [
+      "results",
+      "complete"
+    ]
+  },
+  "fyralis.connectors.operations.workflow_records.RecordReport": {
+    "$defs": {
+      "ArtifactRef": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Artifact Id",
+            "type": "string"
+          },
+          "byte_count": {
+            "maximum": 16777216,
+            "minimum": 0,
+            "title": "Byte Count",
+            "type": "integer"
+          },
+          "evidence_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Evidence Id"
+          },
+          "logical_revision": {
+            "minimum": 1,
+            "title": "Logical Revision",
+            "type": "integer"
+          },
+          "media_type": {
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Media Type",
+            "type": "string"
+          },
+          "payload_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Payload Digest"
+          },
+          "resource_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resource_id",
+          "artifact_id",
+          "logical_revision",
+          "sha256",
+          "media_type",
+          "byte_count"
+        ],
+        "title": "ArtifactRef",
+        "type": "object"
+      },
+      "NumericPredicate": {
+        "additionalProperties": false,
+        "properties": {
+          "column": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "comparison": {
+            "enum": [
+              "eq",
+              "lt",
+              "le",
+              "gt",
+              "ge"
+            ],
+            "title": "Comparison",
+            "type": "string"
+          },
+          "threshold": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Threshold",
+            "type": "string"
+          }
+        },
+        "required": [
+          "column",
+          "comparison",
+          "threshold"
+        ],
+        "title": "NumericPredicate",
+        "type": "object"
+      },
+      "RecordCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "comparison": {
+            "enum": [
+              "eq",
+              "lt",
+              "le",
+              "gt",
+              "ge"
+            ],
+            "title": "Comparison",
+            "type": "string"
+          },
+          "operation": {
+            "description": "Use the keys in the first source. Difference subtracts later weighted operands from the first. Ratio divides the first weighted operand by the second. Sum adds all. Sum_products adds weighted terms defined by zero-based source indexes in products. For quantity progress supply requested, accepted and received, in that order, with matching units. accepted_pending is accepted minus received, unallocated is requested minus accepted, and unfulfilled is requested minus received.",
+            "enum": [
+              "difference",
+              "ratio",
+              "sum",
+              "sum_products",
+              "accepted_pending",
+              "unallocated",
+              "unfulfilled"
+            ],
+            "title": "Operation",
+            "type": "string"
+          },
+          "products": {
+            "default": [],
+            "description": "Each term is one operand or the product of two weighted operands.",
+            "items": {
+              "items": {
+                "maximum": 7,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 2,
+              "minItems": 1,
+              "type": "array"
+            },
+            "maxItems": 8,
+            "title": "Products",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/$defs/RecordSource"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          },
+          "threshold": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Threshold",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sources",
+          "operation",
+          "comparison",
+          "threshold"
+        ],
+        "title": "RecordCheck",
+        "type": "object"
+      },
+      "RecordGroupAnchor": {
+        "additionalProperties": false,
+        "properties": {
+          "column": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "value": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "column",
+          "value"
+        ],
+        "title": "RecordGroupAnchor",
+        "type": "object"
+      },
+      "RecordSource": {
+        "additionalProperties": false,
+        "properties": {
+          "aggregate": {
+            "default": "one",
+            "description": "Use one row per key, sum distinct rows, or average an exact row count.",
+            "enum": [
+              "one",
+              "sum",
+              "average"
+            ],
+            "title": "Aggregate",
+            "type": "string"
+          },
+          "expected_rows": {
+            "anyOf": [
+              {
+                "maximum": 50000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expected Rows"
+          },
+          "group_anchor": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RecordGroupAnchor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Require exactly one selected row with this column value in each group."
+          },
+          "keys": {
+            "description": "Exact match columns, in the same key order in each source.",
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Keys",
+            "type": "array"
+          },
+          "multiply_by": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Multiply the value by this column within each source row.",
+            "title": "Multiply By"
+          },
+          "row_id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Row Id"
+          },
+          "row_id_scope": {
+            "default": "source",
+            "description": "Choose group when row IDs are unique only within each exact key.",
+            "enum": [
+              "source",
+              "group"
+            ],
+            "title": "Row Id Scope",
+            "type": "string"
+          },
+          "sheet": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Sheet"
+          },
+          "source": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Unit"
+          },
+          "value": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Value",
+            "type": "string"
+          },
+          "weight": {
+            "default": "1",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Weight",
+            "type": "string"
+          },
+          "where": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "maxProperties": 12,
+            "propertyNames": {
+              "maxLength": 200,
+              "minLength": 1
+            },
+            "title": "Where",
+            "type": "object"
+          },
+          "where_numeric": {
+            "default": [],
+            "description": "All numeric filters must pass.",
+            "items": {
+              "$ref": "#/$defs/NumericPredicate"
+            },
+            "maxItems": 12,
+            "title": "Where Numeric",
+            "type": "array"
+          }
+        },
+        "required": [
+          "source",
+          "keys",
+          "value"
+        ],
+        "title": "RecordSource",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "expected_revision": {
+        "anyOf": [
+          {
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Expected Revision"
+      },
+      "output_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Output Id",
+        "type": "string"
+      },
+      "request": {
+        "$ref": "#/$defs/RecordCheck"
+      }
+    },
+    "required": [
+      "request",
+      "output_id"
+    ]
+  },
+  "fyralis.connectors.operations.workflow_records.RecordResult": {
+    "$defs": {
+      "ArtifactRef": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Artifact Id",
+            "type": "string"
+          },
+          "byte_count": {
+            "maximum": 16777216,
+            "minimum": 0,
+            "title": "Byte Count",
+            "type": "integer"
+          },
+          "evidence_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Evidence Id"
+          },
+          "logical_revision": {
+            "minimum": 1,
+            "title": "Logical Revision",
+            "type": "integer"
+          },
+          "media_type": {
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Media Type",
+            "type": "string"
+          },
+          "payload_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Payload Digest"
+          },
+          "resource_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resource_id",
+          "artifact_id",
+          "logical_revision",
+          "sha256",
+          "media_type",
+          "byte_count"
+        ],
+        "title": "ArtifactRef",
+        "type": "object"
+      },
+      "RecordRow": {
+        "additionalProperties": false,
+        "properties": {
+          "anchor_rows": {
+            "default": [],
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Anchor Rows",
+            "type": "array"
+          },
+          "key": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Key",
+            "type": "array"
+          },
+          "operands": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Operands",
+            "type": "array"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "source_rows": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "title": "Source Rows",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "met",
+              "unmet",
+              "unknown"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "units": {
+            "default": [],
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Units",
+            "type": "array"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "key",
+          "operands",
+          "source_rows",
+          "value",
+          "status",
+          "reason"
+        ],
+        "title": "RecordRow",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "complete": {
+        "title": "Complete",
+        "type": "boolean"
+      },
+      "rows": {
+        "items": {
+          "$ref": "#/$defs/RecordRow"
+        },
+        "title": "Rows",
+        "type": "array"
+      },
+      "sources": {
+        "items": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "title": "Sources",
+        "type": "array"
+      }
+    },
+    "required": [
+      "sources",
+      "rows",
+      "complete"
+    ]
+  },
+  "fyralis.connectors.operations.workflow_records.RecordRow": {
+    "additionalProperties": false,
+    "properties": {
+      "anchor_rows": {
+        "default": [],
+        "items": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "title": "Anchor Rows",
+        "type": "array"
+      },
+      "key": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Key",
+        "type": "array"
+      },
+      "operands": {
+        "items": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "title": "Operands",
+        "type": "array"
+      },
+      "reason": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Reason"
+      },
+      "source_rows": {
+        "items": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "title": "Source Rows",
+        "type": "array"
+      },
+      "status": {
+        "enum": [
+          "met",
+          "unmet",
+          "unknown"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "units": {
+        "default": [],
+        "items": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "title": "Units",
+        "type": "array"
+      },
+      "value": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Value"
+      }
+    },
+    "required": [
+      "key",
+      "operands",
+      "source_rows",
+      "value",
+      "status",
+      "reason"
+    ]
+  },
+  "fyralis.connectors.operations.workflow_records.RecordSource": {
+    "$defs": {
+      "ArtifactRef": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Artifact Id",
+            "type": "string"
+          },
+          "byte_count": {
+            "maximum": 16777216,
+            "minimum": 0,
+            "title": "Byte Count",
+            "type": "integer"
+          },
+          "evidence_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Evidence Id"
+          },
+          "logical_revision": {
+            "minimum": 1,
+            "title": "Logical Revision",
+            "type": "integer"
+          },
+          "media_type": {
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Media Type",
+            "type": "string"
+          },
+          "payload_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Payload Digest"
+          },
+          "resource_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resource_id",
+          "artifact_id",
+          "logical_revision",
+          "sha256",
+          "media_type",
+          "byte_count"
+        ],
+        "title": "ArtifactRef",
+        "type": "object"
+      },
+      "NumericPredicate": {
+        "additionalProperties": false,
+        "properties": {
+          "column": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "comparison": {
+            "enum": [
+              "eq",
+              "lt",
+              "le",
+              "gt",
+              "ge"
+            ],
+            "title": "Comparison",
+            "type": "string"
+          },
+          "threshold": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Threshold",
+            "type": "string"
+          }
+        },
+        "required": [
+          "column",
+          "comparison",
+          "threshold"
+        ],
+        "title": "NumericPredicate",
+        "type": "object"
+      },
+      "RecordGroupAnchor": {
+        "additionalProperties": false,
+        "properties": {
+          "column": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "value": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "column",
+          "value"
+        ],
+        "title": "RecordGroupAnchor",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "aggregate": {
+        "default": "one",
+        "description": "Use one row per key, sum distinct rows, or average an exact row count.",
+        "enum": [
+          "one",
+          "sum",
+          "average"
+        ],
+        "title": "Aggregate",
+        "type": "string"
+      },
+      "expected_rows": {
+        "anyOf": [
+          {
+            "maximum": 50000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Expected Rows"
+      },
+      "group_anchor": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/RecordGroupAnchor"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Require exactly one selected row with this column value in each group."
+      },
+      "keys": {
+        "description": "Exact match columns, in the same key order in each source.",
+        "items": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "maxItems": 4,
+        "minItems": 1,
+        "title": "Keys",
+        "type": "array"
+      },
+      "multiply_by": {
+        "anyOf": [
+          {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Multiply the value by this column within each source row.",
+        "title": "Multiply By"
+      },
+      "row_id": {
+        "anyOf": [
+          {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Row Id"
+      },
+      "row_id_scope": {
+        "default": "source",
+        "description": "Choose group when row IDs are unique only within each exact key.",
+        "enum": [
+          "source",
+          "group"
+        ],
+        "title": "Row Id Scope",
+        "type": "string"
+      },
+      "sheet": {
+        "anyOf": [
+          {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Sheet"
+      },
+      "source": {
+        "$ref": "#/$defs/ArtifactRef"
+      },
+      "unit": {
+        "anyOf": [
+          {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Unit"
+      },
+      "value": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Value",
+        "type": "string"
+      },
+      "weight": {
+        "default": "1",
+        "maxLength": 100,
+        "minLength": 1,
+        "title": "Weight",
+        "type": "string"
+      },
+      "where": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "maxProperties": 12,
+        "propertyNames": {
+          "maxLength": 200,
+          "minLength": 1
+        },
+        "title": "Where",
+        "type": "object"
+      },
+      "where_numeric": {
+        "default": [],
+        "description": "All numeric filters must pass.",
+        "items": {
+          "$ref": "#/$defs/NumericPredicate"
+        },
+        "maxItems": 12,
+        "title": "Where Numeric",
+        "type": "array"
+      }
+    },
+    "required": [
+      "source",
+      "keys",
+      "value"
+    ]
+  },
   "fyralis.connectors.runtime.acquisition.AcquisitionCaptureAttemptV1": {
     "$defs": {
       "AcquisitionLaneV1": {
@@ -171300,7 +178081,8 @@
           "clarify",
           "teach_workflow",
           "reuse_workflow",
-          "staff_preset"
+          "staff_preset",
+          "workspace_data"
         ],
         "title": "Route",
         "type": "string"
@@ -171356,6 +178138,16 @@
         ],
         "default": null,
         "title": "Staff Preset"
+      },
+      "workspace_record_refs": {
+        "default": [],
+        "items": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "maxItems": 12,
+        "title": "Workspace Record Refs",
+        "type": "array"
       }
     },
     "required": [
@@ -176587,6 +183379,978 @@
       "draft_digest",
       "approval_reference",
       "origin"
+    ]
+  },
+  "fyralis.execution.staff_subscription.ProposedCheck": {
+    "$defs": {
+      "ColumnFilter": {
+        "additionalProperties": false,
+        "properties": {
+          "column": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "equals": {
+            "maxLength": 1000,
+            "title": "Equals",
+            "type": "string"
+          }
+        },
+        "required": [
+          "column",
+          "equals"
+        ],
+        "title": "ColumnFilter",
+        "type": "object"
+      },
+      "NumericColumnFilter": {
+        "additionalProperties": false,
+        "properties": {
+          "column": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "comparison": {
+            "enum": [
+              "eq",
+              "lt",
+              "le",
+              "gt",
+              "ge"
+            ],
+            "title": "Comparison",
+            "type": "string"
+          },
+          "threshold": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Threshold",
+            "type": "string"
+          }
+        },
+        "required": [
+          "column",
+          "comparison",
+          "threshold"
+        ],
+        "title": "NumericColumnFilter",
+        "type": "object"
+      },
+      "ProposedSource": {
+        "additionalProperties": false,
+        "properties": {
+          "aggregate": {
+            "default": "one",
+            "enum": [
+              "one",
+              "sum",
+              "average"
+            ],
+            "title": "Aggregate",
+            "type": "string"
+          },
+          "expected_rows": {
+            "anyOf": [
+              {
+                "maximum": 50000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expected Rows"
+          },
+          "keys": {
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Keys",
+            "type": "array"
+          },
+          "multiply_by": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Multiply By"
+          },
+          "row_id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Row Id"
+          },
+          "row_id_scope": {
+            "default": "source",
+            "enum": [
+              "source",
+              "group"
+            ],
+            "title": "Row Id Scope",
+            "type": "string"
+          },
+          "table": {
+            "maximum": 64,
+            "minimum": 1,
+            "title": "Table",
+            "type": "integer"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Unit"
+          },
+          "value": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Value",
+            "type": "string"
+          },
+          "weight": {
+            "default": "1",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Weight",
+            "type": "string"
+          },
+          "where": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/ColumnFilter"
+            },
+            "maxItems": 12,
+            "title": "Where",
+            "type": "array"
+          },
+          "where_numeric": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/NumericColumnFilter"
+            },
+            "maxItems": 12,
+            "title": "Where Numeric",
+            "type": "array"
+          }
+        },
+        "required": [
+          "table",
+          "keys",
+          "value"
+        ],
+        "title": "ProposedSource",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "comparison": {
+        "enum": [
+          "eq",
+          "lt",
+          "le",
+          "gt",
+          "ge"
+        ],
+        "title": "Comparison",
+        "type": "string"
+      },
+      "operation": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Operation",
+        "type": "string"
+      },
+      "products": {
+        "default": [],
+        "items": {
+          "items": {
+            "exclusiveMaximum": 8,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "maxItems": 2,
+          "minItems": 1,
+          "type": "array"
+        },
+        "maxItems": 8,
+        "title": "Products",
+        "type": "array"
+      },
+      "sources": {
+        "items": {
+          "$ref": "#/$defs/ProposedSource"
+        },
+        "maxItems": 8,
+        "minItems": 1,
+        "title": "Sources",
+        "type": "array"
+      },
+      "threshold": {
+        "maxLength": 100,
+        "minLength": 1,
+        "title": "Threshold",
+        "type": "string"
+      }
+    },
+    "required": [
+      "sources",
+      "operation",
+      "comparison",
+      "threshold"
+    ]
+  },
+  "fyralis.execution.staff_subscription.ProposedSource": {
+    "$defs": {
+      "ColumnFilter": {
+        "additionalProperties": false,
+        "properties": {
+          "column": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "equals": {
+            "maxLength": 1000,
+            "title": "Equals",
+            "type": "string"
+          }
+        },
+        "required": [
+          "column",
+          "equals"
+        ],
+        "title": "ColumnFilter",
+        "type": "object"
+      },
+      "NumericColumnFilter": {
+        "additionalProperties": false,
+        "properties": {
+          "column": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "comparison": {
+            "enum": [
+              "eq",
+              "lt",
+              "le",
+              "gt",
+              "ge"
+            ],
+            "title": "Comparison",
+            "type": "string"
+          },
+          "threshold": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Threshold",
+            "type": "string"
+          }
+        },
+        "required": [
+          "column",
+          "comparison",
+          "threshold"
+        ],
+        "title": "NumericColumnFilter",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "aggregate": {
+        "default": "one",
+        "enum": [
+          "one",
+          "sum",
+          "average"
+        ],
+        "title": "Aggregate",
+        "type": "string"
+      },
+      "expected_rows": {
+        "anyOf": [
+          {
+            "maximum": 50000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Expected Rows"
+      },
+      "keys": {
+        "items": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "maxItems": 4,
+        "minItems": 1,
+        "title": "Keys",
+        "type": "array"
+      },
+      "multiply_by": {
+        "anyOf": [
+          {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Multiply By"
+      },
+      "row_id": {
+        "anyOf": [
+          {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Row Id"
+      },
+      "row_id_scope": {
+        "default": "source",
+        "enum": [
+          "source",
+          "group"
+        ],
+        "title": "Row Id Scope",
+        "type": "string"
+      },
+      "table": {
+        "maximum": 64,
+        "minimum": 1,
+        "title": "Table",
+        "type": "integer"
+      },
+      "unit": {
+        "anyOf": [
+          {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Unit"
+      },
+      "value": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Value",
+        "type": "string"
+      },
+      "weight": {
+        "default": "1",
+        "maxLength": 100,
+        "minLength": 1,
+        "title": "Weight",
+        "type": "string"
+      },
+      "where": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/ColumnFilter"
+        },
+        "maxItems": 12,
+        "title": "Where",
+        "type": "array"
+      },
+      "where_numeric": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/NumericColumnFilter"
+        },
+        "maxItems": 12,
+        "title": "Where Numeric",
+        "type": "array"
+      }
+    },
+    "required": [
+      "table",
+      "keys",
+      "value"
+    ]
+  },
+  "fyralis.execution.staff_subscription.StaffSubscriptionDraft": {
+    "$defs": {
+      "ColumnFilter": {
+        "additionalProperties": false,
+        "properties": {
+          "column": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "equals": {
+            "maxLength": 1000,
+            "title": "Equals",
+            "type": "string"
+          }
+        },
+        "required": [
+          "column",
+          "equals"
+        ],
+        "title": "ColumnFilter",
+        "type": "object"
+      },
+      "FixedSlot": {
+        "additionalProperties": false,
+        "properties": {
+          "slot": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Slot",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "slot",
+          "value"
+        ],
+        "title": "FixedSlot",
+        "type": "object"
+      },
+      "KeySlot": {
+        "additionalProperties": false,
+        "properties": {
+          "index": {
+            "maximum": 3,
+            "minimum": 0,
+            "title": "Index",
+            "type": "integer"
+          },
+          "slot": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Slot",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slot",
+          "index"
+        ],
+        "title": "KeySlot",
+        "type": "object"
+      },
+      "NumericColumnFilter": {
+        "additionalProperties": false,
+        "properties": {
+          "column": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "comparison": {
+            "enum": [
+              "eq",
+              "lt",
+              "le",
+              "gt",
+              "ge"
+            ],
+            "title": "Comparison",
+            "type": "string"
+          },
+          "threshold": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Threshold",
+            "type": "string"
+          }
+        },
+        "required": [
+          "column",
+          "comparison",
+          "threshold"
+        ],
+        "title": "NumericColumnFilter",
+        "type": "object"
+      },
+      "ProposedCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "comparison": {
+            "enum": [
+              "eq",
+              "lt",
+              "le",
+              "gt",
+              "ge"
+            ],
+            "title": "Comparison",
+            "type": "string"
+          },
+          "operation": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Operation",
+            "type": "string"
+          },
+          "products": {
+            "default": [],
+            "items": {
+              "items": {
+                "exclusiveMaximum": 8,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 2,
+              "minItems": 1,
+              "type": "array"
+            },
+            "maxItems": 8,
+            "title": "Products",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/$defs/ProposedSource"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          },
+          "threshold": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Threshold",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sources",
+          "operation",
+          "comparison",
+          "threshold"
+        ],
+        "title": "ProposedCheck",
+        "type": "object"
+      },
+      "ProposedSource": {
+        "additionalProperties": false,
+        "properties": {
+          "aggregate": {
+            "default": "one",
+            "enum": [
+              "one",
+              "sum",
+              "average"
+            ],
+            "title": "Aggregate",
+            "type": "string"
+          },
+          "expected_rows": {
+            "anyOf": [
+              {
+                "maximum": 50000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expected Rows"
+          },
+          "keys": {
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Keys",
+            "type": "array"
+          },
+          "multiply_by": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Multiply By"
+          },
+          "row_id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Row Id"
+          },
+          "row_id_scope": {
+            "default": "source",
+            "enum": [
+              "source",
+              "group"
+            ],
+            "title": "Row Id Scope",
+            "type": "string"
+          },
+          "table": {
+            "maximum": 64,
+            "minimum": 1,
+            "title": "Table",
+            "type": "integer"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Unit"
+          },
+          "value": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Value",
+            "type": "string"
+          },
+          "weight": {
+            "default": "1",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Weight",
+            "type": "string"
+          },
+          "where": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/ColumnFilter"
+            },
+            "maxItems": 12,
+            "title": "Where",
+            "type": "array"
+          },
+          "where_numeric": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/NumericColumnFilter"
+            },
+            "maxItems": 12,
+            "title": "Where Numeric",
+            "type": "array"
+          }
+        },
+        "required": [
+          "table",
+          "keys",
+          "value"
+        ],
+        "title": "ProposedSource",
+        "type": "object"
+      },
+      "ReferenceSlot": {
+        "additionalProperties": false,
+        "properties": {
+          "reference": {
+            "maximum": 256,
+            "minimum": 1,
+            "title": "Reference",
+            "type": "integer"
+          },
+          "slot": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Slot",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slot",
+          "reference"
+        ],
+        "title": "ReferenceSlot",
+        "type": "object"
+      },
+      "SourceSlot": {
+        "additionalProperties": false,
+        "properties": {
+          "check": {
+            "enum": [
+              "opening",
+              "settlement"
+            ],
+            "title": "Check",
+            "type": "string"
+          },
+          "field": {
+            "enum": [
+              "resource_id",
+              "artifact_id",
+              "logical_revision",
+              "sha256",
+              "media_type",
+              "byte_count",
+              "reference_json",
+              "evidence_id",
+              "payload_digest"
+            ],
+            "title": "Field",
+            "type": "string"
+          },
+          "index": {
+            "maximum": 7,
+            "minimum": 0,
+            "title": "Index",
+            "type": "integer"
+          },
+          "slot": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Slot",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slot",
+          "check",
+          "index",
+          "field"
+        ],
+        "title": "SourceSlot",
+        "type": "object"
+      },
+      "TextSlot": {
+        "additionalProperties": false,
+        "properties": {
+          "slot": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Slot",
+            "type": "string"
+          },
+          "template": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Template",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slot",
+          "template"
+        ],
+        "title": "TextSlot",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "case_slot": {
+        "anyOf": [
+          {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Case Slot"
+      },
+      "duration_seconds": {
+        "maximum": 31536000,
+        "minimum": 1,
+        "title": "Duration Seconds",
+        "type": "integer"
+      },
+      "fixed_slots": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/FixedSlot"
+        },
+        "maxItems": 64,
+        "title": "Fixed Slots",
+        "type": "array"
+      },
+      "follow_up_seconds": {
+        "anyOf": [
+          {
+            "maximum": 31536000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Follow Up Seconds"
+      },
+      "key_slots": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/KeySlot"
+        },
+        "maxItems": 64,
+        "title": "Key Slots",
+        "type": "array"
+      },
+      "max_cases": {
+        "maximum": 100,
+        "minimum": 1,
+        "title": "Max Cases",
+        "type": "integer"
+      },
+      "max_runs": {
+        "maximum": 500,
+        "minimum": 1,
+        "title": "Max Runs",
+        "type": "integer"
+      },
+      "opening": {
+        "$ref": "#/$defs/ProposedCheck"
+      },
+      "progress_source": {
+        "anyOf": [
+          {
+            "exclusiveMaximum": 8,
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Zero-based index in settlement.sources for the cumulative posted quantity that verifies how much of a staff commitment was met. Use null if none is taught.",
+        "title": "Progress Source"
+      },
+      "reference_slots": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/ReferenceSlot"
+        },
+        "maxItems": 64,
+        "title": "Reference Slots",
+        "type": "array"
+      },
+      "settlement": {
+        "$ref": "#/$defs/ProposedCheck"
+      },
+      "source_slots": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/SourceSlot"
+        },
+        "maxItems": 64,
+        "title": "Source Slots",
+        "type": "array"
+      },
+      "text_slots": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/TextSlot"
+        },
+        "maxItems": 64,
+        "title": "Text Slots",
+        "type": "array"
+      }
+    },
+    "required": [
+      "opening",
+      "settlement",
+      "duration_seconds",
+      "max_cases",
+      "max_runs"
     ]
   },
   "fyralis.execution.workflow_authoring.TrustedVerificationProfile": {
@@ -211333,6 +219097,19 @@
         "minItems": 1,
         "title": "Source Entry Version Ids",
         "type": "array"
+      },
+      "workflow_evidence_need_key": {
+        "anyOf": [
+          {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Workflow Evidence Need Key"
       }
     },
     "required": [
@@ -229027,6 +236804,19 @@
             "minItems": 1,
             "title": "Source Entry Version Ids",
             "type": "array"
+          },
+          "workflow_evidence_need_key": {
+            "anyOf": [
+              {
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Workflow Evidence Need Key"
           }
         },
         "required": [
@@ -232595,6 +240385,19 @@
             "minItems": 1,
             "title": "Source Entry Version Ids",
             "type": "array"
+          },
+          "workflow_evidence_need_key": {
+            "anyOf": [
+              {
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Workflow Evidence Need Key"
           }
         },
         "required": [
@@ -236990,6 +244793,19 @@
             "minItems": 1,
             "title": "Source Entry Version Ids",
             "type": "array"
+          },
+          "workflow_evidence_need_key": {
+            "anyOf": [
+              {
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Workflow Evidence Need Key"
           }
         },
         "required": [
@@ -241956,6 +249772,19 @@
             "minItems": 1,
             "title": "Source Entry Version Ids",
             "type": "array"
+          },
+          "workflow_evidence_need_key": {
+            "anyOf": [
+              {
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Workflow Evidence Need Key"
           }
         },
         "required": [

@@ -366,7 +366,7 @@ def test_real_workspace_reader_recovers_signed_ask_after_posting_revision(
 
 
 def test_source_only_ask_uses_exact_row_and_issues_no_work(scene):
-    from fyralis.product.workflow_workspace_domains import DomainCell, DomainRecord, DomainSource
+    from fyralis.app.staff_workflow_records import DomainCell, DomainRecord, DomainSource
 
     thread_id = "source-row-ask"
     row_id = "source-row:invoice-without-work"

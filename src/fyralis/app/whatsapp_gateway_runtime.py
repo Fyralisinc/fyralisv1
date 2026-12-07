@@ -23,7 +23,7 @@ from fyralis.app.whatsapp_gateway import (
     WhatsAppGatewayCoreV1,
     WhatsAppGatewayStoreV1,
 )
-from fyralis.app.whatsapp_intake_review import WhatsAppIntakeReviewApi
+from fyralis.app.whatsapp_intake_review import WhatsAppIntakeReviewApi, WhatsAppTextReportProfile
 from fyralis.app.whatsapp_media_runtime import (
     S3WhatsAppObjectReaderV1,
     WhatsAppMediaBridgeV1,
@@ -324,7 +324,11 @@ def _whatsapp_s3_objects() -> tuple[S3WhatsAppObjectReaderV1, S3RawObjectStoreCo
 
 
 def compose_environment_whatsapp_intake_review_v1(
-    tenant_id: str, resolve_invoice: Callable[[PrincipalContext, str], bool]
+    tenant_id: str,
+    resolve_invoice: Callable[[PrincipalContext, str], bool],
+    *,
+    text_report_profile: WhatsAppTextReportProfile | None = None,
+    text_only: bool = False,
 ) -> WhatsAppIntakeReviewApi:
     if tenant_id != _required("FYRALIS_TENANT_ID") or _intake_senders() is None:
         raise ValueError("The review API requires an intake-only installation in the same tenant")
@@ -337,9 +341,10 @@ def compose_environment_whatsapp_intake_review_v1(
         generation=_positive("FYRALIS_WHATSAPP_INSTALLATION_GENERATION", 1),
         intake_audience=_intake_audience(reviewers),
     )
-    objects, _ = _whatsapp_s3_objects()
+    objects = None if text_only else _whatsapp_s3_objects()[0]
     return WhatsAppIntakeReviewApi(
-        store, EvidenceLedger(connect), objects, reviewers, resolve_invoice
+        store, EvidenceLedger(connect), objects, reviewers, resolve_invoice,
+        text_report_profile=text_report_profile,
     )
 
 

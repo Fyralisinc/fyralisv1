@@ -25,7 +25,7 @@ DATABASE_ROLE_NAMES = (
     "code-index",
     "source-runtime",
 )
-_EXPECTED_POLICY_DIGEST = "792594d405be6459ccdabf3a2962328f3c9162a2699f1863bdfdd4e894f0f8dd"
+_EXPECTED_POLICY_DIGEST = "0eac0bab6b6ba1e179be6662fda1ab6e872fc8e57855b023b6c1d46b417d19e2"
 _POLICY_FIELDS = {"schema_version", "schemas", "objects", "functions", "principals"}
 _PRINCIPAL_FIELDS = {
     "database",
@@ -630,6 +630,9 @@ def _specified_principal_policy() -> dict[str, object]:
     ]
     evidence_owner = policies["evidence-coordinator"]
     assert isinstance(evidence_owner, dict)
+    # Evidence INSERT maintains the existing immutable GitHub-reference index.
+    # This pure text helper needs EXECUTE even for non-GitHub source rows.
+    evidence_owner["functions"] = {"evidence.github_work_reference_keys": ["EXECUTE"]}
     evidence_owner["table_overrides"]["connector_runtime.figma_folder_inventory_heads"] = [
         "SELECT",
         "INSERT",

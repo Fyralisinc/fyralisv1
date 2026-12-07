@@ -21,10 +21,13 @@ from fyralis.answering import (
     PostgresGoalNextStore,
     QuestionNotAnswered,
     QuestionRequest,
+    SavedGoalSelection,
     gap_principal_digest,
 )
-from fyralis.answering import SavedGoalSelection
 from fyralis.app import (
+    StaffCaseService,
+    STAFF_COLLECTIONS_SOURCE,
+    STAFF_WORKFLOW_RECORD_SOURCE,
     AnalyticsNotFound,
     AnalyticsPreferences,
     AnalyticsService,
@@ -42,13 +45,13 @@ from fyralis.app import (
     InvoiceAnswerReader,
     PersonGoalHttpApp,
     PreferenceFinding,
+    PresetSource,
     RuntimeApplication,
     ScenarioHttpApp,
     next_inputs,
     release_inputs,
     unique_inputs,
 )
-from fyralis.app.staff_preset_runtime import PresetSource
 from fyralis.evidence import Evidence, EvidenceLedger
 from fyralis.foundation import (
     Contract,
@@ -72,6 +75,7 @@ from fyralis.product.session import BrowserIdentity, ProductBrowserSessionApp
 from fyralis.product.workflow_workspace_analytics import WorkflowAnalyticsScope
 from fyralis.product.work import ProductWorkHttpApp
 from fyralis.retrieval import PostgresRetrieval, RetrievalSnapshot, make_run_handle
+from fyralis.tools import ArtifactRef
 from fyralis.semantic_loop import (
     GoalGraphSnapshot,
     GoalNextAction,
@@ -158,6 +162,7 @@ class ProductEvidenceSource(Contract):
     source_created_at: str | None
     recorded_at: str
     source_updated_at: str | None = None
+    artifact: ArtifactRef | None = Field(default=None, exclude_if=lambda value: value is None)
 
     @classmethod
     def from_evidence(cls, record: Evidence) -> "ProductEvidenceSource":
@@ -637,10 +642,16 @@ class ProductGoalService:
         }
 
     def evidence(
-        self, principal: PrincipalContext, evidence_id: str
+        self, principal: PrincipalContext, evidence_id: str, *, workflow_only: bool = False
     ) -> ProductEvidenceSource | None:
         record = self._evidence.get(principal.tenant_id, EvidenceId(evidence_id), principal)
-        return ProductEvidenceSource.from_evidence(record) if record is not None else None
+        if record is None or (
+            workflow_only
+            and record.candidate.source_instance_id
+            not in {STAFF_COLLECTIONS_SOURCE, STAFF_WORKFLOW_RECORD_SOURCE}
+        ):
+            return None
+        return ProductEvidenceSource.from_evidence(record)
 
     def index(
         self,
@@ -2833,11 +2844,17 @@ class ProductGoalHttpApp:
                 await self._send(send, 200, {"notification_id": notification_id, "unread": False})
                 return
             if route == "evidence":
-                if not self._evidence_owners:
-                    raise GoalGapDenied("Product company reading is not configured")
                 assert evidence_id is not None
-                source = await asyncio.to_thread(self._service.evidence, principal, evidence_id)
+                workflow_only = not self._evidence_owners
+                source = await asyncio.to_thread(
+                    self._service.evidence,
+                    principal,
+                    evidence_id,
+                    workflow_only=workflow_only,
+                )
                 if source is None:
+                    if workflow_only:
+                        raise GoalGapDenied("Product company reading is not configured")
                     await self._send(send, 404, {"error": "source_not_found"})
                 else:
                     await self._send(send, 200, source.model_dump(mode="json"))
@@ -3009,6 +3026,7 @@ class ProductGoalApiHttpApp:
         reporting_timezone: str = "Asia/Kathmandu",
         workflow_analytics_scopes: Mapping[str, WorkflowAnalyticsScope] | None = None,
         importer_setups: Mapping[str, Mapping[str, PresetSource]] | None = None,
+        workflow_read_cases: StaffCaseService | None = None,
     ) -> None:
         self._legacy = GoalApiHttpApp(runtime, bearer_secret=bearer_secret, policy=policy)
         from fyralis.product.runtime_settings import ProductRuntimeSettingsHttpApp
@@ -3148,6 +3166,7 @@ class ProductGoalApiHttpApp:
                 writable=ask_enabled and not getattr(installation, "saved_reads_only", False),
             )
         self._invoice_review = invoice_review
+        self._invoice_report_feedback = runtime.goal_clarifications
         self._staff_questions = staff_questions
         self._shaurya_workspace = shaurya_workspace
         self._staff_cases = getattr(installation, "staff_cases", None)
@@ -3155,14 +3174,14 @@ class ProductGoalApiHttpApp:
         self._staff_case_planner = case_planner
         staff_preset_activation = None
         if self._staff_cases is not None:
-            from fyralis.app.staff_case_activation import ActivationReviews
+            from fyralis.app import ActivationReviews
 
             self._staff_case_reviews = ActivationReviews(
                 installation.connect, installation.clock.now
             )
             presets = getattr(installation, "staff_presets", None)
             if presets is not None:
-                from fyralis.app.staff_cases import STAFF_PRESET_PREFIX
+                from fyralis.app import STAFF_PRESET_PREFIX
                 from fyralis.product.staff_cases import StaffPresetActivation
 
                 staff_preset_activation = StaffPresetActivation(
@@ -3177,7 +3196,7 @@ class ProductGoalApiHttpApp:
                 and proposer is not None
                 and runtime.workflow_authoring is not None
             ):
-                from fyralis.app.staff_subscription_plans import plan_subscription
+                from fyralis.app import plan_subscription
 
                 self._staff_case_planner = lambda p, aid, text: plan_subscription(
                     runtime.workflow_authoring, p, aid, text, proposer
@@ -3317,8 +3336,9 @@ class ProductGoalApiHttpApp:
             from fyralis.product.workflow_workspace import WorkflowWorkspace
             from fyralis.product.workspace_attention import WorkspaceAttention
 
+            read_cases = workflow_read_cases or self._staff_cases
             self._workflow_workspace = WorkflowWorkspace(
-                self._staff_cases,
+                read_cases,
                 analytics=workflow_analytics,
                 installation=installation,
                 importer_setups=importer_setups,
@@ -3334,13 +3354,16 @@ class ProductGoalApiHttpApp:
                 understanding=CaseUnderstandingReader(
                     runtime,
                     read_owners=read_owners,
+                    staff_collections=(
+                        read_cases.collection_evidence if read_cases is not None else None
+                    ),
                     report_owners=(
                         policy.human_report_owner_object_ids | policy.clarification_owner_object_ids
                     ),
                 ),
             )
             if record_followups_enabled and staff_questions and staff_questions.channel == "web":
-                from fyralis.app.record_followups import RecordFollowUps
+                from fyralis.app import RecordFollowUps
                 from fyralis.product.record_followups import WorkspaceFollowUps
 
                 issuer = (
@@ -3384,6 +3407,10 @@ class ProductGoalApiHttpApp:
             workspace_reader=(
                 self._workflow_workspace.resolve_ask if self._workflow_workspace else None
             ),
+            workspace_discovery=self._workflow_workspace,
+            cited_original=installation.cited_original
+            if shaurya_workspace and installation
+            else None,
             follow_up_preferences=analytics_preferences
             if not getattr(installation, "saved_reads_only", False)
             else None,
@@ -3554,21 +3581,28 @@ class ProductGoalApiHttpApp:
             else:
                 await self._analytics(scope, receive, send)
             return
+        if (
+            scope["type"] == "http"
+            and path.startswith("/jagadamba/whatsapp/intake")
+            and self._invoice_review is not None
+            and (self._invoices is not None or path.endswith("/report"))
+        ):
+            headers = {
+                key.decode("latin-1").lower(): value.decode("latin-1")
+                for key, value in scope.get("headers", ())
+            }
+            principal = self._legacy.authenticate(headers)
+            if principal is None:
+                await ProductAskHttpApp._send(send, 401, {"error": "authentication_required"})
+                return
+            if await self._invoice_review.handle(
+                scope, receive, send, principal, feedback=self._invoice_report_feedback
+            ):
+                return
         if scope["type"] == "http" and self._invoices is not None:
             if path == "/invoices" or path.startswith("/invoices/"):
                 await self._invoices(scope, receive, send)
                 return
-            if path.startswith("/jagadamba/whatsapp/intake") and self._invoice_review is not None:
-                headers = {
-                    key.decode("latin-1").lower(): value.decode("latin-1")
-                    for key, value in scope.get("headers", ())
-                }
-                principal = self._legacy.authenticate(headers)
-                if principal is None:
-                    await ProductAskHttpApp._send(send, 401, {"error": "authentication_required"})
-                    return
-                if await self._invoice_review.handle(scope, receive, send, principal):
-                    return
             if scope.get("method") in {"POST", "PUT", "PATCH", "DELETE"} and parts[0] == "goals":
                 await ProductAskHttpApp._send(send, 403, {"error": "goal_actions_unavailable"})
                 return
@@ -3697,6 +3731,7 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
         reporting_timezone: str = "Asia/Kathmandu",
         workflow_analytics_scopes: Mapping[str, WorkflowAnalyticsScope] | None = None,
         importer_setups: Mapping[str, Mapping[str, PresetSource]] | None = None,
+        workflow_read_cases: StaffCaseService | None = None,
     ) -> None:
         operations, owner_options = product_availability(runtime, policy)
         if runtime.runtime_settings is not None:
@@ -3728,7 +3763,10 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
         )
         if can_issue_followups:
             operations["shaurya_follow_up_issuer"] = True
-        if getattr(runtime.work_installation, "staff_cases", None) is not None:
+        if (
+            workflow_read_cases is not None
+            or getattr(runtime.work_installation, "staff_cases", None) is not None
+        ):
             operations["staff_case_subscriptions"] = True
         if staff_questions is not None:
             staff_questions.actor(policy.principal)
@@ -3794,6 +3832,7 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
                 reporting_timezone=reporting_timezone,
                 workflow_analytics_scopes=workflow_analytics_scopes,
                 importer_setups=importer_setups,
+                workflow_read_cases=workflow_read_cases,
             ),
             bearer_secret=bearer_secret,
             origin=origin,

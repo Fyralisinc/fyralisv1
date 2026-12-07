@@ -287,7 +287,10 @@ def test_ordinary_company_question_reply_and_no_state_change_reassessment(
         SharedIdentityBatchRunner(app, intake, CONFIG),
         authorized=True,
         dispatch_gate=gate,
+        owner_object_ids=frozenset({maya.object_id}),
     )
+    assert worker.run_once(origin)["items"] == []
+    assert learning.calls == calls
     wired = compose_runtime(
         connection_factory,
         NoModel(),
@@ -299,6 +302,7 @@ def test_ordinary_company_question_reply_and_no_state_change_reassessment(
         human_intake_model=intake,
         human_processing_authorized=True,
         human_processing_gate=gate,
+        human_processing_owner_object_ids=frozenset({company.object_id}),
     )
     assert wired.human_inquiry_worker is not None
     assert wired.human_inquiry_worker.runner.app is wired
@@ -400,6 +404,7 @@ def test_ordinary_company_question_reply_and_no_state_change_reassessment(
         connection_factory,
         answering=app.answering,
         store=app.goal_clarifications._store,
+        gaps=app.goal_gaps,
         authorizer=grant,
         clock=FrozenClock(instant),
     )
@@ -491,3 +496,161 @@ def test_ordinary_company_question_reply_and_no_state_change_reassessment(
     assert disabled.scientific_learning_loop is None
     status, _, body = http_invoke(browser, method="GET", path="/api/human-reports", headers=headers)
     assert status == 200 and json.loads(body)["items"]
+
+
+@pytest.mark.parametrize("already_asked", [False, True])
+def test_completed_assimilation_batches_issue_one_addressed_learning_question(
+    connection_factory, tenant, instant, tmp_path, already_asked
+):
+    """The ordinary background worker captures only its completed native output."""
+    import json
+
+    from pydantic import SecretStr
+
+    from fyralis.app.goal_host import GoalHostPolicy
+    from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner
+    from fyralis.product import ProductGoalBrowserHttpApp
+    from scripts.serve_company_preview import preview_host
+    from tests.product.test_company_operator_host import ORIGIN, http_invoke, login
+
+    learning = HumanLearning()
+    intake = AnswerIntake()
+    intake.company_name = "Alpen"
+    origin = principal(tenant)
+    employee = origin.model_copy(update={"principal_id": PrincipalId("engineer")})
+    actors = {}
+
+    def grant(actor, owner):
+        if actor == employee and owner == actors.get("owner"):
+            return GoalDeclarationGrant(actor_object_id=actors["engineer"])
+        return None
+
+    def compose():
+        return compose_runtime(
+            connection_factory,
+            NoModel(),
+            identity_model=NoModel(),
+            scientific_learning_model=learning,
+            semantic_config=CONFIG,
+            capability_inquiry_authorizer=grant,
+            clock=FrozenClock(instant),
+        )
+
+    app = compose()
+    company = register_object(app.objects, tenant, "Alpen", "company", kind=ObjectKind.ORGANIZATION)
+    maya = register_object(app.objects, tenant, "Maya", "engineer", kind=ObjectKind.PERSON)
+    actors.update(owner=company.object_id, engineer=maya.object_id)
+    source, _ = observed(
+        app,
+        origin,
+        company,
+        "Alpen: Maya reconciles issue completion and checks the actual release handoff.",
+        "release-responsibility",
+        (maya,),
+    )
+    inputs = (
+        "the code issue was marked done on Monday before the release handoff",
+        "the release log still recorded a pending step the following day",
+        "the issue record does not name the remaining release requirement",
+        "the progress report marks the change complete, with no release link",
+        "the release shipped on Friday after the undocumented prerequisite",
+    )
+    runner = SharedIdentityBatchRunner(app, intake, CONFIG)
+    worker = app.learning_worker
+    assert worker is not None and worker.batches_per_learning == len(inputs)
+    for index, statement in enumerate(inputs, start=1):
+        key = f"scheduled-release-{index}"
+        staged = app.evidence.append_for_identity(
+            source.candidate.model_copy(
+                update={
+                    "source_item_key": key,
+                    "revision_key": "1",
+                    "revision_order": 1,
+                    "source_locator": f"synthetic://alpen/release/{index}",
+                    "content": "Alpen: " + statement + ".",
+                }
+            ),
+            key,
+        )
+        imported = runner.run(origin, (staged.evidence.evidence_id,))
+        assert imported.acknowledged and imported.batch.status == "complete"
+        if index < len(inputs):
+            assert worker.run_once(origin)["status"] == "not_due"
+    assert learning.calls == 0
+    assert worker.run_once(employee)["status"] == "not_due"
+    if already_asked:
+        def existing_staff_question(viewer, evidence_ids, question):
+            assert viewer == origin and source.evidence_id in evidence_ids
+            assert question.recipient_object_id == maya.object_id and question.question == QUESTION
+            return True
+
+        app.human_inquiries.existing_staff_question = existing_staff_question
+    completed = worker.run_once(origin, fallback_owner_object_id=company.object_id)
+    assert completed["status"] == "completed", completed
+    assert completed["through_batch_count"] == len(inputs)
+    assert len(completed["seed_outcomes"]) == 1
+    question_id = completed["seed_outcomes"][0]["seed_id"]
+    investigation_id = completed["seed_outcomes"][0]["investigation_ids"][0]
+
+    recovered = compose()
+    assert recovered.learning_worker is not None
+    assert recovered.learning_worker.run_once(origin)["status"] == "not_due"
+    answer = "Alpen: Maya reports that release still needed a maintainer's compatibility check."
+
+    def signed_request(actor, object_id):
+        secret = f"fixture-scheduled-learning-{actor.principal_id}"
+        policy = GoalHostPolicy(
+            principal=actor,
+            company_name="Alpen",
+            actor_object_id=object_id,
+            human_report_owner_object_ids=frozenset({company.object_id}),
+        )
+        browser = ProductGoalBrowserHttpApp(
+            recovered,
+            bearer_secret=SecretStr(secret),
+            policy=policy,
+            origin=ORIGIN,
+            secure_cookie=False,
+            require_session_context=True,
+            operation_availability={"ask": False, "human_reports": True},
+        )
+        host = preview_host(browser, tmp_path, human_report_writes=True)
+        headers, _ = login(host, secret)
+
+        def request(method, path, body=None, expected=200):
+            status, _, raw = http_invoke(host, method=method, path=path, headers=headers, body=body)
+            assert status == expected, raw
+            return json.loads(raw)
+
+        return request
+
+    observer = origin.model_copy(update={"principal_id": PrincipalId("observer")})
+    colleague = register_object(app.objects, tenant, "Ari", "observer", kind=ObjectKind.PERSON)
+    other_request = signed_request(observer, colleague.object_id)
+    assert other_request("GET", "/api/human-questions")["items"] == []
+    request = signed_request(employee, maya.object_id)
+    questions = request("GET", "/api/human-questions")["items"]
+    url = f"/api/human-questions/{question_id}/replies"
+    data = {"command_id": "scheduled-release-reply", "response_text": answer}
+    other_request("POST", url, data, expected=403)
+    if already_asked:
+        assert questions == []
+        request("GET", f"/api/human-questions/{question_id}", expected=403)
+        request("POST", url, data, expected=403)
+        (inquiry,) = recovered.investigations.read_current(origin, (investigation_id,))
+        assert inquiry.status == "open"
+        assert learning.calls == 1
+        return
+    (card,) = questions
+    assert (card["question_id"], card["question"]) == (question_id, QUESTION)
+    saved = request("POST", url, data)
+    assert request("POST", url, data)["replayed"]
+    assert request("GET", "/api/human-questions")["items"] == []
+    assert saved["investigation_id"] == investigation_id
+    assert learning.calls == 1
+    intake.no_state_change = True
+    reviewed = recovered.human_inquiries.process_answer(
+        origin, saved["evidence_id"], runner=SharedIdentityBatchRunner(recovered, intake, CONFIG)
+    )
+    assert reviewed.result.status == "completed" and reviewed.investigation_id == investigation_id
+    assert answer in str(learning.contexts[-1].source_read_pages)

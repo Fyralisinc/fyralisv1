@@ -90,6 +90,14 @@ The proof binds six text turns, two original JPEGs, and three tracked case obser
 
 For the linked-Evidence rehearsal, an existing `artifact.preview` grant on `erp-receivables` authorizes the signed operator. Once a promise is confirmed, Fyralis records that invoice's accepted ERP source and private case in the Evidence ledger. A new accepted export refreshes the tracked invoice's ERP source. Opening the current case refreshes its Finance result and preserves exact received allocations and staff attribution. The signed collection follow-up accepts an authorized WhatsApp reading ID as a receipt link. The ERP determines payment status. The publisher binds each dated case observation to the exact ERP invoice through the native identity registry. During the rehearsal, each selected observation enters the regular Assimilation queue. The worker claims it normally, and signed Ask opens the resulting State entry. Hosted worker scheduling is outside this rehearsal.
 
+### Rehearse an attributed WhatsApp text report
+
+The reviewed operator roster can opt in with `whatsapp_text_report_profile`. The profile pins the reporting company, the signed sender's digest, the audience compartment and each permitted invoice's native source reference and document key. Add the sender to the intake readers. The text reporting role does not require media reviewer access. Use a published invoice original already visible to the reporting compartment.
+
+In the signed simulated host, confirm one admitted text with `POST /api/jagadamba/whatsapp/intake/{event_id}/report` and its reviewed `invoice_key`. Reopen the returned Evidence in the source reader. The author can submit a correction in Ask against that Evidence and the same invoice. The original and correction remain attributed reports. Finance postings establish payment.
+
+Run the [signed provider-free regression](../../tests/product/test_whatsapp_invoice_report.py) to exercise the simulated gateway, confirmation, source access withdrawal and restoration, and the Ask correction. The test uses a reporting-group invoice document in a disposable database. Site configuration and external message delivery need separate qualification.
+
 ## Start a built-in staff workflow in Ask
 
 The reviewed Jagadamba team host can bind each of these fixed workflows to accepted source exports and enrolled simulated WhatsApp users.

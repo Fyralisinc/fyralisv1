@@ -185,7 +185,13 @@ def monitor_view(cases: StaffCaseService, p: PrincipalContext, sid: str) -> Moni
         can_control = False
     with cases._db(p) as conn:
         spec, pin, hard_pause = cases._subscription(conn, p, sid)
-    cases._binding(p, spec, pin)
+    try:
+        cases._workspace_binding(p, spec, pin)
+    except PermissionError:
+        if spec.collections_promises is None:
+            raise
+        cases._workspace_binding(p, spec, pin, require_sales_report=False)
+        can_control = False
     with cases._db(p) as conn:
         return _view(cases, p, conn, sid, spec, pin, hard_pause, can_control=can_control)
 

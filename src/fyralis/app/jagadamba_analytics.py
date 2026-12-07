@@ -10,47 +10,29 @@ from typing import Annotated, Any, Literal
 
 from pydantic import Field, JsonValue
 
+from fyralis.app.collection_promises import CollectionSource
 from fyralis.connectors import (
-    sales_validate_cutoff,
-)
-from fyralis.connectors import (
-    sales_normalize,
-)
-from fyralis.connectors import (
-    sales_measurements,
-)
-from fyralis.connectors import (
-    sales_last_complete_month,
-)
-from fyralis.connectors import (
-    sales_evaluate,
-)
-from fyralis.connectors import (
-    sales_control_total,
-)
-from fyralis.connectors import (
-    receivables_validate_payment_cutoff,
-)
-from fyralis.connectors import (
-    receivables_payment_rows,
-)
-from fyralis.connectors import (
-    receivables_normalize,
-)
-from fyralis.connectors import (
-    receivables_evaluate,
-)
-from fyralis.connectors import (
+    CSV,
+    read_table_with_rows,
     receivables_control_total,
+    receivables_evaluate,
+    receivables_normalize,
+    receivables_payment_rows,
+    receivables_validate_payment_cutoff,
+    sales_control_total,
+    sales_evaluate,
+    sales_last_complete_month,
+    sales_measurements,
+    sales_normalize,
+    sales_validate_cutoff,
 )
 from fyralis.execution import (
     AnalyticsDomain as AnalyticsDomain,
 )
-from fyralis.app.collection_promises import CollectionSource
-from fyralis.connectors import CSV, read_table_with_rows
 from fyralis.execution import ComparisonSource
 from fyralis.foundation import Contract, PrincipalContext
 from fyralis.tools import ArtifactRef, ArtifactStore, ToolRejected, canonical_json
+
 
 @dataclass(frozen=True)
 class WorkflowAnalytics:
@@ -607,3 +589,27 @@ class AnalyticsService:
                 raise AnalyticsNotFound("No matching finding in this accepted revision")
             original = match.source
         return original, self._artifacts.read(principal, original)
+
+
+    def read_original_rows(
+        self,
+        principal: PrincipalContext,
+        domain: AnalyticsDomain,
+        revision: int,
+        *,
+        expected: ArtifactRef,
+        sheet: str | None,
+        locators: tuple[int, ...],
+    ) -> tuple[tuple[int, dict[str, str | None]], ...]:
+        source, content = self.read_original(principal, domain, revision)
+        if source != expected:
+            raise PermissionError("Accepted ERP original changed.")
+        positions = set(locators)
+        rows = tuple(
+            (number, {key: str(value) if value is not None else None for key, value in cells.items()})
+            for number, cells in read_table_with_rows(content, source.media_type, sheet)
+            if number in positions
+        )
+        if {number for number, _ in rows} != positions:
+            raise PermissionError("Accepted ERP row locations changed.")
+        return rows

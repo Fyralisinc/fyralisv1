@@ -43,3 +43,27 @@ def test_installed_staff_workflow_schema_only_offers_current_choices():
         AskTurnIntent(route="staff_preset")
     with pytest.raises(ValidationError):
         AskTurnIntent(route="answer", staff_preset="daily")
+
+
+def test_company_workspace_discovery_only_offers_issued_short_records():
+    ordinary = ask_turn_schema({})
+    assert "workspace_data" not in ordinary["properties"]["route"]["enum"]
+    assert ordinary["properties"]["workspace_record_refs"]["maxItems"] == 0
+    discovered = ask_turn_schema({
+        "workspace_records": [{"ref": 1}, {"ref": 4}],
+    })
+    assert "answer" in discovered["properties"]["route"]["enum"]
+    assert "action" in discovered["properties"]["route"]["enum"]
+    assert "workspace_data" in discovered["properties"]["route"]["enum"]
+    assert discovered["properties"]["workspace_record_refs"]["items"]["enum"] == [1, 4]
+    assert AskTurnIntent(
+        route="workspace_data", reply="A verified balance.", workspace_record_refs=[4],
+    ).workspace_record_refs == (4,)
+    with pytest.raises(ValidationError):
+        AskTurnIntent(route="workspace_data", reply="Missing references.")
+    with pytest.raises(ValidationError):
+        AskTurnIntent(
+            route="workspace_data", reply="Duplicate references.", workspace_record_refs=[4, 4],
+        )
+    with pytest.raises(ValidationError):
+        AskTurnIntent(route="action", workspace_record_refs=[4])

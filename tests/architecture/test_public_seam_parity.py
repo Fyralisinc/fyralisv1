@@ -150,3 +150,13 @@ def test_native_effect_guard_public_aliases_retain_one_runtime_owner():
     from fyralis.connectors.runtime.acquisition import guard_acquisition_effects_v1 as owner
 
     assert guard_acquisition_effects_v1 is runtime is owner
+
+
+def test_invoice_and_workflow_report_resources_keep_distinct_public_owners():
+    from fyralis import connectors
+    from fyralis.connectors.operations import jagadamba_invoice, workflow_records
+
+    assert connectors.REPORTS_RESOURCE is jagadamba_invoice.REPORTS_RESOURCE
+    assert connectors.WORKFLOW_REPORTS_RESOURCE is workflow_records.REPORTS_RESOURCE
+    assert connectors.REPORTS_RESOURCE == "invoice-reports"
+    assert connectors.WORKFLOW_REPORTS_RESOURCE == "workflow-reports"

@@ -13,11 +13,18 @@ from psycopg import Cursor
 from psycopg.rows import dict_row
 from pydantic import Field
 
-from fyralis.app.whatsapp_gateway import WhatsAppGatewayInboundV1
+from fyralis.app.goal_clarifications import (
+    GoalClarificationConflict,
+    GoalClarificationService,
+    HumanFeedbackOrigin,
+    HumanFeedbackRequest,
+)
+from fyralis.app.whatsapp_gateway import Sha256, WhatsAppGatewayInboundV1, parse_whatsapp_ask_command_v1
 from fyralis.app.whatsapp_media_runtime import WhatsAppMediaJobStoreV1, WhatsAppObjectReader
 from fyralis.evidence import EvidenceLedger
-from fyralis.foundation import Contract, EvidenceId, PrincipalContext, TenantId
+from fyralis.foundation import Contract, EvidenceId, ObjectId, PrincipalContext, TenantId
 from fyralis.ingestion import MediaOccurrence
+from fyralis.objects import ObjectKind, ObjectRegistry, SourceReferenceInput
 
 _PATH = "/jagadamba/whatsapp/intake"
 _EVENT_ID = re.compile(r"[0-9a-f]{64}")
@@ -49,6 +56,22 @@ class MeetingSource(Contract):
     recording_digest: str | None = None
 
 
+class WhatsAppReportInvoice(Contract):
+    reference: SourceReferenceInput
+    document_key: Annotated[str, Field(min_length=1)]
+
+
+class WhatsAppTextReportProfile(Contract):
+    company_object_id: ObjectId
+    compartment: Annotated[str, Field(min_length=1, pattern=r"\S")]
+    sender_digests: Annotated[dict[str, Sha256], Field(min_length=1)]
+    invoices: Annotated[dict[Sha256, WhatsAppReportInvoice], Field(min_length=1)]
+
+
+class WhatsAppTextReportCommand(Contract):
+    invoice_key: Sha256
+
+
 class WhatsAppIntakeReviewApi:
     """Expose a reviewed value only with current access to its invoice and reading."""
 
@@ -56,11 +79,12 @@ class WhatsAppIntakeReviewApi:
         self,
         store: WhatsAppMediaJobStoreV1,
         ledger: EvidenceLedger,
-        original_reader: WhatsAppObjectReader,
+        original_reader: WhatsAppObjectReader | None,
         reviewers: frozenset[str],
         resolve_invoice: Callable[[PrincipalContext, str], bool],
         *,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+        text_report_profile: WhatsAppTextReportProfile | None = None,
     ) -> None:
         if not reviewers or not reviewers <= (store.intake_audience or frozenset()):
             raise ValueError("Reviewers must be within the installation's native reading audience")
@@ -70,6 +94,7 @@ class WhatsAppIntakeReviewApi:
         self.reviewers = reviewers
         self.resolve_invoice = resolve_invoice
         self.clock = clock
+        self.text_report_profile = text_report_profile
 
     @property
     def _installation(self) -> tuple[str, str, int]:
@@ -200,6 +225,15 @@ class WhatsAppIntakeReviewApi:
         self, principal: PrincipalContext, event_id: str | None = None,
     ) -> list[MeetingSource]:
         self._authorize(principal)
+        return self._meeting_sources(principal, event_id)
+
+    def _meeting_sources(
+        self,
+        principal: PrincipalContext,
+        event_id: str | None,
+        *,
+        sender_digest: str | None = None,
+    ) -> list[MeetingSource]:
         with self.store.connect() as conn, conn.cursor(row_factory=dict_row) as cur:
             conn.execute(
                 "SELECT set_config('fyralis.tenant_id', %s, true)", (self.store.tenant_id,)
@@ -213,10 +247,11 @@ class WhatsAppIntakeReviewApi:
                    WHERE msg.tenant_id=%s AND msg.installation_id=%s AND msg.installation_generation=%s
                      AND msg.admission_mode='bot'
                      AND (%s::text IS NULL OR msg.event_id=%s)
+                     AND (%s::text IS NULL OR msg.sender_identity_digest=%s)
                      AND (msg.message_kind='text' OR (msg.message_kind='audio'
                           AND job.intake_only AND job.state='intake_complete'))
                    ORDER BY msg.received_at DESC, msg.event_id DESC LIMIT 30""",
-                (*self._installation, event_id, event_id),
+                (*self._installation, event_id, event_id, sender_digest, sender_digest),
             )
             rows = cur.fetchall()
         items = []
@@ -244,6 +279,60 @@ class WhatsAppIntakeReviewApi:
                 recording_digest=row["object_digest"],
             ))
         return items
+
+    def submit_text_report(
+        self,
+        principal: PrincipalContext,
+        event_id: str,
+        *,
+        feedback: GoalClarificationService,
+        invoice_key: str,
+    ) -> dict[str, Any]:
+        """Confirm an exact admitted text against the installed sender and invoice route."""
+        self._authorize_reader(principal)
+        profile = self.text_report_profile
+        if profile is None or profile.compartment not in principal.compartments:
+            raise PermissionError("Confirm only your own WhatsApp report in its signed audience")
+        sender = profile.sender_digests.get(str(principal.principal_id))
+        target = profile.invoices.get(invoice_key)
+        if not sender or target is None:
+            raise PermissionError("The signed report or its selected invoice is unavailable")
+        sources = self._meeting_sources(principal, event_id, sender_digest=sender)
+        if len(sources) != 1 or sources[0].kind != "text":
+            raise PermissionError("The signed WhatsApp original is unavailable")
+        source = sources[0]
+        if parse_whatsapp_ask_command_v1(source.text).disposition != "non_command":
+            raise ValueError("Choose a first-person report from WhatsApp intake")
+        manifest = self.ledger.document_manifest(
+            principal.tenant_id, target.reference.source_instance_id, target.document_key, principal
+        )
+        invoice = ObjectRegistry(self.store.connect, self.ledger).resolve_source_reference(
+            principal.tenant_id, target.reference, principal
+        )
+        if (
+            manifest is None
+            or not manifest.is_active
+            or not manifest.sections
+            or invoice is None
+            or invoice.kind != ObjectKind.DOCUMENT
+        ):
+            raise PermissionError("The selected invoice has no accessible reviewed original")
+        return feedback.submit_feedback(
+            principal,
+            HumanFeedbackRequest(
+                command_id="whatsapp:" + source.source_id,
+                text=source.text,
+                owner_object_id=profile.company_object_id,
+                subject_object_ids=(invoice.object_id,),
+                occurred_at=source.received_at,
+                related_evidence_ids=tuple(section.evidence_id for section in manifest.sections),
+            ),
+            owner_object_ids=frozenset({profile.company_object_id}),
+            origin=HumanFeedbackOrigin(
+                channel="whatsapp", locator=f"fyralis://whatsapp/{source.source_id}/{source.event_id}",
+                received_at=source.received_at, digest=source.digest,
+            ),
+        )
 
     def reviewed_for_invoice(
         self, principal: PrincipalContext, invoice_key: str
@@ -308,6 +397,8 @@ class WhatsAppIntakeReviewApi:
         self, principal: PrincipalContext, event_id: str
     ) -> tuple[bytes, MediaOccurrence]:
         self._authorize_reader(principal)
+        if self.original_reader is None:
+            raise PermissionError("This intake profile only confirms text reports")
         with self.store.connect() as conn, conn.cursor(row_factory=dict_row) as cur:
             conn.execute(
                 "SELECT set_config('fyralis.tenant_id', %s, true)", (self.store.tenant_id,)
@@ -386,6 +477,8 @@ class WhatsAppIntakeReviewApi:
         receive: Callable[[], Awaitable[dict[str, Any]]],
         send: Callable[[dict[str, Any]], Awaitable[None]],
         principal: PrincipalContext,
+        *,
+        feedback: GoalClarificationService | None = None,
     ) -> bool:
         path = str(scope.get("path", ""))
         method = scope.get("method")
@@ -396,7 +489,11 @@ class WhatsAppIntakeReviewApi:
             path.startswith(_PATH + "/")
             and len(suffix) == 2
             and _EVENT_ID.fullmatch(suffix[0])
-            and (method, suffix[1]) in {("GET", "original"), ("POST", "review")}
+            and (
+                (method, suffix[1]) in {("GET", "original"), ("POST", "review")}
+                or ((method, suffix[1]) == ("POST", "report")
+                    and self.text_report_profile is not None and feedback is not None)
+            )
         ):
             action = suffix[1]
         else:
@@ -425,16 +522,27 @@ class WhatsAppIntakeReviewApi:
                         raise ValueError("Intake review body is too large")
                     if not frame.get("more_body", False):
                         break
-                review = self.submit(
-                    principal, suffix[0], WhatsAppIntakeReviewCommand.model_validate_json(data)
-                )
-                body = json.dumps(review, default=str).encode()
+                if action == "report":
+                    assert feedback is not None
+                    report = WhatsAppTextReportCommand.model_validate_json(data)
+                    saved = self.submit_text_report(
+                        principal, suffix[0], feedback=feedback, invoice_key=report.invoice_key
+                    )
+                    status = 200 if saved["replayed"] else 201
+                else:
+                    saved = self.submit(
+                        principal, suffix[0], WhatsAppIntakeReviewCommand.model_validate_json(data)
+                    )
+                body = json.dumps(saved, default=str).encode()
         except PermissionError:
             status, body = 403, b'{"error":"intake_review_denied"}'
         except LookupError:
             status, body = 404, b'{"error":"intake_item_not_found"}'
         except WhatsAppIntakeReviewConflict:
             status, body = 409, b'{"error":"intake_review_revision_changed"}'
+        except GoalClarificationConflict as error:
+            status = 409
+            body = json.dumps({"error": "intake_report_conflict", "message": str(error)}).encode()
         except ValueError:
             status, body = 400, b'{"error":"invalid_intake_review"}'
         await send({"type": "http.response.start", "status": status, "headers": headers})

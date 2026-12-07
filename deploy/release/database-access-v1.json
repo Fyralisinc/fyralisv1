@@ -307,6 +307,11 @@
     },
     {
       "schema": "connector_runtime",
+      "name": "whatsapp_intake_reviews",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
       "name": "whatsapp_media_allowance_grants",
       "kind": "table"
     },
@@ -1152,6 +1157,11 @@
     },
     {
       "schema": "tool_execution",
+      "name": "analytics_preference_events",
+      "kind": "table"
+    },
+    {
+      "schema": "tool_execution",
       "name": "artifact_qualifications",
       "kind": "table"
     },
@@ -1168,6 +1178,16 @@
     {
       "schema": "tool_execution",
       "name": "capability_bindings",
+      "kind": "table"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "commitment_drafts",
+      "kind": "table"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "commitment_tasks",
       "kind": "table"
     },
     {
@@ -1207,7 +1227,77 @@
     },
     {
       "schema": "tool_execution",
+      "name": "management_brief_revisions",
+      "kind": "table"
+    },
+    {
+      "schema": "tool_execution",
       "name": "provider_event_inbox",
+      "kind": "table"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "record_follow_up_acceptances",
+      "kind": "table"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "record_follow_up_commands",
+      "kind": "table"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "record_follow_up_shares",
+      "kind": "table"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "record_follow_up_updates",
+      "kind": "table"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "record_follow_up_updates_ordinal_seq",
+      "kind": "sequence"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "record_follow_ups",
+      "kind": "table"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "staff_case_activation_reviews",
+      "kind": "table"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "staff_case_monitor_commands",
+      "kind": "table"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "staff_case_subscriptions",
+      "kind": "table"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "staff_cases",
+      "kind": "table"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "staff_question_replies",
+      "kind": "table"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "staff_question_replies_ordinal_seq",
+      "kind": "sequence"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "staff_questions",
       "kind": "table"
     },
     {
@@ -1329,17 +1419,47 @@
     },
     {
       "schema": "evidence",
+      "name": "current_document_evidence_visible_before_receivables",
+      "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[]"
+    },
+    {
+      "schema": "evidence",
+      "name": "current_document_evidence_visible_before_staff_collections",
+      "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[]"
+    },
+    {
+      "schema": "evidence",
       "name": "current_document_evidence_visible_ids",
+      "arguments": "tenant text, items text[], viewer text, groups text[]"
+    },
+    {
+      "schema": "evidence",
+      "name": "current_document_evidence_visible_ids_before_inquiry_reply",
       "arguments": "requested_tenant text, requested_ids text[], requested_principal text, requested_groups text[]"
     },
     {
       "schema": "evidence",
       "name": "current_grounding_evidence_visible",
+      "arguments": "tenant text, item text, viewer text, groups text[]"
+    },
+    {
+      "schema": "evidence",
+      "name": "current_grounding_evidence_visible_before_inquiry_reply",
       "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[]"
     },
     {
       "schema": "evidence",
       "name": "current_grounding_evidence_visible_before_media",
+      "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[]"
+    },
+    {
+      "schema": "evidence",
+      "name": "current_grounding_evidence_visible_before_receivables",
+      "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[]"
+    },
+    {
+      "schema": "evidence",
+      "name": "current_grounding_evidence_visible_before_staff_collections",
       "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[]"
     },
     {
@@ -1355,6 +1475,11 @@
     {
       "schema": "evidence",
       "name": "document_evidence_visible_at",
+      "arguments": "tenant text, item text, viewer text, groups text[], catalog bigint, entitlement bigint"
+    },
+    {
+      "schema": "evidence",
+      "name": "document_evidence_visible_before_inquiry_reply_at",
       "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[], requested_catalog_version bigint, requested_entitlement_version bigint"
     },
     {
@@ -1364,15 +1489,52 @@
     },
     {
       "schema": "evidence",
+      "name": "document_evidence_visible_before_receivables_at",
+      "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[], requested_catalog_version bigint, requested_entitlement_version bigint"
+    },
+    {
+      "schema": "evidence",
+      "name": "document_evidence_visible_before_staff_collections_at",
+      "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[], requested_catalog_version bigint, requested_entitlement_version bigint"
+    },
+    {
+      "schema": "evidence",
+      "name": "document_route_ordering_neighbors",
+      "arguments": "requested_tenant text, requested_source text, requested_document text, requested_generation bigint"
+    },
+    {
+      "schema": "evidence",
+      "name": "github_work_reference_keys",
+      "arguments": "original text"
+    },
+    {
+      "schema": "evidence",
       "name": "hidden_media_evidence_ids",
       "arguments": "requested_tenant text, requested_ids text[], requested_groups text[]",
       "security_definer_sha256": "2da4ad8f01e206be3e744c09e002aed4bf54dbb9bee9be264d633eacd5b016ee"
     },
     {
       "schema": "evidence",
+      "name": "human_inquiry_reply_sources_visible",
+      "arguments": "requested_tenant text, requested_reply text, requested_principal text, requested_groups text[]"
+    },
+    {
+      "schema": "evidence",
       "name": "media_source_visible",
       "arguments": "requested_tenant text, requested_evidence text, requested_groups text[]",
       "security_definer_sha256": "ba65ada30b582a4b026d71fc65e6e52f6b084092aed38f4fd7995cb6175a26ec"
+    },
+    {
+      "schema": "evidence",
+      "name": "receivables_case_source_allowed",
+      "arguments": "requested_tenant text, requested_evidence text, requested_principal text",
+      "security_definer_sha256": "d8836067be00e5067713fcc2357c61525ea759f4e06c568d62dc4566c2593701"
+    },
+    {
+      "schema": "evidence",
+      "name": "staff_collections_source_allowed",
+      "arguments": "requested_tenant text, requested_evidence text, requested_principal text",
+      "security_definer_sha256": "659dd46a6f852951f7c19ebb745629ef9f002eef85598188bc2d7962d5f0817d"
     },
     {
       "schema": "objects",
@@ -1413,7 +1575,7 @@
       "schema": "semantic_runs",
       "name": "bump_canonical_read_version",
       "arguments": "",
-      "security_definer_sha256": "3011abefbf6af7e91bc70f25433151fedbce9636d3238d8c2de1824797b27f34"
+      "security_definer_sha256": "c3c25e8655f66c926331b2d5c33225fd63231778931a5c8262f5f027e3e776d5"
     },
     {
       "schema": "semantic_runs",
@@ -1423,6 +1585,11 @@
     {
       "schema": "semantic_runs",
       "name": "project_goal_gap_change",
+      "arguments": ""
+    },
+    {
+      "schema": "tool_execution",
+      "name": "work_poll_due",
       "arguments": ""
     },
     {
@@ -1659,7 +1826,11 @@
           "USAGE"
         ]
       },
-      "functions": {},
+      "functions": {
+        "evidence.github_work_reference_keys": [
+          "EXECUTE"
+        ]
+      },
       "search_path": [
         "pg_catalog"
       ]

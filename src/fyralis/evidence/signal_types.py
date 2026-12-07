@@ -58,6 +58,8 @@ class SignalTypeCatalog(Contract):
 
 _BUILTIN_SIGNAL_TYPES = {
     "fyralis:human-inquiry-answers:v1": "human_inquiry_answer.event.content",
+    "fyralis:staff-collections-case:v1": "staff_workflow_record.document.reconciliation",
+    "fyralis:staff-workflow-record:v1": "staff_workflow_record.document.reconciliation",
     "fyralis:human-company-demonstrations:v1": "human_demonstration.event.content",
     "fyralis:human-feedback:v1": "human_feedback.event.content",
     "fyralis:human-goal-declarations:v1": "human_goal_declaration.event.content",
@@ -83,6 +85,8 @@ def resolve_native_signal_type(
     builtin = _BUILTIN_SIGNAL_TYPES.get(str(source_instance_id))
     if builtin is not None:
         return builtin
+    if source_type == "local_artifact" and re.fullmatch(r"fyralis:workspace:[a-f0-9]{32}", source_instance_id):
+        return "workspace.artifact.custody"
     # Document writers intentionally preserve immutable Evidence bytes. Resolve only
     # a governed native document format from its authorized descriptor and catalog
     # membership; arbitrary source IDs or similarly named unregistered documents do

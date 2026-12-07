@@ -58,6 +58,7 @@ type Reading = Pick<
 > & {
   priority: number;
   magnitude?: number;
+  sourceOnlyDispatchOutcome?: boolean;
 };
 
 const decimal = /^(-?)(\d+)(\.\d+)?$/;
@@ -197,6 +198,13 @@ function readRecord(
       if (!balance) return missing();
       const posted = cell("net_posted", "NPR");
       const aged = cell("aged_amount", "NPR");
+      const postings = record.finance_postings ?? [];
+      const latest = postings.length === 1 ? postings[0] : postings.reduce<
+        (typeof postings)[number] | undefined
+      >((current, entry) => entry.posted_at && (
+        !current?.posted_at || Date.parse(entry.posted_at) > Date.parse(current.posted_at)
+      ) ? entry : current, undefined);
+      const bank = latest ? `Bank posting ${latest.posting}` : null;
       const posting =
         posted &&
         `${posted.text} posted by Finance (net)${aged && aged.value !== balance.value ? ` against ${aged.text} aged` : ""}`;
@@ -205,7 +213,7 @@ function readRecord(
           ? {
               priority: 0,
               headline: "The overdue invoice balance is cleared",
-              comparison: posting,
+              comparison: comparison(posting, bank),
               importance:
                 "The latest matched Finance postings leave no overdue balance on this invoice.",
               nextStep: null,
@@ -220,6 +228,7 @@ function readRecord(
         headline: `${balance.text} is still overdue`,
         comparison: comparison(
           posting ?? "Matched Finance postings are unknown",
+          bank,
           payment,
         ),
         importance:
@@ -372,17 +381,25 @@ function readRecord(
         unloaded && `${unloaded.text} unloaded`,
         accepted && `${accepted.text} signed for`,
       );
-      if (status === "reconciled")
-        return tracked && accepted
+      if (status === "reconciled") {
+        const originals = record.source_refs.filter(
+          (source) => source.evidence_id && source.row_numbers.length,
+        );
+        const updatedDispatch = !tracked && aboveRoutineQuantity(shipped.unit, shipped.number)
+          && new Set(originals.map((source) => source.evidence_id)).size >= 2
+          && originals.some((source) => source.logical_revision > 1);
+        return accepted && (tracked || updatedDispatch)
           ? {
               priority: 0,
+              sourceOnlyDispatchOutcome: updatedDispatch,
               headline: "Signed acceptance matches dispatch",
               comparison: movement,
               importance:
-                "The signed receiving record now accounts for the dispatched quantity on this line.",
+                "The accepted receiving record accounts for the dispatched quantity on this line.",
               nextStep: null,
             }
           : null;
+      }
       if (status === "missing_receipt")
         return {
           priority: aboveRoutineQuantity(shipped.unit, shipped.number) ? 3 : 2,
@@ -465,6 +482,16 @@ function readRecord(
       const ledger = cell("expected_ledger", "tonnes");
       const counted = cell("reported_count", "tonnes");
       const gap = cell("ledger_less_count", "tonnes");
+      const movement = cell("net_recorded_movement", "tonnes");
+      if (!ledger && movement)
+        return {
+          ...missing(),
+          comparison: `Net recorded movement: ${movement.text}`,
+          importance: "The opening balance is missing, so the closing balance and variance are unknown.",
+          nextStep: counted
+            ? "Find the signed opening balance for this yard and cutoff."
+            : "Find the signed opening balance and physical count for this yard and cutoff.",
+        };
       if (ledger && !counted)
         return {
           ...missing(),
@@ -595,6 +622,7 @@ type Candidate = {
   magnitude: number;
   late: boolean;
   provenance: string;
+  sourceOnlyDispatchOutcome?: boolean;
 };
 
 const workflowOrder: StaffWorkspace["kind"][] = [
@@ -648,7 +676,8 @@ function candidatesFor(
       nextStep: reading.nextStep,
       owner: owner ? owner[0].toUpperCase() + owner.slice(1) : null,
       asOf,
-      cutoff: workspace.kind === "daily" ? (key[1] ?? null) : null,
+      cutoff: workspace.kind === "daily" ? (key[1] ?? null)
+        : workspace.kind === "collections" ? (workspace.finance_reporting_cutoff ?? null) : null,
       dueAt:
         stale || reading.priority === 0 || entry?.status !== "open"
           ? null
@@ -665,6 +694,7 @@ function candidatesFor(
       magnitude: reading.magnitude ?? 0,
       late: pastDue(signal.dueAt, asOf),
       provenance: evidenceKey ?? signal.key,
+      sourceOnlyDispatchOutcome: reading.sourceOnlyDispatchOutcome,
     });
   }
 
@@ -793,13 +823,16 @@ export function buildMorningBrief(
     visibilityGap: null,
     cashHighlights: [],
   };
+  let verifiedDispatch: MorningBriefSignal | undefined;
   for (const candidate of candidates.sort(ranking)) {
     if (distinct.has(candidate.provenance)) continue;
     distinct.add(candidate.provenance);
-    if (candidate.priority === 0) result.outcomes.push(candidate.signal);
+    if (candidate.sourceOnlyDispatchOutcome) verifiedDispatch ??= candidate.signal;
+    else if (candidate.priority === 0) result.outcomes.push(candidate.signal);
     else if (candidate.priority >= 3) material.push(candidate);
     else result.followUps.push(candidate.signal);
   }
+  if (verifiedDispatch) result.outcomes.push(verifiedDispatch);
   // Lead with the highest-ranked issue in each workflow before adding repeats.
   const represented = new Set<StaffWorkspace["kind"]>();
   const primary = material.filter(({ kind }) => {

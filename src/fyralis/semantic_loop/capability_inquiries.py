@@ -29,6 +29,9 @@ class HumanInquiryNeed(Contract):
     materiality: Text
     source_entry_version_ids: Annotated[tuple[str, ...], Field(min_length=1, max_length=64)]
     focus_object_ids: Annotated[tuple[ObjectId, ...], Field(min_length=1, max_length=8)]
+    workflow_evidence_need_key: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     resume_investigation_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
     answer_evidence_id: EvidenceId | None = Field(default=None, exclude_if=lambda v: v is None)
     answered_question: Text | None = Field(default=None, exclude_if=lambda v: v is None)
@@ -194,13 +197,16 @@ def validate_human_question(
             raise ValueError("Request assessment and routing require exact issued State quotes")
     if question is not None:
         question.require_value()
-        conditions = (
-            assessment.missing_conditions
-            if assessment
-            else ((output.proposal.resolution_test,) if output.proposal else ())
-        )
-        if output.decision != "investigation" or question.condition not in conditions:
-            raise ValueError("A human question must address an unresolved inquiry condition")
+        if (
+            output.decision != "investigation"
+            or output.proposal is None
+            or output.proposal.resolution_test is None
+        ):
+            raise ValueError("A human question requires an enclosing unresolved investigation")
+        if assessment is None and not question.condition.strip():
+            raise ValueError("Give a nonblank evidence need or contact condition for the question")
+        if assessment is not None and question.condition not in assessment.missing_conditions:
+            raise ValueError("Human question condition must match an assessed missing condition")
         # Old immutable contexts contain only owners. Preserve their original owned-State
         # eligibility without granting a new recipient or rewriting a historical receipt.
         routing_states = {
@@ -242,8 +248,9 @@ A human_question is one answerable evidence request within the current investiga
 issued participation or responsibility evidence for the recipient. Ask one primary question,
 anchored in a specific qualified observation. Do not assume its cause, demand an entire analysis,
 or bundle every uncertainty into a questionnaire. Invite premise correction and unexpected accounts.
-For ordinary investigations, condition must equal the proposal's resolution_test. Preserve the
-inquiry's broader meaning while choosing the smallest human question that advances it.
+For an ordinary investigation, use human_question.condition for the evidence need specific to
+that question or when the contact is warranted. The enclosing investigation keeps its broader
+resolution test. Ask the smallest question that advances it.
 Before EVERY human question, including each follow-up, decide whether its expected new
 understanding is worth this person's effort and another interruption. An open inquiry or missing
 record alone does not justify contact. Omit human_question when the case is weak; retaining an

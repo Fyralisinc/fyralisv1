@@ -4,11 +4,12 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
 
-from fyralis.connectors.operations.workflow_records import (
-    Compare,
+from fyralis.connectors import (
     NumericPredicate,
     ProductTerm,
     RecordCheck,
+    RecordComparison,
+    RecordGroupAnchor,
     RecordSource,
 )
 from fyralis.tools import ArtifactRef
@@ -47,7 +48,7 @@ class StaffWorkflowPreset:
 def _check(
     operation: str,
     *sources: RecordSource,
-    comparison: Compare = "le",
+    comparison: RecordComparison = "le",
     threshold: str = "0",
     products: tuple[ProductTerm, ...] = (),
 ) -> RecordCheck:
@@ -252,6 +253,16 @@ def _management(refs: _Refs) -> _Checks:
     )
 
 
+def require_daily_opening(check: RecordCheck) -> RecordCheck:
+    """Apply the opening-balance rule to a previously reviewed Daily ledger selector."""
+    ledger, survey = check.sources
+    if ledger.group_anchor is None:
+        ledger = ledger.model_copy(update={
+            "group_anchor": RecordGroupAnchor(column="movement", value="opening"),
+        })
+    return check.model_copy(update={"sources": (ledger, survey)})
+
+
 def _daily(refs: _Refs) -> _Checks:
     movements, survey = (refs[name] for name in _DAILY_FILES)
     keys = ("yard", "cutoff")
@@ -264,7 +275,7 @@ def _daily(refs: _Refs) -> _Checks:
         row_id="event",
     )
     counted = RecordSource(source=survey, keys=keys, value="counted_tonnes")
-    return _following(_check("difference", closing, counted))
+    return _following(require_daily_opening(_check("difference", closing, counted)))
 
 
 PRESETS: Mapping[str, StaffWorkflowPreset] = MappingProxyType(

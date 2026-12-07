@@ -1,0 +1,1607 @@
+[
+  {
+    "sha": "d025cde670794691a382c7cbe6357cc9a8bee295",
+    "subject": "fix(ingest): require explicit DI database and SLD profiles",
+    "branches": [
+      "refs/heads/feat/sap-b1-alt-contracts-20261206"
+    ],
+    "files": [
+      "src/fyralis/connectors/sap_b1/alternate_types.py",
+      "tests/connectors/test_sap_b1_alternate_contracts.py"
+    ],
+    "comparison": [
+      {
+        "path": "src/fyralis/connectors/sap_b1/alternate_types.py",
+        "exact_file": true,
+        "changed_symbols": [
+          "SapB1DiApiConfigV1"
+        ],
+        "exact_current_symbols": [
+          "SapB1DiApiConfigV1"
+        ],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      },
+      {
+        "path": "tests/connectors/test_sap_b1_alternate_contracts.py",
+        "exact_file": false,
+        "changed_symbols": [
+          "profile",
+          "test_alt01_di_connection_fields_required_and_explicitly_corrected",
+          "test_alt01_di_connection_fields_closed_and_strict",
+          "test_alt02_di_authority_binds_exact_sld_port_and_database_server_type"
+        ],
+        "exact_current_symbols": [
+          "profile",
+          "test_alt01_di_connection_fields_required_and_explicitly_corrected",
+          "test_alt01_di_connection_fields_closed_and_strict",
+          "test_alt02_di_authority_binds_exact_sld_port_and_database_server_type"
+        ],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      }
+    ],
+    "retained_commit": "f904fd668bf4f359cb778ffe28b37a4d02f3e0e1",
+    "disposition": "already-integrated-or-corrected",
+    "reason": "Exact DI/SLD profiles and corrected contact accounting; four changed contract tests exact."
+  },
+  {
+    "sha": "02634976ba3dfc60758c05835ffcada25c572618",
+    "subject": "fix(ingest): require explicit DI database and SLD profiles",
+    "branches": [
+      "refs/heads/feat/sap-b1-alt-native-20261206"
+    ],
+    "files": [
+      "src/fyralis/connectors/sap_b1/alternate_types.py",
+      "tests/connectors/test_sap_b1_alternate_contracts.py"
+    ],
+    "comparison": [
+      {
+        "path": "src/fyralis/connectors/sap_b1/alternate_types.py",
+        "exact_file": true,
+        "changed_symbols": [
+          "SapB1DiApiConfigV1"
+        ],
+        "exact_current_symbols": [
+          "SapB1DiApiConfigV1"
+        ],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      },
+      {
+        "path": "tests/connectors/test_sap_b1_alternate_contracts.py",
+        "exact_file": false,
+        "changed_symbols": [
+          "profile",
+          "test_alt01_di_connection_fields_required_and_explicitly_corrected",
+          "test_alt01_di_connection_fields_closed_and_strict",
+          "test_alt02_di_authority_binds_exact_sld_port_and_database_server_type"
+        ],
+        "exact_current_symbols": [
+          "profile",
+          "test_alt01_di_connection_fields_required_and_explicitly_corrected",
+          "test_alt01_di_connection_fields_closed_and_strict",
+          "test_alt02_di_authority_binds_exact_sld_port_and_database_server_type"
+        ],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      }
+    ],
+    "retained_commit": "f904fd668bf4f359cb778ffe28b37a4d02f3e0e1",
+    "disposition": "already-integrated-or-corrected",
+    "reason": "Exact DI/SLD profiles and corrected contact accounting; four changed contract tests exact."
+  },
+  {
+    "sha": "ed012107adb3f13f8752390cf78269137bedde34",
+    "subject": "test(ingest): prove corrected SAP contact accounting",
+    "branches": [
+      "refs/heads/feat/sap-b1-alt-native-20261206"
+    ],
+    "files": [
+      "tests/connectors/test_sap_b1_acquisition_postgres.py"
+    ],
+    "comparison": [
+      {
+        "path": "tests/connectors/test_sap_b1_acquisition_postgres.py",
+        "exact_file": true,
+        "changed_symbols": [
+          "test_alt02_invalid_physical_accounting_never_reaches_custody"
+        ],
+        "exact_current_symbols": [
+          "test_alt02_invalid_physical_accounting_never_reaches_custody"
+        ],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      }
+    ],
+    "retained_commit": "f904fd668bf4f359cb778ffe28b37a4d02f3e0e1",
+    "disposition": "already-integrated-or-corrected",
+    "reason": "Exact DI/SLD profiles and corrected contact accounting; four changed contract tests exact."
+  },
+  {
+    "sha": "a7cced21db31e692a226fb6f07083e254a33a3a0",
+    "subject": "feat(ingest): validate selected SAP V2 database metadata",
+    "branches": [
+      "refs/heads/feat/sap-b1-com-backend-20261206"
+    ],
+    "files": [
+      "src/fyralis/connectors/sap_b1/database_hana.py",
+      "src/fyralis/connectors/sap_b1/database_metadata_v2.py",
+      "src/fyralis/connectors/sap_b1/database_odbc.py",
+      "tests/connectors/test_sap_b1_database_metadata_v2.py"
+    ],
+    "comparison": [
+      {
+        "path": "src/fyralis/connectors/sap_b1/database_hana.py",
+        "exact_file": false,
+        "changed_symbols": [
+          "_verify",
+          "_origin",
+          "HdbcliFactory",
+          "HdbcliFactory.__call__",
+          "_HanaSession",
+          "_HanaSession._read",
+          "_HanaSession.identity",
+          "_HanaSession.schema",
+          "_HanaSession.select",
+          "_HanaSession.cancel",
+          "_HanaSession.close"
+        ],
+        "exact_current_symbols": [
+          "_verify",
+          "_origin",
+          "_HanaSession",
+          "_HanaSession._read",
+          "_HanaSession.identity",
+          "_HanaSession.schema",
+          "_HanaSession.select",
+          "_HanaSession.cancel",
+          "_HanaSession.close"
+        ],
+        "different_current_symbols": [
+          "HdbcliFactory",
+          "HdbcliFactory.__call__"
+        ],
+        "absent_current_symbols": []
+      },
+      {
+        "path": "src/fyralis/connectors/sap_b1/database_metadata_v2.py",
+        "exact_file": false,
+        "changed_symbols": [
+          "_tables",
+          "metadata_query_v2",
+          "validate_metadata_v2",
+          "RealDatabaseSessionV2",
+          "RealDatabaseSessionV2._read",
+          "RealDatabaseSessionV2.identity",
+          "RealDatabaseSessionV2.schema",
+          "RealDatabaseSessionV2.select",
+          "RealDatabaseSessionV2.cancel",
+          "RealDatabaseSessionV2.close"
+        ],
+        "exact_current_symbols": [
+          "RealDatabaseSessionV2",
+          "RealDatabaseSessionV2._read",
+          "RealDatabaseSessionV2.identity",
+          "RealDatabaseSessionV2.schema",
+          "RealDatabaseSessionV2.select",
+          "RealDatabaseSessionV2.cancel",
+          "RealDatabaseSessionV2.close"
+        ],
+        "different_current_symbols": [
+          "_tables",
+          "metadata_query_v2",
+          "validate_metadata_v2"
+        ],
+        "absent_current_symbols": []
+      },
+      {
+        "path": "src/fyralis/connectors/sap_b1/database_odbc.py",
+        "exact_file": false,
+        "changed_symbols": [
+          "Odbc18Factory",
+          "Odbc18Factory.__call__"
+        ],
+        "exact_current_symbols": [],
+        "different_current_symbols": [
+          "Odbc18Factory",
+          "Odbc18Factory.__call__"
+        ],
+        "absent_current_symbols": []
+      },
+      {
+        "path": "tests/connectors/test_sap_b1_database_metadata_v2.py",
+        "exact_file": false,
+        "changed_symbols": [
+          "config_v2",
+          "metadata_rows",
+          "test_selected_metadata_and_fixed_single_scope_query",
+          "test_metadata_refusal_and_corrected_same_projection",
+          "test_real_session_uses_same_connection_and_exact_header_child_limits",
+          "test_hana_pinned_factory_selects_real_session_after_existing_connection",
+          "test_odbc_pinned_factory_selects_real_session_after_existing_connection"
+        ],
+        "exact_current_symbols": [
+          "config_v2",
+          "metadata_rows",
+          "test_selected_metadata_and_fixed_single_scope_query",
+          "test_metadata_refusal_and_corrected_same_projection",
+          "test_real_session_uses_same_connection_and_exact_header_child_limits",
+          "test_hana_pinned_factory_selects_real_session_after_existing_connection",
+          "test_odbc_pinned_factory_selects_real_session_after_existing_connection"
+        ],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      }
+    ],
+    "retained_commit": "75d795786ae083eefcc328025b15f4092baac012",
+    "disposition": "already-integrated-or-corrected",
+    "reason": "Metadata SQL and validation use shared resource helpers; driver local preflight extracted; seven tests exact."
+  },
+  {
+    "sha": "b11110a63e8cb2cf9f0abaa8dde3d31a79ebdae4",
+    "subject": "feat(ingest): validate SAP header lookahead without child defaults",
+    "branches": [
+      "refs/heads/feat/sap-b1-hana-factory-20261206"
+    ],
+    "files": [
+      "src/fyralis/connectors/sap_b1/mapping.py",
+      "tests/connectors/test_sap_b1_mapping.py"
+    ],
+    "comparison": [
+      {
+        "path": "src/fyralis/connectors/sap_b1/mapping.py",
+        "exact_file": false,
+        "changed_symbols": [
+          "validate_native_header_v2"
+        ],
+        "exact_current_symbols": [
+          "validate_native_header_v2"
+        ],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      },
+      {
+        "path": "tests/connectors/test_sap_b1_mapping.py",
+        "exact_file": true,
+        "changed_symbols": [
+          "test_cutover_preflight_checks_closed_format_and_corpus_before_iteration",
+          "test_header_lookahead_validation_never_invents_document_children"
+        ],
+        "exact_current_symbols": [
+          "test_cutover_preflight_checks_closed_format_and_corpus_before_iteration",
+          "test_header_lookahead_validation_never_invents_document_children"
+        ],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      }
+    ],
+    "retained_commit": "2699551e07e1f33bbb7f6ee4a9e1b14c3ccbf98c",
+    "disposition": "already-integrated-or-corrected",
+    "reason": "Header-only lookahead validation retained, no inferred child defaults."
+  },
+  {
+    "sha": "474e04d82c698d4ffe8a2e17b1d93741e2e12874",
+    "subject": "fix(ingest): gate cutover comparison before empty iteration",
+    "branches": [
+      "refs/heads/feat/sap-b1-hana-factory-20261206"
+    ],
+    "files": [
+      "docs/reports/sap-b1-alt-20261206/remaining-engineering.md",
+      "src/fyralis/connectors/sap_b1/mapping.py"
+    ],
+    "comparison": [
+      {
+        "path": "docs/reports/sap-b1-alt-20261206/remaining-engineering.md",
+        "exact_file": false
+      },
+      {
+        "path": "src/fyralis/connectors/sap_b1/mapping.py",
+        "exact_file": true,
+        "changed_symbols": [
+          "require_projection_compatibility_v2"
+        ],
+        "exact_current_symbols": [
+          "require_projection_compatibility_v2"
+        ],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      }
+    ],
+    "retained_commit": "c2ffbb54f4eec5345931ce81986a03a4f496a41f",
+    "disposition": "already-integrated-or-corrected",
+    "reason": "Empty comparison gate runs before iteration; report updated by final acceptance."
+  },
+  {
+    "sha": "649795c612a326a8e4a0a482500963e48110a11f",
+    "subject": "feat(app): add offline SAP partner onboarding gate",
+    "branches": [
+      "refs/heads/feat/sap-b1-partner-onboarding"
+    ],
+    "files": [
+      "docs/runbooks/sap-b1-partner-onboarding.md",
+      "scripts/check_sap_b1_partner_onboarding.py",
+      "src/fyralis/app/sap_b1_partner_onboarding.py",
+      "tests/app/test_sap_b1_partner_onboarding.py"
+    ],
+    "comparison": [
+      {
+        "path": "docs/runbooks/sap-b1-partner-onboarding.md",
+        "exact_file": false
+      },
+      {
+        "path": "scripts/check_sap_b1_partner_onboarding.py",
+        "exact_file": true,
+        "changed_symbols": [
+          "_unique_object",
+          "_reject_constant",
+          "_finite_float",
+          "main"
+        ],
+        "exact_current_symbols": [
+          "_unique_object",
+          "_reject_constant",
+          "_finite_float",
+          "main"
+        ],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      },
+      {
+        "path": "src/fyralis/app/sap_b1_partner_onboarding.py",
+        "exact_file": false,
+        "changed_symbols": [
+          "PartnerIdentityV1",
+          "PartnerAccessV1",
+          "PartnerAccessV1.validate_root",
+          "PartnerResourceV1",
+          "PartnerTargetsV1",
+          "PartnerTargetsV1.consistent_targets",
+          "PartnerOperationsV1",
+          "PartnerOperationsV1.valid_timezone",
+          "SapB1PartnerProfileV1",
+          "SapB1PartnerProfileV1.standard_lifecycle_budget",
+          "SapB1PartnerProfileV1.distinct_resources",
+          "PartnerIssueV1",
+          "SapB1PartnerReportV1",
+          "onboarding_report",
+          "evaluate_sap_b1_partner_onboarding"
+        ],
+        "exact_current_symbols": [
+          "PartnerIdentityV1",
+          "PartnerAccessV1",
+          "PartnerAccessV1.validate_root",
+          "PartnerResourceV1",
+          "PartnerTargetsV1",
+          "PartnerTargetsV1.consistent_targets",
+          "PartnerOperationsV1",
+          "PartnerOperationsV1.valid_timezone",
+          "SapB1PartnerProfileV1",
+          "SapB1PartnerProfileV1.standard_lifecycle_budget",
+          "SapB1PartnerProfileV1.distinct_resources",
+          "PartnerIssueV1"
+        ],
+        "different_current_symbols": [
+          "SapB1PartnerReportV1",
+          "onboarding_report",
+          "evaluate_sap_b1_partner_onboarding"
+        ],
+        "absent_current_symbols": []
+      },
+      {
+        "path": "tests/app/test_sap_b1_partner_onboarding.py",
+        "exact_file": false,
+        "changed_symbols": [
+          "profile",
+          "codes",
+          "test_on01_variants_and_explicit_correction",
+          "test_on02_wrong_valid_company_and_production_need_explicit_correction",
+          "test_on03_discovery_does_not_approve_and_zero_needs_control",
+          "test_on04_partner_task_and_corrected_same_scope",
+          "test_closed_invalid_profiles_redact",
+          "cli",
+          "test_cli_regular_json_success_and_private_errors",
+          "test_evaluation_has_no_provider_or_native_io",
+          "test_contradictory_target_correction",
+          "test_control_character_reference_correction"
+        ],
+        "exact_current_symbols": [
+          "profile",
+          "codes",
+          "test_on01_variants_and_explicit_correction",
+          "test_on02_wrong_valid_company_and_production_need_explicit_correction",
+          "test_on03_discovery_does_not_approve_and_zero_needs_control",
+          "test_on04_partner_task_and_corrected_same_scope",
+          "test_closed_invalid_profiles_redact",
+          "cli",
+          "test_cli_regular_json_success_and_private_errors",
+          "test_evaluation_has_no_provider_or_native_io",
+          "test_contradictory_target_correction",
+          "test_control_character_reference_correction"
+        ],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      }
+    ],
+    "retained_commit": "53317c6d83e8a0865e922b3730a321f0c1cb57e2",
+    "disposition": "already-integrated-or-corrected",
+    "reason": "Offline onboarding retained with strict literal types and public resource facade; twelve changed test bodies exact."
+  },
+  {
+    "sha": "4eb8b932d6d7070967ceba60f2ccb893aa312e42",
+    "subject": "fix(app): preserve strict onboarding report literal types",
+    "branches": [
+      "refs/heads/feat/sap-b1-partner-onboarding"
+    ],
+    "files": [
+      "docs/runbooks/sap-b1-partner-onboarding.md",
+      "src/fyralis/app/sap_b1_partner_onboarding.py"
+    ],
+    "comparison": [
+      {
+        "path": "docs/runbooks/sap-b1-partner-onboarding.md",
+        "exact_file": false
+      },
+      {
+        "path": "src/fyralis/app/sap_b1_partner_onboarding.py",
+        "exact_file": false,
+        "changed_symbols": [
+          "SapB1PartnerReportV1",
+          "onboarding_report",
+          "evaluate_sap_b1_partner_onboarding"
+        ],
+        "exact_current_symbols": [
+          "SapB1PartnerReportV1",
+          "onboarding_report"
+        ],
+        "different_current_symbols": [
+          "evaluate_sap_b1_partner_onboarding"
+        ],
+        "absent_current_symbols": []
+      }
+    ],
+    "retained_commit": "53317c6d83e8a0865e922b3730a321f0c1cb57e2",
+    "disposition": "already-integrated-or-corrected",
+    "reason": "Offline onboarding retained with strict literal types and public resource facade; twelve changed test bodies exact."
+  },
+  {
+    "sha": "21a6700db7c13da2a69b19c4694d61399f3b2fb1",
+    "subject": "fix(app): reuse SAP config through public connector facade",
+    "branches": [
+      "refs/heads/feat/sap-b1-partner-onboarding"
+    ],
+    "files": [
+      "architecture/public_api_snapshot.json",
+      "docs/runbooks/sap-b1-partner-onboarding.md",
+      "src/fyralis/app/sap_b1_partner_onboarding.py",
+      "src/fyralis/connectors/__init__.py",
+      "tests/app/test_sap_b1_partner_onboarding.py"
+    ],
+    "comparison": [
+      {
+        "path": "architecture/public_api_snapshot.json",
+        "exact_file": false
+      },
+      {
+        "path": "docs/runbooks/sap-b1-partner-onboarding.md",
+        "exact_file": true
+      },
+      {
+        "path": "src/fyralis/app/sap_b1_partner_onboarding.py",
+        "exact_file": true,
+        "changed_symbols": [
+          "evaluate_sap_b1_partner_onboarding"
+        ],
+        "exact_current_symbols": [
+          "evaluate_sap_b1_partner_onboarding"
+        ],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      },
+      {
+        "path": "src/fyralis/connectors/__init__.py",
+        "exact_file": false,
+        "changed_symbols": [],
+        "exact_current_symbols": [],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      },
+      {
+        "path": "tests/app/test_sap_b1_partner_onboarding.py",
+        "exact_file": true,
+        "changed_symbols": [
+          "test_public_sap_facade_reuses_exact_native_contracts",
+          "test_cli_wrong_company_then_explicit_correction"
+        ],
+        "exact_current_symbols": [
+          "test_public_sap_facade_reuses_exact_native_contracts",
+          "test_cli_wrong_company_then_explicit_correction"
+        ],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      }
+    ],
+    "retained_commit": "53317c6d83e8a0865e922b3730a321f0c1cb57e2",
+    "disposition": "already-integrated-or-corrected",
+    "reason": "Offline onboarding retained with strict literal types and public resource facade; twelve changed test bodies exact."
+  },
+  {
+    "sha": "8cf4f7c1b8460754899ccb199c004f9e73b1b334",
+    "subject": "refactor(sap-b1): share exact retained capture validation for cutover",
+    "branches": [
+      "refs/heads/feat/sap-b1-real-cutover-20261206"
+    ],
+    "files": [
+      "src/fyralis/connectors/sap_b1/coverage.py",
+      "tests/connectors/test_sap_b1_cutover_postgres.py"
+    ],
+    "comparison": [
+      {
+        "path": "src/fyralis/connectors/sap_b1/coverage.py",
+        "exact_file": true,
+        "changed_symbols": [
+          "_retained_capture_header_v1",
+          "_read_retained_page_v1",
+          "read_sap_b1_retained_capture_v1",
+          "SapB1CoverageVerifierV1",
+          "SapB1CoverageVerifierV1._resource"
+        ],
+        "exact_current_symbols": [
+          "_retained_capture_header_v1",
+          "_read_retained_page_v1",
+          "read_sap_b1_retained_capture_v1",
+          "SapB1CoverageVerifierV1",
+          "SapB1CoverageVerifierV1._resource"
+        ],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      },
+      {
+        "path": "tests/connectors/test_sap_b1_cutover_postgres.py",
+        "exact_file": false,
+        "changed_symbols": [
+          "test_retained_capture_reader_reuses_exact_custody_and_refuses_corruption_then_corrects"
+        ],
+        "exact_current_symbols": [
+          "test_retained_capture_reader_reuses_exact_custody_and_refuses_corruption_then_corrects"
+        ],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      }
+    ],
+    "retained_commit": "81e113deb153965cfeec008ac96ad44903905b5d",
+    "disposition": "already-integrated-or-corrected",
+    "reason": "Shared retained capture validator and corrected fixture import retained once."
+  },
+  {
+    "sha": "32535e462e6b4ae855c5cbed619c96d3835ef4f8",
+    "subject": "test(sap-b1): import retained reader fixture replacement",
+    "branches": [
+      "refs/heads/feat/sap-b1-real-cutover-20261206"
+    ],
+    "files": [
+      "tests/connectors/test_sap_b1_cutover_postgres.py"
+    ],
+    "comparison": [
+      {
+        "path": "tests/connectors/test_sap_b1_cutover_postgres.py",
+        "exact_file": false,
+        "changed_symbols": [],
+        "exact_current_symbols": [],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      }
+    ],
+    "retained_commit": "81e113deb153965cfeec008ac96ad44903905b5d",
+    "disposition": "already-integrated-or-corrected",
+    "reason": "Shared retained capture validator and corrected fixture import retained once."
+  },
+  {
+    "sha": "c9d1151e1edd3c590548612d4d7c835d9bcb22b3",
+    "subject": "feat(connectors): expose retained SAP custody reader",
+    "branches": [
+      "refs/heads/feat/sap-b1-real-cutover-20261206"
+    ],
+    "files": [
+      "src/fyralis/connectors/__init__.py",
+      "tests/architecture/test_public_seam_parity.py"
+    ],
+    "comparison": [
+      {
+        "path": "src/fyralis/connectors/__init__.py",
+        "exact_file": false,
+        "changed_symbols": [],
+        "exact_current_symbols": [],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      },
+      {
+        "path": "tests/architecture/test_public_seam_parity.py",
+        "exact_file": false,
+        "changed_symbols": [
+          "test_sap_source_composition_aliases_retain_exact_owners"
+        ],
+        "exact_current_symbols": [],
+        "different_current_symbols": [
+          "test_sap_source_composition_aliases_retain_exact_owners"
+        ],
+        "absent_current_symbols": []
+      }
+    ],
+    "retained_commit": "38bc20b69a0d76e40c9c7514149bfdd5dd7f0775",
+    "disposition": "already-integrated-or-corrected",
+    "reason": "Public custody reader retained; public-owner regression expanded for V2 helpers."
+  },
+  {
+    "sha": "f4c0430191f58439691a8588ed9e20bfe11a9c59",
+    "subject": "feat(sap-b1): assess retained cutover declarations before disabled activation",
+    "branches": [
+      "refs/heads/feat/sap-b1-real-cutover-20261206"
+    ],
+    "files": [
+      "src/fyralis/app/sap_b1_cutover.py",
+      "tests/connectors/test_sap_b1_cutover_postgres.py"
+    ],
+    "comparison": [
+      {
+        "path": "src/fyralis/app/sap_b1_cutover.py",
+        "exact_file": false,
+        "changed_symbols": [
+          "_reference",
+          "_digest",
+          "_configs",
+          "SapB1CutoverAssessmentV2",
+          "_audit_digest",
+          "_terminal_output",
+          "assess_sap_b1_cutover_v2",
+          "activate_sap_b1_cutover_v2"
+        ],
+        "exact_current_symbols": [
+          "_reference",
+          "_digest",
+          "_configs",
+          "SapB1CutoverAssessmentV2",
+          "_audit_digest",
+          "assess_sap_b1_cutover_v2"
+        ],
+        "different_current_symbols": [
+          "_terminal_output",
+          "activate_sap_b1_cutover_v2"
+        ],
+        "absent_current_symbols": []
+      },
+      {
+        "path": "tests/connectors/test_sap_b1_cutover_postgres.py",
+        "exact_file": false,
+        "changed_symbols": [
+          "declared_rows",
+          "configs_for",
+          "digest_for",
+          "run_current_pipeline",
+          "assessment_for",
+          "test_cutover_operator_refusal_has_no_mutation_and_same_assessment_corrects"
+        ],
+        "exact_current_symbols": [
+          "declared_rows",
+          "configs_for",
+          "digest_for",
+          "assessment_for",
+          "test_cutover_operator_refusal_has_no_mutation_and_same_assessment_corrects"
+        ],
+        "different_current_symbols": [
+          "run_current_pipeline"
+        ],
+        "absent_current_symbols": []
+      }
+    ],
+    "retained_commit": "f8990f1cbdf013415c8f4672da315e65bd4ae894",
+    "disposition": "already-integrated-or-corrected",
+    "reason": "Atomic successor activation replaces partial staging. Exact stream receipts, operator prevalidation, same-assessment retry and prior-history checks retained. Pipeline assertions moved into drain_captures; full rollback replaces partial-successor assertions."
+  },
+  {
+    "sha": "3830a32334074351ba5cac4212431b0f0f40fdf9",
+    "subject": "fix(sap-b1): validate cutover operator before native mutation",
+    "branches": [
+      "refs/heads/feat/sap-b1-real-cutover-20261206"
+    ],
+    "files": [
+      "src/fyralis/app/sap_b1_cutover.py"
+    ],
+    "comparison": [
+      {
+        "path": "src/fyralis/app/sap_b1_cutover.py",
+        "exact_file": false,
+        "changed_symbols": [
+          "activate_sap_b1_cutover_v2"
+        ],
+        "exact_current_symbols": [],
+        "different_current_symbols": [
+          "activate_sap_b1_cutover_v2"
+        ],
+        "absent_current_symbols": []
+      }
+    ],
+    "retained_commit": "f8990f1cbdf013415c8f4672da315e65bd4ae894",
+    "disposition": "already-integrated-or-corrected",
+    "reason": "Atomic successor activation replaces partial staging. Exact stream receipts, operator prevalidation, same-assessment retry and prior-history checks retained. Pipeline assertions moved into drain_captures; full rollback replaces partial-successor assertions."
+  },
+  {
+    "sha": "1c948818715055b8e76bb1ed8b8700ff3d4c3276",
+    "subject": "test(sap-b1): retain safe cutover staging on activation interruptions",
+    "branches": [
+      "refs/heads/feat/sap-b1-real-cutover-20261206"
+    ],
+    "files": [
+      "tests/connectors/test_sap_b1_cutover_postgres.py"
+    ],
+    "comparison": [
+      {
+        "path": "tests/connectors/test_sap_b1_cutover_postgres.py",
+        "exact_file": false,
+        "changed_symbols": [
+          "test_cutover_interrupted_activation_remains_disabled_or_paused_with_old_history"
+        ],
+        "exact_current_symbols": [],
+        "different_current_symbols": [
+          "test_cutover_interrupted_activation_remains_disabled_or_paused_with_old_history"
+        ],
+        "absent_current_symbols": []
+      }
+    ],
+    "retained_commit": "f8990f1cbdf013415c8f4672da315e65bd4ae894",
+    "disposition": "already-integrated-or-corrected",
+    "reason": "Atomic successor activation replaces partial staging. Exact stream receipts, operator prevalidation, same-assessment retry and prior-history checks retained. Pipeline assertions moved into drain_captures; full rollback replaces partial-successor assertions."
+  },
+  {
+    "sha": "76be48e2d0a21c2e27852418eccbda89bdcfb10c",
+    "subject": "test(sap-b1): refuse foreign-topic poison as canonical drain evidence",
+    "branches": [
+      "refs/heads/feat/sap-b1-real-cutover-20261206"
+    ],
+    "files": [
+      "tests/connectors/test_sap_b1_cutover_postgres.py"
+    ],
+    "comparison": [
+      {
+        "path": "tests/connectors/test_sap_b1_cutover_postgres.py",
+        "exact_file": false,
+        "changed_symbols": [
+          "run_current_pipeline",
+          "test_foreign_topic_quarantine_cannot_drain_sap_canonical_then_correct_topic_completes"
+        ],
+        "exact_current_symbols": [
+          "test_foreign_topic_quarantine_cannot_drain_sap_canonical_then_correct_topic_completes"
+        ],
+        "different_current_symbols": [
+          "run_current_pipeline"
+        ],
+        "absent_current_symbols": []
+      }
+    ],
+    "retained_commit": "f8990f1cbdf013415c8f4672da315e65bd4ae894",
+    "disposition": "already-integrated-or-corrected",
+    "reason": "Atomic successor activation replaces partial staging. Exact stream receipts, operator prevalidation, same-assessment retry and prior-history checks retained. Pipeline assertions moved into drain_captures; full rollback replaces partial-successor assertions."
+  },
+  {
+    "sha": "86542633d90c75b1ce78e00f355fc33d28353a9e",
+    "subject": "fix(sap-b1): bind cutover drain receipts to exact native stream",
+    "branches": [
+      "refs/heads/feat/sap-b1-real-cutover-20261206"
+    ],
+    "files": [
+      "src/fyralis/app/sap_b1_cutover.py"
+    ],
+    "comparison": [
+      {
+        "path": "src/fyralis/app/sap_b1_cutover.py",
+        "exact_file": false,
+        "changed_symbols": [
+          "_terminal_output"
+        ],
+        "exact_current_symbols": [
+          "_terminal_output"
+        ],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      }
+    ],
+    "retained_commit": "f8990f1cbdf013415c8f4672da315e65bd4ae894",
+    "disposition": "already-integrated-or-corrected",
+    "reason": "Atomic successor activation replaces partial staging. Exact stream receipts, operator prevalidation, same-assessment retry and prior-history checks retained. Pipeline assertions moved into drain_captures; full rollback replaces partial-successor assertions."
+  },
+  {
+    "sha": "e6f2e0f8f26d946ea7eafcb9ad1522f8da7bd0fe",
+    "subject": "test(sap-b1): require same-assessment recovery after staging interruption",
+    "branches": [
+      "refs/heads/feat/sap-b1-real-cutover-20261206"
+    ],
+    "files": [
+      "tests/connectors/test_sap_b1_cutover_postgres.py"
+    ],
+    "comparison": [
+      {
+        "path": "tests/connectors/test_sap_b1_cutover_postgres.py",
+        "exact_file": false,
+        "changed_symbols": [
+          "test_cutover_interrupted_activation_remains_disabled_or_paused_with_old_history"
+        ],
+        "exact_current_symbols": [
+          "test_cutover_interrupted_activation_remains_disabled_or_paused_with_old_history"
+        ],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      }
+    ],
+    "retained_commit": "f8990f1cbdf013415c8f4672da315e65bd4ae894",
+    "disposition": "already-integrated-or-corrected",
+    "reason": "Atomic successor activation replaces partial staging. Exact stream receipts, operator prevalidation, same-assessment retry and prior-history checks retained. Pipeline assertions moved into drain_captures; full rollback replaces partial-successor assertions."
+  },
+  {
+    "sha": "1c3a55e4afafe06ed285f92497ccfe6bdadb02ff",
+    "subject": "fix(sap-b1): activate assessed successor atomically through native owners",
+    "branches": [
+      "refs/heads/feat/sap-b1-real-cutover-20261206"
+    ],
+    "files": [
+      "src/fyralis/app/sap_b1_cutover.py",
+      "src/fyralis/connectors/runtime/acquisition.py"
+    ],
+    "comparison": [
+      {
+        "path": "src/fyralis/app/sap_b1_cutover.py",
+        "exact_file": true,
+        "changed_symbols": [
+          "activate_sap_b1_cutover_v2"
+        ],
+        "exact_current_symbols": [
+          "activate_sap_b1_cutover_v2"
+        ],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      },
+      {
+        "path": "src/fyralis/connectors/runtime/acquisition.py",
+        "exact_file": true,
+        "changed_symbols": [
+          "PostgresAcquisitionState",
+          "PostgresAcquisitionState.__init__"
+        ],
+        "exact_current_symbols": [
+          "PostgresAcquisitionState",
+          "PostgresAcquisitionState.__init__"
+        ],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      }
+    ],
+    "retained_commit": "f8990f1cbdf013415c8f4672da315e65bd4ae894",
+    "disposition": "already-integrated-or-corrected",
+    "reason": "Atomic successor activation replaces partial staging. Exact stream receipts, operator prevalidation, same-assessment retry and prior-history checks retained. Pipeline assertions moved into drain_captures; full rollback replaces partial-successor assertions."
+  },
+  {
+    "sha": "14ae0ddef85f390d257c334b60d4651505019fb5",
+    "subject": "test(sap-b1): prove four-resource native V2 custody and authority",
+    "branches": [
+      "refs/heads/feat/sap-b1-real-native-20261206"
+    ],
+    "files": [
+      "tests/connectors/test_sap_b1_real_native_postgres.py"
+    ],
+    "comparison": [
+      {
+        "path": "tests/connectors/test_sap_b1_real_native_postgres.py",
+        "exact_file": false,
+        "changed_symbols": [
+          "native_database_identity",
+          "test_v2_four_resources_native_custody_canonical_coverage_and_receipt_recovery"
+        ],
+        "exact_current_symbols": [
+          "native_database_identity"
+        ],
+        "different_current_symbols": [
+          "test_v2_four_resources_native_custody_canonical_coverage_and_receipt_recovery"
+        ],
+        "absent_current_symbols": []
+      }
+    ],
+    "retained_commit": "6581f4b8849432cbd69d6bfc5c1f2d4a8f3415b0",
+    "disposition": "already-integrated-or-corrected",
+    "reason": "Four-resource native proof retained. Incorrect approved_configs receipt assertion corrected to exact actual authority payload equality."
+  },
+  {
+    "sha": "0be3e01a868e6cf67cb054d1aabeee74a0c99ce7",
+    "subject": "test(sap-b1): assert existing native authority receipt metadata",
+    "branches": [
+      "refs/heads/feat/sap-b1-real-native-20261206"
+    ],
+    "files": [
+      "tests/connectors/test_sap_b1_real_native_postgres.py"
+    ],
+    "comparison": [
+      {
+        "path": "tests/connectors/test_sap_b1_real_native_postgres.py",
+        "exact_file": true,
+        "changed_symbols": [
+          "test_v2_four_resources_native_custody_canonical_coverage_and_receipt_recovery"
+        ],
+        "exact_current_symbols": [
+          "test_v2_four_resources_native_custody_canonical_coverage_and_receipt_recovery"
+        ],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      }
+    ],
+    "retained_commit": "6581f4b8849432cbd69d6bfc5c1f2d4a8f3415b0",
+    "disposition": "already-integrated-or-corrected",
+    "reason": "Four-resource native proof retained. Incorrect approved_configs receipt assertion corrected to exact actual authority payload equality."
+  },
+  {
+    "sha": "d0aeaaf3c39f3a12baf81de824264adde11aee49",
+    "subject": "test(sap-b1): reproduce cached authority effects after withdrawal",
+    "branches": [
+      "refs/heads/feat/sap-b1-real-native-20261206"
+    ],
+    "files": [
+      "tests/connectors/test_sap_b1_cached_effects_postgres.py"
+    ],
+    "comparison": [
+      {
+        "path": "tests/connectors/test_sap_b1_cached_effects_postgres.py",
+        "exact_file": false,
+        "changed_symbols": [
+          "prepared",
+          "captured_delivery",
+          "test_cached_authority_cannot_publish_after_native_withdrawal_then_correction"
+        ],
+        "exact_current_symbols": [
+          "prepared"
+        ],
+        "different_current_symbols": [
+          "captured_delivery",
+          "test_cached_authority_cannot_publish_after_native_withdrawal_then_correction"
+        ],
+        "absent_current_symbols": []
+      }
+    ],
+    "retained_commit": "15598fd142c93038326fd599d4a2bee3cbec862d",
+    "disposition": "already-integrated-or-corrected",
+    "reason": "Shared effect guard and fresh cached authority retained. SELECT-only fixture sets tenant. All substantive test assertions survive; diagnostic print removed."
+  },
+  {
+    "sha": "0408867d1236a9719fd74960cdebfef3816df784",
+    "subject": "feat(ingest): expose the single native publication guard",
+    "branches": [
+      "refs/heads/feat/sap-b1-real-native-20261206"
+    ],
+    "files": [
+      "src/fyralis/connectors/__init__.py",
+      "src/fyralis/connectors/runtime/__init__.py",
+      "tests/architecture/test_public_seam_parity.py"
+    ],
+    "comparison": [
+      {
+        "path": "src/fyralis/connectors/__init__.py",
+        "exact_file": false,
+        "changed_symbols": [],
+        "exact_current_symbols": [],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      },
+      {
+        "path": "src/fyralis/connectors/runtime/__init__.py",
+        "exact_file": true,
+        "changed_symbols": [],
+        "exact_current_symbols": [],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      },
+      {
+        "path": "tests/architecture/test_public_seam_parity.py",
+        "exact_file": false,
+        "changed_symbols": [
+          "test_native_effect_guard_public_aliases_retain_one_runtime_owner"
+        ],
+        "exact_current_symbols": [
+          "test_native_effect_guard_public_aliases_retain_one_runtime_owner"
+        ],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      }
+    ],
+    "retained_commit": "15598fd142c93038326fd599d4a2bee3cbec862d",
+    "disposition": "already-integrated-or-corrected",
+    "reason": "Shared effect guard and fresh cached authority retained. SELECT-only fixture sets tenant. All substantive test assertions survive; diagnostic print removed."
+  },
+  {
+    "sha": "28a47dfc6ee908eba84c9cf53759c5812ae43062",
+    "subject": "fix(sap-b1): refresh cached authority under serialized publication guard",
+    "branches": [
+      "refs/heads/feat/sap-b1-real-native-20261206"
+    ],
+    "files": [
+      "src/fyralis/app/sap_b1_authority.py",
+      "src/fyralis/app/sap_b1_ingestion_capability.py",
+      "tests/connectors/test_sap_b1_cached_effects_postgres.py"
+    ],
+    "comparison": [
+      {
+        "path": "src/fyralis/app/sap_b1_authority.py",
+        "exact_file": true,
+        "changed_symbols": [
+          "current_sap_b1_authority_v1",
+          "_current_sap_b1_scope_v1",
+          "observe_sap_b1_authority_v1"
+        ],
+        "exact_current_symbols": [
+          "current_sap_b1_authority_v1",
+          "_current_sap_b1_scope_v1",
+          "observe_sap_b1_authority_v1"
+        ],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      },
+      {
+        "path": "src/fyralis/app/sap_b1_ingestion_capability.py",
+        "exact_file": true,
+        "changed_symbols": [
+          "sap_b1_evidence_registration_v1"
+        ],
+        "exact_current_symbols": [
+          "sap_b1_evidence_registration_v1"
+        ],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      },
+      {
+        "path": "tests/connectors/test_sap_b1_cached_effects_postgres.py",
+        "exact_file": false,
+        "changed_symbols": [
+          "test_effect_guard_and_fresh_scope_work_with_select_only_read_only_authority",
+          "test_queued_pause_waits_for_canonical_effect_then_queued_reader_rechecks"
+        ],
+        "exact_current_symbols": [
+          "test_queued_pause_waits_for_canonical_effect_then_queued_reader_rechecks"
+        ],
+        "different_current_symbols": [
+          "test_effect_guard_and_fresh_scope_work_with_select_only_read_only_authority"
+        ],
+        "absent_current_symbols": []
+      }
+    ],
+    "retained_commit": "15598fd142c93038326fd599d4a2bee3cbec862d",
+    "disposition": "already-integrated-or-corrected",
+    "reason": "Shared effect guard and fresh cached authority retained. SELECT-only fixture sets tenant. All substantive test assertions survive; diagnostic print removed."
+  },
+  {
+    "sha": "c70002313b057ea91300d5eedc976c3eacc1fe27",
+    "subject": "test(sap-b1): bind tenant for SELECT-only authority guard proof",
+    "branches": [
+      "refs/heads/feat/sap-b1-real-native-20261206"
+    ],
+    "files": [
+      "tests/connectors/test_sap_b1_cached_effects_postgres.py"
+    ],
+    "comparison": [
+      {
+        "path": "tests/connectors/test_sap_b1_cached_effects_postgres.py",
+        "exact_file": false,
+        "changed_symbols": [
+          "cached_database_identity",
+          "test_cached_authority_cannot_publish_after_native_withdrawal_then_correction",
+          "test_effect_guard_and_fresh_scope_work_with_select_only_read_only_authority"
+        ],
+        "exact_current_symbols": [
+          "cached_database_identity",
+          "test_cached_authority_cannot_publish_after_native_withdrawal_then_correction",
+          "test_effect_guard_and_fresh_scope_work_with_select_only_read_only_authority"
+        ],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      }
+    ],
+    "retained_commit": "15598fd142c93038326fd599d4a2bee3cbec862d",
+    "disposition": "already-integrated-or-corrected",
+    "reason": "Shared effect guard and fresh cached authority retained. SELECT-only fixture sets tenant. All substantive test assertions survive; diagnostic print removed."
+  },
+  {
+    "sha": "37530f9757c89f49477ba06ebad99bda14d602e7",
+    "subject": "feat(app): compose explicit SAP acquisition methods lazily",
+    "branches": [
+      "refs/heads/feat/sap-b1-real-runtime-20261206"
+    ],
+    "files": [
+      "docs/runbooks/sap-b1-alternate-runtime.md",
+      "src/fyralis/app/sap_b1_runtime.py",
+      "src/fyralis/app/sap_b1_source_composition.py",
+      "tests/deployment/test_sap_b1_runtime.py"
+    ],
+    "comparison": [
+      {
+        "path": "docs/runbooks/sap-b1-alternate-runtime.md",
+        "exact_file": false
+      },
+      {
+        "path": "src/fyralis/app/sap_b1_runtime.py",
+        "exact_file": true,
+        "changed_symbols": [
+          "_approved_configuration",
+          "compose_configured_sap_b1_role_process",
+          "main"
+        ],
+        "exact_current_symbols": [
+          "_approved_configuration",
+          "compose_configured_sap_b1_role_process",
+          "main"
+        ],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      },
+      {
+        "path": "src/fyralis/app/sap_b1_source_composition.py",
+        "exact_file": false,
+        "changed_symbols": [
+          "parse_config",
+          "authority_digest",
+          "adapter_parameters",
+          "_database_factory",
+          "verify_local_artifacts",
+          "read_source_page"
+        ],
+        "exact_current_symbols": [
+          "parse_config",
+          "authority_digest",
+          "_database_factory"
+        ],
+        "different_current_symbols": [
+          "adapter_parameters",
+          "verify_local_artifacts",
+          "read_source_page"
+        ],
+        "absent_current_symbols": []
+      },
+      {
+        "path": "tests/deployment/test_sap_b1_runtime.py",
+        "exact_file": false,
+        "changed_symbols": [
+          "real_public_file",
+          "test_real_configuration_composes_without_source_files_or_dependencies",
+          "test_real_configuration_rejects_changed_binding_before_transports_then_corrects",
+          "test_explicit_service_layer_wrapper_preserves_legacy_config_and_digest",
+          "_RuntimeDatabaseSession",
+          "_RuntimeDatabaseSession.__init__",
+          "_RuntimeDatabaseSession.event",
+          "_RuntimeDatabaseSession.identity",
+          "_RuntimeDatabaseSession.schema",
+          "_RuntimeDatabaseSession.select",
+          "_RuntimeDatabaseSession.cancel",
+          "_RuntimeDatabaseSession.close",
+          "_RuntimeDatabaseFactory",
+          "_RuntimeDatabaseFactory.__init__",
+          "_RuntimeDatabaseFactory.__call__",
+          "test_lazy_adapter_refusal_and_explicit_correction_reaches_selected_callback",
+          "test_local_artifact_check_refusal_and_correction_does_not_compose_roles_or_resolve_secrets",
+          "test_closed_adapter_manifest_corrects_without_resolving_or_importing_driver"
+        ],
+        "exact_current_symbols": [
+          "real_public_file",
+          "test_real_configuration_composes_without_source_files_or_dependencies",
+          "test_real_configuration_rejects_changed_binding_before_transports_then_corrects",
+          "test_explicit_service_layer_wrapper_preserves_legacy_config_and_digest",
+          "_RuntimeDatabaseSession",
+          "_RuntimeDatabaseSession.__init__",
+          "_RuntimeDatabaseSession.event",
+          "_RuntimeDatabaseSession.identity",
+          "_RuntimeDatabaseSession.schema",
+          "_RuntimeDatabaseSession.select",
+          "_RuntimeDatabaseSession.cancel",
+          "_RuntimeDatabaseSession.close",
+          "_RuntimeDatabaseFactory",
+          "_RuntimeDatabaseFactory.__init__",
+          "_RuntimeDatabaseFactory.__call__",
+          "test_lazy_adapter_refusal_and_explicit_correction_reaches_selected_callback",
+          "test_local_artifact_check_refusal_and_correction_does_not_compose_roles_or_resolve_secrets",
+          "test_closed_adapter_manifest_corrects_without_resolving_or_importing_driver"
+        ],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      }
+    ],
+    "retained_commit": "991795ee86e18226ce97cda9504e6e35a7037393",
+    "disposition": "already-integrated-or-corrected",
+    "reason": "Lazy composition retained. HANA package members corrected to safe relative grammar; public DI facade preserves owners; eighteen runtime tests and two grammar tests exact."
+  },
+  {
+    "sha": "8c2910b7dbc724c4d0e7abd0aa776c99411e4251",
+    "subject": "feat(app): compose explicit SAP acquisition methods lazily",
+    "branches": [
+      "refs/heads/feat/sap-b1-runtime-package-20261206"
+    ],
+    "files": [
+      "docs/runbooks/sap-b1-alternate-runtime.md",
+      "src/fyralis/app/sap_b1_runtime.py",
+      "src/fyralis/app/sap_b1_source_composition.py",
+      "tests/deployment/test_sap_b1_runtime.py"
+    ],
+    "comparison": [
+      {
+        "path": "docs/runbooks/sap-b1-alternate-runtime.md",
+        "exact_file": false
+      },
+      {
+        "path": "src/fyralis/app/sap_b1_runtime.py",
+        "exact_file": true,
+        "changed_symbols": [
+          "_approved_configuration",
+          "compose_configured_sap_b1_role_process",
+          "main"
+        ],
+        "exact_current_symbols": [
+          "_approved_configuration",
+          "compose_configured_sap_b1_role_process",
+          "main"
+        ],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      },
+      {
+        "path": "src/fyralis/app/sap_b1_source_composition.py",
+        "exact_file": false,
+        "changed_symbols": [
+          "parse_config",
+          "authority_digest",
+          "adapter_parameters",
+          "_database_factory",
+          "verify_local_artifacts",
+          "read_source_page"
+        ],
+        "exact_current_symbols": [
+          "parse_config",
+          "authority_digest",
+          "_database_factory"
+        ],
+        "different_current_symbols": [
+          "adapter_parameters",
+          "verify_local_artifacts",
+          "read_source_page"
+        ],
+        "absent_current_symbols": []
+      },
+      {
+        "path": "tests/deployment/test_sap_b1_runtime.py",
+        "exact_file": false,
+        "changed_symbols": [
+          "real_public_file",
+          "test_real_configuration_composes_without_source_files_or_dependencies",
+          "test_real_configuration_rejects_changed_binding_before_transports_then_corrects",
+          "test_explicit_service_layer_wrapper_preserves_legacy_config_and_digest",
+          "_RuntimeDatabaseSession",
+          "_RuntimeDatabaseSession.__init__",
+          "_RuntimeDatabaseSession.event",
+          "_RuntimeDatabaseSession.identity",
+          "_RuntimeDatabaseSession.schema",
+          "_RuntimeDatabaseSession.select",
+          "_RuntimeDatabaseSession.cancel",
+          "_RuntimeDatabaseSession.close",
+          "_RuntimeDatabaseFactory",
+          "_RuntimeDatabaseFactory.__init__",
+          "_RuntimeDatabaseFactory.__call__",
+          "test_lazy_adapter_refusal_and_explicit_correction_reaches_selected_callback",
+          "test_local_artifact_check_refusal_and_correction_does_not_compose_roles_or_resolve_secrets",
+          "test_closed_adapter_manifest_corrects_without_resolving_or_importing_driver"
+        ],
+        "exact_current_symbols": [
+          "real_public_file",
+          "test_real_configuration_composes_without_source_files_or_dependencies",
+          "test_real_configuration_rejects_changed_binding_before_transports_then_corrects",
+          "test_explicit_service_layer_wrapper_preserves_legacy_config_and_digest",
+          "_RuntimeDatabaseSession",
+          "_RuntimeDatabaseSession.__init__",
+          "_RuntimeDatabaseSession.event",
+          "_RuntimeDatabaseSession.identity",
+          "_RuntimeDatabaseSession.schema",
+          "_RuntimeDatabaseSession.select",
+          "_RuntimeDatabaseSession.cancel",
+          "_RuntimeDatabaseSession.close",
+          "_RuntimeDatabaseFactory",
+          "_RuntimeDatabaseFactory.__init__",
+          "_RuntimeDatabaseFactory.__call__",
+          "test_lazy_adapter_refusal_and_explicit_correction_reaches_selected_callback",
+          "test_local_artifact_check_refusal_and_correction_does_not_compose_roles_or_resolve_secrets",
+          "test_closed_adapter_manifest_corrects_without_resolving_or_importing_driver"
+        ],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      }
+    ],
+    "retained_commit": "991795ee86e18226ce97cda9504e6e35a7037393",
+    "disposition": "already-integrated-or-corrected",
+    "reason": "Lazy composition retained. HANA package members corrected to safe relative grammar; public DI facade preserves owners; eighteen runtime tests and two grammar tests exact."
+  },
+  {
+    "sha": "ebb31ee2343014584c2268ecc1b9787a48d9b221",
+    "subject": "fix(app): align HANA package pins with factory grammar",
+    "branches": [
+      "refs/heads/feat/sap-b1-runtime-package-20261206"
+    ],
+    "files": [
+      "docs/runbooks/sap-b1-alternate-runtime.md",
+      "src/fyralis/app/sap_b1_source_composition.py",
+      "tests/deployment/test_sap_b1_runtime.py"
+    ],
+    "comparison": [
+      {
+        "path": "docs/runbooks/sap-b1-alternate-runtime.md",
+        "exact_file": false
+      },
+      {
+        "path": "src/fyralis/app/sap_b1_source_composition.py",
+        "exact_file": true,
+        "changed_symbols": [
+          "adapter_parameters",
+          "verify_local_artifacts",
+          "read_source_page"
+        ],
+        "exact_current_symbols": [
+          "adapter_parameters",
+          "verify_local_artifacts",
+          "read_source_page"
+        ],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      },
+      {
+        "path": "tests/deployment/test_sap_b1_runtime.py",
+        "exact_file": false,
+        "changed_symbols": [
+          "test_configured_hana_local_artifact_check_accepts_relative_members_without_import",
+          "test_hana_package_member_grammar_refuses_unsafe_names_then_corrects"
+        ],
+        "exact_current_symbols": [
+          "test_configured_hana_local_artifact_check_accepts_relative_members_without_import",
+          "test_hana_package_member_grammar_refuses_unsafe_names_then_corrects"
+        ],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      }
+    ],
+    "retained_commit": "991795ee86e18226ce97cda9504e6e35a7037393",
+    "disposition": "already-integrated-or-corrected",
+    "reason": "Lazy composition retained. HANA package members corrected to safe relative grammar; public DI facade preserves owners; eighteen runtime tests and two grammar tests exact."
+  },
+  {
+    "sha": "3e80a9a3af89b916130696bedd773806236abe60",
+    "subject": "fix(ingest): require explicit DI database and SLD profiles",
+    "branches": [
+      "refs/heads/test/sap-b1-alt-qa-20261206"
+    ],
+    "files": [
+      "src/fyralis/connectors/sap_b1/alternate_types.py",
+      "tests/connectors/test_sap_b1_alternate_contracts.py"
+    ],
+    "comparison": [
+      {
+        "path": "src/fyralis/connectors/sap_b1/alternate_types.py",
+        "exact_file": true,
+        "changed_symbols": [
+          "SapB1DiApiConfigV1"
+        ],
+        "exact_current_symbols": [
+          "SapB1DiApiConfigV1"
+        ],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      },
+      {
+        "path": "tests/connectors/test_sap_b1_alternate_contracts.py",
+        "exact_file": false,
+        "changed_symbols": [
+          "profile",
+          "test_alt01_di_connection_fields_required_and_explicitly_corrected",
+          "test_alt01_di_connection_fields_closed_and_strict",
+          "test_alt02_di_authority_binds_exact_sld_port_and_database_server_type"
+        ],
+        "exact_current_symbols": [
+          "profile",
+          "test_alt01_di_connection_fields_required_and_explicitly_corrected",
+          "test_alt01_di_connection_fields_closed_and_strict",
+          "test_alt02_di_authority_binds_exact_sld_port_and_database_server_type"
+        ],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      }
+    ],
+    "retained_commit": "f904fd668bf4f359cb778ffe28b37a4d02f3e0e1",
+    "disposition": "already-integrated-or-corrected",
+    "reason": "Exact DI/SLD profiles and corrected contact accounting; four changed contract tests exact."
+  },
+  {
+    "sha": "ea44d241bf3b36c50630b659e20a467da9117c53",
+    "subject": "test(ingest): verify explicit DI server and SLD bindings",
+    "branches": [
+      "refs/heads/test/sap-b1-alt-qa-20261206"
+    ],
+    "files": [
+      "docs/reports/sap-b1-alt-20261206/qa-a0-review.md",
+      "tests/connectors/test_sap_b1_alt_qa_lead_contracts.py"
+    ],
+    "comparison": [
+      {
+        "path": "docs/reports/sap-b1-alt-20261206/qa-a0-review.md",
+        "exact_file": false
+      },
+      {
+        "path": "tests/connectors/test_sap_b1_alt_qa_lead_contracts.py",
+        "exact_file": true,
+        "changed_symbols": [
+          "declaration",
+          "test_di_profile_requires_exact_server_type_and_sld_port_then_corrects",
+          "test_di_profile_server_type_and_sld_port_bind_retained_bytes"
+        ],
+        "exact_current_symbols": [
+          "declaration",
+          "test_di_profile_requires_exact_server_type_and_sld_port_then_corrects",
+          "test_di_profile_server_type_and_sld_port_bind_retained_bytes"
+        ],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      }
+    ],
+    "retained_commit": "f904fd668bf4f359cb778ffe28b37a4d02f3e0e1",
+    "disposition": "already-integrated-or-corrected",
+    "reason": "Exact DI/SLD profiles and corrected contact accounting; four changed contract tests exact."
+  },
+  {
+    "sha": "5443d979892479373310891b4714a434655d5e74",
+    "subject": "docs: accept bounded SAP A0 binding and cold replay proof",
+    "branches": [
+      "refs/heads/test/sap-b1-alt-qa-20261206"
+    ],
+    "files": [
+      "docs/reports/sap-b1-alt-20261206/qa-a0-review.md"
+    ],
+    "comparison": [
+      {
+        "path": "docs/reports/sap-b1-alt-20261206/qa-a0-review.md",
+        "exact_file": true
+      }
+    ],
+    "retained_commit": "f904fd668bf4f359cb778ffe28b37a4d02f3e0e1",
+    "disposition": "already-integrated-or-corrected",
+    "reason": "Accepted cold-replay/A0 binding report retained byte-exact."
+  },
+  {
+    "sha": "4be93f1c06881e5dd840916abd3f3b561644a2b4",
+    "subject": "docs: review independent SAP extension component evidence",
+    "branches": [
+      "refs/heads/test/sap-b1-extension-qa-20261206"
+    ],
+    "files": [
+      "docs/reports/sap-b1-alt-20261206/extension-qa-lead-review.md"
+    ],
+    "comparison": [
+      {
+        "path": "docs/reports/sap-b1-alt-20261206/extension-qa-lead-review.md",
+        "exact_file": false
+      }
+    ],
+    "retained_commit": "69e79a22e1e299a26d791118e6592a340393e2c7",
+    "disposition": "already-integrated-or-corrected",
+    "reason": "Interim QA preserved at explicit assessment path alongside separately accepted final QA; historical interim claims remain historical."
+  },
+  {
+    "sha": "9d5e202ceb982d6bdac8e3086ddd134f3c8dcc7d",
+    "subject": "docs: name interim extension QA assessment and retain V1 gate",
+    "branches": [
+      "refs/heads/test/sap-b1-extension-qa-20261206"
+    ],
+    "files": [
+      "docs/reports/sap-b1-alt-20261206/extension-qa-assessment.md",
+      "docs/reports/sap-b1-alt-20261206/extension-qa-lead-review.md"
+    ],
+    "comparison": [
+      {
+        "path": "docs/reports/sap-b1-alt-20261206/extension-qa-assessment.md",
+        "exact_file": false
+      },
+      {
+        "path": "docs/reports/sap-b1-alt-20261206/extension-qa-lead-review.md",
+        "exact_file": true
+      }
+    ],
+    "retained_commit": "69e79a22e1e299a26d791118e6592a340393e2c7",
+    "disposition": "already-integrated-or-corrected",
+    "reason": "Interim QA preserved at explicit assessment path alongside separately accepted final QA; historical interim claims remain historical."
+  },
+  {
+    "sha": "ca3c745566109ec09483d30b9b41cfe919ec5e31",
+    "subject": "test(app): verify offline SAP partner onboarding independently",
+    "branches": [
+      "refs/heads/test/sap-b1-partner-onboarding"
+    ],
+    "files": [
+      "docs/reports/artifacts/sap-b1-partner-onboarding-20261205/qa-local-acceptance.json",
+      "docs/reports/sap-b1-partner-qa-20261205-tester1.md",
+      "docs/reports/sap-b1-partner-qa-20261205-tester2.md",
+      "docs/reports/sap-b1-partner-qa-20261205-tester3.md",
+      "docs/reports/sap-b1-partner-qa-20261205.md",
+      "tests/scripts/test_sap_b1_partner_onboarding_acceptance.py"
+    ],
+    "comparison": [
+      {
+        "path": "docs/reports/artifacts/sap-b1-partner-onboarding-20261205/qa-local-acceptance.json",
+        "exact_file": true
+      },
+      {
+        "path": "docs/reports/sap-b1-partner-qa-20261205-tester1.md",
+        "exact_file": false
+      },
+      {
+        "path": "docs/reports/sap-b1-partner-qa-20261205-tester2.md",
+        "exact_file": true
+      },
+      {
+        "path": "docs/reports/sap-b1-partner-qa-20261205-tester3.md",
+        "exact_file": true
+      },
+      {
+        "path": "docs/reports/sap-b1-partner-qa-20261205.md",
+        "exact_file": false
+      },
+      {
+        "path": "tests/scripts/test_sap_b1_partner_onboarding_acceptance.py",
+        "exact_file": true,
+        "changed_symbols": [
+          "declaration",
+          "evaluate",
+          "issue_codes",
+          "test_on01_complete_declaration_is_only_sandbox_qualification_eligibility",
+          "test_on01_on04_negative_then_explicit_correction",
+          "test_on02_wrong_company_source_or_environment_requires_explicit_correction",
+          "test_on02_consistently_declared_production_is_still_blocked",
+          "test_on03_resource_controls_must_be_explicit_and_correctable",
+          "test_on03_unknown_count_is_not_zero_and_discovery_never_expands_approval",
+          "test_on03_empty_or_duplicate_resource_approval_rejects_then_corrects",
+          "test_on03_every_numeric_target_required_then_explicit_correction",
+          "test_on03_numeric_controls_reject_coercion_nonfinite_and_negative",
+          "test_on01_multiple_blockers_retain_compatibility_tasks_when_incomplete",
+          "run_cli",
+          "test_cli_corrected_profile_completes_actual_local_boundary",
+          "test_cli_strict_bounded_json_rejection_then_explicit_correction",
+          "test_cli_unknown_secret_fields_reject_without_echo_then_correct",
+          "test_numeric_target_relationships_reject_then_correct",
+          "test_reference_control_characters_reject_then_correct",
+          "test_native_company_length_boundary_and_correction",
+          "test_cli_valid_json_size_boundary_and_explicit_correction"
+        ],
+        "exact_current_symbols": [
+          "declaration",
+          "evaluate",
+          "issue_codes",
+          "test_on01_complete_declaration_is_only_sandbox_qualification_eligibility",
+          "test_on01_on04_negative_then_explicit_correction",
+          "test_on02_wrong_company_source_or_environment_requires_explicit_correction",
+          "test_on02_consistently_declared_production_is_still_blocked",
+          "test_on03_resource_controls_must_be_explicit_and_correctable",
+          "test_on03_unknown_count_is_not_zero_and_discovery_never_expands_approval",
+          "test_on03_empty_or_duplicate_resource_approval_rejects_then_corrects",
+          "test_on03_every_numeric_target_required_then_explicit_correction",
+          "test_on03_numeric_controls_reject_coercion_nonfinite_and_negative",
+          "test_on01_multiple_blockers_retain_compatibility_tasks_when_incomplete",
+          "run_cli",
+          "test_cli_corrected_profile_completes_actual_local_boundary",
+          "test_cli_strict_bounded_json_rejection_then_explicit_correction",
+          "test_cli_unknown_secret_fields_reject_without_echo_then_correct",
+          "test_numeric_target_relationships_reject_then_correct",
+          "test_reference_control_characters_reject_then_correct",
+          "test_native_company_length_boundary_and_correction",
+          "test_cli_valid_json_size_boundary_and_explicit_correction"
+        ],
+        "different_current_symbols": [],
+        "absent_current_symbols": []
+      }
+    ],
+    "retained_commit": "bd645440bb36132c4a6b945556e9a2a903ae9986",
+    "disposition": "already-integrated-or-corrected",
+    "reason": "Independent onboarding tests retained with final report corrections."
+  }
+]

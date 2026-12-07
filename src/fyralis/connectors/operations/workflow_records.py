@@ -72,6 +72,11 @@ class NumericPredicate(Contract):
         return value
 
 
+class RecordGroupAnchor(Contract):
+    column: Column
+    value: Column
+
+
 class RecordSource(Contract):
     source: ArtifactRef
     keys: KeyColumns = Field(
@@ -92,6 +97,10 @@ class RecordSource(Contract):
         description="Choose group when row IDs are unique only within each exact key.",
     )
     expected_rows: Annotated[int, Field(ge=1, le=50_000)] | None = None
+    group_anchor: RecordGroupAnchor | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+        description="Require exactly one selected row with this column value in each group.",
+    )
     multiply_by: Column | None = Field(
         default=None, description="Multiply the value by this column within each source row."
     )
@@ -188,6 +197,7 @@ class RecordRow(Contract):
     value: str | None
     status: Literal["met", "unmet", "unknown"]
     reason: str | None
+    anchor_rows: tuple[int | None, ...] = Field(default=(), exclude_if=lambda counts: not counts)
 
 
 class RecordResult(Contract):
@@ -229,6 +239,7 @@ class _Operand:
     unit: str | None = None
     error: str | None = None
     negative: bool = False
+    anchor_rows: int = 0
 
 
 class QuantityProgress(Contract):
@@ -288,6 +299,9 @@ def _index(
             raise ValueError(f"Source row {number} has an empty identity; clarify the record")
         operand = by_key.setdefault(key, _Operand([]))
         operand.numbers.append(number)
+        anchor = source.group_anchor
+        if anchor and _cell(row, anchor.column) == anchor.value:
+            operand.anchor_rows += 1
         if source.aggregate == "one" and len(operand.numbers) != 1:
             operand.error = "Multiple source rows match a single-record field"
         if source.row_id:
@@ -366,6 +380,15 @@ def evaluate_records(
                 ),
                 None,
             )
+            anchor_rows = tuple(
+                item.anchor_rows if item is not None and source.group_anchor is not None else None
+                for item, source in zip(operands, request.sources, strict=True)
+            )
+            for source, count in zip(request.sources, anchor_rows, strict=True):
+                if source.group_anchor is not None and count is not None and count != 1:
+                    anchor = source.group_anchor
+                    reason = f"Expected one {anchor.value!r} row in {anchor.column!r} per group"
+                    break
             units = {item.unit for item in operands if item and item.unit is not None}
             totals = [
                 _operand_value(item, source)
@@ -431,6 +454,8 @@ def evaluate_records(
                     else None,
                     reason=reason,
                     status="unknown" if reason else "met" if passed else "unmet",
+                    anchor_rows=anchor_rows if any(count is not None for count in anchor_rows)
+                    else (),
                 )
             )
     return RecordResult(

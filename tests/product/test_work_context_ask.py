@@ -310,8 +310,16 @@ def test_selected_work_is_reauthorized_after_waiting_for_inference_capacity(work
             loop.call_soon_threadsafe(observed_lookup.set)
             return None
 
+        def store_read(principal, request_id):
+            assert (principal, request_id) == (P, "pending-selected")
+            return {
+                "status": "pending",
+                "question_request": {"message_work_id": saved.request.command_id},
+                "control_request": None,
+            }
+
         answering = Answering()
-        answering.product_requests = SimpleNamespace(run=store_run)
+        answering.product_requests = SimpleNamespace(read=store_read, run=store_run)
         app = app_for(answering, svc)
         app._run_slots = asyncio.Semaphore(0)
         task = app._start_request(P, "pending-selected", work_id=saved.request.command_id)

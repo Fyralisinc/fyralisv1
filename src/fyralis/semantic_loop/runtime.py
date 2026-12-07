@@ -5529,9 +5529,12 @@ def _question_input_closure(
             objects.add(target.object_id)
             if target.current is not None:
                 record = target.current
-                evidence.update(record.supporting_evidence_ids)
-                if record.formation_context is not None:
-                    evidence.update(record.formation_context.model_evidence_ids)
+                if record.state_contract_version == 1:
+                    evidence.update(record.supporting_evidence_ids)
+                    if record.formation_context is not None:
+                        evidence.update(record.formation_context.model_evidence_ids)
+                # V2 supplies an authorized entry projection. Each entry carries
+                # its complete establishing support, including synthesized ancestors.
                 for entry in record.active_entries:
                     entries.add(entry.entry_version_id)
                     evidence.update(entry.full_support_evidence_ids)

@@ -9,7 +9,7 @@ from tests.support.staff_workflow_qualification_journey import records
 EXPORTS = Path(__file__).resolve().parents[1] / "fixtures/staff_taught_workflows/six_cases.json"
 
 
-def apply_morning_revisions(host, source):
+def changed_morning_exports():
     files = {
         filename: rows
         for case in json.loads(EXPORTS.read_text())
@@ -25,7 +25,14 @@ def apply_morning_revisions(host, source):
         files[filename].append(row)
     next(row for row in files["later-trading.csv"][1:] if row[0] == "Oriel")[3] = "70"
     next(row for row in files["physical-survey.csv"][1:] if row[0] == "Rewa")[3] = "377"
-    for filename in (*additions, "later-trading.csv", "physical-survey.csv"):
-        host.source(source, filename, records(files[filename]), expected_revision=1)
+    return {
+        filename: files[filename]
+        for filename in (*additions, "later-trading.csv", "physical-survey.csv")
+    }
+
+
+def apply_morning_revisions(host, source):
+    for filename, table in changed_morning_exports().items():
+        host.source(source, filename, records(table), expected_revision=1)
     host.work.staff_cases.poll(host.principals[host.owner])
     issue_dispatch_review(host)

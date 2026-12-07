@@ -1546,9 +1546,11 @@ from fyralis.connectors.operations.local_formats import (  # noqa: E402
     CSV,
     DOCX,
     PDF,
+    XLSX,
+    checked_zip,
 )
 
-__all__ += ["CSV", "DOCX", "PDF"]
+__all__ += ["CSV", "DOCX", "PDF", "XLSX", "checked_zip"]
 
 from fyralis.connectors.operations.document_handoff import (  # noqa: E402
     document_handoff_bindings,
@@ -2472,4 +2474,46 @@ __all__ += [
     "read_sap_b1_retained_capture_v1",
     "service_layer_projection_v2",
     "verify_local_helper_artifacts_v2",
+]
+
+from fyralis.connectors.operations.workflow_records import (
+    MEASURE_RECORDS,
+    RECORDS_CHECK,
+    RECORDS_REPORT,
+    REPORTS_RESOURCE as WORKFLOW_REPORTS_RESOURCE,
+    VERIFY_RECORDS,
+    Compare as RecordComparison,
+    NumericPredicate,
+    ProductTerm,
+    RecordCheck,
+    RecordGroupAnchor,
+    RecordMeasurements,
+    RecordMeasurementsResult,
+    RecordReport,
+    RecordResult,
+    RecordRow,
+    RecordSource,
+    _decimal as parse_record_decimal,
+    evaluate_records,
+)
+
+__all__ += [
+    "MEASURE_RECORDS",
+    "RECORDS_CHECK",
+    "RECORDS_REPORT",
+    "WORKFLOW_REPORTS_RESOURCE",
+    "VERIFY_RECORDS",
+    "NumericPredicate",
+    "ProductTerm",
+    "RecordCheck",
+    "RecordComparison",
+    "RecordGroupAnchor",
+    "RecordMeasurements",
+    "RecordMeasurementsResult",
+    "RecordReport",
+    "RecordResult",
+    "RecordRow",
+    "RecordSource",
+    "evaluate_records",
+    "parse_record_decimal",
 ]

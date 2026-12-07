@@ -141,9 +141,22 @@ def test_canonical_admission_batches_candidate_authority_and_rechecks_after_roll
     assert not receipt.opened_investigation_ids
     assert selected == [expected, expected]  # a fresh complete set for each opening
     assert sum("WITH RECURSIVE paths" in query for query in queries) == 4
-    assert sum("SELECT item.evidence_id FROM evidence.items" in query for query in queries) == 8
+    # Each opening checks its singleton support and authorizes the full candidate
+    # evidence union for both the current and frozen scopes in one batch.
+    scalar = [q for q in queries if "SELECT item.evidence_id FROM evidence.items" in q]
+    batched = [q for q in queries if "evidence.current_document_evidence_visible_ids(" in q]
+    assert (len(scalar), len(batched)) == (4, 2), queries
+    assert sum("evidence.current_document_evidence_visible(" in q for q in scalar) == 2
+    assert sum("evidence.document_evidence_visible_at(" in q for q in scalar) == 2
+    assert all(
+        "epoch.same_document_epoch OR evidence.document_evidence_visible_at(" in q
+        for q in batched
+    )
     assert not any("investigation_id=ANY" in query for query in queries)
-    record_property("candidate_authority", "two openings: four identity/eight Evidence set queries")
+    record_property(
+        "candidate_authority",
+        "two openings: four identity/four scalar/two batched Evidence queries",
+    )
 
     # Withdrawal of an uncited saved input hides this candidate. A failed admission
     # leaves no canonical ordinal; restoration allows the exact same request to finish.

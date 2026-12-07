@@ -1,19 +1,22 @@
 """Guide staff through the exact accepted originals of an installed routine."""
 
-import csv
-import io
 from collections.abc import Mapping
 from typing import Literal
 
 from pydantic import Field
 
-from fyralis.app.company_work_installation import UploadIntent
-from fyralis.app.jagadamba_staff_presets import PRESETS
-from fyralis.app.staff_case_activation import ReviewPending
-from fyralis.app.staff_cases import STAFF_PRESET_PREFIX, accepted_staff_case_source
-from fyralis.app.staff_preset_runtime import PresetSource
-from fyralis.connectors.operations.local_formats import CSV, read_table_with_rows
-from fyralis.execution.preparation_contracts import CapabilityBindingRef
+from fyralis.app import (
+    REPORTING_CUTOFF_COLUMN,
+    STAFF_EXPORT_MEDIA_TYPE,
+    STAFF_PRESET_PREFIX,
+    STAFF_WORKFLOW_PRESETS,
+    PresetSource,
+    ReviewPending,
+    UploadIntent,
+    accepted_staff_case_source,
+    inspect_staff_export,
+)
+from fyralis.execution import CapabilityBindingRef
 from fyralis.foundation import Contract
 from fyralis.product.staff_cases import Key, _issue_preview
 from fyralis.tools import ArtifactRef, ToolInvocation, ToolRef, canonical_json
@@ -125,7 +128,7 @@ def _mapped_columns(preset, sources: Mapping[str, PresetSource]) -> dict[str, tu
     # These placeholders are used only to read those declarations.
     refs = {
         key: ArtifactRef(
-            **source.model_dump(), logical_revision=1, sha256="0" * 64, media_type=CSV, byte_count=0
+            **source.model_dump(), logical_revision=1, sha256="0" * 64, media_type=STAFF_EXPORT_MEDIA_TYPE, byte_count=0
         )
         for key, source in sources.items()
     }
@@ -152,7 +155,7 @@ def _can_import(host, principal, resource_id: str, artifact_id: str, revision: i
         artifact_id=artifact_id,
         sha256="0" * 64,
         byte_count=0,
-        media_type=CSV,
+        media_type=STAFF_EXPORT_MEDIA_TYPE,
         expected_revision=revision,
     )
     try:
@@ -195,31 +198,12 @@ def _export_view(host, principal, key, source, columns, may_upload):
         return SetupExport(**details, status="unavailable")
 
     try:
-        if accepted.media_type != CSV:
-            raise ValueError("Export this input as CSV.")
-        rows = read_table_with_rows(raw, accepted.media_type)
-        headers = (
-            rows[0][1].keys()
-            if rows
-            else next(csv.reader(io.StringIO(raw.decode("utf-8-sig"), newline="")), ())
-        )
-        missing = tuple(field for field in columns if field not in headers)
-        if missing:
-            raise ValueError("Required columns are missing: " + ", ".join(missing) + ".")
-    except (ValueError, csv.Error) as error:
+        row_count, first = inspect_staff_export(raw, accepted.media_type, columns)
+    except ValueError as error:
         return SetupExport(**details, reference=accepted, status="invalid", detail=str(error)[:500])
-    sample = None
-    if rows:
-        row, record = rows[0]
-        sample = ExportSample(
-            row=row,
-            cells={
-                field: str(record[field])[:240] if record[field] is not None else ""
-                for field in columns
-            },
-        )
+    sample = ExportSample(row=first[0], cells=first[1]) if first else None
     return SetupExport(
-        **details, reference=accepted, status="ready", row_count=len(rows), sample=sample
+        **details, reference=accepted, status="ready", row_count=row_count, sample=sample
     )
 
 
@@ -242,6 +226,16 @@ def read_preset_setup(cases, principal, preset: str) -> StaffPresetSetup:
     ):
         raise PermissionError("Routine setup requires current review or source-import access.")
     columns = _mapped_columns(definition, config.sources)
+    effect = _EFFECTS[preset]
+    questions = definition.staff_questions
+    if config.collections_cutoff is not None:
+        columns = {key: (*fields, REPORTING_CUTOFF_COLUMN) for key, fields in columns.items()}
+        effect = (
+            "Open a case for qualifying overdue invoices. Review a Sales report for the exact "
+            "invoice. Ask Sales once if the promise is still outstanding after the Finance "
+            f"cutoff at {config.collections_cutoff:%H:%M} Kathmandu time."
+        )
+        questions = (("sales", "What changed, and when will the remainder reach the bank?"),)
     sources = tuple(
         _export_view(
             cases.host, principal, key, source, columns[key], source.resource_id in writable
@@ -278,19 +272,19 @@ def read_preset_setup(cases, principal, preset: str) -> StaffPresetSetup:
                 name=names.get(mailbox.resource_id(config.staff[role])),
                 question=question,
             )
-            for role, question in definition.staff_questions
+            for role, question in questions
         )
         if can_review
         else (),
         channel=getattr(mailbox, "channel", "simulated_whatsapp") if can_review else None,
-        effect=_EFFECTS[preset] if can_review else None,
+        effect=effect if can_review else None,
     )
 
 
 def authorize_importer_setup(
     installation, principal, preset: str, configured_sources: Mapping[str, PresetSource]
 ) -> dict[str, PresetSource]:
-    definition = PRESETS.get(preset)
+    definition = STAFF_WORKFLOW_PRESETS.get(preset)
     if definition is None or set(configured_sources) != set(definition.sources):
         raise PermissionError("This installation does not offer source import for the routine.")
     writable = _upload_resources(installation, principal) & installation.artifact_read_resources(
@@ -311,7 +305,7 @@ def read_importer_setup(
     installation, principal, preset: str, configured_sources: Mapping[str, PresetSource]
 ) -> StaffPresetSetup:
     authorized = authorize_importer_setup(installation, principal, preset, configured_sources)
-    definition = PRESETS[preset]
+    definition = STAFF_WORKFLOW_PRESETS[preset]
     columns = _mapped_columns(definition, configured_sources)
     sources = tuple(
         source

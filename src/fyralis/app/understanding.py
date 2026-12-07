@@ -53,6 +53,12 @@ class OperatingKnowledge(Contract):
     needs_review: bool
 
 
+class InquiryEmployeeSource(Contract):
+    evidence_id: EvidenceId
+    author: str | None
+    reported_at: datetime
+
+
 class WorkUnderstanding(Contract):
     owner_object_id: ObjectId
     subject_object_id: ObjectId
@@ -63,6 +69,52 @@ class WorkUnderstanding(Contract):
     inquiries: tuple[CurrentInquiry, ...]
     next_offset: int | None
     coverage: str
+    inquiry_sources: dict[str, tuple[InquiryEmployeeSource, ...]] = Field(
+        default_factory=dict, exclude_if=lambda value: not value,
+    )
+
+
+def _employee_sources(
+    app: "RuntimeApplication",
+    principal: PrincipalContext,
+    inquiry_id: str,
+    evidence_ids: tuple[EvidenceId, ...],
+) -> tuple[InquiryEmployeeSource, ...]:
+    sources = []
+    corrected = set()
+    for evidence_id in evidence_ids:
+        evidence = app.evidence.get(principal.tenant_id, evidence_id, principal)
+        if evidence is None or str(evidence.candidate.source_instance_id) not in {
+            "fyralis:human-inquiry-answers:v1",
+            "fyralis:human-capability-clarifications:v1",
+        }:
+            continue
+        candidate = evidence.candidate
+        attributes = dict(candidate.attributes)
+        if (
+            attributes.get("investigation_id") != inquiry_id
+            or not attributes.get("authenticated_principal_id")
+            or not attributes.get("question_id")
+            or not (actor_id := attributes.get("actor_object_id"))
+        ):
+            continue
+        if prior := attributes.get("corrects_evidence_id"):
+            corrected.add(prior)
+        actor = app.objects.get(principal.tenant_id, ObjectId(actor_id), principal)
+        sources.append(
+            InquiryEmployeeSource(
+                evidence_id=evidence_id,
+                author=actor.canonical_name if actor is not None else None,
+                reported_at=candidate.source_created_at or evidence.recorded_at,
+            )
+        )
+    return tuple(
+        sorted(
+            (source for source in sources if str(source.evidence_id) not in corrected),
+            key=lambda source: (source.reported_at, source.evidence_id),
+            reverse=True,
+        )
+    )
 
 
 def read_understanding(
@@ -107,11 +159,18 @@ def read_understanding(
             "AND focus_object_ids && %s::text[] ORDER BY last_evaluated_evidence_sequence DESC,investigation_id LIMIT 20",
             (str(principal.tenant_id), [str(subject_id)]),
         ).fetchall()
-    inquiries = tuple(
-        i
-        for i in app.investigations.read_current(principal, tuple(row[0] for row in ids))
-        if i.status != "unavailable"
+    current = tuple(
+        (inquiry, evidence_ids)
+        for inquiry, evidence_ids in app.investigations.read_current_with_state_evidence(
+            principal, tuple(row[0] for row in ids),
+        )
+        if inquiry.status != "unavailable"
     )
+    inquiry_sources = {
+        inquiry.investigation_id: sources
+        for inquiry, evidence_ids in current
+        if (sources := _employee_sources(app, principal, inquiry.investigation_id, evidence_ids))
+    }
     practices = tuple(
         OperatingKnowledge(
             capability_id=v.record.capability_id,
@@ -135,10 +194,11 @@ def read_understanding(
         context=request,
         entries=entries,
         practices=practices,
-        inquiries=inquiries,
+        inquiries=tuple(inquiry for inquiry, _ in current),
         next_offset=request.offset + 20 if len(rows) > request.offset + 20 else None,
         coverage="Current visible entries and up to 20 related inquiries / 8 descriptive practices. "
         "The period filters when understanding was updated, not when an event happened. "
         "Closed historical entries and undiscovered sources are not an exhaustive change log. "
         "Reported practice is not approved procedure or execution permission.",
+        inquiry_sources=inquiry_sources,
     )

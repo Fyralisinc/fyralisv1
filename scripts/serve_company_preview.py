@@ -897,7 +897,9 @@ def preview_host(
                             "/invoices/daily",
                             "/invoices/daily/exception",
                         }
-                        or re.fullmatch(r"/jagadamba/whatsapp/intake/[^/]+/review", api_path)
+                        or re.fullmatch(
+                            r"/jagadamba/whatsapp/intake/[^/]+/(review|report)", api_path
+                        )
                         or re.fullmatch(r"/invoices/invoice-[0-9a-f]{64}/reconcile", api_path)
                     )
                 )
@@ -906,6 +908,7 @@ def preview_host(
                     and method == "POST"
                     and (
                         api_path == "/ask/feedback"
+                        or re.fullmatch(r"/jagadamba/whatsapp/intake/[0-9a-f]{64}/report", api_path)
                         or (
                             len(route) == 3
                             and route[0] == "human-questions"

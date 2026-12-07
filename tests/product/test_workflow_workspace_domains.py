@@ -10,14 +10,14 @@ import pytest
 from fyralis.app.jagadamba_staff_presets import PRESETS
 from fyralis.app.staff_cases import StaffCase, StaffCaseProgress
 from fyralis.app.staff_preset_runtime import preset_measurement_checks
+from fyralis.app.staff_workflow_records import (
+    build_workflow_domain,
+    read_preset_observations,
+)
 from fyralis.app.work_artifacts import WorkArtifactService
 from fyralis.connectors.operations.local_formats import CSV
 from fyralis.connectors.operations.workflow_records import evaluate_records
 from fyralis.foundation import AccessLabel
-from fyralis.product.workflow_workspace_domains import (
-    build_workflow_domain,
-    read_preset_observations,
-)
 from tests.app.test_jagadamba_staff_presets import CASES, P
 
 NOW = datetime(2026, 12, 8, tzinfo=UTC)
@@ -63,7 +63,10 @@ def domain(tmp_path):
                 )
             )
         )
-        observations = read_preset_observations(service, P, None, cases, results)
+        # These original unit fixtures model the undated workflow profile. The
+        # current reader requires the subscription's explicit cutoff policy.
+        spec = SimpleNamespace(collections_cutoff=None)
+        observations = read_preset_observations(service, P, spec, cases, results)
         return build_workflow_domain(name, observations, as_of=NOW, scope_id="review-1")
 
     return build
@@ -202,8 +205,7 @@ def test_sales_floor_uses_exact_weighted_baseline_and_requires_six_periods(domai
         for period, tonnes in enumerate(volumes, 1)
     ]
     added.extend(
-        (history, [*key, "7", "0", "0", "sales", "review"])
-        for key in (with_precision, incomplete)
+        (history, [*key, "7", "0", "0", "sales", "review"]) for key in (with_precision, incomplete)
     )
     added.extend(
         (trading, [*key, str(posting), "0.125", "0", "8"])

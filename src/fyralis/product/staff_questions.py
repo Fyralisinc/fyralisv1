@@ -3,7 +3,7 @@
 import asyncio
 import re
 
-from fyralis.app.staff_questions import ReplyCommand, StaffQuestionClosed
+from fyralis.app import ReplyCommand, StaffQuestionClosed
 from fyralis.product.ask import ProductAskHttpApp
 
 

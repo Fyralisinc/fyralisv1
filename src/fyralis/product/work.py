@@ -7,9 +7,8 @@ from urllib.parse import parse_qs, unquote
 
 from pydantic import Field, ValidationError, model_validator
 
-from fyralis.answering.product_requests import PostgresProductRequests
-from fyralis.app.decisions import DecisionService
-from fyralis.app.workflow_authoring import WorkflowAuthoringService
+from fyralis.answering import PostgresProductRequests
+from fyralis.app import DecisionService, WorkflowAuthoringService
 from fyralis.execution import (
     DecisionReply,
     PreparationCommand,

@@ -1,14 +1,29 @@
-"""Signed understanding of an exactly identified, authorized receivables invoice."""
+"""Signed understanding and original replies for authorized workflow records."""
 
 import json
+from datetime import datetime
 from typing import TYPE_CHECKING, Literal
 
-from fyralis.app.compose import RuntimeApplication
-from fyralis.app.receivables_case_evidence import RESOURCE, SOURCE, observation_key
-from fyralis.app.understanding import UnderstandingEntry
+from pydantic import Field
+
+from fyralis.app import RECEIVABLES_CASE_RESOURCE as RESOURCE
+from fyralis.app import RECEIVABLES_CASE_SOURCE as SOURCE
+from fyralis.app import receivables_observation_key as observation_key
+from fyralis.app import (
+    STAFF_COLLECTIONS_SOURCE,
+    RuntimeApplication,
+    StaffCollectionsEvidence,
+    UnderstandingContext,
+    UnderstandingEntry,
+    read_understanding,
+    staff_collection_case_key,
+    staff_collection_reference,
+    staff_workflow_record_reference,
+)
+from fyralis.evidence import DocumentManifest
 from fyralis.foundation import Contract, EvidenceId, ObjectId, PrincipalContext, RunId
 from fyralis.objects import ObjectKind, SourceReferenceInput
-from fyralis.semantic_loop.object_states import ObjectLocalStateEntryRecord
+from fyralis.semantic_loop import ObjectLocalStateEntryRecord
 from fyralis.tools import ArtifactRef
 
 from .workflow_workspace_analytics import WorkflowWorkspaceAnalytics
@@ -16,6 +31,14 @@ from .workflow_workspace_analytics import WorkflowWorkspaceAnalytics
 if TYPE_CHECKING:
     from .goals import ProductEvidenceSource
     from .workflow_workspace import WorkflowWorkspaceCase
+
+
+class CaseInquiryReply(Contract):
+    investigation_id: str
+    evidence_id: EvidenceId
+    author: str | None
+    reported_at: datetime
+    text: str
 
 
 class CaseUnderstanding(Contract):
@@ -26,6 +49,9 @@ class CaseUnderstanding(Contract):
     history: tuple[UnderstandingEntry, ...]
     original_evidence_ids: tuple[EvidenceId, ...]
     report_owner_object_id: ObjectId | None
+    latest_inquiry_reply: CaseInquiryReply | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
 
 
 class CaseUnderstandingReader:
@@ -37,10 +63,12 @@ class CaseUnderstandingReader:
         *,
         read_owners: frozenset[ObjectId] = frozenset(),
         report_owners: frozenset[ObjectId] = frozenset(),
+        staff_collections: StaffCollectionsEvidence | None = None,
     ) -> None:
         self.runtime = runtime
         self.read_owners = read_owners
         self.report_owners = report_owners
+        self.staff_collections = staff_collections
 
     def __call__(
         self,
@@ -65,17 +93,6 @@ class CaseUnderstandingReader:
         locator = f"workspace-artifact:{RESOURCE}:{source.artifact_id}:{source.logical_revision}"
         if head.source_locator != locator and not accepted_finance_record:
             return None
-        invoice = runtime.objects.resolve_source_reference(
-            tenant,
-            SourceReferenceInput(
-                source_instance_id=SOURCE,
-                namespace="erp.receivables.invoice",
-                value=json.dumps(identity, separators=(",", ":")),
-            ),
-            principal,
-        )
-        if invoice is None or invoice.kind != ObjectKind.DOCUMENT:
-            return None
         observation = (
             runtime.evidence.document_manifest(
                 tenant,
@@ -86,6 +103,56 @@ class CaseUnderstandingReader:
             if head.source_locator == locator
             else None
         )
+        return self._read(
+            principal,
+            SourceReferenceInput(
+                source_instance_id=SOURCE,
+                namespace="erp.receivables.invoice",
+                value=json.dumps(identity, separators=(",", ":")),
+            ),
+            case_key,
+            observation,
+        )
+
+    def for_staff_collection(
+        self,
+        principal: PrincipalContext,
+        *,
+        dealer_id: str,
+        invoice_id: str,
+        originals: tuple[ArtifactRef, ...] | None,
+        case_owner: PrincipalContext | None = None,
+    ) -> CaseUnderstanding | None:
+        if self.staff_collections is None:
+            return None
+        observation = self.staff_collections.current(
+            principal,
+            dealer_id,
+            invoice_id,
+            originals=originals,
+            case_owner=case_owner,
+        )
+        if observation is None:
+            return None
+        return self._read(
+            principal,
+            staff_collection_reference(dealer_id, invoice_id),
+            staff_collection_case_key(case_owner or principal, dealer_id, invoice_id),
+            observation,
+        )
+
+    def _read(
+        self,
+        principal: PrincipalContext,
+        reference: SourceReferenceInput,
+        case_key: str,
+        observation: DocumentManifest | None,
+    ) -> CaseUnderstanding | None:
+        tenant = principal.tenant_id
+        runtime = self.runtime
+        invoice = runtime.objects.resolve_source_reference(tenant, reference, principal)
+        if invoice is None or invoice.kind != ObjectKind.DOCUMENT:
+            return None
         observation_ids = (
             frozenset(section.evidence_id for section in observation.sections)
             if observation is not None and observation.is_active
@@ -132,7 +199,14 @@ class CaseUnderstandingReader:
             observations = {
                 section.evidence_id
                 for key in document_keys
-                if (manifest := runtime.evidence.document_manifest(tenant, SOURCE, key, principal))
+                if (
+                    manifest := runtime.evidence.document_manifest(
+                        tenant,
+                        reference.source_instance_id,
+                        key,
+                        principal,
+                    )
+                )
                 and manifest.is_active
                 for section in manifest.sections
             }
@@ -179,7 +253,57 @@ class CaseUnderstandingReader:
                 )
             ),
             report_owner_object_id=owner.object_id if owner is not None else None,
+            latest_inquiry_reply=(
+                self._latest_inquiry_reply(principal, invoice.object_id)
+                if reference.source_instance_id == STAFF_COLLECTIONS_SOURCE else None
+            ),
         )
+
+    def for_staff_dispatch(
+        self,
+        principal: PrincipalContext,
+        connection_id: str,
+        originals: tuple[ArtifactRef, ...],
+        key: tuple[str, ...],
+    ) -> CaseInquiryReply | None:
+        reference = staff_workflow_record_reference(connection_id, "dispatch", originals, key)
+        subject = self.runtime.objects.resolve_source_reference(principal.tenant_id, reference, principal)
+        if subject is None or subject.kind != ObjectKind.DOCUMENT:
+            return None
+        return self._latest_inquiry_reply(principal, subject.object_id)
+
+    def _latest_inquiry_reply(
+        self, principal: PrincipalContext, subject: ObjectId,
+    ) -> CaseInquiryReply | None:
+        if len(self.read_owners) != 1:
+            return None
+        try:
+            view = read_understanding(
+                self.runtime,
+                principal,
+                UnderstandingContext(
+                    owner_object_id=next(iter(self.read_owners)), subject_object_id=subject,
+                ),
+                self.read_owners,
+            )
+        except PermissionError:
+            return None
+        sources = sorted(
+            ((inquiry_id, source) for inquiry_id, items in view.inquiry_sources.items() for source in items),
+            key=lambda item: (item[1].reported_at, item[1].evidence_id),
+            reverse=True,
+        )
+        for inquiry_id, source in sources:
+            evidence = self.runtime.evidence.get(principal.tenant_id, source.evidence_id, principal)
+            if evidence is not None and evidence.candidate.content.strip():
+                text = " ".join(evidence.candidate.content.split())
+                if len(text) > 320:
+                    text = text[:319].rstrip() + "…"
+                return CaseInquiryReply(
+                    investigation_id=inquiry_id, evidence_id=source.evidence_id,
+                    author=source.author, reported_at=source.reported_at, text=text,
+                )
+        return None
 
     def original(
         self,
@@ -194,7 +318,10 @@ class CaseUnderstandingReader:
         evidence = self.runtime.evidence.get(
             principal.tenant_id, EvidenceId(evidence_id), principal
         )
-        if evidence is None or evidence.candidate.source_instance_id != SOURCE:
+        if evidence is None or evidence.candidate.source_instance_id not in {
+            SOURCE,
+            STAFF_COLLECTIONS_SOURCE,
+        }:
             raise LookupError("This original statement is unavailable.")
         return ProductEvidenceSource.from_evidence(evidence)
 

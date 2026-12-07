@@ -1,5 +1,6 @@
 """Shared custody and attribution for authenticated human factual reports."""
 
+import json
 from collections.abc import Callable
 from datetime import datetime
 from typing import Any, Literal
@@ -56,37 +57,40 @@ def append_human_report(
     evidence_ids: tuple[EvidenceId, ...],
     object_ids: tuple[ObjectId, ...],
     snapshot: RetrievalSnapshot,
+    source_locator: str | None = None,
+    source_created_at: datetime | None = None,
 ) -> AppendResult:
     ledger = EvidenceLedger(connect, clock=clock)
     objects = ObjectRegistry(connect, ledger, clock=clock)
     actor = objects.get(principal.tenant_id, grant.actor_object_id, principal)
     if actor is None or actor.kind != ObjectKind.PERSON:
         raise PermissionError("Human report requires an authenticated Person")
-    if connection.execute(
-        "SELECT 1 FROM unnest(%s::text[]) AS selected(object_id) "
-        "WHERE NOT objects.identity_visible(%s,selected.object_id,'',%s) LIMIT 1",
-        (
-            list({*object_ids, actor.object_id}),
-            str(principal.tenant_id),
-            sorted(principal.compartments),
-        ),
-    ).fetchone():
-        raise PermissionError("Named-document identity access cannot be preserved")
-    if connection.execute(
-        "SELECT 1 FROM unnest(%s::text[]) AS source(evidence_id) WHERE NOT ("
-        "evidence.document_evidence_visible_at(%s,source.evidence_id,'',%s,%s,%s) AND "
-        "evidence.current_document_evidence_visible(%s,source.evidence_id,'',%s)) LIMIT 1",
-        (
-            list(evidence_ids),
-            str(principal.tenant_id),
-            sorted(principal.compartments),
-            snapshot.document_catalog_version,
-            snapshot.document_entitlement_version,
-            str(principal.tenant_id),
-            sorted(principal.compartments),
-        ),
-    ).fetchone():
-        raise PermissionError("Named-document source access cannot be preserved")
+    if kind != "inquiry_answer":
+        if connection.execute(
+            "SELECT 1 FROM unnest(%s::text[]) AS selected(object_id) "
+            "WHERE NOT objects.identity_visible(%s,selected.object_id,'',%s) LIMIT 1",
+            (
+                list({*object_ids, actor.object_id}),
+                str(principal.tenant_id),
+                sorted(principal.compartments),
+            ),
+        ).fetchone():
+            raise PermissionError("Named-document identity access cannot be preserved")
+        if connection.execute(
+            "SELECT 1 FROM unnest(%s::text[]) AS source(evidence_id) WHERE NOT ("
+            "evidence.document_evidence_visible_at(%s,source.evidence_id,'',%s,%s,%s) AND "
+            "evidence.current_document_evidence_visible(%s,source.evidence_id,'',%s)) LIMIT 1",
+            (
+                list(evidence_ids),
+                str(principal.tenant_id),
+                sorted(principal.compartments),
+                snapshot.document_catalog_version,
+                snapshot.document_entitlement_version,
+                str(principal.tenant_id),
+                sorted(principal.compartments),
+            ),
+        ).fetchone():
+            raise PermissionError("Named-document source access cannot be preserved")
     suffix = {
         "inquiry_answer": "answers",
         "clarification": "clarifications",
@@ -165,14 +169,26 @@ def append_human_report(
         (f"append:{principal.tenant_id}:{command}",),
     )
     prior = connection.execute(
-        "SELECT i.source_created_at FROM evidence.append_receipts r "
+        "SELECT i.source_created_at,i.attributes,i.evidence_id FROM evidence.append_receipts r "
         "JOIN evidence.items i USING (tenant_id,evidence_id) "
         "WHERE r.tenant_id=%s AND r.command_id=%s",
         (str(principal.tenant_id), command),
     ).fetchone()
+    if kind == "inquiry_answer":
+        basis: str | None
+        if prior is None:
+            basis = _inquiry_reply_sources(
+                connection, ledger, principal, evidence_ids, (*object_ids, actor.object_id)
+            )
+        else:
+            if ledger.get(principal.tenant_id, EvidenceId(prior[2]), principal) is None:
+                raise PermissionError("Original signed reply is inaccessible")
+            basis = dict(prior[1]).get("inquiry_source_evidence_ids")
+        if basis is not None:
+            attributes = (*attributes, ("inquiry_source_evidence_ids", basis))
     # This dates the authored report, not the business events described in its text.
     # Keep legacy null timestamps unchanged on exact replay.
-    published_at = prior[0] if prior is not None else clock.now()
+    published_at = prior[0] if prior is not None else source_created_at or clock.now()
     candidate = EvidenceCandidate(
         tenant_id=principal.tenant_id,
         source_instance_id=source,
@@ -182,7 +198,7 @@ def append_human_report(
         content=text,
         source_created_at=published_at,
         author_locator="person-object:" + str(actor.object_id),
-        source_locator=f"fyralis://{domain}-{suffix}/" + command,
+        source_locator=source_locator or f"fyralis://{domain}-{suffix}/" + command,
         access=AccessLabel(
             tenant_id=principal.tenant_id,
             required_compartments=principal.compartments | grant.required_compartments,
@@ -190,6 +206,60 @@ def append_human_report(
         attributes=attributes,
     )
     return ledger.append_for_identity(candidate, command)
+
+
+def _inquiry_reply_sources(
+    connection: Connection[Any],
+    ledger: EvidenceLedger,
+    principal: PrincipalContext,
+    evidence_ids: tuple[EvidenceId, ...],
+    object_ids: tuple[ObjectId, ...],
+) -> str:
+    """Freeze exact readable source and identity support behind the signed answer."""
+    tenant = str(principal.tenant_id)
+    viewer = str(principal.principal_id)
+    groups = sorted(principal.compartments)
+    objects = sorted(set(object_ids))
+    with connection.cursor() as cursor:
+        if cursor.execute(
+            "SELECT 1 FROM unnest(%s::text[]) AS selected(object_id) "
+            "WHERE NOT objects.identity_visible(%s,selected.object_id,%s,%s) LIMIT 1",
+            (objects, tenant, viewer, groups),
+        ).fetchone():
+            raise PermissionError("Signed inquiry identity is inaccessible")
+        identity_sources = cursor.execute(
+            """
+            WITH native AS (
+                SELECT DISTINCT ON (support.object_id,support.fact_kind) support.evidence_id
+                FROM objects.native_identity_support support
+                JOIN evidence.items item USING (tenant_id,evidence_id)
+                WHERE support.tenant_id=%s AND support.object_id=ANY(%s)
+                  AND (support.fact_kind='label'
+                      OR (support.fact_kind='object' AND support.fact_key=support.object_id))
+                  AND item.access_compartments <@ %s
+                  AND evidence.current_document_evidence_visible(
+                      support.tenant_id,support.evidence_id,%s,%s
+                  )
+                ORDER BY support.object_id,support.fact_kind,item.evidence_sequence DESC,
+                         support.evidence_id
+            )
+            SELECT evidence_id FROM native
+            UNION
+            SELECT unnest(support.evidence_ids)
+            FROM objects.identity_definition_support support
+            WHERE support.tenant_id=%s AND support.object_id=ANY(%s)
+              AND NOT EXISTS (
+                  SELECT 1 FROM objects.native_identity_support native
+                  WHERE native.tenant_id=support.tenant_id AND native.object_id=support.object_id
+                    AND native.fact_kind='object'
+              )
+            """,
+            (tenant, objects, groups, viewer, groups, tenant, objects),
+        ).fetchall()
+    sources = tuple(sorted(set(evidence_ids) | {EvidenceId(row[0]) for row in identity_sources}))
+    if ledger.visible_ids(principal.tenant_id, sources, principal) != frozenset(sources):
+        raise PermissionError("Signed inquiry source is inaccessible")
+    return json.dumps(sources, separators=(",", ":"))
 
 
 class GoalClarificationReply(Contract):

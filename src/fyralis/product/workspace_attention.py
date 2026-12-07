@@ -8,9 +8,9 @@ from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, Field
 
-from fyralis.app.staff_questions import StaffChannel
+from fyralis.app import StaffChannel
 from fyralis.execution import WorkFrame
-from fyralis.execution.operating_inputs import StaffPresetName
+from fyralis.execution import StaffPresetName
 from fyralis.foundation import Contract, PrincipalContext
 from fyralis.product.ask import ProductAskHttpApp
 from fyralis.product.record_followups import FollowUpAttention

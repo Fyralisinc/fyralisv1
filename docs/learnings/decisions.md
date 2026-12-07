@@ -1,5 +1,9 @@
 # Decision record
 
+## 2026-12-07 — Consolidate work by independent behavior and current owner
+
+Honor the owner-selected `codex/fyralisv1-consolidated` destination through an isolated integration branch and normal fast-forward publication. Keep source branches and PR statuses unchanged. Patch-equivalent and corrected/squashed local donors remain mapped rather than replayed. Converge late-table RLS through a new forward migration and pin the actual reviewed function inventory without changing role/table privileges. Preserve distinct invoice/workflow report-resource exports; a shared public spelling must not silently replace either destination. [Review](../reports/fyralis-all-branch-consolidation-20261207.md).
+
 ## DEC-20261206-SAP-CUTOVER — Audit paused history, then activate atomically
 
 Keep the cutover assessment ephemeral and reuse exact retained custody/normalizer/receipt owners.
@@ -712,6 +716,9 @@ statuses as transient, but permit only six reconnect attempts. Use jittered expo
 one second, capped at 30 seconds, reset only after an open connection. Exhaustion stops with a
 nonzero process status for operator action. Reuse the existing durable revocation and owner-release
 paths; do not add encryption-key operations, schema, compatibility state or runtime configuration.
+## 2026-12-04 — Use the existing workflow and evidence owners for company Ask
+
+An installed workflow owns the quantity it computes and the originals that establish it. Company Ask can retrieve these records from the signed user's permitted installations. An accepted observation enters the existing document and Assimilation path so an explicitly authorized colleague can also find it through company understanding. Employee reports retain their speaker, audience and date. A late-payment check has one signed Work question. Learning can use the reply and pursue a different uncertainty under its own inquiry authority. A stored answer must recheck its original sources on reopening. [Implementation and acceptance plan](../plans/shaurya-workspace.md#connect-the-six-workflows-to-company-understanding)
 
 ## 2026-12-04 — Share one invoice handoff with a named reviewer
 

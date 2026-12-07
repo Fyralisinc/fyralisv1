@@ -61,6 +61,8 @@ python -m scripts.serve_company_work_team \
 
 For an approved polling window, the launcher also accepts `--worker-seconds` from 1 to 3600. Decide who supervises the worker between cutoffs. The finite worker window and a successful interactive sign-in each prove a different part of site operation.
 
+For the automatic Collections loop, add `--collections-learning-operator` with the reviewed Finance principal ID, `--collections-human-proof` with the release's matching Human Inquiry receipt, and a finite `--worker-seconds` window. Finance's Work profile owns the Collections preset and declares the approved CEO in both `workflow_workspace_readers` and `workflow_evidence_readers`. The CEO signs in separately and keeps independent grants to the reviewed originals. The launcher starts Collections Work, Assimilation, Learning and signed reply processing under the reviewed Finance owner. Model contacts remain subject to the installed proof and original allowance. [Finite worker](../../scripts/company_work_preview.py)
+
 The installed read-only launcher was rehearsed with individual logins, role-specific access to an original and restart. The three-person handoff was exercised separately on the signed Work product with synthetic records. The installed Work launcher still needs a successful first start and handoff with the intended site's reviewed configuration. Missing or failed Work proof stops it before provider contact.
 
 ## Alert on a missed or incomplete import

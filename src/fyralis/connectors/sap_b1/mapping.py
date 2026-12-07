@@ -13,12 +13,12 @@ import json
 import re
 from datetime import date, time
 from decimal import Decimal, DecimalException
-from pathlib import Path
+from importlib.resources import files
 from typing import Any
 
 from .types import SapB1Failure
 
-_MANIFEST_BYTES = Path(__file__).with_name("real_schema_v2.json").read_bytes()
+_MANIFEST_BYTES = files("fyralis.connectors.sap_b1").joinpath("real_schema_v2.json").read_bytes()
 _MANIFEST = json.loads(_MANIFEST_BYTES)
 _RESOURCES = _MANIFEST["resources"]
 

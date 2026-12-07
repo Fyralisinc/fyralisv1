@@ -7,7 +7,10 @@ import { afterEach, expect, it, vi } from "vitest";
 import { QuestionReply } from "./QuestionReply";
 import { request } from "../api/client";
 vi.mock("./mediaDrafts", () => ({ mediaDraft: vi.fn() }));
-vi.mock("../api/client", () => ({ request: vi.fn() }));
+vi.mock("../api/client", () => ({
+  currentSessionVersion: () => 0,
+  request: vi.fn(),
+}));
 const item = {
   question_id: "media-question",
   question: "What remains?",

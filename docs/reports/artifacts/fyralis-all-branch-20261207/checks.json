@@ -1,0 +1,223 @@
+{
+  "initial_affected_selection": {
+    "cases": 201,
+    "passed": 176,
+    "failed": 21,
+    "skipped": 4,
+    "initial_command_exit_code": 1
+  },
+  "initial_failures": [
+    "tests/connectors/test_media_probe.py::test_ingestion_public_surface_only_adds_media_contracts",
+    "tests/connectors/test_media_probe.py::test_cli_exports_preserve_existing_surface[src/fyralis/connectors/__init__.py-module0-added0]",
+    "tests/connectors/test_media_probe.py::test_cli_exports_preserve_existing_surface[src/fyralis/providers/__init__.py-module1-added1]",
+    "tests/product/test_workflow_workspace_domains.py::test_collection_partial_and_reversal_keep_balance_and_promise_separate",
+    "tests/product/test_workflow_workspace_domains.py::test_ten_lakh_promise_on_a_larger_invoice",
+    "tests/product/test_workflow_workspace_domains.py::test_reversal_below_baseline_does_not_increase_the_reported_commitment",
+    "tests/product/test_workflow_workspace_domains.py::test_order_keeps_original_demand_after_cleared_quantity_is_fulfilled",
+    "tests/product/test_workflow_workspace_domains.py::test_sales_keeps_review_comparison_distinct_from_later_postings",
+    "tests/product/test_workflow_workspace_domains.py::test_sales_floor_uses_exact_weighted_baseline_and_requires_six_periods",
+    "tests/product/test_workflow_workspace_domains.py::test_dispatch_distinguishes_unloaded_signed_accepted_and_missing_receipt",
+    "tests/product/test_workflow_workspace_domains.py::test_dispatch_duplicate_note_is_incomplete_without_manufacturing_a_variance",
+    "tests/product/test_workflow_workspace_domains.py::test_source_row_has_a_stable_link_when_it_later_gains_native_work",
+    "tests/product/test_workflow_workspace_domains.py::test_electricity_cost_scope_uses_actual_bill_and_output_comparison",
+    "tests/product/test_workflow_workspace_domains.py::test_daily_includes_initial_surplus_ledger_only_and_later_match",
+    "tests/retrieval/test_candidate_visibility_work.py::test_lexical_document_visibility_matches_function_and_bounds_document_work",
+    "tests/deployment/test_pilot_migration_histories.py::test_historical_pilot_restarts_with_current_schema[founder]",
+    "tests/deployment/test_pilot_migration_histories.py::test_historical_pilot_restarts_with_current_schema[manufacturing]",
+    "tests/deployment/test_pilot_migration_histories.py::test_historical_pilot_restarts_with_current_schema[native]",
+    "tests/deployment/test_pilot_migration_histories.py::test_historical_pilot_restarts_with_current_schema[design-partner]",
+    "tests/deployment/test_pilot_migration_histories.py::test_historical_pilot_restarts_with_current_schema[whatsapp]",
+    "tests/deployment/test_pilot_migration_histories.py::test_restricted_writes_maintain_scoped_markers_and_privileged_definitions_are_pinned"
+  ],
+  "initial_skips": [
+    "tests/deployment/test_source_runtime_database_policy.py::test_source_runtime_native_state_rotation_acquisition_and_denial",
+    "tests/deployment/test_source_runtime_database_policy.py::test_actual_ui_and_poll_composition_restore_active_state_as_nonowner",
+    "tests/deployment/test_source_runtime_database_policy.py::test_slack_poll_successor_rebinds_and_fences_credentials_as_nonowner[slack]",
+    "tests/deployment/test_source_runtime_database_policy.py::test_slack_poll_successor_rebinds_and_fences_credentials_as_nonowner[notion]"
+  ],
+  "effective_original_case_coverage": {
+    "passing_initial_or_targeted_rerun": 201,
+    "unresolved_cases": [],
+    "method": "Reuse unaffected executed passes; complete corrected media/domain/retrieval modules and exact historical/actual-role reruns. This is not a rerun of the initial full command."
+  },
+  "passing_checks": [
+    {
+      "label": "consolidation-behaviors",
+      "command": [
+        "make",
+        "test-consolidation-behaviors"
+      ],
+      "exit_code": 0,
+      "seconds": 877.651
+    },
+    {
+      "label": "mapping-facade",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "--tb=short",
+        "tests/connectors/test_sap_b1_mapping.py",
+        "tests/architecture/test_public_seam_parity.py"
+      ],
+      "exit_code": 0,
+      "seconds": 4.643
+    },
+    {
+      "label": "frontend-behaviors",
+      "command": [
+        "npm",
+        "--prefix",
+        "web",
+        "run",
+        "test:raw",
+        "--",
+        "src/app/AskConversationContext.test.tsx",
+        "src/app/MediaAttachments.test.tsx",
+        "src/app/MorningBrief.test.tsx",
+        "src/app/ShauryaShell.test.tsx",
+        "src/app/WorkflowCaseUnderstanding.test.tsx",
+        "src/app/morningBriefFacts.test.ts",
+        "src/app/WorkflowWorkspace.test.tsx",
+        "src/app/ShauryaInbox.test.tsx",
+        "src/state/ui.test.ts"
+      ],
+      "exit_code": 0,
+      "seconds": 64.051
+    },
+    {
+      "label": "restored-understanding",
+      "command": [
+        "npm",
+        "--prefix",
+        "web",
+        "run",
+        "test:raw",
+        "--",
+        "src/app/WorkUnderstanding.test.tsx"
+      ],
+      "exit_code": 0,
+      "seconds": 2.125
+    },
+    {
+      "label": "frontend-build",
+      "command": [
+        "npm",
+        "--prefix",
+        "web",
+        "run",
+        "build"
+      ],
+      "exit_code": 0,
+      "seconds": 18.365
+    },
+    {
+      "label": "media-surface-corrected",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "--tb=short",
+        "tests/connectors/test_media_probe.py"
+      ],
+      "exit_code": 0,
+      "seconds": 6.028
+    },
+    {
+      "label": "domain-retrieval-corrected",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "--tb=short",
+        "tests/product/test_workflow_workspace_domains.py",
+        "tests/retrieval/test_candidate_visibility_work.py"
+      ],
+      "exit_code": 0,
+      "seconds": 8.993
+    },
+    {
+      "label": "migration-package-closure",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "--tb=short",
+        "tests/deployment/test_migration_bundle.py",
+        "tests/architecture/test_consolidation_preservation.py"
+      ],
+      "exit_code": 0,
+      "seconds": 25.421
+    },
+    {
+      "label": "role-append-closure",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "--tb=short",
+        "--junitxml=../.fyralis-consolidation-20261207/role-append-closure.xml",
+        "tests/deployment/test_database_access_contract.py",
+        "tests/deployment/test_database_access_postgres.py",
+        "tests/deployment/test_source_runtime_database_policy.py"
+      ],
+      "exit_code": 0,
+      "seconds": 47.79
+    },
+    {
+      "label": "release-package-final",
+      "command": [
+        "make",
+        "package-check",
+        "contracts",
+        "consolidation-check"
+      ],
+      "exit_code": 0,
+      "seconds": 37.386
+    }
+  ],
+  "lab_cleanup": {
+    "database_catalog": [
+      [
+        "postgres",
+        5
+      ],
+      [
+        "template0",
+        4
+      ],
+      [
+        "template1",
+        1
+      ]
+    ],
+    "remaining_lab_roles": [
+      "sap_alt_lab"
+    ],
+    "temporary_jit_setting_restored": true,
+    "owned_functional_databases_remaining": [],
+    "free_bytes": 14450745344,
+    "original_company_databases_and_docker_topologies_touched": false,
+    "owned_cluster_stopped_smart": true
+  },
+  "known_limits": {
+    "ci": "Skipped under owner instruction",
+    "architecture": "41 inherited unbaselined findings; candidate raw48 versus prior131, no added path/message multiplicity",
+    "ruff": "Inherited changed-source findings; no new finding in the two-input comparison; final touched repair modules separately clean",
+    "real_sap_live_models_scale_production": "Not run; existing holds remain"
+  },
+  "final_source_hashes": {
+    "migrations/manifest.json": "b3eac9fbf805512b34fea7cdff2cdea93112c024162f87bcc280e46f30868be0",
+    "deploy/release/migrations.sha256": "aaf30973498a5f9687acecd9cb5f552aba2b339cb9735e4d8578c99aae7ff1f6",
+    "deploy/release/database-access-v1.json": "0eac0bab6b6ba1e179be6662fda1ab6e872fc8e57855b023b6c1d46b417d19e2",
+    "src/fyralis/app/database_access.py": "1575f78f4da91a8bc20aa088c867431d6c682a35670d44728c5050db806b0d00",
+    "src/fyralis/connectors/sap_b1/real_schema_v2.json": "01ed44ddeb78cbb2925a02f4ec1f592a4d517e2ad8578d10bc3c4f1460b980d4",
+    "src/fyralis/connectors/sap_b1/mapping.py": "f2cfeb69ae48bbb85301d2f2c715621daeb9e1d4786711e2287e1be92b6e7ad1",
+    "scripts/consolidation_guarantees.json": "5963195a369fba9f7a5f477410f4469a479f9054519460cf94b890a335179718"
+  }
+}

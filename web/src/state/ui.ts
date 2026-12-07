@@ -29,7 +29,7 @@ export type WorkflowTab = "overview" | "records" | "activity" | "settings";
 type NativeSection =
   "home" | "goals" | "requests" | "work" | "invoices" | "analytics";
 export type ProductSection =
-  NativeSection | "ask" | "workflow" | "alerts" | "brief";
+  NativeSection | "ask" | "workflow" | "alerts" | "brief" | "understanding";
 
 const sectionViews = {
   home: "home",
@@ -42,6 +42,7 @@ const sectionViews = {
   workflow: "workflow",
   alerts: "alerts",
   brief: "morning-brief",
+  understanding: "understanding",
 } satisfies Record<ProductSection, string>;
 export const workspaceSourceParams = [
   "source",
@@ -52,12 +53,14 @@ export const workspaceSourceParams = [
   "sourceMetric",
   "sourceRecord",
   "sourceCoverage",
+  "sourceAskRequest",
 ] as const;
 
 export function setWorkspaceSourceParams(
   url: URL,
   evidenceId: string,
   scope?: WorkflowEvidenceScope,
+  askRequestId?: string,
 ) {
   const params = url.searchParams;
   for (const key of workspaceSourceParams) params.delete(key);
@@ -72,6 +75,8 @@ export function setWorkspaceSourceParams(
       params.set("sourceMetric", scope.metricId);
       params.set("sourceRecord", scope.recordId);
     }
+  } else if (askRequestId) {
+    params.set("sourceAskRequest", askRequestId);
   }
   return url;
 }
@@ -96,6 +101,8 @@ const navigationKeys = [
   "followUp",
   "sharedFollowUp",
   "tab",
+  "understandingOwner",
+  "understandingSubject",
   ...workspaceSourceParams,
 ];
 
@@ -220,6 +227,8 @@ function navigate(
     "followUp",
     "sharedFollowUp",
     "tab",
+    "understandingOwner",
+    "understandingSubject",
     ...workspaceSourceParams,
   ])
     url.searchParams.delete(key);

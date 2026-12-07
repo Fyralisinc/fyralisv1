@@ -5,8 +5,12 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any, Literal, cast
 
-from fyralis.answering import GroundedAnswer, QuestionAnsweringService, QuestionRequest
-from fyralis.answering.types import WorkspaceAskScope
+from fyralis.answering import (
+    GroundedAnswer,
+    QuestionAnsweringService,
+    QuestionRequest,
+    WorkspaceAskScope,
+)
 from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext, RunId
 from fyralis.semantic_loop import (
     AssignmentQuestionContext,

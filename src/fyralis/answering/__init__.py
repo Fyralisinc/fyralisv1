@@ -55,6 +55,7 @@ from fyralis.answering.types import (
     ReleasedAnswerSegment,
     ReleasedCitation,
     ReleasedQuestionAnswer,
+    WorkspaceAskScope,
 )
 
 __all__ = [
@@ -103,6 +104,7 @@ __all__ = [
     "ReleasedCitation",
     "ReleasedGoalNext",
     "ReleasedQuestionAnswer",
+    "WorkspaceAskScope",
     "drive_steps",
     "gap_principal_digest",
     "render_citation",

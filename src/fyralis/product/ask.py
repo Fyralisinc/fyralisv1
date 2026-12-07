@@ -16,23 +16,34 @@ from pydantic import Field, ValidationError, model_validator
 
 from fyralis.answering import (
     GroundedAnswer,
+    ProductRequestConflict,
     QuestionAnsweringError,
     QuestionAnsweringService,
     QuestionNotAnswered,
     QuestionRequest,
     ReleasedAnswerSegment,
+    WorkspaceAskScope,
     render_citation,
 )
-from fyralis.answering import ProductRequestConflict
-from fyralis.answering.types import WorkspaceAskScope
-from fyralis.app import InvoiceAnswerReader, InvoiceAskContext, asks_for_invoice_breakdown
-from fyralis.app import AnalyticsPreferences
-from fyralis.app import WorkflowCommand
-from fyralis.app import AuthoringConflict, AuthoringNotFound
-from fyralis.app.staff_case_activation import ReviewPending
+from fyralis.app import (
+    AnalyticsPreferences,
+    AuthoringConflict,
+    AuthoringNotFound,
+    InvoiceAnswerReader,
+    InvoiceAskContext,
+    ReviewPending,
+    WorkflowCommand,
+    asks_for_invoice_breakdown,
+)
 from fyralis.tools import REPORT_INVOICE
-from fyralis.execution import WorkConflict, WorkFrame, WorkNotFound, WorkRequest, WorkService
-from fyralis.execution.operating_inputs import StaffPresetName
+from fyralis.execution import (
+    StaffPresetName,
+    WorkConflict,
+    WorkFrame,
+    WorkNotFound,
+    WorkRequest,
+    WorkService,
+)
 from fyralis.foundation import Contract, EvidenceId, ObjectId, PrincipalContext, RunId
 from fyralis.objects import ObjectReader
 from fyralis.product.analytics_context import (
@@ -72,7 +83,16 @@ from fyralis.semantic_loop import (
 from fyralis.semantic_loop import EARLIER_SAVED_CONVERSATION, NATIVE_CONVERSATION_HISTORY
 
 if TYPE_CHECKING:
-    from fyralis.product.workflow_workspace import WorkflowWorkspaceDetail
+    from fyralis.evidence import Evidence
+    from fyralis.product.conversation import ProductConversation
+    from fyralis.product.goals import ProductEvidenceSource
+    from fyralis.tools import ArtifactRef
+
+    from fyralis.product.workflow_workspace import (
+        WorkflowWorkspace,
+        WorkflowWorkspaceDetail,
+        WorkspaceAskRecord,
+    )
 
 _MAX_BODY_BYTES = 16_384
 _WORKSPACE_EXPIRED = "workspace_scope_expired"
@@ -455,6 +475,11 @@ class _RoutedDataReply(Contract):
     evidence_rows: tuple[int, ...] = ()
 
 
+class _RoutedWorkspaceReply(Contract):
+    reply: str = Field(min_length=1, max_length=2000)
+    records: tuple[WorkspaceAskScope, ...] = Field(min_length=1, max_length=12)
+
+
 class _RoutedWorkReply(Contract):
     work_id: str
     version: int
@@ -522,7 +547,7 @@ class ProductAskHttpApp:
         record_reader: Callable[[PrincipalContext, str | None, str], dict[str, Any]] | None = None,
         question_context_reader: Callable[[QuestionRequest], QuestionRequest] | None = None,
         question_goal_selector: Callable[[QuestionRequest], QuestionRequest] | None = None,
-        conversation: Any = None,
+        conversation: "ProductConversation | None" = None,
         work: WorkService | None = None,
         question_config: SemanticExecutionConfig | None = None,
         allow_execution: bool = True,
@@ -534,6 +559,10 @@ class ProductAskHttpApp:
             [PrincipalContext, str, str | None, str | None], "WorkflowWorkspaceDetail"
         ]
         | None = None,
+        workspace_discovery: "WorkflowWorkspace | None" = None,
+        cited_original: (
+            "Callable[[PrincipalContext, EvidenceId], tuple[Evidence, ArtifactRef]] | None"
+        ) = None,
         follow_up_preferences: AnalyticsPreferences | None = None,
         staff_presets: StaffPresetActivation | None = None,
     ) -> None:
@@ -572,6 +601,8 @@ class ProductAskHttpApp:
         )
         self._analytics_reader = analytics_reader
         self._workspace_reader = workspace_reader
+        self._workspace_discovery = workspace_discovery
+        self._cited_original = cited_original
         self._staff_presets = staff_presets
         self._tasks: dict[str, asyncio.Task[Any]] = {}
         self._run_slots = asyncio.Semaphore(4)
@@ -831,6 +862,20 @@ class ProductAskHttpApp:
                     await self._send(send, 200, result)
                     return
                 request_id = path.removeprefix("/ask/")
+                citation_path = request_id.split("/")
+                if (
+                    scope.get("method") == "GET"
+                    and len(citation_path) == 3
+                    and citation_path[1] == "evidence"
+                ):
+                    source = await asyncio.to_thread(
+                        self._read_cited_original,
+                        principal,
+                        citation_path[0],
+                        citation_path[2],
+                    )
+                    await self._send(send, 200, source.model_dump(mode="json"))
+                    return
                 if scope.get("method") == "GET" and request_id.endswith("/events"):
                     row = await asyncio.to_thread(self._questions.read, principal, request_id[:-7])
                     if not self._allow_execution and row["status"] in {"pending", "running"}:
@@ -1111,8 +1156,8 @@ class ProductAskHttpApp:
         return ask
 
     def _visible_workspace_threads(
-        self, principal: PrincipalContext, threads: list[dict]
-    ) -> list[dict]:
+        self, principal: PrincipalContext, threads: list[dict[str, Any]]
+    ) -> list[dict[str, Any]]:
         visible = []
         for thread in threads:
             raw = thread["workspace_scope"]
@@ -1129,7 +1174,11 @@ class ProductAskHttpApp:
 
     @staticmethod
     def _workspace_facts(workspace: "WorkflowWorkspaceDetail") -> dict[str, Any]:
-        facts = workspace.model_dump(mode="json", include={"label", "as_of", "coverage"})
+        facts = workspace.model_dump(
+            mode="json",
+            include={"label", "as_of", "finance_reporting_cutoff", "read_only"},
+        )
+        facts["workflow_coverage"] = workspace.coverage
         if workspace.selection_id is not None:
             if workspace.selected_case is not None:
                 facts["case"] = workspace.selected_case.model_dump(mode="json")
@@ -1137,7 +1186,17 @@ class ProductAskHttpApp:
                 facts["records"] = [
                     workspace.selected_record.model_dump(
                         mode="json",
-                        include={"label", "status", "cells", "source_refs", "reports"},
+                        include={
+                            "label",
+                            "status",
+                            "reason",
+                            "record_coverage",
+                            "cells",
+                            "source_refs",
+                            "reports",
+                            "reviewed_promise",
+                            "finance_postings",
+                        },
                     )
                 ]
         else:
@@ -1199,7 +1258,7 @@ class ProductAskHttpApp:
         principal: PrincipalContext,
         ask: ProductAskRequest,
         request_id: str,
-    ) -> tuple[dict | None, InvoiceWorkflowTurn | None]:
+    ) -> tuple[dict[str, Any] | None, InvoiceWorkflowTurn | None]:
         service, store, basis = (
             self._invoice_workflows,
             self._questions.store,
@@ -1317,12 +1376,13 @@ class ProductAskHttpApp:
                 return
             ask = ProductAskRequest.model_validate_json(json.dumps(routing["submitted"]))
             message = ask.message_text or ask.question
+            analytics = ask.analytics_context
             follow_up_domain = (
-                ask.analytics_context.domain
+                analytics.domain
                 if self._follow_up is not None
                 and self._allow_execution
                 and ask.thread_id
-                and ask.analytics_context is not None
+                and analytics is not None
                 and ask.mode == "auto"
                 else None
             )
@@ -1354,13 +1414,15 @@ class ProductAskHttpApp:
                     payload = (
                         (prior["control_request"] or {}).get("ask_follow_up") if prior else None
                     )
-                    preview = (
+                    preceding_preview = (
                         FollowUpReply.model_validate_json(json.dumps(payload)) if payload else None
                     )
                     if (
-                        preview is None
-                        or preview.phase not in ({"draft"} if checking else commands[explicit])
-                        or preview.domain != follow_up_domain
+                        prior is None
+                        or preceding_preview is None
+                        or preceding_preview.phase
+                        not in ({"draft"} if checking else commands[explicit])
+                        or preceding_preview.domain != follow_up_domain
                         or prior["status"] != "completed"
                         or prior["question_request"].get("thread_id") != ask.thread_id
                     ):
@@ -1379,7 +1441,7 @@ class ProductAskHttpApp:
                     if checking:
                         reply = self._follow_up.validate(
                             principal,
-                            preview,
+                            preceding_preview,
                             tuple(validation.replace(",", " ").split()),
                         )
                         store.advance_ask_turn(
@@ -1397,12 +1459,12 @@ class ProductAskHttpApp:
                             "ask_route": {
                                 **routing,
                                 "stage": "confirming_follow_up",
-                                "follow_up_preview": preview.model_dump(mode="json"),
+                                "follow_up_preview": preceding_preview.model_dump(mode="json"),
                             },
                         },
                     ):
                         pending = store.read(principal, request_id)
-                        reply = self._follow_up.confirm(principal, preview, request_id)
+                        reply = self._follow_up.confirm(principal, preceding_preview, request_id)
                         store.advance_ask_turn(
                             principal,
                             pending,
@@ -1467,16 +1529,73 @@ class ProductAskHttpApp:
                 can_prepare_work = (
                     self._work is not None
                     and ask.mode == "auto"
-                    and (ask.workspace_scope.case_id is None or "case" in data[1]["facts"])
-                )
+                    and not data[1]["facts"].get("read_only", False)
+                ) and (ask.workspace_scope.case_id is None or "case" in data[1]["facts"])
                 context["selected_workspace"] = {"work_preparation_available": can_prepare_work}
+            discovered: tuple[WorkspaceAskRecord, ...] = ()
+            if self._workspace_discovery is not None and not any(
+                (
+                    data,
+                    ask.goal_id,
+                    ask.work_id,
+                    ask.understanding_context,
+                    ask.invoice_workflow_basis,
+                    ask.message_intent,
+                )
+            ):
+                discovered = self._workspace_discovery.discover_ask(principal, message)
+                if discovered:
+                    context["workspace_records"] = [
+                        {
+                            "ref": i,
+                            "domain": item.kind,
+                            "observed_at": item.observed_at.isoformat(),
+                            "finance_reporting_cutoff": item.finance_reporting_cutoff.isoformat()
+                            if item.finance_reporting_cutoff
+                            else None,
+                            "workflow_coverage": item.workflow_coverage,
+                            "key": item.record.key,
+                            **(
+                                {"record_coverage": item.record.record_coverage}
+                                if item.record.record_coverage is not None
+                                else {}
+                            ),
+                            "label": item.record.label,
+                            "status": item.record.status,
+                            "reason": item.record.reason,
+                            **(
+                                {
+                                    "finance_postings": [
+                                        posting.model_dump(mode="json")
+                                        for posting in item.record.finance_postings
+                                    ]
+                                }
+                                if item.record.finance_postings
+                                else {}
+                            ),
+                            "cells": [
+                                cell.model_dump(mode="json")
+                                for cell in item.record.cells
+                                if item.record.reviewed_promise is not None
+                                or cell.id not in {"remaining_promise", "forecast_promise"}
+                            ],
+                            "reviewed_promise": item.record.reviewed_promise.model_dump(
+                                mode="json",
+                                exclude={"source", "baseline_source"},
+                            )
+                            if item.record.reviewed_promise is not None
+                            else None,
+                        }
+                        for i, item in enumerate(discovered, start=1)
+                    ]
             if follow_up_domain is not None and self._follow_up is not None:
+                assert analytics is not None
                 try:
                     context["follow_up"] = self._follow_up.context(
                         principal,
                         follow_up_domain,
-                        finding_id=ask.analytics_context.finding_id,
-                        snapshot_revision=ask.analytics_context.revision,
+                        finding_id=analytics.finding_id,
+                        snapshot_revision=analytics.revision,
                     )
                 except ValueError as error:
                     reply = FollowUpReply(
@@ -1591,15 +1710,15 @@ class ProductAskHttpApp:
                 and follow_up_domain is not None
                 and self._follow_up is not None
             ):
-                assert decision.follow_up is not None
+                assert decision.follow_up is not None and analytics is not None
                 try:
                     reply = self._follow_up.plan(
                         principal,
                         follow_up_domain,
                         decision.follow_up,
                         message,
-                        finding_id=ask.analytics_context.finding_id,
-                        snapshot_revision=ask.analytics_context.revision,
+                        finding_id=analytics.finding_id,
+                        snapshot_revision=analytics.revision,
                     )
                 except ValueError as error:
                     reply = FollowUpReply(
@@ -1608,6 +1727,22 @@ class ProductAskHttpApp:
                         answer=str(error)[:1000],
                     )
                 result = {"ask_follow_up": reply.model_dump(mode="json")}
+            elif decision.route == "workspace_data":
+                assert decision.reply is not None
+                if not discovered or any(
+                    ref > len(discovered) for ref in decision.workspace_record_refs
+                ):
+                    raise QuestionNotAnswered(
+                        "The interpretation referenced an unavailable workflow record"
+                    )
+                workspace_reply = _RoutedWorkspaceReply(
+                    reply=decision.reply,
+                    records=tuple(
+                        discovered[ref - 1].scope for ref in decision.workspace_record_refs
+                    ),
+                )
+                self._discovered_sources(principal, workspace_reply)
+                result = {"ask_workspace_reply": workspace_reply.model_dump(mode="json")}
             elif decision.route == "data" and data is not None:
                 assert decision.reply is not None
                 if not set(decision.evidence_rows).issubset(_data_source_rows(data[1])):
@@ -1668,7 +1803,7 @@ class ProductAskHttpApp:
             elif decision.route == "invoice_workflow" and invoice_available:
                 assert self._invoice_workflows is not None and decision.invoice_workflow is not None
                 try:
-                    turn = plan_invoice_workflow(
+                    planned_turn = plan_invoice_workflow(
                         self._invoice_workflows,
                         principal,
                         message,
@@ -1679,7 +1814,7 @@ class ProductAskHttpApp:
                         observed=current,
                     )
                 except (AuthoringConflict, ValueError) as error:
-                    turn = InvoiceWorkflowTurn(
+                    planned_turn = InvoiceWorkflowTurn(
                         workflow_id=ask.invoice_workflow_basis.authoring_id
                         if ask.invoice_workflow_basis
                         else None,
@@ -1687,8 +1822,8 @@ class ProductAskHttpApp:
                         awaiting_invoice=bool(previous and previous.awaiting_invoice),
                         preview=previous.preview if previous else None,
                     )
-                assert turn is not None
-                if turn.kind == "company":
+                assert planned_turn is not None
+                if planned_turn.kind == "company":
                     status = "running"
                     result = {
                         "ask_route": {**routing, "stage": "ready", "decision": {"route": "answer"}}
@@ -1696,7 +1831,7 @@ class ProductAskHttpApp:
                 else:
                     status = "running"
                     result = {
-                        "invoice_workflow_turn": turn.model_dump(mode="json"),
+                        "invoice_workflow_turn": planned_turn.model_dump(mode="json"),
                         "shared_invoice_turn": True,
                     }
             else:
@@ -1828,8 +1963,11 @@ class ProductAskHttpApp:
             ask = issued
             response = await asyncio.to_thread(self._invoice_workflow_submission, principal, issued)
             if response is not None:
-                ordinary = response.get("ordinary_invoice_question")
-                if ordinary is not None:
+                saved_ordinary = response.get("ordinary_invoice_question")
+                if saved_ordinary is not None:
+                    if not isinstance(saved_ordinary, dict):
+                        raise ValueError("Invalid saved invoice question")
+                    ordinary: dict[str, Any] = saved_ordinary
                     if ordinary["status"] in {"pending", "running"}:
                         task = self._start_request(
                             principal,
@@ -2088,6 +2226,9 @@ class ProductAskHttpApp:
             question = selected_work.correction_question or (
                 active.wait.question if active and active.wait and assignment.next_action else None
             )
+            current_step = selected_work.handoff_step or (
+                active.request.outcome if active is not None else None
+            )
             assignment_context = AssignmentQuestionContext(
                 assignment_id=assignment.assignment_id,
                 goal_id=assignment.goal_id,
@@ -2096,9 +2237,7 @@ class ProductAskHttpApp:
                 phase=assignment.phase,
                 version=assignment.version,
                 wait_reason=assignment.wait_reason,
-                current_step=(selected_work.handoff_step or active.request.outcome)[:700]
-                if selected_work.handoff_step or active
-                else None,
+                current_step=current_step[:700] if current_step is not None else None,
                 blocker=selected_work.blocker.reason[:700] if selected_work.blocker else None,
                 next_action=assignment.next_action,
                 waiting_for=question[:700] if question else None,
@@ -2325,8 +2464,7 @@ class ProductAskHttpApp:
                     }
                 )
         if store is not None:
-            row = existing
-            if row is None:
+            if existing is None:
                 row = await asyncio.to_thread(
                     self._questions.submit,
                     question_request,
@@ -2335,6 +2473,8 @@ class ProductAskHttpApp:
                     select_goal=goal_selector if ask.goal_id is not None else None,
                     routed_row=routed_row,
                 )
+            else:
+                row = existing
             if routed_row is not None:
                 return
             if row["status"] in {"pending", "running"}:
@@ -2795,7 +2935,7 @@ class ProductAskHttpApp:
             if self._staff_presets is None:
                 raise PermissionError("Installed workflow access is unavailable")
             ref = StaffPresetReviewReference.model_validate(control["ask_staff_preset"])
-            reply = {
+            preview_response = {
                 "conversation_id": request_id,
                 "mode": "quick_answer",
                 "semantic_calls": ref.semantic_calls,
@@ -2804,11 +2944,11 @@ class ProductAskHttpApp:
                 preview = self._staff_presets.read(principal, ref.token)
             except (PermissionError, LookupError, FileNotFoundError, ValueError):
                 return {
-                    **reply,
+                    **preview_response,
                     "answer": "This activation preview is no longer current. Send the start command again to review the current rules.",
                 }
             return {
-                **reply,
+                **preview_response,
                 "answer": "Review the workflow rules and confirm to activate them.",
                 "staff_case_preview": preview.model_dump(mode="json"),
             }
@@ -2848,7 +2988,7 @@ class ProductAskHttpApp:
                         (source.evidence_id, source.revision): set(source.rows)
                         for source in (selection.evidence if selection else ())
                     }
-                    for source in record.source_refs if record else ():
+                    for source in record.citable_sources if record else ():
                         if source.evidence_id:
                             key = (source.evidence_id, source.logical_revision)
                             locations.setdefault(key, set()).update(source.row_numbers)
@@ -2879,18 +3019,31 @@ class ProductAskHttpApp:
             if "analytics_answer" in result:
                 result["analytics_answer"]["referenced_rows"] = list(data.evidence_rows)
             return {**result, "answer": data.reply, "semantic_calls": 1, "current_view": False}
+        if "ask_workspace_reply" in control:
+            workspace_reply = _RoutedWorkspaceReply.model_validate_json(
+                json.dumps(control["ask_workspace_reply"])
+            )
+            sources = self._discovered_sources(principal, workspace_reply)
+            return {
+                "conversation_id": request_id,
+                "mode": "quick_answer",
+                "answer": workspace_reply.reply,
+                "semantic_calls": 1,
+                "current_view": False,
+                "workspace_sources": sources,
+            }
         if "ask_work_reply" in control:
-            reply = _RoutedWorkReply.model_validate(control["ask_work_reply"])
-            work = self._read_selected_work(principal, reply.work_id)
+            work_reply = _RoutedWorkReply.model_validate(control["ask_work_reply"])
+            work = self._read_selected_work(principal, work_reply.work_id)
             native = work if isinstance(work, WorkFrame) else work.assignment
-            if native.version != reply.version or native.status != reply.status:
+            if native.version != work_reply.version or native.status != work_reply.status:
                 raise QuestionNotAnswered("This Work changed. Ask for its current status.")
             return {
                 "conversation_id": request_id,
                 "mode": "quick_answer",
-                "answer": reply.reply,
-                "message_work_id": reply.work_id,
-                "work_status": reply.status,
+                "answer": work_reply.reply,
+                "message_work_id": work_reply.work_id,
+                "work_status": work_reply.status,
                 "semantic_calls": 1,
                 "current_view": False,
             }
@@ -2910,6 +3063,35 @@ class ProductAskHttpApp:
             ProductAskRequest.model_validate_json(json.dumps(control)),
             request_id,
         )
+
+    def _discovered_sources(
+        self,
+        principal: PrincipalContext,
+        reply: _RoutedWorkspaceReply,
+    ) -> list[dict[str, Any]]:
+        from fyralis.product.workflow_workspace import WorkspaceAskSource
+
+        if self._workspace_discovery is None:
+            raise PermissionError("Workflow discovery is unavailable")
+        try:
+            choices = self._workspace_discovery.resolve_discovered_ask(principal, reply.records)
+        except ReviewPending as error:
+            raise QuestionNotAnswered(
+                "The workflow records changed. Ask for the current view."
+            ) from error
+        return [
+            WorkspaceAskSource(
+                evidence_id=ref.evidence_id,
+                revision=ref.logical_revision,
+                rows=ref.row_numbers,
+                kind=choice.kind,
+                scope=choice.scope,
+                artifact_id=ref.artifact_id,
+            ).model_dump(mode="json")
+            for choice in choices
+            for ref in choice.record.citable_sources
+            if ref.evidence_id and (ref.row_numbers or choice.workflow_coverage == "current")
+        ]
 
     def _history_control_result(
         self,
@@ -3140,9 +3322,12 @@ class ProductAskHttpApp:
                     if workspace_scope is not None:
                         self._read_workspace(principal, workspace_scope)
 
+                conversation = self._conversation
+
                 def finalize(request: QuestionRequest, answer: GroundedAnswer) -> dict[str, Any]:
                     authorize_workspace()
-                    return self._conversation.apply(request, answer)
+                    assert conversation is not None
+                    return conversation.apply(request, answer)
 
                 control = row["control_request"] or {}
                 if "ask_route" in control or control.get("shared_invoice_turn"):
@@ -3235,7 +3420,7 @@ class ProductAskHttpApp:
                     principal,
                     request_id,
                     lookup_only=True,
-                    **({"finalize": finalize} if self._conversation is not None else {}),
+                    finalize=finalize if conversation is not None else None,
                 )
                 lookup_ms = (time.perf_counter() - started) * 1000
                 if direct is not None:
@@ -3261,7 +3446,7 @@ class ProductAskHttpApp:
                         principal,
                         request_id,
                         prepare_goal=self._question_context_reader,
-                        **({"finalize": finalize} if self._conversation is not None else {}),
+                        finalize=finalize if conversation is not None else None,
                     )
 
             task = asyncio.create_task(run())
@@ -3304,6 +3489,39 @@ class ProductAskHttpApp:
             )
         for work_id in work_ids:
             self._read_selected_work(principal, work_id)
+
+    def _read_cited_original(
+        self,
+        principal: PrincipalContext,
+        request_id: str,
+        evidence_id: str,
+    ) -> "ProductEvidenceSource":
+        from fyralis.product.goals import ProductEvidenceSource
+
+        if self._cited_original is None or not request_id or not evidence_id:
+            raise PermissionError("The cited original is unavailable.")
+        row = self._questions.read(principal, request_id)
+        self._authorize_ask_receipt(principal, row)
+        if row.get("answer") is None:
+            raise PermissionError("The cited original is unavailable.")
+        answer = self._questions.answer(principal, row)
+        if answer is None or not any(
+            str(citation.evidence_id) == evidence_id
+            and (
+                citation.source_locator is not None
+                and citation.source_locator.startswith("workspace-artifact:")
+            )
+            for segment in answer.segments
+            for citation in segment.citations
+        ):
+            raise PermissionError("The cited original is unavailable.")
+        record, ref = self._cited_original(principal, EvidenceId(evidence_id))
+        source = ProductEvidenceSource.from_evidence(record)
+        return ProductEvidenceSource(
+            **source.model_dump(exclude={"content", "artifact"}),
+            content=f"Accepted original · Revision {ref.logical_revision}",
+            artifact=ref,
+        )
 
     async def _request_response(
         self,
@@ -3364,6 +3582,7 @@ class ProductAskHttpApp:
                 "ask_follow_up",
                 "ask_workflow",
                 "ask_staff_preset",
+                "ask_workspace_reply",
             )
         ):
             result = await asyncio.to_thread(

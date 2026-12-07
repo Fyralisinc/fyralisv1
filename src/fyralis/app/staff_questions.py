@@ -4,6 +4,7 @@ import hashlib
 from collections import Counter
 from collections.abc import Mapping
 from contextlib import contextmanager
+from datetime import datetime
 from typing import Annotated, Literal
 
 from psycopg import sql
@@ -40,9 +41,10 @@ _ISSUED_WORK = sql.SQL("""
             AND COALESCE(sent.receipt->>'channel', 'simulated_whatsapp')=q.channel
       )
 """)
-_CLOSED = sql.SQL("EXISTS (SELECT 1 {} AND w.frame_json::jsonb->>'status'='cancelled')").format(
-    _ISSUED_WORK
-)
+_CLOSED = sql.SQL(
+    "(q.settled_at IS NOT NULL OR EXISTS "
+    "(SELECT 1 {} AND w.frame_json::jsonb->>'status'='cancelled'))"
+).format(_ISSUED_WORK)
 
 
 def staff_channel_resource(channel: StaffChannel, recipient: str) -> str:
@@ -205,6 +207,24 @@ class StaffQuestions:
             raise PermissionError("This question is unavailable.")
         return (StaffQuestionView if view else StaffQuestion).model_validate(row)
 
+    def _question_lock(self, cur, question_id: str) -> None:
+        key = canonical_json(["staff-question-reply", self.tenant, self.channel, question_id])
+        cur.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", (key,))
+
+    def close_settled(self, principal, question_id: str, case_id: str, now: datetime) -> None:
+        actor = self.actor(principal)
+        with self._db(principal) as cur:
+            self._question_lock(cur, question_id)
+            cur.execute(
+                """UPDATE tool_execution.staff_questions
+                   SET settled_at=COALESCE(settled_at,%s)
+                   WHERE tenant_id=%s AND channel=%s AND question_id=%s
+                         AND case_id=%s AND owner_id=%s""",
+                (now, self.tenant, self.channel, question_id, case_id, actor),
+            )
+            if cur.rowcount != 1:
+                raise PermissionError("Choose the exact issued question to close this case.")
+
     def inbox(self, principal):
         actor = self.actor(principal)
         with self._db(principal) as cur:
@@ -247,6 +267,7 @@ class StaffQuestions:
         actor = self.actor(principal)
         message = ReplyCommand(message_id=message_id, text=text)
         with self._db(principal) as cur:
+            self._question_lock(cur, question_id)
             if self._question(cur, question_id).recipient != actor:
                 raise PermissionError("Only the addressed employee can reply.")
             # Serialize a new reply against cancellation of the Work that sent this question.
@@ -259,6 +280,12 @@ class StaffQuestions:
                 (self.tenant, self.channel, question_id, actor),
             )
             closed = any(row["status"] == "cancelled" for row in cur.fetchall())
+            cur.execute(
+                "SELECT settled_at FROM tool_execution.staff_questions "
+                "WHERE tenant_id=%s AND channel=%s AND question_id=%s",
+                (self.tenant, self.channel, question_id),
+            )
+            closed = closed or cur.fetchone()["settled_at"] is not None
             if not closed:
                 cur.execute(
                     sql.SQL("""INSERT INTO tool_execution.staff_question_replies

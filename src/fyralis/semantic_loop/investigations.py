@@ -670,6 +670,13 @@ class PostgresInvestigationStore:
     def read_current(
         self, principal: PrincipalContext, investigation_ids: tuple[str, ...]
     ) -> tuple[CurrentInquiry, ...]:
+        return tuple(
+            inquiry for inquiry, _ in self.read_current_with_state_evidence(principal, investigation_ids)
+        )
+
+    def read_current_with_state_evidence(
+        self, principal: PrincipalContext, investigation_ids: tuple[str, ...]
+    ) -> tuple[tuple[CurrentInquiry, tuple[EvidenceId, ...]], ...]:
         """Read exact canonical IDs with current authority; preserve historical receipts."""
         identifiers = tuple(dict.fromkeys(investigation_ids))
         if not identifiers:
@@ -697,16 +704,19 @@ class PostgresInvestigationStore:
         for identifier in identifiers:
             row = visible.get(identifier)
             if row is None:
-                result.append(CurrentInquiry(investigation_id=identifier, status="unavailable"))
+                result.append((CurrentInquiry(investigation_id=identifier, status="unavailable"), ()))
                 continue
             view = current_inquiry(row)
             result.append(
-                CurrentInquiry(
-                    investigation_id=identifier,
-                    status=row["status"],
-                    question=row["question"],
-                    working_state=view["working_state"],
-                    next_needed=view["next_needed"],
+                (
+                    CurrentInquiry(
+                        investigation_id=identifier,
+                        status=row["status"],
+                        question=row["question"],
+                        working_state=view["working_state"],
+                        next_needed=view["next_needed"],
+                    ),
+                    tuple(EvidenceId(item) for item in row["state_evidence_ids"]),
                 )
             )
         return tuple(result)

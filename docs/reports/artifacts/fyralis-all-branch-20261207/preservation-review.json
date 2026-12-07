@@ -1,0 +1,466 @@
+{
+  "inputs": {
+    "incoming-semantic-diffs.json": "2b2f6547c39190909d98da687d838da242ec9b7282adb23dbae1f61b4c49982b",
+    "local-symbol-review.json": "60b6936c4c7955bf7b030d8d34e6fd3f2c0129d0ca3098fb208cec685b362451",
+    "local-semantic-differences.json": "54976db965871360c9b3247c8847a4b5d5b5a82cf3bf77b383c9b1cc2bc61255",
+    "local-assertion-comparison.json": "958a25ada290cb7a171edb8d15a242008aa7a3f059939ec4cb77c6eecb080dfe",
+    "migration-preservation.json": "214ab4cb0cee5c5ccc6aa3df3ef1fa881e550582cbde4bd6488c27350a4ad1df",
+    "reviewed-witness-input-updates.json": "87e67b9d1e144038e1d5a811606fe7a83883c48c3579038412abc1d1404d6005",
+    "migration-lock-witness-updates.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "architecture-review.json": "3421b2a49c2607d30f22c0e2719f1a84d31e042aca5d3f48a812d210b86e3ff9",
+    "latest-wrapper-witness-review.json": "f0542231d17b8f9952419d2f64f25320ebf0772a43751b1ab59c7e618a836733",
+    "migration-convergence-witness-review.json": "f8ad51b4f4b0d54f248c88c612556e62607ecd93cec48858123589233cddd039"
+  },
+  "guarantees": 109,
+  "source_migration_byte_comparisons": 613,
+  "combined_migrations": 315,
+  "pr_heads_verified": 26,
+  "unmatched_donor_commits_reviewed": 34,
+  "limits": "Focused preservation review and named proof; not universal semantic, scale, live-source, paid-model, CI or production qualification.",
+  "media_facade_owner_review": [
+    {
+      "path": "src/fyralis/ingestion/__init__.py",
+      "original_revision": "89c4e68b125649ff4f6586fbb61097280489e929",
+      "original_exports": 120,
+      "missing_or_rebound": [],
+      "historical_media_binding_count": 14,
+      "current_media_binding_count": 7,
+      "media_original_unique": 7
+    },
+    {
+      "path": "src/fyralis/connectors/__init__.py",
+      "original_revision": "3b815cb1777624d56c2e1aa44cbeafc1b4ed3af6",
+      "original_exports": 688,
+      "missing_or_rebound": [],
+      "historical_media_binding_count": 9,
+      "current_media_binding_count": 6,
+      "media_original_unique": 6
+    },
+    {
+      "path": "src/fyralis/providers/__init__.py",
+      "original_revision": "3b815cb1777624d56c2e1aa44cbeafc1b4ed3af6",
+      "original_exports": 52,
+      "missing_or_rebound": [],
+      "historical_media_binding_count": 7,
+      "current_media_binding_count": 7,
+      "media_original_unique": 7
+    }
+  ],
+  "convergence_migration": {
+    "path": "migrations/security/032_consolidated_tenant_policy_convergence.sql",
+    "sha256": "ffbcfb5a773946071e806447a80776f110abcf585aab6512ff6dc7b5d94e52b6",
+    "whatsapp_existing_custom_forced_rls_preserved": true,
+    "learning_pending_receipts_tenant_filter_restored_on_upgrade": true
+  },
+  "reviewed_function_inventory": {
+    "changes": [
+      {
+        "key": [
+          "evidence",
+          "current_document_evidence_visible_before_receivables",
+          "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[]"
+        ],
+        "old": null,
+        "new": {
+          "schema": "evidence",
+          "name": "current_document_evidence_visible_before_receivables",
+          "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[]"
+        }
+      },
+      {
+        "key": [
+          "evidence",
+          "current_document_evidence_visible_before_staff_collections",
+          "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[]"
+        ],
+        "old": null,
+        "new": {
+          "schema": "evidence",
+          "name": "current_document_evidence_visible_before_staff_collections",
+          "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[]"
+        }
+      },
+      {
+        "key": [
+          "evidence",
+          "current_document_evidence_visible_ids",
+          "requested_tenant text, requested_ids text[], requested_principal text, requested_groups text[]"
+        ],
+        "old": {
+          "schema": "evidence",
+          "name": "current_document_evidence_visible_ids",
+          "arguments": "requested_tenant text, requested_ids text[], requested_principal text, requested_groups text[]"
+        },
+        "new": null
+      },
+      {
+        "key": [
+          "evidence",
+          "current_document_evidence_visible_ids",
+          "tenant text, items text[], viewer text, groups text[]"
+        ],
+        "old": null,
+        "new": {
+          "schema": "evidence",
+          "name": "current_document_evidence_visible_ids",
+          "arguments": "tenant text, items text[], viewer text, groups text[]"
+        }
+      },
+      {
+        "key": [
+          "evidence",
+          "current_document_evidence_visible_ids_before_inquiry_reply",
+          "requested_tenant text, requested_ids text[], requested_principal text, requested_groups text[]"
+        ],
+        "old": null,
+        "new": {
+          "schema": "evidence",
+          "name": "current_document_evidence_visible_ids_before_inquiry_reply",
+          "arguments": "requested_tenant text, requested_ids text[], requested_principal text, requested_groups text[]"
+        }
+      },
+      {
+        "key": [
+          "evidence",
+          "current_grounding_evidence_visible",
+          "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[]"
+        ],
+        "old": {
+          "schema": "evidence",
+          "name": "current_grounding_evidence_visible",
+          "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[]"
+        },
+        "new": null
+      },
+      {
+        "key": [
+          "evidence",
+          "current_grounding_evidence_visible",
+          "tenant text, item text, viewer text, groups text[]"
+        ],
+        "old": null,
+        "new": {
+          "schema": "evidence",
+          "name": "current_grounding_evidence_visible",
+          "arguments": "tenant text, item text, viewer text, groups text[]"
+        }
+      },
+      {
+        "key": [
+          "evidence",
+          "current_grounding_evidence_visible_before_inquiry_reply",
+          "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[]"
+        ],
+        "old": null,
+        "new": {
+          "schema": "evidence",
+          "name": "current_grounding_evidence_visible_before_inquiry_reply",
+          "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[]"
+        }
+      },
+      {
+        "key": [
+          "evidence",
+          "current_grounding_evidence_visible_before_receivables",
+          "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[]"
+        ],
+        "old": null,
+        "new": {
+          "schema": "evidence",
+          "name": "current_grounding_evidence_visible_before_receivables",
+          "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[]"
+        }
+      },
+      {
+        "key": [
+          "evidence",
+          "current_grounding_evidence_visible_before_staff_collections",
+          "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[]"
+        ],
+        "old": null,
+        "new": {
+          "schema": "evidence",
+          "name": "current_grounding_evidence_visible_before_staff_collections",
+          "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[]"
+        }
+      },
+      {
+        "key": [
+          "evidence",
+          "document_evidence_visible_at",
+          "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[], requested_catalog_version bigint, requested_entitlement_version bigint"
+        ],
+        "old": {
+          "schema": "evidence",
+          "name": "document_evidence_visible_at",
+          "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[], requested_catalog_version bigint, requested_entitlement_version bigint"
+        },
+        "new": null
+      },
+      {
+        "key": [
+          "evidence",
+          "document_evidence_visible_at",
+          "tenant text, item text, viewer text, groups text[], catalog bigint, entitlement bigint"
+        ],
+        "old": null,
+        "new": {
+          "schema": "evidence",
+          "name": "document_evidence_visible_at",
+          "arguments": "tenant text, item text, viewer text, groups text[], catalog bigint, entitlement bigint"
+        }
+      },
+      {
+        "key": [
+          "evidence",
+          "document_evidence_visible_before_inquiry_reply_at",
+          "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[], requested_catalog_version bigint, requested_entitlement_version bigint"
+        ],
+        "old": null,
+        "new": {
+          "schema": "evidence",
+          "name": "document_evidence_visible_before_inquiry_reply_at",
+          "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[], requested_catalog_version bigint, requested_entitlement_version bigint"
+        }
+      },
+      {
+        "key": [
+          "evidence",
+          "document_evidence_visible_before_receivables_at",
+          "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[], requested_catalog_version bigint, requested_entitlement_version bigint"
+        ],
+        "old": null,
+        "new": {
+          "schema": "evidence",
+          "name": "document_evidence_visible_before_receivables_at",
+          "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[], requested_catalog_version bigint, requested_entitlement_version bigint"
+        }
+      },
+      {
+        "key": [
+          "evidence",
+          "document_evidence_visible_before_staff_collections_at",
+          "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[], requested_catalog_version bigint, requested_entitlement_version bigint"
+        ],
+        "old": null,
+        "new": {
+          "schema": "evidence",
+          "name": "document_evidence_visible_before_staff_collections_at",
+          "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[], requested_catalog_version bigint, requested_entitlement_version bigint"
+        }
+      },
+      {
+        "key": [
+          "evidence",
+          "document_route_ordering_neighbors",
+          "requested_tenant text, requested_source text, requested_document text, requested_generation bigint"
+        ],
+        "old": null,
+        "new": {
+          "schema": "evidence",
+          "name": "document_route_ordering_neighbors",
+          "arguments": "requested_tenant text, requested_source text, requested_document text, requested_generation bigint"
+        }
+      },
+      {
+        "key": [
+          "evidence",
+          "github_work_reference_keys",
+          "original text"
+        ],
+        "old": null,
+        "new": {
+          "schema": "evidence",
+          "name": "github_work_reference_keys",
+          "arguments": "original text"
+        }
+      },
+      {
+        "key": [
+          "evidence",
+          "human_inquiry_reply_sources_visible",
+          "requested_tenant text, requested_reply text, requested_principal text, requested_groups text[]"
+        ],
+        "old": null,
+        "new": {
+          "schema": "evidence",
+          "name": "human_inquiry_reply_sources_visible",
+          "arguments": "requested_tenant text, requested_reply text, requested_principal text, requested_groups text[]"
+        }
+      },
+      {
+        "key": [
+          "evidence",
+          "receivables_case_source_allowed",
+          "requested_tenant text, requested_evidence text, requested_principal text"
+        ],
+        "old": null,
+        "new": {
+          "schema": "evidence",
+          "name": "receivables_case_source_allowed",
+          "arguments": "requested_tenant text, requested_evidence text, requested_principal text",
+          "security_definer_sha256": "d8836067be00e5067713fcc2357c61525ea759f4e06c568d62dc4566c2593701"
+        }
+      },
+      {
+        "key": [
+          "evidence",
+          "staff_collections_source_allowed",
+          "requested_tenant text, requested_evidence text, requested_principal text"
+        ],
+        "old": null,
+        "new": {
+          "schema": "evidence",
+          "name": "staff_collections_source_allowed",
+          "arguments": "requested_tenant text, requested_evidence text, requested_principal text",
+          "security_definer_sha256": "659dd46a6f852951f7c19ebb745629ef9f002eef85598188bc2d7962d5f0817d"
+        }
+      },
+      {
+        "key": [
+          "semantic_runs",
+          "bump_canonical_read_version",
+          ""
+        ],
+        "old": {
+          "schema": "semantic_runs",
+          "name": "bump_canonical_read_version",
+          "arguments": "",
+          "security_definer_sha256": "3011abefbf6af7e91bc70f25433151fedbce9636d3238d8c2de1824797b27f34"
+        },
+        "new": {
+          "schema": "semantic_runs",
+          "name": "bump_canonical_read_version",
+          "arguments": "",
+          "security_definer_sha256": "c3c25e8655f66c926331b2d5c33225fd63231778931a5c8262f5f027e3e776d5"
+        }
+      },
+      {
+        "key": [
+          "tool_execution",
+          "work_poll_due",
+          ""
+        ],
+        "old": null,
+        "new": {
+          "schema": "tool_execution",
+          "name": "work_poll_due",
+          "arguments": ""
+        }
+      }
+    ],
+    "principals_and_objects_unchanged": false,
+    "new_policy_digest": "0eac0bab6b6ba1e179be6662fda1ab6e872fc8e57855b023b6c1d46b417d19e2",
+    "review": "Existing migration 027 retains lease-only no-op marker optimization; migration 028 and 030 source grant definers retain exact tenant/resource/generation checks; new 031 wrappers preserve all older layers. Every privileged body retains fixed search_path and exact hash; no role/table privilege expanded.",
+    "existing_object_entries_preserved": true,
+    "added_known_objects": [
+      {
+        "schema": "connector_runtime",
+        "name": "whatsapp_intake_reviews",
+        "kind": "table"
+      },
+      {
+        "schema": "tool_execution",
+        "name": "analytics_preference_events",
+        "kind": "table"
+      },
+      {
+        "schema": "tool_execution",
+        "name": "commitment_drafts",
+        "kind": "table"
+      },
+      {
+        "schema": "tool_execution",
+        "name": "commitment_tasks",
+        "kind": "table"
+      },
+      {
+        "schema": "tool_execution",
+        "name": "management_brief_revisions",
+        "kind": "table"
+      },
+      {
+        "schema": "tool_execution",
+        "name": "record_follow_up_acceptances",
+        "kind": "table"
+      },
+      {
+        "schema": "tool_execution",
+        "name": "record_follow_up_commands",
+        "kind": "table"
+      },
+      {
+        "schema": "tool_execution",
+        "name": "record_follow_up_shares",
+        "kind": "table"
+      },
+      {
+        "schema": "tool_execution",
+        "name": "record_follow_up_updates",
+        "kind": "table"
+      },
+      {
+        "schema": "tool_execution",
+        "name": "record_follow_ups",
+        "kind": "table"
+      },
+      {
+        "schema": "tool_execution",
+        "name": "staff_case_activation_reviews",
+        "kind": "table"
+      },
+      {
+        "schema": "tool_execution",
+        "name": "staff_case_monitor_commands",
+        "kind": "table"
+      },
+      {
+        "schema": "tool_execution",
+        "name": "staff_case_subscriptions",
+        "kind": "table"
+      },
+      {
+        "schema": "tool_execution",
+        "name": "staff_cases",
+        "kind": "table"
+      },
+      {
+        "schema": "tool_execution",
+        "name": "staff_question_replies",
+        "kind": "table"
+      },
+      {
+        "schema": "tool_execution",
+        "name": "staff_questions",
+        "kind": "table"
+      },
+      {
+        "schema": "tool_execution",
+        "name": "record_follow_up_updates_ordinal_seq",
+        "kind": "sequence"
+      },
+      {
+        "schema": "tool_execution",
+        "name": "staff_question_replies_ordinal_seq",
+        "kind": "sequence"
+      }
+    ],
+    "principals_unchanged": false,
+    "added_object_grants": "Existing backup SELECT inventory covers newly enumerated objects; all runtime roles retain no grants on these private Work/intake tables and sequences. No role selector, existing-object grant or principal definition changed.",
+    "only_principal_change": {
+      "role": "evidence-coordinator",
+      "grant": "EXECUTE evidence.github_work_reference_keys(text)",
+      "reason": "Existing evidence expression index invokes a pure immutable text parser on INSERT. Actual non-owner append failed without this grant; no table privilege, schema-wide function grant, security-definer grant or other role changed."
+    }
+  },
+  "latest_scalar_wrapper_review": [
+    {
+      "guarantee": "goal-dominant-host-work",
+      "target": "tests/retrieval/test_candidate_visibility_work.py::test_lexical_document_visibility_matches_function_and_bounds_document_work",
+      "old_body_sha256": "929c2f4d5e8119278c74b4294b11d0af5b431a4296cbb89d67c4d54e9ad6868c",
+      "new_body_sha256": "f22641d342fc2bebd283733378d10a68f12365e017b08503b5152856e96effb9",
+      "assertions_unchanged": 13,
+      "reason": "Add latest 031 scalar reply-authority wrapper and retain the renamed 029 wrapper plus every previously pinned layer; no scalar/set equivalence assertion removed."
+    }
+  ]
+}

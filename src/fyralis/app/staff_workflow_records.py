@@ -1,15 +1,19 @@
-"""Source-backed views of the exact originals reviewed for an installed workflow."""
+"""Native measurements and source custody for installed workflow records."""
 
+import csv
+import io
 from collections import defaultdict
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from decimal import Decimal, localcontext
 from hashlib import sha256
-from typing import Annotated, Literal, cast
+from typing import Annotated, Any, Literal, cast
 
 from pydantic import AwareDatetime, Field
 
+from fyralis.app.record_followups import FollowUpSource
+from fyralis.app.staff_case_activation import ReviewPending
 from fyralis.app.staff_cases import (
     StaffCase,
     StaffCaseProgress,
@@ -18,9 +22,19 @@ from fyralis.app.staff_cases import (
     _observations,
 )
 from fyralis.app.staff_preset_runtime import SALES_RECOVERY_FLOOR_LABEL
-from fyralis.connectors.operations.workflow_records import RecordResult, RecordRow
+from fyralis.connectors import (
+    CSV,
+    MEASURE_RECORDS,
+    RecordCheck,
+    RecordMeasurementsResult,
+    RecordResult,
+    RecordRow,
+    evaluate_records,
+    read_table_with_rows,
+)
+from fyralis.execution import WorkFrame
 from fyralis.foundation import Contract, PrincipalContext
-from fyralis.tools import ArtifactRef, canonical_json
+from fyralis.tools import ArtifactRef, ArtifactStore, canonical_json
 
 Preset = Literal["collections", "orders", "lost_sales", "dispatch", "management", "daily"]
 VisualKind = Literal[
@@ -56,6 +70,7 @@ Status = Literal[
     "surplus",
 ]
 DecimalText = Annotated[str, Field(pattern=r"^-?\d+(?:\.\d+)?$")]
+COLLECTION_POSTING_LIMIT = 12
 
 
 class DomainSource(Contract):
@@ -91,15 +106,60 @@ class DomainRow(Contract):
     cells: tuple[DomainCell, ...] = ()
 
 
+class DomainCollectionsPromise(Contract):
+    staff: str
+    amount: str
+    due_at: AwareDatetime
+    reported_at: AwareDatetime
+    text: str
+    status: Literal["pending", "partial", "kept", "missed", "unknown"]
+    posted_since_baseline: str | None
+    source: DomainSource
+    baseline_source: DomainSource
+
+
+class DomainFinancePosting(Contract):
+    posting: str
+    amount: DecimalText
+    posted_at: AwareDatetime | None
+    source_row: int
+
+
 class DomainRecord(DomainRow):
     key: tuple[str, ...]
     native_case_id: str | None
     source_record_id: str
     in_current_cohort: bool
     reason: str | None = None
+    record_coverage: Literal["known", "unknown"] | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
     source_refs: tuple[DomainSource, ...]
     work_ids: tuple[str, ...]
     reports: tuple[DomainReport, ...]
+    reviewed_promise: DomainCollectionsPromise | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
+    finance_postings: tuple[DomainFinancePosting, ...] = Field(
+        default=(), exclude_if=lambda value: not value,
+    )
+
+    @property
+    def citable_sources(self) -> tuple[DomainSource, ...]:
+        promise = self.reviewed_promise
+        if promise is None:
+            return self.source_refs
+        sources: dict[tuple[str | None, int], DomainSource] = {}
+        for source in (*self.source_refs, promise.source, promise.baseline_source):
+            key = (source.evidence_id, source.logical_revision)
+            if previous := sources.get(key):
+                source = source.model_copy(update={
+                    "row_numbers": tuple(
+                        sorted(set(previous.row_numbers) | set(source.row_numbers))
+                    ),
+                })
+            sources[key] = source
+        return tuple(sources.values())
 
 
 class DomainMetric(Contract):
@@ -147,6 +207,33 @@ class DomainObservation:
     opening: CheckRow | None
     settlement: CheckRow | None
     measures: tuple[CheckRow | None, ...]
+    finance_postings: tuple[DomainFinancePosting, ...] = ()
+
+
+def read_finance_postings(
+    store: ArtifactStore, principal: PrincipalContext, bank: ArtifactRef, amount_column: str,
+) -> dict[int, DomainFinancePosting]:
+    """Read the posting facts from a pinned accepted bank export, indexed by original row."""
+    original = read_table_with_rows(store.read(principal, bank), bank.media_type)
+    known: dict[int, DomainFinancePosting] = {}
+    for position, row in original:
+        posting = row.get("posting")
+        amount = row.get(amount_column)
+        if not posting or not amount:
+            continue
+        raw_date = row.get("posted_at")
+        try:
+            posted = datetime.fromisoformat(str(raw_date)) if raw_date else None
+        except ValueError:
+            posted = None
+        try:
+            known[position] = DomainFinancePosting(
+                posting=str(posting), amount=str(amount),
+                posted_at=posted if posted and posted.tzinfo else None, source_row=position,
+            )
+        except ValueError:
+            continue
+    return known
 
 
 def read_preset_observations(
@@ -155,17 +242,30 @@ def read_preset_observations(
     spec: StaffCaseSubscription,
     cases: Sequence[StaffCase],
     results: tuple[RecordResult, RecordResult],
+    *,
+    retained_keys: Iterable[tuple[str, ...]] = (),
+    workspace_shared_view: bool = False,
 ) -> tuple[DomainObservation, ...]:
     """Join current authorized measurements and saved identities without changing native cases."""
     if service.presets is None:
         raise PermissionError("The installed workflow measurements are unavailable.")
-    measurements = service.presets.measurements(principal, spec, results, for_workspace=True)
+    measurements = service.presets.measurements(
+        principal, spec, results, for_workspace=True,
+        **({"workspace_shared_view": True} if workspace_shared_view else {}),
+    )
     current = tuple(
         {row.key: CheckRow(row, result.sources) for row in result.rows}
         for result in (*results, *(result for _, result in measurements))
     )
     opening, settlement, *measures = current
     saved = {case.key: case for case in cases}
+    bank_postings = (
+        read_finance_postings(
+            service.host.artifacts, principal, results[1].sources[1],
+            spec.settlement.sources[1].value,
+        )
+        if spec.collections_cutoff is not None else {}
+    )
     return tuple(
         DomainObservation(
             key,
@@ -173,8 +273,10 @@ def read_preset_observations(
             opening.get(key),
             settlement.get(key),
             tuple(measure.get(key) for measure in measures),
+            tuple(bank_postings[row] for row in settlement[key].row.source_rows[1]
+                  if row in bank_postings)[-COLLECTION_POSTING_LIMIT:] if key in settlement else (),
         )
-        for key in sorted(saved.keys() | measures[0].keys())
+        for key in sorted(saved.keys() | measures[0].keys() | set(retained_keys))
     )
 
 
@@ -355,22 +457,27 @@ def _electricity(observation: DomainObservation) -> tuple[Status, list[DomainCel
 
 def _daily(observation: DomainObservation) -> tuple[Status, list[DomainCell]]:
     (primary,) = observation.measures
+    anchor_rows = primary.row.anchor_rows[0] if primary and primary.row.anchor_rows else None
+    movement = _operand(primary, 0)
     signed = _value(primary)
     status: Status = "unknown"
     if signed is not None:
         variance = Decimal(signed)
         status = "shortage" if variance > 0 else "surplus" if variance < 0 else "matched"
-    return status, [
+    cells = [
         _cell(
             "expected_ledger",
             "Expected closing stock (posted ledger)",
-            _operand(primary, 0),
+            movement if anchor_rows == 1 else None,
             "tonnes",
         ),
         _cell("reported_count", "Reported physical count", _operand(primary, 1), "tonnes"),
         _cell("ledger_less_count", "Ledger less physical count", signed, "tonnes"),
         _cell("tolerance", "Comparison tolerance", "0", "tonnes"),
     ]
+    if anchor_rows == 0 and movement is not None:
+        cells.append(_cell("net_recorded_movement", "Net recorded movement", movement, "tonnes"))
+    return status, cells
 
 
 _BUILD = {
@@ -408,6 +515,14 @@ _VISUALS: dict[Preset, tuple[VisualKind, str]] = {
 }
 
 
+def _domain_source(ref: ArtifactRef, positions: tuple[int, ...]) -> DomainSource:
+    return DomainSource(
+        resource_id=ref.resource_id, artifact_id=ref.artifact_id,
+        logical_revision=ref.logical_revision, evidence_id=ref.evidence_id,
+        row_numbers=positions,
+    )
+
+
 def _source_refs(observation: DomainObservation) -> tuple[DomainSource, ...]:
     by_source: dict[ArtifactRef, set[int]] = {}
     for checked in (observation.opening, observation.settlement, *observation.measures):
@@ -415,13 +530,7 @@ def _source_refs(observation: DomainObservation) -> tuple[DomainSource, ...]:
             for ref, rows in zip(checked.sources, checked.row.source_rows, strict=True):
                 by_source.setdefault(ref, set()).update(rows)
     return tuple(
-        DomainSource(
-            resource_id=ref.resource_id,
-            artifact_id=ref.artifact_id,
-            logical_revision=ref.logical_revision,
-            evidence_id=ref.evidence_id,
-            row_numbers=tuple(sorted(rows)),
-        )
+        _domain_source(ref, tuple(sorted(rows)))
         for ref, rows in by_source.items()
     )
 
@@ -459,7 +568,7 @@ def _ids(records: Iterable[DomainRecord]) -> tuple[str, ...]:
     return tuple(record.id for record in records)
 
 
-def _source_record_id(scope_id: str, key: tuple[str, ...]) -> str:
+def source_record_id(scope_id: str, key: tuple[str, ...]) -> str:
     return "source-row:" + sha256(canonical_json([scope_id, key]).encode()).hexdigest()[:40]
 
 
@@ -468,10 +577,13 @@ def _record(
     scope_id: str,
     status: Status,
     cells: Sequence[DomainCell],
+    *,
+    reviewed_promise: DomainCollectionsPromise | None = None,
+    record_coverage: Literal["known", "unknown"] | None = None,
 ) -> DomainRecord:
     case = observation.case
     native_id = case.case_id if case else None
-    source_id = _source_record_id(scope_id, observation.key)
+    source_id = source_record_id(scope_id, observation.key)
     record_id = native_id or source_id
     primary = observation.measures[0]
     return DomainRecord(
@@ -487,7 +599,10 @@ def _record(
         reason=primary.row.reason
         if primary
         else "This key has no matching row in the current primary export.",
+        record_coverage=record_coverage,
         source_refs=_source_refs(observation),
+        reviewed_promise=reviewed_promise,
+        finance_postings=observation.finance_postings,
         work_ids=case.work_ids if case else (),
         reports=tuple(
             DomainReport.model_validate(report.model_dump(include=set(DomainReport.model_fields)))
@@ -496,6 +611,19 @@ def _record(
         if case
         else (),
     )
+
+
+def project_workflow_record(
+    kind: Preset, observation: DomainObservation, *, scope_id: str,
+) -> DomainRecord:
+    """The native business figures for one non-Collections record, without a display limit."""
+    with localcontext() as exact:
+        exact.prec = 512
+        status, cells = _BUILD[kind](observation)
+        record_coverage: Literal["known", "unknown"] | None = None
+        if kind == "daily":
+            record_coverage = "known" if status in {"matched", "shortage", "surplus"} else "unknown"
+        return _record(observation, scope_id, status, cells, record_coverage=record_coverage)
 
 
 def _sum(cells: Iterable[DomainCell]) -> Decimal:
@@ -542,7 +670,18 @@ def _collection_rows(
                 "NPR",
             )
         )
-    record = _record(observation, scope_id, status, cells)
+    reviewed = None
+    if observation.case and observation.case.collection_promise and len(promises) == 1:
+        promise = observation.case.collection_promise
+        (progress,) = promises
+        reviewed = DomainCollectionsPromise(
+            staff=promise.staff, amount=promise.amount, due_at=promise.due_at,
+            reported_at=promise.reported_at, text=promise.text, status=progress.status,
+            posted_since_baseline=progress.posted,
+            source=_domain_source(promise.source, (promise.source_row,)),
+            baseline_source=_domain_source(progress.baseline_sources[1], progress.baseline_rows),
+        )
+    record = _record(observation, scope_id, status, cells, reviewed_promise=reviewed)
     calendar = tuple(
         DomainRow(
             id=f"{record.id}:promise:{i}",
@@ -614,7 +753,7 @@ def find_workflow_records(
     """Open exact authorized rows even when their groups fall outside the summary limit."""
     found = {}
     for observation in observations:
-        matching = selectors & {_source_record_id(scope_id, observation.key)}
+        matching = selectors & {source_record_id(scope_id, observation.key)}
         if observation.case and observation.case.case_id in selectors:
             matching.add(observation.case.case_id)
         if matching:
@@ -732,9 +871,10 @@ def _build_domain(
             )
         )
     else:
-        for observation in selected:
-            status, cells = _BUILD[kind](observation)
-            all_records.append(_record(observation, scope_id, status, cells))
+        all_records.extend(
+            project_workflow_record(kind, observation, scope_id=scope_id)
+            for observation in selected
+        )
 
     visual_kind, visual_label = _VISUALS[kind]
     records = [row for row in all_records if row.in_current_cohort]
@@ -930,3 +1070,93 @@ def _build_domain(
         metrics=tuple(metrics),
         views=tuple(views),
     )
+
+
+STAFF_EXPORT_MEDIA_TYPE = CSV
+
+
+def workflow_work_inputs_changed(frame: WorkFrame, refs: tuple[ArtifactRef, ...]) -> bool:
+    current = {(ref.resource_id, ref.artifact_id): ref for ref in refs}
+    for result in frame.results:
+        if (
+            result.tool != MEASURE_RECORDS or result.status != "completed"
+            or result.command_id in frame.invalidated_commands
+        ):
+            continue
+        measures = RecordMeasurementsResult.model_validate_json(result.data_json)
+        for measure in measures.results:
+            for ref in measure.sources:
+                head = current.get((ref.resource_id, ref.artifact_id))
+                if head and (head.logical_revision, head.sha256) != (
+                    ref.logical_revision, ref.sha256,
+                ):
+                    return True
+    return False
+
+
+def historical_workflow_collection_postings(
+    service: StaffCaseService,
+    principal: PrincipalContext,
+    spec: StaffCaseSubscription,
+    source: FollowUpSource,
+) -> dict[tuple[str, ...], RecordRow]:
+    """Replay the accepted bank revision with the subscription's reviewed NPR selector."""
+    bank = spec.settlement.sources[1]
+    if (bank.source.resource_id, bank.source.artifact_id) != (
+        source.resource_id, source.artifact_id,
+    ):
+        return {}
+    ref = service.host.artifacts.reference(
+        principal, source.resource_id, source.artifact_id, source.logical_revision,
+    )
+    accepted = service._accepted(principal, ref)
+    if accepted.evidence_id != source.evidence_id:
+        return {}
+    result = evaluate_records(
+        service.host.artifacts, principal, RecordCheck(
+            sources=(bank.model_copy(update={"source": accepted}),),
+            operation="sum", comparison="ge", threshold="0",
+        ),
+    )
+    return {row.key: row for row in result.rows}
+
+
+def read_staff_original_rows(
+    store: ArtifactStore, principal: PrincipalContext, ref: ArtifactRef,
+    positions: frozenset[int],
+) -> list[tuple[int, dict[str, Any]]]:
+    """Read the exact selected rows from a staff workflow's accepted CSV."""
+    if ref.media_type != STAFF_EXPORT_MEDIA_TYPE:
+        raise LookupError("The original table format cannot be opened in this workflow.")
+    original = read_table_with_rows(store.read(principal, ref), ref.media_type)
+    rows = [(number, cells) for number, cells in original if number in positions]
+    if {number for number, _ in rows} != positions:
+        raise ReviewPending("The contributing rows changed. Open the current records.")
+    return rows
+
+
+def inspect_staff_export(
+    raw: bytes, media_type: str, columns: Sequence[str],
+) -> tuple[int, tuple[int, dict[str, str]] | None]:
+    """Check the preset's required columns and return its reviewed row count and sample."""
+    if media_type != STAFF_EXPORT_MEDIA_TYPE:
+        raise ValueError("Export this input as CSV.")
+    try:
+        rows = read_table_with_rows(raw, media_type)
+        headers = (
+            rows[0][1].keys()
+            if rows
+            else next(csv.reader(io.StringIO(raw.decode("utf-8-sig"), newline="")), ())
+        )
+    except csv.Error as error:
+        raise ValueError(str(error)) from error
+    missing = tuple(field for field in columns if field not in headers)
+    if missing:
+        raise ValueError("Required columns are missing: " + ", ".join(missing) + ".")
+    if not rows:
+        return 0, None
+    row, record = rows[0]
+    return len(rows), (row, {
+        field: str(record[field])[:240] if record[field] is not None else ""
+        for field in columns
+    })

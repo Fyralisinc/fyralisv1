@@ -1,5 +1,9 @@
 # Explicitly deferred work
 
+## 2026-12-07 — Preserve existing qualification holds during consolidation
+
+The all-branch integration does not resume CI, paid/model runs or held performance qualification. Real partner SAP, Windows SDK/company and actual SQL Server/HANA qualification remain open under the existing plans. Existing architecture/lint debt is not closed by a no-new-findings comparison. Final local verification/publication receipts belong to [the consolidation report](../reports/fyralis-all-branch-consolidation-20261207.md).
+
 ## 2026-12-06 — Resume A4/A5/A6 engineering; retain actual qualification gates
 
 The requested bounded OFFLINE extension is complete and independently accepted at production
@@ -633,6 +637,13 @@ closed; 27 obsolete remote branches and the clean obsolete local WhatsApp QA bra
 retired. Exactly the five requested local and remote branches remain. All pre-cleanup refs are
 recoverable from the verified phase-two bundle and backup refs. No cleanup TODO remains for this
 repository-consolidation operation.
+## 2026-12-05 — Qualify Sunday payment closure before Dispatch
+
+The signed balances and saved answers passed. Real automatic closure after the matched Sunday posting remains open. Both corrected Sunday provider-free cases passed. Dispatch reply permissions passed a provider-free signed rehearsal. Corrected real-model runs remain open. [Results](../plans/shaurya-workspace.md#december-5-real-model-results)
+
+## 2026-12-04 — Closed the Tamarind employee-question handoff
+
+The previously rejected draft reached Kiran unchanged. A fresh blind real-model trial then verified delivery, Kiran’s signed reply and the CEO’s revised investigation. [Trial](../plans/shaurya-workspace.md#blind-tamarind-learning-rehearsal)
 
 ## 2026-12-04 — Full CI qualification for Shaurya
 

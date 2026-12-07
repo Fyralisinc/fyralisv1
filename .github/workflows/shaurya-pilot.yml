@@ -37,13 +37,22 @@ jobs:
       - run: npm ci --prefix web
       - name: Verify workflow screens, inbox and morning brief
         run: |
-          npm --prefix web test -- src/app/WorkflowWorkspace.test.tsx src/app/ShauryaInbox.test.tsx src/app/StaffQuestions.test.tsx src/app/MorningBrief.test.tsx src/app/ShauryaShell.test.tsx src/state/ui.test.ts
+          npm --prefix web test -- src/app/WorkflowWorkspace.test.tsx src/app/ShauryaInbox.test.tsx src/app/StaffQuestions.test.tsx src/app/MorningBrief.test.tsx src/app/ShauryaShell.test.tsx src/app/AskConversationContext.test.tsx src/state/ui.test.ts
           VITE_FYRALIS_RELEASE_ID="$GITHUB_SHA" npm --prefix web run build
       - name: Exercise signed roles, handoffs and renewed questions
         run: |
           uv run --frozen pytest -q \
             tests/product/test_record_followups_http.py \
             tests/product/test_shaurya_three_role_followup.py \
+            tests/product/test_shaurya_staff_runtime.py \
+            tests/product/test_company_ask_workflow_discovery.py \
+            tests/product/test_collections_ask_cutoff.py \
+            tests/product/test_staff_collections_evidence.py \
+            tests/product/test_staff_workflow_evidence.py \
+            tests/product/test_daily_ask_evidence.py \
+            tests/product/test_shaurya_tamarind_inquiry_recovery.py \
+            tests/product/test_shaurya_tamarind_model_gate.py \
+            tests/product/test_whatsapp_invoice_report.py \
             tests/product/test_record_followups.py \
             tests/product/test_shaurya_attention.py \
             tests/product/test_staff_workflow_source_followup.py \
