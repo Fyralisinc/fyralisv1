@@ -587,3 +587,471 @@ def test_actual_protocol_rechecks_native_lease_before_every_contact_then_success
     assert contacts == [*expected, "Login", "GET", "Logout"]
     assert native.objects.write_count == native.broker.publish_count == 1
     assert native.slot() == 0 and not returned_pages[-1].session_cleanup_required
+
+
+@pytest.mark.parametrize("reader_failure", [KeyError, RuntimeError])
+@pytest.mark.parametrize("cleanup_required", [False, True])
+def test_receipt_persisted_recovery_skips_unavailable_raw_reader(
+    native: Native,
+    monkeypatch: pytest.MonkeyPatch,
+    reader_failure: type[Exception],
+    cleanup_required: bool,
+) -> None:
+    original: Callable[..., SapB1PageV1] = acquisition.__dict__["read_page"]
+
+    def page(*args: Any, **kwargs: Any) -> SapB1PageV1:
+        return replace(original(*args, **kwargs), session_cleanup_required=cleanup_required)
+
+    monkeypatch.setattr(acquisition, "read_page", page)
+
+    def stop(stage: str) -> None:
+        if stage == "receipt_persisted":
+            raise RuntimeError("injected loss before cursor CAS")
+
+    with pytest.raises(RuntimeError, match="before cursor CAS"):
+        replace(native.executor(), after_stage=stop).process_one(resource_id="Items:live")
+    assert native.cursor_version() == 0 and native.slot() == 1
+    with native.connect() as connection:
+        capture_id = connection.execute(
+            "SELECT capture_id FROM connector_runtime.raw_capture_attempts "
+            "WHERE connector_installation_id=%s",
+            (native.installation.connector_installation_id,),
+        ).fetchone()[0]
+    recorded = native.state.capture_attempt(native.installation, capture_id)
+    assert recorded.receipt is not None and recorded.status != "complete"
+    reads: list[str] = []
+
+    class UnavailableReader:
+        def read(self, key: str) -> bytes:
+            reads.append(key)
+            raise reader_failure("original raw storage unavailable")
+
+    recovered = replace(native.executor(), reader=UnavailableReader()).process_one(
+        resource_id="Items:live"
+    )
+    assert recovered is not None and recovered.cursor.cursor_version == 1
+    assert recovered.attempt.capture_id == capture_id and recovered.receipt == recorded.receipt
+    assert recovered.attempt.provider_condition == recorded.provider_condition
+    assert native.calls == ["credential", "provider"] and reads == []
+    assert native.objects.write_count == native.broker.publish_count == 1 and native.slot() == 0
+    with native.connect() as connection:
+        assert connection.execute(
+            "SELECT paused FROM connector_runtime.ingestion_installations "
+            "WHERE connector_installation_id=%s",
+            (native.installation.connector_installation_id,),
+        ).fetchone() == (cleanup_required,)
+    if cleanup_required:
+        with pytest.raises(AcquisitionStateConflict):
+            native.executor().process_one(resource_id="Items:live")
+        native.state.set_paused(
+            native.installation,
+            paused=False,
+            operator_id="test-operator",
+            reason="external SAP session cleanup completed",
+            now=NOW,
+        )
+        native.raw = (FIXTURE_ROOT / "fixture_alpha-items-v1-page1.json").read_bytes()
+        monkeypatch.setattr(acquisition, "read_page", original)
+        corrected = native.executor().process_one(resource_id="Items:live")
+        assert corrected is not None and corrected.cursor.cursor_version == 2
+        assert native.calls == ["credential", "provider", "credential", "provider"]
+
+
+@pytest.mark.parametrize("revocation", ["generation", "resource", "lease"])
+def test_receipt_recovery_rechecks_current_fences_then_authorized_restore_succeeds(
+    native: Native,
+    revocation: str,
+) -> None:
+    def stop(stage: str) -> None:
+        if stage == "receipt_persisted":
+            raise RuntimeError("injected receipt crash")
+
+    with pytest.raises(RuntimeError, match="receipt crash"):
+        replace(native.executor(), after_stage=stop).process_one(resource_id="Items:live")
+    executor = native.executor()
+    original = executor.state.capture_attempt
+
+    def withdraw(*args: Any, **kwargs: Any) -> Any:
+        attempt = original(*args, **kwargs)
+        if revocation == "generation":
+            native.advance_generation()
+        else:
+            with native.connect() as connection:
+                assignment = "enabled=false" if revocation == "resource" else "lease_expires_at=%s"
+                values = () if revocation == "resource" else (NOW - timedelta(seconds=1),)
+                connection.execute(
+                    "UPDATE connector_runtime.ingestion_resources SET "
+                    + assignment
+                    + " WHERE connector_installation_id=%s",
+                    (*values, native.installation.connector_installation_id),
+                )
+        return attempt
+
+    executor.state.capture_attempt = withdraw  # type: ignore[method-assign]
+
+    class NoRead:
+        def read(self, key: str) -> bytes:
+            raise AssertionError("receipt recovery must not fetch raw objects")
+
+    executor.reader = NoRead()
+    with pytest.raises(AcquisitionStateConflict):
+        executor.process_one(resource_id="Items:live")
+    assert native.cursor_version() == 0 and native.calls == ["credential", "provider"]
+    assert native.objects.write_count == native.broker.publish_count == 1
+    if revocation == "resource":
+        # Fixture-only explicit restoration; register_resource forbids changing flags in place.
+        with native.connect() as connection:
+            connection.execute(
+                "UPDATE connector_runtime.ingestion_resources SET enabled=true "
+                "WHERE connector_installation_id=%s",
+                (native.installation.connector_installation_id,),
+            )
+    recovered = replace(
+        native.executor(), reader=NoRead(), clock=lambda: NOW + timedelta(seconds=61)
+    ).process_one(resource_id="Items:live")
+    assert recovered is not None and recovered.cursor.cursor_version == 1
+    contacts = ["credential", "provider"] * (2 if revocation == "generation" else 1)
+    assert native.calls == contacts and native.slot() == 0
+
+
+def alternate_executor(native: Native, method: str, *, page_reader=None):
+    from fyralis.connectors.sap_b1.alternate_types import (
+        METHOD_CONFIG_ADAPTER,
+        sap_b1_alternate_authority_digest,
+    )
+    from fyralis.connectors.sap_b1.extraction import encode_extraction
+    from fyralis.connectors.sap_b1.types import FINAL_CURSOR
+    from tests.connectors.test_sap_b1_alternate_contracts import profile, record
+
+    config = METHOD_CONFIG_ADAPTER.validate_python(profile(method))
+    native.installation = native.installation.model_copy(
+        update={
+            "authority_digest": sap_b1_alternate_authority_digest(config),
+            "credential_reference": config.credential_ref,
+        }
+    )
+    native.advance_generation()
+    page = encode_extraction(config, (record(),), "", FINAL_CURSOR, True)
+
+    def read(before, check):
+        check()
+        native.calls.append("alternate")
+        assert before == ""
+        return page
+
+    return replace(
+        native.executor(), config=config, alternate_page_reader=page_reader or read
+    ), page
+
+
+@pytest.mark.parametrize("method", ["database", "di_api"])
+@pytest.mark.parametrize("denial", ["digest", "credential", "resource", "generation", "paused"])
+def test_alt02_exact_binding_denies_before_reader_then_corrected_native_capture(
+    native: Native, method: str, denial: str
+):
+    executor, page = alternate_executor(native, method)
+    denied = replace(executor)
+    if denial == "digest":
+        denied.installation = executor.installation.model_copy(
+            update={"authority_digest": "f" * 64}
+        )
+    elif denial == "credential":
+        denied.installation = executor.installation.model_copy(
+            update={"credential_reference": "secret://foreign"}
+        )
+    elif denial == "generation":
+        denied.installation = executor.installation.model_copy(
+            update={"installation_generation": 1}
+        )
+    elif denial == "paused":
+        native.state.set_paused(
+            native.installation, paused=True, operator_id="fixture", reason="withheld", now=NOW
+        )
+    with pytest.raises(AcquisitionStateConflict):
+        denied.process_one(resource_id="Orders" if denial == "resource" else "Items:live")
+    assert native.calls == [] and native.cursor_version() == 0 and native.slot() == 0
+    assert native.objects.write_count == native.broker.publish_count == 0
+    if denial == "paused":
+        native.state.set_paused(
+            native.installation,
+            paused=False,
+            operator_id="fixture",
+            reason="approved correction",
+            now=NOW,
+        )
+    captured = executor.process_one(resource_id="Items:live")
+    assert captured.cursor.cursor_version == 1 and captured.cursor.cycle_complete
+    assert native.objects.read(captured.receipt.object_receipt.object_key) == page.raw_response
+    assert captured.receipt.ingress_kind == "sap_b1_" + method + "_poll"
+    assert native.calls == ["alternate"] and native.slot() == 0
+
+
+@pytest.mark.parametrize("method", ["database", "di_api"])
+@pytest.mark.parametrize("fault", ["foreign_config", "foreign_before", "forged_metadata"])
+def test_alt02_exact_bytes_own_native_progress_not_callback_metadata(
+    native: Native, method: str, fault: str
+):
+    from fyralis.connectors.sap_b1.extraction import encode_extraction, encode_key_cursor
+    from fyralis.connectors.sap_b1.types import FINAL_CURSOR
+    from tests.connectors.test_sap_b1_alternate_contracts import record
+
+    executor, page = alternate_executor(native, method)
+    if fault == "foreign_config":
+        foreign = executor.config.model_copy(update={"stable_extract_id": "foreign:extract"})
+        returned = encode_extraction(foreign, (record(),), "", FINAL_CURSOR, True)
+    elif fault == "foreign_before":
+        before = encode_key_cursor(executor.config, "I-000")
+        returned = encode_extraction(executor.config, (record(),), before, FINAL_CURSOR, True)
+    else:
+        returned = replace(
+            page, raw_digest="0" * 64, cursor_after="forged", cycle_complete=False, records=()
+        )
+    executor.alternate_page_reader = lambda before, check: returned
+    if fault == "forged_metadata":
+        captured = executor.process_one(resource_id="Items:live")
+        assert captured.cursor.cycle_complete and captured.attempt.page_digest == page.raw_digest
+    else:
+        with pytest.raises(SapB1Failure, match="invalid_extraction"):
+            executor.process_one(resource_id="Items:live")
+        assert native.cursor_version() == 0 and native.slot() == 1
+        assert native.objects.write_count == native.broker.publish_count == 0
+        executor.alternate_page_reader = lambda before, check: page
+        with pytest.raises(AcquisitionStateConflict, match="slot exhausted"):
+            executor.process_one(resource_id="Items:live")
+        # Explicit approved successor retains the old exhausted slot, never resets it.
+        native.advance_generation()
+        corrected = replace(executor, installation=native.installation).process_one(
+            resource_id="Items:live"
+        )
+        assert corrected.cursor.cycle_complete and native.cursor_version() == 1
+
+
+@pytest.mark.parametrize("method", ["database", "di_api"])
+def test_alt02_handoff_fences_withdrawal_and_receipt_first_recovery(native: Native, method: str):
+    executor, page = alternate_executor(native, method)
+
+    def stop(stage):
+        if stage == "receipt_persisted":
+            raise RuntimeError("alternate receipt crash")
+
+    with pytest.raises(RuntimeError, match="receipt crash"):
+        replace(executor, after_stage=stop).process_one(resource_id="Items:live")
+    assert native.cursor_version() == 0 and native.slot() == 1
+
+    class NoRead:
+        def read(self, key):
+            raise AssertionError("receipt handoff cannot read source or objects")
+
+    def no_source(before, check):
+        raise AssertionError("receipt handoff cannot refetch source")
+
+    native.state.set_paused(
+        native.installation, paused=True, operator_id="fixture", reason="withdrawn", now=NOW
+    )
+    recovered = replace(executor, alternate_page_reader=no_source, reader=NoRead())
+    with pytest.raises(AcquisitionStateConflict):
+        recovered.process_one(resource_id="Items:live")
+    assert native.cursor_version() == 0 and native.slot() == 1
+    native.state.set_paused(
+        native.installation, paused=False, operator_id="fixture", reason="approved restore", now=NOW
+    )
+    result = recovered.process_one(resource_id="Items:live")
+    assert result.cursor.cycle_complete and result.attempt.page_digest == page.raw_digest
+    assert native.calls == ["alternate"]
+    assert native.objects.write_count == native.broker.publish_count == 1 and native.slot() == 0
+
+
+@pytest.mark.parametrize("method", ["database", "di_api"])
+def test_alt03_native_registration_rejects_unknown_then_exact_bytes_reach_canonical(
+    native: Native, method: str
+):
+    from fyralis.app.sap_b1_ingestion_capability import sap_b1_evidence_registration_v1
+    from fyralis.connectors.runtime import RawDeliveryV1, deserialize_raw_capture_message
+    from fyralis.connectors.sap_b1.normalization import SapB1RawNormalizerV1
+    from fyralis.evidence import EvidenceLedger
+    from fyralis.ingestion import deserialize_normalized_envelope, serialize_normalized_envelope_v1
+    from fyralis.ingestion.outcomes import NormalizedDeliveryV1
+    from fyralis.ingestion.sap_b1 import TrustedSapB1AlternateAuthorityV1
+    from tests.connectors.test_sap_b1_normalization import authority_and_descriptor
+
+    executor, page = alternate_executor(native, method)
+    capture = executor.process_one(resource_id="Items:live")
+    raw_delivery = RawDeliveryV1(
+        stream_name="fyralis.v1.raw.sap_b1",
+        partition=0,
+        offset=1,
+        message=native.broker.messages[0],
+    )
+    bindings = {
+        (str(native.installation.tenant_id), str(native.installation.source_instance_id)): (
+            executor.config,
+        )
+    }
+    outputs = SapB1RawNormalizerV1(bindings)(
+        deserialize_raw_capture_message(raw_delivery.message), page.raw_response, raw_delivery
+    )
+    envelope = deserialize_normalized_envelope(outputs[0].payload)
+    _, descriptor = authority_and_descriptor(envelope)
+    EvidenceLedger(native.connect).register_source(descriptor)
+    registration = sap_b1_evidence_registration_v1(
+        native.connect,
+        (native.installation,),
+        authority_connect=native.connect,
+        clock=lambda: NOW,
+        bindings=bindings,
+    )
+    authority = registration.authority_loader(envelope.authority_assertion)
+    assert isinstance(authority, TrustedSapB1AlternateAuthorityV1)
+    assert authority.authority_digest == native.installation.authority_digest
+    for offset, version_field, wrong, reason in [
+        (2, "normalizer_version", "unknown-v99", "normalizer_version_mismatch"),
+        (
+            3,
+            "parser_version",
+            "sap-b1-page-v1",
+            "adapter_rejected:native_signal_semantics_mismatch",
+        ),
+        (
+            4,
+            "connector_version",
+            "sap-b1-capture-v1",
+            "adapter_rejected:native_signal_semantics_mismatch",
+        ),
+    ]:
+        forged = envelope.model_copy(
+            update={
+                "root": envelope.root.model_copy(
+                    update={
+                        "producer_versions": envelope.producer_versions.model_copy(
+                            update={version_field: wrong}
+                        )
+                    }
+                )
+            }
+        )
+        outcome = registration.coordinator(
+            NormalizedDeliveryV1(
+                cluster_id="alternate-fixture",
+                stream_name="fyralis.v1.normalized.sap_b1",
+                partition=0,
+                offset=offset,
+                envelope_bytes=serialize_normalized_envelope_v1(forged),
+            ),
+            authority,
+            descriptor,
+        )
+        assert outcome.outcome == "QUARANTINED" and outcome.reason == reason
+    with native.connect() as connection:
+        assert connection.execute("SELECT count(*) FROM evidence.items").fetchone() == (0,)
+    registration.authority_observer(envelope, authority)
+    exact = NormalizedDeliveryV1(
+        cluster_id="alternate-fixture",
+        stream_name="fyralis.v1.normalized.sap_b1",
+        partition=0,
+        offset=5,
+        envelope_bytes=outputs[0].payload,
+    )
+    outcome = registration.coordinator(exact, authority, descriptor)
+    assert outcome.outcome == "EVIDENCE_STORED_PENDING_GROUNDING"
+    repeated = registration.coordinator(exact, authority, descriptor)
+    assert repeated == outcome
+    from fyralis.app.sap_b1_runtime import build_sap_b1_evidence_worker_v1
+    from tests.app.test_evidence_coordinator_worker import FakeConsumer
+
+    consumer = FakeConsumer(
+        [
+            RawDeliveryV1(
+                stream_name=exact.stream_name, partition=0, offset=6, message=outputs[0].payload
+            )
+        ]
+    )
+    worker = build_sap_b1_evidence_worker_v1(
+        connect=native.connect,
+        authority_connect=native.connect,
+        installations=(native.installation,),
+        consumer=consumer,
+        cluster_id="alternate-fixture",
+        clock=lambda: NOW,
+        bindings=bindings,
+    )
+    assert worker.process_one().outcome == "EVIDENCE_STORED_PENDING_GROUNDING"
+    assert len(consumer.commits) == 1
+    with native.connect() as connection:
+        assert connection.execute("SELECT count(*) FROM evidence.items").fetchone() == (1,)
+        receipt = connection.execute(
+            "SELECT raw_lineage,validated_authority FROM ingestion.normalized_delivery_receipts WHERE evidence_id=%s ORDER BY offset_id LIMIT 1",
+            (str(outcome.evidence_id),),
+        ).fetchone()
+    assert receipt[0]["raw_content_digest"] == capture.attempt.page_digest
+    assert receipt[1]["authority_digest"] == native.installation.authority_digest
+
+
+@pytest.mark.parametrize("method", ["database", "di_api"])
+def test_alt02_receipt_handoff_rejects_stored_other_method_before_any_reads(
+    native: Native, method: str, monkeypatch
+):
+    executor, _ = alternate_executor(native, method)
+    complete = acquisition.complete_erp_capture_v1
+
+    def wrong_method(**kwargs):
+        kwargs["command"] = kwargs["command"].model_copy(update={"ingress_kind": "sap_b1_poll"})
+        return complete(**kwargs)
+
+    def stop(stage):
+        if stage == "receipt_persisted":
+            raise RuntimeError("retained foreign method receipt")
+
+    monkeypatch.setattr(acquisition, "complete_erp_capture_v1", wrong_method)
+    with pytest.raises(RuntimeError, match="foreign method receipt"):
+        replace(executor, after_stage=stop).process_one(resource_id="Items:live")
+    monkeypatch.setattr(acquisition, "complete_erp_capture_v1", complete)
+    with pytest.raises(AcquisitionStateConflict, match="prepared command binding differs"):
+        executor.process_one(resource_id="Items:live")
+    assert native.calls == ["alternate"] and native.cursor_version() == 0 and native.slot() == 1
+    assert native.objects.write_count == native.broker.publish_count == 1
+    native.advance_generation()
+    corrected = replace(executor, installation=native.installation).process_one(
+        resource_id="Items:live"
+    )
+    assert corrected.cursor.cycle_complete and native.calls == ["alternate", "alternate"]
+
+
+@pytest.mark.parametrize("method", ["database", "di_api"])
+@pytest.mark.parametrize(
+    "accounting",
+    [
+        {"physical_contacts": True},
+        {"physical_contacts": 99},
+        {"physical_contacts": 1},
+        {"logout_contacts": -1},
+    ],
+)
+def test_alt02_invalid_physical_accounting_never_reaches_custody(
+    native: Native, method: str, accounting
+):
+    executor, page = alternate_executor(native, method)
+    executor.alternate_page_reader = lambda before, check: replace(page, **accounting)
+    with pytest.raises(SapB1Failure, match="invalid_extraction"):
+        executor.process_one(resource_id="Items:live")
+    assert native.cursor_version() == 0 and native.slot() == 1
+    assert native.objects.write_count == native.broker.publish_count == 0
+    exhausted_generation = native.installation.installation_generation
+    native.advance_generation()
+    corrected_page = replace(
+        page, physical_contacts=5, login_contacts=1, read_contacts=3, logout_contacts=1
+    )
+    corrected = replace(
+        executor,
+        installation=native.installation,
+        alternate_page_reader=lambda before, check: corrected_page,
+    ).process_one(resource_id="Items:live")
+    assert corrected.cursor.cycle_complete and native.cursor_version() == 1
+    assert corrected.attempt.page_digest == page.raw_digest and native.slot() == 0
+    assert native.objects.write_count == native.broker.publish_count == 1
+    with native.connect() as connection:
+        retained_slot = connection.execute(
+            "SELECT provider_attempts_for_cursor FROM connector_runtime.ingestion_resources "
+            "WHERE connector_installation_id=%s AND installation_generation=%s",
+            (native.installation.connector_installation_id, exhausted_generation),
+        ).fetchone()
+    assert retained_slot == (1,)

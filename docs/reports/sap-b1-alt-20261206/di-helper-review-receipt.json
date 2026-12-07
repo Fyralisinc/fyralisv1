@@ -1,0 +1,83 @@
+{
+  "qualification": "OFFLINE component/helper only; native acceptance pending",
+  "integrated_source": "d265e557",
+  "reviewed_donors": [
+    "a8e7886f",
+    "ab7d397d",
+    "7dbecf12",
+    "6d72dec9",
+    "1e01115b"
+  ],
+  "runtime": {
+    "dotnet_sdk": "10.0.404",
+    "executable_sha256": "99eb018192769d9964612afa04914e3c56187d87de1918426c0ade866db467a8"
+  },
+  "retained_runs": [
+    {
+      "receipt": "di-hardening-final.xml",
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "36",
+      "time": "40.110",
+      "timestamp": "2026-12-06T12:45:25.589536+05:45",
+      "hostname": "Anton"
+    },
+    {
+      "receipt": "di-hardening-unreaped-final.xml",
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "1",
+      "time": "0.172",
+      "timestamp": "2026-12-06T12:47:07.614611+05:45",
+      "hostname": "Anton"
+    },
+    {
+      "receipt": "di-com-refusal.xml",
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "4",
+      "time": "0.448",
+      "timestamp": "2026-12-06T12:53:38.904205+05:45",
+      "hostname": "Anton"
+    }
+  ],
+  "source_sha256": {
+    "src/fyralis/connectors/sap_b1/di_api.py": "e44f7a864dd359ef856ba06daf7b50e4bfeb6464c75d68f8218304ced97e5dbe",
+    "services/sap-b1-di-helper/Program.cs": "06387fe6389d3701805d445c2d311a5396a0fab71c3dbd5558a7752975e84144",
+    "services/sap-b1-di-helper/SapB1DiHelper.csproj": "12d30ca41f7047faec782b16ecdd6510bc8c003ed8d8923035e0c88524759382",
+    "services/sap-b1-di-helper/global.json": "dda54844ea19b5ec594cb53f6095c76fd876de8386c69c4bd0859c435988d5a2"
+  },
+  "master_review": [
+    "Actual final Python reader, C# helper, project, README and tests reviewed",
+    "All eight startup/teardown review defects corrected before integration",
+    "Independent QA unsupported-COM classification defect corrected before credentials/process",
+    "Strict mypy on reader and changed-file architecture/lint/format passed",
+    "Truthful nested iteration/property counters reviewed; strict extra/missing/duplicate field rejection retained"
+  ],
+  "limitations": [
+    "Actual COM backend not implemented: engineering gap",
+    "Current six-field Decimal38 fixture is not an actual SAP SDK mapping",
+    "No actual Windows STA/COM/SDK/company qualification",
+    "Native DI app witness and independent consolidated QA pending"
+  ],
+  "nested_trace_correction": {
+    "historical_claim_invalidated": "32 selected keys mislabeled as all enumeration steps",
+    "executed_cases": 5,
+    "result": "passed",
+    "enumeration_candidates": 160,
+    "lookup_candidates": 1024,
+    "selected_keys": 32,
+    "actual_field_accesses": 192,
+    "projection_serializations": 32,
+    "releases": 5,
+    "top_level_operations": 52,
+    "private_receipt": "di-nested-manifest.json",
+    "old_receipts": "retained unchanged with invalidation sidecar"
+  }
+}

@@ -613,7 +613,7 @@ def read_existing_app(connect, installation, *, clock=None, after_evidence_id=""
     }
 
 
-def drain_sync_deliveries(pipeline, connect, installation, objects):
+def drain_sync_deliveries(pipeline, connect, installation, objects, *, page_record_count=None):
     """Await exact latest native page receipts, never equate an empty poll with completion.
 
     Ordered resource affinity means the latest page's canonical completion also fences
@@ -646,8 +646,10 @@ def drain_sync_deliveries(pipeline, connect, installation, objects):
         raw = objects.read(receipt.object_receipt.object_key)
         if hashlib.sha256(raw).hexdigest() != receipt.page_digest:
             raise RuntimeError("native sync raw receipt integrity differs")
-        count = len(json.loads(raw)["value"])
-        if count > 8:
+        count = (
+            len(json.loads(raw)["value"]) if page_record_count is None else page_record_count(raw)
+        )
+        if type(count) is not int or not 0 <= count <= 8:
             raise RuntimeError("native sync page record bound exceeded")
         control_digest = hashlib.sha256(
             canonical(

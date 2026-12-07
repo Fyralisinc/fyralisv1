@@ -830,3 +830,66 @@ def test_disposable_postgres_s3_kafka_cursor_last_composition(
     finally:
         publisher.close()
         store.close()
+
+
+def test_disabled_resource_fences_existing_lease_io_and_receipt_handoff_then_restores(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+) -> None:
+    state = PostgresAcquisitionState(connection_factory)
+    current = installation()
+    selected = resource(current)
+    state.register_installation(current, now=NOW)
+    state.register_resource(selected, now=NOW)
+    lease = state.acquire_next_lease(
+        current, owner_id="withdrawal-proof", now=NOW, ttl=timedelta(minutes=1)
+    )
+    objects, broker = InMemoryRawObjectStore(), InMemoryRawBroker()
+
+    def stop(stage: str) -> None:
+        if stage == "receipt_persisted":
+            raise RuntimeError("injected cursor gap")
+
+    with pytest.raises(RuntimeError, match="cursor gap"):
+        capture_and_advance_raw_page_v1(
+            state,
+            current,
+            lease,
+            command(current),
+            page(),
+            cursor_after="page-2",
+            cycle_complete=False,
+            next_eligible_at=NOW,
+            objects=objects,
+            broker=broker,
+            now=NOW,
+            after_stage=stop,
+        )
+    recorded = state.capture_attempt(current, command(current).capture_id)
+    assert recorded.receipt is not None
+    with connection_factory() as connection:
+        connection.execute(
+            "UPDATE connector_runtime.ingestion_resources SET enabled=false WHERE tenant_id=%s",
+            (current.tenant_id,),
+        )
+    with pytest.raises(AcquisitionStateConflict):
+        state.assert_lease(current, lease, now=NOW)
+    with (
+        pytest.raises(AcquisitionStateConflict),
+        state.guard_leased_io(current, lease, clock=lambda: NOW),
+    ):
+        pytest.fail("disabled resource must not enter guarded I/O")
+    with pytest.raises(AcquisitionStateConflict):
+        state.advance_cursor(current, lease, command(current).capture_id, now=NOW)
+    assert state.cursor(current, selected).cursor_version == 0
+    # Explicit fixture correction preserves original receipt and unexpired lease identity.
+    with connection_factory() as connection:
+        connection.execute(
+            "UPDATE connector_runtime.ingestion_resources SET enabled=true WHERE tenant_id=%s",
+            (current.tenant_id,),
+        )
+    state.assert_lease(current, lease, now=NOW)
+    with state.guard_leased_io(current, lease, clock=lambda: NOW) as check:
+        check()
+    result = state.advance_cursor(current, lease, command(current).capture_id, now=NOW)
+    assert result.cursor.cursor_version == 1 and result.receipt == recorded.receipt
+    assert objects.write_count == broker.publish_count == 1

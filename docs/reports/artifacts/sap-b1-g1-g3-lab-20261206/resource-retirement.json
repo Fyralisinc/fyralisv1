@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-06",
+  "test_databases_remaining": 0,
+  "catalog_at_stop": [
+    [
+      "postgres",
+      5
+    ],
+    [
+      "template0",
+      4
+    ],
+    [
+      "template1",
+      1
+    ]
+  ],
+  "other_clients_at_stop": 0,
+  "owned_pg17_stopped_smart": true,
+  "retained": "stopped empty PG17 cluster/system databases and private compact/full receipts; no cluster files deleted",
+  "company_databases_or_copies_touched": 0,
+  "disk_free_bytes": 17147604992,
+  "owned_worktrees_retired": 3,
+  "remaining_worktree": "main checkout only",
+  "donor_branches_and_commits_preserved": true,
+  "native_harness_containers_remaining": 0
+}

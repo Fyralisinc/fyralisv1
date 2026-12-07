@@ -9,8 +9,14 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from fyralis.connectors.runtime import AcquisitionLaneV1, AcquisitionStateConflict
-from fyralis.connectors.sap_b1.acquisition import SapB1CloudExecutorV1
+from fyralis.connectors import (
+    AcquisitionLaneV1,
+    AcquisitionStateConflict,
+    SapB1CloudExecutorV1,
+    SapB1CoverageControlV1,
+    SapB1CoverageReportV1,
+    SapB1CoverageVerifierV1,
+)
 
 
 @dataclass(frozen=True)
@@ -18,6 +24,12 @@ class SapB1SyncCycleResultV1:
     pages: int
     completed_resources: tuple[str, ...]
     stopped: bool
+
+
+@dataclass(frozen=True)
+class SapB1VerifiedSyncCycleResultV1:
+    transport: SapB1SyncCycleResultV1
+    coverage: SapB1CoverageReportV1
 
 
 @dataclass
@@ -29,6 +41,18 @@ class SapB1SyncRunnerV1:
     ground_and_authorize: Callable[[], object]
     shutdown_requested: Callable[[], bool] = lambda: False
     max_pages: int = 256
+
+    def run_verified_cycle(
+        self, controls: tuple[SapB1CoverageControlV1, ...]
+    ) -> SapB1VerifiedSyncCycleResultV1:
+        """Deliver and ground ordinary work before checking declared coverage controls."""
+        transport = self.run_cycle()
+        coverage = (
+            SapB1CoverageReportV1("incomplete", (), False)
+            if transport.stopped
+            else SapB1CoverageVerifierV1(self.executors).verify(controls)
+        )
+        return SapB1VerifiedSyncCycleResultV1(transport, coverage)
 
     def run_cycle(self) -> SapB1SyncCycleResultV1:
         """Resume each approved scan, or start one new scan of terminal live work.

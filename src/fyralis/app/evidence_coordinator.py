@@ -109,11 +109,21 @@ class EvidenceCapabilityRegistrationV1:
     coordinator: EvidenceCoordinatorCall
     authority_observer: AuthorityObserver | None = None
     retire_delivery: Callable[[RawDeliveryV1, NormalizedEnvelopeV1], bool] | None = None
+    accepted_normalizer_versions: frozenset[str] | None = None
 
     def __post_init__(self) -> None:
         ingestion_topic_v1("normalized", self.source)
         if not self.accepted_normalizer_version.strip():
             raise ValueError("Evidence capability requires an explicit normalizer version")
+        if self.accepted_normalizer_versions is not None and (
+            type(self.accepted_normalizer_versions) is not frozenset
+            or not self.accepted_normalizer_versions
+            or any(
+                not isinstance(v, str) or not v.strip() for v in self.accepted_normalizer_versions
+            )
+            or self.accepted_normalizer_version not in self.accepted_normalizer_versions
+        ):
+            raise ValueError("Evidence capability requires explicit registered versions")
 
 
 class StaticEvidenceCapabilityRegistry:
@@ -349,9 +359,9 @@ class EvidenceCoordinatorWorker:
             )
             self._commit(delivery, outcome.outcome)
             return outcome
-        if (
-            envelope.producer_versions.normalizer_version
-            != registration.accepted_normalizer_version
+        if envelope.producer_versions.normalizer_version not in (
+            registration.accepted_normalizer_versions
+            or frozenset({registration.accepted_normalizer_version})
         ):
             outcome = self.non_evidence_store.quarantine(
                 delivery,

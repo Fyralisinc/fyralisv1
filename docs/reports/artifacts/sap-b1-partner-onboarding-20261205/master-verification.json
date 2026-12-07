@@ -1,0 +1,142 @@
+{
+  "schema_version": "sap-b1-offline-master-receipt-v1",
+  "date": "2026-12-05",
+  "scope": "offline G0 declarations only",
+  "activation_authorized": false,
+  "integration_branch": "codex/fyralis-saurya",
+  "main_checkout_at_execution": "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1",
+  "qa_checkout_at_execution": "/tmp/fyralis-sap-partner-qa-20261205",
+  "required_baseline": "74e39b11",
+  "execution_baseline": "2d1f7b438167aec322a0eec9b173bdb912628a1a",
+  "feature_commit": "53317c6d",
+  "qa_commit": "bd645440",
+  "reviewed_donors": [
+    "649795c6",
+    "4eb8b932",
+    "21a6700d",
+    "ca3c7455"
+  ],
+  "configuration": {
+    "master": {
+      "model": "gpt-6.1-sol",
+      "effort": "high",
+      "verification": "Current session turn_context"
+    },
+    "specialists": {
+      "model": "gpt-6.1-sol",
+      "effort": "medium",
+      "mechanism": "Explicit spawn_agent overrides with fork_turns=none"
+    }
+  },
+  "final_sources": {
+    "src/fyralis/app/sap_b1_partner_onboarding.py": "bebee2c8da248f626a7ee7173c59dc4cbc8c80650c0f26233e9b2b12bbe7b12f",
+    "scripts/check_sap_b1_partner_onboarding.py": "b815ea3226e6c05604d106c2c14d6cc65fe466e940a1c32ab5a2eb62c5412805",
+    "src/fyralis/connectors/__init__.py": "643509fd48f3d71ce2bd54c3a06c4bb6fc63c60812544284b6b797b1634ab90f",
+    "architecture/public_api_snapshot.json": "fa3afd70756892e4091604e4622c54e5f1a1185ec27491bbdfb91e317aa29421",
+    "tests/scripts/test_sap_b1_partner_onboarding_acceptance.py": "1ae96a76d21dcefffd8fc7ae369469e80671e2fdb49a6bdb96260d845c79a9b9"
+  },
+  "final_master_checks": [
+    {
+      "name": "core and contract snapshot",
+      "command": "PYTHONPATH=src:. .venv/bin/python -m pytest -q tests/app/test_sap_b1_partner_onboarding.py tests/architecture/test_contract_snapshot.py -k 'not cli'",
+      "exit_code": 0,
+      "passed": 22
+    },
+    {
+      "name": "actual wrong-company CLI correction",
+      "command": "PYTHONPATH=src:. .venv/bin/python -m pytest -q tests/app/test_sap_b1_partner_onboarding.py::test_cli_wrong_company_then_explicit_correction",
+      "exit_code": 0,
+      "passed": 1
+    },
+    {
+      "name": "independent actual network-declaration CLI correction",
+      "command": "PYTHONPATH='/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/src:/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1' '/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/.venv/bin/python' -m pytest -q -o pythonpath='' tests/scripts/test_sap_b1_partner_onboarding_acceptance.py::test_cli_corrected_profile_completes_actual_local_boundary",
+      "candidate": "main integrated source",
+      "exit_code": 0,
+      "passed": 1
+    },
+    {
+      "name": "strict types",
+      "command": ".venv/bin/python -m mypy --follow-imports=silent --strict src/fyralis/app/sap_b1_partner_onboarding.py scripts/check_sap_b1_partner_onboarding.py",
+      "exit_code": 0,
+      "files": 2
+    },
+    {
+      "name": "scoped Ruff",
+      "files": [
+        "new app module",
+        "new script",
+        "implementation tests",
+        "independent tests"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "format",
+      "files": 5,
+      "includes": "facade and both test files",
+      "exit_code": 0
+    },
+    {
+      "name": "architecture",
+      "command": "check_file(Path(path).resolve()) for new app module and connector facade; default actual SOURCE",
+      "exit_code": 0,
+      "violations": 0
+    },
+    {
+      "name": "facade Ruff debt differential",
+      "comparison": "Counter(code,message,source line) before2d1f7b43 and current; equal",
+      "before": 93,
+      "after": 93,
+      "added": 0,
+      "exit_code": 0
+    },
+    {
+      "name": "staged whitespace and byte identity to reviewed donor21a6700d",
+      "exit_code": 0
+    }
+  ],
+  "independent_evidence": {
+    "receipt": "qa-local-acceptance.json",
+    "passed": 67,
+    "seconds": 193.32,
+    "caveat": "Module8cca and unchanged scriptb815 tested; facade exports added during aggregate. Not a fully frozen dependency receipt. Final import-only mapping reviewed by master and QA Lead; native class/dictionary identity, unchanged schemas, 22core/contracts and2actual CLI correction nodes prove final changed boundary.",
+    "reliability_probes": 10,
+    "reviewers": 3,
+    "acceptance_matrix": {
+      "total": 58,
+      "local_declaration_subsets_passed": 4,
+      "later_unexecuted": 54,
+      "full_partner_G0": "blocked"
+    }
+  },
+  "recovered_findings": [
+    "Three inferred literal type errors corrected with annotations; schemas unchanged.",
+    "New private connector import rejected; exact existing contracts promoted through public facade and one existing model added to snapshot; no baseline exception.",
+    "Initial misconfigured mypy follow-imports=skip and guessed architecture source roots corrected; no suppression.",
+    "Combined cross-worktree pytest collection collided on --historical before tests ran; isolated checkout invocations passed; no infrastructure changes.",
+    "Implementation and tester watchdogs corrected as test-harness limits only; runtime budgets unchanged.",
+    "Interrupted and dependency-changing QA receipts retained separately; never relabeled frozen passes."
+  ],
+  "not_run": [
+    "Full CI (human skip)",
+    "Actual partner G0 confirmation and G1-G8 qualification",
+    "Conditional G9-G11 implementations",
+    "Live SAP or real credentials",
+    "Installed wheel/deployment/restore qualification",
+    "Deferred ERP performance work or reruns",
+    "Model inference, Think or route activation"
+  ],
+  "resource_scope": {
+    "databases_created": 0,
+    "services_activated": 0,
+    "production_contacts": 0,
+    "new_dependencies": 0,
+    "database_migrations": 0,
+    "owned_worktrees_retired_after_clean_integration": 2,
+    "donor_branches_preserved": true,
+    "final_worktree_catalog": "main checkout only"
+  },
+  "final_project_decision": "BLOCKED — PARTNER ACCESS OR INFORMATION",
+  "local_scope_decision": "PASS — offline onboarding engineering only"
+}

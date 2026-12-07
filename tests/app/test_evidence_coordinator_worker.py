@@ -795,3 +795,35 @@ def test_superseded_authority_denial_is_durable_and_idempotent_after_worker_rest
             ("superseded-restart-proof",),
         ).fetchone() == (1,)
         assert connection.execute("SELECT count(*) FROM evidence.items").fetchone() == (0,)
+
+
+@pytest.mark.parametrize(
+    "registered", [None, frozenset({"jira-normalizer-v1", "jira-normalizer-v2"})]
+)
+def test_explicit_normalizer_versions_keep_unknown_rejection_before_authority(registered):
+    loads = []
+    registration = EvidenceCapabilityRegistrationV1(
+        source="jira",
+        accepted_normalizer_version="jira-normalizer-v1",
+        accepted_normalizer_versions=registered,
+        authority_loader=lambda assertion: loads.append(assertion),
+        descriptor_loader=lambda authority: _descriptor(),
+        coordinator=lambda *args: None,
+    )
+
+    class Store(FakeNonEvidenceStore):
+        def quarantine(self, *args, **kwargs):
+            assert kwargs["reason"] == "normalizer_version_mismatch"
+            return super().quarantine(*args, **kwargs)
+
+    value = json.loads(NORMALIZED)
+    value["producer_versions"]["normalizer_version"] = "unknown-v99"
+    consumer = FakeConsumer([_delivery(json.dumps(value).encode())])
+    worker = EvidenceCoordinatorWorker(
+        consumer=consumer,
+        registry=StaticEvidenceCapabilityRegistry((registration,)),
+        non_evidence_store=Store(),
+        cluster_id="fixture",
+    )
+    assert worker.process_one().outcome == "QUARANTINED"
+    assert loads == [] and len(consumer.commits) == 1

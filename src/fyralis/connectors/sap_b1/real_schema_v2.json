@@ -1,0 +1,1028 @@
+{
+  "profile_version": "sap-b1-real-schema-v2",
+  "projection_version": "sap-b1-four-resource-core-v2",
+  "query_set_version": "sap-b1-four-resource-select-v2",
+  "udf_policy": "exclude_all_v2",
+  "qualification": "NOT SAP QUALIFIED; ENGINE/SDK/REAL NOT RUN",
+  "sdk_text": {
+    "layout": "adjacent-value-nullflag-pairs",
+    "null_flags": [
+      "0",
+      "1"
+    ],
+    "null_placeholders": [
+      "empty-string",
+      "null"
+    ],
+    "numeric_variant": "reject",
+    "query_syntax": "CAST/CASE/CONVERT/TO_NVARCHAR require actual SDK qualification"
+  },
+  "limits": {
+    "headers": 8,
+    "header_rows": 9,
+    "document_lines": 16,
+    "page_lines": 128,
+    "child_rows": 129,
+    "response_bytes": 65536,
+    "recordset_rows": 160,
+    "move_next": 160,
+    "eof_checks": 163,
+    "field_cells": 4096,
+    "releases": 64
+  },
+  "currency_policy": {
+    "DocTotal": "native local-currency column; no inferred currency code",
+    "DocTotalFC": "native foreign-currency column",
+    "DocTotalSy": "native system-currency column",
+    "DocCur": "native document currency; no recomputation",
+    "PriceBefDi": "native unit price",
+    "Currency": "native line price currency"
+  },
+  "resources": {
+    "Items": {
+      "table": "OITM",
+      "key": [
+        "ItemCode"
+      ],
+      "object_type": 4,
+      "identity_property": "ItemCode",
+      "fields": [
+        {
+          "name": "ItemCode",
+          "kind": "string",
+          "nullable": false,
+          "length": 50,
+          "engine_types": {
+            "sqlserver": [
+              "NVARCHAR"
+            ],
+            "hana": [
+              "NVARCHAR"
+            ]
+          }
+        },
+        {
+          "name": "ItemName",
+          "kind": "string",
+          "nullable": true,
+          "length": 200,
+          "engine_types": {
+            "sqlserver": [
+              "NVARCHAR"
+            ],
+            "hana": [
+              "NVARCHAR"
+            ]
+          }
+        },
+        {
+          "name": "validFor",
+          "kind": "enum",
+          "nullable": false,
+          "length": 1,
+          "values": [
+            "Y",
+            "N"
+          ],
+          "engine_types": {
+            "sqlserver": [
+              "VARCHAR",
+              "NVARCHAR"
+            ],
+            "hana": [
+              "VARCHAR",
+              "NVARCHAR"
+            ]
+          }
+        },
+        {
+          "name": "UpdateDate",
+          "kind": "date",
+          "nullable": true,
+          "engine_types": {
+            "sqlserver": [
+              "DATETIME",
+              "DATE"
+            ],
+            "hana": [
+              "DATE"
+            ]
+          }
+        },
+        {
+          "name": "UpdateTS",
+          "kind": "integer",
+          "nullable": true,
+          "minimum": 0,
+          "maximum": 2147483647,
+          "engine_types": {
+            "sqlserver": [
+              "INT"
+            ],
+            "hana": [
+              "INTEGER"
+            ]
+          }
+        },
+        {
+          "name": "AvgPrice",
+          "kind": "decimal",
+          "nullable": true,
+          "precision": 19,
+          "scale": 6,
+          "engine_types": {
+            "sqlserver": [
+              "DECIMAL",
+              "NUMERIC"
+            ],
+            "hana": [
+              "DECIMAL"
+            ]
+          }
+        }
+      ],
+      "queries": {
+        "sqlserver": {
+          "database": {
+            "header_first": "SELECT TOP (9) [ItemCode], [ItemName], [validFor], [UpdateDate], [UpdateTS], [AvgPrice] FROM [{schema}].[OITM] ORDER BY CONVERT(VARBINARY(100), [ItemCode])",
+            "header_after": "SELECT TOP (9) [ItemCode], [ItemName], [validFor], [UpdateDate], [UpdateTS], [AvgPrice] FROM [{schema}].[OITM] WHERE CONVERT(VARBINARY(100), [ItemCode]) > {cursor} ORDER BY CONVERT(VARBINARY(100), [ItemCode])"
+          },
+          "sdk_text": {
+            "header_first": "SELECT TOP (9) CAST([ItemCode] AS NVARCHAR(50)), CAST(CASE WHEN [ItemCode] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([ItemName] AS NVARCHAR(200)), CAST(CASE WHEN [ItemName] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([validFor] AS NVARCHAR(1)), CAST(CASE WHEN [validFor] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CONVERT(NVARCHAR(10), [UpdateDate], 23), CAST(CASE WHEN [UpdateDate] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([UpdateTS] AS NVARCHAR(80)), CAST(CASE WHEN [UpdateTS] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([AvgPrice] AS NVARCHAR(80)), CAST(CASE WHEN [AvgPrice] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)) FROM [{schema}].[OITM] ORDER BY CONVERT(VARBINARY(100), [ItemCode])",
+            "header_after": "SELECT TOP (9) CAST([ItemCode] AS NVARCHAR(50)), CAST(CASE WHEN [ItemCode] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([ItemName] AS NVARCHAR(200)), CAST(CASE WHEN [ItemName] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([validFor] AS NVARCHAR(1)), CAST(CASE WHEN [validFor] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CONVERT(NVARCHAR(10), [UpdateDate], 23), CAST(CASE WHEN [UpdateDate] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([UpdateTS] AS NVARCHAR(80)), CAST(CASE WHEN [UpdateTS] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([AvgPrice] AS NVARCHAR(80)), CAST(CASE WHEN [AvgPrice] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)) FROM [{schema}].[OITM] WHERE CONVERT(VARBINARY(100), [ItemCode]) > {cursor} ORDER BY CONVERT(VARBINARY(100), [ItemCode])"
+          }
+        },
+        "hana": {
+          "database": {
+            "header_first": "SELECT \"ItemCode\", \"ItemName\", \"validFor\", \"UpdateDate\", \"UpdateTS\", \"AvgPrice\" FROM \"{schema}\".\"OITM\" ORDER BY STRTOBIN(\"ItemCode\", 'UTF-16BE') LIMIT 9",
+            "header_after": "SELECT \"ItemCode\", \"ItemName\", \"validFor\", \"UpdateDate\", \"UpdateTS\", \"AvgPrice\" FROM \"{schema}\".\"OITM\" WHERE STRTOBIN(\"ItemCode\", 'UTF-16BE') > {cursor} ORDER BY STRTOBIN(\"ItemCode\", 'UTF-16BE') LIMIT 9"
+          },
+          "sdk_text": {
+            "header_first": "SELECT CAST(\"ItemCode\" AS NVARCHAR(50)), CAST(CASE WHEN \"ItemCode\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"ItemName\" AS NVARCHAR(200)), CAST(CASE WHEN \"ItemName\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"validFor\" AS NVARCHAR(1)), CAST(CASE WHEN \"validFor\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), TO_NVARCHAR(\"UpdateDate\", 'YYYY-MM-DD'), CAST(CASE WHEN \"UpdateDate\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"UpdateTS\" AS NVARCHAR(80)), CAST(CASE WHEN \"UpdateTS\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"AvgPrice\" AS NVARCHAR(80)), CAST(CASE WHEN \"AvgPrice\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)) FROM \"{schema}\".\"OITM\" ORDER BY STRTOBIN(\"ItemCode\", 'UTF-16BE') LIMIT 9",
+            "header_after": "SELECT CAST(\"ItemCode\" AS NVARCHAR(50)), CAST(CASE WHEN \"ItemCode\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"ItemName\" AS NVARCHAR(200)), CAST(CASE WHEN \"ItemName\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"validFor\" AS NVARCHAR(1)), CAST(CASE WHEN \"validFor\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), TO_NVARCHAR(\"UpdateDate\", 'YYYY-MM-DD'), CAST(CASE WHEN \"UpdateDate\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"UpdateTS\" AS NVARCHAR(80)), CAST(CASE WHEN \"UpdateTS\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"AvgPrice\" AS NVARCHAR(80)), CAST(CASE WHEN \"AvgPrice\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)) FROM \"{schema}\".\"OITM\" WHERE STRTOBIN(\"ItemCode\", 'UTF-16BE') > {cursor} ORDER BY STRTOBIN(\"ItemCode\", 'UTF-16BE') LIMIT 9"
+          }
+        }
+      },
+      "required_unique_key": [
+        "ItemCode"
+      ],
+      "metadata_queries": {
+        "sqlserver": {
+          "database": "SELECT TOP (20) t.name, c.name, TYPE_NAME(c.user_type_id), CASE WHEN TYPE_NAME(c.user_type_id) = 'nvarchar' THEN c.max_length / 2 ELSE c.max_length END, c.precision, c.scale, c.is_nullable, CASE WHEN (t.name = 'OITM' AND EXISTS (SELECT 1 FROM sys.indexes i WHERE i.object_id = t.object_id AND i.is_unique = 1 AND i.is_disabled = 0 AND i.is_hypothetical = 0 AND i.has_filter = 0 AND EXISTS (SELECT 1 FROM sys.index_columns ic JOIN sys.columns kc ON kc.object_id = ic.object_id AND kc.column_id = ic.column_id WHERE ic.object_id = i.object_id AND ic.index_id = i.index_id AND ic.key_ordinal = 1 AND kc.name = 'ItemCode') AND NOT EXISTS (SELECT 1 FROM sys.index_columns extra WHERE extra.object_id = i.object_id AND extra.index_id = i.index_id AND extra.key_ordinal > 1))) THEN 1 ELSE 0 END, c.is_computed FROM sys.tables t JOIN sys.schemas s ON s.schema_id = t.schema_id JOIN sys.columns c ON c.object_id = t.object_id WHERE s.name = ? AND ((t.name = 'OITM' AND c.name IN ('ItemCode', 'ItemName', 'validFor', 'UpdateDate', 'UpdateTS', 'AvgPrice'))) ORDER BY t.name, c.column_id",
+          "sdk_text": "SELECT TOP (20) CAST(t.name AS NVARCHAR(128)), CAST(c.name AS NVARCHAR(128)), UPPER(TYPE_NAME(c.user_type_id)), CAST(CASE WHEN TYPE_NAME(c.user_type_id) = 'nvarchar' THEN c.max_length / 2 ELSE c.max_length END AS NVARCHAR(20)), CAST(c.precision AS NVARCHAR(20)), CAST(c.scale AS NVARCHAR(20)), CASE WHEN c.is_nullable = 1 THEN 'TRUE' ELSE 'FALSE' END, CASE WHEN (t.name = 'OITM' AND EXISTS (SELECT 1 FROM sys.indexes i WHERE i.object_id = t.object_id AND i.is_unique = 1 AND i.is_disabled = 0 AND i.is_hypothetical = 0 AND i.has_filter = 0 AND EXISTS (SELECT 1 FROM sys.index_columns ic JOIN sys.columns kc ON kc.object_id = ic.object_id AND kc.column_id = ic.column_id WHERE ic.object_id = i.object_id AND ic.index_id = i.index_id AND ic.key_ordinal = 1 AND kc.name = 'ItemCode') AND NOT EXISTS (SELECT 1 FROM sys.index_columns extra WHERE extra.object_id = i.object_id AND extra.index_id = i.index_id AND extra.key_ordinal > 1))) THEN 'TRUE' ELSE 'FALSE' END, CASE WHEN c.is_computed = 1 THEN 'TRUE' ELSE 'FALSE' END FROM sys.tables t JOIN sys.schemas s ON s.schema_id = t.schema_id JOIN sys.columns c ON c.object_id = t.object_id WHERE s.name = '{schema}' AND ((t.name = 'OITM' AND c.name IN ('ItemCode', 'ItemName', 'validFor', 'UpdateDate', 'UpdateTS', 'AvgPrice'))) ORDER BY t.name, c.column_id"
+        },
+        "hana": {
+          "database": "SELECT c.TABLE_NAME, c.COLUMN_NAME, c.DATA_TYPE_NAME, c.LENGTH, CASE WHEN c.DATA_TYPE_NAME = 'DECIMAL' THEN c.LENGTH ELSE 0 END, c.SCALE, c.IS_NULLABLE, CASE WHEN (c.TABLE_NAME = 'OITM' AND EXISTS (SELECT 1 FROM SYS.CONSTRAINTS k WHERE k.SCHEMA_NAME = c.SCHEMA_NAME AND k.TABLE_NAME = c.TABLE_NAME AND (k.IS_PRIMARY_KEY = 'TRUE' OR k.IS_UNIQUE_KEY = 'TRUE') AND EXISTS (SELECT 1 FROM SYS.CONSTRAINTS kc WHERE kc.SCHEMA_NAME = k.SCHEMA_NAME AND kc.TABLE_NAME = k.TABLE_NAME AND kc.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND kc.POSITION = 1 AND kc.COLUMN_NAME = 'ItemCode') AND NOT EXISTS (SELECT 1 FROM SYS.CONSTRAINTS extra WHERE extra.SCHEMA_NAME = k.SCHEMA_NAME AND extra.TABLE_NAME = k.TABLE_NAME AND extra.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND extra.POSITION > 1))) THEN 1 ELSE 0 END, c.GENERATION_TYPE FROM SYS.TABLE_COLUMNS c WHERE c.SCHEMA_NAME = ? AND ((c.TABLE_NAME = 'OITM' AND c.COLUMN_NAME IN ('ItemCode', 'ItemName', 'validFor', 'UpdateDate', 'UpdateTS', 'AvgPrice'))) ORDER BY c.TABLE_NAME, c.POSITION LIMIT 20",
+          "sdk_text": "SELECT c.TABLE_NAME, c.COLUMN_NAME, c.DATA_TYPE_NAME, TO_NVARCHAR(c.LENGTH), TO_NVARCHAR(CASE WHEN c.DATA_TYPE_NAME = 'DECIMAL' THEN c.LENGTH ELSE 0 END), COALESCE(TO_NVARCHAR(c.SCALE), '0'), c.IS_NULLABLE, CASE WHEN (c.TABLE_NAME = 'OITM' AND EXISTS (SELECT 1 FROM SYS.CONSTRAINTS k WHERE k.SCHEMA_NAME = c.SCHEMA_NAME AND k.TABLE_NAME = c.TABLE_NAME AND (k.IS_PRIMARY_KEY = 'TRUE' OR k.IS_UNIQUE_KEY = 'TRUE') AND EXISTS (SELECT 1 FROM SYS.CONSTRAINTS kc WHERE kc.SCHEMA_NAME = k.SCHEMA_NAME AND kc.TABLE_NAME = k.TABLE_NAME AND kc.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND kc.POSITION = 1 AND kc.COLUMN_NAME = 'ItemCode') AND NOT EXISTS (SELECT 1 FROM SYS.CONSTRAINTS extra WHERE extra.SCHEMA_NAME = k.SCHEMA_NAME AND extra.TABLE_NAME = k.TABLE_NAME AND extra.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND extra.POSITION > 1))) THEN 'TRUE' ELSE 'FALSE' END, CASE WHEN c.GENERATION_TYPE IS NULL THEN 'FALSE' ELSE 'TRUE' END FROM SYS.TABLE_COLUMNS c WHERE c.SCHEMA_NAME = '{schema}' AND ((c.TABLE_NAME = 'OITM' AND c.COLUMN_NAME IN ('ItemCode', 'ItemName', 'validFor', 'UpdateDate', 'UpdateTS', 'AvgPrice'))) ORDER BY c.TABLE_NAME, c.POSITION LIMIT 20"
+        }
+      }
+    },
+    "BusinessPartners": {
+      "table": "OCRD",
+      "key": [
+        "CardCode"
+      ],
+      "object_type": 2,
+      "identity_property": "CardCode",
+      "fields": [
+        {
+          "name": "CardCode",
+          "kind": "string",
+          "nullable": false,
+          "length": 15,
+          "engine_types": {
+            "sqlserver": [
+              "NVARCHAR"
+            ],
+            "hana": [
+              "NVARCHAR"
+            ]
+          }
+        },
+        {
+          "name": "CardName",
+          "kind": "string",
+          "nullable": true,
+          "length": 200,
+          "engine_types": {
+            "sqlserver": [
+              "NVARCHAR"
+            ],
+            "hana": [
+              "NVARCHAR"
+            ]
+          }
+        },
+        {
+          "name": "CardType",
+          "kind": "enum",
+          "nullable": false,
+          "length": 1,
+          "values": [
+            "C",
+            "S",
+            "L"
+          ],
+          "engine_types": {
+            "sqlserver": [
+              "VARCHAR",
+              "NVARCHAR"
+            ],
+            "hana": [
+              "VARCHAR",
+              "NVARCHAR"
+            ]
+          }
+        },
+        {
+          "name": "UpdateDate",
+          "kind": "date",
+          "nullable": true,
+          "engine_types": {
+            "sqlserver": [
+              "DATETIME",
+              "DATE"
+            ],
+            "hana": [
+              "DATE"
+            ]
+          }
+        },
+        {
+          "name": "UpdateTS",
+          "kind": "integer",
+          "nullable": true,
+          "minimum": 0,
+          "maximum": 2147483647,
+          "engine_types": {
+            "sqlserver": [
+              "INT"
+            ],
+            "hana": [
+              "INTEGER"
+            ]
+          }
+        }
+      ],
+      "queries": {
+        "sqlserver": {
+          "database": {
+            "header_first": "SELECT TOP (9) [CardCode], [CardName], [CardType], [UpdateDate], [UpdateTS] FROM [{schema}].[OCRD] ORDER BY CONVERT(VARBINARY(100), [CardCode])",
+            "header_after": "SELECT TOP (9) [CardCode], [CardName], [CardType], [UpdateDate], [UpdateTS] FROM [{schema}].[OCRD] WHERE CONVERT(VARBINARY(100), [CardCode]) > {cursor} ORDER BY CONVERT(VARBINARY(100), [CardCode])"
+          },
+          "sdk_text": {
+            "header_first": "SELECT TOP (9) CAST([CardCode] AS NVARCHAR(15)), CAST(CASE WHEN [CardCode] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([CardName] AS NVARCHAR(200)), CAST(CASE WHEN [CardName] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([CardType] AS NVARCHAR(1)), CAST(CASE WHEN [CardType] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CONVERT(NVARCHAR(10), [UpdateDate], 23), CAST(CASE WHEN [UpdateDate] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([UpdateTS] AS NVARCHAR(80)), CAST(CASE WHEN [UpdateTS] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)) FROM [{schema}].[OCRD] ORDER BY CONVERT(VARBINARY(100), [CardCode])",
+            "header_after": "SELECT TOP (9) CAST([CardCode] AS NVARCHAR(15)), CAST(CASE WHEN [CardCode] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([CardName] AS NVARCHAR(200)), CAST(CASE WHEN [CardName] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([CardType] AS NVARCHAR(1)), CAST(CASE WHEN [CardType] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CONVERT(NVARCHAR(10), [UpdateDate], 23), CAST(CASE WHEN [UpdateDate] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([UpdateTS] AS NVARCHAR(80)), CAST(CASE WHEN [UpdateTS] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)) FROM [{schema}].[OCRD] WHERE CONVERT(VARBINARY(100), [CardCode]) > {cursor} ORDER BY CONVERT(VARBINARY(100), [CardCode])"
+          }
+        },
+        "hana": {
+          "database": {
+            "header_first": "SELECT \"CardCode\", \"CardName\", \"CardType\", \"UpdateDate\", \"UpdateTS\" FROM \"{schema}\".\"OCRD\" ORDER BY STRTOBIN(\"CardCode\", 'UTF-16BE') LIMIT 9",
+            "header_after": "SELECT \"CardCode\", \"CardName\", \"CardType\", \"UpdateDate\", \"UpdateTS\" FROM \"{schema}\".\"OCRD\" WHERE STRTOBIN(\"CardCode\", 'UTF-16BE') > {cursor} ORDER BY STRTOBIN(\"CardCode\", 'UTF-16BE') LIMIT 9"
+          },
+          "sdk_text": {
+            "header_first": "SELECT CAST(\"CardCode\" AS NVARCHAR(15)), CAST(CASE WHEN \"CardCode\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"CardName\" AS NVARCHAR(200)), CAST(CASE WHEN \"CardName\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"CardType\" AS NVARCHAR(1)), CAST(CASE WHEN \"CardType\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), TO_NVARCHAR(\"UpdateDate\", 'YYYY-MM-DD'), CAST(CASE WHEN \"UpdateDate\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"UpdateTS\" AS NVARCHAR(80)), CAST(CASE WHEN \"UpdateTS\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)) FROM \"{schema}\".\"OCRD\" ORDER BY STRTOBIN(\"CardCode\", 'UTF-16BE') LIMIT 9",
+            "header_after": "SELECT CAST(\"CardCode\" AS NVARCHAR(15)), CAST(CASE WHEN \"CardCode\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"CardName\" AS NVARCHAR(200)), CAST(CASE WHEN \"CardName\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"CardType\" AS NVARCHAR(1)), CAST(CASE WHEN \"CardType\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), TO_NVARCHAR(\"UpdateDate\", 'YYYY-MM-DD'), CAST(CASE WHEN \"UpdateDate\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"UpdateTS\" AS NVARCHAR(80)), CAST(CASE WHEN \"UpdateTS\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)) FROM \"{schema}\".\"OCRD\" WHERE STRTOBIN(\"CardCode\", 'UTF-16BE') > {cursor} ORDER BY STRTOBIN(\"CardCode\", 'UTF-16BE') LIMIT 9"
+          }
+        }
+      },
+      "required_unique_key": [
+        "CardCode"
+      ],
+      "metadata_queries": {
+        "sqlserver": {
+          "database": "SELECT TOP (20) t.name, c.name, TYPE_NAME(c.user_type_id), CASE WHEN TYPE_NAME(c.user_type_id) = 'nvarchar' THEN c.max_length / 2 ELSE c.max_length END, c.precision, c.scale, c.is_nullable, CASE WHEN (t.name = 'OCRD' AND EXISTS (SELECT 1 FROM sys.indexes i WHERE i.object_id = t.object_id AND i.is_unique = 1 AND i.is_disabled = 0 AND i.is_hypothetical = 0 AND i.has_filter = 0 AND EXISTS (SELECT 1 FROM sys.index_columns ic JOIN sys.columns kc ON kc.object_id = ic.object_id AND kc.column_id = ic.column_id WHERE ic.object_id = i.object_id AND ic.index_id = i.index_id AND ic.key_ordinal = 1 AND kc.name = 'CardCode') AND NOT EXISTS (SELECT 1 FROM sys.index_columns extra WHERE extra.object_id = i.object_id AND extra.index_id = i.index_id AND extra.key_ordinal > 1))) THEN 1 ELSE 0 END, c.is_computed FROM sys.tables t JOIN sys.schemas s ON s.schema_id = t.schema_id JOIN sys.columns c ON c.object_id = t.object_id WHERE s.name = ? AND ((t.name = 'OCRD' AND c.name IN ('CardCode', 'CardName', 'CardType', 'UpdateDate', 'UpdateTS'))) ORDER BY t.name, c.column_id",
+          "sdk_text": "SELECT TOP (20) CAST(t.name AS NVARCHAR(128)), CAST(c.name AS NVARCHAR(128)), UPPER(TYPE_NAME(c.user_type_id)), CAST(CASE WHEN TYPE_NAME(c.user_type_id) = 'nvarchar' THEN c.max_length / 2 ELSE c.max_length END AS NVARCHAR(20)), CAST(c.precision AS NVARCHAR(20)), CAST(c.scale AS NVARCHAR(20)), CASE WHEN c.is_nullable = 1 THEN 'TRUE' ELSE 'FALSE' END, CASE WHEN (t.name = 'OCRD' AND EXISTS (SELECT 1 FROM sys.indexes i WHERE i.object_id = t.object_id AND i.is_unique = 1 AND i.is_disabled = 0 AND i.is_hypothetical = 0 AND i.has_filter = 0 AND EXISTS (SELECT 1 FROM sys.index_columns ic JOIN sys.columns kc ON kc.object_id = ic.object_id AND kc.column_id = ic.column_id WHERE ic.object_id = i.object_id AND ic.index_id = i.index_id AND ic.key_ordinal = 1 AND kc.name = 'CardCode') AND NOT EXISTS (SELECT 1 FROM sys.index_columns extra WHERE extra.object_id = i.object_id AND extra.index_id = i.index_id AND extra.key_ordinal > 1))) THEN 'TRUE' ELSE 'FALSE' END, CASE WHEN c.is_computed = 1 THEN 'TRUE' ELSE 'FALSE' END FROM sys.tables t JOIN sys.schemas s ON s.schema_id = t.schema_id JOIN sys.columns c ON c.object_id = t.object_id WHERE s.name = '{schema}' AND ((t.name = 'OCRD' AND c.name IN ('CardCode', 'CardName', 'CardType', 'UpdateDate', 'UpdateTS'))) ORDER BY t.name, c.column_id"
+        },
+        "hana": {
+          "database": "SELECT c.TABLE_NAME, c.COLUMN_NAME, c.DATA_TYPE_NAME, c.LENGTH, CASE WHEN c.DATA_TYPE_NAME = 'DECIMAL' THEN c.LENGTH ELSE 0 END, c.SCALE, c.IS_NULLABLE, CASE WHEN (c.TABLE_NAME = 'OCRD' AND EXISTS (SELECT 1 FROM SYS.CONSTRAINTS k WHERE k.SCHEMA_NAME = c.SCHEMA_NAME AND k.TABLE_NAME = c.TABLE_NAME AND (k.IS_PRIMARY_KEY = 'TRUE' OR k.IS_UNIQUE_KEY = 'TRUE') AND EXISTS (SELECT 1 FROM SYS.CONSTRAINTS kc WHERE kc.SCHEMA_NAME = k.SCHEMA_NAME AND kc.TABLE_NAME = k.TABLE_NAME AND kc.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND kc.POSITION = 1 AND kc.COLUMN_NAME = 'CardCode') AND NOT EXISTS (SELECT 1 FROM SYS.CONSTRAINTS extra WHERE extra.SCHEMA_NAME = k.SCHEMA_NAME AND extra.TABLE_NAME = k.TABLE_NAME AND extra.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND extra.POSITION > 1))) THEN 1 ELSE 0 END, c.GENERATION_TYPE FROM SYS.TABLE_COLUMNS c WHERE c.SCHEMA_NAME = ? AND ((c.TABLE_NAME = 'OCRD' AND c.COLUMN_NAME IN ('CardCode', 'CardName', 'CardType', 'UpdateDate', 'UpdateTS'))) ORDER BY c.TABLE_NAME, c.POSITION LIMIT 20",
+          "sdk_text": "SELECT c.TABLE_NAME, c.COLUMN_NAME, c.DATA_TYPE_NAME, TO_NVARCHAR(c.LENGTH), TO_NVARCHAR(CASE WHEN c.DATA_TYPE_NAME = 'DECIMAL' THEN c.LENGTH ELSE 0 END), COALESCE(TO_NVARCHAR(c.SCALE), '0'), c.IS_NULLABLE, CASE WHEN (c.TABLE_NAME = 'OCRD' AND EXISTS (SELECT 1 FROM SYS.CONSTRAINTS k WHERE k.SCHEMA_NAME = c.SCHEMA_NAME AND k.TABLE_NAME = c.TABLE_NAME AND (k.IS_PRIMARY_KEY = 'TRUE' OR k.IS_UNIQUE_KEY = 'TRUE') AND EXISTS (SELECT 1 FROM SYS.CONSTRAINTS kc WHERE kc.SCHEMA_NAME = k.SCHEMA_NAME AND kc.TABLE_NAME = k.TABLE_NAME AND kc.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND kc.POSITION = 1 AND kc.COLUMN_NAME = 'CardCode') AND NOT EXISTS (SELECT 1 FROM SYS.CONSTRAINTS extra WHERE extra.SCHEMA_NAME = k.SCHEMA_NAME AND extra.TABLE_NAME = k.TABLE_NAME AND extra.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND extra.POSITION > 1))) THEN 'TRUE' ELSE 'FALSE' END, CASE WHEN c.GENERATION_TYPE IS NULL THEN 'FALSE' ELSE 'TRUE' END FROM SYS.TABLE_COLUMNS c WHERE c.SCHEMA_NAME = '{schema}' AND ((c.TABLE_NAME = 'OCRD' AND c.COLUMN_NAME IN ('CardCode', 'CardName', 'CardType', 'UpdateDate', 'UpdateTS'))) ORDER BY c.TABLE_NAME, c.POSITION LIMIT 20"
+        }
+      }
+    },
+    "Orders": {
+      "table": "ORDR",
+      "key": [
+        "DocEntry"
+      ],
+      "object_type": 17,
+      "identity_property": "DocEntry",
+      "fields": [
+        {
+          "name": "DocEntry",
+          "kind": "integer",
+          "nullable": false,
+          "minimum": 0,
+          "maximum": 2147483647,
+          "engine_types": {
+            "sqlserver": [
+              "INT"
+            ],
+            "hana": [
+              "INTEGER"
+            ]
+          }
+        },
+        {
+          "name": "DocNum",
+          "kind": "integer",
+          "nullable": true,
+          "minimum": 0,
+          "maximum": 2147483647,
+          "engine_types": {
+            "sqlserver": [
+              "INT"
+            ],
+            "hana": [
+              "INTEGER"
+            ]
+          }
+        },
+        {
+          "name": "DocType",
+          "kind": "enum",
+          "nullable": false,
+          "length": 1,
+          "values": [
+            "I",
+            "S"
+          ],
+          "engine_types": {
+            "sqlserver": [
+              "VARCHAR",
+              "NVARCHAR"
+            ],
+            "hana": [
+              "VARCHAR",
+              "NVARCHAR"
+            ]
+          }
+        },
+        {
+          "name": "CardCode",
+          "kind": "string",
+          "nullable": true,
+          "length": 15,
+          "engine_types": {
+            "sqlserver": [
+              "NVARCHAR"
+            ],
+            "hana": [
+              "NVARCHAR"
+            ]
+          }
+        },
+        {
+          "name": "DocDate",
+          "kind": "date",
+          "nullable": true,
+          "engine_types": {
+            "sqlserver": [
+              "DATETIME",
+              "DATE"
+            ],
+            "hana": [
+              "DATE"
+            ]
+          }
+        },
+        {
+          "name": "DocCur",
+          "kind": "string",
+          "nullable": true,
+          "length": 3,
+          "engine_types": {
+            "sqlserver": [
+              "NVARCHAR"
+            ],
+            "hana": [
+              "NVARCHAR"
+            ]
+          }
+        },
+        {
+          "name": "DocTotal",
+          "kind": "decimal",
+          "nullable": true,
+          "precision": 19,
+          "scale": 6,
+          "engine_types": {
+            "sqlserver": [
+              "DECIMAL",
+              "NUMERIC"
+            ],
+            "hana": [
+              "DECIMAL"
+            ]
+          }
+        },
+        {
+          "name": "DocTotalFC",
+          "kind": "decimal",
+          "nullable": true,
+          "precision": 19,
+          "scale": 6,
+          "engine_types": {
+            "sqlserver": [
+              "DECIMAL",
+              "NUMERIC"
+            ],
+            "hana": [
+              "DECIMAL"
+            ]
+          }
+        },
+        {
+          "name": "DocTotalSy",
+          "kind": "decimal",
+          "nullable": true,
+          "precision": 19,
+          "scale": 6,
+          "engine_types": {
+            "sqlserver": [
+              "DECIMAL",
+              "NUMERIC"
+            ],
+            "hana": [
+              "DECIMAL"
+            ]
+          }
+        },
+        {
+          "name": "CANCELED",
+          "kind": "enum",
+          "nullable": false,
+          "length": 1,
+          "values": [
+            "N",
+            "Y"
+          ],
+          "engine_types": {
+            "sqlserver": [
+              "VARCHAR",
+              "NVARCHAR"
+            ],
+            "hana": [
+              "VARCHAR",
+              "NVARCHAR"
+            ]
+          }
+        },
+        {
+          "name": "UpdateDate",
+          "kind": "date",
+          "nullable": true,
+          "engine_types": {
+            "sqlserver": [
+              "DATETIME",
+              "DATE"
+            ],
+            "hana": [
+              "DATE"
+            ]
+          }
+        },
+        {
+          "name": "UpdateTS",
+          "kind": "integer",
+          "nullable": true,
+          "minimum": 0,
+          "maximum": 2147483647,
+          "engine_types": {
+            "sqlserver": [
+              "INT"
+            ],
+            "hana": [
+              "INTEGER"
+            ]
+          }
+        }
+      ],
+      "child": {
+        "property": "DocumentLines",
+        "table": "RDR1",
+        "key": [
+          "DocEntry",
+          "LineNum"
+        ],
+        "fields": [
+          {
+            "name": "DocEntry",
+            "kind": "integer",
+            "nullable": false,
+            "minimum": 0,
+            "maximum": 2147483647,
+            "engine_types": {
+              "sqlserver": [
+                "INT"
+              ],
+              "hana": [
+                "INTEGER"
+              ]
+            }
+          },
+          {
+            "name": "LineNum",
+            "kind": "integer",
+            "nullable": false,
+            "minimum": 0,
+            "maximum": 2147483647,
+            "engine_types": {
+              "sqlserver": [
+                "INT"
+              ],
+              "hana": [
+                "INTEGER"
+              ]
+            }
+          },
+          {
+            "name": "ItemCode",
+            "kind": "string",
+            "nullable": true,
+            "length": 50,
+            "engine_types": {
+              "sqlserver": [
+                "NVARCHAR"
+              ],
+              "hana": [
+                "NVARCHAR"
+              ]
+            }
+          },
+          {
+            "name": "Dscription",
+            "kind": "string",
+            "nullable": true,
+            "length": 200,
+            "engine_types": {
+              "sqlserver": [
+                "NVARCHAR"
+              ],
+              "hana": [
+                "NVARCHAR"
+              ]
+            }
+          },
+          {
+            "name": "Quantity",
+            "kind": "decimal",
+            "nullable": true,
+            "precision": 19,
+            "scale": 6,
+            "engine_types": {
+              "sqlserver": [
+                "DECIMAL",
+                "NUMERIC"
+              ],
+              "hana": [
+                "DECIMAL"
+              ]
+            }
+          },
+          {
+            "name": "PriceBefDi",
+            "kind": "decimal",
+            "nullable": true,
+            "precision": 19,
+            "scale": 6,
+            "engine_types": {
+              "sqlserver": [
+                "DECIMAL",
+                "NUMERIC"
+              ],
+              "hana": [
+                "DECIMAL"
+              ]
+            }
+          },
+          {
+            "name": "Currency",
+            "kind": "string",
+            "nullable": true,
+            "length": 3,
+            "engine_types": {
+              "sqlserver": [
+                "NVARCHAR"
+              ],
+              "hana": [
+                "NVARCHAR"
+              ]
+            }
+          }
+        ],
+        "required_unique_key": [
+          "DocEntry",
+          "LineNum"
+        ]
+      },
+      "queries": {
+        "sqlserver": {
+          "database": {
+            "header_first": "SELECT TOP (9) [DocEntry], [DocNum], [DocType], [CardCode], [DocDate], [DocCur], [DocTotal], [DocTotalFC], [DocTotalSy], [CANCELED], [UpdateDate], [UpdateTS] FROM [{schema}].[ORDR] ORDER BY [DocEntry]",
+            "header_after": "SELECT TOP (9) [DocEntry], [DocNum], [DocType], [CardCode], [DocDate], [DocCur], [DocTotal], [DocTotalFC], [DocTotalSy], [CANCELED], [UpdateDate], [UpdateTS] FROM [{schema}].[ORDR] WHERE [DocEntry] > {cursor} ORDER BY [DocEntry]",
+            "children": "SELECT TOP (129) [DocEntry], [LineNum], [ItemCode], [Dscription], [Quantity], [PriceBefDi], [Currency] FROM [{schema}].[RDR1] WHERE [DocEntry] IN ({keys}) ORDER BY [DocEntry], [LineNum]"
+          },
+          "sdk_text": {
+            "header_first": "SELECT TOP (9) CAST([DocEntry] AS NVARCHAR(80)), CAST(CASE WHEN [DocEntry] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([DocNum] AS NVARCHAR(80)), CAST(CASE WHEN [DocNum] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([DocType] AS NVARCHAR(1)), CAST(CASE WHEN [DocType] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([CardCode] AS NVARCHAR(15)), CAST(CASE WHEN [CardCode] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CONVERT(NVARCHAR(10), [DocDate], 23), CAST(CASE WHEN [DocDate] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([DocCur] AS NVARCHAR(3)), CAST(CASE WHEN [DocCur] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([DocTotal] AS NVARCHAR(80)), CAST(CASE WHEN [DocTotal] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([DocTotalFC] AS NVARCHAR(80)), CAST(CASE WHEN [DocTotalFC] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([DocTotalSy] AS NVARCHAR(80)), CAST(CASE WHEN [DocTotalSy] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([CANCELED] AS NVARCHAR(1)), CAST(CASE WHEN [CANCELED] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CONVERT(NVARCHAR(10), [UpdateDate], 23), CAST(CASE WHEN [UpdateDate] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([UpdateTS] AS NVARCHAR(80)), CAST(CASE WHEN [UpdateTS] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)) FROM [{schema}].[ORDR] ORDER BY [DocEntry]",
+            "header_after": "SELECT TOP (9) CAST([DocEntry] AS NVARCHAR(80)), CAST(CASE WHEN [DocEntry] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([DocNum] AS NVARCHAR(80)), CAST(CASE WHEN [DocNum] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([DocType] AS NVARCHAR(1)), CAST(CASE WHEN [DocType] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([CardCode] AS NVARCHAR(15)), CAST(CASE WHEN [CardCode] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CONVERT(NVARCHAR(10), [DocDate], 23), CAST(CASE WHEN [DocDate] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([DocCur] AS NVARCHAR(3)), CAST(CASE WHEN [DocCur] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([DocTotal] AS NVARCHAR(80)), CAST(CASE WHEN [DocTotal] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([DocTotalFC] AS NVARCHAR(80)), CAST(CASE WHEN [DocTotalFC] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([DocTotalSy] AS NVARCHAR(80)), CAST(CASE WHEN [DocTotalSy] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([CANCELED] AS NVARCHAR(1)), CAST(CASE WHEN [CANCELED] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CONVERT(NVARCHAR(10), [UpdateDate], 23), CAST(CASE WHEN [UpdateDate] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([UpdateTS] AS NVARCHAR(80)), CAST(CASE WHEN [UpdateTS] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)) FROM [{schema}].[ORDR] WHERE [DocEntry] > {cursor} ORDER BY [DocEntry]",
+            "children": "SELECT TOP (129) CAST([DocEntry] AS NVARCHAR(80)), CAST(CASE WHEN [DocEntry] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([LineNum] AS NVARCHAR(80)), CAST(CASE WHEN [LineNum] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([ItemCode] AS NVARCHAR(50)), CAST(CASE WHEN [ItemCode] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([Dscription] AS NVARCHAR(200)), CAST(CASE WHEN [Dscription] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([Quantity] AS NVARCHAR(80)), CAST(CASE WHEN [Quantity] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([PriceBefDi] AS NVARCHAR(80)), CAST(CASE WHEN [PriceBefDi] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([Currency] AS NVARCHAR(3)), CAST(CASE WHEN [Currency] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)) FROM [{schema}].[RDR1] WHERE [DocEntry] IN ({keys}) ORDER BY [DocEntry], [LineNum]"
+          }
+        },
+        "hana": {
+          "database": {
+            "header_first": "SELECT \"DocEntry\", \"DocNum\", \"DocType\", \"CardCode\", \"DocDate\", \"DocCur\", \"DocTotal\", \"DocTotalFC\", \"DocTotalSy\", \"CANCELED\", \"UpdateDate\", \"UpdateTS\" FROM \"{schema}\".\"ORDR\" ORDER BY \"DocEntry\" LIMIT 9",
+            "header_after": "SELECT \"DocEntry\", \"DocNum\", \"DocType\", \"CardCode\", \"DocDate\", \"DocCur\", \"DocTotal\", \"DocTotalFC\", \"DocTotalSy\", \"CANCELED\", \"UpdateDate\", \"UpdateTS\" FROM \"{schema}\".\"ORDR\" WHERE \"DocEntry\" > {cursor} ORDER BY \"DocEntry\" LIMIT 9",
+            "children": "SELECT \"DocEntry\", \"LineNum\", \"ItemCode\", \"Dscription\", \"Quantity\", \"PriceBefDi\", \"Currency\" FROM \"{schema}\".\"RDR1\" WHERE \"DocEntry\" IN ({keys}) ORDER BY \"DocEntry\", \"LineNum\" LIMIT 129"
+          },
+          "sdk_text": {
+            "header_first": "SELECT CAST(\"DocEntry\" AS NVARCHAR(80)), CAST(CASE WHEN \"DocEntry\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"DocNum\" AS NVARCHAR(80)), CAST(CASE WHEN \"DocNum\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"DocType\" AS NVARCHAR(1)), CAST(CASE WHEN \"DocType\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"CardCode\" AS NVARCHAR(15)), CAST(CASE WHEN \"CardCode\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), TO_NVARCHAR(\"DocDate\", 'YYYY-MM-DD'), CAST(CASE WHEN \"DocDate\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"DocCur\" AS NVARCHAR(3)), CAST(CASE WHEN \"DocCur\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"DocTotal\" AS NVARCHAR(80)), CAST(CASE WHEN \"DocTotal\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"DocTotalFC\" AS NVARCHAR(80)), CAST(CASE WHEN \"DocTotalFC\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"DocTotalSy\" AS NVARCHAR(80)), CAST(CASE WHEN \"DocTotalSy\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"CANCELED\" AS NVARCHAR(1)), CAST(CASE WHEN \"CANCELED\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), TO_NVARCHAR(\"UpdateDate\", 'YYYY-MM-DD'), CAST(CASE WHEN \"UpdateDate\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"UpdateTS\" AS NVARCHAR(80)), CAST(CASE WHEN \"UpdateTS\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)) FROM \"{schema}\".\"ORDR\" ORDER BY \"DocEntry\" LIMIT 9",
+            "header_after": "SELECT CAST(\"DocEntry\" AS NVARCHAR(80)), CAST(CASE WHEN \"DocEntry\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"DocNum\" AS NVARCHAR(80)), CAST(CASE WHEN \"DocNum\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"DocType\" AS NVARCHAR(1)), CAST(CASE WHEN \"DocType\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"CardCode\" AS NVARCHAR(15)), CAST(CASE WHEN \"CardCode\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), TO_NVARCHAR(\"DocDate\", 'YYYY-MM-DD'), CAST(CASE WHEN \"DocDate\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"DocCur\" AS NVARCHAR(3)), CAST(CASE WHEN \"DocCur\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"DocTotal\" AS NVARCHAR(80)), CAST(CASE WHEN \"DocTotal\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"DocTotalFC\" AS NVARCHAR(80)), CAST(CASE WHEN \"DocTotalFC\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"DocTotalSy\" AS NVARCHAR(80)), CAST(CASE WHEN \"DocTotalSy\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"CANCELED\" AS NVARCHAR(1)), CAST(CASE WHEN \"CANCELED\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), TO_NVARCHAR(\"UpdateDate\", 'YYYY-MM-DD'), CAST(CASE WHEN \"UpdateDate\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"UpdateTS\" AS NVARCHAR(80)), CAST(CASE WHEN \"UpdateTS\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)) FROM \"{schema}\".\"ORDR\" WHERE \"DocEntry\" > {cursor} ORDER BY \"DocEntry\" LIMIT 9",
+            "children": "SELECT CAST(\"DocEntry\" AS NVARCHAR(80)), CAST(CASE WHEN \"DocEntry\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"LineNum\" AS NVARCHAR(80)), CAST(CASE WHEN \"LineNum\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"ItemCode\" AS NVARCHAR(50)), CAST(CASE WHEN \"ItemCode\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"Dscription\" AS NVARCHAR(200)), CAST(CASE WHEN \"Dscription\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"Quantity\" AS NVARCHAR(80)), CAST(CASE WHEN \"Quantity\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"PriceBefDi\" AS NVARCHAR(80)), CAST(CASE WHEN \"PriceBefDi\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"Currency\" AS NVARCHAR(3)), CAST(CASE WHEN \"Currency\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)) FROM \"{schema}\".\"RDR1\" WHERE \"DocEntry\" IN ({keys}) ORDER BY \"DocEntry\", \"LineNum\" LIMIT 129"
+          }
+        }
+      },
+      "required_unique_key": [
+        "DocEntry"
+      ],
+      "metadata_queries": {
+        "sqlserver": {
+          "database": "SELECT TOP (20) t.name, c.name, TYPE_NAME(c.user_type_id), CASE WHEN TYPE_NAME(c.user_type_id) = 'nvarchar' THEN c.max_length / 2 ELSE c.max_length END, c.precision, c.scale, c.is_nullable, CASE WHEN (t.name = 'ORDR' AND EXISTS (SELECT 1 FROM sys.indexes i WHERE i.object_id = t.object_id AND i.is_unique = 1 AND i.is_disabled = 0 AND i.is_hypothetical = 0 AND i.has_filter = 0 AND EXISTS (SELECT 1 FROM sys.index_columns ic JOIN sys.columns kc ON kc.object_id = ic.object_id AND kc.column_id = ic.column_id WHERE ic.object_id = i.object_id AND ic.index_id = i.index_id AND ic.key_ordinal = 1 AND kc.name = 'DocEntry') AND NOT EXISTS (SELECT 1 FROM sys.index_columns extra WHERE extra.object_id = i.object_id AND extra.index_id = i.index_id AND extra.key_ordinal > 1))) OR (t.name = 'RDR1' AND EXISTS (SELECT 1 FROM sys.indexes i WHERE i.object_id = t.object_id AND i.is_unique = 1 AND i.is_disabled = 0 AND i.is_hypothetical = 0 AND i.has_filter = 0 AND EXISTS (SELECT 1 FROM sys.index_columns ic JOIN sys.columns kc ON kc.object_id = ic.object_id AND kc.column_id = ic.column_id WHERE ic.object_id = i.object_id AND ic.index_id = i.index_id AND ic.key_ordinal = 1 AND kc.name = 'DocEntry') AND EXISTS (SELECT 1 FROM sys.index_columns ic JOIN sys.columns kc ON kc.object_id = ic.object_id AND kc.column_id = ic.column_id WHERE ic.object_id = i.object_id AND ic.index_id = i.index_id AND ic.key_ordinal = 2 AND kc.name = 'LineNum') AND NOT EXISTS (SELECT 1 FROM sys.index_columns extra WHERE extra.object_id = i.object_id AND extra.index_id = i.index_id AND extra.key_ordinal > 2))) THEN 1 ELSE 0 END, c.is_computed FROM sys.tables t JOIN sys.schemas s ON s.schema_id = t.schema_id JOIN sys.columns c ON c.object_id = t.object_id WHERE s.name = ? AND ((t.name = 'ORDR' AND c.name IN ('DocEntry', 'DocNum', 'DocType', 'CardCode', 'DocDate', 'DocCur', 'DocTotal', 'DocTotalFC', 'DocTotalSy', 'CANCELED', 'UpdateDate', 'UpdateTS')) OR (t.name = 'RDR1' AND c.name IN ('DocEntry', 'LineNum', 'ItemCode', 'Dscription', 'Quantity', 'PriceBefDi', 'Currency'))) ORDER BY t.name, c.column_id",
+          "sdk_text": "SELECT TOP (20) CAST(t.name AS NVARCHAR(128)), CAST(c.name AS NVARCHAR(128)), UPPER(TYPE_NAME(c.user_type_id)), CAST(CASE WHEN TYPE_NAME(c.user_type_id) = 'nvarchar' THEN c.max_length / 2 ELSE c.max_length END AS NVARCHAR(20)), CAST(c.precision AS NVARCHAR(20)), CAST(c.scale AS NVARCHAR(20)), CASE WHEN c.is_nullable = 1 THEN 'TRUE' ELSE 'FALSE' END, CASE WHEN (t.name = 'ORDR' AND EXISTS (SELECT 1 FROM sys.indexes i WHERE i.object_id = t.object_id AND i.is_unique = 1 AND i.is_disabled = 0 AND i.is_hypothetical = 0 AND i.has_filter = 0 AND EXISTS (SELECT 1 FROM sys.index_columns ic JOIN sys.columns kc ON kc.object_id = ic.object_id AND kc.column_id = ic.column_id WHERE ic.object_id = i.object_id AND ic.index_id = i.index_id AND ic.key_ordinal = 1 AND kc.name = 'DocEntry') AND NOT EXISTS (SELECT 1 FROM sys.index_columns extra WHERE extra.object_id = i.object_id AND extra.index_id = i.index_id AND extra.key_ordinal > 1))) OR (t.name = 'RDR1' AND EXISTS (SELECT 1 FROM sys.indexes i WHERE i.object_id = t.object_id AND i.is_unique = 1 AND i.is_disabled = 0 AND i.is_hypothetical = 0 AND i.has_filter = 0 AND EXISTS (SELECT 1 FROM sys.index_columns ic JOIN sys.columns kc ON kc.object_id = ic.object_id AND kc.column_id = ic.column_id WHERE ic.object_id = i.object_id AND ic.index_id = i.index_id AND ic.key_ordinal = 1 AND kc.name = 'DocEntry') AND EXISTS (SELECT 1 FROM sys.index_columns ic JOIN sys.columns kc ON kc.object_id = ic.object_id AND kc.column_id = ic.column_id WHERE ic.object_id = i.object_id AND ic.index_id = i.index_id AND ic.key_ordinal = 2 AND kc.name = 'LineNum') AND NOT EXISTS (SELECT 1 FROM sys.index_columns extra WHERE extra.object_id = i.object_id AND extra.index_id = i.index_id AND extra.key_ordinal > 2))) THEN 'TRUE' ELSE 'FALSE' END, CASE WHEN c.is_computed = 1 THEN 'TRUE' ELSE 'FALSE' END FROM sys.tables t JOIN sys.schemas s ON s.schema_id = t.schema_id JOIN sys.columns c ON c.object_id = t.object_id WHERE s.name = '{schema}' AND ((t.name = 'ORDR' AND c.name IN ('DocEntry', 'DocNum', 'DocType', 'CardCode', 'DocDate', 'DocCur', 'DocTotal', 'DocTotalFC', 'DocTotalSy', 'CANCELED', 'UpdateDate', 'UpdateTS')) OR (t.name = 'RDR1' AND c.name IN ('DocEntry', 'LineNum', 'ItemCode', 'Dscription', 'Quantity', 'PriceBefDi', 'Currency'))) ORDER BY t.name, c.column_id"
+        },
+        "hana": {
+          "database": "SELECT c.TABLE_NAME, c.COLUMN_NAME, c.DATA_TYPE_NAME, c.LENGTH, CASE WHEN c.DATA_TYPE_NAME = 'DECIMAL' THEN c.LENGTH ELSE 0 END, c.SCALE, c.IS_NULLABLE, CASE WHEN (c.TABLE_NAME = 'ORDR' AND EXISTS (SELECT 1 FROM SYS.CONSTRAINTS k WHERE k.SCHEMA_NAME = c.SCHEMA_NAME AND k.TABLE_NAME = c.TABLE_NAME AND (k.IS_PRIMARY_KEY = 'TRUE' OR k.IS_UNIQUE_KEY = 'TRUE') AND EXISTS (SELECT 1 FROM SYS.CONSTRAINTS kc WHERE kc.SCHEMA_NAME = k.SCHEMA_NAME AND kc.TABLE_NAME = k.TABLE_NAME AND kc.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND kc.POSITION = 1 AND kc.COLUMN_NAME = 'DocEntry') AND NOT EXISTS (SELECT 1 FROM SYS.CONSTRAINTS extra WHERE extra.SCHEMA_NAME = k.SCHEMA_NAME AND extra.TABLE_NAME = k.TABLE_NAME AND extra.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND extra.POSITION > 1))) OR (c.TABLE_NAME = 'RDR1' AND EXISTS (SELECT 1 FROM SYS.CONSTRAINTS k WHERE k.SCHEMA_NAME = c.SCHEMA_NAME AND k.TABLE_NAME = c.TABLE_NAME AND (k.IS_PRIMARY_KEY = 'TRUE' OR k.IS_UNIQUE_KEY = 'TRUE') AND EXISTS (SELECT 1 FROM SYS.CONSTRAINTS kc WHERE kc.SCHEMA_NAME = k.SCHEMA_NAME AND kc.TABLE_NAME = k.TABLE_NAME AND kc.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND kc.POSITION = 1 AND kc.COLUMN_NAME = 'DocEntry') AND EXISTS (SELECT 1 FROM SYS.CONSTRAINTS kc WHERE kc.SCHEMA_NAME = k.SCHEMA_NAME AND kc.TABLE_NAME = k.TABLE_NAME AND kc.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND kc.POSITION = 2 AND kc.COLUMN_NAME = 'LineNum') AND NOT EXISTS (SELECT 1 FROM SYS.CONSTRAINTS extra WHERE extra.SCHEMA_NAME = k.SCHEMA_NAME AND extra.TABLE_NAME = k.TABLE_NAME AND extra.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND extra.POSITION > 2))) THEN 1 ELSE 0 END, c.GENERATION_TYPE FROM SYS.TABLE_COLUMNS c WHERE c.SCHEMA_NAME = ? AND ((c.TABLE_NAME = 'ORDR' AND c.COLUMN_NAME IN ('DocEntry', 'DocNum', 'DocType', 'CardCode', 'DocDate', 'DocCur', 'DocTotal', 'DocTotalFC', 'DocTotalSy', 'CANCELED', 'UpdateDate', 'UpdateTS')) OR (c.TABLE_NAME = 'RDR1' AND c.COLUMN_NAME IN ('DocEntry', 'LineNum', 'ItemCode', 'Dscription', 'Quantity', 'PriceBefDi', 'Currency'))) ORDER BY c.TABLE_NAME, c.POSITION LIMIT 20",
+          "sdk_text": "SELECT c.TABLE_NAME, c.COLUMN_NAME, c.DATA_TYPE_NAME, TO_NVARCHAR(c.LENGTH), TO_NVARCHAR(CASE WHEN c.DATA_TYPE_NAME = 'DECIMAL' THEN c.LENGTH ELSE 0 END), COALESCE(TO_NVARCHAR(c.SCALE), '0'), c.IS_NULLABLE, CASE WHEN (c.TABLE_NAME = 'ORDR' AND EXISTS (SELECT 1 FROM SYS.CONSTRAINTS k WHERE k.SCHEMA_NAME = c.SCHEMA_NAME AND k.TABLE_NAME = c.TABLE_NAME AND (k.IS_PRIMARY_KEY = 'TRUE' OR k.IS_UNIQUE_KEY = 'TRUE') AND EXISTS (SELECT 1 FROM SYS.CONSTRAINTS kc WHERE kc.SCHEMA_NAME = k.SCHEMA_NAME AND kc.TABLE_NAME = k.TABLE_NAME AND kc.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND kc.POSITION = 1 AND kc.COLUMN_NAME = 'DocEntry') AND NOT EXISTS (SELECT 1 FROM SYS.CONSTRAINTS extra WHERE extra.SCHEMA_NAME = k.SCHEMA_NAME AND extra.TABLE_NAME = k.TABLE_NAME AND extra.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND extra.POSITION > 1))) OR (c.TABLE_NAME = 'RDR1' AND EXISTS (SELECT 1 FROM SYS.CONSTRAINTS k WHERE k.SCHEMA_NAME = c.SCHEMA_NAME AND k.TABLE_NAME = c.TABLE_NAME AND (k.IS_PRIMARY_KEY = 'TRUE' OR k.IS_UNIQUE_KEY = 'TRUE') AND EXISTS (SELECT 1 FROM SYS.CONSTRAINTS kc WHERE kc.SCHEMA_NAME = k.SCHEMA_NAME AND kc.TABLE_NAME = k.TABLE_NAME AND kc.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND kc.POSITION = 1 AND kc.COLUMN_NAME = 'DocEntry') AND EXISTS (SELECT 1 FROM SYS.CONSTRAINTS kc WHERE kc.SCHEMA_NAME = k.SCHEMA_NAME AND kc.TABLE_NAME = k.TABLE_NAME AND kc.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND kc.POSITION = 2 AND kc.COLUMN_NAME = 'LineNum') AND NOT EXISTS (SELECT 1 FROM SYS.CONSTRAINTS extra WHERE extra.SCHEMA_NAME = k.SCHEMA_NAME AND extra.TABLE_NAME = k.TABLE_NAME AND extra.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND extra.POSITION > 2))) THEN 'TRUE' ELSE 'FALSE' END, CASE WHEN c.GENERATION_TYPE IS NULL THEN 'FALSE' ELSE 'TRUE' END FROM SYS.TABLE_COLUMNS c WHERE c.SCHEMA_NAME = '{schema}' AND ((c.TABLE_NAME = 'ORDR' AND c.COLUMN_NAME IN ('DocEntry', 'DocNum', 'DocType', 'CardCode', 'DocDate', 'DocCur', 'DocTotal', 'DocTotalFC', 'DocTotalSy', 'CANCELED', 'UpdateDate', 'UpdateTS')) OR (c.TABLE_NAME = 'RDR1' AND c.COLUMN_NAME IN ('DocEntry', 'LineNum', 'ItemCode', 'Dscription', 'Quantity', 'PriceBefDi', 'Currency'))) ORDER BY c.TABLE_NAME, c.POSITION LIMIT 20"
+        }
+      }
+    },
+    "Invoices": {
+      "table": "OINV",
+      "key": [
+        "DocEntry"
+      ],
+      "object_type": 13,
+      "identity_property": "DocEntry",
+      "fields": [
+        {
+          "name": "DocEntry",
+          "kind": "integer",
+          "nullable": false,
+          "minimum": 0,
+          "maximum": 2147483647,
+          "engine_types": {
+            "sqlserver": [
+              "INT"
+            ],
+            "hana": [
+              "INTEGER"
+            ]
+          }
+        },
+        {
+          "name": "DocNum",
+          "kind": "integer",
+          "nullable": true,
+          "minimum": 0,
+          "maximum": 2147483647,
+          "engine_types": {
+            "sqlserver": [
+              "INT"
+            ],
+            "hana": [
+              "INTEGER"
+            ]
+          }
+        },
+        {
+          "name": "DocType",
+          "kind": "enum",
+          "nullable": false,
+          "length": 1,
+          "values": [
+            "I",
+            "S"
+          ],
+          "engine_types": {
+            "sqlserver": [
+              "VARCHAR",
+              "NVARCHAR"
+            ],
+            "hana": [
+              "VARCHAR",
+              "NVARCHAR"
+            ]
+          }
+        },
+        {
+          "name": "CardCode",
+          "kind": "string",
+          "nullable": true,
+          "length": 15,
+          "engine_types": {
+            "sqlserver": [
+              "NVARCHAR"
+            ],
+            "hana": [
+              "NVARCHAR"
+            ]
+          }
+        },
+        {
+          "name": "DocDate",
+          "kind": "date",
+          "nullable": true,
+          "engine_types": {
+            "sqlserver": [
+              "DATETIME",
+              "DATE"
+            ],
+            "hana": [
+              "DATE"
+            ]
+          }
+        },
+        {
+          "name": "DocCur",
+          "kind": "string",
+          "nullable": true,
+          "length": 3,
+          "engine_types": {
+            "sqlserver": [
+              "NVARCHAR"
+            ],
+            "hana": [
+              "NVARCHAR"
+            ]
+          }
+        },
+        {
+          "name": "DocTotal",
+          "kind": "decimal",
+          "nullable": true,
+          "precision": 19,
+          "scale": 6,
+          "engine_types": {
+            "sqlserver": [
+              "DECIMAL",
+              "NUMERIC"
+            ],
+            "hana": [
+              "DECIMAL"
+            ]
+          }
+        },
+        {
+          "name": "DocTotalFC",
+          "kind": "decimal",
+          "nullable": true,
+          "precision": 19,
+          "scale": 6,
+          "engine_types": {
+            "sqlserver": [
+              "DECIMAL",
+              "NUMERIC"
+            ],
+            "hana": [
+              "DECIMAL"
+            ]
+          }
+        },
+        {
+          "name": "DocTotalSy",
+          "kind": "decimal",
+          "nullable": true,
+          "precision": 19,
+          "scale": 6,
+          "engine_types": {
+            "sqlserver": [
+              "DECIMAL",
+              "NUMERIC"
+            ],
+            "hana": [
+              "DECIMAL"
+            ]
+          }
+        },
+        {
+          "name": "CANCELED",
+          "kind": "enum",
+          "nullable": false,
+          "length": 1,
+          "values": [
+            "N",
+            "Y",
+            "C"
+          ],
+          "engine_types": {
+            "sqlserver": [
+              "VARCHAR",
+              "NVARCHAR"
+            ],
+            "hana": [
+              "VARCHAR",
+              "NVARCHAR"
+            ]
+          }
+        },
+        {
+          "name": "UpdateDate",
+          "kind": "date",
+          "nullable": true,
+          "engine_types": {
+            "sqlserver": [
+              "DATETIME",
+              "DATE"
+            ],
+            "hana": [
+              "DATE"
+            ]
+          }
+        },
+        {
+          "name": "UpdateTS",
+          "kind": "integer",
+          "nullable": true,
+          "minimum": 0,
+          "maximum": 2147483647,
+          "engine_types": {
+            "sqlserver": [
+              "INT"
+            ],
+            "hana": [
+              "INTEGER"
+            ]
+          }
+        }
+      ],
+      "child": {
+        "property": "DocumentLines",
+        "table": "INV1",
+        "key": [
+          "DocEntry",
+          "LineNum"
+        ],
+        "fields": [
+          {
+            "name": "DocEntry",
+            "kind": "integer",
+            "nullable": false,
+            "minimum": 0,
+            "maximum": 2147483647,
+            "engine_types": {
+              "sqlserver": [
+                "INT"
+              ],
+              "hana": [
+                "INTEGER"
+              ]
+            }
+          },
+          {
+            "name": "LineNum",
+            "kind": "integer",
+            "nullable": false,
+            "minimum": 0,
+            "maximum": 2147483647,
+            "engine_types": {
+              "sqlserver": [
+                "INT"
+              ],
+              "hana": [
+                "INTEGER"
+              ]
+            }
+          },
+          {
+            "name": "ItemCode",
+            "kind": "string",
+            "nullable": true,
+            "length": 50,
+            "engine_types": {
+              "sqlserver": [
+                "NVARCHAR"
+              ],
+              "hana": [
+                "NVARCHAR"
+              ]
+            }
+          },
+          {
+            "name": "Dscription",
+            "kind": "string",
+            "nullable": true,
+            "length": 200,
+            "engine_types": {
+              "sqlserver": [
+                "NVARCHAR"
+              ],
+              "hana": [
+                "NVARCHAR"
+              ]
+            }
+          },
+          {
+            "name": "Quantity",
+            "kind": "decimal",
+            "nullable": true,
+            "precision": 19,
+            "scale": 6,
+            "engine_types": {
+              "sqlserver": [
+                "DECIMAL",
+                "NUMERIC"
+              ],
+              "hana": [
+                "DECIMAL"
+              ]
+            }
+          },
+          {
+            "name": "PriceBefDi",
+            "kind": "decimal",
+            "nullable": true,
+            "precision": 19,
+            "scale": 6,
+            "engine_types": {
+              "sqlserver": [
+                "DECIMAL",
+                "NUMERIC"
+              ],
+              "hana": [
+                "DECIMAL"
+              ]
+            }
+          },
+          {
+            "name": "Currency",
+            "kind": "string",
+            "nullable": true,
+            "length": 3,
+            "engine_types": {
+              "sqlserver": [
+                "NVARCHAR"
+              ],
+              "hana": [
+                "NVARCHAR"
+              ]
+            }
+          }
+        ],
+        "required_unique_key": [
+          "DocEntry",
+          "LineNum"
+        ]
+      },
+      "queries": {
+        "sqlserver": {
+          "database": {
+            "header_first": "SELECT TOP (9) [DocEntry], [DocNum], [DocType], [CardCode], [DocDate], [DocCur], [DocTotal], [DocTotalFC], [DocTotalSy], [CANCELED], [UpdateDate], [UpdateTS] FROM [{schema}].[OINV] ORDER BY [DocEntry]",
+            "header_after": "SELECT TOP (9) [DocEntry], [DocNum], [DocType], [CardCode], [DocDate], [DocCur], [DocTotal], [DocTotalFC], [DocTotalSy], [CANCELED], [UpdateDate], [UpdateTS] FROM [{schema}].[OINV] WHERE [DocEntry] > {cursor} ORDER BY [DocEntry]",
+            "children": "SELECT TOP (129) [DocEntry], [LineNum], [ItemCode], [Dscription], [Quantity], [PriceBefDi], [Currency] FROM [{schema}].[INV1] WHERE [DocEntry] IN ({keys}) ORDER BY [DocEntry], [LineNum]"
+          },
+          "sdk_text": {
+            "header_first": "SELECT TOP (9) CAST([DocEntry] AS NVARCHAR(80)), CAST(CASE WHEN [DocEntry] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([DocNum] AS NVARCHAR(80)), CAST(CASE WHEN [DocNum] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([DocType] AS NVARCHAR(1)), CAST(CASE WHEN [DocType] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([CardCode] AS NVARCHAR(15)), CAST(CASE WHEN [CardCode] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CONVERT(NVARCHAR(10), [DocDate], 23), CAST(CASE WHEN [DocDate] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([DocCur] AS NVARCHAR(3)), CAST(CASE WHEN [DocCur] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([DocTotal] AS NVARCHAR(80)), CAST(CASE WHEN [DocTotal] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([DocTotalFC] AS NVARCHAR(80)), CAST(CASE WHEN [DocTotalFC] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([DocTotalSy] AS NVARCHAR(80)), CAST(CASE WHEN [DocTotalSy] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([CANCELED] AS NVARCHAR(1)), CAST(CASE WHEN [CANCELED] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CONVERT(NVARCHAR(10), [UpdateDate], 23), CAST(CASE WHEN [UpdateDate] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([UpdateTS] AS NVARCHAR(80)), CAST(CASE WHEN [UpdateTS] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)) FROM [{schema}].[OINV] ORDER BY [DocEntry]",
+            "header_after": "SELECT TOP (9) CAST([DocEntry] AS NVARCHAR(80)), CAST(CASE WHEN [DocEntry] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([DocNum] AS NVARCHAR(80)), CAST(CASE WHEN [DocNum] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([DocType] AS NVARCHAR(1)), CAST(CASE WHEN [DocType] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([CardCode] AS NVARCHAR(15)), CAST(CASE WHEN [CardCode] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CONVERT(NVARCHAR(10), [DocDate], 23), CAST(CASE WHEN [DocDate] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([DocCur] AS NVARCHAR(3)), CAST(CASE WHEN [DocCur] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([DocTotal] AS NVARCHAR(80)), CAST(CASE WHEN [DocTotal] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([DocTotalFC] AS NVARCHAR(80)), CAST(CASE WHEN [DocTotalFC] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([DocTotalSy] AS NVARCHAR(80)), CAST(CASE WHEN [DocTotalSy] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([CANCELED] AS NVARCHAR(1)), CAST(CASE WHEN [CANCELED] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CONVERT(NVARCHAR(10), [UpdateDate], 23), CAST(CASE WHEN [UpdateDate] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([UpdateTS] AS NVARCHAR(80)), CAST(CASE WHEN [UpdateTS] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)) FROM [{schema}].[OINV] WHERE [DocEntry] > {cursor} ORDER BY [DocEntry]",
+            "children": "SELECT TOP (129) CAST([DocEntry] AS NVARCHAR(80)), CAST(CASE WHEN [DocEntry] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([LineNum] AS NVARCHAR(80)), CAST(CASE WHEN [LineNum] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([ItemCode] AS NVARCHAR(50)), CAST(CASE WHEN [ItemCode] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([Dscription] AS NVARCHAR(200)), CAST(CASE WHEN [Dscription] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([Quantity] AS NVARCHAR(80)), CAST(CASE WHEN [Quantity] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([PriceBefDi] AS NVARCHAR(80)), CAST(CASE WHEN [PriceBefDi] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST([Currency] AS NVARCHAR(3)), CAST(CASE WHEN [Currency] IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)) FROM [{schema}].[INV1] WHERE [DocEntry] IN ({keys}) ORDER BY [DocEntry], [LineNum]"
+          }
+        },
+        "hana": {
+          "database": {
+            "header_first": "SELECT \"DocEntry\", \"DocNum\", \"DocType\", \"CardCode\", \"DocDate\", \"DocCur\", \"DocTotal\", \"DocTotalFC\", \"DocTotalSy\", \"CANCELED\", \"UpdateDate\", \"UpdateTS\" FROM \"{schema}\".\"OINV\" ORDER BY \"DocEntry\" LIMIT 9",
+            "header_after": "SELECT \"DocEntry\", \"DocNum\", \"DocType\", \"CardCode\", \"DocDate\", \"DocCur\", \"DocTotal\", \"DocTotalFC\", \"DocTotalSy\", \"CANCELED\", \"UpdateDate\", \"UpdateTS\" FROM \"{schema}\".\"OINV\" WHERE \"DocEntry\" > {cursor} ORDER BY \"DocEntry\" LIMIT 9",
+            "children": "SELECT \"DocEntry\", \"LineNum\", \"ItemCode\", \"Dscription\", \"Quantity\", \"PriceBefDi\", \"Currency\" FROM \"{schema}\".\"INV1\" WHERE \"DocEntry\" IN ({keys}) ORDER BY \"DocEntry\", \"LineNum\" LIMIT 129"
+          },
+          "sdk_text": {
+            "header_first": "SELECT CAST(\"DocEntry\" AS NVARCHAR(80)), CAST(CASE WHEN \"DocEntry\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"DocNum\" AS NVARCHAR(80)), CAST(CASE WHEN \"DocNum\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"DocType\" AS NVARCHAR(1)), CAST(CASE WHEN \"DocType\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"CardCode\" AS NVARCHAR(15)), CAST(CASE WHEN \"CardCode\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), TO_NVARCHAR(\"DocDate\", 'YYYY-MM-DD'), CAST(CASE WHEN \"DocDate\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"DocCur\" AS NVARCHAR(3)), CAST(CASE WHEN \"DocCur\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"DocTotal\" AS NVARCHAR(80)), CAST(CASE WHEN \"DocTotal\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"DocTotalFC\" AS NVARCHAR(80)), CAST(CASE WHEN \"DocTotalFC\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"DocTotalSy\" AS NVARCHAR(80)), CAST(CASE WHEN \"DocTotalSy\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"CANCELED\" AS NVARCHAR(1)), CAST(CASE WHEN \"CANCELED\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), TO_NVARCHAR(\"UpdateDate\", 'YYYY-MM-DD'), CAST(CASE WHEN \"UpdateDate\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"UpdateTS\" AS NVARCHAR(80)), CAST(CASE WHEN \"UpdateTS\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)) FROM \"{schema}\".\"OINV\" ORDER BY \"DocEntry\" LIMIT 9",
+            "header_after": "SELECT CAST(\"DocEntry\" AS NVARCHAR(80)), CAST(CASE WHEN \"DocEntry\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"DocNum\" AS NVARCHAR(80)), CAST(CASE WHEN \"DocNum\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"DocType\" AS NVARCHAR(1)), CAST(CASE WHEN \"DocType\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"CardCode\" AS NVARCHAR(15)), CAST(CASE WHEN \"CardCode\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), TO_NVARCHAR(\"DocDate\", 'YYYY-MM-DD'), CAST(CASE WHEN \"DocDate\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"DocCur\" AS NVARCHAR(3)), CAST(CASE WHEN \"DocCur\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"DocTotal\" AS NVARCHAR(80)), CAST(CASE WHEN \"DocTotal\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"DocTotalFC\" AS NVARCHAR(80)), CAST(CASE WHEN \"DocTotalFC\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"DocTotalSy\" AS NVARCHAR(80)), CAST(CASE WHEN \"DocTotalSy\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"CANCELED\" AS NVARCHAR(1)), CAST(CASE WHEN \"CANCELED\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), TO_NVARCHAR(\"UpdateDate\", 'YYYY-MM-DD'), CAST(CASE WHEN \"UpdateDate\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"UpdateTS\" AS NVARCHAR(80)), CAST(CASE WHEN \"UpdateTS\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)) FROM \"{schema}\".\"OINV\" WHERE \"DocEntry\" > {cursor} ORDER BY \"DocEntry\" LIMIT 9",
+            "children": "SELECT CAST(\"DocEntry\" AS NVARCHAR(80)), CAST(CASE WHEN \"DocEntry\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"LineNum\" AS NVARCHAR(80)), CAST(CASE WHEN \"LineNum\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"ItemCode\" AS NVARCHAR(50)), CAST(CASE WHEN \"ItemCode\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"Dscription\" AS NVARCHAR(200)), CAST(CASE WHEN \"Dscription\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"Quantity\" AS NVARCHAR(80)), CAST(CASE WHEN \"Quantity\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"PriceBefDi\" AS NVARCHAR(80)), CAST(CASE WHEN \"PriceBefDi\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)), CAST(\"Currency\" AS NVARCHAR(3)), CAST(CASE WHEN \"Currency\" IS NULL THEN 1 ELSE 0 END AS NVARCHAR(1)) FROM \"{schema}\".\"INV1\" WHERE \"DocEntry\" IN ({keys}) ORDER BY \"DocEntry\", \"LineNum\" LIMIT 129"
+          }
+        }
+      },
+      "required_unique_key": [
+        "DocEntry"
+      ],
+      "metadata_queries": {
+        "sqlserver": {
+          "database": "SELECT TOP (20) t.name, c.name, TYPE_NAME(c.user_type_id), CASE WHEN TYPE_NAME(c.user_type_id) = 'nvarchar' THEN c.max_length / 2 ELSE c.max_length END, c.precision, c.scale, c.is_nullable, CASE WHEN (t.name = 'OINV' AND EXISTS (SELECT 1 FROM sys.indexes i WHERE i.object_id = t.object_id AND i.is_unique = 1 AND i.is_disabled = 0 AND i.is_hypothetical = 0 AND i.has_filter = 0 AND EXISTS (SELECT 1 FROM sys.index_columns ic JOIN sys.columns kc ON kc.object_id = ic.object_id AND kc.column_id = ic.column_id WHERE ic.object_id = i.object_id AND ic.index_id = i.index_id AND ic.key_ordinal = 1 AND kc.name = 'DocEntry') AND NOT EXISTS (SELECT 1 FROM sys.index_columns extra WHERE extra.object_id = i.object_id AND extra.index_id = i.index_id AND extra.key_ordinal > 1))) OR (t.name = 'INV1' AND EXISTS (SELECT 1 FROM sys.indexes i WHERE i.object_id = t.object_id AND i.is_unique = 1 AND i.is_disabled = 0 AND i.is_hypothetical = 0 AND i.has_filter = 0 AND EXISTS (SELECT 1 FROM sys.index_columns ic JOIN sys.columns kc ON kc.object_id = ic.object_id AND kc.column_id = ic.column_id WHERE ic.object_id = i.object_id AND ic.index_id = i.index_id AND ic.key_ordinal = 1 AND kc.name = 'DocEntry') AND EXISTS (SELECT 1 FROM sys.index_columns ic JOIN sys.columns kc ON kc.object_id = ic.object_id AND kc.column_id = ic.column_id WHERE ic.object_id = i.object_id AND ic.index_id = i.index_id AND ic.key_ordinal = 2 AND kc.name = 'LineNum') AND NOT EXISTS (SELECT 1 FROM sys.index_columns extra WHERE extra.object_id = i.object_id AND extra.index_id = i.index_id AND extra.key_ordinal > 2))) THEN 1 ELSE 0 END, c.is_computed FROM sys.tables t JOIN sys.schemas s ON s.schema_id = t.schema_id JOIN sys.columns c ON c.object_id = t.object_id WHERE s.name = ? AND ((t.name = 'OINV' AND c.name IN ('DocEntry', 'DocNum', 'DocType', 'CardCode', 'DocDate', 'DocCur', 'DocTotal', 'DocTotalFC', 'DocTotalSy', 'CANCELED', 'UpdateDate', 'UpdateTS')) OR (t.name = 'INV1' AND c.name IN ('DocEntry', 'LineNum', 'ItemCode', 'Dscription', 'Quantity', 'PriceBefDi', 'Currency'))) ORDER BY t.name, c.column_id",
+          "sdk_text": "SELECT TOP (20) CAST(t.name AS NVARCHAR(128)), CAST(c.name AS NVARCHAR(128)), UPPER(TYPE_NAME(c.user_type_id)), CAST(CASE WHEN TYPE_NAME(c.user_type_id) = 'nvarchar' THEN c.max_length / 2 ELSE c.max_length END AS NVARCHAR(20)), CAST(c.precision AS NVARCHAR(20)), CAST(c.scale AS NVARCHAR(20)), CASE WHEN c.is_nullable = 1 THEN 'TRUE' ELSE 'FALSE' END, CASE WHEN (t.name = 'OINV' AND EXISTS (SELECT 1 FROM sys.indexes i WHERE i.object_id = t.object_id AND i.is_unique = 1 AND i.is_disabled = 0 AND i.is_hypothetical = 0 AND i.has_filter = 0 AND EXISTS (SELECT 1 FROM sys.index_columns ic JOIN sys.columns kc ON kc.object_id = ic.object_id AND kc.column_id = ic.column_id WHERE ic.object_id = i.object_id AND ic.index_id = i.index_id AND ic.key_ordinal = 1 AND kc.name = 'DocEntry') AND NOT EXISTS (SELECT 1 FROM sys.index_columns extra WHERE extra.object_id = i.object_id AND extra.index_id = i.index_id AND extra.key_ordinal > 1))) OR (t.name = 'INV1' AND EXISTS (SELECT 1 FROM sys.indexes i WHERE i.object_id = t.object_id AND i.is_unique = 1 AND i.is_disabled = 0 AND i.is_hypothetical = 0 AND i.has_filter = 0 AND EXISTS (SELECT 1 FROM sys.index_columns ic JOIN sys.columns kc ON kc.object_id = ic.object_id AND kc.column_id = ic.column_id WHERE ic.object_id = i.object_id AND ic.index_id = i.index_id AND ic.key_ordinal = 1 AND kc.name = 'DocEntry') AND EXISTS (SELECT 1 FROM sys.index_columns ic JOIN sys.columns kc ON kc.object_id = ic.object_id AND kc.column_id = ic.column_id WHERE ic.object_id = i.object_id AND ic.index_id = i.index_id AND ic.key_ordinal = 2 AND kc.name = 'LineNum') AND NOT EXISTS (SELECT 1 FROM sys.index_columns extra WHERE extra.object_id = i.object_id AND extra.index_id = i.index_id AND extra.key_ordinal > 2))) THEN 'TRUE' ELSE 'FALSE' END, CASE WHEN c.is_computed = 1 THEN 'TRUE' ELSE 'FALSE' END FROM sys.tables t JOIN sys.schemas s ON s.schema_id = t.schema_id JOIN sys.columns c ON c.object_id = t.object_id WHERE s.name = '{schema}' AND ((t.name = 'OINV' AND c.name IN ('DocEntry', 'DocNum', 'DocType', 'CardCode', 'DocDate', 'DocCur', 'DocTotal', 'DocTotalFC', 'DocTotalSy', 'CANCELED', 'UpdateDate', 'UpdateTS')) OR (t.name = 'INV1' AND c.name IN ('DocEntry', 'LineNum', 'ItemCode', 'Dscription', 'Quantity', 'PriceBefDi', 'Currency'))) ORDER BY t.name, c.column_id"
+        },
+        "hana": {
+          "database": "SELECT c.TABLE_NAME, c.COLUMN_NAME, c.DATA_TYPE_NAME, c.LENGTH, CASE WHEN c.DATA_TYPE_NAME = 'DECIMAL' THEN c.LENGTH ELSE 0 END, c.SCALE, c.IS_NULLABLE, CASE WHEN (c.TABLE_NAME = 'OINV' AND EXISTS (SELECT 1 FROM SYS.CONSTRAINTS k WHERE k.SCHEMA_NAME = c.SCHEMA_NAME AND k.TABLE_NAME = c.TABLE_NAME AND (k.IS_PRIMARY_KEY = 'TRUE' OR k.IS_UNIQUE_KEY = 'TRUE') AND EXISTS (SELECT 1 FROM SYS.CONSTRAINTS kc WHERE kc.SCHEMA_NAME = k.SCHEMA_NAME AND kc.TABLE_NAME = k.TABLE_NAME AND kc.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND kc.POSITION = 1 AND kc.COLUMN_NAME = 'DocEntry') AND NOT EXISTS (SELECT 1 FROM SYS.CONSTRAINTS extra WHERE extra.SCHEMA_NAME = k.SCHEMA_NAME AND extra.TABLE_NAME = k.TABLE_NAME AND extra.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND extra.POSITION > 1))) OR (c.TABLE_NAME = 'INV1' AND EXISTS (SELECT 1 FROM SYS.CONSTRAINTS k WHERE k.SCHEMA_NAME = c.SCHEMA_NAME AND k.TABLE_NAME = c.TABLE_NAME AND (k.IS_PRIMARY_KEY = 'TRUE' OR k.IS_UNIQUE_KEY = 'TRUE') AND EXISTS (SELECT 1 FROM SYS.CONSTRAINTS kc WHERE kc.SCHEMA_NAME = k.SCHEMA_NAME AND kc.TABLE_NAME = k.TABLE_NAME AND kc.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND kc.POSITION = 1 AND kc.COLUMN_NAME = 'DocEntry') AND EXISTS (SELECT 1 FROM SYS.CONSTRAINTS kc WHERE kc.SCHEMA_NAME = k.SCHEMA_NAME AND kc.TABLE_NAME = k.TABLE_NAME AND kc.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND kc.POSITION = 2 AND kc.COLUMN_NAME = 'LineNum') AND NOT EXISTS (SELECT 1 FROM SYS.CONSTRAINTS extra WHERE extra.SCHEMA_NAME = k.SCHEMA_NAME AND extra.TABLE_NAME = k.TABLE_NAME AND extra.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND extra.POSITION > 2))) THEN 1 ELSE 0 END, c.GENERATION_TYPE FROM SYS.TABLE_COLUMNS c WHERE c.SCHEMA_NAME = ? AND ((c.TABLE_NAME = 'OINV' AND c.COLUMN_NAME IN ('DocEntry', 'DocNum', 'DocType', 'CardCode', 'DocDate', 'DocCur', 'DocTotal', 'DocTotalFC', 'DocTotalSy', 'CANCELED', 'UpdateDate', 'UpdateTS')) OR (c.TABLE_NAME = 'INV1' AND c.COLUMN_NAME IN ('DocEntry', 'LineNum', 'ItemCode', 'Dscription', 'Quantity', 'PriceBefDi', 'Currency'))) ORDER BY c.TABLE_NAME, c.POSITION LIMIT 20",
+          "sdk_text": "SELECT c.TABLE_NAME, c.COLUMN_NAME, c.DATA_TYPE_NAME, TO_NVARCHAR(c.LENGTH), TO_NVARCHAR(CASE WHEN c.DATA_TYPE_NAME = 'DECIMAL' THEN c.LENGTH ELSE 0 END), COALESCE(TO_NVARCHAR(c.SCALE), '0'), c.IS_NULLABLE, CASE WHEN (c.TABLE_NAME = 'OINV' AND EXISTS (SELECT 1 FROM SYS.CONSTRAINTS k WHERE k.SCHEMA_NAME = c.SCHEMA_NAME AND k.TABLE_NAME = c.TABLE_NAME AND (k.IS_PRIMARY_KEY = 'TRUE' OR k.IS_UNIQUE_KEY = 'TRUE') AND EXISTS (SELECT 1 FROM SYS.CONSTRAINTS kc WHERE kc.SCHEMA_NAME = k.SCHEMA_NAME AND kc.TABLE_NAME = k.TABLE_NAME AND kc.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND kc.POSITION = 1 AND kc.COLUMN_NAME = 'DocEntry') AND NOT EXISTS (SELECT 1 FROM SYS.CONSTRAINTS extra WHERE extra.SCHEMA_NAME = k.SCHEMA_NAME AND extra.TABLE_NAME = k.TABLE_NAME AND extra.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND extra.POSITION > 1))) OR (c.TABLE_NAME = 'INV1' AND EXISTS (SELECT 1 FROM SYS.CONSTRAINTS k WHERE k.SCHEMA_NAME = c.SCHEMA_NAME AND k.TABLE_NAME = c.TABLE_NAME AND (k.IS_PRIMARY_KEY = 'TRUE' OR k.IS_UNIQUE_KEY = 'TRUE') AND EXISTS (SELECT 1 FROM SYS.CONSTRAINTS kc WHERE kc.SCHEMA_NAME = k.SCHEMA_NAME AND kc.TABLE_NAME = k.TABLE_NAME AND kc.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND kc.POSITION = 1 AND kc.COLUMN_NAME = 'DocEntry') AND EXISTS (SELECT 1 FROM SYS.CONSTRAINTS kc WHERE kc.SCHEMA_NAME = k.SCHEMA_NAME AND kc.TABLE_NAME = k.TABLE_NAME AND kc.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND kc.POSITION = 2 AND kc.COLUMN_NAME = 'LineNum') AND NOT EXISTS (SELECT 1 FROM SYS.CONSTRAINTS extra WHERE extra.SCHEMA_NAME = k.SCHEMA_NAME AND extra.TABLE_NAME = k.TABLE_NAME AND extra.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND extra.POSITION > 2))) THEN 'TRUE' ELSE 'FALSE' END, CASE WHEN c.GENERATION_TYPE IS NULL THEN 'FALSE' ELSE 'TRUE' END FROM SYS.TABLE_COLUMNS c WHERE c.SCHEMA_NAME = '{schema}' AND ((c.TABLE_NAME = 'OINV' AND c.COLUMN_NAME IN ('DocEntry', 'DocNum', 'DocType', 'CardCode', 'DocDate', 'DocCur', 'DocTotal', 'DocTotalFC', 'DocTotalSy', 'CANCELED', 'UpdateDate', 'UpdateTS')) OR (c.TABLE_NAME = 'INV1' AND c.COLUMN_NAME IN ('DocEntry', 'LineNum', 'ItemCode', 'Dscription', 'Quantity', 'PriceBefDi', 'Currency'))) ORDER BY c.TABLE_NAME, c.POSITION LIMIT 20"
+        }
+      }
+    }
+  },
+  "metadata_policy": "nullable describes projected values, not storage. Nonkey source column nullability may be either; required native unique keys must be NOT NULL. Exact selected engine type/length/precision/scale still required. Actual NULL for required semantic enum rejected by value validator.",
+  "primary_sources": {
+    "Items": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/oitm.html",
+    "BusinessPartners": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/ocrd.html",
+    "Orders": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/ordr.html",
+    "Invoices": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/oinv.html",
+    "OrderLines": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/rdr1.html",
+    "InvoiceLines": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/inv1.html",
+    "UpdateTime": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/SAPbobsCOM~Items~UpdateTime.html",
+    "CancelStatus": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/SAPbobsCOM~Enumerations~CancelStatusEnum_EN.html"
+  }
+}

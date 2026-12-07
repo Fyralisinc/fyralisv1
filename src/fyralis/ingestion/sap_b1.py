@@ -2,6 +2,8 @@
 
 import hashlib
 import json
+from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal, DecimalException
 from typing import Final, Literal
@@ -9,7 +11,21 @@ from urllib.parse import quote
 
 from pydantic import Field, model_validator
 
-from fyralis.connectors.sap_b1.types import sap_b1_canonical_json
+from fyralis.connectors import (
+    REAL_CONFIG_ADAPTER,
+    SapB1AlternateConfig,
+    SapB1Failure,
+    SapB1PageV1,
+    SapB1RealConfigV2,
+    alternate_ingress,
+    decode_extraction,
+    decode_native_extraction_v2,
+    decode_projected_record_v1,
+    decode_projected_record_v2,
+    sap_b1_alternate_authority_digest,
+    sap_b1_canonical_json,
+    sap_b1_real_authority_digest,
+)
 from fyralis.evidence import (
     EvidenceCandidate,
     EvidenceKind,
@@ -24,6 +40,7 @@ from fyralis.ingestion.types import (
     AdaptedEvidenceCommandV1,
     EvidenceSnapshotEnvelopeV1,
     NormalizedEnvelopeV1,
+    ProducerVersionsV1,
     TrustedSourceAuthorityV1,
 )
 
@@ -67,6 +84,154 @@ class TrustedSapB1AuthorityV1(Contract):
         return self
 
 
+@dataclass(frozen=True)
+class SapB1RegisteredFormatV1:
+    method: str
+    authority_digest: str
+    ingress_kind: str
+    versions: ProducerVersionsV1
+    decoder: Callable[[SapB1AlternateConfig, bytes], SapB1PageV1]
+
+
+def sap_b1_registered_format(config: SapB1AlternateConfig) -> SapB1RegisteredFormatV1:
+    # Closed method registration; callers cannot supply versions or a decoder.
+    method_name = {"database": "database", "di_api": "di-api"}[config.method]
+    return SapB1RegisteredFormatV1(
+        method=config.method,
+        authority_digest=sap_b1_alternate_authority_digest(config),
+        ingress_kind=alternate_ingress(config),
+        versions=ProducerVersionsV1(
+            connector_version=f"sap-b1-{method_name}-capture-v1",
+            parser_version="sap-b1-typed-extraction-v1",
+            normalizer_version=f"sap-b1-{method_name}-observation-normalizer-v1",
+        ),
+        decoder=decode_extraction,
+    )
+
+
+@dataclass(frozen=True)
+class SapB1RegisteredFormatV2:
+    method: str
+    authority_digest: str
+    ingress_kind: str
+    versions: ProducerVersionsV1
+    decoder: Callable[[SapB1RealConfigV2, bytes], SapB1PageV1]
+
+
+def sap_b1_registered_format_v2(config: SapB1RealConfigV2) -> SapB1RegisteredFormatV2:
+    config = REAL_CONFIG_ADAPTER.validate_python(config.model_dump(mode="python"), strict=True)
+    method_name = {"database": "database", "di_api": "di-api"}[config.method]
+    return SapB1RegisteredFormatV2(
+        method=config.method,
+        authority_digest=sap_b1_real_authority_digest(config),
+        ingress_kind={"database": "sap_b1_database_poll", "di_api": "sap_b1_di_api_poll"}[
+            config.method
+        ],
+        versions=ProducerVersionsV1(
+            connector_version=f"sap-b1-{method_name}-capture-v2",
+            parser_version="sap-b1-native-extraction-v2",
+            normalizer_version=f"sap-b1-{method_name}-observation-normalizer-v2",
+        ),
+        decoder=decode_native_extraction_v2,
+    )
+
+
+def sap_b1_real_binding_configs_v2(
+    configs: tuple[SapB1RealConfigV2, ...],
+) -> tuple[SapB1RealConfigV2, ...]:
+    if type(configs) is not tuple or not 1 <= len(configs) <= 4:
+        raise ValueError("SAP V2 requires a bounded exact config set")
+    checked = tuple(
+        REAL_CONFIG_ADAPTER.validate_python(c.model_dump(mode="python"), strict=True)
+        for c in configs
+    )
+    if (
+        len({c.resource for c in checked}) != len(checked)
+        or len({sap_b1_real_authority_digest(c) for c in checked}) != 1
+    ):
+        raise ValueError("SAP V2 installation bindings differ")
+    return checked
+
+
+class TrustedSapB1RealAuthorityV2(TrustedSapB1AuthorityV1):
+    approved_configs: tuple[SapB1RealConfigV2, ...]
+
+    @model_validator(mode="after")
+    def exact_real_binding(self) -> "TrustedSapB1RealAuthorityV2":
+        configs = sap_b1_real_binding_configs_v2(self.approved_configs)
+        if self.authority_digest != sap_b1_real_authority_digest(configs[0]) or not set(
+            self.allowed_resources
+        ) <= {c.resource for c in configs}:
+            raise ValueError("SAP V2 authority binding differs")
+        return self
+
+
+class TrustedSapB1AlternateAuthorityV1(TrustedSapB1AuthorityV1):
+    approved_config: SapB1AlternateConfig
+
+    @model_validator(mode="after")
+    def exact_alternate_binding(self) -> "TrustedSapB1AlternateAuthorityV1":
+        if (
+            self.authority_digest != sap_b1_alternate_authority_digest(self.approved_config)
+            or self.approved_config.resource not in self.allowed_resources
+        ):
+            raise ValueError("SAP alternate authority binding differs")
+        return self
+
+
+def sap_b1_envelope_format_matches(
+    envelope: NormalizedEnvelopeV1, authority: TrustedSapB1AuthorityV1
+) -> bool:
+    if isinstance(authority, TrustedSapB1RealAuthorityV2):
+        if not isinstance(envelope.root, EvidenceSnapshotEnvelopeV1):
+            return False
+        payload = envelope.root.payload
+        resource = dict(payload.attributes).get("sap_b1_resource")
+        selected = [c for c in authority.approved_configs if c.resource == resource]
+        if len(selected) != 1 or resource not in authority.allowed_resources:
+            return False
+        config = selected[0]
+        registered_v2 = sap_b1_registered_format_v2(config)
+        if (
+            envelope.raw_lineage.ingress_kind != registered_v2.ingress_kind
+            or envelope.producer_versions != registered_v2.versions
+        ):
+            return False
+        try:
+            record = decode_projected_record_v2(config.resource, payload.content)
+        except SapB1Failure:
+            return False
+        key_name = {"Items": "ItemCode", "BusinessPartners": "CardCode"}.get(
+            config.resource, "DocEntry"
+        )
+        source = sap_source_prefix(str(authority.installation.source_instance_id))
+        return payload.source_item_key == (
+            f"{source}/{config.resource}/{quote(str(record[key_name]), safe='')}"
+        )
+    if isinstance(authority, TrustedSapB1AlternateAuthorityV1):
+        if not isinstance(envelope.root, EvidenceSnapshotEnvelopeV1):
+            return False
+        registered = sap_b1_registered_format(authority.approved_config)
+        if not (
+            dict(envelope.root.payload.attributes).get("sap_b1_resource")
+            == authority.approved_config.resource
+            and envelope.raw_lineage.ingress_kind == registered.ingress_kind
+            and envelope.producer_versions == registered.versions
+        ):
+            return False
+        try:
+            record = decode_projected_record_v1(envelope.root.payload.content)
+        except SapB1Failure:
+            return False
+        source = sap_source_prefix(str(authority.installation.source_instance_id))
+        item = f"{source}/{authority.approved_config.resource}/{quote(record['ItemCode'], safe='')}"
+        return envelope.root.payload.source_item_key == item
+    return (
+        envelope.raw_lineage.ingress_kind == "sap_b1_poll"
+        and envelope.producer_versions.normalizer_version == SAP_NORMALIZER_VERSION
+    )
+
+
 def adapt_sap_b1_snapshot_v1(
     envelope: NormalizedEnvelopeV1,
     *,
@@ -76,9 +241,14 @@ def adapt_sap_b1_snapshot_v1(
     def reject(reason: AdapterRejectionReasonV1) -> RejectedNormalizedEnvelopeV1:
         return RejectedNormalizedEnvelopeV1(outcome="rejected", reason=reason)
 
-    trusted = TrustedSapB1AuthorityV1.model_validate(
-        authority.model_dump(mode="python"), strict=True
+    authority_type = (
+        TrustedSapB1RealAuthorityV2
+        if isinstance(authority, TrustedSapB1RealAuthorityV2)
+        else TrustedSapB1AlternateAuthorityV1
+        if isinstance(authority, TrustedSapB1AlternateAuthorityV1)
+        else TrustedSapB1AuthorityV1
     )
+    trusted = authority_type.model_validate(authority.model_dump(mode="python"), strict=True)
     installation = trusted.installation
     root = envelope.root
     if not isinstance(root, EvidenceSnapshotEnvelopeV1):
@@ -118,7 +288,13 @@ def adapt_sap_b1_snapshot_v1(
     ):
         return reject(AdapterRejectionReasonV1.ACCESS_ASSERTION_MISMATCH)
     try:
-        record = json.loads(payload.content, parse_float=Decimal)
+        record = (
+            decode_projected_record_v2(str(resource), payload.content)
+            if isinstance(trusted, TrustedSapB1RealAuthorityV2)
+            else decode_projected_record_v1(payload.content)
+            if isinstance(trusted, TrustedSapB1AlternateAuthorityV1)
+            else json.loads(payload.content, parse_float=Decimal)
+        )
         if not isinstance(record, dict):
             raise ValueError()
         canonical_content = sap_b1_canonical_json(record)
@@ -153,11 +329,10 @@ def adapt_sap_b1_snapshot_v1(
             + ":"
             + hashlib.sha256(payload.content.encode()).hexdigest()
             and payload.revision_order == observation_order
-            and root.raw_lineage.ingress_kind == "sap_b1_poll"
+            and sap_b1_envelope_format_matches(envelope, trusted)
             and root.raw_lineage.raw_topic == "fyralis.v1.raw.sap_b1"
-            and root.producer_versions.normalizer_version == SAP_NORMALIZER_VERSION
         )
-    except (ValueError, TypeError, KeyError, RecursionError, DecimalException):
+    except (ValueError, TypeError, KeyError, RecursionError, DecimalException, SapB1Failure):
         valid = False
     if not valid:
         return reject(AdapterRejectionReasonV1.NATIVE_SIGNAL_SEMANTICS_MISMATCH)

@@ -1,5 +1,112 @@
 # Decision record
 
+## DEC-20261206-SAP-CUTOVER — Audit paused history, then activate atomically
+
+Keep the cutover assessment ephemeral and reuse exact retained custody/normalizer/receipt owners.
+Bind completed canonical/control/grounding effects to the exact output stream as well as wire hash;
+an unrelated topic's quarantine is not drained SAP publication. Require the latest complete alias
+cycles, exact target semantics/loss consent and explicit scope/approval/extract/cutoff declarations.
+Those declarations do not qualify remote visibility or consistency.
+
+CAS the paused predecessor under the registrar's native exclusive guard. Reuse the existing state
+methods on one borrowed connection/outer transaction with nested savepoints; never create another
+SQL writer or nest guards on different connections. Activation failure rolls back the entire switch,
+preserving the original paused token/grants and allowing the corrected SAME assessment to retry.
+Validate operator/clock before mutation. Rollback always uses a strictly higher generation; retain
+old slots, raw, canonical observations and passive model routes. The defined lab audit refuses beyond
+256 captures/16MiB rather than partially approving or deleting history. Windows file-role/outbound
+deployment and larger-history operation are separate unselected engineering profiles.
+
+## DEC-20261206-SAP-EFFECTS — Serialize current authority and retain acknowledged cleanup recovery
+
+Use the existing native installation identity, excluding generation, for a transaction advisory
+effect guard. Canonical acceptance and observer metadata each freshly check scope under a shared
+guard. Installation replacement, resource withdrawal, explicit pause and automatic cleanup pause
+take its exclusive counterpart before native row locks. Never nest separate connection guards:
+a queued writer can deadlock a second reader. A paused worker recovers its retained receipt after
+explicit resume without source/object refetch. No role grant, migration or second ledger is added.
+
+Only a fully validated DB/DI page survives local cleanup transport loss; malformed/trailing bytes
+and authorization denial remain rejection. Stop/drain the child before returning a candidate.
+Distinguish a confirmed unsent cleanup permit from an ambiguously queued attempt, without claiming
+network-call counts or increasing source/native allowances. Optional Linux pyodbc5.5.0 is an explicit
+MIT-0 extra; existing dependency versions remain unchanged. HANA client rights/import stay held.
+
+## DEC-20261206-SAP-REAL-V2 — Version real native schemas without rewriting historical evidence
+
+Use new explicit V2 configs and one shared literal query/schema manifest. Retain native DB column names and exact Decimal19.6; preserve richer Service Layer records and all historical V1 bytes. DI text/null-flag Recordset conversion is the actual production algorithm under offline automation tests, with real SDK syntax/fidelity qualification separate. Startup consumes total wall time, not source contacts; DI14 includes the child query. HANA client installation/import remains held pending actual license review; source/mocks continue without accepting or redistributing SAP materials.
+
+## DEC-20261206-SAP-ALTERNATE-OWNERS — Version acquisition formats and retain native authority
+
+The authorized DB/DI adapters share existing native custody, slot, cursor, canonical and grounding
+owners. Add closed method-specific configs and typed extraction bytes; preserve old Service Layer
+V1 schema/digests/replay. Exact approved config, native resource, cursor-before and stored raw command
+headers bind handoff, including the receipt-only fast path. A callback's metadata cannot select
+progress or grant authority. No new SQL requirement is demonstrated.
+
+Alternate authority is a distinct trusted subclass created only after the current native check.
+The existing single-source capability/coordinator needs a bounded explicitly registered version set,
+followed by exact method/ingress/producer tuple matching; every other source keeps singleton defaults.
+Pure SAP value aliases initialize before provider imports and expose exact owners publicly.
+Do not hide new private crossings in a baseline. The inherited global ingestion-first cycle is
+distinct from the new SAP boundary; do not expand this task into unrelated facade restructuring.
+
+DI company connection requires an explicit reviewed database enum and SLD port, not inferred engine
+or SDK defaults. SDK Double properties do not establish exact SQL Decimal38 or null fidelity; unsupported
+profiles fail closed until a declared mapping and independent actual proof exist. Full SDK/hoster
+compatibility remains separate from the fabricated typed-property profile.
+Final decision2026-12-06: canonical acceptance and observer metadata must independently bind the
+exact approved alternate resource, strict typed content and decoded ItemCode identity. Promote the
+existing codec/error through exact public aliases; reuse its one field schema, not a second mapper.
+Huge Decimal exponent parsing has one fixed error family across page/cursor/protocol paths. Pure
+retained-byte normalization remains credential-free while fresh native publication/release fences
+apply. Exact-profile OFFLINE acceptance does not promote actual COM, real schema, SDK or hoster use.
+
+[Architecture and review decisions](../reports/sap-b1-alt-20261206/architecture-decisions.md).
+
+## DEC-20261206-SAP-LAB-CLOSURE — Separate declared lab proof from real installation acceptance
+
+The owner authorizes G1–G3 without partner access. Preserve genuine partner-onboarding approval
+requirements and give each package separate LAB/REAL states. Use existing source-specific TLS,
+acquisition/custody, normalization, sole canonical and ordinary grounding/authorization owners.
+Confirmed custody resumes through native advance; disabled state is part of every lease fence.
+Explicit upstream collection decisions use one atomic existing-resource action, covering all
+supported registered lanes while preserving cursors/allowances and unaffected collections.
+
+Native audit schema 002 could not express resource-scoped pause/resume. Forward 064 is the minimum
+constraint expansion preserving old rows/global events/cursor-reset checks and partial-null denial.
+It is registered/hash-locked with fresh/predecessor/idempotency/package proof; no historical edits.
+Coverage uses current native cursor/slot/history/raw receipts and independent exact member/content/
+cutoff controls, not a new store. One exact installation is verified at a time; pending refresh,
+partial scans, new aliases and fresh authority/progress changes cannot reuse an old complete label.
+The existing transport API remains useful and explicit; the verified wrapper adds no second loop.
+
+Reports grant no authority and do not certify a remote snapshot, automatic SAP permissions or
+unobservable identical backup restores. Original SQL/business workflow owners and all REAL gates
+remain separate. [Architecture, proof and preservation mapping](../reports/sap-b1-g1-g3-lab-20261205.md).
+
+## DEC-20261205-SAP-PARTNER-PREFLIGHT — Offline declarations carry no activation authority
+
+The owner has no selected partner and explicitly requests the offline onboarding gate first.
+Keep G0 profile classification in a closed versioned app contract and bounded repository checker,
+before existing native source registration, credential custody and acquisition. The report contains
+fixed diagnostics and required conditional packages, with `activation_authorized=false`; eligibility
+means only eligibility to request separately authorized sandbox qualification. Independent company,
+known-record and visibility references are declarations requiring later remote proof, not observed
+SAP facts. Discovery does not expand approved resources, and unknown counts are not verified zero.
+
+This contract is needed because the existing one-resource SAP runtime config cannot express partner
+approval, identity attestations, independent controls and numeric acceptance targets. Reuse the
+existing Contract and SAP endpoint/resource validation. Add no database schema, migration, dependency,
+credential resolver, lifecycle transition, alternate ingestion/canonical path or runtime activation.
+Promote the existing SAP config/resource definitions through the connector public facade and
+snapshot that existing config; prove exact identity rather than importing connector internals
+from a new app owner or duplicating validation. Existing config semantics remain unchanged.
+G0's actual partner exit and G1 onward stay blocked on their original prerequisites. Preserve the
+CI skip and separately deferred ERP performance gate. Master owns architecture and integration;
+independent QA owns acceptance witnesses in a separate worktree.
+[Scope, ownership and evidence](../reports/sap-b1-partner-execution-20261205.md).
+
 ## DEC-20261205-FIVE-BRANCH-CONSOLIDATION — Preserve independent runtime behavior
 
 Use an ordinary merge of the two ancestry-maximal requested tips, retaining all five inputs as

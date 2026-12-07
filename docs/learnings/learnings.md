@@ -1,5 +1,108 @@
 # Engineering learnings
 
+## LRN-20261206-SAP-CUTOVER — Safe refusal also needs an executable correction
+
+A failed multi-step switch can be safely disabled yet impossible to retry if its generation was
+already committed. Inject failure after a real staging INSERT and after enable-before-resume;
+require full rollback plus SAME-assessment success after correction. Reusing existing state owners
+with one connection/savepoints closes this without duplicated SQL or a persistent job system.
+
+A payload hash is not a complete receipt identity. A generic worker can correctly quarantine the
+same SAP bytes on another source's topic; that receipt must not satisfy SAP drain preflight. Bind the
+exact stream and prove wrong-topic rejection followed by the actual correct-topic worker, grounding,
+app read and successful cutover. Preserve original REDs rather than merely testing final rejection.
+
+## LRN-20261206-SAP-COMPOSITION-RECOVERY — Exercise the actual boundary and the failed work
+
+A successful factory unit test cannot establish that configured input reaches it. The HANA runtime
+parser required absolute package pin paths while its factory required relative package members;
+an actual CLI→parser→factory inert-file proof reproduced the failure, then proved correction without
+importing a SAP client. Installed source/helper tests must assert origins outside the checkout and
+pin the specific build; identical C# sources can produce different DLL hashes from assembly metadata.
+
+Cleanup EOF is not malformed framing. Preserve the distinction through the real pipe and prove both
+retained acknowledged bytes and rejection of malformed/trailing output. Fresh authority denial still
+wins during teardown. The earlier fake-enumeration undercount lesson also applies before rejection:
+sorting512 matching child candidates performs1536 key reads before a129-row overflow refusal.
+Measure failed work as well as successful pages; this corrects telemetry, not provider allowances.
+
+## LRN-20261206-SAP-REAL-PROFILES — Separate projected values from source storage
+
+A semantic non-null enum does not prove a database NOT NULL constraint. Real SAP profiles must
+validate selected native types and unique non-null keys while allowing nonkey storage nullability;
+actual null values still fail the required semantic projection. Extra unselected columns are normal
+on wide SAP tables. A synthetic six-column schema cannot be promoted by renaming it real.
+
+Versioned helper and Python mapping must share exact immutable manifest bytes. Keep qualification
+status in separate reports; changing status text inside an accepted manifest would invalidate old
+captured-byte replay. Pure cutover checks also validate format and finite corpus before iteration:
+an empty loop must not bypass closed-contract validation. Activation still belongs to the native
+owner, with fresh generation/lease/authority fences and explicit richer-field loss approval.
+
+## LRN-20261206-SAP-ALTERNATE-BOUNDARIES — Check durable headers and actual SDK types
+
+A receipt-first path still needs the stored native command's exact method/source/resource header
+before cursor advance. This requires a native metadata lookup, not an object or provider refetch.
+Decode progress from approved original bytes and exact requested cursor; separately bound and retain
+transport accounting. Negative metadata tests need explicit corrected-success paths and old-slot
+retention, not just exception assertions.
+
+A fake SDK can also hide real work: reporting selected keys as iterator steps undercounts a full
+LINQ scan and per-key Single lookup. Trace the actual candidate/lookup work independently from
+selected records and top-level source phases; preserve the original misleading-count receipt.
+
+A correct raw codec is insufficient when canonical/observer APIs consume normalized records. Test
+broader native grants against the narrower approved profile, malformed typed content and body/key
+identity mismatches. Both boundaries must reject before metadata/Evidence and permit explicit valid
+correction; a decoder-only or adapter-only test misses the other path. Integer-valued Decimal JSON
+requires the same strict numeric parser, and extreme exponents can raise DecimalException outside
+ordinary JSON ValueError handling. Cover the shared page/cursor/protocol family.
+
+Freeze QA source before execution as well as runtime: post-exit hashes can capture later test edits.
+Keep original receipts, compare exact bodies/parameters, then pin immutable before/after sources.
+Use unique artifact names; an overwritten unaccepted pin is a disclosed custody gap, not recreated
+original evidence. Distinguish the test interpreter from its receipt generator.
+
+SDK connection profiles cannot infer database type or SLD port. A property exposed as Double does
+not prove preservation of database decimal/null semantics; a fake exact-decimal test cannot qualify
+that real SDK mapping. Native key order also follows the declared engine/query, not Python case
+folding or an assumed common collation. Fail unsupported profiles explicitly.
+
+Public facade changes can require deliberate bootstrap order. Compare new lint/architecture findings
+against exact inherited multiplicities, then retain only task-owned fixes. An unrestricted formatter
+may rewrite unrelated known debt. Check cold actual entrypoints and reproduce baseline failures
+before claiming a newly introduced cycle. [Concrete A0 evidence](../reports/sap-b1-alt-20261206/qa-a0-review.md).
+
+## LRN-20261206-SAP-LAB-CUSTODY — Keep independent controls, proof fixtures and retained custody distinct
+
+A terminal native cursor can coexist with a reserved, failed next refresh. Verify current slots,
+exact retained raw/capture history and independent member/content/window controls; do not turn
+transport completion or observed zero into complete business coverage. Recheck all selected
+aliases/status after raw reads and fence one exact installation, avoiding unlabeled company joins.
+
+Temporary worktrees vanished during interruption. Commit bounded green work and keep active proof
+source/receipts persistently; recover literal source/evidence only from known session records,
+never blindly execute old shell commands or invent a lost full manifest. Retain failed attempts.
+Independent Kafka groups can consume earlier fixture messages in a shared topic and correctly DLQ
+foreign bindings. Isolate the proof topology rather than weaken normalizer authority or relabel a
+failed combined command green. Review full input deltas and execute preserved witnesses before
+updating a migration-manifest fingerprint. [Concrete proof](../reports/sap-b1-g1-g3-lab-20261205.md).
+
+## LRN-20261205-SAP-PREFLIGHT-SEAM — Reuse native validation through its public owner
+
+Behavioral tests and strict types did not detect a new app gate's private connector import.
+The scoped architecture checker did. Promote the existing native class/definitions through the
+connector facade, preserve exact identity and update the one affected contract snapshot; do not
+duplicate validation or add an architecture-baseline exception. Retain the original failing import
+proof and the corrected identity/schema/boundary checks. Call the checker with a resolved file
+path and its actual source root; a guessed `src` root invents the wrong component owner.
+
+Independent subprocess tests import dependencies afresh. Pin every affected dependency or record
+changes honestly: unchanged module/script hashes alone do not make a facade-changing aggregate a
+fully frozen runtime receipt. Map the final import-only change explicitly and prove its exact
+identity, unchanged schemas, scoped behavior and actual corrected CLI boundary before acceptance.
+[Execution and proof mapping](../reports/sap-b1-partner-execution-20261205.md).
+
 ## 2026-12-05 — Independent schema constraints require a behavioral union
 
 Textually merging intake-only and voice/terminal-reply migrations leaves mutually restrictive

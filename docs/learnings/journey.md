@@ -1,5 +1,175 @@
 # Implementation journey
 
+## 2026-12-06 — Resume remaining SAP adapter engineering
+
+Current position: **ACCEPTED — defined OFFLINE extension lab profile complete**, production source `f8990f1c`. Actual COM source, HANA factory, V2 four-resource schemas/readers/mapping, atomic cutover/rollback and installed Linux-role/source packaging pass independent review. Initial Items OFFLINE acceptance remains intact. HANA CLIENT_IMPORT/ENGINE/SDK/REAL, Windows file-role and larger-history limits stay separate. See [final extension report](../reports/sap-b1-alt-20261206/remaining-engineering.md).
+
+### 2026-12-06 — Close four-resource native cutover and installed extension acceptance
+
+Independent actual-reader proof reaches72 issued originals; a separate four-generation SQL-shaped
+DB→COM-HANA automation→local TLS Service Layer→HANA-shaped DB proof retains144 observations,
+36 logical keys and32 captures with zero Think/outbox consumption. Atomic activation rollback
+preserves the original paused token and permits the same assessment's corrected retry. Exact-stream
+receipt binding prevents unrelated quarantines from falsely draining SAP. Pending raw/control/
+grounding corrections and explicit257-capture refusal pass separately. Current installed wheel
+loads576 Fyralis modules from its installed target and reads all four resources through the compiled
+production kernel. QA Lead independently accepts the bounded profile; actual vendor qualification
+is NOT RUN. All10 clean worktrees and owned fixture DB/topologies are retired; owned PG17 is empty
+and smart-stopped. Branches, tool inputs and original failed proofs remain; no push/PR.
+
+### 2026-12-06 — Preserve acknowledged SAP pages and freshly fence cached effects
+
+DB/DI cleanup EOF or an unsent permit now retains only a fully decoded page, flags external session
+cleanup and never retries implicitly. Invalid output or revoked cleanup authority returns no new
+candidate. The existing V1 DI path passes54 current checks after its shared pipe changed. Cached
+canonical publication and authority observation independently recheck native state under one shared
+effect guard; operators and automatic cleanup pause use the exclusive counterpart. Root's current29
+native withdrawal/correction/worker/CAS cases pass. Independent DB and COM-kernel evidence, installed
+32-record-per-resource proof and all original failure receipts remain separately attributed.
+
+## 2026-12-06 — Execute alternate SAP adapters through the native pipeline
+
+Current position: **ACCEPTED — OFFLINE CORE COMPLETE** for the owner-authorized initial A0/A1/A2/A3
+Items objective. SQL-shaped and compiled fake-DI each deliver 32 fabricated Items through native
+TLS/KMS custody, canonical Evidence, grounding and ordinary app reads. Final current-consumer SL,
+SQL and DI runs pass on production source `9b61331b`; QA Lead and all three independent testers accepted.
+[Final report/architecture](../reports/sap-b1-alt-20261206/executive-implementation-report.md) and
+[execution register](../reports/sap-b1-alt-20261206/implementation-tracking.md) distinguish actual
+OFFLINE proof from unexecuted engine/SDK/partner and later A5/A6 work.
+
+Master actual metadata verifies GPT 6.1 Sol/high; specialists and QA use explicit GPT 6.1 Sol/medium
+with individual session verification. A0 keeps Service Layer V1 and its public snapshot unchanged.
+Closed alternate profiles and typed extraction reuse native leases, the durable single read slot,
+raw V3, custody/cursor, canonical Evidence and authority. New trusted alternate authority leaves
+old V1 unchanged; exact method-specific producer tuples follow explicit normalizer registration.
+
+Requirement → paths → proof: admission/codec/native binding reject scope, method, version, cursor
+and receipt-header mismatches before unsafe progress. Recorded-custody handoff makes no source or
+object read. Corrected successors retain exhausted old slots and advance exactly once. Component,
+native, cold replay and independent QA receipts remain separate; their counts overlap. Required DI
+database enum/SLD port were added after actual SDK documentation review, with independent correction
+proof. Strict typing, scoped architecture/public identity and original-source preservation checks
+pass for the accepted boundaries. No historical SQL or migration was changed.
+
+An isolated official hash-verified .NET SDK enables OFFLINE helper builds. The owned empty PG17
+cluster was smart-stopped after exact catalog/client checks; 11 clean worktrees retired with branch
+heads preserved, while immutable proof/tool inputs remain. Actual HANA/SQL
+engines, Windows SDK/company access, DI HANA endpoint mapping and SDK Double/null fidelity remain
+separate limitations. A baseline-reproduced generic ingestion-first import cycle is retained as
+inherited; actual SAP cold entrypoints pass. Two new facade lint findings were corrected narrowly,
+preserving all 93 inherited diagnostics and avoiding unrelated formatter changes.
+
+Decision, TODO and learning records carry concrete authorization, architecture and reusable lessons.
+No model calls, SAP business writes, recurring scheduling, CI resumption, live access or held ERP
+performance rerun is authorized.
+
+Closeout 2026-12-06: independent RED exposed canonical resource/content and observer identity gaps;
+shared strict codec/profile/key checks now reject before metadata/Evidence and explicit corrected
+inputs succeed. Native36 plus four actual-worker interleavings, retained SL four, final three full native runs and
+shared handoff four pass with narrow source/runtime pins. Original failures are retained. No migration,
+Python dependency-lock or CI change; no company copy, new active proof worker or unresolved critical
+demonstrated defect remains in the accepted profile. All changes/records are committed locally; no
+push/PR. Actual COM/HANA factory/real-schema, A5/A6 and ENGINE/SDK/REAL delivery remains open.
+
+## 2026-12-06 — Plan direct database and DI API ingestion
+
+Current position: the owner requests a plan for two additional SAP B1 acquisition methods, including
+work possible without partner access. The [extension plan](../plans/sap-b1-database-di-api-ingestion-20261206.md)
+prioritizes versioned native admission, SQL Server Items and fake-DI Items through actual authorized
+app reads, then security/recovery/coverage, HANA/Windows SDK, four-resource mapping and exact release
+qualification. OFFLINE, actual ENGINE, actual SDK and REAL results are separate; all new cases are
+unexecuted. A legitimately available owned B1 sandbox can advance SDK work without certifying a hoster.
+
+Source inspection identifies Service Layer-specific config/digests, decoder/normalizer/replay,
+coverage executor, ingress/version assertions and runtime registration as affected boundaries.
+Reuse the sole native custody/cursor/canonical/grounding/authority owners. Require explicit DB
+visibility controls, read-only grants, stable extraction, serialized Windows COM access and approved
+method cutover; no arbitrary SQL, silent fallback or duplicate logical source. The existing synthetic
+edge is a reuse candidate, not a qualified SAP/Windows agent. All architecture choices are proposed.
+
+Documentation only: no executable, schema, driver/SDK dependency, migration or qualification change.
+Validate local references, acceptance traceability and whitespace; no application tests are needed.
+Existing G1–G3 LAB evidence, all REAL gaps, CI skip and the held ERP performance work remain intact.
+Decision/TODO/learning records need no new entry: no implementation choice is accepted, no new
+deferral is agreed and the existing custody/permission lessons are applied without changing them.
+
+## 2026-12-06 — Close declared-profile SAP B1 G1–G3 LAB gates
+
+Current position: partner access is no longer an engineering prerequisite for the explicitly
+authorized lab scope. The plan now separates LAB/REAL gates. `883e37e8` resumes confirmed custody
+through the sole native cursor owner without object/provider refetch and rejects disabled leased
+resources. `aff16400` adds audited collection withdrawal/restoration across existing aliases/lanes;
+forward 064 expands the native audit constraint without changing historical SQL or resetting state.
+`e46e4ff0` derives coverage from existing native history/raw custody and independent content/member/
+cutoff controls, with a verified-cycle consumer. No coverage table, second cursor/writer or scheduler.
+
+Requirement → affected paths → proof: native operator reads/claim/ACK and restoration, exact raw
+recovery and fresh authority, incomplete/reserved refresh handling, source successor/control fences,
+mixed windows and missing/extra/content/order differences are verified. Root's native four-resource
+case reaches 128 ordinary app originals in 16 pages/48 contacts, with 0 Think/outbox consumption; source
+isolation passes in its own fresh encrypted native harness. Existing component/protocol/normalization/
+sync/contracts 84 pass; independent QA 14+2 pass with unchanged runtime/environment pins. Security 39,
+coverage 19 and connector 17 scoped proofs are source-mapped; migration/preservation/package 5 and
+static checks pass. Counts overlap and are not an aggregate coverage percentage.
+
+The interruption removed temporary worktrees/receipts. Committed recovery code survived; QA and
+security recovered literal authored data safely from specific session logs, distinguished lost
+full manifests from retained compact receipts, and reran current proofs. Final evidence/worktrees
+used persistent storage. Preserve the failed collection/shared-topic attempts; isolate fixtures
+rather than weaken normalizer denial. The manifest fingerprint was refreshed only after unchanged
+native migration/mutation witnesses and exact one-path delta review. All prior guarantees remain.
+
+[Execution/cleanup and limitations](../reports/sap-b1-g1-g3-lab-20261205.md),
+[independent QA](../reports/sap-b1-g1-g3-qa-20261205.md).
+All 18 REAL gates remain pending. Manual collection withdrawal is not automatic SAP ACL mirroring;
+identical silent backups require external attestation; AUTH-06 does not qualify G5 publication.
+CI, G4–G11, actual SAP/credentials, application inference, production activation and the separately
+deferred 3.507275s/2s ERP performance work remain untouched. All four learning records change for
+concrete scope/decision/evidence updates; no old runtime or historical proof is retired.
+
+## 2026-12-05 — Complete the offline partner-hosted SAP B1 onboarding gate
+
+Current position: the owner has no partner selected and explicitly chose the offline G0 gate
+first. `53317c6d` adds a closed declaration/report contract, bounded JSON checker, correction tests
+and operator runbook; `bd645440` integrates independent QA. Reports contain fixed diagnostics and
+`activation_authorized=false`. Identity/known-record/visibility references remain externally
+asserted inputs, not observed SAP facts. Missing/unknown counts cannot establish affirmative zero,
+and discovery cannot expand native grants. G9/G10/G11 requirements remain explicit blockers.
+
+Requirement → affected paths → proof: the app gate reuses exact native SAP validation through
+the connector public facade; the existing config alone is added to its public snapshot. Existing
+onboarding, credential, acquisition, cursor, custody, canonical, business, SQL and runtime owners
+retain their behavior. Master’s 22 core/contract and 2 actual CLI correction nodes pass on final bytes;
+strict types, scoped lint/format and architecture pass. Facade lint retains exactly 93 inherited
+diagnostics with no additions. Independent 67-case receipt, 10 safety probes, three tester reviews,
+source pins and the import-only successor mapping are in the
+[execution register](../reports/sap-b1-partner-execution-20261205.md). The 67-case aggregate is explicitly
+not a fully frozen dependency receipt; its facade changed during execution. Preserve interrupted
+runs and original typing/private-import/harness failures rather than claiming them qualified.
+
+Master configuration was verified as GPT 6.1 Sol/high; implementation/QA specialists used explicit
+GPT 6.1 Sol/medium overrides. All 58 plan IDs remain tracked; 4 local declaration subsets pass, 54 later
+cases remain unexecuted/conditional, and the actual partner G0 exit is still blocked. No real SAP,
+credentials, live models, deployment or production activation. CI stays skipped and the separately
+deferred 3.507275s/2s ERP performance gate remains unchanged. Decisions records the zero-authority
+preflight/public-owner choice, TODO records the exact resumed offline scope, and learnings records
+the native-seam/dependency-custody correction. No database schema, migration or dependency added;
+no old runtime or compatibility path removed. Overall: BLOCKED — PARTNER ACCESS OR INFORMATION.
+
+## 2026-12-05 — Plan partner-hosted SAP B1 ingestion closure
+
+Current position: the partner-hosted ingestion plan proposes P0 direct connection, authority,
+coverage/scale and Collections mapping; P1 supervised operation, packaging/recovery and exact
+partner acceptance; and conditional P2 authentication/gateway, SAP edge and additional-data paths.
+Each scenario maps to proposed acceptance cases and existing native owners. Implementation,
+real-partner qualification and the historical ERP performance prerequisite remain open.
+
+[Plan and acceptance register](../plans/sap-b1-partner-hosted-ingestion-20261205.md).
+Documentation only: no runtime, contract, schema, migration, dependency or test change. CI remains
+skipped at the human's request. This plan does not resume held capacity work, use real credentials,
+activate services or authorize deployment. Existing decision/TODO/learning records need no change:
+proposed design choices are not accepted decisions or new human-agreed deferrals.
+
 ## 2026-12-05 — Consolidate the five requested Fyralis branches
 
 Final focused verification found and corrected the native voice/intake crossing and restored the

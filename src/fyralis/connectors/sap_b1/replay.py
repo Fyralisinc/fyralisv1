@@ -9,7 +9,12 @@ import json
 from pathlib import Path
 
 from fyralis.connectors.runtime.types import RawDeliveryV1, deserialize_raw_capture_message
+from fyralis.connectors.sap_b1.alternate_types import (
+    METHOD_CONFIG_ADAPTER,
+    SapB1ServiceLayerMethodV1,
+)
 from fyralis.connectors.sap_b1.normalization import SapB1RawNormalizerV1
+from fyralis.connectors.sap_b1.real_types import REAL_CONFIG_ADAPTER
 from fyralis.connectors.sap_b1.types import SapB1ConfigV1
 
 
@@ -21,8 +26,20 @@ def replay_bundle(path: Path) -> list[str]:
         raise ValueError("SAP replay bundle scope differs")
     bindings = {}
     for row in bundle["bindings"]:
-        configs = tuple(SapB1ConfigV1.model_validate(c) for c in row["configs"])
-        bindings[(row["tenant_id"], row["source_instance_id"])] = configs
+        configs = []
+        for value in row["configs"]:
+            config = (
+                REAL_CONFIG_ADAPTER.validate_python(value)
+                if value.get("schema_version")
+                in {"sap-b1-database-config-v2", "sap-b1-di-api-config-v2"}
+                else METHOD_CONFIG_ADAPTER.validate_python(value)
+                if "method" in value
+                else SapB1ConfigV1.model_validate(value)
+            )
+            configs.append(
+                config.config if isinstance(config, SapB1ServiceLayerMethodV1) else config
+            )
+        bindings[(row["tenant_id"], row["source_instance_id"])] = tuple(configs)
     normalizer = SapB1RawNormalizerV1(bindings)
     result: list[str] = []
     for row in bundle["deliveries"]:

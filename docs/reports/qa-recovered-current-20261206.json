@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-06",
+  "scope": "independent restored connector2 + actual TLS4 only",
+  "runtime_revision": "75f731c6833454488acf0bed42cc45d265d0b450",
+  "runtime_root": "/home/prajwal-adhikari/Desktop/saurya fyralis/.sap-b1-lab-worktrees/qa",
+  "command": [
+    "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/.venv/bin/python",
+    "-m",
+    "pytest",
+    "-o",
+    "pythonpath=",
+    "tests/connectors/test_sap_b1_g123_qa_connector.py",
+    "tests/connectors/test_sap_b1_g123_qa_tls.py",
+    "-q",
+    "--junitxml=/home/prajwal-adhikari/Desktop/saurya fyralis/.sap-b1-lab-runtime-20261206/qa-recovered-current-20261206.xml"
+  ],
+  "exit_code": 0,
+  "dependency_count": 4241,
+  "changed_dependencies": [],
+  "output": "......                                                                   [100%]\n- generated xml file: /home/prajwal-adhikari/Desktop/saurya fyralis/.sap-b1-lab-runtime-20261206/qa-recovered-current-20261206.xml -\n",
+  "live_sap": false,
+  "real_qualification": "all 18 pending",
+  "dependency_manifest_sha256": "f4f7d402989dd3bfb7d0b94539bfe597f574ce665c2f980e8807f84023ad38ac"
+}

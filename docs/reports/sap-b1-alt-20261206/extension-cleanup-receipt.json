@@ -1,0 +1,120 @@
+{
+  "profile": "defined OFFLINE extension",
+  "owned_pg17": {
+    "databases": [
+      [
+        "postgres",
+        5
+      ],
+      [
+        "template0",
+        4
+      ],
+      [
+        "template1",
+        1
+      ]
+    ],
+    "non_system_roles": [
+      [
+        "sap_alt_lab"
+      ]
+    ],
+    "other_client_count": 0,
+    "free_space_before": 12267134976,
+    "status": "SMART_STOPPED",
+    "free_space_after": 14693523456,
+    "postmaster_pid_absent": true,
+    "retired_worktrees": 10
+  },
+  "worktree_retirement": {
+    "retired": [
+      {
+        "name": "contracts",
+        "head": "050c4d7ad5092ed80385a3062590012259e98894",
+        "branch": "feat/sap-b1-real-contracts-20261206",
+        "removed": true
+      },
+      {
+        "name": "database",
+        "head": "3b3d80297ba1233a919ce599b22593e5681cbc97",
+        "branch": "feat/sap-b1-hana-factory-20261206",
+        "removed": true
+      },
+      {
+        "name": "di",
+        "head": "bf8ec699938ee5a07e4694fd40f10bc8ea81549a",
+        "branch": "feat/sap-b1-com-backend-20261206",
+        "removed": true
+      },
+      {
+        "name": "mapping",
+        "head": "ad010a5a5390c6910e4702a7de3c622e4bce03b8",
+        "branch": "feat/sap-b1-real-profiles-20261206",
+        "removed": true
+      },
+      {
+        "name": "native",
+        "head": "0cb852213968910e486e00847cdd80d702898af5",
+        "branch": "feat/sap-b1-real-cutover-20261206",
+        "removed": true
+      },
+      {
+        "name": "qa-db",
+        "head": "91db3a5c11e8b9d565eeb8f0bef4c84ad182959c",
+        "branch": "test/sap-b1-extension-qa-database-20261206",
+        "removed": true
+      },
+      {
+        "name": "qa-di",
+        "head": "9d69e3820cd49de42ca03a2d0851c0be177c9b3f",
+        "branch": "test/sap-b1-extension-qa-di-20261206",
+        "removed": true
+      },
+      {
+        "name": "qa-native",
+        "head": "f24090b13db9b61d0249117407d9b89a9064303d",
+        "branch": "test/sap-b1-extension-qa-native-20261206",
+        "removed": true
+      },
+      {
+        "name": "runtime",
+        "head": "eb79d7751994cceca47731bb28b0741c465024af",
+        "branch": "feat/sap-b1-runtime-package-20261206",
+        "removed": true
+      },
+      {
+        "name": "qa",
+        "head": "8adcc296634d6ab33c1ca6dc0f49367cd8fe30ec",
+        "branch": "test/sap-b1-extension-qa-20261206",
+        "removed": true
+      }
+    ],
+    "preserved_build_artifacts": {
+      "di/tests/di_helper_v2/bin/Debug/net10.0/DiHelperV2.Tests.deps.json": "0aea9177f5dba42eb0bd05b9c596a4d2a2789d468cad9bf0d03e30d0fbd52527",
+      "di/tests/di_helper_v2/bin/Debug/net10.0/DiHelperV2.Tests.dll": "44b23e0e52abbabadd3fa3f131eeaabd2c6d688098ba8b1c9552f940e109c0b2",
+      "di/tests/di_helper_v2/bin/Debug/net10.0/DiHelperV2.Tests.runtimeconfig.json": "f9bc8e9f0c46247078ed47309f19a7576b4b94e4300e9de0003917d6bd2d667a",
+      "di/services/sap-b1-di-helper/bin/Debug/net10.0/SapB1DiHelper.deps.json": "101e80a3705b2eeeca9fca73d87b1bcbb35f3910907421ba044a6e7a783698e6",
+      "di/services/sap-b1-di-helper/bin/Debug/net10.0/SapB1DiHelper.dll": "ed53d327fffc6cd5e1a90e333e7ca4e7f1498c978f92bcd0ba46d54ae032615d",
+      "di/services/sap-b1-di-helper/bin/Debug/net10.0/SapB1DiHelper.runtimeconfig.json": "f9bc8e9f0c46247078ed47309f19a7576b4b94e4300e9de0003917d6bd2d667a",
+      "qa-di/tests/di_helper_v2/bin/Release/net10.0/DiHelperV2.Tests.deps.json": "0aea9177f5dba42eb0bd05b9c596a4d2a2789d468cad9bf0d03e30d0fbd52527",
+      "qa-di/tests/di_helper_v2/bin/Release/net10.0/DiHelperV2.Tests.dll": "d24314bdabef77e6879263b1d321bb71450bdb016341e3953e10c0223de9d1f3",
+      "qa-di/tests/di_helper_v2/bin/Release/net10.0/DiHelperV2.Tests.runtimeconfig.json": "9950d4583cfc9a106857c0d5b8a75b53e8774852b57b80bc3823a74d44a4d87f"
+    },
+    "remaining_active_qa_worktree": null,
+    "donor_branches_deleted": false
+  },
+  "native_topology_receipts": [
+    "qa-native/reader-receipt.json",
+    "qa-native/cutover-receipt.json",
+    "qa-native/cutover-corrected-receipt.json"
+  ],
+  "topology_result": "All three owned attempts retired; each before/after preexisting container identity/state inventory unchanged. No company copy.",
+  "preserved": [
+    "all donor branches",
+    "immutable failed/source/runtime receipts",
+    "content-pinned helper/SDK/tool inputs",
+    "archived consumed proof/support artifacts"
+  ],
+  "secrets_included": false
+}

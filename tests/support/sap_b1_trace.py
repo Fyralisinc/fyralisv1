@@ -72,7 +72,15 @@ class NativeSapTrace:
     when FYRALIS_SAP_TRACE_DIRECTORY is unset.
     """
 
-    def __init__(self, connect, group):
+    def __init__(self, connect, group, *, approved_ingresses=frozenset({"sap_b1_poll"})):
+        if (
+            type(approved_ingresses) is not frozenset
+            or not approved_ingresses
+            or not approved_ingresses
+            <= {"sap_b1_poll", "sap_b1_database_poll", "sap_b1_di_api_poll"}
+        ):
+            raise ValueError("SAP trace requires exact registered ingress scope")
+        self.approved_ingresses = approved_ingresses
         self.connect = connect
         self.group_sha256 = _sha(group)
         self.raw = []
@@ -98,7 +106,7 @@ class NativeSapTrace:
         assert message.resource_id in {
             value + suffix for value in resources for suffix in ("", ":live", ":backfill")
         }
-        assert message.ingress_kind == "sap_b1_poll"
+        assert message.ingress_kind in self.approved_ingresses
         event.update(
             {
                 "authority": _authority(message),

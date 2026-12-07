@@ -1,0 +1,12 @@
+{
+  "recovered_from_session_output": true,
+  "runtime_revision_reported": "883e37e8",
+  "historical_summary": {
+    "exit_code": 0,
+    "dependency_count": 7125,
+    "changed_dependencies": [],
+    "output": "..                                                                       [100%]\n"
+  },
+  "manifest_available": false,
+  "note": "Full dependency manifest disappeared; retained exact session output is historical proof only, final aggregate rerun required."
+}

@@ -1,0 +1,261 @@
+{
+  "company": "DI_FIXTURE_ALPHA",
+  "records": [
+    {
+      "ItemCode": "A",
+      "ItemName": null,
+      "Valid": "tYES",
+      "UpdateDate": null,
+      "UpdateTime": null,
+      "AvgPrice": null
+    },
+    {
+      "ItemCode": "A ",
+      "ItemName": "नाम A ",
+      "Valid": "tNO",
+      "UpdateDate": "2026-12-06",
+      "UpdateTime": "12:34:56",
+      "AvgPrice": 12345678901234567890.123456789012345678
+    },
+    {
+      "ItemCode": "a",
+      "ItemName": "नाम a",
+      "Valid": "tYES",
+      "UpdateDate": "2026-12-06",
+      "UpdateTime": "12:34:56",
+      "AvgPrice": 12345678901234567890.123456789012345678
+    },
+    {
+      "ItemCode": "Ā",
+      "ItemName": null,
+      "Valid": "tNO",
+      "UpdateDate": null,
+      "UpdateTime": null,
+      "AvgPrice": null
+    },
+    {
+      "ItemCode": "'; DROP TABLE OITM;--",
+      "ItemName": "नाम '; DROP TABLE OITM;--",
+      "Valid": "tYES",
+      "UpdateDate": "2026-12-06",
+      "UpdateTime": "12:34:56",
+      "AvgPrice": 12345678901234567890.123456789012345678
+    },
+    {
+      "ItemCode": "中",
+      "ItemName": "नाम 中",
+      "Valid": "tNO",
+      "UpdateDate": "2026-12-06",
+      "UpdateTime": "12:34:56",
+      "AvgPrice": 12345678901234567890.123456789012345678
+    },
+    {
+      "ItemCode": "é",
+      "ItemName": null,
+      "Valid": "tYES",
+      "UpdateDate": null,
+      "UpdateTime": null,
+      "AvgPrice": null
+    },
+    {
+      "ItemCode": "P00",
+      "ItemName": "नाम P00",
+      "Valid": "tNO",
+      "UpdateDate": "2026-12-06",
+      "UpdateTime": "12:34:56",
+      "AvgPrice": 12345678901234567890.123456789012345678
+    },
+    {
+      "ItemCode": "P01",
+      "ItemName": "नाम P01",
+      "Valid": "tYES",
+      "UpdateDate": "2026-12-06",
+      "UpdateTime": "12:34:56",
+      "AvgPrice": 12345678901234567890.123456789012345678
+    },
+    {
+      "ItemCode": "P02",
+      "ItemName": null,
+      "Valid": "tNO",
+      "UpdateDate": null,
+      "UpdateTime": null,
+      "AvgPrice": null
+    },
+    {
+      "ItemCode": "P03",
+      "ItemName": "नाम P03",
+      "Valid": "tYES",
+      "UpdateDate": "2026-12-06",
+      "UpdateTime": "12:34:56",
+      "AvgPrice": 12345678901234567890.123456789012345678
+    },
+    {
+      "ItemCode": "P04",
+      "ItemName": "नाम P04",
+      "Valid": "tNO",
+      "UpdateDate": "2026-12-06",
+      "UpdateTime": "12:34:56",
+      "AvgPrice": 12345678901234567890.123456789012345678
+    },
+    {
+      "ItemCode": "P05",
+      "ItemName": null,
+      "Valid": "tYES",
+      "UpdateDate": null,
+      "UpdateTime": null,
+      "AvgPrice": null
+    },
+    {
+      "ItemCode": "P06",
+      "ItemName": "नाम P06",
+      "Valid": "tNO",
+      "UpdateDate": "2026-12-06",
+      "UpdateTime": "12:34:56",
+      "AvgPrice": 12345678901234567890.123456789012345678
+    },
+    {
+      "ItemCode": "P07",
+      "ItemName": "नाम P07",
+      "Valid": "tYES",
+      "UpdateDate": "2026-12-06",
+      "UpdateTime": "12:34:56",
+      "AvgPrice": 12345678901234567890.123456789012345678
+    },
+    {
+      "ItemCode": "P08",
+      "ItemName": null,
+      "Valid": "tNO",
+      "UpdateDate": null,
+      "UpdateTime": null,
+      "AvgPrice": null
+    },
+    {
+      "ItemCode": "P09",
+      "ItemName": "नाम P09",
+      "Valid": "tYES",
+      "UpdateDate": "2026-12-06",
+      "UpdateTime": "12:34:56",
+      "AvgPrice": 12345678901234567890.123456789012345678
+    },
+    {
+      "ItemCode": "P10",
+      "ItemName": "नाम P10",
+      "Valid": "tNO",
+      "UpdateDate": "2026-12-06",
+      "UpdateTime": "12:34:56",
+      "AvgPrice": 12345678901234567890.123456789012345678
+    },
+    {
+      "ItemCode": "P11",
+      "ItemName": null,
+      "Valid": "tYES",
+      "UpdateDate": null,
+      "UpdateTime": null,
+      "AvgPrice": null
+    },
+    {
+      "ItemCode": "P12",
+      "ItemName": "नाम P12",
+      "Valid": "tNO",
+      "UpdateDate": "2026-12-06",
+      "UpdateTime": "12:34:56",
+      "AvgPrice": 12345678901234567890.123456789012345678
+    },
+    {
+      "ItemCode": "P13",
+      "ItemName": "नाम P13",
+      "Valid": "tYES",
+      "UpdateDate": "2026-12-06",
+      "UpdateTime": "12:34:56",
+      "AvgPrice": 12345678901234567890.123456789012345678
+    },
+    {
+      "ItemCode": "P14",
+      "ItemName": null,
+      "Valid": "tNO",
+      "UpdateDate": null,
+      "UpdateTime": null,
+      "AvgPrice": null
+    },
+    {
+      "ItemCode": "P15",
+      "ItemName": "नाम P15",
+      "Valid": "tYES",
+      "UpdateDate": "2026-12-06",
+      "UpdateTime": "12:34:56",
+      "AvgPrice": 12345678901234567890.123456789012345678
+    },
+    {
+      "ItemCode": "P16",
+      "ItemName": "नाम P16",
+      "Valid": "tNO",
+      "UpdateDate": "2026-12-06",
+      "UpdateTime": "12:34:56",
+      "AvgPrice": 12345678901234567890.123456789012345678
+    },
+    {
+      "ItemCode": "P17",
+      "ItemName": null,
+      "Valid": "tYES",
+      "UpdateDate": null,
+      "UpdateTime": null,
+      "AvgPrice": null
+    },
+    {
+      "ItemCode": "P18",
+      "ItemName": "नाम P18",
+      "Valid": "tNO",
+      "UpdateDate": "2026-12-06",
+      "UpdateTime": "12:34:56",
+      "AvgPrice": 12345678901234567890.123456789012345678
+    },
+    {
+      "ItemCode": "P19",
+      "ItemName": "नाम P19",
+      "Valid": "tYES",
+      "UpdateDate": "2026-12-06",
+      "UpdateTime": "12:34:56",
+      "AvgPrice": 12345678901234567890.123456789012345678
+    },
+    {
+      "ItemCode": "P20",
+      "ItemName": null,
+      "Valid": "tNO",
+      "UpdateDate": null,
+      "UpdateTime": null,
+      "AvgPrice": null
+    },
+    {
+      "ItemCode": "P21",
+      "ItemName": "नाम P21",
+      "Valid": "tYES",
+      "UpdateDate": "2026-12-06",
+      "UpdateTime": "12:34:56",
+      "AvgPrice": 12345678901234567890.123456789012345678
+    },
+    {
+      "ItemCode": "P22",
+      "ItemName": "नाम P22",
+      "Valid": "tNO",
+      "UpdateDate": "2026-12-06",
+      "UpdateTime": "12:34:56",
+      "AvgPrice": 12345678901234567890.123456789012345678
+    },
+    {
+      "ItemCode": "P23",
+      "ItemName": null,
+      "Valid": "tYES",
+      "UpdateDate": null,
+      "UpdateTime": null,
+      "AvgPrice": null
+    },
+    {
+      "ItemCode": "P24",
+      "ItemName": "नाम P24",
+      "Valid": "tNO",
+      "UpdateDate": "2026-12-06",
+      "UpdateTime": "12:34:56",
+      "AvgPrice": 12345678901234567890.123456789012345678
+    }
+  ]
+}

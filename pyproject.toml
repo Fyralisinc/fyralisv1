@@ -34,6 +34,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+sap-b1-sqlserver = [
+  "pyodbc==5.5.0; sys_platform == 'linux'",
+]
 media-ingestion = [
   "av==16.1.0",
   "faster-whisper==1.2.1",
@@ -78,6 +81,21 @@ packages = ["src/fyralis"]
 [tool.hatch.build.targets.wheel.force-include]
 "migrations" = "fyralis/migrations"
 "deploy/release" = "fyralis/release"
+"services/sap-b1-di-helper/Program.cs" = "fyralis/sap_b1_helper/Program.cs"
+"services/sap-b1-di-helper/ComAutomation.cs" = "fyralis/sap_b1_helper/ComAutomation.cs"
+"services/sap-b1-di-helper/ComFixtureAutomation.cs" = "fyralis/sap_b1_helper/ComFixtureAutomation.cs"
+"services/sap-b1-di-helper/ComJson.cs" = "fyralis/sap_b1_helper/ComJson.cs"
+"services/sap-b1-di-helper/ComMetadata.cs" = "fyralis/sap_b1_helper/ComMetadata.cs"
+"services/sap-b1-di-helper/ComProjection.cs" = "fyralis/sap_b1_helper/ComProjection.cs"
+"services/sap-b1-di-helper/ComRows.cs" = "fyralis/sap_b1_helper/ComRows.cs"
+"services/sap-b1-di-helper/ComSdkPreflight.cs" = "fyralis/sap_b1_helper/ComSdkPreflight.cs"
+"services/sap-b1-di-helper/ComSession.cs" = "fyralis/sap_b1_helper/ComSession.cs"
+"services/sap-b1-di-helper/ComV2Protocol.cs" = "fyralis/sap_b1_helper/ComV2Protocol.cs"
+"services/sap-b1-di-helper/ComWindows.cs" = "fyralis/sap_b1_helper/ComWindows.cs"
+"services/sap-b1-di-helper/SapB1DiHelper.csproj" = "fyralis/sap_b1_helper/SapB1DiHelper.csproj"
+"services/sap-b1-di-helper/global.json" = "fyralis/sap_b1_helper/global.json"
+"services/sap-b1-di-helper/README.md" = "fyralis/sap_b1_helper/README.md"
+"services/sap-b1-di-helper/COM-V2.md" = "fyralis/sap_b1_helper/COM-V2.md"
 
 [tool.pytest.ini_options]
 addopts = "-q --strict-markers --strict-config --import-mode=importlib"

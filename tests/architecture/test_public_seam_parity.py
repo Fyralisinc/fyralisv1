@@ -59,3 +59,94 @@ def test_access_scope_digest_retains_order_and_unicode_bytes():
     )
     expected = hashlib.sha256('["tenant-élan","person-Δ",1,["café","z"]]'.encode()).hexdigest()
     assert state_access_scope_digest(principal) == expected
+
+
+def test_sap_projected_record_public_alias_retains_exact_codec_owner():
+    from fyralis.connectors import SapB1Failure, decode_projected_record_v1
+    from fyralis.connectors.sap_b1.extraction import decode_projected_record_v1 as implementation
+    from fyralis.connectors.sap_b1.types import SapB1Failure as failure_owner
+
+    assert decode_projected_record_v1 is implementation
+    assert SapB1Failure is failure_owner
+
+
+def test_sap_real_profile_public_aliases_retain_exact_owner():
+    from fyralis import connectors
+    from fyralis.connectors.sap_b1 import real_types
+
+    for name in (
+        "REAL_CONFIG_ADAPTER",
+        "SapB1DatabaseBoundsV2",
+        "SapB1DatabaseConfigV2",
+        "SapB1DiApiBoundsV2",
+        "SapB1DiApiConfigV2",
+        "SapB1HanaEndpointV2",
+        "SapB1RealBoundsV2",
+        "SapB1RealConfigV2",
+        "SapB1SdkProfileV2",
+        "SapB1SqlServerEndpointV2",
+        "sap_b1_real_authority_digest",
+    ):
+        assert getattr(connectors, name) is getattr(real_types, name)
+        assert name in connectors.__all__
+
+
+def test_sap_native_codec_public_aliases_retain_exact_owner():
+    from fyralis import connectors
+    from fyralis.connectors.sap_b1 import extraction_v2
+
+    for name in (
+        "EXTRACTION_VERSION_V2",
+        "decode_native_cursor_v2",
+        "decode_native_extraction_v2",
+        "decode_projected_record_v2",
+        "encode_native_cursor_v2",
+        "encode_native_extraction_v2",
+        "native_key_order_for_config_v2",
+    ):
+        assert getattr(connectors, name) is getattr(extraction_v2, name)
+        assert name in connectors.__all__
+
+
+def test_sap_cutover_preflight_public_alias_retains_exact_mapping_owner():
+    from fyralis.connectors import require_projection_compatibility_v2
+    from fyralis.connectors.sap_b1.mapping import require_projection_compatibility_v2 as owner
+
+    assert require_projection_compatibility_v2 is owner
+
+
+def test_sap_source_composition_aliases_retain_exact_owners():
+    from fyralis import connectors
+
+    for module, names in (
+        (
+            "alternate_types",
+            ("SapB1DatabaseConfigV1", "SapB1DiApiConfigV1", "SapB1ServiceLayerMethodV1"),
+        ),
+        ("types", ("SapB1CredentialsV1",)),
+        ("acquisition", ("sap_b1_authority_digest",)),
+        ("database", ("read_database_page",)),
+        ("database_v2", ("read_database_page_v2",)),
+        ("database_hana", ("HdbcliFactory",)),
+        ("database_odbc", ("Odbc18Factory",)),
+        ("di_api", ("DiApiHelperCommand", "read_di_api_page")),
+        (
+            "di_api_v2",
+            ("DiApiHelperCommandV2", "read_di_api_page_v2", "verify_local_helper_artifacts_v2"),
+        ),
+        ("mapping", ("service_layer_projection_v2",)),
+        ("normalization", ("SapB1RawNormalizerV1",)),
+        ("coverage", ("read_sap_b1_retained_capture_v1",)),
+    ):
+        owner = importlib.import_module("fyralis.connectors.sap_b1." + module)
+        for name in names:
+            assert getattr(connectors, name) is getattr(owner, name)
+            assert name in connectors.__all__
+
+
+def test_native_effect_guard_public_aliases_retain_one_runtime_owner():
+    from fyralis.connectors import guard_acquisition_effects_v1
+    from fyralis.connectors.runtime import guard_acquisition_effects_v1 as runtime
+    from fyralis.connectors.runtime.acquisition import guard_acquisition_effects_v1 as owner
+
+    assert guard_acquisition_effects_v1 is runtime is owner

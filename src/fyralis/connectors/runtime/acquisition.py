@@ -4,8 +4,8 @@ import hashlib
 import json
 import secrets
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
-from datetime import datetime, timedelta
+from contextlib import AbstractContextManager, contextmanager
+from datetime import UTC, datetime, timedelta
 from enum import StrEnum
 from typing import Annotated, Any, Literal, Protocol, cast
 
@@ -206,20 +206,144 @@ def _command_values(
     return cast(dict[str, object], command.model_dump(mode="json"))
 
 
+class _AcquisitionEffectIdentityV1(Protocol):
+    @property
+    def tenant_id(self) -> str: ...
+
+    @property
+    def source_instance_id(self) -> str: ...
+
+    @property
+    def connector_installation_id(self) -> str: ...
+
+
+def _lock_acquisition_effects_v1(
+    cursor: Any, identity: _AcquisitionEffectIdentityV1, *, exclusive: bool
+) -> None:
+    # Generation is deliberately excluded: a successor must fence the predecessor.
+    key = (
+        "acquisition-effects-v1:"
+        + hashlib.sha256(
+            _canonical_bytes(
+                [
+                    str(identity.tenant_id),
+                    str(identity.source_instance_id),
+                    identity.connector_installation_id,
+                ]
+            )
+        ).hexdigest()
+    )
+    cursor.execute(
+        "SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))"
+        if exclusive
+        else "SELECT pg_advisory_xact_lock_shared(hashtextextended(%s, 0))",
+        (key,),
+    )
+
+
+@contextmanager
+def guard_acquisition_effects_v1(
+    connect: ConnectionFactory,
+    identity: _AcquisitionEffectIdentityV1,
+    *,
+    exclusive: bool = False,
+) -> Iterator[None]:
+    """Serialize effects and authority replacement without requiring row UPDATE grants.
+
+    Acquire this guard before native row locks. Do not nest it on another connection:
+    an intervening queued writer would wait for the outer shared guard indefinitely.
+    """
+    with connect() as connection, connection.transaction(), connection.cursor() as cursor:
+        _lock_acquisition_effects_v1(cursor, identity, exclusive=exclusive)
+        yield
+
+
+def _paused_installation_token_v1(
+    cursor: Any, expected: AcquisitionInstallationV1, current: dict[str, Any]
+) -> tuple[int, str]:
+    if not bool(current["paused"]) or any(
+        current[name] != value for name, value in expected.model_dump(mode="python").items()
+    ):
+        raise AcquisitionStateConflict("paused predecessor authority differs")
+    cursor.execute(
+        "SELECT event_id FROM connector_runtime.ingestion_operator_events "
+        "WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s "
+        "AND installation_generation=%s ORDER BY event_id DESC LIMIT 1",
+        (*_installation_key(expected), expected.installation_generation),
+    )
+    event = cursor.fetchone()
+    if event is None:
+        raise AcquisitionStateConflict("paused predecessor has no audited operator boundary")
+    cursor.execute(
+        "SELECT * FROM connector_runtime.ingestion_resources "
+        "WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s "
+        "AND installation_generation=%s ORDER BY resource_id,lane LIMIT 13",
+        (*_installation_key(expected), expected.installation_generation),
+    )
+    resources = cursor.fetchall()
+    if len(resources) > 12:
+        raise AcquisitionStateConflict("paused predecessor exceeds twelve native resource aliases")
+
+    def encode(value: object) -> str:
+        if isinstance(value, datetime) and value.tzinfo is not None:
+            return value.astimezone(UTC).isoformat()
+        raise TypeError("unsupported native resource state")
+
+    digest = hashlib.sha256(
+        json.dumps(
+            resources, ensure_ascii=False, sort_keys=True, separators=(",", ":"), default=encode
+        ).encode()
+    ).hexdigest()
+    return int(event["event_id"]), digest
+
+
 class PostgresAcquisitionState:
-    def __init__(self, connect: ConnectionFactory) -> None:
+    def __init__(self, connect: Callable[[], AbstractContextManager[Connection[Any]]]) -> None:
         self._connect = connect
 
     def register_installation(
-        self, installation: AcquisitionInstallationV1, *, now: datetime
+        self,
+        installation: AcquisitionInstallationV1,
+        *,
+        now: datetime,
+        expected_paused_predecessor: AcquisitionInstallationV1 | None = None,
+        expected_operator_event_id: int | None = None,
+        expected_resource_state_digest: str | None = None,
     ) -> None:
         _require_aware(now, "installation clock")
+        supplied = (
+            expected_paused_predecessor is not None,
+            expected_operator_event_id is not None,
+            expected_resource_state_digest is not None,
+        )
+        if any(supplied) and not all(supplied):
+            raise ValueError("cutover predecessor preconditions must be supplied together")
+        if expected_paused_predecessor is not None:
+            expected_paused_predecessor = AcquisitionInstallationV1.model_validate(
+                expected_paused_predecessor.model_dump(mode="python"), strict=True
+            )
+            installation = AcquisitionInstallationV1.model_validate(
+                installation.model_dump(mode="python"), strict=True
+            )
+            if (
+                type(expected_operator_event_id) is not int
+                or expected_operator_event_id < 1
+                or type(expected_resource_state_digest) is not str
+                or len(expected_resource_state_digest) != 64
+                or any(c not in "0123456789abcdef" for c in expected_resource_state_digest)
+                or _installation_key(installation) != _installation_key(expected_paused_predecessor)
+                or installation.installation_generation
+                <= expected_paused_predecessor.installation_generation
+                or installation.enabled is not False
+            ):
+                raise ValueError("cutover requires an exact disabled successor and native token")
         key = _installation_key(installation)
         with (
             self._connect() as connection,
             connection.transaction(),
             connection.cursor(row_factory=dict_row) as cursor,
         ):
+            _lock_acquisition_effects_v1(cursor, installation, exclusive=True)
             cursor.execute(
                 """
                 SELECT * FROM connector_runtime.ingestion_installations
@@ -230,6 +354,12 @@ class PostgresAcquisitionState:
                 key,
             )
             current = cursor.fetchone()
+            if expected_paused_predecessor is not None and (
+                current is None
+                or _paused_installation_token_v1(cursor, expected_paused_predecessor, current)
+                != (expected_operator_event_id, expected_resource_state_digest)
+            ):
+                raise AcquisitionStateConflict("cutover predecessor native state changed")
             if current is None:
                 cursor.execute(
                     """
@@ -303,6 +433,24 @@ class PostgresAcquisitionState:
                         *key,
                     ),
                 )
+
+    def paused_installation_state_v1(self, expected: AcquisitionInstallationV1) -> tuple[int, str]:
+        """Read an audited paused boundary; activation must CAS it under its own lock.
+
+        This read takes no advisory guard and grants no activation authority. A caller
+        assessing quiescence holds its one exclusive effect guard and reads this token
+        before and after inspection; the registrar owns the activation guard separately.
+        """
+        expected = AcquisitionInstallationV1.model_validate(
+            expected.model_dump(mode="python"), strict=True
+        )
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            current = self._current_installation(cursor, expected)
+            return _paused_installation_token_v1(cursor, expected, current)
 
     def register_resource(self, resource: AcquisitionResourceV1, *, now: datetime) -> None:
         _require_aware(now, "resource clock")
@@ -1038,6 +1186,93 @@ class PostgresAcquisitionState:
                 (next_eligible_at, now, *_lease_key(lease)),
             )
 
+    def set_resource_access(
+        self,
+        installation: AcquisitionInstallationV1,
+        *,
+        resource_bindings: tuple[tuple[str, AcquisitionLaneV1], ...],
+        enabled: bool,
+        operator_id: str,
+        reason: str,
+        now: datetime,
+    ) -> None:
+        """Audit an explicit access decision for existing bindings, without registering scope."""
+        if not isinstance(operator_id, str) or not isinstance(reason, str):
+            raise TypeError("operator and reason must be strings")
+        _validate_operator(operator_id, reason, now)
+        if type(enabled) is not bool:
+            raise TypeError("resource access enabled must be a boolean")
+        if not isinstance(resource_bindings, tuple) or not 1 <= len(resource_bindings) <= 3:
+            raise ValueError("resource access requires one to three explicit bindings")
+        for binding in resource_bindings:
+            if (
+                not isinstance(binding, tuple)
+                or len(binding) != 2
+                or not isinstance(binding[0], str)
+                or not binding[0].strip()
+                or len(binding[0]) > 512
+                or not isinstance(binding[1], AcquisitionLaneV1)
+            ):
+                raise ValueError("resource access binding is malformed")
+        if len(set(resource_bindings)) != len(resource_bindings):
+            raise ValueError("resource access bindings must be unique")
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            if installation.source_type == "sap_b1":
+                _lock_acquisition_effects_v1(cursor, installation, exclusive=True)
+            # Serialize registration and operator decisions before locking resource rows.
+            cursor.execute(
+                """SELECT 1 FROM connector_runtime.ingestion_installations
+                WHERE tenant_id=%s AND source_instance_id=%s
+                  AND connector_installation_id=%s FOR UPDATE""",
+                _installation_key(installation),
+            )
+            self._current_installation(cursor, installation, lock=False)
+            predicates = " OR ".join("(resource_id=%s AND lane=%s)" for _ in resource_bindings)
+            cursor.execute(
+                """SELECT * FROM connector_runtime.ingestion_resources
+                WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s
+                  AND installation_generation=%s AND ("""
+                + predicates
+                + """ )
+                ORDER BY resource_id,lane FOR UPDATE""",
+                (
+                    *_installation_key(installation),
+                    installation.installation_generation,
+                    *(value for name, lane in resource_bindings for value in (name, lane.value)),
+                ),
+            )
+            rows = cursor.fetchall()
+            if not rows:
+                raise AcquisitionStateConflict("resource access requires an existing binding")
+            for row in rows:
+                if bool(row["enabled"]) == enabled:
+                    continue
+                resource = _resource_from_row(row)
+                cursor.execute(
+                    """UPDATE connector_runtime.ingestion_resources SET enabled=%s,
+                    lease_owner_id=CASE WHEN %s THEN lease_owner_id ELSE NULL END,
+                    lease_token_digest=CASE WHEN %s THEN lease_token_digest ELSE NULL END,
+                    lease_expires_at=CASE WHEN %s THEN lease_expires_at ELSE NULL END,
+                    lease_fencing_token=lease_fencing_token + CASE WHEN %s THEN 0 ELSE 1 END,
+                    updated_at=%s WHERE tenant_id=%s AND source_instance_id=%s
+                    AND connector_installation_id=%s AND installation_generation=%s
+                    AND resource_id=%s AND lane=%s""",
+                    (enabled, enabled, enabled, enabled, enabled, now, *_resource_key(resource)),
+                )
+                self._insert_operator_event(
+                    cursor,
+                    installation,
+                    event_kind="resume" if enabled else "pause",
+                    operator_id=operator_id,
+                    reason=reason,
+                    now=now,
+                    resource=resource,
+                )
+
     def set_paused(
         self,
         installation: AcquisitionInstallationV1,
@@ -1053,6 +1288,8 @@ class PostgresAcquisitionState:
             connection.transaction(),
             connection.cursor(row_factory=dict_row) as cursor,
         ):
+            if installation.source_type == "sap_b1":
+                _lock_acquisition_effects_v1(cursor, installation, exclusive=True)
             current = self._current_installation(cursor, installation, now=now)
             if bool(current["paused"]) == paused:
                 return
@@ -1119,6 +1356,38 @@ class PostgresAcquisitionState:
                 """,
                 (until, now, *_installation_key(installation)),
             )
+
+    def capture_status(
+        self,
+        installation: AcquisitionInstallationV1,
+        resource: AcquisitionResourceV1,
+        *,
+        now: datetime,
+    ) -> tuple[AcquisitionCursorV1, int]:
+        """Read current capture progress under fresh installation/resource fences.
+
+        A reserved provider slot may precede a refresh's first cursor advance.
+        It is never safe to infer a complete current scan from the cursor alone.
+        No lease, allowance, cursor or authority is changed by this read.
+        """
+        _require_aware(now, "capture status clock")
+        _validate_authority(installation, resource)
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            self._current_installation(cursor, installation, now=now, require_ready=True)
+            row = self._resource_row(cursor, resource, for_update=True)
+            if not bool(row["enabled"]):
+                raise AcquisitionStateConflict("acquisition resource is disabled")
+            if (
+                not resource.enabled
+                or row["range_start"] != resource.range_start
+                or row["range_end"] != resource.range_end
+            ):
+                raise AcquisitionStateConflict("acquisition resource changed in place")
+            return _cursor_from_row(row), int(row["provider_attempts_for_cursor"])
 
     def cursor(
         self,
@@ -1930,6 +2199,7 @@ class PostgresAcquisitionState:
             if cleanup_required:
                 if installation.source_type != "sap_b1":
                     raise AcquisitionStateConflict("SAP capture condition source differs")
+                _lock_acquisition_effects_v1(cursor, installation, exclusive=True)
                 cursor.execute(
                     "SELECT 1 FROM connector_runtime.ingestion_installations WHERE tenant_id=%s "
                     "AND source_instance_id=%s AND connector_installation_id=%s FOR UPDATE",
@@ -2232,7 +2502,8 @@ class PostgresAcquisitionState:
     ) -> None:
         token = lease.lease_token.get_secret_value()
         if (
-            row["lease_owner_id"] != lease.owner_id
+            not bool(row["enabled"])
+            or row["lease_owner_id"] != lease.owner_id
             or row["lease_token_digest"] != _lease_digest(token)
             or int(row["lease_fencing_token"]) != lease.fencing_token
             or row["lease_expires_at"] is None

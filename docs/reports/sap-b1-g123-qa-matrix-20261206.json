@@ -1,0 +1,553 @@
+{
+  "date": "2026-12-06",
+  "runtime_revision": "1540063c83f787b859abedad5f0f9340264fa231",
+  "status": "LAB bounded profile PASS; master acceptance pending records/package preservation checks; all18REAL pending",
+  "proof_runs": "QA14 aggregate + only2additional native membership nodes; not a claimed single16node run",
+  "reuse": "All8486 prior dependency bytes + installed environment identical in supplement; sole addition new QA membership test file. Full8487 source/environment pins unchanged before/after supplement.",
+  "runtime_sources": [
+    {
+      "root": "main",
+      "path": "src/fyralis/connectors/sap_b1/acquisition.py",
+      "sha256": "ab16d4bb09e0fc8a81e873f37a92d1906193cf5a346e19a23cac7dd5f343e4ec"
+    },
+    {
+      "root": "main",
+      "path": "src/fyralis/connectors/sap_b1/coverage.py",
+      "sha256": "fcc6e311df2d540585cae899250e02d5936ad613f0c39979fb1b2935736c6836"
+    },
+    {
+      "root": "main",
+      "path": "src/fyralis/connectors/runtime/acquisition.py",
+      "sha256": "e2788015f9c76955b100e88e8aabe1d7956c6eb3e48a395bd38afc7f2393e906"
+    },
+    {
+      "root": "main",
+      "path": "src/fyralis/app/sap_b1_authority.py",
+      "sha256": "08a21ef481c0b0f95c41b9bea2d2b8bc98b85ac4de99981d6e8f57e92433d41b"
+    },
+    {
+      "root": "main",
+      "path": "src/fyralis/app/sap_b1_sync.py",
+      "sha256": "554891318d2a25f709991687c6f6af65dbb0e487ab58e1d4ec34fbe3bfac6001"
+    },
+    {
+      "root": "main",
+      "path": "migrations/manifest.json",
+      "sha256": "e2670ac4e90d99fb01bd0a96c4e8f76044dd2efe9320302efb7bbe7c5b599865"
+    }
+  ],
+  "rows": [
+    {
+      "id": "CON-01",
+      "lab": "PASS bounded declared LAB profile",
+      "real": "PENDING approved actual partner",
+      "verified_behavior": "Four declared collections: TLS\u2192exact encrypted custody/broker\u2192canonical\u2192ordinary grounding\u2192128 issued app reads;16pages/48contacts.",
+      "primary_source": {
+        "root": "main",
+        "path": "tests/e2e/test_sap_b1_lab_verified_cycle.py",
+        "sha256": "da326d2d402dc432b7196bc85fcfdab883bb57fef4b6d92e54f69a53b414e226"
+      },
+      "evidence": [
+        "native_verified"
+      ],
+      "limit": "No partner/installation/engine support claim."
+    },
+    {
+      "id": "CON-02",
+      "lab": "PASS bounded declared LAB profile",
+      "real": "PENDING approved actual partner",
+      "verified_behavior": "Wrong CA/hostname/prefix/HTML body reject then exact corrected3contact success; redirect/foreign continuation fail closed.",
+      "primary_source": {
+        "root": "qa",
+        "path": "tests/connectors/test_sap_b1_g123_qa_tls.py",
+        "sha256": "932125875f3bfec0f7e8c5912f4cb04c0d17d5889e8e0fbefbe523b21847ecc2"
+      },
+      "evidence": [
+        "qa14",
+        "components"
+      ],
+      "limit": "HTML body has application/json MIME; text/html MIME not separately exercised."
+    },
+    {
+      "id": "CON-03",
+      "lab": "PASS bounded declared LAB profile",
+      "real": "PENDING approved actual partner",
+      "verified_behavior": "v1/v2 wire continuation and actual loopback TLS profile positives.",
+      "primary_source": {
+        "root": "main",
+        "path": "tests/connectors/test_sap_b1_service_layer.py",
+        "sha256": "0a6553db8e1002117e23b9f057fdfc83b9375a08b90273c7f3013336b83a80ee"
+      },
+      "evidence": [
+        "components"
+      ],
+      "limit": "Wire only; HANA/SQL/patch certification remains REAL-only."
+    },
+    {
+      "id": "CON-04",
+      "lab": "PASS bounded declared LAB profile",
+      "real": "PENDING approved actual partner",
+      "verified_behavior": "B1SESSION/optional ROUTEID wire scope, expiry correction, actual TLS closed-session and logout behavior.",
+      "primary_source": {
+        "root": "main",
+        "path": "tests/connectors/test_sap_b1_service_layer.py",
+        "sha256": "0a6553db8e1002117e23b9f057fdfc83b9375a08b90273c7f3013336b83a80ee"
+      },
+      "evidence": [
+        "components",
+        "qa14"
+      ],
+      "limit": "Actual load balancer/stickiness/restart topology remains REAL."
+    },
+    {
+      "id": "CON-05",
+      "lab": "PASS bounded declared LAB profile",
+      "real": "PENDING approved actual partner",
+      "verified_behavior": "Foreign scope/budget/contact fences and stale worker/withdrawn resource reject without new credential/provider access; corrected finite reads succeed.",
+      "primary_source": {
+        "root": "qa",
+        "path": "tests/connectors/test_sap_b1_g123_qa_reliability.py",
+        "sha256": "71f7b87bc86999725411faa1c2e023b8d7064086946a0e63f57501bc96fe247c"
+      },
+      "evidence": [
+        "qa14",
+        "components",
+        "security"
+      ],
+      "limit": "Native controlled contact and source guards, no external account approval claim."
+    },
+    {
+      "id": "AUTH-01",
+      "lab": "PASS bounded declared LAB profile",
+      "real": "PENDING approved actual partner",
+      "verified_behavior": "Same CompanyDB/native keys at two opaque sources remain isolated; two valid company scans cannot form unlabeled verified group.",
+      "primary_source": {
+        "root": "main",
+        "path": "tests/e2e/test_sap_b1_source_isolation.py",
+        "sha256": "f9b22861c9297b5fe7668901c624033236a8dcd3985514f3a4fa88627fc198ae"
+      },
+      "evidence": [
+        "native_isolation",
+        "qa14"
+      ],
+      "limit": "Isolation fixture seeds completed grounding; ordinary grounding is independently proved by CON-01. No G5 joins claim."
+    },
+    {
+      "id": "AUTH-02",
+      "lab": "PASS bounded declared LAB profile",
+      "real": "PENDING approved actual partner",
+      "verified_behavior": "Declared ID/content controls reject incomplete visibility; absent/unknown empty is unverified, affirmative independent zero verifies.",
+      "primary_source": {
+        "root": "qa",
+        "path": "tests/connectors/test_sap_b1_g123_qa_coverage.py",
+        "sha256": "c75a0cfcbc6656ceb89cd0b01e7ae903a3266d76aa4f6ee510de2c25ec05f7ca"
+      },
+      "evidence": [
+        "qa14",
+        "data",
+        "security"
+      ],
+      "limit": "Does not discover hidden upstream permissions or prove business zero without controls."
+    },
+    {
+      "id": "AUTH-03",
+      "lab": "PASS bounded declared LAB profile",
+      "real": "PENDING approved actual partner",
+      "verified_behavior": "Audited exact collection aliases/lanes withdraw atomically; native held claims/ACK/reads and persisted-receipt cursor handoff reject; explicit restoration succeeds preserving custody/budgets.",
+      "primary_source": {
+        "root": "qa",
+        "path": "tests/connectors/test_sap_b1_g123_qa_withdrawal.py",
+        "sha256": "fd0852856e5389db4622027e222a16c750df3cd15a1fb7466c77917e69a4d0b0"
+      },
+      "evidence": [
+        "qa14",
+        "security"
+      ],
+      "limit": "Composes current native issuance/contact/custody/read guards; no automatic SAP permission mirroring."
+    },
+    {
+      "id": "AUTH-04",
+      "lab": "PASS bounded declared LAB profile",
+      "real": "PENDING approved actual partner",
+      "verified_behavior": "Detected reported access loss uses manual withdrawal; silently reduced/extra membership remains unreconciled under independent controls; unaffected collection remains readable.",
+      "primary_source": {
+        "root": "qa",
+        "path": "tests/connectors/test_sap_b1_g123_qa_membership.py",
+        "sha256": "ca9b735e235fd891ff84a22b9643e6456c2f5f0754149248291e0d53600aeedc"
+      },
+      "evidence": [
+        "qa2",
+        "security",
+        "data"
+      ],
+      "limit": "Operator-reported withdrawal required; no remote detection-window/service qualification."
+    },
+    {
+      "id": "AUTH-05",
+      "lab": "PASS bounded declared LAB profile",
+      "real": "PENDING approved actual partner",
+      "verified_behavior": "Endpoint/company/credential change without generation refused; approved successor fences stale worker/control, corrected independent new controls succeed and original capture/raw/broker remain.",
+      "primary_source": {
+        "root": "qa",
+        "path": "tests/connectors/test_sap_b1_g123_qa_reliability.py",
+        "sha256": "71f7b87bc86999725411faa1c2e023b8d7064086946a0e63f57501bc96fe247c"
+      },
+      "evidence": [
+        "qa14"
+      ],
+      "limit": "Fabricated credential generation only, no real credential rotation/licensing claim."
+    },
+    {
+      "id": "AUTH-06",
+      "lab": "PASS bounded declared LAB profile",
+      "real": "PENDING approved actual partner",
+      "verified_behavior": "Current native get/get_many/sequence/claim/ACK fences deny withdrawn source; corrected access succeeds with unaffected resource preserved.",
+      "primary_source": {
+        "root": "main",
+        "path": "tests/app/test_sap_b1_resource_access_postgres.py",
+        "sha256": "67c85d2eda27264cb5c8cdbfe3a3a379f9332ee957e1cc1cbfdb8dc755a8a435"
+      },
+      "evidence": [
+        "security"
+      ],
+      "limit": "Native authority fences only; G5 business calculation/publication is excluded."
+    },
+    {
+      "id": "DATA-01",
+      "lab": "PASS bounded declared LAB profile",
+      "real": "PENDING approved actual partner",
+      "verified_behavior": "Independent literal member/content controls, exact raw digest/length, affirmative zero, and four-resource native verified consumer pass.",
+      "primary_source": {
+        "root": "qa",
+        "path": "tests/connectors/test_sap_b1_g123_qa_coverage.py",
+        "sha256": "c75a0cfcbc6656ceb89cd0b01e7ae903a3266d76aa4f6ee510de2c25ec05f7ca"
+      },
+      "evidence": [
+        "qa14",
+        "data",
+        "native_verified"
+      ],
+      "limit": "Verified only under declared independent stable-extract controls; no unconditional source snapshot claim."
+    },
+    {
+      "id": "DATA-02",
+      "lab": "PASS bounded declared LAB profile",
+      "real": "PENDING approved actual partner",
+      "verified_behavior": "Interrupted native custody and partial scan remain incomplete; receipt recovery completes exact capture without provider/object/secret refetch or duplicate custody effect.",
+      "primary_source": {
+        "root": "qa",
+        "path": "tests/connectors/test_sap_b1_g123_qa_connector.py",
+        "sha256": "1730e5633fb0052540f8c65f9b2d82e1b2cd8939a88409797738fbfefa974ef8"
+      },
+      "evidence": [
+        "qa14",
+        "data"
+      ],
+      "limit": "Root native pipeline supplies ordinary canonical/grounding consumer; no outage reliability rate claim."
+    },
+    {
+      "id": "DATA-03",
+      "lab": "PASS bounded declared LAB profile",
+      "real": "PENDING approved actual partner",
+      "verified_behavior": "Offset-page missing/extra IDs, equal-ID/count content edit and cross-page duplicate reject; explicit corrected scan/control verifies without deleting old captures/raw.",
+      "primary_source": {
+        "root": "qa",
+        "path": "tests/connectors/test_sap_b1_g123_qa_membership.py",
+        "sha256": "ca9b735e235fd891ff84a22b9643e6456c2f5f0754149248291e0d53600aeedc"
+      },
+      "evidence": [
+        "qa2",
+        "qa14",
+        "data"
+      ],
+      "limit": "Insertion/removal visibility checked against declared controls; stable ordering alone never proves snapshot consistency."
+    },
+    {
+      "id": "DATA-04",
+      "lab": "PASS bounded declared LAB profile",
+      "real": "PENDING approved actual partner",
+      "verified_behavior": "Missing/incompatible cutoff/extract controls prevent verified combined coverage; compatible explicit controls succeed. New reserved refresh cannot fall back to old terminal, final progress and registry changes reject.",
+      "primary_source": {
+        "root": "qa",
+        "path": "tests/connectors/test_sap_b1_g123_qa_coverage.py",
+        "sha256": "c75a0cfcbc6656ceb89cd0b01e7ae903a3266d76aa4f6ee510de2c25ec05f7ca"
+      },
+      "evidence": [
+        "qa14",
+        "data"
+      ],
+      "limit": "No business total is implemented/qualified; completed coverage carries explicit cutoff/observation range."
+    },
+    {
+      "id": "DATA-05",
+      "lab": "PASS bounded declared LAB profile",
+      "real": "PENDING approved actual partner",
+      "verified_behavior": "Exact credential-free normalization replay preserves source content/identity; wrong\u2192corrected native control reread adds0SAPcontacts/0Evidenceeffects; immutable original capture rows/bytes survive rescans.",
+      "primary_source": {
+        "root": "main",
+        "path": "tests/connectors/test_sap_b1_normalization.py",
+        "sha256": "1cf431e90417ccda8ff5f84fb21c5b9561e6f878fc63bf3c02a9e9de42ae3c09"
+      },
+      "evidence": [
+        "components",
+        "native_verified",
+        "qa14",
+        "qa2"
+      ],
+      "limit": "Observation versus scan identity remains explicit; no canonical overwrite/mirror introduced."
+    },
+    {
+      "id": "DATA-06",
+      "lab": "PASS bounded declared LAB profile",
+      "real": "PENDING approved actual partner",
+      "verified_behavior": "Cancellation remains content, absence/partial visibility yields unreconciled coverage; old exact captures/raw remain and no automatic deletion follows from those signals.",
+      "primary_source": {
+        "root": "main",
+        "path": "tests/connectors/test_sap_b1_normalization.py",
+        "sha256": "1cf431e90417ccda8ff5f84fb21c5b9561e6f878fc63bf3c02a9e9de42ae3c09"
+      },
+      "evidence": [
+        "components",
+        "qa2",
+        "security"
+      ],
+      "limit": "No inference of actual upstream deletion or business retraction; those meanings need external evidence."
+    },
+    {
+      "id": "DATA-07",
+      "lab": "PASS bounded declared LAB profile",
+      "real": "PENDING approved actual partner",
+      "verified_behavior": "Changed endpoint/company/credential successor fences prior controls; current explicit independent reconciliation works; regressed multi-page observations are unreconciled until corrected scan.",
+      "primary_source": {
+        "root": "qa",
+        "path": "tests/connectors/test_sap_b1_g123_qa_reliability.py",
+        "sha256": "71f7b87bc86999725411faa1c2e023b8d7064086946a0e63f57501bc96fe247c"
+      },
+      "evidence": [
+        "qa14"
+      ],
+      "limit": "An identical silent backup/clone with unchanged identity/content is unobservable; no automatic restore detection claim."
+    }
+  ],
+  "evidence": {
+    "components": {
+      "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/.sap-b1-lab-runtime-20261206/final-components.xml",
+      "sha256": "11d798e6ae31b889113b27f744f1ae2b095067cbb9d40eb24e3e2b0b3d4696fd",
+      "passed_nodes": [
+        "tests.connectors.test_sap_b1_service_layer::test_exact_bytes_keys_and_opaque_etag[Items-record0]",
+        "tests.connectors.test_sap_b1_service_layer::test_exact_bytes_keys_and_opaque_etag[BusinessPartners-record1]",
+        "tests.connectors.test_sap_b1_service_layer::test_exact_bytes_keys_and_opaque_etag[Orders-record2]",
+        "tests.connectors.test_sap_b1_service_layer::test_exact_bytes_keys_and_opaque_etag[Invoices-record3]",
+        "tests.connectors.test_sap_b1_service_layer::test_version_specific_continuation[v1-odata.nextLink]",
+        "tests.connectors.test_sap_b1_service_layer::test_version_specific_continuation[v2-@odata.nextLink]",
+        "tests.connectors.test_sap_b1_service_layer::test_continuation_denied_before_credentials[https://foreign.test/proxy/b1s/v2/Items?$orderby=ItemCode&$skip=1]",
+        "tests.connectors.test_sap_b1_service_layer::test_continuation_denied_before_credentials[https://u:p@sap.test/proxy/b1s/v2/Items?$orderby=ItemCode&$skip=1]",
+        "tests.connectors.test_sap_b1_service_layer::test_continuation_denied_before_credentials[/b1s/v2/Items?$orderby=ItemCode&$skip=1]",
+        "tests.connectors.test_sap_b1_service_layer::test_continuation_denied_before_credentials[../v2/Items?$orderby=ItemCode&$skip=1]",
+        "tests.connectors.test_sap_b1_service_layer::test_continuation_denied_before_credentials[%2e%2e/Items?$orderby=ItemCode&$skip=1]",
+        "tests.connectors.test_sap_b1_service_layer::test_continuation_denied_before_credentials[Orders?$orderby=DocEntry&$skip=1]",
+        "tests.connectors.test_sap_b1_service_layer::test_continuation_denied_before_credentials[Items?$orderby=ItemCode&$skip=1#fragment]",
+        "tests.connectors.test_sap_b1_service_layer::test_continuation_denied_before_credentials[Items?$orderby=ItemCode&$skip=1&$skip=2]",
+        "tests.connectors.test_sap_b1_service_layer::test_continuation_denied_before_credentials[Items?$orderby=ItemCode&$skip=1&$filter=1]",
+        "tests.connectors.test_sap_b1_service_layer::test_continuation_denied_before_credentials[Items?$skip=1]",
+        "tests.connectors.test_sap_b1_service_layer::test_continuation_denied_before_credentials[Items?$orderby=ItemCode&$skip=-1]",
+        "tests.connectors.test_sap_b1_service_layer::test_continuation_denied_before_credentials[Items?$orderby=ItemCode&$skip=1&$top=0]",
+        "tests.connectors.test_sap_b1_service_layer::test_continuation_denied_before_credentials[sap-b1:cycle-complete:v1]",
+        "tests.connectors.test_sap_b1_service_layer::test_strict_page_failure[{\"value\":[],\"value\":[]}-malformed_response]",
+        "tests.connectors.test_sap_b1_service_layer::test_strict_page_failure[{\"value\":[{\"ItemCode\":\"I1\",\"x\":NaN}]}-malformed_response]",
+        "tests.connectors.test_sap_b1_service_layer::test_strict_page_failure[{\"value\":[{\"ItemCode\":\"I1\",\"x\":Infinity}]}-malformed_response]",
+        "tests.connectors.test_sap_b1_service_layer::test_strict_page_failure[\\xff-malformed_response]",
+        "tests.connectors.test_sap_b1_service_layer::test_strict_page_failure[{}-malformed_response]",
+        "tests.connectors.test_sap_b1_service_layer::test_strict_page_failure[{\"value\": [{\"ItemCode\": \"I2\"}, {\"ItemCode\": \"I1\"}]}-invalid_record_order]",
+        "tests.connectors.test_sap_b1_service_layer::test_strict_page_failure[{\"value\": [{\"ItemCode\": \"I1\"}, {\"ItemCode\": \"I1\"}]}-invalid_record_order]",
+        "tests.connectors.test_sap_b1_service_layer::test_strict_page_failure[{\"value\": [{\"ItemCode\": \"0\"}, {\"ItemCode\": \"1\"}, {\"ItemCode\": \"2\"}, {\"ItemCode\": \"3\"}, {\"ItemCode\": \"4\"}, {\"ItemCode\": \"5\"}, {\"ItemCode\": \"6\"}, {\"ItemCode\": \"7\"}, {\"ItemCode\": \"8\"}]}-record_limit]",
+        "tests.connectors.test_sap_b1_service_layer::test_strict_page_failure[{\"value\": [], \"odata.nextLink\": \"Items?$orderby=ItemCode&$skip=1\"}-malformed_response]",
+        "tests.connectors.test_sap_b1_service_layer::test_bounds_tls_scope_and_redaction",
+        "tests.connectors.test_sap_b1_service_layer::test_config_rejects_unsupported_roots[http://sap.test/b1s/v2]",
+        "tests.connectors.test_sap_b1_service_layer::test_config_rejects_unsupported_roots[https://sap.test/b1s/v2/]",
+        "tests.connectors.test_sap_b1_service_layer::test_config_rejects_unsupported_roots[https://u:p@sap.test/b1s/v2]",
+        "tests.connectors.test_sap_b1_service_layer::test_config_rejects_unsupported_roots[https://sap.test/x/../b1s/v2]",
+        "tests.connectors.test_sap_b1_service_layer::test_config_rejects_unsupported_roots[https://sap.test/%2e/b1s/v2]",
+        "tests.connectors.test_sap_b1_service_layer::test_config_rejects_unsupported_roots[https://sap.test/b1s/v2?q=1]",
+        "tests.connectors.test_sap_b1_service_layer::test_config_rejects_unsupported_roots[https://sap.test/b1s/v2#f]",
+        "tests.connectors.test_sap_b1_service_layer::test_one_login_one_get_cookie_scope_and_explicit_expiry_correction",
+        "tests.connectors.test_sap_b1_service_layer::test_transport_faults_no_hidden_retry[302-headers0--redirect_denied-None]",
+        "tests.connectors.test_sap_b1_service_layer::test_transport_faults_no_hidden_retry[403-headers1--authorization_denied-None]",
+        "tests.connectors.test_sap_b1_service_layer::test_transport_faults_no_hidden_retry[429-headers2--rate_limited-3]",
+        "tests.connectors.test_sap_b1_service_layer::test_transport_faults_no_hidden_retry[503-headers3--unavailable-None]",
+        "tests.connectors.test_sap_b1_service_layer::test_transport_faults_no_hidden_retry[200-headers4--compression_unsupported-None]",
+        "tests.connectors.test_sap_b1_service_layer::test_transport_faults_no_hidden_retry[200-headers5--payload_limit-None]",
+        "tests.connectors.test_sap_b1_service_layer::test_independent_tls_simulator_exact_pages_and_closed_sessions[v1]",
+        "tests.connectors.test_sap_b1_service_layer::test_independent_tls_simulator_exact_pages_and_closed_sessions[v2]",
+        "tests.connectors.test_sap_b1_service_layer::test_logout_failure_preserves_exact_page_and_reports_cleanup",
+        "tests.connectors.test_sap_b1_service_layer::test_timeout_has_one_physical_request_and_no_refresh",
+        "tests.connectors.test_sap_b1_service_layer::test_insufficient_full_lifecycle_budget_rejects_before_secret",
+        "tests.connectors.test_sap_b1_service_layer::test_each_physical_contact_requires_fresh_native_authority_and_counts_attempts[after_resolver]",
+        "tests.connectors.test_sap_b1_service_layer::test_each_physical_contact_requires_fresh_native_authority_and_counts_attempts[after_login]",
+        "tests.connectors.test_sap_b1_service_layer::test_each_physical_contact_requires_fresh_native_authority_and_counts_attempts[after_get]",
+        "tests.connectors.test_sap_b1_normalization::test_exact_credential_free_replay_udf_cancellation_honest_authority[Items]",
+        "tests.connectors.test_sap_b1_normalization::test_exact_credential_free_replay_udf_cancellation_honest_authority[BusinessPartners]",
+        "tests.connectors.test_sap_b1_normalization::test_exact_credential_free_replay_udf_cancellation_honest_authority[Orders]",
+        "tests.connectors.test_sap_b1_normalization::test_exact_credential_free_replay_udf_cancellation_honest_authority[Invoices]",
+        "tests.connectors.test_sap_b1_normalization::test_native_outcome_boundary_empty_malformed_and_duplicate[{\"value\":[]}-control]",
+        "tests.connectors.test_sap_b1_normalization::test_native_outcome_boundary_empty_malformed_and_duplicate[{\"value\":[}-dlq]",
+        "tests.connectors.test_sap_b1_normalization::test_native_outcome_boundary_empty_malformed_and_duplicate[{\"value\":[],\"value\":[]}-dlq]",
+        "tests.connectors.test_sap_b1_normalization::test_adapter_rejects_fabricated_observation_semantics[kind-message]",
+        "tests.connectors.test_sap_b1_normalization::test_adapter_rejects_fabricated_observation_semantics[source_created_at-value1]",
+        "tests.connectors.test_sap_b1_normalization::test_adapter_rejects_fabricated_observation_semantics[source_updated_at-value2]",
+        "tests.connectors.test_sap_b1_normalization::test_adapter_rejects_fabricated_observation_semantics[source_locator-sap-b1://forged]",
+        "tests.connectors.test_sap_b1_normalization::test_adapter_rejects_fabricated_observation_semantics[revision_key-forged]",
+        "tests.connectors.test_sap_b1_normalization::test_adapter_rejects_fabricated_observation_semantics[revision_order-1]",
+        "tests.connectors.test_sap_b1_normalization::test_adapter_rejects_fabricated_observation_semantics[content-{\"ItemCode\":\"foreign\"}]",
+        "tests.connectors.test_sap_b1_normalization::test_normalizer_rejects_unapproved_tenant_config_and_integrity",
+        "tests.connectors.test_sap_b1_normalization::test_adapter_rejects_source_and_active_authority_mutations",
+        "tests.connectors.test_sap_b1_normalization::test_default_protocol_config_constructs_native_installation_and_raw_command[Items]",
+        "tests.connectors.test_sap_b1_normalization::test_default_protocol_config_constructs_native_installation_and_raw_command[BusinessPartners]",
+        "tests.connectors.test_sap_b1_normalization::test_default_protocol_config_constructs_native_installation_and_raw_command[Orders]",
+        "tests.connectors.test_sap_b1_normalization::test_default_protocol_config_constructs_native_installation_and_raw_command[Invoices]",
+        "tests.connectors.test_sap_b1_normalization::test_precise_monetary_and_nested_udf_numbers_remain_json_numbers",
+        "tests.connectors.test_sap_b1_normalization::test_independent_precision_fixture_preserves_exact_number_semantics",
+        "tests.connectors.test_sap_b1_normalization::test_same_company_keys_at_distinct_approved_sources_have_no_identity_or_access_alias[sources0]",
+        "tests.connectors.test_sap_b1_normalization::test_same_company_keys_at_distinct_approved_sources_have_no_identity_or_access_alias[sources1]",
+        "tests.app.test_sap_b1_sync::test_recovery_precedes_scan_and_each_capture_is_delivered_then_grounded[False]",
+        "tests.app.test_sap_b1_sync::test_recovery_precedes_scan_and_each_capture_is_delivered_then_grounded[True]",
+        "tests.app.test_sap_b1_sync::test_completed_backfill_stays_done_and_shutdown_does_no_work",
+        "tests.app.test_sap_b1_sync::test_recovery_failure_stops_before_provider_and_shutdown_keeps_pending_grounding",
+        "tests.app.test_sap_b1_sync::test_explicit_page_bound_preserves_unfinished_native_cursor",
+        "tests.app.test_sap_b1_sync::test_verified_cycle_shutdown_does_not_read_previous_coverage",
+        "tests.architecture.test_contract_snapshot::test_public_contract_snapshot_matches",
+        "tests.architecture.test_contract_snapshot::test_every_exported_pydantic_contract_is_snapshotted",
+        "tests.architecture.test_contract_snapshot::test_nested_contract_definitions_are_self_contained"
+      ],
+      "failed_nodes": []
+    },
+    "security": {
+      "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/.sap-b1-lab-runtime-20261206/security-final-native.xml",
+      "sha256": "59c1557a7dd831324e3b51a5d025ba70dd60683f01704169633911935c2153e0",
+      "passed_nodes": [
+        "tests.app.test_sap_b1_resource_access_postgres::test_collection_access_action_exists",
+        "tests.app.test_sap_b1_resource_access_postgres::test_withdrawal_native_reads_claim_ack_and_restoration",
+        "tests.app.test_sap_b1_resource_access_postgres::test_reject_wrong_exact_installation_without_effect[change0]",
+        "tests.app.test_sap_b1_resource_access_postgres::test_reject_wrong_exact_installation_without_effect[change1]",
+        "tests.app.test_sap_b1_resource_access_postgres::test_reject_wrong_exact_installation_without_effect[change2]",
+        "tests.app.test_sap_b1_resource_access_postgres::test_reject_wrong_exact_installation_without_effect[change3]",
+        "tests.app.test_sap_b1_resource_access_postgres::test_reject_wrong_exact_installation_without_effect[change4]",
+        "tests.app.test_sap_b1_resource_access_postgres::test_reject_wrong_exact_installation_without_effect[change5]",
+        "tests.app.test_sap_b1_resource_access_postgres::test_reject_wrong_exact_installation_without_effect[change6]",
+        "tests.app.test_sap_b1_resource_access_postgres::test_reject_wrong_exact_installation_without_effect[change7]",
+        "tests.app.test_sap_b1_resource_access_postgres::test_invalid_decision_does_not_grant_scope[arguments0]",
+        "tests.app.test_sap_b1_resource_access_postgres::test_invalid_decision_does_not_grant_scope[arguments1]",
+        "tests.app.test_sap_b1_resource_access_postgres::test_invalid_decision_does_not_grant_scope[arguments2]",
+        "tests.app.test_sap_b1_resource_access_postgres::test_invalid_decision_does_not_grant_scope[arguments3]",
+        "tests.app.test_sap_b1_resource_access_postgres::test_invalid_decision_does_not_grant_scope[arguments4]",
+        "tests.app.test_sap_b1_resource_access_postgres::test_invalid_decision_does_not_grant_scope[arguments5]",
+        "tests.app.test_sap_b1_resource_access_postgres::test_invalid_decision_does_not_grant_scope[arguments6]",
+        "tests.app.test_sap_b1_resource_access_postgres::test_collection_restoration_preserves_global_state_and_missing_aliases[True-True]",
+        "tests.app.test_sap_b1_resource_access_postgres::test_collection_restoration_preserves_global_state_and_missing_aliases[False-False]",
+        "tests.app.test_sap_b1_resource_access_postgres::test_native_resource_bindings_rejected_before_database[bindings0]",
+        "tests.app.test_sap_b1_resource_access_postgres::test_native_resource_bindings_rejected_before_database[bindings1]",
+        "tests.app.test_sap_b1_resource_access_postgres::test_native_resource_bindings_rejected_before_database[bindings2]",
+        "tests.app.test_sap_b1_resource_access_postgres::test_native_resource_bindings_rejected_before_database[bindings3]",
+        "tests.app.test_sap_b1_resource_access_postgres::test_native_resource_bindings_rejected_before_database[bindings4]",
+        "tests.app.test_sap_b1_resource_access_postgres::test_resource_audit_forward_upgrade_and_reapply_preserves_old_events",
+        "tests.app.test_sap_b1_authority_postgres::test_native_reads_claims_and_ack_reload_before_python_reprojection[paused]",
+        "tests.app.test_sap_b1_authority_postgres::test_native_reads_claims_and_ack_reload_before_python_reprojection[digest]",
+        "tests.app.test_sap_b1_authority_postgres::test_native_reads_claims_and_ack_reload_before_python_reprojection[generation]",
+        "tests.app.test_sap_b1_authority_postgres::test_native_reads_claims_and_ack_reload_before_python_reprojection[resource_scope]",
+        "tests.app.test_sap_b1_authority_postgres::test_native_reads_claims_and_ack_reload_before_python_reprojection[scope_access]",
+        "tests.app.test_sap_b1_authority_postgres::test_native_reads_claims_and_ack_reload_before_python_reprojection[missing_runtime]",
+        "tests.app.test_sap_b1_authority_postgres::test_native_reads_claims_and_ack_reload_before_python_reprojection[missing_witness]",
+        "tests.app.test_sap_b1_authority_postgres::test_native_reads_claims_and_ack_reload_before_python_reprojection[missing_resource]",
+        "tests.app.test_sap_b1_authority_postgres::test_native_guard_rejects_pending_custody_then_allows_explicit_completed_authority_fixture",
+        "tests.app.test_sap_b1_authority_postgres::test_native_canonical_receipt_is_sap_and_has_exact_independent_record",
+        "tests.app.test_sap_b1_authority_postgres::test_sap_cannot_use_synthetic_budget_correction",
+        "tests.app.test_sap_b1_authority_postgres::test_sap_guard_forward_migration_preserves_old_body_and_invoker",
+        "tests.app.test_sap_b1_authority_postgres::test_resource_withdrawal_preserves_unaffected_read_and_atomic_batch_ack",
+        "tests.app.test_sap_b1_authority_postgres::test_native_support_commands_construct_all_four_lowercase_wire_resources"
+      ],
+      "failed_nodes": []
+    },
+    "data": {
+      "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/.sap-b1-lab-runtime-20261206/qa-retained-data-engineer-final-20261206.xml",
+      "sha256": "fb9f890340d5fae5eaa605c80897a0eaff278fe966157c011b7a0d0101d79207",
+      "passed_nodes": [
+        "tests.connectors.test_sap_b1_coverage_postgres::test_terminal_transport_requires_independent_membership_and_content",
+        "tests.connectors.test_sap_b1_coverage_postgres::test_empty_requires_affirmative_control_and_unknown_is_not_zero",
+        "tests.connectors.test_sap_b1_coverage_postgres::test_equal_count_ids_changed_content_and_stale_scan_cannot_verify",
+        "tests.connectors.test_sap_b1_coverage_postgres::test_reserved_refresh_slot_never_falls_back_to_old_terminal",
+        "tests.connectors.test_sap_b1_coverage_postgres::test_raw_integrity_and_current_permission_are_fresh",
+        "tests.connectors.test_sap_b1_coverage_postgres::test_cross_page_duplicate_or_mutation_cannot_verify",
+        "tests.connectors.test_sap_b1_coverage_postgres::test_native_sync_consumer_reports_transport_separately",
+        "tests.connectors.test_sap_b1_coverage_postgres::test_all_resources_need_compatible_controls_and_final_fresh_status",
+        "tests.connectors.test_sap_b1_coverage_postgres::test_wrong_source_group_is_refused_before_io_and_correct_group_can_verify",
+        "tests.connectors.test_sap_b1_coverage_postgres::test_unknown_duplicate_and_oversized_controls_are_refused",
+        "tests.connectors.test_sap_b1_coverage_postgres::test_partial_cycle_recovers_native_receipt_then_reconciles_without_provider_retry",
+        "tests.connectors.test_sap_b1_coverage_postgres::test_readonly_status_rejects_changed_window_and_explicit_withdrawal_then_restores",
+        "tests.connectors.test_sap_b1_coverage_postgres::test_new_registered_alias_during_read_requires_explicit_corrected_coverage",
+        "tests.app.test_sap_b1_sync::test_recovery_precedes_scan_and_each_capture_is_delivered_then_grounded[False]",
+        "tests.app.test_sap_b1_sync::test_recovery_precedes_scan_and_each_capture_is_delivered_then_grounded[True]",
+        "tests.app.test_sap_b1_sync::test_completed_backfill_stays_done_and_shutdown_does_no_work",
+        "tests.app.test_sap_b1_sync::test_recovery_failure_stops_before_provider_and_shutdown_keeps_pending_grounding",
+        "tests.app.test_sap_b1_sync::test_explicit_page_bound_preserves_unfinished_native_cursor",
+        "tests.app.test_sap_b1_sync::test_verified_cycle_shutdown_does_not_read_previous_coverage"
+      ],
+      "failed_nodes": []
+    },
+    "native_verified": {
+      "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/.sap-b1-lab-runtime-20261206/attempt2-shared-topic-final-native-pipeline.xml",
+      "sha256": "039259808c6d8b1969ba3f49b73d7e19b9ed2b69c6323050f39c99bf4b007597",
+      "passed_nodes": [
+        "tests.e2e.test_sap_b1_lab_verified_cycle::test_four_resource_verified_cycle_and_corrected_controls_have_native_app_lineage"
+      ],
+      "failed_nodes": [
+        "tests.e2e.test_sap_b1_source_isolation::test_same_company_and_item_keys_at_two_opaque_sources_are_isolated_natively"
+      ]
+    },
+    "native_isolation": {
+      "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/.sap-b1-lab-runtime-20261206/final-native-isolation.xml",
+      "sha256": "d79b3695c045b68f3e649041b15f9e0c22aea728cb87a181c461f9b910ad2ce5",
+      "passed_nodes": [
+        "tests.e2e.test_sap_b1_source_isolation::test_same_company_and_item_keys_at_two_opaque_sources_are_isolated_natively"
+      ],
+      "failed_nodes": []
+    },
+    "qa14": {
+      "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/.sap-b1-lab-runtime-20261206/qa-final-g123-20261206.xml",
+      "sha256": "fa1f9df22d406600d3b1e8f7a01552d288edf6cac472d1d288ad0b7056283df2",
+      "passed_nodes": [
+        "tests.connectors.test_sap_b1_g123_qa_connector::test_confirmed_receipt_recovery_needs_no_object_and_retains_pause_correction[False]",
+        "tests.connectors.test_sap_b1_g123_qa_connector::test_confirmed_receipt_recovery_needs_no_object_and_retains_pause_correction[True]",
+        "tests.connectors.test_sap_b1_g123_qa_tls::test_actual_tls_rejects_wrong_trust_then_explicit_approved_correction[untrusted_ca]",
+        "tests.connectors.test_sap_b1_g123_qa_tls::test_actual_tls_rejects_wrong_trust_then_explicit_approved_correction[hostname]",
+        "tests.connectors.test_sap_b1_g123_qa_tls::test_actual_tls_wrong_reverse_prefix_then_explicit_endpoint_correction",
+        "tests.connectors.test_sap_b1_g123_qa_tls::test_actual_tls_html_page_then_explicit_upstream_correction",
+        "tests.connectors.test_sap_b1_g123_qa_withdrawal::test_operator_withdrawal_after_receipt_preserves_custody_and_corrected_zero_io",
+        "tests.connectors.test_sap_b1_g123_qa_coverage::test_literal_same_ids_and_count_edit_requires_corrected_native_scan",
+        "tests.connectors.test_sap_b1_g123_qa_coverage::test_literal_empty_needs_affirmative_independent_zero_without_refetch",
+        "tests.connectors.test_sap_b1_g123_qa_coverage::test_compatible_company_resources_require_corrected_window[cutoff]",
+        "tests.connectors.test_sap_b1_g123_qa_coverage::test_compatible_company_resources_require_corrected_window[extract]",
+        "tests.connectors.test_sap_b1_g123_qa_coverage::test_valid_distinct_company_scans_cannot_form_one_unlabelled_verified_group",
+        "tests.connectors.test_sap_b1_g123_qa_reliability::test_approved_config_and_credential_successor_requires_new_literal_controls",
+        "tests.connectors.test_sap_b1_g123_qa_reliability::test_multi_page_clock_regression_needs_explicit_corrected_scan"
+      ],
+      "failed_nodes": []
+    },
+    "qa2": {
+      "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/.sap-b1-lab-runtime-20261206/qa-membership-g123-20261206.xml",
+      "sha256": "4966b9b7e31f2c17b04549cce1070ace3fc405bca01e17bb43437f8626e9e570",
+      "passed_nodes": [
+        "tests.connectors.test_sap_b1_g123_qa_membership::test_offset_membership_change_requires_explicit_corrected_scan[missing]",
+        "tests.connectors.test_sap_b1_g123_qa_membership::test_offset_membership_change_requires_explicit_corrected_scan[extra]"
+      ],
+      "failed_nodes": []
+    }
+  },
+  "warning": "native_verified XML command contains1passed new consumer +1shared-topic contamination failure. Only passed testcase is reused; original failure retained, separate clean native_isolation rerun passed.",
+  "post_proof_metadata_followup": {
+    "path": "scripts/consolidation_guarantees.json",
+    "proof_time_sha256": "ebe60dd06f258afe9116b816d7401f500fabef9b8e51f6a1e6b241644c33566a",
+    "current_sha256": "e2ae6d9dc923c06c06da598428b2e2eeef9cd341098b3249b58082ff552ee5a1",
+    "reason": "Only pilot cadence witness manifest fixture fingerprint plus preservation review link after approved forward064; root reviewed every other guarantee field unchanged, historical SQL and runtime/test witness source unchanged.",
+    "proof": "Root5passing preservation/package nodes; persistent final-migration-preservation-package.xml. Metadata change is separate from1540063c runtime qualification."
+  }
+}

@@ -1,3 +1,50 @@
+# Pure SAP contracts must exist before provider imports can load the ingestion facade.
+from fyralis.connectors.sap_b1.alternate_types import (
+    METHOD_CONFIG_ADAPTER,
+    SapB1AlternateConfig,
+    SapB1DatabaseConfigV1,
+    SapB1DiApiConfigV1,
+    SapB1ServiceLayerMethodV1,
+    alternate_ingress,
+    sap_b1_alternate_authority_digest,
+)
+from fyralis.connectors.sap_b1.extraction import decode_extraction, decode_projected_record_v1
+from fyralis.connectors.sap_b1.extraction_v2 import (
+    EXTRACTION_VERSION_V2,
+    decode_native_cursor_v2,
+    decode_native_extraction_v2,
+    decode_projected_record_v2,
+    encode_native_cursor_v2,
+    encode_native_extraction_v2,
+    native_key_order_for_config_v2,
+)
+from fyralis.connectors.sap_b1.mapping import (
+    require_projection_compatibility_v2,
+    service_layer_projection_v2,
+)
+from fyralis.connectors.sap_b1.real_types import (
+    REAL_CONFIG_ADAPTER,
+    SapB1DatabaseBoundsV2,
+    SapB1DatabaseConfigV2,
+    SapB1DiApiBoundsV2,
+    SapB1DiApiConfigV2,
+    SapB1HanaEndpointV2,
+    SapB1RealBoundsV2,
+    SapB1RealConfigV2,
+    SapB1SdkProfileV2,
+    SapB1SqlServerEndpointV2,
+    sap_b1_real_authority_digest,
+)
+from fyralis.connectors.sap_b1.types import RESOURCE_KEYS as SAP_B1_RESOURCE_KEYS
+from fyralis.connectors.sap_b1.types import (
+    SapB1ConfigV1,
+    SapB1CredentialsV1,
+    SapB1Failure,
+    SapB1PageV1,
+    sap_b1_canonical_json,
+)
+
+# isort: split
 from fyralis.connectors.api import SourceConnector
 from fyralis.connectors.ashby import (
     AshbyAcquiredPageV1,
@@ -687,11 +734,23 @@ from fyralis.connectors.runtime import (
     deserialize_raw_capture_message_v1,
     deserialize_raw_capture_message_v2,
     deserialize_raw_capture_message_v3,
+    guard_acquisition_effects_v1,
     ingestion_topic_v1,
     raw_broker_message_bytes_v2,
     raw_broker_message_bytes_v3,
 )
 from fyralis.connectors.runtime.local_objects import LocalRawObjectStore
+from fyralis.connectors.sap_b1.acquisition import sap_b1_authority_digest
+from fyralis.connectors.sap_b1.database import read_database_page
+from fyralis.connectors.sap_b1.database_hana import HdbcliFactory
+from fyralis.connectors.sap_b1.database_odbc import Odbc18Factory
+from fyralis.connectors.sap_b1.database_v2 import read_database_page_v2
+from fyralis.connectors.sap_b1.di_api import DiApiHelperCommand, read_di_api_page
+from fyralis.connectors.sap_b1.di_api_v2 import (
+    DiApiHelperCommandV2,
+    read_di_api_page_v2,
+    verify_local_helper_artifacts_v2,
+)
 from fyralis.connectors.signal import SignalNativeAuthorityV1
 from fyralis.connectors.slack import (
     SlackAcquisitionError,
@@ -759,6 +818,7 @@ from fyralis.connectors.telegram_media import (
 
 __all__ = [
     "DISCORD_API_BASE",
+    "EXTRACTION_VERSION_V2",
     "GMAIL_READONLY_SCOPE",
     "GOOGLE_CALENDAR_ACLS_READONLY_SCOPE",
     "GOOGLE_CALENDAR_EVENTS_READONLY_SCOPE",
@@ -769,6 +829,9 @@ __all__ = [
     "GOOGLE_DRIVE_READONLY_SCOPE",
     "GRAFANA_ALERT_NAMESPACE_V1",
     "GRAFANA_ANNOTATION_NAMESPACE_V1",
+    "METHOD_CONFIG_ADAPTER",
+    "REAL_CONFIG_ADAPTER",
+    "SAP_B1_RESOURCE_KEYS",
     "AcquisitionCaptureAttemptV1",
     "AcquisitionInstallationV1",
     "AcquisitionResourceV1",
@@ -785,6 +848,8 @@ __all__ = [
     "AwsSdkPort",
     "AwsStepV1",
     "Boto3AwsSdkV1",
+    "DiApiHelperCommand",
+    "DiApiHelperCommandV2",
     "DiscordNativeAuthorityV1",
     "DiscordNativeExchangeV1",
     "DiscordNativeRequestV1",
@@ -1055,6 +1120,7 @@ __all__ = [
     "GrafanaVerifiedWebhookV1",
     "GrafanaWebhookConfigV1",
     "GrafanaWebhookReplayGuard",
+    "HdbcliFactory",
     "HiBobCheckpointV1",
     "HiBobInstallationV1",
     "HiBobReadOnlyClientV1",
@@ -1123,6 +1189,7 @@ __all__ = [
     "NotionTrialLimitsV1",
     "NotionTrustedDataSourceV1",
     "NotionTrustedPageV1",
+    "Odbc18Factory",
     "PostgresAcquisitionState",
     "PostgresDocumentCheckpoints",
     "PostgresGmailMailboxState",
@@ -1147,6 +1214,23 @@ __all__ = [
     "S3CodeObjectStore",
     "S3RawObjectStore",
     "S3RawObjectStoreConfig",
+    "SapB1AlternateConfig",
+    "SapB1ConfigV1",
+    "SapB1CredentialsV1",
+    "SapB1DatabaseBoundsV2",
+    "SapB1DatabaseConfigV1",
+    "SapB1DatabaseConfigV2",
+    "SapB1DiApiBoundsV2",
+    "SapB1DiApiConfigV1",
+    "SapB1DiApiConfigV2",
+    "SapB1Failure",
+    "SapB1HanaEndpointV2",
+    "SapB1PageV1",
+    "SapB1RealBoundsV2",
+    "SapB1RealConfigV2",
+    "SapB1SdkProfileV2",
+    "SapB1ServiceLayerMethodV1",
+    "SapB1SqlServerEndpointV2",
     "SignalNativeAuthorityV1",
     "SlackAcquisitionError",
     "SlackClientV1",
@@ -1214,6 +1298,7 @@ __all__ = [
     "adapt_notion_page_tombstone_v1",
     "adapt_telegram_media_v1",
     "adapt_telegram_message_v1",
+    "alternate_ingress",
     "aws_authority_digest",
     "bind_notion_data_source_resource_delivery_v1",
     "bind_notion_resource_delivery_v1",
@@ -1251,6 +1336,11 @@ __all__ = [
     "custody_google_drive_file_read_v1",
     "custody_google_drive_permission_fence_v1",
     "custody_google_drive_root_capture_v1",
+    "decode_extraction",
+    "decode_native_cursor_v2",
+    "decode_native_extraction_v2",
+    "decode_projected_record_v1",
+    "decode_projected_record_v2",
     "deliver_raw_message_v1",
     "derive_fireflies_meeting_access_v1",
     "derive_google_drive_document_entitlement_v1",
@@ -1265,6 +1355,8 @@ __all__ = [
     "discover_github_repositories_v1",
     "discover_hibob_employee_ids",
     "discover_hibob_fields",
+    "encode_native_cursor_v2",
+    "encode_native_extraction_v2",
     "finalize_telegram_installation_v1",
     "fireflies_acquisition_installation_v1",
     "fireflies_authority_digest_v1",
@@ -1292,6 +1384,7 @@ __all__ = [
     "grafana_annotation_scope_resource_id_v1",
     "grafana_authority_digest_v1",
     "grafana_resource_lifecycle_mutation_v1",
+    "guard_acquisition_effects_v1",
     "hibob_authority_digest",
     "ingestion_topic_v1",
     "inspect_media",
@@ -1301,6 +1394,7 @@ __all__ = [
     "mint_github_installation_token_v1",
     "mint_github_repository_discovery_token_v1",
     "miro_authority_digest",
+    "native_key_order_for_config_v2",
     "normalize_document",
     "normalize_fireflies_transcript_capture_v1",
     "normalize_github_resource_page_v3",
@@ -1342,6 +1436,10 @@ __all__ = [
     "process_gmail_mailbox_cycle_v1",
     "raw_broker_message_bytes_v2",
     "raw_broker_message_bytes_v3",
+    "read_database_page",
+    "read_database_page_v2",
+    "read_di_api_page",
+    "read_di_api_page_v2",
     "read_figma_canary_v1",
     "replay_github_pull_code_context_v1",
     "replay_gmail_attachment_payloads_v1",
@@ -1351,6 +1449,7 @@ __all__ = [
     "replay_google_drive_permission_custody_v1",
     "replay_google_drive_root_custody_v1",
     "replay_miro_control",
+    "require_projection_compatibility_v2",
     "reset_google_calendar_expired_sync_v1",
     "resolve_google_drive_membership_v1",
     "restrictive_notion_authority_delta_v1",
@@ -1358,6 +1457,10 @@ __all__ = [
     "retrieve_grafana_context_v1",
     "run_miro_canary",
     "run_miro_canary_v2",
+    "sap_b1_alternate_authority_digest",
+    "sap_b1_authority_digest",
+    "sap_b1_canonical_json",
+    "sap_b1_real_authority_digest",
     "select_telegram_dialogs_v1",
     "slack_acquisition_installation_v1",
     "slack_incremental_public_resources_v1",
@@ -2349,4 +2452,24 @@ from fyralis.connectors.operations.jagadamba_sales import (
 
 __all__ += [
     "sales_validate_cutoff",
+]
+
+from fyralis.connectors.sap_b1.acquisition import SapB1CloudExecutorV1  # noqa: E402
+from fyralis.connectors.sap_b1.coverage import (  # noqa: E402
+    SapB1CoverageControlV1,
+    SapB1CoverageReportV1,
+    SapB1CoverageVerifierV1,
+    read_sap_b1_retained_capture_v1,
+)
+from fyralis.connectors.sap_b1.normalization import SapB1RawNormalizerV1  # noqa: E402
+
+__all__ += [
+    "SapB1CloudExecutorV1",
+    "SapB1CoverageControlV1",
+    "SapB1CoverageReportV1",
+    "SapB1CoverageVerifierV1",
+    "SapB1RawNormalizerV1",
+    "read_sap_b1_retained_capture_v1",
+    "service_layer_projection_v2",
+    "verify_local_helper_artifacts_v2",
 ]

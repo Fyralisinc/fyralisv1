@@ -1,5 +1,57 @@
 # Explicitly deferred work
 
+## 2026-12-06 — Resume A4/A5/A6 engineering; retain actual qualification gates
+
+The requested bounded OFFLINE extension is complete and independently accepted at production
+source `f8990f1c`: actual COM source/HANA factory, real-schema four-resource mapping/readers,
+atomic native cutover/rollback and installed Linux-role/source packaging. All owned proof DBs/
+topologies and10 clean worktrees are retired; the empty owned PG17 cluster is smart-stopped.
+Original evidence/branches remain. [Exact final scope and closeout](../reports/sap-b1-alt-20261206/remaining-engineering.md).
+
+Actual HANA CLIENT_IMPORT is NOT RUN pending license review; actual ENGINE, Windows SDK/company
+and partner REAL remain distinct qualification gates. Windows Python file-based CLI/service/
+outbound profiles are not implemented/selected by this Linux-role delivery; audit history above
+256 captures and larger source/volume profiles need separate engineering/scale review, not a reset
+or qualification label. These are explicit profile limits, not a claim that credentials alone
+close all deployment work. CI skip, held ERP performance, G4–G11 and other pauses remain unchanged.
+
+## 2026-12-06 — Authorize DB and DI adapter engineering while preserving held work
+
+The authorized initial A0/A1/A2/A3 OFFLINE Items objective is complete and independently accepted.
+Source `9b61331b` passed final SQL/fake-DI/SL native app and replay checks plus security/recovery QA.
+All current test databases/topologies were retired, PG17 smart-stopped and 11 clean worktrees removed;
+donor branches, immutable proofs and SDK/main helper build inputs are retained. No company copy remains.
+
+Remaining authorized-plan stages are explicitly unexecuted, not newly human-agreed deferrals:
+real B1 query/projection profiles, official HANA factory, actual COM/exact decimal/null mapping and
+actual ENGINE/SDK; four-resource parity/children/cutover (A5); configured alternate CLI/installed
+packaging/foreground qualification (A6); exact partner REAL acceptance. These are engineering and
+qualification gaps, not merely missing credentials. See the [final report](../reports/sap-b1-alt-20261206/executive-implementation-report.md).
+
+Original G4–G11, ERP 3.507275s/2s optimization/capacity reruns, CI skip, other paused runs, model/provider
+allowances, production activation and SAP writes remain held/outside this scope. No outbound agent,
+VPN or scheduler is selected. Initial OFFLINE completion does not satisfy any actual hoster release gate.
+
+## 2026-12-06 — G1–G3 LAB resumed and completed; REAL gates remain pending
+
+The owner explicitly resumes G1–G3 engineering without partner access, superseding the earlier
+offline-G0-only execution limit for this lab scope. Declared-profile LAB behavior is now verified;
+all 18 REAL gates still require actual installation/partner controls and acceptance. G4–G11 are not
+resumed by this task. Preserve the old ERP 3.507275s/2s failed gate and its optimization/rerun deferral,
+CI skip, model/provider allowances, other paused runs and all production activation restrictions.
+Current [LAB execution register](../reports/sap-b1-g1-g3-lab-20261205.md) records actual proof and
+manual-permission/source-history limitations. No new human agreement to defer cleanup is invented.
+
+## 2026-12-05 — Resume only offline partner-hosted SAP onboarding
+
+The owner explicitly selects “No partner selected; build and test the offline onboarding gate
+first.” This resumes G0 declaration/classification engineering and scoped independent local QA.
+It does not close the actual partner contract, authorize live SAP/credentials, or satisfy G1–G8.
+Conditional G9–G11 require an evidenced partner/workflow need. Keep the historical ERP3.507275s
+against2s performance failure and its optimization/reruns deferred, preserve paused runs and
+allowances, and keep CI skipped. The [execution register](../reports/sap-b1-partner-execution-20261205.md)
+owns current package status; no simulator or offline-profile pass retires these prerequisites.
+
 ## 2026-11-27 — Continuous SAP simulator synchronization completed locally
 
 Completion update2026-11-27: current sync-qualification-v3 passed141component/18native cases with
