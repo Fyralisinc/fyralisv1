@@ -243,7 +243,7 @@ def test_foreground_failure_replaces_stale_success_and_explicit_rerun_completes(
                 raise RuntimeError("private provider response must not escape")
             return SapB1SyncCycleResultV1(1, ("Items",), False)
 
-    monkeypatch.setattr("fyralis.app.sap_b1_sync.SapB1SyncRunnerV1", Runner)
+    monkeypatch.setattr("fyralis.app.source_gateway_runtime.compose_sap_b1_source_sync", Runner)
     monkeypatch.setattr(sys, "argv", [str(PATH), "sync", "--name", "fixture", "--cycles", "1"])
     assert demo.main() == 1
     output = json.loads(capsys.readouterr().out)

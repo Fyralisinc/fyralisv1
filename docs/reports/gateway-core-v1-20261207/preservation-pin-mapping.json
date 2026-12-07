@@ -1,0 +1,62 @@
+{
+  "baseline": "80743657",
+  "retained_original_guarantees": 109,
+  "new_total": 110,
+  "review": "docs/reports/gateway-core-v1-20261207/preservation-review.md",
+  "updates": [
+    {
+      "path": "Makefile",
+      "old_sha256": "a8604f93410d4df38a12a6fc0509fb2ec59fb9a24a3e3f35445cb3185bea185f",
+      "new_sha256": "b21d10eacfae0293d8ff9f09c522d9aaacc11759637d908767819544463ba3e5",
+      "kind": "reviewed current input"
+    },
+    {
+      "path": "scripts/check_consolidation_preservation.py",
+      "old_sha256": "399706a0033ebb7ff2d846f2d727b0ed76178c32b21b68ac5c0aaa2101c5fd45",
+      "new_sha256": "0b8965b905a80f03c27e55fecc210275d5fcb2ed9caef13560cf45e9ad3f7291",
+      "kind": "reviewed current input"
+    },
+    {
+      "path": "src/fyralis/product/goals.py",
+      "old_sha256": "6052246653225fc3edd3941f4a14b8bd59cd5eb78bf5cd8620b4bbcc6d37a457",
+      "new_sha256": "f942bd190ce7b9875131371533efc72146b33fb4c537534b4d9d178f8b6273ed",
+      "kind": "reviewed current input"
+    },
+    {
+      "old_path": "web/src/app/GoalConversation.tsx",
+      "new_path": "plugins/web/client/src/app/GoalConversation.tsx",
+      "sha256": "3c4881559c1e22e65344d2bc664d78f9b852007089dfe1001b0da9d17dd449d8",
+      "kind": "byte-identical move"
+    },
+    {
+      "old_path": "web/src/api/client.ts",
+      "new_path": "plugins/web/client/src/api/client.ts",
+      "sha256": "a8a54391af87873ec32c1be42471fca9f3917e36d23a75b1321cd5c4aeed2b2e",
+      "kind": "byte-identical move"
+    },
+    {
+      "old_path": "web/src/app/GoalConversationRecovery.test.tsx",
+      "new_path": "plugins/web/client/src/app/GoalConversationRecovery.test.tsx",
+      "sha256": "2e6db17d4abc8abf08055376b6bf456e57a91520e9680733e20734e3a3065b7d",
+      "kind": "byte-identical move"
+    },
+    {
+      "path": "tests/support/simulated_founder_journey.py",
+      "old_sha256": "d60e37286eb499866e958a61f5149157a3b7e3ed209ad90df0123f691b73e003",
+      "new_sha256": "068286006557f3b97169211e05a17798044a7b8edd4a6febeabd07529415dfff",
+      "kind": "reviewed current input"
+    },
+    {
+      "old_path": "web/src/app/answerContext.ts",
+      "new_path": "plugins/web/client/src/app/answerContext.ts",
+      "sha256": "65304e768010a05ab2c0b59ba45d2c3fc6825fb2324ab18cb6cc207f70d91631",
+      "kind": "byte-identical move"
+    },
+    {
+      "path": "architecture/dependencies.json",
+      "old_sha256": "f930c39459277e62979129c58156ec8251f9a8bbbe5bd4fc672fc6f8a806735f",
+      "new_sha256": "ece38498fb9ebbb46f993e827e2c20fd095dfb69bfd6b1e134efa1026b0f8c5e",
+      "kind": "reviewed exact gateway layer/public seam/native bridge/plugin ownership policy, no new baseline grant"
+    }
+  ]
+}

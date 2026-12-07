@@ -158,17 +158,25 @@ def check_file(path: Path, source: Path = SOURCE) -> list[Violation]:
         target = parts[1]
         if target == owner:
             continue
+        # Native bridges bind existing owners through these exact imports only.
+        native_bridge_import = module in RULES.get("native_bridge_imports", {}).get(
+            relative_path, []
+        )
         if owner in core:
             allowed = set(core[: core.index(owner) + 1])
             if owner == "app":
                 allowed |= set(adapters) | {item for values in adapters.values() for item in values}
         else:
             allowed = set(adapters.get(owner, []))
-        if target not in allowed:
+        if target not in allowed and not native_bridge_import:
             violations.append(
                 Violation(path, line, f"{owner} cannot import later/unapproved component {target}")
             )
-        if len(parts) > 2:
+        declared_public = any(
+            _matches_module_prefix(module, prefix)
+            for prefix in RULES.get("public_import_prefixes", [])
+        )
+        if len(parts) > 2 and not (native_bridge_import or declared_public):
             violations.append(
                 Violation(
                     path,

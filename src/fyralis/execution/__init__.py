@@ -269,7 +269,7 @@ from fyralis.execution.comparison_rules import (
     verify_examples,
 )
 from fyralis.execution.contracts import Status, settle_result
-from fyralis.execution.decisions import decision_prompt
+from fyralis.execution.decisions import decision_prompt, decision_review_basis
 from fyralis.execution.follow_up import (
     FollowUpCase,
     FollowUpDefinition,
@@ -344,6 +344,7 @@ __all__ += [
     "WorkflowMethod",
     "business_transition",
     "decision_prompt",
+    "decision_review_basis",
     "goal_pursuit_PursuitAllowance",
     "json_pointer",
     "matches_completion_check",

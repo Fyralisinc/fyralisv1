@@ -1,0 +1,139 @@
+{
+  "schema_version": "gateway-source-offline-proof-v1",
+  "scope": "SAP source gateway binding only; provider-free native and component proof",
+  "attempts": [
+    {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "tests/gateway/test_source_sap.py",
+        "tests/connectors/test_sap_b1_acquisition_postgres.py::test_receipt_persisted_recovery_skips_unavailable_raw_reader",
+        "tests/connectors/test_sap_b1_acquisition_postgres.py::test_alt02_exact_bytes_own_native_progress_not_callback_metadata",
+        "tests/deployment/test_sap_b1_runtime.py::test_configured_cli_runs_actual_role_once_with_source_identity_and_cleanup",
+        "tests/deployment/test_sap_b1_runtime.py::test_lazy_adapter_refusal_and_explicit_correction_reaches_selected_callback",
+        "-q",
+        "--tb=short"
+      ],
+      "exit_code": 1,
+      "wall_seconds": 24.00447417599935,
+      "source_sha256": {
+        "plugins/sap_b1/python/hatch_build.py": "51f2205a8862ca7c82d62b8889e7500fccda735d2cf2f8ee4b9943fe1d0f1971",
+        "plugins/sap_b1/python/src/fyralis_sap_b1/registration.py": "b02d959885724863517392b2e3cfb045a2e11c0b1a90f5890389ee6f0226443c",
+        "plugins/sap_b1/python/src/fyralis_sap_b1/adapter.py": "ef341dba8ad84c1d3d23f284655a16acf19b5b203a6b721a4cafccdf84cf30e3",
+        "plugins/sap_b1/python/src/fyralis_sap_b1/__init__.py": "2fd9c950afc32dc7467581edd4c14860aa03ecc5e269c6855563c5f02c02e267",
+        "plugins/sap_b1/python/pyproject.toml": "6e1dbb526812f4e520a5839e63d50fae40190bd990f327e2e8a1fddde3c152b7",
+        "src/fyralis/ingestion/gateway_application.py": "bba7b1420778fabe0a5f9da9c0176047bbffecb1487a50cfc729458a069de99f",
+        "src/fyralis/app/source_gateway_runtime.py": "9496a4e4e32313280ccde3ec487af6cadde1588afb417ab4c982e7af21cbb237",
+        "src/fyralis/app/sap_b1_runtime.py": "7c6a44404765e25f6c3441f384291159e8f2275da426ad1f1056f87a55d25407",
+        "src/fyralis/connectors/sap_b1/acquisition.py": "dccff6f9eac44498fee1aea196b84b3428566fa7a8ba6aa7ff0cb464754ac742",
+        "tests/gateway/test_source_sap.py": "5e2e0fd3404e792ce8fd931601465be7a48fecc3de76aaee2b54e178a1638106",
+        "src/fyralis/connectors/sap_b1/real_schema_v2.json": "01ed44ddeb78cbb2925a02f4ec1f592a4d517e2ad8578d10bc3c4f1460b980d4"
+      },
+      "source_unchanged": true,
+      "status": "19 passed; 6 source native setup errors: native fixture unavailable when acquisition module was selected in the same importlib invocation",
+      "correction": "Explicitly import decorated native fixture into source test module; remove pytest_plugins declaration"
+    },
+    {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "tests/gateway/test_source_sap.py",
+        "-m",
+        "postgres",
+        "-q",
+        "--tb=short"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 18.141897592999157,
+      "source_sha256": {
+        "plugins/sap_b1/python/hatch_build.py": "51f2205a8862ca7c82d62b8889e7500fccda735d2cf2f8ee4b9943fe1d0f1971",
+        "plugins/sap_b1/python/src/fyralis_sap_b1/registration.py": "b02d959885724863517392b2e3cfb045a2e11c0b1a90f5890389ee6f0226443c",
+        "plugins/sap_b1/python/src/fyralis_sap_b1/adapter.py": "ef341dba8ad84c1d3d23f284655a16acf19b5b203a6b721a4cafccdf84cf30e3",
+        "plugins/sap_b1/python/src/fyralis_sap_b1/__init__.py": "2fd9c950afc32dc7467581edd4c14860aa03ecc5e269c6855563c5f02c02e267",
+        "plugins/sap_b1/python/pyproject.toml": "6e1dbb526812f4e520a5839e63d50fae40190bd990f327e2e8a1fddde3c152b7",
+        "src/fyralis/ingestion/gateway_application.py": "bba7b1420778fabe0a5f9da9c0176047bbffecb1487a50cfc729458a069de99f",
+        "src/fyralis/app/source_gateway_runtime.py": "9496a4e4e32313280ccde3ec487af6cadde1588afb417ab4c982e7af21cbb237",
+        "src/fyralis/app/sap_b1_runtime.py": "7c6a44404765e25f6c3441f384291159e8f2275da426ad1f1056f87a55d25407",
+        "src/fyralis/connectors/sap_b1/acquisition.py": "dccff6f9eac44498fee1aea196b84b3428566fa7a8ba6aa7ff0cb464754ac742",
+        "tests/gateway/test_source_sap.py": "33a4c476f1d47eb86257e510ca33ab92fce1fe817485a57fc88cbe97e7abe355",
+        "src/fyralis/connectors/sap_b1/real_schema_v2.json": "01ed44ddeb78cbb2925a02f4ec1f592a4d517e2ad8578d10bc3c4f1460b980d4"
+      },
+      "source_unchanged": true,
+      "status": "6 native source cases passed; all affected source hashes unchanged during execution"
+    }
+  ],
+  "component_result": {
+    "cases": 5,
+    "status": "passed in initial component invocation and repeated within the combined 19-pass invocation",
+    "covered": [
+      "unfenced-port and duplicate/configuration refusal",
+      "cold optional-client-free source imports",
+      "configured Service Layer/database/DI source callback and single-use operation guards"
+    ]
+  },
+  "affected_existing_result": {
+    "cases": 14,
+    "status": "passed within the combined invocation; unaffected by subsequent test fixture import correction"
+  },
+  "static_result": {
+    "ruff_check": "passed for the ten owned Python files",
+    "ruff_format_check": "passed for the ten owned Python files"
+  },
+  "schema_sha256": "01ed44ddeb78cbb2925a02f4ec1f592a4d517e2ad8578d10bc3c4f1460b980d4",
+  "plugin_wheel": {
+    "filename": "fyralis_sap_b1-0.1.0-py3-none-any.whl",
+    "sha256": "bcd16dcce1709bcbd31ab9a279af6100c0d55782efe808321df2dafc5c5eba0e",
+    "version": "0.1.0",
+    "requires_dist": "fyralis==0.1.0",
+    "status": "Historical component build before master shared metadata/candidate-pin hook consolidation; final matching installed candidate proof remains required"
+  },
+  "remaining": [
+    "Combined source/channel reviewed Work journey passed separately; see journey-proof.json. Final current and installed candidate gates remain required after actual consumer closure.",
+    "No real provider, model, database engine, SDK, COM client or partner qualification",
+    "Initial separate three-case source pass had no instrumented wall duration; final six-case receipt supersedes its timing claim",
+    "No source/helper/schema/fixture migration or allowance reset"
+  ],
+  "consumer_closure": {
+    "finding": "Retained foreground demo sync directly constructed the native runner and bypassed SourcePort",
+    "resolution": "demo.run_sync now uses compose_sap_b1_source_sync; SourceApplicationPort[TNative] and SapB1IngestionApplication bind existing owners through the same existing binding function",
+    "active_constructor_inventory": [
+      "sap_b1_runtime.compose_sap_b1_poll_role_process: bound",
+      "sap_b1_runtime.compose_configured_sap_b1_role_process: bound",
+      "sap_b1_demo.run_sync: bound through typed source application port",
+      "sap_b1_demo.run_scan: delegates bound configured SAP CLI"
+    ],
+    "commands": [
+      [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "tests/gateway/test_source_sap.py::test_retained_foreground_sync_calls_source_application_and_native_cycle_once",
+        "tests/deployment/test_sap_b1_demo.py::test_foreground_failure_replaces_stale_success_and_explicit_rerun_completes",
+        "-q",
+        "--tb=short"
+      ],
+      [
+        ".venv/bin/mypy",
+        "--follow-imports=silent",
+        "src/fyralis/gateway/ports/application.py",
+        "src/fyralis/ingestion/gateway_application.py",
+        "src/fyralis/app/source_gateway_runtime.py"
+      ]
+    ],
+    "result": "2 component cases passed; scoped mypy 3 production files passed; Ruff 7 changed boundary/test files passed",
+    "environment": "Source checkout with all three selected plugin Python source roots; no provider/topology/database execution",
+    "source_sha256": {
+      "src/fyralis/gateway/ports/application.py": "c391ce29d419260efe158d73eb4f637b843dac06efacccbf55dfea8d89ac9d67",
+      "src/fyralis/ingestion/gateway_application.py": "56b47bb8ef3dc18b4ae60624241f9603213b892cd360c3a8258e1875fa9a01b7",
+      "src/fyralis/app/source_gateway_runtime.py": "b6049ba279f92c2f0e7b4c102961188d95f6df6781ff982e7a9ad249dfdeaab3",
+      "deploy/local/erp-core/sap_b1_demo.py": "1737f2eb41975e2a43e08f6cf09a42bc844b0d939940436eb1d04b8370e0778c",
+      "tests/gateway/test_source_sap.py": "adac1ba70a3af1cdaf9a44606b4f037168c4ff2a2157b7cddc06cb4036ba8a2a",
+      "tests/deployment/test_sap_b1_demo.py": "db5bf5029399605264b24c43199131d3daec941779cbf934774fefc00ea4bcea",
+      "tests/e2e/test_gateway_core_journey.py": "d25956834772b0ef607028e87213a94d2b6337bf8143aa7095c8b9df3897cc88"
+    },
+    "audit_scope": "Active src/scripts/deploy acquisition/sync constructors, retained-only cutover config/state replacements, plugin/native authority boundaries, cold optional import paths; no additional concrete regression found",
+    "audit_limit": "Read-only inspection does not establish unexecuted provider/platform/runtime qualification"
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "source_journey": {
+    "artifact_sha256": "95fa60fb6d8c30bb11bc93f8cf7b7c46603433616711f5cfa0906eaa4defcc62",
+    "ask_model_calls": 2,
+    "capture_ids": [
+      "199f074d9d2e9d521a80f8bf09235ea1",
+      "d12c4aea7771aef6a6d343f941fd7fa3",
+      "67f02efd9145ae775ec7d3cab84a3207",
+      "80985307a7df6629957cd5d0a083bd25",
+      "290348996f72568eaa256d59f92e6b1c"
+    ],
+    "credential_resolutions": 5,
+    "effect_command_ids": [
+      "work:9542cc45ce1289fc1e47:ee4f2ffe38dca5da8ea3128f119d6585a756b9acd6b50ed644d01aaba05f6b07"
+    ],
+    "native_write_effects": 1,
+    "outcome_origin_chat": "15550000000@s.whatsapp.net",
+    "outcome_origin_event_id": "6c1bb78a3365d7c85874db143521d8ffb2510aebe0063e34e508000b68ba7375",
+    "outcome_reply_id": "f7c1c5ca4e2662fed2694a818846134312058a0a3f78f9acb9715f1cd614aaf5",
+    "provider_contacts": 15,
+    "reviewed_command_id": "work:9542cc45ce1289fc1e47:ee4f2ffe38dca5da8ea3128f119d6585a756b9acd6b50ed644d01aaba05f6b07",
+    "selected_evidence_id": "ev_f87d80be141f0ce754feb08bc3f85f96",
+    "source_instance_id": "sap-fixture-source-a",
+    "work_id": "gateway-reviewed-sap-artifact",
+    "work_model_calls": 5,
+    "work_tool_calls": 3,
+    "work_version": 28
+  },
+  "first_installed_native_bodies_origin_audit_failed": {
+    "artifact_sha256": "95fa60fb6d8c30bb11bc93f8cf7b7c46603433616711f5cfa0906eaa4defcc62",
+    "ask_model_calls": 2,
+    "capture_ids": [
+      "199f074d9d2e9d521a80f8bf09235ea1",
+      "d12c4aea7771aef6a6d343f941fd7fa3",
+      "67f02efd9145ae775ec7d3cab84a3207",
+      "80985307a7df6629957cd5d0a083bd25",
+      "290348996f72568eaa256d59f92e6b1c"
+    ],
+    "credential_resolutions": 5,
+    "effect_command_ids": [
+      "work:9542cc45ce1289fc1e47:ee4f2ffe38dca5da8ea3128f119d6585a756b9acd6b50ed644d01aaba05f6b07"
+    ],
+    "native_write_effects": 1,
+    "outcome_origin_chat": "15550000000@s.whatsapp.net",
+    "outcome_origin_event_id": "6c1bb78a3365d7c85874db143521d8ffb2510aebe0063e34e508000b68ba7375",
+    "outcome_reply_id": "f7c1c5ca4e2662fed2694a818846134312058a0a3f78f9acb9715f1cd614aaf5",
+    "provider_contacts": 15,
+    "reviewed_command_id": "work:9542cc45ce1289fc1e47:ee4f2ffe38dca5da8ea3128f119d6585a756b9acd6b50ed644d01aaba05f6b07",
+    "selected_evidence_id": "ev_f87d80be141f0ce754feb08bc3f85f96",
+    "source_instance_id": "sap-fixture-source-a",
+    "work_id": "gateway-reviewed-sap-artifact",
+    "work_model_calls": 5,
+    "work_tool_calls": 3,
+    "work_version": 28
+  },
+  "installed_qualified_journey": {
+    "artifact_sha256": "95fa60fb6d8c30bb11bc93f8cf7b7c46603433616711f5cfa0906eaa4defcc62",
+    "ask_model_calls": 2,
+    "capture_ids": [
+      "199f074d9d2e9d521a80f8bf09235ea1",
+      "d12c4aea7771aef6a6d343f941fd7fa3",
+      "67f02efd9145ae775ec7d3cab84a3207",
+      "80985307a7df6629957cd5d0a083bd25",
+      "290348996f72568eaa256d59f92e6b1c"
+    ],
+    "credential_resolutions": 5,
+    "effect_command_ids": [
+      "work:9542cc45ce1289fc1e47:ee4f2ffe38dca5da8ea3128f119d6585a756b9acd6b50ed644d01aaba05f6b07"
+    ],
+    "native_write_effects": 1,
+    "outcome_origin_chat": "15550000000@s.whatsapp.net",
+    "outcome_origin_event_id": "6c1bb78a3365d7c85874db143521d8ffb2510aebe0063e34e508000b68ba7375",
+    "outcome_reply_id": "f7c1c5ca4e2662fed2694a818846134312058a0a3f78f9acb9715f1cd614aaf5",
+    "provider_contacts": 15,
+    "reviewed_command_id": "work:9542cc45ce1289fc1e47:ee4f2ffe38dca5da8ea3128f119d6585a756b9acd6b50ed644d01aaba05f6b07",
+    "selected_evidence_id": "ev_f87d80be141f0ce754feb08bc3f85f96",
+    "source_instance_id": "sap-fixture-source-a",
+    "work_id": "gateway-reviewed-sap-artifact",
+    "work_model_calls": 5,
+    "work_tool_calls": 3,
+    "work_version": 28
+  }
+}

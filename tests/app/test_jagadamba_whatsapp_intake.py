@@ -123,7 +123,7 @@ def _edge_deliveries(connection_factory, request, tmp_path):
         user = quote(conn.info.user, safe="")
         db = quote(conn.info.dbname, safe="")
         database = f"postgresql://{user}@127.0.0.1:{conn.info.port}/{db}"
-    gateway = Path(__file__).resolve().parents[2] / "services" / "whatsapp-gateway"
+    gateway = Path(__file__).resolve().parents[2] / "plugins" / "whatsapp" / "edge"
     environment = {
         **os.environ,
         "FYRALIS_WHATSAPP_SIMULATED_FIXTURES": str(FIXTURES.resolve()),

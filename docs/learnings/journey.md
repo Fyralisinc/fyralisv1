@@ -1,5 +1,35 @@
 # Implementation journey
 
+## 2026-12-07 — Complete selected-profile Gateway Core V1 engineering
+
+Current position: **P0-P7 engineering COMPLETE for the selected full-standard OFFLINE profile**.
+Distinct channel/source ports, trusted plugins and native bridges preserve the original journals,
+authority, reviews/effects, custody/cursors/Evidence/grounding and separate role ownership. No new
+schema, grant, second executor/writer or scheduler was introduced. Web/session/native dispatcher
+laws, stable framed host identity, complete native reviews and all source producer bindings pass.
+
+Current receipts:253 consolidation behavior cases; 89 retained WhatsApp/four edge; 75 boundaries;
+30 source; packaging21 plus four isolated dependency cases; integrated 11; qualified installed four
+with 650 strict runtime/plugin origins; scoped static/policy/type/mutation checks. Matching native
+leaves are explicitly reused by final acceptance, exit 0/44.746s—not claimed rerun. Initial fixture,
+collection, input-guard and origin REDs remain with explicit corrections; original runtime/native
+assertion bodies remain frozen. All 109 original guarantees plus gateway 110th remain.
+
+Cleanup is COMPLETE: exact baseline catalog/roles, zero other clients, global JIT on, smart-stop
+success and 79 original containers/unexpected 0. Seven owned paths and three symlinks retired;
+original dependencies and unrelated dirty lockfile unchanged. Four exact wheels (~4.64MB), ten
+sanitized logs and twelve scripted OFFLINE outputs retain marked external custody/hash paths.
+Native/installed journey IDs and source/schema/wheel pins are committed compact receipts.
+
+Global architecture still fails at 43 inherited findings (net-new 0, no allowance); restricted
+Jagadamba web/WhatsApp startup is NOT QUALIFIED, reproduced by actual baseline 807 build/install.
+Analytics implicit browser approval and existing live/paid/handset/vendor/SDK/partner/production/
+performance/CI holds remain outside qualification. No new deferral agreement is invented.
+Commit identity/status is supplied in the final handoff/retained branch.
+[Implementation report](../reports/gateway-core-v1-20261207/implementation-report.md) ·
+[Runbook](../runbooks/gateway-core.md).
+
+
 ## 2026-12-07 — Lock gateway/plugin architecture and stage its implementation
 
 Current position: **Architecture accepted; plan recorded; P0-P7 implementation NOT STARTED**.

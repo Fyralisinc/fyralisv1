@@ -72,6 +72,6 @@ This change has not activated any serving worker. Alpen1245+ remains held.
 
 `make test-pilot-settings PILOT_PYTHON=/path/to/qualified/python` runs native/provider-free
 settings, HTTP correction, configured-limit, cadence, failure and recovery checks. Frontend:
-`npm --prefix web test -- src/app/RuntimeSettings.test.tsx src/app/AppRuntimeSettings.test.tsx`.
+`npm --prefix plugins/web/client test -- src/app/RuntimeSettings.test.tsx src/app/AppRuntimeSettings.test.tsx`.
 These checks and a web build qualify implementation mechanics, not live semantic quality,
 whole-pilot operation or company-scale latency. See the dated implementation report.

@@ -7,7 +7,7 @@ server with pgvector and permission to create disposable databases. Run these co
 repository root.
 
 ```sh
-npm --prefix web run build
+npm --prefix plugins/web/client run build
 PYTHONPATH=.:src .venv/bin/python -m scripts.serve_shaurya_demo
 ```
 
@@ -78,12 +78,12 @@ node tests/support/packaged_pilot/browser/shaurya_workflow_browse.mjs http://127
 ```
 
 To check two executives opening the brief together, build with an explicit release ID, for example
-`VITE_FYRALIS_RELEASE_ID=shaurya-local-ceo npm --prefix web run build`, then start the executive demo.
+`VITE_FYRALIS_RELEASE_ID=shaurya-local-ceo npm --prefix plugins/web/client run build`, then start the executive demo.
 Set `FYRALIS_PLAYWRIGHT` to the installed Playwright package path and use installed Google Chrome.
 Supply the demo's operator URL and the ID in the compiled `release-id.json`.
 
 ```sh
-node tests/support/packaged_pilot/browser/shaurya_brief_first_open.mjs http://127.0.0.1:5279 "$(node -p 'require("./web/dist/release-id.json").release_id')"
+node tests/support/packaged_pilot/browser/shaurya_brief_first_open.mjs http://127.0.0.1:5279 "$(node -p 'require("./plugins/web/client/dist/release-id.json").release_id')"
 ```
 
 The follow-up browser check runs against a release-labelled compiled build and a disposable database.

@@ -199,13 +199,13 @@ class NoOutbound:
 def provenance():
     paths = [
         p
-        for base in (ROOT / "src/fyralis", ROOT / "web/src", ROOT / "migrations")
+        for base in (ROOT / "src/fyralis", ROOT / "plugins/web/client/src", ROOT / "migrations")
         for p in base.rglob("*")
         if p.is_file()
         and ".test." not in p.name
         and p.suffix in {".py", ".ts", ".tsx", ".css", ".sql", ".json"}
     ]
-    paths += list((ROOT / "web/dist").rglob("*"))
+    paths += list((ROOT / "plugins/web/client/dist").rglob("*"))
     paths += [
         ROOT / "pyproject.toml",
         ROOT / "uv.lock",
@@ -359,7 +359,7 @@ class Pilot:
                 secure_cookie=False,
                 direct_local_access=True,
             ),
-            ROOT / "web/dist",
+            ROOT / "plugins/web/client/dist",
             company_writes=True,
         )
 

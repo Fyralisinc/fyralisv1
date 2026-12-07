@@ -311,7 +311,7 @@ def test_native_outcome_edge_custody_dedup_and_unknown_send(
             "node",
             "--test",
             "--test-name-pattern=PostgreSQL edge work reaches DLQ",
-            "services/whatsapp-gateway/dist/postgres-custody.test.js",
+            "plugins/whatsapp/edge/dist/postgres-custody.test.js",
         ],
         check=False,
         env=env,

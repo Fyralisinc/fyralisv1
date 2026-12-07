@@ -1,0 +1,30 @@
+{
+  "command": [
+    "make",
+    "-o",
+    "test-consolidation-behaviors",
+    "-o",
+    "test-whatsapp-workspace",
+    "-o",
+    "test-gateway-boundaries",
+    "-o",
+    "test-gateway-source-sap",
+    "test-gateway-current"
+  ],
+  "exit_code": 2,
+  "wall_seconds": 35.830420787999174,
+  "reused_unchanged_receipts": {
+    "test-consolidation-behaviors": "253 passed / 914.77s",
+    "test-whatsapp-workspace": "89 passed / 1270.41s + four edge tests",
+    "test-gateway-boundaries": "75 passed / 378.43s",
+    "test-gateway-source-sap": "30 passed / 113.13s"
+  },
+  "correction": "Existing qualification dependency witness isolated in its own process; no assertion or native runtime changes",
+  "external_log_custody": {
+    "name": "current-gate-final.log",
+    "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/.gateway-core-proof-20261207/logs/current-gate-final.log",
+    "sha256": "29801bba06fba492ee32c04bda943c53b695669ed4244a664cdbfa7dc8c58add",
+    "bytes": 1137,
+    "sanitized": true
+  }
+}

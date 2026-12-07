@@ -1,0 +1,33 @@
+{
+  "schema_version": "gateway-web-stable-identity-proof-v1",
+  "requirement": "Stable server-owned web installation from tenant/principal/native actor only; mutable grants, policy revision, cookie, bearer, path and process seed cannot change identity. Native auth remains decisive.",
+  "implementation": "web_installation_identity: canonical JSON array [fyralis-web-host-v1, tenant, principal, actor-or-null], ASCII framing, compact separators, UTF-8 SHA256, explicit generation1.",
+  "commands": [
+    {
+      "command": "PYTHONPATH=src:.:plugins/web/python/src:plugins/whatsapp/python/src:plugins/sap_b1/python/src .venv/bin/python -m pytest -q tests/gateway/test_web.py -k 'web_host_identity'",
+      "result": "2 passed",
+      "proof": "Fresh subprocess PYTHONHASHSEED1 and2 reproduce different old policy digests but identical new identities; reordered sets and changed owner/compartment/policy-version grants retain identity; distinct tenant/principal/actor/null and ambiguous-concatenation inputs separate."
+    },
+    {
+      "command": "MYPYPATH=src:plugins/web/python/src:plugins/whatsapp/python/src:. .venv/bin/mypy --strict --follow-imports=skip src/fyralis/app/gateway_runtime.py plugins/web/python/src/fyralis_gateway_web src/fyralis/product/gateway_application.py",
+      "result": "Success: no issues found in3sourcefiles"
+    },
+    {
+      "command": ".venv/bin/ruff check src/fyralis/app/gateway_runtime.py tests/gateway/test_web.py",
+      "result": "passed"
+    }
+  ],
+  "native_dispatch_ast_equal": true,
+  "browser_wrapper_ast_equal": true,
+  "whatsapp_binder_changed": false,
+  "sha256": {
+    "src/fyralis/app/gateway_runtime.py": "9c01855ab7eca5f0b8bc481bbc1a9759100fe275d27ee64eaf61dca36852041b",
+    "src/fyralis/product/goals.py": "f942bd190ce7b9875131371533efc72146b33fb4c537534b4d9d178f8b6273ed",
+    "tests/gateway/test_web.py": "4e01fb643ccaca2024289f97fadcc9802e32946ce51d14d241d0ae07851adb51",
+    "plugins/web/python/README.md": "b8e7c1f0ede094fcc8c1d84c705da84c5dea324fc6617da3558a55346154327e"
+  },
+  "limits": [
+    "Component/identity and scoped typing proof only; no provider/model/production activation.",
+    "Previous package pins predate this fix and must rebuild against the final core source."
+  ]
+}

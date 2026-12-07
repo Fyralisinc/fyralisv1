@@ -1,5 +1,30 @@
 # Decision record
 
+## 2026-12-07 — Close native-owner Gateway V1 with exact candidate and profile boundaries
+
+P0-P7 engineering is COMPLETE for the selected full-standard OFFLINE profile. Registration binds
+trusted channel/source code and native scope; it grants no principal, source authority, review,
+model budget or worker activation. Durable coordination remains a facade over existing journals/
+custody; all active fresh SAP readers use the source application/port inside native guards.
+
+Web preserves the exact native dispatcher/session wrapper, finite wire bytes and ephemeral auth.
+Stable installation identity frames tenant/principal/native actor only; permissions/revisions do
+not rename it. Explicit native reviews govern the selected profile; HTTP writes are not observation.
+Native decisions render the complete current digest basis once within the existing limit.
+
+Three separate inert candidate-pinned plugin wheels are controlled by the root wheel digest.
+Actual source matching, installed origins, stale-core/wheel-drift refusal and exact byte restoration
+pass. A marked new core cannot strip plugins to acquire legacy status. Corrected installed proof
+uses650 strict runtime/plugin origins and separately hashed external fixture harness provenance.
+
+Final acceptance explicitly reuses matching already-green native leaves; custody/cleanup are
+complete. No baseline allowance or grant hides inherited failures: global architecture retains 43
+findings; actual baseline 807/current restricted builds reproduce unqualified web/WhatsApp startup
+at `REAL_CONFIG_ADAPTER`. Full-standard proof does not qualify that profile, analytics implicit
+approval, or held live/vendor/production/performance/CI work. Commit identity is supplied separately.
+[Report and receipts](../reports/gateway-core-v1-20261207/implementation-report.md).
+
+
 ## 2026-12-07 — Lock Gateway Core V1 with distinct channel and source ports
 
 Owner accepts one gateway platform with ChannelPort for web/WhatsApp and SourcePort for a

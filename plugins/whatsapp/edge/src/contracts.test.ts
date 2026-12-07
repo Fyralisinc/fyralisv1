@@ -52,7 +52,7 @@ test("acknowledgement parser accepts the exact v1 contract", () => {
 
 test("final reply parser accepts the shared exact v1 fixture", async () => {
   const encoded = await readFile(new URL(
-    "../../../tests/fixtures/whatsapp_gateway_reply_v1.json",
+    "../../../../tests/fixtures/whatsapp_gateway_reply_v1.json",
     import.meta.url,
   ));
   const value = parseControlDelivery(encoded);
@@ -83,7 +83,7 @@ function awaitHash(value: string): string {
 
 test("control parser rejects unknown and mixed schemas", async () => {
   const fixture = JSON.parse((await readFile(new URL(
-    "../../../tests/fixtures/whatsapp_gateway_reply_v1.json",
+    "../../../../tests/fixtures/whatsapp_gateway_reply_v1.json",
     import.meta.url,
   ))).toString("utf8")) as Record<string, unknown>;
   assert.throws(() => parseControlDelivery(Buffer.from(JSON.stringify({
@@ -114,7 +114,7 @@ test("control parser rejects unknown and mixed schemas", async () => {
 
 test("final reply length boundary counts Unicode characters without truncation", async () => {
   const fixture = JSON.parse((await readFile(new URL(
-    "../../../tests/fixtures/whatsapp_gateway_reply_v1.json",
+    "../../../../tests/fixtures/whatsapp_gateway_reply_v1.json",
     import.meta.url,
   ))).toString("utf8")) as Record<string, unknown>;
   const exact = parseControlDelivery(Buffer.from(JSON.stringify({

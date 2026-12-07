@@ -43,7 +43,7 @@ from tests.support.test_shaurya_brief_browser import (
 )
 
 RECEIPTS = os.environ.get("FYRALIS_SHAURYA_FOLLOWUP_RECEIPTS")
-ASSETS = Path(os.environ.get("FYRALIS_SHAURYA_FOLLOWUP_ASSETS", ROOT / "web/dist"))
+ASSETS = Path(os.environ.get("FYRALIS_SHAURYA_FOLLOWUP_ASSETS", ROOT / "plugins/web/client/dist"))
 ROLES = (OPERATOR, STAFF, "stores")
 FOLLOWUPS = "/api/workspace/follow-ups"
 RECORD = FOLLOWUPS + "/record"

@@ -4,12 +4,12 @@ setup:
 	uv sync --all-groups
 
 format:
-	uv run ruff format src fyralis_evaluation tests scripts demo
-	uv run ruff check --fix src fyralis_evaluation tests scripts demo
+	uv run ruff format src fyralis_evaluation tests scripts demo plugins/web/python/src plugins/whatsapp/python/src plugins/sap_b1/python/src
+	uv run ruff check --fix src fyralis_evaluation tests scripts demo plugins/web/python/src plugins/whatsapp/python/src plugins/sap_b1/python/src
 
 lint:
-	PYTHONPATH=src:. uv run ruff format --check src fyralis_evaluation tests scripts demo
-	PYTHONPATH=src:. uv run ruff check src fyralis_evaluation tests scripts demo
+	PYTHONPATH=src:. uv run ruff format --check src fyralis_evaluation tests scripts demo plugins/web/python/src plugins/whatsapp/python/src plugins/sap_b1/python/src
+	PYTHONPATH=src:. uv run ruff check src fyralis_evaluation tests scripts demo plugins/web/python/src plugins/whatsapp/python/src plugins/sap_b1/python/src
 
 typecheck:
 	PYTHONPATH=src:. uv run mypy
@@ -29,6 +29,72 @@ test-erp-core-phase1:
 	  tests/connectors/test_erp_acquisition_postgres.py
 
 test: test-current
+
+.PHONY: test-gateway-contracts
+test-gateway-contracts: consolidation-check
+	PYTHONPATH=src:. .venv/bin/python -m pytest -x --tb=short \
+	  tests/gateway/test_contracts.py tests/gateway/test_native_application.py \
+	  tests/product/test_workspace_actions.py::test_same_chat_native_review_confirmation_and_monitor_outcome
+
+.PHONY: test-gateway-channel-core test-gateway-web test-gateway-whatsapp test-gateway-source-sap test-gateway-packaging test-gateway-integrated test-gateway-boundaries test-gateway-current
+test-gateway-channel-core: consolidation-check
+	PYTHONPATH=src:. .venv/bin/python -m pytest -x --tb=short \
+	  tests/gateway/test_channel_core.py tests/gateway/test_adoption.py
+
+test-gateway-web: consolidation-check
+	PYTHONPATH=src:. .venv/bin/python -m pytest -x --tb=short \
+	  tests/gateway/test_web.py \
+	  tests/product/test_ask_http.py tests/product/test_ask_threads.py \
+	  tests/product/test_ask_delivery_authority.py tests/product/test_browser_session.py
+
+test-gateway-whatsapp: test-whatsapp-workspace
+	PYTHONPATH=src:. .venv/bin/python -m pytest -x --tb=short \
+	  tests/gateway/test_whatsapp.py tests/gateway/test_work_review.py
+
+test-gateway-source-sap: consolidation-check
+	PYTHONPATH=src:. .venv/bin/python -m pytest -p tests.connectors.test_sap_b1_acquisition_postgres -x --tb=short \
+	  tests/gateway/test_source_sap.py \
+	  tests/connectors/test_sap_b1_acquisition_postgres.py::test_receipt_persisted_recovery_skips_unavailable_raw_reader \
+	  tests/connectors/test_sap_b1_acquisition_postgres.py::test_alt02_exact_bytes_own_native_progress_not_callback_metadata \
+	  tests/deployment/test_sap_b1_runtime.py::test_configured_cli_runs_actual_role_once_with_source_identity_and_cleanup \
+	  tests/deployment/test_sap_b1_runtime.py::test_lazy_adapter_refusal_and_explicit_correction_reaches_selected_callback \
+	  tests/connectors/test_sap_b1_cutover_postgres.py::test_cutover_operator_refusal_has_no_mutation_and_same_assessment_corrects \
+	  tests/connectors/test_sap_b1_cutover_postgres.py::test_four_resource_loss_member_refusal_corrected_cutover_and_strictly_newer_sl_rollback
+
+test-gateway-packaging: consolidation-check
+	CODEX_CLI_PATH=/usr/bin/false PYTHONPATH=src:. .venv/bin/python -m pytest -x --tb=short \
+	  tests/gateway/test_packaging.py tests/gateway/test_release_bundle.py \
+	  tests/product/test_company_release.py \
+	  tests/product/test_workflow_workspace_browser_contract.py
+	CODEX_CLI_PATH=/usr/bin/false PYTHONPATH=src:. .venv/bin/python -m pytest -x --tb=short \
+	  tests/execution/test_qualification_dependencies.py
+
+.PHONY: gateway-static test-gateway-installed
+gateway-static:
+	.venv/bin/python -m pytest -q tests/gateway/test_architecture.py
+	.venv/bin/python -m ruff check src/fyralis/gateway src/fyralis/product/gateway_application.py src/fyralis/ingestion/gateway_application.py src/fyralis/app/gateway_runtime.py src/fyralis/app/source_gateway_runtime.py plugins/web/python/src plugins/whatsapp/python/src plugins/sap_b1/python/src tests/gateway tests/e2e/test_gateway_core_journey.py scripts/gateway_plugin_build.py scripts/build_gateway_bundle.py scripts/check_gateway_installed.py
+	.venv/bin/python -m ruff format --check src/fyralis/gateway src/fyralis/product/gateway_application.py src/fyralis/ingestion/gateway_application.py src/fyralis/app/gateway_runtime.py src/fyralis/app/source_gateway_runtime.py plugins/web/python/src plugins/whatsapp/python/src plugins/sap_b1/python/src tests/gateway tests/e2e/test_gateway_core_journey.py scripts/gateway_plugin_build.py scripts/build_gateway_bundle.py scripts/check_gateway_installed.py
+	.venv/bin/python -m mypy --strict --follow-imports=silent src/fyralis/gateway src/fyralis/product/gateway_application.py src/fyralis/ingestion/gateway_application.py src/fyralis/app/gateway_runtime.py src/fyralis/app/source_gateway_runtime.py plugins/web/python/src plugins/whatsapp/python/src plugins/sap_b1/python/src
+
+test-gateway-installed: test-gateway-packaging
+	.venv/bin/python scripts/check_gateway_installed.py
+
+test-gateway-integrated: consolidation-check
+	PYTHONPATH=src:. .venv/bin/python -m pytest -x --tb=short -s \
+	  tests/execution/test_required_decisions.py tests/e2e/test_gateway_core_journey.py
+
+test-gateway-boundaries: consolidation-check
+	PYTHONPATH=src:. .venv/bin/python -m pytest -x --tb=short \
+	  tests/gateway/test_contracts.py tests/gateway/test_native_application.py \
+	  tests/gateway/test_channel_core.py tests/gateway/test_adoption.py \
+	  tests/gateway/test_web.py \
+	  tests/gateway/test_whatsapp.py tests/gateway/test_work_review.py \
+	  tests/product/test_ask_http.py tests/product/test_ask_threads.py \
+	  tests/product/test_ask_delivery_authority.py tests/product/test_browser_session.py
+
+# Retained current native gates run once as shared Make prerequisites. The new
+# boundary gate avoids duplicating the original 89-case/four-edge obligation.
+test-gateway-current: test-consolidation-behaviors test-whatsapp-workspace test-gateway-boundaries test-gateway-source-sap test-gateway-packaging test-gateway-integrated gateway-static test-gateway-installed
 
 .PHONY: active-paths-check test-learning-delivery-active
 
@@ -409,12 +475,12 @@ test-learning-audit: consolidation-check architecture contracts
 	  tests/goals/test_learning_publication_review.py::test_approved_publication_recovers_transaction_and_lost_ack_without_model \
 	  tests/capabilities/test_request_work_events.py::test_planned_question_verified_native_reply_restart_and_same_inquiry_learning
 
-test-current: test-consolidation-behaviors test-whatsapp-workspace
+test-current: test-consolidation-behaviors test-whatsapp-workspace test-gateway-current
 
 .PHONY: test-whatsapp-workspace test-whatsapp-workspace-edge
 test-whatsapp-workspace-edge:
-	npm --prefix services/whatsapp-gateway run build
-	cd services/whatsapp-gateway && node --test dist/work-outcomes.test.js dist/control-delivery.test.js
+	npm --prefix plugins/whatsapp/edge run build
+	cd plugins/whatsapp/edge && node --test dist/work-outcomes.test.js dist/control-delivery.test.js
 
 test-whatsapp-workspace: consolidation-check test-whatsapp-workspace-edge
 	PYTHONPATH=src:. .venv/bin/python -m pytest -x --tb=short \
@@ -868,10 +934,10 @@ frontend-check:
 	npx --yes prettier@3.6.2 --check demo/rook/web
 	node --input-type=module --check < demo/rook/web/app.js
 	node --input-type=module --check < demo/rook/web/data.js
-	cd web && npm run format:check
-	cd web && npm run typecheck
-	cd web && npm test
-	cd web && npm run build
+	cd plugins/web/client && npm run format:check
+	cd plugins/web/client && npm run typecheck
+	cd plugins/web/client && npm test
+	cd plugins/web/client && npm run build
 
 .PHONY: test-consolidation-behaviors
 test-consolidation-behaviors: consolidation-check
@@ -1394,7 +1460,7 @@ test-pilot-final-check: consolidation-check
 	  tests/providers/test_search_budget_feedback.py \
 	  tests/answering/test_product_state_first.py::test_full_packet_search_budget_corrects_before_consuming_search_allowance \
 	  tests/product/test_goal_conversation_history.py
-	npm --prefix web run test -- src/app/GoalConversationRecovery.test.tsx
+	npm --prefix plugins/web/client run test -- src/app/GoalConversationRecovery.test.tsx
 
 .PHONY: test-assimilation-learning-handoff
 test-assimilation-learning-handoff: consolidation-check

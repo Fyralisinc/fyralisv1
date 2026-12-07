@@ -41,7 +41,7 @@ def rehearse(
 ):
     directory.mkdir(mode=0o700, parents=True, exist_ok=False)
     os.umask(0o077)
-    release = verify_release(root / "release.json", static_root=root / "web/dist")
+    release = verify_release(root / "release.json", static_root=root / "plugins/web/client/dist")
     receipts = {
         "release_id": release.release_id,
         "source_inventory_digest": release.source_inventory_digest,

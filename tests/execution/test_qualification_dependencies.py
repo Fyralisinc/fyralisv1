@@ -47,10 +47,10 @@ def test_current_app_gate_includes_actual_imported_helpers_excludes_ui_tests():
     assert "src/fyralis/evidence/signal_types.md" in source
     assert "src/fyralis/py.typed" in source
     assert all(
-        "web/" + name in source
+        "plugins/web/client/" + name in source
         for name in ("tsconfig.json", "tsconfig.app.json", "tsconfig.node.json")
     )
-    assert "web/src/app/GoalActionHierarchy.test.tsx" not in source
+    assert "plugins/web/client/src/app/GoalActionHierarchy.test.tsx" not in source
 
 
 def test_frozen_gate_contains_a_complete_loadable_migration_bundle(tmp_path):
@@ -74,8 +74,8 @@ def test_build_configuration_drift_blocks_the_allowance(tmp_path, monkeypatch):
     from scripts import qualify_slack_jira_app as app
     from scripts.unfamiliar_work_transport import ModelAllowance
 
-    (tmp_path / "web").mkdir()
-    config = tmp_path / "web/tsconfig.app.json"
+    (tmp_path / "plugins/web/client").mkdir(parents=True)
+    config = tmp_path / "plugins/web/client/tsconfig.app.json"
     config.write_text('{"compilerOptions":{"jsx":"react-jsx"}}')
     monkeypatch.setattr(app, "ROOT", tmp_path)
     monkeypatch.setattr(app, "native_manifest", lambda: {})

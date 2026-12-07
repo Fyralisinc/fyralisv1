@@ -109,10 +109,10 @@ def snapshot_source_provenance(destination: Path) -> dict:
             "src/fyralis/semantic_loop/journal.py",
             "src/fyralis/semantic_loop/types.py",
             "src/fyralis/connectors/http.py",
-            "web/src/app/WorkReceipt.tsx",
-            "web/src/app/GoalConversation.tsx",
-            "web/src/app/useProductData.ts",
-            "web/src/api/client.ts",
+            "plugins/web/client/src/app/WorkReceipt.tsx",
+            "plugins/web/client/src/app/GoalConversation.tsx",
+            "plugins/web/client/src/app/useProductData.ts",
+            "plugins/web/client/src/api/client.ts",
         )
     }
     for directory in (
@@ -124,7 +124,7 @@ def snapshot_source_provenance(destination: Path) -> dict:
         paths.update(path.relative_to(repository) for path in (repository / directory).glob("*.py"))
     paths.update(
         path.relative_to(repository)
-        for path in (repository / "web/dist").rglob("*")
+        for path in (repository / "plugins/web/client/dist").rglob("*")
         if path.is_file()
     )
     names = sorted(str(path) for path in paths)
@@ -152,7 +152,7 @@ def snapshot_source_provenance(destination: Path) -> dict:
             "Not captured at launch; cannot be recovered from this snapshot."
         ),
         "scope": (
-            "Explicit browser/Ask/Work/execution/tool source paths and current web/dist assets; "
+            "Explicit browser/Ask/Work/execution/tool source paths and current plugins/web/client/dist assets; "
             "not a full dependency closure."
         ),
         "git_head": git("rev-parse", "HEAD").decode().strip(),
@@ -719,7 +719,7 @@ def main():
         ),
     )
     parser.add_argument("--receipts", type=Path, required=True)
-    parser.add_argument("--static-root", type=Path, default=Path("web/dist"))
+    parser.add_argument("--static-root", type=Path, default=Path("plugins/web/client/dist"))
     parser.add_argument("--port", type=int, default=5200)
     parser.add_argument("--lifetime-seconds", type=int, default=3600, metavar="30..7200")
     args = parser.parse_args()

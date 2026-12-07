@@ -1,0 +1,25 @@
+{
+  "command": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-x",
+    "--tb=short",
+    "tests/connectors/test_sap_b1_di_v2_protocol.py::test_validated_candidate_survives_only_cleanup_transport_loss",
+    "tests/connectors/test_sap_b1_di_v2_protocol.py::test_cleanup_transport_recovery_never_accepts_invalid_output",
+    "tests/connectors/test_sap_b1_di_v2_protocol.py::test_cleanup_authority_denial_propagates_without_candidate"
+  ],
+  "exit_code": 0,
+  "wall_seconds": 14.208362512999884,
+  "setup_correction": "Pass existing owned MSBuild intermediate/extension paths to the existing no-restore fixture build; no source/test assertion changes.",
+  "test_sha256": "85f3ec57960b677466cba09da6fbeea38ef322c5c56e10e834ad86c8beb85331",
+  "source_default_obj_created": true,
+  "no_vendor_client_import": true,
+  "external_log_custody": {
+    "name": "native-helper-protocol-correction.log",
+    "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/.gateway-core-proof-20261207/logs/native-helper-protocol-correction.log",
+    "sha256": "630d31bb17a048d4459b0eea719ad1a361dcf910fb568fad7d81f9fb3d183084",
+    "bytes": 98,
+    "sanitized": true
+  }
+}

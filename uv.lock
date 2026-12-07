@@ -2,6 +2,14 @@ version = 1
 revision = 3
 requires-python = "==3.12.*"
 
+[manifest]
+members = [
+    "fyralis",
+    "fyralis-gateway-web",
+    "fyralis-sap-b1",
+    "fyralis-whatsapp",
+]
+
 [[package]]
 name = "annotated-types"
 version = "0.8.0"
@@ -406,6 +414,11 @@ dev = [
     { name = "pytest-cov" },
     { name = "ruff" },
 ]
+gateway = [
+    { name = "fyralis-gateway-web" },
+    { name = "fyralis-sap-b1" },
+    { name = "fyralis-whatsapp" },
+]
 
 [package.metadata]
 requires-dist = [
@@ -455,6 +468,41 @@ dev = [
     { name = "pytest-cov", specifier = ">=6,<7" },
     { name = "ruff", specifier = ">=0.11,<1" },
 ]
+gateway = [
+    { name = "fyralis-gateway-web", editable = "plugins/web/python" },
+    { name = "fyralis-sap-b1", editable = "plugins/sap_b1/python" },
+    { name = "fyralis-whatsapp", editable = "plugins/whatsapp/python" },
+]
+
+[[package]]
+name = "fyralis-gateway-web"
+source = { editable = "plugins/web/python" }
+dependencies = [
+    { name = "fyralis" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "fyralis", editable = "." }]
+
+[[package]]
+name = "fyralis-sap-b1"
+source = { editable = "plugins/sap_b1/python" }
+dependencies = [
+    { name = "fyralis" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "fyralis", editable = "." }]
+
+[[package]]
+name = "fyralis-whatsapp"
+source = { editable = "plugins/whatsapp/python" }
+dependencies = [
+    { name = "fyralis" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "fyralis", editable = "." }]
 
 [[package]]
 name = "h11"

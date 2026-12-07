@@ -1,11 +1,23 @@
 # Gateway Core V1: channel and source plugins
 
-Status: **ACCEPTED architecture; implementation planned**. Owner instruction: lock this
-architecture and prepare phased implementation. Date: 2026-12-07.
-Implementation inventory baseline: 38598d44413c83799e62e5e805d61296b09a8408.
-The shared WhatsApp application is implemented at that baseline; the generic gateway and
-plugin packages below do not yet exist. The [implementation plan](../plans/gateway-core-v1-20261207.md)
-owns phase gates and delivery status. Architecture acceptance is not production qualification.
+Status: **P0-P7 engineering COMPLETE for the selected full-standard OFFLINE profile**,2026-12-07.
+Native/current/source/packaging/integrated/scoped-static and corrected installed-native checks pass.
+[Final acceptance](../reports/gateway-core-v1-20261207/final-acceptance.json) exits 0/44.746s and
+explicitly reuses matching already-green native leaves; it does not claim a full repeat.
+[Cleanup](../reports/gateway-core-v1-20261207/cleanup-proof.json) and external artifact/log/fixture
+custody are complete. Commit identity is supplied in the final handoff/retained branch.
+See the [implementation report](../reports/gateway-core-v1-20261207/implementation-report.md),
+[current runbook](../runbooks/gateway-core.md) and
+[phase checkpoint](../plans/gateway-core-v1-20261207.md#engineering-checkpoint-2026-12-07).
+
+The original planning baseline remains 38598d44413c83799e62e5e805d61296b09a8408; implementation
+started from 80743657eafefa5c25e8c9c71ca070bfe242743f. The laws below remain the accepted boundaries.
+Global architecture still fails at 43 inherited baseline/current findings, with zero new findings
+or baseline allowance. Restricted Jagadamba web/WhatsApp startup is NOT QUALIFIED: an actual
+baseline 807 build/install reproduces the same `REAL_CONFIG_ADAPTER` native import failure.
+Analytics implicit browser approval is outside the selected profile. Existing live/paid/handset/
+vendor/SDK/partner/production/performance/CI holds remain; no all-repository-green or production
+qualification is claimed.
 
 ## 1. Decision
 

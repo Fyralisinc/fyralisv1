@@ -290,7 +290,7 @@ class AnalyticsHost(Host):
             profiles.append((secret, app))
         package = preview_host(
             ProductOperatorRouter(tuple(profiles)),
-            self.root / "web/dist",
+            self.root / "plugins/web/client/dist",
             analytics_writes=True,
             invoice_writes=True,
             work_writes=commitment_tracking is not None,

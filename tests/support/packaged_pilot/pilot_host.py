@@ -61,7 +61,7 @@ class Host:
             profiles.append((secret, app))
         package = preview_host(
             ProductOperatorRouter(tuple(profiles)),
-            self.root / "web/dist",
+            self.root / "plugins/web/client/dist",
             work_writes=True,
             release_manifest=self.root / "release.json",
             **({"invoice_writes": True} if invoice_access else {}),

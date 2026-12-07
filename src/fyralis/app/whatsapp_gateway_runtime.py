@@ -209,6 +209,18 @@ def compose_environment_whatsapp_question_gateway_v1(
     )
     if workspace_actions is None and application is not None:
         workspace_actions = application.workspace_actions
+    if application is not None:
+        from fyralis.app.gateway_runtime import bind_whatsapp_application
+
+        application = bind_whatsapp_application(
+            application,
+            principal,
+            installation_id=_required("FYRALIS_WHATSAPP_INSTALLATION_ID"),
+            installation_generation=_positive("FYRALIS_WHATSAPP_INSTALLATION_GENERATION", 1),
+            workspace_actions=workspace_actions,
+            sender_reference=os.environ.get("FYRALIS_WHATSAPP_WORKSPACE_SENDER_DIGEST", "self-chat-pairing"),
+        )
+        workspace_actions = application.workspace_actions
     questions = application.questions if application is not None else ProductQuestionCoordinator(answering)
     question_store = WhatsAppQuestionStoreV1(
         whatsapp_tenant_connection_factory(_required("FYRALIS_DATABASE_URL"), tenant_id),
@@ -219,6 +231,9 @@ def compose_environment_whatsapp_question_gateway_v1(
 
     def clock() -> datetime:
         return datetime.now(UTC)
+
+    if application is not None:
+        application.bind_delivery(question_store, publisher)
 
     bridge = WhatsAppQuestionBridgeV1(
         question_store, questions, principal, clock=clock, application=application,
@@ -235,6 +250,7 @@ def compose_environment_whatsapp_question_gateway_v1(
         application=application,
         workspace_actions=workspace_actions,
         trusted_sender_identity_digest=os.environ.get("FYRALIS_WHATSAPP_WORKSPACE_SENDER_DIGEST"),
+        delivery=application,
     )
     return core, consumer, publisher, worker
 

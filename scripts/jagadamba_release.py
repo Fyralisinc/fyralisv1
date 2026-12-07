@@ -7,11 +7,11 @@ PROFILE_SOURCES = {
     "src/fyralis/connectors/operations/__init__.py": "deploy/jagadamba/operations.py",
     "src/fyralis/app/cli.py": "deploy/jagadamba/cli.py",
     "src/fyralis/app/release_profile.py": "deploy/jagadamba/release_profile.py",
-    "services/whatsapp-gateway/src/release-profile.ts": (
+    "plugins/whatsapp/edge/src/release-profile.ts": (
         "deploy/jagadamba/gateway-release-profile.ts"
     ),
-    "services/whatsapp-gateway/.env.example": "deploy/jagadamba/whatsapp.env.example",
-    "services/whatsapp-gateway/README.md": "deploy/jagadamba/whatsapp.md",
+    "plugins/whatsapp/edge/.env.example": "deploy/jagadamba/whatsapp.env.example",
+    "plugins/whatsapp/edge/README.md": "deploy/jagadamba/whatsapp.md",
 }
 PROFILE_FILES = (
     "deploy/local/ingestion/.env.example",
@@ -19,13 +19,13 @@ PROFILE_FILES = (
     "scripts/jagadamba_release.py",
     "scripts/run_whatsapp_gateway_core.py",
     "scripts/setup_local_whatsapp_gateway.py",
-    "services/whatsapp-gateway/Dockerfile",
-    "services/whatsapp-gateway/.env.example",
-    "services/whatsapp-gateway/src/release-profile.ts",
-    "services/whatsapp-gateway/package-lock.json",
-    "services/whatsapp-gateway/package.json",
-    "services/whatsapp-gateway/README.md",
-    "services/whatsapp-gateway/tsconfig.json",
+    "plugins/whatsapp/edge/Dockerfile",
+    "plugins/whatsapp/edge/.env.example",
+    "plugins/whatsapp/edge/src/release-profile.ts",
+    "plugins/whatsapp/edge/package-lock.json",
+    "plugins/whatsapp/edge/package.json",
+    "plugins/whatsapp/edge/README.md",
+    "plugins/whatsapp/edge/tsconfig.json",
 )
 
 CONNECTOR_PACKAGES = (
@@ -111,6 +111,6 @@ def permits_path(name: str) -> bool:
                 for provider in CONNECTOR_PACKAGES
             )
         )
-    if parts[:2] == ("services", "whatsapp-gateway"):
-        return "node_modules" not in parts[2:] and "dist" not in parts[2:] and ".test." not in name
+    if parts[:3] == ("plugins", "whatsapp", "edge"):
+        return "node_modules" not in parts[3:] and "dist" not in parts[3:] and ".test." not in name
     return name not in UNUSED_SCRIPTS

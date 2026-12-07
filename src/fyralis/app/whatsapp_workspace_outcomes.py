@@ -73,10 +73,12 @@ class WhatsAppWorkspaceOutcomeWorker:
         principal: Any,
         clock: Any,
         trusted_sender_identity_digest: str | None = None,
+        delivery: Any = None,
     ) -> None:
         self.store, self.work, self.publisher = store, work, publisher
         self.principal, self.clock = principal, clock
         self.trusted_sender_identity_digest = trusted_sender_identity_digest
+        self.delivery = delivery
 
     @classmethod
     def from_question_worker(cls, worker: Any) -> WhatsAppWorkspaceOutcomeWorker | None:
@@ -93,6 +95,7 @@ class WhatsAppWorkspaceOutcomeWorker:
             principal=worker.principal,
             clock=worker.clock,
             trusted_sender_identity_digest=worker.trusted_sender_identity_digest,
+            delivery=getattr(worker, "delivery", None),
         )
 
     def _scope(self, connection: Any) -> None:
@@ -349,15 +352,18 @@ class WhatsAppWorkspaceOutcomeWorker:
                     identity,
                 )
                 return 0
-            receipt = self.publisher.publish_output_confirmed(
-                NormalizationOutputV1(
-                    stream_name=WHATSAPP_ACK_TOPIC_V1,
-                    kind=NormalizationOutputKindV1.CONTROL,
-                    message_key=retained.reply_id,
-                    payload=retained.model_dump_json().encode(),
-                ),
-                partition_key=_chat_partition_key(message),
-            )
+            if self.delivery is not None:
+                receipt = self.delivery.publish_reply(retained)
+            else:
+                receipt = self.publisher.publish_output_confirmed(
+                    NormalizationOutputV1(
+                        stream_name=WHATSAPP_ACK_TOPIC_V1,
+                        kind=NormalizationOutputKindV1.CONTROL,
+                        message_key=retained.reply_id,
+                        payload=retained.model_dump_json().encode(),
+                    ),
+                    partition_key=_chat_partition_key(message),
+                )
             if (
                 receipt.stream_name != WHATSAPP_ACK_TOPIC_V1
                 or receipt.kind is not NormalizationOutputKindV1.CONTROL

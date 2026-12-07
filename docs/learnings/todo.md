@@ -1,5 +1,22 @@
 # Explicitly deferred work
 
+## 2026-12-07 — Gateway engineering completed; existing outside-profile holds retained
+
+The earlier planning-only NOT STARTED checkpoint below is historical. P0-P7 engineering for the
+selected full-standard OFFLINE profile, exact installed/candidate checks, explicit matching-leaf
+acceptance, external custody and local cleanup are COMPLETE. No gateway acceptance/fixture cleanup
+work remains deferred. Commit identity/status belongs to the integration owner's final handoff.
+[Final report](../reports/gateway-core-v1-20261207/implementation-report.md).
+
+Known inherited outside-profile obligations remain explicit:43 global architecture findings
+(net-new 0, no new allowance), restricted Jagadamba web/WhatsApp native startup failure reproduced
+by actual baseline 807/current builds, and unqualified analytics implicit browser approval.
+Existing live/paid/handset/vendor-HANA/Windows-SDK/partner/production-writer/performance/CI holds
+are unchanged. These are not newly agreed deferrals or claims that credentials alone close them.
+Native state/semantic facades intentionally remain; old physical paths and superseded build hook
+are retired. No competing writer, new grant, allowance reset or implicit source activation exists.
+
+
 ## 2026-12-07 — Gateway architecture locked; engineering phases remain planned
 
 Gateway Core V1 is accepted with ChannelPort, SourcePort and grouped web/WhatsApp/SAP B1

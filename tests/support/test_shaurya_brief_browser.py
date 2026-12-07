@@ -40,7 +40,7 @@ from tests.support.staff_workflow_host import IMPORTER
 from tests.support.staff_workflow_qualification_journey import records
 
 ROOT = Path(__file__).resolve().parents[2]
-ASSETS = Path(os.environ.get("FYRALIS_SHAURYA_BRIEF_ASSETS", ROOT / "web/dist"))
+ASSETS = Path(os.environ.get("FYRALIS_SHAURYA_BRIEF_ASSETS", ROOT / "plugins/web/client/dist"))
 RECEIPTS = os.environ.get("FYRALIS_SHAURYA_BRIEF_RECEIPTS")
 BASELINE = os.environ.get("FYRALIS_SHAURYA_BRIEF_BASELINE") == "1"
 ROLES = (OPERATOR, STAFF, IMPORTER)

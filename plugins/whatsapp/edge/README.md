@@ -29,8 +29,8 @@ bucket, checks custody and review, and reads the verified Work report after a
 restart.
 
 ```sh
-npm --prefix services/whatsapp-gateway ci
-npm --prefix services/whatsapp-gateway run build
+npm --prefix plugins/whatsapp/edge ci
+npm --prefix plugins/whatsapp/edge run build
 FYRALIS_WHATSAPP_SIMULATED_KAFKA=127.0.0.1:9092 \
 FYRALIS_WHATSAPP_SIMULATED_S3=http://127.0.0.1:9000 \
   uv run --extra ingestion-runtime pytest -q tests/app/test_jagadamba_whatsapp_intake.py
@@ -81,7 +81,7 @@ incoming command's original receipt cutoff; Kafka publication or ambiguous deliv
      -f deploy/local/ingestion/compose.yaml run --rm s3-init
    ```
 
-3. Copy `services/whatsapp-gateway/.env.example` to a private file outside the repository, fill its
+3. Copy `plugins/whatsapp/edge/.env.example` to a private file outside the repository, fill its
    database password and the same S3 credentials, and generate one 32-byte custody key. Keep that
    key in the protected operator secret store; without it, the encrypted session backup cannot be
    restored.
@@ -139,7 +139,7 @@ incoming command's original receipt cutoff; Kafka publication or ambiguous deliv
 5. In another terminal, start the TypeScript gateway:
 
    ```bash
-   cd services/whatsapp-gateway
+   cd plugins/whatsapp/edge
    npm ci
    npm run build
    npm start

@@ -1,0 +1,18 @@
+[build-system]
+requires = ["hatchling==1.32.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fyralis-whatsapp"
+dynamic = ["version", "dependencies"]
+description = "Trusted Fyralis whatsapp gateway plugin"
+requires-python = ">=3.12,<3.13"
+
+[tool.hatch.metadata.hooks.custom]
+path = "../../../scripts/gateway_plugin_build.py"
+
+[tool.hatch.build.hooks.custom]
+path = "../../../scripts/gateway_plugin_build.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fyralis_whatsapp"]

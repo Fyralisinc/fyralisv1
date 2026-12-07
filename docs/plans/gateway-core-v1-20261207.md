@@ -2,7 +2,7 @@
 
 Date: 2026-12-07. Architecture: **locked by owner** in
 [Gateway Core V1](../architecture/gateway-core-v1.md).
-Status: **planning complete; implementation phases P0-P7 NOT STARTED**.
+Status: **P0-P7 engineering COMPLETE for the selected full-standard OFFLINE profile**.
 Inventory baseline: 38598d44413c83799e62e5e805d61296b09a8408, atop consolidated 8af2bf75.
 Use the actual incoming revision and current user changes when execution begins; this baseline is
 an inventory reference, not permission to restore old directories over newer work.
@@ -14,15 +14,52 @@ plugins, and a thin SAP B1 source plugin. Reuse current application, native acti
 owners. Preserve current permissions, complete native reviews, exact message/command/capture
 identity, correction paths, durable recovery, source lineage and SAP profile guarantees.
 
-This task records the architecture and plan only. It adds no runtime modules, migrations,
-dependency changes, grants, worker activation or deployment. Later engineering can be implemented
-and verified OFFLINE without partner access. Real model quality, handset delivery, vendor engines,
+At the original planning checkpoint this document added no runtime modules, migrations,
+dependencies, grants, worker activation or deployment. Subsequent authorized engineering now
+implements the candidate; the checkpoint below records executed proof and remaining gates.
+OFFLINE engineering proceeds without partner access. Real model quality, handset delivery, vendor engines,
 Windows SDK/company, exact partner environment, production write-role installation and capacity
 remain separate qualification. Existing CI skip, paused runs, allowances and ERP 3.507275s/2s
 performance hold remain unchanged. Do not run held performance/qualification commands to execute
 this plan. No SAP write-back, VPN provisioning, recurring scheduler or external staff sender.
 
+## Engineering checkpoint: 2026-12-07
+
+P0-P7 selected-profile engineering acceptance, exact candidate/installed checks, external proof
+custody and local cleanup are COMPLETE. [Final acceptance](../reports/gateway-core-v1-20261207/final-acceptance.json)
+exits 0 in 44.746s, explicitly reusing matching already-passed native leaves rather than claiming a
+full repeat. The original phased laws/history below remain unchanged. Commit identity is supplied
+in the final handoff/retained branch.
+
+| Phase | Final engineering disposition |
+| --- | --- |
+| P0 | Owner/route/profile/source/witness inventory retained; active old physical-path scan zero |
+| P1 | Distinct typed port families and fixed native handoffs pass current/installed checks |
+| P2 | Native state/cutoff/claim/adoption/cold recovery preserved; no second journal/schema |
+| P3 | Selected web/native/session/identity/origin checks pass; analytics implicit approval outside selection |
+| P4 | Original 89 Python/four edge plus new native/channel/review/outcome checks pass |
+| P5 | Source 30-case continuation, native helper/protocol/encrypted-factory and installed call-through pass |
+| P6 | Actual four-wheel/source/sdist/pin/negative controls pass; 1,008 core members match; 650 runtime/plugin origins installed |
+| P7 | Current integrated 11 and qualified installed four cases pass; native IDs/counters, exact reuse, custody and cleanup retained |
+
+The [implementation report](../reports/gateway-core-v1-20261207/implementation-report.md) gives exact
+counts, failures/corrections and the capability matrix. [Candidate pins](../reports/gateway-core-v1-20261207/final-source-candidate.json),
+[identities](../reports/gateway-core-v1-20261207/final-native-journey-identities.json),
+[cleanup](../reports/gateway-core-v1-20261207/cleanup-proof.json) and
+[runbook](../runbooks/gateway-core.md) close the operational ledger. All 109 original obligations
+remain, plus the new 110th gateway guarantee; no original test/setup obligation was removed.
+
+Global architecture remains FAILED at 43 inherited baseline 807/current findings, with zero new and
+no baseline allowance. Restricted actual Jagadamba web/WhatsApp startup remains NOT QUALIFIED at
+`REAL_CONFIG_ADAPTER`, independently reproduced by baseline 807 build/install; package matching does
+not qualify that profile. Existing live/paid/handset/vendor-HANA/Windows-SDK/partner/production-writer/
+performance/CI holds remain. No expanded grant, scope repair or new human deferral is implied.
+
 ## 2. Existing-work inventory and reuse ledger
+
+The table below is the retained pre-implementation inventory. Historical web/edge physical paths
+map to the current plugin locations in the implementation report; their native ownership and
+preservation obligations remain unchanged.
 
 The 89-Python/4-edge WhatsApp gate and SAP OFFLINE extension reports are historical executed
 baseline evidence, not new passes for the future gateway. Preserve the full original tests,
@@ -73,7 +110,8 @@ An independent reviewer checks authority, recovery and lifecycle before each gat
 P3-P5 may proceed independently after their prerequisites pass; serialize shared-file edits,
 cutovers and timing/scale work. Do not introduce parallel competing company benchmarks.
 
-No estimate or deadline substitutes for a passing gate. All phases start NOT STARTED. A package
+No estimate or deadline substitutes for a passing gate. All phases started NOT STARTED at the
+planning checkpoint; current status is recorded above. A package
 is accepted only with exact candidate/input/runtime pins, declared exercised cases and unresolved
 qualifications. Later layers stay unimplemented until their prerequisite core gate passes.
 
@@ -407,6 +445,10 @@ cluster files. At closure record final catalog/roles, retained fixtures with cur
 free space and smart-stop status for an owned lab. Keep preexisting Docker/company resources intact.
 
 ## 5. Lifecycle and concrete deliverables
+
+The following ledger records the original planned lifecycle. Current added/modified/retired and
+intentionally retained native owners are itemized in the implementation report; the historical
+“Removed now” row describes the planning-only checkpoint, not the subsequent engineering work.
 
 | Category | Planned change | Preservation/retirement rule |
 | --- | --- | --- |

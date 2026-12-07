@@ -81,7 +81,9 @@ def whatsapp_workspace_thread_v1(
         message.paired_account_digest,
         gap_principal_digest(principal),
     )
-    return "whatsapp:" + hashlib.sha256(json.dumps(parts).encode()).hexdigest()
+    from fyralis.gateway.channels.conversations import scoped_conversation_reference
+
+    return scoped_conversation_reference("whatsapp", parts)
 
 
 def _authorize_workspace_sender(
@@ -154,6 +156,12 @@ def _review_lines(value: Any, *, indent: int = 0) -> list[str]:
 
 
 def _workspace_reply_text(payload: dict[str, Any]) -> str:
+    if payload.get("operation") == "work.read":
+        from fyralis_whatsapp.rendering import render_workspace_decision
+
+        review = render_workspace_decision(payload)
+        if review is not None:
+            return review
     text = payload.get("answer") or payload.get("message")
     if not isinstance(text, str) or not text:
         text = "\n".join(_review_lines(payload))
@@ -492,13 +500,12 @@ class WhatsAppQuestionStoreV1:
                 ) ORDER BY created_at DESC,event_id DESC LIMIT 1""",
                 (*key[:3], row["principal_digest"], context["thread_id"], *key),
             ).fetchone()
-            observed_publication = bool(
-                previous
-                and previous[1] == "reply_published"
-                and previous[2] is not None
-                and cutoff is not None
-                and previous[2] <= cutoff
-                and self.confirmed_delivery_before(connection, previous[3], cutoff)
+            from fyralis.gateway.channels.delivery import observed_before
+
+            observed_publication = bool(previous and previous[1] == "reply_published") and observed_before(
+                published_at=previous[2] if previous else None,
+                cutoff=cutoff,
+                verify_native_receipt=lambda: self.confirmed_delivery_before(connection, previous[3], cutoff),
             )
             context["parent_request_id"] = (
                 previous[0].get("conversation_id") if previous and observed_publication else None
@@ -945,9 +952,11 @@ class WhatsAppQuestionWorkerV1:
         application: ProductAskApplication | None = None,
         workspace_actions: Any = None,
         trusted_sender_identity_digest: str | None = None,
+        delivery: Any = None,
     ) -> None:
         self.trusted_sender_identity_digest = trusted_sender_identity_digest
         self.application, self.workspace_actions = application, workspace_actions
+        self.delivery = delivery
         self.store, self.questions, self.publisher = store, questions, publisher
         self.principal, self.clock = principal, clock
         self.owner = owner or uuid4().hex
@@ -1005,6 +1014,13 @@ class WhatsAppQuestionWorkerV1:
         return payload
 
     def _run_workspace(self, row: dict[str, Any]) -> None:
+        if self.delivery is not None:
+            with self.delivery.admitted_ingress(self._message(row), row):
+                self._run_workspace_native(row)
+            return
+        self._run_workspace_native(row)
+
+    def _run_workspace_native(self, row: dict[str, Any]) -> None:
         from fyralis.product.ask import ProductAskRequest
 
         message = self._message(row)
@@ -1387,15 +1403,15 @@ class WhatsAppQuestionWorkerV1:
                     != reply.reply_text
                 ):
                     raise PermissionError("Legacy Ask reply is no longer the authorized projection")
-        receipt = self.publisher.publish_output_confirmed(
-            NormalizationOutputV1(
-                stream_name=WHATSAPP_ACK_TOPIC_V1,
-                kind=NormalizationOutputKindV1.CONTROL,
-                message_key=reply.reply_id,
-                payload=reply.model_dump_json().encode(),
-            ),
-            partition_key=_chat_partition_key(message),
-        )
+        receipt = self.delivery.publish_reply(reply) if self.delivery is not None else self.publisher.publish_output_confirmed(
+                NormalizationOutputV1(
+                    stream_name=WHATSAPP_ACK_TOPIC_V1,
+                    kind=NormalizationOutputKindV1.CONTROL,
+                    message_key=reply.reply_id,
+                    payload=reply.model_dump_json().encode(),
+                ),
+                partition_key=_chat_partition_key(message),
+            )
         self.store.record_published(reply, receipt)
 
 

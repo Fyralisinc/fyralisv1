@@ -56,8 +56,8 @@ jobs:
         with:
           node-version: "24.10.0"
           cache: npm
-          cache-dependency-path: web/package-lock.json
-      - run: npm ci --prefix web --ignore-scripts --no-audit --no-fund
+          cache-dependency-path: plugins/web/client/package-lock.json
+      - run: npm ci --prefix plugins/web/client --ignore-scripts --no-audit --no-fund
       - run: make frontend-check
 
   whatsapp:
@@ -81,16 +81,16 @@ jobs:
         with:
           node-version: "24.10.0"
           cache: npm
-          cache-dependency-path: services/whatsapp-gateway/package-lock.json
+          cache-dependency-path: plugins/whatsapp/edge/package-lock.json
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.12"
           enable-cache: true
       - run: uv sync --frozen --all-groups
-      - run: npm ci --prefix services/whatsapp-gateway --no-audit --no-fund
+      - run: npm ci --prefix plugins/whatsapp/edge --no-audit --no-fund
       - run: >-
           PYTHONPATH=src:. uv run python scripts/migrate.py
           --database-url "$FYRALIS_WHATSAPP_TEST_DATABASE_URL"
-      - run: npm test --prefix services/whatsapp-gateway
+      - run: npm test --prefix plugins/whatsapp/edge
         env:
           FYRALIS_DATABASE_URL: ${{ env.FYRALIS_WHATSAPP_TEST_DATABASE_URL }}

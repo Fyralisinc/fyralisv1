@@ -71,8 +71,8 @@ def main() -> None:
     # Build the selected source bytes with existing locked tooling, then compare both
     # inventories again. No node_modules copy or installation in the original checkout.
     subprocess.run(
-        [str(source / "web/node_modules/.bin/vite"), "build", "--outDir", str(target / "web/dist")],
-        cwd=source / "web",
+        [str(source / "plugins/web/client/node_modules/.bin/vite"), "build", "--outDir", str(target / "plugins/web/client/dist")],
+        cwd=source / "plugins/web/client",
         check=True,
         env={**os.environ, "VITE_FYRALIS_RELEASE_ID": args.release_id},
     )
@@ -88,14 +88,14 @@ def main() -> None:
         from scripts.qualify_goal_work_loop import source_manifest as goal_sources
         from scripts.work_system_gate import work_file_manifest
 
-        work = work_file_manifest(static_root=target / "web/dist")
+        work = work_file_manifest(static_root=target / "plugins/web/client/dist")
         goals = goal_sources()
         for name in release_files(target, profile=profile):
             digest = file_digest(target, name)
             if (
                 (name in work and name not in overlays and work[name] != digest)
                 or (name in goals and name not in overlays and goals[name] != digest)
-                or (name.startswith("web/dist/") and name not in work)
+                or (name.startswith("plugins/web/client/dist/") and name not in work)
             ):
                 raise RuntimeError(f"Qualification source differs from packaged file: {name}")
         if manifest_digest(build_inputs()) != before:
@@ -134,7 +134,7 @@ def main() -> None:
         work_qualification=qualification,
         profile=profile,
     )
-    verify_release(manifest, static_root=target / "web/dist", runtime_root=target)
+    verify_release(manifest, static_root=target / "plugins/web/client/dist", runtime_root=target)
     if args.alp_644_proof:
         require_goal_loop_proof(args.alp_644_proof, qualification=qualification, alp_644=True)
     print(f"Prepared release: {manifest}")

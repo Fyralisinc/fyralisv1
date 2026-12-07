@@ -1,0 +1,13 @@
+{
+  "command": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/architecture/test_consolidation_preservation.py"
+  ],
+  "exit_code": 0,
+  "wall_seconds": 10.24270445699949,
+  "stdout": "....................................                                     [100%]\n",
+  "stderr": ""
+}

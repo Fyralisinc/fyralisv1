@@ -67,20 +67,20 @@ def manifest(static):
     paths = [
         ROOT / "docs/plans/slack-jira-app-qualification-20261107.md",
         ROOT / "docs/plans/unseen-app-qualification-20261107.md",
-        ROOT / "web/package.json",
-        ROOT / "web/package-lock.json",
-        ROOT / "web/vite.config.ts",
-        ROOT / "web/index.html",
-        ROOT / "web/tsconfig.json",
-        ROOT / "web/tsconfig.app.json",
-        ROOT / "web/tsconfig.node.json",
+        ROOT / "plugins/web/client/package.json",
+        ROOT / "plugins/web/client/package-lock.json",
+        ROOT / "plugins/web/client/vite.config.ts",
+        ROOT / "plugins/web/client/index.html",
+        ROOT / "plugins/web/client/tsconfig.json",
+        ROOT / "plugins/web/client/tsconfig.app.json",
+        ROOT / "plugins/web/client/tsconfig.node.json",
     ]
     paths += [
         p
-        for p in (ROOT / "web/src").rglob("*")
+        for p in (ROOT / "plugins/web/client/src").rglob("*")
         if p.is_file()
         and ".test." not in p.name
-        and "test" not in p.relative_to(ROOT / "web/src").parts
+        and "test" not in p.relative_to(ROOT / "plugins/web/client/src").parts
     ]
     for p in paths:
         if p.is_file():

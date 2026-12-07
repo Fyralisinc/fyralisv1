@@ -60,6 +60,11 @@ ingestion-runtime = [
 fyralis = "fyralis.app.cli:main"
 
 [dependency-groups]
+gateway = [
+  "fyralis-gateway-web",
+  "fyralis-whatsapp",
+  "fyralis-sap-b1",
+]
 build = [
   "hatchling==1.32.0",
 ]
@@ -74,6 +79,9 @@ dev = [
 
 [tool.hatch.version]
 path = "src/fyralis/__init__.py"
+
+[tool.hatch.build.hooks.custom]
+path = "scripts/build_gateway_bundle.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/fyralis"]
@@ -100,7 +108,7 @@ packages = ["src/fyralis"]
 [tool.pytest.ini_options]
 addopts = "-q --strict-markers --strict-config --import-mode=importlib"
 testpaths = ["tests"]
-pythonpath = ["src", "."]
+pythonpath = ["src", ".", "plugins/web/python/src", "plugins/whatsapp/python/src", "plugins/sap_b1/python/src"]
 markers = ["postgres: requires a local PostgreSQL server"]
 
 [tool.ruff]
@@ -115,3 +123,16 @@ ignore = ["E501"]
 python_version = "3.12"
 strict = true
 packages = ["fyralis"]
+mypy_path = ["src", "plugins/web/python/src", "plugins/whatsapp/python/src", "plugins/sap_b1/python/src"]
+
+[tool.uv]
+default-groups = ["dev", "gateway"]
+
+[tool.uv.workspace]
+members = ["plugins/web/python", "plugins/whatsapp/python", "plugins/sap_b1/python"]
+
+[tool.uv.sources]
+fyralis = { workspace = true }
+fyralis-gateway-web = { workspace = true }
+fyralis-whatsapp = { workspace = true }
+fyralis-sap-b1 = { workspace = true }

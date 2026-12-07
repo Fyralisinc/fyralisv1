@@ -722,7 +722,7 @@ def run_sync(root, *, cycles=None, interval_seconds=5.0):
     import psycopg
 
     from fyralis.app.sap_b1_runtime import _read_bounded_json
-    from fyralis.app.sap_b1_sync import SapB1SyncRunnerV1
+    from fyralis.app.source_gateway_runtime import compose_sap_b1_source_sync
     from fyralis.connectors.runtime import (
         KafkaConfirmedPublisher,
         PostgresAcquisitionState,
@@ -814,7 +814,7 @@ def run_sync(root, *, cycles=None, interval_seconds=5.0):
                     )
                     for config in configs
                 )
-                runner = SapB1SyncRunnerV1(
+                runner = compose_sap_b1_source_sync(
                     executors=executors,
                     deliver_pending=lambda: drain_sync_deliveries(
                         pipeline, connect, installation, objects

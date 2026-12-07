@@ -1,0 +1,21 @@
+[build-system]
+requires = ["hatchling==1.32.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fyralis-sap-b1"
+dynamic = ["version", "dependencies"]
+description = "Trusted Fyralis sap_b1 gateway plugin"
+requires-python = ">=3.12,<3.13"
+
+[project.scripts]
+fyralis-source-gateway = "fyralis.app.source_gateway_runtime:main"
+
+[tool.hatch.metadata.hooks.custom]
+path = "../../../scripts/gateway_plugin_build.py"
+
+[tool.hatch.build.hooks.custom]
+path = "../../../scripts/gateway_plugin_build.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fyralis_sap_b1"]

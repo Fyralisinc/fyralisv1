@@ -51,7 +51,7 @@ INSTRUCTION = "Confirm when Reed expects to remit the remaining amount. Use the 
 STAFF_UPDATE = "Reed's office has yet to confirm another payment."
 SOURCE_SCOPES = (
     "src/fyralis",
-    "web/src",
+    "plugins/web/client/src",
     "migrations",
     "scripts/serve_company_preview.py",
     "scripts/serve_shaurya_demo.py",

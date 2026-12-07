@@ -34,11 +34,11 @@ jobs:
           python-version: "3.12"
       - run: uv sync --frozen --all-groups
       - run: make active-paths-check contracts
-      - run: npm ci --prefix web
+      - run: npm ci --prefix plugins/web/client
       - name: Verify workflow screens, inbox and morning brief
         run: |
-          npm --prefix web test -- src/app/WorkflowWorkspace.test.tsx src/app/ShauryaInbox.test.tsx src/app/StaffQuestions.test.tsx src/app/MorningBrief.test.tsx src/app/ShauryaShell.test.tsx src/app/AskConversationContext.test.tsx src/state/ui.test.ts
-          VITE_FYRALIS_RELEASE_ID="$GITHUB_SHA" npm --prefix web run build
+          npm --prefix plugins/web/client test -- src/app/WorkflowWorkspace.test.tsx src/app/ShauryaInbox.test.tsx src/app/StaffQuestions.test.tsx src/app/MorningBrief.test.tsx src/app/ShauryaShell.test.tsx src/app/AskConversationContext.test.tsx src/state/ui.test.ts
+          VITE_FYRALIS_RELEASE_ID="$GITHUB_SHA" npm --prefix plugins/web/client run build
       - name: Exercise signed roles, handoffs and renewed questions
         run: |
           uv run --frozen pytest -q \

@@ -103,8 +103,8 @@ def provenance(scenario="teaching"):
         path
         for folder in (
             "src/fyralis",
-            "web/src",
-            "web/dist",
+            "plugins/web/client/src",
+            "plugins/web/client/dist",
             "migrations",
             "tests/fixtures/workflow_teaching",
         )
@@ -527,7 +527,7 @@ class Pilot:
                     secure_cookie=False,
                     direct_local_access=True,
                 ),
-                ROOT / "web/dist",
+                ROOT / "plugins/web/client/dist",
                 company_writes=True,
             )
         self.app = self.operator_apps["teacher"]

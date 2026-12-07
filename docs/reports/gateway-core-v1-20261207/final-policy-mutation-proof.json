@@ -1,0 +1,39 @@
+{
+  "runs": [
+    {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-o",
+        "addopts=",
+        "-q",
+        "tests/architecture/test_boundaries.py",
+        "tests/architecture/test_runtime_imports.py",
+        "tests/gateway/test_architecture.py",
+        "-k",
+        "not test_repository_has_no_dependency_violations"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 22.196836392002297,
+      "stdout": "..................................                                       [100%]\n34 passed, 1 deselected in 14.14s\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-o",
+        "addopts=",
+        "-q",
+        "tests/architecture/test_consolidation_preservation.py"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 13.643106300998625,
+      "stdout": "....................................                                     [100%]\n36 passed in 4.79s\n",
+      "stderr": ""
+    }
+  ],
+  "excluded_repository_architecture_test": "Executed separately and fails exactly43 inherited baseline violations, not waived or baselined anew"
+}

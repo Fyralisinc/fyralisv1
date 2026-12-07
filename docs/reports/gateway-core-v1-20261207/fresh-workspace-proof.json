@@ -1,0 +1,52 @@
+{
+  "sync_command": [
+    "uv",
+    "sync",
+    "--offline",
+    "--frozen",
+    "--all-groups",
+    "--python",
+    "<existing-3.12-interpreter>"
+  ],
+  "sync_exit_code": 0,
+  "original_environment_mutated": false,
+  "implicit_pythonpath_removed": true,
+  "commands": [
+    {
+      "command": [
+        "<fresh-workspace-environment>/bin/fyralis",
+        "version"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 3.479811581000831,
+      "stdout": "0.1.0\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "<fresh-workspace-environment>/bin/python",
+        "-I",
+        "-c",
+        "import sys;import fyralis_gateway_web,fyralis_whatsapp.adapter,fyralis_sap_b1;assert not any(n in sys.modules for n in ('pyodbc','hdbcli','clr'));print('fresh workspace imports: PASS')"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 3.780262311000115,
+      "stdout": "fresh workspace imports: PASS\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "<fresh-workspace-environment>/bin/python",
+        "-m",
+        "pytest",
+        "-x",
+        "--tb=short",
+        "tests/gateway/test_contracts.py"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 4.952517616999103,
+      "stdout": "..                                                                       [100%]\n2 passed in 0.65s\n",
+      "stderr": ""
+    }
+  ]
+}

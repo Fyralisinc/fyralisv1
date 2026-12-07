@@ -27,7 +27,7 @@ _POPEN = subprocess.Popen
 
 
 def binding(source, executable):
-    assets = sorted(path for path in (ROOT / "web/dist").rglob("*") if path.is_file())
+    assets = sorted(path for path in (ROOT / "plugins/web/client/dist").rglob("*") if path.is_file())
     if not assets:
         raise ValueError("Build the browser assets before rehearsing this handover")
     playwright = Path(os.environ["FYRALIS_PLAYWRIGHT"]).resolve(strict=True)

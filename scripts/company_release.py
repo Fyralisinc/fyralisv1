@@ -1,11 +1,18 @@
 """One portable source/frontend/schema inventory for the provider-disabled team host."""
 
+import ast
 import hashlib
 import json
+import tomllib
+from configparser import ConfigParser
+from email.parser import BytesParser
+from io import BytesIO
 from pathlib import Path
 from typing import Literal
 from zipfile import ZipFile
 
+from packaging.requirements import Requirement
+from packaging.specifiers import SpecifierSet
 from pydantic import Field
 
 from fyralis.app.migrations import load_migration_bundle
@@ -14,18 +21,54 @@ from fyralis.product.session import SESSION_CONTRACT_VERSION
 
 ReleaseProfile = Literal["standard", "jagadamba"]
 
-SOURCE_DIRS = ("src/fyralis", "migrations", "web/src", "web/public", "deploy/release")
+SOURCE_DIRS = (
+    "src/fyralis",
+    "migrations",
+    "plugins/web/client/src",
+    "plugins/web/client/public",
+    "deploy/release",
+    "plugins/web/python/src",
+    "plugins/whatsapp/python/src",
+    "plugins/sap_b1/python/src",
+)
+SAP_HELPER_FILES = tuple(
+    "services/sap-b1-di-helper/" + name
+    for name in (
+        "Program.cs",
+        "ComAutomation.cs",
+        "ComFixtureAutomation.cs",
+        "ComJson.cs",
+        "ComMetadata.cs",
+        "ComProjection.cs",
+        "ComRows.cs",
+        "ComSdkPreflight.cs",
+        "ComSession.cs",
+        "ComV2Protocol.cs",
+        "ComWindows.cs",
+        "SapB1DiHelper.csproj",
+        "global.json",
+        "README.md",
+        "COM-V2.md",
+    )
+)
 SOURCE_FILES = (
+    *SAP_HELPER_FILES,
     "README.md",
     "pyproject.toml",
     "uv.lock",
-    "web/package.json",
-    "web/package-lock.json",
-    "web/index.html",
-    "web/vite.config.ts",
-    "web/tsconfig.json",
-    "web/tsconfig.app.json",
-    "web/tsconfig.node.json",
+    "plugins/web/python/pyproject.toml",
+    "plugins/whatsapp/python/pyproject.toml",
+    "plugins/sap_b1/python/pyproject.toml",
+    "scripts/gateway_plugin_build.py",
+    "scripts/build_gateway_bundle.py",
+    "scripts/run_whatsapp_gateway_core.py",
+    "plugins/web/client/package.json",
+    "plugins/web/client/package-lock.json",
+    "plugins/web/client/index.html",
+    "plugins/web/client/vite.config.ts",
+    "plugins/web/client/tsconfig.json",
+    "plugins/web/client/tsconfig.app.json",
+    "plugins/web/client/tsconfig.node.json",
     "scripts/serve_company_preview.py",
     "scripts/serve_company_work_team.py",
     "scripts/work_system_gate.py",
@@ -45,9 +88,9 @@ SOURCE_FILES = (
 REQUIRED = (
     "pyproject.toml",
     "uv.lock",
-    "web/package-lock.json",
-    "web/dist/index.html",
-    "web/dist/release-id.json",
+    "plugins/web/client/package-lock.json",
+    "plugins/web/client/dist/index.html",
+    "plugins/web/client/dist/release-id.json",
     "scripts/serve_company_preview.py",
     "src/fyralis/__init__.py",
     "src/fyralis/evidence/signal_types.md",
@@ -92,9 +135,9 @@ def _source_inventory(root: Path, directories: tuple[str, ...]) -> set[str]:
             ):
                 continue
             relative = path.relative_to(root)
-            if relative.parts[:2] == ("web", "src") and (
-                "prototypes" in relative.parts[2:]
-                or "test" in relative.parts[2:]
+            if relative.parts[:4] == ("plugins", "web", "client", "src") and (
+                "prototypes" in relative.parts[4:]
+                or "test" in relative.parts[4:]
                 or ".test." in path.name
             ):
                 # Saved-company experiments and validation fixtures stay local, outside a
@@ -110,7 +153,7 @@ def source_files(root: Path, *, profile: ReleaseProfile = "standard") -> tuple[s
     if profile == "jagadamba":
         from scripts.jagadamba_release import PROFILE_FILES, permits_path
 
-        selected.update(_source_inventory(root, ("services/whatsapp-gateway/src",)))
+        selected.update(_source_inventory(root, ("plugins/whatsapp/edge/src",)))
         selected.update(name for name in PROFILE_FILES if (root / name).is_file())
         selected = {name for name in selected if permits_path(name)}
     return tuple(sorted(selected))
@@ -136,7 +179,9 @@ def source_digest(root: Path, *, profile: ReleaseProfile = "standard") -> str:
 
 def release_files(root: Path, *, profile: ReleaseProfile = "standard") -> tuple[str, ...]:
     static = tuple(
-        p.relative_to(root).as_posix() for p in (root / "web/dist").rglob("*") if p.is_file()
+        p.relative_to(root).as_posix()
+        for p in (root / "plugins/web/client/dist").rglob("*")
+        if p.is_file()
     )
     wheels = set()
     if profile == "jagadamba":
@@ -149,15 +194,15 @@ def _required_files(root: Path, profile: ReleaseProfile) -> set[str]:
     if profile == "jagadamba":
         from scripts.jagadamba_release import PROFILE_FILES, permits_path
 
-        paths = _source_inventory(root, (*SOURCE_DIRS, "services/whatsapp-gateway/src"))
+        paths = _source_inventory(root, (*SOURCE_DIRS, "plugins/whatsapp/edge/src"))
         if any(not permits_path(name) for name in paths):
             raise ValueError("Jagadamba release contains an unused source connector")
         required.update(PROFILE_FILES)
         required.update(
             {
-                "services/whatsapp-gateway/package.json",
-                "services/whatsapp-gateway/package-lock.json",
-                "services/whatsapp-gateway/src/index.ts",
+                "plugins/whatsapp/edge/package.json",
+                "plugins/whatsapp/edge/package-lock.json",
+                "plugins/whatsapp/edge/src/index.ts",
             }
         )
         wheels = list((root / "artifacts").glob("*.whl"))
@@ -179,14 +224,151 @@ def _require_wheel_source_match(root: Path, files: dict[str, str]) -> None:
             expected["fyralis/" + path] = digest
         elif path.startswith("deploy/release/"):
             expected["fyralis/" + path.removeprefix("deploy/")] = digest
+        elif path in SAP_HELPER_FILES:
+            expected["fyralis/sap_b1_helper/" + Path(path).name] = digest
     wheel = next(path for path in files if path.startswith("artifacts/") and path.endswith(".whl"))
     with ZipFile(root / wheel) as archive:
-        members = [name for name in archive.namelist() if name.startswith("fyralis/")]
+        members = [
+            name
+            for name in archive.namelist()
+            if name.startswith("fyralis/") and not name.startswith("fyralis/gateway_plugins/")
+        ]
         if len(members) != len(expected) or set(members) != set(expected):
             raise ValueError("Jagadamba wheel inventory differs from the release source")
         for name in members:
             if hashlib.sha256(archive.read(name)).hexdigest() != expected[name]:
                 raise ValueError(f"Jagadamba wheel source differs from the release: {name}")
+        _require_plugin_bundle_source_match(root, files, archive)
+
+
+def _require_plugin_bundle_source_match(
+    root: Path, files: dict[str, str], archive: ZipFile
+) -> None:
+    """Nested distributions are inert root-wheel bytes bound to the released candidate."""
+    modules = {
+        "web": "fyralis_gateway_web",
+        "whatsapp": "fyralis_whatsapp",
+        "sap_b1": "fyralis_sap_b1",
+    }
+    nested = [name for name in archive.namelist() if name.startswith("fyralis/gateway_plugins/")]
+    selected = any(name.startswith("plugins/") and "/python/" in name for name in files)
+    gateway_marker = "src/fyralis/gateway/compatibility.py"
+    if (
+        not selected
+        and not nested
+        and gateway_marker not in files
+        and not (root / gateway_marker).is_file()
+    ):
+        # Only an actual legacy core can omit plugins. Removing every selected
+        # plugin/bundle from a gateway candidate cannot turn it into legacy evidence.
+        return
+    if len(nested) != 3 or any(not name.endswith(".whl") for name in nested):
+        raise ValueError("Gateway release requires exactly three nested plugin wheels")
+    if any(name not in files for name in SAP_HELPER_FILES):
+        raise ValueError("Gateway release is missing its native SAP helper source inputs")
+    module = ast.parse((root / "src/fyralis/__init__.py").read_text())
+    version = next(
+        ast.literal_eval(node.value)
+        for node in module.body
+        if isinstance(node, ast.Assign)
+        and any(
+            isinstance(target, ast.Name) and target.id == "__version__" for target in node.targets
+        )
+    )
+    candidate = hashlib.sha256()
+    for path in sorted((root / "src/fyralis").rglob("*.py")):
+        candidate.update(path.relative_to(root / "src/fyralis").as_posix().encode() + b"\0")
+        candidate.update(hashlib.sha256(path.read_bytes()).digest())
+    pin = {"version": version, "python_sources_sha256": candidate.hexdigest()}
+    unused = set(nested)
+    for plugin, package in modules.items():
+        prefix = "plugins/" + plugin + "/python/"
+        if prefix + "pyproject.toml" not in files:
+            raise ValueError("Gateway release is missing its plugin package metadata")
+        expected = {
+            name.removeprefix(prefix + "src/"): digest
+            for name, digest in files.items()
+            if name.startswith(prefix + "src/")
+        }
+        matches = []
+        for name in unused:
+            with ZipFile(BytesIO(archive.read(name))) as wheel:
+                if any(member.startswith(package + "/") for member in wheel.namelist()):
+                    matches.append(name)
+        if len(matches) != 1:
+            raise ValueError("Gateway nested plugin identity differs from its selected package")
+        name = matches[0]
+        unused.remove(name)
+        with ZipFile(BytesIO(archive.read(name))) as wheel:
+            if any(
+                not member.startswith((package + "/",)) and ".dist-info/" not in member
+                for member in wheel.namelist()
+            ):
+                raise ValueError("Gateway nested plugin contains an unselected package")
+            members = [
+                member
+                for member in wheel.namelist()
+                if member.startswith(package + "/") and member != package + "/_core_pin.json"
+            ]
+            if set(members) != set(expected) or len(members) != len(expected):
+                raise ValueError("Gateway nested plugin inventory differs from the release source")
+            if any(
+                hashlib.sha256(wheel.read(member)).hexdigest() != expected[member]
+                for member in members
+            ):
+                raise ValueError("Gateway nested plugin source differs from the release")
+            if json.loads(wheel.read(package + "/_core_pin.json")) != pin:
+                raise ValueError("Gateway nested plugin candidate differs from the released core")
+            metadata_paths = [
+                member for member in wheel.namelist() if member.endswith(".dist-info/METADATA")
+            ]
+            if len(metadata_paths) != 1:
+                raise ValueError("Gateway nested plugin has invalid distribution metadata")
+            metadata = BytesParser().parsebytes(wheel.read(metadata_paths[0]))
+            project = tomllib.loads((root / (prefix + "pyproject.toml")).read_text())["project"]
+            expected_scripts = project.get("scripts", {})
+            entry_paths = [
+                member
+                for member in wheel.namelist()
+                if member.endswith(".dist-info/entry_points.txt")
+            ]
+            if len(entry_paths) > 1:
+                raise ValueError("Gateway nested plugin has ambiguous entry points")
+            entry_points = ConfigParser(interpolation=None)
+            entry_points.optionxform = str
+            if entry_paths:
+                entry_points.read_string(wheel.read(entry_paths[0]).decode())
+            actual_scripts = (
+                dict(entry_points["console_scripts"])
+                if entry_points.has_section("console_scripts")
+                else {}
+            )
+            if actual_scripts != expected_scripts or set(entry_points.sections()) - {
+                "console_scripts"
+            }:
+                raise ValueError(
+                    "Gateway nested plugin entry points differ from its package source"
+                )
+            distribution = {
+                "web": "fyralis-gateway-web",
+                "whatsapp": "fyralis-whatsapp",
+                "sap_b1": "fyralis-sap-b1",
+            }[plugin]
+            dependencies = metadata.get_all("Requires-Dist") or []
+            requirement = Requirement(dependencies[0]) if len(dependencies) == 1 else None
+            if (
+                metadata.get("Name") != distribution
+                or metadata.get("Version") != version
+                or requirement is None
+                or requirement.name != "fyralis"
+                or requirement.specifier != SpecifierSet("==" + version)
+                or requirement.extras
+                or requirement.marker is not None
+                or requirement.url is not None
+                or SpecifierSet(metadata.get("Requires-Python", ""))
+                != SpecifierSet(project["requires-python"])
+            ):
+                raise ValueError("Gateway nested plugin metadata differs from the released core")
 
 
 def write_manifest(
@@ -202,7 +384,9 @@ def write_manifest(
         raise ValueError(
             "Release is incomplete: source, lockfiles, resources and built frontend are required"
         )
-    if json.loads((root / "web/dist/release-id.json").read_bytes()) != {"release_id": release_id}:
+    if json.loads((root / "plugins/web/client/dist/release-id.json").read_bytes()) != {
+        "release_id": release_id
+    }:
         raise ValueError("Frontend release ID differs; rebuild with VITE_FYRALIS_RELEASE_ID")
     files = {name: file_digest(root, name) for name in release_files(root, profile=profile)}
     if profile == "jagadamba":
@@ -226,7 +410,7 @@ def verify_release(
 ) -> CompanyRelease:
     root = path.resolve().parent
     expected_runtime = (runtime_root or Path(__file__).resolve().parents[1]).resolve()
-    if expected_runtime != root or static_root.resolve() != root / "web/dist":
+    if expected_runtime != root or static_root.resolve() != root / "plugins/web/client/dist":
         raise ValueError("Release runtime root and static root must belong to this same artifact")
     if runtime_root is None:
         import fyralis
@@ -248,7 +432,7 @@ def verify_release(
         != manifest.migration_set_digest
     ):
         raise ValueError("Release migration-set mismatch")
-    if json.loads((root / "web/dist/release-id.json").read_bytes()) != {
+    if json.loads((root / "plugins/web/client/dist/release-id.json").read_bytes()) != {
         "release_id": manifest.release_id
     }:
         raise ValueError("Frontend release ID differs from the runtime")

@@ -442,8 +442,8 @@ def conversation_context(question, answer):
     """Use the actual app's prose-only, bounded conversation producer, not rendered citations."""
     script = """
 const fs=require('fs'),vm=require('vm'),path=require('path');
-const root=process.argv[1],ts=require(path.join(root,'web/node_modules/typescript'));
-const source=fs.readFileSync(path.join(root,'web/src/app/answerContext.ts'),'utf8');
+const root=process.argv[1],ts=require(path.join(root,'plugins/web/client/node_modules/typescript'));
+const source=fs.readFileSync(path.join(root,'plugins/web/client/src/app/answerContext.ts'),'utf8');
 const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS}});
 const scope={exports:{}};vm.runInNewContext(compiled.outputText,scope);
 const turns=JSON.parse(fs.readFileSync(0,'utf8'));

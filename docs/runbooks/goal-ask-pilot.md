@@ -235,7 +235,7 @@ PYTHONPATH=src:. python3 scripts/serve_company_preview.py \
   --database PILOT_DATABASE --tenant TENANT --principal OPERATOR_PRINCIPAL \
   --company Alpen --actor-object-id OPERATOR_PERSON \
   --write-owner-object-id GOAL_OWNER --authorize-company --authorize-ask \
-  --static-root web/dist --token-file /PRIVATE/operator.token \
+  --static-root plugins/web/client/dist --token-file /PRIVATE/operator.token \
   --runtime-settings /PRIVATE/pilot.json --manage-runtime-settings \
   --model gpt-6-sol --reasoning-effort high \
   --max-calls APP_CALLS --receipts /PRIVATE/fresh-app-receipts

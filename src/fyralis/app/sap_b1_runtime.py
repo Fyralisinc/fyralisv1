@@ -110,6 +110,9 @@ def compose_sap_b1_poll_role_process(
         provider_ssl_context=provider_ssl_context,
         bounds=bounds or SapB1BoundsV1(),
     )
+    from fyralis.ingestion.gateway_application import bind_sap_b1_source_executors
+
+    (executor,) = bind_sap_b1_source_executors((executor,))
     refresh_pending = start_new_cycle
 
     def process_one() -> object | None:
@@ -479,6 +482,9 @@ def compose_configured_sap_b1_role_process(
             )
             for config in configs
         )
+        from fyralis.ingestion.gateway_application import bind_sap_b1_source_executors
+
+        executors = bind_sap_b1_source_executors(executors)
         position = 0
         refresh_pending = refresh
 

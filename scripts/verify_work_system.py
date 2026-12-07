@@ -127,7 +127,7 @@ def run_native(output: Path) -> bool:
     changed = [
         key
         for key in set(before) | set(after)
-        if not key.startswith("web/dist/") and before.get(key) != after.get(key)
+        if not key.startswith("plugins/web/client/dist/") and before.get(key) != after.get(key)
     ]
     receipt = {
         "groups": results,

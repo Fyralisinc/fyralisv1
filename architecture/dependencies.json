@@ -1,6 +1,7 @@
 {
   "ordered_core": [
     "foundation",
+    "gateway",
     "tools",
     "evidence",
     "objects",
@@ -141,6 +142,13 @@
       "fyralis.connectors.jira",
       "fyralis.connectors.notion",
       "fyralis.connectors.slack"
+    ],
+    "gateway": [
+      "hdbcli",
+      "pyodbc",
+      "win32com",
+      "comtypes",
+      "clr"
     ]
   },
   "public_import_rule": "Cross-component imports must target fyralis.<component>, never an internal module.",
@@ -158,6 +166,44 @@
     ],
     "confluent_kafka": [
       "connectors/runtime/kafka.py"
+    ],
+    "fyralis_gateway_web": [
+      "product/goals.py"
+    ],
+    "fyralis_whatsapp": [
+      "app/gateway_runtime.py",
+      "app/whatsapp_questions.py"
+    ],
+    "fyralis_sap_b1": [
+      "ingestion/gateway_application.py"
+    ]
+  },
+  "public_import_prefixes": [
+    "fyralis.gateway.contracts",
+    "fyralis.gateway.ports",
+    "fyralis.gateway.channels",
+    "fyralis.gateway.core",
+    "fyralis.gateway.registry"
+  ],
+  "native_bridge_imports": {
+    "product/goals.py": [
+      "fyralis.app.gateway_runtime"
+    ],
+    "ingestion/gateway_application.py": [
+      "fyralis.app.sap_b1_source_composition",
+      "fyralis.connectors.sap_b1",
+      "fyralis.connectors.sap_b1.acquisition",
+      "fyralis.connectors.sap_b1.types",
+      "fyralis.gateway.contracts.shared",
+      "fyralis.gateway.core",
+      "fyralis.gateway.registry"
+    ],
+    "app/sap_b1_runtime.py": [
+      "fyralis.ingestion.gateway_application"
+    ],
+    "app/source_gateway_runtime.py": [
+      "fyralis.connectors.sap_b1.acquisition",
+      "fyralis.ingestion.gateway_application"
     ]
   }
 }

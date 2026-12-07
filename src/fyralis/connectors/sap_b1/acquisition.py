@@ -38,7 +38,8 @@ from .real_types import (
     SapB1RealConfigV2,
     sap_b1_real_authority_digest,
 )
-from .service_layer import decode_page, read_page
+from .service_layer import decode_page
+from .service_layer import read_page as read_page
 from .types import SapB1BoundsV1, SapB1ConfigV1, SapB1CredentialsV1, SapB1Failure, SapB1PageV1
 
 
@@ -70,6 +71,7 @@ class SapB1CloudExecutorV1:
     after_stage: Callable[[str], None] = lambda _: None
 
     alternate_page_reader: Callable[[str, Callable[[], None]], SapB1PageV1] | None = None
+    fresh_page_reader: Callable[[str, Callable[[], None]], SapB1PageV1] | None = None
 
     @property
     def authority_digest(self) -> str:
@@ -109,7 +111,11 @@ class SapB1CloudExecutorV1:
             or self.installation.credential_reference != self.config.credential_ref
         ):
             raise AcquisitionStateConflict("SAP approved configuration differs")
-        if not isinstance(self.config, SapB1ConfigV1) and self.alternate_page_reader is None:
+        if (
+            not isinstance(self.config, SapB1ConfigV1)
+            and self.alternate_page_reader is None
+            and self.fresh_page_reader is None
+        ):
             raise AcquisitionStateConflict("SAP alternate reader not registered")
 
     def _validate_command(self, command: object, resource_id: str, capture_id: str) -> None:
@@ -252,17 +258,47 @@ class SapB1CloudExecutorV1:
                     self.installation, lease, clock=self.clock
                 ) as check:
                     if isinstance(self.config, SapB1ConfigV1):
-                        page = read_page(
-                            self.config,
-                            before,
-                            self.resolve_credential,
-                            self.provider_ssl_context or ssl.create_default_context(),
-                            self.bounds,
-                            check_authority=check,
-                        )
+                        if self.fresh_page_reader is None:
+                            page = read_page(
+                                self.config,
+                                before,
+                                self.resolve_credential,
+                                self.provider_ssl_context or ssl.create_default_context(),
+                                self.bounds,
+                                check_authority=check,
+                            )
+                        else:
+                            returned = self.fresh_page_reader(before, check)
+                            counters = (
+                                returned.physical_contacts,
+                                returned.login_contacts,
+                                returned.read_contacts,
+                                returned.logout_contacts,
+                            )
+                            if (
+                                any(type(value) is not int or value < 0 for value in counters)
+                                or counters[0] != sum(counters[1:])
+                                or counters[0] > self.bounds.max_physical_contacts
+                                or any(value > 1 for value in counters[1:])
+                                or type(returned.session_cleanup_required) is not bool
+                            ):
+                                raise SapB1Failure("invalid_extraction")
+                            page = replace(
+                                decode_page(
+                                    self.config,
+                                    returned.raw_response,
+                                    self.bounds,
+                                    physical_contacts=counters[0],
+                                    login_contacts=counters[1],
+                                    read_contacts=counters[2],
+                                    logout_contacts=counters[3],
+                                ),
+                                session_cleanup_required=returned.session_cleanup_required,
+                            )
                     else:
-                        assert self.alternate_page_reader is not None
-                        returned = self.alternate_page_reader(before, check)
+                        reader = self.fresh_page_reader or self.alternate_page_reader
+                        assert reader is not None
+                        returned = reader(before, check)
                         counters = (
                             returned.physical_contacts,
                             returned.login_contacts,

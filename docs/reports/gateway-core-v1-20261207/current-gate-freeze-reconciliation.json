@@ -1,0 +1,16 @@
+{
+  "runtime_frozen_sources": 1012,
+  "runtime_source_unchanged": true,
+  "changed_since_original_aggregate_parse": [
+    "Makefile",
+    "scripts/consolidation_guarantees.json",
+    "tests/gateway/test_packaging.py"
+  ],
+  "additional_verification_inputs": [
+    "architecture/dependencies.json",
+    "scripts/check_architecture.py",
+    "scripts/check_gateway_installed.py",
+    "tests/gateway/test_architecture.py"
+  ],
+  "review": "Exact new boundary metadata/negative controls, fixture discovery/process isolation, persistent packaging artifact custody and current input pins only; native runtime/witness bodies unchanged"
+}

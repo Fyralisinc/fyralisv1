@@ -311,7 +311,7 @@ def test_enabled_team_native_jobs_correct_inputs_isolate_and_reopen(
             evidence={k: "supplied-mechanics-control" for k in work_system_gate.REQUIRED},
         ).model_dump_json()
     )
-    static = tmp_path / "web/dist"
+    static = tmp_path / "plugins/web/client/dist"
     static.mkdir(parents=True)
     (static / "index.html").write_text("<html>Native Work host fixture</html>")
     monkeypatch.setattr(team, "ROOT", tmp_path)
@@ -571,7 +571,7 @@ def test_startup_binds_reviewed_policy_to_bytes_actually_parsed(tmp_path, monkey
             "--receipts",
             str(tmp_path / "allowance"),
             "--static-root",
-            str(tmp_path / "web/dist"),
+            str(tmp_path / "plugins/web/client/dist"),
             "--authorize-work",
             "--max-calls",
             "1",

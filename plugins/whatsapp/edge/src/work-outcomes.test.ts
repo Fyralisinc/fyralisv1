@@ -6,7 +6,7 @@ import { deliverControl, type ControlDeliveryCustody } from "./control-delivery.
 
 async function fixture() {
   return JSON.parse(await readFile(new URL(
-    "../../../tests/fixtures/whatsapp_work_outcome_v1.json", import.meta.url,
+    "../../../../tests/fixtures/whatsapp_work_outcome_v1.json", import.meta.url,
   ), "utf8"));
 }
 

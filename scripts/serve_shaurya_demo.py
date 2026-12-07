@@ -307,7 +307,7 @@ def main():
         "--staff-port", type=int, default=0, help="Sales inbox port (0 picks a port)"
     )
     parser.add_argument("--pg-socket", type=Path, default=Path("/tmp"))
-    parser.add_argument("--assets", type=Path, default=ROOT / "web/dist",
+    parser.add_argument("--assets", type=Path, default=ROOT / "plugins/web/client/dist",
                         help="Use a specific compiled web build")
     parser.add_argument(
         "--ceo", action="store_true", help="Open the Morning brief for the synthetic operator"
@@ -331,7 +331,7 @@ def main():
         parser.error("Choose a single absolute local PostgreSQL Unix socket directory")
     static_root = args.assets.resolve()
     if not (static_root / "index.html").is_file():
-        parser.error("Build the workspace first with npm --prefix web run build")
+        parser.error("Build the workspace first with npm --prefix plugins/web/client run build")
 
     def stop(_signum, _frame):
         raise KeyboardInterrupt

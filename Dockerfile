@@ -15,6 +15,8 @@ RUN test "$(sha256sum /wheel/fyralis-*.whl | cut -d ' ' -f 1)" = "${FYRALIS_WHEE
     && uv pip install --python /opt/fyralis/bin/python --require-hashes \
         --requirement /wheel/requirements.txt \
     && uv pip install --python /opt/fyralis/bin/python --no-deps /wheel/fyralis-*.whl \
+    && uv pip install --python /opt/fyralis/bin/python --no-index --no-deps \
+        /opt/fyralis/lib/python3.12/site-packages/fyralis/gateway_plugins/*.whl \
     && uv pip check --python /opt/fyralis/bin/python
 COPY code-model /opt/fyralis/models/jina-code
 

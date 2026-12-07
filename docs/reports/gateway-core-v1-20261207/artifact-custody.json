@@ -1,0 +1,36 @@
+{
+  "owner_marker": "/home/prajwal-adhikari/Desktop/saurya fyralis/.gateway-core-proof-20261207/.gateway-proof-owner",
+  "retained_use": "Exact tested four-wheel candidate and sanitized failure/success logs for implementation review; no database copies, installed environments or SDK/client binaries retained",
+  "wheels": [
+    {
+      "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/.gateway-core-proof-20261207/wheels/fyralis_whatsapp-0.1.0-py3-none-any.whl",
+      "sha256": "cdd6bd53aab95ceadd0944672b21b95a8591483b4a22564827ff98ca747564a2",
+      "bytes": 6503
+    },
+    {
+      "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/.gateway-core-proof-20261207/wheels/fyralis_sap_b1-0.1.0-py3-none-any.whl",
+      "sha256": "b0846fbf4fd349eeb056bfe368b5c2cf88b722a1e823bb6ad6fb589f79e6ddfc",
+      "bytes": 3895
+    },
+    {
+      "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/.gateway-core-proof-20261207/wheels/fyralis_gateway_web-0.1.0-py3-none-any.whl",
+      "sha256": "f534513e793ae3298b1bb151e8049c8e32d888aa0dcc8823f0c4908eec1d8d24",
+      "bytes": 4193
+    },
+    {
+      "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/.gateway-core-proof-20261207/wheels/fyralis-0.1.0-py3-none-any.whl",
+      "sha256": "c9859f68a9bfe102cc25b3e4e490d734faaf6be354127a9136ee239a7dff0b79",
+      "bytes": 4624699
+    }
+  ],
+  "retired_owned_paths": [
+    "/tmp/fyralis-gateway-installed-x4_c7z7m",
+    "/tmp/fyralis-gateway-installed-gplry9ai",
+    "/tmp/fyralis-gateway-com-bspq8ah3",
+    "/tmp/fyralis-gateway-dev-07svxteg",
+    "/tmp/fyralis-gateway-installed-artifacts-20261207.json",
+    "/tmp/fyralis-gateway-native-helper-20261207.json",
+    "/tmp/fyralis-gateway-dev-target-20261207"
+  ],
+  "temporary_pointer_retired": true
+}

@@ -48,13 +48,13 @@ An exit code of zero gives IT a receipt binding both files to the stated cutoff.
 3. Use the reviewed team Work launcher for Collections. It verifies the release, exact roster and Work configurations, a matching native Work proof and an explicitly authorized finite allowance. The general read-only preview supports sign-in but cannot accept this handoff. The local auto-sign-in demo is for fictional accounts. [Team launcher](../../scripts/serve_company_work_team.py) · [Proof contract](../../scripts/work_system_gate.py)
 4. Before adding customer data, check the actual private address from a staff device. An anonymous browser should prompt for sign-in. Sign in individually, confirm the identity after reload, revoke a test source grant and verify that the original and dependent balance disappear. Restore the database **and** artifact files to a separate target. Check the same handoff and permissions after restore, and record how to return to the prior release with compatible data.
 
-For an installation with reviewed Work authority, start the service from the qualified release directory. Use the exact `web/dist` built for that release. Set PostgreSQL socket and role through protected service configuration. The `--database` argument takes the database name. Put the HTTPS gateway in front of the launcher's loopback listener. Configure the allowance and run identifier from that site's authorization and matching proof.
+For an installation with reviewed Work authority, start the service from the qualified release directory. Use the exact `plugins/web/client/dist` built for that release. Set PostgreSQL socket and role through protected service configuration. The `--database` argument takes the database name. Put the HTTPS gateway in front of the launcher's loopback listener. Configure the allowance and run identifier from that site's authorization and matching proof.
 
 ```sh
 python -m scripts.serve_company_work_team \
   --database "$DATABASE_NAME" --tenant "$TENANT_ID" --company "$COMPANY_LABEL" \
   --origin "$APP_ORIGIN" --operators-config "$OPERATOR_ROSTER" \
-  --static-root "$RELEASE_ROOT/web/dist" --release-manifest "$RELEASE_ROOT/release.json" \
+  --static-root "$RELEASE_ROOT/plugins/web/client/dist" --release-manifest "$RELEASE_ROOT/release.json" \
   --model "$APPROVED_MODEL" --authorize-work --max-calls "$APPROVED_MAX_CALLS" \
   --proof "$WORK_PROOF" --proof-run-id "$WORK_PROOF_RUN_ID" --receipts "$WORK_RECEIPTS"
 ```

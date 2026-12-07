@@ -1,0 +1,75 @@
+{
+  "owner_marker": "/home/prajwal-adhikari/Desktop/saurya fyralis/.gateway-core-proof-20261207/.gateway-proof-owner",
+  "logs": [
+    {
+      "name": "installed-native-correction.log",
+      "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/.gateway-core-proof-20261207/logs/installed-native-correction.log",
+      "sha256": "f0d73504ed8068e7de5df11c1584b6fa149a4e67213d9b95be465b48408e58dd",
+      "bytes": 56156,
+      "sanitized": true
+    },
+    {
+      "name": "final-acceptance.log",
+      "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/.gateway-core-proof-20261207/logs/final-acceptance.log",
+      "sha256": "10e38fcbd906fb2baf2c292c8cfea23c328a0c05ef4f6f44f7e2d6e608ef7fe8",
+      "bytes": 1818,
+      "sanitized": true
+    },
+    {
+      "name": "current-gate-final.log",
+      "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/.gateway-core-proof-20261207/logs/current-gate-final.log",
+      "sha256": "29801bba06fba492ee32c04bda943c53b695669ed4244a664cdbfa7dc8c58add",
+      "bytes": 1137,
+      "sanitized": true
+    },
+    {
+      "name": "current-gate-accepted.log",
+      "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/.gateway-core-proof-20261207/logs/current-gate-accepted.log",
+      "sha256": "ecc06d3865632a60d86206df84b2a65cc9042e7e1bd18eea8b06bc5d04baa268",
+      "bytes": 5165,
+      "sanitized": true
+    },
+    {
+      "name": "current-gate-architecture-pin-race.log",
+      "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/.gateway-core-proof-20261207/logs/current-gate-architecture-pin-race.log",
+      "sha256": "29801bba06fba492ee32c04bda943c53b695669ed4244a664cdbfa7dc8c58add",
+      "bytes": 1137,
+      "sanitized": true
+    },
+    {
+      "name": "native-helper-protocol-correction.log",
+      "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/.gateway-core-proof-20261207/logs/native-helper-protocol-correction.log",
+      "sha256": "630d31bb17a048d4459b0eea719ad1a361dcf910fb568fad7d81f9fb3d183084",
+      "bytes": 98,
+      "sanitized": true
+    },
+    {
+      "name": "current-gate-continuation.log",
+      "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/.gateway-core-proof-20261207/logs/current-gate-continuation.log",
+      "sha256": "20d90818b0cfa166909ebe88055ca28436726c8609a11d5fe267337d1584de66",
+      "bytes": 2781,
+      "sanitized": true
+    },
+    {
+      "name": "native-encrypted-factory.log",
+      "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/.gateway-core-proof-20261207/logs/native-encrypted-factory.log",
+      "sha256": "9b73ff7a7127123e7c277162d78e76d6abffac6cd6055fb6d923422b324560b8",
+      "bytes": 433,
+      "sanitized": true
+    },
+    {
+      "name": "native-helper-boundaries.log",
+      "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/.gateway-core-proof-20261207/logs/native-helper-boundaries.log",
+      "sha256": "92fa3565a4e24de4638b92f69b6958cab8db793f8d41d0d4f1138524a660319f",
+      "bytes": 1146,
+      "sanitized": true
+    },
+    {
+      "name": "current-gate.log",
+      "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/.gateway-core-proof-20261207/logs/current-gate.log",
+      "sha256": "321a507527505ad4a98fc4ce2e5e501260908786f8bae541a3b629b623274caa",
+      "bytes": 9033,
+      "sanitized": true
+    }
+  ]
+}
