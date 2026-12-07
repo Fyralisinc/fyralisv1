@@ -474,7 +474,7 @@ class WorkspaceFollowUps:
         if item.workflow != "collections":
             raise PermissionError("Only a Collections follow-up can be shared for review.")
         selection, record = self._issued_record(principal, item)
-        spec, _, _, _ = self.workspace._selected(
+        spec, *_ = self.workspace._selected(
             principal, selection.workflow, selection.subscription_id,
         )
         sources = {
