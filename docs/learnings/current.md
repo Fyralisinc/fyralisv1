@@ -1,5 +1,9 @@
 # Current implementation context
 
+## 2026-12-06 — Route restored stock counts from a queued batch
+
+The private pilot worker releases a bounded batch of eligible documents in each poll. The signed stock regression checks that a restored survey reaches Assimilation while other accepted revisions are queued. It verifies that the corrected count updates the same stock record and that source grants still govern access. [Stock regression](../../tests/product/test_staff_workflow_evidence.py)
+
 ## 2026-12-05 — Carry reviewed evidence needs through the shared inquiry
 
 The accepted Collections and Dispatch workflow records now carry the evidence needed to resolve their respective gaps. The worker uses the native inquiry and signed inbox to issue one scoped question, adds a signed reply to that inquiry as a staff report, and resolves the inquiry when the accepted source supplies the missing evidence. Ordinary Learning uses the existing inbox and inquiry paths. The provider-free journeys cover the same inquiry, both original source permissions, and Tamarind’s morning brief before and after the bank import. [Plan](../plans/shaurya-workspace.md#shared-evidence-inquiry)

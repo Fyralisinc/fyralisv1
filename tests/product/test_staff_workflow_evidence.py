@@ -213,13 +213,12 @@ def test_quiet_native_record_survives_an_omission_and_restoration(postgres_datab
         worker = FiniteWorkLoop(
             host.work, owner, seconds=20, join_timeout=5, document_sources=(SOURCE,)
         )
-        worker.start()
-        try:
-            async with asyncio.timeout(15):
-                while (ready := released()) is None:
-                    await asyncio.sleep(0.1)
-        finally:
-            worker.close()
+        (release_documents,) = worker.evidence_polls
+        batch = release_documents()
+        assert isinstance(batch, tuple) and len(batch) > 1
+        assert event in {item.event_id for item in batch}
+        ready = released()
+        assert ready is not None
         event_id, status, attempts = ready
         assert (status, attempts) == ("pending", 0)
         assert not runtime.document_routes.run_once(

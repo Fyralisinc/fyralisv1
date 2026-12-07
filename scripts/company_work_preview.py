@@ -744,7 +744,7 @@ class FiniteWorkLoop:
 
             def release_documents(source: SourceInstanceId) -> object:
                 return runtime.document_routes.run_once(
-                    principal.tenant_id, "company-preview-work", limit=1, source_instance_id=source,
+                    principal.tenant_id, "company-preview-work", source_instance_id=source,
                 )
 
             self.evidence_polls = tuple(

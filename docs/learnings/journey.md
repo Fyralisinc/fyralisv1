@@ -1,5 +1,9 @@
 # Implementation journey
 
+## 2026-12-06 — Route the restored survey with the queued originals
+
+The signed pilot check timed out after the survey was saved. A traced run needed six Work cycles because each cycle released one document. The host now uses the document router’s existing batch limit, and the acceptance test checks one real release poll followed by native Assimilation, staff correction, and source access withdrawal and restoration. [Stock regression](../../tests/product/test_staff_workflow_evidence.py)
+
 ## 2026-12-05 — Run the private Collections loop end to end
 
 The signed Collections journey ran on a private HTTPS listener with separate accounts and background workers. Kiran’s reply updated the original CEO inquiry and the next bank revision moved the brief to NPR 1,200,000 overdue. A fresh Ask with the real model reopened the matching bank rows. [Rehearsal](../plans/shaurya-workspace.md#private-https-collections-rehearsal)
