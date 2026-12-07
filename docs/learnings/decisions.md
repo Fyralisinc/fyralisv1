@@ -1,5 +1,26 @@
 # Decision record
 
+## 2026-12-07 — Lock Gateway Core V1 with distinct channel and source ports
+
+Owner accepts one gateway platform with ChannelPort for web/WhatsApp and SourcePort for a
+thin SAP B1 plugin. Reuse ProductAskApplication, native action/review/effect owners and the
+existing acquisition/custody/cursor/normalization/Evidence/grounding architecture. Gateway state
+contains communication metadata and native references; it grants no rights and owns no second
+workflow engine, source cursor, canonical writer or scheduler. Source workers retain disabled
+Think/route-release settings and separate credentials from the application role.
+
+Group Baileys edge plus Python adapter as one WhatsApp plugin, web adapter plus browser client
+as one web plugin, and SAP's thin binding as a source plugin importing existing implementations.
+Preserve wire formats first; physical moves follow native parity and installed-package gates.
+Implicit approval/context uses exact native delivery evidence before original admission cutoff;
+cross-channel conversations require explicit verified linkage and never borrow implicit approval.
+
+[Accepted architecture](../architecture/gateway-core-v1.md) and
+[phased implementation plan](../plans/gateway-core-v1-20261207.md) define P0-P7, ownership,
+fault/correction acceptance, migration/adoption/rollback and retirement gates. Architecture is
+locked; generic runtime/plugin implementation is NOT STARTED. This documentation task neither
+activates sources nor resumes CI, live/model/vendor/partner or held performance qualification.
+
 ## 2026-12-07 — Transport adapters share native admission and execution ownership
 
 Make ProductAskApplication the application boundary and retain ProductAskHttpApp as its

@@ -1,5 +1,26 @@
 # Implementation journey
 
+## 2026-12-07 — Lock gateway/plugin architecture and stage its implementation
+
+Current position: **Architecture accepted; plan recorded; P0-P7 implementation NOT STARTED**.
+The owner locks Gateway Core V1 with ChannelPort and SourcePort, grouped web/WhatsApp channel
+plugins and a SAP B1 source plugin reusing current native ingestion. The existing provider-free
+WhatsApp implementation at 38598d44 remains the inventory/preservation baseline, not a new generic
+gateway qualification. [Architecture](../architecture/gateway-core-v1.md) and
+[plan](../plans/gateway-core-v1-20261207.md) assign existing owners, explicit dependencies and
+per-phase positive/denial/correction/cold-recovery gates before durable extraction and path moves.
+
+The plan preserves exact native permissions/reviews/versions/budgets, original IDs/receipts,
+source cursor/custody/canonical/grounding and cutover laws, native role separation, all109 current
+consolidation obligations and historical witnesses. Late physical plugin grouping has explicit
+installed-build/deployment-consumer checks and a one-active-owner retirement gate. Live/vendor/
+partner/production write-role and capacity qualification remain separately unexecuted.
+
+This work changes documentation only. No runtime code, SQL, package, grant, worker, provider call
+or deployment changes; no application suites run. Documentation validation/commit closeout belongs
+to the docs/gateway-core-plan branch based on 38598d44. The original checkout's unrelated web
+lockfile remains untouched through use of an isolated documentation worktree.
+
 ## 2026-12-07 — Run the CEO workspace through the same WhatsApp conversation
 
 Current position: **Provider-free implementation verified** — final shared workspace gate passes 89 Python cases plus 4 edge tests, TypeScript build and consolidation checks; live/production/performance holds remain. Owned fabricated fixtures retired and the empty PG17 lab smart-stopped.

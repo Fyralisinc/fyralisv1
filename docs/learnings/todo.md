@@ -1,5 +1,21 @@
 # Explicitly deferred work
 
+## 2026-12-07 — Gateway architecture locked; engineering phases remain planned
+
+Gateway Core V1 is accepted with ChannelPort, SourcePort and grouped web/WhatsApp/SAP B1
+plugins. P0-P7 in the [implementation plan](../plans/gateway-core-v1-20261207.md) are **NOT STARTED**;
+they are planned engineering, not completed work, a new human pause, or a partner-access blocker.
+The integration owner must freeze current consumers/profiles, prove the minimal core, extract
+shared durability, migrate the three bindings, prove installed grouping, then close native
+integrated acceptance and retire superseded active paths. Compatibility facades require their
+named owner/consumer inventory and exact P7 cleanup gate; no perpetual competing writer is accepted.
+
+The current documentation instruction does not authorize implementation execution, source/role
+activation or resumption of CI, physical handset/model/SAP/vendor/partner/production or held
+performance/capacity runs. Existing native SAP helper/client/Windows and larger-history limitations
+and all qualification holds below remain unchanged. No new gateway runtime, schema, recurring
+scheduler, live write principal or plugin capability has been installed by this plan.
+
 ## 2026-12-07 — Preserve existing qualification holds during consolidation
 
 The all-branch integration does not resume CI, paid/model runs or held performance qualification. Real partner SAP, Windows SDK/company and actual SQL Server/HANA qualification remain open under the existing plans. Existing architecture/lint debt is not closed by a no-new-findings comparison. Final local verification/publication receipts belong to [the consolidation report](../reports/fyralis-all-branch-consolidation-20261207.md).
