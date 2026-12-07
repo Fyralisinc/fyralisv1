@@ -1,5 +1,36 @@
 # Implementation journey
 
+## 2026-12-07 — Run the CEO workspace through the same WhatsApp conversation
+
+Current position: **Provider-free implementation verified** — final shared workspace gate passes 89 Python cases plus 4 edge tests, TypeScript build and consolidation checks; live/production/performance holds remain. Owned fabricated fixtures retired and the empty PG17 lab smart-stopped.
+
+Extracted transport-neutral Ask admission/read/run/control from the existing HTTP app,
+retaining native routing and durable request ownership. The configured product host now
+exposes those exact installed owners to WhatsApp. Trusted sender/principal, chat, pairing,
+installation and generation bind conversation context; published native reviews carry
+exact confirmation tokens without granting ambient CEO rights. A closed action adapter
+reuses Work, authoring, staff routine/setup/monitor, record followup, source/attention and
+attributed report services. Voice remains request input rather than company Evidence;
+approved upload originals retain their existing custody and grounding path.
+
+Exact native dealer/case selection carries its typed workspace scope into follow-up Ask only after confirmed same-chat delivery; source revisions require a fresh read and `/ask new` clears implicit selection. Original provider-time cutoffs and exact existing edge sent receipts prevent queued messages from approving unseen reviews or versions.
+
+Versioned native Work notifications reuse durable gateway and edge custody; original
+interactive and outcome bytes remain immutable, with fresh source/role/version checks and
+explicit suppression rather than unsafe retries. An uncertain external send remains
+ambiguous. Native Work is still progressed by its existing worker. The selected six-routine
+profile has no broader Goal/decision/delegation mutation grants; its enabled capability
+catalog metadata does not give it a request/plan/execute/accept role. This is not universal
+host API parity or a qualified production WhatsApp write-principal installation.
+
+Provider-free native/HTTP/concurrent recovery, real same-chat review/confirmation,
+malformed-input correction, native Work/authoring effects, media provenance, late revocation,
+edge outcome custody and managed-role checks are recorded with exact commands and limits in
+[the implementation report](../reports/whatsapp-workspace-actions-20261207.md).
+Preserved all109 consolidation obligations and original witness/setup/assertion bodies;
+reviewed only moved runtime inputs and additive gate fingerprints. No live provider,
+handset, SAP write, deployment, paused-run resumption or performance qualification occurred.
+
 ## 2026-12-07 — Reconcile every branch and pull-request head
 
 Inventoried 37 local branches, 10 remote heads and 26 PR heads. Merged current Saurya, retained main ancestry, and reconciled four newer preflight commits. Reviewed 34 unmatched historical donor commits against accepted implementations and full assertions; avoided reapplying corrected partial activation and incorrect fixtures. Preserved both documentation histories and all 109 guarantees. Fixed a clean-merge invoice/workflow constant collision, restored missing existing UI schema exports, and made SAP manifest loading work from a wheel without changing its bytes. Reviewed media facade comparisons against every historical defining object, preserving deduplication while retaining removal/rebinding mutations. Historical upgrade checks also found missing late-table generic tenant policies and a stale release function inventory. Added a forward-only convergence migration, kept existing WhatsApp forced policies, preserved role/table grants and added a non-owner pending-receipt regression. [Report and source ledger](../reports/fyralis-all-branch-consolidation-20261207.md).

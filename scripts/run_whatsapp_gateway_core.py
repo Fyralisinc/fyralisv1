@@ -4,7 +4,9 @@ import hashlib
 import json
 import os
 from pathlib import Path
-from typing import NoReturn
+from typing import Any, NoReturn
+
+from fyralis.app.whatsapp_workspace_outcomes import WhatsAppWorkspaceOutcomeWorker
 
 from fyralis.app import compose_runtime
 from fyralis.app.whatsapp_gateway_runtime import (
@@ -15,6 +17,9 @@ from fyralis.app.whatsapp_gateway_runtime import (
     whatsapp_tenant_connection_factory,
 )
 from fyralis.evidence import signal_type_catalog
+from fyralis.product.ask import ProductAskApplication
+from fyralis.product.conversation import ProductConversation
+from fyralis.product.workspace_actions import WorkspaceActions
 from fyralis.providers.codex_cli import CodexCliProvider
 from fyralis.providers.codex_transport import CodexCliConfig
 from fyralis.release_profile import WHATSAPP_INTAKE_ONLY
@@ -47,13 +52,31 @@ def _boolean(name: str) -> bool:
     return value == "true"
 
 
-def run_questions() -> NoReturn:
+def run_questions(
+    *, application: ProductAskApplication | None = None, workspace_actions: Any = None
+) -> NoReturn:
     if WHATSAPP_INTAKE_ONLY:
         raise PermissionError("The Jagadamba gateway accepts inbound media only")
     if _required("FYRALIS_WHATSAPP_MODE") not in {"bot", "self-chat"}:
         raise ValueError("WhatsApp Ask requires restricted bot admission mode or paired self-chat")
     _required("FYRALIS_WHATSAPP_ALLOWED_USERS")
     _required("FYRALIS_WHATSAPP_ASK_PRINCIPAL_ID")
+    if application is not None:
+        core, consumer, publisher, worker = compose_environment_whatsapp_question_gateway_v1(
+            application.answering, application=application, workspace_actions=workspace_actions
+        )
+        media_worker = attach_environment_whatsapp_media_v1(
+            core, publisher, questions=worker.questions
+        )
+        run_whatsapp_gateway_core_v1(
+            core,
+            consumer,
+            publisher,
+            question_worker=worker,
+            media_worker=media_worker,
+            outcome_worker=WhatsAppWorkspaceOutcomeWorker.from_question_worker(worker),
+        )
+        raise RuntimeError("WhatsApp question gateway stopped")
     database = _required("FYRALIS_DATABASE_URL")
     model = _required("FYRALIS_WHATSAPP_ASK_MODEL")
     effort = _required("FYRALIS_WHATSAPP_ASK_REASONING_EFFORT")
@@ -67,6 +90,7 @@ def run_questions() -> NoReturn:
         "installation": _required("FYRALIS_WHATSAPP_INSTALLATION_ID"),
         "generation": _positive("FYRALIS_WHATSAPP_INSTALLATION_GENERATION"),
         "principal": _required("FYRALIS_WHATSAPP_ASK_PRINCIPAL_ID"),
+        "workspace_sender_digest": os.environ.get("FYRALIS_WHATSAPP_WORKSPACE_SENDER_DIGEST"),
         "compartments": os.environ.get("FYRALIS_WHATSAPP_ASK_COMPARTMENTS", ""),
         "policy_version": _positive("FYRALIS_WHATSAPP_ASK_POLICY_VERSION"),
         "model": model,
@@ -107,8 +131,34 @@ def run_questions() -> NoReturn:
                 model_version=f"{model}:{effort}",
             ),
         )
+        if application is None:
+            if workspace_actions is None:
+                workspace_actions = WorkspaceActions(
+                    work=runtime.work, authoring=runtime.workflow_authoring
+                )
+            # Bare runtime has no configured company/Goal host. Reuse its available native
+            # Work and workflow owners; absent host-specific readers remain unavailable.
+            application = ProductAskApplication(
+                runtime.answering,
+                work=runtime.work,
+                conversation=ProductConversation(
+                    runtime.goal_clarifications,
+                    owners=frozenset(),
+                    goal_reader=lambda *_: (_ for _ in ()).throw(
+                        PermissionError("Goal reader requires a configured company host")
+                    ),
+                    work=runtime.work,
+                    workflow_authoring=runtime.workflow_authoring,
+                    workflow_references=(
+                        runtime.workflow_authoring.conversation_references
+                        if runtime.workflow_authoring
+                        else lambda *_: frozenset()
+                    ),
+                ),
+                workspace_actions=workspace_actions,
+            )
         core, consumer, publisher, worker = compose_environment_whatsapp_question_gateway_v1(
-            runtime.answering
+            runtime.answering, application=application, workspace_actions=workspace_actions
         )
         media_worker = attach_environment_whatsapp_media_v1(
             core, publisher, questions=worker.questions
@@ -119,6 +169,7 @@ def run_questions() -> NoReturn:
             publisher,
             question_worker=worker,
             media_worker=media_worker,
+            outcome_worker=WhatsAppWorkspaceOutcomeWorker.from_question_worker(worker),
         )
     finally:
         calls.close()

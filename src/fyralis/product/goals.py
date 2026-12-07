@@ -3462,6 +3462,24 @@ class ProductGoalApiHttpApp:
                 company_name=policy.company_name,
             ),
         )
+        from fyralis.product.workspace_actions import WorkspaceActions
+
+        # Other transports receive these exact installed owners. The signed
+        # principal and native source/review guards still authorize every call.
+        self.workspace_actions = WorkspaceActions(
+            work=self._work.service,
+            authoring=runtime.workflow_authoring,
+            presets=staff_preset_activation,
+            workspace=self._workflow_workspace,
+            follow_ups=self._record_followups,
+            attention=self._workspace_attention,
+            feedback=runtime.goal_clarifications,
+            feedback_owners=policy.human_report_owner_object_ids
+            | policy.clarification_owner_object_ids,
+            evidence=runtime.evidence,
+        )
+        self._ask.workspace_actions = self.workspace_actions
+        self.ask_application = self._ask
 
     async def __call__(
         self,

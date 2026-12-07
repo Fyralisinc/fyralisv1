@@ -14,6 +14,7 @@ import type {
   WhatsAppFinalReplyV1,
   WhatsAppInboundMessageV1,
 } from "./contracts.js";
+import { parseControlDelivery } from "./contracts.js";
 import { PostgresCustody } from "./postgres-custody.js";
 
 function config(installationId: string): GatewayConfig {
@@ -465,6 +466,43 @@ test("PostgreSQL edge work reaches DLQ and preserves ambiguous versus sent outco
       await custody.markAcknowledgementSent(finalReply.reply_id, "outbound-provider-id");
       assert.deepEqual(await custody.sentProviderIds(), new Set(["outbound-provider-id"]));
       assert.equal(await custody.claimControlDelivery(), null);
+
+      const secondLegacy = { ...finalReply, reply_id: "f".repeat(64) };
+      await assert.rejects(custody.acceptControlDelivery(
+        secondLegacy, Buffer.from(JSON.stringify(secondLegacy)),
+        { topic: "fyralis.v1.control.whatsapp", partition: 1, offset: "9" },
+      ), /unique constraint/);
+
+      // A later native Work version has a different identity from the event's V1
+      // response, and retains the exact same durable inbound/chat guard.
+      const { reply_kind: _kind, ...base } = finalReply;
+      const outcomeBytes = Buffer.from(JSON.stringify({
+        ...base, schema_version: "whatsapp-gateway-work-outcome-v1",
+        reply_id: createHash("sha256").update(
+          `fyralis-whatsapp-work-outcome-v1\0${sentInbound.event_id}\0native-work\0${3}`,
+        ).digest("hex"),
+        work_id: "native-work", work_version: 3, work_status: "completed",
+        reply_text: "Native Work completed at version 3.",
+      }));
+      const nativeOutcome = parseControlDelivery(outcomeBytes);
+      assert.equal(nativeOutcome.schema_version, "whatsapp-gateway-work-outcome-v1");
+      await custody.acceptControlDelivery(nativeOutcome, outcomeBytes, {
+        topic: "fyralis.v1.control.whatsapp", partition: 1, offset: "9",
+      });
+      const nativeClaim = await custody.claimControlDelivery();
+      assert.equal(nativeClaim?.control.schema_version, "whatsapp-gateway-work-outcome-v1");
+      assert.equal(nativeClaim?.control.chat_jid, sentInbound.chat_jid);
+      await custody.markAcknowledgementSending(nativeOutcome.reply_id);
+      assert.equal(await custody.recoverAmbiguousAcknowledgements(), 1);
+      await custody.acceptControlDelivery(nativeOutcome, outcomeBytes, {
+        topic: "fyralis.v1.control.whatsapp", partition: 1, offset: "10",
+      });
+      assert.equal(await custody.claimControlDelivery(), null);
+      await assert.rejects(custody.acceptControlDelivery(
+        { ...nativeOutcome, chat_jid: "other@s.whatsapp.net" }, outcomeBytes,
+        { topic: "fyralis.v1.control.whatsapp", partition: 1, offset: "11" },
+      ), /no matching durable inbound event/);
+
     } finally {
       const client = await custody.pool.connect();
       try {

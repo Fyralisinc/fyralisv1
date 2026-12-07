@@ -693,3 +693,99 @@ def test_plain_text_bridge_routes_only_authorized_modes(mode, text, disposition,
     result = bridge.accepts(inbound)
     assert result.disposition == ("non_command" if mode == "company" else disposition)
     assert result.question == (None if mode == "company" else question)
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("tenant_id", "other-company"),
+        ("installation_id", "other-installation"),
+        ("installation_generation", 2),
+        ("chat_jid", "15550000001@s.whatsapp.net"),
+        ("paired_account_digest", "c" * 64),
+    ],
+)
+def test_workspace_thread_never_crosses_transport_authority(field, value):
+    from fyralis.app.whatsapp_questions import whatsapp_workspace_thread_v1
+
+    first = message()
+    assert whatsapp_workspace_thread_v1(first, PRINCIPAL) != whatsapp_workspace_thread_v1(
+        first.model_copy(update={field: value}), PRINCIPAL
+    )
+
+
+def test_workspace_thread_never_crosses_principal_authority():
+    from fyralis.app.whatsapp_questions import whatsapp_workspace_thread_v1
+
+    assert whatsapp_workspace_thread_v1(message(), PRINCIPAL) != whatsapp_workspace_thread_v1(
+        message(), PRINCIPAL.model_copy(update={"principal_id": PrincipalId("other-reader")})
+    )
+
+
+@pytest.mark.parametrize("status", ["completed", "waiting"])
+def test_initial_native_work_reply_delivers_results_and_verification_before_version_baseline(
+    status,
+):
+    from datetime import timedelta
+
+    from fyralis.app.whatsapp_questions import OVERSIZED_ANSWER_REPLY, _workspace_reply_text
+    from fyralis.execution import WorkFrame, WorkWait
+    from fyralis.execution.outcomes import OutcomeAssessment
+    from fyralis.foundation import AccessLabel
+    from fyralis.tools import ToolResult
+    from tests.execution.test_runner import frame
+
+    issued = frame()
+    native_result = ToolResult(
+        command_id="native-read-result",
+        tool=issued.request.tools[0],
+        status="completed",
+        observed_at=NOW,
+        access=AccessLabel(tenant_id="alpen"),
+        data_json='{"text":"The exact original is ready for review."}',
+    )
+    work = WorkFrame.model_validate(
+        {
+            **issued.model_dump(),
+            "status": status,
+            "version": 3,
+            "results": (native_result,),
+            "verified_checks": {"finding": "native-read-result"},
+            "messages": ("The independent check passed.",),
+            "outcome": OutcomeAssessment(
+                condition="ready",
+                observations=(),
+                repair_findings=(),
+                reasons=("Original and readback agree.",),
+            ),
+            "wait": WorkWait(
+                key="review",
+                reason="human_decision",
+                question="Approve this exact finding?",
+                expires_at=NOW + timedelta(hours=1),
+            )
+            if status == "waiting"
+            else None,
+        }
+    )
+    payload = {
+        "answer": "Your Work assignment is saved.",
+        "message_receipt": {"work": work.model_dump(mode="json")},
+    }
+    text = _workspace_reply_text(payload)
+    for expected in (
+        "Revision: 3",
+        "Status: " + status,
+        "The exact original is ready for review.",
+        "Read the finding",
+        "Finding: native-read-result",
+        "The independent check passed.",
+        "Original and readback agree.",
+    ):
+        assert expected in text
+    if status == "waiting":
+        assert "Approve this exact finding?" in text
+    # A native result that cannot fit still uses the existing bounded guidance.
+    oversized = work.model_dump(mode="json")
+    oversized["results"][0]["data_json"] = "x" * 9000
+    assert _workspace_reply_text({"work": oversized}) == OVERSIZED_ANSWER_REPLY

@@ -25,7 +25,7 @@ DATABASE_ROLE_NAMES = (
     "code-index",
     "source-runtime",
 )
-_EXPECTED_POLICY_DIGEST = "0eac0bab6b6ba1e179be6662fda1ab6e872fc8e57855b023b6c1d46b417d19e2"
+_EXPECTED_POLICY_DIGEST = "4c538d7502cd8d68056a3d5d17be304222ff7d5cc674289e8ae1172de9e915fe"
 _POLICY_FIELDS = {"schema_version", "schemas", "objects", "functions", "principals"}
 _PRINCIPAL_FIELDS = {
     "database",

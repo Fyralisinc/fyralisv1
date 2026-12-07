@@ -17690,3 +17690,31 @@ than relying on unordered UNION ALL row positions. An open inspection client mus
 and topology retirement; closing it enables an explicit exact-OID retry with catalog-absence proof.
 These are local inspection/custody guarantees, not deployment least privilege or production
 grounding. [Failures and correction receipts](../reports/sap-b1-plugin-20261126.md).
+
+
+## 2026-12-07 — Prove every native request producer and delivery consumer
+
+A shared Ask entry point alone left microphone/caption producers on their older coordinator
+path. An outcome decoder alone passed while the actual edge table still prohibited a second
+reply for the source event. Exercise producer→native owner→durable outbox→actual edge custody,
+including initial acceptance and later outcomes, before claiming conversation continuity.
+Preserve the old event uniqueness rule with a separate version-bound outcome identity.
+
+A cached authorized result can become protected or stale before publication. Comparing a fresh
+native projection protects bytes, but terminal suppression must not orphan already admitted
+Work; retain its native reference and allow only later freshly authorized outcome versions.
+Unissued preparation alternatives have no stable native receipt to reread: return fixed
+correction guidance rather than release cached protected labels or reexecute preparation.
+Validate closed transport arguments before native invocation so a malformed selector cannot
+terminate intake and block subsequent correction. JSON snapshots must use the native JSON
+validator, retaining strict tuple/time/decimal contracts.
+[Captured fixes and exact proof](../reports/whatsapp-workspace-actions-20261207.md).
+
+Broker publication is not user observation. Early queued confirmations, delayed ingress and
+whole-second provider timestamps must not acquire a later review or notification version.
+Freeze the original authority cutoff and require an exact same-scope sent edge receipt,
+including its wire digest and sent time. Pending and ambiguous sends confer no implicit
+approval. Keep explicit reset controls reachable when the native conversation reaches its
+limit, preserving original Work and history rather than weakening that limit.
+
+Selected business context needs the native typed selection receipt, not a similarly shaped result dictionary or conversation text. Bound the displayed native record separately from its full authorization receipt, then forward only its exact subscription/snapshot/selection scope through the shared native binder. Prove stale-source refusal and an explicit fresh-read correction, including saved-thread scope refresh.

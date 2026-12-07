@@ -1,0 +1,16 @@
+{
+  "schema_version": "whatsapp-gateway-work-outcome-v1",
+  "reply_id": "443724389670e5993d2e986fef332d1c3e76e03fce6dcae3d91724fa522d888b",
+  "event_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "tenant_id": "tenant-a",
+  "installation_id": "company-wa",
+  "installation_generation": 1,
+  "provider_message_id": "provider-1",
+  "chat_jid": "15550000000@s.whatsapp.net",
+  "product_ask_request_id": "whatsapp-ask:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "work_id": "work-1",
+  "work_version": 3,
+  "work_status": "completed",
+  "reply_text": "Work work-1 \u00b7 version 3: completed.\nReview the daily record.",
+  "produced_at": "2026-12-07T00:00:00Z"
+}

@@ -83,10 +83,28 @@ export interface WhatsAppMediaReplyV1 {
   produced_at: string;
 }
 
+export interface WhatsAppWorkOutcomeV1 {
+  schema_version: "whatsapp-gateway-work-outcome-v1";
+  reply_id: string;
+  event_id: string;
+  tenant_id: string;
+  installation_id: string;
+  installation_generation: number;
+  provider_message_id: string;
+  chat_jid: string;
+  product_ask_request_id: string;
+  work_id: string;
+  work_version: number;
+  work_status: "waiting" | "needs_attention" | "completed" | "failed" | "cancelled";
+  reply_text: string;
+  produced_at: string;
+}
+
 export type WhatsAppControlDeliveryV1 =
   | WhatsAppAcknowledgementV1
   | WhatsAppFinalReplyV1
-  | WhatsAppMediaReplyV1;
+  | WhatsAppMediaReplyV1
+  | WhatsAppWorkOutcomeV1;
 
 export interface WhatsAppFailureV1 {
   schema_version: "whatsapp-gateway-failure-v1";
@@ -200,6 +218,12 @@ const MEDIA_REPLY_FIELDS = [
   "evidence_ids", "reply_text", "produced_at",
 ] as const;
 
+const WORK_OUTCOME_FIELDS = [
+  "schema_version", "reply_id", "event_id", "tenant_id", "installation_id",
+  "installation_generation", "provider_message_id", "chat_jid", "product_ask_request_id",
+  "work_id", "work_version", "work_status", "reply_text", "produced_at",
+] as const;
+
 export function parseControlDelivery(value: Buffer): WhatsAppControlDeliveryV1 {
   const decoded: unknown = JSON.parse(value.toString("utf8"));
   if (typeof decoded !== "object" || decoded === null || Array.isArray(decoded)) {
@@ -257,6 +281,34 @@ export function parseControlDelivery(value: Buffer): WhatsAppControlDeliveryV1 {
       produced_at: timezoneAwareTimestamp(item.produced_at, "produced_at"),
     };
   }
+  if (item.schema_version === "whatsapp-gateway-work-outcome-v1") {
+    exactFields(item, WORK_OUTCOME_FIELDS);
+    const eventId = sha256String(item.event_id, "event_id");
+    const workId = requiredString(item.work_id, "work_id", 200);
+    const version = item.work_version;
+    if (typeof version !== "number" || !Number.isSafeInteger(version) || version < 1) {
+      throw new Error("invalid work_version");
+    }
+    const status = item.work_status;
+    if (status !== "waiting" && status !== "needs_attention" && status !== "completed"
+        && status !== "failed" && status !== "cancelled") throw new Error("invalid work_status");
+    const requestId = requiredString(item.product_ask_request_id, "product_ask_request_id", 160);
+    if (requestId !== `whatsapp-ask:${eventId}`) throw new Error("invalid product_ask_request_id");
+    const replyId = sha256String(item.reply_id, "reply_id");
+    const expected = sha256(`fyralis-whatsapp-work-outcome-v1\0${eventId}\0${workId}\0${version}`);
+    if (replyId !== expected) throw new Error("invalid reply_id");
+    return {
+      schema_version: "whatsapp-gateway-work-outcome-v1", reply_id: replyId,
+      event_id: eventId, tenant_id: requiredString(item.tenant_id, "tenant_id", 200),
+      installation_id: requiredString(item.installation_id, "installation_id", 200),
+      installation_generation: generation(item),
+      provider_message_id: requiredString(item.provider_message_id, "provider_message_id", 512),
+      chat_jid: requiredString(item.chat_jid, "chat_jid", 512), product_ask_request_id: requestId,
+      work_id: workId, work_version: version, work_status: status,
+      reply_text: requiredString(item.reply_text, "reply_text", 8192),
+      produced_at: timezoneAwareTimestamp(item.produced_at, "produced_at"),
+    };
+  }
   if (item.schema_version === "whatsapp-gateway-media-reply-v1") {
     exactFields(item, MEDIA_REPLY_FIELDS);
     const eventId = sha256String(item.event_id, "event_id");
@@ -304,11 +356,8 @@ export function parseControlDelivery(value: Buffer): WhatsAppControlDeliveryV1 {
 }
 
 export function controlDeliveryId(control: WhatsAppControlDeliveryV1): string {
-  return control.schema_version === "whatsapp-gateway-reply-v1"
-    ? control.reply_id
-    : control.schema_version === "whatsapp-gateway-media-reply-v1"
-      ? control.reply_id
-    : control.acknowledgement_id;
+  return control.schema_version === "whatsapp-gateway-acknowledgement-v1"
+    ? control.acknowledgement_id : control.reply_id;
 }
 
 export function parseAcknowledgement(value: Buffer): WhatsAppAcknowledgementV1 {

@@ -39,10 +39,11 @@ FYRALIS_WHATSAPP_SIMULATED_S3=http://127.0.0.1:9000 \
 This service links one tenant-owned WhatsApp account through Baileys. It accepts direct text,
 audio, video, image and document messages. Media bytes are streamed through a bounded local spool
 into private S3-compatible object storage; Kafka and PostgreSQL contain metadata and object
-pointers only. The control topic accepts three exact contracts: historical metadata
+pointers only. The control topic accepts four exact contracts: historical metadata
 acknowledgements (`whatsapp-gateway-acknowledgement-v1`), final text-question results
 (`whatsapp-gateway-reply-v1`) and stored-Evidence media results
-(`whatsapp-gateway-media-reply-v1`). All are source-matched to the durable inbound event before Baileys
+(`whatsapp-gateway-media-reply-v1`), and versioned native Work updates
+(`whatsapp-gateway-work-outcome-v1`). All are source-matched to the durable inbound event before Baileys
 sends the exact reply text to the originating chat. Baileys auth and replay material are
 AES-256-GCM encrypted before PostgreSQL storage, scoped to one tenant/installation/generation, and
 guarded by a renewable single-owner lease. Media processing is opt-in: audio, PNG/JPEG/WebP images
@@ -51,6 +52,15 @@ and bounded PDFs are supported; video is a terminal unsupported outcome.
 The encryption key remains external secret material. This local design proves encrypted custody,
 atomic database mutation and restart fencing; it does not qualify production key management,
 target deployment, WhatsApp support policy, HA operation, retention or backup procedures.
+
+The [CEO workspace runbook](../../docs/runbooks/whatsapp-workspace-actions.md) describes
+shared web/WhatsApp Ask, native actions, exact in-chat review confirmation, Work outcomes,
+and `/ask new` conversation recovery. Compose the exact configured product application and
+action owners; answering-only composition does not install company routines. Bot workspace
+access requires `FYRALIS_WHATSAPP_WORKSPACE_SENDER_DIGEST` bound to the configured signed
+principal. Apply forward connector migrations 065/066 and update both core and edge. Implicit
+approval and selected versions require the existing exact edge **sent** receipt before the
+incoming command's original receipt cutoff; Kafka publication or ambiguous delivery is insufficient.
 
 ## Local real-number test
 
@@ -162,7 +172,8 @@ target deployment, WhatsApp support policy, HA operation, retention or backup pr
    clarification. Original audio and transcription remain in media custody as request provenance;
    the spoken question is not published as company Evidence. Uploaded audio is stored as source
    Evidence and summarized intelligently when Ask is enabled. Requires migration 061 and both updated
-   edge/core; this extension adds no migration.
+   edge/core; that voice-specific extension added no further migration. The current shared
+   workspace path additionally requires migrations 065/066 described above.
 
    For an attachment question, send audio, a PNG/JPEG/WebP image, or a bounded PDF with a plain
    caption such as `What is the invoice total?`. The legacy @ask-fyralis prefix is optional. Without

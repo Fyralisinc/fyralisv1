@@ -1,5 +1,27 @@
 # Decision record
 
+## 2026-12-07 — Transport adapters share native admission and execution ownership
+
+Make ProductAskApplication the application boundary and retain ProductAskHttpApp as its
+HTTP adapter. WhatsApp supplies trusted configured identity and immutable transport context;
+it never calls internal HTTP or executes arbitrary tools. Expose only installed native action
+owners. Native reviews/versions, Work input closures, effect receipts and authorization remain
+authoritative. Native microphone input cannot become its own company Evidence. Text/caption/
+voice share one question outbox; the media owner consumes the confirmed shared receipt.
+
+Bind implicit authority to the earlier of provider received time and durable admission.
+Require the existing exact edge sent receipt before inheriting a review, selected version
+or explicit thread reset. Broker publication alone is not evidence that the CEO received it.
+Retain the native 64-turn limit and offer explicit `/ask new`, preserving Work and old threads.
+
+Keep immutable interactive replies and versioned Work outcomes separate. Fresh native reads
+fence every release; terminal suppression retains uncertain/stale bytes and never resurrects
+review authority. A later authorized native Work version may notify even when its initial
+interactive acceptance was suppressed. External send ambiguity remains explicit rather than
+claiming exactly-once handset delivery. Per-event-loop execution slots prevent foreign-loop
+task reuse; durable claims and native model allowances remain the cross-loop authority.
+[Scope and proof](../reports/whatsapp-workspace-actions-20261207.md).
+
 ## 2026-12-07 — Consolidate work by independent behavior and current owner
 
 Honor the owner-selected `codex/fyralisv1-consolidated` destination through an isolated integration branch and normal fast-forward publication. Keep source branches and PR statuses unchanged. Patch-equivalent and corrected/squashed local donors remain mapped rather than replayed. Converge late-table RLS through a new forward migration and pin the actual reviewed function inventory without changing role/table privileges. Preserve distinct invoice/workflow report-resource exports; a shared public spelling must not silently replace either destination. [Review](../reports/fyralis-all-branch-consolidation-20261207.md).

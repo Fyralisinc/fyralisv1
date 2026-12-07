@@ -331,6 +331,11 @@
       "kind": "table"
     },
     {
+      "schema": "connector_runtime",
+      "name": "whatsapp_workspace_outcomes",
+      "kind": "table"
+    },
+    {
       "schema": "evidence",
       "name": "append_receipts",
       "kind": "table"

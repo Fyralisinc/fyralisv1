@@ -409,7 +409,27 @@ test-learning-audit: consolidation-check architecture contracts
 	  tests/goals/test_learning_publication_review.py::test_approved_publication_recovers_transaction_and_lost_ack_without_model \
 	  tests/capabilities/test_request_work_events.py::test_planned_question_verified_native_reply_restart_and_same_inquiry_learning
 
-test-current: test-consolidation-behaviors
+test-current: test-consolidation-behaviors test-whatsapp-workspace
+
+.PHONY: test-whatsapp-workspace test-whatsapp-workspace-edge
+test-whatsapp-workspace-edge:
+	npm --prefix services/whatsapp-gateway run build
+	cd services/whatsapp-gateway && node --test dist/work-outcomes.test.js dist/control-delivery.test.js
+
+test-whatsapp-workspace: consolidation-check test-whatsapp-workspace-edge
+	PYTHONPATH=src:. .venv/bin/python -m pytest -x --tb=short \
+	  tests/product/test_ask_application.py \
+	  tests/product/test_workspace_actions.py \
+	  tests/product/test_workspace_native_actions.py \
+	  tests/app/test_whatsapp_questions.py \
+	  tests/app/test_whatsapp_questions_postgres.py \
+	  tests/app/test_whatsapp_question_runtime.py \
+	  tests/app/test_whatsapp_workspace_media.py \
+	  tests/app/test_whatsapp_workspace_context_timing.py \
+	  tests/app/test_whatsapp_conversation_reset.py \
+	  tests/app/test_whatsapp_workspace_outcomes.py \
+	  tests/app/test_whatsapp_workspace_selection.py \
+	  tests/deployment/test_whatsapp_workspace_access.py
 
 test-all: consolidation-check
 	PYTHONPATH=src:. uv run pytest tests demo/rook/tests/test_server.py
