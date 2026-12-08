@@ -17,9 +17,12 @@ from fyralis.semantic_loop import (
     CapabilityRequestAssessment,
     CapabilityReview,
     HumanQuestionValue,
+    InquiryNextAction,
+    InvalidInquiryAction,
     LearningHypothesisOutput,
     LearningHypothesisRequest,
     LearningMeaningAssessment,
+    LearningProposal,
     LearningReadCoverage,
     LearningReferenceRepair,
     LearningReferenceRepairOutput,
@@ -219,7 +222,7 @@ def learning_hypothesis_schema(
 
 
 def decode_learning_submission(
-    envelope: object,
+    envelope: object, *, context: LearningHypothesisRequest | None = None,
 ) -> tuple[LearningHypothesisOutput | None, list[dict[str, object]]]:
     if not isinstance(envelope, dict) or set(envelope) != {"result"}:
         return None, [{"path": "/", "message": "Provide exactly one result object."}]
@@ -233,6 +236,7 @@ def decode_learning_submission(
         "capability_review",
         "request_assessment",
         "human_question",
+        "next_action",
         "read_coverage",
         "keep_inquiry_open",
     }
@@ -255,6 +259,24 @@ def decode_learning_submission(
             }
             for item in error.errors(include_input=False, include_context=False, include_url=False)
         ]
+    if output.next_action is not None:
+        try:
+            action, question = output.next_action.bind_contact(output, context)
+        except ValueError as error:
+            return None, [{"path": "/result/next_action", "message": str(error)}]
+        proposal = output.proposal
+        if (
+            output.next_action.chosen == "request_authorization"
+            and output.next_action.authorization_needed is not None
+            and proposal is not None
+        ):
+            proposal = LearningProposal.model_validate({
+                **proposal.model_dump(),
+                "resolution_test": "Obtain authorization to proceed. " + output.next_action.authorization_needed,
+            })
+        output = LearningHypothesisOutput.model_validate({
+            **output.model_dump(), "next_action": action, "human_question": question, "proposal": proposal,
+        })
     if output.human_question is not None:
         try:
             output.human_question.require_value()
@@ -276,11 +298,96 @@ def decode_learning_submission(
     return output, []
 
 
+def _uses_inquiry_action(context: LearningHypothesisRequest) -> bool:
+    return context.capability_need is None and bool(context.question_recipients or context.human_need)
+
+
+def assignment_offers(
+    context: LearningHypothesisRequest, delivered: set[str], *, authorized: bool,
+) -> list[dict[str, Any]]:
+    if not authorized or context.capability_need is not None:
+        return []
+    if not any(delivered.intersection(person.state_entry_version_ids)
+               for person in context.question_recipients or ()):
+        return []
+    subjects = {
+        entry.object_id for trajectory in context.trajectories for entry in trajectory.entries
+        if entry.entry_version_id in delivered
+    }
+    if context.investigation is not None:
+        subjects.intersection_update(context.investigation.focus_object_ids)
+    elif context.human_need is not None:
+        subjects.intersection_update(context.human_need.focus_object_ids)
+    assignment = InquiryNextAction.model_json_schema()["$defs"]["InquiryAssignment"]
+    operations = assignment["properties"]["operation"]["enum"]
+    return [
+        {"target_object_id": str(owner.object_id), "operations": operations}
+        for owner in context.owner_candidates
+        if owner.object_kind != "person" and owner.object_id in subjects
+    ]
+
+
+def offered_action_schema(schema: dict[str, Any], offers: list[dict[str, Any]]) -> None:
+    """Expose the same assignment choices that the host will accept on this question."""
+    for branch in schema.get("anyOf", ()):
+        properties = branch.get("properties", {})
+        current = properties.get("next_action")
+        if current is None:
+            continue
+        non_assignment = deepcopy(current)
+        choices = non_assignment["properties"]["chosen"]["enum"]
+        choices.remove("assign")
+        assignment = [
+            _object_schema({
+                "target_object_id": {"const": offer["target_object_id"]},
+                "operation": {"enum": offer["operations"]},
+            })
+            for offer in offers
+        ]
+        properties["next_action"] = {"oneOf": [non_assignment, _object_schema({
+            "evidence_needed": current["properties"]["evidence_needed"],
+            "chosen": {"const": "assign"},
+            "assignment": {"oneOf": assignment},
+        })]} if assignment else non_assignment
+
+
+def compile_offered_assignment(
+    effect: dict[str, Any], offers: list[dict[str, Any]], *, authorized: bool,
+) -> dict[str, Any]:
+    """Render an offered selection into the durable decision, then use normal admission."""
+    action = effect.get("next_action")
+    if not isinstance(action, dict) or action.get("chosen") != "assign":
+        return effect
+    chosen = action.get("assignment")
+    if (
+        not authorized or not isinstance(chosen, dict)
+        or set(chosen) != {"operation", "target_object_id"}
+        or not any(chosen["target_object_id"] == offer["target_object_id"]
+                   and chosen["operation"] in offer["operations"] for offer in offers)
+    ):
+        raise ValueError("Choose a currently offered operation and its exact work subject.")
+    if set(action) != {"chosen", "assignment", "evidence_needed"}:
+        raise ValueError("Submit the offered assignment selection without authored alternatives.")
+    question = effect.get("human_question")
+    if not isinstance(question, dict):
+        raise ValueError("Supply the issued employee and evidence of relevant prior work.")
+    observations = effect.get("observations", [])
+    if not isinstance(observations, list) or not observations:
+        raise ValueError("Cite the current observations that make this new work useful.")
+    return {**effect, "next_action": {**action, "options": [
+        {"kind": "use_record", "status": "unavailable", "reason": action["evidence_needed"]},
+        {"kind": "assign", "status": "ready", "reason": action["evidence_needed"],
+         "recipient_object_id": question.get("recipient_object_id"),
+         "observations": observations[:4]},
+    ]}}
+
+
 def learning_effect_schema(
     *,
     capability_review_required: bool = False,
     context: LearningHypothesisRequest | None = None,
     capability_choice: Callable[[str, int], str] | None = None,
+    require_next_action: bool = False,
 ) -> dict[str, object]:
     """Native effects quote support once and leave inapplicable scientific fields absent."""
     if context is not None:
@@ -354,6 +461,14 @@ def learning_effect_schema(
         cast(dict[str, object], schema["properties"])["read_coverage"] = capability_schema(
             LearningReadCoverage
         )
+        if decisions == ["investigation"] and (context is None or _uses_inquiry_action(context)):
+            next_action_schema = capability_schema(InquiryNextAction)
+            if context is not None and require_next_action:
+                for choice in next_action_schema["properties"]["assignment"]["anyOf"]:
+                    if choice.get("type") == "object":
+                        choice["properties"].pop("scope")
+                cast(list[str], schema["required"]).append("next_action")
+            cast(dict[str, object], schema["properties"])["next_action"] = next_action_schema
         for name, model in (
             ("request_assessment", CapabilityRequestAssessment),
             ("human_question", CapabilityHumanQuestion),
@@ -979,7 +1094,7 @@ def learning_effect_phase_issues(
 
 
 def decode_learning_effect(
-    envelope: object, context: LearningHypothesisRequest
+    envelope: object, context: LearningHypothesisRequest, *, require_next_action: bool = False,
 ) -> tuple[LearningHypothesisOutput | None, list[dict[str, object]]]:
     """Compile one native effect into the existing canonical judgment, with no new admission."""
     if (
@@ -1009,6 +1124,7 @@ def decode_learning_effect(
             "related_entry_version_ids",
             "novelty_reason",
             "reuse_investigation_id",
+            "next_action",
         },
         "resolve_investigation": common | {"observations"},
         "reject_investigation": common | {"observations"},
@@ -1025,6 +1141,23 @@ def decode_learning_effect(
         ]
     if context.capability_need is None:
         allowed[decision] -= {"request_assessment"}
+    else:
+        allowed[decision] -= {"next_action"}
+    if (
+        require_next_action and decision == "investigation"
+        and _uses_inquiry_action(context) and value.get("next_action") is None
+    ):
+        return None, [{
+            "path": "/result/next_action",
+            "message": "Evaluate and choose the next evidence action before sending a question or assignment.",
+        }]
+    action = value.get("next_action")
+    assignment = action.get("assignment") if isinstance(action, dict) else None
+    if require_next_action and isinstance(assignment, dict) and "scope" in assignment:
+        return None, [{
+            "path": "/result/next_action/assignment",
+            "message": "Select an issued work subject using target_object_id, without an evidence quote in assignment.",
+        }]
     if decision != "investigation" or (
         context.capability_need is None and not context.question_recipients
     ):
@@ -1080,7 +1213,7 @@ def decode_learning_effect(
         else None
     )
     canonical: dict[str, Any] = {"decision": decision, "reason": value.get("reason")}
-    for name in ("capability_review", "request_assessment", "human_question", "read_coverage"):
+    for name in ("capability_review", "request_assessment", "human_question", "next_action", "read_coverage"):
         if name in value:
             canonical[name] = value[name]
     if context.capability_writes:
@@ -1324,16 +1457,16 @@ def decode_learning_effect(
                 "novelty_reason": value.get("novelty_reason"),
                 "reuse_investigation_id": value.get("reuse_investigation_id"),
             }
-    output, issues = decode_learning_submission({"result": canonical})
+    output, issues = decode_learning_submission({"result": canonical}, context=context)
     if output is not None:
         try:
             validate_capability_need_result(context, output)
         except ValueError as error:
-            path = (
-                "/result/human_question"
-                if context.capability_need is None and output.human_question is not None
-                else "/result/request_assessment"
-            )
+            path = "/result/request_assessment"
+            if isinstance(error, InvalidInquiryAction):
+                path = "/result/next_action"
+            elif context.capability_need is None and output.human_question is not None:
+                path = "/result/human_question"
             issues.append({"path": path, "message": str(error)})
     issues = [*capability_issues, *issues]
     if issues:

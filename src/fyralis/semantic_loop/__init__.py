@@ -70,6 +70,8 @@ from fyralis.semantic_loop.capabilities import (
 )
 from fyralis.semantic_loop.capability_inquiries import (
     CapabilityQuestionRecipient,
+    InquiryNextAction,
+    InvalidInquiryAction,
     validate_capability_need_result,
 )
 from fyralis.semantic_loop.capability_operations import (
@@ -901,6 +903,8 @@ __all__ = [
     "turn_request_digest",
     "unsupported_quote_feedback",
     "validate_capability_need_result",
+    "InquiryNextAction",
+    "InvalidInquiryAction",
     "validate_capability_review",
     "validate_goal_graph",
     "validate_goal_next",

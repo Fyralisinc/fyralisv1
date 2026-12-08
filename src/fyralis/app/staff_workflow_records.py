@@ -412,8 +412,11 @@ def _dispatch(observation: DomainObservation) -> tuple[Status, list[DomainCell]]
     primary, unloaded = observation.measures
     shipped, accepted = _operand(primary, 0), _operand(primary, 2)
     ship_unit, accepted_unit = _unit(primary, 0), _unit(primary, 2)
+    unloaded_value, unloaded_unit = _value(unloaded), _unit(unloaded, 0)
     difference = _value(primary)
     signed_variance = _format(-Decimal(difference)) if difference is not None else None
+    signed_overage = _dispatch_excess(shipped, ship_unit, accepted, accepted_unit)
+    unloaded_overage = _dispatch_excess(shipped, ship_unit, unloaded_value, unloaded_unit)
     status: Status = "unknown"
     if primary:
         if primary.row.status == "met":
@@ -422,9 +425,13 @@ def _dispatch(observation: DomainObservation) -> tuple[Status, list[DomainCell]]
             status = "mismatch"
         elif _operand(primary, 0) is not None and not primary.row.source_rows[2]:
             status = "missing_receipt"
+    if signed_overage is not None or unloaded_overage is not None:
+        status = "mismatch"
+        if signed_overage is not None:
+            signed_variance = signed_overage
     cells = [
         _cell("shipped", "Gate load dispatched", shipped, ship_unit),
-        _cell("unloaded", "Receiver notes unloaded", _value(unloaded), _unit(unloaded, 0)),
+        _cell("unloaded", "Receiver notes unloaded", unloaded_value, unloaded_unit),
         _cell("accepted", "Signed acceptance", accepted, accepted_unit),
         _cell("signed_variance", "Signed acceptance less dispatch", signed_variance, ship_unit),
         _cell(
@@ -434,7 +441,24 @@ def _dispatch(observation: DomainObservation) -> tuple[Status, list[DomainCell]]
             _unit(primary, 0),
         ),
     ]
+    if unloaded_overage is not None:
+        cells.append(_cell(
+            "unloaded_overage", "Extra quantity recorded at unloading", unloaded_overage, ship_unit,
+        ))
     return status, cells
+
+
+def _dispatch_excess(
+    shipped: str | None, ship_unit: str | None, received: str | None, receipt_unit: str | None,
+) -> str | None:
+    # The generic progress rule rejects excess receipts. Its independently measured
+    # operands still establish the discrepancy when both valid quantities share a unit.
+    if (
+        shipped is not None and received is not None and ship_unit and ship_unit == receipt_unit
+        and 0 <= Decimal(shipped) < Decimal(received)
+    ):
+        return _format(Decimal(received) - Decimal(shipped))
+    return None
 
 
 def _electricity(observation: DomainObservation) -> tuple[Status, list[DomainCell]]:
@@ -623,7 +647,13 @@ def project_workflow_record(
         record_coverage: Literal["known", "unknown"] | None = None
         if kind == "daily":
             record_coverage = "known" if status in {"matched", "shortage", "surplus"} else "unknown"
-        return _record(observation, scope_id, status, cells, record_coverage=record_coverage)
+        record = _record(observation, scope_id, status, cells, record_coverage=record_coverage)
+        if kind == "dispatch" and any(
+            cell.id == "signed_variance" and cell.value is not None and Decimal(cell.value) > 0
+            for cell in cells
+        ):
+            return record.model_copy(update={"reason": None})
+        return record
 
 
 def _sum(cells: Iterable[DomainCell]) -> Decimal:
@@ -757,9 +787,12 @@ def find_workflow_records(
         if observation.case and observation.case.case_id in selectors:
             matching.add(observation.case.case_id)
         if matching:
-            record = build_workflow_domain(
-                kind, (observation,), as_of=as_of, scope_id=scope_id,
-            ).records[0]
+            with localcontext() as exact:
+                exact.prec = 512
+                record = (
+                    _collection_rows(observation, scope_id, as_of)[0] if kind == "collections"
+                    else project_workflow_record(kind, observation, scope_id=scope_id)
+                )
             found.update(dict.fromkeys(matching, record))
             if found.keys() == selectors:
                 break
@@ -1123,12 +1156,14 @@ def historical_workflow_collection_postings(
 
 def read_staff_original_rows(
     store: ArtifactStore, principal: PrincipalContext, ref: ArtifactRef,
-    positions: frozenset[int],
+    positions: frozenset[int] | None,
 ) -> list[tuple[int, dict[str, Any]]]:
-    """Read the exact selected rows from a staff workflow's accepted CSV."""
+    """Read an authorized accepted CSV, optionally restricted to exact contributing rows."""
     if ref.media_type != STAFF_EXPORT_MEDIA_TYPE:
         raise LookupError("The original table format cannot be opened in this workflow.")
     original = read_table_with_rows(store.read(principal, ref), ref.media_type)
+    if positions is None:
+        return original
     rows = [(number, cells) for number, cells in original if number in positions]
     if {number for number, _ in rows} != positions:
         raise ReviewPending("The contributing rows changed. Open the current records.")

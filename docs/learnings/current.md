@@ -1,5 +1,35 @@
 # Current implementation context
 
+## 2026-12-07 — Offer authorized evidence work to Learning
+
+The host-owned Learning worker issues available operations against exact work subjects in the current evidence. Learning chooses a subject, operation and person. The host compiles the same signed request as before and checks permission again at submission, issuance and delivery. The Orders worker publishes the accepted credit decision on its exact linked invoice as a separate observation under both source permissions. [Host settlement regression](../../tests/providers/test_learning_operational_invariants.py) · [Signed dealer order](../../tests/product/test_shaurya_linked_dealer_order.py)
+
+## 2026-12-07 — Bring approved Collections evidence into a held dealer order
+
+The signed workspace links the original invoice, held order line, signed delivery and resulting invoice through reviewed ERP keys. A net approved payment posted after the hold brings the case to Finance for review. The accepted order source records Finance's decision. The brief shows an issued invoice while its allocation balance is still unknown. [Pilot source mapping](../runbooks/shaurya-collections-pilot.md#follow-a-held-dealer-order) · [Signed journey](../../tests/product/test_shaurya_linked_dealer_order.py)
+
+## 2026-12-07 — Keep one signed request for an assigned action
+
+Learning's bounded assignments save the operation, exact subject, requested result, and supporting references on the existing signed request. Its ID links the inbox, signed evidence, and case reply in the morning brief. An authorized reader can see the attributed report while Learning reviews it. A separate accepted source still establishes the business outcome. [Signed assignment check](../../tests/capabilities/test_inquiry_next_action.py)
+
+## 2026-12-07 — Choose the next evidence action before contacting staff
+
+Ordinary native Learning investigates one immediate evidence need at a time. It evaluates available records, a question, bounded work or a hold and saves the choice with the inquiry. It reuses a ready record and prefers ready work that supplies the missing evidence over a question. Existing assignment grants still control delivery. Fyralis renders questions from the chosen evidence topic. For count, inspection and Finance assignments, it uses the approved operation and the supported subject's registered name. Evidence for proceeding is recorded separately. The signed reply returns to the same inquiry. [Decision regression](../../tests/capabilities/test_inquiry_next_action.py)
+
+## 2026-12-07 — Deliver signed work independently of unrelated research
+
+A settled Learning question can reach its authorized recipient while other questions are paused. A signed work report can go straight to the inquiry that requested it. Learning resumes an interrupted review from the saved report and uses its existing allowance. The inbox labels a bank-record check as a Finance task. [Signed work regressions](../../tests/capabilities/test_signed_work_results.py)
+
+## 2026-12-07 — Assign a bounded field observation through the signed inquiry
+
+Learning can propose one inspection or observation, with an explicit result for the recipient to record. The issuer needs the separate company field-observation grant. The signed inbox carries the assignment, and the result follows the existing attributed reply and source-access path. [Assignment issuance](../../src/fyralis/app/capability_inquiries.py) · [Inbox regression](../../web/src/app/HumanQuestions.test.tsx)
+
+## 2026-12-07 — Show the remaining payment promise beside the dispute owner
+
+A sent Collections follow-up in the CEO brief can show the authorized remaining promise alongside the overdue invoice balance and the owner's latest signed report. Both amounts come from the existing invoice comparison. The damaged-bag rehearsal ties the invoice to the order and receiving note using reviewed references in the sample exports. [Signed rehearsal](../../tests/support/test_shaurya_damaged_bag_collections.py)
+
+The brief also shows the reviewed promise balance beside a signed Learning reply. The provider-free signed journey verified both amounts after a partial payment. The blind model run opened a damage investigation and left the staff inbox empty.
+
 ## 2026-12-06 — Route restored stock counts from a queued batch
 
 The private pilot worker releases a bounded batch of eligible documents in each poll. The signed stock regression checks that a restored survey reaches Assimilation while other accepted revisions are queued. It verifies that the corrected count updates the same stock record and that source grants still govern access. [Stock regression](../../tests/product/test_staff_workflow_evidence.py)

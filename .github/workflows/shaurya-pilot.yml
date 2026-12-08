@@ -49,6 +49,8 @@ jobs:
             tests/product/test_collections_ask_cutoff.py \
             tests/product/test_staff_collections_evidence.py \
             tests/product/test_staff_workflow_evidence.py \
+            tests/product/test_staff_dealer_order.py \
+            tests/product/test_shaurya_linked_dealer_order.py \
             tests/product/test_daily_ask_evidence.py \
             tests/product/test_shaurya_tamarind_inquiry_recovery.py \
             tests/product/test_shaurya_tamarind_model_gate.py \

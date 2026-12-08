@@ -36,6 +36,7 @@ if TYPE_CHECKING:
 class CaseInquiryReply(Contract):
     investigation_id: str
     evidence_id: EvidenceId
+    question_id: str | None = Field(default=None, exclude_if=lambda value: value is None)
     author: str | None
     reported_at: datetime
     text: str
@@ -301,6 +302,7 @@ class CaseUnderstandingReader:
                     text = text[:319].rstrip() + "…"
                 return CaseInquiryReply(
                     investigation_id=inquiry_id, evidence_id=source.evidence_id,
+                    question_id=source.question_id,
                     author=source.author, reported_at=source.reported_at, text=text,
                 )
         return None

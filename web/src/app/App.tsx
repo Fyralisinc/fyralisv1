@@ -3404,6 +3404,13 @@ function ProductApp() {
             <WorkflowWorkspace key={workflowLocation.workflow} identity={inboxProps.identity} kind={workflowLocation.workflow}
               pageTitle={workspaceWorkflowTitle(workflowLocation.workflow, workflowIndexEntry.management_delegation_available)}
               actorId={session.data?.actor_object_id ?? undefined}
+              dealerOrderJourneys={
+                (workflowLocation.workflow === "collections" || workflowLocation.workflow === "orders") &&
+                workspaceAttention.isSuccess && workspaceAttention.isFetchedAfterMount && !workspaceAttention.isFetching
+                  ? workspaceAttention.data.dealer_order_journeys
+                  : undefined
+              }
+              onNavigateLinkedRecord={navigateWorkspace}
               onOpenFollowUp={inboxProps.onOpenFollowUp}
               canRequestFollowUp={session.data?.operations?.shaurya_follow_up_issuer === true}
               subscriptionId={ui.workflowSubscriptionId} caseId={ui.workflowCaseId} tab={ui.workflowTab}

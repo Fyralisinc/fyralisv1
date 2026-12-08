@@ -112,6 +112,116 @@ function mount(actorId?: string) {
 
 afterEach(() => vi.unstubAllGlobals());
 
+it("carries a linked dealer order from Finance review to the new invoice and removes its details on refresh when access is withdrawn", async () => {
+  const journey = {
+    dealer: "Amber Metals",
+    origin_invoice_number: "INV-42",
+    origin_invoice_balance: "500000",
+    origin_invoice_net_posted: "1500000",
+    disputed_balance: "300000",
+    undisputed_balance: "200000",
+    order_number: "SO-53",
+    order_line: "1",
+    status: "ready_for_finance",
+    hold_reason: "Overdue invoice INV-42",
+    owner_label: "Finance desk",
+    due_date: "2026-12-04",
+    next_action: "Decide whether to release the order.",
+    signed_delivery_reference: null,
+    issued_invoice_number: null,
+    issued_invoice_balance: null,
+    currency: "NPR",
+    evidence_ids: ["approved-order-register"],
+    origin_invoice_record: { subscription_id: "flow-a", case_id: "invoice-case" },
+    order_record: { subscription_id: "orders-a", case_id: "order-case" },
+    issued_invoice_record: null,
+  };
+  let stage: "review" | "invoiced" | "paid" | "revoked" = "review";
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (raw: string) => {
+      const url = new URL(raw, "http://localhost");
+      if (url.pathname === sharedFollowUpsPath) return Response.json({ items: [] });
+      if (url.pathname === indexPath) {
+        return Response.json({ workflows: [{ ...collection, subscriptions: [projection.subscriptions[0]] }] });
+      }
+      if (url.pathname === attentionPath) {
+        return Response.json({ items: [], dealer_order_journeys: stage === "revoked" ? [] : [
+          stage === "review" ? journey : {
+            ...journey,
+            status: stage === "paid" ? "collected" : "invoiced",
+            next_action: stage === "paid" ? "Payment is posted." : "Track payment against the new invoice.",
+            signed_delivery_reference: "POD-53",
+            issued_invoice_number: "INV-67",
+            issued_invoice_amount: "700000",
+            issued_invoice_balance: stage === "paid" ? "0" : null,
+            issued_invoice_record: { subscription_id: "flow-a", case_id: "next-invoice-case" },
+          },
+        ] });
+      }
+      expect(url.pathname).toBe(indexPath + "/collections");
+      if (url.searchParams.has("case_id")) {
+        expect(url.searchParams.get("case_id")).toBe("invoice-case");
+        expect(url.searchParams.get("subscription_id")).toBe("flow-a");
+        return Response.json({
+          ...projection,
+          selected_case: workflowCase,
+          selection_id: workflowCase.case_id,
+          latest_inquiry_reply: {
+            investigation_id: "damaged-bag-inquiry",
+            evidence_id: stage === "review" ? "signed-inspection" : "signed-correction",
+            question_id: "signed-inspection-request",
+            author: "Sita",
+            reported_at: day,
+            text: stage === "review"
+              ? "Receiving confirmed three damaged bags."
+              : "Receiving corrected the total to two damaged bags.",
+          },
+        });
+      }
+      return Response.json({ ...projection, cases: [], active_case_ids: [] });
+    }),
+  );
+  const user = userEvent.setup();
+  const { onNavigate, onOpenSource } = mount("signed-chief-executive");
+  const section = await screen.findByRole("region", { name: "Collections and dealer orders" });
+  expect(within(section).getByText("Ready for Finance review")).toBeVisible();
+  expect(within(section).getByText("NPR 500,000")).toBeVisible();
+  expect(within(section).getByText("NPR 300,000")).toBeVisible();
+  expect(within(section).getByText("NPR 200,000")).toBeVisible();
+  expect(within(section).getByText(/Finance desk/)).toBeVisible();
+  expect(within(section).getByText("Decide whether to release the order.")).toBeVisible();
+  expect(await within(section).findByText("Receiving confirmed three damaged bags.")).toBeVisible();
+  const originalReply = within(section).getByRole("button", { name: "Open original reply" });
+  expect(originalReply).toHaveAttribute("data-question-id", "signed-inspection-request");
+  await user.click(originalReply);
+  expect(onOpenSource).toHaveBeenCalledWith("signed-inspection", { title: "Signed staff reply" });
+  await user.click(within(section).getByRole("link", { name: "Open original invoice INV-42" }));
+  expect(onNavigate).toHaveBeenCalledWith({ section: "workflow", workflow: "collections", subscriptionId: "flow-a", caseId: "invoice-case" });
+
+  stage = "invoiced";
+  await user.click(screen.getByRole("button", { name: "Refresh brief" }));
+  expect(await screen.findByText("POD-53")).toBeVisible();
+  const invoiceLink = screen.getByRole("link", { name: "Open new invoice INV-67" });
+  await user.click(invoiceLink);
+  expect(onNavigate).toHaveBeenCalledWith({ section: "workflow", workflow: "collections", subscriptionId: "flow-a", caseId: "next-invoice-case" });
+  expect(screen.getByText("NPR 700,000")).toBeVisible();
+  expect(screen.getByText("Awaiting bank verification")).toBeVisible();
+  expect(await screen.findByText("Receiving corrected the total to two damaged bags.")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Open original reply" })).toHaveAttribute("data-question-id", "signed-inspection-request");
+
+  stage = "paid";
+  await user.click(screen.getByRole("button", { name: "Refresh brief" }));
+  expect(await screen.findByText("Paid")).toBeVisible();
+  expect(screen.getByText("NPR 0")).toBeVisible();
+
+  stage = "revoked";
+  await user.click(screen.getByRole("button", { name: "Refresh brief" }));
+  await waitFor(() => expect(screen.getByRole("button", { name: "Refresh brief" })).toBeEnabled());
+  expect(screen.queryByRole("region", { name: "Collections and dealer orders" })).toBeNull();
+  expect(screen.queryByText("POD-53")).toBeNull();
+});
+
 it("uses exact installations and keeps addressed decisions separate from workflow cases during recovery", async () => {
   let denied = true;
   let revokeFirst = false;
@@ -162,6 +272,20 @@ it("uses exact installations and keeps addressed decisions separate from workflo
         return Response.json({
           ...projection,
           selection_id: workflowCase.case_id,
+          selected_record: {
+            ...workflowCase,
+            id: workflowCase.case_id,
+            source_record_id: "amber-invoice-source",
+            native_case_id: workflowCase.case_id,
+            in_current_cohort: true,
+            label: "Amber Metals / INV-42",
+            status: "outstanding",
+            reason: null,
+            source_refs: [],
+            cells: [
+              { id: "remaining_promise", label: "Unfulfilled reviewed promise", value: "1000000", unit: "NPR" },
+            ],
+          },
           selected_case: {
             ...workflowCase,
             understanding: {
@@ -235,6 +359,7 @@ it("uses exact installations and keeps addressed decisions separate from workflo
     caseId: "invoice-case",
   });
   expect(await screen.findByText("Finance has logged a ticket for the late file.")).toBeVisible();
+  expect(screen.getByText("NPR 1,000,000 remaining on the reviewed promise")).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Open original reply" }));
   expect(onOpenSource).toHaveBeenCalledWith("original-staff-reply", { title: "Signed staff reply" });
   expect(reads).toEqual(["flow-a", "flow-b"]);

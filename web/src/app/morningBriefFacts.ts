@@ -376,11 +376,22 @@ function readRecord(
       const unloaded = cell("unloaded", shipped.unit);
       const accepted = cell("accepted", shipped.unit);
       const gap = cell("awaiting_acceptance", shipped.unit);
+      const overage = cell("unloaded_overage", shipped.unit) ?? cell("signed_variance", shipped.unit);
       const movement = comparison(
         `${shipped.text} dispatched`,
         unloaded && `${unloaded.text} unloaded`,
         accepted && `${accepted.text} signed for`,
       );
+      if (status === "mismatch" && overage && overage.number > 0) {
+        return {
+          priority: 3,
+          magnitude: share(overage.number, shipped.number),
+          headline: `${overage.text} over dispatch`,
+          comparison: movement,
+          importance: "Receiving recorded a higher quantity than the gate load.",
+          nextStep: "Have Receiving compare the gate load and signed note before closing this line.",
+        };
+      }
       if (status === "reconciled") {
         const originals = record.source_refs.filter(
           (source) => source.evidence_id && source.row_numbers.length,

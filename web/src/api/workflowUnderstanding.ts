@@ -16,6 +16,7 @@ const entry = z.object({
 export const caseInquiryReplySchema = z.object({
   investigation_id: id,
   evidence_id: id,
+  question_id: id.optional(),
   author: z.string().nullable(),
   reported_at: date,
   text: z.string().min(1),

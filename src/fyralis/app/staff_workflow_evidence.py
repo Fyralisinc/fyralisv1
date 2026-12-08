@@ -3,14 +3,16 @@
 from __future__ import annotations
 
 import json
-from datetime import timedelta
+from collections.abc import Mapping
+from datetime import datetime, timedelta
 from decimal import Decimal
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Any, cast
 from unicodedata import normalize
 
 from fyralis.app.jagadamba_staff_presets import PRESETS
 from fyralis.app.staff_case_monitor import admissions_paused
 from fyralis.app.staff_cases import STAFF_PRESET_PREFIX
+from fyralis.app.staff_collections_evidence import staff_collection_reference
 from fyralis.app.staff_observation_document import (
     ObservationFormat,
     publish_staff_observation,
@@ -27,8 +29,6 @@ from fyralis.objects import SourceReferenceInput
 from fyralis.tools import ArtifactRef, ToolRejected, canonical_json
 
 if TYPE_CHECKING:
-    from datetime import datetime
-
     from fyralis.app.staff_cases import StaffCase, StaffCaseService
     from fyralis.app.staff_workflow_records import DomainRecord
     from fyralis.evidence import EvidenceLedger
@@ -55,6 +55,14 @@ _OBSERVATION = ObservationFormat(
     block_id="staff-record-observation",
     resolver_version="staff-workflow-record-v1",
     title_suffix="Dated workflow observation",
+)
+_ORDER_LINK = ObservationFormat(
+    command_prefix="staff-linked-credit-order",
+    locator_family="staff-linked-credit-order",
+    heading_id="linked-invoice",
+    block_id="approved-order-decision",
+    resolver_version="staff-linked-order-v1",
+    title_suffix="Linked order credit decision",
 )
 
 
@@ -143,6 +151,7 @@ class StaffWorkflowEvidence:
             Preset,
             project_workflow_record,
             read_preset_observations,
+            read_staff_original_rows,
         )
 
         with self.cases._db(principal) as conn:
@@ -202,6 +211,9 @@ class StaffWorkflowEvidence:
             if not all(self.host.artifacts.is_current(principal, ref) for ref in refs):
                 return
             objects = self.objects.on_connection(conn)
+            demand_rows = dict(read_staff_original_rows(
+                self.host.artifacts, principal, refs[0], None,
+            )) if kind == "orders" and "collections" in presets.configs else {}
             for observation in observations:
                 record = project_workflow_record(kind, observation, scope_id=scope)
                 series = canonical_json((actor, subscription_id, record.key))
@@ -318,6 +330,70 @@ class StaffWorkflowEvidence:
                             *obligation,
                         ),
                     )
+                if demand_rows:
+                    order_rows = positions.get((refs[0].resource_id, refs[0].artifact_id), ())
+                    if len(order_rows) == 1 and (demand := demand_rows.get(order_rows[0])):
+                        self._publish_linked_order(
+                            principal, objects, evidence, subscription_id, record,
+                            refs[0], order_rows, demand, authority, now,
+                        )
+
+    def _publish_linked_order(
+        self, principal: PrincipalContext, objects: ObjectRegistry, evidence: EvidenceLedger,
+        subscription_id: str, record: DomainRecord, demand_source: ArtifactRef,
+        rows: tuple[int, ...], demand: Mapping[str, Any], audience: frozenset[str], now: datetime,
+    ) -> None:
+        def cell(field: str) -> str:
+            return str(demand.get(field) or "").strip()
+
+        dealer, order, line = record.key
+        if (cell("dealer"), cell("request"), cell("line")) != record.key:
+            return
+        bill, status, reason, owner = map(
+            cell, ("credit_hold_bill", "credit_state", "credit_reason", "credit_owner"),
+        )
+        if (
+            not bill or not reason or not owner
+            or status not in {"held", "released", "evidence_requested", "cancelled"}
+        ):
+            return
+        try:
+            decided_at = datetime.fromisoformat(cell("credit_decided_at"))
+            if decided_at.utcoffset() is None or decided_at > now:
+                return
+            reference = staff_collection_reference(dealer, bill)
+            if objects.resolve_source_reference(principal.tenant_id, reference, principal) is None:
+                return
+            presets = self.cases.presets
+            assert presets is not None
+            invoice_input = presets.configs["collections"].sources[PRESETS["collections"].sources[0]]
+            source = self.host.artifacts.head(
+                principal, invoice_input.resource_id, invoice_input.artifact_id,
+            )
+            if source is None:
+                return
+            invoice_source = self.cases._accepted(principal, source)  # type: ignore[no-untyped-call]
+            refs = (demand_source, invoice_source)
+            if not all(self.host.artifacts.is_current(principal, ref) for ref in refs):
+                return
+        except (PermissionError, LookupError, ToolRejected, ValueError):
+            return
+        name = f"Invoice {bill} for {dealer} in NPR"
+        publish_staff_observation(
+            self.host, objects, evidence, principal,
+            format=_ORDER_LINK, reference=reference,
+            series_key=canonical_json([subscription_id, record.key, bill, "order-credit"]),
+            subscription_id=subscription_id, record_id=record.source_record_id,
+            name=name, refs=refs, audience=audience,
+            lines=[
+                f"{name}. Dealer order {order}, line {line}, names this exact invoice "
+                "in its credit decision.",
+                f"Accepted order decision at {decided_at.isoformat()}: {status.replace('_', ' ')}.",
+                f"Credit owner in the accepted order export: {owner}. Reason: {reason}.",
+                source_line(demand_source, rows, absent="none for this order"),
+            ],
+            attributes=(("staff_linked_order", canonical_json(record.key)),),
+        )
 
     def _staff_lines(self, principal: PrincipalContext, case: StaffCase | None) -> list[str]:
         if case is None or self.host.staff_questions is None:

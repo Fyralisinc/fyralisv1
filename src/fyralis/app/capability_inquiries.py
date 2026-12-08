@@ -3,14 +3,16 @@
 import json
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
+from datetime import timedelta
 from typing import TYPE_CHECKING, Annotated, Any, Literal, cast
+from uuid import uuid4
 
 from psycopg import Connection
 from pydantic import Field
 
 from fyralis.app.goal_declarations import GoalDeclarationAuthorizer, GoalDeclarationGrant
 from fyralis.app.human_goal_evidence import append_human_report
-from fyralis.app.human_requests import HumanInteraction, HumanRequestStore
+from fyralis.app.human_requests import HumanInteraction, HumanRequestStore, IssuedInquiryAction
 from fyralis.evidence import EvidenceCommandConflict, EvidenceLedger
 from fyralis.foundation import (
     Clock,
@@ -93,6 +95,7 @@ class CapabilityIssuedQuestion(Contract):
     question: str
     resolution_need: str
     human_question: CapabilityHumanQuestion
+    action: IssuedInquiryAction | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class HumanQuestionCard(CapabilityIssuedQuestion):
@@ -294,7 +297,7 @@ class HumanInquiryService:
 
     def review(
         self, principal: PrincipalContext, need: CapabilityNeed | HumanInquiryNeed, command_id: str,
-        *, loop: PostgresScientificLearningLoop | None = None,
+        *, loop: PostgresScientificLearningLoop | None = None, continue_work_result: bool = False,
     ) -> CapabilityInquiryReview:
         if not command_id.strip():
             raise ValueError("Review command must not be blank")
@@ -309,8 +312,20 @@ class HumanInquiryService:
                 raise PermissionError("Review belongs to another principal")
             if (frontier.capability_need or frontier.human_need) != need:
                 raise ValueError("Review command payload changed")
+        reviewer = loop or self._loop
+        resume = False
+        if saved is not None and continue_work_result:
+            with self._connect() as connection:
+                paused = connection.execute(
+                    "SELECT budget_checkpoint->>'reason' FROM semantic_runs.learning_passes "
+                    "WHERE tenant_id=%s AND learning_run_id=%s AND status='budget_paused'",
+                    (str(principal.tenant_id), str(run)),
+                ).fetchone()
+            resume = paused is not None and paused[0] in {"time_budget", "question_yield"}
+            if resume:
+                reviewer.preflight_pass()
         try:
-            result = (loop or self._loop).run_pass_with_tools(frontier, seed)
+            result = reviewer.run_pass_with_tools(frontier, seed, resume_budget_paused=resume)
         except LearningRunIndeterminate as error:
             raise CapabilityReviewIncomplete(run) from error
         if result.status != "completed":
@@ -323,23 +338,26 @@ class HumanInquiryService:
         if outcome.disposition == "admission_rejected":
             return CapabilityInquiryReview(learning_run_id=run, result=result)
         _context, output = self._issued(principal, outcome.seed_id)
-        if output.human_question and isinstance(need, HumanInquiryNeed):
-            self._issue_question(
+        human_question = output.human_question
+        if human_question and isinstance(need, HumanInquiryNeed):
+            issued = self._issue_question(
                 frontier, seed, self.get_question(principal, outcome.seed_id),
                 output.basis_entry_version_ids,
             )
-        elif output.human_question is None:
+            if not issued:
+                human_question = None
+        elif human_question is None:
             for investigation_id in outcome.investigation_ids:
                 self.requests.retire_unneeded(seed, investigation_id, outcome.seed_id)
         return CapabilityInquiryReview(
             learning_run_id=run,
             result=result,
             assessment=output.request_assessment,
-            question_id=outcome.seed_id if output.human_question else None,
+            question_id=outcome.seed_id if human_question else None,
             investigation_id=outcome.investigation_ids[0] if outcome.investigation_ids else None,
-            question=output.human_question.question if output.human_question else None,
+            question=human_question.question if human_question else None,
             resolution_need=output.proposal.resolution_test if output.proposal else None,
-            human_question=output.human_question,
+            human_question=human_question,
         )
 
     def _issued(
@@ -350,7 +368,8 @@ class HumanInquiryService:
             row = connection.execute(
                 "SELECT "
                 "seed.learning_run_id,attempt.response_json,attempt.response_digest,"
-                "request.state='superseded' AND request.revision=1"
+                "request.state='superseded' AND request.revision=1, request.question_id IS NOT NULL,"
+                "request.issued_action"
                 " "
                 "FROM semantic_runs.learning_seeds seed JOIN "
                 "semantic_runs.attempts attempt "
@@ -371,12 +390,15 @@ class HumanInquiryService:
         if requests is None:
             raise PermissionError("Issued capability review is absent")
         frontier, seed = requests
-        self._loop.completed_input(frontier, seed)
-        saved = self._loop._load_learning_conversation(seed, question_id)
-        if saved is None:
-            raise PermissionError("Issued capability question context is absent")
-        context = saved[1]
+        context = self._loop.completed_question_context(frontier, seed, question_id)
         output = LearningHypothesisOutput.model_validate_json(json.dumps(row[1]))
+        if (
+            output.human_question is not None
+            and output.human_question.observation_to_record is not None
+            and (require_delivery or principal != seed.principal)
+            and (not row[4] or not self.may_assign_work(seed.principal, context))
+        ):
+            raise PermissionError("The assignment has no current delivery authority")
         if row[3] and (require_delivery or principal != seed.principal):
             raise PermissionError("No human question was issued")
         if principal != seed.principal:
@@ -396,10 +418,13 @@ class HumanInquiryService:
                 raise PermissionError("Only the authorized named recipient can read this question")
             self._authorize_disclosure(
                 principal, seed.principal, context,
+                conversation_prefix=row[5],
                 reply_basis=reply_basis if context.capability_need is None else None,
             )
         elif reply_basis is not None and context.capability_need is None:
-            self._authorize_disclosure(principal, seed.principal, context, reply_basis=reply_basis)
+            self._authorize_disclosure(
+                principal, seed.principal, context, conversation_prefix=row[5], reply_basis=reply_basis,
+            )
         return context, output
 
     def capture_pass(
@@ -409,25 +434,23 @@ class HumanInquiryService:
         result: NativeLearningPassOutcome,
     ) -> None:
         "Project only completed native questions; no inference or new semantic owner."
-        if result.status != "completed" or not result.outcomes:
-            return
-        self._loop.completed_input(frontier, seed)
         for outcome in result.outcomes:
-            if outcome.disposition == "admission_rejected" or len(outcome.investigation_ids) != 1:
+            if outcome.disposition in {"admission_rejected", "publication_pending"} or len(outcome.investigation_ids) != 1:
                 continue
             with self._connect() as c:
                 row = c.execute(
-                    (
-                        "SELECT response_json FROM semantic_runs.attempts WHERE "
-                        "tenant_id=%s AND "
-                        "semantic_run_id=%s AND status='completed' ORDER BY "
-                        "attempt_number DESC LIMIT"
-                        " 1"
-                    ),
-                    (str(seed.tenant_id), outcome.seed_id),
+                    "SELECT a.response_json,a.response_digest FROM semantic_runs.attempts a "
+                    "JOIN semantic_runs.learning_seeds s ON s.tenant_id=a.tenant_id "
+                    "AND s.seed_id=a.semantic_run_id WHERE a.tenant_id=%s AND s.seed_id=%s "
+                    "AND s.learning_run_id=%s AND s.status='completed' AND a.status='completed' "
+                    "AND s.terminal_outcome->'investigation_ids' = jsonb_build_array(%s::text) "
+                    "ORDER BY a.attempt_number DESC LIMIT 1",
+                    (str(seed.tenant_id), outcome.seed_id, str(frontier.learning_run_id),
+                     outcome.investigation_ids[0]),
                 ).fetchone()
-            if row is None:
+            if row is None or _digest(row[0]) != row[1]:
                 continue
+            self._loop.completed_question_context(frontier, seed, outcome.seed_id)
             output = LearningHypothesisOutput.model_validate_json(json.dumps(row[0]))
             if output.human_question is None:
                 self.requests.retire_unneeded(seed, outcome.investigation_ids[0], outcome.seed_id)
@@ -444,6 +467,7 @@ class HumanInquiryService:
                     resolution_need=output.proposal.resolution_test
                     or output.human_question.condition,
                     human_question=output.human_question,
+                    action=self._action_from_decision(output),
                 ),
                 output.basis_entry_version_ids,
             )
@@ -454,7 +478,12 @@ class HumanInquiryService:
         seed: ScientificLearningSeedRequest,
         question: CapabilityIssuedQuestion,
         basis_entry_version_ids: tuple[str, ...],
-    ) -> None:
+    ) -> bool:
+        is_assignment = question.human_question.observation_to_record is not None
+        if is_assignment:
+            saved = self._loop._load_learning_conversation(seed, question.question_id)
+            if saved is None or not self.may_assign_work(seed.principal, saved[1]):
+                return False
         covered = False
         if self.existing_staff_question is not None:
             supporting_entries = sorted({
@@ -472,6 +501,38 @@ class HumanInquiryService:
                 seed.principal, tuple(EvidenceId(row[0]) for row in rows), question.human_question
             )
         self.requests.issue(frontier, seed, question, covered_by_staff_work=covered)
+        return not is_assignment or self.requests.metadata(
+            seed.tenant_id, question.question_id
+        )["state"] != "superseded"
+
+    @staticmethod
+    def _action_from_decision(output: LearningHypothesisOutput) -> IssuedInquiryAction | None:
+        action = output.next_action
+        if action is None or action.assignment is None or action.assignment.target_object_id is None:
+            return None
+        question = output.human_question
+        assert question is not None and question.observation_to_record is not None
+        ready = next(option for option in action.options if option.kind == "assign")
+        return IssuedInquiryAction(
+            operation=action.assignment.operation,
+            target_object_id=action.assignment.target_object_id,
+            expected_result=question.observation_to_record,
+            support_entry_version_ids=tuple(dict.fromkeys(
+                ref.entry_version_id for ref in (*ready.observations, *question.routing_observations)
+            )),
+        )
+
+    def may_assign_work(
+        self,
+        principal: PrincipalContext,
+        context: LearningHypothesisRequest,
+    ) -> bool:
+        try:
+            owner = self._question_owner(principal, context)
+        except PermissionError:
+            return False
+        grant = self.contact_grant(principal, owner)
+        return grant is not None and grant.may_assign_field_observation
 
     def review_report(
         self, principal: PrincipalContext, evidence_id: EvidenceId
@@ -1052,6 +1113,19 @@ class HumanInquiryService:
         _context, output = self._issued(principal, question_id, require_delivery=require_delivery)
         if output.human_question is None or output.proposal is None:
             raise ValueError("No human question was issued")
+        saved_action = self.requests.issued_action(principal.tenant_id, question_id)
+        if saved_action is not None:
+            inquiry_id, instruction, action = saved_action
+            question = CapabilityHumanQuestion.model_validate({
+                **output.human_question.model_dump(),
+                "question": instruction,
+                "observation_to_record": action.expected_result,
+            })
+            return CapabilityIssuedQuestion(
+                question_id=question_id, investigation_id=inquiry_id, question=instruction,
+                resolution_need=output.proposal.resolution_test or question.condition,
+                human_question=question, action=action,
+            )
         with self._connect() as connection:
             row = connection.execute(
                 "SELECT terminal_outcome FROM semantic_runs.learning_seeds "
@@ -1067,6 +1141,7 @@ class HumanInquiryService:
             question=output.human_question.question,
             resolution_need=output.proposal.resolution_test,
             human_question=output.human_question,
+            action=None if require_delivery else self._action_from_decision(output),
         )
 
     def submit_answer(
@@ -1116,6 +1191,10 @@ class HumanInquiryService:
         inquiry_ids = row[0]["investigation_ids"]
         if len(inquiry_ids) != 1:
             raise ValueError("Human question must link one canonical inquiry")
+        saved_action = self.requests.issued_action(principal.tenant_id, request.question_id)
+        if saved_action is not None and saved_action[0] != inquiry_ids[0]:
+            raise PermissionError("The action does not belong to this inquiry")
+        inquiry_id = saved_action[0] if saved_action is not None else inquiry_ids[0]
         snapshot = self._saved_requests(principal, RunId(row[1]))
         assert snapshot is not None
         frozen = snapshot[1].snapshot
@@ -1175,7 +1254,12 @@ class HumanInquiryService:
                         ("authenticated_principal_id", str(principal.principal_id)),
                         ("actor_object_id", str(grant.actor_object_id)),
                         ("question_id", request.question_id),
-                        ("investigation_id", inquiry_ids[0]),
+                        ("investigation_id", inquiry_id),
+                        *(
+                            (("action_target_object_id", str(saved_action[2].target_object_id)),)
+                            if saved_action is not None
+                            else ()
+                        ),
                         *(
                             (
                                 ("capability_id", context.capability_need.capability.capability_id),
@@ -1206,7 +1290,7 @@ class HumanInquiryService:
                 return CapabilityAnswerReceipt(
                     evidence_id=appended.evidence.evidence_id,
                     question_id=request.question_id,
-                    investigation_id=inquiry_ids[0],
+                    investigation_id=inquiry_id,
                     replayed=prior is not None,
                 )
         except EvidenceCommandConflict as error:
@@ -1361,7 +1445,18 @@ class HumanInquiryService:
         saved = self._saved_requests(principal, RunId(origin[0])) if origin else None
         if saved is None or saved[1].principal != principal:
             raise PermissionError("Process answers as the original Learning principal")
-        self.ingest_report(principal, evidence_id, runner=runner)
+        question = issued_output.human_question
+        direct = (
+            context.capability_need is None
+            and question is not None
+            and question.observation_to_record is not None
+            and str(evidence.candidate.source_instance_id) == "fyralis:human-inquiry-answers:v1"
+            and self._work_result_route(principal, evidence_id) is not None
+        )
+        if direct:
+            self._issued(principal, attrs["question_id"], require_delivery=True)
+        else:
+            self.ingest_report(principal, evidence_id, runner=runner)
         original_need = context.capability_need or context.human_need
         from .workflow_evidence_needs import (
             WorkflowInquiryDecision,
@@ -1391,12 +1486,17 @@ class HumanInquiryService:
                 ).fetchone()
             if focus is None:
                 raise PermissionError("Inquiry unavailable")
+            if direct and question is not None:
+                anchors = (
+                    *(item.entry_version_id for item in question.routing_observations),
+                    *issued_output.basis_entry_version_ids,
+                )
+            else:
+                anchors = tuple(sorted({e.entry_version_id for t in context.trajectories for e in t.entries}))
             original_need = HumanInquiryNeed(
                 requested_outcome=context.hypothesis,
                 materiality=context.why_useful,
-                source_entry_version_ids=tuple(
-                    sorted({e.entry_version_id for t in context.trajectories for e in t.entries})
-                )[:64],
+                source_entry_version_ids=tuple(sorted(tuple(dict.fromkeys(anchors))[:64])),
                 focus_object_ids=tuple(focus[0]),
             )
         command = "answer:" + str(evidence_id)
@@ -1450,7 +1550,46 @@ class HumanInquiryService:
                 principal, need, command,
                 loop=reviewed_loop(runner.app, WorkflowInquiryDecision(None, reply=evidence), clock=self._clock),
             )
-        return self.review(principal, need, command)
+        review = self.review(principal, need, command, continue_work_result=direct)
+        if direct and review.result.status == "completed":
+            applied = runner.app.investigations.read_current_with_state_evidence(
+                principal, (attrs["investigation_id"],),
+            )
+            if not applied or evidence_id not in applied[0][1]:
+                raise ValueError("Signed work result review did not update the original inquiry")
+            self._acknowledge_work_result(principal, evidence_id)
+        return review
+
+    def _work_result_route(
+        self, principal: PrincipalContext, evidence_id: EvidenceId,
+    ) -> tuple[str, str] | None:
+        with self._connect() as connection:
+            return connection.execute(
+                "SELECT r.event_id,r.status FROM evidence.route_outbox r "
+                "WHERE r.tenant_id=%s AND r.evidence_id=%s AND r.semantic_route='assimilate' "
+                "AND NOT r.identity_ready AND r.reassessment_of_event_id IS NULL AND NOT EXISTS ("
+                "SELECT 1 FROM workflow_assimilation.batch_members b "
+                "WHERE b.tenant_id=r.tenant_id AND b.event_id=r.event_id)",
+                (str(principal.tenant_id), str(evidence_id)),
+            ).fetchone()
+
+    def _acknowledge_work_result(self, principal: PrincipalContext, evidence_id: EvidenceId) -> None:
+        """A scoped work-result review consumes its held evidence route after publication."""
+        route = self._work_result_route(principal, evidence_id)
+        if route is None:
+            raise ValueError("Signed work result no longer has its scoped intake route")
+        event_id, status = route
+        if status == "published":
+            return
+        owner = f"signed-work-result:{uuid4()}"
+        with self._connect() as connection, connection.transaction():
+            ledger = self._evidence.on_connection(connection)
+            events = ledger.claim_identity_sources(
+                principal.tenant_id, (evidence_id,), owner, self._clock.now() + timedelta(minutes=1)
+            )
+            if tuple(event.event_id for event in events) != (event_id,):
+                raise ValueError("Signed work result intake route changed")
+            ledger.acknowledge_outbox_batch(principal.tenant_id, (event_id,), owner)
 
 
 # Historical public name delegates to the same implementation and persisted receipts.

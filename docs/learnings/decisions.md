@@ -1,5 +1,17 @@
 # Decision record
 
+## 2026-12-07 — Offer work before Learning selects a staff action
+
+The host issues finite operation and subject pairs from the current inquiry under the existing issuer grant. The model selects an offered pair and an issued employee with relevant work evidence. The host compiles the canonical action and rechecks permission; the signed request continues to own identity, reply and attribution. The invoice's linked-order observation requires both the accepted demand and aging originals. Preserve existing decision receipts and independent question semantics. [Wire contract](../../src/fyralis/providers/learning_wire.py) · [Issuance](../../src/fyralis/app/capability_inquiries.py)
+
+## 2026-12-07 — Read credit decisions from the approved order source
+
+Use the exact held invoice number and native dealer/order/line keys to link the reviewed Collections, Orders and Dispatch records. Keep staff reports on the existing signed request, Finance decisions in the accepted order revision, and approved allocations on the exact invoice. An authorized report can explain the case while an approved adjustment establishes the balance. Read source grants again when the CEO or Finance opens the projection. [Signed journey](../../tests/product/test_shaurya_linked_dealer_order.py)
+
+## 2026-12-07 — Store evidence actions with their inquiry
+
+Use the existing Learning effect receipt to store the selected next action, its evidence and the options considered. Require the decision for current ordinary native investigations with employee candidates or an issued inquiry need. Count, inspect and review financial records use host-rendered work instructions under the existing assignment grant. An unmet authorization requirement stays visible in the inquiry. Historical receipts decodable without an action and reviewed workflow or capability policies retain their existing paths. [Action contract](../../src/fyralis/semantic_loop/capability_inquiries.py)
+
 ## 2026-12-04 — Use the existing workflow and evidence owners for company Ask
 
 An installed workflow owns the quantity it computes and the originals that establish it. Company Ask can retrieve these records from the signed user's permitted installations. An accepted observation enters the existing document and Assimilation path so an explicitly authorized colleague can also find it through company understanding. Employee reports retain their speaker, audience and date. A late-payment check has one signed Work question. Learning can use the reply and pursue a different uncertainty under its own inquiry authority. A stored answer must recheck its original sources on reopening. [Implementation and acceptance plan](../plans/shaurya-workspace.md#connect-the-six-workflows-to-company-understanding)

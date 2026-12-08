@@ -9,10 +9,10 @@ from typing import Annotated, Literal
 from pydantic import AwareDatetime, Field
 
 from fyralis.app import StaffChannel
-from fyralis.execution import WorkFrame
-from fyralis.execution import StaffPresetName
+from fyralis.execution import StaffPresetName, WorkFrame
 from fyralis.foundation import Contract, PrincipalContext
 from fyralis.product.ask import ProductAskHttpApp
+from fyralis.product.dealer_order_journeys import DealerOrderJourney
 from fyralis.product.record_followups import FollowUpAttention
 from fyralis.tools import canonical_json
 
@@ -74,6 +74,9 @@ class AttentionItem(Contract):
 
 class AttentionInbox(Contract):
     items: tuple[AttentionItem, ...]
+    dealer_order_journeys: tuple[DealerOrderJourney, ...] = Field(
+        default=(), exclude_if=lambda value: not value,
+    )
 
 
 class AttentionRead(Contract):
@@ -339,8 +342,9 @@ class WorkspaceAttention:
 
     def read(self, principal: PrincipalContext) -> AttentionInbox:
         items = self._items(principal)
+        journeys = self.workspace.dealer_order_journeys(principal) if self.workspace else ()
         if not items:
-            return AttentionInbox(items=())
+            return AttentionInbox(items=(), dealer_order_journeys=journeys)
         with self.connect() as db:
             receipts = {
                 receipt.removeprefix("attention:")
@@ -358,7 +362,8 @@ class WorkspaceAttention:
             items=tuple(
                 item.model_copy(update={"unread": False}) if item.item_id in receipts else item
                 for item in items
-            )
+            ),
+            dealer_order_journeys=journeys,
         )
 
     def mark_read(self, principal: PrincipalContext, item_id: str) -> AttentionRead:

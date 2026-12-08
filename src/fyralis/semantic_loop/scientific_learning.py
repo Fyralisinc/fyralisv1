@@ -127,6 +127,7 @@ from .capability_inquiries import (
     CapabilityQuestionRecipient,
     CapabilityRequestAssessment,
     HumanInquiryNeed,
+    InquiryNextAction,
     validate_capability_need_result,
 )
 from .capability_store import CAPABILITY_PUBLICATION_CONTRACTS, PostgresCapabilityStore
@@ -506,6 +507,7 @@ class LearningHypothesisOutput(Contract):
     human_question: CapabilityHumanQuestion | None = Field(
         default=None, exclude_if=lambda v: v is None
     )
+    next_action: InquiryNextAction | None = Field(default=None, exclude_if=lambda v: v is None)
 
     capability_review: CapabilityReview | None = Field(
         default=None, exclude_if=lambda value: value is None
@@ -1479,6 +1481,7 @@ class NativeLearningQuestion:
     capability_publication_schema: dict[str, Any] | None = None
     publication_review: dict[str, Any] | None = None
     save_correction: Callable[[NativeLearningCorrection], None] | None = None
+    may_assign_work: Callable[[], bool] | None = None
 
 
 @dataclass
@@ -1524,6 +1527,9 @@ class PostgresScientificLearningLoop:
             "learning_input_batch", default=None
         )
         self.capabilities = PostgresCapabilityStore(connect, self._authorize_capability_basis)
+        self.work_assignment_authorizer: Callable[
+            [PrincipalContext, LearningHypothesisRequest], bool
+        ] | None = None
 
     @staticmethod
     def _capability_provider_ids(context: LearningHypothesisRequest) -> frozenset[ObjectId]:
@@ -1807,6 +1813,34 @@ class PostgresScientificLearningLoop:
                     **delivery_options,
                 )
             elif checkpoint is None:
+                need = discovery.human_need
+                if (
+                    delivery_options
+                    and goal_reasoning is None
+                    and need is not None
+                    and need.answered_question is not None
+                    and need.resume_investigation_id is not None
+                ):
+                    self._authorize_discovery_context(seed_request, discovery)
+                    (inquiry,) = tuple(
+                        item for item in discovery.resumable_investigations
+                        if item.investigation_id == need.resume_investigation_id
+                    )
+                    # The signed reply already identifies its inquiry. Record the selection
+                    # before dispatch and give the provider only the prepared review to assess.
+                    delivery_options["resume_seed_ids"] = select(LearningDiscoveryOutput(seeds=(
+                        LearningSeedProposal(
+                            ordinal=1,
+                            hypothesis=inquiry.question,
+                            why_useful="Assess what the signed reply establishes for this inquiry.",
+                            focus_object_ids=inquiry.focus_object_ids,
+                            source_entry_version_ids=tuple(
+                                entry.entry_version_id for entry in discovery.frontier_entries
+                            ),
+                            target_entry_version_id=inquiry.target_entry_version_id,
+                            resume_investigation_id=inquiry.investigation_id,
+                        ),
+                    )))
                 self._model.run_learning_pass_with_tools(
                     discovery, select, prepare, **goal_options, **delivery_options
                 )
@@ -3072,6 +3106,7 @@ class PostgresScientificLearningLoop:
                 request, context, completed=acknowledged is not None or outcome is not None
             )
 
+        assignment_authorizer = self.work_assignment_authorizer
         return NativeLearningQuestion(
             context,
             search,
@@ -3098,6 +3133,8 @@ class PostgresScientificLearningLoop:
                 if can_publish_capabilities else None
             ),
             save_correction=save_correction,
+            may_assign_work=(lambda: assignment_authorizer(request.principal, context))
+            if assignment_authorizer is not None else None,
         )
 
     def completed_input(
@@ -3109,6 +3146,31 @@ class PostgresScientificLearningLoop:
         if status != "completed":
             raise ValueError("Complete the selected Learning questions before Goal reasoning")
         return self._sealed_input(frontier, seed, purpose="completed_research")
+
+    def completed_question_context(
+        self,
+        frontier: ScientificLearningFrontierRequest,
+        seed: ScientificLearningSeedRequest,
+        question_id: str,
+    ) -> LearningHypothesisRequest:
+        """Reauthorize the frozen input for one durably completed native question."""
+        with self._connect() as connection:
+            row = connection.execute(
+                "SELECT b.model_request,p.seed_context_digest FROM semantic_runs.learning_batches b "
+                "JOIN semantic_runs.learning_passes p USING(tenant_id,learning_run_id) "
+                "JOIN semantic_runs.learning_seeds s USING(tenant_id,learning_run_id) "
+                "WHERE b.tenant_id=%s AND b.learning_run_id=%s AND b.status='completed' "
+                "AND s.seed_id=%s AND s.status='completed'",
+                (str(seed.tenant_id), str(frontier.learning_run_id), question_id),
+            ).fetchone()
+        if row is None or row[1] != _seed_context_digest(seed):
+            raise PermissionError("Completed question context is absent or changed")
+        saved = self._load_learning_conversation(seed, question_id)
+        if saved is None:
+            raise PermissionError("Completed question context is unavailable")
+        discovery = LearningDiscoveryRequest.model_validate_json(json.dumps(row[0]))
+        self._authorize_learning_contexts(seed, (saved[1],), discovery=discovery, completed=True)
+        return saved[1]
 
     def observed_input(
         self,

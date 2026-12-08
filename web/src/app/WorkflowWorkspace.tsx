@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useIsFetching, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, type WorkspaceAskScope } from "../api/client";
+import type { DealerOrderJourney } from "../api/dealerOrderJourneys";
 import {
   readWorkflowWorkspace,
   type StaffWorkspace,
@@ -12,8 +13,10 @@ import {
   workspaceHref,
   workspaceWorkflowTitle,
   type WorkflowTab,
+  type WorkspaceLocation,
 } from "../state/ui";
 import { ProductIcon } from "./ProductIcon";
+import { dealerOrderKey, LinkedDealerOrder } from "./LinkedDealerOrder";
 import {
   recordViewColumns,
   workflowTasks,
@@ -37,6 +40,8 @@ export type { WorkflowWorkspaceKind } from "../api/workflowWorkspace";
 export interface WorkflowWorkspaceProps {
   identity: string;
   actorId?: string;
+  dealerOrderJourneys?: readonly DealerOrderJourney[];
+  onNavigateLinkedRecord?: (location: WorkspaceLocation) => void;
   canRequestFollowUp?: boolean;
   onOpenFollowUp?: (id: string) => void;
   pageTitle?: string;
@@ -275,6 +280,8 @@ function CaseInspector({
   data,
   entry,
   retainedRecord,
+  dealerOrderJourneys,
+  onNavigateLinkedRecord,
   onClose,
   onOpenAsk,
   onOpenWork,
@@ -290,6 +297,8 @@ function CaseInspector({
   data: StaffWorkspace;
   entry: StaffWorkspaceCase;
   retainedRecord?: WorkspaceDomain["records"][number];
+  dealerOrderJourneys?: WorkflowWorkspaceProps["dealerOrderJourneys"];
+  onNavigateLinkedRecord?: WorkflowWorkspaceProps["onNavigateLinkedRecord"];
   onClose: () => void;
   onOpenAsk: WorkflowWorkspaceProps["onOpenAsk"];
   onOpenWork: WorkflowWorkspaceProps["onOpenWork"];
@@ -315,6 +324,13 @@ function CaseInspector({
   const exactRecord = data.selected_record;
   const task = workflowTasks[data.kind];
   const isCollections = data.kind === "collections";
+  const invoiceCaseIds = [selectionId, entry.case_id, exactRecord?.source_record_id, exactRecord?.id];
+  const linkedOrders = isCollections && !data.stale && !refreshing
+    ? dealerOrderJourneys?.filter(({ origin_invoice_record: origin }) =>
+        origin && origin.subscription_id === subscriptionId &&
+        invoiceCaseIds.includes(origin.case_id),
+      ) ?? []
+    : [];
   // Offer to check an invoice or a visible evidence gap while the signed request context loads.
   const showRequestWhileLoading = Boolean(
     exactRecord?.in_current_cohort && !data.stale && !data.read_only &&
@@ -322,7 +338,7 @@ function CaseInspector({
     exactRecord.source_refs.some(ref => ref.evidence_id && ref.row_numbers.length) &&
     (isCollections || exactRecord.reason || exactRecord.status === "unknown" ||
       ["partial", "awaiting_clearance", "awaiting_acceptance", "approved_quantity_fulfilled", "missing_receipt"].includes(exactRecord.status) ||
-      (exactRecord.status === "mismatch" && exactRecord.cells.some(cell => cell.id === "awaiting_acceptance" && Number(cell.value) > 0)) ||
+      (data.kind === "dispatch" && exactRecord.status === "mismatch") ||
       (exactRecord.status === "decline" && exactRecord.cells.some(cell => cell.id === "later_posted" && cell.value === null)))
   );
   const paymentCalendar =
@@ -601,6 +617,18 @@ function CaseInspector({
 
       {exactRecord?.reason && (
         <p className="workflow-case-reading__reason">{exactRecord.reason}</p>
+      )}
+      {linkedOrders.length > 0 && (
+        <section className="linked-dealer-orders" aria-labelledby="workflow-linked-orders">
+          <h2 id="workflow-linked-orders">Linked dealer orders</h2>
+          <ul>
+            {linkedOrders.map((journey) => (
+              <li key={dealerOrderKey(journey)}>
+                <LinkedDealerOrder journey={journey} onNavigate={onNavigateLinkedRecord} />
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       {entry.reply_waiting_for_source_refresh && (
         <p className="workflow-case-reading__reason" role="status">
@@ -1124,6 +1152,7 @@ export function WorkflowWorkspace(props: WorkflowWorkspaceProps) {
   } = props;
   const queryClient = useQueryClient();
   const [localTab, setLocalTab] = useState<WorkflowTab>("overview");
+  const [showAllFinanceOrders, setShowAllFinanceOrders] = useState(false);
   const requestedTab = props.tab ?? localTab;
   const [offsets, setOffsets] = useState([0]);
   const offset = offsets[offsets.length - 1];
@@ -1300,6 +1329,12 @@ export function WorkflowWorkspace(props: WorkflowWorkspaceProps) {
       ),
   );
   const followUps = queue.filter((item) => item.status !== "verified");
+  const financeOrders = kind === "orders" && data && !data.stale && !overview.isFetching
+    ? (props.dealerOrderJourneys ?? []).filter(({ status, order_record: order }) =>
+        order && order.subscription_id === selectedSubscriptionId &&
+        (status === "ready_for_finance" || status === "evidence_requested"),
+      )
+    : [];
   const nav = (value: WorkflowTab, label: string) => (
     <a
       key={value}
@@ -1668,6 +1703,28 @@ export function WorkflowWorkspace(props: WorkflowWorkspaceProps) {
           <>
             {tab === "overview" && !hasAssignments && (
               <>
+                {financeOrders.length > 0 && (
+                  <section className="linked-dealer-orders" aria-labelledby="workflow-finance-orders">
+                    <h2 id="workflow-finance-orders">Orders in Finance review</h2>
+                    <ul>
+                      {(showAllFinanceOrders ? financeOrders : financeOrders.slice(0, 3)).map((journey) => (
+                        <li key={dealerOrderKey(journey)}>
+                          <LinkedDealerOrder journey={journey} showOriginalInvoice onNavigate={props.onNavigateLinkedRecord} />
+                        </li>
+                      ))}
+                    </ul>
+                    {financeOrders.length > 3 && (
+                      <button
+                        type="button"
+                        className="workflow-workspace__button"
+                        aria-expanded={showAllFinanceOrders}
+                        onClick={() => setShowAllFinanceOrders((show) => !show)}
+                      >
+                        {showAllFinanceOrders ? "Show fewer orders" : "Show all orders in Finance review"}
+                      </button>
+                    )}
+                  </section>
+                )}
                 {props.onOpenFollowUp && !caseId && (
                   <WorkflowFollowUpRequests identity={identity} workflow={kind} onOpenFollowUp={props.onOpenFollowUp} />
                 )}
@@ -1782,8 +1839,18 @@ export function WorkflowWorkspace(props: WorkflowWorkspaceProps) {
             canRequestFollowUp={props.canRequestFollowUp}
             onOpenFollowUp={props.onOpenFollowUp}
             retainedRecord={retainedRecord}
+            dealerOrderJourneys={props.dealerOrderJourneys}
+            onNavigateLinkedRecord={props.onNavigateLinkedRecord}
             onClose={closeCase}
-            onRefresh={refresh}
+            onRefresh={() => {
+              refresh();
+              if (kind === "collections") {
+                void queryClient.invalidateQueries({
+                  queryKey: ["workspace-attention", identity],
+                  type: "active",
+                });
+              }
+            }}
             refreshing={
               (!pinnedCase && overview.isFetching) || selected.isFetching
             }

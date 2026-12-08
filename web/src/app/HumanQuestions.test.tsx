@@ -73,3 +73,33 @@ it("recovers a failed inbox read into an honest empty state", async () => {
     await screen.findByText(/No questions need your answer/),
   ).toBeInTheDocument();
 });
+
+it.each([
+  ["Field assignment", undefined],
+  ["Finance task", "finance_review"],
+])("shows %s and saves its result through the signed reply", async (label, workKind) => {
+  vi.mocked(request).mockImplementation(async (path) => {
+    if (path === "/human-questions") return {
+      items: [{
+        ...card,
+        question: "Inspect the held bags for invoice HS-104.",
+        human_question: {
+          routing_reason: "You signed earlier inspection reports.",
+          observation_to_record: "Record the number of bags and their condition.",
+          work_kind: workKind,
+        },
+      }],
+    };
+    return { evidence_id: "inspection-104", status: "saved_for_processing" };
+  });
+  const user = userEvent.setup();
+  render(<HumanQuestions />);
+  await user.click(screen.getByText("Questions for you"));
+  expect(await screen.findByText(label)).toBeVisible();
+  expect(screen.getByText(/Record the number of bags/)).toBeVisible();
+  await user.type(screen.getByRole("textbox", { name: "Your result" }), "100 bags had torn seams.");
+  await user.click(screen.getByRole("button", { name: "Save result" }));
+  expect(await screen.findByText(/Your result is saved/)).toBeVisible();
+  const init = vi.mocked(request).mock.calls.at(-1)?.[1];
+  expect(JSON.parse(String(init?.body))).toMatchObject({ response_text: "100 bags had torn seams." });
+});

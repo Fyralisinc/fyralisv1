@@ -1,5 +1,13 @@
 # Engineering learnings
 
+## 2026-12-07 — Exercise the actual model packet through signed issuance
+
+A provider can return a schema-valid draft that the application cannot admit. Assert that the live packet contains the current work grant and the exact selectable subject, then exercise an invalid selection, bounded correction, signed delivery and withdrawal on that worker path. Retain the real no-hints trial as a separate semantic test. [Host worker regression](../../tests/providers/test_learning_operational_invariants.py)
+
+## 2026-12-07 — Qualify the action separately from the recipient
+
+A model can identify the right employee and still use the request on the wrong step. Test whether a current result is reused, whether authorized work can proceed while a separate approval stays open, and whether withholding permission prevents delivery. Compare the actual signed instruction against the approved scope. [Inquiry action regression](../../tests/capabilities/test_inquiry_next_action.py)
+
 ## 2026-12-05 — Trace the source through each reader
 
 An original can appear in a CEO citation while its posting date is missing from the record sent to Learning. Compare the original row, the actual model input and the saved inquiry. Check which worker recorded the update before asking another worker to repeat it. [Tamarind](../plans/shaurya-workspace.md#december-5-real-model-results)

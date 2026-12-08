@@ -13,11 +13,13 @@ from jsonschema import Draft202012Validator
 from fyralis.app import compose_runtime
 from fyralis.app.capability_inquiries import HumanAnswer
 from fyralis.app.goal_declarations import GoalDeclarationGrant
+from fyralis.app.human_inquiry_qualification import CHECKS, HumanInquiryDispatchGate, source_files
+from fyralis.app.human_inquiry_worker import HumanInquiryWorker
 from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner
 from fyralis.foundation import FrozenClock, PrincipalId, RunId
 from fyralis.objects import ObjectKind
 from fyralis.providers import CodexCliConfig, CodexCliProvider
-from fyralis.providers.conversation_usage import ConversationBudget
+from fyralis.providers.conversation_usage import ConversationAllowanceExceeded, ConversationBudget
 from fyralis.semantic_loop import InvestigationDecisionEffect, InvestigationDisposition
 from fyralis.semantic_loop.scientific_learning import (
     LearningDiscoveryRequest,
@@ -208,14 +210,21 @@ def test_recovered_question_without_publication_delivers_only_scientific_submiss
 
 @pytest.mark.parametrize(
     "mode",
-    ["single", "batch", "no_recipient", "conditional", "superseded", "repair"],
+    [
+        "single", "batch", "no_recipient", "conditional", "superseded", "repair",
+        "offered_work", "offered_work_reply_budget_exhausted",
+    ],
 )
 def test_host_settlement_issues_only_grounded_people_and_their_state(
     connection_factory,
     instant,
     tenant,
     mode,
+    tmp_path,
 ):
+    exhaust_reply_budget = mode == "offered_work_reply_budget_exhausted"
+    if exhaust_reply_budget:
+        mode = "offered_work"
     contacts = []
     report = (
         "Alpha: Maya checks the release dashboard. It records completion but has no handoff date."
@@ -227,7 +236,18 @@ def test_host_settlement_issues_only_grounded_people_and_their_state(
         else need
     )
     reply_text = "Alpha: Our receiving team reported that the handoff happened on Friday."
+    if mode == "offered_work":
+        report = (
+            "Alpha: Maya inspected the last damaged delivery. Today's 100 bags need inspection."
+        )
+        need = "Inspect the 100 damaged bags from today's delivery."
+        condition = need
+        reply_text = (
+            "Alpha: I inspected all 100 bags. Seven had torn seams. No credit was approved."
+        )
+    may_assign = mode == "offered_work"
     follow_up = False
+    reply_settlements = []
     employee = principal(tenant).model_copy(update={"principal_id": PrincipalId("engineer")})
     count = 2 if mode == "batch" else 1
 
@@ -236,7 +256,9 @@ def test_host_settlement_issues_only_grounded_people_and_their_state(
         schema = Path(command[command.index("--output-schema") + 1]).read_text()
         assert len(prompt) + len(schema) <= provider.config.native_context_characters
         if "HOST LEARNING FRONTIER\n" in prompt:
-            frontier = json.loads(prompt.split("HOST LEARNING FRONTIER\n", 1)[1])["frontier"]
+            assert not follow_up, "A signed reply must reach its known inquiry without discovery"
+            packet = json.loads(prompt.split("HOST LEARNING FRONTIER\n", 1)[1])
+            frontier = packet["frontier"]
             seeds = [
                 {
                     "hypothesis": f"When is the handoff for {row['object_name']}?",
@@ -246,19 +268,6 @@ def test_host_settlement_issues_only_grounded_people_and_their_state(
                 }
                 for row in frontier["frontier_entries"][:count]
             ]
-            if follow_up:
-                (inquiry,) = frontier["resumable_investigations"]
-                seeds = [
-                    {
-                        "hypothesis": inquiry["question"],
-                        "why_useful": "Check whether the attributed reply settles the handoff.",
-                        "focus_object_ids": inquiry["focus_object_ids"],
-                        "source_entry_version_ids": frontier["human_need"][
-                            "source_entry_version_ids"
-                        ],
-                        "resume_investigation_id": inquiry["investigation_id"],
-                    }
-                ]
             contacts.append("frontier")
             response = {"selection_json": json.dumps({"seeds": seeds})}
         else:
@@ -305,6 +314,19 @@ def test_host_settlement_issues_only_grounded_people_and_their_state(
                             "next_needed": need,
                             "related_entry_version_ids": [entry["entry_version_id"]],
                             "novelty_reason": "No existing inquiry explains the missing date.",
+                            "next_action": {
+                                "evidence_needed": need,
+                                "chosen": "ask",
+                                "options": [
+                                    {"kind": "use_record", "status": "unavailable",
+                                     "reason": "The dashboard does not record the handoff date."},
+                                    {"kind": "assign", "status": "unavailable",
+                                     "reason": "The date is an existing fact about the handoff."},
+                                    {"kind": "ask", "status": "ready",
+                                     "recipient_object_id": person["object_id"],
+                                     "reason": "The dashboard checker can report the date."},
+                                ],
+                            },
                             "human_question": {
                                 "question": "When was the completed release handed over?",
                                 "condition": condition,
@@ -335,15 +357,28 @@ def test_host_settlement_issues_only_grounded_people_and_their_state(
                     if follow_up:
                         assert reply_text in json.dumps(packet["source_pages"])
                         assert packet["investigation"]["investigation_id"]
+                        remaining = (
+                            "Check the signed claim register before any credit decision."
+                            if mode == "offered_work"
+                            else "Verify the Friday handoff in receiving records."
+                        )
                         result.pop("human_question")
                         result.pop("novelty_reason")
                         result.update(
                             {
-                                "next_needed": "Verify the Friday handoff in receiving records.",
+                                "next_needed": remaining,
                                 "reuse_investigation_id": packet["investigation"][
                                     "investigation_id"
                                 ],
-                                "reason": "Maya reported Friday. Verify it in receiving records.",
+                                "reason": f"Maya reported: {reply_text} {remaining}",
+                                "next_action": {
+                                    "evidence_needed": remaining,
+                                    "chosen": "wait",
+                                    "options": [
+                                        {"kind": "wait", "status": "ready",
+                                         "reason": "Keep the report pending the dated original."},
+                                    ],
+                                },
                             }
                         )
                 else:
@@ -352,7 +387,28 @@ def test_host_settlement_issues_only_grounded_people_and_their_state(
                         "human_question" in branch["properties"]
                         for branch in packet["result_contract"]["anyOf"]
                     )
+                if mode == "single":
+                    assert packet["assignment_offers"] == []
+                if mode == "offered_work" and not follow_up:
+                    (offer,) = packet["assignment_offers"]
+                    assert offer["target_object_id"] == entry["object_id"]
+                    assert "inspect" in offer["operations"]
+                    result["next_action"] = {
+                        "chosen": "assign",
+                        "evidence_needed": need,
+                        "assignment": {
+                            "operation": "inspect",
+                            "target_object_id": offer["target_object_id"],
+                        },
+                    }
                 Draft202012Validator(packet["result_contract"]).validate(result)
+                if follow_up and mode == "offered_work":
+                    reply_settlements.append(packet["feedback"])
+                if mode == "offered_work" and len(contacts) == 2:
+                    result["next_action"]["assignment"]["target_object_id"] = person["object_id"]
+                    assert not Draft202012Validator(packet["result_contract"]).is_valid(result)
+                elif mode == "offered_work" and not follow_up:
+                    assert packet["feedback"]["issues"][0]["path"] == "/result/next_action"
                 answers.append(
                     {
                         "seed_id": packet["seed_id"],
@@ -362,7 +418,9 @@ def test_host_settlement_issues_only_grounded_people_and_their_state(
                 )
             response = (
                 {
-                    "action": "result",
+                    "action": (
+                        "restart_inquiry" if follow_up and len(reply_settlements) == 1 else "result"
+                    ),
                     "explanation": answers[0]["explanation"],
                     "payload_json": answers[0]["result_json"],
                 }
@@ -373,11 +431,25 @@ def test_host_settlement_issues_only_grounded_people_and_their_state(
         return subprocess.CompletedProcess(command, 0)
 
     maya = None
+    approver = None
 
     def grant(viewer, owner):
+        if mode == "offered_work" and viewer == principal(tenant):
+            return GoalDeclarationGrant(
+                actor_object_id=approver.object_id, may_assign_field_observation=may_assign,
+            )
         return GoalDeclarationGrant(actor_object_id=maya.object_id) if viewer == employee else None
 
-    provider = CodexCliProvider(CodexCliConfig(), runner=runner, tool_runner=runner)
+    def stage_preflight(stage):
+        if follow_up and exhaust_reply_budget and stage == "learning-host-settlement":
+            raise ConversationAllowanceExceeded(
+                "Signed reply review has no remaining provider contacts",
+                error_code="conversation_call_allowance_exhausted",
+            )
+
+    provider = CodexCliProvider(
+        CodexCliConfig(), runner=runner, tool_runner=runner, stage_preflight=stage_preflight
+    )
     app = compose_runtime(
         connection_factory,
         NoModel(),
@@ -390,6 +462,10 @@ def test_host_settlement_issues_only_grounded_people_and_their_state(
     origin = principal(tenant)
     alpha = register_object(app.objects, tenant, "Alpha", "alpha", kind=ObjectKind.ORGANIZATION)
     maya = register_object(app.objects, tenant, "Maya", "maya", kind=ObjectKind.PERSON)
+    if mode == "offered_work":
+        approver = register_object(
+            app.objects, tenant, "Supervisor", "supervisor", kind=ObjectKind.PERSON
+        )
     observed(app, origin, alpha, report, "first-handoff", (maya,) if mode != "no_recipient" else ())
     if mode == "batch":
         beta = register_object(app.objects, tenant, "Beta", "beta", kind=ObjectKind.ORGANIZATION)
@@ -397,17 +473,31 @@ def test_host_settlement_issues_only_grounded_people_and_their_state(
     outcome = app.human_inquiries.discover(origin, "release-handoff")
     assert outcome.status == "completed"
     expected = ["frontier", "batch" if mode == "batch" else "single"]
-    assert contacts == ([*expected, "single", "single"] if mode == "repair" else expected)
+    if mode == "repair":
+        expected.extend(["single", "single"])
+    elif mode == "offered_work":
+        expected.append("single")
+    assert contacts == expected
     inbox = app.human_inquiries.inbox(employee)
     if mode == "no_recipient":
         assert not inbox
+    elif mode == "offered_work":
+        (question,) = inbox
+        assert question["question"].startswith("Inspect")
+        assert question["action"]["operation"] == "inspect"
+        assert question["action"]["target_object_id"] == str(alpha.object_id)
+        may_assign = False
+        assert not app.human_inquiries.inbox(employee)
+        may_assign = True
+        assert app.human_inquiries.inbox(employee)[0]["question_id"] == question["question_id"]
     else:
         (question,) = inbox
-        assert question["question"] == "When was the completed release handed over?"
+        assert question["question"].startswith("Can you share existing records")
+        assert need in question["question"]
         issued = app.human_inquiries.get_question(employee, question["question_id"])
         assert issued.resolution_need == need
         assert issued.human_question.condition == condition
-    if mode in {"single", "conditional"}:
+    if mode in {"single", "conditional", "offered_work"}:
         answer = HumanAnswer(
             command_id="handoff-reply",
             question_id=question["question_id"],
@@ -416,23 +506,55 @@ def test_host_settlement_issues_only_grounded_people_and_their_state(
         with pytest.raises(PermissionError):
             app.human_inquiries.submit_answer(origin, answer)
         saved = app.human_inquiries.submit_answer(employee, answer)
+        assert saved.investigation_id == question["investigation_id"]
         original = app.evidence.get(tenant, saved.evidence_id, employee)
         assert (
             original is not None and dict(original.candidate.attributes)["condition"] == condition
         )
         follow_up = True
-        intake = AnswerIntake()
-        intake.company_name = "Alpha"
-        intake.no_state_change = True
-        review = app.human_inquiries.process_answer(
-            origin,
-            saved.evidence_id,
-            runner=SharedIdentityBatchRunner(app, intake, CONFIG),
-        )
-        assert review.result.status == "completed"
-        assert review.investigation_id == question["investigation_id"]
+        reply_contacts_start = len(contacts)
+        if mode == "offered_work":
+            root = Path(__file__).resolve().parents[2]
+            proof = tmp_path / "authored-provider-free-gate.json"
+            # The provider runner above is local. This receipt only exercises worker admission.
+            proof.write_text(json.dumps({
+                "schema_version": "human-inquiry-native-proof-v1",
+                "checks": dict.fromkeys(CHECKS, True),
+                "source_files": source_files(root),
+            }))
+            worker = HumanInquiryWorker(
+                app.human_inquiries, SharedIdentityBatchRunner(app, NoModel(), CONFIG),
+                authorized=True, dispatch_gate=HumanInquiryDispatchGate(proof, root),
+            )
+            (result,) = worker.run_once(origin)["items"]
+            assert result["evidence_id"] == saved.evidence_id
+            status = app.human_inquiries.report_status(employee, saved.evidence_id)
+            if exhaust_reply_budget:
+                assert contacts[reply_contacts_start:] == []
+                assert result["status"] == "budget_paused" and status["status"] == "pending"
+                return
+            assert result["status"] == status["status"] == "complete"
+            (current,) = status["current"]
+            assert current["investigation_id"] == saved.investigation_id
+            assert not worker.run_once(origin)["items"]
+            assert not reply_settlements[0]
+            assert "Return an available action" in reply_settlements[1]["reason"]
+            assert contacts[reply_contacts_start:] == ["single", "single"]
+            ((state, sources),) = app.investigations.read_current_with_state_evidence(
+                origin, (saved.investigation_id,)
+            )
+            assert saved.evidence_id in sources and reply_text in str(state)
+        else:
+            intake = AnswerIntake()
+            intake.company_name = "Alpha"
+            intake.no_state_change = True
+            review = app.human_inquiries.process_answer(
+                origin, saved.evidence_id, runner=SharedIdentityBatchRunner(app, intake, CONFIG),
+            )
+            assert review.result.status == "completed"
+            assert review.investigation_id == question["investigation_id"]
+            assert contacts[reply_contacts_start:] == ["single"]
         assert not app.human_inquiries.inbox(employee)
-        assert contacts == ["frontier", "single", "frontier", "single"]
     if mode == "superseded":
         received, context = observed(
             app,

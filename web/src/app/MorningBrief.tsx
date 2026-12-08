@@ -18,6 +18,7 @@ import { useSharedRecordFollowUps } from "./SharedRecordFollowUps";
 import type { useShauryaIndex } from "./ShauryaNavigation";
 import type { SourceContext } from "./SourceReading";
 import { FollowUpDate } from "./RecordFollowUpDetail";
+import { dealerOrderKey, LinkedDealerOrder } from "./LinkedDealerOrder";
 import { ProductIcon } from "./ProductIcon";
 import {
   buildMorningBrief,
@@ -230,6 +231,9 @@ function FollowUpFinance({
       <p>
         {delta} · {overdue}
       </p>
+      {finance.remaining_promise != null && (
+        <p>{formatAmount(finance.remaining_promise, currency)} remaining on the reviewed promise</p>
+      )}
       <BriefAnchor
         href={path.href}
         label={`Open matched bank evidence for ${title}`}
@@ -299,6 +303,7 @@ function FollowUpRow({
             )}
           </>
         )}
+        {followUp?.dispatch_reconciled && <> · Reconciled from signed records</>}
       </p>
       {target.workflow === "collections" && followUp?.finance && (
         <FollowUpFinance
@@ -336,40 +341,51 @@ function exactLocation(
 
 function WorkflowReply({
   identity,
-  workspace,
-  item,
+  kind,
+  subscriptionId,
+  caseId,
+  reportingTimezone,
   onOpenSource,
 }: {
   identity: string;
-  workspace: StaffWorkspace;
-  item: MorningBriefSignal;
+  kind: WorkflowWorkspaceKind;
+  subscriptionId: string;
+  caseId: string;
+  reportingTimezone?: string;
   onOpenSource: Props["onOpenSource"];
 }) {
   const query = useQuery({
-    queryKey: ["workflow-brief-reply", identity, workspace.kind, item.subscriptionId, item.caseId],
-    queryFn: ({ signal }) => readWorkflowWorkspace(workspace.kind, {
-      subscriptionId: item.subscriptionId,
-      caseId: item.caseId,
+    queryKey: ["workflow-brief-reply", identity, kind, subscriptionId, caseId],
+    queryFn: ({ signal }) => readWorkflowWorkspace(kind, {
+      subscriptionId,
+      caseId,
       signal,
     }),
     refetchOnMount: "always",
     gcTime: 0,
     retry: false,
   });
-  const reply = query.isSuccess && query.isFetchedAfterMount && !query.isFetching
-    ? query.data.latest_inquiry_reply ?? query.data.selected_case?.understanding?.latest_inquiry_reply
-    : null;
+  const detail = query.isSuccess && query.isFetchedAfterMount && !query.isFetching
+    ? query.data : null;
+  const reply = detail?.latest_inquiry_reply ?? detail?.selected_case?.understanding?.latest_inquiry_reply;
   if (!reply) return null;
+  const remainingPromise = kind === "collections"
+    ? detail?.selected_record?.cells.find(({ id, unit }) => id === "remaining_promise" && unit === "NPR")?.value
+    : null;
   return (
     <div>
+      {remainingPromise != null && (
+        <p>{formatAmount(remainingPromise, "NPR")} remaining on the reviewed promise</p>
+      )}
       <p>
         <strong>{reply.author ? `Reported by ${reply.author}` : "Signed staff reply"}</strong>
-        {" · "}<time dateTime={reply.reported_at}>{stamp(reply.reported_at, workspace.reporting_timezone)}</time>
+        {" · "}<time dateTime={reply.reported_at}>{stamp(reply.reported_at, reportingTimezone)}</time>
       </p>
       <p>{reply.text}</p>
       <button
         type="button"
         className="morning-brief-button"
+        data-question-id={reply.question_id}
         onClick={() => onOpenSource(reply.evidence_id, { title: "Signed staff reply" })}
       >
         Open original reply
@@ -384,6 +400,7 @@ function SignalList({
   bySubscription,
   onNavigate,
   onOpenSource,
+  dealerOrderCases,
   compact = false,
 }: {
   identity: string;
@@ -391,6 +408,7 @@ function SignalList({
   bySubscription: Map<string, StaffWorkspace>;
   onNavigate: Props["onNavigate"];
   onOpenSource: Props["onOpenSource"];
+  dealerOrderCases: ReadonlySet<string>;
   compact?: boolean;
 }) {
   return (
@@ -414,8 +432,8 @@ function SignalList({
             </div>
             <p className="morning-brief-headline">{item.headline}</p>
             {item.comparison && <p>{item.comparison}</p>}
-            {(workspace.kind === "collections" || workspace.kind === "dispatch") && (
-              <WorkflowReply identity={identity} workspace={workspace} item={item} onOpenSource={onOpenSource} />
+            {(workspace.kind === "dispatch" || (workspace.kind === "collections" && !dealerOrderCases.has(item.key))) && (
+              <WorkflowReply identity={identity} kind={workspace.kind} subscriptionId={item.subscriptionId} caseId={item.caseId} reportingTimezone={zone} onOpenSource={onOpenSource} />
             )}
             {!compact && item.importance && <p>{item.importance}</p>}
             {(item.owner || item.nextStep || (!compact && item.dueAt)) && (
@@ -604,6 +622,13 @@ export function MorningBrief({
       (!attention.isFetchedAfterMount || attention.isError));
   const addressedItems =
     !checkingAttention && attention.isSuccess ? attention.data.items : [];
+  const linkedOrders = !checkingAttention && attention.isSuccess && attention.isFetchedAfterMount
+    ? attention.data.dealer_order_journeys ?? [] : [];
+  const [showAllLinkedOrders, setShowAllLinkedOrders] = useState(false);
+  const briefOrders = linkedOrders.slice(0, 3);
+  const dealerOrderCases = new Set(briefOrders.flatMap(({ origin_invoice_record: record }) =>
+    record ? [`${record.subscription_id}/${record.case_id}`] : [],
+  ));
   const decisions = addressedItems.flatMap((item) =>
     item.target.kind === "decision" && item.state === "unresolved"
       ? [{ ...item, decisionId: item.target.decision_id }]
@@ -669,7 +694,7 @@ export function MorningBrief({
           await client.invalidateQueries(filters);
         }),
       );
-      await client.invalidateQueries({ queryKey: ["collections-brief-reply", identity], type: "active" });
+      await client.invalidateQueries({ queryKey: ["workflow-brief-reply", identity], type: "active" });
     } finally {
       setRefreshing(false);
     }
@@ -816,6 +841,7 @@ export function MorningBrief({
               items={facts.agenda}
               bySubscription={bySubscription}
               onNavigate={onNavigate}
+              dealerOrderCases={dealerOrderCases}
               compact
             />
           )}
@@ -872,6 +898,29 @@ export function MorningBrief({
                 })}
               </dl>
             </details>
+          )}
+          {briefOrders.length > 0 && (
+            <section className="linked-dealer-orders" aria-labelledby={`${heading}-dealer-orders`}>
+              <h2 id={`${heading}-dealer-orders`}>Collections and dealer orders</h2>
+              <ul>
+                {(showAllLinkedOrders ? linkedOrders : briefOrders).map((journey, index) => {
+                  const origin = journey.origin_invoice_record;
+                  return (
+                    <li key={dealerOrderKey(journey)}>
+                      <LinkedDealerOrder journey={journey} showOriginalInvoice onNavigate={onNavigate} />
+                      {origin && index < briefOrders.length && (
+                        <WorkflowReply identity={identity} kind="collections" subscriptionId={origin.subscription_id} caseId={origin.case_id} reportingTimezone={reportingTimezone} onOpenSource={onOpenSource} />
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+              {linkedOrders.length > briefOrders.length && (
+                <button type="button" className="morning-brief-button" aria-expanded={showAllLinkedOrders} onClick={() => setShowAllLinkedOrders((show) => !show)}>
+                  {showAllLinkedOrders ? "Show fewer linked orders" : "Show all linked orders"}
+                </button>
+              )}
+            </section>
           )}
         </section>
 
@@ -1007,12 +1056,16 @@ export function MorningBrief({
                               {largestReviewedInvoice.headline}
                             </span>
                           </BriefLink>
-                          <WorkflowReply
-                            identity={identity}
-                            workspace={largestReviewedWorkspace}
-                            item={largestReviewedInvoice}
-                            onOpenSource={onOpenSource}
-                          />
+                          {!dealerOrderCases.has(largestReviewedInvoice.key) && (
+                            <WorkflowReply
+                              identity={identity}
+                              kind="collections"
+                              subscriptionId={largestReviewedInvoice.subscriptionId}
+                              caseId={largestReviewedInvoice.caseId}
+                              reportingTimezone={largestReviewedWorkspace.reporting_timezone}
+                              onOpenSource={onOpenSource}
+                            />
+                          )}
                           {largestHasNoActiveFollowUp && (
                             <small>
                               Outside automatic collections follow-up.
@@ -1047,8 +1100,8 @@ export function MorningBrief({
                 >
                   Open {visibilityGap.title}
                 </BriefLink>
-                {(gapWorkspace.kind === "collections" || gapWorkspace.kind === "dispatch") && (
-                  <WorkflowReply identity={identity} workspace={gapWorkspace} item={visibilityGap} onOpenSource={onOpenSource} />
+                {(gapWorkspace.kind === "dispatch" || (gapWorkspace.kind === "collections" && !dealerOrderCases.has(visibilityGap.key))) && (
+                  <WorkflowReply identity={identity} kind={gapWorkspace.kind} subscriptionId={visibilityGap.subscriptionId} caseId={visibilityGap.caseId} reportingTimezone={gapWorkspace.reporting_timezone} onOpenSource={onOpenSource} />
                 )}
               </>
             ) : (
@@ -1076,6 +1129,7 @@ export function MorningBrief({
             items={facts.outcomes}
             bySubscription={bySubscription}
             onNavigate={onNavigate}
+            dealerOrderCases={dealerOrderCases}
           />
         </section>
       )}
@@ -1091,6 +1145,7 @@ export function MorningBrief({
               items={otherFollowUps}
               bySubscription={bySubscription}
               onNavigate={onNavigate}
+              dealerOrderCases={dealerOrderCases}
             />
           </section>
         )}

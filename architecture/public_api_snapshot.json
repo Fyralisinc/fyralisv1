@@ -70744,6 +70744,22 @@
             "title": "Condition",
             "type": "string"
           },
+          "observation_to_record": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "For an assigned field observation or Finance review, specify the result to bring back and use question for the bounded instruction. Choose the person using evidence of similar work, even when they have not handled this exact case. For existing information, ask a question and omit this field. The host checks authority before assigning the observation.",
+            "title": "Observation To Record"
+          },
           "question": {
             "maxLength": 2000,
             "minLength": 1,
@@ -70779,6 +70795,23 @@
               }
             ],
             "default": null
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "field_observation",
+                  "finance_review"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Use finance_review for inspecting existing bank or accounting records. Use field_observation for making a physical count or inspection. Both require observation_to_record. Leave both fields out when simply asking a question.",
+            "title": "Work Kind"
           }
         },
         "required": [
@@ -71463,6 +71496,22 @@
             "title": "Condition",
             "type": "string"
           },
+          "observation_to_record": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "For an assigned field observation or Finance review, specify the result to bring back and use question for the bounded instruction. Choose the person using evidence of similar work, even when they have not handled this exact case. For existing information, ask a question and omit this field. The host checks authority before assigning the observation.",
+            "title": "Observation To Record"
+          },
           "question": {
             "maxLength": 2000,
             "minLength": 1,
@@ -71498,6 +71547,23 @@
               }
             ],
             "default": null
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "field_observation",
+                  "finance_review"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Use finance_review for inspecting existing bank or accounting records. Use field_observation for making a physical count or inspection. Both require observation_to_record. Leave both fields out when simply asking a question.",
+            "title": "Work Kind"
           }
         },
         "required": [
@@ -71544,6 +71610,46 @@
         "title": "HumanQuestionValue",
         "type": "object"
       },
+      "IssuedInquiryAction": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_result": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Expected Result",
+            "type": "string"
+          },
+          "operation": {
+            "enum": [
+              "count",
+              "inspect",
+              "finance_review"
+            ],
+            "title": "Operation",
+            "type": "string"
+          },
+          "support_entry_version_ids": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Support Entry Version Ids",
+            "type": "array"
+          },
+          "target_object_id": {
+            "title": "Target Object Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation",
+          "target_object_id",
+          "expected_result",
+          "support_entry_version_ids"
+        ],
+        "title": "IssuedInquiryAction",
+        "type": "object"
+      },
       "LearningObservation": {
         "additionalProperties": false,
         "properties": {
@@ -71570,6 +71676,17 @@
     },
     "additionalProperties": false,
     "properties": {
+      "action": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/IssuedInquiryAction"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
       "human_question": {
         "$ref": "#/$defs/CapabilityHumanQuestion"
       },
@@ -71609,6 +71726,22 @@
             "title": "Condition",
             "type": "string"
           },
+          "observation_to_record": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "For an assigned field observation or Finance review, specify the result to bring back and use question for the bounded instruction. Choose the person using evidence of similar work, even when they have not handled this exact case. For existing information, ask a question and omit this field. The host checks authority before assigning the observation.",
+            "title": "Observation To Record"
+          },
           "question": {
             "maxLength": 2000,
             "minLength": 1,
@@ -71644,6 +71777,23 @@
               }
             ],
             "default": null
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "field_observation",
+                  "finance_review"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Use finance_review for inspecting existing bank or accounting records. Use field_observation for making a physical count or inspection. Both require observation_to_record. Leave both fields out when simply asking a question.",
+            "title": "Work Kind"
           }
         },
         "required": [
@@ -71690,6 +71840,46 @@
         "title": "HumanQuestionValue",
         "type": "object"
       },
+      "IssuedInquiryAction": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_result": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Expected Result",
+            "type": "string"
+          },
+          "operation": {
+            "enum": [
+              "count",
+              "inspect",
+              "finance_review"
+            ],
+            "title": "Operation",
+            "type": "string"
+          },
+          "support_entry_version_ids": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Support Entry Version Ids",
+            "type": "array"
+          },
+          "target_object_id": {
+            "title": "Target Object Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation",
+          "target_object_id",
+          "expected_result",
+          "support_entry_version_ids"
+        ],
+        "title": "IssuedInquiryAction",
+        "type": "object"
+      },
       "LearningObservation": {
         "additionalProperties": false,
         "properties": {
@@ -71716,6 +71906,17 @@
     },
     "additionalProperties": false,
     "properties": {
+      "action": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/IssuedInquiryAction"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
       "human_question": {
         "$ref": "#/$defs/CapabilityHumanQuestion"
       },
@@ -71765,6 +71966,11 @@
       "actor_object_id": {
         "title": "Actor Object Id",
         "type": "string"
+      },
+      "may_assign_field_observation": {
+        "default": false,
+        "title": "May Assign Field Observation",
+        "type": "boolean"
       },
       "required_compartments": {
         "default": [],
@@ -72062,6 +72268,22 @@
             "title": "Condition",
             "type": "string"
           },
+          "observation_to_record": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "For an assigned field observation or Finance review, specify the result to bring back and use question for the bounded instruction. Choose the person using evidence of similar work, even when they have not handled this exact case. For existing information, ask a question and omit this field. The host checks authority before assigning the observation.",
+            "title": "Observation To Record"
+          },
           "question": {
             "maxLength": 2000,
             "minLength": 1,
@@ -72097,6 +72319,23 @@
               }
             ],
             "default": null
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "field_observation",
+                  "finance_review"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Use finance_review for inspecting existing bank or accounting records. Use field_observation for making a physical count or inspection. Both require observation_to_record. Leave both fields out when simply asking a question.",
+            "title": "Work Kind"
           }
         },
         "required": [
@@ -74621,6 +74860,11 @@
       "actor_object_id": {
         "title": "Actor Object Id",
         "type": "string"
+      },
+      "may_assign_field_observation": {
+        "default": false,
+        "title": "May Assign Field Observation",
+        "type": "boolean"
       },
       "required_compartments": {
         "default": [],
@@ -85175,6 +85419,15 @@
           "type": "string"
         },
         "title": "Delegation Owner Object Ids",
+        "type": "array",
+        "uniqueItems": true
+      },
+      "field_observation_owner_object_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Field Observation Owner Object Ids",
         "type": "array",
         "uniqueItems": true
       },
@@ -98038,6 +98291,18 @@
           "evidence_id": {
             "title": "Evidence Id",
             "type": "string"
+          },
+          "question_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Question Id"
           },
           "reported_at": {
             "format": "date-time",
@@ -216689,6 +216954,22 @@
         "title": "Condition",
         "type": "string"
       },
+      "observation_to_record": {
+        "anyOf": [
+          {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "For an assigned field observation or Finance review, specify the result to bring back and use question for the bounded instruction. Choose the person using evidence of similar work, even when they have not handled this exact case. For existing information, ask a question and omit this field. The host checks authority before assigning the observation.",
+        "title": "Observation To Record"
+      },
       "question": {
         "maxLength": 2000,
         "minLength": 1,
@@ -216724,6 +217005,23 @@
           }
         ],
         "default": null
+      },
+      "work_kind": {
+        "anyOf": [
+          {
+            "enum": [
+              "field_observation",
+              "finance_review"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Use finance_review for inspecting existing bank or accounting records. Use field_observation for making a physical count or inspection. Both require observation_to_record. Leave both fields out when simply asking a question.",
+        "title": "Work Kind"
       }
     },
     "required": [
@@ -217097,6 +217395,194 @@
       "expected_understanding",
       "why_it_matters",
       "why_ask_now"
+    ]
+  },
+  "fyralis.semantic_loop.capability_inquiries.InquiryNextAction": {
+    "$defs": {
+      "InquiryActionOption": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "use_record",
+              "ask",
+              "assign",
+              "request_authorization",
+              "wait"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "observations": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 4,
+            "title": "Observations",
+            "type": "array"
+          },
+          "reason": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "recipient_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Recipient Object Id"
+          },
+          "status": {
+            "enum": [
+              "ready",
+              "blocked",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "unmet_prerequisite": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Unmet Prerequisite"
+          }
+        },
+        "required": [
+          "kind",
+          "status",
+          "reason"
+        ],
+        "title": "InquiryActionOption",
+        "type": "object"
+      },
+      "InquiryAssignment": {
+        "additionalProperties": false,
+        "properties": {
+          "operation": {
+            "enum": [
+              "count",
+              "inspect",
+              "finance_review"
+            ],
+            "title": "Operation",
+            "type": "string"
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/LearningObservation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "target_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Target Object Id"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "title": "InquiryAssignment",
+        "type": "object"
+      },
+      "LearningObservation": {
+        "additionalProperties": false,
+        "properties": {
+          "entry_version_id": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Entry Version Id",
+            "type": "string"
+          },
+          "quote": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Quote",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry_version_id",
+          "quote"
+        ],
+        "title": "LearningObservation",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "assignment": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/InquiryAssignment"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "chosen": {
+        "enum": [
+          "use_record",
+          "ask",
+          "assign",
+          "request_authorization",
+          "wait"
+        ],
+        "title": "Chosen",
+        "type": "string"
+      },
+      "evidence_needed": {
+        "maxLength": 1000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Evidence Needed",
+        "type": "string"
+      },
+      "options": {
+        "items": {
+          "$ref": "#/$defs/InquiryActionOption"
+        },
+        "maxItems": 5,
+        "minItems": 1,
+        "title": "Options",
+        "type": "array"
+      }
+    },
+    "required": [
+      "evidence_needed",
+      "chosen",
+      "options"
     ]
   },
   "fyralis.semantic_loop.capability_operations.AcceptanceInput": {
@@ -218065,6 +218551,22 @@
             "title": "Condition",
             "type": "string"
           },
+          "observation_to_record": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "For an assigned field observation or Finance review, specify the result to bring back and use question for the bounded instruction. Choose the person using evidence of similar work, even when they have not handled this exact case. For existing information, ask a question and omit this field. The host checks authority before assigning the observation.",
+            "title": "Observation To Record"
+          },
           "question": {
             "maxLength": 2000,
             "minLength": 1,
@@ -218100,6 +218602,23 @@
               }
             ],
             "default": null
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "field_observation",
+                  "finance_review"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Use finance_review for inspecting existing bank or accounting records. Use field_observation for making a physical count or inspection. Both require observation_to_record. Leave both fields out when simply asking a question.",
+            "title": "Work Kind"
           }
         },
         "required": [
@@ -218979,6 +219498,22 @@
             "title": "Condition",
             "type": "string"
           },
+          "observation_to_record": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "For an assigned field observation or Finance review, specify the result to bring back and use question for the bounded instruction. Choose the person using evidence of similar work, even when they have not handled this exact case. For existing information, ask a question and omit this field. The host checks authority before assigning the observation.",
+            "title": "Observation To Record"
+          },
           "question": {
             "maxLength": 2000,
             "minLength": 1,
@@ -219014,6 +219549,23 @@
               }
             ],
             "default": null
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "field_observation",
+                  "finance_review"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Use finance_review for inspecting existing bank or accounting records. Use field_observation for making a physical count or inspection. Both require observation_to_record. Leave both fields out when simply asking a question.",
+            "title": "Work Kind"
           }
         },
         "required": [
@@ -235866,6 +236418,22 @@
             "title": "Condition",
             "type": "string"
           },
+          "observation_to_record": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "For an assigned field observation or Finance review, specify the result to bring back and use question for the bounded instruction. Choose the person using evidence of similar work, even when they have not handled this exact case. For existing information, ask a question and omit this field. The host checks authority before assigning the observation.",
+            "title": "Observation To Record"
+          },
           "question": {
             "maxLength": 2000,
             "minLength": 1,
@@ -235901,6 +236469,23 @@
               }
             ],
             "default": null
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "field_observation",
+                  "finance_review"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Use finance_review for inspecting existing bank or accounting records. Use field_observation for making a physical count or inspection. Both require observation_to_record. Leave both fields out when simply asking a question.",
+            "title": "Work Kind"
           }
         },
         "required": [
@@ -236097,6 +236682,172 @@
         "title": "HumanQuestionValue",
         "type": "object"
       },
+      "InquiryActionOption": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "use_record",
+              "ask",
+              "assign",
+              "request_authorization",
+              "wait"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "observations": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 4,
+            "title": "Observations",
+            "type": "array"
+          },
+          "reason": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "recipient_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Recipient Object Id"
+          },
+          "status": {
+            "enum": [
+              "ready",
+              "blocked",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "unmet_prerequisite": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Unmet Prerequisite"
+          }
+        },
+        "required": [
+          "kind",
+          "status",
+          "reason"
+        ],
+        "title": "InquiryActionOption",
+        "type": "object"
+      },
+      "InquiryAssignment": {
+        "additionalProperties": false,
+        "properties": {
+          "operation": {
+            "enum": [
+              "count",
+              "inspect",
+              "finance_review"
+            ],
+            "title": "Operation",
+            "type": "string"
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/LearningObservation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "target_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Target Object Id"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "title": "InquiryAssignment",
+        "type": "object"
+      },
+      "InquiryNextAction": {
+        "additionalProperties": false,
+        "description": "One decision about the next useful evidence on the existing inquiry.",
+        "properties": {
+          "assignment": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/InquiryAssignment"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "chosen": {
+            "enum": [
+              "use_record",
+              "ask",
+              "assign",
+              "request_authorization",
+              "wait"
+            ],
+            "title": "Chosen",
+            "type": "string"
+          },
+          "evidence_needed": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Evidence Needed",
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/$defs/InquiryActionOption"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Options",
+            "type": "array"
+          }
+        },
+        "required": [
+          "evidence_needed",
+          "chosen",
+          "options"
+        ],
+        "title": "InquiryNextAction",
+        "type": "object"
+      },
       "LearningAssessedCase": {
         "additionalProperties": false,
         "properties": {
@@ -236248,6 +236999,17 @@
             "default": false,
             "title": "Keep Inquiry Open",
             "type": "boolean"
+          },
+          "next_action": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/InquiryNextAction"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           },
           "proposal": {
             "anyOf": [
@@ -240313,6 +241075,22 @@
             "title": "Condition",
             "type": "string"
           },
+          "observation_to_record": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "For an assigned field observation or Finance review, specify the result to bring back and use question for the bounded instruction. Choose the person using evidence of similar work, even when they have not handled this exact case. For existing information, ask a question and omit this field. The host checks authority before assigning the observation.",
+            "title": "Observation To Record"
+          },
           "question": {
             "maxLength": 2000,
             "minLength": 1,
@@ -240348,6 +241126,23 @@
               }
             ],
             "default": null
+          },
+          "work_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "field_observation",
+                  "finance_review"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Use finance_review for inspecting existing bank or accounting records. Use field_observation for making a physical count or inspection. Both require observation_to_record. Leave both fields out when simply asking a question.",
+            "title": "Work Kind"
           }
         },
         "required": [
@@ -240542,6 +241337,172 @@
           "why_ask_now"
         ],
         "title": "HumanQuestionValue",
+        "type": "object"
+      },
+      "InquiryActionOption": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "use_record",
+              "ask",
+              "assign",
+              "request_authorization",
+              "wait"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "observations": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 4,
+            "title": "Observations",
+            "type": "array"
+          },
+          "reason": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "recipient_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Recipient Object Id"
+          },
+          "status": {
+            "enum": [
+              "ready",
+              "blocked",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "unmet_prerequisite": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Unmet Prerequisite"
+          }
+        },
+        "required": [
+          "kind",
+          "status",
+          "reason"
+        ],
+        "title": "InquiryActionOption",
+        "type": "object"
+      },
+      "InquiryAssignment": {
+        "additionalProperties": false,
+        "properties": {
+          "operation": {
+            "enum": [
+              "count",
+              "inspect",
+              "finance_review"
+            ],
+            "title": "Operation",
+            "type": "string"
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/LearningObservation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "target_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Target Object Id"
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "title": "InquiryAssignment",
+        "type": "object"
+      },
+      "InquiryNextAction": {
+        "additionalProperties": false,
+        "description": "One decision about the next useful evidence on the existing inquiry.",
+        "properties": {
+          "assignment": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/InquiryAssignment"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "chosen": {
+            "enum": [
+              "use_record",
+              "ask",
+              "assign",
+              "request_authorization",
+              "wait"
+            ],
+            "title": "Chosen",
+            "type": "string"
+          },
+          "evidence_needed": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Evidence Needed",
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/$defs/InquiryActionOption"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Options",
+            "type": "array"
+          }
+        },
+        "required": [
+          "evidence_needed",
+          "chosen",
+          "options"
+        ],
+        "title": "InquiryNextAction",
         "type": "object"
       },
       "LearningAssessedCase": {
@@ -240926,6 +241887,17 @@
         "default": false,
         "title": "Keep Inquiry Open",
         "type": "boolean"
+      },
+      "next_action": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/InquiryNextAction"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
       },
       "proposal": {
         "anyOf": [
