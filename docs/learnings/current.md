@@ -1,5 +1,9 @@
 # Current implementation context
 
+## 2026-12-08 — Preserve confirmed State when a new inquiry needs review
+
+The signed W90 rerun saved its attributed Dispatch finding and continued the same inquiry with one real model call. The provider-free replay separately forces a blocked opening alongside the valid finding and checks the persisted Evidence basis and durable replay. The new regression is required for the Shaurya pilot and source-bound inquiry qualification. [Incident and release proof](../reports/shaurya-dispatch-assimilation-containment-20261208.md)
+
 ## 2026-12-07 — Offer authorized evidence work to Learning
 
 The host-owned Learning worker issues available operations against exact work subjects in the current evidence. Learning chooses a subject, operation and person. The host compiles the same signed request as before and checks permission again at submission, issuance and delivery. The Orders worker publishes the accepted credit decision on its exact linked invoice as a separate observation under both source permissions. [Host settlement regression](../../tests/providers/test_learning_operational_invariants.py) · [Signed dealer order](../../tests/product/test_shaurya_linked_dealer_order.py)

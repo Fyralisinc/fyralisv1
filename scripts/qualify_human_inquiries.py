@@ -55,6 +55,8 @@ def main() -> int:
             "tests/capabilities/test_source_support_loop.py",
             "tests/providers/test_state_source_support.py",
             "tests/providers/test_dynamic_investigation_schema.py",
+            "tests/semantic_loop/test_assimilation_inquiry_containment.py",
+            "tests/providers/test_codex_cli.py::test_inline_provider_only_offers_inquiry_opening_with_lookup",
             "tests/providers/test_source_claim_precision.py",
             "tests/providers/test_ask_correction_wording.py",
             "tests/app/test_inquiry_update_handoff.py",

@@ -3,6 +3,7 @@
 import asyncio
 import hashlib
 import re
+from contextlib import nullcontext
 from datetime import date
 from typing import Annotated, Literal
 
@@ -341,8 +342,10 @@ class WorkspaceAttention:
         return tuple({item.item_id: item for item in items}.values())
 
     def read(self, principal: PrincipalContext) -> AttentionInbox:
-        items = self._items(principal)
-        journeys = self.workspace.dealer_order_journeys(principal) if self.workspace else ()
+        service = self.workspace.cases if self.workspace is not None else None
+        with service.workspace_read_authority(principal) if service is not None else nullcontext():
+            items = self._items(principal)
+            journeys = self.workspace.dealer_order_journeys(principal) if self.workspace else ()
         if not items:
             return AttentionInbox(items=(), dealer_order_journeys=journeys)
         with self.connect() as db:

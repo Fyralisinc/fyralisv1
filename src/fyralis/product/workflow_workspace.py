@@ -6,6 +6,7 @@ import hashlib
 import re
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Sequence
+from contextlib import nullcontext
 from datetime import date, datetime
 from decimal import Decimal
 from typing import TYPE_CHECKING, Literal, cast
@@ -467,7 +468,9 @@ class WorkflowWorkspace:
         case_id: str | None = None,
         offset: int = 0,
     ) -> WorkflowWorkspaceDetail:
-        detail, _, _ = self._detail(principal, kind, subscription_id, case_id, offset)
+        service = self.cases
+        with service.workspace_read_authority(principal) if service is not None else nullcontext():
+            detail, _, _ = self._detail(principal, kind, subscription_id, case_id, offset)
         return detail
 
     def follow_up_records(
@@ -475,9 +478,10 @@ class WorkflowWorkspace:
         selectors: set[str],
     ) -> dict[str, tuple[DomainRecord, str]]:
         """Use one current source comparison to sign the requested exact record routes."""
-        _, _, records = self._detail(
-            principal, kind, subscription_id, None, follow_up_selectors=selectors,
-        )
+        with self._native().workspace_read_authority(principal):
+            _, _, records = self._detail(
+                principal, kind, subscription_id, None, follow_up_selectors=selectors,
+            )
         return records
 
     def visible_follow_up_sources(

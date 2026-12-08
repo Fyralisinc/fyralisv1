@@ -39,6 +39,11 @@ jobs:
         run: |
           npm --prefix web test -- src/app/WorkflowWorkspace.test.tsx src/app/ShauryaInbox.test.tsx src/app/StaffQuestions.test.tsx src/app/MorningBrief.test.tsx src/app/ShauryaShell.test.tsx src/app/AskConversationContext.test.tsx src/state/ui.test.ts
           VITE_FYRALIS_RELEASE_ID="$GITHUB_SHA" npm --prefix web run build
+      - name: Preserve findings when an inquiry is unavailable
+        run: |
+          uv run --frozen pytest -q \
+            tests/semantic_loop/test_assimilation_inquiry_containment.py \
+            tests/providers/test_codex_cli.py::test_inline_provider_only_offers_inquiry_opening_with_lookup
       - name: Exercise signed roles, handoffs and renewed questions
         run: |
           uv run --frozen pytest -q \

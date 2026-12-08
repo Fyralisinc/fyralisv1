@@ -9,6 +9,7 @@ from psycopg_pool import ConnectionPool
 
 from fyralis.app.database_scope import reset_pool_connection
 from fyralis.app.staff_preset_runtime import StaffPresetInputs
+from fyralis.connectors.operations import workflow_records
 from fyralis.connectors.operations.workflow_records import RECORDS_CHECK
 from fyralis.foundation import FrozenClock
 from fyralis.tools import PostgresToolAuthority
@@ -470,7 +471,7 @@ def test_signed_evidence_requests_follow_row_status_across_workflows(
         asyncio.run(journey(pool.connection))
 
 
-async def dispatch_overage_journey(connect, tmp_path, *, ask_model=None):
+async def dispatch_overage_journey(connect, tmp_path, *, ask_model=None, comparison_count=None):
     host = _host(connect, tmp_path, {"dispatch": _CASES["dispatch"]}, ask_model=ask_model)
     ceo = await host.session(host.owner, shaurya_workspace=True, shaurya_follow_up_issuer=True)
     puja = await host.session("receiving", shaurya_workspace=True)
@@ -530,6 +531,13 @@ async def dispatch_overage_journey(connect, tmp_path, *, ask_model=None):
     for followup_id, _, note in receipts.values():
         assert before[followup_id]["latest_update"]["text"] == note
         assert not before[followup_id].get("dispatch_reconciled")
+    if comparison_count is not None:
+        already_compared = comparison_count()
+        detail, _ = await ceo("GET", path)
+        assert detail["selected_record"] is None and detail["domain"] is not None
+        reread = statuses((await ceo("GET", attention_path))[0])
+        assert reread == before
+        assert comparison_count() == already_compared, "Repeated signed reads rebuilt an unchanged comparison"
     corrected = [
         payloads[notes][0] | {"unloaded": "480", "accepted": "480"},
         payloads[notes][1],
@@ -552,9 +560,22 @@ async def dispatch_overage_journey(connect, tmp_path, *, ask_model=None):
     return host, ceo, receipts, after
 
 
-def test_dispatch_overage_followups_track_signed_reconciliation(postgres_database_url, tmp_path):
+def test_dispatch_overage_followups_track_signed_reconciliation(
+    postgres_database_url, tmp_path, monkeypatch,
+):
+    comparisons = 0
+    index = workflow_records._index
+
+    def count_index(*args, **kwargs):
+        nonlocal comparisons
+        comparisons += 1
+        return index(*args, **kwargs)
+
+    monkeypatch.setattr(workflow_records, "_index", count_index)
     with ConnectionPool(
         postgres_database_url, min_size=1, max_size=6, reset=reset_pool_connection,
     ) as pool:
         pool.wait(timeout=15)
-        asyncio.run(dispatch_overage_journey(pool.connection, tmp_path))
+        asyncio.run(dispatch_overage_journey(
+            pool.connection, tmp_path, comparison_count=lambda: comparisons,
+        ))

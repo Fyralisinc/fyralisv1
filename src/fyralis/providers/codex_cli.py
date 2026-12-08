@@ -692,8 +692,27 @@ class CodexCliProvider:
                 "generic_proposal_validation_unsupported: use native reconciliation staging "
                 "or ordinary canonical final admission"
             )
+
+        def with_available_tools(turn: SemanticTurnRequest) -> SemanticTurnRequest:
+            if (
+                lookup_investigations is None
+                and turn.mode == RunMode.ASSIMILATE
+                and turn.phase != SemanticPhase.SEMANTIC_REPAIR
+                and SemanticToolName.OPEN_INVESTIGATION in turn.allowed_tools
+            ):
+                # This transport cannot complete the required novelty review.
+                # Use one projection for both the instructions and the response schema.
+                return turn.model_copy(update={
+                    "allowed_tools": tuple(
+                        tool for tool in turn.allowed_tools
+                        if tool != SemanticToolName.OPEN_INVESTIGATION
+                    ),
+                    "remaining_new_investigations": 0,
+                })
+            return turn
+
         with self._search_runner(
-            request,
+            with_available_tools(request),
             execute_search,
             code_search_enabled=True,
             lookup_investigations=lookup_investigations,
@@ -706,11 +725,11 @@ class CodexCliProvider:
             )
             if lookup_goals is not None
             else None,
-            refresh_context=(lambda: _provider_payload(current_turn()))
+            refresh_context=(lambda: _provider_payload(with_available_tools(current_turn())))
             if lookup_goals is not None
             else None,
         ) as runner:
-            return self._deliberate(request, runner)
+            return self._deliberate(with_available_tools(request), runner)
 
     def reconcile_with_identity(
         self,
