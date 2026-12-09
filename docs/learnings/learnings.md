@@ -1,5 +1,15 @@
 # Engineering learnings
 
+## 2026-12-09 — Include work before durable semantic scope admission
+
+A source revision may pass intake and then fail before a Reconciliation scope exists. Coverage
+derived only from scopes and ASSIMILATE routes incorrectly says there is no known pending work.
+Count visible unpublished revision routes at the existing coverage owner; test the trusted warning
+through both channels, current authority withdrawal/restoration and a frozen Evidence cutoff.
+Do not turn an inaccessible historical predecessor into ordinary readable Evidence to clear this
+warning. Initial State, current-original Q/A, refreshed State and reviewed effects need separate
+acceptance evidence. [Executed failure and correction](../reports/sap-b1-ceo-e2e-20261209.md).
+
 ## 2026-12-07 — Prove stable identity, complete reviews and actual gateway consumers
 
 Do not hash a serialized permission policy into installation identity. Frozenset iteration changed

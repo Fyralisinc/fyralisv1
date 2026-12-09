@@ -1874,8 +1874,14 @@ class PostgresReconciliationStore:
                     SELECT 'route' AS kind, event_id AS unit_id, evidence_id,
                            status, created_at AS changed_at
                     FROM evidence.route_outbox
-                    WHERE tenant_id = %s AND semantic_route = 'assimilate'
+                    WHERE tenant_id = %s AND semantic_route IN ('assimilate','reconcile')
                       AND status <> 'published'
+                      -- A revision may fail before it creates a reconciliation scope.
+                      -- Count that pending work using the currently visible successor;
+                      -- never expose an inaccessible predecessor or withdrawn source.
+                      AND (semantic_route='assimilate'
+                           OR evidence.current_document_evidence_visible(
+                               tenant_id,evidence_id,%s,%s::text[]))
                     UNION ALL
                     SELECT 'job' AS kind, event_id AS unit_id, evidence_id,
                            status, updated_at AS changed_at
@@ -1993,6 +1999,8 @@ class PostgresReconciliationStore:
                 (
                     str(tenant_id),
                     str(tenant_id),
+                    str(principal.principal_id),
+                    sorted(principal.compartments),
                     str(tenant_id),
                     str(tenant_id),
                     str(tenant_id),

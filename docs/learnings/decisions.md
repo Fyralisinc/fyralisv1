@@ -1,5 +1,14 @@
 # Decision record
 
+## 2026-12-09 — Bind short Work confirmation to an exact delivered native review
+
+Use the existing pending-action custody for `work.read` decision reviews. Only a validated native
+WorkFrame with a complete `decision_review_basis` produces the Work-control marker, version, wait
+and digest. Confirm reuses the existing native command, sender/chat/cutoff and publication guards.
+Oversized review refusal removes this binding. No new approval store, migration, generic natural
+language executor or permission grant is introduced. Keep SAP's superseded-head visibility guard;
+the separate State-refresh defect remains an open native Reconciliation requirement. [Evidence](../reports/sap-b1-ceo-e2e-20261209.md).
+
 ## 2026-12-07 — Close native-owner Gateway V1 with exact candidate and profile boundaries
 
 P0-P7 engineering is COMPLETE for the selected full-standard OFFLINE profile. Registration binds

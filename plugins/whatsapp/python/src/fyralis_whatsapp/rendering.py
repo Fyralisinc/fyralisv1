@@ -67,7 +67,7 @@ def render_workspace_decision(payload: dict[str, Any]) -> str | None:
             "Expires: " + prompt.expires_at.isoformat(),
             "Complete native review basis:",
             canonical_json(basis),
-            "To approve exactly this version and action, send:",
+            "To approve exactly this version and action, reply Confirm, or send:",
             "/workspace work.control " + canonical_json(command),
         )
     )

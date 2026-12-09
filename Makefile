@@ -81,7 +81,8 @@ test-gateway-installed: test-gateway-packaging
 
 test-gateway-integrated: consolidation-check
 	PYTHONPATH=src:. .venv/bin/python -m pytest -x --tb=short -s \
-	  tests/execution/test_required_decisions.py tests/e2e/test_gateway_core_journey.py
+	  tests/execution/test_required_decisions.py tests/e2e/test_gateway_core_journey.py \
+	  tests/e2e/test_sap_b1_ceo_company.py
 
 test-gateway-boundaries: consolidation-check
 	PYTHONPATH=src:. .venv/bin/python -m pytest -x --tb=short \

@@ -74,6 +74,12 @@ Repeated frame/audit history is omitted. Every required byte must fit the existi
 limit; an oversized complete basis returns safe feedback without a partial digest/approval command.
 The native Work owner still rechecks requester, version, source, expiry, results and exact action.
 
+After a complete `work.read` decision review has reached the same WhatsApp chat, the CEO can
+reply **Confirm** to approve that exact version, wait and basis. A pending or oversized review
+cannot authorize this reply. Source withdrawal, expiry or a changed Work still requires correction
+and a fresh review. This uses the existing Work control path; a generic command without a delivered
+exact review gains no approval authority. [Synthetic company proof and current limits](../reports/sap-b1-ceo-e2e-20261209.md).
+
 ## Active source paths
 
 Both configured SAP poll compositions and the existing retained foreground sync use the explicit

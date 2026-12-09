@@ -1,5 +1,28 @@
 # Implementation journey
 
+## 2026-12-09 — Test a synthetic SAP company through both CEO channels
+
+From consolidated `ec66b92b`, add a controlled distributor dataset and reuse the native source,
+identity/Assimilation, Ask, Work and channel custody owners. Test ten initial records, three
+invoice revisions, exact currency-separated receivables and reviewed artifact execution initiated
+through web and WhatsApp. Scripted authors and provider/edge fixtures remain explicit.
+
+The positive maintained-State refresh attempt exposed a current-head/predecessor conflict:
+Reconciliation cannot read the superseded SAP invoice. Preserve the ordinary visibility guard;
+stale State is withheld. This requirement remains OPEN, not partner-blocked or qualified by a
+passing containment assertion. The latest original still supports Q/A and reviewed native Work.
+
+Fix a separate reporting defect: unpublished RECONCILE routes were omitted before scope creation,
+so answers could incorrectly report no known unsettled processing after this failure. Count the
+freshly visible successor's pending route in native coverage, preserving permissions, cutoff,
+source-withdrawal and explicit restoration checks. [Proof, remaining gap and limits](../reports/sap-b1-ceo-e2e-20261209.md).
+
+The natural Work-confirm experiment also exposed a missing binding after a complete delivered
+`work.read` review. Retain its native version/wait/digest as the existing pending action, then route
+Confirm through Work control. Physical delivery cutoff, same chat/principal, oversized-review
+suppression, current authority and native idempotency remain the guards; generic free-form commands
+do not acquire approval. The renderer now explains this existing-review confirmation option.
+
 ## 2026-12-07 — Complete selected-profile Gateway Core V1 engineering
 
 Current position: **P0-P7 engineering COMPLETE for the selected full-standard OFFLINE profile**.
