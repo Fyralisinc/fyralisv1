@@ -1,5 +1,15 @@
 # Decision record
 
+## 2026-12-09 — Keep SAP Collections extraction separate from Finance admission
+
+Use the existing native capture, coverage and permissions system for the
+Invoices and IncomingPayments pair. Keep the expanded database and DI API
+projection opt-in, with its own schema and query versions. Publish Collections
+inputs through the existing reviewed file import only after paid-to-date and
+an independent Finance control agree with the gross invoice less payments at
+an explicitly declared cutoff. Support the first NPR invoice use case. Post
+dates alone cannot establish historical or intraday coverage.
+
 ## 2026-12-07 — Close native-owner Gateway V1 with exact candidate and profile boundaries
 
 P0-P7 engineering is COMPLETE for the selected full-standard OFFLINE profile. Registration binds

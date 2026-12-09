@@ -108,7 +108,7 @@ internal sealed class WindowsCompany : IComCompany
     public int LastErrorCode() { lifetime.AssertOwner(); ledger.ErrorCode(); return Integer((object?)raw.GetLastErrorCode()); }
     public IComBusinessObject BusinessObject(BusinessKind kind) => Call<IComBusinessObject>(() =>
     {
-        if (kind is not (BusinessKind.Items or BusinessKind.BusinessPartners or BusinessKind.Orders or BusinessKind.Invoices))
+        if (kind is not (BusinessKind.Items or BusinessKind.BusinessPartners or BusinessKind.Orders or BusinessKind.Invoices or BusinessKind.IncomingPayments))
             throw new DiAutomationFailure("di_profile_mismatch");
         object value = raw.GetBusinessObject((int)kind); lifetime.Own(value, OwnedComKind.BusinessObject);
         return new WindowsBusiness(this, value, kind, lifetime, ledger);
@@ -147,7 +147,7 @@ internal sealed class WindowsBusiness(WindowsCompany company, object value, Busi
     }, "di_object_read_failed");
     public bool GetByEntry(int entry) => company.Call(() =>
     {
-        if (kind is not (BusinessKind.Orders or BusinessKind.Invoices)) throw new DiAutomationFailure("di_key_type_mismatch");
+        if (kind is not (BusinessKind.Orders or BusinessKind.Invoices or BusinessKind.IncomingPayments)) throw new DiAutomationFailure("di_key_type_mismatch");
         return WindowsCompany.Boolean((object?)raw.GetByKey(entry));
     }, "di_object_read_failed");
     public string Code => company.Call(() =>
@@ -163,7 +163,7 @@ internal sealed class WindowsBusiness(WindowsCompany company, object value, Busi
     public int Entry => company.Call(() =>
     {
         ledger.PropertyRead();
-        if (kind is not (BusinessKind.Orders or BusinessKind.Invoices)) throw new DiAutomationFailure("di_key_type_mismatch");
+        if (kind is not (BusinessKind.Orders or BusinessKind.Invoices or BusinessKind.IncomingPayments)) throw new DiAutomationFailure("di_key_type_mismatch");
         return WindowsCompany.Integer((object?)raw.DocEntry);
     });
     public void Dispose() => lifetime.Release((object)raw);

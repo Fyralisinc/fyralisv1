@@ -6,17 +6,19 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal, DecimalException
-from typing import Final, Literal
+from typing import Final, cast
 from urllib.parse import quote
 
 from pydantic import Field, model_validator
 
 from fyralis.connectors import (
     REAL_CONFIG_ADAPTER,
+    SAP_B1_RESOURCE_KEYS,
     SapB1AlternateConfig,
     SapB1Failure,
     SapB1PageV1,
     SapB1RealConfigV2,
+    SapB1Resource,
     alternate_ingress,
     decode_extraction,
     decode_native_extraction_v2,
@@ -48,12 +50,7 @@ SAP_GROUNDING_POLICY: Final = "sap-b1-resource-v1"
 SAP_NORMALIZER_VERSION: Final = "sap-b1-observation-normalizer-v1"
 SAP_REFERENCE_NAMESPACE: Final = "sap_b1.resource.identity.v1"
 SAP_RELATIONSHIP: Final = "record_belongs_to_sap_b1_resource"
-SAP_RESOURCES: Final[tuple[Literal["Items", "BusinessPartners", "Orders", "Invoices"], ...]] = (
-    "Items",
-    "BusinessPartners",
-    "Orders",
-    "Invoices",
-)
+SAP_RESOURCES: Final[tuple[SapB1Resource, ...]] = tuple(SAP_B1_RESOURCE_KEYS)
 
 
 def sap_source_prefix(source: str) -> str:
@@ -69,7 +66,7 @@ class TrustedSapB1AuthorityV1(Contract):
     installation: TrustedSourceAuthorityV1
     authority_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
     required_compartments: frozenset[str] = Field(min_length=1)
-    allowed_resources: tuple[Literal["Items", "BusinessPartners", "Orders", "Invoices"], ...]
+    allowed_resources: tuple[SapB1Resource, ...]
 
     @model_validator(mode="after")
     def bound(self) -> "TrustedSapB1AuthorityV1":
@@ -198,12 +195,12 @@ def sap_b1_envelope_format_matches(
         ):
             return False
         try:
-            record = decode_projected_record_v2(config.resource, payload.content)
+            record = decode_projected_record_v2(
+                config.resource, payload.content, profile_version=config.profile_version
+            )
         except SapB1Failure:
             return False
-        key_name = {"Items": "ItemCode", "BusinessPartners": "CardCode"}.get(
-            config.resource, "DocEntry"
-        )
+        key_name = SAP_B1_RESOURCE_KEYS[config.resource]
         source = sap_source_prefix(str(authority.installation.source_instance_id))
         return payload.source_item_key == (
             f"{source}/{config.resource}/{quote(str(record[key_name]), safe='')}"
@@ -288,22 +285,20 @@ def adapt_sap_b1_snapshot_v1(
     ):
         return reject(AdapterRejectionReasonV1.ACCESS_ASSERTION_MISMATCH)
     try:
-        record = (
-            decode_projected_record_v2(str(resource), payload.content)
-            if isinstance(trusted, TrustedSapB1RealAuthorityV2)
-            else decode_projected_record_v1(payload.content)
-            if isinstance(trusted, TrustedSapB1AlternateAuthorityV1)
-            else json.loads(payload.content, parse_float=Decimal)
-        )
+        selected_resource = cast(SapB1Resource, resource)
+        if isinstance(trusted, TrustedSapB1RealAuthorityV2):
+            config = next(c for c in trusted.approved_configs if c.resource == selected_resource)
+            record = decode_projected_record_v2(
+                selected_resource, payload.content, profile_version=config.profile_version
+            )
+        elif isinstance(trusted, TrustedSapB1AlternateAuthorityV1):
+            record = decode_projected_record_v1(payload.content)
+        else:
+            record = json.loads(payload.content, parse_float=Decimal)
         if not isinstance(record, dict):
             raise ValueError()
         canonical_content = sap_b1_canonical_json(record)
-        key_name = {
-            "Items": "ItemCode",
-            "BusinessPartners": "CardCode",
-            "Orders": "DocEntry",
-            "Invoices": "DocEntry",
-        }[str(resource)]
+        key_name = SAP_B1_RESOURCE_KEYS[selected_resource]
         key = record.get(key_name)
         if (key_name == "DocEntry" and (type(key) is not int or key < 0)) or (
             key_name != "DocEntry" and (not isinstance(key, str) or not key)

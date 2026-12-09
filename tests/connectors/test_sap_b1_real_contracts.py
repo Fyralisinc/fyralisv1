@@ -1,15 +1,29 @@
 """Fabricated V2 declaration proof, separate from engine, SDK and SAP qualification."""
 
+from decimal import Decimal
+
 import pytest
 from pydantic import ValidationError
 
 from fyralis.connectors.sap_b1.alternate_types import METHOD_CONFIG_ADAPTER
+from fyralis.connectors.sap_b1.extraction_v2 import (
+    decode_native_extraction_v2,
+    encode_native_extraction_v2,
+)
+from fyralis.connectors.sap_b1.mapping import (
+    COLLECTIONS_PROFILE_V1,
+    assemble_native_documents_v2,
+    fixed_query_v2,
+    resource_manifest_v2,
+)
 from fyralis.connectors.sap_b1.real_types import (
     REAL_CONFIG_ADAPTER,
     SapB1DatabaseConfigV2,
     SapB1DiApiConfigV2,
     sap_b1_real_authority_digest,
 )
+
+from fyralis.connectors.sap_b1.types import FINAL_CURSOR, SapB1Failure
 
 
 def profile(method="database", resource="Items"):
@@ -235,3 +249,78 @@ def test_di_preflight_profile_fields_strict(field, replacement):
             {**profile("di_api"), "sdk_profile": {**profile("di_api")["sdk_profile"], name: item}}
         )
         assert sap_b1_real_authority_digest(changed) != sap_b1_real_authority_digest(corrected)
+
+
+@pytest.mark.parametrize("method", ["database", "di_api"])
+def test_collections_profile_requires_matching_versions_and_preserves_old_profile(method):
+    reader = "query_set_version" if method == "database" else "enumeration_version"
+    legacy = profile(method, "IncomingPayments")
+    with pytest.raises(ValidationError):
+        REAL_CONFIG_ADAPTER.validate_python(legacy)
+    values = {
+        **legacy,
+        "profile_version": COLLECTIONS_PROFILE_V1,
+        "projection_version": "sap-b1-collections-core-v1",
+        reader: "sap-b1-collections-select-v1",
+    }
+    config = REAL_CONFIG_ADAPTER.validate_python(values)
+    assert config.resource == "IncomingPayments"
+    invoice = REAL_CONFIG_ADAPTER.validate_python({**values, "resource": "Invoices"})
+    assert sap_b1_real_authority_digest(config) == sap_b1_real_authority_digest(invoice)
+    with pytest.raises(ValidationError):
+        REAL_CONFIG_ADAPTER.validate_python({**values, reader: legacy[reader]})
+    with pytest.raises(ValidationError):
+        REAL_CONFIG_ADAPTER.validate_python({**values, "resource": "Items"})
+    legacy_invoice = resource_manifest_v2("Invoices")
+    collections_invoice = resource_manifest_v2("Invoices", profile_version=COLLECTIONS_PROFILE_V1)
+    assert [field["name"] for field in collections_invoice["fields"]] == [
+        *[field["name"] for field in legacy_invoice["fields"]],
+        "DocDueDate", "DocStatus", "PaidToDate", "PaidFC",
+    ]
+
+
+@pytest.mark.parametrize("method", ["database", "di_api"])
+def test_native_payments_attach_by_payment_entry_and_roundtrip_exact_decimal(method):
+    reader = "query_set_version" if method == "database" else "enumeration_version"
+    config = REAL_CONFIG_ADAPTER.validate_python({
+        **profile(method, "IncomingPayments"),
+        "profile_version": COLLECTIONS_PROFILE_V1,
+        "projection_version": "sap-b1-collections-core-v1",
+        reader: "sap-b1-collections-select-v1",
+    })
+    header = {
+        "DocEntry": 905,
+        "DocNum": 1,
+        "DocType": "C",
+        "CardCode": "CUST",
+        "DocDate": "2026-04-08",
+        "DocCurr": "NPR",
+        "Canceled": "N",
+        "DocTotal": Decimal("900.125001"),
+        "DocTotalFC": Decimal("0"),
+    }
+    application = {
+        "DocNum": 905, "InvoiceId": 0, "DocEntry": 123, "InvType": "13",
+        "SumApplied": Decimal("900.125001"), "AppliedFC": Decimal("0"),
+    }
+    headers = header, {**header, "DocEntry": 906, "DocNum": 2}
+    records = assemble_native_documents_v2(
+        "IncomingPayments", headers, (application,), profile_version=COLLECTIONS_PROFILE_V1
+    )
+    assert records == (
+        {**header, "PaymentInvoices": [application]},
+        {**headers[1], "PaymentInvoices": []},
+    )
+    with pytest.raises(SapB1Failure):
+        assemble_native_documents_v2(
+            "IncomingPayments", headers, ({**application, "DocNum": 1},),
+            profile_version=COLLECTIONS_PROFILE_V1,
+        )
+    page = encode_native_extraction_v2(config, records, "", FINAL_CURSOR, True)
+    assert decode_native_extraction_v2(config, page.raw_response).records == records
+    for engine, quoted_parent in (("sqlserver", "[DocNum]"), ("hana", '"DocNum"')):
+        query, parameters = fixed_query_v2(
+            "IncomingPayments", engine, "FIXTURE", child_keys=(905,),
+            profile_version=COLLECTIONS_PROFILE_V1,
+        )
+        assert f"WHERE {quoted_parent} IN (?)" in query and parameters == (905,)

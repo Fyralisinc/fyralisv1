@@ -6,7 +6,9 @@ import hashlib
 import http.client
 import json
 import ssl
+from decimal import Decimal
 from typing import Any
+from urllib.parse import parse_qs, urlencode, urlsplit
 
 import pytest
 from pydantic import ValidationError
@@ -64,6 +66,103 @@ def test_version_specific_continuation(version: str, key: str) -> None:
         page.cursor_after == f"https://sap.test/proxy/b1s/{version}/Items?$orderby=ItemCode&$skip=1"
     )
     assert not page.cycle_complete
+
+
+@pytest.mark.parametrize("version,next_key", [("v1", "odata.nextLink"), ("v2", "@odata.nextLink")])
+def test_incoming_payment_pages_request_and_retain_invoice_applications(
+    monkeypatch: pytest.MonkeyPatch, version: str, next_key: str
+) -> None:
+    query = {
+        "$orderby": "DocEntry",
+        "$select": "DocEntry,DocNum,CardCode,DocDate,DocCurrency,Cancelled,PaymentInvoices",
+    }
+    payment = {
+        "DocEntry": 41,
+        "DocNum": 125,
+        "CardCode": "C1",
+        "DocDate": "2026-04-08",
+        "DocCurrency": "NPR",
+        "Cancelled": "tNO",
+        "PaymentInvoices": [
+            {"LineNum": 0, "DocEntry": 15, "InvoiceType": "it_Invoice", "SumApplied": 200.125},
+        ],
+    }
+    next_link = "IncomingPayments?" + urlencode({**query, "$skip": "1"})
+    first_raw = raw([payment], **{next_key: next_link})
+    second_raw = raw([{**payment, "DocEntry": 42, "PaymentInvoices": []}])
+    responses = iter((first_raw, second_raw))
+    requests = []
+
+    def request(url: str, method: str, *args: Any, logout: bool = False) -> Any:
+        if url.endswith("/Login"):
+            return b"{}", [("Set-Cookie", "B1SESSION=opaque")]
+        if logout:
+            return b"", []
+        assert method == "GET"
+        requests.append(urlsplit(url))
+        return next(responses), []
+
+    monkeypatch.setattr(sl, "_request", request)
+    approved = config(version, "IncomingPayments")
+    context = ssl.create_default_context()
+
+    def resolver(_: str) -> SapB1CredentialsV1:
+        return SapB1CredentialsV1("SIM_A", "u", "p")
+
+    first = sl.read_page(approved, "", resolver, context)
+    second = sl.read_page(approved, first.cursor_after, resolver, context)
+    assert [target.path for target in requests] == [f"/proxy/b1s/{version}/IncomingPayments"] * 2
+    assert [parse_qs(target.query) for target in requests] == [
+        {name: [value] for name, value in query.items()},
+        {name: [value] for name, value in {**query, "$skip": "1"}.items()},
+    ]
+    assert sl.decode_page(approved, first_raw).records == first.records
+    assert first.raw_response == first_raw and second.raw_response == second_raw
+    assert first.records[0]["PaymentInvoices"][0]["SumApplied"] == Decimal("200.125")
+    assert second.records[0]["PaymentInvoices"] == []
+    assert second.cycle_complete
+
+
+@pytest.mark.parametrize(
+    "payment",
+    [
+        {"DocEntry": 41},
+        {"DocEntry": 41, "PaymentInvoices": [15]},
+        {"DocEntry": 41, "PaymentInvoices": [], "PaymentInvoices@odata.nextLink": "next"},
+        {"DocEntry": 41, "PaymentInvoices": [], "PaymentCreditCards": []},
+    ],
+)
+def test_incoming_payment_requires_complete_selected_shape(payment: dict[str, Any]) -> None:
+    with pytest.raises(SapB1Failure, match="malformed_response"):
+        sl.decode_page(config(resource="IncomingPayments"), raw([payment]))
+
+
+def test_payment_continuation_cannot_drop_projection() -> None:
+    def forbidden(_: str) -> SapB1CredentialsV1:
+        pytest.fail("credential resolution must not happen")
+
+    with pytest.raises(SapB1Failure, match="invalid_continuation"):
+        sl.read_page(
+            config(resource="IncomingPayments"),
+            "IncomingPayments?$orderby=DocEntry&$skip=1",
+            forbidden,
+            ssl.create_default_context(),
+        )
+
+
+def test_invoice_aging_fields_survive_exact_replay() -> None:
+    source = raw([{
+        "DocEntry": 15,
+        "DocDueDate": "2026-03-08",
+        "DocumentStatus": "bost_Open",
+        "DocTotal": 1000.125,
+        "PaidToDate": 200.125,
+    }])
+    page = sl.decode_page(config(resource="Invoices"), source)
+    assert page.raw_response == source
+    assert page.records[0]["DocDueDate"] == "2026-03-08"
+    assert page.records[0]["DocumentStatus"] == "bost_Open"
+    assert page.records[0]["PaidToDate"] == Decimal("200.125")
 
 
 @pytest.mark.parametrize(

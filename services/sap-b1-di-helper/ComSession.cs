@@ -11,7 +11,7 @@ internal sealed class ComSession : IDisposable
     readonly int expectedCompanyVersion;
     readonly ComProjection plan;
     readonly int owner = Environment.CurrentManagedThreadId;
-    internal ComWorkLedger Work { get; } = new();
+    internal ComWorkLedger Work { get; }
     readonly Dictionary<string, int> contacts = new(StringComparer.Ordinal);
     internal IReadOnlyDictionary<string, int> Contacts => contacts;
     IComCompany? company;
@@ -24,6 +24,7 @@ internal sealed class ComSession : IDisposable
     internal bool HasMore { get; private set; }
     internal ComSession(IComActivationFactory factory, CompanyConnection connection, CompanyCredentials credentials, int expectedVersion, ComProjection plan)
     {
+        Work = new(plan.RecordsetRowLimit, plan.EofLimit);
         if (expectedVersion <= 0) throw new DiAutomationFailure("di_profile_mismatch");
         this.factory = factory; this.connection = connection; this.credentials = credentials; expectedCompanyVersion = expectedVersion; this.plan = plan;
     }
@@ -59,7 +60,7 @@ internal sealed class ComSession : IDisposable
     });
     internal void Schema() => Source("schema", Stage.Identity, () =>
     {
-        ComMetadata.Validate(plan, ComRows.ReadAndRelease(company!.Query(QueryKind.Schema, plan.MetadataQuery), 9, 20, Work));
+        ComMetadata.Validate(plan, ComRows.ReadAndRelease(company!.Query(QueryKind.Schema, plan.MetadataQuery), 9, plan.MetadataLimit, Work));
         stage = Stage.Schema; return true;
     });
     internal void Headers(JsonElement? after) => Source("headers", Stage.Schema, () =>
@@ -88,7 +89,7 @@ internal sealed class ComSession : IDisposable
         foreach (var row in rows)
         {
             JsonElement line = plan.Project(row, true);
-            int doc = line.GetProperty("DocEntry").GetInt32(), number = line.GetProperty("LineNum").GetInt32();
+            int doc = line.GetProperty(plan.ChildParentKey).GetInt32(), number = line.GetProperty(plan.ChildOrdinalKey).GetInt32();
             if (!groups.TryGetValue(doc, out var lines) || doc < previousDoc || (doc == previousDoc && number <= previousLine) || lines.Count == 16)
                 throw new DiAutomationFailure("di_child_limit");
             lines.Add(line); previousDoc = doc; previousLine = number;

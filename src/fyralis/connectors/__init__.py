@@ -41,6 +41,7 @@ from fyralis.connectors.sap_b1.types import (
     SapB1CredentialsV1,
     SapB1Failure,
     SapB1PageV1,
+    SapB1Resource,
     sap_b1_canonical_json,
 )
 
@@ -832,6 +833,7 @@ __all__ = [
     "METHOD_CONFIG_ADAPTER",
     "REAL_CONFIG_ADAPTER",
     "SAP_B1_RESOURCE_KEYS",
+    "SapB1Resource",
     "AcquisitionCaptureAttemptV1",
     "AcquisitionInstallationV1",
     "AcquisitionResourceV1",

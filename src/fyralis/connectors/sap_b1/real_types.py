@@ -18,7 +18,8 @@ from .alternate_types import (
     SapB1TlsProfileV1,
     SecretRef,
 )
-from .types import SapB1Resource, sap_b1_canonical_json
+from .mapping import COLLECTIONS_PROFILE_V1, REAL_PROFILE_V2, resource_manifest_v2
+from .types import SapB1Failure, SapB1Resource, sap_b1_canonical_json
 
 Sha256 = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 Port = Annotated[int, Field(ge=1, le=65535)]
@@ -106,14 +107,27 @@ class _RealConfigV2(Contract):
     company_db: Identifier
     resource: SapB1Resource
     credential_ref: SecretRef
-    profile_version: Literal["sap-b1-real-schema-v2"]
-    projection_version: Literal["sap-b1-four-resource-core-v2"]
+    profile_version: Literal["sap-b1-real-schema-v2", "sap-b1-real-schema-collections-v1"]
+    projection_version: Literal["sap-b1-four-resource-core-v2", "sap-b1-collections-core-v1"]
     udf_policy: Literal["exclude_all_v2"]
     visibility_policy_ref: Ref
     independent_control_ref: Ref
     stable_extract_id: Ref
     cutoff_ref: Ref
     consistency: Literal["owner_stable_extract", "immutable_fixture"]
+
+    def validate_versions(self, reader_version: str) -> None:
+        versions = {
+            REAL_PROFILE_V2: ("sap-b1-four-resource-core-v2", "sap-b1-four-resource-select-v2"),
+            COLLECTIONS_PROFILE_V1: ("sap-b1-collections-core-v1", "sap-b1-collections-select-v1"),
+        }
+        if (self.projection_version, reader_version) != versions[self.profile_version]:
+            raise ValueError("SAP projection and reader versions must match the approved profile")
+        try:
+            resource_manifest_v2(self.resource, profile_version=self.profile_version)
+        except SapB1Failure:
+            raise ValueError("SAP resource is outside the approved native profile") from None
+
 
 
 class SapB1DatabaseConfigV2(_RealConfigV2):
@@ -127,11 +141,12 @@ class SapB1DatabaseConfigV2(_RealConfigV2):
     driver_profile: SapB1DriverProfileV1
     tls: SapB1TlsProfileV1
     authentication: Literal["database_credentials"]
-    query_set_version: Literal["sap-b1-four-resource-select-v2"]
+    query_set_version: Literal["sap-b1-four-resource-select-v2", "sap-b1-collections-select-v1"]
     bounds: SapB1DatabaseBoundsV2 = Field(default_factory=SapB1DatabaseBoundsV2)
 
     @model_validator(mode="after")
     def exact_database_profile(self) -> SapB1DatabaseConfigV2:
+        self.validate_versions(self.query_set_version)
         if self.driver_profile.name != {"sqlserver": "odbc18", "hana": "hdbcli"}[self.engine]:
             raise ValueError("engine driver profile differs")
         company_namespace = self.database if self.engine == "sqlserver" else self.schema_name
@@ -149,8 +164,14 @@ class SapB1DiApiConfigV2(_RealConfigV2):
     windows_identity_ref: Ref
     sdk_profile: SapB1SdkProfileV2
     authentication: Literal["sld_company_credentials"]
-    enumeration_version: Literal["sap-b1-four-resource-select-v2"]
+    enumeration_version: Literal["sap-b1-four-resource-select-v2", "sap-b1-collections-select-v1"]
     bounds: SapB1DiApiBoundsV2 = Field(default_factory=SapB1DiApiBoundsV2)
+
+    @model_validator(mode="after")
+    def exact_di_profile(self) -> SapB1DiApiConfigV2:
+        self.validate_versions(self.enumeration_version)
+        return self
+
 
 
 SapB1RealConfigV2 = Annotated[

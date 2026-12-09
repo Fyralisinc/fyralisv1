@@ -1,5 +1,15 @@
 # Implementation journey
 
+## 2026-12-09 — Add the first Shaurya SAP Collections ingestion slice
+
+The draft implementation adds IncomingPayments with its invoice applications
+and an opt-in invoice aging projection for SQL Server, HANA and DI API.
+Fyralis projects the existing Collections originals from an exact verified
+pair of retained live captures and a matching Finance control. The prior
+four-resource native profile and the reviewed file import are still supported.
+This change adds no persistence, provider or scheduling path. Implementation
+review precedes emulator, restart, replay and vendor qualification.
+
 ## 2026-12-07 — Complete selected-profile Gateway Core V1 engineering
 
 Current position: **P0-P7 engineering COMPLETE for the selected full-standard OFFLINE profile**.

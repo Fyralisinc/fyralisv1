@@ -12,13 +12,14 @@ from pydantic import Field, model_validator
 
 from fyralis.foundation import Contract
 
-SapB1Resource = Literal["Items", "BusinessPartners", "Orders", "Invoices"]
+SapB1Resource = Literal["Items", "BusinessPartners", "Orders", "Invoices", "IncomingPayments"]
 FINAL_CURSOR = "sap-b1:cycle-complete:v1"
-RESOURCE_KEYS = {
+RESOURCE_KEYS: dict[SapB1Resource, str] = {
     "Items": "ItemCode",
     "BusinessPartners": "CardCode",
     "Orders": "DocEntry",
     "Invoices": "DocEntry",
+    "IncomingPayments": "DocEntry",
 }
 
 

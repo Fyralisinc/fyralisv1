@@ -29,7 +29,7 @@ from .extraction_v2 import (
     encode_native_extraction_v2,
     native_key_order_for_config_v2,
 )
-from .mapping import manifest_sha256_v2, resource_manifest_v2
+from .mapping import COLLECTIONS_PROFILE_V1, manifest_sha256_v2, resource_manifest_v2
 from .real_types import SapB1DiApiConfigV2
 from .types import FINAL_CURSOR, SapB1CredentialsV1, SapB1Failure, SapB1PageV1
 
@@ -226,7 +226,13 @@ def _work(
 ) -> None:
     if set(done) != {"kind", "phase", "work", "local_work"}:
         raise SapB1Failure("di_protocol_failed")
-    for name, caps in (("work", _WORK_CAPS), ("local_work", _LOCAL_CAPS)):
+    work_caps = _WORK_CAPS
+    local_caps = _LOCAL_CAPS
+    if config.profile_version == COLLECTIONS_PROFILE_V1:
+        # At most 23 metadata columns for expanded invoices, plus header and child work.
+        work_caps = {**work_caps, "recordset_rows": 161, "move_next": 161, "eof_checks": 165}
+        local_caps = {**local_caps, "fixture_preparation_rows": 568, "fixture_preparation_cells": 8408}
+    for name, caps in (("work", work_caps), ("local_work", local_caps)):
         values = done[name]
         if type(values) is not dict or any(
             key not in caps or type(value) is not int or not 0 <= value <= caps[key]
@@ -234,10 +240,11 @@ def _work(
         ):
             raise SapB1Failure("di_protocol_failed")
     values = done["work"]
-    spec = resource_manifest_v2(config.resource)
+    spec = resource_manifest_v2(config.resource, profile_version=config.profile_version)
     fields = len(spec["fields"])
     child_fields = len(spec.get("child", {}).get("fields", []))
-    lines = sum(len(record.get("DocumentLines", [])) for record in records)
+    child_property = spec.get("child", {}).get("property")
+    lines = sum(len(record.get(child_property, [])) for record in records)
     metadata_rows = fields + child_fields
     headers = len(keys) + int(has_more)
     query_count = 3 + int(bool(child_fields and keys))
@@ -307,7 +314,7 @@ def read_di_api_page_v2(
         after=key,
         server=config.server.model_dump(mode="json"),
         sdk_profile=config.sdk_profile.model_dump(mode="json"),
-        projection_manifest_sha256=manifest_sha256_v2(),
+        projection_manifest_sha256=manifest_sha256_v2(config.profile_version),
     )
     if len(json.dumps(request, ensure_ascii=True).encode()) > 16384:
         raise SapB1Failure("di_request_limit")
@@ -400,7 +407,7 @@ def read_di_api_page_v2(
             kind="ready",
             protocol="sap-b1-di-helper-v2",
             backend=backend,
-            projection_manifest_sha256=manifest_sha256_v2(),
+            projection_manifest_sha256=manifest_sha256_v2(config.profile_version),
             sdk_manifest_sha256=config.sdk_profile.approved_manifest_sha256,
         ):
             raise SapB1Failure("di_protocol_failed")
@@ -442,14 +449,15 @@ def read_di_api_page_v2(
             if previous is not None and not _strictly_after(order, previous):
                 raise SapB1Failure("di_key_order_mismatch")
             previous = order
+        spec = resource_manifest_v2(config.resource, profile_version=config.profile_version)
         if (
-            config.resource in ("Orders", "Invoices")
+            "child" in spec
             and keys
             and contact("children") != dict(kind="ok", phase="children")
         ):
             raise SapB1Failure("di_protocol_failed")
         records = []
-        key_name = resource_manifest_v2(config.resource)["key"][0]
+        key_name = spec["key"][0]
         for index, item in enumerate(keys):
             result = contact("read", index)
             if set(result) != {"kind", "phase", "record"}:
@@ -459,7 +467,7 @@ def read_di_api_page_v2(
             if type(record) is not dict or record.get(key_name) != item:
                 raise SapB1Failure("di_invalid_result")
             try:
-                record = _wire_record(config.resource, record)
+                record = _wire_record(config.resource, record, config.profile_version)
             except (ValueError, TypeError, KeyError, UnicodeError):
                 raise SapB1Failure("di_invalid_result") from None
             records.append(record)

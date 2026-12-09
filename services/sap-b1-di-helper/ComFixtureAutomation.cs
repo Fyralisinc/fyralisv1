@@ -29,7 +29,7 @@ internal sealed class FixtureComFactory(string directory, ComProjection plan, Js
             document = JsonDocument.Parse(held, new JsonDocumentOptions { MaxDepth = 16 });
             root = document.RootElement;
             SapB1DiHelper.Wire.Fields(root, "company_db", "tenant_database", "company_version", "metadata", "headers", "children");
-            metadata = Rows(root.GetProperty("metadata"), 20, 9);
+            metadata = Rows(root.GetProperty("metadata"), plan.MetadataLimit, 9);
             headers = Rows(root.GetProperty("headers"), 32, plan.HeaderColumns);
             children = Rows(root.GetProperty("children"), 512, plan.HasChildren ? plan.ChildColumns : 0);
             local["fixture_bytes"] = checked((int)held.Length);

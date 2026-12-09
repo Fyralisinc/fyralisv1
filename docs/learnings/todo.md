@@ -1,5 +1,13 @@
 # Explicitly deferred work
 
+## 2026-12-09 — Defer SAP Collections verification until the draft PR
+
+The owner deferred test execution, including emulator and restart/replay
+verification, until after the first draft PR. Keep Think and model calls
+disabled for that verification. Later batches cover dispatch links, credits and
+internal reconciliations, production, stock and purchasing. Keep Windows SDK
+and actual SAP qualification distinct from emulator coverage.
+
 ## 2026-12-07 — Gateway engineering completed; existing outside-profile holds retained
 
 The earlier planning-only NOT STARTED checkpoint below is historical. P0-P7 engineering for the

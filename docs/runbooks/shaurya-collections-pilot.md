@@ -41,6 +41,35 @@ uv run --offline --frozen python -m scripts.check_shaurya_collections_exports \
 
 An exit code of zero gives IT a receipt binding both files to the stated cutoff. A failed check calls for a corrected export, mapping or control, followed by a fresh comparison. Avoid changing the expected balance merely to make the check pass.
 
+
+## Prepare Collections originals from SAP B1
+
+For a direct SAP pilot, approve a source installation scoped to `Invoices` and
+`IncomingPayments`. Keep both live resource aliases on the same installation
+and declare one stable extract window and Finance cutoff for the pair. Service
+Layer reads the payment's invoice applications. The SQL Server, HANA and DI API
+readers use the opt-in `sap-b1-real-schema-collections-v1` profile with
+`sap-b1-collections-core-v1` projection and `sap-b1-collections-select-v1`
+query or enumeration version.
+
+Use `SapB1SyncRunnerV1.run_cycle()` to complete the authorized captures. Bind one
+`SapB1CoverageControlV1` to each retained live cycle, including its exact start
+cursor, expected member digests, cutoff and stable extract reference. Invoke
+`SapB1SyncRunnerV1.project_collections(controls, finance)` with an independent
+`SapB1CollectionsControl` identifying the company, customer code, internal
+invoice entry and expected NPR balance. This step reads the verified retained
+copies. A verified projection returns the aged invoice and allocation CSVs for
+the existing reviewed import. An unverified result supplies a reason and no CSVs.
+
+Use the same amount basis as the Finance control. The age uses the Kathmandu
+calendar date at the cutoff. Supply retained extracts taken for the stated
+cutoff, including the payment state at that time. SAP posting dates have day
+precision, so a current extract cannot reconstruct an arbitrary historical or
+intraday cutoff from posting dates alone. Off-invoice reconciliations, credits
+or other adjustments that make the applied payments disagree with paid-to-date
+require Finance review. The current first-pilot workspace still expects an
+overdue invoice with a positive partial allocation and a positive open balance.
+
 ## Install and qualify the private host
 
 1. Select the exact reviewed Jagadamba release built with Work support. Keep its release manifest with the compiled web assets, migrations and wheel. The rehearsed application baseline is `d204c92`. The dedicated pilot check passed there. For full release, the repository owner needs to reconcile the stale verification records and get `Current system` passing on the actual launch revision. [Pilot CI](https://github.com/Fyralisinc/fyralisv1/actions/runs/47306500824) · [Full CI](https://github.com/Fyralisinc/fyralisv1/actions/runs/47306500857)

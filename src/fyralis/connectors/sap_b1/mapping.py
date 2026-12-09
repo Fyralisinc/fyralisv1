@@ -18,24 +18,32 @@ from typing import Any
 
 from .types import SapB1Failure
 
-_MANIFEST_BYTES = files("fyralis.connectors.sap_b1").joinpath("real_schema_v2.json").read_bytes()
-_MANIFEST = json.loads(_MANIFEST_BYTES)
-_RESOURCES = _MANIFEST["resources"]
+REAL_PROFILE_V2 = "sap-b1-real-schema-v2"
+COLLECTIONS_PROFILE_V1 = "sap-b1-real-schema-collections-v1"
+
+_PACKAGE = files("fyralis.connectors.sap_b1")
+_MANIFESTS = {
+    REAL_PROFILE_V2: _PACKAGE.joinpath("real_schema_v2.json").read_bytes(),
+    COLLECTIONS_PROFILE_V1: _PACKAGE.joinpath("real_schema_collections_v1.json").read_bytes(),
+}
+_RESOURCES = {profile: json.loads(raw)["resources"] for profile, raw in _MANIFESTS.items()}
 
 
-def manifest_bytes_v2() -> bytes:
+def manifest_bytes_v2(profile_version: str = REAL_PROFILE_V2) -> bytes:
     """The exact package bytes also embedded in the managed helper."""
-    return _MANIFEST_BYTES
+    return _MANIFESTS[profile_version]
 
 
-def manifest_sha256_v2() -> str:
-    return hashlib.sha256(_MANIFEST_BYTES).hexdigest()
+def manifest_sha256_v2(profile_version: str = REAL_PROFILE_V2) -> str:
+    return hashlib.sha256(manifest_bytes_v2(profile_version)).hexdigest()
 
 
-def resource_manifest_v2(resource: str) -> dict[str, Any]:
-    if type(resource) is not str or resource not in _RESOURCES:
+def resource_manifest_v2(
+    resource: str, *, profile_version: str = REAL_PROFILE_V2
+) -> dict[str, Any]:
+    if type(resource) is not str or resource not in _RESOURCES.get(profile_version, {}):
         raise SapB1Failure("invalid_real_resource")
-    return copy.deepcopy(_RESOURCES[resource])
+    return copy.deepcopy(_RESOURCES[profile_version][resource])
 
 
 def _string(value: object, maximum: int, *, key: bool = False) -> None:
@@ -89,22 +97,26 @@ def _validate_fields(spec: dict[str, Any], record: object) -> dict[str, Any]:
     return record.copy()
 
 
-def validate_native_header_v2(resource: str, record: object) -> dict[str, Any]:
+def validate_native_header_v2(
+    resource: str, record: object, *, profile_version: str = REAL_PROFILE_V2
+) -> dict[str, Any]:
     """Validate selected header/lookahead fields before any child query.
 
     A document header is not a complete document. This never invents children and
     cannot substitute for assemble_native_documents_v2 or full-record validation.
     """
-    spec = resource_manifest_v2(resource)
+    spec = resource_manifest_v2(resource, profile_version=profile_version)
     try:
         return _validate_fields(spec, record)
     except (ValueError, TypeError, KeyError, UnicodeError, DecimalException):
         raise SapB1Failure("invalid_real_projection") from None
 
 
-def validate_native_record_v2(resource: str, record: object) -> dict[str, Any]:
+def validate_native_record_v2(
+    resource: str, record: object, *, profile_version: str = REAL_PROFILE_V2
+) -> dict[str, Any]:
     """Validate exactly the native projection, retaining explicit nulls and decimals."""
-    spec = resource_manifest_v2(resource)
+    spec = resource_manifest_v2(resource, profile_version=profile_version)
     try:
         if "child" not in spec:
             result = _validate_fields(spec, record)
@@ -116,34 +128,43 @@ def validate_native_record_v2(resource: str, record: object) -> dict[str, Any]:
                 spec, {k: v for k, v in record.items() if k != child["property"]}
             )
             lines = record[child["property"]]
-            if type(lines) is not list or not 1 <= len(lines) <= 16:
+            if type(lines) is not list or not child.get("minimum_rows", 1) <= len(lines) <= 16:
                 raise ValueError()
+            parent_field, ordinal_field = child["key"]
             checked = [_validate_fields(child, line) for line in lines]
             previous = -1
             for line in checked:
-                if line["DocEntry"] != result["DocEntry"] or line["LineNum"] <= previous:
+                if line[parent_field] != result[spec["key"][0]] or line[ordinal_field] <= previous:
                     raise ValueError()
-                previous = line["LineNum"]
+                previous = line[ordinal_field]
             result[child["property"]] = checked
         return result
     except (ValueError, TypeError, KeyError, UnicodeError, DecimalException):
         raise SapB1Failure("invalid_real_projection") from None
 
 
-def validate_native_records_v2(resource: str, records: object) -> tuple[dict[str, Any], ...]:
+def validate_native_records_v2(
+    resource: str, records: object, *, profile_version: str = REAL_PROFILE_V2
+) -> tuple[dict[str, Any], ...]:
     """Page bounds and uniqueness; provider ordering uses the approved dialect separately."""
-    spec = resource_manifest_v2(resource)
+    spec = resource_manifest_v2(resource, profile_version=profile_version)
     if type(records) is not tuple or len(records) > 8:
         raise SapB1Failure("invalid_real_projection")
-    checked = tuple(validate_native_record_v2(resource, record) for record in records)
+    checked = tuple(
+        validate_native_record_v2(resource, record, profile_version=profile_version)
+        for record in records
+    )
     keys = [r[spec["key"][0]] for r in checked]
-    if len(keys) != len(set(keys)) or sum(len(r.get("DocumentLines", [])) for r in checked) > 128:
+    child_property = spec.get("child", {}).get("property", "DocumentLines")
+    if len(keys) != len(set(keys)) or sum(len(r.get(child_property, [])) for r in checked) > 128:
         raise SapB1Failure("invalid_real_projection")
     return checked
 
 
-def native_key_order_v2(resource: str, engine: str, key: object) -> bytes | int:
-    spec = resource_manifest_v2(resource)
+def native_key_order_v2(
+    resource: str, engine: str, key: object, *, profile_version: str = REAL_PROFILE_V2
+) -> bytes | int:
+    spec = resource_manifest_v2(resource, profile_version=profile_version)
     try:
         if engine not in ("sqlserver", "hana"):
             raise ValueError()
@@ -165,13 +186,14 @@ def fixed_query_v2(
     cursor: str | int | None = None,
     child_keys: tuple[int, ...] | None = None,
     sdk_text: bool = False,
+    profile_version: str = REAL_PROFILE_V2,
 ) -> tuple[str, tuple[Any, ...]]:
     """Render only fixed templates. SDK cursors are binary hex or checked integers.
 
     This returns SQL for a trusted driver/automation owner; no query is accepted from
     configuration, helper IPC or a caller-supplied template.
     """
-    spec = resource_manifest_v2(resource)
+    spec = resource_manifest_v2(resource, profile_version=profile_version)
     try:
         if (
             type(engine) is not str
@@ -200,7 +222,7 @@ def fixed_query_v2(
         elif cursor is None:
             query = queries["header_first"]
         else:
-            key = native_key_order_v2(resource, engine, cursor)
+            key = native_key_order_v2(resource, engine, cursor, profile_version=profile_version)
             if sdk_text:
                 if isinstance(key, int):
                     value = str(key)
@@ -220,9 +242,15 @@ def fixed_query_v2(
         raise SapB1Failure("invalid_real_query") from None
 
 
-def decode_sdk_text_row_v2(resource: str, row: object, *, child: bool = False) -> dict[str, Any]:
+def decode_sdk_text_row_v2(
+    resource: str,
+    row: object,
+    *,
+    child: bool = False,
+    profile_version: str = REAL_PROFILE_V2,
+) -> dict[str, Any]:
     """Read only text/null Variant pairs; never recover decimals from a Double."""
-    spec = resource_manifest_v2(resource)
+    spec = resource_manifest_v2(resource, profile_version=profile_version)
     try:
         if type(child) is not bool:
             raise ValueError()
@@ -258,30 +286,36 @@ def decode_sdk_text_row_v2(resource: str, row: object, *, child: bool = False) -
 
 
 def assemble_native_documents_v2(
-    resource: str, headers: object, children: object
+    resource: str,
+    headers: object,
+    children: object,
+    *,
+    profile_version: str = REAL_PROFILE_V2,
 ) -> tuple[dict[str, Any], ...]:
     """Attach bounded independent child rows; no join row becomes a document."""
-    spec = resource_manifest_v2(resource)
+    spec = resource_manifest_v2(resource, profile_version=profile_version)
     try:
         if "child" not in spec or type(headers) is not tuple or not 1 <= len(headers) <= 8:
             raise ValueError()
         if type(children) is not tuple or len(children) > 128:
             raise ValueError()
         result = [_validate_fields(spec, header) for header in headers]
-        by_key = {header["DocEntry"]: header for header in result}
+        parent_field, ordinal_field = spec["child"]["key"]
+        child_property = spec["child"]["property"]
+        by_key = {header[spec["key"][0]]: header for header in result}
         if len(by_key) != len(result):
             raise ValueError()
         for header in result:
-            header["DocumentLines"] = []
+            header[child_property] = []
         previous = (-1, -1)
         for child in children:
             line = _validate_fields(spec["child"], child)
-            key = (line["DocEntry"], line["LineNum"])
+            key = (line[parent_field], line[ordinal_field])
             if key <= previous or key[0] not in by_key:
                 raise ValueError()
             previous = key
-            by_key[key[0]]["DocumentLines"].append(line)
-        return validate_native_records_v2(resource, tuple(result))
+            by_key[key[0]][child_property].append(line)
+        return validate_native_records_v2(resource, tuple(result), profile_version=profile_version)
     except (ValueError, TypeError, KeyError, UnicodeError, DecimalException):
         raise SapB1Failure("invalid_real_children") from None
 
@@ -305,6 +339,8 @@ _SL_NAMES = {
         "DocTotalSy": "DocTotalSys",
         "CANCELED": "CancelStatus",
         "UpdateTS": "UpdateTime",
+        "DocStatus": "DocumentStatus",
+        "PaidFC": "PaidToDateFC",
     },
 }
 _SL_ENUMS = {
@@ -312,6 +348,7 @@ _SL_ENUMS = {
     "CardType": {"cCustomer": "C", "cSupplier": "S", "cLid": "L"},
     "DocType": {"dDocument_Items": "I", "dDocument_Service": "S"},
     "CANCELED": {"csNo": "N", "csYes": "Y", "csCancellation": "C"},
+    "DocStatus": {"bost_Open": "O", "bost_Close": "C"},
 }
 _SL_LINE_NAMES = {"Dscription": "ItemDescription", "PriceBefDi": "UnitPrice"}
 
@@ -351,7 +388,9 @@ def _sl_value(field: dict[str, Any], value: Any) -> Any:
     return value
 
 
-def service_layer_projection_v2(resource: str, record: object) -> dict[str, Any]:
+def service_layer_projection_v2(
+    resource: str, record: object, *, profile_version: str = REAL_PROFILE_V2
+) -> dict[str, Any]:
     """Strict common meaning only; absent required properties never become null.
 
     For documents CancelStatus is mandatory: Cancelled/Canceled alone cannot
@@ -359,7 +398,7 @@ def service_layer_projection_v2(resource: str, record: object) -> dict[str, Any]
     is inherited from the required parent identity, not an invented field default.
     Native amount columns are compared separately, without conversion/recalculation.
     """
-    spec = resource_manifest_v2(resource)
+    spec = resource_manifest_v2(resource, profile_version=profile_version)
     try:
         if type(record) is not dict:
             raise ValueError()
@@ -386,7 +425,7 @@ def service_layer_projection_v2(resource: str, record: object) -> dict[str, Any]
                         child[field["name"]] = _sl_value(field, line[source])
                 children.append(child)
             result["DocumentLines"] = children
-        checked = validate_native_record_v2(resource, result)
+        checked = validate_native_record_v2(resource, result, profile_version=profile_version)
         _semantic_time(resource, checked)
         return checked
     except (ValueError, TypeError, KeyError, UnicodeError, DecimalException, SapB1Failure):
@@ -394,9 +433,9 @@ def service_layer_projection_v2(resource: str, record: object) -> dict[str, Any]
 
 
 def _semantic_records(
-    resource: str, records: object, source_format: str
+    resource: str, records: object, source_format: str, *, profile_version: str
 ) -> dict[str | int, dict[str, Any]]:
-    spec = resource_manifest_v2(resource)
+    spec = resource_manifest_v2(resource, profile_version=profile_version)
     if source_format not in ("native", "service_layer") or type(records) is not tuple:
         raise SapB1Failure("invalid_real_semantics")
     # Bounded comparison corpus, independently authored; not a runtime source scan.
@@ -405,9 +444,9 @@ def _semantic_records(
     result = {}
     for record in records:
         value = (
-            service_layer_projection_v2(resource, record)
+            service_layer_projection_v2(resource, record, profile_version=profile_version)
             if source_format == "service_layer"
-            else validate_native_record_v2(resource, record)
+            else validate_native_record_v2(resource, record, profile_version=profile_version)
         )
         try:
             _semantic_time(resource, value)
@@ -427,11 +466,12 @@ def compare_semantic_records_v2(
     *,
     left_format: str = "native",
     right_format: str = "native",
+    profile_version: str = REAL_PROFILE_V2,
 ) -> bool:
     """Exact membership and declared values, independent of page order/raw hashes."""
-    return _semantic_records(resource, left, left_format) == _semantic_records(
-        resource, right, right_format
-    )
+    return _semantic_records(
+        resource, left, left_format, profile_version=profile_version
+    ) == _semantic_records(resource, right, right_format, profile_version=profile_version)
 
 
 def _pointer(value: str) -> str:
@@ -439,7 +479,7 @@ def _pointer(value: str) -> str:
 
 
 def projection_loss_paths_v2(
-    resource: str, record: object, *, source_format: str
+    resource: str, record: object, *, source_format: str, profile_version: str = REAL_PROFILE_V2
 ) -> tuple[str, ...]:
     """Find omitted content paths, including UDFs/children; no value is logged.
 
@@ -448,25 +488,26 @@ def projection_loss_paths_v2(
     This function reports field loss only; identity/meaning/authority checks remain
     mandatory at the existing native cutover owner.
     """
-    spec = resource_manifest_v2(resource)
+    spec = resource_manifest_v2(resource, profile_version=profile_version)
     if source_format not in ("native", "service_layer") or type(record) is not dict:
         raise SapB1Failure("invalid_real_semantics")
+    child_property = spec.get("child", {}).get("property", "DocumentLines")
     if source_format == "service_layer":
-        service_layer_projection_v2(resource, record)
+        service_layer_projection_v2(resource, record, profile_version=profile_version)
         names = _SL_NAMES[resource]
         kept = {names.get(f["name"], f["name"]) for f in spec["fields"]}
     else:
         kept = {f["name"] for f in spec["fields"]}
-        reduced = {k: v for k, v in record.items() if k in kept or k == "DocumentLines"}
-        if "child" in spec and type(reduced.get("DocumentLines")) is list:
+        reduced = {k: v for k, v in record.items() if k in kept or k == child_property}
+        if "child" in spec and type(reduced.get(child_property)) is list:
             child_fields = {f["name"] for f in spec["child"]["fields"]}
-            reduced["DocumentLines"] = [
+            reduced[child_property] = [
                 {k: v for k, v in line.items() if k in child_fields} if type(line) is dict else line
-                for line in reduced["DocumentLines"]
+                for line in reduced[child_property]
             ]
-        validate_native_record_v2(resource, reduced)
+        validate_native_record_v2(resource, reduced, profile_version=profile_version)
     if "child" in spec:
-        kept.add("DocumentLines")
+        kept.add(child_property)
     if any(type(name) is not str for name in record):
         raise SapB1Failure("invalid_real_semantics")
     losses = {"/" + _pointer(name) for name in record if name not in kept}
@@ -474,11 +515,13 @@ def projection_loss_paths_v2(
         child_fields = {f["name"] for f in spec["child"]["fields"]}
         if source_format == "service_layer":
             child_fields = {_SL_LINE_NAMES.get(name, name) for name in child_fields}
-        for line in record["DocumentLines"]:
+        for line in record[child_property]:
             if any(type(name) is not str for name in line):
                 raise SapB1Failure("invalid_real_semantics")
             losses.update(
-                "/DocumentLines/*/" + _pointer(name) for name in line if name not in child_fields
+                "/" + child_property + "/*/" + _pointer(name)
+                for name in line
+                if name not in child_fields
             )
     return tuple(sorted(losses))
 
@@ -490,6 +533,7 @@ def require_projection_compatibility_v2(
     *,
     current_format: str = "native",
     approved_loss_paths: tuple[str, ...] = (),
+    profile_version: str = REAL_PROFILE_V2,
 ) -> None:
     """Pure preflight: explicit loss declarations grant no activation authority.
 
@@ -518,23 +562,32 @@ def require_projection_compatibility_v2(
     losses: set[str] = set()
     reduced = []
     for record in current_records:
-        losses.update(projection_loss_paths_v2(resource, record, source_format=current_format))
+        losses.update(
+            projection_loss_paths_v2(
+                resource, record, source_format=current_format, profile_version=profile_version
+            )
+        )
         if current_format == "service_layer":
-            reduced.append(service_layer_projection_v2(resource, record))
+            reduced.append(
+                service_layer_projection_v2(resource, record, profile_version=profile_version)
+            )
         else:
-            spec = resource_manifest_v2(resource)
+            spec = resource_manifest_v2(resource, profile_version=profile_version)
             kept = {f["name"] for f in spec["fields"]}
-            value = {k: v for k, v in record.items() if k in kept or k == "DocumentLines"}
+            child_property = spec.get("child", {}).get("property", "DocumentLines")
+            value = {k: v for k, v in record.items() if k in kept or k == child_property}
             if "child" in spec:
                 fields = {f["name"] for f in spec["child"]["fields"]}
-                value["DocumentLines"] = [
+                value[child_property] = [
                     {k: v for k, v in line.items() if k in fields}
-                    for line in record["DocumentLines"]
+                    for line in record[child_property]
                 ]
             reduced.append(value)
     if tuple(sorted(set(approved_loss_paths))) != approved_loss_paths or losses != set(
         approved_loss_paths
     ):
         raise SapB1Failure("projection_loss")
-    if not compare_semantic_records_v2(resource, tuple(reduced), proposed_records):
+    if not compare_semantic_records_v2(
+        resource, tuple(reduced), proposed_records, profile_version=profile_version
+    ):
         raise SapB1Failure("incompatible_real_projection")

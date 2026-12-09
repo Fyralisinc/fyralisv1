@@ -9,6 +9,12 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from fyralis.app.sap_b1_collections import (
+    SapB1CollectionsControl,
+    SapB1CollectionsProjection,
+    SapB1CollectionsSnapshot,
+    project_sap_b1_collections,
+)
 from fyralis.connectors import (
     AcquisitionLaneV1,
     AcquisitionStateConflict,
@@ -53,6 +59,54 @@ class SapB1SyncRunnerV1:
             else SapB1CoverageVerifierV1(self.executors).verify(controls)
         )
         return SapB1VerifiedSyncCycleResultV1(transport, coverage)
+
+    def project_collections(
+        self,
+        controls: tuple[SapB1CoverageControlV1, ...],
+        finance: SapB1CollectionsControl,
+    ) -> SapB1CollectionsProjection:
+        """Project exact, admitted retained cycles at the Finance cutoff without SAP I/O."""
+        selected = {}
+        for executor in self.executors:
+            resource = executor.config.resource
+            if resource not in ("Invoices", "IncomingPayments"):
+                continue
+            if resource in selected or executor.config.company_db != finance.company_db:
+                raise ValueError("Collections SAP sources differ from the Finance company")
+            selected[resource] = executor
+        if set(selected) != {"Invoices", "IncomingPayments"}:
+            return project_sap_b1_collections(None, None, finance)
+
+        by_resource = {}
+        for control in controls:
+            if (
+                control.resource.lane is not AcquisitionLaneV1.LIVE
+                or control.cutoff != finance.cutoff
+            ):
+                raise ValueError("Collections needs current live cycle controls at the Finance cutoff")
+            matches = [
+                name
+                for name, executor in selected.items()
+                if control.installation == executor.installation
+                and control.resource.resource_id in (name, name + ":live")
+            ]
+            if len(matches) != 1 or matches[0] in by_resource:
+                raise ValueError("Collections controls must identify one live cycle per source")
+            by_resource[matches[0]] = control
+        if set(by_resource) != set(selected):
+            return project_sap_b1_collections(None, None, finance)
+
+        # Reuse the source verifier's exact permissions, durable cursor, raw custody and
+        # membership checks. Read only the live resources selected by these controls.
+        batches = SapB1CoverageVerifierV1(tuple(selected.values())).verified_records(controls)
+        snapshots = {
+            name: SapB1CollectionsSnapshot(finance.company_db, control.cutoff, True, records)
+            for name, control in by_resource.items()
+            if (records := batches.get(control.resource)) is not None
+        }
+        return project_sap_b1_collections(
+            snapshots.get("Invoices"), snapshots.get("IncomingPayments"), finance
+        )
 
     def run_cycle(self) -> SapB1SyncCycleResultV1:
         """Resume each approved scan, or start one new scan of terminal live work.

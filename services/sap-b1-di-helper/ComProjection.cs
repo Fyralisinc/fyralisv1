@@ -17,25 +17,43 @@ internal sealed class ComProjection : IDisposable
     internal BusinessKind Resource { get; }
     internal string KeyName => Spec.GetProperty("key")[0].GetString()!;
     internal bool HasChildren => Spec.TryGetProperty("child", out _);
+    internal int MetadataLimit { get; }
+    internal int RecordsetRowLimit { get; }
+    internal int EofLimit { get; }
+    internal int MinimumChildRows => Spec.GetProperty("child").TryGetProperty("minimum_rows", out var minimum) ? minimum.GetInt32() : 1;
+    internal string ChildParentKey => Spec.GetProperty("child").GetProperty("key")[0].GetString()!;
+    internal string ChildOrdinalKey => Spec.GetProperty("child").GetProperty("key")[1].GetString()!;
     internal int HeaderColumns => Spec.GetProperty("fields").GetArrayLength() * 2;
     internal int ChildColumns => Spec.GetProperty("child").GetProperty("fields").GetArrayLength() * 2;
-    internal ComProjection(BusinessKind resource, string engine, string company, string? expectedDigest = null)
+    internal ComProjection(BusinessKind resource, string engine, string company, string? expectedDigest = null,
+        string profileVersion = "sap-b1-real-schema-v2")
     {
         if (!Enum.IsDefined(resource) || engine is not ("sqlserver" or "hana") || !Regex.IsMatch(company, "^[A-Za-z_][A-Za-z0-9_]{0,127}$"))
             throw new DiAutomationFailure("di_profile_mismatch");
-        using Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("SapB1.real_schema_v2.json")
+        var (file, projectionVersion, querySetVersion) = profileVersion switch
+        {
+            "sap-b1-real-schema-v2" => ("real_schema_v2.json", "sap-b1-four-resource-core-v2", "sap-b1-four-resource-select-v2"),
+            "sap-b1-real-schema-collections-v1" => ("real_schema_collections_v1.json", "sap-b1-collections-core-v1", "sap-b1-collections-select-v1"),
+            _ => throw new DiAutomationFailure("di_profile_mismatch"),
+        };
+        MetadataLimit = profileVersion == "sap-b1-real-schema-collections-v1" ? 24 : 20;
+        RecordsetRowLimit = profileVersion == "sap-b1-real-schema-collections-v1" ? 161 : 160;
+        EofLimit = profileVersion == "sap-b1-real-schema-collections-v1" ? 165 : 163;
+        using Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("SapB1." + file)
             ?? throw new DiAutomationFailure("di_manifest_unavailable");
         using MemoryStream bytes = new(); stream.CopyTo(bytes);
         if (bytes.Length > 131072) throw new DiAutomationFailure("di_profile_mismatch");
         Digest = Convert.ToHexStringLower(SHA256.HashData(bytes.ToArray()));
         if (expectedDigest is not null && Digest != expectedDigest) throw new DiAutomationFailure("di_manifest_mismatch");
         document = JsonDocument.Parse(bytes.ToArray());
-        if (document.RootElement.GetProperty("profile_version").GetString() != "sap-b1-real-schema-v2"
-            || document.RootElement.GetProperty("projection_version").GetString() != "sap-b1-four-resource-core-v2"
-            || document.RootElement.GetProperty("query_set_version").GetString() != "sap-b1-four-resource-select-v2"
+        if (document.RootElement.GetProperty("profile_version").GetString() != profileVersion
+            || document.RootElement.GetProperty("projection_version").GetString() != projectionVersion
+            || document.RootElement.GetProperty("query_set_version").GetString() != querySetVersion
             || document.RootElement.GetProperty("udf_policy").GetString() != "exclude_all_v2")
             throw new DiAutomationFailure("di_profile_mismatch");
-        Spec = document.RootElement.GetProperty("resources").GetProperty(resource.ToString());
+        if (!document.RootElement.GetProperty("resources").TryGetProperty(resource.ToString(), out JsonElement spec))
+            throw new DiAutomationFailure("di_profile_mismatch");
+        Spec = spec;
         if (Spec.GetProperty("object_type").GetInt32() != (int)resource) throw new DiAutomationFailure("di_profile_mismatch");
         Resource = resource; Engine = engine; Schema = engine == "sqlserver" ? "dbo" : company;
     }
@@ -139,7 +157,7 @@ internal sealed class ComProjection : IDisposable
     }
     internal JsonElement WithLines(JsonElement header, JsonElement[] lines)
     {
-        if (!HasChildren || lines.Length is < 1 or > 16) throw new DiAutomationFailure("di_child_limit");
+        if (!HasChildren || lines.Length < MinimumChildRows || lines.Length > 16) throw new DiAutomationFailure("di_child_limit");
         using MemoryStream bytes = new();
         using (Utf8JsonWriter writer = new(bytes))
         {

@@ -1,4 +1,4 @@
-"""Four-resource reads through the existing worker, supervision and native custody.
+"""Versioned SAP resource reads through the existing worker, supervision and native custody.
 
 Driver rows retain native names. A header sentinel is never captured as a document;
 children are selected once for the eight captured parents, independently bounded.
@@ -33,12 +33,13 @@ RealDriverFactory = Callable[[SapB1DatabaseConfigV2, SapB1CredentialsV1], Databa
 
 
 def _phases(config: SapB1DatabaseConfigV2) -> tuple[str, ...]:
+    spec = resource_manifest_v2(config.resource, profile_version=config.profile_version)
     return (
         "connect",
         "identity",
         "schema",
         "query",
-        *(("children",) if "child" in resource_manifest_v2(config.resource) else ()),
+        *(("children",) if "child" in spec else ()),
         "cleanup",
     )
 
@@ -46,7 +47,7 @@ def _phases(config: SapB1DatabaseConfigV2) -> tuple[str, ...]:
 def _rows(
     config: SapB1DatabaseConfigV2, rows: object, *, child: bool = False
 ) -> tuple[dict[str, Any], ...]:
-    spec = resource_manifest_v2(config.resource)
+    spec = resource_manifest_v2(config.resource, profile_version=config.profile_version)
     spec = spec["child"] if child else spec
     maximum = 129 if child else 9
     if type(rows) is not tuple or len(rows) > maximum:
@@ -66,7 +67,13 @@ def _rows(
                     raise SapB1Failure("database_invalid_result")
                 value = value.isoformat()
             record[column["name"]] = value
-        result.append(record if child else validate_native_header_v2(config.resource, record))
+        result.append(
+            record
+            if child
+            else validate_native_header_v2(
+                config.resource, record, profile_version=config.profile_version
+            )
+        )
     return tuple(result)
 
 
@@ -79,7 +86,10 @@ class _ReadPhasesV2:
     complete: bool = False
 
     def _page(self, records: tuple[dict[str, Any], ...]) -> bytes:
-        key_name = resource_manifest_v2(self.config.resource)["key"][0]
+        spec = resource_manifest_v2(
+            self.config.resource, profile_version=self.config.profile_version
+        )
+        key_name = spec["key"][0]
         after = (
             FINAL_CURSOR
             if self.complete
@@ -91,23 +101,34 @@ class _ReadPhasesV2:
 
     def __call__(self, phase: str, session: DatabaseSession) -> bytes | str | None:
         config = self.config
-        spec = resource_manifest_v2(config.resource)
+        spec = resource_manifest_v2(config.resource, profile_version=config.profile_version)
         if phase == "query":
             headers = _rows(
                 config,
                 session.select(
                     *fixed_query_v2(
-                        config.resource, config.engine, config.schema_name, cursor=self.key
+                        config.resource,
+                        config.engine,
+                        config.schema_name,
+                        cursor=self.key,
+                        profile_version=config.profile_version,
                     )
                 ),
             )
             previous = (
                 None
                 if self.key is None
-                else native_key_order_v2(config.resource, config.engine, self.key)
+                else native_key_order_v2(
+                    config.resource, config.engine, self.key, profile_version=config.profile_version
+                )
             )
             for record in headers:
-                key = native_key_order_v2(config.resource, config.engine, record[spec["key"][0]])
+                key = native_key_order_v2(
+                    config.resource,
+                    config.engine,
+                    record[spec["key"][0]],
+                    profile_version=config.profile_version,
+                )
                 if previous is not None:
                     if isinstance(key, int):
                         advanced = isinstance(previous, int) and key > previous
@@ -126,13 +147,21 @@ class _ReadPhasesV2:
         children = _rows(
             config,
             session.select(
-                *fixed_query_v2(config.resource, config.engine, config.schema_name, child_keys=keys)
+                *fixed_query_v2(
+                    config.resource,
+                    config.engine,
+                    config.schema_name,
+                    child_keys=keys,
+                    profile_version=config.profile_version,
+                )
             ),
             child=True,
         )
         if len(children) > 128:
             raise SapB1Failure("invalid_real_children")
-        records = assemble_native_documents_v2(config.resource, self.headers, children)
+        records = assemble_native_documents_v2(
+            config.resource, self.headers, children, profile_version=config.profile_version
+        )
         return self._page(records)
 
 

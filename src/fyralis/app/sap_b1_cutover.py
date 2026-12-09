@@ -50,6 +50,8 @@ from fyralis.connectors import (
     service_layer_projection_v2,
 )
 
+from fyralis.connectors.sap_b1.mapping import REAL_PROFILE_V2
+
 type TargetConfig = SapB1ConfigV1 | SapB1RealConfigV2
 MAX_CAPTURES = 256
 MAX_BYTES = 16 * 1024 * 1024
@@ -258,6 +260,18 @@ def assess_sap_b1_cutover_v2(
         refs[2] != targets[0].stable_extract_id or refs[3] != targets[0].cutoff_ref
     ):
         raise ValueError("target extract and cutoff must match approved V2 declarations")
+    current_native = not isinstance(current_configs[0], SapB1ConfigV1)
+    target_native = not isinstance(targets[0], SapB1ConfigV1)
+    if (
+        not isinstance(current_configs[0], SapB1ConfigV1)
+        and not isinstance(targets[0], SapB1ConfigV1)
+        and current_configs[0].profile_version != targets[0].profile_version
+    ):
+        raise ValueError("cutover across different native projection versions requires reviewed migration")
+    native = targets[0] if target_native else current_configs[0]
+    profile_version = getattr(native, "profile_version", REAL_PROFILE_V2)
+    if current_native != target_native and any(c.resource == "IncomingPayments" for c in targets):
+        raise ValueError("payments cross-format allocation identity has not been qualified")
     names = {c.resource for c in targets}
     if (
         type(proposed_records_by_resource) is not dict
@@ -282,10 +296,15 @@ def assess_sap_b1_cutover_v2(
             checked.append(
                 json.loads(content, parse_float=Decimal)
                 if isinstance(config, SapB1ConfigV1)
-                else decode_projected_record_v2(config.resource, content)
+                else decode_projected_record_v2(
+                    config.resource, content, profile_version=config.profile_version
+                )
             )
         projected[config.resource] = (
-            tuple(service_layer_projection_v2(config.resource, r) for r in checked)
+            tuple(
+                service_layer_projection_v2(config.resource, r, profile_version=profile_version)
+                for r in checked
+            )
             if isinstance(config, SapB1ConfigV1)
             else tuple(checked)
         )
@@ -420,6 +439,7 @@ def assess_sap_b1_cutover_v2(
                 if isinstance(executor.config, SapB1ConfigV1)
                 else "native",
                 approved_loss_paths=approved_loss_paths_by_resource[executor.config.resource],
+                profile_version=profile_version,
             )
         if state.paused_installation_state_v1(predecessor) != token:
             raise AcquisitionStateConflict("cutover native state changed during assessment")
