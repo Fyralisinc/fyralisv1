@@ -1,5 +1,28 @@
 # Implementation journey
 
+## 2026-12-09 — Verify the six-workflow synthetic company through HTTP and self-chat fixtures
+
+Current position: the mock cement/distribution company has 26 SAP-shaped records across
+the four supported resources and twelve reviewed workflow input tables. Native SAP
+ingestion completes in six bounded pages. All fourteen scenario/channel witnesses pass
+without skips: independent controls, native capture, six real loopback HTTP CEO journeys
+and six recorded self-chat/native-worker journeys with actual HTTP staff inbox replies.
+The original seven preset/routing witnesses also pass. Reuse native permissions, review,
+Work, report verification, revised-posting and cold-recovery assertions and owners.
+
+Overall live acceptance remains PARTIAL. The saved WhatsApp identity matched, but actual
+connection returned 401 logged_out and native custody revoked/fenced it; zero chats sent.
+Fresh phone linking is external. Two live preparations consumed zero model contacts:
+first correct the standalone plugin paths, then preserve the qualified transport's
+macOS sandbox requirement when it is unavailable on Linux. This is not a model-quality
+or physical-send pass. Old paused allowances remain untouched. The presets still use
+reviewed export artifacts; no automatic canonical-SAP-to-preset bridge or ERP writes
+are introduced. [Results and lifecycle](../reports/sap-six-workflow-pilot-20261209.md).
+
+Add a deterministic scenario generator, opt-in loopback test adapter and bounded pilot
+runner. No production runtime/schema/grant/parallel executor changes. Current receipts
+retain exact source pins, failures, zero-spend accounting and native business outcomes.
+
 ## 2026-12-09 — Close SAP State refresh and the inherited fixtures
 
 Current position: the synthetic SAP company journey now completes native maintained-State refresh,

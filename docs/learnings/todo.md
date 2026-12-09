@@ -1,5 +1,19 @@
 # Explicitly deferred work
 
+## 2026-12-09 — Resume a fresh bounded synthetic-company channel pilot
+
+The owner's current request explicitly authorizes synthetic-company tests, live-model
+use and messages on their behalf to their own paired self-chat. This resumes only this
+new bounded pilot; historical paused ledgers and broader partner/production holds remain
+untouched. Native/real-HTTP verification of all six routines is COMPLETE.
+
+Physical delivery is execution-BLOCKED by actual 401 logged_out; fresh phone linking is
+required. Model qualification is execution-BLOCKED by the existing macOS-only qualified
+transport on Linux; zero provider calls were consumed. These are observed prerequisites,
+not newly agreed postponements or permission requests. The reviewed-export versus
+automatic canonical-SAP-to-preset bridge boundary remains explicit and unimplemented.
+[Evidence and remaining scope](../reports/sap-six-workflow-pilot-20261209.md).
+
 ## 2026-12-07 — Gateway engineering completed; existing outside-profile holds retained
 
 The earlier planning-only NOT STARTED checkpoint below is historical. P0-P7 engineering for the

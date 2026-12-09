@@ -1,5 +1,19 @@
 # Engineering learnings
 
+## 2026-12-09 — Separate saved identity, native journeys and actual provider qualification
+
+A keyed saved-account match proves local identity, not an active WhatsApp link. Attempt
+connection and retain native provider logout/revocation as a failure, with zero sends.
+Recorded edge-sent fixture custody can prove native review mechanics but cannot qualify
+a handset. Likewise, pytest supplies candidate plugin import roots that a standalone
+pilot must install/provide explicitly. A host-specific sandbox failure before inference
+is zero-spend setup failure, not an unavailable model or a reason to remove confinement.
+
+Reuse complete retained business witnesses and their native connection pool. Preserve
+fresh authorization checks and tenant reset on every borrow. Larger source fixtures
+must obey each normalizer's page bound, using actual continuation rather than enlarging
+only an upstream fixture bound. [Scope and retained failures](../reports/sap-six-workflow-pilot-20261209.md).
+
 ## 2026-12-09 — Separate historical repair authority from current-source readability
 
 Supersession parks mutable old authorization/readiness. Safe repair needs the immutable formerly
