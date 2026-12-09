@@ -1,5 +1,35 @@
 # Implementation journey
 
+## 2026-12-09 — Close SAP State refresh and the inherited fixtures
+
+Current position: the synthetic SAP company journey now completes native maintained-State refresh,
+evidence-backed Q/A and reviewed Work through both web and WhatsApp. The final integrated selection
+passes 25 cases, including the three previously inherited failures. The final dedicated
+State-refresh gate passes 16 cases, adding exact-owner and cold fixture recovery controls. Invoice 7101 retains its State
+identity, advances its version and uses only the current source basis. Ordinary superseded SAP
+reads remain denied. The earlier same-day partial/blocker report below is historical, resolved by
+this new positive proof rather than reclassified as a pass.
+
+Use one exact leased SAP item-history purpose at the existing Reconciliation/database scope owner;
+require current successor authority plus immutable accepted historical custody and permission
+labels. No new grant or parallel ingestion/semantic engine. Repeated unchanged snapshots can
+refresh the same complete basis under strict native REPLACE rules. Native post-read identity
+withdrawal becomes a bounded admission failure, with no stale writes. Pending coverage survives
+route acknowledgement. Failed generation correction and committed-before-ack cold replay pass.
+
+Repair the joint fixture's actual JSON/claim assessment producer, the coverage oracle's current
+policy/deletion setup and the forward-upgrade fixture's dependency prefix. Preserve old receipts,
+all 110 preceding guarantee IDs and substantive assertions except the explicitly replaced obsolete
+migration010 body equality; add the 111th regression guarantee. Relevant dependent and packaging
+receipts are recorded in [the new closure report](../reports/sap-b1-state-refresh-20261209.md).
+The mandatory preservation gate also passes 253 cases; installed-wheel native proof passes 4
+journeys with 650 Fyralis modules outside checkout. Another 124 dependent checks and 15 gateway
+architecture cases pass. Temporary links/builds/installations/comparison export and owned test
+copies are retired; the cluster is stopped and the original dirty lockfile is unchanged. The
+retained forged legacy negative fixture still fails on both the exact pre-task base and candidate;
+its assertions remain intact and it is not declared passing.
+Partner/live-model/physical-send/scale/CI qualification remains separate and unexecuted.
+
 ## 2026-12-09 — Test a synthetic SAP company through both CEO channels
 
 From consolidated `ec66b92b`, add a controlled distributor dataset and reuse the native source,

@@ -1,5 +1,21 @@
 # Decision record
 
+## 2026-12-09 — Give native Reconciliation bounded SAP history, preserving ordinary authority
+
+Retain SAP's current-head guard. Permit accepted same-item historical inputs only under an exact
+active native route or scope/attempt lease, current successor installation/generation/configuration
+and permission, immutable ready/custody proof and historical required-compartment union. Carry the
+purpose through the existing database/publication scope and clear it on exit. The original complete
+ordinary policy and its public function OIDs remain; no new grant, store, worker or channel API.
+
+A failed generation may leave State based on a head older than the immediate predecessor. Permit
+that exact item's previously accepted history, rather than exposing only one predecessor or all
+source history. Repeated current snapshots may replace the complete same-item State basis without
+inventing a text change, only by strictly newer issued trigger snapshots. Unchanged same-basis,
+independent SUPPORT and EXTEND retain their guards. Normalize post-read identity-access denial
+into native bounded admission failure; never publish stale State to make recovery look complete.
+[Acceptance and explicit preservation review](../reports/sap-b1-state-refresh-20261209.md).
+
 ## 2026-12-09 — Bind short Work confirmation to an exact delivered native review
 
 Use the existing pending-action custody for `work.read` decision reviews. Only a validated native

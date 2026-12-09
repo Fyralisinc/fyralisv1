@@ -369,7 +369,8 @@
         "security/029_staff_collections_evidence_authority.sql",
         "security/030_staff_workflow_record_authority.sql",
         "security/031_human_inquiry_reply_authority.sql",
-        "security/032_consolidated_tenant_policy_convergence.sql"
+        "security/032_consolidated_tenant_policy_convergence.sql",
+        "security/033_sap_reconciliation_history.sql"
       ]
     }
   ]

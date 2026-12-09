@@ -441,6 +441,7 @@ def compose_runtime(
         lease_duration=workflow_lease_duration,
         max_attempts=workflow_max_attempts,
         fault_injector=reconciliation_fault_injector,
+        revision_scope=database_scope.reconciliation_revision,
     )
     answering = QuestionAnsweringService(
         retrieval,

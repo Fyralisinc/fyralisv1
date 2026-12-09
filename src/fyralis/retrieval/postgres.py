@@ -4488,15 +4488,8 @@ def _load_candidate_state(
               AND item.evidence_id = ANY(%s::text[])
               AND item.evidence_sequence <= %s
               AND item.access_compartments <@ %s::text[]
-              AND (
-                  NOT EXISTS (
-                      SELECT 1 FROM evidence.document_revision_sections AS section
-                      WHERE section.tenant_id=item.tenant_id
-                        AND section.evidence_id=item.evidence_id
-                  )
-                  OR evidence.document_evidence_visible_at(
-                      item.tenant_id, item.evidence_id, %s, %s::text[], %s, %s
-                  )
+              AND evidence.document_evidence_visible_at(
+                  item.tenant_id, item.evidence_id, %s, %s::text[], %s, %s
               )
             ORDER BY item.evidence_sequence, item.evidence_id
             """,

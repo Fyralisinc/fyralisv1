@@ -28,7 +28,6 @@ from fyralis.semantic_loop import (
     StateEntryRevision,
     UpdateObjectStateCall,
 )
-from fyralis.workflows import ReconciliationEventConflict
 from tests.e2e import test_gateway_core_journey as j
 
 pytestmark = pytest.mark.postgres
@@ -197,6 +196,7 @@ class CompanyAuthor:
                     for o in turn.context.resolved_objects
                     if o.handle in evidence.bound_object_handles
                     and o.handle in turn.object_state_target_handles
+                    and o.canonical_name == row.get("CardCode", row.get("ItemCode"))
                 ),
                 None,
             )
@@ -224,7 +224,7 @@ class CompanyAuthor:
             keep = tuple(
                 StateEntryKeep(entry=e.entry, reason="Unchanged source record.")
                 for e in entries
-                if e.dimension not in dimensions
+                if e.dimension not in dimensions and e.presentation == "detailed"
             )
             adds, revisions = [], []
             for dimension, statement, evidence in updates:
@@ -249,6 +249,20 @@ class CompanyAuthor:
                     object=owner, add=tuple(adds), revise=tuple(revisions), keep=keep
                 )
             )
+        # Native review can include affected existing owners in addition to the
+        # trigger's explicit customer/item. Account for their exact issued entries.
+        for owner, state in states.items():
+            if owner in grouped:
+                continue
+            keep = tuple(
+                StateEntryKeep(
+                    entry=e.entry, reason="This source revision does not change this answer."
+                )
+                for e in state.entries
+                if e.entry in turn.required_state_review_entry_handles
+            )
+            if keep:
+                calls.append(UpdateObjectStateCall(object=owner, keep=keep))
         return j.SemanticTurnResponse(
             calls=tuple(calls) or (NoChangeCall(reason="No source target."),)
         )
@@ -599,14 +613,37 @@ def test_company_ingestion_answers_and_reviewed_execution(
         )
         if correction:
             assert results == ()
-            # OPEN REQUIREMENT, not a successful refresh: the ordinary predecessor
-            # reader rejects SAP history. Keep containment executable and preserve the
-            # failed positive refresh in the report; never broaden ordinary visibility.
-            assert expected == 3
-            with pytest.raises(ReconciliationEventConflict, match="Evidence is inaccessible"):
-                intelligence.reconciliation.route_evidence_once(
-                    company.principal.tenant_id, company.principal, "company-revision-route"
+            scopes = []
+            for _ in range(expected):
+                scopes.append(
+                    intelligence.reconciliation.route_evidence_once(
+                        company.principal.tenant_id, company.principal, "company-revision-route"
+                    )
                 )
+            assert all(scopes)
+            repaired = intelligence.reconciliation.work_once(
+                company.principal.tenant_id, company.principal, "company-reconcile", limit=20
+            )
+            assert len(repaired) == expected and all(
+                r.scope.status.value == "complete" for r in repaired
+            ), json.dumps(
+                {
+                    "results": [(r.scope.status.value, r.scope.last_error_code) for r in repaired],
+                    "repairs": [
+                        t.repair_scope.model_dump(mode="json")
+                        for t in author.assimilation_turns
+                        if t.repair_scope is not None
+                    ],
+                    "states": [
+                        [s.model_dump(mode="json") for s in t.object_local_states]
+                        for t in author.assimilation_turns
+                        if t.repair_scope is not None
+                    ],
+                }
+            )
+            assert not intelligence.reconciliation.work_once(
+                company.principal.tenant_id, company.principal, "company-reconcile-replay"
+            )
             return
         assert len(results) == expected and all(r.acknowledged for r in results), [
             r.model_dump(mode="json") for r in results
@@ -650,8 +687,9 @@ def test_company_ingestion_answers_and_reviewed_execution(
     company.records["Invoices"][0]["PaidToDate"] = Decimal("5000.12")
     company.capture("Invoices")
     process_intelligence(3, correction=True)
-    assert intelligence.reconciliation_store.coverage(
-        company.principal.tenant_id, company.principal
+    assert (
+        intelligence.reconciliation_store.coverage(company.principal.tenant_id, company.principal)
+        == ()
     )
     assert (
         intelligence.reconciliation_store.coverage_through(
@@ -663,7 +701,15 @@ def test_company_ingestion_answers_and_reviewed_execution(
     assert intelligence.reconciliation_store.coverage(unentitled.tenant_id, unentitled) == ()
     spec = configure_work(company, workspace)
     corrected_state = invoice_state()
-    assert corrected_state is None, "Stale State must not be released as current intelligence"
+    assert corrected_state is not None
+    assert corrected_state.entry_id == initial_state.entry_id
+    assert corrected_state.entry_version > initial_state.entry_version
+    assert "NPR 6300.25" in corrected_state.statement and "8300.25" not in corrected_state.statement
+    assert corrected_state.basis_evidence_ids == (spec.original.evidence_id,)
+    assert all(
+        company.ledger.get(company.principal.tenant_id, e.evidence_id, company.principal) is None
+        for e in before
+    )
     assert identity.calls == 13
     work = spec.reopen()
     runtime = j.compose_runtime(connection_factory, author, clock=company.clock, work=work)
@@ -746,7 +792,7 @@ def test_company_ingestion_answers_and_reviewed_execution(
             if resource == "Invoices":
                 assert "bank settlement is not verified" in result["answer"]
                 assert "10300.25" not in result["answer"]
-                assert "semantic processing is incomplete" in result["answer"]
+                assert "semantic processing is incomplete" not in result["answer"]
         assert (
             app.questions.read(company.principal, request_id)["question_request"].get(
                 "context_evidence_ids", []
@@ -858,7 +904,9 @@ def test_company_ingestion_answers_and_reviewed_execution(
         reason="explicit corrected authority",
         now=company.clock.now(),
     )
-    assert runtime.reconciliation_store.coverage(company.principal.tenant_id, company.principal)
+    assert (
+        runtime.reconciliation_store.coverage(company.principal.tenant_id, company.principal) == ()
+    )
     # Exercise the worker's real suppression of approval authority for a bounded
     # renderer refusal; the retained renderer tests independently produce overflow.
     with monkeypatch.context() as rendering:
@@ -965,9 +1013,9 @@ def test_company_ingestion_answers_and_reviewed_execution(
                 "work_model_calls": settled.model_calls,
                 "work_tool_calls": settled.tool_calls,
                 "identity_calls": identity.calls,
-                "initial_semantic_calls": len(author.assimilation_turns),
+                "state_model_calls": len(author.assimilation_turns),
                 "initial_state": initial_state.statement,
-                "state_refresh": "BLOCKED: superseded SAP predecessor is inaccessible",
+                "state_refresh": "completed through native Reconciliation",
                 "physical_artifact_writes": len(spec.writes),
                 "artifact_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
             },

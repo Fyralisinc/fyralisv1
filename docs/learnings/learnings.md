@@ -1,5 +1,24 @@
 # Engineering learnings
 
+## 2026-12-09 — Separate historical repair authority from current-source readability
+
+Supersession parks mutable old authorization/readiness. Safe repair needs the immutable formerly
+ready decision and accepted custody, plus today's successor authority and both current/historical
+permission labels. Merely removing a current-head check would broaden reads without proving repair.
+Test changed and unchanged snapshot successors, failed generations whose State basis predates the
+immediate predecessor, and a crash after canonical commit before owner acknowledgement.
+
+Handle issuance and exposure must use the same canonical visibility predicate for non-document
+native sources too. Denial after a model read must enter the existing bounded admission/recovery
+path; an uncaught identity-access exception is containment, not complete recovery. Prove zero stale
+writes and subsequent successful correction. Coverage must span both unpublished routes and
+published routes whose semantic admission remains pending.
+
+Keep fixtures current at their producers: actual JSON arrays, explicit author assessment of the
+known issued claim, an independent current-policy oracle and native deletion instead of projection
+mutation. Review complete witness/setup/input changes before updating preservation fingerprints.
+[Executed correction, tests and limits](../reports/sap-b1-state-refresh-20261209.md).
+
 ## 2026-12-09 — Include work before durable semantic scope admission
 
 A source revision may pass intake and then fail before a Reconciliation scope exists. Coverage

@@ -663,6 +663,10 @@ OPERATIONS
   or keep obsolete blockers merely to preserve history.
 
 For REVISE, support_mode=replace means the supplied Evidence establishes the complete new answer.
+An unchanged answer may use REPLACE to refresh superseded source support only when the complete
+same source-item basis is retained or replaced by strictly later issued trigger snapshots. This
+refresh preserves the question and answer; it is not independent corroboration. Repeating the
+same Evidence, changing sources or EXTEND without a changed answer is not a revision.
 Use support_mode=extend when still-valid predecessor meaning and support contribute. Extend never
 authorizes superseded meaning or invented identity. Never CLOSE and ADD the same question as a
 replacement; REVISE it. Legacy dimensionless entries can be closed but not revised.

@@ -3,6 +3,7 @@
 Scripted choices are test intentions, never semantic quality evidence or runtime policy.
 """
 
+import json
 from contextlib import contextmanager
 
 from fyralis.providers import CodexCliProvider
@@ -21,7 +22,11 @@ class ScriptedReviewProvider(CodexCliProvider):
             yield runner
 
 
-def reviewed_terminal(provider, payload, schema):
+def reviewed_terminal(provider, payload, schema, *, support_assessor=None):
+    if support_assessor is not None:
+        # Structured provider output crosses JSON before native staging. In-memory
+        # fixture tuples are not JSON arrays under strict schema validation.
+        payload = json.loads(json.dumps(payload))
     if "result" not in schema.get("properties", {}):
         return payload  # Narrow reference-repair protocols are not State finalization.
     tools = getattr(provider, "scripted_review_tools", None)
@@ -37,12 +42,16 @@ def reviewed_terminal(provider, payload, schema):
             if actual_session._validator is None:
                 return {"result": payload}
         except ValueError as error:
-            if "requires staging" not in str(error):
+            if "requires staging" not in str(error) and not (
+                support_assessor is not None and "source-support" in str(error)
+            ):
                 return {"result": payload}  # Intentionally corrupt wire reaches rejection.
         try:
             packet = tools["stage"](payload)
         except (ValueError, KeyError, TypeError):
             return {"result": payload}
+        if packet.get("source_support_checks") and support_assessor is not None:
+            packet = tools["amend"]({"support_checks": support_assessor(packet)})
         if "draft_digest" not in packet:
             raise AssertionError(packet)
         if packet["settled"]:

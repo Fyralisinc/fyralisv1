@@ -351,6 +351,12 @@ def test_sap_guard_forward_migration_preserves_old_body_and_invoker(
                 migrations=(
                     c.migrations[: c.migrations.index(relative)]
                     if relative in c.migrations
+                    else c.migrations[
+                        : c.migrations.index(
+                            "security/032_consolidated_tenant_policy_convergence.sql"
+                        )
+                    ]
+                    if c.name == "security"
                     else c.migrations
                 ),
             )
