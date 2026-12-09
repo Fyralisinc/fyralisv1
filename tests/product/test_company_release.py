@@ -12,9 +12,9 @@ def release_tree(tmp_path):
     for name, content in {
         "pyproject.toml": "# fixture",
         "uv.lock": "# locked",
-        "web/package-lock.json": "{}",
-        "web/dist/index.html": "<html>release A</html>",
-        "web/dist/release-id.json": json.dumps({"release_id": "release-a"}),
+        "plugins/web/client/package-lock.json": "{}",
+        "plugins/web/client/dist/index.html": "<html>release A</html>",
+        "plugins/web/client/dist/release-id.json": json.dumps({"release_id": "release-a"}),
         "src/fyralis/__init__.py": "",
         "scripts/serve_company_preview.py": "# launcher",
         "src/fyralis/evidence/signal_types.md": "# source-bound resource",
@@ -31,15 +31,15 @@ def test_mixed_release_is_rejected_then_corrected_through_native_wrapper(release
     from scripts.serve_company_preview import preview_host
 
     manifest = write_manifest(release_tree, release_id="release-a", source_revision="fixture")
-    original = (release_tree / "web/dist/index.html").read_bytes()
-    (release_tree / "web/dist/index.html").write_text("<html>foreign release B</html>")
+    original = (release_tree / "plugins/web/client/dist/index.html").read_bytes()
+    (release_tree / "plugins/web/client/dist/index.html").write_text("<html>foreign release B</html>")
     with pytest.raises(ValueError, match="Release file mismatch"):
         preview_host(
-            None, release_tree / "web/dist", release_manifest=manifest, runtime_root=release_tree
+            None, release_tree / "plugins/web/client/dist", release_manifest=manifest, runtime_root=release_tree
         )
-    (release_tree / "web/dist/index.html").write_bytes(original)
+    (release_tree / "plugins/web/client/dist/index.html").write_bytes(original)
     host = preview_host(
-        None, release_tree / "web/dist", release_manifest=manifest, runtime_root=release_tree
+        None, release_tree / "plugins/web/client/dist", release_manifest=manifest, runtime_root=release_tree
     )
     from tests.product.test_browser_product_e2e import invoke
 
@@ -53,7 +53,7 @@ def test_release_rejects_foreign_build_missing_resource_and_changed_runtime(rele
 
     def verify():
         return verify_release(
-            manifest, static_root=release_tree / "web/dist", runtime_root=release_tree
+            manifest, static_root=release_tree / "plugins/web/client/dist", runtime_root=release_tree
         )
 
     assert verify().release_id == "release-a"
@@ -65,8 +65,8 @@ def test_release_rejects_foreign_build_missing_resource_and_changed_runtime(rele
             verify()
         p.write_bytes(original)
     with pytest.raises(ValueError, match="runtime root"):
-        verify_release(manifest, static_root=release_tree / "web/dist", runtime_root=Path.cwd())
-    (release_tree / "web/dist/release-id.json").write_text('{"release_id":"release-b"}')
+        verify_release(manifest, static_root=release_tree / "plugins/web/client/dist", runtime_root=Path.cwd())
+    (release_tree / "plugins/web/client/dist/release-id.json").write_text('{"release_id":"release-b"}')
     with pytest.raises(ValueError, match="Frontend release ID"):
         write_manifest(release_tree, release_id="release-a", source_revision="fixture")
 
@@ -74,10 +74,10 @@ def test_release_rejects_foreign_build_missing_resource_and_changed_runtime(rele
 def test_release_source_inventory_excludes_private_goal_prototypes(release_tree):
     from scripts.company_release import source_files
 
-    private = release_tree / "web/src/prototypes/goal-landscape/content.json"
+    private = release_tree / "plugins/web/client/src/prototypes/goal-landscape/content.json"
     private.parent.mkdir(parents=True)
     private.write_text('{"private_company_context":"must stay local"}')
-    ordinary = release_tree / "web/src/app/App.tsx"
+    ordinary = release_tree / "plugins/web/client/src/app/App.tsx"
     ordinary.parent.mkdir(parents=True)
     ordinary.write_text("export const App = () => null;")
     selected = source_files(release_tree)
@@ -99,7 +99,7 @@ def test_installed_work_checks_source_runtime_and_reviews_before_allowance(
     from scripts.serve_company_preview import AskCalls
 
     files = {
-        "web/dist/index.html": gate.config_digest(release_tree / "web/dist/index.html"),
+        "plugins/web/client/dist/index.html": gate.config_digest(release_tree / "plugins/web/client/dist/index.html"),
         "tests/private_native_witness.py": "a" * 64,
     }
     environment = {"@environment": "c" * 64, "@model_cli": "d" * 64}
@@ -128,7 +128,7 @@ def test_installed_work_checks_source_runtime_and_reviews_before_allowance(
 
     def check():
         installed = verify_release(
-            release, static_root=release_tree / "web/dist", runtime_root=release_tree
+            release, static_root=release_tree / "plugins/web/client/dist", runtime_root=release_tree
         )
         gate.require_work_proof(
             receipt,
@@ -140,7 +140,7 @@ def test_installed_work_checks_source_runtime_and_reviews_before_allowance(
     for update in (
         {"run_id": "other"},
         {"configuration_sha256": frozenset({"f" * 64})},
-        {"source_manifest": proof.source_manifest | {"web/dist/index.html": "0" * 64}},
+        {"source_manifest": proof.source_manifest | {"plugins/web/client/dist/index.html": "0" * 64}},
         {"source_manifest": proof.source_manifest | {"tests/private_native_witness.py": "0" * 64}},
         {"source_manifest": proof.source_manifest | {"@model_cli": "0" * 64}},
         {"checks": proof.checks | {"goal_completion": False}},
@@ -215,7 +215,7 @@ def test_jagadamba_inventory_keeps_shared_custody_and_excludes_other_sources(rel
         "src/fyralis/connectors/operations/jagadamba_freight_audit.py",
         "src/fyralis/app/whatsapp_gateway.py",
         "scripts/run_whatsapp_gateway_core.py",
-        "services/whatsapp-gateway/src/index.ts",
+        "plugins/whatsapp/edge/src/index.ts",
         "deploy/local/ingestion/compose.yaml",
     }
     excluded = {
@@ -253,20 +253,20 @@ def test_jagadamba_source_includes_the_shaurya_web_workspace():
         "src/fyralis/product/goals.py",
         "src/fyralis/product/staff_cases.py",
         "src/fyralis/product/workflow_workspace.py",
-        "web/src/api/workflowWorkspace.ts",
-        "web/src/app/ShauryaNavigation.tsx",
-        "web/src/app/WorkflowWorkspace.tsx",
-        "web/src/design/shaurya-workspace.css",
-        "web/src/design/workflow-workspace.css",
+        "plugins/web/client/src/api/workflowWorkspace.ts",
+        "plugins/web/client/src/app/ShauryaNavigation.tsx",
+        "plugins/web/client/src/app/WorkflowWorkspace.tsx",
+        "plugins/web/client/src/design/shaurya-workspace.css",
+        "plugins/web/client/src/design/workflow-workspace.css",
     } <= selected
     assert {
         "scripts/serve_shaurya_demo.py",
         "tests/support/test_shaurya_workspace_browser.py",
-        "web/src/app/WorkflowWorkspace.test.tsx",
+        "plugins/web/client/src/app/WorkflowWorkspace.test.tsx",
     }.isdisjoint(selected)
     assert {
         "src/fyralis/app/release_profile.py": "deploy/jagadamba/release_profile.py",
-        "services/whatsapp-gateway/src/release-profile.ts": (
+        "plugins/whatsapp/edge/src/release-profile.ts": (
             "deploy/jagadamba/gateway-release-profile.ts"
         ),
     }.items() <= PROFILE_SOURCES.items()
@@ -279,7 +279,7 @@ def test_jagadamba_manifest_checks_archive_and_wheel_connector_inventory(release
     from scripts.company_release import verify_release, write_manifest
     from scripts.jagadamba_release import PROFILE_FILES
 
-    for name in (*PROFILE_FILES, "services/whatsapp-gateway/src/index.ts"):
+    for name in (*PROFILE_FILES, "plugins/whatsapp/edge/src/index.ts"):
         path = release_tree / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("")
@@ -310,7 +310,7 @@ def test_jagadamba_manifest_checks_archive_and_wheel_connector_inventory(release
 
     def verify():
         return verify_release(
-            release, static_root=release_tree / "web/dist", runtime_root=release_tree
+            release, static_root=release_tree / "plugins/web/client/dist", runtime_root=release_tree
         )
 
     assert verify().profile == "jagadamba"

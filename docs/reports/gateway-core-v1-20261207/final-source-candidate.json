@@ -1,0 +1,13 @@
+{
+  "root_version": "0.1.0",
+  "installed_core_python_sources_sha256": "3d00106555acda2165573b1d203afc03d9a65c70dac430f40e3cc8f6cc3cd3ee",
+  "native_schema_sha256": "01ed44ddeb78cbb2925a02f4ec1f592a4d517e2ad8578d10bc3c4f1460b980d4",
+  "protected_original_lockfile_sha256": "4fbe36150875818d0435ed511571422d6a740eb83fee0266166e88b4ca776603",
+  "runtime_frozen_sources": 1012,
+  "retained_wheel_hashes": {
+    "fyralis_whatsapp-0.1.0-py3-none-any.whl": "cdd6bd53aab95ceadd0944672b21b95a8591483b4a22564827ff98ca747564a2",
+    "fyralis_sap_b1-0.1.0-py3-none-any.whl": "b0846fbf4fd349eeb056bfe368b5c2cf88b722a1e823bb6ad6fb589f79e6ddfc",
+    "fyralis_gateway_web-0.1.0-py3-none-any.whl": "f534513e793ae3298b1bb151e8049c8e32d888aa0dcc8823f0c4908eec1d8d24",
+    "fyralis-0.1.0-py3-none-any.whl": "c9859f68a9bfe102cc25b3e4e490d734faaf6be354127a9136ee239a7dff0b79"
+  }
+}

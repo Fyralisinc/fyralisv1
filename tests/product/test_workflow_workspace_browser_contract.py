@@ -93,9 +93,9 @@ def test_six_backend_workflow_envelopes_fit_the_web_reader(domain, tmp_path):
         )
     wire = tmp_path / "workflow-contract-responses.json"
     wire.write_text(json.dumps(entries))
-    web = Path(__file__).resolve().parents[2] / "web"
+    web = Path(__file__).resolve().parents[2] / "plugins/web/client"
     subprocess.run(
-        ["npm", "test", "--", "src/api/workflowWorkspaceContract.test.js"],
+        ["node", "./node_modules/vitest/vitest.mjs", "run", "src/api/workflowWorkspaceContract.test.js"],
         cwd=web,
         env={**os.environ, "FYRALIS_WORKSPACE_CONTRACT_WIRE": str(wire)},
         check=True,

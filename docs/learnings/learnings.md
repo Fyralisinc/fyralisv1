@@ -1,5 +1,45 @@
 # Engineering learnings
 
+## 2026-12-07 — Prove stable identity, complete reviews and actual gateway consumers
+
+Do not hash a serialized permission policy into installation identity. Frozenset iteration changed
+the web installation hash under fresh PYTHONHASHSEED 1/2 processes, and normal grant/revision changes
+would rename it again. Frame immutable native tenant/principal/actor references canonically; test
+reordered/changed grants and ambiguous concatenations separately from fresh authorization.
+[Identity regression](../reports/gateway-core-v1-20261207/web-identity-proof.json).
+
+A complete native review cannot be replaced by either a short transport summary or repeated full
+history. The actual source-to-Work journey exposed an 8192-character overflow even with minimal
+Evidence. Extract and render the exact native decision basis once, retaining every digest-bound
+field, expiry and explicit confirmation control. Refuse an oversized complete basis. Preserve the
+original native digest dictionary and effect guards, and prove both rejection and corrected effect.
+
+A generic binding/import test does not close producer coverage. The retained foreground SAP sync
+still built a direct native reader until the active-constructor audit found it. Follow every real
+composition root and callback, retained receipt recovery and delivery consumer. Likewise a synthetic
+wheel fixture repeated an incorrect WhatsApp module namespace; real artifact/source matching must
+exercise the installed package, and stripping all plugins cannot silently acquire legacy status.
+
+Check what a named test command actually executes. The npm wrapper ignored trailing selectors and
+made a six-domain native wire witness launch the full suite and time out. Preserve its fixtures,
+assertions and deadline while invoking the actual scoped runner. Separate component, native,
+installed, live/provider and production proof; fresh workspace imports and earlier package passes
+do not qualify later renderer/identity changes. A fixture-load RED is not an executed native denial:
+retain the successful leaf and its setup failure, then identify the unchanged fixture explicitly in
+the runner. Record overlapping continued counts without adding them as new coverage. Keep sanitized
+raw logs outside committed source and bind their hashes/absolute custody paths in compact receipts.
+A matching wheel inventory cannot prove restricted host startup: an actual baseline wheel/build/
+install comparison reproduced the native missing-export failure that new plugin imports exposed.
+Record that profile as unqualified. Likewise zero new architecture findings does not mean a green
+global check; preserve its inherited RED and do not add a baseline allowance to erase it.
+A green native test count does not discharge a later installed-origin assertion. Retain that
+postcheck RED and resolve the exact production-versus-harness origin contract before qualification.
+Selected-profile engineering and cleanup now close with exact candidate/ID/external-custody
+receipts and explicit matched-leaf reuse; earlier failures remain. No global architecture or
+restricted startup repair is inferred.
+[Evidence ledger](../reports/gateway-core-v1-20261207/implementation-report.md).
+
+
 ## 2026-12-07 — Audit clean merges as well as conflict markers
 
 A facade can merge without markers and still overwrite a different owner using the same constant name. Check producer, importer and runtime destination, then preserve distinct public owners with an executable assertion. Semantic JSON merging must also retain tests added inside a list; matching guarantee counts alone misses that loss. A facade preservation test must check every original name and actual owner without demanding duplicate declarations from a historical release. A generic schema-policy migration recorded before a later table exists will not revisit that table on upgrade; compare the complete fresh and historical schemas and test non-owner access. Formatting normalization needs full Python AST checks before treating a conflict as cosmetic. [Review](../reports/fyralis-all-branch-consolidation-20261207.md).
@@ -17690,3 +17730,31 @@ than relying on unordered UNION ALL row positions. An open inspection client mus
 and topology retirement; closing it enables an explicit exact-OID retry with catalog-absence proof.
 These are local inspection/custody guarantees, not deployment least privilege or production
 grounding. [Failures and correction receipts](../reports/sap-b1-plugin-20261126.md).
+
+
+## 2026-12-07 — Prove every native request producer and delivery consumer
+
+A shared Ask entry point alone left microphone/caption producers on their older coordinator
+path. An outcome decoder alone passed while the actual edge table still prohibited a second
+reply for the source event. Exercise producer→native owner→durable outbox→actual edge custody,
+including initial acceptance and later outcomes, before claiming conversation continuity.
+Preserve the old event uniqueness rule with a separate version-bound outcome identity.
+
+A cached authorized result can become protected or stale before publication. Comparing a fresh
+native projection protects bytes, but terminal suppression must not orphan already admitted
+Work; retain its native reference and allow only later freshly authorized outcome versions.
+Unissued preparation alternatives have no stable native receipt to reread: return fixed
+correction guidance rather than release cached protected labels or reexecute preparation.
+Validate closed transport arguments before native invocation so a malformed selector cannot
+terminate intake and block subsequent correction. JSON snapshots must use the native JSON
+validator, retaining strict tuple/time/decimal contracts.
+[Captured fixes and exact proof](../reports/whatsapp-workspace-actions-20261207.md).
+
+Broker publication is not user observation. Early queued confirmations, delayed ingress and
+whole-second provider timestamps must not acquire a later review or notification version.
+Freeze the original authority cutoff and require an exact same-scope sent edge receipt,
+including its wire digest and sent time. Pending and ambiguous sends confer no implicit
+approval. Keep explicit reset controls reachable when the native conversation reaches its
+limit, preserving original Work and history rather than weakening that limit.
+
+Selected business context needs the native typed selection receipt, not a similarly shaped result dictionary or conversation text. Bound the displayed native record separately from its full authorization receipt, then forward only its exact subscription/snapshot/selection scope through the shared native binder. Prove stale-source refusal and an explicit fresh-read correction, including saved-thread scope refresh.

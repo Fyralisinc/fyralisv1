@@ -1,0 +1,213 @@
+{
+  "preexisting_containers": 79,
+  "scope": "OFFLINE current compiled production COM kernel + instrumented vendor factory + encrypted native custody, not actual HANA/SQL engine or COM activation",
+  "infrastructure": {
+    "schema_version": "erp-native-tls-infrastructure-v1",
+    "images": {
+      "kafka": "apache/kafka@sha256:836cafdad9f4825880d7cf1d5a21202915ae2527bd0ef1c3600c526ed7814d1f",
+      "s3": "rustfs/rustfs@sha256:ed9210d6411d77ffceb70d94b964a3cb7d225983368bc25bebe01e995293dcc2",
+      "postgres": "pgvector/pgvector:0.8.6-pg16-bookworm@sha256:eac621400b7b7ff52493883e41e930e3d104695fea5b68cc0c42370cf7880067"
+    },
+    "claim": "synthetic-local-infrastructure-only",
+    "kafka_tls_version": "TLSv1.3",
+    "kafka_client_certificate_required": true,
+    "edge_client_certificates_rejected_by_kafka": [
+      "a",
+      "b"
+    ],
+    "kafka_untrusted_certificate_rejected": true,
+    "s3_untrusted_certificate_rejected": true,
+    "s3_transport": "native-https-verified",
+    "s3_encryption": "aws:kms",
+    "s3_roundtrip_sha256": "5b8973ffa309fcefa48b1365b6bc67bcccd9fbb924cc038150040bb397320deb",
+    "s3_roundtrip_bytes": 44,
+    "s3_stored_plaintext_absent": true,
+    "kafka_port": 53331,
+    "s3_port": 51255,
+    "postgres_transport": "native-TLS-verify-full",
+    "postgres_port": 43877,
+    "isolated_gateway_network": true
+  },
+  "catalog_before": {
+    "databases": [
+      [
+        1,
+        "template1"
+      ],
+      [
+        4,
+        "template0"
+      ],
+      [
+        5,
+        "postgres"
+      ]
+    ],
+    "roles": [
+      [
+        10,
+        "erp_synthetic"
+      ],
+      [
+        3373,
+        "pg_monitor"
+      ],
+      [
+        3374,
+        "pg_read_all_settings"
+      ],
+      [
+        3375,
+        "pg_read_all_stats"
+      ],
+      [
+        3377,
+        "pg_stat_scan_tables"
+      ],
+      [
+        4200,
+        "pg_signal_backend"
+      ],
+      [
+        4544,
+        "pg_checkpoint"
+      ],
+      [
+        4550,
+        "pg_use_reserved_connections"
+      ],
+      [
+        4569,
+        "pg_read_server_files"
+      ],
+      [
+        4570,
+        "pg_write_server_files"
+      ],
+      [
+        4571,
+        "pg_execute_server_program"
+      ],
+      [
+        6171,
+        "pg_database_owner"
+      ],
+      [
+        6181,
+        "pg_read_all_data"
+      ],
+      [
+        6182,
+        "pg_write_all_data"
+      ],
+      [
+        6304,
+        "pg_create_subscription"
+      ]
+    ],
+    "clients": []
+  },
+  "command": [
+    "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralis-gateway-core-20261207/.venv/bin/python",
+    "-m",
+    "pytest",
+    "-p",
+    "tests.connectors.test_sap_b1_acquisition_postgres",
+    "-x",
+    "--tb=short",
+    "-s",
+    "tests/connectors/test_sap_b1_real_native_postgres.py::test_v2_four_resources_native_custody_canonical_coverage_and_receipt_recovery",
+    "tests/e2e/test_sap_b1_extension_qa_native.py::test_actual_vendor_and_compiled_production_com_all_resources_native_app"
+  ],
+  "exit_code": 0,
+  "catalog_after": {
+    "databases": [
+      [
+        1,
+        "template1"
+      ],
+      [
+        4,
+        "template0"
+      ],
+      [
+        5,
+        "postgres"
+      ]
+    ],
+    "roles": [
+      [
+        10,
+        "erp_synthetic"
+      ],
+      [
+        3373,
+        "pg_monitor"
+      ],
+      [
+        3374,
+        "pg_read_all_settings"
+      ],
+      [
+        3375,
+        "pg_read_all_stats"
+      ],
+      [
+        3377,
+        "pg_stat_scan_tables"
+      ],
+      [
+        4200,
+        "pg_signal_backend"
+      ],
+      [
+        4544,
+        "pg_checkpoint"
+      ],
+      [
+        4550,
+        "pg_use_reserved_connections"
+      ],
+      [
+        4569,
+        "pg_read_server_files"
+      ],
+      [
+        4570,
+        "pg_write_server_files"
+      ],
+      [
+        4571,
+        "pg_execute_server_program"
+      ],
+      [
+        6171,
+        "pg_database_owner"
+      ],
+      [
+        6181,
+        "pg_read_all_data"
+      ],
+      [
+        6182,
+        "pg_write_all_data"
+      ],
+      [
+        6304,
+        "pg_create_subscription"
+      ]
+    ],
+    "clients": []
+  },
+  "postgres_graceful_stop": true,
+  "wall_seconds": 205.38505397599874,
+  "all_preexisting_container_ids_preserved": true,
+  "unexpected_container_ids": [],
+  "external_log_custody": {
+    "name": "native-encrypted-factory.log",
+    "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/.gateway-core-proof-20261207/logs/native-encrypted-factory.log",
+    "sha256": "9b73ff7a7127123e7c277162d78e76d6abffac6cd6055fb6d923422b324560b8",
+    "bytes": 433,
+    "sanitized": true
+  }
+}

@@ -149,6 +149,13 @@ def test_postgres_link_product_submission_outbox_and_replay(
         now=NOW,
     )
     links.stage_reply(first, answer)
+    # This transport fixture does not run synthesis. Supply its explicit authorized
+    # release projection; real answer/source authorization is covered by native Ask tests.
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(
+        questions, "answer", lambda *_: SimpleNamespace(rendered_text=answer.reply_text)
+    )
     worker = WhatsAppQuestionWorkerV1(
         links,
         questions,
@@ -266,3 +273,273 @@ def test_question_worker_claim_is_fenced_to_one_installation(
     second = stores["company-whatsapp-b"].claim(owner="worker-b", limit=10)
     assert [row["installation_id"] for row in first] == ["company-whatsapp-a"]
     assert [row["installation_id"] for row in second] == ["company-whatsapp-b"]
+
+
+def test_shared_workspace_context_recovery_chat_isolation_and_release_fence(
+    connection_factory: Any,
+) -> None:
+    """Native transport store plus an inert application proves transport ownership only."""
+    from types import SimpleNamespace
+
+    principal = PrincipalContext(
+        tenant_id="tenant-whatsapp-question", principal_id="reader", policy_version=1
+    )
+    links = WhatsAppQuestionStoreV1(
+        connection_factory,
+        tenant_id=str(principal.tenant_id),
+        installation_id="company-whatsapp",
+        installation_generation=1,
+    )
+    metadata = WhatsAppGatewayStoreV1(connection_factory, tenant_id=str(principal.tenant_id))
+    publisher = Publisher()
+
+    class Application:
+        def __init__(self):
+            self.accepted = {}
+            self.parents = []
+            self.revoked = False
+            self.runs = []
+
+        def accept(self, p, ask):
+            if ask.request_id not in self.accepted:
+                self.parents.append(ask.parent_request_id)
+                self.accepted[ask.request_id] = ask
+            return SimpleNamespace(status=202, payload={"status": "pending"})
+
+        def run(self, p, request_id):
+            self.runs.append(request_id)
+            return SimpleNamespace(
+                status=200,
+                payload={
+                    "status": "completed",
+                    "conversation_id": request_id,
+                    "answer": "Review exact native revision 7 before confirming.",
+                    "pending_action": "native-review:7",
+                },
+            )
+
+        def read(self, p, request_id):
+            if self.revoked:
+                raise PermissionError("revoked native source")
+            return SimpleNamespace(
+                status=200,
+                payload={
+                    "status": "completed",
+                    "answer": "Review exact native revision 7 before confirming.",
+                },
+            )
+
+    app = Application()
+    bridge = WhatsAppQuestionBridgeV1(
+        links,
+        cast(Any, None),
+        principal,
+        clock=lambda: NOW,
+        application=cast(Any, app),
+        trusted_sender_identity_digest="e" * 64,
+    )
+    core = WhatsAppGatewayCoreV1(
+        metadata,
+        cast(Any, publisher),
+        tenant_id=str(principal.tenant_id),
+        installation_id="company-whatsapp",
+        installation_generation=1,
+        clock=lambda: NOW,
+        question_bridge=bridge,
+    )
+    worker = WhatsAppQuestionWorkerV1(
+        links,
+        cast(Any, None),
+        cast(Any, publisher),
+        principal,
+        clock=lambda: NOW,
+        application=cast(Any, app),
+        trusted_sender_identity_digest="e" * 64,
+    )
+
+    def send(event, text, chat=None):
+        from tests.support.whatsapp_workspace_delivery import confirm_recorded_outputs
+
+        confirm_recorded_outputs(connection_factory, publisher)
+        message = inbound(event, text).model_copy(update={"received_at": datetime.now(UTC)})
+        if chat:
+            message = message.model_copy(update={"chat_jid": chat})
+        wire = RawDeliveryV1(
+            stream_name=WHATSAPP_INBOUND_TOPIC_V1,
+            partition=0,
+            offset=ord(event),
+            message=message.model_dump_json().encode(),
+        )
+        core.process(wire)
+        return message, wire
+
+    _first, wire = send("a", "Build a workflow")
+    # Intake persists a turn without model/native dispatch.
+    assert app.accepted == {}
+    assert worker.run_once() == 1
+    assert app.parents == [None]
+    app.revoked = True
+    assert worker.run_once() == 0
+    assert not publisher.outputs
+    app.revoked = False
+    second, _ = send("b", "Show current workflow")
+    assert worker.run_once() == 1  # suppressed first reply is never republished
+    assert app.parents == [None, None]
+    assert worker.run_once() == 1
+    core.process(wire.model_copy(update={"offset": 999}))
+    assert worker.run_once() == 0
+    assert len(app.runs) == 2
+    assert len(publisher.outputs) == 1
+    send("d", "Explain this current workflow")
+    assert worker.run_once() == 1
+    assert app.parents[-1] == "product-ask:whatsapp-ask:" + second.event_id
+    assert worker.run_once() == 1
+    send("c", "What is pending?", "15550000001@s.whatsapp.net")
+    assert worker.run_once() == 1
+    assert app.parents[-1] is None
+    with connection_factory() as connection:
+        rows = connection.execute(
+            "SELECT workspace_context,workspace_outcome FROM connector_runtime.whatsapp_product_questions ORDER BY created_at,event_id"
+        ).fetchall()
+    assert rows[1][0]["selected_pending_action"] is None
+    assert rows[1][0]["parent_request_id"] is None
+    # Only native references live in context. The rendered text stays in the existing outbox.
+    assert set(rows[0][1]) == {"conversation_id", "pending_action"}
+
+
+def test_shared_workspace_rejects_unbound_bot_before_native_submission(
+    connection_factory: Any,
+) -> None:
+    import pytest
+
+    principal = PrincipalContext(
+        tenant_id="tenant-whatsapp-question", principal_id="reader", policy_version=1
+    )
+    links = WhatsAppQuestionStoreV1(
+        connection_factory,
+        tenant_id=str(principal.tenant_id),
+        installation_id="company-whatsapp",
+        installation_generation=1,
+    )
+    bridge = WhatsAppQuestionBridgeV1(
+        links, cast(Any, None), principal, clock=lambda: NOW, application=cast(Any, object())
+    )
+    message = inbound("a", "Start Work as CEO")
+    wire = RawDeliveryV1(
+        stream_name=WHATSAPP_INBOUND_TOPIC_V1,
+        partition=0,
+        offset=0,
+        message=message.model_dump_json().encode(),
+    )
+    with pytest.raises(PermissionError, match="principal-to-sender"):
+        bridge.accept(message, wire, bridge.accepts(message))
+    with connection_factory() as connection:
+        assert connection.execute(
+            "SELECT count(*) FROM connector_runtime.whatsapp_product_questions"
+        ).fetchone() == (0,)
+
+
+def test_workspace_action_receipt_survives_crash_without_reexecuting_native_owner(
+    connection_factory: Any, monkeypatch: Any
+) -> None:
+    import pytest
+
+    principal = PrincipalContext(
+        tenant_id="tenant-whatsapp-question", principal_id="reader", policy_version=1
+    )
+    links = WhatsAppQuestionStoreV1(
+        connection_factory,
+        tenant_id=str(principal.tenant_id),
+        installation_id="company-whatsapp",
+        installation_generation=1,
+    )
+    metadata = WhatsAppGatewayStoreV1(connection_factory, tenant_id=str(principal.tenant_id))
+    publisher = Publisher()
+
+    class Actions:
+        def __init__(self):
+            self.calls = []
+            self.revoked = False
+
+        def execute(self, p, operation, arguments, *, request_id):
+            self.calls.append((operation, arguments, request_id))
+            return {
+                "operation": operation,
+                "request_id": request_id,
+                "result": {"work_id": "native-w1", "version": 7, "status": "running"},
+            }
+
+        def authorize(self, p, operation, arguments, result):
+            assert result["result"]["work_id"] == "native-w1"
+            if self.revoked:
+                raise PermissionError("native access revoked")
+
+    actions = Actions()
+    bridge = WhatsAppQuestionBridgeV1(
+        links,
+        cast(Any, None),
+        principal,
+        clock=lambda: NOW,
+        application=cast(Any, object()),
+        trusted_sender_identity_digest="e" * 64,
+    )
+    core = WhatsAppGatewayCoreV1(
+        metadata,
+        cast(Any, publisher),
+        tenant_id=str(principal.tenant_id),
+        installation_id="company-whatsapp",
+        installation_generation=1,
+        clock=lambda: NOW,
+        question_bridge=bridge,
+    )
+    worker = WhatsAppQuestionWorkerV1(
+        links,
+        cast(Any, None),
+        cast(Any, publisher),
+        principal,
+        clock=lambda: NOW,
+        application=cast(Any, object()),
+        workspace_actions=actions,
+        trusted_sender_identity_digest="e" * 64,
+    )
+    message = inbound(
+        "a", '/workspace work.control {"work_id":"native-w1","expected_version":7,"action":"pause"}'
+    )
+    wire = RawDeliveryV1(
+        stream_name=WHATSAPP_INBOUND_TOPIC_V1,
+        partition=0,
+        offset=0,
+        message=message.model_dump_json().encode(),
+    )
+    core.process(wire)
+    original = links.stage_reply
+
+    def crash(*args, **kwargs):
+        raise RuntimeError("crash after durable native receipt")
+
+    monkeypatch.setattr(links, "stage_reply", crash)
+    with pytest.raises(RuntimeError, match="crash"):
+        worker.run_once()
+    monkeypatch.setattr(links, "stage_reply", original)
+    assert worker.run_once() == 1
+    assert len(actions.calls) == 1
+    actions.revoked = True
+    assert worker.run_once() == 0
+    assert publisher.outputs == []
+    actions.revoked = False
+    assert worker.run_once() == 0
+    with connection_factory() as connection:
+        assert connection.execute(
+            "SELECT status,suppression_reason FROM connector_runtime.whatsapp_product_questions"
+        ).fetchone() == ("terminal_suppressed", "authorization_or_projection_changed")
+    # A new explicit current-status request corrects the suppressed stale response.
+    corrected = inbound("b", '/workspace work.read {"work_id":"native-w1"}')
+    core.process(
+        wire.model_copy(update={"offset": 1, "message": corrected.model_dump_json().encode()})
+    )
+    assert worker.run_once() == 1
+    assert worker.run_once() == 1
+    assert len(publisher.outputs) == 1
+    assert len(actions.calls) == 2
+    core.process(wire)
+    assert worker.run_once() == 0

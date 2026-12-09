@@ -1,0 +1,6 @@
+{
+  "path": "web/package-lock.json",
+  "sha256_before_feature_commit": "4fbe36150875818d0435ed511571422d6a740eb83fee0266166e88b4ca776603",
+  "disposition": "Unowned concurrent work; preserve untouched and exclude from feature staging/commit",
+  "sha256_after_feature_staging": "4fbe36150875818d0435ed511571422d6a740eb83fee0266166e88b4ca776603"
+}

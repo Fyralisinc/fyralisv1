@@ -1,0 +1,16 @@
+{
+  "base": "80743657eafefa5c25e8c9c71ca070bfe242743f",
+  "preservation_baseline": "38598d44413c83799e62e5e805d61296b09a8408",
+  "sha256": {
+    "src/fyralis/app/whatsapp_questions.py": "020610ab471b0563cab2af7f02a782b0f4124dbf16fd650346f472bfefbbce5f",
+    "src/fyralis/app/whatsapp_gateway.py": "7ab9fa586489a04cc21b863e355da9639c70b9eb69a0d98270b96c5296f22a02",
+    "src/fyralis/product/ask.py": "4c6886740f02875e0ef04bd7fe44d7d3798524dea2d8ef61169d6cd89af3ae0a",
+    "src/fyralis/product/goals.py": "6052246653225fc3edd3941f4a14b8bd59cd5eb78bf5cd8620b4bbcc6d37a457",
+    "src/fyralis/product/session.py": "fa020a57da477d0d8312fe36ab9e98aa276e3ca1c9e7d3eb3225c3e381ed3af2",
+    "src/fyralis/connectors/sap_b1/acquisition.py": "a91d10164a6a708ac6ccccd291184225b63490b77e163df349f3724f34cde7b6",
+    "src/fyralis/app/sap_b1_source_composition.py": "d487b8dd5182e51549c432fe470d3ddf3197464dd110fc601781605aa7d3fa18",
+    "scripts/consolidation_guarantees.json": "f443d3e637d51249e077217442ad62e8f2fecd57f8b2236c61ab13eaf9c25c5e",
+    "tests/product/test_workspace_actions.py": "9646d5293e2bc265864a0620f28cf4a79330a095b675c2324b8c32d26a97743e",
+    "tests/product/test_workspace_native_actions.py": "b48cf8c51d7d0f93966ea424640dbaed3e7e24788fb90939d19fb5a4a54c6a6f"
+  }
+}

@@ -119,7 +119,7 @@ def _scope(
     if not _is_digest(fixture_sha256) or not _is_digest(configuration_sha256) or not runner_sources:
         raise ValueError("Pin fixtures, configuration, and browser sources in the release proof")
     release_manifest = release_root / "release.json"
-    release = verify_release(release_manifest, static_root=release_root / "web/dist")
+    release = verify_release(release_manifest, static_root=release_root / "plugins/web/client/dist")
     if release.profile != "jagadamba":
         raise ValueError("Use the installed Jagadamba release profile for the invoice rehearsal")
     sources = {str(path.resolve()): _digest(path) for path in (*runner_sources, Path(__file__))}

@@ -1,5 +1,73 @@
 # Decision record
 
+## 2026-12-07 — Close native-owner Gateway V1 with exact candidate and profile boundaries
+
+P0-P7 engineering is COMPLETE for the selected full-standard OFFLINE profile. Registration binds
+trusted channel/source code and native scope; it grants no principal, source authority, review,
+model budget or worker activation. Durable coordination remains a facade over existing journals/
+custody; all active fresh SAP readers use the source application/port inside native guards.
+
+Web preserves the exact native dispatcher/session wrapper, finite wire bytes and ephemeral auth.
+Stable installation identity frames tenant/principal/native actor only; permissions/revisions do
+not rename it. Explicit native reviews govern the selected profile; HTTP writes are not observation.
+Native decisions render the complete current digest basis once within the existing limit.
+
+Three separate inert candidate-pinned plugin wheels are controlled by the root wheel digest.
+Actual source matching, installed origins, stale-core/wheel-drift refusal and exact byte restoration
+pass. A marked new core cannot strip plugins to acquire legacy status. Corrected installed proof
+uses650 strict runtime/plugin origins and separately hashed external fixture harness provenance.
+
+Final acceptance explicitly reuses matching already-green native leaves; custody/cleanup are
+complete. No baseline allowance or grant hides inherited failures: global architecture retains 43
+findings; actual baseline 807/current restricted builds reproduce unqualified web/WhatsApp startup
+at `REAL_CONFIG_ADAPTER`. Full-standard proof does not qualify that profile, analytics implicit
+approval, or held live/vendor/production/performance/CI work. Commit identity is supplied separately.
+[Report and receipts](../reports/gateway-core-v1-20261207/implementation-report.md).
+
+
+## 2026-12-07 — Lock Gateway Core V1 with distinct channel and source ports
+
+Owner accepts one gateway platform with ChannelPort for web/WhatsApp and SourcePort for a
+thin SAP B1 plugin. Reuse ProductAskApplication, native action/review/effect owners and the
+existing acquisition/custody/cursor/normalization/Evidence/grounding architecture. Gateway state
+contains communication metadata and native references; it grants no rights and owns no second
+workflow engine, source cursor, canonical writer or scheduler. Source workers retain disabled
+Think/route-release settings and separate credentials from the application role.
+
+Group Baileys edge plus Python adapter as one WhatsApp plugin, web adapter plus browser client
+as one web plugin, and SAP's thin binding as a source plugin importing existing implementations.
+Preserve wire formats first; physical moves follow native parity and installed-package gates.
+Implicit approval/context uses exact native delivery evidence before original admission cutoff;
+cross-channel conversations require explicit verified linkage and never borrow implicit approval.
+
+[Accepted architecture](../architecture/gateway-core-v1.md) and
+[phased implementation plan](../plans/gateway-core-v1-20261207.md) define P0-P7, ownership,
+fault/correction acceptance, migration/adoption/rollback and retirement gates. Architecture is
+locked; generic runtime/plugin implementation is NOT STARTED. This documentation task neither
+activates sources nor resumes CI, live/model/vendor/partner or held performance qualification.
+
+## 2026-12-07 — Transport adapters share native admission and execution ownership
+
+Make ProductAskApplication the application boundary and retain ProductAskHttpApp as its
+HTTP adapter. WhatsApp supplies trusted configured identity and immutable transport context;
+it never calls internal HTTP or executes arbitrary tools. Expose only installed native action
+owners. Native reviews/versions, Work input closures, effect receipts and authorization remain
+authoritative. Native microphone input cannot become its own company Evidence. Text/caption/
+voice share one question outbox; the media owner consumes the confirmed shared receipt.
+
+Bind implicit authority to the earlier of provider received time and durable admission.
+Require the existing exact edge sent receipt before inheriting a review, selected version
+or explicit thread reset. Broker publication alone is not evidence that the CEO received it.
+Retain the native 64-turn limit and offer explicit `/ask new`, preserving Work and old threads.
+
+Keep immutable interactive replies and versioned Work outcomes separate. Fresh native reads
+fence every release; terminal suppression retains uncertain/stale bytes and never resurrects
+review authority. A later authorized native Work version may notify even when its initial
+interactive acceptance was suppressed. External send ambiguity remains explicit rather than
+claiming exactly-once handset delivery. Per-event-loop execution slots prevent foreign-loop
+task reuse; durable claims and native model allowances remain the cross-loop authority.
+[Scope and proof](../reports/whatsapp-workspace-actions-20261207.md).
+
 ## 2026-12-07 — Consolidate work by independent behavior and current owner
 
 Honor the owner-selected `codex/fyralisv1-consolidated` destination through an isolated integration branch and normal fast-forward publication. Keep source branches and PR statuses unchanged. Patch-equivalent and corrected/squashed local donors remain mapped rather than replayed. Converge late-table RLS through a new forward migration and pin the actual reviewed function inventory without changing role/table privileges. Preserve distinct invoice/workflow report-resource exports; a shared public spelling must not silently replace either destination. [Review](../reports/fyralis-all-branch-consolidation-20261207.md).

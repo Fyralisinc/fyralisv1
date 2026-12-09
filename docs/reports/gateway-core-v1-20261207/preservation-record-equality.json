@@ -1,0 +1,9 @@
+{
+  "original_guarantees_retained": 109,
+  "current_guarantees": 110,
+  "incoming_path_digest_unchanged": true,
+  "old_test_body_hashes_changed": 0,
+  "old_setup_body_hashes_changed": 0,
+  "review": "preservation-review.md",
+  "current_gate": "test-gateway-current"
+}

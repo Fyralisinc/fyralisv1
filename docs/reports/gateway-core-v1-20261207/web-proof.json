@@ -1,0 +1,111 @@
+{
+  "schema_version": "gateway-web-provider-free-proof-v1",
+  "recorded_at": "2026-12-07T12:42:40.380446+00:00",
+  "scope": "Selected configured web channel over existing native owners; no live model/provider/handset or production claim",
+  "proof": [
+    {
+      "name": "web non-database boundary tests",
+      "argv": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/gateway/test_web.py",
+        "-k",
+        "not actual_native"
+      ],
+      "environment": {
+        "PYTHONPATH": "src:plugins/web/python/src:."
+      },
+      "result": "passed",
+      "cases": 20
+    },
+    {
+      "name": "native Ask admission, correction, cold read, cancellation and unauthorized read",
+      "argv": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/gateway/test_web.py::test_actual_native_ask_typed_core_cold_read_and_cancel_keep_native_ids"
+      ],
+      "environment": {
+        "PYTHONPATH": "src:.:plugins/web/python/src:plugins/whatsapp/python/src:plugins/sap_b1/python/src",
+        "PGOPTIONS": "-c jit=off",
+        "FYRALIS_TEST_ADMIN_DSN": "Resolved privately from preexisting PG17 state; URI omitted",
+        "FYRALIS_PR1C_ADMIN_URL": "Same private admin DSN; URI omitted"
+      },
+      "result": "passed",
+      "cases": 1,
+      "database_custody": "Existing tests/conftest.py owned_postgres_database fixture creates random isolated database and verifies exact OID plus clients before normal retirement."
+    },
+    {
+      "name": "scoped static lint",
+      "argv": [
+        ".venv/bin/ruff",
+        "check",
+        "src/fyralis/product/gateway_application.py",
+        "plugins/web/python/src",
+        "tests/gateway/test_web.py"
+      ],
+      "result": "passed"
+    }
+  ],
+  "unique_cases": 21,
+  "suite_claim": "Union of 20 non-database cases and 1 independently executed native PostgreSQL case; not one whole-suite run.",
+  "initial_failures": [
+    {
+      "command": "Native exact node with default PostgreSQL DSN before private lab configuration",
+      "result": "setup failed before database creation; default local role unavailable",
+      "resolution": "Used existing private lab admin DSN without changing setup/roles or exposing URI"
+    },
+    {
+      "command": "Initial no-database browser wrapper test",
+      "result": "Expected DELETE /session status204; existing native law is200",
+      "resolution": "Corrected new test expectation to existing native behavior"
+    }
+  ],
+  "body_mapping": {
+    "original_symbol": "ProductGoalApiHttpApp.__call__",
+    "retained_symbol": "ProductGoalApiHttpApp._native_dispatch",
+    "rule": "Retained complete dispatcher body; new __call__ performs single web channel handoff for HTTP, delegates native lifespan unchanged. ProductBrowserSessionApp body untouched."
+  },
+  "preserved": [
+    "Native request/command/review/thread IDs, journals and full old native tests",
+    "Exact byte response body and digest; native fresh authorization/release",
+    "Browser origin/CSRF/context/logout controls",
+    "Native 100000-byte human reader and 1MiB tool reader; no gateway16KiB truncation",
+    "Credential headers remain ephemeral and are rejected by serializable DTO",
+    "Explicit stream/binary compatibility passes through same core binding once"
+  ],
+  "limits": [
+    "HTTP written evidence never establishes presentation",
+    "Analytics-enabled implicit follow-up parent-preview confirmation is not a qualified browser-presentation profile; absent from selected six-routine profile without analytics owners",
+    "No actual browser rendering/handset/provider/model/production activation or performance measurement",
+    "Root installed-plugin/build and physical-move qualification is separately pending"
+  ],
+  "sha256": {
+    "plugins/web/python/pyproject.toml": "8406f856bca3e78e65c6dd4d20bc9cf572679b23246aa67cd4a1c53e8d1ae78b",
+    "plugins/web/python/README.md": "590b5f57b8e58182413aa85057abdbd0d93a2d5dc721e58dc638918d2db71811",
+    "plugins/web/python/ROUTES.md": "e24e2662d431b923d7a82f216c9711d4aeb013d9fa5eec0c835dba19cb288a79",
+    "plugins/web/python/src/fyralis_gateway_web/__init__.py": "90e22957f75dba278e84c21f3221866cb2cc2c67b751671a30e0298de3312d66",
+    "src/fyralis/product/goals.py": "60ccffd4be5c08a5fe2c7f6cccb1c2619ddfe17328f136ca517b20791ac7bfac",
+    "src/fyralis/product/gateway_application.py": "a5557cf9d23dac67b18df0db788e860cee7fc87f078e4ab3ed0231b962c55402",
+    "src/fyralis/product/ask.py": "4c6886740f02875e0ef04bd7fe44d7d3798524dea2d8ef61169d6cd89af3ae0a",
+    "src/fyralis/product/session.py": "fa020a57da477d0d8312fe36ab9e98aa276e3ca1c9e7d3eb3225c3e381ed3af2",
+    "src/fyralis/product/human_inquiries.py": "9c81112b03b6cde2cdb112414ed51c6b3430e7af68b14abda4f80b9525990e45",
+    "src/fyralis/answering/product_requests.py": "958430f3eddb6a4f4d75f477389d84e7e4fde84ce9a196d1a474618f6debefe9",
+    "src/fyralis/gateway/core.py": "913e0268bf7bc6f65d382f14247d2a704be731fe0dc50bcb3bf86915ab608cce",
+    "src/fyralis/gateway/store.py": "d544bfbb2182315136db4281f259e51ee200b9c9d867092f923c3ed7b5a6b808",
+    "src/fyralis/gateway/registry.py": "d0fe09b44c1bc9ce06c83e04f5526aeade2a62ed6956ede4e1f37c34a6d8f7af",
+    "src/fyralis/gateway/contracts/channel.py": "c5e304c528e61f22cdc0f8096843e0cd162da49c6ce61a2cc0714f19dfa9c9be",
+    "src/fyralis/gateway/ports/channel.py": "c41faae828c14fd44c6b53aeccd3b8785b837efa4b05ffa95b4c9843b62902b8",
+    "tests/gateway/test_web.py": "1fa06914c6c9a225c494f3ddedaf997babda663458d652638b9e7ea848fc5e36",
+    "tests/conftest.py": "de1e6d1651b096837251d54258f2fea494a29d1727f9d9e52f312f8fe8be4940",
+    "tests/product/test_pilot_journey_boundaries.py": "bfef5f0e1d16f080f9cbd4ae91ce10c0a8d4eb8e62dc7e2592c7c265e71a46c5",
+    "tests/product/test_ask_application.py": "1331e75a208efcf49e035d820d5f94b84eb999714b99374dfbe2f228710a2515",
+    "tests/product/test_product_human_feedback.py": "73f808a6c32a1fe3134416753d22ce7891c590780b5c249044034d9dffaab3a9",
+    "tests/product/test_unified_ask.py": "3db60583e2ebe3c0ff02193919a61f6b806028195ba5bc1c12adaf97c77cb156",
+    "tests/retrieval/conftest.py": "b25a1a8f7e71c15238781d262ac121dbf734e17365cb1642726bf2dbc59af285"
+  }
+}

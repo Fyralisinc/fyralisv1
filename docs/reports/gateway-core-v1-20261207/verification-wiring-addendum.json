@@ -1,0 +1,18 @@
+{
+  "after_completed_leaf": "test-consolidation-behaviors:253 passed in914.77s",
+  "runtime_sources_changed": false,
+  "changes": "Add installed native target and exact plugin static coverage; artifact fixture remains until installed consumer with explicit ownership marker. Original assertions unchanged.",
+  "pin_updates": [
+    {
+      "path": "Makefile",
+      "old": "11ae586e21fba8aa5ba53b0c202b2a0168b085f44ee82eed63d0ca6f0b370b20",
+      "new": "b3bb8b48f2c22368e3e33788c6cd533e7acbff76f7deb3bb64a7cd05545534fb"
+    },
+    {
+      "path": "tests/gateway/test_packaging.py",
+      "old": "ac407535f05d589dbff1d7ef546ed2610b35c536c53c652baa9551e16b727b3f",
+      "new": "f00d861033e888832d107080565ddc4abe2386dd065e0e651c549f3afe0033cf"
+    }
+  ],
+  "native_leaves_reuse": "Do not repeat unchanged native leaves solely for additive verification wiring; recheck static/mutation mapping and run added installed recipe."
+}

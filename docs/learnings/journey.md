@@ -1,5 +1,87 @@
 # Implementation journey
 
+## 2026-12-07 — Complete selected-profile Gateway Core V1 engineering
+
+Current position: **P0-P7 engineering COMPLETE for the selected full-standard OFFLINE profile**.
+Distinct channel/source ports, trusted plugins and native bridges preserve the original journals,
+authority, reviews/effects, custody/cursors/Evidence/grounding and separate role ownership. No new
+schema, grant, second executor/writer or scheduler was introduced. Web/session/native dispatcher
+laws, stable framed host identity, complete native reviews and all source producer bindings pass.
+
+Current receipts:253 consolidation behavior cases; 89 retained WhatsApp/four edge; 75 boundaries;
+30 source; packaging21 plus four isolated dependency cases; integrated 11; qualified installed four
+with 650 strict runtime/plugin origins; scoped static/policy/type/mutation checks. Matching native
+leaves are explicitly reused by final acceptance, exit 0/44.746s—not claimed rerun. Initial fixture,
+collection, input-guard and origin REDs remain with explicit corrections; original runtime/native
+assertion bodies remain frozen. All 109 original guarantees plus gateway 110th remain.
+
+Cleanup is COMPLETE: exact baseline catalog/roles, zero other clients, global JIT on, smart-stop
+success and 79 original containers/unexpected 0. Seven owned paths and three symlinks retired;
+original dependencies and unrelated dirty lockfile unchanged. Four exact wheels (~4.64MB), ten
+sanitized logs and twelve scripted OFFLINE outputs retain marked external custody/hash paths.
+Native/installed journey IDs and source/schema/wheel pins are committed compact receipts.
+
+Global architecture still fails at 43 inherited findings (net-new 0, no allowance); restricted
+Jagadamba web/WhatsApp startup is NOT QUALIFIED, reproduced by actual baseline 807 build/install.
+Analytics implicit browser approval and existing live/paid/handset/vendor/SDK/partner/production/
+performance/CI holds remain outside qualification. No new deferral agreement is invented.
+Commit identity/status is supplied in the final handoff/retained branch.
+[Implementation report](../reports/gateway-core-v1-20261207/implementation-report.md) ·
+[Runbook](../runbooks/gateway-core.md).
+
+
+## 2026-12-07 — Lock gateway/plugin architecture and stage its implementation
+
+Current position: **Architecture accepted; plan recorded; P0-P7 implementation NOT STARTED**.
+The owner locks Gateway Core V1 with ChannelPort and SourcePort, grouped web/WhatsApp channel
+plugins and a SAP B1 source plugin reusing current native ingestion. The existing provider-free
+WhatsApp implementation at 38598d44 remains the inventory/preservation baseline, not a new generic
+gateway qualification. [Architecture](../architecture/gateway-core-v1.md) and
+[plan](../plans/gateway-core-v1-20261207.md) assign existing owners, explicit dependencies and
+per-phase positive/denial/correction/cold-recovery gates before durable extraction and path moves.
+
+The plan preserves exact native permissions/reviews/versions/budgets, original IDs/receipts,
+source cursor/custody/canonical/grounding and cutover laws, native role separation, all109 current
+consolidation obligations and historical witnesses. Late physical plugin grouping has explicit
+installed-build/deployment-consumer checks and a one-active-owner retirement gate. Live/vendor/
+partner/production write-role and capacity qualification remain separately unexecuted.
+
+This work changes documentation only. No runtime code, SQL, package, grant, worker, provider call
+or deployment changes; no application suites run. Documentation validation/commit closeout belongs
+to the docs/gateway-core-plan branch based on 38598d44. The original checkout's unrelated web
+lockfile remains untouched through use of an isolated documentation worktree.
+
+## 2026-12-07 — Run the CEO workspace through the same WhatsApp conversation
+
+Current position: **Provider-free implementation verified** — final shared workspace gate passes 89 Python cases plus 4 edge tests, TypeScript build and consolidation checks; live/production/performance holds remain. Owned fabricated fixtures retired and the empty PG17 lab smart-stopped.
+
+Extracted transport-neutral Ask admission/read/run/control from the existing HTTP app,
+retaining native routing and durable request ownership. The configured product host now
+exposes those exact installed owners to WhatsApp. Trusted sender/principal, chat, pairing,
+installation and generation bind conversation context; published native reviews carry
+exact confirmation tokens without granting ambient CEO rights. A closed action adapter
+reuses Work, authoring, staff routine/setup/monitor, record followup, source/attention and
+attributed report services. Voice remains request input rather than company Evidence;
+approved upload originals retain their existing custody and grounding path.
+
+Exact native dealer/case selection carries its typed workspace scope into follow-up Ask only after confirmed same-chat delivery; source revisions require a fresh read and `/ask new` clears implicit selection. Original provider-time cutoffs and exact existing edge sent receipts prevent queued messages from approving unseen reviews or versions.
+
+Versioned native Work notifications reuse durable gateway and edge custody; original
+interactive and outcome bytes remain immutable, with fresh source/role/version checks and
+explicit suppression rather than unsafe retries. An uncertain external send remains
+ambiguous. Native Work is still progressed by its existing worker. The selected six-routine
+profile has no broader Goal/decision/delegation mutation grants; its enabled capability
+catalog metadata does not give it a request/plan/execute/accept role. This is not universal
+host API parity or a qualified production WhatsApp write-principal installation.
+
+Provider-free native/HTTP/concurrent recovery, real same-chat review/confirmation,
+malformed-input correction, native Work/authoring effects, media provenance, late revocation,
+edge outcome custody and managed-role checks are recorded with exact commands and limits in
+[the implementation report](../reports/whatsapp-workspace-actions-20261207.md).
+Preserved all109 consolidation obligations and original witness/setup/assertion bodies;
+reviewed only moved runtime inputs and additive gate fingerprints. No live provider,
+handset, SAP write, deployment, paused-run resumption or performance qualification occurred.
+
 ## 2026-12-07 — Reconcile every branch and pull-request head
 
 Inventoried 37 local branches, 10 remote heads and 26 PR heads. Merged current Saurya, retained main ancestry, and reconciled four newer preflight commits. Reviewed 34 unmatched historical donor commits against accepted implementations and full assertions; avoided reapplying corrected partial activation and incorrect fixtures. Preserved both documentation histories and all 109 guarantees. Fixed a clean-merge invoice/workflow constant collision, restored missing existing UI schema exports, and made SAP manifest loading work from a wheel without changing its bytes. Reviewed media facade comparisons against every historical defining object, preserving deduplication while retaining removal/rebinding mutations. Historical upgrade checks also found missing late-table generic tenant policies and a stale release function inventory. Added a forward-only convergence migration, kept existing WhatsApp forced policies, preserved role/table grants and added a non-owner pending-receipt regression. [Report and source ledger](../reports/fyralis-all-branch-consolidation-20261207.md).

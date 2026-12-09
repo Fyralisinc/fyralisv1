@@ -1,0 +1,39 @@
+python3 scripts/check_active_paths.py
+Active paths: 41 provider entries, 45 MCP registrations and 42 composition roots classified and checked
+python3 scripts/check_consolidation_preservation.py
+Current Makefile pytest targets and focused implementation/assertion mappings exist.
+This static check does not execute those tests or prove semantic/performance parity.
+npm --prefix services/whatsapp-gateway run build
+
+> @fyralis/whatsapp-gateway@0.1.0 build
+> node scripts/apply-baileys-receive-ack.mjs && tsc -p tsconfig.json
+
+Verified pinned Baileys clean-decrypt ACK repair
+cd services/whatsapp-gateway && node --test dist/work-outcomes.test.js dist/control-delivery.test.js
+✔ final reply is sent byte-for-byte to its originating chat (0.968462ms)
+✔ provider send failure becomes ambiguous and is not retried (0.214527ms)
+✔ native outcome fixture binds exact event, work and version (5.300987ms)
+✔ native outcome uses same-chat delivery and seals unknown provider sends as ambiguous (2.775319ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 68.015939
+PYTHONPATH=src:. .venv/bin/python -m pytest -x --tb=short \
+  tests/product/test_ask_application.py \
+  tests/product/test_workspace_actions.py \
+  tests/product/test_workspace_native_actions.py \
+  tests/app/test_whatsapp_questions.py \
+  tests/app/test_whatsapp_questions_postgres.py \
+  tests/app/test_whatsapp_question_runtime.py \
+  tests/app/test_whatsapp_workspace_media.py \
+  tests/app/test_whatsapp_workspace_context_timing.py \
+  tests/app/test_whatsapp_conversation_reset.py \
+  tests/app/test_whatsapp_workspace_outcomes.py \
+  tests/deployment/test_whatsapp_workspace_access.py
+........................................................................ [ 82%]
+...............                                                          [100%]
+87 passed in 557.80s (0:09:17)

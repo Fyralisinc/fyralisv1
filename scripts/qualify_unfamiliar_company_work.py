@@ -53,6 +53,14 @@ def source_file_manifest(root: Path = ROOT) -> dict[str, str]:
         for p in (root / "src/fyralis").rglob("*")
         if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc"
     )
+    for plugin in ("web", "whatsapp", "sap_b1"):
+        plugin_root = root / "plugins" / plugin / "python"
+        paths.update(
+            p
+            for p in (plugin_root / "src").rglob("*")
+            if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc"
+        )
+        paths.add(plugin_root / "pyproject.toml")
     paths.update(
         root / name
         for name in (

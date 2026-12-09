@@ -1,0 +1,75 @@
+{
+  "command": [
+    "make",
+    "-o",
+    "test-consolidation-behaviors",
+    "-o",
+    "test-whatsapp-workspace",
+    "-o",
+    "test-gateway-boundaries",
+    "-o",
+    "test-gateway-source-sap",
+    "-o",
+    "test-gateway-packaging",
+    "-o",
+    "test-gateway-integrated",
+    "-o",
+    "test-gateway-installed",
+    "consolidation-check",
+    "test-gateway-current"
+  ],
+  "exit_code": 0,
+  "wall_seconds": 44.74622242500118,
+  "scope": "Final declared target/static/preservation wiring executes; matching already-passed native leaves reused explicitly, not re-executed",
+  "leaf_receipts": {
+    "test-consolidation-behaviors": {
+      "passed": 253,
+      "pytest_seconds": 914.77,
+      "receipt": "current-gate.json"
+    },
+    "test-whatsapp-workspace": {
+      "passed": 89,
+      "edge_passed": 4,
+      "pytest_seconds": 1270.41,
+      "receipt": "current-gate.json"
+    },
+    "test-gateway-boundaries": {
+      "passed": 75,
+      "pytest_seconds": 378.43,
+      "receipt": "current-gate.json"
+    },
+    "test-gateway-source-sap": {
+      "passed": 30,
+      "pytest_seconds": 113.13,
+      "receipt": "current-gate-continuation.json"
+    },
+    "test-gateway-packaging": {
+      "passed": [
+        21,
+        4
+      ],
+      "pytest_seconds": [
+        52.28,
+        30.45
+      ],
+      "receipt": "current-gate-accepted.json"
+    },
+    "test-gateway-integrated": {
+      "passed": 11,
+      "pytest_seconds": 24.36,
+      "receipt": "current-gate-accepted.json"
+    },
+    "test-gateway-installed": {
+      "passed": 4,
+      "pytest_seconds": 31.2,
+      "receipt": "installed-native-correction.json"
+    }
+  },
+  "external_log_custody": {
+    "name": "final-acceptance.log",
+    "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/.gateway-core-proof-20261207/logs/final-acceptance.log",
+    "sha256": "10e38fcbd906fb2baf2c292c8cfea23c328a0c05ef4f6f44f7e2d6e608ef7fe8",
+    "bytes": 1818,
+    "sanitized": true
+  }
+}

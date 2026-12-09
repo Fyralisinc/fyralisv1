@@ -1,5 +1,38 @@
 # Explicitly deferred work
 
+## 2026-12-07 — Gateway engineering completed; existing outside-profile holds retained
+
+The earlier planning-only NOT STARTED checkpoint below is historical. P0-P7 engineering for the
+selected full-standard OFFLINE profile, exact installed/candidate checks, explicit matching-leaf
+acceptance, external custody and local cleanup are COMPLETE. No gateway acceptance/fixture cleanup
+work remains deferred. Commit identity/status belongs to the integration owner's final handoff.
+[Final report](../reports/gateway-core-v1-20261207/implementation-report.md).
+
+Known inherited outside-profile obligations remain explicit:43 global architecture findings
+(net-new 0, no new allowance), restricted Jagadamba web/WhatsApp native startup failure reproduced
+by actual baseline 807/current builds, and unqualified analytics implicit browser approval.
+Existing live/paid/handset/vendor-HANA/Windows-SDK/partner/production-writer/performance/CI holds
+are unchanged. These are not newly agreed deferrals or claims that credentials alone close them.
+Native state/semantic facades intentionally remain; old physical paths and superseded build hook
+are retired. No competing writer, new grant, allowance reset or implicit source activation exists.
+
+
+## 2026-12-07 — Gateway architecture locked; engineering phases remain planned
+
+Gateway Core V1 is accepted with ChannelPort, SourcePort and grouped web/WhatsApp/SAP B1
+plugins. P0-P7 in the [implementation plan](../plans/gateway-core-v1-20261207.md) are **NOT STARTED**;
+they are planned engineering, not completed work, a new human pause, or a partner-access blocker.
+The integration owner must freeze current consumers/profiles, prove the minimal core, extract
+shared durability, migrate the three bindings, prove installed grouping, then close native
+integrated acceptance and retire superseded active paths. Compatibility facades require their
+named owner/consumer inventory and exact P7 cleanup gate; no perpetual competing writer is accepted.
+
+The current documentation instruction does not authorize implementation execution, source/role
+activation or resumption of CI, physical handset/model/SAP/vendor/partner/production or held
+performance/capacity runs. Existing native SAP helper/client/Windows and larger-history limitations
+and all qualification holds below remain unchanged. No new gateway runtime, schema, recurring
+scheduler, live write principal or plugin capability has been installed by this plan.
+
 ## 2026-12-07 — Preserve existing qualification holds during consolidation
 
 The all-branch integration does not resume CI, paid/model runs or held performance qualification. Real partner SAP, Windows SDK/company and actual SQL Server/HANA qualification remain open under the existing plans. Existing architecture/lint debt is not closed by a no-new-findings comparison. Final local verification/publication receipts belong to [the consolidation report](../reports/fyralis-all-branch-consolidation-20261207.md).

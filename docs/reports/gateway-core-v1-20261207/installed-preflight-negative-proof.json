@@ -1,0 +1,20 @@
+{
+  "cases": [
+    {
+      "case": "stale_installed_core",
+      "exit_code": 1,
+      "expected_guard": "Installed core is not the current source candidate",
+      "native_journey_started": false
+    },
+    {
+      "case": "wheel_hash_drift",
+      "exit_code": 1,
+      "expected_guard": "four installed proof wheel artifacts differ",
+      "native_journey_started": false
+    },
+    {
+      "restoration": "All mutated artifact bytes restored exactly; successful native installed witness retains matching candidate",
+      "four_wheel_hashes_match": true
+    }
+  ]
+}

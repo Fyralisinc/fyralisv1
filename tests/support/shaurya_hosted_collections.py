@@ -276,7 +276,7 @@ async def exercise(connect, directory, save, proof):
             for role, secret in secrets_by_role.items()
         )
         return preview_host(
-            ProductOperatorRouter(profiles), ROOT / "web/dist",
+            ProductOperatorRouter(profiles), ROOT / "plugins/web/client/dist",
             work_writes=True, human_report_writes=True,
         )
 

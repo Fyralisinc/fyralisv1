@@ -1,6 +1,6 @@
 """Opt-in compiled Chrome journey on today's signed synthetic native host.
 
-Build web/dist with npm run build, set FYRALIS_PLAYWRIGHT and FYRALIS_CHROMIUM_CHANNEL
+Build plugins/web/client/dist with npm run build, set FYRALIS_PLAYWRIGHT and FYRALIS_CHROMIUM_CHANNEL
 for the installed Chrome, and set FYRALIS_SHAURYA_BROWSER_RECEIPTS to a fresh directory.
 Set FYRALIS_SHAURYA_BROWSER_RUNTIME to a sealed package root and import from it to
 verify the installed source and assets together. The pytest PostgreSQL fixture
@@ -40,7 +40,7 @@ from tests.support.staff_workflow_qualification_journey import records
 
 ROOT = Path(__file__).resolve().parents[2]
 RECEIPTS = os.environ.get("FYRALIS_SHAURYA_BROWSER_RECEIPTS")
-ASSETS = Path(os.environ.get("FYRALIS_SHAURYA_BROWSER_ASSETS", ROOT / "web/dist"))
+ASSETS = Path(os.environ.get("FYRALIS_SHAURYA_BROWSER_ASSETS", ROOT / "plugins/web/client/dist"))
 RUNTIME = os.environ.get("FYRALIS_SHAURYA_BROWSER_RUNTIME")
 SOURCE = "company-records"
 FINANCE = "finance-operator"

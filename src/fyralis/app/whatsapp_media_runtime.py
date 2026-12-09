@@ -6,7 +6,7 @@ import hashlib
 import json
 from collections.abc import Callable
 from datetime import datetime
-from typing import Any, Literal, Protocol, cast
+from typing import TYPE_CHECKING, Any, Literal, Protocol, cast
 from urllib.parse import quote
 
 from psycopg import Connection
@@ -37,15 +37,17 @@ from fyralis.app.whatsapp_questions import (
     final_reply_for_message_v1,
     whatsapp_product_request_id_v1,
 )
-from fyralis.connectors import capture_media, media_document, normalize_document
 from fyralis.connectors import (
     KafkaConfirmedPublisher,
     NormalizationOutputKindV1,
     NormalizationOutputV1,
+    NormalizationPublishReceiptV1,
     RawDeliveryV1,
+    RawObjectStore,
+    capture_media,
+    media_document,
+    normalize_document,
 )
-from fyralis.connectors import RawObjectStore
-from fyralis.connectors import NormalizationPublishReceiptV1
 from fyralis.evidence import (
     DocumentEntitlement,
     EntitlementCapability,
@@ -55,7 +57,6 @@ from fyralis.evidence import (
 )
 from fyralis.foundation import AccessLabel, EvidenceId, PrincipalContext, SourceInstanceId, TenantId
 from fyralis.ingestion import MediaInterpretation, MediaOccurrence
-from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from fyralis.product import ProductQuestionCoordinator
@@ -236,6 +237,7 @@ class WhatsAppMediaJobStoreV1:
                 (tenant_id,installation_id,installation_generation,event_id)
               WHERE job.tenant_id=%s AND job.installation_id=%s AND job.installation_generation=%s
                 AND job.intake_only=%s
+                AND job.failure_category IS DISTINCT FROM 'shared_reply_suppressed'
                 AND job.state NOT IN ('reply_published','terminal_reply_published','intake_complete','intake_failed')
                 AND (job.lease_expires_at IS NULL OR job.lease_expires_at < clock_timestamp())
               ORDER BY job.created_at FOR UPDATE OF job SKIP LOCKED LIMIT 1""",
@@ -448,6 +450,63 @@ class WhatsAppMediaJobStoreV1:
             if result.rowcount != 1:
                 raise ValueError("WhatsApp media reply differs from durable outbox")
 
+    def shared_delivery(self, message: WhatsAppGatewayInboundV1) -> RawDeliveryV1:
+        """Recover original admitted coordinates, never synthesize another ingress."""
+        with self.connect() as connection:
+            connection.execute(
+                "SELECT set_config('fyralis.tenant_id', %s, true)", (self.tenant_id,)
+            )
+            row = connection.execute(
+                "SELECT inbound_topic,inbound_partition,inbound_offset,inbound_payload "
+                "FROM connector_runtime.whatsapp_gateway_messages WHERE tenant_id=%s "
+                "AND installation_id=%s AND installation_generation=%s AND event_id=%s",
+                (self.tenant_id, self.installation_id, self.generation, message.event_id),
+            ).fetchone()
+        if row is None or WhatsAppGatewayInboundV1.model_validate_json(json.dumps(row[3])) != message:
+            raise PermissionError("Shared media ingress differs from native custody")
+        return RawDeliveryV1(
+            stream_name=row[0], partition=row[1], offset=row[2],
+            message=message.model_dump_json().encode(),
+        )
+
+    def settle_shared_reply(self, event_id: str, owner: str) -> bool:
+        """Consume the shared question owner's confirmed receipt without publishing twice."""
+        with self.connect() as connection:
+            connection.execute(
+                "SELECT set_config('fyralis.tenant_id', %s, true)", (self.tenant_id,)
+            )
+            suppressed = connection.execute(
+                "UPDATE connector_runtime.whatsapp_media_jobs media SET "
+                "failure_category='shared_reply_suppressed',lease_owner=NULL,lease_expires_at=NULL,"
+                "updated_at=clock_timestamp() FROM connector_runtime.whatsapp_product_questions question "
+                "WHERE media.tenant_id=%s AND media.installation_id=%s "
+                "AND media.installation_generation=%s AND media.event_id=%s "
+                "AND media.lease_owner=%s AND media.state='ask_submitted' "
+                "AND (media.tenant_id,media.installation_id,media.installation_generation,media.event_id)="
+                "(question.tenant_id,question.installation_id,question.installation_generation,question.event_id) "
+                "AND question.status='terminal_suppressed' AND question.workspace_context IS NOT NULL",
+                (self.tenant_id, self.installation_id, self.generation, event_id, owner),
+            )
+            if suppressed.rowcount == 1:
+                return True
+            result = connection.execute(
+                "UPDATE connector_runtime.whatsapp_media_jobs media SET "
+                "state='reply_published',reply_payload=question.reply_payload,"
+                "reply_topic=question.reply_topic,reply_partition=question.reply_partition,"
+                "reply_offset=question.reply_offset,lease_owner=NULL,lease_expires_at=NULL,"
+                "updated_at=clock_timestamp() "
+                "FROM connector_runtime.whatsapp_product_questions question "
+                "WHERE media.tenant_id=%s AND media.installation_id=%s "
+                "AND media.installation_generation=%s AND media.event_id=%s "
+                "AND media.lease_owner=%s AND media.state='ask_submitted' "
+                "AND (media.tenant_id,media.installation_id,media.installation_generation,media.event_id)="
+                "(question.tenant_id,question.installation_id,question.installation_generation,question.event_id) "
+                "AND question.status='reply_published' AND question.workspace_context IS NOT NULL "
+                "AND media.product_ask_request_id=question.product_ask_request_id",
+                (self.tenant_id, self.installation_id, self.generation, event_id, owner),
+            )
+            return result.rowcount == 1
+
 
 class WhatsAppMediaBridgeV1:
     def __init__(self, store: WhatsAppMediaJobStoreV1, principal: PrincipalContext) -> None:
@@ -470,10 +529,17 @@ class WhatsAppMediaWorkerV1:
         clock: Callable[[], datetime],
         *,
         questions: ProductQuestionCoordinator | None = None,
+        question_bridge: Any = None,
         owner: str = "whatsapp-media-worker",
         max_visual_calls: int = 1,
         intake_audience: frozenset[str] | None = None,
     ) -> None:
+        if question_bridge is not None and (
+            intake_audience is not None or question_bridge.principal != principal
+            or question_bridge.application is None
+        ):
+            raise ValueError("Shared media requires the same configured conversation authority")
+        self.question_bridge = question_bridge
         self.store, self.object_reader, self.raw_objects = store, object_reader, raw_objects
         self.reader, self.evidence, self.publisher = reader, evidence, publisher
         self.principal, self.clock, self.owner = principal, clock, owner
@@ -726,12 +792,11 @@ class WhatsAppMediaWorkerV1:
                         separators=(",", ":"),
                     ).encode()
                 ).hexdigest()
-                request = self.questions.request(
-                    self.principal,
-                    request_id=request_id,
-                    question=question,
-                )
-                self.questions.submit(request, body_digest=body_digest)
+                if self.question_bridge is None:
+                    request = self.questions.request(
+                        self.principal, request_id=request_id, question=question,
+                    )
+                    self.questions.submit(request, body_digest=body_digest)
                 self.store.advance(
                     message.event_id,
                     self.owner,
@@ -845,13 +910,12 @@ class WhatsAppMediaWorkerV1:
                         evidence_ids=ids,
                         principal=self.principal,
                     )
-                    request = self.questions.request(
-                        self.principal,
-                        request_id=request_id,
-                        question=question,
-                        context_evidence_ids=ids,
-                    )
-                    self.questions.submit(request, body_digest=body_digest)
+                    if self.question_bridge is None:
+                        request = self.questions.request(
+                            self.principal, request_id=request_id, question=question,
+                            context_evidence_ids=ids,
+                        )
+                        self.questions.submit(request, body_digest=body_digest)
                     self.store.advance(
                         message.event_id,
                         self.owner,
@@ -881,6 +945,16 @@ class WhatsAppMediaWorkerV1:
             return
         if state == "ask_submitted":
             ids = tuple(EvidenceId(value) for value in row["evidence_ids"])
+            if self.question_bridge is not None:
+                # Original transcript/caption is already durable. A cold retry
+                # reaches the same common admission and exact native request ID.
+                self.question_bridge.accept_media(
+                    message, self.store.shared_delivery(message), row["question"],
+                    evidence_ids=ids,
+                )
+                if not self.store.settle_shared_reply(message.event_id, self.owner):
+                    self.store.release(message.event_id, self.owner)
+                return
             if self.questions is None:
                 raise RuntimeError("media-backed Ask recovery is unavailable")
             request_id = cast(str, row["product_ask_request_id"])

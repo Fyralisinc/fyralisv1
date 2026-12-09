@@ -1,0 +1,120 @@
+{
+  "catalog_after": [
+    [
+      5,
+      "postgres"
+    ],
+    [
+      4,
+      "template0"
+    ],
+    [
+      1,
+      "template1"
+    ]
+  ],
+  "roles_after": [
+    [
+      4544,
+      "pg_checkpoint"
+    ],
+    [
+      6304,
+      "pg_create_subscription"
+    ],
+    [
+      6171,
+      "pg_database_owner"
+    ],
+    [
+      4571,
+      "pg_execute_server_program"
+    ],
+    [
+      6337,
+      "pg_maintain"
+    ],
+    [
+      3373,
+      "pg_monitor"
+    ],
+    [
+      6181,
+      "pg_read_all_data"
+    ],
+    [
+      3374,
+      "pg_read_all_settings"
+    ],
+    [
+      3375,
+      "pg_read_all_stats"
+    ],
+    [
+      4569,
+      "pg_read_server_files"
+    ],
+    [
+      4200,
+      "pg_signal_backend"
+    ],
+    [
+      3377,
+      "pg_stat_scan_tables"
+    ],
+    [
+      4550,
+      "pg_use_reserved_connections"
+    ],
+    [
+      6182,
+      "pg_write_all_data"
+    ],
+    [
+      4570,
+      "pg_write_server_files"
+    ],
+    [
+      10,
+      "sap_alt_lab"
+    ]
+  ],
+  "active_other_clients": [],
+  "global_jit_after": "on",
+  "catalog_matches_before": true,
+  "roles_match_before": true,
+  "smart_stop": {
+    "exit_code": 0,
+    "stdout": "waiting for server to shut down.... done\nserver stopped\n",
+    "stderr": ""
+  },
+  "preexisting_container_count": 79,
+  "all_preexisting_container_ids_preserved": true,
+  "unexpected_container_ids": [],
+  "free_bytes": 13703413760,
+  "retained_database_use": "Original owned stopped PG17 catalog postgres/template0/template1 and original roles retained; no fixture/database copy remains",
+  "retired_owned_artifacts_and_environments": [
+    "/tmp/fyralis-gateway-installed-x4_c7z7m",
+    "/tmp/fyralis-gateway-installed-gplry9ai",
+    "/tmp/fyralis-gateway-com-bspq8ah3",
+    "/tmp/fyralis-gateway-dev-07svxteg",
+    "/tmp/fyralis-gateway-installed-artifacts-20261207.json",
+    "/tmp/fyralis-gateway-native-helper-20261207.json",
+    "/tmp/fyralis-gateway-dev-target-20261207"
+  ],
+  "retained_proof_custody": "/home/prajwal-adhikari/Desktop/saurya fyralis/.gateway-core-proof-20261207",
+  "retained_four_wheel_hashes": {
+    "fyralis_whatsapp-0.1.0-py3-none-any.whl": "cdd6bd53aab95ceadd0944672b21b95a8591483b4a22564827ff98ca747564a2",
+    "fyralis_sap_b1-0.1.0-py3-none-any.whl": "b0846fbf4fd349eeb056bfe368b5c2cf88b722a1e823bb6ad6fb589f79e6ddfc",
+    "fyralis_gateway_web-0.1.0-py3-none-any.whl": "f534513e793ae3298b1bb151e8049c8e32d888aa0dcc8823f0c4908eec1d8d24",
+    "fyralis-0.1.0-py3-none-any.whl": "c9859f68a9bfe102cc25b3e4e490d734faaf6be354127a9136ee239a7dff0b79"
+  },
+  "free_bytes_after_artifact_cleanup": 13698060288,
+  "owned_symlinks_removed": [
+    "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralis-gateway-core-20261207/.venv",
+    "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralis-gateway-core-20261207/plugins/web/client/node_modules",
+    "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralis-gateway-core-20261207/plugins/whatsapp/edge/node_modules"
+  ],
+  "original_dependency_directories_preserved": true,
+  "generated_offline_readbacks_moved_to_external_custody": 12
+}

@@ -507,7 +507,7 @@ def run(release_root: Path, directory: Path) -> None:
     from tests.support.packaged_pilot.pilot_host import Session
 
     manifest = release_root / "release.json"
-    release = verify_release(manifest, static_root=release_root / "web/dist")
+    release = verify_release(manifest, static_root=release_root / "plugins/web/client/dist")
     if release.profile != "jagadamba":
         raise ValueError("Use a reduced Jagadamba release")
     exports = benchmark_exports()

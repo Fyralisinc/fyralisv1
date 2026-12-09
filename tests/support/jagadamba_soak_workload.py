@@ -350,7 +350,7 @@ def run_soak(
 ) -> dict:
     clock = SimulatedSoakClock(datetime.now(UTC)) if simulate else None
     release_manifest = release_root / "release.json"
-    release = verify_release(release_manifest, static_root=release_root / "web/dist")
+    release = verify_release(release_manifest, static_root=release_root / "plugins/web/client/dist")
     if release.profile != "jagadamba":
         raise ValueError("Install a sealed Jagadamba release")
     fixture_exports = {}
@@ -595,7 +595,7 @@ def _exercise(
                     raise ValueError("The pinned soak workload changed")
                 verify_release(
                     release_root / "release.json",
-                    static_root=release_root / "web/dist",
+                    static_root=release_root / "plugins/web/client/dist",
                 )
                 next_path = output / f"checkpoint-{sequence}"
                 manifest = snapshot_workspaces(artifacts, next_path, database)
@@ -624,7 +624,7 @@ def _exercise(
             latest_invoice=(latest, received),
             replacement_name="replacement-final",
         )
-    verify_release(release_root / "release.json", static_root=release_root / "web/dist")
+    verify_release(release_root / "release.json", static_root=release_root / "plugins/web/client/dist")
     if workload_inputs(full=not smoke) != inputs:
         raise ValueError("The pinned soak workload changed")
     schedule_complete = result["simulation_complete"] if clock else result["complete"]

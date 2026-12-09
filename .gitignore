@@ -9,6 +9,8 @@ __pycache__/
 htmlcov/
 dist/
 node_modules/
+# Owned build dependency symlinks stay local too.
+node_modules
 *.egg-info/
 .demo-runs/
 deploy/local/ingestion/.env

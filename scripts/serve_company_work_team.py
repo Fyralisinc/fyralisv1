@@ -323,7 +323,7 @@ def main() -> None:
         args.worker_seconds is not None and not 1 <= args.worker_seconds <= 3600
     ):
         parser.error("Use a positive shared allowance and an optional finite 1-3600 second worker")
-    if args.static_root.resolve() != ROOT / "web/dist":
+    if args.static_root.resolve() != ROOT / "plugins/web/client/dist":
         parser.error("Enabled Work must use the exact source-qualified frontend build")
     release = None
     if args.release_manifest is not None:

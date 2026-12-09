@@ -1,0 +1,27 @@
+{
+  "command": [
+    "make",
+    "-o",
+    "test-consolidation-behaviors",
+    "-o",
+    "test-whatsapp-workspace",
+    "-o",
+    "test-gateway-boundaries",
+    "test-gateway-current"
+  ],
+  "exit_code": 2,
+  "wall_seconds": 318.63470298800166,
+  "reused_unchanged_receipts": {
+    "test-consolidation-behaviors": "253 passed / 914.77s",
+    "test-whatsapp-workspace": "89 passed / 1270.41s + four edge tests",
+    "test-gateway-boundaries": "75 passed / 378.43s"
+  },
+  "reason": "Verification-only explicit native fixture plugin loading and additive static/installed recipe wiring; runtime unchanged",
+  "external_log_custody": {
+    "name": "current-gate-continuation.log",
+    "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/.gateway-core-proof-20261207/logs/current-gate-continuation.log",
+    "sha256": "20d90818b0cfa166909ebe88055ca28436726c8609a11d5fe267337d1584de66",
+    "bytes": 2781,
+    "sanitized": true
+  }
+}

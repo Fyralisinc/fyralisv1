@@ -54,7 +54,7 @@ BANK_POSTING = "BANK-R71-0801"
 def source_identity():
     scopes = (
         "src/fyralis",
-        "web/src",
+        "plugins/web/client/src",
         "scripts",
         "migrations",
         "tests/fixtures/staff_taught_workflows",

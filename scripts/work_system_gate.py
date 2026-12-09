@@ -35,15 +35,15 @@ REQUIRED = LEGACY_REQUIRED | {"goal_completion"}
 
 def work_file_manifest(*, static_root: Path | None = None) -> dict[str, str]:
     result = source_file_manifest(ROOT)
-    for directory in ("tests/product", "tests/capabilities", "web/src", "web/dist", "web/public"):
+    for directory in ("tests/product", "tests/capabilities", "plugins/web/client/src", "plugins/web/client/dist", "plugins/web/client/public"):
         base = (
-            static_root if directory == "web/dist" and static_root is not None else ROOT / directory
+            static_root if directory == "plugins/web/client/dist" and static_root is not None else ROOT / directory
         )
         for path in base.rglob("*"):
             if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc":
                 name = (Path(directory) / path.relative_to(base)).as_posix()
                 result[name] = hashlib.sha256(path.read_bytes()).hexdigest()
-    for name in ("web/package.json", "web/package-lock.json", "web/vite.config.ts"):
+    for name in ("plugins/web/client/package.json", "plugins/web/client/package-lock.json", "plugins/web/client/vite.config.ts"):
         result[name] = hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
     return result
 

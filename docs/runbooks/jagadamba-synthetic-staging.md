@@ -214,7 +214,7 @@ Use `--public-meeting` with the same commitment runner and a fresh input directo
 
 ### Simulate a noisy shift handover
 
-Use the built `web/dist`, a local Playwright installation and Chrome. The input contains `handover.ogg` and two synthetic receiving ledger snapshots named `receiving-first.json` and `receiving-posted.json`. The first snapshot has the posted weighbridge ticket with an unsigned goods receipt. The second adds the signed receipt. The lead reviews that evidence separately from the assignee's report.
+Use the built `plugins/web/client/dist`, a local Playwright installation and Chrome. The input contains `handover.ogg` and two synthetic receiving ledger snapshots named `receiving-first.json` and `receiving-posted.json`. The first snapshot has the posted weighbridge ticket with an unsigned goods receipt. The second adds the signed receipt. The lead reviews that evidence separately from the assignee's report.
 
 ```sh
 PYTHONPATH=src:. python -m tests.support.commitment_handover_rehearsal --input /path/to/handover --output /path/to/handover-native

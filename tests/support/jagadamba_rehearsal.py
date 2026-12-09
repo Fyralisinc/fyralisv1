@@ -92,7 +92,7 @@ def _guard_deterministic():
 
 
 def rehearse_jagadamba(root, directory, *, source, mode, proof, text_first=False, shared_ask=False):
-    release = verify_release(root / "release.json", static_root=root / "web/dist")
+    release = verify_release(root / "release.json", static_root=root / "plugins/web/client/dist")
     if release.profile != "jagadamba":
         raise ValueError("Use a release built with --profile jagadamba")
     runner_sources = (

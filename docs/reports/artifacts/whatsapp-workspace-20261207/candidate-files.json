@@ -1,0 +1,17 @@
+{
+  "scope": "Functional provider-free candidate; no live/model/performance qualification",
+  "files": {
+    "src/fyralis/product/ask.py": "4c6886740f02875e0ef04bd7fe44d7d3798524dea2d8ef61169d6cd89af3ae0a",
+    "src/fyralis/product/workspace_actions.py": "e9cabdc55616b30242350d3f6fe3029040c74f49abf5c6010368218b2b48a607",
+    "src/fyralis/app/whatsapp_questions.py": "020610ab471b0563cab2af7f02a782b0f4124dbf16fd650346f472bfefbbce5f",
+    "src/fyralis/app/whatsapp_media_runtime.py": "6ec526e9479183f7a95dba6f3fafb9a8be272b826cdebcd980fc70cf9e3cffec",
+    "src/fyralis/app/whatsapp_workspace_outcomes.py": "77de5010c50ec17ac2667191edec4fab87c88939a9111dc8aa6f8613a0deada6",
+    "src/fyralis/app/whatsapp_gateway_runtime.py": "71fe400459d6498e953f84db6b723d4fa0a46cdb6f0fe48859d07b559f61b22f",
+    "migrations/connector_runtime/065_whatsapp_workspace_context.sql": "51acac27b35ecc607aa04db1e37c12a23b206d0147b50aff2147ef43d7c5c0bd",
+    "migrations/connector_runtime/066_whatsapp_workspace_outcomes.sql": "b0c24f6446e73b7226dbfca8dd432c78c50f770bdaa8da566eccb4bfea1c45eb",
+    "services/whatsapp-gateway/src/contracts.ts": "44e87c06b854119cb2c1f05bc8d188ad9f4b508c5ea4c2bfb2cfb9496a95b8e3",
+    "deploy/release/database-access-v1.json": "4c538d7502cd8d68056a3d5d17be304222ff7d5cc674289e8ae1172de9e915fe",
+    "Makefile": "a8604f93410d4df38a12a6fc0509fb2ec59fb9a24a3e3f35445cb3185bea185f",
+    "tests/app/test_whatsapp_workspace_selection.py": "fb4b3330fa3700ede183bcc29a2ea5c6ad239ab2d0aedf1cc5d6349cb9962477"
+  }
+}

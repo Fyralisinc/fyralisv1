@@ -294,7 +294,7 @@ def tls_application(release_root: Path, release, service, directory: Path):
             )
         package = preview_host(
             ProductOperatorRouter(tuple(profiles)),
-            release_root / "web/dist",
+            release_root / "plugins/web/client/dist",
             invoice_writes=True,
             release_manifest=release_root / "release.json",
             **({"analytics_writes": True} if service.access else {}),

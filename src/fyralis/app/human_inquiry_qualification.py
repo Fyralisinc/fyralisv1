@@ -21,7 +21,16 @@ def source_files(root: Path, *, installed: bool = False) -> dict[str, str]:
     # A verified installation ships runtime resources, not company-bearing test/evaluation
     # fixtures. Qualification records both closures; development canaries require the full one.
     paths: set[Path] = set()
-    for directory in ("src/fyralis", "migrations", "web/src", "web/public", "deploy/release"):
+    for directory in (
+        "src/fyralis",
+        "migrations",
+        "plugins/web/client/src",
+        "plugins/web/client/public",
+        "deploy/release",
+        "plugins/web/python/src",
+        "plugins/whatsapp/python/src",
+        "plugins/sap_b1/python/src",
+    ):
         for p in (root / directory).rglob("*"):
             if (
                 not p.is_file()
@@ -33,10 +42,10 @@ def source_files(root: Path, *, installed: bool = False) -> dict[str, str]:
             relative = p.relative_to(root)
             if (
                 installed
-                and relative.parts[:2] == ("web", "src")
+                and relative.parts[:4] == ("plugins", "web", "client", "src")
                 and (
-                    "prototypes" in relative.parts[2:]
-                    or "test" in relative.parts[2:]
+                    "prototypes" in relative.parts[4:]
+                    or "test" in relative.parts[4:]
                     or ".test." in p.name
                 )
             ):
@@ -46,13 +55,19 @@ def source_files(root: Path, *, installed: bool = False) -> dict[str, str]:
         "README.md",
         "pyproject.toml",
         "uv.lock",
-        "web/package.json",
-        "web/package-lock.json",
-        "web/index.html",
-        "web/vite.config.ts",
-        "web/tsconfig.json",
-        "web/tsconfig.app.json",
-        "web/tsconfig.node.json",
+        "plugins/web/python/pyproject.toml",
+        "plugins/whatsapp/python/pyproject.toml",
+        "plugins/sap_b1/python/pyproject.toml",
+        "scripts/gateway_plugin_build.py",
+        "scripts/build_gateway_bundle.py",
+        "scripts/run_whatsapp_gateway_core.py",
+        "plugins/web/client/package.json",
+        "plugins/web/client/package-lock.json",
+        "plugins/web/client/index.html",
+        "plugins/web/client/vite.config.ts",
+        "plugins/web/client/tsconfig.json",
+        "plugins/web/client/tsconfig.app.json",
+        "plugins/web/client/tsconfig.node.json",
         "scripts/serve_company_preview.py",
         "scripts/serve_company_work_team.py",
         "scripts/work_system_gate.py",
@@ -80,7 +95,7 @@ def source_files(root: Path, *, installed: bool = False) -> dict[str, str]:
         paths.update(
             root / p
             for p in (
-                "web/media-proof.html",
+                "plugins/web/client/media-proof.html",
                 "scripts/qualify_human_inquiries.py",
                 "scripts/run_contextual_walkthrough.py",
                 "scripts/run_alpen_human_inquiry.py",

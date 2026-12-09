@@ -102,11 +102,11 @@ def main() -> int:
             "src/fyralis/app/human_contact.py",
             "src/fyralis/product/ask.py",
         ],
-        "frontend_build": ["npm", "--prefix", "web", "run", "build"],
+        "frontend_build": ["npm", "--prefix", "plugins/web/client", "run", "build"],
         "frontend": [
             "npm",
             "--prefix",
-            "web",
+            "plugins/web/client",
             "run",
             "test",
             "--",

@@ -112,7 +112,7 @@ def main():
 
         def start():
             native = preview_host(
-                env.browser(origin, direct=True), Path("web/dist").resolve(), company_writes=True
+                env.browser(origin, direct=True), Path("plugins/web/client/dist").resolve(), company_writes=True
             )
 
             async def app(scope, receive, send):

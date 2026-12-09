@@ -1,0 +1,47 @@
+{
+  "base": "8af2bf75cfbeccd1cda88e95f50a96ca9c8ef049",
+  "review": "Independent root AST review: old _request_response equals new _response after exact callback/name substitution. All 37 prior methods retained via inheritance/wrapper; HTTP adaptation limited to transport capture and extracted admission. Original test and fixture setup bodies retained; no guarantee or assertion removed.",
+  "mapping": {
+    "ProductAskHttpApp._request_response": "ProductAskApplication._response plus retained ASGI compatibility wrapper",
+    "ProductAskHttpApp native methods": "ProductAskApplication inherited by ProductAskHttpApp",
+    "ProductGoalApiHttpApp": "Additive configured Ask/action owner exposure",
+    "migrations/manifest.json": "Only new forward connector migrations065/066 registered; historical SQL unchanged",
+    "Makefile": "Independent root review: retain all prior target recipes and append test-whatsapp-workspace to test-current; additive scoped feature gate depends on edge build/decoder/delivery and new native tests. No prior assertion removed. Final gate additionally names transport authority timing/selectedWork and explicit native64-limit reset regressions; all old recipes retained. Final additive module covers exact typed business selection, stale-source rejection/correction and sent/reset isolation."
+  },
+  "runtime_inputs": [
+    {
+      "path": "src/fyralis/product/ask.py",
+      "old": "e62b6c546b921e8f6c5492839f08b0a116df4b86ac53048a1f92ae795486b80a",
+      "new": "4c6886740f02875e0ef04bd7fe44d7d3798524dea2d8ef61169d6cd89af3ae0a"
+    },
+    {
+      "path": "migrations/manifest.json",
+      "old": "b3eac9fbf805512b34fea7cdff2cdea93112c024162f87bcc280e46f30868be0",
+      "new": "315ad1da7ff9bd1143821b174419c6f83c646b8f7e2f406c850d21308a3a9b11"
+    },
+    {
+      "path": "src/fyralis/product/goals.py",
+      "old": "79d3e10c1eda1bfff4c067a4d50495427e1b999c2f27fdcfe08c84f6890ad9a2",
+      "new": "6052246653225fc3edd3941f4a14b8bd59cd5eb78bf5cd8620b4bbcc6d37a457"
+    },
+    {
+      "path": "Makefile",
+      "old": "1a31847a1ea965a003b3e424a361e8d8f3f0a67678ccc6d4c59f349118693b69",
+      "new": "a8604f93410d4df38a12a6fc0509fb2ec59fb9a24a3e3f35445cb3185bea185f"
+    }
+  ],
+  "pin_occurrences_refreshed": 72,
+  "limits": "Loop execution slots are per event loop; native request claims and model allowances remain shared global authority. No performance qualification or live-model guarantee.",
+  "makefile_pin_occurrences_refreshed": 168,
+  "http_callback_type_repair": {
+    "review": "Root independently reviewed transport_send retains ASGI callback; exact AST-verified removal of local send=reply alias and name substitution in subsequent callback arguments. No admission/authorization branch changed.",
+    "pin_occurrences": 43
+  },
+  "selected_scope_gate_pin_occurrences_refreshed": 168,
+  "final_structural_review": {
+    "required_guarantees": 109,
+    "changed_leaves_vs_base": 240,
+    "only_changed_leaf_name": "sha256",
+    "all_original_witness_setup_and_assertion_bodies_retained": true
+  }
+}

@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import hashlib
 from datetime import datetime
-from typing import TYPE_CHECKING, Annotated, Literal
+from typing import TYPE_CHECKING, Annotated, Any, Literal
 
 from pydantic import Field, model_validator
 
 from fyralis.foundation import Contract, PrincipalId
-from fyralis.tools import ToolInvocation, canonical_json
+from fyralis.tools import ToolInvocation, ToolResult, canonical_json
 
 if TYPE_CHECKING:
     from fyralis.execution.contracts import WorkFrame
@@ -89,16 +89,35 @@ def decision_prompt(
         or now >= min(rule.expires_at, frame.request.deadline)
     ):
         return None
-    results = tuple(
-        r
-        for r in frame.results
-        if r.status == "completed"
-        and r.command_id not in frame.invalidated_commands
-        and frame.invocation_steps.get(r.command_id) in rule.basis_steps
-    )
+    results = _basis_results(frame, rule)
     if {frame.invocation_steps[r.command_id] for r in results} != set(rule.basis_steps):
         return None
-    basis = {
+    basis = _decision_basis(frame, rule, results)
+    return DecisionPrompt(
+        requirement_id=rule.key,
+        basis_digest=hashlib.sha256(canonical_json(basis).encode()).hexdigest(),
+        result_commands=tuple(r.command_id for r in results),
+        step_key=frame.active_step_key,
+        action=frame.pending,
+        expires_at=min(rule.expires_at, frame.request.deadline),
+    )
+
+
+def _basis_results(frame: WorkFrame, rule: DecisionRequirement) -> tuple[ToolResult, ...]:
+    return tuple(
+        result
+        for result in frame.results
+        if result.status == "completed"
+        and result.command_id not in frame.invalidated_commands
+        and frame.invocation_steps.get(result.command_id) in rule.basis_steps
+    )
+
+
+def _decision_basis(
+    frame: WorkFrame, rule: DecisionRequirement, results: tuple[ToolResult, ...]
+) -> dict[str, Any]:
+    assert frame.pending is not None
+    return {
         "work_id": frame.request.command_id,
         "labels": [label.model_dump(mode="json") for label in frame.effective_labels()],
         "prior_revisions": [
@@ -114,14 +133,35 @@ def decision_prompt(
         "resources": sorted(frame.request.resource_ids or ()),
         "plan": frame.plan_history[-1].model_dump(mode="json") if frame.plan_history else None,
     }
-    return DecisionPrompt(
-        requirement_id=rule.key,
-        basis_digest=hashlib.sha256(canonical_json(basis).encode()).hexdigest(),
-        result_commands=tuple(r.command_id for r in results),
-        step_key=frame.active_step_key,
-        action=frame.pending,
-        expires_at=min(rule.expires_at, frame.request.deadline),
+
+
+def decision_review_basis(frame: WorkFrame) -> dict[str, Any] | None:
+    """Present the exact native digest basis once, without repeated execution history.
+
+    This pure view is not authority. Confirmation still uses all existing fresh
+    source, requester, version, expiry, result and action fences.
+    """
+    prompt = frame.wait.decision if frame.wait is not None else None
+    if prompt is None or frame.pending is None:
+        return None
+    rule = next(
+        (item for item in frame.request.decision_requirements if item.key == prompt.requirement_id),
+        None,
     )
+    if rule is None:
+        return None
+    results = _basis_results(frame, rule)
+    if (
+        tuple(result.command_id for result in results) != prompt.result_commands
+        or frame.pending != prompt.action
+        or frame.active_step_key != prompt.step_key
+        or prompt.expires_at != min(rule.expires_at, frame.request.deadline)
+    ):
+        return None
+    basis = _decision_basis(frame, rule, results)
+    if hashlib.sha256(canonical_json(basis).encode()).hexdigest() != prompt.basis_digest:
+        return None
+    return basis
 
 
 def decision_authorized(frame: WorkFrame, prompt: DecisionPrompt) -> bool:

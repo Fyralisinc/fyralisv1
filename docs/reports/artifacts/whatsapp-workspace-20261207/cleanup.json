@@ -1,0 +1,30 @@
+{
+  "captured_at": "2026-12-07T10:12:22.866537+00:00",
+  "owned_lab": "sap-b1-alt-runtime-20261206/pg17",
+  "final_databases": [
+    {
+      "name": "postgres",
+      "oid": 5
+    },
+    {
+      "name": "template0",
+      "oid": 4
+    },
+    {
+      "name": "template1",
+      "oid": 1
+    }
+  ],
+  "remaining_fixture_databases": 0,
+  "other_active_clients": 0,
+  "remaining_non_pg_roles": [
+    "sap_alt_lab"
+  ],
+  "global_jit": "on",
+  "temporary_jit_policy": "PGOPTIONS=-c jit=off only in test subprocesses; no global setting changed",
+  "fixture_retirement": "Native fixtures check exact database OID and active clients before DROP; no forced client termination or cluster-file deletion",
+  "free_bytes": 14466134016,
+  "preexisting_docker_mutated": false,
+  "stop_status": "smart-stopped; pg_ctl status exit3 confirms no server running",
+  "stopped_at": "2026-12-07T10:12:43.938328+00:00"
+}

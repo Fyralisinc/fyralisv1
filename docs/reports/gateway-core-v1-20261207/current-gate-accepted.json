@@ -1,0 +1,30 @@
+{
+  "command": [
+    "make",
+    "-o",
+    "test-consolidation-behaviors",
+    "-o",
+    "test-whatsapp-workspace",
+    "-o",
+    "test-gateway-boundaries",
+    "-o",
+    "test-gateway-source-sap",
+    "test-gateway-current"
+  ],
+  "exit_code": 2,
+  "wall_seconds": 209.37342969699966,
+  "reused_unchanged_receipts": {
+    "test-consolidation-behaviors": "253 passed / 914.77s",
+    "test-whatsapp-workspace": "89 passed / 1270.41s + four edge tests",
+    "test-gateway-boundaries": "75 passed / 378.43s",
+    "test-gateway-source-sap": "30 passed / 113.13s"
+  },
+  "corrections": "Qualification-dependency witness isolated; exact architecture metadata and current input pins frozen; native runtime unchanged",
+  "external_log_custody": {
+    "name": "current-gate-accepted.log",
+    "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/.gateway-core-proof-20261207/logs/current-gate-accepted.log",
+    "sha256": "ecc06d3865632a60d86206df84b2a65cc9042e7e1bd18eea8b06bc5d04baa268",
+    "bytes": 5165,
+    "sanitized": true
+  }
+}

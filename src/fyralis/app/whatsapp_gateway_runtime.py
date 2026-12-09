@@ -176,6 +176,9 @@ def compose_environment_whatsapp_gateway_core_v1() -> tuple[
 
 def compose_environment_whatsapp_question_gateway_v1(
     answering: QuestionAnsweringService,
+    *,
+    application: Any = None,
+    workspace_actions: Any = None,
 ) -> tuple[
     WhatsAppGatewayCoreV1,
     KafkaManualConsumer,
@@ -184,6 +187,12 @@ def compose_environment_whatsapp_question_gateway_v1(
 ]:
     """Attach WhatsApp to one existing, fully configured Product Ask runtime."""
 
+    if application is not None and application.answering is not answering:
+        raise ValueError("WhatsApp and shared Ask must use the exact configured answering owner")
+    if application is not None and os.environ.get("FYRALIS_WHATSAPP_MODE") == "bot":
+        sender_digest = _required("FYRALIS_WHATSAPP_WORKSPACE_SENDER_DIGEST")
+        if re.fullmatch(r"[a-f0-9]{64}", sender_digest) is None:
+            raise ValueError("WhatsApp workspace sender digest must be an exact identity digest")
     core, consumer, publisher = compose_environment_whatsapp_gateway_core_v1()
     if core.intake_allowed_senders is not None:
         raise ValueError("Intake-only WhatsApp cannot attach Product Ask")
@@ -198,7 +207,21 @@ def compose_environment_whatsapp_question_gateway_v1(
         ),
         policy_version=_positive("FYRALIS_WHATSAPP_ASK_POLICY_VERSION", 1),
     )
-    questions = ProductQuestionCoordinator(answering)
+    if workspace_actions is None and application is not None:
+        workspace_actions = application.workspace_actions
+    if application is not None:
+        from fyralis.app.gateway_runtime import bind_whatsapp_application
+
+        application = bind_whatsapp_application(
+            application,
+            principal,
+            installation_id=_required("FYRALIS_WHATSAPP_INSTALLATION_ID"),
+            installation_generation=_positive("FYRALIS_WHATSAPP_INSTALLATION_GENERATION", 1),
+            workspace_actions=workspace_actions,
+            sender_reference=os.environ.get("FYRALIS_WHATSAPP_WORKSPACE_SENDER_DIGEST", "self-chat-pairing"),
+        )
+        workspace_actions = application.workspace_actions
+    questions = application.questions if application is not None else ProductQuestionCoordinator(answering)
     question_store = WhatsAppQuestionStoreV1(
         whatsapp_tenant_connection_factory(_required("FYRALIS_DATABASE_URL"), tenant_id),
         tenant_id=tenant_id,
@@ -209,7 +232,13 @@ def compose_environment_whatsapp_question_gateway_v1(
     def clock() -> datetime:
         return datetime.now(UTC)
 
-    bridge = WhatsAppQuestionBridgeV1(question_store, questions, principal, clock=clock)
+    if application is not None:
+        application.bind_delivery(question_store, publisher)
+
+    bridge = WhatsAppQuestionBridgeV1(
+        question_store, questions, principal, clock=clock, application=application,
+        trusted_sender_identity_digest=os.environ.get("FYRALIS_WHATSAPP_WORKSPACE_SENDER_DIGEST"),
+    )
     core.question_bridge = bridge
     worker = WhatsAppQuestionWorkerV1(
         question_store,
@@ -218,6 +247,10 @@ def compose_environment_whatsapp_question_gateway_v1(
         principal,
         clock=clock,
         owner=(os.environ.get("FYRALIS_WHATSAPP_ASK_WORKER_ID") or None),
+        application=application,
+        workspace_actions=workspace_actions,
+        trusted_sender_identity_digest=os.environ.get("FYRALIS_WHATSAPP_WORKSPACE_SENDER_DIGEST"),
+        delivery=application,
     )
     return core, consumer, publisher, worker
 
@@ -294,6 +327,8 @@ def attach_environment_whatsapp_media_v1(
         principal,
         lambda: datetime.now(UTC),
         questions=questions,
+        question_bridge=core.question_bridge
+        if getattr(core.question_bridge, "application", None) is not None else None,
         intake_audience=intake_audience,
         owner=os.environ.get("FYRALIS_WHATSAPP_MEDIA_WORKER_ID", "whatsapp-media-worker"),
         max_visual_calls=_positive("FYRALIS_WHATSAPP_MEDIA_MAX_VISUAL_CALLS", 0),
@@ -355,6 +390,7 @@ def run_whatsapp_gateway_core_v1(
     *,
     question_worker: WhatsAppQuestionWorkerV1 | None = None,
     media_worker: WhatsAppMediaWorkerV1 | None = None,
+    outcome_worker: Any = None,
 ) -> None:
     """Run raw intake and bounded background Ask work in separate loop iterations."""
 
@@ -378,6 +414,8 @@ def run_whatsapp_gateway_core_v1(
                 consumer.commit_durable(receipt)
             if question_worker is not None:
                 question_worker.run_once(limit=1)
+            if outcome_worker is not None:
+                outcome_worker.run_once(limit=1)
             if media_worker is not None:
                 media_worker.run_once()
     finally:

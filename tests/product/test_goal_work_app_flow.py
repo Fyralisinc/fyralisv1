@@ -118,7 +118,7 @@ def test_browser_host_for_explicit_goal_work_qualification(connection_factory, t
         "origin": f"http://127.0.0.1:{port}",
         "workspace": str(env.root),
         "now": env.now.isoformat(),
-        "static_root": str(Path("web/dist").resolve()),
+        "static_root": str(Path("plugins/web/client/dist").resolve()),
         "protected": baseline,
         "goal_id": env.goal.goal_id,
         "next_run_id": env.next.run_id,
