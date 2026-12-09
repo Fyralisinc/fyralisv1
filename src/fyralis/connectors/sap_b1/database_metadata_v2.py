@@ -13,6 +13,7 @@ from typing import Any
 
 from .mapping import (
     COLLECTIONS_PROFILE_V1,
+    WORKFLOWS_PROFILE_V1,
     REAL_PROFILE_V2,
     fixed_query_v2,
     resource_manifest_v2,
@@ -166,7 +167,14 @@ class RealDatabaseSessionV2:
 
     def schema(self) -> tuple[tuple[Any, ...], ...]:
         normalized = []
-        max_metadata_rows = 24 if self.config.profile_version == COLLECTIONS_PROFILE_V1 else 20
+        max_metadata_rows = (
+            1 + sum(
+                len(spec["fields"])
+                for spec in _tables(self.config.resource, self.config.profile_version)
+            )
+            if self.config.profile_version == WORKFLOWS_PROFILE_V1
+            else 24 if self.config.profile_version == COLLECTIONS_PROFILE_V1 else 20
+        )
         for table, name, kind, length, precision, scale, nullable, unique, generated in self._read(
             *metadata_query_v2(self.config), max_metadata_rows
         ):
@@ -196,17 +204,24 @@ class RealDatabaseSessionV2:
     def select(self, sql: str, parameters: tuple[Any, ...]) -> tuple[tuple[Any, ...], ...]:
         if type(sql) is not str or type(parameters) is not tuple:
             raise SapB1Failure("database_query_not_approved")
+        encoding = "utf-16-le" if self.config.engine == "sqlserver" else "utf-16-be"
+        try:
+            keys = tuple(
+                value.decode(encoding) if type(value) is bytes else value for value in parameters
+            )
+        except UnicodeError:
+            raise SapB1Failure("database_query_not_approved") from None
         child_match = False
         try:
             if (
-                sql
+                (sql, parameters)
                 == fixed_query_v2(
                     self.config.resource,
                     self.config.engine,
                     self.config.schema_name,
-                    child_keys=parameters,
+                    child_keys=keys,
                     profile_version=self.config.profile_version,
-                )[0]
+                )
             ):
                 child_match = True
         except SapB1Failure:
@@ -221,21 +236,15 @@ class RealDatabaseSessionV2:
                 profile_version=self.config.profile_version,
             )
         elif type(parameters) is tuple and len(parameters) == 1:
-            value = parameters[0]
             try:
-                key = (
-                    value.decode("utf-16-le" if self.config.engine == "sqlserver" else "utf-16-be")
-                    if type(value) is bytes
-                    else value
-                )
                 query = fixed_query_v2(
                     self.config.resource,
                     self.config.engine,
                     self.config.schema_name,
-                    cursor=key,
+                    cursor=keys[0],
                     profile_version=self.config.profile_version,
                 )
-            except (UnicodeError, SapB1Failure):
+            except SapB1Failure:
                 raise SapB1Failure("database_query_not_approved") from None
         else:
             raise SapB1Failure("database_query_not_approved")

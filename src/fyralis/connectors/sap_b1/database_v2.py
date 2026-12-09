@@ -59,7 +59,7 @@ def _rows(
         record = {}
         for column, value in zip(spec["fields"], row, strict=True):
             if column["kind"] == "date" and value is not None:
-                if config.engine == "sqlserver" and type(value) is datetime:
+                if type(value) is datetime:
                     if value.tzinfo is not None or value.time() != time():
                         raise SapB1Failure("database_invalid_result")
                     value = value.date()
@@ -143,7 +143,7 @@ class _ReadPhasesV2:
             return self._page(self.headers)
         if not self.headers:
             return "skip"  # No child SELECT was attempted; parent still fences this phase.
-        keys = tuple(record["DocEntry"] for record in self.headers)
+        keys = tuple(record[spec["key"][0]] for record in self.headers)
         children = _rows(
             config,
             session.select(
@@ -160,7 +160,8 @@ class _ReadPhasesV2:
         if len(children) > 128:
             raise SapB1Failure("invalid_real_children")
         records = assemble_native_documents_v2(
-            config.resource, self.headers, children, profile_version=config.profile_version
+            config.resource, self.headers, children,
+            profile_version=config.profile_version, engine=config.engine,
         )
         return self._page(records)
 

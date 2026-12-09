@@ -40,6 +40,7 @@ from fyralis.ingestion.types import (
 from fyralis.ingestion.wire import serialize_normalized_envelope_v1
 
 from .alternate_types import SapB1AlternateConfig, alternate_ingress
+from .mapping import native_record_key_v2
 from .real_types import SapB1DatabaseConfigV2, SapB1DiApiConfigV2, SapB1RealConfigV2
 from .service_layer import decode_page
 from .types import RESOURCE_KEYS, SapB1ConfigV1, SapB1Failure, sap_b1_canonical_json
@@ -141,8 +142,13 @@ class SapB1RawNormalizerV1:
         delta = message.captured_at - epoch
         observation_order = (delta.days * 86400 + delta.seconds) * 1000000 + delta.microseconds
         outputs = []
+        key_name = (
+            native_record_key_v2(config.resource, config.profile_version)
+            if isinstance(config, (SapB1DatabaseConfigV2, SapB1DiApiConfigV2))
+            else RESOURCE_KEYS[config.resource]
+        )
         for record in page.records:
-            native_key = record.get(RESOURCE_KEYS[config.resource])
+            native_key = record.get(key_name)
             if (
                 isinstance(native_key, bool)
                 or not isinstance(native_key, (str, int))

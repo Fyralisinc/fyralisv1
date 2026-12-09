@@ -20,11 +20,13 @@ from .types import SapB1Failure
 
 REAL_PROFILE_V2 = "sap-b1-real-schema-v2"
 COLLECTIONS_PROFILE_V1 = "sap-b1-real-schema-collections-v1"
+WORKFLOWS_PROFILE_V1 = "sap-b1-real-schema-workflows-v1"
 
 _PACKAGE = files("fyralis.connectors.sap_b1")
 _MANIFESTS = {
     REAL_PROFILE_V2: _PACKAGE.joinpath("real_schema_v2.json").read_bytes(),
     COLLECTIONS_PROFILE_V1: _PACKAGE.joinpath("real_schema_collections_v1.json").read_bytes(),
+    WORKFLOWS_PROFILE_V1: _PACKAGE.joinpath("real_schema_workflows_v1.json").read_bytes(),
 }
 _RESOURCES = {profile: json.loads(raw)["resources"] for profile, raw in _MANIFESTS.items()}
 
@@ -44,6 +46,16 @@ def resource_manifest_v2(
     if type(resource) is not str or resource not in _RESOURCES.get(profile_version, {}):
         raise SapB1Failure("invalid_real_resource")
     return copy.deepcopy(_RESOURCES[profile_version][resource])
+
+
+def native_record_key_v2(resource: str, profile_version: str) -> str:
+    return resource_manifest_v2(resource, profile_version=profile_version)["key"][0]
+
+
+def _key_order(key: str | int, engine: str) -> bytes | int:
+    if isinstance(key, str):
+        return key.encode("utf-16-be" if engine == "hana" else "utf-16-le")
+    return key
 
 
 def _string(value: object, maximum: int, *, key: bool = False) -> None:
@@ -132,11 +144,19 @@ def validate_native_record_v2(
                 raise ValueError()
             parent_field, ordinal_field = child["key"]
             checked = [_validate_fields(child, line) for line in lines]
-            previous = -1
+            seen = set()
+            previous: int | None = None
             for line in checked:
-                if line[parent_field] != result[spec["key"][0]] or line[ordinal_field] <= previous:
+                ordinal = line[ordinal_field]
+                if (
+                    line[parent_field] != result[spec["key"][0]]
+                    or ordinal in seen
+                    or (previous is not None and ordinal <= previous)
+                ):
                     raise ValueError()
-                previous = line[ordinal_field]
+                seen.add(ordinal)
+                if isinstance(ordinal, int):
+                    previous = ordinal
             result[child["property"]] = checked
         return result
     except (ValueError, TypeError, KeyError, UnicodeError, DecimalException):
@@ -169,13 +189,19 @@ def native_key_order_v2(
         if engine not in ("sqlserver", "hana"):
             raise ValueError()
         _scalar(spec["fields"][0], key, key=True)
-        if isinstance(key, int):
-            return key
-        if not isinstance(key, str):
+        if not isinstance(key, (str, int)):
             raise ValueError()
-        return key.encode({"sqlserver": "utf-16-le", "hana": "utf-16-be"}[engine])
+        return _key_order(key, engine)
     except (ValueError, TypeError, KeyError, AttributeError, UnicodeError):
         raise SapB1Failure("invalid_real_key") from None
+
+
+def _sdk_key_literal(engine: str, key: bytes | int) -> str:
+    if isinstance(key, int):
+        return str(key)
+    if engine == "sqlserver":
+        return "0x" + key.hex()
+    return "HEXTOBIN('" + key.hex() + "')"
 
 
 def fixed_query_v2(
@@ -184,7 +210,7 @@ def fixed_query_v2(
     schema: str,
     *,
     cursor: str | int | None = None,
-    child_keys: tuple[int, ...] | None = None,
+    child_keys: tuple[str | int, ...] | None = None,
     sdk_text: bool = False,
     profile_version: str = REAL_PROFILE_V2,
 ) -> tuple[str, tuple[Any, ...]]:
@@ -212,29 +238,24 @@ def fixed_query_v2(
                 or cursor is not None
                 or type(child_keys) is not tuple
                 or not 1 <= len(child_keys) <= 8
-                or any(type(k) is not int or not 0 <= k <= 2147483647 for k in child_keys)
                 or len(set(child_keys)) != len(child_keys)
             ):
                 raise ValueError()
-            substitutions["keys"] = ", ".join(str(k) if sdk_text else "?" for k in child_keys)
-            parameters = () if sdk_text else child_keys
+            ordered_keys = tuple(
+                native_key_order_v2(resource, engine, key, profile_version=profile_version)
+                for key in child_keys
+            )
+            substitutions["keys"] = ", ".join(
+                _sdk_key_literal(engine, key) if sdk_text else "?" for key in ordered_keys
+            )
+            parameters = () if sdk_text else ordered_keys
             query = queries["children"]
         elif cursor is None:
             query = queries["header_first"]
         else:
             key = native_key_order_v2(resource, engine, cursor, profile_version=profile_version)
-            if sdk_text:
-                if isinstance(key, int):
-                    value = str(key)
-                else:
-                    value = (
-                        "0x" + key.hex()
-                        if engine == "sqlserver"
-                        else "HEXTOBIN('" + key.hex() + "')"
-                    )
-            else:
-                value = "?"
-                parameters = (key,)
+            value = _sdk_key_literal(engine, key) if sdk_text else "?"
+            parameters = () if sdk_text else (key,)
             substitutions["cursor"] = value
             query = queries["header_after"]
         return query.format_map(substitutions), parameters
@@ -271,7 +292,8 @@ def decode_sdk_text_row_v2(
                 if type(value) is not str:
                     raise ValueError()
                 if field["kind"] == "integer":
-                    if re.fullmatch(r"(?:0|[1-9][0-9]{0,9})", value) is None:
+                    sign = "-?" if field["minimum"] < 0 else ""
+                    if re.fullmatch(sign + r"(?:0|[1-9][0-9]{0,9})", value) is None:
                         raise ValueError()
                     value = int(value)
                 elif field["kind"] == "decimal":
@@ -291,6 +313,7 @@ def assemble_native_documents_v2(
     children: object,
     *,
     profile_version: str = REAL_PROFILE_V2,
+    engine: str = "sqlserver",
 ) -> tuple[dict[str, Any], ...]:
     """Attach bounded independent child rows; no join row becomes a document."""
     spec = resource_manifest_v2(resource, profile_version=profile_version)
@@ -307,14 +330,15 @@ def assemble_native_documents_v2(
             raise ValueError()
         for header in result:
             header[child_property] = []
-        previous = (-1, -1)
+        previous = None
         for child in children:
             line = _validate_fields(spec["child"], child)
-            key = (line[parent_field], line[ordinal_field])
-            if key <= previous or key[0] not in by_key:
+            parent = line[parent_field]
+            order = (_key_order(parent, engine), _key_order(line[ordinal_field], engine))
+            if (previous is not None and order <= previous) or parent not in by_key:
                 raise ValueError()
-            previous = key
-            by_key[key[0]][child_property].append(line)
+            previous = order
+            by_key[parent][child_property].append(line)
         return validate_native_records_v2(resource, tuple(result), profile_version=profile_version)
     except (ValueError, TypeError, KeyError, UnicodeError, DecimalException):
         raise SapB1Failure("invalid_real_children") from None

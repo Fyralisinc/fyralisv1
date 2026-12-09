@@ -1,5 +1,12 @@
 # Implementation journey
 
+## 2026-12-09 — Expand the Shaurya SAP read profile
+
+The draft now implements dispatch, credit and reconciliation, production,
+inventory, warehouse, purchasing and stores reads, including warehouse balances
+under Items and base-document and gross-profit fields. The first Collections
+calculation still requires its independent control. Runtime tests remain deferred.
+
 ## 2026-12-09 — Add the first Shaurya SAP Collections ingestion slice
 
 The draft implementation adds IncomingPayments with its invoice applications

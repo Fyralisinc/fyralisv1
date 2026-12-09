@@ -24,6 +24,7 @@ from fyralis.connectors.runtime.types import RawCustodyReceiptV3, raw_object_key
 from .acquisition import SapB1CloudExecutorV1
 from .alternate_types import SapB1DatabaseConfigV1, SapB1DiApiConfigV1
 from .extraction_v2 import native_key_order_for_config_v2
+from .mapping import native_record_key_v2
 from .normalization import canonical
 from .real_types import SapB1DatabaseConfigV2, SapB1DiApiConfigV2
 from .types import RESOURCE_KEYS, SapB1ConfigV1, SapB1Failure, SapB1PageV1
@@ -343,6 +344,12 @@ class SapB1CoverageVerifierV1:
         previous: str | int | None = None
         observed: list[datetime] = []
         cursor_before = ""
+        config = executor.config
+        key_name = (
+            native_record_key_v2(config.resource, config.profile_version)
+            if isinstance(config, (SapB1DatabaseConfigV2, SapB1DiApiConfigV2))
+            else RESOURCE_KEYS[config.resource]
+        )
         for attempt in attempts:
             command, receipt = _retained_capture_header_v1(executor, resource, attempt)
             if observed and command.captured_at < observed[-1]:
@@ -358,7 +365,7 @@ class SapB1CoverageVerifierV1:
             if batches is not None:
                 retained.extend(page.records)
             for record in page.records:
-                key = record[RESOURCE_KEYS[executor.config.resource]]
+                key = record[key_name]
                 assert isinstance(key, (str, int))
                 if previous is not None and isinstance(
                     executor.config, (SapB1DatabaseConfigV2, SapB1DiApiConfigV2)

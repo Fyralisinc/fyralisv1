@@ -41,6 +41,7 @@ from fyralis.connectors import (
     decode_projected_record_v2,
     deserialize_raw_capture_message,
     guard_acquisition_effects_v1,
+    native_record_key_v2,
     raw_broker_message_for_capture_v3,
     read_sap_b1_retained_capture_v1,
     require_projection_compatibility_v2,
@@ -50,7 +51,7 @@ from fyralis.connectors import (
     service_layer_projection_v2,
 )
 
-from fyralis.connectors.sap_b1.mapping import REAL_PROFILE_V2
+from fyralis.connectors.sap_b1.mapping import REAL_PROFILE_V2, WORKFLOWS_PROFILE_V1
 
 type TargetConfig = SapB1ConfigV1 | SapB1RealConfigV2
 MAX_CAPTURES = 256
@@ -270,6 +271,8 @@ def assess_sap_b1_cutover_v2(
         raise ValueError("cutover across different native projection versions requires reviewed migration")
     native = targets[0] if target_native else current_configs[0]
     profile_version = getattr(native, "profile_version", REAL_PROFILE_V2)
+    if current_native != target_native and profile_version == WORKFLOWS_PROFILE_V1:
+        raise ValueError("workflow profile cross-format equivalence has not been qualified")
     if current_native != target_native and any(c.resource == "IncomingPayments" for c in targets):
         raise ValueError("payments cross-format allocation identity has not been qualified")
     names = {c.resource for c in targets}
@@ -308,7 +311,11 @@ def assess_sap_b1_cutover_v2(
             if isinstance(config, SapB1ConfigV1)
             else tuple(checked)
         )
-        key_name = SAP_B1_RESOURCE_KEYS[config.resource]
+        key_name = (
+            SAP_B1_RESOURCE_KEYS[config.resource]
+            if isinstance(config, SapB1ConfigV1)
+            else native_record_key_v2(config.resource, config.profile_version)
+        )
         membership.append(
             (
                 config.resource,

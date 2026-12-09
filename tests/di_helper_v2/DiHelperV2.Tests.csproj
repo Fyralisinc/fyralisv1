@@ -16,6 +16,7 @@
     <Compile Include="../../services/sap-b1-di-helper/ComProjection.cs" Link="Production/ComProjection.cs" />
     <Compile Include="../../services/sap-b1-di-helper/ComMetadata.cs" Link="Production/ComMetadata.cs" />
     <Compile Include="../../services/sap-b1-di-helper/ComSession.cs" Link="Production/ComSession.cs" />
+    <EmbeddedResource Include="../../src/fyralis/connectors/sap_b1/real_schema_workflows_v1.json" LogicalName="SapB1.real_schema_workflows_v1.json" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="../../src/fyralis/connectors/sap_b1/real_schema_v2.json" LogicalName="SapB1.real_schema_v2.json" />

@@ -12,7 +12,26 @@ from pydantic import Field, model_validator
 
 from fyralis.foundation import Contract
 
-SapB1Resource = Literal["Items", "BusinessPartners", "Orders", "Invoices", "IncomingPayments"]
+SapB1Resource = Literal[
+    "Items",
+    "BusinessPartners",
+    "Orders",
+    "Invoices",
+    "IncomingPayments",
+    "DeliveryNotes",
+    "CreditNotes",
+    "InternalReconciliations",
+    "ProductionOrders",
+    "InventoryGenEntries",
+    "StockTransfers",
+    "Warehouses",
+    "InventoryCountings",
+    "InventoryPostings",
+    "PurchaseOrders",
+    "PurchaseDeliveryNotes",
+    "PurchaseInvoices",
+    "InventoryGenExits",
+]
 FINAL_CURSOR = "sap-b1:cycle-complete:v1"
 RESOURCE_KEYS: dict[SapB1Resource, str] = {
     "Items": "ItemCode",
@@ -20,7 +39,21 @@ RESOURCE_KEYS: dict[SapB1Resource, str] = {
     "Orders": "DocEntry",
     "Invoices": "DocEntry",
     "IncomingPayments": "DocEntry",
+    "DeliveryNotes": "DocEntry",
+    "CreditNotes": "DocEntry",
+    "InternalReconciliations": "ReconNum",
+    "ProductionOrders": "AbsoluteEntry",
+    "InventoryGenEntries": "DocEntry",
+    "StockTransfers": "DocEntry",
+    "Warehouses": "WarehouseCode",
+    "InventoryCountings": "DocumentEntry",
+    "InventoryPostings": "DocumentEntry",
+    "PurchaseOrders": "DocEntry",
+    "PurchaseDeliveryNotes": "DocEntry",
+    "PurchaseInvoices": "DocEntry",
+    "InventoryGenExits": "DocEntry",
 }
+STRING_RESOURCE_KEYS = frozenset({"ItemCode", "CardCode", "WarehouseCode"})
 
 
 class SapB1Failure(Exception):
@@ -49,6 +82,8 @@ class SapB1ConfigV1(Contract):
 
     @model_validator(mode="after")
     def approved_root(self) -> SapB1ConfigV1:
+        if self.resource == "InternalReconciliations":
+            raise ValueError("SAP Service Layer does not enumerate internal reconciliations")
         root = urlsplit(self.service_root)
         try:
             port = root.port

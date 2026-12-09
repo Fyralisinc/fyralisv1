@@ -13,5 +13,6 @@
   <ItemGroup>
     <EmbeddedResource Include="$(SapB1ProjectionManifest)" LogicalName="SapB1.real_schema_v2.json" />
     <EmbeddedResource Include="$(SapB1ManifestDirectory)/real_schema_collections_v1.json" LogicalName="SapB1.real_schema_collections_v1.json" />
+    <EmbeddedResource Include="$(SapB1ManifestDirectory)/real_schema_workflows_v1.json" LogicalName="SapB1.real_schema_workflows_v1.json" />
   </ItemGroup>
 </Project>

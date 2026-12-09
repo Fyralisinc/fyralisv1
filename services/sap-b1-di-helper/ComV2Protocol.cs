@@ -36,11 +36,15 @@ internal static class ComV2Protocol
             Wire.Fields(request, "protocol", "command", "resource", "company_db", "server", "sld_server", "sld_port", "windows_identity_ref", "sdk_profile", "profile_version", "projection_version", "enumeration_version", "udf_policy", "consistency", "after", "projection_manifest_sha256");
             EqualsText(request, "protocol", "sap-b1-di-helper-v2"); EqualsText(request, "command", "prepareRead");
             string profileVersion = Text(request, "profile_version");
-            if (profileVersion is not ("sap-b1-real-schema-v2" or "sap-b1-real-schema-collections-v1"))
-                throw new DiAutomationFailure("di_profile_mismatch");
-            bool collections = profileVersion == "sap-b1-real-schema-collections-v1";
-            EqualsText(request, "projection_version", collections ? "sap-b1-collections-core-v1" : "sap-b1-four-resource-core-v2");
-            EqualsText(request, "enumeration_version", collections ? "sap-b1-collections-select-v1" : "sap-b1-four-resource-select-v2");
+            var (projectionVersion, enumerationVersion) = profileVersion switch
+            {
+                "sap-b1-real-schema-v2" => ("sap-b1-four-resource-core-v2", "sap-b1-four-resource-select-v2"),
+                "sap-b1-real-schema-collections-v1" => ("sap-b1-collections-core-v1", "sap-b1-collections-select-v1"),
+                "sap-b1-real-schema-workflows-v1" => ("sap-b1-workflows-core-v1", "sap-b1-workflows-select-v1"),
+                _ => throw new DiAutomationFailure("di_profile_mismatch"),
+            };
+            EqualsText(request, "projection_version", projectionVersion);
+            EqualsText(request, "enumeration_version", enumerationVersion);
             EqualsText(request, "udf_policy", "exclude_all_v2");
             EqualsText(request, "consistency", fixture ? "immutable_fixture" : "owner_stable_extract");
             if (!Enum.TryParse(Text(request, "resource"), out BusinessKind resource) || !Enum.IsDefined(resource) || resource.ToString() != Text(request, "resource")) throw new DiAutomationFailure("di_profile_mismatch");

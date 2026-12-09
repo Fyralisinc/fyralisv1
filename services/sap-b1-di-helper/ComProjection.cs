@@ -17,7 +17,10 @@ internal sealed class ComProjection : IDisposable
     internal BusinessKind Resource { get; }
     internal string KeyName => Spec.GetProperty("key")[0].GetString()!;
     internal bool HasChildren => Spec.TryGetProperty("child", out _);
+    internal bool RecordsetOnly { get; }
     internal int MetadataLimit { get; }
+    internal bool TextHeaderKey => Spec.GetProperty("fields")[0].GetProperty("kind").GetString() == "string";
+    internal bool TextChildOrdinal => Spec.GetProperty("child").GetProperty("fields")[1].GetProperty("kind").GetString() == "string";
     internal int RecordsetRowLimit { get; }
     internal int EofLimit { get; }
     internal int MinimumChildRows => Spec.GetProperty("child").TryGetProperty("minimum_rows", out var minimum) ? minimum.GetInt32() : 1;
@@ -34,15 +37,17 @@ internal sealed class ComProjection : IDisposable
         {
             "sap-b1-real-schema-v2" => ("real_schema_v2.json", "sap-b1-four-resource-core-v2", "sap-b1-four-resource-select-v2"),
             "sap-b1-real-schema-collections-v1" => ("real_schema_collections_v1.json", "sap-b1-collections-core-v1", "sap-b1-collections-select-v1"),
+            "sap-b1-real-schema-workflows-v1" => ("real_schema_workflows_v1.json", "sap-b1-workflows-core-v1", "sap-b1-workflows-select-v1"),
             _ => throw new DiAutomationFailure("di_profile_mismatch"),
         };
-        MetadataLimit = profileVersion == "sap-b1-real-schema-collections-v1" ? 24 : 20;
-        RecordsetRowLimit = profileVersion == "sap-b1-real-schema-collections-v1" ? 161 : 160;
-        EofLimit = profileVersion == "sap-b1-real-schema-collections-v1" ? 165 : 163;
+        RecordsetOnly = profileVersion == "sap-b1-real-schema-workflows-v1";
+        MetadataLimit = RecordsetOnly ? 32 : profileVersion == "sap-b1-real-schema-collections-v1" ? 24 : 20;
+        RecordsetRowLimit = RecordsetOnly ? 171 : profileVersion == "sap-b1-real-schema-collections-v1" ? 161 : 160;
+        EofLimit = RecordsetOnly ? 175 : profileVersion == "sap-b1-real-schema-collections-v1" ? 165 : 163;
         using Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("SapB1." + file)
             ?? throw new DiAutomationFailure("di_manifest_unavailable");
         using MemoryStream bytes = new(); stream.CopyTo(bytes);
-        if (bytes.Length > 131072) throw new DiAutomationFailure("di_profile_mismatch");
+        if (bytes.Length > (RecordsetOnly ? 524288 : 131072)) throw new DiAutomationFailure("di_profile_mismatch");
         Digest = Convert.ToHexStringLower(SHA256.HashData(bytes.ToArray()));
         if (expectedDigest is not null && Digest != expectedDigest) throw new DiAutomationFailure("di_manifest_mismatch");
         document = JsonDocument.Parse(bytes.ToArray());
@@ -67,8 +72,7 @@ internal sealed class ComProjection : IDisposable
         if (after is JsonElement key)
         {
             ValidateKey(key);
-            string literal = key.ValueKind == JsonValueKind.Number ? key.GetInt32().ToString(CultureInfo.InvariantCulture)
-                : Engine == "sqlserver" ? "0x" + Convert.ToHexStringLower(KeyBytes(key)) : "HEXTOBIN('" + Convert.ToHexStringLower(KeyBytes(key)) + "')";
+            string literal = KeyLiteral(key);
             sql = sql.Replace("{cursor}", literal, StringComparison.Ordinal);
         }
         return sql;
@@ -77,9 +81,19 @@ internal sealed class ComProjection : IDisposable
     {
         if (!HasChildren || keys.Length is < 1 or > 8) throw new DiAutomationFailure("di_profile_mismatch");
         foreach (var key in keys) ValidateKey(key);
-        if (keys.Select(k => k.GetInt32()).Distinct().Count() != keys.Length) throw new DiAutomationFailure("di_key_order_mismatch");
+        string[] literals = keys.Select(KeyLiteral).ToArray();
+        if (literals.Distinct(StringComparer.Ordinal).Count() != keys.Length) throw new DiAutomationFailure("di_key_order_mismatch");
         return Template("children").Replace("{schema}", Schema, StringComparison.Ordinal)
-            .Replace("{keys}", string.Join(", ", keys.Select(k => k.GetInt32().ToString(CultureInfo.InvariantCulture))), StringComparison.Ordinal);
+            .Replace("{keys}", string.Join(", ", literals), StringComparison.Ordinal);
+    }
+    string KeyLiteral(JsonElement key) => key.ValueKind == JsonValueKind.Number
+        ? key.GetInt32().ToString(CultureInfo.InvariantCulture)
+        : Engine == "sqlserver" ? "0x" + Convert.ToHexStringLower(KeyBytes(key)) : "HEXTOBIN('" + Convert.ToHexStringLower(KeyBytes(key)) + "')";
+    internal int CompareOrdinals(JsonElement left, JsonElement right)
+    {
+        return TextChildOrdinal
+            ? KeyBytes(left).AsSpan().SequenceCompareTo(KeyBytes(right))
+            : left.GetInt32().CompareTo(right.GetInt32());
     }
     internal JsonElement Key(JsonElement record) => record.GetProperty(KeyName).Clone();
     internal void ValidateKey(JsonElement key)
@@ -134,8 +148,10 @@ internal sealed class ComProjection : IDisposable
                         if (!field.GetProperty("values").EnumerateArray().Any(v => v.GetString() == value)) throw new DiAutomationFailure("di_invalid_projection");
                         ComJson.String(writer, value); break;
                     case "integer":
-                        if (!Regex.IsMatch(value, "^(?:0|[1-9][0-9]{0,9})$") || !int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int integer)
-                            || integer < field.GetProperty("minimum").GetInt32() || integer > field.GetProperty("maximum").GetInt32())
+                        int minimum = field.GetProperty("minimum").GetInt32();
+                        if (!Regex.IsMatch(value, minimum < 0 ? "^-?(?:0|[1-9][0-9]{0,9})$" : "^(?:0|[1-9][0-9]{0,9})$")
+                            || !int.TryParse(value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int integer)
+                            || integer < minimum || integer > field.GetProperty("maximum").GetInt32())
                             throw new DiAutomationFailure("di_invalid_projection");
                         writer.WriteNumberValue(integer); break;
                     case "date":

@@ -29,7 +29,12 @@ from .extraction_v2 import (
     encode_native_extraction_v2,
     native_key_order_for_config_v2,
 )
-from .mapping import COLLECTIONS_PROFILE_V1, manifest_sha256_v2, resource_manifest_v2
+from .mapping import (
+    COLLECTIONS_PROFILE_V1,
+    WORKFLOWS_PROFILE_V1,
+    manifest_sha256_v2,
+    resource_manifest_v2,
+)
 from .real_types import SapB1DiApiConfigV2
 from .types import FINAL_CURSOR, SapB1CredentialsV1, SapB1Failure, SapB1PageV1
 
@@ -228,7 +233,18 @@ def _work(
         raise SapB1Failure("di_protocol_failed")
     work_caps = _WORK_CAPS
     local_caps = _LOCAL_CAPS
-    if config.profile_version == COLLECTIONS_PROFILE_V1:
+    if config.profile_version == WORKFLOWS_PROFILE_V1:
+        work_caps = {
+            **work_caps,
+            **dict.fromkeys(("owned_rcws", "release_calls"), 128),
+            **dict.fromkeys((key for key in work_caps if key.startswith("release_")), 128),
+            "recordset_rows": 171,
+            "move_next": 171,
+            "eof_checks": 175,
+            "field_cells": 8192,
+        }
+        local_caps = {**local_caps, "fixture_preparation_rows": 576, "fixture_preparation_cells": 32768}
+    elif config.profile_version == COLLECTIONS_PROFILE_V1:
         # At most 23 metadata columns for expanded invoices, plus header and child work.
         work_caps = {**work_caps, "recordset_rows": 161, "move_next": 161, "eof_checks": 165}
         local_caps = {**local_caps, "fixture_preparation_rows": 568, "fixture_preparation_cells": 8408}

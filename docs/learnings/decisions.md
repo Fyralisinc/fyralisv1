@@ -1,5 +1,13 @@
 # Decision record
 
+## 2026-12-09 — Expand the Shaurya SAP read profile
+
+Use a separate workflow profile for the wider native reads so retained core and
+Collections formats keep their keys and projections. Use the DI API's approved
+Recordset queries for the workflow profile, including service-owned internal
+reconciliations. Standard Service Layer keyed reconciliations do not establish
+enumeration coverage.
+
 ## 2026-12-09 — Keep SAP Collections extraction separate from Finance admission
 
 Use the existing native capture, coverage and permissions system for the

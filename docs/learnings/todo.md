@@ -1,11 +1,17 @@
 # Explicitly deferred work
 
+## 2026-12-09 — Expand the Shaurya SAP read profile
+
+Run emulator, restart, replay and transport qualification after this draft
+update when authorized, with Think and model calls disabled. Cross-transport
+cutover and interpretation of credit and internal reconciliation effects in
+the Collections balance still require reviewed qualification.
+
 ## 2026-12-09 — Defer SAP Collections verification until the draft PR
 
 The owner deferred test execution, including emulator and restart/replay
 verification, until after the first draft PR. Keep Think and model calls
-disabled for that verification. Later batches cover dispatch links, credits and
-internal reconciliations, production, stock and purchasing. Keep Windows SDK
+disabled for that verification. Keep Windows SDK
 and actual SAP qualification distinct from emulator coverage.
 
 ## 2026-12-07 — Gateway engineering completed; existing outside-profile holds retained

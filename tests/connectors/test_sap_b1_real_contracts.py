@@ -12,6 +12,7 @@ from fyralis.connectors.sap_b1.extraction_v2 import (
 )
 from fyralis.connectors.sap_b1.mapping import (
     COLLECTIONS_PROFILE_V1,
+    WORKFLOWS_PROFILE_V1,
     assemble_native_documents_v2,
     fixed_query_v2,
     resource_manifest_v2,
@@ -23,7 +24,8 @@ from fyralis.connectors.sap_b1.real_types import (
     sap_b1_real_authority_digest,
 )
 
-from fyralis.connectors.sap_b1.types import FINAL_CURSOR, SapB1Failure
+from fyralis.connectors.sap_b1.service_layer import decode_page
+from fyralis.connectors.sap_b1.types import FINAL_CURSOR, SapB1ConfigV1, SapB1Failure
 
 
 def profile(method="database", resource="Items"):
@@ -324,3 +326,40 @@ def test_native_payments_attach_by_payment_entry_and_roundtrip_exact_decimal(met
             profile_version=COLLECTIONS_PROFILE_V1,
         )
         assert f"WHERE {quoted_parent} IN (?)" in query and parameters == (905,)
+
+def test_workflow_item_stock_uses_binary_parent_keys_and_unique_warehouse_codes():
+    config = {"profile_version": WORKFLOWS_PROFILE_V1}
+    sql, keys = fixed_query_v2("Items", "sqlserver", "dbo", child_keys=("L'01",), **config)
+    assert "CONVERT(VARBINARY(100), [ItemCode]) IN (?)" in sql
+    assert keys == ("L'01".encode("utf-16-le"),)
+    sdk_sql, keys = fixed_query_v2(
+        "Items", "hana", "FIXTURE_ALPHA", child_keys=("L'01",), sdk_text=True, **config
+    )
+    assert "HEXTOBIN('004c002700300031')" in sdk_sql
+    assert keys == ()
+
+    header = {
+        "ItemCode": "L'01", "ItemName": "Cement", "validFor": "Y",
+        "UpdateDate": None, "UpdateTS": None, "AvgPrice": Decimal("10"),
+    }
+    row = {"ItemCode": "L'01", "WhsCode": "W1", "OnHand": Decimal("5"), "IsCommited": None,
+           "OnOrder": Decimal("0")}
+    (record,) = assemble_native_documents_v2("Items", (header,), (row,), **config)
+    assert record["ItemWarehouseInfoCollection"] == [row]
+    with pytest.raises(SapB1Failure):
+        assemble_native_documents_v2("Items", (header,), (row, row), **config)
+
+
+@pytest.mark.parametrize(
+    ("resource", "body"),
+    [
+        ("ProductionOrders", b'{"value":[{"AbsoluteEntry":9}]}'),
+        ("InventoryPostings", b'{"value":[{"DocumentEntry":9}]}'),
+        ("Warehouses", b'{"value":[{"WarehouseCode":"YARD"}]}'),
+    ],
+)
+def test_service_layer_workflows_use_their_resource_keys(resource, body):
+    config = SapB1ConfigV1(
+        resource=resource, service_root="https://sap.example.test/b1s/v2", company_db="FIXTURE_ALPHA"
+    )
+    assert len(decode_page(config, body).records) == 1

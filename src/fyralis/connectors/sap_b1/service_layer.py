@@ -28,6 +28,7 @@ from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 from .types import (
     FINAL_CURSOR,
     RESOURCE_KEYS,
+    STRING_RESOURCE_KEYS,
     SapB1BoundsV1,
     SapB1ConfigV1,
     SapB1CredentialsV1,
@@ -180,7 +181,7 @@ def decode_page(
         identifier = record.get(key)
         valid = (
             (isinstance(identifier, str) and bool(identifier))
-            if key != "DocEntry"
+            if key in STRING_RESOURCE_KEYS
             else (type(identifier) is int and identifier >= 0)
         )
         if not valid:
