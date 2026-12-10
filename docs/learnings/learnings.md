@@ -1,5 +1,35 @@
 # Engineering learnings
 
+## 2026-12-10 — Source-labelled workflows need a durable staff audience
+
+A roster identity and a read grant do not establish that a destination can receive
+all protected inputs. Keep destination denial and correct the configured audience;
+persist the question's label so a cold configuration change cannot disclose it.
+Prove the original reviewed run completes after explicit correction, with its
+rejection, budgets, uncertain-effect guards and original Work identity retained.
+
+Baileys replaces its authenticated account object during login. A previously
+returned socket.user can lack the new LID. Use the current same-account credential
+alias; fromMe alone never authorizes an arbitrary private chat. Provider401 remains
+a real revocation requiring phone-approved repair, not an invitation to reuse auth.
+
+A blanket Unix socketpair denial blocks Tokio before model contact. Exercise the
+actual kernel: allow only connected stream pairs, deny new host Unix clients and
+reconnectable datagram pairs, and prove a stream pair cannot reconnect to a host
+endpoint. Keep failed CLI launches separate from actual HTTP model accounting.
+Historical fixture promises also need their declared frozen clock; in a real-clock
+lab submit a signed future-date correction rather than weakening scheduling guards.
+
+## 2026-12-10 — Same-token replay does not prove cross-channel activation reuse
+
+The earlier duplicate-confirmation check replayed one token. The real phone trial
+correctly exposed a different request producing a different token and another
+installation. Test web-first/WhatsApp-second reviews for every supported method,
+then concurrency, pause/resume and interrupted receipt publication. Preserve exact
+owner, source, method, expiry and delivered-review authority. Store the selected
+installation durably and authorize that exact receipt on delivery; do not rewrite
+past acknowledgements or discard failed runs to make the final counts look clean.
+
 ## 2026-12-09 — Separate saved identity, native journeys and actual provider qualification
 
 A keyed saved-account match proves local identity, not an active WhatsApp link. Attempt

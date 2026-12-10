@@ -1,5 +1,42 @@
 # Decision record
 
+## 2026-12-10 — Preserve source restrictions at addressed staff destinations
+
+Configure trusted audience compartments at the existing StaffQuestions owner and
+persist the issued restriction on each question. Native tool target/source labels,
+signed reads/replies/attention and restrictive question/reply RLS must agree. A
+configuration omission after restart cannot expose an older protected question.
+Only the invented lab team receives its synthetic SAP compartment; production
+rosters default to their existing empty labels. Report destinations retain the
+source restriction. No alternate grant or effect owner is introduced.
+
+Use explicit native resume for a known pre-dispatch destination denial only when
+there is no outstanding reservation or saved effect. Preserve the denial and review
+receipt, charge the next attempt and rerun fresh permission/destination checks.
+Uncertain/dispatched writes retain existing reconciliation; never invalidate them
+as destination corrections. [Plan and inventory](../plans/interactive-sap-company-pilot-20261210.md).
+
+## 2026-12-10 — Confine Linux provider launches to the existing metered gateway
+
+Keep the qualified transport and its accounting/authority owner. On Linux use a
+private network namespace and exact loopback relay; inherited seccomp blocks host
+Unix sockets and namespace escape while allowing connected Unix stream pairs for
+Tokio signal handling. Preserve the macOS launch command. Denied infrastructure
+fails closed; no unconfined model fallback or alternate upstream is selected.
+The interactive company composition remains qualification-only, with a finite
+worker and one durable bounded allowance. Real SAP and physical WhatsApp acceptance
+remain distinct from fixture and live-model proof.
+
+## 2026-12-10 — Bind new channel reviews to an exact existing installation
+
+A new review token is not a new installation identity. Both public confirmation
+routes use the native ActivationReviews owner, with a stored owner-scoped target
+and a lock shared with monitor resume. Reuse only the same full plan and pinned
+method after fresh authority/source/expiry checks. Preserve pauses, historical
+acknowledgements and raw administrative subscribe semantics. A lost response
+between subscription commit and receipt save must recover without another copy.
+Retain the six failed phone-test copies paused and their cancelled Work as evidence.
+
 ## 2026-12-09 — Give native Reconciliation bounded SAP history, preserving ordinary authority
 
 Retain SAP's current-head guard. Permit accepted same-item historical inputs only under an exact

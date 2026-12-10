@@ -230,6 +230,8 @@ def mount_staff_workflow_host(
     human_intake_model=None,
     human_processing_gate=None,
     human_processing_authorized: bool = False,
+    owner_compartments: frozenset[str] = frozenset(),
+    staff_compartments: frozenset[str] = frozenset(),
 ) -> StaffWorkflowHost:
     """Compose the same reviewed team host over a fresh or persisted synthetic installation."""
     if not sources or not staff or IMPORTER in (*staff, owner) or REPORTS_RESOURCE in sources:
@@ -249,13 +251,16 @@ def mount_staff_workflow_host(
     mailbox = StaffQuestions(
         connect, str(TENANT), members, channel=staff_channel, display_names=staff_display_names,
         clock=clock,
+        audience_compartments={name: staff_compartments for name in staff},
     )
     principals = {
         name: PrincipalContext(
             tenant_id=TENANT,
             principal_id=PrincipalId(name),
             policy_version=1,
-            compartments=frozenset({"synthetic-human-learning"}) if name in learning_team else frozenset(),
+            compartments=(frozenset({"synthetic-human-learning"}) if name in learning_team else frozenset())
+            | (owner_compartments if name == owner else frozenset())
+            | (staff_compartments if name in staff else frozenset()),
         )
         for name in (*sorted(members), IMPORTER)
     }
@@ -293,7 +298,10 @@ def mount_staff_workflow_host(
             # Resource IDs may contain characters that cannot be filesystem names.
             root = directory / ("workspace-" + hashlib.sha256(identifier.encode()).hexdigest()[:20])
             root.mkdir(exist_ok=True)
-            workspaces.append(LocalWorkspace(resource_id=identifier, root=str(root.resolve())))
+            workspaces.append(LocalWorkspace(
+                resource_id=identifier, root=str(root.resolve()),
+                required_compartments=owner_compartments if identifier == REPORTS_RESOURCE else frozenset(),
+            ))
             obj = register(identifier + " workspace", ObjectKind.SYSTEM)
         else:
             obj = actors[identifier]

@@ -224,6 +224,8 @@ def control_monitor(
                 )
             if command.action not in current.available_actions:
                 raise MonitorConflict("This monitor change is no longer available.")
+            if command.action == "resume":
+                cases.require_unique_resume(conn, p, sid, spec, pin)
             revision, action, occurred_at = (
                 current.revision + 1,
                 command.action,

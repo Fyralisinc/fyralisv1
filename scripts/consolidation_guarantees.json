@@ -39968,8 +39968,8 @@
             },
             {
               "path": "migrations/manifest.json",
-              "sha256": "f44224b0c209f6bc562509dee3fa41ddc6f031c9f12834b63a5a5ad0eb0f918d",
-              "review": "docs/reports/sap-b1-state-refresh-20261209-preservation.json",
+              "sha256": "81c075c3813e0697dec3a4ee51f69f288e99aac1ce0970f5a924040ae51f0bde",
+              "review": "docs/reports/interactive-sap-company-preservation-20261210.json",
               "sap_b1_resource_audit_review": "docs/reports/artifacts/sap-b1-g1-g3-lab-20261206/preservation-review.json",
               "all_branch_review": "docs/reports/fyralis-all-branch-consolidation-20261207.md"
             },
@@ -45428,9 +45428,9 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "8ac71ce4ee41936c9ce5cd517e8342ff121ec852555d5dba9cc6ce611545b7d5",
+              "sha256": "184ee292bee9ff607c4d303eaab50c447530ff59617cd8fcb977078f4549ec1f",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
-              "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
+              "review": "docs/reports/interactive-sap-company-preservation-20261210.json"
             },
             {
               "path": "scripts/check_active_paths.py",
@@ -45521,9 +45521,9 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "8ac71ce4ee41936c9ce5cd517e8342ff121ec852555d5dba9cc6ce611545b7d5",
+              "sha256": "184ee292bee9ff607c4d303eaab50c447530ff59617cd8fcb977078f4549ec1f",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
-              "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
+              "review": "docs/reports/interactive-sap-company-preservation-20261210.json"
             },
             {
               "path": "scripts/check_active_paths.py",
@@ -45611,9 +45611,9 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "8ac71ce4ee41936c9ce5cd517e8342ff121ec852555d5dba9cc6ce611545b7d5",
+              "sha256": "184ee292bee9ff607c4d303eaab50c447530ff59617cd8fcb977078f4549ec1f",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
-              "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
+              "review": "docs/reports/interactive-sap-company-preservation-20261210.json"
             },
             {
               "path": "scripts/check_active_paths.py",
@@ -45698,9 +45698,9 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "8ac71ce4ee41936c9ce5cd517e8342ff121ec852555d5dba9cc6ce611545b7d5",
+              "sha256": "184ee292bee9ff607c4d303eaab50c447530ff59617cd8fcb977078f4549ec1f",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
-              "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
+              "review": "docs/reports/interactive-sap-company-preservation-20261210.json"
             },
             {
               "path": "scripts/check_active_paths.py",
@@ -45786,9 +45786,9 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "8ac71ce4ee41936c9ce5cd517e8342ff121ec852555d5dba9cc6ce611545b7d5",
+              "sha256": "184ee292bee9ff607c4d303eaab50c447530ff59617cd8fcb977078f4549ec1f",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
-              "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
+              "review": "docs/reports/interactive-sap-company-preservation-20261210.json"
             },
             {
               "path": "scripts/check_active_paths.py",
@@ -45872,9 +45872,9 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "8ac71ce4ee41936c9ce5cd517e8342ff121ec852555d5dba9cc6ce611545b7d5",
+              "sha256": "184ee292bee9ff607c4d303eaab50c447530ff59617cd8fcb977078f4549ec1f",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
-              "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
+              "review": "docs/reports/interactive-sap-company-preservation-20261210.json"
             },
             {
               "path": "scripts/check_active_paths.py",
@@ -45959,9 +45959,9 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "8ac71ce4ee41936c9ce5cd517e8342ff121ec852555d5dba9cc6ce611545b7d5",
+              "sha256": "184ee292bee9ff607c4d303eaab50c447530ff59617cd8fcb977078f4549ec1f",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
-              "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
+              "review": "docs/reports/interactive-sap-company-preservation-20261210.json"
             },
             {
               "path": "scripts/check_active_paths.py",
@@ -46045,9 +46045,9 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "8ac71ce4ee41936c9ce5cd517e8342ff121ec852555d5dba9cc6ce611545b7d5",
+              "sha256": "184ee292bee9ff607c4d303eaab50c447530ff59617cd8fcb977078f4549ec1f",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
-              "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
+              "review": "docs/reports/interactive-sap-company-preservation-20261210.json"
             },
             {
               "path": "scripts/check_active_paths.py",
@@ -46138,9 +46138,9 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "8ac71ce4ee41936c9ce5cd517e8342ff121ec852555d5dba9cc6ce611545b7d5",
+              "sha256": "184ee292bee9ff607c4d303eaab50c447530ff59617cd8fcb977078f4549ec1f",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
-              "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
+              "review": "docs/reports/interactive-sap-company-preservation-20261210.json"
             },
             {
               "path": "src/fyralis/providers/codex_search_mcp.py",
@@ -46175,9 +46175,9 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "8ac71ce4ee41936c9ce5cd517e8342ff121ec852555d5dba9cc6ce611545b7d5",
+              "sha256": "184ee292bee9ff607c4d303eaab50c447530ff59617cd8fcb977078f4549ec1f",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
-              "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
+              "review": "docs/reports/interactive-sap-company-preservation-20261210.json"
             },
             {
               "path": "src/fyralis/providers/codex_search_mcp.py",
@@ -46206,9 +46206,9 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "8ac71ce4ee41936c9ce5cd517e8342ff121ec852555d5dba9cc6ce611545b7d5",
+              "sha256": "184ee292bee9ff607c4d303eaab50c447530ff59617cd8fcb977078f4549ec1f",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
-              "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
+              "review": "docs/reports/interactive-sap-company-preservation-20261210.json"
             },
             {
               "path": "src/fyralis/providers/codex_search_mcp.py",
@@ -46241,9 +46241,9 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "8ac71ce4ee41936c9ce5cd517e8342ff121ec852555d5dba9cc6ce611545b7d5",
+              "sha256": "184ee292bee9ff607c4d303eaab50c447530ff59617cd8fcb977078f4549ec1f",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
-              "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
+              "review": "docs/reports/interactive-sap-company-preservation-20261210.json"
             },
             {
               "path": "src/fyralis/providers/codex_search_mcp.py",
@@ -47209,9 +47209,9 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "8ac71ce4ee41936c9ce5cd517e8342ff121ec852555d5dba9cc6ce611545b7d5",
+              "sha256": "184ee292bee9ff607c4d303eaab50c447530ff59617cd8fcb977078f4549ec1f",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
-              "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
+              "review": "docs/reports/interactive-sap-company-preservation-20261210.json"
             },
             {
               "path": "src/fyralis/product/goals.py",
@@ -47268,9 +47268,9 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "8ac71ce4ee41936c9ce5cd517e8342ff121ec852555d5dba9cc6ce611545b7d5",
+              "sha256": "184ee292bee9ff607c4d303eaab50c447530ff59617cd8fcb977078f4549ec1f",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
-              "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
+              "review": "docs/reports/interactive-sap-company-preservation-20261210.json"
             },
             {
               "path": "src/fyralis/product/goals.py",
@@ -47320,9 +47320,9 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "8ac71ce4ee41936c9ce5cd517e8342ff121ec852555d5dba9cc6ce611545b7d5",
+              "sha256": "184ee292bee9ff607c4d303eaab50c447530ff59617cd8fcb977078f4549ec1f",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
-              "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
+              "review": "docs/reports/interactive-sap-company-preservation-20261210.json"
             },
             {
               "path": "src/fyralis/product/goals.py",
@@ -47371,9 +47371,9 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "8ac71ce4ee41936c9ce5cd517e8342ff121ec852555d5dba9cc6ce611545b7d5",
+              "sha256": "184ee292bee9ff607c4d303eaab50c447530ff59617cd8fcb977078f4549ec1f",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
-              "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
+              "review": "docs/reports/interactive-sap-company-preservation-20261210.json"
             },
             {
               "path": "src/fyralis/product/goals.py",
@@ -47421,9 +47421,9 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "8ac71ce4ee41936c9ce5cd517e8342ff121ec852555d5dba9cc6ce611545b7d5",
+              "sha256": "184ee292bee9ff607c4d303eaab50c447530ff59617cd8fcb977078f4549ec1f",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
-              "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
+              "review": "docs/reports/interactive-sap-company-preservation-20261210.json"
             },
             {
               "path": "src/fyralis/product/goals.py",
@@ -47475,9 +47475,9 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "8ac71ce4ee41936c9ce5cd517e8342ff121ec852555d5dba9cc6ce611545b7d5",
+              "sha256": "184ee292bee9ff607c4d303eaab50c447530ff59617cd8fcb977078f4549ec1f",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
-              "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
+              "review": "docs/reports/interactive-sap-company-preservation-20261210.json"
             },
             {
               "path": "src/fyralis/product/goals.py",
@@ -47527,9 +47527,9 @@
           "fixture_files": [
             {
               "path": "architecture/runtime_paths.json",
-              "sha256": "8ac71ce4ee41936c9ce5cd517e8342ff121ec852555d5dba9cc6ce611545b7d5",
+              "sha256": "184ee292bee9ff607c4d303eaab50c447530ff59617cd8fcb977078f4549ec1f",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json",
-              "review": "docs/reports/artifacts/ask-completeness-benchmark-20261120/preservation-review.json"
+              "review": "docs/reports/interactive-sap-company-preservation-20261210.json"
             },
             {
               "path": "src/fyralis/product/goals.py",
@@ -51941,8 +51941,8 @@
             },
             {
               "path": "migrations/manifest.json",
-              "sha256": "f44224b0c209f6bc562509dee3fa41ddc6f031c9f12834b63a5a5ad0eb0f918d",
-              "review": "docs/reports/sap-b1-state-refresh-20261209-preservation.json"
+              "sha256": "81c075c3813e0697dec3a4ee51f69f288e99aac1ce0970f5a924040ae51f0bde",
+              "review": "docs/reports/interactive-sap-company-preservation-20261210.json"
             },
             {
               "path": "tests/e2e/test_sap_b1_ceo_company.py",
@@ -52060,8 +52060,8 @@
             },
             {
               "path": "migrations/manifest.json",
-              "sha256": "f44224b0c209f6bc562509dee3fa41ddc6f031c9f12834b63a5a5ad0eb0f918d",
-              "review": "docs/reports/sap-b1-state-refresh-20261209-preservation.json"
+              "sha256": "81c075c3813e0697dec3a4ee51f69f288e99aac1ce0970f5a924040ae51f0bde",
+              "review": "docs/reports/interactive-sap-company-preservation-20261210.json"
             },
             {
               "path": "tests/e2e/test_sap_b1_ceo_company.py",
@@ -52176,8 +52176,8 @@
             },
             {
               "path": "migrations/manifest.json",
-              "sha256": "f44224b0c209f6bc562509dee3fa41ddc6f031c9f12834b63a5a5ad0eb0f918d",
-              "review": "docs/reports/sap-b1-state-refresh-20261209-preservation.json"
+              "sha256": "81c075c3813e0697dec3a4ee51f69f288e99aac1ce0970f5a924040ae51f0bde",
+              "review": "docs/reports/interactive-sap-company-preservation-20261210.json"
             },
             {
               "path": "tests/e2e/test_sap_b1_ceo_company.py",
@@ -52288,8 +52288,8 @@
             },
             {
               "path": "migrations/manifest.json",
-              "sha256": "f44224b0c209f6bc562509dee3fa41ddc6f031c9f12834b63a5a5ad0eb0f918d",
-              "review": "docs/reports/sap-b1-state-refresh-20261209-preservation.json"
+              "sha256": "81c075c3813e0697dec3a4ee51f69f288e99aac1ce0970f5a924040ae51f0bde",
+              "review": "docs/reports/interactive-sap-company-preservation-20261210.json"
             },
             {
               "path": "tests/e2e/test_sap_b1_ceo_company.py",
@@ -52393,8 +52393,8 @@
             },
             {
               "path": "migrations/manifest.json",
-              "sha256": "f44224b0c209f6bc562509dee3fa41ddc6f031c9f12834b63a5a5ad0eb0f918d",
-              "review": "docs/reports/sap-b1-state-refresh-20261209-preservation.json"
+              "sha256": "81c075c3813e0697dec3a4ee51f69f288e99aac1ce0970f5a924040ae51f0bde",
+              "review": "docs/reports/interactive-sap-company-preservation-20261210.json"
             },
             {
               "path": "tests/e2e/test_sap_b1_ceo_company.py",
@@ -52560,8 +52560,8 @@
             },
             {
               "path": "migrations/manifest.json",
-              "sha256": "f44224b0c209f6bc562509dee3fa41ddc6f031c9f12834b63a5a5ad0eb0f918d",
-              "review": "docs/reports/sap-b1-state-refresh-20261209-preservation.json"
+              "sha256": "81c075c3813e0697dec3a4ee51f69f288e99aac1ce0970f5a924040ae51f0bde",
+              "review": "docs/reports/interactive-sap-company-preservation-20261210.json"
             },
             {
               "path": "tests/e2e/test_sap_b1_ceo_company.py",
@@ -52658,8 +52658,8 @@
             },
             {
               "path": "migrations/manifest.json",
-              "sha256": "f44224b0c209f6bc562509dee3fa41ddc6f031c9f12834b63a5a5ad0eb0f918d",
-              "review": "docs/reports/sap-b1-state-refresh-20261209-preservation.json"
+              "sha256": "81c075c3813e0697dec3a4ee51f69f288e99aac1ce0970f5a924040ae51f0bde",
+              "review": "docs/reports/interactive-sap-company-preservation-20261210.json"
             },
             {
               "path": "tests/e2e/test_sap_b1_ceo_company.py",
@@ -52743,8 +52743,8 @@
             },
             {
               "path": "migrations/manifest.json",
-              "sha256": "f44224b0c209f6bc562509dee3fa41ddc6f031c9f12834b63a5a5ad0eb0f918d",
-              "review": "docs/reports/sap-b1-state-refresh-20261209-preservation.json"
+              "sha256": "81c075c3813e0697dec3a4ee51f69f288e99aac1ce0970f5a924040ae51f0bde",
+              "review": "docs/reports/interactive-sap-company-preservation-20261210.json"
             },
             {
               "path": "tests/e2e/test_sap_b1_ceo_company.py",
@@ -52851,8 +52851,8 @@
             },
             {
               "path": "migrations/manifest.json",
-              "sha256": "f44224b0c209f6bc562509dee3fa41ddc6f031c9f12834b63a5a5ad0eb0f918d",
-              "review": "docs/reports/sap-b1-state-refresh-20261209-preservation.json"
+              "sha256": "81c075c3813e0697dec3a4ee51f69f288e99aac1ce0970f5a924040ae51f0bde",
+              "review": "docs/reports/interactive-sap-company-preservation-20261210.json"
             },
             {
               "path": "tests/e2e/test_sap_b1_ceo_company.py",

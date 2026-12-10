@@ -184,3 +184,65 @@ def write_scenario(directory: Path):
     )
     (directory / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     return manifest
+
+
+def capture_sap_scenario(connect, monkeypatch, *, tenant=None):
+    """Native four-resource mock capture, reused by tests and the interactive lab."""
+    from urllib.parse import parse_qs, urlencode, urlsplit
+
+    from fyralis.connectors.sap_b1.types import RESOURCE_KEYS, sap_b1_canonical_json
+    from tests.e2e import test_gateway_core_journey as native
+    from tests.e2e.test_sap_b1_ceo_company import CompanySource
+
+    if tenant is not None:
+        factory = native.installation
+        monkeypatch.setattr(
+            native, "installation", lambda **kw: factory(**{**kw, "tenant": tenant})
+        )
+    company = CompanySource(connect, monkeypatch)
+    company.records = scenario()["sap"]
+    # Emit real SAP JSON number tokens, retaining Decimal precision in the fixture.
+    for records in company.records.values():
+        for record in records:
+            for field in ("DocTotal", "PaidToDate", "VatSum", "CreditLimit"):
+                if field in record:
+                    record[field] = Decimal(record[field])
+            for line in record.get("DocumentLines", []):
+                for field in ("Quantity", "UnitPrice", "LineTotal"):
+                    if field in line:
+                        line[field] = Decimal(line[field])
+
+    def paged_fixture(selected, cursor, credential, ssl_context, bounds, *, check_authority):
+        credential(selected.credential_ref)
+        for phase in ("login", "read", "logout"):
+            check_authority()
+            company.contacts.append((selected.resource, phase))
+        start = int(parse_qs(urlsplit(cursor).query).get("$skip", ["0"])[0])
+        records = company.records[selected.resource]
+        packet = {"value": records[start : start + bounds.max_records]}
+        if start + bounds.max_records < len(records):
+            packet["odata.nextLink"] = (
+                selected.resource
+                + "?"
+                + urlencode(
+                    {
+                        "$orderby": RESOURCE_KEYS[selected.resource],
+                        "$skip": start + bounds.max_records,
+                    }
+                )
+            )
+        return native.decode_page(
+            selected,
+            sap_b1_canonical_json(packet).encode(),
+            bounds,
+            physical_contacts=3,
+            login_contacts=1,
+            read_contacts=1,
+            logout_contacts=1,
+        )
+
+    monkeypatch.setattr(native.acquisition, "read_page", paged_fixture)
+    company.capture()
+    company.capture("Invoices")
+    company.capture("Invoices")
+    return company

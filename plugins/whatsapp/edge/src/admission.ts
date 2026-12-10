@@ -1,4 +1,4 @@
-import { jidNormalizedUser, type WAMessageKey } from "@whiskeysockets/baileys";
+import { jidNormalizedUser, type Contact, type WAMessageKey } from "@whiskeysockets/baileys";
 
 import { normalizeUser, type GatewayMode } from "./config.js";
 
@@ -38,4 +38,16 @@ export function selfChatSender(
   const paired = jidNormalizedUser(pairedJid);
   if (chat === paired || (pairedLid && chat === jidNormalizedUser(pairedLid))) return paired;
   return null;
+}
+
+// Baileys replaces creds.me on login; socket.user can retain the earlier object.
+// Only the same authenticated account may contribute its current LID alias.
+export function authenticatedSelfChatSender(
+  key: WAMessageKey, socketUser: Contact | undefined, currentAccount: Contact | undefined,
+): string | null {
+  if (!socketUser?.id) return null;
+  const paired = jidNormalizedUser(socketUser.id);
+  const account = currentAccount && jidNormalizedUser(currentAccount.id) === paired
+    ? currentAccount : undefined;
+  return selfChatSender(key, paired, account?.lid ?? socketUser.lid);
 }

@@ -3,21 +3,22 @@
 import asyncio
 import json
 from decimal import Decimal
-from urllib.parse import parse_qs, urlencode, urlsplit
 
 import pytest
 from psycopg_pool import ConnectionPool
 
 from fyralis.app.database_scope import reset_pool_connection
-from fyralis.connectors.sap_b1.types import RESOURCE_KEYS, sap_b1_canonical_json
 from tests.app.test_whatsapp_workspace_context_timing import Chat
-from tests.e2e import test_gateway_core_journey as native
-from tests.e2e.test_sap_b1_ceo_company import CompanySource
 from tests.product import test_staff_workflow_presets as retained
 from tests.product.test_record_followups_http import _host
 from tests.product.test_workspace_actions import configured
 from tests.support.loopback_staff_routes import loopback_staff_routes
-from tests.support.sap_six_workflow_scenario import rows, scenario, write_scenario
+from tests.support.sap_six_workflow_scenario import (
+    capture_sap_scenario,
+    rows,
+    scenario,
+    write_scenario,
+)
 
 
 def test_six_workflow_scenario_matches_reviewed_exports(tmp_path):
@@ -67,42 +68,7 @@ def test_six_workflow_scenario_matches_reviewed_exports(tmp_path):
 
 
 def test_six_workflow_sap_native_capture(connection_factory, monkeypatch):
-    company = CompanySource(connection_factory, monkeypatch)
-    company.records = scenario()["sap"]
-
-    def paged_fixture(selected, cursor, credential, ssl_context, bounds, *, check_authority):
-        credential(selected.credential_ref)
-        for phase in ("login", "read", "logout"):
-            check_authority()
-            company.contacts.append((selected.resource, phase))
-        start = int(parse_qs(urlsplit(cursor).query).get("$skip", ["0"])[0])
-        records = company.records[selected.resource]
-        packet = {"value": records[start : start + bounds.max_records]}
-        if start + bounds.max_records < len(records):
-            packet["odata.nextLink"] = (
-                selected.resource
-                + "?"
-                + urlencode(
-                    {
-                        "$orderby": RESOURCE_KEYS[selected.resource],
-                        "$skip": start + bounds.max_records,
-                    }
-                )
-            )
-        return native.decode_page(
-            selected,
-            sap_b1_canonical_json(packet).encode(),
-            bounds,
-            physical_contacts=3,
-            login_contacts=1,
-            read_contacts=1,
-            logout_contacts=1,
-        )
-
-    monkeypatch.setattr(native.acquisition, "read_page", paged_fixture)
-    company.capture()
-    company.capture("Invoices")
-    company.capture("Invoices")
+    company = capture_sap_scenario(connection_factory, monkeypatch)
     for resource, expected in company.records.items():
         originals = company.originals(resource)
         assert len(originals) == len(expected)

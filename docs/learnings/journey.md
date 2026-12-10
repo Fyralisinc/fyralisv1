@@ -1,5 +1,60 @@
 # Implementation journey
 
+## 2026-12-10 — Interactive synthetic company, protected staff and real self-chat
+
+Current position: all six live-model selections and reviewed native workflow
+executions pass through actual web APIs. Independent CEO HTTP reads after a cold
+app restart match every saved report oracle; eleven addressed questions have
+protected audiences, three earlier destination denials remain in history and no
+staff effects are duplicated. The six recorded WhatsApp/native-worker journeys
+also pass revised-source and cold-recovery controls. Actual phone pairing, live Cobalt Q/A and all six corrected physical workflow
+review/confirmation pairs have provider-sent receipts. Cold replay of those exact
+confirmations keeps the original installations. Full GUI replay remains separate.
+
+Final activation/recovery/resume/migration checks pass four native cases; retained
+Orders/Collections execution checks and the existing frontend confirmation contract
+each pass two cases. The six original monitors remain active and their six Work
+complete. Six paused copies and five cancelled Work preserve the initial fault.
+The final catalog keeps only the active pilot and three system databases. The
+current bounded UI/worker session ends at 11:59:36 Nepal time on 10 December;
+ten model calls are known under the unchanged 32-call ceiling.
+
+Persist audience restrictions at the existing staff inbox owner with forward
+migration 032 and restrictive RLS. Use explicit native resume only for known
+pre-dispatch destination denial without an action/reservation. Native guards,
+reviews, budgets and uncertain-write recovery stay active. The synthetic roster
+and report destination receive only the invented source compartment. Refreshed
+same-account Baileys credentials repair the observed stale socket LID; 401 logout
+still revokes the session and requires actual phone-approved repair.
+
+The Linux qualified model path now uses real kernel-tested network isolation,
+exact metered relay and IPC restrictions; macOS launch behavior is preserved.
+Nine physical model calls were known at the first verified phone reply, under the
+same 32-call allowance with no unknown or in-flight calls. Retain all prior charges,
+failures, generation 1 revocation and paused ledgers. The lab root is explicitly
+qualification-only; fixture identity/State authors and reviewed SAP-shaped exports
+are separate from real SAP/server/model-author qualification and automatic export.
+
+Focused proof passes 8 native access/recovery/migration/capture cases, 25 transport/
+accounting/recovery cases, 6 recorded channel journeys, 10 edge checks and 36 checker
+regressions. Strengthened kernel checks pass separately. One inherited monkeypatch
+fixture is reproduced at base and remains unmodified; CI and real SAP/partner/
+production/scale gates remain separate. Final catalog retains only the active
+interactive database and three original system databases; all disposable test
+copies and temporary staff-access roles are retired. Preserve the original dirty
+lockfile. [Results, lifecycle and limits](../reports/interactive-sap-company-pilot-20261210.md).
+
+
+
+The physical trial exposed same-plan activation under new review IDs creating
+six duplicate subscriptions. Native controls paused them and cancelled five
+unfinished Work; the original six remain completed. Both public confirmation
+paths now share a durable canonical receipt, and monitor resume cannot activate
+an identical second copy. All six fresh web reviews and corrected phone pairs
+reuse the originals with no new Work. Failed history remains; no allowance or
+uncertain-effect guard is reset. Forward migration033 and focused replay/
+concurrency/recovery coverage accompany this correction.
+
 ## 2026-12-09 — Verify the six-workflow synthetic company through HTTP and self-chat fixtures
 
 Current position: the mock cement/distribution company has 26 SAP-shaped records across

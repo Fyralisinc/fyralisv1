@@ -127,7 +127,11 @@ def staff_question_bindings(connection: str, mailbox: StaffQuestions) -> tuple[T
                 connection_id=connection,
                 resource_id=mailbox.resource_id(args.recipient),
                 role="target" if isinstance(args, SendQuestion) else "input",
-                label=AccessLabel(tenant_id=ctx.principal.tenant_id),
+                label=(
+                    mailbox.destination_label(args.recipient)
+                    if isinstance(args, SendQuestion)
+                    else mailbox.question_label(ctx.principal, args.question_id)
+                ),
             ),
         )
 

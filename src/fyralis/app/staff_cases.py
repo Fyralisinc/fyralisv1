@@ -600,7 +600,77 @@ class StaffCaseService:
             )
         return frame.method
 
-    def subscribe(self, p, command_id: str, spec: StaffCaseSubscription, *, expected_method=None):
+    def _lock_reviewed_installation(self, conn, p, spec, method):
+        identity = hashlib.sha256(canonical_json([
+            self._owner(p), spec.authoring_id, method.model_dump(mode="json"),
+        ]).encode()).hexdigest()
+        conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
+                     ("staff-reviewed-installation:" + identity,))
+
+    def _matching_installations(self, conn, p, spec, method):
+        return conn.execute(
+            "SELECT subscription_id,paused FROM tool_execution.staff_case_subscriptions "
+            "WHERE tenant_id=%s AND principal_id=%s AND specification=%s AND method=%s",
+            (*self._owner(p), Jsonb(spec.model_dump(mode="json")),
+             Jsonb(method.model_dump(mode="json"))),
+        ).fetchall()
+
+    def require_unique_resume(self, conn, p, sid, spec, method):
+        from fyralis.app.staff_case_monitor import MonitorConflict
+
+        self._lock_reviewed_installation(conn, p, spec, method)
+        if any(
+            other != sid and not hard_pause and not admissions_paused(conn, self._owner(p), other)
+            for other, hard_pause in self._matching_installations(conn, p, spec, method)
+        ):
+            raise MonitorConflict("An identical workflow is already active. Use its existing monitor.")
+
+    def activate_review(
+        self, p, command_id: str, spec: StaffCaseSubscription, *, expected_method,
+        subscription_id: str | None = None, check_review=lambda: None,
+    ):
+        """Resolve an exact reviewed installation across channel request identities.
+
+        Administrative subscribe keeps its explicit per-command semantics. Channel
+        activation serializes the same owner and pinned method, then compares the
+        full plan; different reviewed terms remain independent installations.
+        """
+        method = self.preview(p, spec)
+        if method != expected_method:
+            raise PermissionError("The confirmed method differs from the preview.")
+        with self._db(p) as conn:
+            self._lock_reviewed_installation(conn, p, spec, method)
+            check_review()
+            # A historical acknowledgement and an already persisted alias must
+            # always return their original identity, including a paused one.
+            selected = subscription_id
+            if selected is None and conn.execute(
+                "SELECT 1 FROM tool_execution.staff_case_subscriptions WHERE tenant_id=%s "
+                "AND principal_id=%s AND subscription_id=%s",
+                (*self._owner(p), command_id),
+            ).fetchone():
+                selected = command_id
+            if selected is not None:
+                saved, pin, _ = self._subscription(conn, p, selected)
+                if saved != spec or pin != method:
+                    raise ValueError("The activation receipt identifies different reviewed terms.")
+                self._binding(p, saved, pin)
+                check_review()
+                return selected, pin
+            candidates = self._matching_installations(conn, p, spec, method)
+            if candidates:
+                selected, _ = min(candidates, key=lambda row: (
+                    row[1] or admissions_paused(conn, self._owner(p), row[0]), row[0],
+                ))
+                self._binding(p, spec, method)
+                check_review()
+                return selected, method
+            pinned = self.subscribe(p, command_id, spec, expected_method=method,
+                                    before_commit=check_review)
+            return command_id, pinned
+
+    def subscribe(self, p, command_id: str, spec: StaffCaseSubscription, *, expected_method=None,
+                  before_commit=lambda: None):
         if not 1 <= len(command_id) <= 200:
             raise ValueError("The subscription needs a bounded command ID.")
         self.authoring.operator(p, "author")
@@ -623,6 +693,7 @@ class StaffCaseService:
             raise PermissionError("The confirmed method differs from the preview.")
         with self._db(p) as conn:
             key = (*self._owner(p), command_id)
+            before_commit()
             conn.execute(
                 """INSERT INTO tool_execution.staff_case_subscriptions
                     (tenant_id,principal_id,subscription_id,specification,method,ends_at)

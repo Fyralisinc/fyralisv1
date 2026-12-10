@@ -49,10 +49,11 @@ this is live interpretation, not real SAP qualification or model-authored arithm
 Old run directories/ceilings are never reopened. A failure retains receipts and fails
 the run. Database fixtures retire only their own exact OIDs with no active clients.
 
-The existing qualified model transport currently requires macOS
-`/usr/bin/sandbox-exec`. On Linux the native/HTTP checks run, but live model contact
-is blocked before inference. A Linux adapter needs its own qualified egress confinement
-to the metered loopback gateway; removing the sandbox wrapper is not a supported fix.
+The qualified transport keeps macOS `/usr/bin/sandbox-exec`. The 10 December interactive
+lab adds Linux `bwrap` network isolation, an exact metered-gateway relay and inherited
+seccomp restrictions. Run its native kernel/relay checks before live inference;
+no unconfined fallback is supported. See the
+[interactive lab](interactive-sap-company-pilot.md) for the separate bounded session.
 
 ## Physical WhatsApp is a separate gate
 

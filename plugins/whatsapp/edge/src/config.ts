@@ -27,6 +27,17 @@ export interface GatewayConfig {
   maximumMediaBytes: number;
   maximumRetryAttempts: number;
   leaseSeconds: number;
+  webVersion?: [number, number, number];
+}
+
+export function parseWebVersion(raw: string | undefined): [number, number, number] | undefined {
+  if (raw === undefined) return undefined;
+  const parts = raw.split(",");
+  if (parts.length !== 3 || parts.some((part) => !/^\d+$/.test(part)
+    || !Number.isSafeInteger(Number(part)) || Number(part) < 1)) {
+    throw new Error("FYRALIS_WHATSAPP_WEB_VERSION requires three positive integer components");
+  }
+  return parts.map(Number) as [number, number, number];
 }
 
 function required(name: string): string {
@@ -133,5 +144,7 @@ export function loadConfig(): GatewayConfig {
     leaseSeconds: positiveInteger("FYRALIS_WHATSAPP_LEASE_SECONDS", 30),
   };
   if (endpoint) config.s3Endpoint = endpoint;
+  const version = parseWebVersion(process.env.FYRALIS_WHATSAPP_WEB_VERSION);
+  if (version) config.webVersion = version;
   return config;
 }
