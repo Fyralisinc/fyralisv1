@@ -117,7 +117,7 @@ def capture_command(current, resource):
     )
 
 
-def canonical_fixture(connect, *, resources=("Items",), current=None):
+def prepare_canonical_fixture(connect, *, resources=("Items",), current=None):
     """Native custody/normalization/canonical owners, with in-memory transports only."""
     installations = register(connect, current=current)
     current = installations[0]
@@ -185,6 +185,13 @@ def canonical_fixture(connect, *, resources=("Items",), current=None):
         ),
         PostgresPipelineDeliveryStore(connect, clock=lambda: NOW),
         "sap-native-pg-fixture",
+    )
+    return installations, worker, consumer
+
+
+def canonical_fixture(connect, *, resources=("Items",), current=None):
+    installations, worker, consumer = prepare_canonical_fixture(
+        connect, resources=resources, current=current
     )
     outcomes = worker.run_bounded(max_messages=len(resources))
     assert [outcome.outcome for outcome in outcomes] == ["EVIDENCE_STORED_PENDING_GROUNDING"] * len(

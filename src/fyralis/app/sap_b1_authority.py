@@ -278,4 +278,5 @@ def observe_sap_b1_authority_v1(
                 authority_version=root.payload.revision_order,
                 lifecycle_state="active",
             ),
+            replay_exact_history=True,
         )
