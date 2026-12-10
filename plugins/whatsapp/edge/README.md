@@ -288,3 +288,11 @@ Owner: WhatsApp gateway maintainer. Remove scripts/apply-baileys-receive-ack.mjs
 hooks only when a reviewed replacement package passes native positive/mutation/control gates and
 real receive/restart/stability checks beyond the prior ~50-minute failure window. Keep historical
 failure/proof receipts. A successful QR or single reply is not sustained reliability proof.
+
+
+An operator may pin a reviewed WhatsApp Web protocol revision using
+`FYRALIS_WHATSAPP_WEB_VERSION=<major>,<minor>,<build>`. Omit it to retain the pinned
+SDK default. Invalid components fail before connection; this changes no SDK package
+or receive-ACK repair. A provider logout still revokes the native session and needs
+phone-approved operator repair. Self-chat aliases come only from the same account's
+current authenticated credentials; fromMe on another private chat is not sufficient.

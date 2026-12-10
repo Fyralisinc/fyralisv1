@@ -2,6 +2,7 @@ import hashlib
 import json
 import uuid
 from collections.abc import Callable
+from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any, Protocol
@@ -1556,11 +1557,24 @@ class PostgresReconciliationStore:
                                   AND old_item.evidence_id = scope.old_head_evidence_id
                                   AND old_item.access_compartments <@ %s::text[]
                                   AND new_item.access_compartments <@ %s::text[]
-                                  AND evidence.current_document_evidence_visible(
-                                      old_item.tenant_id,
-                                      old_item.evidence_id,
-                                      %s,
-                                      %s::text[]
+                                  AND (
+                                      evidence.current_document_evidence_visible(
+                                          old_item.tenant_id, old_item.evidence_id, %s, %s::text[]
+                                      )
+                                      -- A published SAP revision route can still have
+                                      -- pending admission. Count that work without
+                                      -- releasing its superseded original to Ask.
+                                      OR (
+                                          old_item.source_instance_id=new_item.source_instance_id
+                                          AND old_item.source_item_key=new_item.source_item_key
+                                          AND EXISTS (
+                                              SELECT 1 FROM evidence.source_descriptors d
+                                              WHERE d.tenant_id=new_item.tenant_id
+                                                AND d.source_instance_id=new_item.source_instance_id
+                                                AND d.descriptor_version=new_item.source_descriptor_version
+                                                AND d.source_type='sap_b1'
+                                          )
+                                      )
                                   )
                                   AND evidence.current_document_evidence_visible(
                                       new_item.tenant_id,
@@ -1874,8 +1888,14 @@ class PostgresReconciliationStore:
                     SELECT 'route' AS kind, event_id AS unit_id, evidence_id,
                            status, created_at AS changed_at
                     FROM evidence.route_outbox
-                    WHERE tenant_id = %s AND semantic_route = 'assimilate'
+                    WHERE tenant_id = %s AND semantic_route IN ('assimilate','reconcile')
                       AND status <> 'published'
+                      -- A revision may fail before it creates a reconciliation scope.
+                      -- Count that pending work using the currently visible successor;
+                      -- never expose an inaccessible predecessor or withdrawn source.
+                      AND (semantic_route='assimilate'
+                           OR evidence.current_document_evidence_visible(
+                               tenant_id,evidence_id,%s,%s::text[]))
                     UNION ALL
                     SELECT 'job' AS kind, event_id AS unit_id, evidence_id,
                            status, updated_at AS changed_at
@@ -1993,6 +2013,8 @@ class PostgresReconciliationStore:
                 (
                     str(tenant_id),
                     str(tenant_id),
+                    str(principal.principal_id),
+                    sorted(principal.compartments),
                     str(tenant_id),
                     str(tenant_id),
                     str(tenant_id),
@@ -2090,6 +2112,11 @@ class ReconciliationWorker:
         lease_duration: timedelta = timedelta(minutes=5),
         max_attempts: int = 2,
         fault_injector: ReconciliationFaultInjector | None = None,
+        revision_scope: Callable[
+            [PrincipalContext, EvidenceId | None, EvidenceId | None, dict[str, Any]],
+            AbstractContextManager[tuple[EvidenceId | None, EvidenceId | None]],
+        ]
+        | None = None,
     ) -> None:
         if lease_duration <= timedelta(0):
             raise ValueError("reconciliation lease duration must be positive")
@@ -2103,6 +2130,9 @@ class ReconciliationWorker:
         self._bootstrapper = bootstrapper
         self._semantic_runner = semantic_runner
         self._store = store
+        self._revision_scope = revision_scope or (
+            lambda p, old, new, lease: nullcontext((old, new))
+        )
         self._capabilities = (
             capabilities
             if capabilities is not None
@@ -2132,13 +2162,14 @@ class ReconciliationWorker:
         if not events:
             return None
         event = events[0]
-        transition = self._source_transition(event, principal)
-        scope = self._store.schedule(
-            transition,
+        with self._revision_scope(
             principal,
-            self._config,
-            self._max_attempts,
-        )
+            event.old_head_evidence_id,
+            event.new_head_evidence_id,
+            {"kind": "route", "id": event.event_id, "owner": claim_owner},
+        ) as pair:
+            transition = self._source_transition(event, principal, pair=pair)
+            scope = self._store.schedule(transition, principal, self._config, self._max_attempts)
         self._hit("after_scope_persist")
         self._evidence_outbox.acknowledge_outbox(tenant_id, event.event_id, claim_owner)
         return scope
@@ -2197,7 +2228,19 @@ class ReconciliationWorker:
                 self._lease_duration,
             )
             if admission is not None:
-                results.append(self._process_admission(admission, principal, claim_owner))
+                with self._revision_scope(
+                    principal,
+                    admission.scope.old_head_evidence_id,
+                    admission.scope.new_head_evidence_id,
+                    {
+                        "kind": "admission",
+                        "id": admission.scope.scope_id,
+                        "owner": claim_owner,
+                        "generation": admission.scope.generation,
+                        "attempt": admission.attempt.attempt_number,
+                    },
+                ):
+                    results.append(self._process_admission(admission, principal, claim_owner))
                 continue
             claim = self._store.claim_target(
                 tenant_id,
@@ -2209,7 +2252,20 @@ class ReconciliationWorker:
             )
             if claim is None:
                 break
-            results.append(self._process_claim(claim, principal, claim_owner))
+            with self._revision_scope(
+                principal,
+                claim.scope.old_head_evidence_id,
+                claim.scope.new_head_evidence_id,
+                {
+                    "kind": "target",
+                    "id": claim.scope.scope_id,
+                    "owner": claim_owner,
+                    "generation": claim.scope.generation,
+                    "target": str(claim.target.impact_root_id),
+                    "attempt": claim.attempt.attempt_number,
+                },
+            ):
+                results.append(self._process_claim(claim, principal, claim_owner))
         return tuple(results)
 
     def _process_admission(
@@ -2566,6 +2622,8 @@ class ReconciliationWorker:
         self,
         event: EvidenceRouteEvent,
         principal: PrincipalContext,
+        *,
+        pair: tuple[EvidenceId | None, EvidenceId | None] | None = None,
     ) -> _Transition:
         if (
             event.semantic_route != SemanticRoute.RECONCILE
@@ -2573,8 +2631,10 @@ class ReconciliationWorker:
             or event.claimed_by is None
         ):
             raise ReconciliationEventConflict("invalid source reconciliation event")
-        old = self._evidence_reader.get(event.tenant_id, event.old_head_evidence_id, principal)
-        new = self._evidence_reader.get(event.tenant_id, event.new_head_evidence_id, principal)
+        old_id, new_id = pair or (event.old_head_evidence_id, event.new_head_evidence_id)
+        assert old_id is not None and new_id is not None
+        old = self._evidence_reader.get(event.tenant_id, old_id, principal)
+        new = self._evidence_reader.get(event.tenant_id, new_id, principal)
         if old is None or new is None:
             raise ReconciliationEventConflict("source revision Evidence is inaccessible")
         old_key = (old.candidate.source_instance_id, old.candidate.source_item_key)
@@ -2596,14 +2656,12 @@ class ReconciliationWorker:
                 f"{event.tenant_id}|{old.candidate.source_instance_id}|"
                 f"{old.candidate.source_item_key}"
             ),
-            old_head_evidence_id=event.old_head_evidence_id,
-            new_head_evidence_id=event.new_head_evidence_id,
+            old_head_evidence_id=old_id,
+            new_head_evidence_id=new_id,
             binding_id=None,
             merge_id=None,
             instruction=instruction,
-            impacts=self._impact_selector.for_source_revision(
-                event.tenant_id, event.old_head_evidence_id, principal
-            ),
+            impacts=self._impact_selector.for_source_revision(event.tenant_id, old_id, principal),
         )
 
     def _object_transition(

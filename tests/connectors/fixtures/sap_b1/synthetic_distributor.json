@@ -1,0 +1,20 @@
+{
+  "Items": [
+    {"ItemCode":"PUMP-01","ItemName":"सौर्य water pump","SalesUnit":"piece","ItemType":"itItems","Valid":"tYES"},
+    {"ItemCode":"SERVICE-01","ItemName":"Installation service","ItemType":"itLabor","Valid":"tYES"},
+    {"ItemCode":"VALVE-02","ItemName":"Industrial valve","SalesUnit":"piece","ItemType":"itItems","Valid":"tYES"}
+  ],
+  "BusinessPartners": [
+    {"CardCode":"C-LAB-01","CardName":"Synthetic हिमाल Retail","CardType":"cCustomer","Currency":"NPR","CreditLimit":50000.00},
+    {"CardCode":"C-LAB-02","CardName":"Synthetic Export Lab","CardType":"cCustomer","Currency":"USD","CreditLimit":1000.00}
+  ],
+  "Orders": [
+    {"DocEntry":201,"DocNum":6201,"CardCode":"C-LAB-01","DocDate":"2026-11-20","DocDueDate":"2026-12-10","DocCurrency":"NPR","DocTotal":18645.62,"VatSum":2145.07,"DocumentStatus":"bost_Open","DocumentLines":[{"LineNum":0,"ItemCode":"PUMP-01","Quantity":3,"UnitPrice":3500.11,"LineTotal":10500.33},{"LineNum":1,"ItemCode":"VALVE-02","Quantity":2,"UnitPrice":3000.11,"LineTotal":6000.22}]},
+    {"DocEntry":202,"DocNum":6202,"CardCode":"C-LAB-02","DocDate":"2026-11-21","DocDueDate":"2026-12-11","DocCurrency":"USD","DocTotal":100.01,"DocumentStatus":"bost_Close","DocumentLines":[{"LineNum":0,"ItemCode":"SERVICE-01","Quantity":1,"UnitPrice":100.01,"LineTotal":100.01}]}
+  ],
+  "Invoices": [
+    {"DocEntry":101,"DocNum":7101,"CardCode":"C-LAB-01","DocDate":"2026-11-22","DocDueDate":"2026-12-01","DocCurrency":"NPR","DocTotal":11300.37,"PaidToDate":3000.12,"VatSum":1300.04,"DocumentStatus":"bost_Open","Cancelled":"tNO","DocumentLines":[{"LineNum":0,"ItemCode":"PUMP-01","Quantity":2,"UnitPrice":3500.11,"LineTotal":7000.22,"BaseType":17,"BaseEntry":201,"BaseLine":0},{"LineNum":1,"ItemCode":"VALVE-02","Quantity":1,"UnitPrice":3000.11,"LineTotal":3000.11,"BaseType":17,"BaseEntry":201,"BaseLine":1}]},
+    {"DocEntry":102,"DocNum":7102,"CardCode":"C-LAB-01","DocDate":"2026-11-25","DocDueDate":"2026-12-05","DocCurrency":"NPR","DocTotal":2250.10,"PaidToDate":250.10,"VatSum":258.86,"DocumentStatus":"bost_Open","Cancelled":"tNO","DocumentLines":[{"LineNum":0,"ItemCode":"VALVE-02","Quantity":1,"UnitPrice":1991.24,"LineTotal":1991.24}]},
+    {"DocEntry":103,"DocNum":7103,"CardCode":"C-LAB-02","DocDate":"2026-11-26","DocDueDate":"2026-12-06","DocCurrency":"USD","DocTotal":100.01,"PaidToDate":0.00,"VatSum":0.00,"DocumentStatus":"bost_Open","Cancelled":"tNO","DocumentLines":[{"LineNum":0,"ItemCode":"SERVICE-01","Quantity":1,"UnitPrice":100.01,"LineTotal":100.01,"BaseType":17,"BaseEntry":202,"BaseLine":0}]}
+  ]
+}

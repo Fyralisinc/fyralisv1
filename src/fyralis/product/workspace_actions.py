@@ -330,12 +330,10 @@ class WorkspaceActions:
             CollectionsPromiseReview,
             MonitorControl,
             StaffCaseReplyReview,
-            StaffCaseSubscription,
             control_monitor,
             monitor_view,
         )
         from fyralis.product.staff_preset_setup import read_preset_setup, review_preset_setup
-        from fyralis.tools import canonical_json
 
         owner = self._owner("presets")
         if operation == "preset.choices":
@@ -352,10 +350,8 @@ class WorkspaceActions:
             self._empty(args)
             if operation == "preset.read":
                 return owner.read(principal, token)
-            review = owner.reviews.read(principal, token)
-            spec = StaffCaseSubscription.model_validate_json(canonical_json(review.plan))
-            binding = owner.cases.subscribe(principal, token, spec, expected_method=review.method)
-            return {"subscription_id": token, "method": binding}
+            subscription_id, binding = owner.reviews.confirm(principal, token, owner.cases)
+            return {"subscription_id": subscription_id, "method": binding}
         if operation == "preset.setup":
             preset = self._key(args.pop("preset"))
             self._empty(args)
@@ -484,7 +480,11 @@ class WorkspaceActions:
             token = arguments.get("token") or result.get("result", {}).get("token")
             if token:
                 current = _json(owner.read(principal, token))
-                if operation != "preset.confirm" and current != result["result"]:
+                if operation == "preset.confirm":
+                    sid, method = owner.reviews.acknowledgement(principal, token)
+                    if result["result"] != {"subscription_id": sid, "method": _json(method)}:
+                        raise PermissionError("The activation receipt identifies a different installation")
+                elif current != result["result"]:
                     raise PermissionError("Preset review changed")
             elif operation in {"preset.choices", "preset.setup"}:
                 fresh = self.execute(principal, operation, arguments, request_id="delivery-read")

@@ -26,7 +26,7 @@ from fyralis.memory import (
     Retire,
     Support,
 )
-from fyralis.objects import ObjectGrounder, ObjectKind, ResolutionKind
+from fyralis.objects import ObjectAccessDenied, ObjectGrounder, ObjectKind, ResolutionKind
 from fyralis.retrieval import ContextReference
 from fyralis.semantic_loop.citations import citation_tokens, strip_citations
 from fyralis.semantic_loop.errors import (
@@ -525,12 +525,17 @@ class TrustedAdmission:
         )
         if not bound_handles:
             return cleaned, basis, set()
-        grounding = self._object_grounder.ground(
-            context.tenant_id,
-            cleaned,
-            bound_handles,
-            principal=context.principal,
-        )
+        try:
+            grounding = self._object_grounder.ground(
+                context.tenant_id,
+                cleaned,
+                bound_handles,
+                principal=context.principal,
+            )
+        except ObjectAccessDenied as error:
+            # Authority may be withdrawn after the model's read. Preserve the
+            # denial as a native admission failure, with bounded repair/recovery.
+            raise GroundingAdmissionError("object_state_basis_unavailable") from error
         if grounding.object_registry_version != context.object_registry_version:
             raise GroundingAdmissionError("object_registry_changed")
         linked: set[ObjectId] = set()
@@ -860,8 +865,25 @@ class TrustedAdmission:
                 revised_contextual = set(contextual_ids(revision.contextual_objects))
                 if revision.support_mode == ObjectLocalStateRevisionSupportMode.EXTEND:
                     revised_contextual.update(predecessor.contextual_object_ids)
-                if normalized == prior_normalized and revised_contextual == set(
-                    predecessor.contextual_object_ids
+                if (
+                    normalized == prior_normalized
+                    and revised_contextual == set(predecessor.contextual_object_ids)
+                    and not (
+                        revision.support_mode == ObjectLocalStateRevisionSupportMode.REPLACE
+                        and _refreshes_source_revision_basis(
+                            tuple(
+                                state_evidence(eid) for eid in predecessor.full_support_evidence_ids
+                            ),
+                            tuple(
+                                state_evidence(eid)
+                                for item in basis
+                                for eid in item.full_support_evidence_ids
+                            ),
+                            frozenset(
+                                item.evidence_id for item in basis if item.handle in trigger_handles
+                            ),
+                        )
+                    )
                 ):
                     raise ValueError(
                         f"revise[{revision.entry.token}].statement: "
@@ -1250,6 +1272,46 @@ def _canonical_id(item: IssuedBinding) -> str:
     if isinstance(item, IssuedObject):
         return str(item.object_id)
     return str(item.proposition_id)
+
+
+def _refreshes_source_revision_basis(
+    previous: tuple[Evidence, ...],
+    proposed: tuple[Evidence, ...],
+    triggers: frozenset[EvidenceId],
+) -> bool:
+    """A fresh same-item snapshot can replace obsolete support, not add corroboration.
+
+    Both sides have already passed native visibility. Require the complete same
+    set of source lineages, with every changed basis a strictly later trigger.
+    Unchanged support, independent sources and EXTEND remain subject to the no-op
+    guard. This preserves the entry identity without retaining a superseded basis.
+    """
+
+    def lineage(item: Evidence) -> tuple[str, str]:
+        return str(item.candidate.source_instance_id), item.candidate.source_item_key
+
+    old = {lineage(item): item for item in previous}
+    new = {lineage(item): item for item in proposed}
+    if len(old) != len(previous) or len(new) != len(proposed) or old.keys() != new.keys():
+        return False
+    changed = False
+    for key, prior in old.items():
+        current = new[key]
+        if current.evidence_id == prior.evidence_id:
+            continue
+        before, after = prior.candidate, current.candidate
+        if (
+            current.evidence_id not in triggers
+            or current.historical_no_semantic_route
+            or current.evidence_sequence <= prior.evidence_sequence
+            or before.revision_order is None
+            or after.revision_order is None
+            or after.revision_order <= before.revision_order
+            or after.kind != before.kind
+        ):
+            return False
+        changed = True
+    return changed
 
 
 def _admit_state_epistemic_form(form: StateEntryEpistemicForm, statement: str) -> str:

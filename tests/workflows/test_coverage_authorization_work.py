@@ -2,7 +2,6 @@
 
 import hashlib
 from datetime import UTC, datetime
-from pathlib import Path
 
 from psycopg.rows import dict_row
 
@@ -80,18 +79,12 @@ def test_current_coverage_matches_document_function_and_bounds_candidate_work(
         """,
             (str(tenant),),
         )
-        body = connection.execute(
-            "SELECT prosrc FROM pg_proc WHERE oid="
-            "'evidence.current_document_evidence_visible(text,text,text,text[])'"
-            "::regprocedure"
-        ).fetchone()[0]
-    migration = (
-        Path(__file__).parents[2] / "migrations/evidence/010_current_document_visibility.sql"
-    )
-    expected_body = migration.read_text().split("AS $$", 1)[1].split("$$;", 1)[0]
-    assert body.strip() == expected_body.strip(), (
-        "Current document policy changed: update coverage set equivalence together"
-    )
+        # Exercise today's complete policy, including later source/security wrappers.
+        # The oracle below invokes that policy independently for every candidate.
+        assert connection.execute(
+            "SELECT NOT prosecdef FROM pg_proc WHERE oid="
+            "'evidence.current_document_evidence_visible(text,text,text,text[])'::regprocedure"
+        ).fetchone() == (True,)
 
     captured = []
 
@@ -187,7 +180,19 @@ def test_current_coverage_matches_document_function_and_bounds_candidate_work(
                     ) :
                 ]
             )
-            old_parameters = (*parameters[:5], parameters[-1], *parameters[5:10])
+            # Count the producer placeholders, rather than freezing the old five-
+            # parameter layout before revision-route visibility was added.
+            producer_count = oracle_prefix.count("%s")
+            old_parameters = (
+                *parameters[:producer_count],
+                str(tenant),
+                parameters[-1],
+                sorted(reader.compartments),
+                through,
+                through,
+                str(reader.principal_id),
+                sorted(reader.compartments),
+            )
             with (
                 connection_factory() as connection,
                 connection.cursor(row_factory=dict_row) as cursor,
@@ -286,10 +291,25 @@ def test_current_coverage_matches_document_function_and_bounds_candidate_work(
     admit_document_routes()
     revised = verify(viewer)
     assert not {e.evidence_id for e in first.inserted_evidence} & revised
+    prior = ledger.document_manifest(tenant, SourceInstanceId("knowledge-docs"), "public", viewer)
+    assert prior is not None
+    deleted = next_public.model_copy(
+        update={
+            "revision_key": "r3",
+            "predecessor_revision_key": "r2",
+            "revision_order": 3,
+            "is_deleted": True,
+            "blocks": (),
+            "raw_content_digest": hashlib.sha256(b"coverage-public-r3-deleted").hexdigest(),
+        }
+    )
+    ledger.append_document_revision(
+        normalize_document(deleted, prior_sections=_prior_sections(prior)), "public-r3-delete"
+    )
+    admit_document_routes()
     with connection_factory() as connection:
-        connection.execute(
-            "UPDATE evidence.document_heads SET is_active=false WHERE tenant_id=%s "
-            "AND document_key='public'",
+        assert connection.execute(
+            "SELECT is_active FROM evidence.document_heads WHERE tenant_id=%s AND document_key='public'",
             (str(tenant),),
-        )
+        ).fetchone() == (False,)
     assert verify(viewer) < revised

@@ -1,0 +1,468 @@
+{
+  "snapshot_at": "2026-12-10T05:35:20.775893+00:00",
+  "base_revision": "3ae656ed817fec46fd33abf244976a6650ff0e1e",
+  "checks": {
+    "pooled-native-checks.xml": {
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "receipt_sha256": "a0a525ca2562a627244070fc0ccc151e129f45406df4fa1e08410cff23b84d6d",
+      "nodes": [
+        "tests.product.test_staff_question_access::test_question_access_survives_missing_configuration_and_revoked_reader",
+        "tests.product.test_staff_question_access::test_protected_workflow_explicitly_recovers_after_destination_correction",
+        "tests.product.test_web_staff_questions::test_web_question_keeps_separate_native_identity_and_recipient",
+        "tests.product.test_web_staff_questions::test_signed_staff_inbox_uses_demo_clock_for_send_reply_and_retries",
+        "tests.e2e.test_sap_six_workflow_scenario::test_six_workflow_sap_native_capture",
+        "tests.db.test_migrations::test_migrations_apply_cleanly_and_replay",
+        "tests.execution.test_conversation_controls::test_resume_is_explicit_and_preserves_exhausted_allowance",
+        "tests.execution.test_work::test_uncertain_write_restart_reconciles_same_command_without_repost"
+      ]
+    },
+    "confinement-recovery-tests.xml": {
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0,
+      "receipt_sha256": "98104406925d8c5b005e81b7a82e8e0bb2de540a36cc9eda1ba70c470546dd60",
+      "nodes": [
+        "tests.execution.test_destination_resume::test_resume_only_invalidates_a_known_predispatch_destination_denial[rejected-False-False-True]",
+        "tests.execution.test_destination_resume::test_resume_only_invalidates_a_known_predispatch_destination_denial[rejected-True-False-False]",
+        "tests.execution.test_destination_resume::test_resume_only_invalidates_a_known_predispatch_destination_denial[uncertain-False-False-False]",
+        "tests.execution.test_destination_resume::test_resume_only_invalidates_a_known_predispatch_destination_denial[rejected-False-True-False]",
+        "tests.providers.test_model_confinement::test_mac_command_keeps_existing_policy",
+        "tests.providers.test_model_confinement::test_linux_exact_gateway_only_and_cleanup",
+        "tests.providers.test_model_confinement::test_reject_non_loopback_gateway",
+        "tests.providers.test_usage_delivery::test_terminal_receipt_settles_usage_but_delivery_failure_stops_host_and_gateway",
+        "tests.providers.test_usage_delivery::test_nonterminal_or_incomplete_usage_stays_unknown_on_failed_delivery[{\"usage\":{\"input_tokens\":3,\"output_tokens\":4}}]",
+        "tests.providers.test_usage_delivery::test_nonterminal_or_incomplete_usage_stays_unknown_on_failed_delivery[data: {\"type\":\"response.in_progress\",\"response\":{\"status\":\"in_progress\",\"usage\":{\"input_tokens\":3,\"output_tokens\":4}}}\\n]",
+        "tests.providers.test_usage_delivery::test_nonterminal_or_incomplete_usage_stays_unknown_on_failed_delivery[data: {\"type\":\"response.completed\",\"response\":{\"id\":\"r\",\"status\":\"completed\",\"usage\":{\"input_tokens\":3}}}\\n]",
+        "tests.providers.test_usage_delivery::test_verified_native_cli_delivery_loss_preserves_only_the_remaining_host_allowance",
+        "tests.providers.test_usage_delivery::test_input_reservation_refusal_can_shorten_only_an_accounted_native_stage[True]",
+        "tests.providers.test_usage_delivery::test_input_reservation_refusal_can_shorten_only_an_accounted_native_stage[False]",
+        "tests.providers.test_pursuit_contact_window::test_short_remaining_window_denies_before_any_native_or_host_reservation",
+        "tests.providers.test_pursuit_contact_window::test_sufficient_window_still_reserves_and_settles_the_same_contact",
+        "tests.providers.test_pursuit_contact_window::test_qualified_runner_preserves_typed_denial_from_gateway_reservation[deadline]",
+        "tests.providers.test_pursuit_contact_window::test_qualified_runner_preserves_typed_denial_from_gateway_reservation[stopped]",
+        "tests.providers.test_pursuit_contact_window::test_generated_jira_work_schema_is_checked_at_model_egress[None]",
+        "tests.providers.test_pursuit_contact_window::test_generated_jira_work_schema_is_checked_at_model_egress[implicit_object]",
+        "tests.providers.test_pursuit_contact_window::test_generated_jira_work_schema_is_checked_at_model_egress[unclosed_object]",
+        "tests.providers.test_pursuit_contact_window::test_generated_jira_work_schema_is_checked_at_model_egress[optional_property]",
+        "tests.providers.test_pursuit_contact_window::test_model_tool_policy_is_enforced_on_physical_request[True]",
+        "tests.providers.test_pursuit_contact_window::test_model_tool_policy_is_enforced_on_physical_request[False]",
+        "tests.providers.test_pursuit_contact_window::test_structured_contact_limit_applies_when_the_transport_enters_scope"
+      ]
+    },
+    "sandbox-native.xml": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "receipt_sha256": "a29cef3c3a2d3b66428566cf21e64ce387c517f9d8f7492ed12f7c45f2e25867",
+      "nodes": [
+        "tests.providers.test_model_confinement::test_mac_command_keeps_existing_policy",
+        "tests.providers.test_model_confinement::test_linux_exact_gateway_only_and_cleanup",
+        "tests.providers.test_model_confinement::test_reject_non_loopback_gateway"
+      ]
+    },
+    "recorded-six-checks.xml": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "receipt_sha256": "17abef96d5d363d624386bef36c83b764f755e9c8d3dc7a9fdfba221c5039619",
+      "nodes": [
+        "tests.e2e.test_sap_six_workflow_scenario::test_six_workflows_whatsapp_fixture_and_real_web_staff[collections]",
+        "tests.e2e.test_sap_six_workflow_scenario::test_six_workflows_whatsapp_fixture_and_real_web_staff[orders]",
+        "tests.e2e.test_sap_six_workflow_scenario::test_six_workflows_whatsapp_fixture_and_real_web_staff[lost_sales]",
+        "tests.e2e.test_sap_six_workflow_scenario::test_six_workflows_whatsapp_fixture_and_real_web_staff[dispatch]",
+        "tests.e2e.test_sap_six_workflow_scenario::test_six_workflows_whatsapp_fixture_and_real_web_staff[management]",
+        "tests.e2e.test_sap_six_workflow_scenario::test_six_workflows_whatsapp_fixture_and_real_web_staff[daily]"
+      ]
+    },
+    "preservation-check-tests.xml": {
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0,
+      "receipt_sha256": "b050d51528be43d0783e16a1b207d0ba1fd3d67b40fae97e50fa1958728e0d1a",
+      "nodes": [
+        "tests.architecture.test_consolidation_preservation::test_multiline_make_recipes_preserve_direct_nodes_and_directory_roots",
+        "tests.architecture.test_consolidation_preservation::test_make_prerequisites_contribute_their_executable_pytest_coverage",
+        "tests.architecture.test_consolidation_preservation::test_existing_implementation_assertion_and_gate_are_accepted",
+        "tests.architecture.test_consolidation_preservation::test_missing_gate_target_is_actionable_and_explicit_correction_completes",
+        "tests.architecture.test_consolidation_preservation::test_removed_node_implementation_or_assertion_cannot_keep_a_green_inventory",
+        "tests.architecture.test_consolidation_preservation::test_retained_file_without_gate_selection_is_not_executable_coverage",
+        "tests.architecture.test_consolidation_preservation::test_renamed_proof_needs_explicit_assertion_and_gate_mapping",
+        "tests.architecture.test_consolidation_preservation::test_directory_gate_is_valid_but_empty_assertion_mapping_is_not",
+        "tests.architecture.test_consolidation_preservation::test_parameterized_and_class_nodes_resolve_without_importing_tests",
+        "tests.architecture.test_consolidation_preservation::test_deleted_inventory_rows_cannot_silently_remove_the_preservation_obligation",
+        "tests.architecture.test_consolidation_preservation::test_whole_file_assertions_cannot_stand_in_for_a_named_behavior_test",
+        "tests.architecture.test_consolidation_preservation::test_expected_rejection_context_is_preserved_alongside_success_assertions",
+        "tests.architecture.test_consolidation_preservation::test_selecting_a_sibling_node_is_not_proof_of_the_required_behavior",
+        "tests.architecture.test_consolidation_preservation::test_complete_learning_host_target_cannot_be_removed_or_bypass_failure[removed]",
+        "tests.architecture.test_consolidation_preservation::test_complete_learning_host_target_cannot_be_removed_or_bypass_failure[renamed]",
+        "tests.architecture.test_consolidation_preservation::test_complete_learning_host_target_cannot_be_removed_or_bypass_failure[other_checker]",
+        "tests.architecture.test_consolidation_preservation::test_complete_learning_host_target_cannot_be_removed_or_bypass_failure[ignored]",
+        "tests.architecture.test_consolidation_preservation::test_complete_learning_host_target_cannot_be_removed_or_bypass_failure[masked]",
+        "tests.architecture.test_consolidation_preservation::test_same_assertions_with_weakened_input_cannot_preserve_green_gate",
+        "tests.architecture.test_consolidation_preservation::test_historical_requirements_cannot_be_deleted_from_both_inventory_lists",
+        "tests.architecture.test_consolidation_preservation::test_lifecycle_requirement_cannot_be_deleted_from_both_inventory_lists[model-host-bookkeeping-ownership]",
+        "tests.architecture.test_consolidation_preservation::test_lifecycle_requirement_cannot_be_deleted_from_both_inventory_lists[learning-operation-owned-correction]",
+        "tests.architecture.test_consolidation_preservation::test_lifecycle_requirement_cannot_be_deleted_from_both_inventory_lists[learning-publication-prerequisites]",
+        "tests.architecture.test_consolidation_preservation::test_lifecycle_requirement_cannot_be_deleted_from_both_inventory_lists[generic-state-wire-roundtrip]",
+        "tests.architecture.test_consolidation_preservation::test_lifecycle_requirement_cannot_be_deleted_from_both_inventory_lists[acknowledged-learning-publication]",
+        "tests.architecture.test_consolidation_preservation::test_lifecycle_requirement_cannot_be_deleted_from_both_inventory_lists[operation-lifecycle-aggregate]",
+        "tests.architecture.test_consolidation_preservation::test_lifecycle_requirement_cannot_be_deleted_from_both_inventory_lists[current-reference-binding]",
+        "tests.architecture.test_consolidation_preservation::test_lifecycle_requirement_cannot_be_deleted_from_both_inventory_lists[explicit-state-lookup-handoff]",
+        "tests.architecture.test_consolidation_preservation::test_lifecycle_requirement_cannot_be_deleted_from_both_inventory_lists[native-review-short-goal-references]",
+        "tests.architecture.test_consolidation_preservation::test_lifecycle_requirement_cannot_be_deleted_from_both_inventory_lists[author-only-core-assimilation]",
+        "tests.architecture.test_consolidation_preservation::test_changed_helper_cannot_retain_unchanged_witness_fingerprint",
+        "tests.architecture.test_consolidation_preservation::test_output_parity_cannot_replace_the_reviewed_work_bound",
+        "tests.architecture.test_consolidation_preservation::test_isolated_validator_cannot_replace_composed_native_flow_after_fingerprint_refresh",
+        "tests.architecture.test_consolidation_preservation::test_source_shaped_fixture_cannot_change_under_an_unchanged_witness",
+        "tests.architecture.test_consolidation_preservation::test_goal_citation_flow_cannot_drop_original_read_after_fingerprint_refresh",
+        "tests.architecture.test_consolidation_preservation::test_retired_core_review_cannot_return_after_witness_fingerprint_refresh"
+      ]
+    },
+    "edge": {
+      "build": "passed",
+      "admission_version_control_delivery_passed": 10
+    },
+    "consolidation": {
+      "static": "passed",
+      "additive_inputs_reviewed": 29,
+      "preserved_named_witnesses": true,
+      "classified_roots": 43,
+      "provider_entries": 41,
+      "mcp_registrations": 45
+    },
+    "activation-final-repeat.xml": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "receipt_sha256": "3a805fd8507f5aeb56823e77486af8bf8d8f8112481730ced7f5981b6be0345d",
+      "nodes": [
+        "tests.product.test_staff_activation_reuse::test_six_repeated_reviews_reuse_existing_web_installations"
+      ]
+    },
+    "activation-final-resume.xml": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "receipt_sha256": "93a268758a4a1b2ec27a927c9da1162fca950bde4c4b94b45a80a9771eb04a3d",
+      "nodes": [
+        "tests.product.test_staff_activation_reuse::test_legacy_duplicate_monitors_cannot_resume_together"
+      ]
+    },
+    "activation-final-migration.xml": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "receipt_sha256": "9984d0587864df310e6fd70043564c4af6a237c4bf5dd1daab0fa9e3942314f5",
+      "nodes": [
+        "tests.db.test_migrations::test_migrations_apply_cleanly_and_replay"
+      ]
+    },
+    "activation-retained-execution.xml": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "receipt_sha256": "f1a965fbde1c57a0a304ba1d62a376d6ff64a497ddb7958013ca7e8348fb28da",
+      "nodes": [
+        "tests.e2e.test_sap_six_workflow_scenario::test_six_workflows_whatsapp_fixture_and_real_web_staff[orders]",
+        "tests.e2e.test_sap_six_workflow_scenario::test_six_workflows_whatsapp_fixture_and_real_web_staff[collections]"
+      ]
+    },
+    "frontend_activation": {
+      "target": "src/app/StaffCaseActivation.test.tsx",
+      "passed": 2,
+      "purpose": "Confirmation uses actual subscription ID rather than review token"
+    },
+    "activation-final-recovery.xml": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "receipt_sha256": "ae9dfbe71496f15e0c52b8b995f93f665d961f11c607c2b9663e53673bfb09f1",
+      "nodes": [
+        "tests.product.test_staff_activation_reuse::test_activation_alias_keeps_pauses_scope_receipts_and_recovery"
+      ]
+    }
+  },
+  "live_web": {
+    "orders": {
+      "preview": true,
+      "review_confirmed": true,
+      "duplicate_confirmation_idempotent": true,
+      "retained_original_work": true,
+      "prior_destination_denials": 1,
+      "historical_date_feedback_preserved": false,
+      "case_status": "open",
+      "work_status": "completed",
+      "report_verified": true
+    },
+    "collections": {
+      "preview": true,
+      "review_confirmed": true,
+      "duplicate_confirmation_idempotent": true,
+      "retained_original_work": true,
+      "prior_destination_denials": 1,
+      "historical_date_feedback_preserved": true,
+      "case_status": "open",
+      "work_status": "completed",
+      "report_verified": true
+    },
+    "lost_sales": {
+      "preview": true,
+      "review_confirmed": true,
+      "duplicate_confirmation_idempotent": true,
+      "retained_original_work": true,
+      "prior_destination_denials": 1,
+      "historical_date_feedback_preserved": false,
+      "case_status": "open",
+      "work_status": "completed",
+      "report_verified": true
+    },
+    "dispatch": {
+      "preview": true,
+      "review_confirmed": true,
+      "duplicate_confirmation_idempotent": true,
+      "retained_original_work": true,
+      "prior_destination_denials": 0,
+      "historical_date_feedback_preserved": false,
+      "case_status": "open",
+      "work_status": "completed",
+      "report_verified": true
+    },
+    "daily": {
+      "preview": true,
+      "review_confirmed": true,
+      "duplicate_confirmation_idempotent": true,
+      "retained_original_work": true,
+      "prior_destination_denials": 0,
+      "historical_date_feedback_preserved": false,
+      "case_status": "open",
+      "work_status": "completed",
+      "report_verified": true
+    },
+    "management": {
+      "preview": true,
+      "review_confirmed": true,
+      "duplicate_confirmation_idempotent": true,
+      "retained_original_work": true,
+      "prior_destination_denials": 0,
+      "historical_date_feedback_preserved": false,
+      "case_status": "open",
+      "work_status": "completed",
+      "report_verified": true
+    }
+  },
+  "independent_http_report_oracles": {
+    "orders": {
+      "expected_value": "47",
+      "actual_report_value": "47",
+      "report_verified": true,
+      "staff_questions": 2,
+      "duplicate_effects": 0,
+      "retained_denials": 1,
+      "native_work_model_calls": 0
+    },
+    "collections": {
+      "expected_value": "235000",
+      "actual_report_value": "235000",
+      "report_verified": true,
+      "staff_questions": 1,
+      "duplicate_effects": 0,
+      "retained_denials": 1,
+      "native_work_model_calls": 0
+    },
+    "lost_sales": {
+      "expected_value": "12",
+      "actual_report_value": "12",
+      "report_verified": true,
+      "staff_questions": 2,
+      "duplicate_effects": 0,
+      "retained_denials": 1,
+      "native_work_model_calls": 0
+    },
+    "dispatch": {
+      "expected_value": "8",
+      "actual_report_value": "8",
+      "report_verified": true,
+      "staff_questions": 2,
+      "duplicate_effects": 0,
+      "retained_denials": 0,
+      "native_work_model_calls": 0
+    },
+    "daily": {
+      "expected_value": "14",
+      "actual_report_value": "14",
+      "report_verified": true,
+      "staff_questions": 1,
+      "duplicate_effects": 0,
+      "retained_denials": 0,
+      "native_work_model_calls": 0
+    },
+    "management": {
+      "expected_value": "22",
+      "actual_report_value": "22",
+      "report_verified": true,
+      "staff_questions": 3,
+      "duplicate_effects": 0,
+      "retained_denials": 0,
+      "native_work_model_calls": 0
+    }
+  },
+  "physical_whatsapp": {
+    "verified_at": "2026-12-10T04:37:22.592857+00:00",
+    "same_authenticated_self_chat": true,
+    "inbound_generation": 2,
+    "product_reply_published": true,
+    "provider_state": "sent",
+    "provider_message_identity_present": true,
+    "provider_sent_at": "2026-12-10T10:20:32.916667+05:45",
+    "correct_cobalt_balance": true,
+    "reply_sha256": "a28b7b66b9b2e092660e1a61acf5a8a1a98857931b3f6c2b465e519126b14590",
+    "claim": "Actual phone-originated Q/A and all six corrected review/confirmation pairs with provider-confirmed send; handset read status is not claimed."
+  },
+  "model_accounting": {
+    "physical_calls": 10,
+    "in_flight_calls": 0,
+    "unknown_input_calls": 0,
+    "ceiling": 32
+  },
+  "database_retention": {
+    "retained_owned_oid": 10352893,
+    "current_consumer": "Active user web UI and CEO self-chat pilot",
+    "owned_test_copies_remaining": 0,
+    "owned_temporary_roles_remaining": 0,
+    "filesystem_free_bytes_at_check": 9002274816
+  },
+  "unqualified": [
+    "Full GUI replay after desktop browser control became unavailable",
+    "Real SAP/partner/HANA/DI SDK and production writes",
+    "Company-scale latency/reliability and CI",
+    "Automatic canonical-SAP-to-preset bridge"
+  ],
+  "source_sha256": {
+    "src/fyralis/providers/model_confinement.py": "b8a6a73911e5d0b92a202e37592462abac6272dd04ade11744b74d5234384a65",
+    "src/fyralis/providers/qualified_transport.py": "1fd0923acbbe5fb38a0d8874fc244ef231144268afd52d5fe5a858f377807268",
+    "src/fyralis/app/staff_questions.py": "d8b9fee383c75e37c5893a2c752c429ad75cf5315dae8f43caef8950943d2f11",
+    "src/fyralis/app/staff_question_work.py": "2730917b3e0d09c51d608b889bfd1a1f59b3ed63a92d7357c7028a93a6854ec8",
+    "src/fyralis/execution/runner.py": "b56032842f7b0da50af2ac1bc66052a2ae93266d6dc01fb5d1783862ba172c93",
+    "src/fyralis/execution/service.py": "e6150982ca775899cf3f6e30e0ae317017e2065f1a979c1a9a319ead116c71e5",
+    "plugins/whatsapp/edge/src/admission.ts": "fd838b470fb546fce5f6de7ea12b044dd367d44dd77fdd4b91d6ba3a92a638f8",
+    "plugins/whatsapp/edge/src/index.ts": "afce384d918a08ccdefa1f281aaef789f4d7c2ccf42f38a986bd267386837e3b",
+    "plugins/whatsapp/edge/src/config.ts": "ee1edd55d19548213495c309b005300147e96b1649562e7a6598a4a8010da115",
+    "scripts/serve_sap_company_pilot.py": "ce5b02125ae0d46941836d8333091aa9413c897bf6b2d65fb48efd6f7b17d806",
+    "tests/support/staff_workflow_host.py": "bed68170d1b9fff75d475680ff36bc8cbe8d94a61505a2b0817b13df16087d51",
+    "tests/support/sap_six_workflow_scenario.py": "81f0813d130d0bed4497e01cb59a1a3b9f7c290ca4d45757609000a1d89a6527",
+    "tests/product/test_staff_question_access.py": "30b4d8d1ebefdb82fec05084d1f5b66c2c6142fdfce6b8b24cfc4fed66dd1141",
+    "tests/execution/test_destination_resume.py": "54eace41fee44be9db91404e8d2bf7fc749e4b9404b836212b68240a765b6e9e",
+    "tests/providers/test_model_confinement.py": "f91fcde72599d67493fc84d71b9bdc1688214dc63f0f85de68abcf5e08cd3ce0",
+    "migrations/tool_execution/032_staff_question_access.sql": "08473854a4791da281480ff3337dc80c98a28c557f9be0abd77c42678318c1b8",
+    "src/fyralis/app/staff_case_activation.py": "6ef0b93f69d9ff4d1a9a8e3a45de899fcc691796a923357ed0a2ad4d5ef84cd3",
+    "src/fyralis/app/staff_case_monitor.py": "53103108a96cc820bb0cce47999e0afb68cce1ac03d398013205485247e643f2",
+    "src/fyralis/app/staff_cases.py": "4ec3604c205fbe1695b77f54f64ebd15ca0370cbd95f9d97fdeb1a6a213ea732",
+    "src/fyralis/product/staff_cases.py": "9e34a441c948d8d689554cab084b7854b397a068350be30760a96bb8eaac3a08",
+    "src/fyralis/product/workspace_actions.py": "6ec641da9d3a9778babdc23c4dde96e546ac5c1465490b29468263ce351a9f91",
+    "migrations/tool_execution/033_staff_activation_installation.sql": "94a4b370dbbd994597dbf3f9321977a7e1a3fc28027fa5087d44ee3d0a9a991f",
+    "tests/product/test_staff_activation_reuse.py": "69597581cc2f945a3801e03ae8d54c2fb54d1d99e23a7a6ff50db18c38560caa"
+  },
+  "physical_six_corrected": {
+    "observed_at": "2026-12-10T05:13:12.239867+00:00",
+    "workflows": {
+      "orders": {
+        "actual_self_chat_confirmation": true,
+        "acknowledges_original_installation": true,
+        "provider_sent": true,
+        "same_paired_identity": true,
+        "sent_at": "2026-12-10T10:52:33.511483+05:45"
+      },
+      "collections": {
+        "actual_self_chat_confirmation": true,
+        "acknowledges_original_installation": true,
+        "provider_sent": true,
+        "same_paired_identity": true,
+        "sent_at": "2026-12-10T10:55:38.038431+05:45"
+      },
+      "lost_sales": {
+        "actual_self_chat_confirmation": true,
+        "acknowledges_original_installation": true,
+        "provider_sent": true,
+        "same_paired_identity": true,
+        "sent_at": "2026-12-10T10:56:01.506308+05:45"
+      },
+      "dispatch": {
+        "actual_self_chat_confirmation": true,
+        "acknowledges_original_installation": true,
+        "provider_sent": true,
+        "same_paired_identity": true,
+        "sent_at": "2026-12-10T10:56:22.903584+05:45"
+      },
+      "management": {
+        "actual_self_chat_confirmation": true,
+        "acknowledges_original_installation": true,
+        "provider_sent": true,
+        "same_paired_identity": true,
+        "sent_at": "2026-12-10T10:56:44.344857+05:45"
+      },
+      "daily": {
+        "actual_self_chat_confirmation": true,
+        "acknowledges_original_installation": true,
+        "provider_sent": true,
+        "same_paired_identity": true,
+        "sent_at": "2026-12-10T10:57:09.706927+05:45"
+      }
+    },
+    "postfix_new_subscriptions": 0,
+    "postfix_new_work": 0,
+    "retained_failed_duplicate_subscriptions": 6,
+    "retained_cancelled_duplicate_work": 5,
+    "original_completed_work": 6,
+    "total_subscriptions_including_retained_faults": 12,
+    "total_work_including_retained_faults": 11
+  },
+  "physical_six_cold_replay": [
+    {
+      "replayed_actual_phone_confirmation": true,
+      "same_original_installation": true,
+      "method": "jagadamba-staff:orders"
+    },
+    {
+      "replayed_actual_phone_confirmation": true,
+      "same_original_installation": true,
+      "method": "jagadamba-staff:lost_sales"
+    },
+    {
+      "replayed_actual_phone_confirmation": true,
+      "same_original_installation": true,
+      "method": "jagadamba-staff:management"
+    },
+    {
+      "replayed_actual_phone_confirmation": true,
+      "same_original_installation": true,
+      "method": "jagadamba-staff:collections"
+    },
+    {
+      "replayed_actual_phone_confirmation": true,
+      "same_original_installation": true,
+      "method": "jagadamba-staff:dispatch"
+    },
+    {
+      "replayed_actual_phone_confirmation": true,
+      "same_original_installation": true,
+      "method": "jagadamba-staff:daily"
+    }
+  ],
+  "user_readiness": {
+    "observed_at": "2026-12-10T05:34:34.001745+00:00",
+    "web_ui_http": 200,
+    "original_active_installations": 6,
+    "retained_paused_fault_copies": 6,
+    "work_status_counts": {
+      "completed": 6,
+      "cancelled": 5
+    },
+    "physical_model_calls": 10,
+    "unknown_or_inflight_calls": 0,
+    "model_ceiling": 32,
+    "whatsapp_core_ready": true,
+    "current_bounded_window_ends_nepal": "2026-12-10T11:59:36.178793+05:45"
+  }
+}

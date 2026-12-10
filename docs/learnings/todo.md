@@ -1,5 +1,48 @@
 # Explicitly deferred work
 
+## 2026-12-10 — Interactive lab engineering and six-workflow checks completed
+
+The current user request resumes this bounded interactive lab and real self-chat
+verification. Linux confined/metered model launch, durable staff audience access,
+explicit native destination correction, real-clock promise correction, all six
+actual HTTP workflows and all six recorded WhatsApp/native-worker journeys are
+COMPLETE. Fresh phone linking, live Q/A and all six corrected phone workflow confirmations
+are also VERIFIED by native custody and provider-confirmed send. The old 9 December
+Linux/physical prerequisites below are historical observations, not current blockers.
+
+Full GUI replay after browser control was removed, real SAP/vendor/partner qualification and automatic canonical
+SAP-to-preset projection remain unexecuted. This is an explicit proof boundary,
+not a new human pause or an agreement to abandon requested work. Keep native
+permissions, reviews, uncertain-effect recovery, the retained 32-call ceiling, other
+paused ledgers, CI skip and production/scale holds. The active user UI/phone database
+and services are current consumers, so they remain; every disposable proof copy and
+temporary access-test role is retired. [Current evidence](../reports/interactive-sap-company-pilot-20261210.md).
+
+
+
+The physical trial exposed same-plan activation under new review IDs creating
+six duplicate subscriptions. Native controls paused them and cancelled five
+unfinished Work; the original six remain completed. Both public confirmation
+paths now share a durable canonical receipt, and monitor resume cannot activate
+an identical second copy. All six fresh web reviews and corrected phone pairs
+reuse the originals with no new Work. Failed history remains; no allowance or
+uncertain-effect guard is reset. Forward migration033 and focused replay/
+concurrency/recovery coverage accompany this correction.
+
+## 2026-12-09 — Resume a fresh bounded synthetic-company channel pilot
+
+The owner's current request explicitly authorizes synthetic-company tests, live-model
+use and messages on their behalf to their own paired self-chat. This resumes only this
+new bounded pilot; historical paused ledgers and broader partner/production holds remain
+untouched. Native/real-HTTP verification of all six routines is COMPLETE.
+
+Physical delivery is execution-BLOCKED by actual 401 logged_out; fresh phone linking is
+required. Model qualification is execution-BLOCKED by the existing macOS-only qualified
+transport on Linux; zero provider calls were consumed. These are observed prerequisites,
+not newly agreed postponements or permission requests. The reviewed-export versus
+automatic canonical-SAP-to-preset bridge boundary remains explicit and unimplemented.
+[Evidence and remaining scope](../reports/sap-six-workflow-pilot-20261209.md).
+
 ## 2026-12-10 — Qualify PR #29 against the populated emulator
 
 The owner resumed provider-free emulator qualification. Full native HANA and

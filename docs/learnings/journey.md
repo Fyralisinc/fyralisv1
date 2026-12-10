@@ -1,5 +1,136 @@
 # Implementation journey
 
+## 2026-12-10 — Interactive synthetic company, protected staff and real self-chat
+
+Current position: all six live-model selections and reviewed native workflow
+executions pass through actual web APIs. Independent CEO HTTP reads after a cold
+app restart match every saved report oracle; eleven addressed questions have
+protected audiences, three earlier destination denials remain in history and no
+staff effects are duplicated. The six recorded WhatsApp/native-worker journeys
+also pass revised-source and cold-recovery controls. Actual phone pairing, live Cobalt Q/A and all six corrected physical workflow
+review/confirmation pairs have provider-sent receipts. Cold replay of those exact
+confirmations keeps the original installations. Full GUI replay remains separate.
+
+Final activation/recovery/resume/migration checks pass four native cases; retained
+Orders/Collections execution checks and the existing frontend confirmation contract
+each pass two cases. The six original monitors remain active and their six Work
+complete. Six paused copies and five cancelled Work preserve the initial fault.
+The final catalog keeps only the active pilot and three system databases. The
+current bounded UI/worker session ends at 11:59:36 Nepal time on 10 December;
+ten model calls are known under the unchanged 32-call ceiling.
+
+Persist audience restrictions at the existing staff inbox owner with forward
+migration 032 and restrictive RLS. Use explicit native resume only for known
+pre-dispatch destination denial without an action/reservation. Native guards,
+reviews, budgets and uncertain-write recovery stay active. The synthetic roster
+and report destination receive only the invented source compartment. Refreshed
+same-account Baileys credentials repair the observed stale socket LID; 401 logout
+still revokes the session and requires actual phone-approved repair.
+
+The Linux qualified model path now uses real kernel-tested network isolation,
+exact metered relay and IPC restrictions; macOS launch behavior is preserved.
+Nine physical model calls were known at the first verified phone reply, under the
+same 32-call allowance with no unknown or in-flight calls. Retain all prior charges,
+failures, generation 1 revocation and paused ledgers. The lab root is explicitly
+qualification-only; fixture identity/State authors and reviewed SAP-shaped exports
+are separate from real SAP/server/model-author qualification and automatic export.
+
+Focused proof passes 8 native access/recovery/migration/capture cases, 25 transport/
+accounting/recovery cases, 6 recorded channel journeys, 10 edge checks and 36 checker
+regressions. Strengthened kernel checks pass separately. One inherited monkeypatch
+fixture is reproduced at base and remains unmodified; CI and real SAP/partner/
+production/scale gates remain separate. Final catalog retains only the active
+interactive database and three original system databases; all disposable test
+copies and temporary staff-access roles are retired. Preserve the original dirty
+lockfile. [Results, lifecycle and limits](../reports/interactive-sap-company-pilot-20261210.md).
+
+
+
+The physical trial exposed same-plan activation under new review IDs creating
+six duplicate subscriptions. Native controls paused them and cancelled five
+unfinished Work; the original six remain completed. Both public confirmation
+paths now share a durable canonical receipt, and monitor resume cannot activate
+an identical second copy. All six fresh web reviews and corrected phone pairs
+reuse the originals with no new Work. Failed history remains; no allowance or
+uncertain-effect guard is reset. Forward migration033 and focused replay/
+concurrency/recovery coverage accompany this correction.
+
+## 2026-12-09 — Verify the six-workflow synthetic company through HTTP and self-chat fixtures
+
+Current position: the mock cement/distribution company has 26 SAP-shaped records across
+the four supported resources and twelve reviewed workflow input tables. Native SAP
+ingestion completes in six bounded pages. All fourteen scenario/channel witnesses pass
+without skips: independent controls, native capture, six real loopback HTTP CEO journeys
+and six recorded self-chat/native-worker journeys with actual HTTP staff inbox replies.
+The original seven preset/routing witnesses also pass. Reuse native permissions, review,
+Work, report verification, revised-posting and cold-recovery assertions and owners.
+
+Overall live acceptance remains PARTIAL. The saved WhatsApp identity matched, but actual
+connection returned 401 logged_out and native custody revoked/fenced it; zero chats sent.
+Fresh phone linking is external. Two live preparations consumed zero model contacts:
+first correct the standalone plugin paths, then preserve the qualified transport's
+macOS sandbox requirement when it is unavailable on Linux. This is not a model-quality
+or physical-send pass. Old paused allowances remain untouched. The presets still use
+reviewed export artifacts; no automatic canonical-SAP-to-preset bridge or ERP writes
+are introduced. [Results and lifecycle](../reports/sap-six-workflow-pilot-20261209.md).
+
+Add a deterministic scenario generator, opt-in loopback test adapter and bounded pilot
+runner. No production runtime/schema/grant/parallel executor changes. Current receipts
+retain exact source pins, failures, zero-spend accounting and native business outcomes.
+
+## 2026-12-09 — Close SAP State refresh and the inherited fixtures
+
+Current position: the synthetic SAP company journey now completes native maintained-State refresh,
+evidence-backed Q/A and reviewed Work through both web and WhatsApp. The final integrated selection
+passes 25 cases, including the three previously inherited failures. The final dedicated
+State-refresh gate passes 16 cases, adding exact-owner and cold fixture recovery controls. Invoice 7101 retains its State
+identity, advances its version and uses only the current source basis. Ordinary superseded SAP
+reads remain denied. The earlier same-day partial/blocker report below is historical, resolved by
+this new positive proof rather than reclassified as a pass.
+
+Use one exact leased SAP item-history purpose at the existing Reconciliation/database scope owner;
+require current successor authority plus immutable accepted historical custody and permission
+labels. No new grant or parallel ingestion/semantic engine. Repeated unchanged snapshots can
+refresh the same complete basis under strict native REPLACE rules. Native post-read identity
+withdrawal becomes a bounded admission failure, with no stale writes. Pending coverage survives
+route acknowledgement. Failed generation correction and committed-before-ack cold replay pass.
+
+Repair the joint fixture's actual JSON/claim assessment producer, the coverage oracle's current
+policy/deletion setup and the forward-upgrade fixture's dependency prefix. Preserve old receipts,
+all 110 preceding guarantee IDs and substantive assertions except the explicitly replaced obsolete
+migration010 body equality; add the 111th regression guarantee. Relevant dependent and packaging
+receipts are recorded in [the new closure report](../reports/sap-b1-state-refresh-20261209.md).
+The mandatory preservation gate also passes 253 cases; installed-wheel native proof passes 4
+journeys with 650 Fyralis modules outside checkout. Another 124 dependent checks and 15 gateway
+architecture cases pass. Temporary links/builds/installations/comparison export and owned test
+copies are retired; the cluster is stopped and the original dirty lockfile is unchanged. The
+retained forged legacy negative fixture still fails on both the exact pre-task base and candidate;
+its assertions remain intact and it is not declared passing.
+Partner/live-model/physical-send/scale/CI qualification remains separate and unexecuted.
+
+## 2026-12-09 — Test a synthetic SAP company through both CEO channels
+
+From consolidated `ec66b92b`, add a controlled distributor dataset and reuse the native source,
+identity/Assimilation, Ask, Work and channel custody owners. Test ten initial records, three
+invoice revisions, exact currency-separated receivables and reviewed artifact execution initiated
+through web and WhatsApp. Scripted authors and provider/edge fixtures remain explicit.
+
+The positive maintained-State refresh attempt exposed a current-head/predecessor conflict:
+Reconciliation cannot read the superseded SAP invoice. Preserve the ordinary visibility guard;
+stale State is withheld. This requirement remains OPEN, not partner-blocked or qualified by a
+passing containment assertion. The latest original still supports Q/A and reviewed native Work.
+
+Fix a separate reporting defect: unpublished RECONCILE routes were omitted before scope creation,
+so answers could incorrectly report no known unsettled processing after this failure. Count the
+freshly visible successor's pending route in native coverage, preserving permissions, cutoff,
+source-withdrawal and explicit restoration checks. [Proof, remaining gap and limits](../reports/sap-b1-ceo-e2e-20261209.md).
+
+The natural Work-confirm experiment also exposed a missing binding after a complete delivered
+`work.read` review. Retain its native version/wait/digest as the existing pending action, then route
+Confirm through Work control. Physical delivery cutoff, same chat/principal, oversized-review
+suppression, current authority and native idempotency remain the guards; generic free-form commands
+do not acquire approval. The renderer now explains this existing-review confirmation option.
+
 Current PR #29 follow-up: the HANA V2 worker limits connection setup to
 22 seconds, schema validation to six seconds, and the page to 40 seconds
 within the native lease. The engine-specific timing runs outside the serialized

@@ -6,6 +6,7 @@ or close the outer transaction. Outside publication they remain independent.
 """
 
 import hashlib
+import json
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -14,7 +15,7 @@ from typing import Any, cast
 
 from psycopg import Connection
 
-from fyralis.foundation import Clock, SystemClock
+from fyralis.foundation import Clock, EvidenceId, PrincipalContext, SystemClock
 from fyralis.semantic_loop import SemanticRunLeaseLost
 
 
@@ -40,6 +41,7 @@ class RuntimeDatabaseScope:
         self._owner: ContextVar[tuple[str, str] | None] = ContextVar(
             "shared_worker_owner", default=None
         )
+        self._revision: ContextVar[str | None] = ContextVar("sap_revision_read", default=None)
 
     def connect(self) -> Connection[Any]:
         # Existing store factories declare Connection, but consume its context-manager
@@ -51,7 +53,93 @@ class RuntimeDatabaseScope:
 
     @property
     def manages_snapshot(self) -> bool:
-        return self.in_publication or self._owner.get() is not None
+        return (
+            self.in_publication or self._owner.get() is not None or self._revision.get() is not None
+        )
+
+    @contextmanager
+    def reconciliation_revision(
+        self,
+        principal: PrincipalContext,
+        old: EvidenceId | None,
+        new: EvidenceId | None,
+        lease: dict[str, Any],
+    ) -> Iterator[tuple[EvidenceId | None, EvidenceId | None]]:
+        """Internal leased SAP item-history reads; never an ordinary-read capability.
+
+        Every connection installs a transaction-local purpose. SQL independently checks
+        the lease, accepted custody and current successor authority on every read and
+        publication. Missing/lost context denies history rather than inheriting it.
+        """
+        if old is None or new is None:
+            with self._revision_purpose(None):
+                yield old, new
+            return
+        with self._connect() as connection:
+            row = connection.execute(
+                """SELECT head.current_head_evidence_id
+                FROM evidence.items previous
+                JOIN evidence.items next ON next.tenant_id=previous.tenant_id
+                  AND next.evidence_id=%s AND next.source_instance_id=previous.source_instance_id
+                  AND next.source_item_key=previous.source_item_key
+                JOIN evidence.source_descriptors descriptor
+                  ON descriptor.tenant_id=previous.tenant_id
+                 AND descriptor.source_instance_id=previous.source_instance_id
+                 AND descriptor.descriptor_version=previous.source_descriptor_version
+                JOIN evidence.source_items head ON head.tenant_id=previous.tenant_id
+                  AND head.source_instance_id=previous.source_instance_id
+                  AND head.source_item_key=previous.source_item_key
+                WHERE previous.tenant_id=%s AND previous.evidence_id=%s
+                  AND descriptor.source_type='sap_b1'""",
+                (str(new), str(principal.tenant_id), str(old)),
+            ).fetchone()
+        if row is None:
+            with self._revision_purpose(None):
+                yield old, new
+            return
+        if lease["kind"] == "route":
+            new = EvidenceId(row[0])
+        payload = {
+            **lease,
+            "tenant": str(principal.tenant_id),
+            "viewer": str(principal.principal_id),
+            "groups": sorted(principal.compartments),
+            "old": str(old),
+            "new": str(new),
+            "principal_digest": hashlib.sha256(
+                json.dumps(
+                    principal.model_dump(mode="json"), sort_keys=True, separators=(",", ":")
+                ).encode()
+            ).hexdigest(),
+        }
+        with self._revision_purpose(json.dumps(payload, sort_keys=True)):
+            yield old, new
+
+    @contextmanager
+    def _revision_purpose(self, purpose: str | None) -> Iterator[None]:
+        token = self._revision.set(purpose)
+        existing = self._connection.get()
+        if existing is not None:
+            self._publication_token.set(object())
+            existing.execute(
+                "SELECT set_config('fyralis.sap_reconciliation',%s,true)", (purpose or "",)
+            )
+        try:
+            yield
+        finally:
+            self._revision.reset(token)
+            if existing is not None:
+                self._publication_token.set(object())
+                existing.execute(
+                    "SELECT set_config('fyralis.sap_reconciliation',%s,true)",
+                    (self._revision.get() or "",),
+                )
+
+    def _set_revision(self, connection: Connection[Any]) -> None:
+        if (purpose := self._revision.get()) is not None:
+            connection.execute(
+                "SELECT set_config('fyralis.sap_reconciliation',%s,true)", (purpose,)
+            )
 
     @property
     def in_publication(self) -> bool:
@@ -214,10 +302,13 @@ class RuntimeDatabaseScope:
                 raise
             return
         with self._connect() as connection:
-            if repeatable_read and self._owner.get() is not None:
+            if repeatable_read and (
+                self._owner.get() is not None or self._revision.get() is not None
+            ):
                 # The lease row lock requires a read-write transaction.
                 connection.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
             self._check_owner(connection)
+            self._set_revision(connection)
             yield connection
 
     def _check_owner(self, connection: Connection[Any]) -> None:
@@ -304,5 +395,6 @@ class RuntimeDatabaseScope:
         with self._connect() as connection, connection.transaction():
             if repeatable_read:
                 connection.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
+            self._set_revision(connection)
             with self.borrow_publication(connection):
                 yield

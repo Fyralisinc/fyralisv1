@@ -11,7 +11,7 @@ from psycopg import sql
 from psycopg.rows import dict_row
 from pydantic import AwareDatetime, Field
 
-from fyralis.foundation import Clock, Contract, PrincipalContext
+from fyralis.foundation import AccessLabel, Clock, Contract, PrincipalContext, can_read
 from fyralis.tools import canonical_json
 
 Key = Annotated[str, Field(min_length=1, max_length=200, pattern=r"\S")]
@@ -102,6 +102,7 @@ class StaffQuestions:
         *,
         channel: StaffChannel = "simulated_whatsapp",
         display_names: Mapping[str, str] | None = None,
+        audience_compartments: Mapping[str, frozenset[str]] | None = None,
         clock: Clock | None = None,
     ):
         if channel not in _CHANNEL_PREFIX:
@@ -109,6 +110,9 @@ class StaffQuestions:
         self.connect, self.tenant, self.members = connect, tenant, members
         self.channel = channel
         self.clock = clock
+        self._audiences = dict(audience_compartments or {})
+        if self._audiences.keys() - members:
+            raise ValueError("Staff audience access must name configured roster members.")
         names = dict(display_names or {})
         if names.keys() - members or any(
             not name.strip() or len(name) > 200 for name in names.values()
@@ -138,10 +142,39 @@ class StaffQuestions:
     def resource_id(self, recipient: str) -> str:
         return staff_channel_resource(self.channel, recipient)
 
+    def destination_label(self, recipient: str) -> AccessLabel:
+        if recipient not in self.members:
+            raise PermissionError("Choose an employee in the staff question roster.")
+        return AccessLabel(
+            tenant_id=self.tenant,
+            required_compartments=self._audiences.get(recipient, frozenset()),
+        )
+
+    def question_label(self, principal, question_id: str) -> AccessLabel:
+        self.actor(principal)
+        with self._db(principal) as cur:
+            cur.execute(
+                "SELECT required_compartments FROM tool_execution.staff_questions "
+                "WHERE tenant_id=%s AND channel=%s AND question_id=%s "
+                "AND %s IN (owner_id, recipient)",
+                (self.tenant, self.channel, question_id, str(principal.principal_id)),
+            )
+            row = cur.fetchone()
+            if row is None:
+                raise PermissionError("This question is unavailable.")
+            label = AccessLabel(
+                tenant_id=self.tenant, required_compartments=frozenset(row["required_compartments"])
+            )
+            if not can_read(label, principal):
+                raise PermissionError("This question is unavailable.")
+            return label
+
     def actor(self, principal: PrincipalContext) -> str:
         actor = str(principal.principal_id)
         if str(principal.tenant_id) != self.tenant or actor not in self.members:
             raise PermissionError("This employee is outside the staff question roster.")
+        if not can_read(self.destination_label(actor), principal):
+            raise PermissionError("This employee lacks the configured staff inbox access.")
         return actor
 
     def question_id(self, principal: PrincipalContext, command_id: Key) -> str:
@@ -157,8 +190,14 @@ class StaffQuestions:
             cur.execute(
                 "SELECT set_config('fyralis.tenant_id', %s, true), "
                 "set_config('fyralis.principal_id', %s, true), "
-                "set_config('fyralis.staff_channel', %s, true)",
-                (self.tenant, str(principal.principal_id), self.channel),
+                "set_config('fyralis.staff_channel', %s, true), "
+                "set_config('fyralis.staff_compartments', %s, true)",
+                (
+                    self.tenant,
+                    str(principal.principal_id),
+                    self.channel,
+                    canonical_json(sorted(principal.compartments)),
+                ),
             )
             yield cur
 
@@ -169,12 +208,15 @@ class StaffQuestions:
         if request.recipient not in self.members:
             raise PermissionError("Choose an employee in the staff question roster.")
         qid = self.question_id(principal, request.command_id)
+        label = self.destination_label(request.recipient)
+        if not can_read(label, principal):
+            raise PermissionError("The sender lacks the destination's staff inbox access.")
         with self._db(principal) as cur:
             cur.execute(
                 sql.SQL("""INSERT INTO tool_execution.staff_questions
                        (tenant_id, channel, question_id, owner_id, recipient, case_id,
-                        question, sent_at)
-                   VALUES (%s,%s,%s,%s,%s,%s,%s,{}) ON CONFLICT DO NOTHING""").format(
+                        question, required_compartments, sent_at)
+                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,{}) ON CONFLICT DO NOTHING""").format(
                     self._timestamp()
                 ),
                 (
@@ -185,17 +227,18 @@ class StaffQuestions:
                     recipient,
                     case_id,
                     question,
+                    sorted(label.required_compartments),
                 ),
             )
-            row = self._question(cur, qid)
+            row = self._question(cur, qid, principal)
             if (row.case_id, row.recipient, row.question) != (case_id, recipient, question):
                 raise ValueError("This send command already identifies a different question.")
             return row
 
-    def _question(self, cur, qid, *, view=False):
+    def _question(self, cur, qid, principal, *, view=False):
         cur.execute(
             sql.SQL("""SELECT question_id, owner_id, recipient, case_id, question, sent_at,
-                              channel{}
+                              channel, required_compartments{}
                        FROM tool_execution.staff_questions q
                        WHERE tenant_id=%s AND channel=%s AND question_id=%s""").format(
                 sql.SQL(", {} AS closed").format(_CLOSED) if view else sql.SQL("")
@@ -204,6 +247,11 @@ class StaffQuestions:
         )
         row = cur.fetchone()
         if row is None:
+            raise PermissionError("This question is unavailable.")
+        label = AccessLabel(
+            tenant_id=self.tenant, required_compartments=frozenset(row.pop("required_compartments"))
+        )
+        if not can_read(label, principal):
             raise PermissionError("This question is unavailable.")
         return (StaffQuestionView if view else StaffQuestion).model_validate(row)
 
@@ -233,8 +281,9 @@ class StaffQuestions:
                                   channel
                            FROM tool_execution.staff_questions q
                            WHERE tenant_id=%s AND channel=%s AND recipient=%s AND NOT {}
+                             AND required_compartments <@ %s::text[]
                            ORDER BY sent_at, question_id""").format(_CLOSED),
-                (self.tenant, self.channel, actor),
+                (self.tenant, self.channel, actor, sorted(principal.compartments)),
             )
             return tuple(StaffQuestion.model_validate(row) for row in cur.fetchall())
 
@@ -254,8 +303,9 @@ class StaffQuestions:
                                       AS reply_ids
                            FROM tool_execution.staff_questions q
                            WHERE q.tenant_id=%s AND q.channel=%s AND q.recipient=%s AND NOT {}
+                             AND q.required_compartments <@ %s::text[]
                            ORDER BY q.sent_at DESC, q.question_id""").format(_CLOSED),
-                (self.tenant, self.channel, actor),
+                (self.tenant, self.channel, actor, sorted(principal.compartments)),
             )
             threads = []
             for row in cur.fetchall():
@@ -268,7 +318,7 @@ class StaffQuestions:
         message = ReplyCommand(message_id=message_id, text=text)
         with self._db(principal) as cur:
             self._question_lock(cur, question_id)
-            if self._question(cur, question_id).recipient != actor:
+            if self._question(cur, question_id, principal).recipient != actor:
                 raise PermissionError("Only the addressed employee can reply.")
             # Serialize a new reply against cancellation of the Work that sent this question.
             cur.execute(
@@ -319,7 +369,7 @@ class StaffQuestions:
     def _read(self, principal, question_id, *, view):
         actor = self.actor(principal)
         with self._db(principal) as cur:
-            question = self._question(cur, question_id, view=view)
+            question = self._question(cur, question_id, principal, view=view)
             if actor not in {question.owner_id, question.recipient}:
                 raise PermissionError("This question is unavailable.")
             cur.execute(

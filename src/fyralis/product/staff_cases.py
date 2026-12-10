@@ -278,17 +278,11 @@ async def staff_case_response(
                 result = preview.model_dump(mode="json")
             elif path == ["confirm"]:
                 confirmation = ConfirmationRequest.model_validate_json(body)
-                review = await asyncio.to_thread(reviews.read, principal, confirmation.token)
-                spec = StaffCaseSubscription.model_validate_json(canonical_json(review.plan))
-                binding = await asyncio.to_thread(
-                    cases.subscribe,
-                    principal,
-                    confirmation.token,
-                    spec,
-                    expected_method=review.method,
+                subscription_id, binding = await asyncio.to_thread(
+                    reviews.confirm, principal, confirmation.token, cases,
                 )
                 result = {
-                    "subscription_id": confirmation.token,
+                    "subscription_id": subscription_id,
                     "method": binding.model_dump(mode="json"),
                 }
             elif len(path) == 3 and path[-1] == "reply-review":

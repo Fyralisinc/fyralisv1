@@ -16,6 +16,31 @@ from tests.support.app_shared_identity_batch import CONFIG, decision, staged
 from tests.support.providers_shared_identity_core import final
 
 
+def assess_milestone_support(packet, evidence, *, expected_answer):
+    """An explicit fixture-author judgment of one known claim, using issued originals."""
+    dates = {
+        "Project Lantern's delivery milestone is August 7.": "August 7",
+        "Project Lantern's delivery milestone is now August 9.": "August 9",
+    }
+    date = dates[expected_answer]
+    originals = {e.handle.token: e.content for e in evidence}
+    assessments = []
+    for check in packet["source_support_checks"]:
+        assert check["question_and_claim"]["current_answer"] == expected_answer
+        basis = check["basis_evidence_handles"]
+        text = " ".join(originals[h] for h in basis)
+        assert "Project Lantern" in text and "milestone" in text and date in text
+        assessments.append(
+            {
+                "target": check["target"],
+                "assessment": "supported",
+                "evidence": basis,
+                "reason": f"The issued originals explicitly name Project Lantern and its {date} milestone.",
+            }
+        )
+    return assessments
+
+
 class JointProvider(ScriptedReviewProvider):
     # Exercise the preserved pre-staging joint-terminal protocol explicitly.
     # Current native canonical staging has separate MCP integration coverage.
@@ -55,6 +80,7 @@ class JointProvider(ScriptedReviewProvider):
         row["beliefs"][0]["basis_evidence_handles"] = [
             e.handle.token for e in self.initial.evidence
         ]
+        row["beliefs"][0]["current_answer"] = "Project Lantern's delivery milestone is August 7."
         if self.failure == "bad_basis":
             row["beliefs"][0]["basis_evidence_handles"] = ["h_forged"]
         if self.failure == "existing_entry":
@@ -82,10 +108,26 @@ class JointProvider(ScriptedReviewProvider):
         for item in response["identity_batch"]["sources"]:
             item["withdrawal_reason"] = None
         # Corrupt citation/entry tests deliberately bypass constrained decoding.
-        response = reviewed_terminal(self, response, schema)
+        # Specialized authors still modify the raw proposal after calling super.
+        # Keep their legacy path and corrupt-wire controls unchanged; only this
+        # exact fixture author opts into assessment of its complete known claim.
+        if type(self) is JointProvider and self.failure is None:
+            response = reviewed_terminal(
+                self, response, schema, support_assessor=self.assess_milestone_support
+            )
+        else:
+            response = reviewed_terminal(self, response, schema)
         if self.failure not in {"bad_basis", "existing_entry"}:
             jsonschema.validate(json.loads(json.dumps(response)), schema)
         return json.dumps(response).encode()
+
+    def assess_milestone_support(self, packet):
+        """Explicit scripted author judgment for this fixture's single known claim."""
+        return assess_milestone_support(
+            packet,
+            self.initial.evidence,
+            expected_answer="Project Lantern's delivery milestone is August 7.",
+        )
 
 
 def setup(connection_factory, tenant, failure=None, fault=None, write_capabilities=None):

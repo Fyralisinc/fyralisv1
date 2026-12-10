@@ -1,5 +1,67 @@
 # Decision record
 
+## 2026-12-10 — Preserve source restrictions at addressed staff destinations
+
+Configure trusted audience compartments at the existing StaffQuestions owner and
+persist the issued restriction on each question. Native tool target/source labels,
+signed reads/replies/attention and restrictive question/reply RLS must agree. A
+configuration omission after restart cannot expose an older protected question.
+Only the invented lab team receives its synthetic SAP compartment; production
+rosters default to their existing empty labels. Report destinations retain the
+source restriction. No alternate grant or effect owner is introduced.
+
+Use explicit native resume for a known pre-dispatch destination denial only when
+there is no outstanding reservation or saved effect. Preserve the denial and review
+receipt, charge the next attempt and rerun fresh permission/destination checks.
+Uncertain/dispatched writes retain existing reconciliation; never invalidate them
+as destination corrections. [Plan and inventory](../plans/interactive-sap-company-pilot-20261210.md).
+
+## 2026-12-10 — Confine Linux provider launches to the existing metered gateway
+
+Keep the qualified transport and its accounting/authority owner. On Linux use a
+private network namespace and exact loopback relay; inherited seccomp blocks host
+Unix sockets and namespace escape while allowing connected Unix stream pairs for
+Tokio signal handling. Preserve the macOS launch command. Denied infrastructure
+fails closed; no unconfined model fallback or alternate upstream is selected.
+The interactive company composition remains qualification-only, with a finite
+worker and one durable bounded allowance. Real SAP and physical WhatsApp acceptance
+remain distinct from fixture and live-model proof.
+
+## 2026-12-10 — Bind new channel reviews to an exact existing installation
+
+A new review token is not a new installation identity. Both public confirmation
+routes use the native ActivationReviews owner, with a stored owner-scoped target
+and a lock shared with monitor resume. Reuse only the same full plan and pinned
+method after fresh authority/source/expiry checks. Preserve pauses, historical
+acknowledgements and raw administrative subscribe semantics. A lost response
+between subscription commit and receipt save must recover without another copy.
+Retain the six failed phone-test copies paused and their cancelled Work as evidence.
+
+## 2026-12-09 — Give native Reconciliation bounded SAP history, preserving ordinary authority
+
+Retain SAP's current-head guard. Permit accepted same-item historical inputs only under an exact
+active native route or scope/attempt lease, current successor installation/generation/configuration
+and permission, immutable ready/custody proof and historical required-compartment union. Carry the
+purpose through the existing database/publication scope and clear it on exit. The original complete
+ordinary policy and its public function OIDs remain; no new grant, store, worker or channel API.
+
+A failed generation may leave State based on a head older than the immediate predecessor. Permit
+that exact item's previously accepted history, rather than exposing only one predecessor or all
+source history. Repeated current snapshots may replace the complete same-item State basis without
+inventing a text change, only by strictly newer issued trigger snapshots. Unchanged same-basis,
+independent SUPPORT and EXTEND retain their guards. Normalize post-read identity-access denial
+into native bounded admission failure; never publish stale State to make recovery look complete.
+[Acceptance and explicit preservation review](../reports/sap-b1-state-refresh-20261209.md).
+
+## 2026-12-09 — Bind short Work confirmation to an exact delivered native review
+
+Use the existing pending-action custody for `work.read` decision reviews. Only a validated native
+WorkFrame with a complete `decision_review_basis` produces the Work-control marker, version, wait
+and digest. Confirm reuses the existing native command, sender/chat/cutoff and publication guards.
+Oversized review refusal removes this binding. No new approval store, migration, generic natural
+language executor or permission grant is introduced. Keep SAP's superseded-head visibility guard;
+the separate State-refresh defect remains an open native Reconciliation requirement. [Evidence](../reports/sap-b1-ceo-e2e-20261209.md).
+
 ## 2026-12-10 — Derive HANA V2 phase budgets at runtime
 
 Apply extra time to the HANA V2 connection and schema phases and add those

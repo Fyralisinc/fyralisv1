@@ -79,9 +79,21 @@ gateway-static:
 test-gateway-installed: test-gateway-packaging
 	.venv/bin/python scripts/check_gateway_installed.py
 
-test-gateway-integrated: consolidation-check
+test-gateway-integrated: consolidation-check test-sap-state-refresh
 	PYTHONPATH=src:. .venv/bin/python -m pytest -x --tb=short -s \
-	  tests/execution/test_required_decisions.py tests/e2e/test_gateway_core_journey.py
+	  tests/execution/test_required_decisions.py tests/e2e/test_gateway_core_journey.py \
+	  tests/e2e/test_sap_b1_ceo_company.py
+
+.PHONY: test-sap-state-refresh
+test-sap-state-refresh: consolidation-check
+	CODEX_CLI_PATH=/usr/bin/false PYTHONPATH=src:. .venv/bin/python -m pytest -x --tb=short \
+	  tests/app/test_sap_b1_reconciliation_scope.py \
+	  tests/workflows/test_recovered_processing_coverage.py::test_native_shared_runner_completes_explicit_recovery_and_idle_replay \
+	  tests/workflows/test_coverage_authorization_work.py \
+	  tests/app/test_sap_b1_authority_postgres.py::test_sap_guard_forward_migration_preserves_old_body_and_invoker \
+	  tests/app/test_joint_identity_state.py::test_joint_terminal_writes_state_in_one_model_stage_and_replays \
+	  tests/app/test_joint_identity_state.py::test_preissued_exact_owner_stages_identity_and_state_together \
+	  tests/app/test_joint_identity_state.py::test_joint_terminal_restart_preserves_identity_and_state
 
 test-gateway-boundaries: consolidation-check
 	PYTHONPATH=src:. .venv/bin/python -m pytest -x --tb=short \

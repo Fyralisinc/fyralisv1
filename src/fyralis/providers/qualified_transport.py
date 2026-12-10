@@ -33,7 +33,12 @@ from fyralis.providers.codex_transport import (
     native_assimilation_recovery,
     native_stage_terminal,
 )
-from fyralis.providers.conversation_usage import SETTLED_NATIVE_CLI_DELIVERY_LOSS, settled_http_usage
+from fyralis.providers.conversation_usage import (
+    SETTLED_NATIVE_CLI_DELIVERY_LOSS,
+    settled_http_usage,
+)
+from fyralis.providers.model_confinement import NETWORK_POLICY as NETWORK_POLICY
+from fyralis.providers.model_confinement import confined_model_command
 from fyralis.providers.pursuit_dispatch import PursuitGatewayAllowance, current_dispatch
 
 if TYPE_CHECKING:
@@ -43,9 +48,6 @@ if TYPE_CHECKING:
     from fyralis.providers.workflow_authoring import CodexWorkflowAuthoringModel
 
 LANES = {"ask", "authoring_selection", "work_A", "work_B", "work_C"}
-NETWORK_POLICY = (
-    '(version 1)(allow default)(deny network*)(allow network-outbound (remote ip "localhost:*"))'
-)
 PROVIDER = "fyralis_qualification"
 _MAX_JSON_PADDING = 1024
 
@@ -553,24 +555,19 @@ class QualifiedPursuitTransport:
                     "ALL_PROXY": gateway.url,
                     "NO_PROXY": "127.0.0.1,localhost,::1",
                 }
-                wrapped = (
-                    "/usr/bin/sandbox-exec",
-                    "-p",
-                    NETWORK_POLICY,
-                    "/usr/bin/env",
-                    "-i",
-                    *(k + "=" + v for k, v in safe.items()),
-                    *args,
-                )
                 (contact / "prompt.txt").write_text(prompt)
-                completed = _run_process(
-                    wrapped,
-                    prompt,
-                    workspace,
-                    min(timeout, allowance.real_deadline - time.monotonic()),
-                    diagnostic_sink=diagnostics.append,
-                    abort=check_contact if terminal is not None or recover_native_delivery else abort,
-                )
+                with confined_model_command(
+                    args, workspace=workspace, contact=contact,
+                    environment=safe, gateway_url=gateway.url,
+                ) as wrapped:
+                    completed = _run_process(
+                        wrapped,
+                        prompt,
+                        workspace,
+                        min(timeout, allowance.real_deadline - time.monotonic()),
+                        diagnostic_sink=diagnostics.append,
+                        abort=check_contact if terminal is not None or recover_native_delivery else abort,
+                    )
                 process_returned = True
                 return completed
             except CodexCliTimeout as error:

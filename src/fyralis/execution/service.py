@@ -696,6 +696,7 @@ class WorkService:
                 if frame.status != "needs_attention":
                     raise WorkConflict("Only attention work needs explicit resumption")
                 frame = self.runner.resume_write_connection(principal, frame)
+                frame = self.runner.resume_rejected_destination(principal, frame)
             elif frame.pending is not None:
                 raise WorkConflict("Reconcile the pending action before steering")
             if kind != "reply" and wait_key is not None:

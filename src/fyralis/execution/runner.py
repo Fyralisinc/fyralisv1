@@ -35,8 +35,8 @@ from fyralis.tools import (
     ToolResult,
     WriteConnectionPin,
     canonical_json,
+    preserve_unresolved_readback,
 )
-from fyralis.tools import preserve_unresolved_readback
 
 
 class WorkModel(Protocol):
@@ -1438,6 +1438,25 @@ class WorkRunner:
                     ),
                 )
         return frame.model_copy(update=changes)
+
+    def resume_rejected_destination(self, principal: PrincipalContext, frame: WorkFrame) -> WorkFrame:
+        """An explicit resume may retry a pre-dispatch denial, retaining its history.
+
+        Never invalidate an action that reached the effect owner. The next attempt
+        still reserves its own tool allowance and rechecks authority and labels.
+        """
+        if frame.has_reservation:
+            return frame
+        denied = {
+            result.command_id
+            for result in frame.results
+            if result.command_id not in frame.invalidated_commands
+            and result.status == "rejected"
+            and result.feedback is not None
+            and result.feedback.code == "destination_denied"
+            and not self.dispatcher.has_saved_action(principal, result.command_id)
+        }
+        return self.invalidate_observations(frame, denied) if denied else frame
 
     def resume_write_connection(self, principal: PrincipalContext, frame: WorkFrame) -> WorkFrame:
         identifier = frame.pending.command_id if frame.pending else frame.write_connection_hold

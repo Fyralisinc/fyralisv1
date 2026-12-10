@@ -440,6 +440,11 @@
       "owner": "app composition maintainers",
       "purpose": "Current operator/product composition"
     },
+    "scripts/serve_sap_company_pilot.py": {
+      "status": "qualification_only",
+      "owner": "app composition maintainers",
+      "purpose": "Explicit bounded synthetic SAP lab with native web/WhatsApp composition; fixture seed authors are separate from live Q/A"
+    },
     "scripts/run_fyralis_world_model_benchmark.py": {
       "status": "qualification_only",
       "owner": "app composition maintainers",

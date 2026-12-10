@@ -38,7 +38,8 @@ class ActivationReviews:
         actor = str(principal.principal_id)
         conn.execute(
             "SELECT set_config('fyralis.tenant_id', %s, true), "
-            "set_config('fyralis.principal_id', %s, true)", (tenant, actor),
+            "set_config('fyralis.principal_id', %s, true)",
+            (tenant, actor),
         )
         return tenant, actor, token
 
@@ -111,3 +112,58 @@ class ActivationReviews:
         if review.owner != principal or review.expires_at != row[1]:
             raise PermissionError("The activation review no longer matches this session.")
         return review
+
+    def confirm(self, principal: PrincipalContext, token: str, cases):
+        """Keep the reviewed token's durable canonical installation receipt."""
+        from fyralis.app.staff_cases import StaffCaseSubscription
+
+        review = self.read(principal, token)
+        spec = StaffCaseSubscription.model_validate_json(canonical_json(review.plan))
+        with self.connect() as conn:
+            scope = self._scope(conn, principal, token)
+            row = conn.execute(
+                "SELECT activated_subscription_id,expires_at,review "
+                "FROM tool_execution.staff_case_activation_reviews "
+                "WHERE tenant_id=%s AND principal_id=%s AND token=%s FOR UPDATE",
+                scope,
+            ).fetchone()
+            if row is None or row[2] != review.model_dump(mode="json"):
+                raise PermissionError("The activation review changed. Request a fresh review.")
+
+            def check_review():
+                if row[1] <= self.clock():
+                    raise PermissionError("The activation review is unavailable or expired.")
+
+            sid, method = cases.activate_review(
+                principal,
+                token,
+                spec,
+                expected_method=review.method,
+                subscription_id=row[0],
+                check_review=check_review,
+            )
+            check_review()
+            conn.execute(
+                "UPDATE tool_execution.staff_case_activation_reviews SET activated_subscription_id=%s "
+                "WHERE tenant_id=%s AND principal_id=%s AND token=%s",
+                (sid, *scope),
+            )
+            return sid, method
+
+    def acknowledgement(self, principal: PrincipalContext, token: str):
+        """Authorize a saved receipt without activating or changing an installation."""
+        review = self.read(principal, token)
+        with self.connect() as conn:
+            scope = self._scope(conn, principal, token)
+            row = conn.execute(
+                "SELECT COALESCE(r.activated_subscription_id,legacy.subscription_id) "
+                "FROM tool_execution.staff_case_activation_reviews r "
+                "LEFT JOIN tool_execution.staff_case_subscriptions legacy "
+                "ON legacy.tenant_id=r.tenant_id AND legacy.principal_id=r.principal_id "
+                "AND legacy.subscription_id=r.token "
+                "WHERE r.tenant_id=%s AND r.principal_id=%s AND r.token=%s",
+                scope,
+            ).fetchone()
+        if row is None or row[0] is None:
+            raise PermissionError("This activation has no saved installation receipt.")
+        return row[0], review.method

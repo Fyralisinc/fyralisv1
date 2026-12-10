@@ -1064,7 +1064,13 @@ class WhatsAppQuestionWorkerV1:
             if (
                 confirming
                 and isinstance(pending, dict)
-                and pending.get("operation") == "preset.confirm"
+                and (
+                    pending.get("operation") == "preset.confirm"
+                    or (
+                        pending.get("operation") == "work.control"
+                        and pending.get("owner") == "native-work-review"
+                    )
+                )
             ):
                 command = pending
             contextual_work = context.get("selected_work_id")
@@ -1189,6 +1195,26 @@ class WhatsAppQuestionWorkerV1:
                 if work_id is not None and isinstance(work.get("version"), int):
                     outcome["work_id"] = work_id
                     outcome["work_version"] = work["version"]
+                if command is not None and command["operation"] == "work.read":
+                    from fyralis.execution import WorkFrame, decision_review_basis
+
+                    frame = WorkFrame.model_validate_json(json.dumps(work), strict=True)
+                    if decision_review_basis(frame) is not None and frame.wait is not None:
+                        assert frame.wait.decision is not None
+                        outcome["pending_action"] = {
+                            "owner": "native-work-review",
+                            "operation": "work.control",
+                            "arguments": {
+                                "work_id": frame.request.command_id,
+                                "expected_version": frame.version,
+                                "kind": "reply",
+                                "wait_key": frame.wait.key,
+                                "decision": {
+                                    "choice": "approve",
+                                    "basis_digest": frame.wait.decision.basis_digest,
+                                },
+                            },
+                        }
             preview = payload.get("staff_case_preview")
             if command is not None and command["operation"] in {
                 "preset.preview",

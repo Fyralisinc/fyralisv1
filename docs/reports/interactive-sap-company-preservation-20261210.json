@@ -1,0 +1,169 @@
+{
+  "base": "3ae656ed817fec46fd33abf244976a6650ff0e1e",
+  "changes": {
+    "migrations/manifest.json": {
+      "old_sha256": "f44224b0c209f6bc562509dee3fa41ddc6f031c9f12834b63a5a5ad0eb0f918d",
+      "new_sha256": "81c075c3813e0697dec3a4ee51f69f288e99aac1ce0970f5a924040ae51f0bde"
+    },
+    "architecture/runtime_paths.json": {
+      "old_sha256": "8ac71ce4ee41936c9ce5cd517e8342ff121ec852555d5dba9cc6ce611545b7d5",
+      "new_sha256": "184ee292bee9ff607c4d303eaab50c447530ff59617cd8fcb977078f4549ec1f"
+    }
+  },
+  "reviewed_pins": [
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "witness": "tests/app/test_pilot_cadence_migration.py::test_cadence_upgrade_preserves_old_jobs_checksums_and_other_constraints",
+      "input": "migrations/manifest.json"
+    },
+    {
+      "guarantee": "active-path-lifecycle-and-learning-delivery",
+      "witness": "tests/providers/test_learning_delivery_budget.py::test_actual_mcp_overflow_preserves_every_field_without_repeating_the_operation",
+      "input": "architecture/runtime_paths.json"
+    },
+    {
+      "guarantee": "active-path-lifecycle-and-learning-delivery",
+      "witness": "tests/providers/test_learning_delivery_budget.py::test_initial_discovery_reserves_prompt_schema_and_credits_only_delivered_records",
+      "input": "architecture/runtime_paths.json"
+    },
+    {
+      "guarantee": "active-path-lifecycle-and-learning-delivery",
+      "witness": "tests/providers/test_learning_delivery_budget.py::test_started_history_pages_finish_before_complete_publication_then_succeed",
+      "input": "architecture/runtime_paths.json"
+    },
+    {
+      "guarantee": "active-path-lifecycle-and-learning-delivery",
+      "witness": "tests/providers/test_learning_delivery_budget.py::test_publication_receipt_pages_do_not_repeat_the_write",
+      "input": "architecture/runtime_paths.json"
+    },
+    {
+      "guarantee": "active-path-lifecycle-and-learning-delivery",
+      "witness": "tests/providers/test_learning_delivery_budget.py::test_native_delivery_rollback_restores_inline_credit_and_contracts",
+      "input": "architecture/runtime_paths.json"
+    },
+    {
+      "guarantee": "active-path-lifecycle-and-learning-delivery",
+      "witness": "tests/providers/test_interaction_path_coverage.py::test_active_path_policy_and_real_composition_are_enforced",
+      "input": "architecture/runtime_paths.json"
+    },
+    {
+      "guarantee": "active-path-lifecycle-and-learning-delivery",
+      "witness": "tests/providers/test_interaction_path_coverage.py::test_new_provider_and_mcp_registration_cannot_bypass_classification",
+      "input": "architecture/runtime_paths.json"
+    },
+    {
+      "guarantee": "active-path-lifecycle-and-learning-delivery",
+      "witness": "tests/providers/test_interaction_path_coverage.py::test_product_cannot_import_qualification_adapter_or_retired_dispatcher",
+      "input": "architecture/runtime_paths.json"
+    },
+    {
+      "guarantee": "active-path-lifecycle-and-learning-delivery",
+      "witness": "tests/providers/test_learning_delivery_invariants.py::test_selection_correction_is_independent_of_pending_material_then_completes",
+      "input": "architecture/runtime_paths.json"
+    },
+    {
+      "guarantee": "active-path-lifecycle-and-learning-delivery",
+      "witness": "tests/providers/test_learning_delivery_invariants.py::test_all_learning_tools_return_argument_correction_beside_pending_material",
+      "input": "architecture/runtime_paths.json"
+    },
+    {
+      "guarantee": "active-path-lifecycle-and-learning-delivery",
+      "witness": "tests/providers/test_learning_delivery_invariants.py::test_oversized_delivery_requires_native_owner_not_selection_order",
+      "input": "architecture/runtime_paths.json"
+    },
+    {
+      "guarantee": "active-path-lifecycle-and-learning-delivery",
+      "witness": "tests/providers/test_learning_delivery_invariants.py::test_selection_pages_follow_prepared_owner_without_counting_seed_order",
+      "input": "architecture/runtime_paths.json"
+    },
+    {
+      "guarantee": "semantic-contract-ownership",
+      "witness": "tests/system/test_connected_company_flow.py::test_source_learning_goal_ask_share_one_native_company_and_recover",
+      "input": "architecture/runtime_paths.json"
+    },
+    {
+      "guarantee": "semantic-contract-ownership",
+      "witness": "tests/providers/test_local_observation_choices.py::test_local_effect_whole_record_and_explicit_clause_have_identical_canonical_meaning",
+      "input": "architecture/runtime_paths.json"
+    },
+    {
+      "guarantee": "semantic-contract-ownership",
+      "witness": "tests/providers/test_local_observation_choices.py::test_missing_quote_does_not_bind_synthesized_or_unissued_records_and_corrects",
+      "input": "architecture/runtime_paths.json"
+    },
+    {
+      "guarantee": "semantic-contract-ownership",
+      "witness": "tests/providers/test_local_observation_choices.py::test_long_record_requires_explicit_clause_and_never_truncates",
+      "input": "architecture/runtime_paths.json"
+    },
+    {
+      "guarantee": "semantic-contract-ownership",
+      "witness": "tests/providers/test_local_observation_choices.py::test_positive_scientific_cases_keep_their_explicit_quotation_contract",
+      "input": "architecture/runtime_paths.json"
+    },
+    {
+      "guarantee": "semantic-contract-ownership",
+      "witness": "tests/product/test_saved_goal_decision_content.py::test_saved_next_keeps_the_complete_typed_decision_and_actual_recommendation",
+      "input": "architecture/runtime_paths.json"
+    },
+    {
+      "guarantee": "semantic-contract-ownership",
+      "witness": "tests/product/test_saved_goal_decision_content.py::test_saved_no_recommendation_preserves_the_actual_native_outcome",
+      "input": "architecture/runtime_paths.json"
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "witness": "tests/app/test_sap_b1_reconciliation_scope.py::test_leased_history_is_private_and_revocation_is_fresh",
+      "input": "migrations/manifest.json"
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "witness": "tests/app/test_sap_b1_reconciliation_scope.py::test_history_requires_live_lease_accepted_custody_and_isolated_context",
+      "input": "migrations/manifest.json"
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "witness": "tests/app/test_sap_b1_reconciliation_scope.py::test_cold_recovery_after_committed_state_refresh_has_one_effect",
+      "input": "migrations/manifest.json"
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "witness": "tests/app/test_sap_b1_reconciliation_scope.py::test_rejected_no_op_is_corrected_by_later_source_revision",
+      "input": "migrations/manifest.json"
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "witness": "tests/app/test_sap_b1_reconciliation_scope.py::test_history_migration_preserves_policy_oids_and_reapplies",
+      "input": "migrations/manifest.json"
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "witness": "tests/e2e/test_sap_b1_ceo_company.py::test_company_ingestion_answers_and_reviewed_execution",
+      "input": "migrations/manifest.json"
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "witness": "tests/workflows/test_recovered_processing_coverage.py::test_native_shared_runner_completes_explicit_recovery_and_idle_replay",
+      "input": "migrations/manifest.json"
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "witness": "tests/app/test_sap_b1_authority_postgres.py::test_sap_guard_forward_migration_preserves_old_body_and_invoker",
+      "input": "migrations/manifest.json"
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "witness": "tests/app/test_sap_b1_reconciliation_scope.py::test_authority_change_after_proposal_denies_stale_publication_and_recovers",
+      "input": "migrations/manifest.json"
+    }
+  ],
+  "invariants": [
+    "Every previous migration entry and order is identical; only forward032 and033 are appended.",
+    "Every previous runtime classification and contract binding is identical; only the explicit lab root is added as qualification_only.",
+    "No named witness body, parameter, setup, assertion, gate or incoming-path obligation is replaced or removed.",
+    "Empty staff audience labels retain previous behavior; protected questions add read/reply restrictions.",
+    "No SAP acquisition, State reconciliation, Learning or model semantic schema is changed.",
+    "Both public confirmation producers now use ActivationReviews.confirm; raw administrative subscribe retains its per-command behavior. Canonical receipt and monitor-resume guards add tests without replacing existing witnesses."
+  ],
+  "scope": "Focused additive input review; does not claim reexecution of unchanged SAP/Goal/Learning/scale/production witnesses."
+}

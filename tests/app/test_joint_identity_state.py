@@ -13,7 +13,7 @@ from fyralis.providers import (
 )
 from fyralis.semantic_loop import RunCapability, reconciliation_request
 from tests.providers.state_review_fixture import ScriptedReviewProvider, reviewed_terminal
-from tests.support.app_joint_identity_state import JointProvider, setup
+from tests.support.app_joint_identity_state import JointProvider, assess_milestone_support, setup
 from tests.support.app_shared_identity_batch import CONFIG, counts, decision, staged
 from tests.support.providers_shared_identity_core import final
 
@@ -101,9 +101,21 @@ def test_preissued_exact_owner_stages_identity_and_state_together(connection_fac
                 "finish": True,
             }
             packet = self.scripted_review_tools["stage"](response)
+            if packet.get("source_support_checks"):
+                packet.update(
+                    self.scripted_review_tools["amend"](
+                        {
+                            "support_checks": assess_milestone_support(
+                                packet,
+                                self.initial.evidence,
+                                expected_answer="Project Lantern's delivery milestone is now August 9.",
+                            ),
+                        }
+                    )
+                )
             assert packet["settled"], packet
             assert packet["identity_result"]["state_ready"]
-            terminal = {"result": {"reviewed_draft": packet["draft_digest"]}}
+            terminal = {"result": {"done": True}}
             jsonschema.validate(terminal, schema)
             return json.dumps(terminal).encode()
 

@@ -1,0 +1,902 @@
+{
+  "overall_acceptance": "PARTIAL: maintained SAP State refresh remains open",
+  "base_revision": "ec66b92bb23a019859fb943de37e4bfaa3443779",
+  "branch": "fix/sap-b1-ceo-e2e-20261209",
+  "raw_custody": "/home/prajwal-adhikari/Desktop/saurya fyralis/.sap-ceo-e2e-proof-20261209",
+  "source_sha256": {
+    "Makefile": "3bb1401f53d0767efeb93e0cf1c0b1226fe29a15f350541d060cbb1087045653",
+    "src/fyralis/workflows/reconcile.py": "cb966f788d76136b609fb6695861e250b21b38ad0197574cadb395ce4871bc71",
+    "src/fyralis/app/whatsapp_questions.py": "af6c8cec26b145142c8e01d1212d85fd7eafca4258d89f385b250fec8e9a3e0b",
+    "plugins/whatsapp/python/src/fyralis_whatsapp/rendering.py": "3799fd70fecf12b2b6691b74bec3f2e90058a8b74f7beb2609569a3f4a91800c",
+    "tests/e2e/test_sap_b1_ceo_company.py": "8127e2ead9204fadfe7c24db5c6ef3ad6c13703369de23bd4f6fa86be442edfc",
+    "tests/connectors/fixtures/sap_b1/synthetic_distributor.json": "2ee3fd630cd915fc26b17d8e21b80fe2d7d1453288a175fe5dd7cba7967a2ec6"
+  },
+  "selected_runs": {
+    "relevant-final": {
+      "passed": 35,
+      "failed": 1,
+      "xml_sha256": "2ca1fcc036ca9ad49f1808fc4908fd8ee72519ef66714c2c0284e0eaeac2a335",
+      "cases": [
+        {
+          "case": "tests.execution.test_required_decisions::test_exact_result_and_action_pin_and_invalidation",
+          "status": "passed"
+        },
+        {
+          "case": "tests.execution.test_required_decisions::test_live_record_refresh_keeps_separate_before_and_after_steps",
+          "status": "passed"
+        },
+        {
+          "case": "tests.execution.test_required_decisions::test_guarded_native_delivery_rejects_skip_then_accepts_and_replays_once[False]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.execution.test_required_decisions::test_guarded_native_delivery_rejects_skip_then_accepts_and_replays_once[True]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.execution.test_required_decisions::test_changed_result_requires_revision_and_fresh_decision",
+          "status": "passed"
+        },
+        {
+          "case": "tests.execution.test_required_decisions::test_expired_or_cancelled_decision_never_dispatches",
+          "status": "passed"
+        },
+        {
+          "case": "tests.execution.test_required_decisions::test_accepted_result_changed_before_dispatch_corrects_without_effect",
+          "status": "passed"
+        },
+        {
+          "case": "tests.execution.test_required_decisions::test_live_observation_recheck_does_not_exceed_saved_tool_allowance",
+          "status": "passed"
+        },
+        {
+          "case": "tests.execution.test_required_decisions::test_live_basis_drift_does_not_block_readback_of_an_already_sent_effect",
+          "status": "passed"
+        },
+        {
+          "case": "tests.execution.test_required_decisions::test_revision_issues_fresh_decision_even_when_same_action_is_proposed",
+          "status": "passed"
+        },
+        {
+          "case": "tests.e2e.test_gateway_core_journey::test_sap_changed_literal_both_channels_reviewed_native_work_and_cold_recovery",
+          "status": "passed"
+        },
+        {
+          "case": "tests.e2e.test_sap_b1_ceo_company::test_synthetic_company_controls",
+          "status": "passed"
+        },
+        {
+          "case": "tests.e2e.test_sap_b1_ceo_company::test_company_ingestion_answers_and_reviewed_execution[web]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.e2e.test_sap_b1_ceo_company::test_company_ingestion_answers_and_reviewed_execution[whatsapp]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.gateway.test_source_sap::test_retained_foreground_sync_calls_source_application_and_native_cycle_once",
+          "status": "passed"
+        },
+        {
+          "case": "tests.gateway.test_source_sap::test_source_port_refuses_unfenced_calls_and_closed_profile_corrects",
+          "status": "passed"
+        },
+        {
+          "case": "tests.gateway.test_source_sap::test_cold_source_import_needs_no_vendor_clients",
+          "status": "passed"
+        },
+        {
+          "case": "tests.gateway.test_source_sap::test_configured_source_runtime_uses_selected_plugin_callback[service_layer]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.gateway.test_source_sap::test_configured_source_runtime_uses_selected_plugin_callback[database]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.gateway.test_source_sap::test_configured_source_runtime_uses_selected_plugin_callback[di_api]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.gateway.test_source_sap::test_service_layer_plugin_exact_bytes_and_explicit_successor_correction[metadata]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.gateway.test_source_sap::test_service_layer_plugin_exact_bytes_and_explicit_successor_correction[trailing_bytes]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.gateway.test_source_sap::test_service_layer_plugin_exact_bytes_and_explicit_successor_correction[accounting]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.gateway.test_source_sap::test_source_plugin_four_resources_native_recovery_canonical_grounding_app[service_layer]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.gateway.test_source_sap::test_source_plugin_four_resources_native_recovery_canonical_grounding_app[database]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.gateway.test_source_sap::test_source_plugin_four_resources_native_recovery_canonical_grounding_app[di_api]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.workflows.test_workflow_coverage::test_reconciliation_scope_filters_private_targets_from_same_tenant_viewers",
+          "status": "passed"
+        },
+        {
+          "case": "tests.workflows.test_workflow_coverage::test_reconciliation_scope_hides_private_trigger_and_instruction_entirely",
+          "status": "passed"
+        },
+        {
+          "case": "tests.workflows.test_workflow_coverage::test_assimilation_coverage_keeps_acknowledged_failure_and_retryable_batch_visible",
+          "status": "passed"
+        },
+        {
+          "case": "tests.workflows.test_workflow_coverage::test_reconciliation_coverage_fails_closed_without_partial_target_enumeration",
+          "status": "passed"
+        },
+        {
+          "case": "tests.workflows.test_recovered_processing_coverage::test_explicit_recovery_preserves_failure_and_unrelated_pending_work[job-job-False]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.workflows.test_recovered_processing_coverage::test_explicit_recovery_preserves_failure_and_unrelated_pending_work[job-batch-False]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.workflows.test_recovered_processing_coverage::test_explicit_recovery_preserves_failure_and_unrelated_pending_work[batch-job-False]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.workflows.test_recovered_processing_coverage::test_explicit_recovery_preserves_failure_and_unrelated_pending_work[batch-batch-False]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.workflows.test_recovered_processing_coverage::test_explicit_recovery_preserves_failure_and_unrelated_pending_work[batch-batch-True]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.workflows.test_recovered_processing_coverage::test_native_shared_runner_completes_explicit_recovery_and_idle_replay",
+          "status": "failed"
+        }
+      ]
+    },
+    "native-confirm-fix": {
+      "passed": 23,
+      "failed": 1,
+      "xml_sha256": "3c2c70c619ab96f0786db57931ee3fa3ac03b6f89415fba98cb15acd11d87fa2",
+      "cases": [
+        {
+          "case": "tests.e2e.test_sap_b1_ceo_company::test_company_ingestion_answers_and_reviewed_execution[whatsapp]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.gateway.test_work_review::test_complete_review_matches_original_native_digest_and_action_without_history_duplication",
+          "status": "passed"
+        },
+        {
+          "case": "tests.gateway.test_work_review::test_stale_or_forged_basis_is_not_presented_as_current_review[digest]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.gateway.test_work_review::test_stale_or_forged_basis_is_not_presented_as_current_review[action]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.gateway.test_work_review::test_stale_or_forged_basis_is_not_presented_as_current_review[result]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.gateway.test_work_review::test_stale_or_forged_basis_is_not_presented_as_current_review[invalidated]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.gateway.test_work_review::test_stale_or_forged_basis_is_not_presented_as_current_review[labels]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.gateway.test_work_review::test_stale_or_forged_basis_is_not_presented_as_current_review[expiry]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.gateway.test_work_review::test_oversized_complete_basis_refuses_without_partial_action_or_digest",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_whatsapp_workspace_context_timing::test_native_preset_requires_publication_before_original_receipt_not_delayed_consumption",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_whatsapp_workspace_context_timing::test_native_same_chat_status_stale_cancel_and_explicit_current_status_correction",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_whatsapp_workspace_context_timing::test_native_wait_notice_only_supplies_version_when_published_before_cancel_receipt[True]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_whatsapp_workspace_context_timing::test_native_wait_notice_only_supplies_version_when_published_before_cancel_receipt[False]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_whatsapp_workspace_context_timing::test_native_selected_work_why_scope_does_not_force_unrelated_question",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_whatsapp_workspace_context_timing::test_unseen_new_status_cannot_amplify_an_older_delivered_wait_notice",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_whatsapp_workspace_context_timing::test_native_pending_ambiguous_and_later_edge_send_never_authorize_earlier_confirmation",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_whatsapp_workspace_context_timing::test_confirmed_delivery_requires_exact_native_wire_payload_scope_and_send_time",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_whatsapp_conversation_reset::test_native_64_turn_limit_explicit_reset_then_cold_grounded_query_preserves_work",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_whatsapp_conversation_reset::test_reset_epoch_requires_published_receipt_before_original_ingress_cutoff",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_whatsapp_conversation_reset::test_queued_and_ambiguous_resets_require_new_confirmed_delivery_and_exact_wire_digest",
+          "status": "passed"
+        },
+        {
+          "case": "tests.product.test_workspace_actions::test_same_chat_native_review_confirmation_and_monitor_outcome[natural]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.product.test_workspace_actions::test_same_chat_native_review_confirmation_and_monitor_outcome[setup]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.product.test_workspace_actions::test_same_chat_native_review_confirmation_and_monitor_outcome[read]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.workflows.test_coverage_authorization_work::test_current_coverage_matches_document_function_and_bounds_candidate_work",
+          "status": "failed"
+        }
+      ]
+    },
+    "final-current": {
+      "passed": 9,
+      "failed": 1,
+      "xml_sha256": "d940e6706a0ad966f5a6f8aa0c155b24a38bcad2e54a80936ba1211d7819a51b",
+      "cases": [
+        {
+          "case": "tests.e2e.test_sap_b1_ceo_company::test_company_ingestion_answers_and_reviewed_execution[web]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.e2e.test_gateway_core_journey::test_sap_changed_literal_both_channels_reviewed_native_work_and_cold_recovery",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_whatsapp_workspace_outcomes::test_native_accepted_pending_settled_cold_same_chat_notification",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_whatsapp_workspace_outcomes::test_suppressed_initial_receipt_does_not_orphan_later_authorized_native_outcome[False]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_whatsapp_workspace_outcomes::test_suppressed_initial_receipt_does_not_orphan_later_authorized_native_outcome[True]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_whatsapp_workspace_outcomes::test_unknown_kafka_result_replays_exact_retained_bytes_after_restart",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_whatsapp_workspace_outcomes::test_prepared_notification_revocation_seals_bytes_without_publication",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_whatsapp_workspace_outcomes::test_stale_prepared_wait_notification_is_suppressed_then_current_completion_delivers",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_whatsapp_workspace_outcomes::test_outcome_shared_fixture_and_exact_identity_contract",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_whatsapp_workspace_outcomes::test_native_outcome_edge_custody_dedup_and_unknown_send",
+          "status": "failed"
+        }
+      ]
+    },
+    "final-acceptance": {
+      "passed": 29,
+      "failed": 1,
+      "xml_sha256": "386cfebdb83334cdbd996383be2b8ef429dee803ffbf2215aac5fb3bdeef1a89",
+      "cases": [
+        {
+          "case": "tests.execution.test_required_decisions::test_exact_result_and_action_pin_and_invalidation",
+          "status": "passed"
+        },
+        {
+          "case": "tests.execution.test_required_decisions::test_live_record_refresh_keeps_separate_before_and_after_steps",
+          "status": "passed"
+        },
+        {
+          "case": "tests.execution.test_required_decisions::test_guarded_native_delivery_rejects_skip_then_accepts_and_replays_once[False]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.execution.test_required_decisions::test_guarded_native_delivery_rejects_skip_then_accepts_and_replays_once[True]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.execution.test_required_decisions::test_changed_result_requires_revision_and_fresh_decision",
+          "status": "passed"
+        },
+        {
+          "case": "tests.execution.test_required_decisions::test_expired_or_cancelled_decision_never_dispatches",
+          "status": "passed"
+        },
+        {
+          "case": "tests.execution.test_required_decisions::test_accepted_result_changed_before_dispatch_corrects_without_effect",
+          "status": "passed"
+        },
+        {
+          "case": "tests.execution.test_required_decisions::test_live_observation_recheck_does_not_exceed_saved_tool_allowance",
+          "status": "passed"
+        },
+        {
+          "case": "tests.execution.test_required_decisions::test_live_basis_drift_does_not_block_readback_of_an_already_sent_effect",
+          "status": "passed"
+        },
+        {
+          "case": "tests.execution.test_required_decisions::test_revision_issues_fresh_decision_even_when_same_action_is_proposed",
+          "status": "passed"
+        },
+        {
+          "case": "tests.e2e.test_gateway_core_journey::test_sap_changed_literal_both_channels_reviewed_native_work_and_cold_recovery",
+          "status": "passed"
+        },
+        {
+          "case": "tests.e2e.test_sap_b1_ceo_company::test_synthetic_company_controls",
+          "status": "passed"
+        },
+        {
+          "case": "tests.e2e.test_sap_b1_ceo_company::test_company_ingestion_answers_and_reviewed_execution[web]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.e2e.test_sap_b1_ceo_company::test_company_ingestion_answers_and_reviewed_execution[whatsapp]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_whatsapp_workspace_outcomes::test_native_outcome_edge_custody_dedup_and_unknown_send",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_whatsapp_workspace_outcomes::test_already_delivered_version_is_quiet_and_same_chat_watchers_deduplicate",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_whatsapp_workspace_outcomes::test_outcome_migration_replays_and_nonowner_tenant_policy_fails_closed",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_whatsapp_workspace_outcomes::test_foreign_principal_does_not_poll_or_suppress_another_private_origin",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_sap_b1_authority_postgres::test_native_reads_claims_and_ack_reload_before_python_reprojection[paused]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_sap_b1_authority_postgres::test_native_reads_claims_and_ack_reload_before_python_reprojection[digest]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_sap_b1_authority_postgres::test_native_reads_claims_and_ack_reload_before_python_reprojection[generation]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_sap_b1_authority_postgres::test_native_reads_claims_and_ack_reload_before_python_reprojection[resource_scope]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_sap_b1_authority_postgres::test_native_reads_claims_and_ack_reload_before_python_reprojection[scope_access]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_sap_b1_authority_postgres::test_native_reads_claims_and_ack_reload_before_python_reprojection[missing_runtime]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_sap_b1_authority_postgres::test_native_reads_claims_and_ack_reload_before_python_reprojection[missing_witness]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_sap_b1_authority_postgres::test_native_reads_claims_and_ack_reload_before_python_reprojection[missing_resource]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_sap_b1_authority_postgres::test_native_guard_rejects_pending_custody_then_allows_explicit_completed_authority_fixture",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_sap_b1_authority_postgres::test_native_canonical_receipt_is_sap_and_has_exact_independent_record",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_sap_b1_authority_postgres::test_sap_cannot_use_synthetic_budget_correction",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_sap_b1_authority_postgres::test_sap_guard_forward_migration_preserves_old_body_and_invoker",
+          "status": "failed"
+        }
+      ]
+    },
+    "final-leaves": {
+      "passed": 7,
+      "failed": 0,
+      "xml_sha256": "1eb611f0d9ca4c3270ea11de6e039a4ed7ab8781eb23b3dd4036bf8478475e4b",
+      "cases": [
+        {
+          "case": "tests.app.test_sap_b1_authority_postgres::test_resource_withdrawal_preserves_unaffected_read_and_atomic_batch_ack",
+          "status": "passed"
+        },
+        {
+          "case": "tests.app.test_sap_b1_authority_postgres::test_native_support_commands_construct_all_four_lowercase_wire_resources",
+          "status": "passed"
+        },
+        {
+          "case": "tests.gateway.test_whatsapp::test_plugin_core_preserves_full_native_review_and_cold_delivery_journey[natural]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.gateway.test_whatsapp::test_plugin_core_preserves_full_native_review_and_cold_delivery_journey[setup]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.gateway.test_whatsapp::test_plugin_core_preserves_full_native_review_and_cold_delivery_journey[read]",
+          "status": "passed"
+        },
+        {
+          "case": "tests.gateway.test_whatsapp::test_configured_native_runtime_uses_one_application_binding_without_provider_setup",
+          "status": "passed"
+        },
+        {
+          "case": "tests.gateway.test_whatsapp::test_matching_core_evidence_still_requires_actual_native_edge_sent_receipt",
+          "status": "passed"
+        }
+      ]
+    }
+  },
+  "unique_selected_passed_cases": 86,
+  "latest_passing_run_per_case": {
+    "tests.execution.test_required_decisions::test_exact_result_and_action_pin_and_invalidation": "final-acceptance",
+    "tests.execution.test_required_decisions::test_live_record_refresh_keeps_separate_before_and_after_steps": "final-acceptance",
+    "tests.execution.test_required_decisions::test_guarded_native_delivery_rejects_skip_then_accepts_and_replays_once[False]": "final-acceptance",
+    "tests.execution.test_required_decisions::test_guarded_native_delivery_rejects_skip_then_accepts_and_replays_once[True]": "final-acceptance",
+    "tests.execution.test_required_decisions::test_changed_result_requires_revision_and_fresh_decision": "final-acceptance",
+    "tests.execution.test_required_decisions::test_expired_or_cancelled_decision_never_dispatches": "final-acceptance",
+    "tests.execution.test_required_decisions::test_accepted_result_changed_before_dispatch_corrects_without_effect": "final-acceptance",
+    "tests.execution.test_required_decisions::test_live_observation_recheck_does_not_exceed_saved_tool_allowance": "final-acceptance",
+    "tests.execution.test_required_decisions::test_live_basis_drift_does_not_block_readback_of_an_already_sent_effect": "final-acceptance",
+    "tests.execution.test_required_decisions::test_revision_issues_fresh_decision_even_when_same_action_is_proposed": "final-acceptance",
+    "tests.e2e.test_gateway_core_journey::test_sap_changed_literal_both_channels_reviewed_native_work_and_cold_recovery": "final-acceptance",
+    "tests.e2e.test_sap_b1_ceo_company::test_synthetic_company_controls": "final-acceptance",
+    "tests.e2e.test_sap_b1_ceo_company::test_company_ingestion_answers_and_reviewed_execution[web]": "final-acceptance",
+    "tests.e2e.test_sap_b1_ceo_company::test_company_ingestion_answers_and_reviewed_execution[whatsapp]": "final-acceptance",
+    "tests.gateway.test_source_sap::test_retained_foreground_sync_calls_source_application_and_native_cycle_once": "relevant-final",
+    "tests.gateway.test_source_sap::test_source_port_refuses_unfenced_calls_and_closed_profile_corrects": "relevant-final",
+    "tests.gateway.test_source_sap::test_cold_source_import_needs_no_vendor_clients": "relevant-final",
+    "tests.gateway.test_source_sap::test_configured_source_runtime_uses_selected_plugin_callback[service_layer]": "relevant-final",
+    "tests.gateway.test_source_sap::test_configured_source_runtime_uses_selected_plugin_callback[database]": "relevant-final",
+    "tests.gateway.test_source_sap::test_configured_source_runtime_uses_selected_plugin_callback[di_api]": "relevant-final",
+    "tests.gateway.test_source_sap::test_service_layer_plugin_exact_bytes_and_explicit_successor_correction[metadata]": "relevant-final",
+    "tests.gateway.test_source_sap::test_service_layer_plugin_exact_bytes_and_explicit_successor_correction[trailing_bytes]": "relevant-final",
+    "tests.gateway.test_source_sap::test_service_layer_plugin_exact_bytes_and_explicit_successor_correction[accounting]": "relevant-final",
+    "tests.gateway.test_source_sap::test_source_plugin_four_resources_native_recovery_canonical_grounding_app[service_layer]": "relevant-final",
+    "tests.gateway.test_source_sap::test_source_plugin_four_resources_native_recovery_canonical_grounding_app[database]": "relevant-final",
+    "tests.gateway.test_source_sap::test_source_plugin_four_resources_native_recovery_canonical_grounding_app[di_api]": "relevant-final",
+    "tests.workflows.test_workflow_coverage::test_reconciliation_scope_filters_private_targets_from_same_tenant_viewers": "relevant-final",
+    "tests.workflows.test_workflow_coverage::test_reconciliation_scope_hides_private_trigger_and_instruction_entirely": "relevant-final",
+    "tests.workflows.test_workflow_coverage::test_assimilation_coverage_keeps_acknowledged_failure_and_retryable_batch_visible": "relevant-final",
+    "tests.workflows.test_workflow_coverage::test_reconciliation_coverage_fails_closed_without_partial_target_enumeration": "relevant-final",
+    "tests.workflows.test_recovered_processing_coverage::test_explicit_recovery_preserves_failure_and_unrelated_pending_work[job-job-False]": "relevant-final",
+    "tests.workflows.test_recovered_processing_coverage::test_explicit_recovery_preserves_failure_and_unrelated_pending_work[job-batch-False]": "relevant-final",
+    "tests.workflows.test_recovered_processing_coverage::test_explicit_recovery_preserves_failure_and_unrelated_pending_work[batch-job-False]": "relevant-final",
+    "tests.workflows.test_recovered_processing_coverage::test_explicit_recovery_preserves_failure_and_unrelated_pending_work[batch-batch-False]": "relevant-final",
+    "tests.workflows.test_recovered_processing_coverage::test_explicit_recovery_preserves_failure_and_unrelated_pending_work[batch-batch-True]": "relevant-final",
+    "tests.gateway.test_work_review::test_complete_review_matches_original_native_digest_and_action_without_history_duplication": "native-confirm-fix",
+    "tests.gateway.test_work_review::test_stale_or_forged_basis_is_not_presented_as_current_review[digest]": "native-confirm-fix",
+    "tests.gateway.test_work_review::test_stale_or_forged_basis_is_not_presented_as_current_review[action]": "native-confirm-fix",
+    "tests.gateway.test_work_review::test_stale_or_forged_basis_is_not_presented_as_current_review[result]": "native-confirm-fix",
+    "tests.gateway.test_work_review::test_stale_or_forged_basis_is_not_presented_as_current_review[invalidated]": "native-confirm-fix",
+    "tests.gateway.test_work_review::test_stale_or_forged_basis_is_not_presented_as_current_review[labels]": "native-confirm-fix",
+    "tests.gateway.test_work_review::test_stale_or_forged_basis_is_not_presented_as_current_review[expiry]": "native-confirm-fix",
+    "tests.gateway.test_work_review::test_oversized_complete_basis_refuses_without_partial_action_or_digest": "native-confirm-fix",
+    "tests.app.test_whatsapp_workspace_context_timing::test_native_preset_requires_publication_before_original_receipt_not_delayed_consumption": "native-confirm-fix",
+    "tests.app.test_whatsapp_workspace_context_timing::test_native_same_chat_status_stale_cancel_and_explicit_current_status_correction": "native-confirm-fix",
+    "tests.app.test_whatsapp_workspace_context_timing::test_native_wait_notice_only_supplies_version_when_published_before_cancel_receipt[True]": "native-confirm-fix",
+    "tests.app.test_whatsapp_workspace_context_timing::test_native_wait_notice_only_supplies_version_when_published_before_cancel_receipt[False]": "native-confirm-fix",
+    "tests.app.test_whatsapp_workspace_context_timing::test_native_selected_work_why_scope_does_not_force_unrelated_question": "native-confirm-fix",
+    "tests.app.test_whatsapp_workspace_context_timing::test_unseen_new_status_cannot_amplify_an_older_delivered_wait_notice": "native-confirm-fix",
+    "tests.app.test_whatsapp_workspace_context_timing::test_native_pending_ambiguous_and_later_edge_send_never_authorize_earlier_confirmation": "native-confirm-fix",
+    "tests.app.test_whatsapp_workspace_context_timing::test_confirmed_delivery_requires_exact_native_wire_payload_scope_and_send_time": "native-confirm-fix",
+    "tests.app.test_whatsapp_conversation_reset::test_native_64_turn_limit_explicit_reset_then_cold_grounded_query_preserves_work": "native-confirm-fix",
+    "tests.app.test_whatsapp_conversation_reset::test_reset_epoch_requires_published_receipt_before_original_ingress_cutoff": "native-confirm-fix",
+    "tests.app.test_whatsapp_conversation_reset::test_queued_and_ambiguous_resets_require_new_confirmed_delivery_and_exact_wire_digest": "native-confirm-fix",
+    "tests.product.test_workspace_actions::test_same_chat_native_review_confirmation_and_monitor_outcome[natural]": "native-confirm-fix",
+    "tests.product.test_workspace_actions::test_same_chat_native_review_confirmation_and_monitor_outcome[setup]": "native-confirm-fix",
+    "tests.product.test_workspace_actions::test_same_chat_native_review_confirmation_and_monitor_outcome[read]": "native-confirm-fix",
+    "tests.app.test_whatsapp_workspace_outcomes::test_native_accepted_pending_settled_cold_same_chat_notification": "final-current",
+    "tests.app.test_whatsapp_workspace_outcomes::test_suppressed_initial_receipt_does_not_orphan_later_authorized_native_outcome[False]": "final-current",
+    "tests.app.test_whatsapp_workspace_outcomes::test_suppressed_initial_receipt_does_not_orphan_later_authorized_native_outcome[True]": "final-current",
+    "tests.app.test_whatsapp_workspace_outcomes::test_unknown_kafka_result_replays_exact_retained_bytes_after_restart": "final-current",
+    "tests.app.test_whatsapp_workspace_outcomes::test_prepared_notification_revocation_seals_bytes_without_publication": "final-current",
+    "tests.app.test_whatsapp_workspace_outcomes::test_stale_prepared_wait_notification_is_suppressed_then_current_completion_delivers": "final-current",
+    "tests.app.test_whatsapp_workspace_outcomes::test_outcome_shared_fixture_and_exact_identity_contract": "final-current",
+    "tests.app.test_whatsapp_workspace_outcomes::test_native_outcome_edge_custody_dedup_and_unknown_send": "final-acceptance",
+    "tests.app.test_whatsapp_workspace_outcomes::test_already_delivered_version_is_quiet_and_same_chat_watchers_deduplicate": "final-acceptance",
+    "tests.app.test_whatsapp_workspace_outcomes::test_outcome_migration_replays_and_nonowner_tenant_policy_fails_closed": "final-acceptance",
+    "tests.app.test_whatsapp_workspace_outcomes::test_foreign_principal_does_not_poll_or_suppress_another_private_origin": "final-acceptance",
+    "tests.app.test_sap_b1_authority_postgres::test_native_reads_claims_and_ack_reload_before_python_reprojection[paused]": "final-acceptance",
+    "tests.app.test_sap_b1_authority_postgres::test_native_reads_claims_and_ack_reload_before_python_reprojection[digest]": "final-acceptance",
+    "tests.app.test_sap_b1_authority_postgres::test_native_reads_claims_and_ack_reload_before_python_reprojection[generation]": "final-acceptance",
+    "tests.app.test_sap_b1_authority_postgres::test_native_reads_claims_and_ack_reload_before_python_reprojection[resource_scope]": "final-acceptance",
+    "tests.app.test_sap_b1_authority_postgres::test_native_reads_claims_and_ack_reload_before_python_reprojection[scope_access]": "final-acceptance",
+    "tests.app.test_sap_b1_authority_postgres::test_native_reads_claims_and_ack_reload_before_python_reprojection[missing_runtime]": "final-acceptance",
+    "tests.app.test_sap_b1_authority_postgres::test_native_reads_claims_and_ack_reload_before_python_reprojection[missing_witness]": "final-acceptance",
+    "tests.app.test_sap_b1_authority_postgres::test_native_reads_claims_and_ack_reload_before_python_reprojection[missing_resource]": "final-acceptance",
+    "tests.app.test_sap_b1_authority_postgres::test_native_guard_rejects_pending_custody_then_allows_explicit_completed_authority_fixture": "final-acceptance",
+    "tests.app.test_sap_b1_authority_postgres::test_native_canonical_receipt_is_sap_and_has_exact_independent_record": "final-acceptance",
+    "tests.app.test_sap_b1_authority_postgres::test_sap_cannot_use_synthetic_budget_correction": "final-acceptance",
+    "tests.app.test_sap_b1_authority_postgres::test_resource_withdrawal_preserves_unaffected_read_and_atomic_batch_ack": "final-leaves",
+    "tests.app.test_sap_b1_authority_postgres::test_native_support_commands_construct_all_four_lowercase_wire_resources": "final-leaves",
+    "tests.gateway.test_whatsapp::test_plugin_core_preserves_full_native_review_and_cold_delivery_journey[natural]": "final-leaves",
+    "tests.gateway.test_whatsapp::test_plugin_core_preserves_full_native_review_and_cold_delivery_journey[setup]": "final-leaves",
+    "tests.gateway.test_whatsapp::test_plugin_core_preserves_full_native_review_and_cold_delivery_journey[read]": "final-leaves",
+    "tests.gateway.test_whatsapp::test_configured_native_runtime_uses_one_application_binding_without_provider_setup": "final-leaves",
+    "tests.gateway.test_whatsapp::test_matching_core_evidence_still_requires_actual_native_edge_sent_receipt": "final-leaves"
+  },
+  "inherited_failures_reproduced_on_base": [
+    {
+      "case": "tests.workflows.test_recovered_processing_coverage::test_native_shared_runner_completes_explicit_recovery_and_idle_replay",
+      "candidate_run": "relevant-final",
+      "baseline_run": "baseline-shared-fixture",
+      "baseline_revision": "ec66b92bb23a019859fb943de37e4bfaa3443779",
+      "matching_failure_prefix": "AssertionError: {'settled': False, 'admission_errors': ('State submission identity_batch/sources/0/d"
+    },
+    {
+      "case": "tests.workflows.test_coverage_authorization_work::test_current_coverage_matches_document_function_and_bounds_candidate_work",
+      "candidate_run": "native-confirm-fix",
+      "baseline_run": "baseline-coverage-fixture",
+      "baseline_revision": "ec66b92bb23a019859fb943de37e4bfaa3443779",
+      "matching_failure_prefix": "AssertionError: Current document policy changed: update coverage set equivalence together\nassert 'SE"
+    },
+    {
+      "case": "tests.app.test_sap_b1_authority_postgres::test_sap_guard_forward_migration_preserves_old_body_and_invoker",
+      "candidate_run": "final-acceptance",
+      "baseline_run": "baseline-upgrade-fixture",
+      "baseline_revision": "ec66b92bb23a019859fb943de37e4bfaa3443779",
+      "matching_failure_prefix": "psycopg.errors.UndefinedTable: relation \"connector_runtime.whatsapp_intake_reviews\" does not exist\nL"
+    }
+  ],
+  "setup_failure_corrected": {
+    "run": "final-current",
+    "reason": "edge dist absent in fresh worktree",
+    "corrected_passing_run": "final-acceptance"
+  },
+  "company_journeys": [
+    {
+      "artifact_sha256": "766b59ad65f2a3680d7b9814570f2ee894cca3832e66081603a0c2929c40ffeb",
+      "ask_calls": 8,
+      "captures": 5,
+      "identity_calls": 13,
+      "initial_semantic_calls": 10,
+      "initial_state": "Attributed report: Invoice 7101 records NPR 8300.25 outstanding; bank settlement is not independently verified.",
+      "normalized_records": 13,
+      "origin": "web",
+      "physical_artifact_writes": 1,
+      "qa": [
+        {
+          "answer": "सौर्य water pump | Installation service | Industrial valve [Evidence ev_0022780bb3e1fab78f7654f4b16ee438] [Evidence ev_5a2cb8fba17df060cf1e9a7c1b0657ad] [Evidence ev_30f5347e0353a0264f198b7cbd1f3624]\nCanonical semantic processing is incomplete; this answer may omit information from visible Evidence. Visible Evidence has unsettled or failed semantic processing; canonical Memory derived from it may be incomplete. The answer is limited to visible sources through Evidence watermark 13 and semantic watermark 0.",
+          "evidence_ids": [
+            "ev_0022780bb3e1fab78f7654f4b16ee438",
+            "ev_30f5347e0353a0264f198b7cbd1f3624",
+            "ev_5a2cb8fba17df060cf1e9a7c1b0657ad"
+          ],
+          "resource": "Items"
+        },
+        {
+          "answer": "Synthetic हिमाल Retail | Synthetic Export Lab [Evidence ev_7e0be79ca18cc3ad97ebd0adf07920cf] [Evidence ev_ae9f6bcf7003415846661f45fdd02aa9]\nCanonical semantic processing is incomplete; this answer may omit information from visible Evidence. Visible Evidence has unsettled or failed semantic processing; canonical Memory derived from it may be incomplete. The answer is limited to visible sources through Evidence watermark 13 and semantic watermark 0.",
+          "evidence_ids": [
+            "ev_7e0be79ca18cc3ad97ebd0adf07920cf",
+            "ev_ae9f6bcf7003415846661f45fdd02aa9"
+          ],
+          "resource": "BusinessPartners"
+        },
+        {
+          "answer": "bost_Open | bost_Close [Evidence ev_5ab0dec0af0d438d3370b739ded3814d] [Evidence ev_cae0fa43e7895e614c67c577e0fe21e3]\nCanonical semantic processing is incomplete; this answer may omit information from visible Evidence. Visible Evidence has unsettled or failed semantic processing; canonical Memory derived from it may be incomplete. The answer is limited to visible sources through Evidence watermark 13 and semantic watermark 0.",
+          "evidence_ids": [
+            "ev_5ab0dec0af0d438d3370b739ded3814d",
+            "ev_cae0fa43e7895e614c67c577e0fe21e3"
+          ],
+          "resource": "Orders"
+        },
+        {
+          "answer": "Open receivables in selected invoices: NPR 8300.25; USD 100.01. PaidToDate is an SAP recorded amount; bank settlement is not verified. [Evidence ev_31fcc2a2d2f955479497e92a3eef529b] [Evidence ev_07220d43e5696d5b682106ee3a59f990] [Evidence ev_38e49cc3caf12a4ebcc1d7be7faebe63]\nCanonical semantic processing is incomplete; this answer may omit information from visible Evidence. Visible Evidence has unsettled or failed semantic processing; canonical Memory derived from it may be incomplete. The answer is limited to visible sources through Evidence watermark 13 and semantic watermark 0.",
+          "evidence_ids": [
+            "ev_07220d43e5696d5b682106ee3a59f990",
+            "ev_31fcc2a2d2f955479497e92a3eef529b",
+            "ev_38e49cc3caf12a4ebcc1d7be7faebe63"
+          ],
+          "resource": "Invoices"
+        }
+      ],
+      "state_refresh": "BLOCKED: superseded SAP predecessor is inaccessible",
+      "work_model_calls": 5,
+      "work_tool_calls": 3
+    },
+    {
+      "artifact_sha256": "766b59ad65f2a3680d7b9814570f2ee894cca3832e66081603a0c2929c40ffeb",
+      "ask_calls": 8,
+      "captures": 5,
+      "identity_calls": 13,
+      "initial_semantic_calls": 10,
+      "initial_state": "Attributed report: Invoice 7101 records NPR 8300.25 outstanding; bank settlement is not independently verified.",
+      "normalized_records": 13,
+      "origin": "whatsapp",
+      "physical_artifact_writes": 1,
+      "qa": [
+        {
+          "answer": "सौर्य water pump | Installation service | Industrial valve [Evidence ev_0022780bb3e1fab78f7654f4b16ee438] [Evidence ev_5a2cb8fba17df060cf1e9a7c1b0657ad] [Evidence ev_30f5347e0353a0264f198b7cbd1f3624]\nCanonical semantic processing is incomplete; this answer may omit information from visible Evidence. Visible Evidence has unsettled or failed semantic processing; canonical Memory derived from it may be incomplete. The answer is limited to visible sources through Evidence watermark 13 and semantic watermark 0.",
+          "evidence_ids": [
+            "ev_0022780bb3e1fab78f7654f4b16ee438",
+            "ev_30f5347e0353a0264f198b7cbd1f3624",
+            "ev_5a2cb8fba17df060cf1e9a7c1b0657ad"
+          ],
+          "resource": "Items"
+        },
+        {
+          "answer": "Synthetic हिमाल Retail | Synthetic Export Lab [Evidence ev_7e0be79ca18cc3ad97ebd0adf07920cf] [Evidence ev_ae9f6bcf7003415846661f45fdd02aa9]\nCanonical semantic processing is incomplete; this answer may omit information from visible Evidence. Visible Evidence has unsettled or failed semantic processing; canonical Memory derived from it may be incomplete. The answer is limited to visible sources through Evidence watermark 13 and semantic watermark 0.",
+          "evidence_ids": [
+            "ev_7e0be79ca18cc3ad97ebd0adf07920cf",
+            "ev_ae9f6bcf7003415846661f45fdd02aa9"
+          ],
+          "resource": "BusinessPartners"
+        },
+        {
+          "answer": "bost_Open | bost_Close [Evidence ev_5ab0dec0af0d438d3370b739ded3814d] [Evidence ev_cae0fa43e7895e614c67c577e0fe21e3]\nCanonical semantic processing is incomplete; this answer may omit information from visible Evidence. Visible Evidence has unsettled or failed semantic processing; canonical Memory derived from it may be incomplete. The answer is limited to visible sources through Evidence watermark 13 and semantic watermark 0.",
+          "evidence_ids": [
+            "ev_5ab0dec0af0d438d3370b739ded3814d",
+            "ev_cae0fa43e7895e614c67c577e0fe21e3"
+          ],
+          "resource": "Orders"
+        },
+        {
+          "answer": "Open receivables in selected invoices: NPR 8300.25; USD 100.01. PaidToDate is an SAP recorded amount; bank settlement is not verified. [Evidence ev_31fcc2a2d2f955479497e92a3eef529b] [Evidence ev_07220d43e5696d5b682106ee3a59f990] [Evidence ev_38e49cc3caf12a4ebcc1d7be7faebe63]\nCanonical semantic processing is incomplete; this answer may omit information from visible Evidence. Visible Evidence has unsettled or failed semantic processing; canonical Memory derived from it may be incomplete. The answer is limited to visible sources through Evidence watermark 13 and semantic watermark 0.",
+          "evidence_ids": [
+            "ev_07220d43e5696d5b682106ee3a59f990",
+            "ev_31fcc2a2d2f955479497e92a3eef529b",
+            "ev_38e49cc3caf12a4ebcc1d7be7faebe63"
+          ],
+          "resource": "Invoices"
+        }
+      ],
+      "state_refresh": "BLOCKED: superseded SAP predecessor is inaccessible",
+      "work_model_calls": 5,
+      "work_tool_calls": 3
+    }
+  ],
+  "open_requirement": {
+    "id": "SAP_STATE_REVISION_REFRESH",
+    "priority": "P0 before maintained-intelligence qualification",
+    "positive_failure_run": "intelligence-06",
+    "failure": "ReconciliationEventConflict: source revision Evidence is inaccessible",
+    "containment": "superseded source and stale invoice State stay unavailable",
+    "partner_access_required_for_engineering": false
+  },
+  "wheels": {
+    "root_coverage_and_confirmation_fixes_exact": true,
+    "core_python_files_matched": 1004,
+    "core_sources_sha256": "ae45521ca86694919ef70c84148108e9f675a5227d97628d592d9c725fe8c2a6",
+    "matching_plugin_core_pins": 3,
+    "three_bundled_plugins_match_source": true,
+    "wheels": {
+      "fyralis_gateway_web-0.1.0-py3-none-any.whl": {
+        "sha256": "6a0bc4e5f6bf8f65ce7a8bbe13c88d557d4b01750842e3082c5f6ba78434f4f8",
+        "python_files_matched": 1
+      },
+      "fyralis_sap_b1-0.1.0-py3-none-any.whl": {
+        "sha256": "38a2201d09f20e68297f6a44e76eabc24a704bd1e2143d4eca2845e3d8d835f8",
+        "python_files_matched": 3
+      },
+      "fyralis_whatsapp-0.1.0-py3-none-any.whl": {
+        "sha256": "0386d908a17e1dde56b933c91bd70ff71b2aaa767f7dcfdd16eefa19d71eee44",
+        "python_files_matched": 4
+      },
+      "fyralis-0.1.0-py3-none-any.whl": {
+        "sha256": "f6a79fcc344e1fe2ead17a5774015e1b7276a6619b70d1e47f54e2c80e7d2068",
+        "all_core_python_matches_source": true
+      }
+    },
+    "installed_runtime_proof": false,
+    "artifacts_directory": "/home/prajwal-adhikari/Desktop/saurya fyralis/.sap-ceo-e2e-proof-20261209/wheels"
+  },
+  "preservation": {
+    "manifest_exact_changes": {
+      "Makefile": 168,
+      "src/fyralis/workflows/reconcile.py": 3
+    },
+    "all_110_guarantees_preserved": true,
+    "original_dirty_lock_preserved": true
+  },
+  "historical_migration_files_unchanged": 319,
+  "historical_sql_files_unchanged": 317,
+  "cleanup": {
+    "runs": [
+      {
+        "receipt": "baseline-coverage-fixture-receipt.json",
+        "sha256": "b98176a289918c5a41978f227ddfa8d283750d3c9306d5977cbc833cf7f12c91",
+        "catalog_and_roles_unchanged": true,
+        "smart_stop_exit": 0
+      },
+      {
+        "receipt": "baseline-shared-fixture-receipt.json",
+        "sha256": "b98176a289918c5a41978f227ddfa8d283750d3c9306d5977cbc833cf7f12c91",
+        "catalog_and_roles_unchanged": true,
+        "smart_stop_exit": 0
+      },
+      {
+        "receipt": "baseline-upgrade-fixture-receipt.json",
+        "sha256": "b98176a289918c5a41978f227ddfa8d283750d3c9306d5977cbc833cf7f12c91",
+        "catalog_and_roles_unchanged": true,
+        "smart_stop_exit": 0
+      },
+      {
+        "receipt": "company-02-receipt.json",
+        "sha256": "8cd1428ea9c2151e704d3f1f371023a1cfe5d267cb50bfc6f8fc8e619edfaa13",
+        "catalog_and_roles_unchanged": true,
+        "smart_stop_exit": 0
+      },
+      {
+        "receipt": "company-state-02-receipt.json",
+        "sha256": "b98176a289918c5a41978f227ddfa8d283750d3c9306d5977cbc833cf7f12c91",
+        "catalog_and_roles_unchanged": true,
+        "smart_stop_exit": 0
+      },
+      {
+        "receipt": "company-state-03-receipt.json",
+        "sha256": "b98176a289918c5a41978f227ddfa8d283750d3c9306d5977cbc833cf7f12c91",
+        "catalog_and_roles_unchanged": true,
+        "smart_stop_exit": 0
+      },
+      {
+        "receipt": "company-state-contained-receipt.json",
+        "sha256": "b98176a289918c5a41978f227ddfa8d283750d3c9306d5977cbc833cf7f12c91",
+        "catalog_and_roles_unchanged": true,
+        "smart_stop_exit": 0
+      },
+      {
+        "receipt": "coverage-fix-receipt.json",
+        "sha256": "8cd1428ea9c2151e704d3f1f371023a1cfe5d267cb50bfc6f8fc8e619edfaa13",
+        "catalog_and_roles_unchanged": true,
+        "smart_stop_exit": 0
+      },
+      {
+        "receipt": "final-acceptance-receipt.json",
+        "sha256": "b98176a289918c5a41978f227ddfa8d283750d3c9306d5977cbc833cf7f12c91",
+        "catalog_and_roles_unchanged": true,
+        "smart_stop_exit": 0
+      },
+      {
+        "receipt": "final-current-receipt.json",
+        "sha256": "b98176a289918c5a41978f227ddfa8d283750d3c9306d5977cbc833cf7f12c91",
+        "catalog_and_roles_unchanged": true,
+        "smart_stop_exit": 0
+      },
+      {
+        "receipt": "final-leaves-receipt.json",
+        "sha256": "8cd1428ea9c2151e704d3f1f371023a1cfe5d267cb50bfc6f8fc8e619edfaa13",
+        "catalog_and_roles_unchanged": true,
+        "smart_stop_exit": 0
+      },
+      {
+        "receipt": "final-remainder-receipt.json",
+        "sha256": "b98176a289918c5a41978f227ddfa8d283750d3c9306d5977cbc833cf7f12c91",
+        "catalog_and_roles_unchanged": true,
+        "smart_stop_exit": 0
+      },
+      {
+        "receipt": "intelligence-02-receipt.json",
+        "sha256": "b98176a289918c5a41978f227ddfa8d283750d3c9306d5977cbc833cf7f12c91",
+        "catalog_and_roles_unchanged": true,
+        "smart_stop_exit": 0
+      },
+      {
+        "receipt": "intelligence-03-receipt.json",
+        "sha256": "b98176a289918c5a41978f227ddfa8d283750d3c9306d5977cbc833cf7f12c91",
+        "catalog_and_roles_unchanged": true,
+        "smart_stop_exit": 0
+      },
+      {
+        "receipt": "intelligence-04-receipt.json",
+        "sha256": "b98176a289918c5a41978f227ddfa8d283750d3c9306d5977cbc833cf7f12c91",
+        "catalog_and_roles_unchanged": true,
+        "smart_stop_exit": 0
+      },
+      {
+        "receipt": "intelligence-05-receipt.json",
+        "sha256": "b98176a289918c5a41978f227ddfa8d283750d3c9306d5977cbc833cf7f12c91",
+        "catalog_and_roles_unchanged": true,
+        "smart_stop_exit": 0
+      },
+      {
+        "receipt": "intelligence-06-receipt.json",
+        "sha256": "b98176a289918c5a41978f227ddfa8d283750d3c9306d5977cbc833cf7f12c91",
+        "catalog_and_roles_unchanged": true,
+        "smart_stop_exit": 0
+      },
+      {
+        "receipt": "intelligence-red-receipt.json",
+        "sha256": "b98176a289918c5a41978f227ddfa8d283750d3c9306d5977cbc833cf7f12c91",
+        "catalog_and_roles_unchanged": true,
+        "smart_stop_exit": 0
+      },
+      {
+        "receipt": "native-confirm-fix-receipt.json",
+        "sha256": "b98176a289918c5a41978f227ddfa8d283750d3c9306d5977cbc833cf7f12c91",
+        "catalog_and_roles_unchanged": true,
+        "smart_stop_exit": 0
+      },
+      {
+        "receipt": "red-company-receipt.json",
+        "sha256": "b98176a289918c5a41978f227ddfa8d283750d3c9306d5977cbc833cf7f12c91",
+        "catalog_and_roles_unchanged": true,
+        "smart_stop_exit": 0
+      },
+      {
+        "receipt": "relevant-final-receipt.json",
+        "sha256": "b98176a289918c5a41978f227ddfa8d283750d3c9306d5977cbc833cf7f12c91",
+        "catalog_and_roles_unchanged": true,
+        "smart_stop_exit": 0
+      }
+    ],
+    "database_count": 3,
+    "role_count": 16,
+    "other_clients": 0,
+    "cluster_stopped": true,
+    "temporary_baseline_worktree_removed": true,
+    "temporary_node_link_removed": true
+  },
+  "not_run": [
+    "real SAP or vendor-engine/SDK qualification",
+    "real model quality or autonomous Learning",
+    "physical WhatsApp handset",
+    "browser DOM",
+    "installed-wheel runtime journeys for this candidate",
+    "held performance qualification",
+    "GitHub CI"
+  ],
+  "static_checks": {
+    "consolidation": {
+      "exit_code": 0
+    },
+    "ruff_lint": {
+      "exit_code": 0
+    },
+    "new_test_and_renderer_format": {
+      "exit_code": 0
+    },
+    "whitespace": {
+      "exit_code": 0
+    }
+  }
+}

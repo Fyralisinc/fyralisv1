@@ -1,5 +1,78 @@
 # Engineering learnings
 
+## 2026-12-10 — Source-labelled workflows need a durable staff audience
+
+A roster identity and a read grant do not establish that a destination can receive
+all protected inputs. Keep destination denial and correct the configured audience;
+persist the question's label so a cold configuration change cannot disclose it.
+Prove the original reviewed run completes after explicit correction, with its
+rejection, budgets, uncertain-effect guards and original Work identity retained.
+
+Baileys replaces its authenticated account object during login. A previously
+returned socket.user can lack the new LID. Use the current same-account credential
+alias; fromMe alone never authorizes an arbitrary private chat. Provider401 remains
+a real revocation requiring phone-approved repair, not an invitation to reuse auth.
+
+A blanket Unix socketpair denial blocks Tokio before model contact. Exercise the
+actual kernel: allow only connected stream pairs, deny new host Unix clients and
+reconnectable datagram pairs, and prove a stream pair cannot reconnect to a host
+endpoint. Keep failed CLI launches separate from actual HTTP model accounting.
+Historical fixture promises also need their declared frozen clock; in a real-clock
+lab submit a signed future-date correction rather than weakening scheduling guards.
+
+## 2026-12-10 — Same-token replay does not prove cross-channel activation reuse
+
+The earlier duplicate-confirmation check replayed one token. The real phone trial
+correctly exposed a different request producing a different token and another
+installation. Test web-first/WhatsApp-second reviews for every supported method,
+then concurrency, pause/resume and interrupted receipt publication. Preserve exact
+owner, source, method, expiry and delivered-review authority. Store the selected
+installation durably and authorize that exact receipt on delivery; do not rewrite
+past acknowledgements or discard failed runs to make the final counts look clean.
+
+## 2026-12-09 — Separate saved identity, native journeys and actual provider qualification
+
+A keyed saved-account match proves local identity, not an active WhatsApp link. Attempt
+connection and retain native provider logout/revocation as a failure, with zero sends.
+Recorded edge-sent fixture custody can prove native review mechanics but cannot qualify
+a handset. Likewise, pytest supplies candidate plugin import roots that a standalone
+pilot must install/provide explicitly. A host-specific sandbox failure before inference
+is zero-spend setup failure, not an unavailable model or a reason to remove confinement.
+
+Reuse complete retained business witnesses and their native connection pool. Preserve
+fresh authorization checks and tenant reset on every borrow. Larger source fixtures
+must obey each normalizer's page bound, using actual continuation rather than enlarging
+only an upstream fixture bound. [Scope and retained failures](../reports/sap-six-workflow-pilot-20261209.md).
+
+## 2026-12-09 — Separate historical repair authority from current-source readability
+
+Supersession parks mutable old authorization/readiness. Safe repair needs the immutable formerly
+ready decision and accepted custody, plus today's successor authority and both current/historical
+permission labels. Merely removing a current-head check would broaden reads without proving repair.
+Test changed and unchanged snapshot successors, failed generations whose State basis predates the
+immediate predecessor, and a crash after canonical commit before owner acknowledgement.
+
+Handle issuance and exposure must use the same canonical visibility predicate for non-document
+native sources too. Denial after a model read must enter the existing bounded admission/recovery
+path; an uncaught identity-access exception is containment, not complete recovery. Prove zero stale
+writes and subsequent successful correction. Coverage must span both unpublished routes and
+published routes whose semantic admission remains pending.
+
+Keep fixtures current at their producers: actual JSON arrays, explicit author assessment of the
+known issued claim, an independent current-policy oracle and native deletion instead of projection
+mutation. Review complete witness/setup/input changes before updating preservation fingerprints.
+[Executed correction, tests and limits](../reports/sap-b1-state-refresh-20261209.md).
+
+## 2026-12-09 — Include work before durable semantic scope admission
+
+A source revision may pass intake and then fail before a Reconciliation scope exists. Coverage
+derived only from scopes and ASSIMILATE routes incorrectly says there is no known pending work.
+Count visible unpublished revision routes at the existing coverage owner; test the trusted warning
+through both channels, current authority withdrawal/restoration and a frozen Evidence cutoff.
+Do not turn an inaccessible historical predecessor into ordinary readable Evidence to clear this
+warning. Initial State, current-original Q/A, refreshed State and reviewed effects need separate
+acceptance evidence. [Executed failure and correction](../reports/sap-b1-ceo-e2e-20261209.md).
+
 ## 2026-12-10 — Check the HANA client and worker deadline together
 
 HANA uses its communication timeout during connection setup as well as after

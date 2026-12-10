@@ -18,7 +18,7 @@ import pino from "pino";
 import {
   isAdmittedDirectMessage,
   resolvedPhoneSender,
-  selfChatSender,
+  authenticatedSelfChatSender,
 } from "./admission.js";
 import {
   bindDurableCredentialUpdates,
@@ -335,6 +335,7 @@ export class WhatsAppGateway {
     const auth = this.#auth;
     if (!auth) throw new Error("durable WhatsApp auth is unavailable");
     const socket = this.transport.connect({
+      ...(this.config.webVersion ? { version: this.config.webVersion } : {}),
       auth: auth.state,
       browser: Browsers.ubuntu("Fyralis WhatsApp Gateway"),
       logger: providerLogger,
@@ -523,7 +524,7 @@ export class WhatsAppGateway {
     if (!pairedJid) throw new Error("paired WhatsApp identity is unavailable");
     const senderJid =
       this.config.mode === "self-chat"
-        ? selfChatSender(message.key, pairedJid, socket.user?.lid)
+        ? authenticatedSelfChatSender(message.key, socket.user, this.#auth?.state.creds.me)
         : (resolvedPhoneSender(message.key) ??
           jidNormalizedUser(message.key.participant ?? message.key.remoteJid));
     if (!senderJid) {
@@ -531,7 +532,7 @@ export class WhatsAppGateway {
         {
           mode: this.config.mode,
           from_me: message.key.fromMe === true,
-          paired_lid_available: Boolean(socket.user?.lid),
+          paired_lid_available: Boolean(this.#auth?.state.creds.me?.lid),
         },
         "WhatsApp self-chat route not authorized",
       );

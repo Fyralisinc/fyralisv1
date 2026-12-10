@@ -332,7 +332,9 @@
         "tool_execution/028_record_follow_ups.sql",
         "tool_execution/029_record_follow_up_updates.sql",
         "tool_execution/030_record_follow_up_shares.sql",
-        "tool_execution/031_staff_question_settlement.sql"
+        "tool_execution/031_staff_question_settlement.sql",
+        "tool_execution/032_staff_question_access.sql",
+        "tool_execution/033_staff_activation_installation.sql"
       ]
     },
     {
@@ -369,7 +371,8 @@
         "security/029_staff_collections_evidence_authority.sql",
         "security/030_staff_workflow_record_authority.sql",
         "security/031_human_inquiry_reply_authority.sql",
-        "security/032_consolidated_tenant_policy_convergence.sql"
+        "security/032_consolidated_tenant_policy_convergence.sql",
+        "security/033_sap_reconciliation_history.sql"
       ]
     }
   ]
