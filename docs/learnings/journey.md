@@ -2,7 +2,17 @@
 
 Current PR #29 follow-up: the HANA V2 worker allows a bounded tenant handshake
 within the existing native page lease. The engine-specific timing runs outside
-the serialized source configuration.
+the serialized source configuration. The SAP item observer can acknowledge an
+exact historical authorization pair after a newer pair becomes current.
+
+## 2026-12-10 — Recover delayed SAP deliveries
+
+A replay of an already stored SAP delivery can arrive after newer item access
+and lifecycle observations. The SAP observer acknowledges that replay only
+when both historical transition digests match. Current heads and grounding
+readiness retain their existing versions. The forward-migration regression
+now applies a dependency-consistent predecessor before upgrading through the
+published manifest. The manifest and migration SQL are unchanged.
 
 ## 2026-12-09 — Expand the Shaurya SAP read profile
 

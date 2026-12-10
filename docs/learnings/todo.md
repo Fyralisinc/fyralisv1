@@ -1,5 +1,12 @@
 # Explicitly deferred work
 
+## 2026-12-10 — Qualify PR #29 against the populated emulator
+
+The owner resumed provider-free emulator qualification. Full native HANA and
+SQL Server checks cover acquisition, process restart and duplicate replay.
+The independent Collections control, partner SAP configuration, cross-transport
+cutover and Windows SAP SDK remain separate qualification gates.
+
 ## 2026-12-09 — Expand the Shaurya SAP read profile
 
 Run emulator, restart, replay and transport qualification after this draft
