@@ -196,7 +196,7 @@ def read_database_page_v2(
     check_authority: Callable[[], None],
     driver_factory: RealDriverFactory | None = None,
 ) -> SapB1PageV1:
-    """One existing native slot; <=6 actual driver phases, 2s each, total <=16s."""
+    """Read up to six driver phases in one native slot with engine-specific connect limits."""
     if type(config) is not SapB1DatabaseConfigV2 or (
         bounds is not None and bounds != config.bounds
     ):
@@ -233,7 +233,8 @@ def read_database_page_v2(
         worker_target=_worker_v2,
         phases=_phases(config),
         decode=lambda raw: decode_native_extraction_v2(config, raw, expected_cursor_before=cursor),
-        deadline_seconds=16.0,
+        deadline_seconds=config.page_deadline_seconds,
+        connect_timeout_seconds=config.connect_timeout_seconds,
         data_phases=("query", "children"),
         safe_conditions=frozenset(
             {

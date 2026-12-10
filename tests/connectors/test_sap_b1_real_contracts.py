@@ -154,6 +154,14 @@ def test_hana_explicit_tenant_catalog_and_company_schema():
     )
     assert config.database != config.company_db
     assert config.bounds.max_physical_calls == 6 and config.bounds.deadline_seconds == 16.0
+    assert config.bounds.contact_timeout_seconds == 2.0
+    assert (config.connect_timeout_seconds, config.page_deadline_seconds) == (22.0, 36.0)
+    payload = config.model_dump(mode="json")
+    assert "connect_timeout_seconds" not in payload and "page_deadline_seconds" not in payload
+    persisted = SapB1DatabaseConfigV2.model_validate(payload)
+    assert sap_b1_real_authority_digest(persisted) == sap_b1_real_authority_digest(config)
+    sql = SapB1DatabaseConfigV2.model_validate(profile())
+    assert (sql.connect_timeout_seconds, sql.page_deadline_seconds) == (2.0, 16.0)
     with pytest.raises(ValidationError):
         SapB1DatabaseConfigV2.model_validate({**config.model_dump(), "schema_name": "OTHER"})
 

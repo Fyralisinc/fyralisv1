@@ -1,5 +1,13 @@
 # Decision record
 
+## 2026-12-10 — Derive the HANA V2 connection budget at runtime
+
+Apply the extra time to the HANA V2 connect phase and add that same allowance to
+its page deadline. Source configurations keep the canonical baseline bounds
+because authority admission, cursor and extraction headers, replay and cutover all
+bind their serialized authority digest. The runtime derives the HANA V2 exception
+from the approved engine without introducing a configuration override.
+
 ## 2026-12-09 — Expand the Shaurya SAP read profile
 
 Use a separate workflow profile for the wider native reads so retained core and

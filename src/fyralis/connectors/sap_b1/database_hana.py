@@ -24,7 +24,7 @@ from typing import Any
 from .alternate_types import SapB1DatabaseConfigV1
 from .database import items_query
 from .database_metadata_v2 import RealDatabaseSessionV2
-from .real_types import SapB1DatabaseConfigV2
+from .real_types import HANA_V2_CLIENT_TIMEOUT_MS, SapB1DatabaseConfigV2
 from .types import SapB1CredentialsV1, SapB1Failure
 
 CLIENT_VERSION = "2.28.22"
@@ -153,6 +153,9 @@ class HdbcliFactory:
             _verify(native, config.driver_profile.artifact_sha256)
         except (OSError, ImportError, ValueError):
             raise SapB1Failure("database_driver_profile_mismatch") from None
+        timeout_ms = (
+            HANA_V2_CLIENT_TIMEOUT_MS if isinstance(config, SapB1DatabaseConfigV2) else 2000
+        )
         try:
             connection = dbapi.connect(
                 address=config.host,
@@ -170,9 +173,11 @@ class HdbcliFactory:
                 sslKeyStore=str(key_store),
                 sslUseDefaultTrustStore=False,
                 sslMinProtocolVersion="TLS12",
-                connectTimeout=2000,
-                nodeConnectTimeout=2000,
-                communicationTimeout=2000,
+                connectTimeout=timeout_ms,
+                nodeConnectTimeout=timeout_ms,
+                # The driver also uses this setting while connecting. The parent
+                # supervisor still caps each subsequent phase at two seconds.
+                communicationTimeout=timeout_ms,
                 reconnect=False,
                 allowReconnectOnSelect=False,
                 distribution="OFF",

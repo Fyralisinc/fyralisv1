@@ -1,5 +1,9 @@
 # Implementation journey
 
+Current PR #29 follow-up: the HANA V2 worker allows a bounded tenant handshake
+within the existing native page lease. The engine-specific timing runs outside
+the serialized source configuration.
+
 ## 2026-12-09 — Expand the Shaurya SAP read profile
 
 The draft now implements dispatch, credit and reconciliation, production,
@@ -40668,3 +40672,11 @@ A fresh blind run with the corrected signed-reply profile kept the Tamarind bank
 ## 2026-12-05 — Shared inquiry for missing workflow evidence
 
 Collections and Dispatch now admit evidence needs from reviewed source rows and use the native inquiry and inbox. A signed answer augments the same inquiry. The workflow resolves it on the matching bank export or receiving record. The signed provider-free gates check a single delivery, the reported reply, the distinct source resolution and read permissions.
+
+## 2026-12-10 — Bound SAP HANA V2 connection setup
+
+The HANA client gets 20 seconds for connect, node connect and communication during
+the tenant handshake. The parent permits 22 seconds for connect and 36 seconds
+for the page within the 60-second native lease. Each other driver phase retains
+its two-second parent cap. This change preserves the serialized authority, replay
+and capture formats, contact counts, and the SQL Server, DI API and V1 timing.

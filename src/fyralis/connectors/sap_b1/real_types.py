@@ -28,6 +28,7 @@ from .types import SapB1Failure, SapB1Resource, sap_b1_canonical_json
 
 Sha256 = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 Port = Annotated[int, Field(ge=1, le=65535)]
+HANA_V2_CLIENT_TIMEOUT_MS = 20_000
 
 
 class SapB1RealBoundsV2(Contract):
@@ -60,6 +61,8 @@ class SapB1RealBoundsV2(Contract):
 
 
 class SapB1DatabaseBoundsV2(SapB1RealBoundsV2):
+    """Canonical baseline limits bound into existing authority and custody artifacts."""
+
     max_header_calls: Literal[1] = 1
     max_child_calls: Literal[1] = 1
     max_physical_calls: Literal[6] = 6
@@ -160,6 +163,20 @@ class SapB1DatabaseConfigV2(_RealConfigV2):
         "sap-b1-workflows-select-v1",
     ]
     bounds: SapB1DatabaseBoundsV2 = Field(default_factory=SapB1DatabaseBoundsV2)
+
+    @property
+    def connect_timeout_seconds(self) -> float:
+        if self.engine == "hana":
+            # Allow the client handshake plus time for the worker to return its result.
+            return HANA_V2_CLIENT_TIMEOUT_MS / 1000 + self.bounds.contact_timeout_seconds
+        return self.bounds.contact_timeout_seconds
+
+    @property
+    def page_deadline_seconds(self) -> float:
+        # The HANA handshake gets extra time in the supervisor's existing page budget.
+        return self.bounds.deadline_seconds + (
+            self.connect_timeout_seconds - self.bounds.contact_timeout_seconds
+        )
 
     @model_validator(mode="after")
     def exact_database_profile(self) -> SapB1DatabaseConfigV2:

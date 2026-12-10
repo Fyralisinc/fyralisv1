@@ -79,6 +79,8 @@ class RealFixtureFactory:
     def __call__(self, config, credentials):
         session = RealFixtureSession(self.path, config, self.fault, self.count, self.lines)
         session.event("connect")
+        if self.fault == "slow_connect":
+            clock.sleep(2.2)
         return session
 
 
@@ -310,6 +312,21 @@ def test_child_and_response_bounds_reject_then_correct(tmp_path, count, lines, f
     assert caught.value.kind == kind
     page = read(config, tmp_path / "corrected", count=8, lines=16)
     assert len(page.records) == 8 and sum(len(r["DocumentLines"]) for r in page.records) == 128
+
+
+def test_hana_slow_connect_succeeds_with_query_timeout_still_bounded(tmp_path):
+    config = config_v2("Orders", "hana")
+    path = tmp_path / "slow_connect"
+    assert read(config, path, fault="slow_connect").physical_contacts == 6
+    assert trace(path).count("connect") == trace(path).count("close") == 1
+
+    path = tmp_path / "slow_query"
+    start = clock.monotonic()
+    with pytest.raises(SapB1Failure, match="database_timeout"):
+        read(config, path, fault="header_hang")
+    assert clock.monotonic() - start < 7 and not multiprocessing.active_children()
+    assert trace(path).count("connect") == 1
+    assert read(config, tmp_path / "corrected").records
 
 
 @pytest.mark.parametrize("fault", ["child_hang", "cancel_hang", "cleanup", "cleanup_hang"])

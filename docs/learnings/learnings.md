@@ -1,5 +1,12 @@
 # Engineering learnings
 
+## 2026-12-10 — Check the HANA client and worker deadline together
+
+HANA uses its communication timeout during connection setup as well as after
+login. The earlier trial that raised only the connect and node settings still
+failed during the handshake. Allow time for all three client settings while
+keeping an independent parent deadline for each post-connect phase.
+
 ## 2026-12-07 — Prove stable identity, complete reviews and actual gateway consumers
 
 Do not hash a serialized permission policy into installation identity. Frozenset iteration changed

@@ -227,6 +227,13 @@ def test_hana_pinned_factory_selects_real_session_after_existing_connection(hana
         update={"driver_profile": hana.config.driver_profile, "tls": hana.config.tls}
     )
     session = hana.factory(config, hana.credentials)
+    options = next(item[1] for item in hana.trace if item[0] == "connect")
+    assert (
+        options["connectTimeout"],
+        options["nodeConnectTimeout"],
+        options["communicationTimeout"],
+    ) == (20_000, 20_000, 20_000)
+    assert options["reconnect"] is options["allowReconnectOnSelect"] is False
     assert type(session) is RealDatabaseSessionV2
     assert session.identity() == (config.database, config.schema_name)
     assert session.select(*fixed_query_v2(config.resource, config.engine, config.schema_name)) == ()
