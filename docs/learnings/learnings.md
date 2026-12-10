@@ -1,5 +1,28 @@
 # Engineering learnings
 
+## 2026-12-10 — Check SAP field promises and child identities independently
+
+A broad native schema and passing generated fixtures did not ensure the requested
+semantics: 45 initial child keys were wrong, while BP territory, freight, payment
+open balances and additional preferred vendors were absent. Verify official PRIMARY
+indexes separately from parent foreign keys, preserve an independent URL/page-hash
+oracle and assert each requested field/type/child contract directly. Counts and
+fixtures generated from the implementation cannot establish completeness.
+
+A manifest edit during a spawned-reader test can put the parent and fresh child on
+different contracts; retain the rejection and rerun against frozen source. Installed
+imports caught force-inclusion moving a required resource out of its canonical
+package path; a source inventory alone had passed. Build from the installed helper
+working directory so nested global.json pins are actually honored, and verify the
+exact SDK rather than a channel's newer patch.
+
+Cutover must inspect both predecessor and target format. A native-shaped generic
+Service Layer payload can otherwise pass an exact native comparator and approve an
+unsupported semantic conversion. Refuse the format pair explicitly before persistence,
+then prove the supported corrected native upgrade through the actual owner.
+[Failure and correction record](../reports/sap-b1-resource-expansion-20261210.md).
+
+
 ## 2026-12-10 — Source-labelled workflows need a durable staff audience
 
 A roster identity and a read grant do not establish that a destination can receive

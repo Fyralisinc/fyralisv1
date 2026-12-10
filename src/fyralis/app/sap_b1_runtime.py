@@ -47,6 +47,8 @@ from fyralis.connectors.runtime import (
     RawObjectReader,
     RawObjectStore,
 )
+from fyralis.connectors.sap_b1.real_types_v3 import SapB1ExpandedConfigV3
+from fyralis.connectors.sap_b1.resource_catalog import RESOURCE_CATALOG
 from fyralis.connectors.sap_b1.types import SapB1BoundsV1
 
 
@@ -136,7 +138,10 @@ def compose_sap_b1_poll_role_process(
 def build_sap_b1_raw_worker_v1(
     *,
     bindings: dict[
-        tuple[str, str], tuple[SapB1ConfigV1 | SapB1AlternateConfig | SapB1RealConfigV2, ...]
+        tuple[str, str],
+        tuple[
+            SapB1ConfigV1 | SapB1AlternateConfig | SapB1RealConfigV2 | SapB1ExpandedConfigV3, ...
+        ],
     ],
     consumer: RawDeliveryConsumer,
     objects: RawObjectReader,
@@ -184,7 +189,10 @@ def build_sap_b1_evidence_worker_v1(
     cluster_id: str,
     clock: Callable[[], datetime],
     bindings: dict[
-        tuple[str, str], tuple[SapB1ConfigV1 | SapB1AlternateConfig | SapB1RealConfigV2, ...]
+        tuple[str, str],
+        tuple[
+            SapB1ConfigV1 | SapB1AlternateConfig | SapB1RealConfigV2 | SapB1ExpandedConfigV3, ...
+        ],
     ]
     | None = None,
 ) -> EvidenceCoordinatorWorker:
@@ -253,11 +261,12 @@ def _read_bounded_json(path: str, *, limit: int, private: bool = False) -> objec
 def _approved_configuration(
     config_path: str,
 ) -> tuple[
-    AcquisitionInstallationV1, tuple[SapB1ConfigV1 | SapB1AlternateConfig | SapB1RealConfigV2, ...]
+    AcquisitionInstallationV1,
+    tuple[SapB1ConfigV1 | SapB1AlternateConfig | SapB1RealConfigV2 | SapB1ExpandedConfigV3, ...],
 ]:
     from fyralis.app.sap_b1_source_composition import authority_digest, parse_config
 
-    public = _read_bounded_json(config_path, limit=65536)
+    public = _read_bounded_json(config_path, limit=8192 * len(RESOURCE_CATALOG))
     if not isinstance(public, dict) or set(public) != {"installation", "configs"}:
         raise ValueError("SAP public configuration requires installation and configs")
     if not isinstance(public["configs"], list):
@@ -269,7 +278,7 @@ def _approved_configuration(
         raise ValueError("SAP approved configuration binding differs") from None
     if (
         not configs
-        or len(configs) > 4
+        or len(configs) > len(RESOURCE_CATALOG)
         or len({c.resource for c in configs}) != len(configs)
         or len({type(c) for c in configs}) != 1
         or installation.source_type != "sap_b1"
@@ -442,7 +451,7 @@ def compose_configured_sap_b1_role_process(
         resources.callback(publisher.close)
 
         def alternate_reader(
-            config: SapB1AlternateConfig | SapB1RealConfigV2,
+            config: SapB1AlternateConfig | SapB1RealConfigV2 | SapB1ExpandedConfigV3,
         ) -> Callable[[str, Callable[[], None]], SapB1PageV1]:
             def read(cursor: str, check: Callable[[], None]) -> SapB1PageV1:
                 from fyralis.app.sap_b1_source_composition import read_source_page

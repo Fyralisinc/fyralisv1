@@ -32,11 +32,18 @@ from .alternate_types import (
 )
 from .extraction import decode_extraction
 from .extraction_v2 import decode_native_extraction_v2
+from .extraction_v3 import decode_native_extraction_v3
 from .real_types import (
     SapB1DatabaseConfigV2,
     SapB1DiApiConfigV2,
     SapB1RealConfigV2,
     sap_b1_real_authority_digest,
+)
+from .real_types_v3 import (
+    SapB1DatabaseConfigV3,
+    SapB1DiApiConfigV3,
+    SapB1ExpandedConfigV3,
+    sap_b1_expanded_authority_digest,
 )
 from .service_layer import decode_page
 from .service_layer import read_page as read_page
@@ -59,7 +66,7 @@ class ObjectReader(Protocol):
 class SapB1CloudExecutorV1:
     state: PostgresAcquisitionState
     installation: AcquisitionInstallationV1
-    config: SapB1ConfigV1 | SapB1AlternateConfig | SapB1RealConfigV2
+    config: SapB1ConfigV1 | SapB1AlternateConfig | SapB1RealConfigV2 | SapB1ExpandedConfigV3
     resolve_credential: Callable[[str], SapB1CredentialsV1]
     objects: RawObjectStore
     reader: ObjectReader
@@ -78,6 +85,8 @@ class SapB1CloudExecutorV1:
         return (
             sap_b1_authority_digest(self.config)
             if isinstance(self.config, SapB1ConfigV1)
+            else sap_b1_expanded_authority_digest(self.config)
+            if isinstance(self.config, (SapB1DatabaseConfigV3, SapB1DiApiConfigV3))
             else sap_b1_real_authority_digest(self.config)
             if isinstance(self.config, (SapB1DatabaseConfigV2, SapB1DiApiConfigV2))
             else sap_b1_alternate_authority_digest(self.config)
@@ -91,13 +100,25 @@ class SapB1CloudExecutorV1:
             else {"database": "sap_b1_database_poll", "di_api": "sap_b1_di_api_poll"}[
                 self.config.method
             ]
-            if isinstance(self.config, (SapB1DatabaseConfigV2, SapB1DiApiConfigV2))
+            if isinstance(
+                self.config,
+                (
+                    SapB1DatabaseConfigV2,
+                    SapB1DiApiConfigV2,
+                    SapB1DatabaseConfigV3,
+                    SapB1DiApiConfigV3,
+                ),
+            )
             else alternate_ingress(self.config)
         )
 
     def decode_retained_page(self, raw: bytes, *, cursor_before: str | None = None) -> SapB1PageV1:
         if isinstance(self.config, SapB1ConfigV1):
             return decode_page(self.config, raw, self.bounds)
+        if isinstance(self.config, (SapB1DatabaseConfigV3, SapB1DiApiConfigV3)):
+            return decode_native_extraction_v3(
+                self.config, raw, expected_cursor_before=cursor_before
+            )
         if isinstance(self.config, (SapB1DatabaseConfigV2, SapB1DiApiConfigV2)):
             return decode_native_extraction_v2(
                 self.config, raw, expected_cursor_before=cursor_before

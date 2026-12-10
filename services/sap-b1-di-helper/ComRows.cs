@@ -6,10 +6,10 @@ internal readonly struct SdkTextCell
     internal bool IsSqlNull { get; }
     internal string? Text { get; }
     SdkTextCell(bool isSqlNull, string? text) { IsSqlNull = isSqlNull; Text = text; }
-    internal static SdkTextCell FromVariant(object? value)
+    internal static SdkTextCell FromVariant(object? value, int maximum = 4096)
     {
         if (value is null or DBNull) return new(true, null);
-        if (value is not string text || text.Length > 4096) throw new DiAutomationFailure("di_string_variant_required");
+        if (value is not string text || text.Length > maximum) throw new DiAutomationFailure("di_string_variant_required");
         try { _ = new UnicodeEncoding(false, false, true).GetByteCount(text); }
         catch (EncoderFallbackException) { throw new DiAutomationFailure("di_invalid_unicode"); }
         return new(false, text);
@@ -40,7 +40,7 @@ internal static class ComRows
         DiAutomationFailure? primary = null;
         try
         {
-            if (columns is < 1 or > 48 || maximumRows is < 1 or > 160)
+            if (columns < 1 || columns > (ledger.Expanded ? 2048 : 48) || maximumRows < 1 || maximumRows > (ledger.Expanded ? 4096 : 160))
                 throw new DiAutomationFailure("di_query_profile_mismatch");
             ledger.ColumnCount();
             if (rows.ColumnsCount != columns)
@@ -57,7 +57,7 @@ internal static class ComRows
                 for (int ordinal = 0; ordinal < columns; ordinal++)
                 {
                     ledger.Cell();
-                    values[ordinal] = SdkTextCell.FromVariant(rows.Value(ordinal));
+                    values[ordinal] = SdkTextCell.FromVariant(rows.Value(ordinal), ledger.Expanded ? 262144 : 4096);
                 }
                 result.Add(values);
                 ledger.Move();

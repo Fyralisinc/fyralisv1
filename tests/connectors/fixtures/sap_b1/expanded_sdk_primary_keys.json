@@ -1,0 +1,928 @@
+{
+  "source": "SAP Business One SDK 10.0 Database Tables Reference",
+  "retrieved_date": "2026-12-10",
+  "tables": {
+    "ATC1": {
+      "primary_key": [
+        "AbsEntry",
+        "Line"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/ATC1.html",
+      "retrieved_page_sha256": "f95d9c917d019a7e165e3518b1917ae84dbda3ddad6243e3d52c2297e19e787d"
+    },
+    "BNK1": {
+      "primary_key": [
+        "IdNumber",
+        "BSLine",
+        "ListLineID"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/BNK1.html",
+      "retrieved_page_sha256": "e5c20f6ff63afb6b784d4e41a1a7507c58cb2b9dc2dee7621c1dbcfb01062542"
+    },
+    "CRD1": {
+      "primary_key": [
+        "CardCode",
+        "Address",
+        "AdresType"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/CRD1.html",
+      "retrieved_page_sha256": "6a20e33444ab2157245d3f6606e43daaead7a0cc265140dd35e6a8f3c54c1e6c"
+    },
+    "DLN1": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/DLN1.html",
+      "retrieved_page_sha256": "2fd14a18f42f8c77c1912507a276e39a41cd56538e96709b6afa29a47a2d5aaf"
+    },
+    "DLN16": {
+      "primary_key": [
+        "AbsEntry",
+        "LineNum",
+        "SnBIndex"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/DLN16.html",
+      "retrieved_page_sha256": "d20437fafeca6d2c2d08dbcfe889485416ad2fbd2d44107b1fb2943cbfe3cba0"
+    },
+    "DLN19": {
+      "primary_key": [
+        "DocEntry",
+        "BinAllocSe"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/DLN19.html",
+      "retrieved_page_sha256": "418412b0a28140ca2b999eb775a05e35053c2e2a28599024ff71e6a45f48d978"
+    },
+    "DLN21": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum",
+        "RefType"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/DLN21.html",
+      "retrieved_page_sha256": "e3a5587c1c77aa628cff826edfccf598f855aeba7bebc2834b6344c02d052f9b"
+    },
+    "DLN3": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/DLN3.html",
+      "retrieved_page_sha256": "ea721a16c2573a871e62c5afe8bc3bef03e65890f2fe7652766bceca521cd6e9"
+    },
+    "IGE1": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/IGE1.html",
+      "retrieved_page_sha256": "dfc587766854a10704364d51836b72742acd9ae0c5c28744ae3e33a86287ffb1"
+    },
+    "IGE16": {
+      "primary_key": [
+        "AbsEntry",
+        "LineNum",
+        "SnBIndex"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/IGE16.html",
+      "retrieved_page_sha256": "5ae8b45a1529dcc546b2323920b1a6344754560f6cf95431b52f3003d1644707"
+    },
+    "IGE19": {
+      "primary_key": [
+        "DocEntry",
+        "BinAllocSe"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/IGE19.html",
+      "retrieved_page_sha256": "693c565e44a4990171922ac2a983cb310bd2c3da36ad97d1021857d3ca1e6b6c"
+    },
+    "IGE21": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum",
+        "RefType"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/IGE21.html",
+      "retrieved_page_sha256": "883c68902ae25d557403f0c014f2621826b2a6f57e3451799a4ff6cedbb7e127"
+    },
+    "IGE3": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/IGE3.html",
+      "retrieved_page_sha256": "89d3c0a7c4df4fdccf08ba5aa128a2782dead0e50c328d50794321acfafa7d3f"
+    },
+    "IGN1": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/IGN1.html",
+      "retrieved_page_sha256": "ec1686456e96b84e223b87bb85fe6144e27202912ebe1e311ecd906ebd77d43b"
+    },
+    "IGN16": {
+      "primary_key": [
+        "AbsEntry",
+        "LineNum",
+        "SnBIndex"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/IGN16.html",
+      "retrieved_page_sha256": "7c619373021d483c03d30506cc02b0c510b8159358c119218169dd9f55cbdf6e"
+    },
+    "IGN19": {
+      "primary_key": [
+        "DocEntry",
+        "BinAllocSe"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/IGN19.html",
+      "retrieved_page_sha256": "34fefb0e0d952996fc345a67a085f6d91630a47f0282d8ff9e70e04f71c8e908"
+    },
+    "IGN21": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum",
+        "RefType"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/IGN21.html",
+      "retrieved_page_sha256": "5b163a06d766dd8c58e80d6a1d02debd4106b837bd541c0b0f646e38388b4bcd"
+    },
+    "IGN3": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/IGN3.html",
+      "retrieved_page_sha256": "2dfcb226176978f016b671a667d65ae4f9501cc92aa86583954de5ea4a77b40f"
+    },
+    "INC1": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/INC1.html",
+      "retrieved_page_sha256": "6e4499b72fd0149dc782d52ca531524914708fb4b5644128a29fd7999de52c26"
+    },
+    "INV1": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/INV1.html",
+      "retrieved_page_sha256": "6b86307ddb3b8268bbddf9009a79a607584d3c6a5db246db23ab1b800ad1edb2"
+    },
+    "INV16": {
+      "primary_key": [
+        "AbsEntry",
+        "LineNum",
+        "SnBIndex"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/INV16.html",
+      "retrieved_page_sha256": "439f1c91a6cdef0549c739c9d7357615aa16a6d94fcc268b54eac833d8db100d"
+    },
+    "INV19": {
+      "primary_key": [
+        "DocEntry",
+        "BinAllocSe"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/INV19.html",
+      "retrieved_page_sha256": "7b2ea5051e0fda537f7c13f1ab89ab9e16e885cf196c9515b96075879153b2e6"
+    },
+    "INV21": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum",
+        "RefType"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/INV21.html",
+      "retrieved_page_sha256": "c45795359fe76156f8f687c0c26aae04ec768bcdabc28696f37a60a7990fd968"
+    },
+    "INV3": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/INV3.html",
+      "retrieved_page_sha256": "811f3c1720214d16a3cac31286dc45aa5464e0262285b05c29246ffaa50a578c"
+    },
+    "ITM1": {
+      "primary_key": [
+        "ItemCode",
+        "PriceList"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/ITM1.html",
+      "retrieved_page_sha256": "e56a465e6a2b9315e0413e3c5fb397a40af42d210209b55a725d703515f83909"
+    },
+    "ITR1": {
+      "primary_key": [
+        "ReconNum",
+        "LineSeq"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/ITR1.html",
+      "retrieved_page_sha256": "ddfe26a8169d6d867b421cb82bab9a6db010a180aeca209c7a6526c2c8e94fc5"
+    },
+    "ITT1": {
+      "primary_key": [
+        "Father",
+        "ChildNum"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/ITT1.html",
+      "retrieved_page_sha256": "3b12bfedaa0c0046177eb96186af0bbe0cb2b16ac53461152d4acad25d08debe"
+    },
+    "JDT1": {
+      "primary_key": [
+        "TransId",
+        "Line_ID"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/JDT1.html",
+      "retrieved_page_sha256": "c39ddcaea31e505430d5215dcc75e8260032d53933f6c05db12aaf50e51648af"
+    },
+    "OACT": {
+      "primary_key": [
+        "AcctCode"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/OACT.html",
+      "retrieved_page_sha256": "49ed5c676a41d03e73dca3e91fdced8442a01fc31c55b5c05561f02d47b082b5"
+    },
+    "OATC": {
+      "primary_key": [
+        "AbsEntry"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/OATC.html",
+      "retrieved_page_sha256": "7723bb20695158dbf9a6fcac422ba476d7a5ae35c37b1486ca5a0ac894808f02"
+    },
+    "OBNH": {
+      "primary_key": [
+        "IdNumber"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/OBNH.html",
+      "retrieved_page_sha256": "cd84f0a947dbeed28ae15c1e91d746902b62c5dc84bac2565ab54963eeb42645"
+    },
+    "OBNK": {
+      "primary_key": [
+        "AcctCode",
+        "Sequence"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/OBNK.html",
+      "retrieved_page_sha256": "141e0e353f9d9f4a71f2e5ed97b98497492746911a30397da75f44ba3d0390f5"
+    },
+    "OCLG": {
+      "primary_key": [
+        "ClgCode"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/OCLG.html",
+      "retrieved_page_sha256": "407dd3dbead8ef6b105ccb60555681de4d18c16e19fde0abea192a56baae8f6d"
+    },
+    "OCPR": {
+      "primary_key": [
+        "CntctCode"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/OCPR.html",
+      "retrieved_page_sha256": "0d5983d3f1f12f6b08988bcd0f65ad588f5ae2a8c3048baadd11e71a10bb9a82"
+    },
+    "OCRB": {
+      "primary_key": [
+        "Country",
+        "BankCode",
+        "Account",
+        "CardCode"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/OCRB.html",
+      "retrieved_page_sha256": "4225acde728279bc8b040586cb556b739741dc724f83b259e4e804bea268a601"
+    },
+    "OCRD": {
+      "primary_key": [
+        "CardCode"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/OCRD.html",
+      "retrieved_page_sha256": "c4fc5ca91152af1eb1e95e105da8b2f341d4a2da19d8598b94ef4ee5058c2c03"
+    },
+    "ODLN": {
+      "primary_key": [
+        "DocEntry"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/ODLN.html",
+      "retrieved_page_sha256": "eea0e37e7f36c9939cdac7c1a3ac8cfd673cbfc1e365ed026d64d3dd7137749a"
+    },
+    "OHEM": {
+      "primary_key": [
+        "empID"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/OHEM.html",
+      "retrieved_page_sha256": "cdbeeb3f6ed22ed6bd46f0a941caab86eba9c5d060ef125c72e469181a65f78c"
+    },
+    "OIGE": {
+      "primary_key": [
+        "DocEntry"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/OIGE.html",
+      "retrieved_page_sha256": "6f18191e10828ff812288f60924b428946ab15b478c71245958605f477de6e35"
+    },
+    "OIGN": {
+      "primary_key": [
+        "DocEntry"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/OIGN.html",
+      "retrieved_page_sha256": "c71c35fc9f2754f402afcca8f033b4d1c1a91245f965295ebfd85775389b2e85"
+    },
+    "OINC": {
+      "primary_key": [
+        "DocEntry"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/OINC.html",
+      "retrieved_page_sha256": "1ea5715a32197bfb0502afb062ae9261f30ab98937473359bdcd546224068af7"
+    },
+    "OINV": {
+      "primary_key": [
+        "DocEntry"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/OINV.html",
+      "retrieved_page_sha256": "7ea470c6fe2f50e1fdf16d853ce234a85d4109da802bc8d2ac914637bea63126"
+    },
+    "OITM": {
+      "primary_key": [
+        "ItemCode"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/OITM.html",
+      "retrieved_page_sha256": "d1682b1740b39654fa1056df2fd53bc74bf940646238adb59f3485bda8d7e80a"
+    },
+    "OITR": {
+      "primary_key": [
+        "ReconNum"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/OITR.html",
+      "retrieved_page_sha256": "94c9b462b7a216f09f336f08971ab196ea3e7a46962b49fd7acc42ad710b0a02"
+    },
+    "OITT": {
+      "primary_key": [
+        "Code"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/OITT.html",
+      "retrieved_page_sha256": "b438dbd5813abed0fa7885405a1b0b38303ed1e0691c60227acb51787a425425"
+    },
+    "OITW": {
+      "primary_key": [
+        "ItemCode",
+        "WhsCode"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/OITW.html",
+      "retrieved_page_sha256": "6d175efa7ddce9ff3e63e7796ef661b6c129d54e47c4bf3d6127e979c76d504b"
+    },
+    "OJDT": {
+      "primary_key": [
+        "TransId"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/OJDT.html",
+      "retrieved_page_sha256": "bc14c7094048b14cb7acb7ed354bfd4e9144f956d2b41101970d283b985d6fa4"
+    },
+    "OOPR": {
+      "primary_key": [
+        "OpprId"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/OOPR.html",
+      "retrieved_page_sha256": "fac9e89733629d143e22f2f565bbaf8155994885ce9bf086a150db20279bc3fe"
+    },
+    "OPCH": {
+      "primary_key": [
+        "DocEntry"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/OPCH.html",
+      "retrieved_page_sha256": "76731a6f6157d84cf1e5b0ae6576b0079b5f5ca01d52f7c110c65ad1d2b08fd4"
+    },
+    "OPDN": {
+      "primary_key": [
+        "DocEntry"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/OPDN.html",
+      "retrieved_page_sha256": "cc643d08624866415fe27ec6bbb9f610ddb3d6ec074509478ae9884db02171f3"
+    },
+    "OPKL": {
+      "primary_key": [
+        "AbsEntry"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/OPKL.html",
+      "retrieved_page_sha256": "09b4ebda175b4a1d07125f45416a6d6e518811fcba64984b52b4d8c7bf797e0c"
+    },
+    "OPLN": {
+      "primary_key": [
+        "ListNum"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/OPLN.html",
+      "retrieved_page_sha256": "ad7316a06ba52efe98b534d35de017e1efe349e80fcd5c0ba7c28e0b880ecc8c"
+    },
+    "OPOR": {
+      "primary_key": [
+        "DocEntry"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/OPOR.html",
+      "retrieved_page_sha256": "a1799841abb73c0aab5b630456f0c222e6eada3feded82f9c3be535b362d3297"
+    },
+    "OPR1": {
+      "primary_key": [
+        "OpprId",
+        "Line"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/OPR1.html",
+      "retrieved_page_sha256": "843410f3d2be4293badc09792743faa3e150ba69bce1ff87964a4d6299a2b03e"
+    },
+    "OQUT": {
+      "primary_key": [
+        "DocEntry"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/OQUT.html",
+      "retrieved_page_sha256": "3bc4254c5a59ccbd0f815d60829b8984ccfd1d45f637ad3bf0145bfa35dc3ad2"
+    },
+    "ORCT": {
+      "primary_key": [
+        "DocEntry"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/ORCT.html",
+      "retrieved_page_sha256": "154681187b764ec4b4b0cb312267232c315942ca996550a606c872a4987b9a7e"
+    },
+    "ORDN": {
+      "primary_key": [
+        "DocEntry"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/ORDN.html",
+      "retrieved_page_sha256": "af1ae387f8c08f7105199ba32be434ff67342f1e31b8d062771dd111155e81eb"
+    },
+    "ORDR": {
+      "primary_key": [
+        "DocEntry"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/ORDR.html",
+      "retrieved_page_sha256": "b1a958cdb4fb45d5b64881656ca3f92cad781b49f7f6e49f028af88699a1ce7d"
+    },
+    "ORIN": {
+      "primary_key": [
+        "DocEntry"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/ORIN.html",
+      "retrieved_page_sha256": "02c6c53dc012fc1d68bf7db2a506e8bcca6da8437a4e27cdd675848ffc994640"
+    },
+    "ORSC": {
+      "primary_key": [
+        "ResCode"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/ORSC.html",
+      "retrieved_page_sha256": "b680023933997d11e312b85ffc7d2fc2ee22fa5ec611b5a7d0eaf63f867df681"
+    },
+    "OSCL": {
+      "primary_key": [
+        "callID"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/OSCL.html",
+      "retrieved_page_sha256": "80dcf33caa9836260bc2873e209dd6676817e8bb547f92d6130e9880308bc26a"
+    },
+    "OSLP": {
+      "primary_key": [
+        "SlpCode"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/OSLP.html",
+      "retrieved_page_sha256": "9d4826cf42aacc209cb9c87068218f6a41f0bc6bdc28d0e2ea40a5b54a34e290"
+    },
+    "OSPP": {
+      "primary_key": [
+        "CardCode",
+        "ItemCode"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/OSPP.html",
+      "retrieved_page_sha256": "6172ac46717b730d4c054ff41115344752b84fa7a7314c0bb0ad954a74510057"
+    },
+    "OVPM": {
+      "primary_key": [
+        "DocEntry"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/OVPM.html",
+      "retrieved_page_sha256": "89786d659886b189d8126009d94576535bed45446c2dabd93cd3a8a43eba9301"
+    },
+    "OWHS": {
+      "primary_key": [
+        "WhsCode"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/OWHS.html",
+      "retrieved_page_sha256": "306627eb6b358990733baeb90464b18051043e19c25ee4156dc220e022f9e2bb"
+    },
+    "OWOR": {
+      "primary_key": [
+        "DocEntry"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/OWOR.html",
+      "retrieved_page_sha256": "b39cb7ebf469f14845ef543688034ddcf0cf54c3e4b8c56eb7dbddf874436719"
+    },
+    "OWTR": {
+      "primary_key": [
+        "DocEntry"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/OWTR.html",
+      "retrieved_page_sha256": "5eb25439c4d1eab5b95d4c9e0fd6642f33663232c834f59ce5d10b7c4f100801"
+    },
+    "PCH1": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/PCH1.html",
+      "retrieved_page_sha256": "048be39e254658e31ba465edcbade4f4bda433bbc9ff04b9a7345d723702f229"
+    },
+    "PCH16": {
+      "primary_key": [
+        "AbsEntry",
+        "LineNum",
+        "SnBIndex"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/PCH16.html",
+      "retrieved_page_sha256": "6b5b107958663e0dd633c8f78f14e000821e797a3cb1c025d10c57a4ef1e3769"
+    },
+    "PCH19": {
+      "primary_key": [
+        "DocEntry",
+        "BinAllocSe"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/PCH19.html",
+      "retrieved_page_sha256": "bc1ff1369c27aee8e236856053794e7f2afa1b82df9e87f2451b38e8b8415ac2"
+    },
+    "PCH21": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum",
+        "RefType"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/PCH21.html",
+      "retrieved_page_sha256": "75729d56582c039187f13f78e3b26d937045094541fa3184d1dbdceadcfc7af0"
+    },
+    "PCH3": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/PCH3.html",
+      "retrieved_page_sha256": "e21f761748a4efd1d9046d46863446276c40a3647ea0e1acad786d4ef8da520c"
+    },
+    "PDN1": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/PDN1.html",
+      "retrieved_page_sha256": "1cde4012107b51dd1ea553eeb097f06a9e7a0235937cd45096b4780f84e05ad4"
+    },
+    "PDN16": {
+      "primary_key": [
+        "AbsEntry",
+        "LineNum",
+        "SnBIndex"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/PDN16.html",
+      "retrieved_page_sha256": "aa819426f426320847ccfc2b318784a0afc61d7bdd3bcf4145356e7b94fa33d8"
+    },
+    "PDN19": {
+      "primary_key": [
+        "DocEntry",
+        "BinAllocSe"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/PDN19.html",
+      "retrieved_page_sha256": "cbfd49b090625a5ccb71c25e4463436df6ff86d7df79de20c3ba7746e87033fd"
+    },
+    "PDN21": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum",
+        "RefType"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/PDN21.html",
+      "retrieved_page_sha256": "9b07f16caff1c576207f372a3661e1b9dc6863bc82dc2bfa648576fe1767edb6"
+    },
+    "PDN3": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/PDN3.html",
+      "retrieved_page_sha256": "cacec20cc8e3d93cde700c45cdcc8b106c0cda24f5861385645cbc7a807c8e9a"
+    },
+    "PKL1": {
+      "primary_key": [
+        "AbsEntry",
+        "PickEntry"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/PKL1.html",
+      "retrieved_page_sha256": "f5ec53af240df0bfec6f40cd54ad326fec4227609e55210513a869c99526662f"
+    },
+    "POR1": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/POR1.html",
+      "retrieved_page_sha256": "d618e8560bfcf01c3fa67b9130ae9be35848a07cd48ad294597a5c67c0b1d00e"
+    },
+    "POR21": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum",
+        "RefType"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/POR21.html",
+      "retrieved_page_sha256": "daae193ff6a918a328ceac0db2d755b7f0a5471c91981a0f85b84bc5390a108c"
+    },
+    "POR3": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/POR3.html",
+      "retrieved_page_sha256": "11a245a1f2087177d8f74fdc20a8954f39337dc5392bc725ec37111ab497b6a2"
+    },
+    "QUT1": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/QUT1.html",
+      "retrieved_page_sha256": "c6b37e2a3ee3d06ba29a41072ce2367f6becc6c1e813a906b509c60fbdfbf379"
+    },
+    "QUT21": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum",
+        "RefType"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/QUT21.html",
+      "retrieved_page_sha256": "0b0f2008fe7543a612c524357a1e19cbcfa7e0aeb0eb29abcbb096591191e286"
+    },
+    "QUT3": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/QUT3.html",
+      "retrieved_page_sha256": "bbb2761507d2161d2e89fbd940c201341418b589cecae6d0ab82bbc2d4d7683f"
+    },
+    "RCT1": {
+      "primary_key": [
+        "DocNum",
+        "LineID"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/RCT1.html",
+      "retrieved_page_sha256": "c6304aedcec9c61f02aad93cd2b086c227d6dd394d3fd430ec18ce253634e30e"
+    },
+    "RCT2": {
+      "primary_key": [
+        "DocNum",
+        "InvoiceId"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/RCT2.html",
+      "retrieved_page_sha256": "c484875fd272b5578ba6d4661cca12a0c6ec7ea1c0ffb56ea9dfec452c970324"
+    },
+    "RCT3": {
+      "primary_key": [
+        "DocNum",
+        "LineID"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/RCT3.html",
+      "retrieved_page_sha256": "1ba6c9534faced6cd52e636aae07aa3d53beb0732ff8f97a3c3bdfa6e2e6a164"
+    },
+    "RCT4": {
+      "primary_key": [
+        "DocNum",
+        "LineId"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/RCT4.html",
+      "retrieved_page_sha256": "49585efaf924a74489012c812b2360785eb9882fafed2f521a943945a9a11ee3"
+    },
+    "RDN1": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/RDN1.html",
+      "retrieved_page_sha256": "1a9e04267ada3ff692e3a4c7ae943bcd8a9a0730a3884d5c2749fe3258853cc3"
+    },
+    "RDN16": {
+      "primary_key": [
+        "AbsEntry",
+        "LineNum",
+        "SnBIndex"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/RDN16.html",
+      "retrieved_page_sha256": "2676dd850257e31e97a4040ff60cabc9ecd86a5f63ac748808952841ad0ccae9"
+    },
+    "RDN19": {
+      "primary_key": [
+        "DocEntry",
+        "BinAllocSe"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/RDN19.html",
+      "retrieved_page_sha256": "d7f37aa7993e7a138c4606fe2ff9701cc9fd03fd86b3aea44550c05fe62b00a8"
+    },
+    "RDN21": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum",
+        "RefType"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/RDN21.html",
+      "retrieved_page_sha256": "fdfecb604cb445c2bc83a2816f016194727a2f526ce7c4920c27c8861c741766"
+    },
+    "RDN3": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/RDN3.html",
+      "retrieved_page_sha256": "e553c5eae686fe61d4a665171b90212e9db85c182552e45759a75f26930781c1"
+    },
+    "RDR1": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/RDR1.html",
+      "retrieved_page_sha256": "78e0df8990d7f1d60805ecb864c5db272b2eb1411900da5caf333a871f18a468"
+    },
+    "RDR21": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum",
+        "RefType"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/RDR21.html",
+      "retrieved_page_sha256": "8a8bedcbad2de71c0c7212eec9a0ee90a6b65db8d6b350ba5df880dcbe43d4cc"
+    },
+    "RDR3": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/RDR3.html",
+      "retrieved_page_sha256": "520df3cdcf31bee19b1d8fed34c1cf62ffb6ad4681a8b52f022218600b45858a"
+    },
+    "RIN1": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/RIN1.html",
+      "retrieved_page_sha256": "6e40f267c8e1da1a5c25cfcdcee932e19361f1a3c3283204b3b482f62d91231c"
+    },
+    "RIN16": {
+      "primary_key": [
+        "AbsEntry",
+        "LineNum",
+        "SnBIndex"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/RIN16.html",
+      "retrieved_page_sha256": "50f1b1b4c7c627a1e1d556927be6766e5febeee3f8bb69492563d94c179dcd63"
+    },
+    "RIN19": {
+      "primary_key": [
+        "DocEntry",
+        "BinAllocSe"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/RIN19.html",
+      "retrieved_page_sha256": "95f8f2e298db10d905703df54189bff0d18063e48a43d79f656f11be8f006f30"
+    },
+    "RIN21": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum",
+        "RefType"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/RIN21.html",
+      "retrieved_page_sha256": "7b473080b2229b7de293fab776217501bfc7d91d559bee1009dd074eb9217139"
+    },
+    "RIN3": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/RIN3.html",
+      "retrieved_page_sha256": "9f713669202a821b95a4c4a7eb9bf2186c5eebcb9afe02346770e75da5e6b98b"
+    },
+    "RSC1": {
+      "primary_key": [
+        "ResCode",
+        "WhsCode"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/RSC1.html",
+      "retrieved_page_sha256": "942f4fa7194e77dfcf74eb98b22ed10b8fefdab6d9aa7ac6fc95bf4854212674"
+    },
+    "SCL5": {
+      "primary_key": [
+        "SrvcCallId",
+        "Line"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/SCL5.html",
+      "retrieved_page_sha256": "0d911f7b184bc82e5fd112950f6ce5d2c3f60015805cdc3d060ea023e2b44c0b"
+    },
+    "SPP1": {
+      "primary_key": [
+        "CardCode",
+        "ItemCode",
+        "LINENUM"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/SPP1.html",
+      "retrieved_page_sha256": "fcff848b4638f57ed37c2e5eee9c0459947f38e01ad20b3b566049358c32b2f7"
+    },
+    "SPP2": {
+      "primary_key": [
+        "CardCode",
+        "ItemCode",
+        "SPP1LNum",
+        "SPP2LNum"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/SPP2.html",
+      "retrieved_page_sha256": "f1b4a18364633d0376259c6b16df4cf1c55cb2e6c91e790fb75bc11c99f2c846"
+    },
+    "VPM1": {
+      "primary_key": [
+        "DocNum",
+        "LineID"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/VPM1.html",
+      "retrieved_page_sha256": "5d13d6b1fe58202c732b5d020373c3a52d10deb28d2ba0e92450ca62dbbab32f"
+    },
+    "VPM2": {
+      "primary_key": [
+        "DocNum",
+        "InvoiceId"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/VPM2.html",
+      "retrieved_page_sha256": "05cf52b6e5fa0fe7169ee89426b7938761320cb762205abb81c4929fdf086ff9"
+    },
+    "VPM3": {
+      "primary_key": [
+        "DocNum",
+        "LineID"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/VPM3.html",
+      "retrieved_page_sha256": "c5ce7d99fbef0d931afcc5fd9f8f87b13dfbc12cb480dc1b89966d527ac599f0"
+    },
+    "VPM4": {
+      "primary_key": [
+        "DocNum",
+        "LineId"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/VPM4.html",
+      "retrieved_page_sha256": "7aa552cb1a8a0513ee6ae4002c48fe05a4a6975de806c833298aeed5a88a086e"
+    },
+    "WOR1": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/WOR1.html",
+      "retrieved_page_sha256": "ded5a6a3fd916014b111f2497bade11ae85d195992e1c151f013878d123b170f"
+    },
+    "WTR1": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/WTR1.html",
+      "retrieved_page_sha256": "b4434477be8defd94e25b638f9ca81c32b7fd0ea6f8e03cae0847ddb7e93c403"
+    },
+    "WTR16": {
+      "primary_key": [
+        "AbsEntry",
+        "LineNum",
+        "SnBIndex"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/WTR16.html",
+      "retrieved_page_sha256": "dd2764a8ed49cb794834e2663f75a05291462fc597fdcc26b004d9ef36fea212"
+    },
+    "WTR19": {
+      "primary_key": [
+        "DocEntry",
+        "BinAllocSe"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/WTR19.html",
+      "retrieved_page_sha256": "e3014a92fa3d8c01cc8c74854940521099165ea0d01548f2ec9bd04b3cbd98d5"
+    },
+    "WTR21": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum",
+        "RefType"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/WTR21.html",
+      "retrieved_page_sha256": "f3bb727307b371566140dba9500fc8b77c5e952873ea4c40f3d90c4f48954867"
+    },
+    "WTR3": {
+      "primary_key": [
+        "DocEntry",
+        "LineNum"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/WTR3.html",
+      "retrieved_page_sha256": "90d35f9004bfd18e741638b3476977b2d7593c42f5fdf19c24aff29581eb8c2e"
+    },
+    "ITM2": {
+      "primary_key": [
+        "ItemCode",
+        "VendorCode"
+      ],
+      "source_url": "https://help.sap.com/doc/089315d8d0f8475a9fc84fb919b501a3/10.0/en-US/SDKHelp/ITM2.html",
+      "retrieved_page_sha256": "628ebf9242b914bd655de45c9d6e08bdd5d9c625e517a31f399cc07fee6a0e44"
+    }
+  }
+}

@@ -6,7 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal, DecimalException
-from typing import Final, Literal
+from typing import Final, cast
 from urllib.parse import quote
 
 from pydantic import Field, model_validator
@@ -26,6 +26,18 @@ from fyralis.connectors import (
     sap_b1_canonical_json,
     sap_b1_real_authority_digest,
 )
+from fyralis.connectors.sap_b1.extraction_v3 import (
+    decode_native_extraction_v3,
+    decode_projected_record_v3,
+)
+from fyralis.connectors.sap_b1.mapping_v3 import native_record_key_v3
+from fyralis.connectors.sap_b1.real_types_v3 import (
+    EXPANDED_CONFIG_ADAPTER,
+    SapB1ExpandedConfigV3,
+    sap_b1_expanded_authority_digest,
+)
+from fyralis.connectors.sap_b1.resource_catalog import RESOURCE_CATALOG, resource_record_key
+from fyralis.connectors.sap_b1.types import SapB1Resource
 from fyralis.evidence import (
     EvidenceCandidate,
     EvidenceKind,
@@ -48,11 +60,8 @@ SAP_GROUNDING_POLICY: Final = "sap-b1-resource-v1"
 SAP_NORMALIZER_VERSION: Final = "sap-b1-observation-normalizer-v1"
 SAP_REFERENCE_NAMESPACE: Final = "sap_b1.resource.identity.v1"
 SAP_RELATIONSHIP: Final = "record_belongs_to_sap_b1_resource"
-SAP_RESOURCES: Final[tuple[Literal["Items", "BusinessPartners", "Orders", "Invoices"], ...]] = (
-    "Items",
-    "BusinessPartners",
-    "Orders",
-    "Invoices",
+SAP_RESOURCES: Final[tuple[SapB1Resource, ...]] = cast(
+    tuple[SapB1Resource, ...], tuple(RESOURCE_CATALOG)
 )
 
 
@@ -69,7 +78,7 @@ class TrustedSapB1AuthorityV1(Contract):
     installation: TrustedSourceAuthorityV1
     authority_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
     required_compartments: frozenset[str] = Field(min_length=1)
-    allowed_resources: tuple[Literal["Items", "BusinessPartners", "Orders", "Invoices"], ...]
+    allowed_resources: tuple[SapB1Resource, ...]
 
     @model_validator(mode="after")
     def bound(self) -> "TrustedSapB1AuthorityV1":
@@ -166,6 +175,63 @@ class TrustedSapB1RealAuthorityV2(TrustedSapB1AuthorityV1):
         return self
 
 
+@dataclass(frozen=True)
+class SapB1RegisteredFormatV3:
+    method: str
+    authority_digest: str
+    ingress_kind: str
+    versions: ProducerVersionsV1
+    decoder: Callable[[SapB1ExpandedConfigV3, bytes], SapB1PageV1]
+
+
+def sap_b1_registered_format_v3(config: SapB1ExpandedConfigV3) -> SapB1RegisteredFormatV3:
+    config = EXPANDED_CONFIG_ADAPTER.validate_python(config.model_dump(mode="python"), strict=True)
+    method_name = {"database": "database", "di_api": "di-api"}[config.method]
+    return SapB1RegisteredFormatV3(
+        method=config.method,
+        authority_digest=sap_b1_expanded_authority_digest(config),
+        ingress_kind={"database": "sap_b1_database_poll", "di_api": "sap_b1_di_api_poll"}[
+            config.method
+        ],
+        versions=ProducerVersionsV1(
+            connector_version=f"sap-b1-{method_name}-capture-v3",
+            parser_version="sap-b1-native-extraction-v3",
+            normalizer_version=f"sap-b1-{method_name}-observation-normalizer-v3",
+        ),
+        decoder=decode_native_extraction_v3,
+    )
+
+
+def sap_b1_expanded_binding_configs_v3(
+    configs: tuple[SapB1ExpandedConfigV3, ...],
+) -> tuple[SapB1ExpandedConfigV3, ...]:
+    if type(configs) is not tuple or not 1 <= len(configs) <= len(SAP_RESOURCES):
+        raise ValueError("SAP V3 requires a bounded exact config set")
+    checked = tuple(
+        EXPANDED_CONFIG_ADAPTER.validate_python(c.model_dump(mode="python"), strict=True)
+        for c in configs
+    )
+    if (
+        len({c.resource for c in checked}) != len(checked)
+        or len({sap_b1_expanded_authority_digest(c) for c in checked}) != 1
+    ):
+        raise ValueError("SAP V3 installation bindings differ")
+    return checked
+
+
+class TrustedSapB1ExpandedAuthorityV3(TrustedSapB1AuthorityV1):
+    approved_configs: tuple[SapB1ExpandedConfigV3, ...]
+
+    @model_validator(mode="after")
+    def exact_expanded_binding(self) -> "TrustedSapB1ExpandedAuthorityV3":
+        configs = sap_b1_expanded_binding_configs_v3(self.approved_configs)
+        if self.authority_digest != sap_b1_expanded_authority_digest(configs[0]) or not set(
+            self.allowed_resources
+        ) <= {c.resource for c in configs}:
+            raise ValueError("SAP V3 authority binding differs")
+        return self
+
+
 class TrustedSapB1AlternateAuthorityV1(TrustedSapB1AuthorityV1):
     approved_config: SapB1AlternateConfig
 
@@ -182,6 +248,28 @@ class TrustedSapB1AlternateAuthorityV1(TrustedSapB1AuthorityV1):
 def sap_b1_envelope_format_matches(
     envelope: NormalizedEnvelopeV1, authority: TrustedSapB1AuthorityV1
 ) -> bool:
+    if isinstance(authority, TrustedSapB1ExpandedAuthorityV3):
+        if not isinstance(envelope.root, EvidenceSnapshotEnvelopeV1):
+            return False
+        payload = envelope.root.payload
+        resource = dict(payload.attributes).get("sap_b1_resource")
+        selected_v3 = [c for c in authority.approved_configs if c.resource == resource]
+        if len(selected_v3) != 1 or resource not in authority.allowed_resources:
+            return False
+        config_v3 = selected_v3[0]
+        registered_v3 = sap_b1_registered_format_v3(config_v3)
+        if (
+            envelope.raw_lineage.ingress_kind != registered_v3.ingress_kind
+            or envelope.producer_versions != registered_v3.versions
+        ):
+            return False
+        try:
+            record = decode_projected_record_v3(config_v3.resource, payload.content)
+            key = native_record_key_v3(config_v3.resource, record)
+        except (SapB1Failure, ValueError, KeyError, TypeError):
+            return False
+        source = sap_source_prefix(str(authority.installation.source_instance_id))
+        return payload.source_item_key == f"{source}/{config_v3.resource}/{quote(key, safe='')}"
     if isinstance(authority, TrustedSapB1RealAuthorityV2):
         if not isinstance(envelope.root, EvidenceSnapshotEnvelopeV1):
             return False
@@ -242,7 +330,9 @@ def adapt_sap_b1_snapshot_v1(
         return RejectedNormalizedEnvelopeV1(outcome="rejected", reason=reason)
 
     authority_type = (
-        TrustedSapB1RealAuthorityV2
+        TrustedSapB1ExpandedAuthorityV3
+        if isinstance(authority, TrustedSapB1ExpandedAuthorityV3)
+        else TrustedSapB1RealAuthorityV2
         if isinstance(authority, TrustedSapB1RealAuthorityV2)
         else TrustedSapB1AlternateAuthorityV1
         if isinstance(authority, TrustedSapB1AlternateAuthorityV1)
@@ -289,7 +379,9 @@ def adapt_sap_b1_snapshot_v1(
         return reject(AdapterRejectionReasonV1.ACCESS_ASSERTION_MISMATCH)
     try:
         record = (
-            decode_projected_record_v2(str(resource), payload.content)
+            decode_projected_record_v3(str(resource), payload.content)
+            if isinstance(trusted, TrustedSapB1ExpandedAuthorityV3)
+            else decode_projected_record_v2(str(resource), payload.content)
             if isinstance(trusted, TrustedSapB1RealAuthorityV2)
             else decode_projected_record_v1(payload.content)
             if isinstance(trusted, TrustedSapB1AlternateAuthorityV1)
@@ -298,17 +390,11 @@ def adapt_sap_b1_snapshot_v1(
         if not isinstance(record, dict):
             raise ValueError()
         canonical_content = sap_b1_canonical_json(record)
-        key_name = {
-            "Items": "ItemCode",
-            "BusinessPartners": "CardCode",
-            "Orders": "DocEntry",
-            "Invoices": "DocEntry",
-        }[str(resource)]
-        key = record.get(key_name)
-        if (key_name == "DocEntry" and (type(key) is not int or key < 0)) or (
-            key_name != "DocEntry" and (not isinstance(key, str) or not key)
-        ):
-            raise ValueError()
+        key = (
+            native_record_key_v3(str(resource), record)
+            if isinstance(trusted, TrustedSapB1ExpandedAuthorityV3)
+            else resource_record_key(str(resource), record)
+        )
         item = f"{source_prefix}/{resource}/{quote(str(key), safe='')}"
         delta = root.normalized_at - datetime(1970, 1, 1, tzinfo=UTC)
         observation_order = (delta.days * 86400 + delta.seconds) * 1000000 + delta.microseconds

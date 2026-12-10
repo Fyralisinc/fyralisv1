@@ -17,6 +17,7 @@ from fyralis.connectors import (
     SapB1CoverageReportV1,
     SapB1CoverageVerifierV1,
 )
+from fyralis.connectors.sap_b1.resource_catalog import RESOURCE_CATALOG
 
 
 @dataclass(frozen=True)
@@ -62,8 +63,8 @@ class SapB1SyncRunnerV1:
         provider allowance or replan historical work. A new scan remains a new
         observation, while replay of an existing capture retains its native identity.
         """
-        if not 1 <= len(self.executors) <= 4 or not 1 <= self.max_pages <= 256:
-            raise ValueError("SAP sync requires 1-4 resources and a 1-256 page bound")
+        if not 1 <= len(self.executors) <= len(RESOURCE_CATALOG) or not 1 <= self.max_pages <= 256:
+            raise ValueError("SAP sync requires a bounded resource set and a 1-256 page bound")
         pages = 0
         completed: list[str] = []
 

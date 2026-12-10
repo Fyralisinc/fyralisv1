@@ -18,9 +18,9 @@ from typing import Any
 from psycopg.rows import dict_row
 
 from fyralis.app.sap_b1_authority import ConnectionFactory
+from fyralis.app.sap_b1_projection_upgrade import require_v2_to_v3_projection_upgrade
 from fyralis.connectors import (
     REAL_CONFIG_ADAPTER,
-    SAP_B1_RESOURCE_KEYS,
     AcquisitionCaptureAttemptV1,
     AcquisitionInstallationV1,
     AcquisitionLaneV1,
@@ -35,6 +35,7 @@ from fyralis.connectors import (
     SapB1ConfigV1,
     SapB1DatabaseConfigV2,
     SapB1DiApiConfigV2,
+    SapB1Failure,
     SapB1PageV1,
     SapB1RawNormalizerV1,
     SapB1RealConfigV2,
@@ -49,8 +50,21 @@ from fyralis.connectors import (
     sap_b1_real_authority_digest,
     service_layer_projection_v2,
 )
+from fyralis.connectors.sap_b1.extraction_v3 import decode_projected_record_v3
+from fyralis.connectors.sap_b1.mapping_v3 import (
+    native_record_key_v3,
+    require_projection_compatibility_v3,
+)
+from fyralis.connectors.sap_b1.real_types_v3 import (
+    EXPANDED_CONFIG_ADAPTER,
+    SapB1DatabaseConfigV3,
+    SapB1DiApiConfigV3,
+    SapB1ExpandedConfigV3,
+    sap_b1_expanded_authority_digest,
+)
+from fyralis.connectors.sap_b1.resource_catalog import RESOURCE_CATALOG, resource_record_key
 
-type TargetConfig = SapB1ConfigV1 | SapB1RealConfigV2
+type TargetConfig = SapB1ConfigV1 | SapB1RealConfigV2 | SapB1ExpandedConfigV3
 MAX_CAPTURES = 256
 MAX_BYTES = 16 * 1024 * 1024
 
@@ -69,20 +83,34 @@ def _digest(config: TargetConfig) -> str:
     return (
         sap_b1_authority_digest(config)
         if isinstance(config, SapB1ConfigV1)
+        else sap_b1_expanded_authority_digest(config)
+        if isinstance(config, (SapB1DatabaseConfigV3, SapB1DiApiConfigV3))
         else sap_b1_real_authority_digest(config)
     )
 
 
 def _configs(configs: tuple[object, ...]) -> tuple[TargetConfig, ...]:
-    if type(configs) is not tuple or not 1 <= len(configs) <= 4:
-        raise ValueError("cutover requires one to four exact resource profiles")
+    if type(configs) is not tuple or not 1 <= len(configs) <= len(RESOURCE_CATALOG):
+        raise ValueError("cutover requires a bounded exact resource profile set")
     checked: list[TargetConfig] = []
     for config in configs:
-        if type(config) not in (SapB1ConfigV1, SapB1DatabaseConfigV2, SapB1DiApiConfigV2):
+        if type(config) not in (
+            SapB1ConfigV1,
+            SapB1DatabaseConfigV2,
+            SapB1DiApiConfigV2,
+            SapB1DatabaseConfigV3,
+            SapB1DiApiConfigV3,
+        ):
             raise ValueError("synthetic alternate V1 is not a real-profile cutover format")
         if isinstance(config, SapB1ConfigV1):
             checked.append(
                 SapB1ConfigV1.model_validate(config.model_dump(mode="python"), strict=True)
+            )
+        elif isinstance(config, (SapB1DatabaseConfigV3, SapB1DiApiConfigV3)):
+            checked.append(
+                EXPANDED_CONFIG_ADAPTER.validate_python(
+                    config.model_dump(mode="python"), strict=True
+                )
             )
         elif isinstance(config, (SapB1DatabaseConfigV2, SapB1DiApiConfigV2)):
             checked.append(
@@ -207,13 +235,20 @@ def assess_sap_b1_cutover_v2(
         _reference(r)
         for r in (scope_equivalence_ref, approval_ref, target_extract_ref, target_cutoff_ref)
     )
-    if type(predecessor_executors) is not tuple or not 1 <= len(predecessor_executors) <= 4:
+    if type(predecessor_executors) is not tuple or not 1 <= len(predecessor_executors) <= len(
+        RESOURCE_CATALOG
+    ):
         raise ValueError("cutover requires exact predecessor executors")
     current_configs = _configs(tuple(e.config for e in predecessor_executors))
     predecessor_executors = tuple(
         replace(e, config=c) for e, c in zip(predecessor_executors, current_configs, strict=True)
     )
     targets = _configs(proposed_configs)
+    if any(
+        isinstance(c, (SapB1DatabaseConfigV3, SapB1DiApiConfigV3))
+        for c in (*current_configs, *targets)
+    ) and any(isinstance(c, SapB1ConfigV1) for c in (*current_configs, *targets)):
+        raise SapB1Failure("expanded_service_layer_semantics_unsupported")
     predecessor = predecessor_executors[0].installation
     successor = AcquisitionInstallationV1.model_validate(
         successor.model_dump(mode="python"), strict=True
@@ -277,26 +312,39 @@ def assess_sap_b1_cutover_v2(
         for row in rows:
             content = sap_b1_canonical_json(row)
             total += len(content.encode())
-            if len(content.encode()) > 65536 or total > MAX_BYTES:
+            record_limit = (
+                config.bounds.max_response_bytes
+                if isinstance(config, (SapB1DatabaseConfigV3, SapB1DiApiConfigV3))
+                else 65536
+            )
+            if len(content.encode()) > record_limit or total > MAX_BYTES:
                 raise ValueError("declared cutover corpus exceeds byte bound")
             checked.append(
                 json.loads(content, parse_float=Decimal)
                 if isinstance(config, SapB1ConfigV1)
+                else decode_projected_record_v3(config.resource, content)
+                if isinstance(config, (SapB1DatabaseConfigV3, SapB1DiApiConfigV3))
                 else decode_projected_record_v2(config.resource, content)
             )
         projected[config.resource] = (
             tuple(service_layer_projection_v2(config.resource, r) for r in checked)
             if isinstance(config, SapB1ConfigV1)
+            and not any(
+                isinstance(c, (SapB1DatabaseConfigV3, SapB1DiApiConfigV3)) for c in current_configs
+            )
             else tuple(checked)
         )
-        key_name = SAP_B1_RESOURCE_KEYS[config.resource]
         membership.append(
             (
                 config.resource,
                 tuple(
                     sorted(
                         (
-                            str(r[key_name]),
+                            (
+                                native_record_key_v3(config.resource, r)
+                                if isinstance(config, (SapB1DatabaseConfigV3, SapB1DiApiConfigV3))
+                                else resource_record_key(config.resource, r)
+                            ),
                             hashlib.sha256(sap_b1_canonical_json(r).encode()).hexdigest(),
                         )
                         for r in checked
@@ -310,7 +358,7 @@ def assess_sap_b1_cutover_v2(
     with guard_acquisition_effects_v1(connect, predecessor, exclusive=True):
         token = state.paused_installation_state_v1(predecessor)
         resources = state.registered_resources(predecessor)
-        if not resources or len(resources) > 12:
+        if not resources or len(resources) > 3 * len(RESOURCE_CATALOG):
             raise AcquisitionStateConflict("cutover requires all bounded native resource aliases")
         selected: dict[tuple[str, str], SapB1CloudExecutorV1] = {}
         for resource in resources:
@@ -412,6 +460,30 @@ def assess_sap_b1_cutover_v2(
             current_rows = tuple(
                 record for a in cycle for record in cached[a.capture_id][1].records
             )
+            target = next(c for c in targets if c.resource == executor.config.resource)
+            if isinstance(
+                executor.config, (SapB1DatabaseConfigV2, SapB1DiApiConfigV2)
+            ) and isinstance(target, (SapB1DatabaseConfigV3, SapB1DiApiConfigV3)):
+                require_v2_to_v3_projection_upgrade(
+                    executor.config.resource,
+                    current_rows,
+                    projected[executor.config.resource],
+                    approved_loss_paths=approved_loss_paths_by_resource[executor.config.resource],
+                )
+                continue
+            if isinstance(executor.config, (SapB1DatabaseConfigV3, SapB1DiApiConfigV3)) or any(
+                isinstance(c, (SapB1DatabaseConfigV3, SapB1DiApiConfigV3)) for c in targets
+            ):
+                require_projection_compatibility_v3(
+                    executor.config.resource,
+                    current_rows,
+                    projected[executor.config.resource],
+                    current_format="service_layer"
+                    if isinstance(executor.config, SapB1ConfigV1)
+                    else "native",
+                    approved_loss_paths=approved_loss_paths_by_resource[executor.config.resource],
+                )
+                continue
             require_projection_compatibility_v2(
                 executor.config.resource,
                 current_rows,

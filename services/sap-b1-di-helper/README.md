@@ -114,3 +114,42 @@ The offline child-sort telemetry maximum is1536 key reads (512filter candidates 
 512primary and512secondary sort getters), including a failed129-row overflow response.
 This corrects the earlier770 valid-page-only bound within the unchanged512-row local
 fixture input. Source row/cell/contact/capture/native budgets are unchanged.
+
+### Expanded fixed V3 Recordset profile
+
+`read_di_api_page_v3` uses `--com-v3` or the provider-free `--automation-v3`
+facade and the explicit `sap-b1-expanded-schema-v3` /
+`sap-b1-expanded-fixed-v3` / `sap-b1-expanded-select-v3` profile. The helper
+embeds `expanded_schema_v3.json` and fixed `expanded_metadata_v3.json`; both
+Python and the helper verify the projection digest. An installed source build
+finds the adjacent projection manifest, or accepts the trusted build property
+`SapB1ExpandedProjectionManifest`. Source configuration never contains SQL.
+
+V3 reads through SAP's native read-only `Recordset.DoQuery` path, including
+service-only resource families; it makes no `GetBusinessObject`/`GetByKey`
+claim. V2 keeps its historical four-object protocol and budgets. SDK registration
+preflight, Windows identity/bitness, pinned binaries, same-company identity,
+STA ownership, string/null materialization, exact decimals and release accounting
+remain enforced before/through each source phase. A source/schema/permission
+mismatch refuses the read; there is no alternate endpoint or SQL fallback.
+
+One V3 page selects at most nine header rows (eight captured, one lookahead),
+then up to five independently permitted child-table reads. Each child read has a
+129-row sentinel, at most128 captured rows and16 rows per parent. Oversized
+families fail explicitly instead of silently dropping children. All named child
+collections are present, including empty arrays; foreign-key relationships and
+native composite primary keys are validated separately. Native source columns
+retain their original spelling and nulls. `omitted_standard_fields` lists the
+unselected standard fields; all UDFs are excluded by the explicit V3 policy.
+Batch/serial allocation references preserve native identifiers; this profile does
+not join OBTN/OSRN to manufacture human serial or batch numbers.
+
+V3 permits at most10 physical contacts (connect, identity, schema, headers, up
+to five children, cleanup), each with fresh authority and a two-second limit.
+The process watchdog is32 seconds; local credential-free extraction is bounded
+at1MiB. COM limits are4096 rows/moves,4104 EOF checks,524288 field cells/releases
+and8 result sets. These are finite refusal bounds, not throughput promises.
+`BankStatements` uses OBNH/OBNK/BNK1, rather than incorrectly treating BankPages
+as a statement header. InventoryCountings uses OINC/INC1. Actual SAP patch,
+licensing, country-specific BankStatements activation and database/SDK permission
+qualification remain installation-specific and were not exercised by offline tests.

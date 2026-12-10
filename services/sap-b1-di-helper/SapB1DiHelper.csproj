@@ -7,8 +7,13 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <RestoreSources></RestoreSources>
     <SapB1ProjectionManifest Condition="'$(SapB1ProjectionManifest)' == ''">$(MSBuildThisFileDirectory)../../src/fyralis/connectors/sap_b1/real_schema_v2.json</SapB1ProjectionManifest>
+      <SapB1ExpandedProjectionManifest Condition="'$(SapB1ExpandedProjectionManifest)' == '' And Exists('$(MSBuildThisFileDirectory)expanded_schema_v3.json')">$(MSBuildThisFileDirectory)expanded_schema_v3.json</SapB1ExpandedProjectionManifest>
+    <SapB1ExpandedProjectionManifest Condition="'$(SapB1ExpandedProjectionManifest)' == '' And Exists('$(MSBuildThisFileDirectory)../connectors/sap_b1/expanded_schema_v3.json')">$(MSBuildThisFileDirectory)../connectors/sap_b1/expanded_schema_v3.json</SapB1ExpandedProjectionManifest>
+    <SapB1ExpandedProjectionManifest Condition="'$(SapB1ExpandedProjectionManifest)' == ''">$(MSBuildThisFileDirectory)../../src/fyralis/connectors/sap_b1/expanded_schema_v3.json</SapB1ExpandedProjectionManifest>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="$(SapB1ProjectionManifest)" LogicalName="SapB1.real_schema_v2.json" />
+      <EmbeddedResource Include="$(SapB1ExpandedProjectionManifest)" LogicalName="SapB1.expanded_schema_v3.json" />
+    <EmbeddedResource Include="expanded_metadata_v3.json" LogicalName="SapB1.expanded_metadata_v3.json" />
   </ItemGroup>
 </Project>

@@ -1,5 +1,29 @@
 # Decision record
 
+## 2026-12-10 — Keep expanded SAP meanings explicit and versioned
+
+Use an explicit V3 fixed native projection/query/capture contract for expanded SAP
+resources; keep database/DI V1/V2 formats and exact four-resource V2 admission intact.
+Native fields keep documented column spellings and exact decimals/currency columns.
+The manifest declares selected and omitted standard columns and excludes UDFs.
+Service Layer continues to preserve its returned payload within its historical bound.
+
+Use a new bounded SELECT-only DI Recordset protocol for all named families, including
+service-backed families lacking the old object-read route. Preserve V2's existing
+SDK object protocol and owning COM thread. Every native child query has a separate
+permit and fresh authority; neither method adds a canonical owner or source grant.
+
+Native V2-to-V3 upgrades must preserve every prior field and member; exact rich V3
+method changes compare the full declared projection. Refuse rich Service Layer/native
+V3 cutover in either direction until an independent semantic mapping exists, even if
+caller-provided Service Layer JSON happens to look exactly like native columns.
+InternalReconciliations has no ordered SL collection and is explicitly native-only
+for collection ingestion. Linked original bytes use actual bounded Service Layer
+Attachments2/$value plus native parent/manifest visibility and current resource grants.
+No filesystem or arbitrary URL fallback is accepted.
+[Scope and proof](../reports/sap-b1-resource-expansion-20261210.md).
+
+
 ## 2026-12-10 — Preserve source restrictions at addressed staff destinations
 
 Configure trusted audience compartments at the existing StaffQuestions owner and

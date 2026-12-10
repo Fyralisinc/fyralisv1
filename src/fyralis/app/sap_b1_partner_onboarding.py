@@ -7,7 +7,8 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import Field, ValidationError, field_validator, model_validator
 
-from fyralis.connectors import SAP_B1_RESOURCE_KEYS, SapB1ConfigV1
+from fyralis.connectors import SapB1ConfigV1
+from fyralis.connectors.sap_b1.resource_catalog import RESOURCE_CATALOG
 from fyralis.foundation import Contract
 
 Ref = Annotated[
@@ -281,7 +282,7 @@ def evaluate_sap_b1_partner_onboarding(value: object) -> SapB1PartnerReportV1:
         and any(
             isinstance(r, dict)
             and isinstance(r.get("resource"), str)
-            and r["resource"] not in SAP_B1_RESOURCE_KEYS
+            and (r["resource"] not in RESOURCE_CATALOG or not RESOURCE_CATALOG[r["resource"]].service_layer_collection)
             for r in resources
         )
     ):

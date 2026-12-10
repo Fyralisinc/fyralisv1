@@ -1,5 +1,33 @@
 # Implementation journey
 
+## 2026-12-10 — Expand bounded SAP B1 resources through the native ingestion owners
+
+Current position: the requested richer records and all named resource families are
+implemented as 33 ordered Service Layer collections and 34 explicit database/DI V3
+native projections. InternalReconciliations is keyed-only in SAP Service Layer and
+uses the implemented OITR/ITR1 native paths for collection ingestion. Exact composite
+keys, individual child-query permits, raw replay, canonical Evidence, ordinary
+grounding and fresh authorized originals use the existing native owners. Actual
+linked Attachments2 bytes use the separately authorized same-root Service Layer
+reader; database/DI attachment manifests do not imply binary-content parity.
+
+The fixed V3 subset selects 4,638 fields across 116 official tables. Independent
+primary-key and requested-field gates caught and corrected initial child-key and
+territory/freight/open-balance/preferred-vendor omissions. V1/V2 fixed meanings and
+replay remain supported; no migration, grant, writeback, scheduler or source activation
+is added. Lossless native V2-to-V3 upgrade and exact rich native method cutover are
+supported. Unsupported rich Service Layer/native V3 semantic conversion is refused
+explicitly in both directions before persistence.
+
+Scoped provider-free transport, native PG custody/canonical/grounding/original,
+correction/recovery and installed-helper checks are recorded in the
+[implementation report](../reports/sap-b1-resource-expansion-20261210.md).
+Actual SAP/SQL Server/HANA/Windows SDK/company, partner, production, capacity and
+held CI/performance remain separate, unexecuted qualification gates. Current pilot
+services/data and historical pauses are preserved. Temporary proof resources are
+retired after their last consumer; final Git identity belongs to the closeout.
+
+
 ## 2026-12-10 — Interactive synthetic company, protected staff and real self-chat
 
 Current position: all six live-model selections and reviewed native workflow

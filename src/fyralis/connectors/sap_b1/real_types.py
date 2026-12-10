@@ -18,7 +18,7 @@ from .alternate_types import (
     SapB1TlsProfileV1,
     SecretRef,
 )
-from .types import SapB1Resource, sap_b1_canonical_json
+from .types import sap_b1_canonical_json
 
 Sha256 = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 Port = Annotated[int, Field(ge=1, le=65535)]
@@ -104,7 +104,7 @@ SapB1DiServerV2 = Annotated[
 
 class _RealConfigV2(Contract):
     company_db: Identifier
-    resource: SapB1Resource
+    resource: Literal["Items", "BusinessPartners", "Orders", "Invoices"]
     credential_ref: SecretRef
     profile_version: Literal["sap-b1-real-schema-v2"]
     projection_version: Literal["sap-b1-four-resource-core-v2"]

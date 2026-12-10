@@ -1,0 +1,86 @@
+{
+  "kind": "expanded-fixed-offline-proof-v3",
+  "date": "2026-12-10",
+  "manifest_sha256": "b14e2713636678a11fd93d603602309511ac544dd34b2d4f0ba3203df11ac22c",
+  "resources": 34,
+  "native_tables": 116,
+  "selected_native_fields": 4638,
+  "checks": [
+    {
+      "command": "FYRALIS_DI_TEST_DOTNET=/tmp/sap-expansion-dotnet/dotnet uv run --no-sync pytest -xq tests/connectors/test_sap_b1_expanded_database.py tests/connectors/test_sap_b1_expanded_di.py tests/connectors/test_sap_b1_expanded_replay.py",
+      "passed": 177,
+      "scope": "105 native database/cursor/rich-value/sentinel cases;70 compiled DI facade/correction/sentinel cases;2 fresh-process cold replays of all34 resources per method"
+    },
+    {
+      "command": "FYRALIS_DI_TEST_DOTNET=/tmp/sap-expansion-dotnet/dotnet uv run --no-sync pytest -xq tests/connectors/test_sap_b1_expanded_page_bounds.py tests/connectors/test_sap_b1_di_v2_protocol.py",
+      "passed": 33,
+      "scope": "2 actual >64KiB supervisor/helper frames through raw custody and normalizer, with >1MiB refusal;31 historical compiled V2 protocol cases"
+    },
+    {
+      "command": "uv run --no-sync pytest -xq tests/connectors/test_sap_b1_expanded_metadata.py",
+      "passed": 68,
+      "scope": "embedded helper metadata SQL matches current selected native columns and compound keys; missing metadata and absent unique-key proof refuse"
+    },
+    {
+      "command": "uv run --no-sync mypy --cache-dir=/tmp/sap-expanded-fixed-mypy src/fyralis/connectors/sap_b1/{mapping_v3,real_types_v3,extraction_v3,database_v3,database_metadata_v3,di_api_v3,database_odbc,database_hana,replay}.py",
+      "passed": true,
+      "files": 9
+    },
+    {
+      "command": "scoped Ruff on11 changed connector modules and6 fixed projection test/helper files;git diff --check",
+      "passed": true
+    }
+  ],
+  "failed_observations_preserved": [
+    "Initial test-only next_cursor attribute corrected to actual cursor_after.",
+    "Generic FIXTURE child key string exceeded actual single-character native keys; corrected synthetic values to F.",
+    "First temporary SDK channel downloaded10.0.405; installed-source global.json correctly refused it; exact10.0.404 installed side-by-side, preserving pin. Root separately verified actual installed build.",
+    "Shared-cache mypy INTERNAL ERROR; isolated-cache9-module check passed."
+  ],
+  "sdk_provenance": {
+    "installer_url": "https://dot.net/v1/dotnet-install.sh",
+    "installer_sha256": "082f7685e156738a1b2e2ed8381a621870d4ce8e8c59278034556f05c186eb2e",
+    "installed_dotnet_sha256": "99eb018192769d9964612afa04914e3c56187d87de1918426c0ade866db467a8",
+    "exact_archive_url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-x64.tar.gz",
+    "exact_archive_bytes": 243138887,
+    "expected_archive_sha512_from_official_release_metadata": "577d0eb17fec33d029104c5c63a1ab0accc3e28776274abef2218dbac5af18d2109b5406d26b31d76f5c245215e3ba0926a94c20246c672c41847c9e1eb1dc50",
+    "independently_hashed_archive": false,
+    "installer_checked_download_size": true,
+    "release_metadata": "https://builds.dotnet.microsoft.com/dotnet/release-metadata/10.0/releases.json"
+  },
+  "limits": [
+    "No live SAP, actual SQL Server/HANA, Windows SDK activation, live model, credentials, activation or writeback contacted.",
+    "V3 DI is Recordset.DoQuery-only;V2 business-object/GetByKey path remains historical and tested.",
+    "Selected standard subset explicitly records omitted_standard_fields;all UDFs excluded.",
+    "Batch/serial allocations preserve native references;OBTN/OSRN human serial/batch identifiers are not joined.",
+    "Service Layer to V3 full-native semantic conversion is explicitly unsupported;native-to-native rich comparison requires exact values.",
+    "Native page bound1MiB;8 captured headers;5 child tables max;16 children per parent/table;128 captured child rows per table;oversized pages refuse rather than truncate.",
+    "BankStatements activation, licensing, country and actual patch-specific schema/permissions require separate installation qualification."
+  ],
+  "owned_temporary_artifacts": "SDK10.0.404/.405,initial helper build,download script and fetched reference snapshots retired after root installed proof;compact receipts preserved here and in root packaging report.",
+  "cleanup": {
+    "removed": [
+      "/tmp/sap-expansion-dotnet",
+      "/tmp/sap-expansion-dotnet-install.sh",
+      "/tmp/sap-expansion-di-helper",
+      "/tmp/sap-expanded-fixed-mypy",
+      "/tmp/build_sap_v3.py",
+      "/tmp/finalize_sap_v3.py",
+      "/tmp/write_manifest_v3.py",
+      "/tmp/trim_sap_v3.py",
+      "/tmp/make_types_v3.py",
+      "/tmp/make_extraction_v3.py",
+      "/tmp/gen_di_v3.py",
+      "/tmp/gen_di_protocol_v3.py",
+      "/tmp/gen_python_di_v3.py",
+      "/tmp/sap_v3_tables.json",
+      "/tmp/sap_v3_resources.json",
+      "/tmp/pytest-of-prajwal-adhikari/pytest-43/di-v3-build0",
+      "/tmp/pytest-of-prajwal-adhikari/pytest-43/di-v2-build0",
+      "services/sap-b1-di-helper/obj"
+    ],
+    "all_removed_paths_absent": true,
+    "remaining_owned_active_consumers": [],
+    "root_cleanup_scope": "Root separately owns packaging artifacts and private PostgreSQL cleanup; see root receipt."
+  }
+}

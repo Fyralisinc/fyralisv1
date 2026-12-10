@@ -12,14 +12,45 @@ from pydantic import Field, model_validator
 
 from fyralis.foundation import Contract
 
-SapB1Resource = Literal["Items", "BusinessPartners", "Orders", "Invoices"]
+from .resource_catalog import RESOURCE_KEYS as RESOURCE_KEYS
+
+SapB1Resource = Literal[
+    "Items",
+    "BusinessPartners",
+    "Orders",
+    "Invoices",
+    "IncomingPayments",
+    "CreditNotes",
+    "InternalReconciliations",
+    "DeliveryNotes",
+    "Returns",
+    "PickLists",
+    "PurchaseOrders",
+    "PurchaseDeliveryNotes",
+    "PurchaseInvoices",
+    "VendorPayments",
+    "Warehouses",
+    "StockTransfers",
+    "InventoryGenEntries",
+    "InventoryGenExits",
+    "InventoryCountings",
+    "ProductionOrders",
+    "ProductTrees",
+    "Resources",
+    "JournalEntries",
+    "ChartOfAccounts",
+    "BankStatements",
+    "Quotations",
+    "SalesOpportunities",
+    "PriceLists",
+    "SpecialPrices",
+    "EmployeesInfo",
+    "SalesPersons",
+    "Activities",
+    "ServiceCalls",
+    "Attachments2",
+]
 FINAL_CURSOR = "sap-b1:cycle-complete:v1"
-RESOURCE_KEYS = {
-    "Items": "ItemCode",
-    "BusinessPartners": "CardCode",
-    "Orders": "DocEntry",
-    "Invoices": "DocEntry",
-}
 
 
 class SapB1Failure(Exception):

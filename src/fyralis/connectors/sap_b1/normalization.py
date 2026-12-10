@@ -19,9 +19,11 @@ from fyralis.ingestion.sap_b1 import (
     SAP_NORMALIZER_VERSION,
     SAP_REFERENCE_NAMESPACE,
     SAP_RELATIONSHIP,
+    sap_b1_expanded_binding_configs_v3,
     sap_b1_real_binding_configs_v2,
     sap_b1_registered_format,
     sap_b1_registered_format_v2,
+    sap_b1_registered_format_v3,
     sap_compartments,
     sap_source_prefix,
 )
@@ -40,9 +42,12 @@ from fyralis.ingestion.types import (
 from fyralis.ingestion.wire import serialize_normalized_envelope_v1
 
 from .alternate_types import SapB1AlternateConfig, alternate_ingress
+from .mapping_v3 import native_record_key_v3
 from .real_types import SapB1DatabaseConfigV2, SapB1DiApiConfigV2, SapB1RealConfigV2
+from .real_types_v3 import SapB1DatabaseConfigV3, SapB1DiApiConfigV3, SapB1ExpandedConfigV3
+from .resource_catalog import resource_record_key
 from .service_layer import decode_page
-from .types import RESOURCE_KEYS, SapB1ConfigV1, SapB1Failure, sap_b1_canonical_json
+from .types import SapB1ConfigV1, SapB1Failure, sap_b1_canonical_json
 
 
 def canonical(value: object) -> bytes:
@@ -53,10 +58,21 @@ class SapB1RawNormalizerV1:
     def __init__(
         self,
         bindings: dict[
-            tuple[str, str], tuple[SapB1ConfigV1 | SapB1AlternateConfig | SapB1RealConfigV2, ...]
+            tuple[str, str],
+            tuple[
+                SapB1ConfigV1 | SapB1AlternateConfig | SapB1RealConfigV2 | SapB1ExpandedConfigV3,
+                ...,
+            ],
         ],
     ):
         for configs in bindings.values():
+            expanded = tuple(
+                c for c in configs if isinstance(c, (SapB1DatabaseConfigV3, SapB1DiApiConfigV3))
+            )
+            if expanded:
+                if len(expanded) != len(configs):
+                    raise ValueError("SAP raw bindings cannot mix schema versions")
+                sap_b1_expanded_binding_configs_v3(expanded)
             real = tuple(
                 c for c in configs if isinstance(c, (SapB1DatabaseConfigV2, SapB1DiApiConfigV2))
             )
@@ -80,6 +96,8 @@ class SapB1RawNormalizerV1:
             == (
                 "sap_b1_poll"
                 if isinstance(config, SapB1ConfigV1)
+                else sap_b1_registered_format_v3(config).ingress_kind
+                if isinstance(config, (SapB1DatabaseConfigV3, SapB1DiApiConfigV3))
                 else sap_b1_registered_format_v2(config).ingress_kind
                 if isinstance(config, (SapB1DatabaseConfigV2, SapB1DiApiConfigV2))
                 else alternate_ingress(config)
@@ -104,6 +122,8 @@ class SapB1RawNormalizerV1:
             page = (
                 decode_page(config, raw_page)
                 if isinstance(config, SapB1ConfigV1)
+                else sap_b1_registered_format_v3(config).decoder(config, raw_page)
+                if isinstance(config, (SapB1DatabaseConfigV3, SapB1DiApiConfigV3))
                 else sap_b1_registered_format_v2(config).decoder(config, raw_page)
                 if isinstance(config, (SapB1DatabaseConfigV2, SapB1DiApiConfigV2))
                 else sap_b1_registered_format(config).decoder(config, raw_page)
@@ -142,13 +162,11 @@ class SapB1RawNormalizerV1:
         observation_order = (delta.days * 86400 + delta.seconds) * 1000000 + delta.microseconds
         outputs = []
         for record in page.records:
-            native_key = record.get(RESOURCE_KEYS[config.resource])
-            if (
-                isinstance(native_key, bool)
-                or not isinstance(native_key, (str, int))
-                or str(native_key) == ""
-            ):
-                raise ValueError("SAP record key missing or unsupported")
+            native_key = (
+                native_record_key_v3(config.resource, record)
+                if isinstance(config, (SapB1DatabaseConfigV3, SapB1DiApiConfigV3))
+                else resource_record_key(config.resource, record)
+            )
             item = f"{source_prefix}/{config.resource}/{quote(str(native_key), safe='')}"
             body = canonical(record)
             revision = message.capture_id + ":" + hashlib.sha256(body).hexdigest()
@@ -204,6 +222,8 @@ class SapB1RawNormalizerV1:
                             normalizer_version=SAP_NORMALIZER_VERSION,
                         )
                         if isinstance(config, SapB1ConfigV1)
+                        else sap_b1_registered_format_v3(config).versions
+                        if isinstance(config, (SapB1DatabaseConfigV3, SapB1DiApiConfigV3))
                         else sap_b1_registered_format_v2(config).versions
                         if isinstance(config, (SapB1DatabaseConfigV2, SapB1DiApiConfigV2))
                         else sap_b1_registered_format(config).versions

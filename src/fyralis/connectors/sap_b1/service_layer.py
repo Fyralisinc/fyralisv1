@@ -25,9 +25,9 @@ from http.cookies import CookieError, SimpleCookie
 from typing import Any, cast
 from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 
+from .resource_catalog import resource_key_values, resource_spec
 from .types import (
     FINAL_CURSOR,
-    RESOURCE_KEYS,
     SapB1BoundsV1,
     SapB1ConfigV1,
     SapB1CredentialsV1,
@@ -72,7 +72,10 @@ def _json(raw: bytes) -> Any:
 
 def _url(config: SapB1ConfigV1, cursor: str, bounds: SapB1BoundsV1) -> str:
     root = config.service_root
-    key = RESOURCE_KEYS[config.resource]
+    spec = resource_spec(config.resource)
+    if not spec.service_layer_collection:
+        raise SapB1Failure("resource_collection_unsupported")
+    key = spec.order_by
     if cursor == "":
         return root + "/" + config.resource + "?" + urlencode({"$orderby": key})
     if (
@@ -147,26 +150,18 @@ def decode_page(
     records = body["value"]
     if len(records) > bounds.max_records:
         raise SapB1Failure("record_limit")
-    key = RESOURCE_KEYS[config.resource]
-    previous: str | int | None = None
+    spec = resource_spec(config.resource)
+    if not spec.service_layer_collection:
+        raise SapB1Failure("resource_collection_unsupported")
+    previous: tuple[str | int, ...] | None = None
     for record in records:
         if not isinstance(record, dict):
             raise SapB1Failure("malformed_response")
-        identifier = record.get(key)
-        valid = (
-            (isinstance(identifier, str) and bool(identifier))
-            if key != "DocEntry"
-            else (type(identifier) is int and identifier >= 0)
-        )
-        if not valid:
-            raise SapB1Failure("invalid_record_order")
-        identifier = cast(str | int, identifier)
-        if previous is not None and (
-            (isinstance(identifier, str) and isinstance(previous, str) and identifier <= previous)
-            or (
-                isinstance(identifier, int) and isinstance(previous, int) and identifier <= previous
-            )
-        ):
+        try:
+            identifier = resource_key_values(config.resource, record)
+        except ValueError:
+            raise SapB1Failure("invalid_record_order") from None
+        if previous is not None and identifier <= previous:
             raise SapB1Failure("invalid_record_order")
         previous = identifier
     next_key = "@odata.nextLink" if config.service_root.endswith("/v2") else "odata.nextLink"
@@ -202,6 +197,7 @@ def _request(
     bounds: SapB1BoundsV1,
     *,
     logout: bool = False,
+    binary: bool = False,
 ) -> tuple[bytes, list[tuple[str, str]]]:
     parsed = urlsplit(url)
     started = time.monotonic()
@@ -262,6 +258,7 @@ def _request(
             raise SapB1Failure("compression_unsupported")
         if (
             not logout
+            and not binary
             and response.getheader("Content-Type", "").split(";")[0].strip().lower()
             != "application/json"
         ):
@@ -283,17 +280,19 @@ def _no_authority_check() -> None:
     pass
 
 
-def read_page(
+def _authenticated_read(
     config: SapB1ConfigV1,
     cursor_before: str,
     resolve_credential: Callable[[str], SapB1CredentialsV1],
     ssl_context: ssl.SSLContext,
     bounds: SapB1BoundsV1 = _DEFAULT_BOUNDS,
     *,
-    check_authority: Callable[[], None] = _no_authority_check,
-) -> SapB1PageV1:
-    """Perform exactly one CompanyDB login and at most one resource GET."""
-    url = _url(config, cursor_before, bounds)
+    check_authority: Callable[[], None],
+    url: str,
+    decode: Callable[[bytes], Any],
+    binary: bool = False,
+) -> Any:
+    """One authenticated bounded same-root operation; targets are constructed by callers."""
     if ssl_context.verify_mode != ssl.CERT_REQUIRED or not ssl_context.check_hostname:
         raise SapB1Failure("tls_verification_required")
     if bounds.max_physical_contacts < 3:
@@ -372,27 +371,21 @@ def read_page(
             url,
             "GET",
             None,
-            {**session_headers, "Prefer": f"odata.maxpagesize={bounds.max_records}"},
+            (
+                {**session_headers, "Accept": "*/*"}
+                if binary
+                else {**session_headers, "Prefer": f"odata.maxpagesize={bounds.max_records}"}
+            ),
             connection,
             bounds,
+            **({"binary": True} if binary else {}),
         )
-        page = decode_page(
-            config,
-            raw,
-            bounds,
-            physical_contacts=login_contacts + read_contacts,
-            login_contacts=login_contacts,
-            read_contacts=read_contacts,
-            logout_contacts=0,
-        )
-        before_skip = int(dict(parse_qsl(urlsplit(url).query)).get("$skip", "0"))
-        after_skip = (
-            int(dict(parse_qsl(urlsplit(page.cursor_after).query)).get("$skip", "0"))
-            if not page.cycle_complete
-            else None
-        )
-        if after_skip is not None and after_skip != before_skip + len(page.records):
-            raise SapB1Failure("invalid_continuation")
+        page = decode(raw)
+        if not binary:
+            _validate_page_progress(url, page)
+        if binary:
+            check_authority()
+        # Original bytes require post-read authorization before returning content.
     except Exception as error:
         failure = error
         raise
@@ -425,4 +418,37 @@ def read_page(
         login_contacts=login_contacts,
         read_contacts=read_contacts,
         logout_contacts=logout_contacts,
+    )
+
+
+def _validate_page_progress(url: str, page: SapB1PageV1) -> None:
+    before_skip = int(dict(parse_qsl(urlsplit(url).query)).get("$skip", "0"))
+    after_skip = (
+        int(dict(parse_qsl(urlsplit(page.cursor_after).query)).get("$skip", "0"))
+        if not page.cycle_complete
+        else None
+    )
+    if after_skip is not None and after_skip != before_skip + len(page.records):
+        raise SapB1Failure("invalid_continuation")
+
+
+def read_page(
+    config: SapB1ConfigV1,
+    cursor_before: str,
+    resolve_credential: Callable[[str], SapB1CredentialsV1],
+    ssl_context: ssl.SSLContext,
+    bounds: SapB1BoundsV1 = _DEFAULT_BOUNDS,
+    *,
+    check_authority: Callable[[], None] = _no_authority_check,
+) -> SapB1PageV1:
+    """Perform exactly one CompanyDB login and at most one resource GET."""
+    return _authenticated_read(
+        config,
+        cursor_before,
+        resolve_credential,
+        ssl_context,
+        bounds,
+        check_authority=check_authority,
+        url=_url(config, cursor_before, bounds),
+        decode=lambda raw: decode_page(config, raw, bounds),
     )

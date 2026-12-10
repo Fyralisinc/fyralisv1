@@ -1006,6 +1006,12 @@ def test_packaged_helper_source_inventory_is_exact_and_contains_no_build_outputs
         "ComSession.cs",
         "ComV2Protocol.cs",
         "ComWindows.cs",
+        "ExpandedProjection.cs",
+        "ExpandedMetadata.cs",
+        "ExpandedSession.cs",
+        "ExpandedFixture.cs",
+        "ExpandedProtocol.cs",
+        "expanded_metadata_v3.json",
         "SapB1DiHelper.csproj",
         "global.json",
         "README.md",
@@ -1023,3 +1029,6 @@ def test_packaged_helper_source_inventory_is_exact_and_contains_no_build_outputs
         name for name in expected if name.endswith(".cs")
     }
     assert all((root / source).is_file() for source in helper)
+    assert configured["src/fyralis/connectors/sap_b1/expanded_schema_v3.json"] == (
+        "fyralis/connectors/sap_b1/expanded_schema_v3.json"
+    )
