@@ -442,13 +442,16 @@ def read_page(
     check_authority: Callable[[], None] = _no_authority_check,
 ) -> SapB1PageV1:
     """Perform exactly one CompanyDB login and at most one resource GET."""
-    return _authenticated_read(
-        config,
-        cursor_before,
-        resolve_credential,
-        ssl_context,
-        bounds,
-        check_authority=check_authority,
-        url=_url(config, cursor_before, bounds),
-        decode=lambda raw: decode_page(config, raw, bounds),
+    return cast(
+        SapB1PageV1,
+        _authenticated_read(
+            config,
+            cursor_before,
+            resolve_credential,
+            ssl_context,
+            bounds,
+            check_authority=check_authority,
+            url=_url(config, cursor_before, bounds),
+            decode=lambda raw: decode_page(config, raw, bounds),
+        ),
     )

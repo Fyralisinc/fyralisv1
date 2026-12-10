@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="1" failures="0" skipped="0" tests="1" time="1.069" timestamp="2026-12-10T14:48:13.596051+05:45" hostname="Anton"><testcase classname="" name="tests.app.test_sap_b1_reconciliation_scope" time="0.000"><error message="collection failure">ImportError while importing test module '/home/prajwal-adhikari/Desktop/saurya fyralis/fyralis-consolidated-merge-20261209/tests/app/test_sap_b1_reconciliation_scope.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests/app/test_sap_b1_reconciliation_scope.py:8: in &lt;module&gt;
+    from tests.e2e import test_gateway_core_journey as j
+tests/e2e/test_gateway_core_journey.py:61: in &lt;module&gt;
+    from tests.app.test_whatsapp_conversation_reset import harness
+tests/app/test_whatsapp_conversation_reset.py:22: in &lt;module&gt;
+    from tests.app.test_whatsapp_questions_postgres import Publisher
+tests/app/test_whatsapp_questions_postgres.py:31: in &lt;module&gt;
+    from scripts.inspect_whatsapp_gateway import database as inspect_database
+scripts/inspect_whatsapp_gateway.py:11: in &lt;module&gt;
+    import boto3  # type: ignore[import-untyped]
+    ^^^^^^^^^^^^
+E   ModuleNotFoundError: No module named 'boto3'</error></testcase></testsuite></testsuites>

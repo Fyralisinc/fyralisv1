@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 
 
 @dataclass(frozen=True)
@@ -91,11 +91,11 @@ def resource_key_values(resource: str, record: Mapping[str, Any]) -> tuple[str |
     if any(
         type(value) is not kind
         or (kind is str and not value)
-        or (kind is int and value < (-1 if resource == "SalesPersons" else 0))
+        or (kind is int and cast(int, value) < (-1 if resource == "SalesPersons" else 0))
         for value, kind in zip(values, spec.key_types, strict=True)
     ):
         raise ValueError("SAP record key missing or unsupported")
-    return values
+    return cast(tuple[str | int, ...], values)
 
 
 def resource_record_key(resource: str, record: Mapping[str, Any]) -> str:

@@ -1,5 +1,20 @@
 # Engineering learnings
 
+## 2026-12-10 — Check every changed SAP module, including shared read boundaries
+
+The consolidation-wide changed-file check found four type errors outside the earlier
+successful subsets: dynamic resource-key narrowing and concrete page/binary return
+types from the shared authenticated reader. It also found two missed formatting
+sites. Run static checks over the complete changed runtime file set rather than
+assuming the union of several hand-selected subsets covers it. All 30 changed
+runtime modules now type-check, and all 47 incoming Python files pass lint/format.
+
+Express types already established by exact validation and closed decoder callbacks
+without changing read, authority, budget or cleanup behavior. The correction retains
+the three function bodies after erasing `typing.cast` identity calls; existing and
+expanded transport/attachment/admission regressions pass. Preserve the failed
+check observation and name the corrected scope in the merge report.
+
 ## 2026-12-10 — Check SAP field promises and child identities independently
 
 A broad native schema and passing generated fixtures did not ensure the requested

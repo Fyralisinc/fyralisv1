@@ -26,7 +26,7 @@ from tests.connectors.sap_b1_expanded_fixtures import expanded_config
 from tests.connectors.test_sap_b1_expanded_database import ExpandedFixtureSession, credentials
 from tests.connectors.test_sap_b1_expanded_di import setup_v3
 
-pytest_plugins=["tests.connectors.test_sap_b1_expanded_di"]
+pytest_plugins = ["tests.connectors.test_sap_b1_expanded_di"]
 
 
 def enlarge_invoice(record):

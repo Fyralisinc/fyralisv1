@@ -282,7 +282,10 @@ def evaluate_sap_b1_partner_onboarding(value: object) -> SapB1PartnerReportV1:
         and any(
             isinstance(r, dict)
             and isinstance(r.get("resource"), str)
-            and (r["resource"] not in RESOURCE_CATALOG or not RESOURCE_CATALOG[r["resource"]].service_layer_collection)
+            and (
+                r["resource"] not in RESOURCE_CATALOG
+                or not RESOURCE_CATALOG[r["resource"]].service_layer_collection
+            )
             for r in resources
         )
     ):

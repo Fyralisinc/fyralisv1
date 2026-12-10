@@ -1,5 +1,29 @@
 # Implementation journey
 
+## 2026-12-10 — Merge SAP expansion into the consolidated branch with preservation checks
+
+Current position: `codex/fyralisv1-consolidated` incorporates the SAP expansion
+from `8eb814d9`, originally based on its clean `6bc41f7a` target. Integration is
+fast-forward-only; no conflicts, history rewrite, discarded dirty work, deleted
+tests, migration edits or preservation-witness refresh is used. Historical V1/V2
+formats, source authority, canonical custody, native replay and existing consumers
+remain supported. The four type-check errors and two formatting omissions exposed
+by full changed-file checks are corrected without changing runtime semantics.
+
+Preservation behavior passes 253 cases; SAP components/readers pass 609, native
+ingestion/authority/cutover passes 56, post-correction transport/attachment/admission
+passes 133 and existing State/CEO consumers pass 19. These selections overlap.
+All 30 changed runtime modules type-check and all 47 incoming Python files pass
+lint/format. A fresh corrected wheel matches 1,018 core Python/JSON files; 136
+installed profile combinations load with 597 runtime module origins outside the
+checkout. Unchanged compiled-helper results remain prior exact-source proof.
+
+Private test databases are absent and the owned PostgreSQL server is stopped;
+current company data/services and human pauses remain untouched. No source
+activation, model call, writeback, push or PR is performed. The current correction
+and records are fast-forwarded from the short-lived check-fix branch.
+[Preservation inventory, failures/corrections and check receipts](../reports/sap-b1-expansion-merge-20261210.md).
+
 ## 2026-12-10 — Expand bounded SAP B1 resources through the native ingestion owners
 
 Current position: the requested richer records and all named resource families are

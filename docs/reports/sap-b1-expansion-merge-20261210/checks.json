@@ -1,0 +1,155 @@
+{
+  "baseline": "6bc41f7aaa8ce6d2bd538bca38353952426de4d4",
+  "incoming": "8eb814d96a26bbdc7f286c934a2308d0d330f868",
+  "merge": "fast-forward; no conflicts or overwritten dirty work",
+  "runtime_files_sha256": {
+    "plugins/sap_b1/python/src/fyralis_sap_b1/adapter.py": "404c11683fa7b0f835b4ee0d917faf05caa8f55c4752de44939a78165d331b0c",
+    "plugins/sap_b1/python/src/fyralis_sap_b1/registration.py": "dca09b0982f95c1a8fc2e3afbe935b1cf2c1fe71921775e53f59d8c304c65b62",
+    "src/fyralis/app/sap_b1_attachments.py": "8eabe00a7196e7d89feef6005d27858ab187c7ca6b5f0e307ce6e7bd22bcd4fc",
+    "src/fyralis/app/sap_b1_authority.py": "fba5fd28c78fb01a412e7d4abd1925ee00dfdc5f82ae72a3c8fbddc3d927d61e",
+    "src/fyralis/app/sap_b1_cutover.py": "447b831feb87a264070777d1b966d5ac993c2c231701f71262fd154e4c5ed71e",
+    "src/fyralis/app/sap_b1_ingestion_capability.py": "f82a579e39a8af4dabdd4892c2f41fb51fcec9612ba590072f2d2b41b51e8716",
+    "src/fyralis/app/sap_b1_partner_onboarding.py": "fee7ea4147fbaad5eb14a9a0118662b7ea3730f408d35e08a3094991aecb258b",
+    "src/fyralis/app/sap_b1_projection_upgrade.py": "fa52fa348eb5e308dc58fd620091be7889b7bfa3fa19bc9d72a1879b17b673dd",
+    "src/fyralis/app/sap_b1_runtime.py": "7858ea12863748a6757e3eb597438891dcf4a675bd59549b61713f3fc48a3f66",
+    "src/fyralis/app/sap_b1_source_composition.py": "e69a7b821143daf9a9247b57dedf8ace489ba291f04672f65cd44bd6578b939e",
+    "src/fyralis/app/sap_b1_sync.py": "9159eb5acc2a74bcacbc6511c42a32da87d167abc63180b89d672827d7aa4a5d",
+    "src/fyralis/connectors/sap_b1/acquisition.py": "d800f0dc6bbf0672e4a6858ffbbd3cd9356d271e739a58548a33852dd6ba7108",
+    "src/fyralis/connectors/sap_b1/attachments.py": "85fdccd96a2cdc96f7c542656347b7c4ccb1ec0aea71a90dccc4e4c46954f281",
+    "src/fyralis/connectors/sap_b1/coverage.py": "9e266424833a7f457a44cc6e985182c3eabd2fe7f0adb2dc597c7188284eb764",
+    "src/fyralis/connectors/sap_b1/database.py": "0ec46451924717e97ca3fc33979d037eaafe890152d81b78ae47fe71b91b8744",
+    "src/fyralis/connectors/sap_b1/database_hana.py": "7669fb7409f1f2434e5fcd409ad7b912fcb7902f4aec7f1f8eb8ff6b3c1f5846",
+    "src/fyralis/connectors/sap_b1/database_metadata_v3.py": "5012d1f3b3d661c248ff7ce42d2c5bf0c471c51f3143b7c2493aa99cc0aaff07",
+    "src/fyralis/connectors/sap_b1/database_odbc.py": "26ebd130efcc16ad47770d96d551f60c608dcb83e9a8de9cb7fb7c8c8edf4c5d",
+    "src/fyralis/connectors/sap_b1/database_v3.py": "f1abfdb92f86b59df3e49c5f8513d722015483eb6419b0f1167b89baa7e47da4",
+    "src/fyralis/connectors/sap_b1/di_api_v3.py": "c7fb2d6388d4d0fd0facbcff9dda551d5666f732e174a2632c3cc1d081359441",
+    "src/fyralis/connectors/sap_b1/extraction_v3.py": "0d9d9060da14c3adbedfdd8b838b584f0736d431b1502950d3d05adf19c96301",
+    "src/fyralis/connectors/sap_b1/mapping_v3.py": "96b4261b8f92ad3196048814b9225b7d30a0897073a1550a91cd46f2638e6920",
+    "src/fyralis/connectors/sap_b1/normalization.py": "55bd5a878b6dcec325ded7d5a12527261bf80db821191e342d01733577e4b7b8",
+    "src/fyralis/connectors/sap_b1/real_types.py": "d16d97f71a32cc90adb3ab6b5651535c838ef5e7be4a805e9626e9f83e1ffb4d",
+    "src/fyralis/connectors/sap_b1/real_types_v3.py": "5e5be3df8a09c61c5c7ce9028ef93515bcc5fe565465db8cecb02a9f5a53c1ce",
+    "src/fyralis/connectors/sap_b1/replay.py": "9110e94f12f6c6719d06b110a96272efcbf4072e665c8ccfbd3867013c020603",
+    "src/fyralis/connectors/sap_b1/resource_catalog.py": "fb304d445d21540fd7b536215233df02bb87770368cf06cf87061ba275657673",
+    "src/fyralis/connectors/sap_b1/service_layer.py": "b99f0891ce1ab2018f22ef55f70a40c2878af16bd9f61017265d3cebed900820",
+    "src/fyralis/connectors/sap_b1/types.py": "f771f694c35533451587e6ce29f5f70814bfb69900f96b0b7b5d1f4086e226b9",
+    "src/fyralis/ingestion/sap_b1.py": "02c715c8f59a89fd887c70c9de1d105c5a39eb684ae882deeaaa1271a5e92026"
+  },
+  "preservation": {
+    "historical_formats_byte_identical_to_baseline": [
+      "src/fyralis/connectors/sap_b1/real_schema_v2.json",
+      "src/fyralis/connectors/sap_b1/alternate_types.py",
+      "src/fyralis/connectors/sap_b1/extraction.py",
+      "src/fyralis/connectors/sap_b1/extraction_v2.py",
+      "src/fyralis/connectors/sap_b1/di_api.py",
+      "src/fyralis/connectors/sap_b1/di_api_v2.py"
+    ],
+    "unchanged_packaged_helper_sources_manifests": 22,
+    "existing_modified_test_functions_reviewed": 19,
+    "unchanged_existing_function_bodies": 18,
+    "extended_existing_test": "test_packaged_helper_source_inventory_is_exact_and_contains_no_build_outputs",
+    "deleted_tests_runtime_or_migrations": [],
+    "consolidation_manifest_changed": false,
+    "type_corrections": "three existing functions retain AST after erasing typing.cast identity calls"
+  },
+  "checks": {
+    "consolidation_static": {
+      "command": "make consolidation-check",
+      "result": "PASS"
+    },
+    "consolidation_behaviors": {
+      "command": "make test-consolidation-behaviors",
+      "result": "PASS",
+      "cases": 253,
+      "seconds": 1044.32
+    },
+    "ruff": {
+      "lint": "PASS",
+      "format": "PASS",
+      "python_files": 47
+    },
+    "mypy": {
+      "result": "PASS",
+      "runtime_modules": 30,
+      "flags": [
+        "--follow-imports=silent",
+        "--cache-dir=<isolated cache>"
+      ]
+    },
+    "sap_junit_totals": "sap-check-totals.json",
+    "installed_package": {
+      "source_match": "package-source-check.json",
+      "profiles": "installed-profiles.json",
+      "helper_compilation": "prior exact unchanged-source proof retained; not rerun in merge"
+    },
+    "sap_test_selections": {
+      "components": [
+        "tests/connectors/test_sap_b1_expanded_service_layer.py",
+        "tests/connectors/test_sap_b1_service_layer.py",
+        "tests/connectors/test_sap_b1_normalization.py",
+        "tests/connectors/test_sap_b1_expanded_mapping_review.py",
+        "tests/app/test_sap_b1_attachments.py",
+        "tests/app/test_sap_b1_expanded_composition.py",
+        "tests/app/test_sap_b1_projection_upgrade.py",
+        "tests/connectors/test_sap_b1_database_v2.py",
+        "tests/connectors/test_sap_b1_database_metadata_v2.py",
+        "tests/connectors/test_sap_b1_database_v2_admission.py",
+        "tests/connectors/test_sap_b1_database_hana.py",
+        "tests/connectors/test_sap_b1_database_odbc.py",
+        "tests/connectors/test_sap_b1_database_artifact_readiness.py",
+        "tests/connectors/test_sap_b1_expanded_database.py",
+        "tests/connectors/test_sap_b1_expanded_database_faults.py",
+        "tests/connectors/test_sap_b1_expanded_metadata.py",
+        "tests/connectors/test_sap_b1_expanded_replay.py",
+        "tests/deployment/test_sap_b1_runtime.py"
+      ],
+      "native": [
+        "tests/connectors/test_sap_b1_expanded_native.py",
+        "tests/connectors/test_sap_b1_real_native_postgres.py",
+        "tests/connectors/test_sap_b1_cutover_postgres.py",
+        "tests/connectors/test_sap_b1_expanded_cutover.py",
+        "tests/gateway/test_source_sap.py",
+        "tests/app/test_sap_b1_attachments_postgres.py",
+        "tests/app/test_sap_b1_grounding_postgres.py"
+      ],
+      "post_type_correction": [
+        "tests/connectors/test_sap_b1_service_layer.py",
+        "tests/connectors/test_sap_b1_expanded_service_layer.py",
+        "tests/app/test_sap_b1_attachments.py",
+        "tests/app/test_sap_b1_partner_onboarding.py"
+      ],
+      "state_consumers": [
+        "tests/app/test_sap_b1_reconciliation_scope.py",
+        "tests/workflows/test_recovered_processing_coverage.py::test_native_shared_runner_completes_explicit_recovery_and_idle_replay",
+        "tests/workflows/test_coverage_authorization_work.py",
+        "tests/app/test_sap_b1_authority_postgres.py::test_sap_guard_forward_migration_preserves_old_body_and_invoker",
+        "tests/app/test_joint_identity_state.py::test_joint_terminal_writes_state_in_one_model_stage_and_replays",
+        "tests/app/test_joint_identity_state.py::test_preissued_exact_owner_stages_identity_and_state_together",
+        "tests/app/test_joint_identity_state.py::test_joint_terminal_restart_preserves_identity_and_state",
+        "tests/e2e/test_sap_b1_ceo_company.py"
+      ]
+    },
+    "sap_pytest_flags": [
+      "-x",
+      "--tb=short",
+      "--junitxml=<private receipt path>"
+    ]
+  },
+  "runners": {
+    "main": "/home/prajwal-adhikari/.codex/worktrees/sap-b1-expansion/fyralis/.venv/bin/python",
+    "state_consumers": "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1/.venv/bin/python",
+    "candidate_pythonpath": [
+      "src",
+      ".",
+      "plugins/web/python/src",
+      "plugins/whatsapp/python/src",
+      "plugins/sap_b1/python/src"
+    ]
+  },
+  "not_run": [
+    "live SAP",
+    "actual SQL Server/HANA",
+    "Windows SDK/company",
+    "production",
+    "held performance and CI profiles"
+  ]
+}

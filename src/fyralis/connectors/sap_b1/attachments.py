@@ -10,7 +10,7 @@ import hashlib
 import ssl
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, cast
 from urllib.parse import urlencode
 
 from .service_layer import _authenticated_read
@@ -86,16 +86,19 @@ def read_attachment_content(
     as a page. SourcePath/TargetPath/URLs in SAP metadata are never followed.
     """
     url = attachment_content_url(config, metadata, filename)
-    return _authenticated_read(
-        config,
-        "",
-        resolve_credential,
-        ssl_context,
-        bounds,
-        check_authority=check_authority,
-        url=url,
-        binary=True,
-        decode=lambda raw: SapB1AttachmentContent(
-            raw, hashlib.sha256(raw).hexdigest(), metadata["AbsoluteEntry"], filename
+    return cast(
+        SapB1AttachmentContent,
+        _authenticated_read(
+            config,
+            "",
+            resolve_credential,
+            ssl_context,
+            bounds,
+            check_authority=check_authority,
+            url=url,
+            binary=True,
+            decode=lambda raw: SapB1AttachmentContent(
+                raw, hashlib.sha256(raw).hexdigest(), metadata["AbsoluteEntry"], filename
+            ),
         ),
     )
