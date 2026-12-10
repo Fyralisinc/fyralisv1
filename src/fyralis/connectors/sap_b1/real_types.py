@@ -172,10 +172,16 @@ class SapB1DatabaseConfigV2(_RealConfigV2):
         return self.bounds.contact_timeout_seconds
 
     @property
+    def schema_timeout_seconds(self) -> float:
+        return 6.0 if self.engine == "hana" else self.bounds.contact_timeout_seconds
+
+    @property
     def page_deadline_seconds(self) -> float:
-        # The HANA handshake gets extra time in the supervisor's existing page budget.
-        return self.bounds.deadline_seconds + (
-            self.connect_timeout_seconds - self.bounds.contact_timeout_seconds
+        baseline_phase_seconds = self.bounds.contact_timeout_seconds
+        return (
+            self.bounds.deadline_seconds
+            + (self.connect_timeout_seconds - baseline_phase_seconds)
+            + (self.schema_timeout_seconds - baseline_phase_seconds)
         )
 
     @model_validator(mode="after")

@@ -176,7 +176,7 @@ class HdbcliFactory:
                 connectTimeout=timeout_ms,
                 nodeConnectTimeout=timeout_ms,
                 # The driver also uses this setting while connecting. The parent
-                # supervisor still caps each subsequent phase at two seconds.
+                # supervisor applies independent deadlines to subsequent phases.
                 communicationTimeout=timeout_ms,
                 reconnect=False,
                 allowReconnectOnSelect=False,

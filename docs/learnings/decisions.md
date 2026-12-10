@@ -1,9 +1,9 @@
 # Decision record
 
-## 2026-12-10 — Derive the HANA V2 connection budget at runtime
+## 2026-12-10 — Derive HANA V2 phase budgets at runtime
 
-Apply the extra time to the HANA V2 connect phase and add that same allowance to
-its page deadline. Source configurations keep the canonical baseline bounds
+Apply extra time to the HANA V2 connection and schema phases and add those
+allowances to its page deadline. Source configurations keep the canonical baseline bounds
 because authority admission, cursor and extraction headers, replay and cutover all
 bind their serialized authority digest. The runtime derives the HANA V2 exception
 from the approved engine without introducing a configuration override.

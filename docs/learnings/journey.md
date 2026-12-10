@@ -1,9 +1,10 @@
 # Implementation journey
 
-Current PR #29 follow-up: the HANA V2 worker allows a bounded tenant handshake
-within the existing native page lease. The engine-specific timing runs outside
-the serialized source configuration. The SAP item observer can acknowledge an
-exact historical authorization pair after a newer pair becomes current.
+Current PR #29 follow-up: the HANA V2 worker limits connection setup to
+22 seconds, schema validation to six seconds, and the page to 40 seconds
+within the native lease. The engine-specific timing runs outside the serialized
+source configuration. The SAP item observer can acknowledge an exact historical
+authorization pair after a newer pair becomes current.
 
 ## 2026-12-10 — Recover delayed SAP deliveries
 
@@ -40690,3 +40691,10 @@ the tenant handshake. The parent permits 22 seconds for connect and 36 seconds
 for the page within the 60-second native lease. Each other driver phase retains
 its two-second parent cap. This change preserves the serialized authority, replay
 and capture formats, contact counts, and the SQL Server, DI API and V1 timing.
+
+## 2026-12-10 — Bound HANA V2 schema validation separately
+
+The HANA IncomingPayments schema call was still active when its two-second
+parent deadline triggered cancellation. The schema phase now has a six-second
+cap and the page has a 40-second deadline. Identity, queries and cleanup keep
+their two-second limits, and the native lease remains 60 seconds.

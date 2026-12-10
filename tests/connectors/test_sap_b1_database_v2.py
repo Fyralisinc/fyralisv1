@@ -104,6 +104,8 @@ class RealFixtureSession:
 
     def schema(self):
         self.event("schema")
+        if self.fault == "slow_schema":
+            clock.sleep(2.25)
         rows = metadata_rows(self.config)
         return rows[:-1] if self.fault == "schema" else rows
 
@@ -327,6 +329,22 @@ def test_hana_slow_connect_succeeds_with_query_timeout_still_bounded(tmp_path):
     assert clock.monotonic() - start < 7 and not multiprocessing.active_children()
     assert trace(path).count("connect") == 1
     assert read(config, tmp_path / "corrected").records
+
+
+def test_slow_schema_gets_the_longer_hana_budget_only(tmp_path):
+    hana = config_v2("Orders", "hana")
+    path = tmp_path / "hana"
+    assert read(hana, path, fault="slow_schema").physical_contacts == 6
+    assert trace(path).count("schema") == trace(path).count("close") == 1
+
+    sqlserver = config_v2("Orders", "sqlserver")
+    path = tmp_path / "sqlserver"
+    with pytest.raises(SapB1Failure, match="database_timeout"):
+        read(sqlserver, path, fault="slow_schema")
+    assert trace(path).count("schema") == 1
+    assert not any(type(event) is list and event[0] == "headers" for event in trace(path))
+    assert not multiprocessing.active_children()
+    assert read(sqlserver, tmp_path / "corrected").records
 
 
 @pytest.mark.parametrize("fault", ["child_hang", "cancel_hang", "cleanup", "cleanup_hang"])

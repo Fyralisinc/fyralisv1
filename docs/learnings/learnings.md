@@ -5,7 +5,10 @@
 HANA uses its communication timeout during connection setup as well as after
 login. The earlier trial that raised only the connect and node settings still
 failed during the handshake. Allow time for all three client settings while
-keeping an independent parent deadline for each post-connect phase.
+keeping an independent parent deadline for each post-connect phase. After
+connection succeeded, the live IncomingPayments trace crossed the two-second
+limit while validating metadata. Phase-level traces let the supervisor allow
+more time for schema validation while keeping the data query deadline fixed.
 
 ## 2026-12-07 — Prove stable identity, complete reviews and actual gateway consumers
 
