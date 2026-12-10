@@ -234,7 +234,7 @@ it("returns to Home from an answer even when Home is already the underlying sect
     within(composer).getByRole("button", { name: "Send to Fyralis" }),
   );
   const answer = await findAskSurface();
-  await user.click(screen.getByRole("button", { name: "Home" }));
+  await user.click(screen.getByRole("button", { name: "Today" }));
   expect(answer).not.toBeVisible();
   expect(
     screen.getByRole("main", { name: "Your relevant goals" }),
@@ -253,10 +253,10 @@ it("marks Updates as the foreground destination and returns explicitly to the ma
   expect(
     screen.getAllByRole("button", { name: "Company updates" })[0],
   ).toHaveAttribute("aria-current", "page");
-  expect(screen.getByRole("button", { name: "Company goals" })).not.toHaveClass(
+  expect(screen.getByRole("button", { name: "Company" })).not.toHaveClass(
     "active",
   );
-  await user.click(screen.getByRole("button", { name: "Company goals" }));
+  await user.click(screen.getByRole("button", { name: "Company" }));
   expect(
     screen.queryByRole("main", { name: "Company updates" }),
   ).not.toBeInTheDocument();

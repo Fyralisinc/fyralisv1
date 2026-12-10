@@ -1,5 +1,9 @@
 # Decision record
 
+## 2026-12-10 — Adopt one Swiss system while retaining native workflow custody
+
+The user requested a redesign using the supplied skills after selecting Brief-led. Choose Ilm-Alan’s Swiss anchor (white, Helvetica/system sans, `#002FA7`) consistently across app surfaces, superseding forest/cream/teal/vermilion styling. UI UX Pro Max supplies scan/detail and accessibility guidance rather than a second palette. Keep requests before meeting material and compact empty decision states. Retain separate general Goals and signed operational routes, exact source selectors and authority; this visual branch does not promote or consolidate the backend. [Design brief](../plans/fyralis-brief-led-ui-20261210.md)
+
 ## 2026-12-07 — Offer work before Learning selects a staff action
 
 The host issues finite operation and subject pairs from the current inquiry under the existing issuer grant. The model selects an offered pair and an issued employee with relevant work evidence. The host compiles the canonical action and rechecks permission; the signed request continues to own identity, reply and attribution. The invoice's linked-order observation requires both the accepted demand and aging originals. Preserve existing decision receipts and independent question semantics. [Wire contract](../../src/fyralis/providers/learning_wire.py) · [Issuance](../../src/fyralis/app/capability_inquiries.py)

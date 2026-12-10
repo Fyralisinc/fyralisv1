@@ -332,6 +332,9 @@ it("uses exact installations and keeps addressed decisions separate from workflo
     await screen.findByRole("button", { name: /Approve the revised limit/ }),
   );
   expect(onOpenDecision).toHaveBeenCalledWith("actual-decision-id");
+  const decisions = screen.getByRole("region", { name: "Decisions for you" });
+  const agenda = screen.getByRole("region", { name: "Meeting agenda" });
+  expect(decisions.compareDocumentPosition(agenda) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(screen.queryByText("Past decision")).toBeNull();
   expect(screen.queryByText("Workflow follow-up from inbox")).toBeNull();
 

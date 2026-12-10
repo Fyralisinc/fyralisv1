@@ -199,7 +199,7 @@ it("opens Updates as a reading destination with source return and normal navigat
   await user.click(screen.getByRole("button", { name: "Close source" }));
   expect(feed).toBeVisible();
   expect(window.location.search).toContain("panel=updates");
-  await user.click(screen.getByRole("button", { name: "Company goals" }));
+  await user.click(screen.getByRole("button", { name: "Company" }));
   expect(
     screen.queryByRole("main", { name: "Company updates" }),
   ).not.toBeInTheDocument();
@@ -208,7 +208,7 @@ it("opens Updates as a reading destination with source return and normal navigat
 it("starts with finding goals and recorded grouping while keeping specialist filters behind disclosure", async () => {
   const { user } = setup();
   await user.click(
-    await screen.findByRole("button", { name: "Company goals" }),
+    await screen.findByRole("button", { name: "Company" }),
   );
   const catalog = await screen.findByRole("main", {
     name: "Your company goals",

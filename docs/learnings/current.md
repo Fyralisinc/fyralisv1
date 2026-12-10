@@ -1,5 +1,9 @@
 # Current implementation context
 
+## 2026-12-10 — Brief-led UI review branch
+
+The isolated `feat/fyralis-brief-led-ui` branch starts at remote preflight `3cd7973c`, preserving its linked order and signed follow-up features. Today/Company/Work/Ask and the Swiss white/blue system replace the prior visual treatment. Personal decisions and follow-ups precede the operating agenda; empty decisions stay compact. API, authority, sources and workers are unchanged. The frontend-only operations preview is fictional and does not qualify a live pilot. [Brief](../plans/fyralis-brief-led-ui-20261210.md) · [Proof and known inherited failure](../reports/fyralis-brief-led-ui-20261210.md)
+
 ## 2026-12-08 — Preserve confirmed State when a new inquiry needs review
 
 The signed W90 rerun saved its attributed Dispatch finding and continued the same inquiry with one real model call. The provider-free replay separately forces a blocked opening alongside the valid finding and checks the persisted Evidence basis and durable replay. The new regression is required for the Shaurya pilot and source-bound inquiry qualification. [Incident and release proof](../reports/shaurya-dispatch-assimilation-containment-20261208.md)

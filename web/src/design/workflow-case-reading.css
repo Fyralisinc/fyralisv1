@@ -1,5 +1,5 @@
 .workflow-case-reading {
-  max-width: 48rem;
+  max-width: 54rem;
   min-width: 0;
   margin-inline: auto;
 }
@@ -63,7 +63,7 @@
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   align-items: start;
   gap: 16px 24px;
-  padding-block: 16px;
+  padding-block: 24px;
   border-block: 1px solid var(--line);
 }
 
@@ -108,8 +108,8 @@
 }
 
 .workflow-case-reading__facts .workflow-case-reading__figures dd {
-  font-size: var(--type-section-title);
-  font-weight: 600;
+  font-size: 24px;
+  font-weight: 500;
 }
 
 .workflow-case-reading__follow-up dd,

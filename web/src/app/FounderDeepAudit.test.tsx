@@ -304,7 +304,7 @@ it("does not bring a suspended decision into a different main view", async () =>
   await user.click(
     await screen.findByRole("button", { name: "Ask about this source" }),
   );
-  await user.click(screen.getByRole("button", { name: "Company goals" }));
+  await user.click(screen.getByRole("button", { name: "Company" }));
   expect(
     screen.queryByRole("dialog", { name: "Decision workspace" }),
   ).toBeNull();
@@ -482,7 +482,7 @@ it("hands an investigated company change to source Ask and restores that exact i
     },
   );
   await user.click(
-    await screen.findByRole("button", { name: "Company goals" }),
+    await screen.findByRole("button", { name: "Company" }),
   );
   const row = await screen.findByRole("article", {
     name: "Launch Atlas for enterprise customers",

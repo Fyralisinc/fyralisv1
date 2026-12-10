@@ -704,6 +704,7 @@ export function MorningBrief({
     <section className="morning-brief" aria-labelledby={heading}>
       <header className="morning-brief-header">
         <div>
+          <p className="morning-brief-context">Today</p>
           <h1 id={heading}>Morning brief</h1>
           {latestSnapshot ? (
             <p>
@@ -828,6 +829,94 @@ export function MorningBrief({
         </section>
       )}
 
+      <div className={`morning-brief-personal${!decisions.length && !checkingAttention && !attention.isError && !personalRequests ? " has-no-decisions" : ""}`} aria-label="Your decisions and follow-ups">
+        <section aria-labelledby={`${heading}-decisions`}>
+          <h2 tabIndex={-1} id={`${heading}-decisions`}>
+            Decisions for you
+          </h2>
+          {checkingAttention ? (
+            <p role="status">Checking your decision inbox…</p>
+          ) : attention.isError ? (
+            <>
+              <p role="alert">
+                {denied(attention.error)
+                  ? "Decision inbox access is unavailable."
+                  : "Your decision inbox could not be read."}
+              </p>
+              <button
+                type="button"
+                className="morning-brief-button"
+                disabled={attention.isFetching}
+                onClick={() => void attention.refetch()}
+              >
+                Retry decision inbox
+              </button>
+            </>
+          ) : decisions.length ? (
+            <ul className="morning-brief-decisions">
+              {decisions.map(
+                ({ item_id, title, detail, due_at, decisionId }) => (
+                  <li key={item_id}>
+                    <button
+                      type="button"
+                      onClick={() => onOpenDecision(decisionId)}
+                    >
+                      {title}
+                      <ProductIcon name="forward" size={16} />
+                    </button>
+                    {detail && <p>{detail}</p>}
+                    {due_at && (
+                      <p className="morning-brief-meta">
+                        Due <time dateTime={due_at}>{stamp(due_at)}</time>
+                      </p>
+                    )}
+                  </li>
+                ),
+              )}
+            </ul>
+          ) : (
+            <p>
+              {actorId
+                ? "No decisions are waiting for you."
+                : "Personal decisions are unavailable for this session."}
+            </p>
+          )}
+          {personalRequests > 0 && (
+            <>
+              <p>
+                {personalRequests === 1
+                  ? "You have another request to review."
+                  : `You have ${personalRequests} other requests to review.`}
+              </p>
+              <BriefLink
+                location={{ section: "alerts" }}
+                onNavigate={onNavigate}
+              >
+                Open Needs my attention
+              </BriefLink>
+            </>
+          )}
+        </section>
+        {sentFollowUps.length > 0 && (
+          <section aria-labelledby={`${heading}-sent`}>
+            <h2 tabIndex={-1} id={`${heading}-sent`}>Follow-ups you requested</h2>
+            <ul className="morning-brief-decisions">
+              {sentFollowUps.slice(0, 3).map((item) => (
+                <FollowUpRow
+                  key={item.item_id}
+                  item={item}
+                  onNavigate={onNavigate}
+                  onOpenSource={onOpenSource}
+                />
+              ))}
+            </ul>
+            {sentFollowUps.length > 3 && (
+              <BriefLink location={{ section: "alerts" }} onNavigate={onNavigate}>See all follow-ups</BriefLink>
+            )}
+          </section>
+        )}
+      </div>
+
       <div className="morning-brief-layout">
         <section
           className="morning-brief-agenda"
@@ -928,91 +1017,6 @@ export function MorningBrief({
           className="morning-brief-side"
           aria-label="Decisions and visibility"
         >
-          <section aria-labelledby={`${heading}-decisions`}>
-            <h2 tabIndex={-1} id={`${heading}-decisions`}>
-              Decisions for you
-            </h2>
-            {checkingAttention ? (
-              <p role="status">Checking your decision inbox…</p>
-            ) : attention.isError ? (
-              <>
-                <p role="alert">
-                  {denied(attention.error)
-                    ? "Decision inbox access is unavailable."
-                    : "Your decision inbox could not be read."}
-                </p>
-                <button
-                  type="button"
-                  className="morning-brief-button"
-                  disabled={attention.isFetching}
-                  onClick={() => void attention.refetch()}
-                >
-                  Retry decision inbox
-                </button>
-              </>
-            ) : decisions.length ? (
-              <ul className="morning-brief-decisions">
-                {decisions.map(
-                  ({ item_id, title, detail, due_at, decisionId }) => (
-                    <li key={item_id}>
-                      <button
-                        type="button"
-                        onClick={() => onOpenDecision(decisionId)}
-                      >
-                        {title}
-                        <ProductIcon name="forward" size={16} />
-                      </button>
-                      {detail && <p>{detail}</p>}
-                      {due_at && (
-                        <p className="morning-brief-meta">
-                          Due <time dateTime={due_at}>{stamp(due_at)}</time>
-                        </p>
-                      )}
-                    </li>
-                  ),
-                )}
-              </ul>
-            ) : (
-              <p>
-                {actorId
-                  ? "No decisions are waiting for you."
-                  : "Personal decisions are unavailable for this session."}
-              </p>
-            )}
-            {personalRequests > 0 && (
-              <>
-                <p>
-                  {personalRequests === 1
-                    ? "You have another request to review."
-                    : `You have ${personalRequests} other requests to review.`}
-                </p>
-                <BriefLink
-                  location={{ section: "alerts" }}
-                  onNavigate={onNavigate}
-                >
-                  Open Needs my attention
-                </BriefLink>
-              </>
-            )}
-          </section>
-          {sentFollowUps.length > 0 && (
-            <section aria-labelledby={`${heading}-sent`}>
-              <h2 tabIndex={-1} id={`${heading}-sent`}>Follow-ups you requested</h2>
-              <ul className="morning-brief-decisions">
-                {sentFollowUps.slice(0, 3).map((item) => (
-                  <FollowUpRow
-                    key={item.item_id}
-                    item={item}
-                    onNavigate={onNavigate}
-                    onOpenSource={onOpenSource}
-                  />
-                ))}
-              </ul>
-              {sentFollowUps.length > 3 && (
-                <BriefLink location={{ section: "alerts" }} onNavigate={onNavigate}>See all follow-ups</BriefLink>
-              )}
-            </section>
-          )}
           {featured.length > 0 && (
             <section aria-labelledby={`${heading}-position`}>
               <h2 id={`${heading}-position`}>Reviewed position</h2>

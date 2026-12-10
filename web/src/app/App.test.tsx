@@ -162,7 +162,7 @@ describe("Fyralis product shell", () => {
     const user = userEvent.setup();
     await renderApp();
     expect(
-      screen.getByRole("button", { name: "Company goals" }),
+      screen.getByRole("button", { name: "Company" }),
     ).toHaveAttribute("aria-current", "page");
     expect(
       await screen.findByRole("button", {
@@ -438,7 +438,7 @@ describe("Fyralis product shell", () => {
     expect(
       screen.queryByRole("dialog", { name: "Decision workspace" }),
     ).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Home" }));
+    await user.click(screen.getByRole("button", { name: "Today" }));
     // Known-empty Home removes the empty filter, rather than adding another step.
     expect(screen.queryByRole("button", { name: "Decisions" })).toBeNull();
     expect(
@@ -452,7 +452,7 @@ describe("Fyralis product shell", () => {
   it("opens a decision through the Home filter without another workspace", async () => {
     const user = userEvent.setup();
     await renderApp();
-    await user.click(screen.getByRole("button", { name: "Home" }));
+    await user.click(screen.getByRole("button", { name: "Today" }));
     await user.click(screen.getByRole("button", { name: "Decisions" }));
     expect(
       screen.queryByRole("dialog", { name: "waiting workspace" }),

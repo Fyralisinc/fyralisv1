@@ -1038,8 +1038,8 @@ it("resumes the exact Request answer field through actual App reauthentication a
     target: { value: "same-person" },
   });
   await user.click(screen.getByRole("button", { name: "Continue" }));
-  await screen.findByRole("button", { name: "Home" });
-  await user.click(screen.getByRole("button", { name: "Home" }));
+  await screen.findByRole("button", { name: "Today" });
+  await user.click(screen.getByRole("button", { name: "Today" }));
   await user.click(screen.getByRole("button", { name: /Unsent writing/ }));
   const recovery = await screen.findByRole("dialog", {
     name: "Unsent writing",

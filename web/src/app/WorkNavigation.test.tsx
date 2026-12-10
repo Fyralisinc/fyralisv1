@@ -344,7 +344,7 @@ it("opens Work without hydrating company Goals, then loads the catalog when requ
     /^\/api\/(company\/cards|goals\?)/.test(String(input)),
   );
   expect(catalogReads()).toHaveLength(0);
-  await user.click(screen.getByRole("button", { name: "Company goals" }));
+  await user.click(screen.getByRole("button", { name: "Company" }));
   expect(await screen.findByRole("main", { name: "Your company goals" })).toBeVisible();
   await waitFor(() => expect(catalogReads().length).toBeGreaterThan(0));
 });

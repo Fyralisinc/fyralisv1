@@ -740,7 +740,7 @@ describe("Fyralis product state handling", () => {
         "No Goals are visible yet. Add or authorize a Goal to begin.",
       ),
     ).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Home" }));
+    await user.click(screen.getByRole("button", { name: "Today" }));
     expect(screen.queryByRole("button", { name: "Decisions" })).toBeNull();
     expect(
       screen.getByRole("button", { name: "Browse company goals" }),
@@ -836,7 +836,7 @@ describe("Fyralis product state handling", () => {
         name: /^Open (?:goal: )?Atlas is live for enterprise customers$/,
       }),
     ).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Home" }));
+    await user.click(screen.getByRole("button", { name: "Today" }));
     await user.click(screen.getByRole("button", { name: "Decisions" }));
     expect(
       screen.getByRole("region", { name: "Decisions to review" }),
@@ -1308,7 +1308,7 @@ describe("Fyralis product state handling", () => {
       deliverEarlierRead(json(200, { items: [] }));
     });
     expect(sessionReads).toBe(before);
-    await userEvent.setup().click(screen.getByRole("button", { name: "Company goals" }));
+    await userEvent.setup().click(screen.getByRole("button", { name: "Company" }));
     expect(await screen.findByRole("main", { name: "Your company goals" })).toBeVisible();
   });
 

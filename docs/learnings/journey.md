@@ -1,5 +1,9 @@
 # Implementation journey
 
+## 2026-12-10 — Redesign the backend-informed brief
+
+Used the user-selected Brief-led proposal with the supplied Anthropic/Ilm-Alan Frontend Design, UI UX Pro Max and Design Handoff Brief references. Changed the owning token/shell/reading styles, navigation labels and morning-brief composition. Retained actual content and native controls, and used the existing App in a closed fictional preview. Checked draft continuity, record/source return and phone layout. [Verification and limits](../reports/fyralis-brief-led-ui-20261210.md)
+
 ## 2026-12-07 — Review a signed reply on its existing inquiry
 
 Learning selects the reviewed question from the authorized signed reply before the provider runs. The first model call receives the saved inquiry and reply. The regression proves bounded correction at settlement, replay safety, and that an exhausted allowance leaves the reply pending. The CEO qualification uses the hosted native investigation lookup, with independent Assimilation results per workflow. [Signed reply regression](../../tests/providers/test_learning_operational_invariants.py) · [Management and Stock checks](../../tests/product/test_shaurya_assimilation_lookup.py)

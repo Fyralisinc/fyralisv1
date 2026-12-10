@@ -156,7 +156,7 @@ export function ShauryaNavigation({ current, index, nativeLinks, onNavigate, onN
     </button>
     <div className="shaurya-nav-items" id={id} data-open={menuOpen}>
       {morningBrief && <Link location={{ section: "brief" }} icon="document" current={current?.section === "brief"} onNavigate={navigate}>
-        Morning brief
+        Today
       </Link>}
       {onNewConversation && <button type="button" className="shaurya-nav-new" onClick={() => {
         setMenuOpen(false);

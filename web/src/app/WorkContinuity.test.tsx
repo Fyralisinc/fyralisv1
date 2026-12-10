@@ -212,7 +212,7 @@ it("mounts Work on first visit and preserves its selected job and file preview t
   expect(new URLSearchParams(window.location.search).get("work")).toBe(
     first.request.command_id,
   );
-  await user.click(screen.getByRole("button", { name: "Home" }));
+  await user.click(screen.getByRole("button", { name: "Today" }));
   expect(work).toBeInTheDocument();
   expect(work).not.toBeVisible();
   await user.click(screen.getByRole("button", { name: "Work" }));
@@ -294,7 +294,7 @@ it("clears work context for fresh company and unrelated Goal questions", async (
     screen.getByRole("region", { name: "Ask Fyralis" }),
     "What is waiting in this job?",
   );
-  await user.click(screen.getByRole("button", { name: "Home" }));
+  await user.click(screen.getByRole("button", { name: "Today" }));
   await user.click(
     (
       await screen.findAllByRole("button", { name: /Ask about your company/ })
@@ -303,7 +303,7 @@ it("clears work context for fresh company and unrelated Goal questions", async (
   const company = getAskSurface();
   expect(within(company).queryByText("Selected work")).not.toBeInTheDocument();
   await submit(company, "How is the company doing?");
-  await user.click(screen.getByRole("button", { name: "Company goals" }));
+  await user.click(screen.getByRole("button", { name: "Company" }));
   act(() => useUI.getState().selectGoal("atlas"));
   await user.click(
     (await screen.findAllByRole("button", { name: /Ask Fyralis about/ }))[0],
@@ -342,7 +342,7 @@ it("resumes a private work-scoped draft against its original work after the visi
   await user.click(
     within(work).getByRole("button", { name: "Select supplier job" }),
   );
-  await user.click(screen.getByRole("button", { name: "Home" }));
+  await user.click(screen.getByRole("button", { name: "Today" }));
   await user.click(
     screen.getAllByRole("button", { name: "Unsent writing" })[0],
   );

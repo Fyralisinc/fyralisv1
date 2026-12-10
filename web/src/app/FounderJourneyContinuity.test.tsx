@@ -99,7 +99,7 @@ it("returns a goal conversation's exact draft and scope after a Home detour, the
     }),
   ).toBeNull();
   write("And who is waiting for me — 東京 / مرحبا?");
-  await user.click(screen.getByRole("button", { name: "Home" }));
+  await user.click(screen.getByRole("button", { name: "Today" }));
   await openRecentConversation(user);
   result=await findAskSurface();
   await within(result).findByRole("textbox");
@@ -153,7 +153,7 @@ it("keeps older messages readable without borrowing them into a new question's f
   );
   await user.click(screen.getByRole("button", { name: /Ask Fyralis about/ }));
   await send(user, "Atlas route question — previous thread");
-  await user.click(screen.getByRole("button", { name: "Home" }));
+  await user.click(screen.getByRole("button", { name: "Today" }));
   await user.click(
     screen.getByRole("button", { name: /Ask about your company/ }),
   );
@@ -167,7 +167,7 @@ it("keeps older messages readable without borrowing them into a new question's f
   expect(posts(fetch)[2].thread_id).not.toBe(posts(fetch)[0].thread_id);
   expect(posts(fetch)[2].parent_request_id).toBeTruthy();
   expect(within(result).queryByText('Atlas route question — previous thread',{selector:'.conversation-question'})).toBeNull();
-  await user.click(screen.getByRole('button',{name:'Company goals'}));
+  await user.click(screen.getByRole('button',{name:"Company"}));
   await user.click(await screen.findByRole('button',{name:/^Open (?:goal: )?Launch Atlas for enterprise customers$/}));
   await user.click(screen.getByRole('button',{name:'Conversations'}));
   await user.click(await screen.findByRole('button',{name:/Atlas route question — previous thread/}));
@@ -227,7 +227,7 @@ it("restores an earlier method's original goal scope after Dismiss and an unrela
     await screen.findByRole("textbox", { name: "Your answer" }),
     { target: { value: "Use the Friday cutoff — 東京." } },
   );
-  await user.click(screen.getByRole("button", { name: "Home" }));
+  await user.click(screen.getByRole("button", { name: "Today" }));
 
   await user.click(
     screen.getByRole("button", { name: /Ask about your company/ }),
@@ -305,7 +305,7 @@ it("shows the choice once in its goal while retaining the receipt's copy action 
   expect(
     within(goal).getByText("Request a formal limited-launch exception review."),
   ).toBeVisible();
-  await user.click(screen.getByRole("button", { name: "Home" }));
+  await user.click(screen.getByRole("button", { name: "Today" }));
   expect(
     within(receipt).getByRole("heading", {
       name: "Choose Atlas’s certification route",
@@ -364,7 +364,7 @@ it("announces a newly deferred inline reply in another composer without stealing
   await send(user, "What needs my attention on Atlas?");
   write("Keep both Atlas requests in view.");
   await user.click(screen.getByRole("button", { name: "Send to Fyralis" }));
-  await user.click(screen.getByRole("button", { name: "Home" }));
+  await user.click(screen.getByRole("button", { name: "Today" }));
   await user.click(
     screen.getByRole("button", { name: /Ask about your company/ }),
   );

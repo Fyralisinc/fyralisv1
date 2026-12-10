@@ -193,7 +193,7 @@ it("signs into the executive front door without flashing a legacy page, and retu
   const sessionReady = new Promise<void>((resolve) => { resolveSession = resolve; });
   const { user, fetch } = openApp(true, true, true, undefined, { morningBrief: true, sessionReady });
   expect(screen.getByText("Opening Fyralis…")).toBeVisible();
-  expect(screen.queryByRole("button", { name: "Home" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Today" })).toBeNull();
   expect(screen.queryByRole("main", { name: "Work" })).toBeNull();
   expect(screen.queryByRole("main", { name: "Morning brief" })).toBeNull();
   resolveSession();
@@ -201,7 +201,7 @@ it("signs into the executive front door without flashing a legacy page, and retu
   expect(screen.queryByRole("main", { name: "Workflows" })).toBeNull();
   await user.click(screen.getByRole("button", { name: "Workspace menu" }));
   const navigation = within(screen.getByRole("navigation", { name: "Main views" }));
-  const brief = navigation.getByRole("link", { name: "Morning brief" });
+  const brief = navigation.getByRole("link", { name: "Today" });
   expect(brief).toHaveAttribute("aria-current", "page");
   expect(brief.getAttribute("href")).toMatch(/\?view=morning-brief$/);
   await user.click(await navigation.findByRole("link", { name: "Payment collections" }));
@@ -383,7 +383,7 @@ it("denies an executive bookmark for an ordinary workspace account and keeps its
   const { user } = openApp(true, true, true);
   expect(await screen.findByText("Morning brief is unavailable for this account.")).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Workspace menu" }));
-  expect(screen.queryByRole("link", { name: "Morning brief" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "Today" })).toBeNull();
   await user.click(screen.getByRole("link", { name: "Workflows" }));
   expect(await screen.findByRole("main", { name: "Workflows" })).toBeVisible();
 });
@@ -457,7 +457,7 @@ it("opens a native Ask composer for the opted-in session without submitting a qu
 
 it("keeps a signed session without the workspace option in the legacy shell", async () => {
   const { fetch } = openApp(false);
-  expect(await screen.findByRole("button", { name: "Home" })).toHaveAttribute("aria-current", "page");
+  expect(await screen.findByRole("button", { name: "Today" })).toHaveAttribute("aria-current", "page");
   expect(screen.queryByRole("link", { name: "Payment collections" })).toBeNull();
   expect(fetch.mock.calls.some(([url]) => /workspace(\/attention)?$/.test(String(url)))).toBe(false);
 });

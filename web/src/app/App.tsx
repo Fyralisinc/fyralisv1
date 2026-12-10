@@ -2504,43 +2504,43 @@ function ProductApp() {
         /> : <nav className="home-nav" aria-label="Main views" ref={mainNavRef}>
           <button
             aria-current={
-              ui.section === "home" && !ui.utility && !showingAnswer
+              ui.section === "home" && !ui.utility && !showingAnswer && !ui.askOpen && !conversationEntry
                 ? "page"
                 : undefined
             }
             className={
-              ui.section === "home" && !ui.utility && !showingAnswer
+              ui.section === "home" && !ui.utility && !showingAnswer && !ui.askOpen && !conversationEntry
                 ? "active"
                 : ""
             }
             onClick={() => openMainView("home")}
           >
-            <ProductIcon name="home" />Home
+            <ProductIcon name="home" />Today
           </button>
           <button
             aria-current={
-              ui.section === "goals" && !ui.utility && !showingAnswer
+              ui.section === "goals" && !ui.utility && !showingAnswer && !ui.askOpen && !conversationEntry
                 ? "page"
                 : undefined
             }
             className={
-              ui.section === "goals" && !ui.utility && !showingAnswer
+              ui.section === "goals" && !ui.utility && !showingAnswer && !ui.askOpen && !conversationEntry
                 ? "active"
                 : ""
             }
             onClick={() => openMainView("goals")}
           >
-            <ProductIcon name="goals" />Company goals
+            <ProductIcon name="goals" />Company
           </button>
           {canOpenWork ? (
             <button
               aria-current={
-                ui.section === "work" && !ui.utility && !showingAnswer
+                ui.section === "work" && !ui.utility && !showingAnswer && !ui.askOpen && !conversationEntry
                   ? "page"
                   : undefined
               }
               className={
-                ui.section === "work" && !ui.utility && !showingAnswer
+                ui.section === "work" && !ui.utility && !showingAnswer && !ui.askOpen && !conversationEntry
                   ? "active"
                   : ""
               }
@@ -2552,6 +2552,16 @@ function ProductApp() {
             session.data?.operations?.work_navigation && (
               <a href="/?view=work">Work</a>
             )
+          )}
+          {canAsk && (
+            <button
+              type="button"
+              aria-current={ui.askOpen || conversationEntry || showingAnswer ? "page" : undefined}
+              className={ui.askOpen || conversationEntry || showingAnswer ? "active" : ""}
+              onClick={openDefaultAsk}
+            >
+              <ProductIcon name="chat" />Ask
+            </button>
           )}
           {session.data?.operations?.decisions_navigation && (
             <a href="/?home=decisions">Decisions</a>
@@ -3873,7 +3883,7 @@ function ProductApp() {
               onClick={() => ui.selectGoal(undefined)}
               aria-label={
                 ui.section === "home"
-                  ? "Back to Home"
+                  ? "Back to Today"
                   : ui.section === "requests"
                     ? "Back to work requests"
                     : ui.section === "work"

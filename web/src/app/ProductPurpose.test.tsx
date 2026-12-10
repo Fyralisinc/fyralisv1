@@ -310,7 +310,7 @@ it("preserves a private work-request form across main-view navigation", async ()
     screen.getByRole("textbox", { name: "Requested outcome" }),
     "Prepare the private board packet.",
   );
-  await user.click(screen.getByRole("button", { name: "Home" }));
+  await user.click(screen.getByRole("button", { name: "Today" }));
   await user.click(screen.getByRole("button", { name: "Delivery requests" }));
   expect(
     screen.getByRole("textbox", { name: "Requested outcome" }),

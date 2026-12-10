@@ -108,7 +108,7 @@ it("reopens a bookmarked work quietly, retains it across navigation and dismisse
   await screen.findByText("Waiting for the reviewer");
   expect(screen.getByText("Follow-up · your company")).toBeVisible();
   expect(useUI.getState().selectedWorkId).toBeUndefined();
-  fireEvent.click(screen.getByRole("button", { name: "Company goals" }));
+  fireEvent.click(screen.getByRole("button", { name: "Company" }));
   await screen.findByRole("complementary", { name: "Your saved answer" });
   expect(new URLSearchParams(window.location.search).get("ask")).toBe(id);
   fireEvent.click(screen.getByRole("button", { name: "Dismiss saved answer" }));
